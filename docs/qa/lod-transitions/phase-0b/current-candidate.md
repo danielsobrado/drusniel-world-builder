@@ -37,3 +37,32 @@ Raw logs are in `tmp/lod-phase-0b/`. Current hardware reports go in
 measured RAF interval in its FPS denominator. An FPS comparison with legacy
 reports must account for that change. The earlier frame-time percentiles and
 stall attribution are preserved.
+
+The first default grassland run with LOD sampling disabled retained native
+foreground focus, settled after 67.5 additional seconds, and passed
+collision with zero browser errors. Its p95 was 29.0 ms, p99.9 was
+76.033 ms, and maximum was 328.2 ms. The callback preceding that gap
+spent 310.9 ms in cube reflection capture, including 270.2 ms attributed
+to the `RocksStylized_M` draw. On that face the creation hooks recorded
+3.5 ms creating renderer objects, 0.4 ms creating buffers, and 1.4 ms
+creating bind groups. No pipeline creation counter advanced in that
+callback. This identifies a slow submission with creation timings that
+do not explain it. It does not establish a driver cause.
+
+| Grassland arm | Valid runs | Additional settle | p95 | p99.9 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Default, sampler off | 1 | 67.5 s | 29.000 ms | 76.033 ms | 328.2 ms |
+| Default, sampler on | 1 | 68.0 s | 22.780 ms | 64.289 ms | 341.7 ms |
+| All three readiness flags, sampler on | 1 | 57.3 s | 26.485 ms | 73.065 ms | 329.9 ms |
+
+The one gap above 100 ms in each run follows the first reflection face.
+The instrumented default run recorded 315.4 ms in capture and 273.6 ms
+in the rock draw. With the readiness flags, those figures were 322.0 and
+292.2 ms. The longest LOD sample was 0.30 ms in both instrumented runs.
+At 67.29 s of settling in the instrumented default run, the late blocker
+was one ground-detail job waiting for manifest chunk `-14:32`. The
+ready run settled 10.7 s sooner on this pair. A single run per arm does
+not establish a stable performance difference.
+
+The [per-run extracts](runs/current-candidate.json) retain the exact
+invocations, capture gates, and preceding callback counters.

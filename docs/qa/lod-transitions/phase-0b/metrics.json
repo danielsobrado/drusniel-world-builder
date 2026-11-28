@@ -1,6 +1,18 @@
 {
   "status": "partial",
   "phase1Ready": false,
+  "currentCandidate": {
+    "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "snapshotSha256": "60f4a24faac895918aeee79344d3e768e037cf6bac3614e99a0b91d668bf3328",
+    "checks": { "unitPassed": 5710, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
+    "grassland": {
+      "defaultOff": { "validRuns": 1, "settleSeconds": 67.5, "p95Ms": 29.0, "p999Ms": 76.033, "maxMs": 328.2 },
+      "defaultOn": { "validRuns": 1, "settleSeconds": 68.0, "p95Ms": 22.780, "p999Ms": 64.289, "maxMs": 341.7 },
+      "readinessOn": { "validRuns": 1, "settleSeconds": 57.3, "p95Ms": 26.485, "p999Ms": 73.065, "maxMs": 329.9 }
+    },
+    "runExtracts": "runs/current-candidate.json",
+    "reflectionStallResolved": false
+  },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
   "phase0SourceSha": "88257dfdf270e4bff9b58fada35e9552b38e4f82",
   "hardware": {
