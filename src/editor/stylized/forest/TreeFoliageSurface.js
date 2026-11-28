@@ -80,7 +80,7 @@ export function leafThicknessNode(settings, visibility, alpha = float(1), lumina
 
 export function configureTreeFoliageSurface(material, {
   settings = resolveTreeFoliageSettings(), visibility = float(1), alpha = float(1),
-  color = vec3(0.5), bounds = null, profile = null,
+  color = vec3(0.5), bounds = null, profile = null, needleUvChannel = null,
 } = {}) {
   if (!settings.enabled) return { visibility: float(1) };
   const sky = canopyVisibilityNode(visibility, settings);
@@ -100,8 +100,8 @@ export function configureTreeFoliageSurface(material, {
     material.foliageDryRoughnessNode = dry;
     material.roughnessNode = mix(dry, dry.min(settings.wetRoughness), material.foliageWetnessNode);
   }
-  if (settings.needleSpecular > 0 && bounds) {
-    const coords = uv(material.map?.channel ?? 0);
+  if (settings.needleSpecular > 0 && bounds && needleUvChannel !== null) {
+    const coords = uv(needleUvChannel);
     material.foliageNeedleDirectionNode = positionView.dFdy().mul(coords.dFdx().x)
       .sub(positionView.dFdx().mul(coords.dFdy().x)).add(vec3(0, 0.00001, 0)).normalize();
   }

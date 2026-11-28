@@ -41,7 +41,7 @@ try {
   const time = uniform(2.5);
   const crown = new THREE.PlaneGeometry(3, 4, 12, 24); crown.translate(0, 4, 0); crown.computeBoundingBox();
   const source = new THREE.MeshLambertMaterial({ color: '#5b8a41' });
-  const leaf = createStylizedLeafMaterial({ source, bounds: { minY: 2, maxY: 6 }, time, config });
+  const leaf = createStylizedLeafMaterial({ source, geometry: crown, bounds: { minY: 2, maxY: 6 }, time, config });
   const trunkGeometry = new THREE.CylinderGeometry(0.1, 0.15, 4, 6); trunkGeometry.translate(0, 2, 0);
   const tree = [{ geometry: crown, material: leaf, kind: 'leaf' },
     { geometry: trunkGeometry, material: new THREE.MeshLambertNodeMaterial(), kind: 'trunk' }];

@@ -73,7 +73,7 @@ function geometry() {
 test('new foliage nodes survive LOD clones and compile on an instanced needle crown', () => {
   const geo = geometry();
   bakeCanopyVisibility([{ kind: 'leaf', geometry: geo }]);
-  const material = createStylizedLeafMaterial({ config, time: uniform(0), bounds: { minY: -5, maxY: 5 },
+  const material = createStylizedLeafMaterial({ config, time: uniform(0), geometry: geo, bounds: { minY: -5, maxY: 5 },
     canopyBounds: { min: [-1, -5, -1], max: [1, 5, 1] }, hasCanopyVisibility: true, species: 'conifer' });
   const clone = createDitheredMaterial(material, { tinted: true, kind: 'leaf' });
   assert.equal(clone.foliageThicknessNode, material.foliageThicknessNode);
@@ -82,6 +82,19 @@ test('new foliage nodes survive LOD clones and compile on an instanced needle cr
   assert.match(shader.fragmentShader, /exp\(/);
   assert.doesNotMatch(shader.fragmentShader, /viewportDepth|viewportOpaque/);
   assert.match(shader.vertexShader, /normalLocal = normalize/);
+  buildShader(new THREE.InstancedMesh(geo, clone, 1), shaderTestRenderer({ forceWebGL: true }));
+});
+
+test('vertex-painted needle geometry without UVs keeps foliage lighting without a UV direction', () => {
+  const geo = geometry();
+  geo.deleteAttribute('uv');
+  const material = createStylizedLeafMaterial({ config, time: uniform(0), geometry: geo,
+    bounds: { minY: -5, maxY: 5 }, canopyBounds: { min: [-1, -5, -1], max: [1, 5, 1] },
+    species: 'conifer' });
+  const clone = createDitheredMaterial(material, { tinted: true, kind: 'leaf' });
+  assert.equal(clone.foliageNeedleDirectionNode, null);
+  assert.ok(clone.foliageThicknessNode && clone.foliageWetnessNode);
+  buildShader(new THREE.InstancedMesh(geo, clone, 1));
   buildShader(new THREE.InstancedMesh(geo, clone, 1), shaderTestRenderer({ forceWebGL: true }));
 });
 

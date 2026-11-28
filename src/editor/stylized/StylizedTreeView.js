@@ -544,6 +544,7 @@ export class StylizedTreeView {
             ? createStylizedLeafMaterial({
               source,
               leafMap: sourceMap,
+              geometry: part.geometry,
               bounds: crownBox.isEmpty()
                 ? { minY: part.geometry.boundingBox.min.y, maxY: part.geometry.boundingBox.max.y }
                 : { minY: crownBox.min.y, maxY: crownBox.max.y },
@@ -642,6 +643,7 @@ export class StylizedTreeView {
         material: part.kind === 'leaf'
           ? createStylizedLeafMaterial({
             source: null,
+            geometry: part.geometry,
             // Only the card part is cut; the lobes stay solid so the canopy keeps
             // an interior and does not go see-through.
             leafMap: part.card ? foliageCard : null,

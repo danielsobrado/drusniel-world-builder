@@ -63,6 +63,7 @@ function applyCanopyRim(baseColor, config, palette) {
 export function createStylizedLeafMaterial({
   source,
   leafMap,
+  geometry,
   bounds,
   treeTopY = bounds.maxY,
   // Metres from the trunk axis to the crown's outside; with it, the crown's edge
@@ -141,12 +142,14 @@ export function createStylizedLeafMaterial({
   const resolvedProfile = profiles[profileKey] ?? profiles.broadleaf;
   const material = createTreeSurfaceMaterial(preserveSourceColor ? source : null, { foliage: true });
   material.map = map;
+  const uvChannel = map?.channel ?? 0;
   if (authoredColor) material.foliageTransmissionNode = float(0.8);
   const surface = configureTreeFoliageSurface(material, {
     settings: resolveTreeFoliageSettings(config.trees, species),
     visibility: treeGeometryVisibility(hasCanopyVisibility),
     alpha: map ? authoredTexture(map).a : float(1), color: baseColor, bounds: canopyBounds,
     profile: resolvedProfile,
+    needleUvChannel: geometry?.hasAttribute(uvChannel > 0 ? `uv${uvChannel}` : 'uv') ? uvChannel : null,
   });
   material.userData.crownProfileKey = profileKey;
   material.positionNode = finalPosition;

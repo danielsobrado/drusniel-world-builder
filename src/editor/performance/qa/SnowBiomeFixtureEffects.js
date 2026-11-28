@@ -29,7 +29,7 @@ export async function createSnowBiomeFixtureEffects({ renderer, scene, sun, fill
       mesh.geometry.setAttribute('instanceMorphology', new THREE.BufferAttribute(morphology, 3));
       const source = mesh.material;
       mesh.material = source.name === definition.leafMaterial
-        ? createStylizedLeafMaterial({ source, config, bounds: { minY: bounds.min.y, maxY: bounds.max.y },
+        ? createStylizedLeafMaterial({ source, config, geometry: mesh.geometry, bounds: { minY: bounds.min.y, maxY: bounds.max.y },
           time: uniform(0), preserveSourceColor: true, vertexColor: Boolean(mesh.geometry.attributes.color) })
         : createAuthoredTrunkMaterial({ source, sourceMap: source.map });
     });
