@@ -104,6 +104,7 @@ function makeTreeLeafMaterial(
       visibility: attribute('canopyVisibility', 'float'), color: material.colorNode,
       bounds: { min: bounds.min.toArray(), max: bounds.max.toArray() },
       profile,
+      needleUvChannel: geometry.hasAttribute('uv') ? 0 : null,
     });
     material.emissiveNode = treeFoliageEmission(material.colorNode, null, surface.visibility);
   }
