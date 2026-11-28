@@ -66,3 +66,36 @@ not establish a stable performance difference.
 
 The [per-run extracts](runs/current-candidate.json) retain the exact
 invocations, capture gates, and preceding callback counters.
+
+## Reflection profile and cold revisit
+
+The separate default grassland CPU profile reproduced a 331.0 ms gap after
+319.3 ms in reflection capture. The rock draw contributed 277.4 ms. The
+largest sampled span with a reflection-controller stack lasted 319.933 ms.
+Weighted samples attributed 278.313 ms to Three's node graph build or
+cache lookup stack, 6.288 ms to binding updates, and 1.002 ms to pipeline
+functions. These are sampled inclusive costs grouped by stack. The current
+evidence points to CPU node graph work on the first reflection face, with
+the precise cause of the cold cache path still open. The previous broad
+async precompile remains rejected.
+
+Raw CPU profile
+`tmp/lod-phase-0b/current/grassland-default-on-120s-diagnostic-profile.cpuprofile`
+has SHA-256
+`1c01cfe76441d4061012479847020b0f93a4203fd12daab8f01843487f69e4a7`.
+
+The instrumented cold revisit held native focus, passed collision, and
+recorded two origin snaps. At 12.125 s into the cold-region phase, all 49
+first-visit terrain keys were absent. All 49 returned during revisit. The
+same renderer retained accounting for all 84 tracked resources at all three
+checkpoints, and none of the 49 tracked tree manifests dropped from the
+cache. This verifies terrain slot turnover and retention for the tracked
+set. It cannot establish physical GPU eviction. Its maximum gap was
+267.8 ms after a 258.1 ms reflection capture. The previously observed
+630 ms cold terrain draw did not recur in this single diagnostic run.
+
+The submission probe also observed 2,262 direct instanced draws with
+packed fades and 39,036 logical fading instances across render passes.
+It does not measure GPU-visible pixels, indirect submissions, incremental
+draws or triangles attributable to the transition, or pinned GPU bytes.
+Neither diagnostic run enters the pacing matrix.
