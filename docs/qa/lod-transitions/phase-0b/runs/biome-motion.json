@@ -1,0 +1,803 @@
+[
+  {
+    "label": "mountain-default-on-240s-01-visual",
+    "script": "scripts/run-perf-qa.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "-4803",
+      "--z",
+      "14351",
+      "--yaw",
+      "133.98638",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5182",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "240",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "1",
+      "--out",
+      "tmp/lod-phase-0b/current/mountain-default-on-240s-01-visual.json",
+      "--video-dir",
+      "tmp/lod-phase-0b/current/videos/mountain-default-on-240s-01-visual",
+      "--screenshot",
+      "tmp/lod-phase-0b/current/mountain-default-on-240s-01-visual.png"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-28T16:54:22.118Z",
+    "finishedAt": "2026-11-28T16:57:18.124Z",
+    "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "snapshotSha256": "60f4a24faac895918aeee79344d3e768e037cf6bac3614e99a0b91d668bf3328",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/current/mountain-default-on-240s-01-visual.json",
+    "sha256": "a9c2c5dc5b2d869099671bc06e80705c59ea87275f552344534261d86fe324ce",
+    "failures": [],
+    "accepted": false,
+    "nativeValid": true,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": true,
+    "errors": 0,
+    "flags": "http://localhost:5182/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=1&settle=1&settleTimeout=240&x=-4803&z=14351&yaw=133.98638&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": true,
+    "diagnosticOnly": true,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": -4803,
+        "z": 14351
+      },
+      "settlementFixture": null,
+      "yawDegrees": 133.98638,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 66.4,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 1941,
+        "blockedChecks": {
+          "collision": 655,
+          "streaming": 7,
+          "vegetation": 1875
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1840,
+      "retainedFrameCount": 1841,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19994.4,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 92.03,
+      "dt": {
+        "minMs": 0.9,
+        "p50Ms": 10.3,
+        "p95Ms": 17.515,
+        "p99Ms": 29.366,
+        "p999Ms": 52.057,
+        "maxMs": 63.6,
+        "meanMs": 10.867
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 108,
+      "hitchRate": 0.0587,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 203,
+      "avgMs": 4.552350896551724,
+      "p50Ms": 4.490240000000001,
+      "p95Ms": 5.8470400000000025,
+      "p99Ms": 6.2085120000000025,
+      "p999Ms": 6.6693120000000015,
+      "maxMs": 6.6693120000000015
+    },
+    "renderer": {
+      "frameIndex": 1840,
+      "dtMs": 10.700000000011642,
+      "draws": 139,
+      "triangles": 19841109,
+      "bytes": 1300620937
+    },
+    "counters": {
+      "sceneryLodHandoffDeferred": null,
+      "sceneryLodHandoffDrawsReady": null,
+      "sceneryLodHandoffTimeouts": null,
+      "sceneryLodHandoffAbandonedDraws": null,
+      "stylizedInstancesDroppedByCapacity": 6307,
+      "sceneryPublicationCommits": null,
+      "sceneryPublicationQueuedBytes": null,
+      "scenerySliceUploadedBytes": null,
+      "scenerySliceGpuCopyBytes": null,
+      "initialInstanceSlicedBytes": null,
+      "attributeBytesUploaded": 21027756,
+      "stylizedInstanceRowsCompared": 7251,
+      "sceneryDitherQueuedBytes": 118980,
+      "sceneryLodHandoffLeaseMs": null,
+      "sceneryLodHandoffLeases": null,
+      "sceneryDitherGpuCopyBytes": null,
+      "sceneryLodHandoffReadyWaitMs": null,
+      "treeManifestReadyLatencyTotalMs": 32839.09999978542,
+      "treeManifestReadyCount": 21,
+      "auxiliaryPendingDrawsHidden": null,
+      "lodDirectDraws": null,
+      "lodDirectDrawsWithFade": null,
+      "lodDirectInstances": null,
+      "lodDirectFadingInstances": null,
+      "lodDirectZeroFadeInstances": null,
+      "lodDirectTriangles": null,
+      "lodDirectFadingTriangles": null,
+      "lodIndirectDrawsUnmeasured": null
+    },
+    "lod": {
+      "tree": {
+        "transitioning": 13,
+        "overlapping": 6,
+        "pendingData": 7,
+        "maxPendingDataAgeMs": 1799.6999999999825,
+        "observedReversals": 0
+      },
+      "bush": {
+        "transitioning": 16,
+        "overlapping": 6,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      },
+      "rock": {
+        "transitioning": 14,
+        "overlapping": 0,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      }
+    },
+    "samplerMaxMs": 1.300000011920929,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.1,
+      "sampleCount": 1840,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [],
+    "video": {
+      "file": "tmp/lod-phase-0b/current/videos/mountain-default-on-240s-01-visual/page@473e971bb0d764ff431cd4c202c2c896.webm",
+      "bytes": 18499240,
+      "sha256": "7338250e49952d24124bc673455021b32e0278b71ea7b427e5fa445c399ba269",
+      "durationSeconds": 172.96
+    },
+    "player": {
+      "first": {
+        "x": -67.09208223837231,
+        "y": 10.031894247097823,
+        "z": 15.088880491539385,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "last": {
+        "x": -299.832853718829,
+        "y": 4.917670787616227,
+        "z": 239.73713553251037,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "minY": 3.9844071638812837,
+      "maxY": 10.031894247097823,
+      "origin": {
+        "x": -4736,
+        "z": 14336
+      }
+    },
+    "screenshot": "tmp/lod-phase-0b/current/mountain-default-on-240s-01-visual.png"
+  },
+  {
+    "label": "snow-default-on-240s-01-visual",
+    "script": "scripts/run-perf-qa.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "9647",
+      "--z",
+      "1483",
+      "--yaw",
+      "201.53858",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5182",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "240",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "1",
+      "--out",
+      "tmp/lod-phase-0b/current/snow-default-on-240s-01-visual.json",
+      "--video-dir",
+      "tmp/lod-phase-0b/current/videos/snow-default-on-240s-01-visual",
+      "--screenshot",
+      "tmp/lod-phase-0b/current/snow-default-on-240s-01-visual.png"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-28T16:57:18.461Z",
+    "finishedAt": "2026-11-28T17:00:31.606Z",
+    "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "snapshotSha256": "60f4a24faac895918aeee79344d3e768e037cf6bac3614e99a0b91d668bf3328",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/current/snow-default-on-240s-01-visual.json",
+    "sha256": "3cb3c7d91df4139b341034adc3a5aa0ba0fcb67147397e2238e99f6ee3ff1100",
+    "failures": [],
+    "accepted": false,
+    "nativeValid": true,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": true,
+    "errors": 0,
+    "flags": "http://localhost:5182/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=1&settle=1&settleTimeout=240&x=9647&z=1483&yaw=201.53858&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": true,
+    "diagnosticOnly": true,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": 9647,
+        "z": 1483
+      },
+      "settlementFixture": null,
+      "yawDegrees": 201.53858,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 82.1,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 2986,
+        "blockedChecks": {
+          "collision": 970,
+          "streaming": 26,
+          "vegetation": 2926
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1198,
+      "retainedFrameCount": 1199,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19989.1,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 59.93,
+      "dt": {
+        "minMs": 0.2,
+        "p50Ms": 15.4,
+        "p95Ms": 32.3,
+        "p99Ms": 34.812,
+        "p999Ms": 52.298,
+        "maxMs": 54.2,
+        "meanMs": 16.685
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 392,
+      "hitchRate": 0.3272,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 133,
+      "avgMs": 4.8912168421052655,
+      "p50Ms": 4.729856000000002,
+      "p95Ms": 6.459392000000002,
+      "p99Ms": 6.587392000000002,
+      "p999Ms": 6.773760000000003,
+      "maxMs": 6.773760000000003
+    },
+    "renderer": {
+      "frameIndex": 1198,
+      "dtMs": 17.10000000000582,
+      "draws": 192,
+      "triangles": 10385658,
+      "bytes": 1344072984
+    },
+    "counters": {
+      "sceneryLodHandoffDeferred": null,
+      "sceneryLodHandoffDrawsReady": null,
+      "sceneryLodHandoffTimeouts": null,
+      "sceneryLodHandoffAbandonedDraws": null,
+      "stylizedInstancesDroppedByCapacity": null,
+      "sceneryPublicationCommits": null,
+      "sceneryPublicationQueuedBytes": null,
+      "scenerySliceUploadedBytes": null,
+      "scenerySliceGpuCopyBytes": null,
+      "initialInstanceSlicedBytes": null,
+      "attributeBytesUploaded": 160103992,
+      "stylizedInstanceRowsCompared": 15786,
+      "sceneryDitherQueuedBytes": 157788,
+      "sceneryLodHandoffLeaseMs": null,
+      "sceneryLodHandoffLeases": null,
+      "sceneryDitherGpuCopyBytes": null,
+      "sceneryLodHandoffReadyWaitMs": null,
+      "treeManifestReadyLatencyTotalMs": 49642.40000003576,
+      "treeManifestReadyCount": 20,
+      "auxiliaryPendingDrawsHidden": null,
+      "lodDirectDraws": null,
+      "lodDirectDrawsWithFade": null,
+      "lodDirectInstances": null,
+      "lodDirectFadingInstances": null,
+      "lodDirectZeroFadeInstances": null,
+      "lodDirectTriangles": null,
+      "lodDirectFadingTriangles": null,
+      "lodIndirectDrawsUnmeasured": null
+    },
+    "lod": {
+      "tree": {
+        "transitioning": 13,
+        "overlapping": 6,
+        "pendingData": 13,
+        "maxPendingDataAgeMs": 3567.399999999994,
+        "observedReversals": 0
+      },
+      "bush": {
+        "transitioning": 16,
+        "overlapping": 6,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      },
+      "rock": {
+        "transitioning": 14,
+        "overlapping": 0,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      }
+    },
+    "samplerMaxMs": 0.30000001192092896,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.2,
+      "sampleCount": 1198,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [],
+    "video": {
+      "file": "tmp/lod-phase-0b/current/videos/snow-default-on-240s-01-visual/page@f76d4182f5c27f21ed849849f0335f86.webm",
+      "bytes": 23185569,
+      "sha256": "9b8c65cad9ad376f51a9bc2e6bffe67288c414b08f200edecac7428cd69b6f7c",
+      "durationSeconds": 190
+    },
+    "player": {
+      "first": {
+        "x": 47.099322711299465,
+        "y": 2.9942581420832264,
+        "z": 75.25164834714383,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "last": {
+        "x": 158.3739059911495,
+        "y": 3.749636783606193,
+        "z": 367.4756991670704,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "minY": 2.486274172859174,
+      "maxY": 9.778739111431175,
+      "origin": {
+        "x": 9600,
+        "z": 1408
+      }
+    },
+    "screenshot": "tmp/lod-phase-0b/current/snow-default-on-240s-01-visual.png"
+  },
+  {
+    "label": "coast-default-on-240s-01-visual",
+    "script": "scripts/run-perf-qa.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "-15817",
+      "--z",
+      "-3703",
+      "--yaw",
+      "-45",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5182",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "240",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "1",
+      "--out",
+      "tmp/lod-phase-0b/current/coast-default-on-240s-01-visual.json",
+      "--video-dir",
+      "tmp/lod-phase-0b/current/videos/coast-default-on-240s-01-visual",
+      "--screenshot",
+      "tmp/lod-phase-0b/current/coast-default-on-240s-01-visual.png"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-28T17:00:31.936Z",
+    "finishedAt": "2026-11-28T17:03:37.411Z",
+    "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "snapshotSha256": "60f4a24faac895918aeee79344d3e768e037cf6bac3614e99a0b91d668bf3328",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/current/coast-default-on-240s-01-visual.json",
+    "sha256": "2e61dae9562adc1f72c9a4649f4e4c3a03be1e1639dc7b3e5dacb4e9ead494db",
+    "failures": [],
+    "accepted": false,
+    "nativeValid": true,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": true,
+    "errors": 0,
+    "flags": "http://localhost:5182/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=1&settle=1&settleTimeout=240&x=-15817&z=-3703&yaw=-45&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": true,
+    "diagnosticOnly": true,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": -15817,
+        "z": -3703
+      },
+      "settlementFixture": null,
+      "yawDegrees": -45,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 73.8,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 2537,
+        "blockedChecks": {
+          "collision": 971,
+          "streaming": 25,
+          "vegetation": 2477
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1375,
+      "retainedFrameCount": 1376,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19981.1,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 68.82,
+      "dt": {
+        "minMs": 0.3,
+        "p50Ms": 13.1,
+        "p95Ms": 30.23,
+        "p99Ms": 35.426,
+        "p999Ms": 120.477,
+        "maxMs": 201.2,
+        "meanMs": 14.532
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 253,
+      "hitchRate": 0.184,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 149,
+      "avgMs": 4.349848912751679,
+      "p50Ms": 4.230144,
+      "p95Ms": 5.384192,
+      "p99Ms": 7.074816,
+      "p999Ms": 8.475648,
+      "maxMs": 8.475648
+    },
+    "renderer": {
+      "frameIndex": 1375,
+      "dtMs": 37,
+      "draws": 215,
+      "triangles": 17890962,
+      "bytes": 1328051779
+    },
+    "counters": {
+      "sceneryLodHandoffDeferred": null,
+      "sceneryLodHandoffDrawsReady": null,
+      "sceneryLodHandoffTimeouts": null,
+      "sceneryLodHandoffAbandonedDraws": null,
+      "stylizedInstancesDroppedByCapacity": null,
+      "sceneryPublicationCommits": null,
+      "sceneryPublicationQueuedBytes": null,
+      "scenerySliceUploadedBytes": null,
+      "scenerySliceGpuCopyBytes": null,
+      "initialInstanceSlicedBytes": null,
+      "attributeBytesUploaded": 13082140,
+      "stylizedInstanceRowsCompared": 17885,
+      "sceneryDitherQueuedBytes": 237336,
+      "sceneryLodHandoffLeaseMs": null,
+      "sceneryLodHandoffLeases": null,
+      "sceneryDitherGpuCopyBytes": null,
+      "sceneryLodHandoffReadyWaitMs": null,
+      "treeManifestReadyLatencyTotalMs": 25979.500000059605,
+      "treeManifestReadyCount": 14,
+      "auxiliaryPendingDrawsHidden": null,
+      "lodDirectDraws": null,
+      "lodDirectDrawsWithFade": null,
+      "lodDirectInstances": null,
+      "lodDirectFadingInstances": null,
+      "lodDirectZeroFadeInstances": null,
+      "lodDirectTriangles": null,
+      "lodDirectFadingTriangles": null,
+      "lodIndirectDrawsUnmeasured": null
+    },
+    "lod": {
+      "tree": {
+        "transitioning": 13,
+        "overlapping": 6,
+        "pendingData": 7,
+        "maxPendingDataAgeMs": 2603.8000000000175,
+        "observedReversals": 0
+      },
+      "bush": {
+        "transitioning": 16,
+        "overlapping": 6,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      },
+      "rock": {
+        "transitioning": 14,
+        "overlapping": 0,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      }
+    },
+    "samplerMaxMs": 0.30000001192092896,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.1,
+      "sampleCount": 1375,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [
+      {
+        "frame": 129,
+        "gapMs": 135.1,
+        "previous": {
+          "renderSceneCpuMs:world-wind-field": 0.30000001192092896,
+          "renderSceneCpuMs:ShadowMap": 1.4000000357627869,
+          "renderSceneCpuMs:output": 117.49999994039536,
+          "renderSceneCpuMs:canvas": 0.10000002384185791,
+          "renderSlowDraw:terrain-slot": 107.90000003576279,
+          "renderSceneCpuMs:ocean-fft-slope": 0.10000002384185791
+        }
+      },
+      {
+        "frame": 162,
+        "gapMs": 201.2,
+        "previous": {
+          "renderSceneCpuMs:ShadowMap": 1.199999988079071,
+          "renderSceneCpuMs:output": 190,
+          "renderSceneCpuMs:canvas": 0.09999996423721313,
+          "renderSlowDraw:terrain-slot": 183.4000000357628,
+          "renderSceneCpuMs:ocean-fft-slope": 0.19999998807907104
+        }
+      }
+    ],
+    "video": {
+      "file": "tmp/lod-phase-0b/current/videos/coast-default-on-240s-01-visual/page@15158aca8dc5915d0f2309ae6b6aa6a3.webm",
+      "bytes": 19570011,
+      "sha256": "ab90706244e6a609dd997aa003c62b28478e061d99cb0acb599cff9359b95808",
+      "durationSeconds": 182.72
+    },
+    "player": {
+      "first": {
+        "x": -72.84879228591126,
+        "y": 2.1948051260461963,
+        "z": -119.1512077140892,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "last": {
+        "x": 16.642179717488034,
+        "y": -1.2760098136566762,
+        "z": -208.64217971699645,
+        "grounded": false,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "minY": -1.721142925838198,
+      "maxY": 2.1948051260461963,
+      "origin": {
+        "x": -15744,
+        "z": -3584
+      }
+    },
+    "screenshot": "tmp/lod-phase-0b/current/coast-default-on-240s-01-visual.png"
+  }
+]

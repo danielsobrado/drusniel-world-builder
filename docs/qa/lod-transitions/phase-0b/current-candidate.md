@@ -120,3 +120,26 @@ packed fades and 39,036 logical fading instances across render passes.
 It does not measure GPU-visible pixels, indirect submissions, incremental
 draws or triangles attributable to the transition, or pinned GPU bytes.
 Neither diagnostic run enters the pacing matrix.
+
+## Biome motion checks on `c0fdaef3`
+
+All three clips used procedural seed `918273`, automatic biome weather,
+8 s warmup, a separate 240 s settle limit, and 20 s of forward running
+with `W` and `Shift`. Each passed native foreground, preparation, collision,
+asset integrity and browser error checks. Recording was enabled, so these
+reports are excluded from the pacing matrix. The [run index](runs/biome-motion.json)
+contains the exact invocations, video paths and SHA-256 hashes under
+`tmp/lod-phase-0b/current/videos/`.
+
+| Reviewed route | Canonical spawn X, Z | Yaw / pitch | Player Y first to last | Footage |
+| --- | --- | --- | --- | --- |
+| Snow and exposed rocks | −4803, 14351 | 133.98638° / −4.58366° | 10.032 to 4.918 m | Snow accumulation, falling flakes and a snow-covered formation are visible [during the run](captures/snow-tundra-motion.png). This recording was originally labeled `mountain`. Measured elevation establishes a tundra crossing. |
+| Rejected snow pose | 9647, 1483 | 201.53858° / −4.58366° | 2.994 to 3.750 m | [Grassland end pose](captures/snow-candidate-grassland-route-end.png). |
+| Coastal entry | −15817, −3703 | −45° / −4.58366° | 2.195 to −1.276 m | [Shoreline rocks at 2.6 s](captures/coast-entry.png) and [water at the end pose](captures/coast-route-end.png). |
+
+The sampler reported peaks of 13 tree, 14 rock, and 16 bush chunks in
+planned transitions on each clip. Tree and bush overlap peaked at six
+chunks. The rock overlap counter stayed at zero. Coast and snow footage
+show the scenery under motion. The counter identifies planned chunk LOD
+activity but cannot identify the onscreen LOD of a specific rock. Mountain
+ascent and descent are separate captures on the next candidate.

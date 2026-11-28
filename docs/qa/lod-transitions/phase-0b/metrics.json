@@ -425,5 +425,22 @@
     "fade-only transfers",
     "end-to-end GPU-ready latency",
     "automated in-world missing-pixel coverage"
-  ]
+  ],
+  "biomeMotion": {
+    "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "artifact": "runs/biome-motion.json",
+    "pacingAccepted": 0,
+    "nativeVisualRuns": 3,
+    "confirmed": [
+      "snow-tundra",
+      "coastal-entry"
+    ],
+    "rejectedVisualPoses": [
+      "snow-candidate-grassland"
+    ],
+    "pending": [
+      "mountain-ascent",
+      "mountain-descent"
+    ]
+  }
 }
