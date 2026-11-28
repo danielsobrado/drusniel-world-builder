@@ -79,6 +79,27 @@ evidence points to CPU node graph work on the first reflection face, with
 the precise cause of the cold cache path still open. The previous broad
 async precompile remains rejected.
 
+| Separate CPU profile | Maximum frame interval | Sampled node graph work in longest reflection span |
+| --- | ---: | ---: |
+| Default | 331.0 ms | 278.313 ms |
+| Initial instance slicing only | 325.4 ms | 259.170 ms |
+| Initial slicing and sliced publication | 312.1 ms | 256.239 ms |
+| Initial slicing, sliced publication and renderer admission | 343.5 ms | 276.774 ms |
+| Cube reflections off, attribution control | 51.9 ms | No cube capture |
+
+The reflections-off control held native foreground, passed collision and
+reported zero browser errors. It still uploaded 5,680,640 bytes of meadow
+data. No interval exceeded 100 ms. Removing cube capture reduced the
+maximum by 279.1 ms versus the profiled default. This changes rendering and
+is excluded from pacing acceptance. No production flag was promoted.
+
+The sliced-publication profile exercised four adopted initial buffers and
+recorded 5,246,976 bytes of meadow uploads in 21 slices. Neither that
+profile nor the combined profile recorded resident sliced GPU copy bytes
+in the measured interval. The measurements show a persistent cold graph
+cost in all three flag combinations and do not establish an effect from
+resident copies.
+
 Raw CPU profile
 `tmp/lod-phase-0b/current/grassland-default-on-120s-diagnostic-profile.cpuprofile`
 has SHA-256
