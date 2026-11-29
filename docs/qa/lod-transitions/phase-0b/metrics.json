@@ -96,6 +96,7 @@
     "ascentVisual": { "nativePassed": true, "settleSeconds": 73.4, "bushRowPublicationEvents": 1, "changedRows": 2861, "publicationElapsedSeconds": 18.0952, "pacingAccepted": false },
     "descentVisual": { "nativePassed": true, "settleSeconds": 72.9, "bushRowPublicationEvents": 1, "changedRows": 2110, "publicationElapsedSeconds": 14.0314, "pacingAccepted": false },
     "runExtracts": "runs/sweep-candidate.json",
+    "matrixComparison": "runs/sweep-matrix-comparison.json",
     "hardwareStatus": "matrix-running"
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",

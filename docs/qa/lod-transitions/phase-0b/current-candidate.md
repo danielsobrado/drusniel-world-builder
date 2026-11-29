@@ -313,6 +313,14 @@ collision. It settled in 72.9 s and published 2,110 changed bush rows at
 The in-motion recovery is now observed in both directions. The broader
 in-world pixel coverage check remains open. [Descent with manifest sweep](captures/mountain-descent-manifest-sweep-route-end.png).
 
+The first accepted default grassland run on this snapshot used the
+sampler-off arm. Settling completed in 64.3 s. The original Phase 0 median
+p99.9 was 223.206 ms and this run measured 58.904 ms. The maximum was
+341.0 ms versus the original 289.1 ms median, after a 327.6 ms reflection
+capture. The current default still reproduces the blocking stall. The
+comparison is a one-run checkpoint while the alternating matrix runs.
+[Matrix extracts and original medians](runs/sweep-matrix-comparison.json).
+
 ### Native reflection budget experiment
 
 One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,
