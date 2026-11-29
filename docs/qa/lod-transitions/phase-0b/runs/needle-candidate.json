@@ -624,5 +624,888 @@
         "wgslFragmentLength": 35140
       }
     ]
+  },
+  {
+    "label": "grassland-reflection-node-budgeted",
+    "script": "tmp/lod-phase-0b/run-perf-node-budgeted.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "-1869",
+      "--z",
+      "-4003",
+      "--yaw",
+      "142.55359",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5183",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "120",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "1",
+      "--out",
+      "tmp/lod-phase-0b/needle/grassland-reflection-node-budgeted.json"
+    ],
+    "code": 3,
+    "startedAt": "2026-11-29T01:54:07.817Z",
+    "finishedAt": "2026-11-29T01:57:04.459Z",
+    "sourceSha": "bef9e17662b0590d9f6a81a3c3d742910da7d31f",
+    "snapshotSha256": "224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/needle/grassland-reflection-node-budgeted.json",
+    "sha256": "3690d67cfaf174618ccd651a73b7f6059f2a59c089ab394bd57a1b347f3d9042",
+    "failures": [
+      "Perf QA invalid: the headed browser lost foreground focus; inspect capture.focus."
+    ],
+    "accepted": false,
+    "nativeValid": false,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": false,
+    "errors": 0,
+    "flags": "http://localhost:5183/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=1&settle=1&settleTimeout=120&x=-1869&z=-4003&yaw=142.55359&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": false,
+    "diagnosticOnly": true,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": -1869,
+        "z": -4003
+      },
+      "settlementFixture": null,
+      "yawDegrees": 142.55359,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 70.4,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 2877,
+        "blockedChecks": {
+          "collision": 911,
+          "streaming": 62,
+          "vegetation": 2816
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1245,
+      "retainedFrameCount": 1246,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19992.1,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 62.27,
+      "dt": {
+        "minMs": 0.9,
+        "p50Ms": 12.9,
+        "p95Ms": 34.36,
+        "p99Ms": 52.668,
+        "p999Ms": 74.092,
+        "maxMs": 85.4,
+        "meanMs": 16.058
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 266,
+      "hitchRate": 0.2137,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 135,
+      "avgMs": 4.375442014814816,
+      "p50Ms": 4.033536000000002,
+      "p95Ms": 6.260736000000001,
+      "p99Ms": 7.759872,
+      "p999Ms": 8.082432000000004,
+      "maxMs": 8.082432000000004
+    },
+    "drawMedian": 198,
+    "trianglesMedian": 14267514,
+    "renderer": {
+      "frameIndex": 1245,
+      "dtMs": 12.200000000011642,
+      "draws": 181,
+      "triangles": 8162920,
+      "bytes": 1307265554
+    },
+    "counters": {
+      "sceneryLodHandoffDeferred": null,
+      "sceneryLodHandoffDrawsReady": null,
+      "sceneryLodHandoffTimeouts": null,
+      "sceneryLodHandoffAbandonedDraws": null,
+      "stylizedInstancesDroppedByCapacity": null,
+      "sceneryPublicationCommits": null,
+      "sceneryPublicationQueuedBytes": null,
+      "scenerySliceUploadedBytes": null,
+      "scenerySliceGpuCopyBytes": null,
+      "initialInstanceSlicedBytes": null,
+      "attributeBytesUploaded": 377894968,
+      "stylizedInstanceRowsCompared": 9390,
+      "sceneryDitherQueuedBytes": 54984,
+      "sceneryLodHandoffLeaseMs": null,
+      "sceneryLodHandoffLeases": null,
+      "sceneryDitherGpuCopyBytes": null,
+      "sceneryLodHandoffReadyWaitMs": null,
+      "treeManifestReadyLatencyTotalMs": 86541.4999999404,
+      "treeManifestReadyCount": 23,
+      "auxiliaryPendingDrawsHidden": null,
+      "lodDirectDraws": null,
+      "lodDirectDrawsWithFade": null,
+      "lodDirectInstances": null,
+      "lodDirectFadingInstances": null,
+      "lodDirectZeroFadeInstances": null,
+      "lodDirectTriangles": null,
+      "lodDirectFadingTriangles": null,
+      "lodIndirectDrawsUnmeasured": null
+    },
+    "lod": {
+      "tree": {
+        "transitioning": 13,
+        "overlapping": 6,
+        "pendingData": 13,
+        "maxPendingDataAgeMs": 6805.5,
+        "observedReversals": 0
+      },
+      "bush": {
+        "transitioning": 16,
+        "overlapping": 6,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      },
+      "rock": {
+        "transitioning": 14,
+        "overlapping": 0,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      }
+    },
+    "samplerMaxMs": 0.5,
+    "samplerCpuPerFrameMs": 0.017028112105097637,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.1,
+      "sampleCount": 1245,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [],
+    "nodeBuilds": [
+      {
+        "started": 156697.10000002384,
+        "done": 156724.30000001192,
+        "elapsedMs": 27.19999998807907,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-0-0-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 8218059039466966,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 96,
+        "wgslVertexLength": 23716,
+        "wgslFragmentLength": 172777
+      },
+      {
+        "started": 156728.70000004768,
+        "done": 156741.90000003576,
+        "elapsedMs": 13.199999988079071,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-groundDetail-95-0-0",
+        "material": "Scan forest-fern-02",
+        "objectSpecific": true,
+        "cacheKey": 12591138689925108,
+        "attributes": [
+          "position",
+          "normal",
+          "uv",
+          "tangent",
+          "color",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceBiomeLook"
+        ],
+        "instances": 52,
+        "wgslVertexLength": 28132,
+        "wgslFragmentLength": 35150
+      },
+      {
+        "started": 156743.90000003576,
+        "done": 156753.90000003576,
+        "elapsedMs": 10,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-groundDetail-117-0-0",
+        "material": "SteppeFeathergrass",
+        "objectSpecific": true,
+        "cacheKey": 5696722958948734,
+        "attributes": [
+          "position",
+          "normal",
+          "uv",
+          "tangent",
+          "color",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceBiomeLook"
+        ],
+        "instances": 42,
+        "wgslVertexLength": 27579,
+        "wgslFragmentLength": 35140
+      },
+      {
+        "started": 157119.70000004768,
+        "done": 157169.90000003576,
+        "elapsedMs": 50.19999998807907,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-0-1-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 8645157391666105,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 96,
+        "wgslVertexLength": 23715,
+        "wgslFragmentLength": 172777
+      },
+      {
+        "started": 158637.40000003576,
+        "done": 158661.10000002384,
+        "elapsedMs": 23.69999998807907,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-0-2-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 5303836133837535,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 97,
+        "wgslVertexLength": 23715,
+        "wgslFragmentLength": 172791
+      },
+      {
+        "started": 158769.5,
+        "done": 158791.40000003576,
+        "elapsedMs": 21.900000035762787,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-0-3-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 8848754768191025,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 98,
+        "wgslVertexLength": 23712,
+        "wgslFragmentLength": 172775
+      },
+      {
+        "started": 158848.10000002384,
+        "done": 158870.70000004768,
+        "elapsedMs": 22.600000023841858,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-0-4-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 4521934260695022,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 97,
+        "wgslVertexLength": 23714,
+        "wgslFragmentLength": 172790
+      },
+      {
+        "started": 158933.70000004768,
+        "done": 158955.60000002384,
+        "elapsedMs": 21.899999976158142,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-11-0-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 6742255613364642,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 36,
+        "wgslVertexLength": 23714,
+        "wgslFragmentLength": 172776
+      },
+      {
+        "started": 159010.90000003576,
+        "done": 159037.30000001192,
+        "elapsedMs": 26.399999976158142,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-11-1-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 12256124559996766,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 27,
+        "wgslVertexLength": 23712,
+        "wgslFragmentLength": 172776
+      },
+      {
+        "started": 159460.5,
+        "done": 159487.20000004768,
+        "elapsedMs": 26.700000047683716,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-13-0-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 6584708317869312,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 38,
+        "wgslVertexLength": 23710,
+        "wgslFragmentLength": 172788
+      },
+      {
+        "started": 159632.30000001192,
+        "done": 159660.30000001192,
+        "elapsedMs": 28,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-13-1-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 12952909779330748,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 32,
+        "wgslVertexLength": 23713,
+        "wgslFragmentLength": 172775
+      },
+      {
+        "started": 166019.80000001192,
+        "done": 166043.5,
+        "elapsedMs": 23.69999998807907,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-13-2-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 10817186464782026,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 47,
+        "wgslVertexLength": 23715,
+        "wgslFragmentLength": 172777
+      },
+      {
+        "started": 166192.10000002384,
+        "done": 166215.80000001192,
+        "elapsedMs": 23.69999998807907,
+        "face": 0,
+        "measuring": true,
+        "object": "stylized-rock-near-13-3-0",
+        "material": "RocksStylized_M",
+        "objectSpecific": true,
+        "cacheKey": 11494483515620652,
+        "attributes": [
+          "normal",
+          "position",
+          "uv",
+          "snowNormal",
+          "instanceDither",
+          "instancePlantRoot",
+          "instanceSurface",
+          "instanceBiomeLook"
+        ],
+        "instances": 51,
+        "wgslVertexLength": 23714,
+        "wgslFragmentLength": 172790
+      }
+    ],
+    "reflectionBudgeted": {
+      "held": 10,
+      "skipped": 55,
+      "coldTurns": 11,
+      "completedFaces": 12,
+      "measured": [
+        {
+          "at": 156764.80000001192,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 10
+        },
+        {
+          "at": 157177.20000004768,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 9
+        },
+        {
+          "at": 158665.40000003576,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 8
+        },
+        {
+          "at": 158795,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 7
+        },
+        {
+          "at": 158874.10000002384,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 6
+        },
+        {
+          "at": 158959.10000002384,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 5
+        },
+        {
+          "at": 159040.80000001192,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 4
+        },
+        {
+          "at": 159491.70000004768,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 3
+        },
+        {
+          "at": 159664.10000002384,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 2
+        },
+        {
+          "at": 166049.20000004768,
+          "face": 0,
+          "published": false,
+          "held": true,
+          "deferred": 1
+        },
+        {
+          "at": 166219.5,
+          "face": 0,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 166284.60000002384,
+          "face": 1,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 166332.70000004768,
+          "face": 2,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 166384.10000002384,
+          "face": 3,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 166435.90000003576,
+          "face": 4,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 166539.5,
+          "face": 5,
+          "published": true,
+          "held": false
+        },
+        {
+          "at": 171370,
+          "face": 0,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 171416.40000003576,
+          "face": 1,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 171467.5,
+          "face": 2,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 171515.60000002384,
+          "face": 3,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 171560.5,
+          "face": 4,
+          "published": false,
+          "held": false
+        },
+        {
+          "at": 171614.70000004768,
+          "face": 5,
+          "published": true,
+          "held": false
+        }
+      ],
+      "completedCubes": 2
+    }
+  },
+  {
+    "label": "grassland-default-off-120s-1",
+    "script": "scripts/run-perf-qa.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "-1869",
+      "--z",
+      "-4003",
+      "--yaw",
+      "142.55359",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5183",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "120",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "0",
+      "--out",
+      "tmp/lod-phase-0b/needle/grassland-default-off-120s-1.json"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-29T01:57:04.811Z",
+    "finishedAt": "2026-11-29T02:01:05.601Z",
+    "sourceSha": "bef9e17662b0590d9f6a81a3c3d742910da7d31f",
+    "snapshotSha256": "224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc",
+    "otherBrowsersAtEnd": "Name     ProcessId\r\n----     ---------\r\nnode.exe     21120",
+    "reportPath": "tmp/lod-phase-0b/needle/grassland-default-off-120s-1.json",
+    "sha256": "b6d97ab9dbf32db081ea7cf2e832fc5c9170d3f5e0cba4ee9534f71985cca227",
+    "failures": [],
+    "accepted": false,
+    "nativeValid": false,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": true,
+    "errors": 0,
+    "flags": "http://localhost:5183/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=0&settle=1&settleTimeout=120&x=-1869&z=-4003&yaw=142.55359&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": false,
+    "diagnosticOnly": false,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": -1869,
+        "z": -4003
+      },
+      "settlementFixture": null,
+      "yawDegrees": 142.55359,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 119.5,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 3173,
+        "blockedChecks": {
+          "collision": 1001,
+          "streaming": 13,
+          "vegetation": 3112
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1185,
+      "retainedFrameCount": 1186,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19997.3,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 59.26,
+      "dt": {
+        "minMs": 0.2,
+        "p50Ms": 14.8,
+        "p95Ms": 32.2,
+        "p99Ms": 35.116,
+        "p999Ms": 64.977,
+        "maxMs": 332.1,
+        "meanMs": 16.875
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 358,
+      "hitchRate": 0.3021,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 128,
+      "avgMs": 4.491894,
+      "p50Ms": 4.281344000000002,
+      "p95Ms": 5.867520000000001,
+      "p99Ms": 6.569984,
+      "p999Ms": 6.920192,
+      "maxMs": 6.920192
+    },
+    "drawMedian": null,
+    "trianglesMedian": null,
+    "renderer": null,
+    "counters": null,
+    "lod": null,
+    "samplerMaxMs": null,
+    "samplerCpuPerFrameMs": null,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.1,
+      "sampleCount": 1185,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [
+      {
+        "frame": 254,
+        "gapMs": 332.1,
+        "previous": {
+          "renderSceneCpuMs:world-wind-field": 0.10000002384185791,
+          "renderSceneCpuMs:ShadowMap": 1.2000000476837158,
+          "renderSceneCpuMs:output": 6.299999952316284,
+          "renderSceneCpuMs:GTAONode.AO": 0.10000002384185791,
+          "renderSceneCpuMs:UnrealBloomPass.h0": 0.10000002384185791,
+          "renderSceneCpuMs:UnrealBloomPass.v0": 0.10000002384185791,
+          "renderSceneCpuMs:UnrealBloomPass.v2": 0.09999996423721313,
+          "renderSceneCpuMs:offscreen": 0.10000002384185791,
+          "stylizedVariantApplyMs": 0.19999998807907104,
+          "renderSceneCpuMs:ocean-fft-slope": 0.19999998807907104,
+          "renderSlowDraw:RocksStylized_M": 286.60000002384186,
+          "renderSlowDraw:Scan forest-fern": 10.899999976158142,
+          "renderSlowDraw:other": 13.200000047683716,
+          "renderSceneCpuMs:Gods End quarter-resolution shafts": 0.09999996423721313,
+          "renderSceneCpuMs:waterReflectionCube1:face0": 330.5,
+          "waterReflectionCpuMs": 331.60000002384186
+        }
+      }
+    ]
   }
 ]

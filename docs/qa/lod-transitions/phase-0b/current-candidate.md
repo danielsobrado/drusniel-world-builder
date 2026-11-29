@@ -217,3 +217,23 @@ plant root, surface and biome look. The pinned Three renderer cannot add
 the instance matrix to its shared instancing path with that attribute
 count. All eleven builds were object-specific. The trace explains why
 separate rock draws with similar shader text incurred repeated graph builds.
+
+A separate diagnostic trial let one cold rock graph build per cube capture
+turn. It held the first face ten times and deferred 55 draw attempts. Eleven
+object-specific rock builds still ran, taking 296.0 ms in aggregate. The
+maximum observed frame gap was 85.4 ms, with zero gaps above 100 ms. The
+trial lost native foreground focus, so its timing is excluded. The first
+complete cube took 9.7747 s from the first hold, and publication waited for
+all six faces. The hold latency is a remaining concern for moving routes.
+
+Commit `4c25831b` adds the opt-in `?waterColdRockDraws=1` path, including
+held-face and deferred-draw counters. The option defaults to `0`. Candidate
+acceptance still requires valid native A/B captures and consistent reflection
+freshness. The focused reflection tests passed 22/22 and focused lint passed.
+
+The first uninstrumented grassland pacing attempt on `bef9e176` passed the
+browser gates. The harness rejected it because a concurrent full unit test
+process appeared by the post-run check. Recorded for diagnosis, the 332.1 ms
+gap followed 331.6 ms of reflection capture. Its settling gate completed
+in 119.5 s. The [frozen-candidate comparison](runs/needle-matrix-comparison.json)
+excludes this run and both object-level diagnostic attempts.

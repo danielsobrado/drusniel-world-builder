@@ -34,7 +34,23 @@
       "browserErrors": 0,
       "reportExtract": "runs/needle-candidate.json",
       "snowConiferSilhouetteFidelity": "partial"
-    }
+    },
+    "matrixComparison": "runs/needle-matrix-comparison.json"
+  },
+  "reflectionExperiment": {
+    "sourceSha": "4c25831bb6873a6ded607e55988c1626e8d73b2a",
+    "defaultColdRockDrawsPerCapture": 0,
+    "focusedTestsPassed": 22,
+    "focusedLint": "pass",
+    "prototypeTrialLabel": "grassland-reflection-node-budgeted",
+    "trialPacingAccepted": false,
+    "trialRejection": "native foreground focus loss",
+    "trialMaxFrameGapMs": 85.4,
+    "trialRockNodeBuilds": 11,
+    "trialRockNodeBuildTotalMs": 296,
+    "trialFaceHolds": 10,
+    "trialDeferredDrawAttempts": 55,
+    "trialFirstHoldToFirstCompleteCubeMs": 9774.7
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
   "phase0SourceSha": "88257dfdf270e4bff9b58fada35e9552b38e4f82",
@@ -451,6 +467,7 @@
   ],
   "biomeMotion": {
     "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
+    "mountainSourceSha": "bef9e17662b0590d9f6a81a3c3d742910da7d31f",
     "artifact": "runs/biome-motion.json",
     "pacingAccepted": 0,
     "nativeVisualRuns": 4,
