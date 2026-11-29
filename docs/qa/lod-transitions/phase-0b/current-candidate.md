@@ -307,6 +307,12 @@ bushes. The preceding `3e638aec` ascent published no changed bush rows and
 its summit view had no visible bushes. This verifies the recovered
 publication on one visual replay. [Ascent with manifest sweep](captures/mountain-ascent-manifest-sweep-route-end.png).
 
+The descent on the same snapshot also passed native foreground and
+collision. It settled in 72.9 s and published 2,110 changed bush rows at
+14.031 s. The end view shows detailed foliage below the snow slope.
+The in-motion recovery is now observed in both directions. The broader
+in-world pixel coverage check remains open. [Descent with manifest sweep](captures/mountain-descent-manifest-sweep-route-end.png).
+
 ### Native reflection budget experiment
 
 One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,
