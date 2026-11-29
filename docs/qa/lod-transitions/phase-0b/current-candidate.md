@@ -265,3 +265,22 @@ loaded **40/40** tree and **26/26** bush prototypes, and reported zero
 browser errors and zero missing-UV candidates. The full report and gallery
 images are in `tmp/lod-phase-0b/latest/gallery-isolated/`. No competing
 processes were detected by the pre-run or post-run guard.
+
+The updated ascent and descent passed native foreground, collision,
+preparation and asset gates with zero browser errors. The ascent rose from
+18.309 to 81.972 m, and the descent fell from 88.031 to 20.727 m. Both
+completed the motion route and show planned LOD activity. The reports and
+video hashes are indexed with each tested SHA. [Biome run index](runs/biome-motion.json).
+
+The older ascent published 1,725 bush rows at 3.93 s and 3,477 at
+19.69 s. The `3e638aec` ascent started four rebuilds but published **zero
+bush row changes** during the recorded motion. The descent also published
+zero bush row changes. The newer summit frame shows the older large proxy
+bushes gone, with no visible bushes in that part of the view. Total
+scene-wide near-bush counts were 939 and 1,418, respectively. Those counts
+cannot establish timely publication or pixel coverage at the summit.
+Vegetation coverage remains unaccepted on this route.
+
+- [Original ascent end](captures/mountain-ascent-route-end.png).
+- [Updated ascent end](captures/mountain-ascent-bush-fix-route-end.png).
+- [Updated descent end](captures/mountain-descent-bush-fix-route-end.png).
