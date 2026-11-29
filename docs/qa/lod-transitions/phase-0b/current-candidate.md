@@ -259,3 +259,9 @@ Full unit tests passed **5,713/5,713**. The focused follow-up passed
 including all 40 impostors and their source integrity. Raw output is under
 `tmp/lod-phase-0b/latest/`. The native batch is pinned to snapshot SHA-256
 `445cb8f68a77bf9966f628982c5b7658b6911ecb93c05f08ed16a4584008a0a9`.
+
+The isolated gallery passed **335/335** checks, framed **132/132** tiles,
+loaded **40/40** tree and **26/26** bush prototypes, and reported zero
+browser errors and zero missing-UV candidates. The full report and gallery
+images are in `tmp/lod-phase-0b/latest/gallery-isolated/`. No competing
+processes were detected by the pre-run or post-run guard.

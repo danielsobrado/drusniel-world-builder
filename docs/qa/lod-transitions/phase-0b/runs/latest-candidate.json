@@ -1,0 +1,53 @@
+[
+  {
+    "label": "gallery-isolated",
+    "script": "scripts/run-vegetation-lod-qa.mjs",
+    "args": [
+      "--headed",
+      "--url",
+      "http://localhost:5184",
+      "--out",
+      "tmp/lod-phase-0b/latest/gallery-isolated"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-29T02:12:03.105Z",
+    "finishedAt": "2026-11-29T02:13:56.350Z",
+    "sourceSha": "3e638aec3334ea8d13574a06668db72aa45b6647",
+    "snapshotSha256": "445cb8f68a77bf9966f628982c5b7658b6911ecb93c05f08ed16a4584008a0a9",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/latest/gallery-isolated/report.json",
+    "sha256": "a699a6b576bee3c5a8959795cacff47b51c323553eeb0e7ea818ffadebd7a225",
+    "failures": [],
+    "passed": true,
+    "checks": 335,
+    "warnings": [
+      "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+      "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+      "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+      "THREE.TSL: Declaration name 'sandGlintFootprint' of 'float' is a reserved keyword or already in use. Renamed to 'sandGlintFootprint_1'. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+      "Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual.",
+      "Compilation log for [ShaderModule \"fragment_ShadowMaterial\"]:\n\n3 warning(s) generated while compiling the shader:\n:180:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:237:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:299:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment_ShadowMaterial\"]:\n\n1 warning(s) generated while compiling the shader:\n:168:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n3 warning(s) generated while compiling the shader:\n:362:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:423:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:489:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Calling [RenderPassEncoder (unlabeled)].Draw with a vertex count of 0 is unusual.",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n1 warning(s) generated while compiling the shader:\n:334:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n1 warning(s) generated while compiling the shader:\n:265:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n3 warning(s) generated while compiling the shader:\n:293:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:354:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:420:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Reached the WGSL compilation log warning limit. To see all the compilation logs, query them directly on the ShaderModule objects."
+    ],
+    "errors": [],
+    "prototypeCounts": {
+      "id": "configured-runtime-prototype-counts",
+      "passed": true,
+      "trees": 40,
+      "bushes": 26,
+      "missingTrees": [],
+      "missingBushes": []
+    },
+    "uvAttributeQueries": {
+      "supported": true,
+      "dropped": 0,
+      "candidates": []
+    }
+  }
+]
