@@ -143,3 +143,35 @@ chunks. The rock overlap counter stayed at zero. Coast and snow footage
 show the scenery under motion. The counter identifies planned chunk LOD
 activity but cannot identify the onscreen LOD of a specific rock. Mountain
 ascent and descent are separate captures on the next candidate.
+
+## Needle UV correction and rebake
+
+The isolated gallery on `c0fdaef3` passed 335 checks and reported one Three
+UV warning. Its attribute probe identified two near snow-conifer needle
+meshes (`stylized-pine-near-31-1` and `stylized-pine-near-32-1`) with
+vertex colors and no UV attribute. The derivative-based needle direction
+now requires the geometry to supply the requested UV channel. Vertex-painted
+needles retain foliage and wetness lighting. UV-mapped proxy crowns retain
+their needle direction. Coverage includes instanced WebGPU and WebGL shader
+builds for the UV-free geometry. Source commits `875967e9` and `ec0ba991`
+precede the regenerated asset commit `bef9e176`.
+
+`npm run bake:impostors -- --timeout 900` regenerated 40 atlases through
+the repository's bake, mipmap, KTX2 and required-validation pipeline.
+All 40 KTX2 files are byte-identical to the previous bake (1,956,437 bytes).
+The regenerated manifest has SHA-256
+`7b02b662f77655264908d9576b7351a5cf596b2a571ccb6b679a1da58e6e14a9`
+and runtime signature `tree-impostor-v10-37c40d28`. Production asset
+validation checked source integrity. Raw log `tmp/lod-phase-0b/bake-875967e9.log`.
+
+| Check on `bef9e176` | Result |
+| --- | --- |
+| Phase 0B, follow-up and needle targeted unit tests | 109/109 |
+| Full unit suite | 5,711/5,711 |
+| Lint | Passed |
+| Production build | Passed |
+| Production asset validation | Passed |
+
+The fresh hardware batch uses frozen commit
+`bef9e17662b0590d9f6a81a3c3d742910da7d31f` with snapshot SHA-256
+`224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc`.
