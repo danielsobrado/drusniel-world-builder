@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "generatedAt": "2026-11-28T16:18:40.541Z",
+  "generatedAt": "2026-11-28T17:06:21.869Z",
   "sourceSignature": "tree-impostor-v10-37c40d28",
   "sourceInputs": {
     "version": 1,
@@ -47,9 +47,9 @@
       "src/editor/stylized/AuthoredFoliageMaterial.js": "c64b0838a2ad967511e3f02d0dc9c691238f26965b9bf682794e2e8239694065",
       "src/editor/stylized/AuthoredTextureNode.js": "6235f2a2b4b745a0dcc3330777e23922e68ab22799d467c163e2e8b42a8c44e7",
       "src/editor/stylized/StylizedPrototypeBake.js": "dd8d56e90551a7cd23d5677ce4e8d471ec67881e25e09b61d394659a51877c76",
-      "src/editor/stylized/StylizedTreeMaterials.js": "eef2bf24db428bd26886837f0f8bb669f507d3f588dc9199d6245061e76df781",
+      "src/editor/stylized/StylizedTreeMaterials.js": "d68d29ba0dd027b058c1c2fc968d14750a3e8b42f3de8cfc439573f473cb731f",
       "src/editor/stylized/StylizedTreePrototypes.js": "f6d419b7ec207c1fda3d9060d8f6d69657b4953125f0b752afcb26ff978d9863",
-      "src/editor/stylized/StylizedTreeView.js": "048e6c8302d01521067d967ec1a2c603c5f9bcee59899029e1093c6b37717971",
+      "src/editor/stylized/StylizedTreeView.js": "69f8f72719250ff0773d223645471796f04b417e4562b99b99f01fb1a93bbb37",
       "src/editor/stylized/barkWeathering.js": "1bfeb4bc6b970f2da99bb7df4f398503665a4bef563c8f28eb377b2237429a0f",
       "src/editor/stylized/forest/BarkParallax.js": "31e07f0250f94b9dccdacb3683d52e9a76412a619905d19be81161fdcdd08001",
       "src/editor/stylized/forest/CanopyVisibility.js": "27b045a7fff8c2d9cf1b98f3b669bd4b383ea4285fae89a2f7f3b22e3dcd1afd",
@@ -58,7 +58,7 @@
       "src/editor/stylized/forest/ProceduralBarkTextures.js": "3d0fb31d0ccdde02e2fb1466104ccb42e27f49f2d30e94323b42ab02a02d3392",
       "src/editor/stylized/forest/ScannedBarkLibrary.js": "a512c4d8a00ca732a0293896d6803f67d361ec217dd512b784d3f44533649866",
       "src/editor/stylized/forest/TreeBarkMaterial.js": "2bfb681af24ea4eff816defafc70b9212434caca45f7f00f85fb3f677908b9a8",
-      "src/editor/stylized/forest/TreeFoliageSurface.js": "7e0d1683060529bb06710897f48e375097b9d9f0c3a424736ee4eb4b47348bc8",
+      "src/editor/stylized/forest/TreeFoliageSurface.js": "1eb92461ee29f514e4b2898314e918cb24236201f0d47f1726d44f21ac54ddab",
       "src/editor/stylized/forest/TreeSurfaceMaterial.js": "f6acc5f70b98a26640e5e38d5f042faf8f226a3204b5cfc4010f5187ec93da6e",
       "src/editor/stylized/forest/TreeWetSurface.js": "376d4be67dd0d587fe54c653741deceefbb361cbc36d039b11937dc6f4bcc002",
       "src/editor/stylized/forest/barkGrade.js": "1d2f97203e2c7541cadc8d686500a0deb755fa70dc142ebf01da4bcddea35e12",
