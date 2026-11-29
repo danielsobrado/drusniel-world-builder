@@ -65,7 +65,11 @@ test('a bush rebuild that outlasts the cross-fade publishes the newest LOD plan'
 
   const { view } = makeView();
   let incomingReady = false;
-  view.terrainView.preparedPlacement.ensureChunk = (chunkX) => incomingReady || chunkX !== 2;
+  const requested = new Set();
+  view.terrainView.preparedPlacement.ensureChunk = (chunkX, chunkZ) => {
+    requested.add(`${chunkX}:${chunkZ}`);
+    return incomingReady || chunkX !== 2;
+  };
   Object.assign(view.terrainView, { focusChunk: focus, floatingOrigin: { getState: () => ({ x: 0, z: 0 }) } });
   Object.assign(view, {
     root: {}, meshes: [], proxyMeshes: [], placements: [],
@@ -79,6 +83,7 @@ test('a bush rebuild that outlasts the cross-fade publishes the newest LOD plan'
   view.pendingRebuild = request('crossing', captured);
   assert.equal(view.applyPendingRebuild(), false);
   assert.equal(view.instanceRows.chunks.size, 0);
+  assert.ok(requested.has('2:1'), 'a pending chunk must not prevent later requests in the same plan');
 
   view.pendingRebuild = request('settled', settled);
   incomingReady = true;

@@ -576,17 +576,25 @@ export class StylizedBushView {
     };
   }
 
-  *awaitManifest(chunkX, chunkZ, rockSource) {
-    while (true) {
-      const blockers = this.blockersFor(chunkX, chunkZ, rockSource);
-      const manifest = blockers
-        ? this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield)
-        : null;
-      if (manifest !== null) return manifest;
+  tryManifest(chunkX, chunkZ, rockSource) {
+    const blockers = this.blockersFor(chunkX, chunkZ, rockSource);
+    const manifest = blockers
+      ? this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield)
+      : null;
+    if (manifest === null) {
       const reason = blockers ? 'prepared-field' : 'rock-manifest';
       this.blockedDependency = { reason, dependencyType: reason, chunkKeys: [`${chunkX}:${chunkZ}`] };
-      yield ITERATOR_PENDING;
     }
+    return manifest;
+  }
+
+  *awaitManifest(chunkX, chunkZ, rockSource) {
+    let manifest = this.tryManifest(chunkX, chunkZ, rockSource);
+    while (manifest === null) {
+      yield ITERATOR_PENDING;
+      manifest = this.tryManifest(chunkX, chunkZ, rockSource);
+    }
+    return manifest;
   }
 
   *iterateRebuild(focus, placementRadius, plan, rockSource) {
@@ -594,12 +602,20 @@ export class StylizedBushView {
     PerfCounters.inc('bushRebuilds');
     const job = this.instanceRows.begin();
     const manifests = new Map();
-    // Manifests can take seconds, so finish them before choosing fades. This includes
-    // chunks entering at fade 0, which the newest plan draws.
-    for (const { chunkX, chunkZ, representations } of plan.entries) {
-      if (!representations.some(({ band }) => band !== 'culled')) continue;
-      manifests.set(`${chunkX}:${chunkZ}`, yield* this.awaitManifest(chunkX, chunkZ, rockSource));
-      yield;
+    // Request the whole plan, including arrivals at fade 0. A blocked chunk
+    // can wait on a worker while its siblings are requested and advanced.
+    let pending = plan.entries.filter(entry => entry.representations.some(({ band }) => band !== 'culled'));
+    while (pending.length) {
+      const waiting = [];
+      for (const entry of pending) {
+        const { chunkX, chunkZ } = entry;
+        const manifest = this.tryManifest(chunkX, chunkZ, rockSource);
+        if (manifest === null) waiting.push(entry);
+        else manifests.set(`${chunkX}:${chunkZ}`, manifest);
+        yield;
+      }
+      pending = waiting;
+      if (pending.length) yield ITERATOR_PENDING;
     }
 
     // The request keeps refreshing while this rebuild waits; its starting plan may hold
