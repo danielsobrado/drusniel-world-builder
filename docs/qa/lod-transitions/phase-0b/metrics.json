@@ -92,6 +92,8 @@
     "focusedPassed": 13,
     "focusedLint": "pass",
     "checks": { "focusedPassed": 25, "unitPassed": 5713, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
+    "gallery": { "checksPassed": 335, "treesLoaded": 40, "bushesLoaded": 26, "framedTiles": 132, "browserErrors": 0, "missingUvCandidates": 0 },
+    "ascentVisual": { "nativePassed": true, "settleSeconds": 73.4, "bushRowPublicationEvents": 1, "changedRows": 2861, "publicationElapsedSeconds": 18.0952, "pacingAccepted": false },
     "hardwareStatus": "pending"
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",

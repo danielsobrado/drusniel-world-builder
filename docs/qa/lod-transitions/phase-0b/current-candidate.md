@@ -299,6 +299,14 @@ It passed 5,713/5,713 unit tests, 25/25 focused tests, lint, production
 build and production asset validation. Static logs and raw hardware reports
 for this snapshot are under `tmp/lod-phase-0b/sweep/`.
 
+The frozen candidate gallery passed **335/335** checks, with all 40 trees,
+26 bushes, and 132 framed tiles, zero browser errors and zero missing-UV
+candidates. The isolated ascent settled in 73.4 s and published 2,861
+changed bush rows at 18.095 s. The summit end pose shows detailed nearby
+bushes. The preceding `3e638aec` ascent published no changed bush rows and
+its summit view had no visible bushes. This verifies the recovered
+publication on one visual replay. [Ascent with manifest sweep](captures/mountain-ascent-manifest-sweep-route-end.png).
+
 ### Native reflection budget experiment
 
 One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,

@@ -2065,5 +2065,287 @@
       }
     },
     "screenshot": "tmp/lod-phase-0b/latest/mountain-descent-default-on-240s-01-visual.png"
+  },
+  {
+    "label": "mountain-ascent-default-on-240s-01-visual",
+    "script": "scripts/run-perf-qa.mjs",
+    "args": [
+      "--qa",
+      "chunk-cross",
+      "--x",
+      "-7778",
+      "--z",
+      "-5408",
+      "--yaw",
+      "120",
+      "--pitch",
+      "-4.58366",
+      "--url",
+      "http://localhost:5185",
+      "--warmup",
+      "8",
+      "--duration",
+      "20",
+      "--settle",
+      "--settleTimeout",
+      "240",
+      "--gpuTimings",
+      "1",
+      "--hitchMs",
+      "16.667",
+      "--headed",
+      "--lodBaseline",
+      "1",
+      "--out",
+      "tmp/lod-phase-0b/sweep/mountain-ascent-default-on-240s-01-visual.json",
+      "--video-dir",
+      "tmp/lod-phase-0b/sweep/videos/mountain-ascent-default-on-240s-01-visual",
+      "--screenshot",
+      "tmp/lod-phase-0b/sweep/mountain-ascent-default-on-240s-01-visual.png"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-29T02:33:06.957Z",
+    "finishedAt": "2026-11-29T02:36:13.347Z",
+    "sourceSha": "d7650d598ef13ae34fed70f11bb6ac0e78dca0d6",
+    "snapshotSha256": "bac791bf8609d7fb95cd30ace08e1c009d29f65c2df6ea6bc0f26bd7cc22fc53",
+    "otherBrowsersAtEnd": null,
+    "reportPath": "tmp/lod-phase-0b/sweep/mountain-ascent-default-on-240s-01-visual.json",
+    "sha256": "1092aa17b74bff35a278a9941afa7426dbcd0a39ef06c97956fc8e3c039c276a",
+    "failures": [],
+    "accepted": false,
+    "nativeValid": true,
+    "preparationReady": true,
+    "adapter": {
+      "ok": true,
+      "vendor": "nvidia",
+      "architecture": "lovelace",
+      "description": "",
+      "fallback": false
+    },
+    "environment": {
+      "os": {
+        "type": "Windows_NT",
+        "release": "10.0.26300",
+        "version": "Windows 11 Pro",
+        "arch": "x64"
+      },
+      "browser": "151.0.7922.34",
+      "gpu": {
+        "vendorId": 4318,
+        "deviceId": 9988,
+        "subSysId": 4069922153,
+        "name": "NVIDIA GeForce RTX 4080",
+        "driver": "32.0.16.1714",
+        "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 (0x00002704) Direct3D11 vs_5_0 ps_5_0, D3D11-32.0.16.1714)"
+      }
+    },
+    "focus": true,
+    "errors": 0,
+    "flags": "http://localhost:5185/?qa=chunk-cross&duration=20&warmup=8&speed=run&hitchMs=16.667&download=0&autostart=1&gpuTimings=1&lodBaseline=1&settle=1&settleTimeout=240&x=-7778&z=-5408&yaw=120&pitch=-4.58366",
+    "seed": 918273,
+    "visualOnly": true,
+    "diagnosticOnly": true,
+    "scenario": {
+      "id": "chunk-cross",
+      "label": "Cross chunk boundaries",
+      "spawn": {
+        "x": -7778,
+        "z": -5408
+      },
+      "settlementFixture": null,
+      "yawDegrees": 120,
+      "pitchDegrees": -4.58366,
+      "warmupSeconds": 8,
+      "settle": {
+        "settled": true,
+        "waitedSeconds": 73.4,
+        "blockers": [],
+        "lastBlockers": [
+          "vegetation"
+        ],
+        "readyStreak": 60,
+        "requiredFrames": 60,
+        "maxReadyStreak": 60,
+        "checks": 2705,
+        "blockedChecks": {
+          "collision": 1082,
+          "streaming": 17,
+          "vegetation": 2645
+        }
+      },
+      "durationSeconds": 20,
+      "warmupFrames": null,
+      "measureFrames": null,
+      "speed": "run",
+      "explorationBoost": false,
+      "contactOcclusion": null,
+      "wsc": true,
+      "keys": [
+        "KeyW",
+        "ShiftLeft"
+      ],
+      "hitchMs": 16.667,
+      "buildingCount": null,
+      "densityProfile": "standard",
+      "captureId": null
+    },
+    "summary": {
+      "frameCount": 1378,
+      "retainedFrameCount": 1379,
+      "droppedFrameCount": 0,
+      "frameBufferComplete": true,
+      "durationMs": 19991.6,
+      "durationBasis": "sum-of-retained-positive-frame-deltas",
+      "avgFps": 68.93,
+      "dt": {
+        "minMs": 0.4,
+        "p50Ms": 13.1,
+        "p95Ms": 27.645,
+        "p99Ms": 33.6,
+        "p999Ms": 36.698,
+        "maxMs": 41.6,
+        "meanMs": 14.508
+      },
+      "hitchMs": 16.667,
+      "hitchCount": 217,
+      "hitchRate": 0.1575,
+      "originSnapCount": 0
+    },
+    "gpu": {
+      "samples": 153,
+      "avgMs": 5.410541594771243,
+      "p50Ms": 5.468160000000001,
+      "p95Ms": 6.945792000000001,
+      "p99Ms": 7.864320000000001,
+      "p999Ms": 7.9339520000000014,
+      "maxMs": 7.9339520000000014
+    },
+    "drawMedian": 205,
+    "trianglesMedian": 22767516.5,
+    "renderer": {
+      "frameIndex": 1378,
+      "dtMs": 24.5,
+      "draws": 145,
+      "triangles": 2675950,
+      "bytes": 1319251665
+    },
+    "counters": {
+      "sceneryLodHandoffDeferred": null,
+      "sceneryLodHandoffDrawsReady": null,
+      "sceneryLodHandoffTimeouts": null,
+      "sceneryLodHandoffAbandonedDraws": null,
+      "stylizedInstancesDroppedByCapacity": 26,
+      "sceneryPublicationCommits": null,
+      "sceneryPublicationQueuedBytes": null,
+      "scenerySliceUploadedBytes": null,
+      "scenerySliceGpuCopyBytes": null,
+      "initialInstanceSlicedBytes": null,
+      "attributeBytesUploaded": 94125932,
+      "stylizedInstanceRowsCompared": 10282,
+      "sceneryDitherQueuedBytes": 88704,
+      "sceneryLodHandoffLeaseMs": null,
+      "sceneryLodHandoffLeases": null,
+      "sceneryDitherGpuCopyBytes": null,
+      "sceneryLodHandoffReadyWaitMs": null,
+      "treeManifestReadyLatencyTotalMs": 62604.69999998808,
+      "treeManifestReadyCount": 20,
+      "auxiliaryPendingDrawsHidden": null,
+      "lodDirectDraws": null,
+      "lodDirectDrawsWithFade": null,
+      "lodDirectInstances": null,
+      "lodDirectFadingInstances": null,
+      "lodDirectZeroFadeInstances": null,
+      "lodDirectTriangles": null,
+      "lodDirectFadingTriangles": null,
+      "lodIndirectDrawsUnmeasured": null
+    },
+    "lod": {
+      "tree": {
+        "transitioning": 13,
+        "overlapping": 6,
+        "pendingData": 13,
+        "maxPendingDataAgeMs": 4313.8000000000175,
+        "observedReversals": 0
+      },
+      "bush": {
+        "transitioning": 16,
+        "overlapping": 6,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      },
+      "rock": {
+        "transitioning": 14,
+        "overlapping": 0,
+        "pendingData": 0,
+        "maxPendingDataAgeMs": null,
+        "observedReversals": 0
+      }
+    },
+    "samplerMaxMs": 0.5,
+    "samplerCpuPerFrameMs": 0.014368650312866632,
+    "collision": {
+      "provisionalP95TargetMs": 0.83,
+      "measuredP95Ms": 0.1,
+      "sampleCount": 1378,
+      "samplePassed": true,
+      "timingPassed": true,
+      "readinessPassed": true,
+      "passed": true
+    },
+    "stalls": [],
+    "video": {
+      "file": "tmp/lod-phase-0b/sweep/videos/mountain-ascent-default-on-240s-01-visual/page@64ee7f1fc8b94a721353f728c4865cd7.webm",
+      "bytes": 19330667,
+      "sha256": "840a5e30ae3134bfdddd654e62f43ea4bbf221ca6fb1dc9aab6afc8649b6ca9a",
+      "durationSeconds": 183.76
+    },
+    "player": {
+      "first": {
+        "x": -98.11925169810092,
+        "y": 18.307863877377873,
+        "z": -31.931150000000343,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "last": {
+        "x": -378.5936337873245,
+        "y": 81.9839519918698,
+        "z": 130.00080999997044,
+        "grounded": true,
+        "running": true,
+        "collisionReady": true,
+        "collisionFailure": null
+      },
+      "minY": 16.72740320704581,
+      "maxY": 88.07121969121334,
+      "origin": {
+        "x": -7680,
+        "z": -5376
+      }
+    },
+    "bushPublications": [
+      {
+        "frame": 1228,
+        "sinceFirstFrameMs": 18095.20000000001,
+        "changedRows": 2861
+      }
+    ],
+    "bushCountsAtStop": {
+      "near": 762,
+      "proxy": 2510,
+      "placements": 3272,
+      "queue": {
+        "depth": 1,
+        "oldestAgeMs": 45.89999997615814,
+        "completed": 3,
+        "advanced": 1598,
+        "blocked": 127,
+        "cancelled": 22
+      }
+    },
+    "screenshot": "tmp/lod-phase-0b/sweep/mountain-ascent-default-on-240s-01-visual.png"
   }
 ]
