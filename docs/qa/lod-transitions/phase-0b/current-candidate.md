@@ -284,3 +284,20 @@ Vegetation coverage remains unaccepted on this route.
 - [Original ascent end](captures/mountain-ascent-route-end.png).
 - [Updated ascent end](captures/mountain-ascent-bush-fix-route-end.png).
 - [Updated descent end](captures/mountain-descent-bush-fix-route-end.png).
+
+Commit `42847682` advances all requested bush manifests before waiting on
+an unresolved dependency. The staged publication still takes its fades
+from the newest plan and commits once its required data are ready. The
+regression test checks that a pending entering chunk cannot prevent a
+later chunk from being requested. Focused tests passed 13/13 and focused
+lint passed. The motion rerun and full matrix are queued on this revision.
+
+### Native reflection budget experiment
+
+One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,
+settle, asset, collision and complete-frame checks. Settling took 71.5 s.
+The maximum frame interval was 80.4 ms and p99.9 was 52.053 ms, with zero
+intervals over 100 ms. There were ten incomplete face holds and 55 deferred
+draw attempts. Face five advanced 3.0503 s after the first face-zero hold.
+This is one valid experiment sample. Default behavior and the required
+three-run pacing comparison still need separate acceptance.

@@ -50,7 +50,19 @@
     "trialRockNodeBuildTotalMs": 296,
     "trialFaceHolds": 10,
     "trialDeferredDrawAttempts": 55,
-    "trialFirstHoldToFirstCompleteCubeMs": 9774.7
+    "trialFirstHoldToFirstCompleteCubeMs": 9774.7,
+    "nativeOneDrawBudget": {
+      "sourceSha": "3e638aec3334ea8d13574a06668db72aa45b6647",
+      "validRuns": 1,
+      "settleSeconds": 71.5,
+      "maxFrameGapMs": 80.4,
+      "p999Ms": 52.053,
+      "over100Ms": 0,
+      "faceHolds": 10,
+      "deferredDrawAttempts": 55,
+      "firstHoldToFirstCompleteCubeMs": 3050.3,
+      "productionAcceptance": false
+    }
   },
   "bushPublicationCandidate": {
     "sourceSha": "3e638aec3334ea8d13574a06668db72aa45b6647",
@@ -59,6 +71,12 @@
     "gallery": { "checksPassed": 335, "treesLoaded": 40, "bushesLoaded": 26, "framedTiles": 132, "browserErrors": 0, "missingUvCandidates": 0 },
     "mountainMotion": { "nativePassed": 2, "ascentBushRowPublicationEvents": 0, "descentBushRowPublicationEvents": 0, "visualCoverageAccepted": false },
     "runExtracts": "runs/latest-candidate.json",
+    "hardwareStatus": "pending"
+  },
+  "bushManifestSweepCandidate": {
+    "sourceSha": "428476821346feb0efcb488df0a3c315c962bb28",
+    "focusedPassed": 13,
+    "focusedLint": "pass",
     "hardwareStatus": "pending"
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
