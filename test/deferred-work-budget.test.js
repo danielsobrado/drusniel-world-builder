@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { DeferredWorkBudget } from '../src/editor/performance/DeferredWorkBudget.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
+import { StylizedBuildQueue } from '../src/editor/stylized/StylizedBuildQueue.js';
 
 test('end-frame telemetry does not open a deferred-work deadline', () => {
   const budget = new DeferredWorkBudget({
@@ -71,4 +72,36 @@ test('publication accounting shares one allowance without double-counting water'
   assert.equal(budget.remainingUploadBytes(), 45);
   budget.beginFrame();
   assert.equal(budget.remainingUploadBytes(), 100);
+});
+
+test('a settling warmup lifts the frame and queue caps and gives back the gameplay budget', () => {
+  let now = 0;
+  const budget = new DeferredWorkBudget({ enabled: true, targetFps: 144, reserveMs: 0.5,
+    minimumMs: 0.25, maximumMs: 3 });
+  budget.slack.now = () => now;
+  const queue = new StylizedBuildQueue({ buildsPerFrame: 1, budgetMs: 3, now: () => now });
+  budget.bindQueue(queue, budget.shouldYield);
+  const flush = () => {
+    queue.clear();
+    for (let key = 0; key < 20; key++) queue.enqueue({ key });
+    budget.beginFrame();
+    return queue.flush(() => { now += 2; return true; }).built;
+  };
+  // A frame whose fixed cost already misses 144 Hz leaves draw preparation no strict slack.
+  budget.beginFrame(); now += 11; budget.endFrame();
+
+  budget.beginFrame();
+  assert.equal(budget.slack.strictAvailable(), 0);
+  assert.equal(flush(), 1);
+
+  budget.setWarmup(true);
+  budget.beginFrame();
+  assert.ok(budget.slack.strictAvailable() > 25);
+  assert.equal(flush(), 13, '25 ms of 2 ms jobs, past the queue\'s one-build and 3 ms caps');
+
+  budget.beginFrame();
+  budget.setWarmup(false);
+  assert.ok(budget.available(Infinity) <= 3, 'ending the warmup mid-frame already restores the cap');
+  assert.equal(budget.slack.targetMs, 1000 / 144);
+  assert.equal(flush(), 1);
 });

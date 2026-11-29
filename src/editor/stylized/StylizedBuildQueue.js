@@ -89,6 +89,7 @@ export class StylizedBuildQueue {
     let built = 0;
     let turns = 0;
     const deferred = [];
+    const maxTurns = this.unlimitedBuilds?.() ? Infinity : this.buildsPerFrame;
     const shouldYield = () => (
       this.now() - startedAt >= budgetMs
       || Boolean(this.shouldYield?.())
@@ -97,7 +98,7 @@ export class StylizedBuildQueue {
     let attempts = 0;
     while (
       this.queue.length > 0
-      && turns < this.buildsPerFrame
+      && turns < maxTurns
       && attempts < 64
       && !shouldYield()
     ) {

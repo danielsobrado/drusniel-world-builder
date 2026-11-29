@@ -1,4 +1,4 @@
-export const SCENERY_WORK_ORDER = Object.freeze(['fields', 'meadow', 'rockManifest', 'treeManifest', 'rock', 'tree', 'bush', 'detail', 'flower', 'settlement', 'town', 'objects']);
+export const SCENERY_WORK_ORDER = Object.freeze(['fields', 'meadow', 'rockManifest', 'treeManifest', 'rock', 'tree', 'bush', 'detail', 'flower', 'settlement', 'town', 'objects', 'farTerrain']);
 /** Rotate the first preparation turn without granting another frame allowance. */
 export class SceneryWorkScheduler {
   constructor() { this.cursor = 0; this.first = 0; }
@@ -34,6 +34,10 @@ export function createSceneryConsumers(surface) {
     run: () => surface[`${layer}View`].manifestStore.flush({ consumeCompleted: false }),
   });
   return {
+    farTerrain: {
+      pending: () => surface.terrainView?.macroFarTerrain?.getPreparationStatus().ready === false,
+      run: () => surface.terrainView.macroFarTerrain.update(surface.shouldYieldWork),
+    },
     objects: {
       pending: () => (surface.terrainView?.objectView?.pendingObjectUpdates?.size ?? 0) > 0,
       run: () => surface.terrainView.objectView.advancePreparation(surface.shouldYieldWork),

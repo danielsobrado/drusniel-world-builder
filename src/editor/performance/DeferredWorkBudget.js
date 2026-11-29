@@ -8,11 +8,17 @@ const UPLOAD_COUNTERS = [
   'streamedDrawInitialUploadBytes', 'localGroundUploadBytes',
 ];
 
+// A settling QA warmup measures nothing, so preparation may fill a 25 FPS frame.
+const WARMUP_TARGET_MS = 40;
+const WARMUP_MAXIMUM_MS = 25;
+
 /** One shared allowance; collision/physics remain mandatory work. */
 export class DeferredWorkBudget {
   constructor(settings) {
     this.settings = settings;
-    this.provider = max => this.available(max);
+    this.warmup = false;
+    // Queues pass their own gameplay cap, which would hold a warmup to 3 ms a turn.
+    this.provider = max => this.available(this.warmup ? this.maximumMs : max);
     this.runner = work => this.run(work);
     this.maximumMs = settings.maximumMs ?? 1.2;
     this.maxUploadBytes = settings.maxUploadBytes ?? 2 * 1024 * 1024;
@@ -23,6 +29,16 @@ export class DeferredWorkBudget {
     this.boundQueues = new WeakSet();
     this.slack = new FrameSlack({ targetMs: 1000 / settings.targetFps,
       reserveMs: settings.reserveMs, maximumMs: this.maximumMs });
+  }
+  /** Raise the allowance while a QA warmup settles; gameplay never calls this with true. */
+  setWarmup(active) {
+    if (active === this.warmup) return;
+    this.warmup = active;
+    this.maximumMs = active ? WARMUP_MAXIMUM_MS : this.settings.maximumMs ?? 1.2;
+    this.slack.maximumMs = this.maximumMs;
+    this.pressure.maximumMs = this.maximumMs;
+    // Draw preparation needs strict slack, which a 144 Hz target rarely leaves.
+    this.slack.targetMs = active ? WARMUP_TARGET_MS : 1000 / this.settings.targetFps;
   }
   beginFrame() {
     this.pressure.update(this.slack.now(), hasPreparationBacklog(this.preparationSurface));
@@ -109,6 +125,7 @@ export class DeferredWorkBudget {
     const previousGate = queue.shouldYield;
     queue.budgetProvider = this.provider;
     queue.workRunner = this.runner;
+    queue.unlimitedBuilds = () => this.warmup;
     // Preserve the legacy gate only when adaptive scheduling is disabled.
     queue.shouldYield = () => this.settings.enabled
       ? shouldYield()

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { MacroFarTerrainView } from '../src/editor/world/MacroFarTerrainView.js';
+import { AZGAAR_MACRO_SOURCE_KIND } from '../src/editor/import/AzgaarMacroWorldSource.js';
 import { Scene } from 'three/webgpu';
 
 function createHarness(originRef, fieldRef) {
@@ -197,4 +198,15 @@ test('snow-country tiles go bare as thawed earth, not their map colour', () => {
   const tundra = view.colorForTile(10), taiga = view.colorForTile(9);
   assert.ok(tundra.r < 0.06 && tundra.r > 0.04);
   assert.ok(taiga.r > 0.2, 'partial-cover biomes keep their own ground');
+});
+
+test('the backdrop is active before its first budgeted update', () => {
+  const view = Object.create(MacroFarTerrainView.prototype);
+  const generator = {};
+  Object.assign(view, { enabled: true, generator: null, baseTerrainRef: null, colorCache: new Map(),
+    preparation: { plans: { release() {} } }, worldStore: { baseTerrain: null, generator } });
+  assert.equal(view.isActive(), false, 'a procedural world has no backdrop');
+  view.worldStore.baseTerrain = { kind: AZGAAR_MACRO_SOURCE_KIND, version: 2 };
+  assert.equal(view.isActive(), true);
+  assert.equal(view.generator, generator);
 });

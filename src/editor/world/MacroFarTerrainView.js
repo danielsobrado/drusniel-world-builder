@@ -492,8 +492,10 @@ export class MacroFarTerrainView {
     this.horizonColor?.value.set(fogColor);
   }
 
+  /** Resolves the generator itself: `update` is budgeted, and the tree window
+   * depends on this answer before the backdrop's first turn. */
   isActive() {
-    return this.enabled && !!this.generator;
+    return this.enabled && !!this.ensureGenerator();
   }
 
   getPreparationStatus() {

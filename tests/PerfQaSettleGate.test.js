@@ -67,3 +67,15 @@ test('timeout distinguishes a ready-but-incomplete streak from the last blocker'
   assert.equal(gate.maxStreak, 1);
   assert.equal(gate.blockedChecks.vegetation, 1);
 });
+
+test('the warmup budget ends with the first ready frame and never reaches measurement', () => {
+  const warmingUp = overrides => Object.getOwnPropertyDescriptor(PerfQaHarness.prototype, 'warmingUp').get.call({
+    status: 'running', phaseIndex: 0, plan: { phases: [{ settle: true }, { record: true }] },
+    settleGate: { streak: 0 }, ...overrides,
+  });
+  assert.equal(warmingUp(), true);
+  assert.equal(warmingUp({ settleGate: { streak: 1 } }), false, 'the hold runs on the gameplay budget');
+  assert.equal(warmingUp({ phaseIndex: 1 }), false, 'a timed-out settle still measures normally');
+  assert.equal(warmingUp({ status: 'done' }), false);
+  assert.equal(warmingUp({ plan: { phases: [{ settle: false }] } }), false, 'a timed warmup is unchanged');
+});

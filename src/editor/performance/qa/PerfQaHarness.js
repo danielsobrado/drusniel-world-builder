@@ -206,6 +206,14 @@ export class PerfQaHarness {
       && Boolean(this.plan.phases[this.phaseIndex]?.record);
   }
 
+  /** Work is still outstanding in a settling warmup. False from the first ready
+   * frame, so the settle hold and the measurement run on the gameplay budget. */
+  get warmingUp() {
+    return this.status === 'running'
+      && Boolean(this.plan?.phases[this.phaseIndex]?.settle)
+      && this.settleGate.streak === 0;
+  }
+
   beginFrame(timestamp) {
     this.advancePhases(timestamp);
     if (!this.recording) {
