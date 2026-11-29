@@ -576,13 +576,38 @@ export class StylizedBushView {
     };
   }
 
+  *awaitManifest(chunkX, chunkZ, rockSource) {
+    while (true) {
+      const blockers = this.blockersFor(chunkX, chunkZ, rockSource);
+      const manifest = blockers
+        ? this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield)
+        : null;
+      if (manifest !== null) return manifest;
+      const reason = blockers ? 'prepared-field' : 'rock-manifest';
+      this.blockedDependency = { reason, dependencyType: reason, chunkKeys: [`${chunkX}:${chunkZ}`] };
+      yield ITERATOR_PENDING;
+    }
+  }
+
   *iterateRebuild(focus, placementRadius, plan, rockSource) {
     retainPendingScatterWindow(this.pendingManifests, focus, placementRadius);
     PerfCounters.inc('bushRebuilds');
     const job = this.instanceRows.begin();
+    const manifests = new Map();
+    // Manifests can take seconds, so finish them before choosing fades. This includes
+    // chunks entering at fade 0, which the newest plan draws.
+    for (const { chunkX, chunkZ, representations } of plan.entries) {
+      if (!representations.some(({ band }) => band !== 'culled')) continue;
+      manifests.set(`${chunkX}:${chunkZ}`, yield* this.awaitManifest(chunkX, chunkZ, rockSource));
+      yield;
+    }
+
+    // The request keeps refreshing while this rebuild waits; its starting plan may hold
+    // the first frame of a cross-fade, which draws the previous layout.
+    const latestPlan = this.pendingRebuild?.plan ?? plan;
     const activeChunks = new Set();
     const planByChunk = new Map(
-      plan.entries.map((entry) => [`${entry.chunkX}:${entry.chunkZ}`, entry]),
+      latestPlan.entries.map((entry) => [`${entry.chunkX}:${entry.chunkZ}`, entry]),
     );
 
     for (let chunkZ = focus.chunkZ - placementRadius;
@@ -595,17 +620,7 @@ export class StylizedBushView {
         activeChunks.add(key);
         const representations = drawnRepresentations(planByChunk.get(key));
         if (representations.length === 0) continue;
-        let manifest = null;
-        while (manifest === null) {
-          const blockers = this.blockersFor(chunkX, chunkZ, rockSource);
-          if (blockers) manifest = this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield);
-          if (manifest === null) {
-            this.blockedDependency = { reason: blockers ? 'prepared-field' : 'rock-manifest',
-              dependencyType: blockers ? 'prepared-field' : 'rock-manifest',
-              chunkKeys: [`${chunkX}:${chunkZ}`] };
-            yield ITERATOR_PENDING;
-          }
-        }
+        const manifest = manifests.get(key) ?? (yield* this.awaitManifest(chunkX, chunkZ, rockSource));
         yield* this.instanceRows.stageChunk(job, key, manifest, representations);
       }
     }
