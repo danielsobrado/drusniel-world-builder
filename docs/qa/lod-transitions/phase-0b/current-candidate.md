@@ -321,6 +321,30 @@ capture. The current default still reproduces the blocking stall. The
 comparison is a one-run checkpoint while the alternating matrix runs.
 [Matrix extracts and original medians](runs/sweep-matrix-comparison.json).
 
+### Grassland matrix, three valid runs per arm
+
+| Arm | Valid | Phase 0 p99.9 | Phase 0B p99.9 | Phase 0 max | Phase 0B max | Phase 0B settle | Phase 0B GPU p50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Default, sampler off | 3/3 | 223.206 ms | 62.128 ms | 289.1 ms | 336.7 ms | 64.3 s | 4.302 ms |
+| Default, sampler on | 3/3 | 237.168 ms | 45.242 ms | 306.7 ms | 344.9 ms | 63.8 s | 4.207 ms |
+| Initial sizing, sliced publication and renderer admission | 3/3 | — | 47.685 ms | — | 325.2 ms | 55.2 s | 4.095 ms |
+
+Values are medians of the per-run statistics. With the sampler on,
+p95 decreased from 26.690 to 22.595 ms and FPS increased from 71.19 to
+74.80. Sampler-off median p99.9 decreased by 161.078 ms, while the median
+maximum increased by 47.6 ms. Sampler-on median p99.9 decreased by
+191.926 ms, while the median maximum increased by 38.2 ms. The three
+readiness flags shortened the median settle by 8.6 s versus the same
+snapshot's sampler-on default. One flagged run had a 364.5 ms gap after a
+354.7 ms reflection pass. In total eight of nine valid runs had one gap
+over 100 ms, all immediately after reflection capture. This grassland
+matrix passes capture validity and fails default-path hitch remediation.
+
+The sampler's median amortized CPU time was 0.0111 ms per frame with the
+default flags. Its biggest sample was 0.4 ms in that arm and 1.8 ms with
+the readiness flags. The earlier 22.1 ms and 19.1 ms spikes did not recur
+in these six instrumented runs. [Per-arm and per-run extracts](runs/sweep-matrix-comparison.json).
+
 ### Native reflection budget experiment
 
 One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,

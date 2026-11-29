@@ -97,6 +97,20 @@
     "descentVisual": { "nativePassed": true, "settleSeconds": 72.9, "bushRowPublicationEvents": 1, "changedRows": 2110, "publicationElapsedSeconds": 14.0314, "pacingAccepted": false },
     "runExtracts": "runs/sweep-candidate.json",
     "matrixComparison": "runs/sweep-matrix-comparison.json",
+    "grassland": {
+      "validRunsPerArm": 3,
+      "validRuns": 9,
+      "rejectedRuns": 0,
+      "gapsOver100Ms": 8,
+      "gapsOver100MsAfterReflection": 8,
+      "medianSamplerOnP999Ms": 45.242,
+      "phase0SamplerOnP999Ms": 237.168,
+      "medianSamplerOnMaxMs": 344.9,
+      "phase0SamplerOnMaxMs": 306.7,
+      "medianSamplerOnSettleSeconds": 63.8,
+      "medianReadinessSettleSeconds": 55.2,
+      "defaultPathHitchRemediationAccepted": false
+    },
     "hardwareStatus": "matrix-running"
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
