@@ -1,0 +1,53 @@
+[
+  {
+    "label": "gallery-isolated",
+    "script": "scripts/run-vegetation-lod-qa.mjs",
+    "args": [
+      "--headed",
+      "--url",
+      "http://localhost:5183",
+      "--out",
+      "tmp/lod-phase-0b/needle/gallery-isolated"
+    ],
+    "code": 0,
+    "startedAt": "2026-11-29T01:40:24.167Z",
+    "finishedAt": "2026-11-29T01:42:37.068Z",
+    "sourceSha": "bef9e17662b0590d9f6a81a3c3d742910da7d31f",
+    "snapshotSha256": "224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc",
+    "otherBrowsersAtEnd": "ProcessName     Id\r\n-----------     --\r\nchrome       13940\r\nchrome       20728\r\nchrome       31516\r\nchrome       32660\r\nchrome       45580\r\nchrome       46852\r\nchrome       50456\r\nchrome       50496\r\nchrome       50732\r\nchrome       51976\r\nchrome       61940\r\nchrome       64800\r\nchrome       65908\r\nchrome       66752\r\nchrome       89552\r\nchrome       92572\r\nchrome       98668\r\nchrome      101016\r\nchrome      102048",
+    "reportPath": "tmp/lod-phase-0b/needle/gallery-isolated/report.json",
+    "sha256": "b40408b794b0941792ef3b8bd0ebf890435010a5097e662cf87dea961d8f83dc",
+    "failures": [],
+    "passed": true,
+    "checks": 335,
+    "warnings": [
+      "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+      "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+      "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+      "THREE.TSL: Declaration name 'sandGlintFootprint' of 'float' is a reserved keyword or already in use. Renamed to 'sandGlintFootprint_1'. Stack trace not available. Enable \"THREE.Node.captureStackTrace\" to capture stack traces.",
+      "Calling [RenderPassEncoder (unlabeled)].Draw with an index count of 0 is unusual.",
+      "Compilation log for [ShaderModule \"fragment_ShadowMaterial\"]:\n\n3 warning(s) generated while compiling the shader:\n:180:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:237:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:299:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment_ShadowMaterial\"]:\n\n1 warning(s) generated while compiling the shader:\n:168:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n3 warning(s) generated while compiling the shader:\n:362:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:423:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:489:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Calling [RenderPassEncoder (unlabeled)].Draw with a vertex count of 0 is unusual.",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n1 warning(s) generated while compiling the shader:\n:334:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n1 warning(s) generated while compiling the shader:\n:265:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Compilation log for [ShaderModule \"fragment\"]:\n\n3 warning(s) generated while compiling the shader:\n:293:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:354:5 warning: code is unreachable\n        break;\n        ^^^^^\n\n:420:5 warning: code is unreachable\n        break;\n        ^^^^^\n",
+      "Reached the WGSL compilation log warning limit. To see all the compilation logs, query them directly on the ShaderModule objects."
+    ],
+    "errors": [],
+    "prototypeCounts": {
+      "id": "configured-runtime-prototype-counts",
+      "passed": true,
+      "trees": 40,
+      "bushes": 26,
+      "missingTrees": [],
+      "missingBushes": []
+    },
+    "uvAttributeQueries": {
+      "supported": true,
+      "dropped": 0,
+      "candidates": []
+    }
+  }
+]

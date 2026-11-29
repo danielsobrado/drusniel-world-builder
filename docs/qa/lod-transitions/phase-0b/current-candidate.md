@@ -175,3 +175,21 @@ validation checked source integrity. Raw log `tmp/lod-phase-0b/bake-875967e9.log
 The fresh hardware batch uses frozen commit
 `bef9e17662b0590d9f6a81a3c3d742910da7d31f` with snapshot SHA-256
 `224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc`.
+
+The gallery passed **335/335** checks with all **40 trees and 26 bushes**
+loaded, all **132** tiles framed, zero browser errors, and zero candidates
+in the missing-UV probe. Other renderer warnings remain in the
+[extracted report](runs/needle-candidate.json). A separate Chrome window
+opened during the functional gallery. The isolation guard stopped the
+batch before any timed run, and timing resumed after that window closed.
+
+Neutral-pose gallery inspection found a remaining shape mismatch in both
+snow conifers. For prototype 31, near and proxy fill 10.927% and 17.247%
+of the tile, with widths of 45.117% and 47.656%. Prototype 32 fills 9.481%
+and 16.643%, with widths of 59.180% and 59.961%. The proxy preserves the
+overall frame width and trunk connection. Its solid, symmetric tiers
+replace sparse, sometimes one-sided source branches. These are loaded
+and framed successfully, with silhouette fidelity still partial.
+
+- Prototype 31 [near](captures/needle-tree-near-28-31.png) and [proxy](captures/needle-tree-proxy-28-31.png).
+- Prototype 32 [near](captures/needle-tree-near-32-35.png) and [proxy](captures/needle-tree-proxy-32-35.png).

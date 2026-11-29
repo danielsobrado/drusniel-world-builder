@@ -24,6 +24,16 @@
       "manifestSha256": "7b02b662f77655264908d9576b7351a5cf596b2a571ccb6b679a1da58e6e14a9",
       "runtimeSignature": "tree-impostor-v10-37c40d28",
       "sourceIntegrity": "pass"
+    },
+    "gallery": {
+      "passedChecks": 335,
+      "treePrototypes": 40,
+      "bushPrototypes": 26,
+      "framedTiles": 132,
+      "missingUvCandidates": 0,
+      "browserErrors": 0,
+      "reportExtract": "runs/needle-candidate.json",
+      "snowConiferSilhouetteFidelity": "partial"
     }
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
