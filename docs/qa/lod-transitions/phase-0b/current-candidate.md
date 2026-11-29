@@ -292,6 +292,13 @@ regression test checks that a pending entering chunk cannot prevent a
 later chunk from being requested. Focused tests passed 13/13 and focused
 lint passed. The motion rerun and full matrix are queued on this revision.
 
+The frozen regression candidate is `d7650d598ef13ae34fed70f11bb6ac0e78dca0d6`
+(same source as `42847682`), snapshot SHA-256
+`bac791bf8609d7fb95cd30ace08e1c009d29f65c2df6ea6bc0f26bd7cc22fc53`.
+It passed 5,713/5,713 unit tests, 25/25 focused tests, lint, production
+build and production asset validation. Static logs and raw hardware reports
+for this snapshot are under `tmp/lod-phase-0b/sweep/`.
+
 ### Native reflection budget experiment
 
 One `?waterColdRockDraws=1` run on `3e638aec` passed the native foreground,
