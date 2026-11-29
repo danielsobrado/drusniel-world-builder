@@ -193,3 +193,17 @@ and framed successfully, with silhouette fidelity still partial.
 
 - Prototype 31 [near](captures/needle-tree-near-28-31.png) and [proxy](captures/needle-tree-proxy-28-31.png).
 - Prototype 32 [near](captures/needle-tree-near-32-35.png) and [proxy](captures/needle-tree-proxy-32-35.png).
+
+## Object-level reflection tracing
+
+A diagnostic-only grassland run on `bef9e176` attached the existing Three
+node-builder hook to the cube target. The run lost native foreground focus
+to the Claude desktop app and is rejected for pacing. The trace still
+identifies the synchronous work that executed on face 0 before the largest
+gap. Eleven separate `RocksStylized_M` node builds took 258.6 ms in total
+(21.1–29.6 ms each), and two ground-detail builds added 18.6 ms. The rock
+draws each declared eight geometry attributes, including instance dither,
+plant root, surface and biome look. The pinned Three renderer cannot add
+the instance matrix to its shared instancing path with that attribute
+count. All eleven builds were object-specific. The trace explains why
+separate rock draws with similar shader text incurred repeated graph builds.
