@@ -237,3 +237,12 @@ process appeared by the post-run check. Recorded for diagnosis, the 332.1 ms
 gap followed 331.6 ms of reflection capture. Its settling gate completed
 in 119.5 s. The [frozen-candidate comparison](runs/needle-matrix-comparison.json)
 excludes this run and both object-level diagnostic attempts.
+
+The isolated grassland retry passed all gates on `bef9e176`. Settling
+took 70.8 s. Against the original sampler-off median, p95 was
+24.680 ms versus 27.500 ms (−2.820 ms), and p99.9 was 61.540 ms versus
+223.206 ms (−161.666 ms). The maximum was 312.7 ms versus 289.1 ms
+(+23.6 ms). Its preceding reflection capture took 303.1 ms. This is one
+accepted run, compared with a three-run Phase 0 median. Commit `3e638aec`
+then corrected stale bush LOD plans after manifest preparation. The retry
+is retained on its own commit. The full matrix moved to the newer source.

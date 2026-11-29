@@ -1,18 +1,18 @@
 {
   "grassland/off": {
-    "accepted": 0,
+    "accepted": 1,
     "needed": 3,
-    "attempted": 1,
+    "attempted": 2,
     "baselineAccepted": 3,
     "medians": {
-      "avgFps": null,
-      "p95Ms": null,
-      "p99Ms": null,
-      "p999Ms": null,
-      "maxMs": null,
-      "hitches": null,
-      "gpuP50Ms": null,
-      "settleSeconds": null,
+      "avgFps": 72.29,
+      "p95Ms": 24.68,
+      "p99Ms": 33.924,
+      "p999Ms": 61.54,
+      "maxMs": 312.7,
+      "hitches": 197,
+      "gpuP50Ms": 4.099072000000002,
+      "settleSeconds": 70.8,
       "drawsPerFrame": null,
       "trianglesPerFrame": null,
       "rendererAccountedBytes": null,
@@ -33,25 +33,27 @@
       "samplerCpuPerFrameMs": null
     },
     "delta": {
-      "avgFps": null,
-      "p95Ms": null,
-      "p99Ms": null,
-      "p999Ms": null,
-      "maxMs": null,
-      "hitches": null,
-      "gpuP50Ms": null,
-      "settleSeconds": null,
+      "avgFps": 0.8800000000000097,
+      "p95Ms": -2.8200000000000003,
+      "p99Ms": 0.04999999999999716,
+      "p999Ms": -161.666,
+      "maxMs": 23.599999999999966,
+      "hitches": 22,
+      "gpuP50Ms": -0.09392799999999735,
+      "settleSeconds": -1.7000000000000028,
       "drawsPerFrame": null,
       "trianglesPerFrame": null,
       "rendererAccountedBytes": null,
       "samplerCpuPerFrameMs": null
     },
-    "validLabels": [],
+    "validLabels": [
+      "grassland-default-off-120s-1-retry"
+    ],
     "rejectedLabels": [
       "grassland-default-off-120s-1"
     ],
     "sampleComplete": false,
-    "over100Ms": null,
+    "over100Ms": 1,
     "maximumSamplerCpuMs": null
   },
   "grassland/on": {
