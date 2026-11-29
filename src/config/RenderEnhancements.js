@@ -96,6 +96,7 @@ export const RENDER_ENHANCEMENT_DEFAULTS = Object.freeze({
     captureSafetyFactor: 1.25,
     initialCaptureCpuMs: 2,
     maxCaptureDeferralMs: 100,
+    coldRockDrawsPerCapture: 0,
   }),
 });
 
@@ -185,6 +186,7 @@ export function resolveRenderEnhancements(source = {}, search = '', { mobile = f
   for (const key of ['snowRelief', 'roadsideLanterns', 'crownShadows', 'oceanFft', 'geologyLod', 'regionalGeologyAdmission', 'locationDecorationAdmission', 'locationStructureStreaming', 'regionalTerrainProfiles', 'regionalLazyTrees', 'regionalTreeSourceRelease', 'regionalResourceBudget', 'regionalDensityBudget', 'regionalSpatialBudget', 'regionalGeometryCostBudget', 'spatialPerformanceOverlay', 'regionalAdmissionBudget', 'rendererAdmissionBudget', 'regionalInstancePublicationBudget', 'slicedInstancePublication', 'initialInstanceUploadSlicing', 'renderLayerIsolation', 'gpuComputeAdmission', 'farShadowAdmission', 'reflectionAdmission', 'townDecorationAdmission', 'environmentalParticleAdmission', 'environmentalFragmentAdmission', 'coastalSprayCompaction', 'atmosphericPassAdmission', 'measuredGpuAdmission']) if (params.has(key)) value[key] = params.get(key) === '1';
   if (params.has('waterCube')) value.waterReflections.enabled = params.get('waterCube') === '1';
   if (params.has('waterPlanar')) value.waterReflections.planar = params.get('waterPlanar') === '1';
+  if (params.has('waterColdRockDraws')) value.waterReflections.coldRockDrawsPerCapture = Number(params.get('waterColdRockDraws'));
   if (params.has('shadowCascades')) value.shadowCascades = Number(params.get('shadowCascades'));
   for (const key of ['detailVisibility', 'snowRelief', 'roadsideLanterns', 'crownShadows', 'oceanFft', 'geologyLod', 'regionalGeologyAdmission', 'locationDecorationAdmission', 'locationStructureStreaming', 'regionalTerrainProfiles', 'regionalLazyTrees', 'regionalTreeSourceRelease', 'regionalResourceBudget', 'regionalDensityBudget', 'regionalSpatialBudget', 'regionalGeometryCostBudget', 'spatialPerformanceOverlay', 'regionalAdmissionBudget', 'rendererAdmissionBudget', 'regionalInstancePublicationBudget', 'slicedInstancePublication', 'initialInstanceUploadSlicing', 'renderLayerIsolation', 'gpuComputeAdmission', 'farShadowAdmission', 'reflectionAdmission', 'townDecorationAdmission', 'environmentalParticleAdmission', 'environmentalFragmentAdmission', 'coastalSprayCompaction', 'atmosphericPassAdmission', 'measuredGpuAdmission']) {
     if (typeof value[key] !== 'boolean') throw new TypeError(`${key} must be a boolean.`);
@@ -321,6 +323,9 @@ export function resolveRenderEnhancements(source = {}, search = '', { mobile = f
   }
   if (!Number.isInteger(water.captureFrameStride) || water.captureFrameStride < 1 || water.captureFrameStride > 16) {
     throw new RangeError('waterReflections.captureFrameStride must be an integer in [1, 16].');
+  }
+  if (!Number.isInteger(water.coldRockDrawsPerCapture) || water.coldRockDrawsPerCapture < 0 || water.coldRockDrawsPerCapture > 4) {
+    throw new RangeError('waterReflections.coldRockDrawsPerCapture must be an integer in [0, 4].');
   }
   if (mobile) { value.shadowCascades = 1; water.enabled = false; water.planar = false;
     value.surfaceAnisotropy.level = Math.min(4, value.surfaceAnisotropy.level); }

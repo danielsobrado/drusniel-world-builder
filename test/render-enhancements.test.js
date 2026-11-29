@@ -156,3 +156,58 @@ test('water captures publish complete probes, share reserved slack and reset cad
   yielding = false; controller.prewarm(camera, surface); assert.equal(controller.planarValid.value, 1);
   controller.dispose(); controller.update(camera, surface, 9999); assert.equal(draws, 14);
 });
+
+test('opt-in cold rock budget retries the back face before publishing a probe', () => {
+  const config = resolveRenderEnhancements({}, '?waterColdRockDraws=1').waterReflections;
+  assert.equal(resolveRenderEnhancements().waterReflections.coldRockDrawsPerCapture, 0);
+  assert.equal(config.coldRockDrawsPerCapture, 1);
+  assert.throws(() => resolveRenderEnhancements({}, '?waterColdRockDraws=-1'), /coldRockDrawsPerCapture/);
+
+  const rockRoot = new Group();
+  const rocks = ['a', 'b', 'c'].map(name => ({ name, isInstancedMesh: true, parent: rockRoot }));
+  const other = { name: 'other', isInstancedMesh: true, parent: new Group() };
+  const states = new Map(rocks.map(rock => [rock, {}]));
+  const draws = [];
+  let target = null;
+  const originalDraw = object => {
+    draws.push(object.name);
+    if (states.has(object)) states.get(object).nodeBuilderState = {};
+  };
+  const renderer = { coordinateSystem: WebGPUCoordinateSystem, backend: { isWebGPUBackend: true },
+    autoClear: false, getRenderTarget: () => target, setRenderTarget: value => { target = value; },
+    getMRT: () => null, setMRT: () => {}, _objects: { get: object => object },
+    _nodes: { get: object => states.get(object), nodeBuilderCache: new Map() }, _renderObjectDirect: originalDraw,
+    render() { for (const object of [...rocks, other]) this._renderObjectDirect(object); } };
+  const controller = new WaterReflectionController({ renderer, scene: new Scene(), chunkWorldSize: 32 }, config);
+  const camera = new PerspectiveCamera();
+  const surface = { rockView: { root: rockRoot }, waterSlots: [] };
+  const prepared = { origin: { x: 0, z: 0 }, canonical: { x: 0, z: 0 }, wet: [] };
+  const update = now => controller.update(camera, surface, now, { budgetReserved: true, prepared });
+  const initialTexture = controller.cube.value;
+
+  try {
+    update(0);
+    assert.deepEqual(draws.splice(0), ['a', 'other']);
+    assert.equal(controller.face, 0);
+    update(1);
+    assert.deepEqual(draws.splice(0), ['a', 'b', 'other']);
+    assert.equal(controller.face, 0);
+    assert.equal(controller.cube.value, initialTexture);
+    assert.equal(controller.valid.value, 0);
+    assert.equal(renderer.getRenderTarget(), null);
+    assert.equal(renderer._renderObjectDirect, originalDraw);
+
+    update(2);
+    assert.deepEqual(draws.splice(0), ['a', 'b', 'c', 'other']);
+    assert.equal(controller.face, 1);
+    for (let now = 3; now < 7; now += 1) update(now);
+    assert.equal(controller.face, 5);
+    assert.equal(controller.cube.value, initialTexture);
+    update(7);
+    assert.equal(controller.face, 0);
+    assert.equal(controller.valid.value, 1);
+    assert.notEqual(controller.cube.value, initialTexture);
+  } finally {
+    controller.dispose();
+  }
+});

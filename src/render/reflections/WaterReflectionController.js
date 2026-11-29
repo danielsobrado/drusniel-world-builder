@@ -2,6 +2,7 @@ import { CubeCamera, CubeRenderTarget, HalfFloatType, LinearFilter, RenderTarget
 import { abs, cubeTexture, distance, float, mix, positionWorld, smoothstep, texture, uniform, vec2 } from 'three/tsl';
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
 import { withReflectionCapture } from './ReflectionCapture.js';
+import { renderWithColdRockDrawBudget } from './ReflectionColdRockDraws.js';
 import { acquireReflectionShadowRegistry } from './ReflectionShadowRegistry.js';
 import { ReflectionCaptureSchedule } from './ReflectionCaptureSchedule.js';
 import { ReflectionGpuPressure } from './ReflectionGpuPressure.js';
@@ -266,9 +267,20 @@ export class WaterReflectionController {
           this.cubeCamera.updateMatrixWorld();
         }
         const back = this.targets[1 - this.front];
-        this.view.renderer.setRenderTarget(back, this.face);
+        const renderer = this.view.renderer;
+        renderer.setRenderTarget(back, this.face);
         const captureCamera = this.cubeCamera.children[this.face];
-        withAuxiliaryScene(surface, captureCamera, origin, now, () => this.view.renderer.render(this.view.scene, captureCamera), this.layerIsolation);
+        const complete = withAuxiliaryScene(surface, captureCamera, origin, now, () => {
+          const render = () => renderer.render(this.view.scene, captureCamera);
+          const limit = this.config.coldRockDrawsPerCapture;
+          if (budgetReserved && limit > 0) {
+            return renderWithColdRockDrawBudget(renderer, back, surface.rockView?.root, limit, render);
+          }
+          render();
+          return true;
+        }, this.layerIsolation);
+        // Retries clear and redraw the same back face. Only a complete cube becomes visible.
+        if (!complete) return;
         this.face += 1;
         PerfCounters.inc('waterProbeFaces');
         if (this.face === 6) {
