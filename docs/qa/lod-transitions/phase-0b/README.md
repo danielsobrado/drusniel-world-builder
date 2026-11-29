@@ -8,7 +8,9 @@ initial checkpoint below. The original report and obstructed captures remain
 available for comparison.
 
 The [current candidate](current-candidate.md) records the later source
-changes, rebuild and source-integrity validation.
+changes, rebuild and source-integrity validation. It also records the
+object-level reflection trace, the opt-in budget trial, and the separate
+native batch for the bush LOD publication fix.
 
 ## Initial checkpoint
 

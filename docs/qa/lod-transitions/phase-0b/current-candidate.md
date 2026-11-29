@@ -246,3 +246,16 @@ took 70.8 s. Against the original sampler-off median, p95 was
 accepted run, compared with a three-run Phase 0 median. Commit `3e638aec`
 then corrected stale bush LOD plans after manifest preparation. The retry
 is retained on its own commit. The full matrix moved to the newer source.
+
+## Bush LOD publication candidate
+
+Commit `3e638aec3334ea8d13574a06668db72aa45b6647` waits for the manifests
+needed by the newest bush LOD plan, including arriving chunks at fade zero.
+The older ascent footage shows simplified bushes close to the camera. The
+same route on `3e638aec` will test the publication correction in motion.
+
+Full unit tests passed **5,713/5,713**. The focused follow-up passed
+**25/25**. Lint, production build and production asset validation passed,
+including all 40 impostors and their source integrity. Raw output is under
+`tmp/lod-phase-0b/latest/`. The native batch is pinned to snapshot SHA-256
+`445cb8f68a77bf9966f628982c5b7658b6911ecb93c05f08ed16a4584008a0a9`.
