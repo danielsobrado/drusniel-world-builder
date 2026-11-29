@@ -142,7 +142,17 @@ planned transitions on each clip. Tree and bush overlap peaked at six
 chunks. The rock overlap counter stayed at zero. Coast and snow footage
 show the scenery under motion. The counter identifies planned chunk LOD
 activity but cannot identify the onscreen LOD of a specific rock. Mountain
-ascent and descent are separate captures on the next candidate.
+ascent and descent are separate captures on `bef9e176`. Their 20 s run
+phases started at `(-7778, -5408)` and `(-8041, -5256)`, with yaws 120°
+and 300°, respectively, and pitch −4.58366°. The ascent rose from 18.309 m
+to 81.984 m and passed native focus. The descent fell from 88.031 m to
+20.942 m and lost foreground to VS Code. The descent recording is retained
+for visual inspection and rejected for hardware acceptance. Both collision
+gates passed, and both reports show the same peaks for planned transitions
+and tree/bush overlap as the earlier biome recordings.
+
+- [Ascent end pose](captures/mountain-ascent-route-end.png).
+- [Descent end pose, focus loss](captures/mountain-descent-focus-loss-route-end.png).
 
 ## Needle UV correction and rebake
 

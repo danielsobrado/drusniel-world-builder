@@ -453,17 +453,18 @@
     "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
     "artifact": "runs/biome-motion.json",
     "pacingAccepted": 0,
-    "nativeVisualRuns": 3,
+    "nativeVisualRuns": 4,
     "confirmed": [
       "snow-tundra",
-      "coastal-entry"
+      "coastal-entry",
+      "mountain-ascent"
     ],
     "rejectedVisualPoses": [
-      "snow-candidate-grassland"
+      "snow-candidate-grassland",
+      "mountain-descent-focus-loss"
     ],
     "pending": [
-      "mountain-ascent",
-      "mountain-descent"
+      "mountain-descent-retry"
     ]
   }
 }
