@@ -301,3 +301,11 @@ intervals over 100 ms. There were ten incomplete face holds and 55 deferred
 draw attempts. Face five advanced 3.0503 s after the first face-zero hold.
 This is one valid experiment sample. Default behavior and the required
 three-run pacing comparison still need separate acceptance.
+
+A `?waterColdRockDraws=2` run on the same snapshot also passed the
+measurement gates. It settled in 70.3 s, reached a maximum of 98.5 ms and
+p99.9 of 78.487 ms, with zero gaps over 100 ms. The three held face-zero
+attempts deferred 21 draws, and **zero faces advanced** during the 20 s
+window. Between its second and third hold there were 151 capture
+deferrals. The two-draw setting fails the reflection freshness check.
+Both settings are opt-in. [Per-run counters and timestamps](runs/latest-candidate.json).

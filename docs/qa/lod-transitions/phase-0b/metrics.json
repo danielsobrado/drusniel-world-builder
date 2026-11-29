@@ -62,6 +62,18 @@
       "deferredDrawAttempts": 55,
       "firstHoldToFirstCompleteCubeMs": 3050.3,
       "productionAcceptance": false
+    },
+    "nativeTwoDrawBudget": {
+      "sourceSha": "3e638aec3334ea8d13574a06668db72aa45b6647",
+      "validRuns": 1,
+      "settleSeconds": 70.3,
+      "maxFrameGapMs": 98.5,
+      "p999Ms": 78.487,
+      "over100Ms": 0,
+      "faceHolds": 3,
+      "deferredDrawAttempts": 21,
+      "completeFaceAdvances": 0,
+      "productionAcceptance": false
     }
   },
   "bushPublicationCandidate": {
