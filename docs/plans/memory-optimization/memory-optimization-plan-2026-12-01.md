@@ -1,8 +1,8 @@
 # Memory optimization plan
 
-Replaces the proposed master plan (audited at `733a71ba`). Re-audited and measured
-at `492502de` on 2026-11-30. Evidence:
-[summary](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md).
+Replaces the proposed master plan (audited at `733a71ba`). Re-audited at `492502de`
+on 2026-11-30 and measured up to `105343bc` on 2026-12-01. Evidence:
+[summary](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md).
 
 ## What changed from the proposal
 
@@ -87,7 +87,7 @@ new meshes. There is no flag.
 Draws still waiting for preparation are hidden. Growth waits for its new draws, and
 if that times out, it stops tracking them so they draw at once. The wait alone was
 not enough: see the
-[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#growable-tree-fallback-pool).
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#growable-tree-fallback-pool).
 
 Growing costs one slow frame (42–90 ms with the default settings, from a forced
 start at 4). No measured route grows from 256. Growth is likely without usable
@@ -112,7 +112,7 @@ Mean p95 rose about 2% in two separate blocks of movement runs: a small, probabl
 cost. p99.9 was also higher, by 11% over all 12 pairs, but less clearly in the second
 block. No tested route grows from 1,024. Forcing dozens of meshes to grow at once
 caused frames of up to 2.4 s, so test any region denser than those measured. See the
-[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#growable-bush-and-ground-detail-pools).
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#growable-bush-and-ground-detail-pools).
 
 ### P3. Hidden voxel chunks
 
@@ -126,25 +126,44 @@ the player crosses chunks. Moves and stamps made during creation are applied whe
 ends. Each chunk compiles its programs with `compileComputeAsync`; without it, the
 first show froze for 4.7–4.8 s. Disposing a chunk waits for its compile to finish. The
 chunks now appear one at a time, and all nine took 3.4 s in the one timed run. See the
-[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#voxel-chunks-created-when-first-shown).
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#voxel-chunks-created-when-first-shown).
 
 ## Next
 
 ### P4. Location memory budgets
 
-Run [location acceptance](../../qa/location-gpu-restoration-acceptance.md) with the
-corrected totals. In the revisit capture, before that correction, the renderer
-counted 1.10–1.45 GiB, well below the 3584/4096 MiB thresholds. Normal play on that
-route never triggers these budgets, so test them with explicit low-memory overrides.
-Change the defaults only with the owner's approval.
+Measured at one location (see the
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#location-memory-budgets)).
+**Keep the defaults.** The normal thresholds (3584/4096 MiB) were never reached: the
+renderer peaked at about 1,000 MiB. With 500/700 MiB, set only in the test page,
+eviction and restore worked, and memory inside fell by 103 MiB. The peak did not
+change, because eviction starts five seconds after entry, when the peak has passed.
+
+Lowering the peak would mean reclaiming during entry, which is a separate change and
+needs approval. Changing the thresholds needs the rest of the
+[location acceptance](../../qa/location-gpu-restoration-acceptance.md): other sites,
+the separate variants, native 1080p, longer first-return captures and visual checks.
+The harness's adapter check is fixed; before that, no run could pass.
 
 ### P5. Long runs
 
-Not covered yet: a 60-minute soak, 20 location cycles, device loss, other routes,
-WebGL, 1080p, large or long-running scenarios, and play alongside local AI. The AI
-runtime is a separate process, so measure its VRAM with native tools and delay
-optional narration before removing anything from the scene. Page
-`NarrationStore.messages` only if a long conversation shows a real cost.
+Measured (see the
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#long-runs)):
+device loss and recovery, 20 location visits, 60 minutes (stationary after about four
+minutes), a 24-minute loop, and frame times at 1080p.
+
+Still open:
+
+1. **ArrayBuffers grow by about 0.17 MiB per location visit.** No tracked JS allocation
+   site explains it. Look next at memory the browser allocates itself. Do not guess at
+   a fix: at about 17 MiB over 100 visits, it can wait for a cause.
+2. **ArrayBuffers rose along the moving loop.** A longer run over the same loop must
+   show whether they level off.
+3. **Not covered:** large or long-running scenarios, play alongside local AI, WebGL
+   other than in recovery, 1080p memory and a long run over new terrain. The AI
+   runtime is a separate process, so measure its VRAM with native tools and delay
+   optional narration before removing anything from the scene. Page
+   `NarrationStore.messages` only if a long conversation shows a real cost.
 
 ## Status
 
@@ -157,6 +176,9 @@ optional narration before removing anything from the scene. Page
 | P1 tree fallback | PASS for the growable pool (one route for frame times; growth without atlases not run live). The earlier lazy pool FAILED |
 | P2 bush and detail pools | PASS (one route for frame times; no growth from 1,024 seen live; leftover meshes checked only by name in slicing and staged modes) |
 | P3 voxel chunks | PASS (one route for frame times; chunks not shown while moving). The first version FAILED |
-| P4, P5 | NOT TESTED |
+| P4 location budgets | Normal thresholds NOT TESTED: never reached. Lowered thresholds: eviction and restore PASS, but no lower peak; first-return timing INCONCLUSIVE. Defaults unchanged |
+| P5 long runs | PARTIAL. Device recovery and a 56-minute stationary test PASS. Renderer memory is stable over 20 visits and a 12.8 km loop. Small ArrayBuffer growth per visit (source unknown), and the loop's ArrayBuffers are INCONCLUSIVE. 1080p frame times only |
 
-This is not a production-readiness sign-off for the whole plan.
+Every item has now been worked through. The items marked NOT TESTED, PARTIAL or
+INCONCLUSIVE are still open, so this is not a production-readiness sign-off for the
+whole plan.
