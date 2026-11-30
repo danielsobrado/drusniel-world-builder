@@ -7,7 +7,7 @@ const ARRAYS = ['prototypes', 'proxyPrototypes', 'meshes', 'proxyMeshes',
   'prototypeStrandRules', 'prototypeShoreRules'];
 const VALUES = ['prototypeIndexForRoll', 'prototypeBiomeRulesSignature', 'prototypeHeight',
   'prototypeRevision', 'clusterField', 'pathClearance', 'proceduralAlpineInstalled',
-  'winterPrototypesInstalled'];
+  'winterPrototypesInstalled', 'snowCapCapacity'];
 
 /** Build against detached renderers and private registry arrays; publish together. */
 export function* installVariants(view, variants) {

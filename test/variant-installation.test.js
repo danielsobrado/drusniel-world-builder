@@ -168,6 +168,15 @@ test('failed material extraction leaves the live registry and existing renderers
   assert.equal(view.root.children.length, meshes.flat().length);
 });
 
+test('a staged rock install sizes snow caps for the same rocks as the near meshes', t => {
+  const { view, reference, variants } = fixture(t, 'rock');
+  reference.appendVariants(variants);
+  const job = installVariants(view, variants);
+  while (!job.next().done) { /* publish */ }
+  assert.equal(view.snowCapCapacity, reference.snowCapCapacity);
+  assert.equal(view.snowCapCapacity, view.meshes[0][0].instanceMatrix.count);
+});
+
 for (const kind of ['rock', 'bush']) test(`${kind} procedural prototypes install once across published installs`, t => {
   const { view, variants } = fixture(t, kind);
   const run = list => { const job = installVariants(view, list); while (!job.next().done) { /* publish */ } };
