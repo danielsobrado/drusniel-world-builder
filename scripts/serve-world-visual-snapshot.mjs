@@ -50,6 +50,15 @@ for(const name of Object.keys(fileHashes))digest.update(name).update(files.get(n
 const manifest={schemaVersion:1,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString()};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
 const snapshot={name:'immutable-world-visual-snapshot',enforce:'pre',
+ // Vite resolves imports on disk, so it cannot find a file that only the frozen revision has.
+ resolveId(source,importer) {
+  const [request]=source.split('?'),query=source.slice(request.length);
+  const candidate=request.startsWith('/')?path.join(root,request)
+   :request.startsWith('.')&&importer?path.resolve(path.dirname(importer.split('?')[0]),request):null;
+  if(!candidate)return null;
+  const resolved=normalize(candidate);
+  return files.has(resolved)&&!existsSync(resolved)?resolved+query:null;
+ },
  load(id) {
   const [filename,query='']=id.split('?'),resolved=normalize(filename),bytes=files.get(resolved);
   if(!bytes) {
