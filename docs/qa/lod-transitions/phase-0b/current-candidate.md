@@ -362,3 +362,5 @@ attempts deferred 21 draws, and **zero faces advanced** during the 20 s
 window. Between its second and third hold there were 151 capture
 deferrals. The two-draw setting fails the reflection freshness check.
 Both settings are opt-in. [Per-run counters and timestamps](runs/latest-candidate.json).
+
+The full frozen-snapshot matrix completed with three valid runs in every arm, including the 240-second settlement and construction arms. Bog sampler-on median p99.9 changed from 37.445 to 36.677 ms and median maximum from 51.5 to 48.2 ms. Settlement sampler-on median p99.9 changed from 83.5005 to 99.712 ms and median maximum from 100.4 to 116.5 ms. The original settlement sampler-on comparison has two valid baseline runs. Construction has no accepted Phase 0 baseline. Rejected attempts and retries are retained in the run extracts. The settlement admission run 2 overlapped a unit suite and its retry supplies the accepted sample. These measurements use frozen commit d7650d59. Later warmup changes need their own acceptance. [Complete matrix](runs/sweep-matrix-comparison.json).

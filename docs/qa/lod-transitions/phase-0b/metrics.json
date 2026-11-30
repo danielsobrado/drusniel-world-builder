@@ -4,11 +4,35 @@
   "currentCandidate": {
     "sourceSha": "c0fdaef3cc9dbca350ae1f3911d5cc38d928b455",
     "snapshotSha256": "60f4a24faac895918aeee79344d3e768e037cf6bac3614e99a0b91d668bf3328",
-    "checks": { "unitPassed": 5710, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
+    "checks": {
+      "unitPassed": 5710,
+      "unitFailed": 0,
+      "lint": "pass",
+      "build": "pass",
+      "productionAssets": "pass"
+    },
     "grassland": {
-      "defaultOff": { "validRuns": 1, "settleSeconds": 67.5, "p95Ms": 29.0, "p999Ms": 76.033, "maxMs": 328.2 },
-      "defaultOn": { "validRuns": 1, "settleSeconds": 68.0, "p95Ms": 22.780, "p999Ms": 64.289, "maxMs": 341.7 },
-      "readinessOn": { "validRuns": 1, "settleSeconds": 57.3, "p95Ms": 26.485, "p999Ms": 73.065, "maxMs": 329.9 }
+      "defaultOff": {
+        "validRuns": 1,
+        "settleSeconds": 67.5,
+        "p95Ms": 29,
+        "p999Ms": 76.033,
+        "maxMs": 328.2
+      },
+      "defaultOn": {
+        "validRuns": 1,
+        "settleSeconds": 68,
+        "p95Ms": 22.78,
+        "p999Ms": 64.289,
+        "maxMs": 341.7
+      },
+      "readinessOn": {
+        "validRuns": 1,
+        "settleSeconds": 57.3,
+        "p95Ms": 26.485,
+        "p999Ms": 73.065,
+        "maxMs": 329.9
+      }
     },
     "runExtracts": "runs/current-candidate.json",
     "reflectionStallResolved": false
@@ -16,7 +40,14 @@
   "needleCandidate": {
     "sourceSha": "bef9e17662b0590d9f6a81a3c3d742910da7d31f",
     "snapshotSha256": "224ec1f4d6ef194114feadde0a39192b1c0e2265302c585a8d6f5e483312d5fc",
-    "checks": { "targetedPassed": 109, "unitPassed": 5711, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
+    "checks": {
+      "targetedPassed": 109,
+      "unitPassed": 5711,
+      "unitFailed": 0,
+      "lint": "pass",
+      "build": "pass",
+      "productionAssets": "pass"
+    },
     "impostors": {
       "prototypeCount": 40,
       "ktx2Bytes": 1956437,
@@ -79,9 +110,28 @@
   "bushPublicationCandidate": {
     "sourceSha": "3e638aec3334ea8d13574a06668db72aa45b6647",
     "snapshotSha256": "445cb8f68a77bf9966f628982c5b7658b6911ecb93c05f08ed16a4584008a0a9",
-    "checks": { "focusedPassed": 25, "unitPassed": 5713, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
-    "gallery": { "checksPassed": 335, "treesLoaded": 40, "bushesLoaded": 26, "framedTiles": 132, "browserErrors": 0, "missingUvCandidates": 0 },
-    "mountainMotion": { "nativePassed": 2, "ascentBushRowPublicationEvents": 0, "descentBushRowPublicationEvents": 0, "visualCoverageAccepted": false },
+    "checks": {
+      "focusedPassed": 25,
+      "unitPassed": 5713,
+      "unitFailed": 0,
+      "lint": "pass",
+      "build": "pass",
+      "productionAssets": "pass"
+    },
+    "gallery": {
+      "checksPassed": 335,
+      "treesLoaded": 40,
+      "bushesLoaded": 26,
+      "framedTiles": 132,
+      "browserErrors": 0,
+      "missingUvCandidates": 0
+    },
+    "mountainMotion": {
+      "nativePassed": 2,
+      "ascentBushRowPublicationEvents": 0,
+      "descentBushRowPublicationEvents": 0,
+      "visualCoverageAccepted": false
+    },
     "runExtracts": "runs/latest-candidate.json",
     "hardwareStatus": "pending"
   },
@@ -91,10 +141,38 @@
     "snapshotSha256": "bac791bf8609d7fb95cd30ace08e1c009d29f65c2df6ea6bc0f26bd7cc22fc53",
     "focusedPassed": 13,
     "focusedLint": "pass",
-    "checks": { "focusedPassed": 25, "unitPassed": 5713, "unitFailed": 0, "lint": "pass", "build": "pass", "productionAssets": "pass" },
-    "gallery": { "checksPassed": 335, "treesLoaded": 40, "bushesLoaded": 26, "framedTiles": 132, "browserErrors": 0, "missingUvCandidates": 0 },
-    "ascentVisual": { "nativePassed": true, "settleSeconds": 73.4, "bushRowPublicationEvents": 1, "changedRows": 2861, "publicationElapsedSeconds": 18.0952, "pacingAccepted": false },
-    "descentVisual": { "nativePassed": true, "settleSeconds": 72.9, "bushRowPublicationEvents": 1, "changedRows": 2110, "publicationElapsedSeconds": 14.0314, "pacingAccepted": false },
+    "checks": {
+      "focusedPassed": 25,
+      "unitPassed": 5713,
+      "unitFailed": 0,
+      "lint": "pass",
+      "build": "pass",
+      "productionAssets": "pass"
+    },
+    "gallery": {
+      "checksPassed": 335,
+      "treesLoaded": 40,
+      "bushesLoaded": 26,
+      "framedTiles": 132,
+      "browserErrors": 0,
+      "missingUvCandidates": 0
+    },
+    "ascentVisual": {
+      "nativePassed": true,
+      "settleSeconds": 73.4,
+      "bushRowPublicationEvents": 1,
+      "changedRows": 2861,
+      "publicationElapsedSeconds": 18.0952,
+      "pacingAccepted": false
+    },
+    "descentVisual": {
+      "nativePassed": true,
+      "settleSeconds": 72.9,
+      "bushRowPublicationEvents": 1,
+      "changedRows": 2110,
+      "publicationElapsedSeconds": 14.0314,
+      "pacingAccepted": false
+    },
     "runExtracts": "runs/sweep-candidate.json",
     "matrixComparison": "runs/sweep-matrix-comparison.json",
     "grassland": {
@@ -111,7 +189,8 @@
       "medianReadinessSettleSeconds": 55.2,
       "defaultPathHitchRemediationAccepted": false
     },
-    "hardwareStatus": "matrix-running"
+    "hardwareStatus": "matrix-complete",
+    "matrixAllArmsThreeValid": true
   },
   "performanceSourceSha": "ffc77ceca793107f6df1cceb268678555b27fdfd",
   "phase0SourceSha": "88257dfdf270e4bff9b58fada35e9552b38e4f82",
