@@ -1,0 +1,548 @@
+[
+ {
+  "run": "perf-1-flag0",
+  "lazyTreeFallback": false,
+  "generatedAt": "2026-11-30T05:58:01.676Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 45.1,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 778,
+    "blockedChecks": {
+     "collision": 170,
+     "vegetation": 718
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 3552,
+    "finalForegroundPid": 3552,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 3552,
+    "samples": 1147
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 86.47,
+  "frameCount": 1729,
+  "dt": {
+   "minMs": 0.1,
+   "p50Ms": 11.4,
+   "p95Ms": 16.3,
+   "p99Ms": 31.472,
+   "p999Ms": 44.655,
+   "maxMs": 99.4,
+   "meanMs": 11.564
+  },
+  "hitchCount": 11
+ },
+ {
+  "run": "perf-2-flag1",
+  "lazyTreeFallback": true,
+  "generatedAt": "2026-11-30T06:00:19.232Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 48.1,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 832,
+    "blockedChecks": {
+     "collision": 160,
+     "vegetation": 772
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 55720,
+    "finalForegroundPid": 55720,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 55720,
+    "samples": 1196
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 78.21,
+  "frameCount": 1563,
+  "dt": {
+   "minMs": 0.3,
+   "p50Ms": 11.8,
+   "p95Ms": 19.1,
+   "p99Ms": 33.9,
+   "p999Ms": 35.588,
+   "maxMs": 35.9,
+   "meanMs": 12.786
+  },
+  "hitchCount": 26
+ },
+ {
+  "run": "perf-3-flag1",
+  "lazyTreeFallback": true,
+  "generatedAt": "2026-11-30T06:02:30.567Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 45.3,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 816,
+    "blockedChecks": {
+     "collision": 167,
+     "vegetation": 756
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 11560,
+    "finalForegroundPid": 11560,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 11560,
+    "samples": 1145
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 87.17,
+  "frameCount": 1743,
+  "dt": {
+   "minMs": 0.2,
+   "p50Ms": 11.4,
+   "p95Ms": 16.29,
+   "p99Ms": 29.79,
+   "p999Ms": 46.029,
+   "maxMs": 95.9,
+   "meanMs": 11.471
+  },
+  "hitchCount": 10
+ },
+ {
+  "run": "perf-4-flag0",
+  "lazyTreeFallback": false,
+  "generatedAt": "2026-11-30T06:04:43.269Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 46.2,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 795,
+    "blockedChecks": {
+     "collision": 162,
+     "vegetation": 735
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 53272,
+    "finalForegroundPid": 53272,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 53272,
+    "samples": 1159
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 85.33,
+  "frameCount": 1706,
+  "dt": {
+   "minMs": 0.3,
+   "p50Ms": 11.6,
+   "p95Ms": 16.175,
+   "p99Ms": 32.6,
+   "p999Ms": 44.451,
+   "maxMs": 96.1,
+   "meanMs": 11.719
+  },
+  "hitchCount": 14
+ },
+ {
+  "run": "perf-5-flag0",
+  "lazyTreeFallback": false,
+  "generatedAt": "2026-11-30T06:06:55.711Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 46.1,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 796,
+    "blockedChecks": {
+     "collision": 159,
+     "vegetation": 736
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 13532,
+    "finalForegroundPid": 13532,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 13532,
+    "samples": 1155
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 86.99,
+  "frameCount": 1739,
+  "dt": {
+   "minMs": 0.4,
+   "p50Ms": 11.4,
+   "p95Ms": 16,
+   "p99Ms": 29.5,
+   "p999Ms": 44.536,
+   "maxMs": 95.3,
+   "meanMs": 11.495
+  },
+  "hitchCount": 9
+ },
+ {
+  "run": "perf-6-flag1",
+  "lazyTreeFallback": true,
+  "generatedAt": "2026-11-30T06:09:10.535Z",
+  "scenario": {
+   "id": "chunk-cross",
+   "label": "Cross chunk boundaries",
+   "spawn": {
+    "x": 0,
+    "z": 0
+   },
+   "settlementFixture": null,
+   "yawDegrees": 0,
+   "pitchDegrees": 0,
+   "warmupSeconds": 8,
+   "settle": {
+    "settled": true,
+    "waitedSeconds": 48.1,
+    "blockers": [],
+    "lastBlockers": [
+     "vegetation"
+    ],
+    "readyStreak": 60,
+    "requiredFrames": 60,
+    "maxReadyStreak": 60,
+    "checks": 826,
+    "blockedChecks": {
+     "collision": 164,
+     "vegetation": 766
+    }
+   },
+   "durationSeconds": 20,
+   "warmupFrames": null,
+   "measureFrames": null,
+   "speed": "run",
+   "explorationBoost": false,
+   "contactOcclusion": null,
+   "wsc": true,
+   "keys": [
+    "KeyW",
+    "ShiftLeft"
+   ],
+   "hitchMs": 33.3,
+   "buildingCount": null,
+   "densityProfile": "standard",
+   "captureId": null
+  },
+  "adapter": {
+   "ok": true,
+   "vendor": "nvidia",
+   "architecture": "lovelace",
+   "description": "",
+   "fallback": false
+  },
+  "focus": {
+   "required": true,
+   "method": "windows-native-foreground",
+   "focusedAtEnd": true,
+   "lostFocus": false,
+   "events": [],
+   "native": {
+    "browserPid": 28684,
+    "finalForegroundPid": 28684,
+    "type": "complete",
+    "focusedAtEnd": true,
+    "passed": true,
+    "lostFocus": false,
+    "events": [],
+    "initialForegroundPid": 28684,
+    "samples": 1175
+   },
+   "passed": true
+  },
+  "browserErrors": {
+   "count": 0,
+   "errors": [],
+   "truncated": false
+  },
+  "avgFps": 82.51,
+  "frameCount": 1650,
+  "dt": {
+   "minMs": 0.2,
+   "p50Ms": 11.8,
+   "p95Ms": 16.7,
+   "p99Ms": 31.3,
+   "p999Ms": 53.609,
+   "maxMs": 115.7,
+   "meanMs": 12.119
+  },
+  "hitchCount": 12
+ }
+]

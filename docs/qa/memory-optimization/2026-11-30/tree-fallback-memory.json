@@ -1,0 +1,122 @@
+[
+ {
+  "run": 0,
+  "flag": 0,
+  "errors": [],
+  "readyS": 50.6,
+  "webgpu": true,
+  "totalMiB": 1217.2,
+  "textureMiB": 433.9,
+  "storageMiB": 400.1,
+  "attributeMiB": 319.8,
+  "near": {
+   "meshes": 80,
+   "drawn": 446,
+   "capacity": 340000
+  },
+  "proxy": {
+   "meshes": 80,
+   "drawn": 0,
+   "capacity": 340000
+  },
+  "fallback": {
+   "meshes": 80,
+   "drawn": 32,
+   "capacity": 2298400
+  },
+  "atlases": 40,
+  "batches": 40,
+  "heapMiB": 273.6,
+  "backingMiB": 1231
+ },
+ {
+  "run": 0,
+  "flag": 1,
+  "errors": [],
+  "readyS": 49.6,
+  "webgpu": true,
+  "totalMiB": 1008.4,
+  "textureMiB": 433.6,
+  "storageMiB": 269.2,
+  "attributeMiB": 244.5,
+  "near": {
+   "meshes": 80,
+   "drawn": 446,
+   "capacity": 340000
+  },
+  "proxy": {
+   "meshes": 80,
+   "drawn": 0,
+   "capacity": 340000
+  },
+  "fallback": {
+   "meshes": 8,
+   "drawn": 32,
+   "capacity": 229840
+  },
+  "atlases": 40,
+  "batches": 40,
+  "heapMiB": 267.4,
+  "backingMiB": 1022.3
+ },
+ {
+  "run": 1,
+  "flag": 1,
+  "errors": [],
+  "readyS": 49.3,
+  "webgpu": true,
+  "totalMiB": 1009.3,
+  "textureMiB": 433.6,
+  "storageMiB": 269.6,
+  "attributeMiB": 244.8,
+  "near": {
+   "meshes": 80,
+   "drawn": 446,
+   "capacity": 340000
+  },
+  "proxy": {
+   "meshes": 80,
+   "drawn": 0,
+   "capacity": 340000
+  },
+  "fallback": {
+   "meshes": 8,
+   "drawn": 32,
+   "capacity": 229840
+  },
+  "atlases": 40,
+  "batches": 40,
+  "heapMiB": 270.8,
+  "backingMiB": 1023.8
+ },
+ {
+  "run": 1,
+  "flag": 0,
+  "errors": [],
+  "readyS": 49.3,
+  "webgpu": true,
+  "totalMiB": 1217.8,
+  "textureMiB": 433.9,
+  "storageMiB": 400.3,
+  "attributeMiB": 320,
+  "near": {
+   "meshes": 80,
+   "drawn": 446,
+   "capacity": 340000
+  },
+  "proxy": {
+   "meshes": 80,
+   "drawn": 0,
+   "capacity": 340000
+  },
+  "fallback": {
+   "meshes": 80,
+   "drawn": 32,
+   "capacity": 2298400
+  },
+  "atlases": 40,
+  "batches": 40,
+  "heapMiB": 274.7,
+  "backingMiB": 1233.9
+ }
+]

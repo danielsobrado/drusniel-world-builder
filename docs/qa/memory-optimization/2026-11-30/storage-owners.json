@@ -1,0 +1,350 @@
+{
+ "hits": 14,
+ "ctor": 28,
+ "storageMiB": 395.4,
+ "attributed": 795,
+ "sites": [
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/ResumableIterator.js:35:38 < editor/stylized/lod/StylizedLodRuntime.js:101:10",
+   "count": 373,
+   "arrayBytes": 215894144,
+   "name": "",
+   "MiB": 205.9
+  },
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/StylizedBushView.js:303:32 < editor/stylized/VariantInstallation.js:28:24",
+   "count": 21,
+   "arrayBytes": 28976640,
+   "name": "",
+   "MiB": 27.6
+  },
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/StylizedBushView.js:311:37 < editor/stylized/VariantInstallation.js:28:24",
+   "count": 21,
+   "arrayBytes": 28976640,
+   "name": "",
+   "MiB": 27.6
+  },
+  {
+   "key": "editor/voxel/GpuVoxelChunk.js:304:28 < editor/voxel/GpuVoxelChunk.js:218:12 < editor/voxel/GpuVoxelWorld.js:123:24",
+   "count": 9,
+   "arrayBytes": 19906560,
+   "name": "",
+   "MiB": 19
+  },
+  {
+   "key": "editor/voxel/GpuVoxelChunk.js:305:26 < editor/voxel/GpuVoxelChunk.js:218:12 < editor/voxel/GpuVoxelWorld.js:123:24",
+   "count": 9,
+   "arrayBytes": 19906560,
+   "name": "",
+   "MiB": 19
+  },
+  {
+   "key": "editor/stylized/impostor/GpuTreeImpostorBatch.js:70:29 < editor/stylized/impostor/TreeImpostorBatch.js:12:22 < editor/stylized/StylizedTreeView.js:876:19",
+   "count": 40,
+   "arrayBytes": 18387200,
+   "name": "",
+   "MiB": 17.5
+  },
+  {
+   "key": "editor/stylized/impostor/GpuTreeImpostorBatch.js:71:29 < editor/stylized/impostor/TreeImpostorBatch.js:12:22 < editor/stylized/StylizedTreeView.js:876:19",
+   "count": 40,
+   "arrayBytes": 18387200,
+   "name": "",
+   "MiB": 17.5
+  },
+  {
+   "key": "editor/stylized/impostor/GpuTreeImpostorBatch.js:72:30 < editor/stylized/impostor/TreeImpostorBatch.js:12:22 < editor/stylized/StylizedTreeView.js:876:19",
+   "count": 40,
+   "arrayBytes": 18387200,
+   "name": "",
+   "MiB": 17.5
+  },
+  {
+   "key": "render/UnusedSamplerBindings.js:63:31 < render/SurfaceAnisotropyController.js:44:39 < render/skipEmptyDraws.js:18:23",
+   "count": 17,
+   "arrayBytes": 14024320,
+   "name": "",
+   "MiB": 13.4
+  },
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/StylizedGroundDetailView.js:350:32 < editor/stylized/VariantInstallation.js:28:24",
+   "count": 52,
+   "arrayBytes": 10944000,
+   "name": "",
+   "MiB": 10.4
+  },
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/StylizedRockView.js:411:32 < editor/stylized/VariantInstallation.js:28:24",
+   "count": 17,
+   "arrayBytes": 6345216,
+   "name": "",
+   "MiB": 6.1
+  },
+  {
+   "key": "editor/stylized/lod/StylizedLodRuntime.js:204:31 < editor/stylized/StylizedRockView.js:419:37 < editor/stylized/VariantInstallation.js:28:24",
+   "count": 17,
+   "arrayBytes": 6345216,
+   "name": "",
+   "MiB": 6.1
+  },
+  {
+   "key": "editor/stylized/impostor/GpuTreeImpostorBatch.js:73:27 < editor/stylized/impostor/TreeImpostorBatch.js:12:22 < editor/stylized/StylizedTreeView.js:876:19",
+   "count": 40,
+   "arrayBytes": 4596800,
+   "name": "",
+   "MiB": 4.4
+  },
+  {
+   "key": "editor/voxel/GpuVoxelChunk.js:323:34 < editor/voxel/GpuVoxelChunk.js:218:12 < editor/voxel/GpuVoxelWorld.js:123:24",
+   "count": 9,
+   "arrayBytes": 663552,
+   "name": "",
+   "MiB": 0.6
+  },
+  {
+   "key": "editor/water/fft/OceanFftGpuResources.js:19:21 < editor/water/fft/OceanFftRuntime.js:22:34 < editor/water/fft/OceanFftRuntime.js:79:33",
+   "count": 1,
+   "arrayBytes": 524288,
+   "name": "ocean-fft-h0",
+   "MiB": 0.5
+  },
+  {
+   "key": "editor/voxel/GpuVoxelChunk.js:312:27 < editor/voxel/GpuVoxelChunk.js:218:12 < editor/voxel/GpuVoxelWorld.js:123:24",
+   "count": 9,
+   "arrayBytes": 498636,
+   "name": "",
+   "MiB": 0.5
+  },
+  {
+   "key": "editor/voxel/GpuVoxelChunk.js:313:35 < editor/voxel/GpuVoxelChunk.js:218:12 < editor/voxel/GpuVoxelWorld.js:123:24",
+   "count": 9,
+   "arrayBytes": 498636,
+   "name": "",
+   "MiB": 0.5
+  },
+  {
+   "key": "editor/stylized/snow/GpuSnowComputeField.js:67:22 < editor/stylized/ambient/WorldAmbience.js:69:21 < editor/stylized/ambient/WorldAmbience.js:50:10",
+   "count": 1,
+   "arrayBytes": 262144,
+   "name": "",
+   "MiB": 0.3
+  },
+  {
+   "key": "editor/stylized/snow/GpuSnowComputeField.js:66:22 < editor/stylized/ambient/WorldAmbience.js:69:21 < editor/stylized/ambient/WorldAmbience.js:50:10",
+   "count": 1,
+   "arrayBytes": 262144,
+   "name": "",
+   "MiB": 0.3
+  },
+  {
+   "key": "editor/water/fft/OceanFftGpuResources.js:21:23 < editor/water/fft/OceanFftRuntime.js:22:34 < editor/water/fft/OceanFftRuntime.js:79:33",
+   "count": 1,
+   "arrayBytes": 262144,
+   "name": "ocean-fft-ping",
+   "MiB": 0.3
+  }
+ ],
+ "meshes": [
+  {
+   "key": "stylized-pine-impostor-fallback-#-#",
+   "meshes": 80,
+   "capacity": 2298400,
+   "drawn": 32,
+   "storage": true,
+   "MiB": 140.3
+  },
+  {
+   "key": "stylized-groundDetail-#-#-#",
+   "meshes": 127,
+   "capacity": 457200,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 27.9
+  },
+  {
+   "key": "stylized-bush-near-#-#-#",
+   "meshes": 21,
+   "capacity": 452760,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 27.6
+  },
+  {
+   "key": "stylized-bush-proxy-#-#-#",
+   "meshes": 21,
+   "capacity": 452760,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 27.6
+  },
+  {
+   "key": "stylized-pine-near-#-#",
+   "meshes": 80,
+   "capacity": 340000,
+   "drawn": 446,
+   "storage": true,
+   "MiB": 20.8
+  },
+  {
+   "key": "stylized-pine-proxy-#-#",
+   "meshes": 80,
+   "capacity": 340000,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 20.8
+  },
+  {
+   "key": "stylized-rock-near-#-#-#",
+   "meshes": 17,
+   "capacity": 99144,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 6.1
+  },
+  {
+   "key": "stylized-rock-proxy-#-#-#",
+   "meshes": 17,
+   "capacity": 99144,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 6.1
+  },
+  {
+   "key": "stylized-forestDebris-#-#-#",
+   "meshes": 39,
+   "capacity": 89856,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 5.5
+  },
+  {
+   "key": "gpu-snow-compute-field",
+   "meshes": 1,
+   "capacity": 16384,
+   "drawn": 16384,
+   "storage": false,
+   "MiB": 1
+  },
+  {
+   "key": "stylized-shoreLife-#-#-#",
+   "meshes": 4,
+   "capacity": 9600,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 0.6
+  },
+  {
+   "key": "ambient-spindrift",
+   "meshes": 1,
+   "capacity": 6000,
+   "drawn": 6000,
+   "storage": false,
+   "MiB": 0.4
+  },
+  {
+   "key": "stylized-aquaticPlant-#-#-#",
+   "meshes": 14,
+   "capacity": 5040,
+   "drawn": 0,
+   "storage": true,
+   "MiB": 0.3
+  },
+  {
+   "key": "ambient-blowingSand",
+   "meshes": 1,
+   "capacity": 5000,
+   "drawn": 5000,
+   "storage": false,
+   "MiB": 0.3
+  },
+  {
+   "key": "stylized-forest-understory-#-#",
+   "meshes": 1,
+   "capacity": 4250,
+   "drawn": 13,
+   "storage": true,
+   "MiB": 0.3
+  },
+  {
+   "key": "ambient-diamondDust",
+   "meshes": 1,
+   "capacity": 2600,
+   "drawn": 2600,
+   "storage": false,
+   "MiB": 0.2
+  },
+  {
+   "key": "ambient-spores",
+   "meshes": 1,
+   "capacity": 1500,
+   "drawn": 1500,
+   "storage": false,
+   "MiB": 0.1
+  },
+  {
+   "key": "ambient-midges",
+   "meshes": 1,
+   "capacity": 1200,
+   "drawn": 1200,
+   "storage": false,
+   "MiB": 0.1
+  },
+  {
+   "key": "ambient-pollen",
+   "meshes": 1,
+   "capacity": 600,
+   "drawn": 600,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "ambient-fireflies",
+   "meshes": 1,
+   "capacity": 520,
+   "drawn": 520,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "ambient-surfSpray",
+   "meshes": 1,
+   "capacity": 420,
+   "drawn": 420,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "ambient-seeds",
+   "meshes": 1,
+   "capacity": 220,
+   "drawn": 220,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "ambient-ridge-plumes",
+   "meshes": 1,
+   "capacity": 192,
+   "drawn": 0,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "object-multi-selection",
+   "meshes": 1,
+   "capacity": 128,
+   "drawn": 0,
+   "storage": false,
+   "MiB": 0
+  },
+  {
+   "key": "object-multi-selection-preview",
+   "meshes": 1,
+   "capacity": 128,
+   "drawn": 0,
+   "storage": false,
+   "MiB": 0
+  }
+ ]
+}
