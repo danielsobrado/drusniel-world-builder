@@ -12,8 +12,6 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from ..canonical import compact_json
-
 FORMAT_VERSION = 2   # 1 = PR2's separate scenario/state/events files
 ID_PATTERN = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 LEGACY_FILES = ("state.json", "events.json")
@@ -27,7 +25,8 @@ def _write(path: Path, value: Any) -> None:
     """Atomic replace: readers see the old file or the new one, never half of either."""
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(compact_json(value), encoding="utf-8")
+    # Not compact_json: it sorts keys, and the engine's results depend on their order, so a sorted save changes the future.
+    tmp.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")
     os.replace(tmp, path)
 
 
@@ -70,6 +69,10 @@ class ScenarioStore:
 
     def save_snapshot(self, scenario_id: str, meta: dict[str, Any], state: dict[str, Any]) -> None:
         _write(self._dir(scenario_id) / "snapshots" / f"{meta['id']}.json", {"meta": meta, "state": state})
+
+    def snapshot_count(self, scenario_id: str) -> int:
+        """Counts the files without reading them; a snapshot holds a whole state."""
+        return sum(1 for _ in (self._dir(scenario_id) / "snapshots").glob("*.json"))
 
     def snapshots(self, scenario_id: str) -> list[dict[str, Any]]:
         folder = self._dir(scenario_id) / "snapshots"

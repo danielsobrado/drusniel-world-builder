@@ -13,6 +13,10 @@ speeds: [1, 7, 30, 120]            # simulated days per real second while runnin
 runner:
   tickSeconds: 0.25                # how often a running scenario advances
 
+# Memory only. Kept out of `limits`, which scenarios freeze: a change there marks every save's rules as outdated.
+sessions:
+  maxResident: 4                   # idle scenarios kept loaded; running, busy or unsaved ones can exceed it
+
 limits:
   maxScopeSettlements: 120
   maxStepDays: 3600

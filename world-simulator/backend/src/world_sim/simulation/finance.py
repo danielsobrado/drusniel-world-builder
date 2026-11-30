@@ -10,18 +10,18 @@ class FinanceTier(BaseModel):
 
     name: str
     households: int = Field(ge=0)
-    savings: float = Field(default=0, ge=0)
-    arrears: float = Field(default=0, ge=0)
-    income: float = Field(default=0, ge=0)
-    spent: float = Field(default=0, ge=0)
-    foodAccess: float = Field(default=1, ge=0, le=1)
+    savings: float = Field(default=0.0, ge=0)
+    arrears: float = Field(default=0.0, ge=0)
+    income: float = Field(default=0.0, ge=0)
+    spent: float = Field(default=0.0, ge=0)
+    foodAccess: float = Field(default=1.0, ge=0, le=1)
 
 
 class HouseholdFinances(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     tiers: list[FinanceTier] = []
-    foodAccess: float = Field(default=1, ge=0, le=1)
+    foodAccess: float = Field(default=1.0, ge=0, le=1)
     strugglingHouseholds: int = Field(default=0, ge=0)
     hardshipMonths: int = Field(default=0, ge=0)
 

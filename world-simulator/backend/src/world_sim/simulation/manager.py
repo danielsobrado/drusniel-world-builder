@@ -2,11 +2,16 @@
 Owns every scenario's live state. All mutations happen on the asyncio event loop
 (async API handlers and the run loop), so they never interleave mid-step.
 
+Only `sessions.maxResident` idle scenarios keep their state in memory. The others are
+parked: their status row stays, and the next use loads their state again. Loading and
+parking belong to the event loop; work in a thread goes through `in_thread`.
+
 A scenario saved against a different source map stays visible but read-only: it can be
 inspected, never advanced, snapshotted, restored or branched, until it is migrated.
 """
 
 import asyncio
+import itertools
 import time
 from collections import deque
 from collections.abc import Callable
@@ -53,6 +58,8 @@ class Session:
     error: str | None = None
     stopping: bool = False
     busy: bool = False                # a step is being computed off the event loop
+    readers: int = 0                  # threads reading this scenario (in_thread)
+    used: int = 0                     # when it was last looked up, as a counter
     perf: deque = field(default_factory=lambda: deque(maxlen=200))   # recent step timings
     _digest: tuple[ScenarioState, str] | None = None
     _revision_state: ScenarioState | None = None
@@ -86,6 +93,11 @@ class Session:
     def running(self) -> bool:
         return self.task is not None and not self.task.done()
 
+    @property
+    def parkable(self) -> bool:
+        """Everything it holds is on disk and nothing is using it. A run error exists only in memory, so it stays."""
+        return not (self.running or self.busy or self.stopping or self.dirty or self.readers or self.error)
+
 
 class ScenarioManager:
     def __init__(self, model: WorldModel):
@@ -95,11 +107,14 @@ class ScenarioManager:
         self.store = ScenarioStore(model.config.root / self.config["storage"])
         self.start_year = resolve_start_year(self.config["calendar"], model.audit["sourceSettings"]["year"])
         self.fingerprint = model.audit["identity"]["sourceFingerprint"]
-        self.sessions: dict[str, Session] = {}
+        self.sessions: dict[str, Session] = {}          # resident; an id is never in both this and _parked
+        self._parked: dict[str, tuple[dict[str, Any], deque]] = {}     # status row and step timings
+        self._uses = itertools.count(1)
         self._archives: dict[str, HistoryArchive] = {}
         self.unloadable: dict[str, str] = {}
         for scenario_id in self.store.ids():
             self._load(scenario_id)
+            self._park_idle(keep=self.sessions.get(scenario_id))
         if not self.sessions:
             # Unloadable saves stay on disk untouched; a fresh baseline is created beside them so the app is usable.
             baseline = self.config["baseline"]
@@ -174,10 +189,45 @@ class ScenarioManager:
 
     # ---- queries -------------------------------------------------------
     def session(self, scenario_id: str) -> Session:
+        if scenario_id in self._parked:
+            self._unpark(scenario_id)
         found = self.sessions.get(scenario_id)
         if found is None:
             raise ApiError(404, "not_found", f"No scenario {scenario_id}", {"id": scenario_id})
+        found.used = next(self._uses)
         return found
+
+    def _unpark(self, scenario_id: str) -> None:
+        row, perf = self._parked[scenario_id]
+        self._load(scenario_id)      # an unreadable file (OSError) leaves it parked, so the next use tries again
+        del self._parked[scenario_id]
+        session = self.sessions.get(scenario_id)
+        if session is None:
+            raise ApiError(500, "unloadable", self.unloadable[scenario_id], {"id": scenario_id})
+        session.perf = perf
+        session._revisions = dict(row["revisions"])     # clients refetch on a changed number, so it never counts again from 1
+        self._park_idle(keep=session)
+
+    def _park_idle(self, keep: Session | None) -> None:
+        """Parks the least recently used scenarios over the limit, skipping `keep` and any that are in use or unsaved."""
+        excess = len(self.sessions) - self.config["sessions"]["maxResident"]
+        idle = sorted((s for s in self.sessions.values() if s is not keep and s.parkable), key=lambda s: s.used)
+        for s in idle[:max(0, excess)]:
+            self._parked[s.meta.id] = (self.status(s), s.perf)
+            del self.sessions[s.meta.id]
+
+    async def in_thread(self, work: Callable[..., Any], scenario_id: str, *args: Any) -> Any:
+        """Runs read-only `work(scenario_id, ...)` in a thread. The scenario stays resident until the thread ends,
+        even when the request that asked for it is cancelled first."""
+        s = self.session(scenario_id)
+        s.readers += 1
+
+        def release(_: asyncio.Task) -> None:
+            s.readers -= 1
+
+        task = asyncio.create_task(asyncio.to_thread(work, scenario_id, *args))
+        task.add_done_callback(release)
+        return await asyncio.shield(task)
 
     def writable(self, scenario_id: str) -> Session:
         s = self.session(scenario_id)
@@ -202,13 +252,15 @@ class ScenarioManager:
             "populationInTransit": s.state.travel.population,
             "checksum": s.checksum,
             "revisions": s.domain_revisions(),
-            "snapshots": len(self.store.snapshots(s.meta.id)),
+            "snapshots": self.store.snapshot_count(s.meta.id),
             "readOnly": s.read_only,
             "error": s.error,
         }
 
     def statuses(self) -> list[dict[str, Any]]:
-        return [self.status(s) for s in sorted(self.sessions.values(), key=lambda s: s.meta.createdAt + s.meta.id)]
+        rows = [self.status(s) for s in self.sessions.values()]
+        rows += [{**row, "snapshots": self.store.snapshot_count(scenario_id)} for scenario_id, (row, _) in self._parked.items()]
+        return sorted(rows, key=lambda row: row["createdAt"] + row["id"])
 
     def snapshot_list(self, scenario_id: str) -> list[dict[str, Any]]:
         self.session(scenario_id)
@@ -290,12 +342,12 @@ class ScenarioManager:
     def _new_id(self, name: str) -> str:
         base = slugify(name)
         candidate, n = base, 2
-        while candidate in self.sessions or candidate in self.unloadable:
+        while candidate in self.sessions or candidate in self._parked or candidate in self.unloadable:
             candidate, n = f"{base}-{n}", n + 1
         return candidate
 
     def create(self, req: CreateScenario, scenario_id: str | None = None) -> Session:
-        if len(self.sessions) >= self.limits["maxScenarios"]:
+        if len(self.sessions) + len(self._parked) >= self.limits["maxScenarios"]:
             raise ApiError(409, "limit_reached", f"At most {self.limits['maxScenarios']} scenarios are kept")
         scenario_id = scenario_id or self._new_id(req.name)
         if req.fromScenarioId:
@@ -333,13 +385,16 @@ class ScenarioManager:
             businesses = sum(len(s.society.businesses) for s in state.settlements)
             self._event(session, "created",
                         f"Created with {len(settlement_ids)} settlements and {businesses} businesses from the imported world")
+        session.used = next(self._uses)
         self.sessions[scenario_id] = session
         self._persist(session)
+        self._park_idle(keep=session)
         return session
 
     def labeller(self, state: ScenarioState) -> Callable[[int], str]:
         """Day -> date label under the scenario's frozen calendar; a reconstructed past before the start is only a year."""
-        session = self.sessions.get(state.scenarioId)
+        known = state.scenarioId in self.sessions or state.scenarioId in self._parked
+        session = self.session(state.scenarioId) if known else None
         calendar = self.rules(session)["simulation"]["calendar"] if session else self.config["calendar"]
         year = calendar["daysPerMonth"] * calendar["monthsPerYear"]
 
@@ -562,7 +617,7 @@ class ScenarioManager:
 
     def snapshot(self, scenario_id: str, label: str) -> SnapshotMeta:
         s = self.writable(scenario_id)
-        if len(self.store.snapshots(scenario_id)) >= self.limits["maxSnapshots"]:
+        if self.store.snapshot_count(scenario_id) >= self.limits["maxSnapshots"]:
             raise ApiError(409, "limit_reached", f"At most {self.limits['maxSnapshots']} snapshots per scenario")
         s.meta = s.meta.model_copy(update={"snapshotSeq": s.meta.snapshotSeq + 1})
         self._journal(s, {"op": "mark"})     # later steps start a new command, so the snapshot's prefix stays exact

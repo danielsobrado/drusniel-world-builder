@@ -51,11 +51,11 @@ def travel_router(manager: ScenarioManager, reply: Callable[..., JSONResponse]) 
                           for (a, b), totals in sorted(flows.items())]}
 
     @router.get("/scenarios/{scenario_id}/travel")
-    def travel(scenario_id: str) -> JSONResponse:
+    async def travel(scenario_id: str) -> JSONResponse:
         return reply(overview(scenario_id))
 
     @router.get("/scenarios/{scenario_id}/travel/{travel_id}")
-    def detail(scenario_id: str, travel_id: str) -> JSONResponse:
+    async def detail(scenario_id: str, travel_id: str) -> JSONResponse:
         data = overview(scenario_id)
         for kind in ("journeys", "caravans", "routes"):
             if found := next((item for item in data[kind] if item["id"] == travel_id), None):

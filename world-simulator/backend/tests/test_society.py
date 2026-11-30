@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 
 from world_sim.api.app import create_app
 from world_sim.api.errors import ApiError
-from world_sim.canonical import checksum, compact_json
+from world_sim.canonical import checksum
 from world_sim.simulation.contracts import STATE_SCHEMA_VERSION, Business, Cohorts, CreateScenario
 from world_sim.simulation.employment import fill_jobs
 from world_sim.simulation.engine import advance, baseline_state, state_checksum
@@ -159,7 +159,7 @@ def test_state_files_are_compact_json(fresh_model):
     ScenarioManager(fresh_model)
     root = fresh_model.config.root / fresh_model.config.simulation["storage"]
     raw = (root / "baseline-pilot" / "scenario.json").read_text()
-    assert raw == compact_json(json.loads(raw))
+    assert raw == json.dumps(json.loads(raw), separators=(",", ":"), ensure_ascii=False)
 
 
 def test_business_endpoint_searches_and_pages(fresh_model):
