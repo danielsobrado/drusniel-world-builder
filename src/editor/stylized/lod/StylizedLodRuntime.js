@@ -15,6 +15,7 @@ import { extendInstanceBounds, prepareInstanceBounds } from './InstanceBoundsUpd
 import { NEUTRAL_BIOME_LOOK } from '../../biomes/BiomeLooks.js';
 import { instanceGeometryArrays } from './instanceGeometryArrays.js';
 import { completeIterator } from '../ResumableIterator.js';
+import { markOpaqueShadowColor } from '../../../render/shadows/OpaqueShadowColor.js';
 
 const WAITING_FADE = Number.EPSILON;
 const UNTINTED = Object.freeze([1, 1, 1]);
@@ -185,6 +186,7 @@ export function* iterateInstancedRenderers({
           z: morphologyCenter.z } : null,
         crownBounds: tinted ? crownBounds(part.geometry) : null,
       });
+      markOpaqueShadowColor(material, part.kind);
       yield material;
       const mesh = new THREE.InstancedMesh(geometry, material, capacity);
       // The matrices as a storage buffer, not an instanced vertex attribute. Past the

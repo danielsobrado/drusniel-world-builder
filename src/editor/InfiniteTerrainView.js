@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js';
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
+import { installOpaqueShadowColor } from '../render/shadows/OpaqueShadowColor.js';
 import { uniform } from 'three/tsl';
 import {
   PERF_COUNTER_OCCLUSION_CANDIDATES,
@@ -356,6 +357,7 @@ export class InfiniteTerrainView {
     });
     this.samplerPruning = installUnusedSamplerPruning(this.renderer);
     this.emptyDrawSkip = installEmptyDrawSkip(this.renderer);
+    installOpaqueShadowColor(this.renderer);
     this.surfaceAnisotropy = installSurfaceAnisotropy(this.renderer, stylizedConfig.enhancements?.surfaceAnisotropy);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, rendererConfig.maxPixelRatio));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
