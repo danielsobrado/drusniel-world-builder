@@ -148,9 +148,16 @@ test('sparse conifer tiers keep their width but not a solid cone, and dense ones
   };
   const sprays = [2, 4, 6, 8].map(y => new THREE.BoxGeometry(6, 0.1, 6).translate(0, y, 0));
   const sparse = build(sprays);
+  // Upright leaves hidden behind each other add no silhouette.
+  const layered = build([2, 4, 6, 8].flatMap(y => [-2, -1, 0, 1, 2].flatMap(offset => [
+    new THREE.BoxGeometry(6, 0.3, 0.02).translate(0, y, offset),
+    new THREE.BoxGeometry(0.02, 0.3, 6).translate(offset, y, 0),
+  ])));
+  assert.ok(layered.side < sparse.side * 2.5, `layered ${layered.side}, sparse ${sparse.side}`);
   const dense = build([new THREE.ConeGeometry(3, 8, 24, 8).translate(0, 5, 0)]);
   assert.ok(sparse.width >= 6 - 1e-4, `flat sprays keep their reach (${sparse.width})`);
   assert.ok(dense.width >= 5.9);
+  assert.ok(layered.side < dense.side * 0.75, `layered ${layered.side}, dense ${dense.side}`);
   assert.ok(sparse.side < dense.side * 0.5, `sparse ${sparse.side}, dense ${dense.side}`);
   assert.ok(dense.side > 8, `a dense crown keeps full tiers (${dense.side})`);
   assert.equal(sparse.count, dense.count, 'density never changes the vertex count');

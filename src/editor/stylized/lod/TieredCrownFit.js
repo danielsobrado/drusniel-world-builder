@@ -3,9 +3,11 @@ import * as THREE from 'three/webgpu';
 const SIDES = 7;
 /** Keeps a bare tier wrapped around its trunk instead of collapsing to a line. */
 const MINIMUM_RADIUS = 0.035;
-/** Large source triangles can cross a tier without a vertex in it. */
-const TRIANGLE_STEPS = 4;
-const TRIANGLE_POINTS = (TRIANGLE_STEPS + 1) * (TRIANGLE_STEPS + 2) / 2;
+/** Silhouette cells across the crown. Triangles are sampled at least this finely. */
+const CROWN_CELLS = 64;
+const MAXIMUM_TRIANGLE_STEPS = 96;
+/** Keeps a cell key unique: no crown is this many cells tall or wide. */
+const CELL_STRIDE = 1 << 16;
 /** The thinnest plate a sparse tier becomes, as a share of its full height. */
 const MINIMUM_SOLIDITY = 0.12;
 const AXIS_SLICE = 0.05;
@@ -50,24 +52,22 @@ export function followAxis(geometry, axis) {
   return geometry;
 }
 
-function forEachSurfacePoint(geometry, visit) {
+function forEachSurfacePoint(geometry, spacing, visit) {
   const position = geometry.getAttribute('position');
   const index = geometry.index;
   const count = index?.count ?? position.count;
   const corner = [0, 1, 2].map(() => new THREE.Vector3());
-  const edge = new THREE.Vector3(), normal = new THREE.Vector3();
   for (let i = 0; i + 2 < count; i += 3) {
     for (let c = 0; c < 3; c++) corner[c].fromBufferAttribute(position, index ? index.getX(i + c) : i + c);
-    edge.subVectors(corner[2], corner[0]);
-    normal.subVectors(corner[1], corner[0]).cross(edge);
-    // Area seen from the side, averaged over the x and z views.
-    const sideArea = (Math.abs(normal.x) + Math.abs(normal.z)) / 4 / TRIANGLE_POINTS;
-    for (let a = 0; a <= TRIANGLE_STEPS; a++) {
-      for (let b = 0; b <= TRIANGLE_STEPS - a; b++) {
-        const u = a / TRIANGLE_STEPS, v = b / TRIANGLE_STEPS, w = 1 - u - v;
+    const longest = Math.max(corner[0].distanceTo(corner[1]), corner[1].distanceTo(corner[2]),
+      corner[2].distanceTo(corner[0]));
+    const steps = THREE.MathUtils.clamp(Math.ceil(longest / spacing), 1, MAXIMUM_TRIANGLE_STEPS);
+    for (let a = 0; a <= steps; a++) {
+      for (let b = 0; b <= steps - a; b++) {
+        const u = a / steps, v = b / steps, w = 1 - u - v;
         visit(corner[0].x * u + corner[1].x * v + corner[2].x * w,
           corner[0].y * u + corner[1].y * v + corner[2].y * w,
-          corner[0].z * u + corner[1].z * v + corner[2].z * w, sideArea);
+          corner[0].z * u + corner[1].z * v + corner[2].z * w);
       }
     }
   }
@@ -80,33 +80,43 @@ function forEachSurfacePoint(geometry, visit) {
  * around that foliage, which keeps a sparse crown's width without its bulk.
  */
 export function buildFittedTiers(parts, profile, { crownWidth, crownHeight, leafCenter, axis }) {
+  const cell = crownWidth / CROWN_CELLS;
   const tiers = profile.tiers.map(([offsetY, , heightScale]) => {
     const height = crownHeight * heightScale;
     const centerY = leafCenter.y + offsetY * crownHeight;
-    return { height, baseY: centerY - height / 2, sideArea: 0, weightedY: 0, weight: 0,
+    return { height, baseY: centerY - height / 2, weightedY: 0, weight: 0,
+      // Occupied cells seen along z and along x, so overlapping leaves count once.
+      silhouettes: [new Set(), new Set()],
       radii: new Float64Array(SIDES).fill(crownWidth * MINIMUM_RADIUS) };
   }).sort((a, b) => a.baseY - b.baseY);
 
   for (const part of parts) {
     if (part.kind !== 'leaf') continue;
-    forEachSurfacePoint(part.geometry, (x, y, z, sideArea) => {
+    forEachSurfacePoint(part.geometry, cell, (x, y, z) => {
       let tier = tiers[0];
       for (const candidate of tiers) if (y >= candidate.baseY) tier = candidate;
-      tier.sideArea += sideArea;
-      tier.weightedY += y;
-      tier.weight++;
       const at = axis(y);
       const dx = x - at.x, dz = z - at.z;
+      const row = Math.round(y / cell) * CELL_STRIDE;
+      const before = tier.silhouettes[0].size + tier.silhouettes[1].size;
+      tier.silhouettes[0].add(row + Math.round(dx / cell));
+      tier.silhouettes[1].add(row + Math.round(dz / cell));
+      const added = tier.silhouettes[0].size + tier.silhouettes[1].size - before;
+      tier.weightedY += y * added;
+      tier.weight += added;
       // ConeGeometry places side k at (sin, cos) of its angle.
       const side = (Math.round(Math.atan2(dx, dz) / (Math.PI * 2) * SIDES) + SIDES) % SIDES;
       tier.radii[side] = Math.max(tier.radii[side], Math.hypot(dx, dz));
     });
   }
 
-  return tiers.map(({ height: fullHeight, baseY, radii, sideArea, weightedY, weight }) => {
+  return tiers.map(({ height: fullHeight, baseY, radii, weightedY, weight }, index) => {
     const meanRadius = radii.reduce((sum, radius) => sum + radius, 0) / SIDES;
-    const solidity = weight === 0 ? 1
-      : THREE.MathUtils.clamp(sideArea / (meanRadius * fullHeight), MINIMUM_SOLIDITY, 1);
+    // The part of this cone not covered by the next one up.
+    const band = Math.min(fullHeight, (tiers[index + 1]?.baseY ?? Infinity) - baseY);
+    const coneArea = meanRadius * band * (2 - band / fullHeight);
+    const foliageArea = weight / 2 * cell * cell;
+    const solidity = weight === 0 ? 1 : THREE.MathUtils.clamp(foliageArea / coneArea, MINIMUM_SOLIDITY, 1);
     const height = fullHeight * solidity;
     const centerY = weight === 0 ? baseY + fullHeight / 2
       : THREE.MathUtils.clamp(weightedY / weight, baseY + height / 2, baseY + fullHeight - height / 2);
