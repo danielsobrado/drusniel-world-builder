@@ -3,8 +3,7 @@ import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import { PostProcessingController } from '../../src/render/postprocessing/PostProcessingController.js';
 
-function createController() {
-  const settings = Object.freeze({ enabled: true });
+function createController(settings = Object.freeze({ enabled: true })) {
   const renderer = {
     domElement: { clientWidth: 1280, clientHeight: 720, width: 1280, height: 720 },
     toneMapping: 7,
@@ -119,5 +118,54 @@ test('a disabled controller leaves the frame to the renderer and keeps its outpu
   assert.equal(renderer.toneMapping, 7);
   controller.enabled = true;
   assert.equal(controller.render({}), true);
+  controller.dispose();
+});
+
+function trackGraphs(controller, precompile = async () => {}) {
+  const graphs = [];
+  controller.updateFrame = () => {};
+  controller.finishFrame = () => {};
+  controller.createGraph = (_camera, _settings, topologySignature) => {
+    const graph = { topologySignature, sizes: [], disposed: false, precompile,
+      resize(...size) { this.sizes.push(size); },
+      dispose() { this.disposed = true; } };
+    graphs.push(graph);
+    return graph;
+  };
+  return graphs;
+}
+
+test('precompile prepares only the active topology and restores its display size', async () => {
+  const { controller, renderer } = createController();
+  const graphs = trackGraphs(controller);
+  // The second call starts with the graph already active.
+  for (let call = 0; call < 2; call += 1) {
+    assert.equal(await controller.precompile({}), true);
+    assert.equal(graphs.length, 1);
+    assert.equal(controller.graph, graphs[0]);
+    assert.equal(graphs[0].topologySignature, controller.topologySignature);
+    assert.deepEqual(graphs[0].sizes.splice(0), [[8, 8, 1], [1280, 720, 1]]);
+    assert.equal(renderer.toneMapping, 7);
+  }
+  controller.dispose();
+});
+
+test('precompile builds no graph while post-processing is disabled', async () => {
+  const { controller } = createController(Object.freeze({ enabled: false }));
+  const graphs = trackGraphs(controller);
+  assert.equal(await controller.precompile({}), true);
+  assert.equal(graphs.length, 0);
+  assert.equal(controller.graph, null);
+  controller.dispose();
+});
+
+test('a failed precompile leaves no disposed graph active', async () => {
+  const { controller, renderer } = createController();
+  const graphs = trackGraphs(controller, async () => { throw new Error('compile failed'); });
+  controller.ensureGraph({});
+  await assert.rejects(controller.precompile({}), /compile failed/);
+  assert.equal(graphs[0].disposed, true);
+  assert.equal(controller.graph, null);
+  assert.equal(renderer.toneMapping, 7);
   controller.dispose();
 });

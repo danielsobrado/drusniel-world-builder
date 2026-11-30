@@ -11,7 +11,6 @@ import {
   createPostProcessingTopologySignature,
 } from './PostProcessingGraph.js';
 import { PostProcessingResources } from './PostProcessingResources.js';
-import { createPostProcessingWarmupVariants } from './PostProcessingWarmup.js';
 import { isPostProcessingEnabled } from './nodes/PostCommon.js';
 import { AtmosphericPassAdmission } from './AtmosphericPassAdmission.js';
 import { readGpuFeedback, hasGpuFeedback } from '../../editor/performance/gpu/GpuPassFeedback.js';
@@ -258,41 +257,41 @@ export class PostProcessingController {
     }
   }
 
+  /**
+   * Prepares only the topology in use. Warming all 29 optional ones cost about
+   * 16 s of every boot, and a display resize discards the inactive ones; another
+   * topology now builds when it is first selected.
+   */
   async precompile(camera) {
     if (this.disposed || this.isBypassed()) return false;
-    const variants = createPostProcessingWarmupVariants(this.settings);
+    const { settings, topologySignature: signature } = this;
+    // Warmup shrinks the graph; reactivating it below restores its display size.
+    this.graph = null;
     this.takeRendererOutputOwnership();
     try {
-      await this.resources.withWarmupTarget(async () => {
-        for (const { settings } of variants) {
-          const signature = createPostProcessingTopologySignature(settings);
-          let created = false;
-          const graph = this.resources.acquireGraph(signature, () => {
-            created = true;
-            return this.createGraph(camera, settings, signature);
-          });
-          this.resources.resizeGraph(signature, 8, 8, 1);
-          let frameStarted = false;
-          try {
-            frameStarted = true;
-            this.updateFrame(camera, graph, settings);
-            await graph.precompile();
-          } catch (error) {
-            this.resources.discardGraph(signature);
-            throw error;
-          } finally {
-            if (frameStarted) this.finishFrame(false);
-          }
-          if (created) this.diagnostics.graphBuilt(signature);
+      if (isPostProcessingEnabled(settings)) await this.resources.withWarmupTarget(async () => {
+        let created = false;
+        const graph = this.resources.acquireGraph(signature, () => {
+          created = true;
+          return this.createGraph(camera, settings, signature);
+        });
+        this.resources.resizeGraph(signature, 8, 8, 1);
+        let frameStarted = false;
+        try {
+          frameStarted = true;
+          this.updateFrame(camera, graph, settings);
+          await graph.precompile();
+        } catch (error) {
+          this.resources.discardGraph(signature);
+          throw error;
+        } finally {
+          if (frameStarted) this.finishFrame(false);
         }
+        if (created) this.diagnostics.graphBuilt(signature);
       });
 
-      if (isPostProcessingEnabled(this.settings)) {
-        this.ensureGraph(camera);
-      } else {
-        this.graph = null;
-        this.resources.deactivateGraph();
-      }
+      if (isPostProcessingEnabled(this.settings)) this.ensureGraph(camera);
+      else this.resources.deactivateGraph();
       return true;
     } finally {
       this.restoreRendererOutput();
