@@ -100,17 +100,17 @@ test('a draw sharing an unfinished pipeline waits for the draw that requested it
 });
 
 test('compiling draws are capped without reserving frame time, and free their place', async () => {
-  const f = fixture(6);
+  const f = fixture(10);
   try {
     for (let i = 0; i < 10; i++) f.preparation.flush({});
-    assert.equal(f.requests.length, 4);
+    assert.equal(f.requests.length, 8);
     let reservations = 0;
     for (let i = 0; i < 10; i++) f.preparation.beginFrame({ reserve: () => { reservations++; return null; } });
     assert.equal(reservations, 0);
     for (const request of f.requests) request.finish();
     await settle();
-    for (let i = 0; i < 4; i++) f.preparation.flush({});
-    assert.equal(f.requests.length, 6);
+    for (let i = 0; i < 2; i++) f.preparation.flush({});
+    assert.equal(f.requests.length, 10);
   } finally { f.dispose(); }
 });
 

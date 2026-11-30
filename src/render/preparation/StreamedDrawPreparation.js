@@ -11,7 +11,7 @@ import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
 
 const MAX_WAIT_FRAMES = 4;
 // Shader compilers share the CPU with gameplay, so only a few draws compile at once.
-const MAX_COMPILING_DRAWS = 4;
+const MAX_COMPILING_DRAWS = 8;
 export const INITIAL_UPLOAD_BYTES_PER_FRAME = 768 * 1024;
 
 /** New renderers are staged on the same scene/pass cache before publication. */
