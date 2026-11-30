@@ -21,6 +21,7 @@ The proposal listed likely causes. Measuring first changed which ones matter:
 | *Not in the proposal* | Saves changed the simulation's future | **Fixed** |
 | *Not in the proposal* | Unused tree fallback buffers: at least 249 MiB in the renderer total and in JS buffers | **Done** (P1 below) |
 | *Not in the proposal* | Unused bush and ground-detail buffers: 188–189 MiB in each measure | **Done** (P2 below) |
+| *Not in the proposal* | Hidden voxel chunks: 40–42 MiB in each measure, and 3.7–4.6 s of startup | **Done** (P3 below) |
 
 ## Rules
 
@@ -113,14 +114,21 @@ block. No tested route grows from 1,024. Forcing dozens of meshes to grow at onc
 caused frames of up to 2.4 s, so test any region denser than those measured. See the
 [evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#growable-bush-and-ground-detail-pools).
 
+### P3. Hidden voxel chunks
+
+Voxel chunks and impostor batches both keep CPU copies of their GPU buffers.
+Impostor batches need most of theirs for partial updates. The voxel copies were only
+zeros, but the voxel prototype is **hidden by default**. Its nine chunks are now
+created when they are first shown, which saves the GPU buffers too.
+
+While hidden, they use no GPU memory or compute: no startup wait, and no rebuilds when
+the player crosses chunks. Moves and stamps made during creation are applied when it
+ends. Each chunk compiles its programs with `compileComputeAsync`; without it, the
+first show froze for 4.7–4.8 s. Disposing a chunk waits for its compile to finish. The
+chunks now appear one at a time, and all nine took 3.4 s in the one timed run. See the
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#voxel-chunks-created-when-first-shown).
+
 ## Next
-
-### P3. Duplicate CPU copies
-
-Every storage buffer measured also keeps a CPU copy. Voxel chunks hold 38 MiB of
-positions and normals, and impostor batches about 57 MiB. Check which of them the
-GPU writes or uploads only once, and whether device recovery needs the copy. Keep
-every copy that recovery or partial updates need.
 
 ### P4. Location memory budgets
 
@@ -148,7 +156,7 @@ optional narration before removing anything from the scene. Page
 | Texture accounting | PASS (WebGPU; not run on WebGL) |
 | P1 tree fallback | PASS for the growable pool (one route for frame times; growth without atlases not run live). The earlier lazy pool FAILED |
 | P2 bush and detail pools | PASS (one route for frame times; no growth from 1,024 seen live; leftover meshes checked only by name in slicing and staged modes) |
-| P3 | NOT STARTED |
+| P3 voxel chunks | PASS (one route for frame times; chunks not shown while moving). The first version FAILED |
 | P4, P5 | NOT TESTED |
 
 This is not a production-readiness sign-off for the whole plan.

@@ -1,0 +1,2402 @@
+{
+ "base": "28e7f373",
+ "firstVersion": {
+  "source": "32b62f5b",
+  "memory": [
+   {
+    "pair": 0,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 35.4,
+    "backingMiB": 912.8,
+    "webgpu": true,
+    "voxel": {
+     "roots": 9,
+     "visibleRoots": 0,
+     "positionNormalMiB": 38,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902.1
+    }
+   },
+   {
+    "pair": 0,
+    "port": "5198",
+    "arm": "change",
+    "source": "32b62f5b7480fe43415a02c7fb1274e8428524ab",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.1,
+    "backingMiB": 871.5,
+    "webgpu": true,
+    "voxel": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 860.5
+    }
+   },
+   {
+    "pair": 1,
+    "port": "5198",
+    "arm": "change",
+    "source": "32b62f5b7480fe43415a02c7fb1274e8428524ab",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 31.2,
+    "backingMiB": 871.2,
+    "webgpu": true,
+    "voxel": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 860.5
+    }
+   },
+   {
+    "pair": 1,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 35.2,
+    "backingMiB": 912.5,
+    "webgpu": true,
+    "voxel": {
+     "roots": 9,
+     "visibleRoots": 0,
+     "positionNormalMiB": 38,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   }
+  ],
+  "toggle": [
+   {
+    "steps": {
+     "hidden": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+      "totalMiB": 859
+     },
+     "stampedWhileHidden": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 860.6
+     },
+     "shown": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 875.7
+     },
+     "hiddenAgain": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 879.5
+     },
+     "shownAgain": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 885
+     }
+    },
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.4,
+    "showMs": 47,
+    "maxFrameWhileShowingMs": 733.6
+   },
+   {
+    "steps": {
+     "hidden": {
+      "roots": 0,
+      "visibleRoots": 0,
+      "positionNormalMiB": 0,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "Hidden. The GPU chunks are created when first shown.",
+      "totalMiB": 817.6
+     },
+     "stampedWhileHidden": {
+      "roots": 0,
+      "visibleRoots": 0,
+      "positionNormalMiB": 0,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "Hidden. The GPU chunks are created when first shown.",
+      "totalMiB": 819.9
+     },
+     "shown": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 867.2
+     },
+     "hiddenAgain": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 871.6
+     },
+     "shownAgain": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 875.7
+     }
+    },
+    "port": "5198",
+    "arm": "change",
+    "source": "32b62f5b7480fe43415a02c7fb1274e8428524ab",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 31.1,
+    "showMs": 458,
+    "maxFrameWhileShowingMs": 433.4
+   }
+  ],
+  "watch": [
+   {
+    "round": 0,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "56.5avg FPS",
+      "frames": 56,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "60.0avg FPS",
+      "frames": 175,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "59.5avg FPS",
+      "frames": 355,
+      "slow": []
+     },
+     {
+      "seconds": 10,
+      "fps": "34.5avg FPS",
+      "frames": 533,
+      "slow": [
+       {
+        "afterClickMs": 7719,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8703,
+        "dt": 967
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1066,
+      "slow": [
+       {
+        "afterClickMs": 7719,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8703,
+        "dt": 967
+       },
+       {
+        "afterClickMs": 14036,
+        "dt": 134
+       },
+       {
+        "afterClickMs": 15019,
+        "dt": 967
+       }
+      ]
+     }
+    ],
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.1,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 0,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "46.0avg FPS",
+      "frames": 3,
+      "slow": [
+       {
+        "afterClickMs": 473,
+        "dt": 467
+       }
+      ]
+     },
+     {
+      "seconds": 3,
+      "fps": "46.0avg FPS",
+      "frames": 3,
+      "slow": [
+       {
+        "afterClickMs": 473,
+        "dt": 467
+       }
+      ]
+     },
+     {
+      "seconds": 6,
+      "fps": "8.0avg FPS",
+      "frames": 48,
+      "slow": [
+       {
+        "afterClickMs": 473,
+        "dt": 467
+       },
+       {
+        "afterClickMs": 5207,
+        "dt": 4717
+       }
+      ]
+     },
+     {
+      "seconds": 10,
+      "fps": "60.0avg FPS",
+      "frames": 288,
+      "slow": [
+       {
+        "afterClickMs": 473,
+        "dt": 467
+       },
+       {
+        "afterClickMs": 5207,
+        "dt": 4717
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "31.5avg FPS",
+      "frames": 764,
+      "slow": [
+       {
+        "afterClickMs": 473,
+        "dt": 467
+       },
+       {
+        "afterClickMs": 5207,
+        "dt": 4717
+       },
+       {
+        "afterClickMs": 11240,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 12190,
+        "dt": 933
+       },
+       {
+        "afterClickMs": 17940,
+        "dt": 133
+       },
+       {
+        "afterClickMs": 18907,
+        "dt": 950
+       }
+      ]
+     }
+    ],
+    "port": "5198",
+    "arm": "change",
+    "source": "32b62f5b7480fe43415a02c7fb1274e8428524ab",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.7,
+    "fpsBefore": "43.0avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 1,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "45.5avg FPS",
+      "frames": 3,
+      "slow": [
+       {
+        "afterClickMs": 468,
+        "dt": 484
+       }
+      ]
+     },
+     {
+      "seconds": 3,
+      "fps": "45.5avg FPS",
+      "frames": 3,
+      "slow": [
+       {
+        "afterClickMs": 468,
+        "dt": 484
+       }
+      ]
+     },
+     {
+      "seconds": 6,
+      "fps": "5.1avg FPS",
+      "frames": 43,
+      "slow": [
+       {
+        "afterClickMs": 468,
+        "dt": 484
+       },
+       {
+        "afterClickMs": 5268,
+        "dt": 4783
+       }
+      ]
+     },
+     {
+      "seconds": 10,
+      "fps": "60.0avg FPS",
+      "frames": 281,
+      "slow": [
+       {
+        "afterClickMs": 468,
+        "dt": 484
+       },
+       {
+        "afterClickMs": 5268,
+        "dt": 4783
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "56.5avg FPS",
+      "frames": 798,
+      "slow": [
+       {
+        "afterClickMs": 468,
+        "dt": 484
+       },
+       {
+        "afterClickMs": 5268,
+        "dt": 4783
+       },
+       {
+        "afterClickMs": 13402,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 14385,
+        "dt": 967
+       },
+       {
+        "afterClickMs": 19768,
+        "dt": 133
+       }
+      ]
+     }
+    ],
+    "port": "5198",
+    "arm": "change",
+    "source": "32b62f5b7480fe43415a02c7fb1274e8428524ab",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.8,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 1,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "56.5avg FPS",
+      "frames": 55,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "60.0avg FPS",
+      "frames": 175,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "57.5avg FPS",
+      "frames": 299,
+      "slow": [
+       {
+        "afterClickMs": 5137,
+        "dt": 100
+       }
+      ]
+     },
+     {
+      "seconds": 10,
+      "fps": "60.0avg FPS",
+      "frames": 527,
+      "slow": [
+       {
+        "afterClickMs": 5137,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 6220,
+        "dt": 1066
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1060,
+      "slow": [
+       {
+        "afterClickMs": 5137,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 6220,
+        "dt": 1066
+       },
+       {
+        "afterClickMs": 13104,
+        "dt": 134
+       },
+       {
+        "afterClickMs": 14087,
+        "dt": 967
+       }
+      ]
+     }
+    ],
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 35.1,
+    "fpsBefore": "43.0avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902.1
+    }
+   }
+  ],
+  "passes": {
+   "patched": 1,
+   "errors": [],
+   "clickAt": 61440,
+   "passes": [
+    {
+     "chunk": "slot-0",
+     "pass": 0,
+     "cpuMs": 1,
+     "gpuWaitMs": 15.1,
+     "at": 61488
+    },
+    {
+     "chunk": "slot-0",
+     "pass": 1,
+     "cpuMs": 15.5,
+     "gpuWaitMs": 341.7,
+     "at": 61846
+    },
+    {
+     "chunk": "slot-0",
+     "pass": 2,
+     "cpuMs": 5.8,
+     "gpuWaitMs": 127.8,
+     "at": 61979
+    },
+    {
+     "chunk": "slot-0",
+     "pass": 3,
+     "cpuMs": 1.4,
+     "gpuWaitMs": 27.3,
+     "at": 62008
+    },
+    {
+     "chunk": "slot-0",
+     "pass": 4,
+     "cpuMs": 18.1,
+     "gpuWaitMs": 184.2,
+     "at": 62210
+    },
+    {
+     "chunk": "slot-1",
+     "pass": 0,
+     "cpuMs": 0.4,
+     "gpuWaitMs": 25.9,
+     "at": 62237
+    },
+    {
+     "chunk": "slot-1",
+     "pass": 1,
+     "cpuMs": 13,
+     "gpuWaitMs": 364.1,
+     "at": 62614
+    },
+    {
+     "chunk": "slot-1",
+     "pass": 2,
+     "cpuMs": 5.8,
+     "gpuWaitMs": 94,
+     "at": 62714
+    },
+    {
+     "chunk": "slot-1",
+     "pass": 3,
+     "cpuMs": 1.7,
+     "gpuWaitMs": 25.1,
+     "at": 62741
+    },
+    {
+     "chunk": "slot-1",
+     "pass": 4,
+     "cpuMs": 17.1,
+     "gpuWaitMs": 182.9,
+     "at": 62941
+    },
+    {
+     "chunk": "slot-2",
+     "pass": 0,
+     "cpuMs": 0.6,
+     "gpuWaitMs": 42.4,
+     "at": 62984
+    },
+    {
+     "chunk": "slot-2",
+     "pass": 1,
+     "cpuMs": 15.6,
+     "gpuWaitMs": 306,
+     "at": 63306
+    },
+    {
+     "chunk": "slot-2",
+     "pass": 2,
+     "cpuMs": 6,
+     "gpuWaitMs": 97.3,
+     "at": 63409
+    },
+    {
+     "chunk": "slot-2",
+     "pass": 3,
+     "cpuMs": 1.4,
+     "gpuWaitMs": 30.2,
+     "at": 63441
+    },
+    {
+     "chunk": "slot-2",
+     "pass": 4,
+     "cpuMs": 17.2,
+     "gpuWaitMs": 162.4,
+     "at": 63620
+    },
+    {
+     "chunk": "slot-3",
+     "pass": 0,
+     "cpuMs": 0.6,
+     "gpuWaitMs": 32.5,
+     "at": 63654
+    },
+    {
+     "chunk": "slot-3",
+     "pass": 1,
+     "cpuMs": 13.2,
+     "gpuWaitMs": 343.6,
+     "at": 64011
+    },
+    {
+     "chunk": "slot-3",
+     "pass": 2,
+     "cpuMs": 5.5,
+     "gpuWaitMs": 96.8,
+     "at": 64113
+    },
+    {
+     "chunk": "slot-3",
+     "pass": 3,
+     "cpuMs": 1.5,
+     "gpuWaitMs": 26.9,
+     "at": 64141
+    },
+    {
+     "chunk": "slot-3",
+     "pass": 4,
+     "cpuMs": 17.6,
+     "gpuWaitMs": 177.7,
+     "at": 64337
+    },
+    {
+     "chunk": "slot-4",
+     "pass": 0,
+     "cpuMs": 0.5,
+     "gpuWaitMs": 27.5,
+     "at": 64365
+    },
+    {
+     "chunk": "slot-4",
+     "pass": 1,
+     "cpuMs": 13.3,
+     "gpuWaitMs": 316.5,
+     "at": 64695
+    },
+    {
+     "chunk": "slot-4",
+     "pass": 2,
+     "cpuMs": 6.3,
+     "gpuWaitMs": 89.5,
+     "at": 64791
+    },
+    {
+     "chunk": "slot-4",
+     "pass": 3,
+     "cpuMs": 1.6,
+     "gpuWaitMs": 32.9,
+     "at": 64825
+    },
+    {
+     "chunk": "slot-4",
+     "pass": 4,
+     "cpuMs": 18.6,
+     "gpuWaitMs": 181.4,
+     "at": 65025
+    },
+    {
+     "chunk": "slot-5",
+     "pass": 0,
+     "cpuMs": 0.3,
+     "gpuWaitMs": 28.6,
+     "at": 65054
+    },
+    {
+     "chunk": "slot-5",
+     "pass": 1,
+     "cpuMs": 13.4,
+     "gpuWaitMs": 300.4,
+     "at": 65368
+    },
+    {
+     "chunk": "slot-5",
+     "pass": 2,
+     "cpuMs": 5.8,
+     "gpuWaitMs": 106.1,
+     "at": 65480
+    },
+    {
+     "chunk": "slot-5",
+     "pass": 3,
+     "cpuMs": 1.3,
+     "gpuWaitMs": 14,
+     "at": 65495
+    },
+    {
+     "chunk": "slot-5",
+     "pass": 4,
+     "cpuMs": 16.9,
+     "gpuWaitMs": 175.5,
+     "at": 65688
+    },
+    {
+     "chunk": "slot-6",
+     "pass": 0,
+     "cpuMs": 0.5,
+     "gpuWaitMs": 17.8,
+     "at": 65707
+    },
+    {
+     "chunk": "slot-6",
+     "pass": 1,
+     "cpuMs": 13.4,
+     "gpuWaitMs": 305.2,
+     "at": 66025
+    },
+    {
+     "chunk": "slot-6",
+     "pass": 2,
+     "cpuMs": 6.2,
+     "gpuWaitMs": 97.5,
+     "at": 66129
+    },
+    {
+     "chunk": "slot-6",
+     "pass": 3,
+     "cpuMs": 1.5,
+     "gpuWaitMs": 28.8,
+     "at": 66159
+    },
+    {
+     "chunk": "slot-6",
+     "pass": 4,
+     "cpuMs": 18.2,
+     "gpuWaitMs": 175.9,
+     "at": 66353
+    },
+    {
+     "chunk": "slot-7",
+     "pass": 0,
+     "cpuMs": 0.4,
+     "gpuWaitMs": 18.6,
+     "at": 66373
+    },
+    {
+     "chunk": "slot-7",
+     "pass": 1,
+     "cpuMs": 13.6,
+     "gpuWaitMs": 301.4,
+     "at": 66688
+    },
+    {
+     "chunk": "slot-7",
+     "pass": 2,
+     "cpuMs": 6.3,
+     "gpuWaitMs": 94.7,
+     "at": 66789
+    },
+    {
+     "chunk": "slot-7",
+     "pass": 3,
+     "cpuMs": 1.6,
+     "gpuWaitMs": 34.5,
+     "at": 66825
+    },
+    {
+     "chunk": "slot-7",
+     "pass": 4,
+     "cpuMs": 18.4,
+     "gpuWaitMs": 164.9,
+     "at": 67008
+    },
+    {
+     "chunk": "slot-8",
+     "pass": 0,
+     "cpuMs": 0.5,
+     "gpuWaitMs": 33.6,
+     "at": 67043
+    },
+    {
+     "chunk": "slot-8",
+     "pass": 1,
+     "cpuMs": 13.7,
+     "gpuWaitMs": 301.6,
+     "at": 67358
+    },
+    {
+     "chunk": "slot-8",
+     "pass": 2,
+     "cpuMs": 5.6,
+     "gpuWaitMs": 93.5,
+     "at": 67457
+    },
+    {
+     "chunk": "slot-8",
+     "pass": 3,
+     "cpuMs": 1.7,
+     "gpuWaitMs": 34.4,
+     "at": 67493
+    },
+    {
+     "chunk": "slot-8",
+     "pass": 4,
+     "cpuMs": 17.3,
+     "gpuWaitMs": 184.2,
+     "at": 67695
+    }
+   ],
+   "slow": [
+    {
+     "at": 61847,
+     "dt": 316
+    },
+    {
+     "at": 61964,
+     "dt": 100
+    },
+    {
+     "at": 62197,
+     "dt": 167
+    },
+    {
+     "at": 62614,
+     "dt": 317
+    },
+    {
+     "at": 62931,
+     "dt": 150
+    },
+    {
+     "at": 63297,
+     "dt": 283
+    },
+    {
+     "at": 63614,
+     "dt": 133
+    },
+    {
+     "at": 64014,
+     "dt": 316
+    },
+    {
+     "at": 64314,
+     "dt": 150
+    },
+    {
+     "at": 64681,
+     "dt": 300
+    },
+    {
+     "at": 64997,
+     "dt": 150
+    },
+    {
+     "at": 65364,
+     "dt": 267
+    },
+    {
+     "at": 65664,
+     "dt": 150
+    },
+    {
+     "at": 66014,
+     "dt": 284
+    },
+    {
+     "at": 66331,
+     "dt": 150
+    },
+    {
+     "at": 66681,
+     "dt": 267
+    },
+    {
+     "at": 66998,
+     "dt": 133
+    },
+    {
+     "at": 67348,
+     "dt": 267
+    },
+    {
+     "at": 67664,
+     "dt": 150
+    }
+   ]
+  }
+ },
+ "landedVersion": {
+  "source": "261d9b69",
+  "memory": [
+   {
+    "pair": 0,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.8,
+    "backingMiB": 913,
+    "webgpu": true,
+    "voxel": {
+     "roots": 9,
+     "visibleRoots": 0,
+     "positionNormalMiB": 38,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "pair": 0,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.2,
+    "backingMiB": 870.8,
+    "webgpu": true,
+    "voxel": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 860.5
+    }
+   },
+   {
+    "pair": 1,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.4,
+    "backingMiB": 872.3,
+    "webgpu": true,
+    "voxel": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 860.5
+    }
+   },
+   {
+    "pair": 1,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.1,
+    "backingMiB": 912,
+    "webgpu": true,
+    "voxel": {
+     "roots": 9,
+     "visibleRoots": 0,
+     "positionNormalMiB": 38,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   }
+  ],
+  "toggle": [
+   {
+    "steps": {
+     "hidden": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+      "totalMiB": 857.7
+     },
+     "stampedWhileHidden": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 858.8
+     },
+     "shown": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 874.7
+     },
+     "hiddenAgain": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 881.9
+     },
+     "shownAgain": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 885.8
+     }
+    },
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.5,
+    "showMs": 46,
+    "maxFrameWhileShowingMs": 50.1
+   },
+   {
+    "steps": {
+     "hidden": {
+      "roots": 0,
+      "visibleRoots": 0,
+      "positionNormalMiB": 0,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "Hidden. The GPU chunks are created when first shown.",
+      "totalMiB": 817.6
+     },
+     "stampedWhileHidden": {
+      "roots": 0,
+      "visibleRoots": 0,
+      "positionNormalMiB": 0,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "Hidden. The GPU chunks are created when first shown.",
+      "totalMiB": 819.9
+     },
+     "shown": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 890.2
+     },
+     "hiddenAgain": {
+      "roots": 9,
+      "visibleRoots": 0,
+      "positionNormalMiB": 38,
+      "button": "Show streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 892
+     },
+     "shownAgain": {
+      "roots": 9,
+      "visibleRoots": 9,
+      "positionNormalMiB": 38,
+      "button": "Hide streamed chunks",
+      "disabled": false,
+      "applyDisabled": false,
+      "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+      "totalMiB": 893.5
+     }
+    },
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 31.5,
+    "showMs": 3377,
+    "maxFrameWhileShowingMs": 1549.7
+   }
+  ],
+  "watch": [
+   {
+    "round": 0,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "56.0avg FPS",
+      "frames": 54,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "60.0avg FPS",
+      "frames": 174,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "60.0avg FPS",
+      "frames": 353,
+      "slow": []
+     },
+     {
+      "seconds": 10,
+      "fps": "60.0avg FPS",
+      "frames": 531,
+      "slow": [
+       {
+        "afterClickMs": 7656,
+        "dt": 966
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1067,
+      "slow": [
+       {
+        "afterClickMs": 7656,
+        "dt": 966
+       },
+       {
+        "afterClickMs": 13073,
+        "dt": 133
+       },
+       {
+        "afterClickMs": 14040,
+        "dt": 950
+       }
+      ]
+     }
+    ],
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.3,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 0,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "55.0avg FPS",
+      "frames": 53,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "55.0avg FPS",
+      "frames": 164,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "60.0avg FPS",
+      "frames": 344,
+      "slow": []
+     },
+     {
+      "seconds": 10,
+      "fps": "39.8avg FPS",
+      "frames": 523,
+      "slow": [
+       {
+        "afterClickMs": 7250,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8200,
+        "dt": 933
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1059,
+      "slow": [
+       {
+        "afterClickMs": 7250,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8200,
+        "dt": 933
+       },
+       {
+        "afterClickMs": 13567,
+        "dt": 134
+       },
+       {
+        "afterClickMs": 14533,
+        "dt": 950
+       }
+      ]
+     }
+    ],
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.6,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 1,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "54.1avg FPS",
+      "frames": 50,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "57.5avg FPS",
+      "frames": 165,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "60.0avg FPS",
+      "frames": 343,
+      "slow": []
+     },
+     {
+      "seconds": 10,
+      "fps": "31.2avg FPS",
+      "frames": 524,
+      "slow": [
+       {
+        "afterClickMs": 7970,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8903,
+        "dt": 917
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1058,
+      "slow": [
+       {
+        "afterClickMs": 7970,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 8903,
+        "dt": 917
+       },
+       {
+        "afterClickMs": 14169,
+        "dt": 134
+       },
+       {
+        "afterClickMs": 15153,
+        "dt": 967
+       }
+      ]
+     }
+    ],
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.8,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   },
+   {
+    "round": 1,
+    "timeline": [
+     {
+      "seconds": 1,
+      "fps": "56.5avg FPS",
+      "frames": 54,
+      "slow": []
+     },
+     {
+      "seconds": 3,
+      "fps": "60.0avg FPS",
+      "frames": 174,
+      "slow": []
+     },
+     {
+      "seconds": 6,
+      "fps": "60.0avg FPS",
+      "frames": 353,
+      "slow": []
+     },
+     {
+      "seconds": 10,
+      "fps": "29.5avg FPS",
+      "frames": 533,
+      "slow": [
+       {
+        "afterClickMs": 8224,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 9191,
+        "dt": 950
+       }
+      ]
+     },
+     {
+      "seconds": 20,
+      "fps": "60.0avg FPS",
+      "frames": 1068,
+      "slow": [
+       {
+        "afterClickMs": 8224,
+        "dt": 100
+       },
+       {
+        "afterClickMs": 9191,
+        "dt": 950
+       },
+       {
+        "afterClickMs": 14474,
+        "dt": 133
+       },
+       {
+        "afterClickMs": 15441,
+        "dt": 950
+       }
+      ]
+     }
+    ],
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 34.1,
+    "fpsBefore": "41.5avg FPS",
+    "slowBeforeClick": [],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 0/64 stamps · zero readbacks",
+     "totalMiB": 902
+    }
+   }
+  ],
+  "early": [
+   {
+    "click": true,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.5,
+    "clickAt": 15014,
+    "slow": [
+     [
+      551,
+      184
+     ],
+     [
+      2585,
+      133
+     ],
+     [
+      2768,
+      117
+     ],
+     [
+      2935,
+      117
+     ],
+     [
+      3184,
+      200
+     ],
+     [
+      3434,
+      200
+     ],
+     [
+      3851,
+      367
+     ],
+     [
+      4685,
+      100
+     ],
+     [
+      4951,
+      167
+     ],
+     [
+      5151,
+      150
+     ],
+     [
+      5335,
+      133
+     ],
+     [
+      5501,
+      117
+     ],
+     [
+      5685,
+      134
+     ],
+     [
+      6685,
+      100
+     ],
+     [
+      6851,
+      117
+     ],
+     [
+      7018,
+      117
+     ],
+     [
+      7301,
+      100
+     ],
+     [
+      7468,
+      117
+     ],
+     [
+      7651,
+      133
+     ],
+     [
+      7851,
+      150
+     ],
+     [
+      8034,
+      133
+     ],
+     [
+      8201,
+      117
+     ],
+     [
+      8368,
+      117
+     ],
+     [
+      8535,
+      117
+     ],
+     [
+      13851,
+      250
+     ],
+     [
+      20085,
+      167
+     ],
+     [
+      21585,
+      1483
+     ],
+     [
+      23918,
+      134
+     ],
+     [
+      24368,
+      100
+     ]
+    ],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+     "totalMiB": 896.4
+    }
+   },
+   {
+    "click": false,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 30.5,
+    "slow": [
+     [
+      417,
+      317
+     ],
+     [
+      717,
+      184
+     ],
+     [
+      2717,
+      134
+     ],
+     [
+      2884,
+      117
+     ],
+     [
+      3084,
+      150
+     ],
+     [
+      3301,
+      167
+     ],
+     [
+      3534,
+      184
+     ],
+     [
+      3701,
+      100
+     ],
+     [
+      4034,
+      283
+     ],
+     [
+      4600,
+      117
+     ],
+     [
+      4767,
+      117
+     ],
+     [
+      5034,
+      217
+     ],
+     [
+      5234,
+      150
+     ],
+     [
+      5401,
+      117
+     ],
+     [
+      5567,
+      117
+     ],
+     [
+      5751,
+      133
+     ],
+     [
+      6951,
+      100
+     ],
+     [
+      7117,
+      117
+     ],
+     [
+      7417,
+      117
+     ],
+     [
+      7584,
+      117
+     ],
+     [
+      7750,
+      117
+     ],
+     [
+      7951,
+      150
+     ],
+     [
+      8184,
+      184
+     ],
+     [
+      8351,
+      117
+     ],
+     [
+      8501,
+      100
+     ],
+     [
+      8651,
+      100
+     ],
+     [
+      13617,
+      250
+     ],
+     [
+      18517,
+      134
+     ],
+     [
+      19651,
+      1117
+     ],
+     [
+      21068,
+      333
+     ],
+     [
+      24151,
+      517
+     ]
+    ],
+    "final": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 856.3
+    }
+   },
+   {
+    "click": true,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 35.5,
+    "clickAt": 15008,
+    "slow": [
+     [
+      248,
+      183
+     ],
+     [
+      2214,
+      150
+     ],
+     [
+      2381,
+      117
+     ],
+     [
+      2564,
+      133
+     ],
+     [
+      2747,
+      133
+     ],
+     [
+      2981,
+      183
+     ],
+     [
+      3131,
+      100
+     ],
+     [
+      3497,
+      350
+     ],
+     [
+      3981,
+      117
+     ],
+     [
+      4148,
+      100
+     ],
+     [
+      4614,
+      200
+     ],
+     [
+      4831,
+      150
+     ],
+     [
+      4998,
+      117
+     ],
+     [
+      6414,
+      117
+     ],
+     [
+      6581,
+      116
+     ],
+     [
+      6748,
+      117
+     ],
+     [
+      7048,
+      117
+     ],
+     [
+      7214,
+      117
+     ],
+     [
+      7397,
+      133
+     ],
+     [
+      7597,
+      150
+     ],
+     [
+      7764,
+      117
+     ],
+     [
+      7948,
+      117
+     ],
+     [
+      8097,
+      100
+     ],
+     [
+      13681,
+      250
+     ],
+     [
+      19164,
+      167
+     ],
+     [
+      20714,
+      1533
+     ],
+     [
+      25014,
+      666
+     ]
+    ],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+     "totalMiB": 895.8
+    }
+   },
+   {
+    "click": false,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 31.4,
+    "slow": [
+     [
+      123,
+      123
+     ],
+     [
+      523,
+      167
+     ],
+     [
+      2573,
+      150
+     ],
+     [
+      2740,
+      117
+     ],
+     [
+      2923,
+      133
+     ],
+     [
+      3139,
+      167
+     ],
+     [
+      3390,
+      200
+     ],
+     [
+      3806,
+      367
+     ],
+     [
+      4240,
+      100
+     ],
+     [
+      4823,
+      217
+     ],
+     [
+      5056,
+      184
+     ],
+     [
+      5240,
+      133
+     ],
+     [
+      5406,
+      117
+     ],
+     [
+      5573,
+      117
+     ],
+     [
+      6173,
+      100
+     ],
+     [
+      6590,
+      117
+     ],
+     [
+      6756,
+      117
+     ],
+     [
+      6923,
+      117
+     ],
+     [
+      7290,
+      117
+     ],
+     [
+      7456,
+      117
+     ],
+     [
+      7640,
+      134
+     ],
+     [
+      7840,
+      150
+     ],
+     [
+      8023,
+      134
+     ],
+     [
+      8223,
+      134
+     ],
+     [
+      8390,
+      117
+     ],
+     [
+      14656,
+      250
+     ],
+     [
+      19523,
+      167
+     ],
+     [
+      20940,
+      1400
+     ],
+     [
+      23290,
+      150
+     ],
+     [
+      23789,
+      133
+     ],
+     [
+      24606,
+      800
+     ]
+    ],
+    "final": {
+     "roots": 0,
+     "visibleRoots": 0,
+     "positionNormalMiB": 0,
+     "button": "Show streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "Hidden. The GPU chunks are created when first shown.",
+     "totalMiB": 854.9
+    }
+   },
+   {
+    "click": true,
+    "port": "5197",
+    "arm": "base",
+    "source": "28e7f3736d249f916363415f3ab431fa8be26bae",
+    "hasP3": false,
+    "errors": [],
+    "bad": [],
+    "readyS": 35.3,
+    "clickAt": 15011,
+    "slow": [
+     [
+      254,
+      254
+     ],
+     [
+      437,
+      167
+     ],
+     [
+      2587,
+      133
+     ],
+     [
+      2771,
+      133
+     ],
+     [
+      2938,
+      117
+     ],
+     [
+      3137,
+      150
+     ],
+     [
+      3354,
+      167
+     ],
+     [
+      3504,
+      100
+     ],
+     [
+      3721,
+      117
+     ],
+     [
+      4037,
+      300
+     ],
+     [
+      4171,
+      117
+     ],
+     [
+      4338,
+      100
+     ],
+     [
+      4921,
+      184
+     ],
+     [
+      5138,
+      167
+     ],
+     [
+      5338,
+      150
+     ],
+     [
+      5504,
+      117
+     ],
+     [
+      6738,
+      117
+     ],
+     [
+      6904,
+      117
+     ],
+     [
+      7071,
+      117
+     ],
+     [
+      7388,
+      117
+     ],
+     [
+      7554,
+      117
+     ],
+     [
+      7754,
+      150
+     ],
+     [
+      7954,
+      150
+     ],
+     [
+      8171,
+      167
+     ],
+     [
+      8337,
+      117
+     ],
+     [
+      8504,
+      117
+     ],
+     [
+      8654,
+      100
+     ],
+     [
+      10804,
+      117
+     ],
+     [
+      13971,
+      250
+     ],
+     [
+      19871,
+      167
+     ],
+     [
+      21371,
+      1484
+     ],
+     [
+      24371,
+      167
+     ]
+    ],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+     "totalMiB": 895.5
+    }
+   },
+   {
+    "click": true,
+    "port": "5198",
+    "arm": "change",
+    "source": "261d9b6907203f3437b3383bc981f44cede8b625",
+    "hasP3": true,
+    "errors": [],
+    "bad": [],
+    "readyS": 31.5,
+    "clickAt": 15015,
+    "slow": [
+     [
+      257,
+      257
+     ],
+     [
+      524,
+      183
+     ],
+     [
+      1007,
+      100
+     ],
+     [
+      2407,
+      134
+     ],
+     [
+      2574,
+      117
+     ],
+     [
+      2741,
+      117
+     ],
+     [
+      2990,
+      167
+     ],
+     [
+      3241,
+      200
+     ],
+     [
+      3907,
+      283
+     ],
+     [
+      4191,
+      117
+     ],
+     [
+      4374,
+      134
+     ],
+     [
+      4791,
+      167
+     ],
+     [
+      5007,
+      167
+     ],
+     [
+      5191,
+      134
+     ],
+     [
+      5341,
+      100
+     ],
+     [
+      5674,
+      117
+     ],
+     [
+      6674,
+      117
+     ],
+     [
+      6841,
+      117
+     ],
+     [
+      7007,
+      117
+     ],
+     [
+      7374,
+      117
+     ],
+     [
+      7540,
+      116
+     ],
+     [
+      7707,
+      117
+     ],
+     [
+      7924,
+      167
+     ],
+     [
+      8140,
+      166
+     ],
+     [
+      8307,
+      117
+     ],
+     [
+      8474,
+      117
+     ],
+     [
+      8624,
+      100
+     ],
+     [
+      14290,
+      267
+     ],
+     [
+      15641,
+      117
+     ],
+     [
+      20574,
+      167
+     ],
+     [
+      22057,
+      1467
+     ],
+     [
+      24524,
+      150
+     ]
+    ],
+    "final": {
+     "roots": 9,
+     "visibleRoots": 9,
+     "positionNormalMiB": 38,
+     "button": "Hide streamed chunks",
+     "disabled": false,
+     "applyDisabled": false,
+     "status": "9/9 GPU slots · focus 0:0 · unbounded world · 1/64 stamps · zero readbacks",
+     "totalMiB": 896.1
+    }
+   }
+  ]
+ }
+}
