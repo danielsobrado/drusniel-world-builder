@@ -211,3 +211,39 @@ test('opt-in cold rock budget retries the back face before publishing a probe', 
     controller.dispose();
   }
 });
+
+test('streamed rocks prepare in the render context of the real cube faces', () => {
+  let target = null, renderedCamera = null;
+  const rendered = [];
+  const renderer = { coordinateSystem: WebGPUCoordinateSystem, autoClear: false,
+    getRenderTarget: () => target, setRenderTarget: value => { target = value; },
+    getMRT: () => null, setMRT: () => {},
+    render: (_scene, camera) => { rendered.push(target); renderedCamera = camera; } };
+  const controller = new WaterReflectionController({ renderer, scene: new Scene(), chunkWorldSize: 32 },
+    resolveRenderEnhancements().waterReflections);
+  const rockRoot = new Group(), rock = new Group();
+  rockRoot.add(rock);
+  try {
+    controller.face = 3;
+    controller.prepareDraws([new Group()], rockRoot);
+    controller.prepareDraws([rock], null);
+    assert.equal(rendered.length, 0, 'only streamed rocks pay for the extra pass');
+
+    controller.prepareDraws([new Group(), rock], rockRoot);
+    assert.equal(rendered.length, 1);
+    // The fields of Three's RenderContexts key: a mismatch would prepare a context no face uses.
+    const contextKey = ({ textures, texture, samples, depthBuffer, stencilBuffer }) => [
+      textures.length, texture.format, texture.type, samples, depthBuffer, stencilBuffer];
+    for (const face of controller.targets) {
+      assert.notEqual(rendered[0], face, 'an unfinished cube keeps its completed faces');
+      assert.deepEqual(contextKey(rendered[0]), contextKey(face));
+    }
+    assert.ok(renderedCamera.isPerspectiveCamera);
+    assert.equal(controller.face, 3);
+    assert.equal(target, null, 'the caller render target is restored');
+  } finally {
+    controller.dispose();
+  }
+  controller.prepareDraws([rock], rockRoot);
+  assert.equal(rendered.length, 1);
+});

@@ -318,7 +318,7 @@ export class StreamedDrawPreparation {
             const compute = initialComputeDraw(target);
             if (compute?.isDormant()) compute.prepare();
           }
-          withDrawPreparation(this.scene, targets, () => this.render(camera), this.hierarchy.owners);
+          withDrawPreparation(this.scene, targets, () => this.render(camera, targets), this.hierarchy.owners);
           return true;
         } catch (error) {
           if (this.renderer._isDeviceLost) throw error;

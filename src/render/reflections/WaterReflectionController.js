@@ -16,6 +16,7 @@ import { filteredWaterCube, filteredWaterPlanar } from './WaterReflectionFilter.
 import { staticWaterAt } from '../../editor/water/StaticWaterSample.js';
 
 const OVERLAY_REFRESH_OBJECTS = 64;
+const CUBE_TARGET = { type: HalfFloatType, minFilter: LinearFilter, generateMipmaps: false };
 
 /** Fixed-size local capture pool, owned by the scene rather than by water chunks. */
 export class WaterReflectionController {
@@ -23,8 +24,9 @@ export class WaterReflectionController {
     this.view = terrainView;
     this.config = config;
     this.layerIsolation = terrainView.stylizedConfig?.enhancements?.renderLayerIsolation === true;
-    this.targets = [0, 1].map(() => new CubeRenderTarget(config.resolution, { type: HalfFloatType, minFilter: LinearFilter, generateMipmaps: false }));
+    this.targets = [0, 1].map(() => new CubeRenderTarget(config.resolution, CUBE_TARGET));
     for (const target of this.targets) target.texture.name = 'WaterReflectionCubeFace';
+    this.preparationTarget = null;
     this.front = 0;
     this.cubeCamera = new CubeCamera(0.5, config.reachMeters * 3, this.targets[1]);
     this.cube = cubeTexture(this.targets[0].texture);
@@ -347,7 +349,29 @@ export class WaterReflectionController {
     this.planarValid.value = 0;
   }
 
-  dispose() { this.disposed = true; this.gpuPressure.dispose(); this.invalidate(); this.residency.clear(); this.shadowRegistryLease?.release(); for (const target of this.targets) target.dispose(); this.planarTarget?.dispose(); this.surfaceFallbackCube?.dispose(); this.surfaceFallbackPlanar?.dispose(); }
+  dispose() { this.disposed = true; this.gpuPressure.dispose(); this.invalidate(); this.residency.clear(); this.shadowRegistryLease?.release(); for (const target of this.targets) target.dispose(); this.planarTarget?.dispose(); this.surfaceFallbackCube?.dispose(); this.surfaceFallbackPlanar?.dispose(); this.preparationTarget?.dispose(); }
+
+  /**
+   * Build streamed rocks' cube-pass shaders as they load. Each rock has its own
+   * node graph, and the first face near water otherwise builds them all at once.
+   * Call inside withDrawPreparation, which reveals only the draws being prepared.
+   * Three keys its render context by attachment format, not target or size, so
+   * one texel prepares the real faces without touching a capture in progress.
+   */
+  prepareDraws(draws, rockRoot) {
+    if (this.disposed || this.capturing || !rockRoot || !draws.some(draw => draw.parent === rockRoot)) return;
+    const { renderer, scene } = this.view;
+    if (this.cubeCamera.coordinateSystem !== renderer.coordinateSystem) {
+      this.cubeCamera.coordinateSystem = renderer.coordinateSystem;
+      this.cubeCamera.updateCoordinateSystem();
+    }
+    this.preparationTarget ??= new CubeRenderTarget(1, CUBE_TARGET);
+    withReflectionCapture(renderer, scene, [], () => {
+      renderer.setRenderTarget(this.preparationTarget, 0);
+      renderer.render(scene, this.cubeCamera.children[0]);
+    });
+    PerfCounters.inc('waterReflectionDrawPreparations');
+  }
 
   prewarm(camera, surface) {
     const now = performance.now();

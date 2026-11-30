@@ -1645,7 +1645,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     ? new EnvironmentalParticleBudget(particleSettings.environmentalParticleBudget) : null;
   deferredWork.attachSurface(stylizedSurface);
   const drawPreparation = new StreamedDrawPreparation({ scene: terrainView.scene, renderer: terrainView.renderer,
-    settings: config.exploration.drawPreparation, render: camera => terrainView.prewarmPostProcessing(camera),
+    settings: config.exploration.drawPreparation, render: (camera, draws) => {
+      terrainView.prewarmPostProcessing(camera);
+      stylizedSurface.reflections?.prepareDraws(draws, stylizedSurface.rockView?.root);
+    },
     initialInstanceBudget: terrainView.stylizedConfig?.enhancements?.initialInstanceUploadSlicing ? terrainView.stylizedConfig.enhancements.initialInstanceUploadBudget : null,
     diagnostics: Boolean(perfQaConfig),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
