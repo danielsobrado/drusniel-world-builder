@@ -20,6 +20,7 @@ The proposal listed likely causes. Measuring first changed which ones matter:
 | Town kit textures (M4) | Up to 276 MiB as RGBA8 in the source GLB, but only with `?towns=kit` | Deferred: opt-in and already retires when idle |
 | *Not in the proposal* | Saves changed the simulation's future | **Fixed** |
 | *Not in the proposal* | Unused tree fallback buffers: at least 249 MiB in the renderer total and in JS buffers | **Done** (P1 below) |
+| *Not in the proposal* | Unused bush and ground-detail buffers: 188–189 MiB in each measure | **Done** (P2 below) |
 
 ## Rules
 
@@ -94,14 +95,25 @@ atlases, when the pool draws every distant tree; that case was not measured live
 An earlier lazy pool saved 209 MiB in each measure but **failed** its movement gate
 (mean p95 +7.5%), and was removed. The cause was not proven.
 
+### P2. Bush and ground-detail pools
+
+Bush and detail prototypes reserved up to 21,560 instances each, but sixteen runs
+never needed more than 704. They now start at `SCATTER_START_CAPACITY` (1,024, or the
+old capacity if that is smaller) and grow with `InstancePoolGrowth`. There is no flag.
+
+A rebuild normally writes only changed rows. A grown mesh starts empty, so all of its
+prototype's rows are written. `InstanceLodRows.countAfter` gives the counts before
+anything is published. Growth must commit before detail culling copies the meshes.
+Rock pools are unchanged; if near-rock capacity ever changes, change the snow-cap
+capacity with it.
+
+Mean p95 rose about 2% in two separate blocks of movement runs: a small, probably real
+cost. p99.9 was also higher, by 11% over all 12 pairs, but less clearly in the second
+block. No tested route grows from 1,024. Forcing dozens of meshes to grow at once
+caused frames of up to 2.4 s, so test any region denser than those measured. See the
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#growable-bush-and-ground-detail-pools).
+
 ## Next
-
-### P2. Other reserved instance buffers
-
-At the start position, instance matrices alone reserve 27.6 MiB each for the bush
-near and proxy pools, and 27.9 MiB for ground detail. None had visible instances
-there, but other biomes use them, so measure those before changing anything. Reuse
-`InstancePoolGrowth` from P1.
 
 ### P3. Duplicate CPU copies
 
@@ -135,7 +147,8 @@ optional narration before removing anything from the scene. Page
 | Resident scenarios | PASS |
 | Texture accounting | PASS (WebGPU; not run on WebGL) |
 | P1 tree fallback | PASS for the growable pool (one route for frame times; growth without atlases not run live). The earlier lazy pool FAILED |
-| P2, P3 | NOT STARTED |
+| P2 bush and detail pools | PASS (one route for frame times; no growth from 1,024 seen live; leftover meshes checked only by name in slicing and staged modes) |
+| P3 | NOT STARTED |
 | P4, P5 | NOT TESTED |
 
 This is not a production-readiness sign-off for the whole plan.

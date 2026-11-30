@@ -1,0 +1,3234 @@
+{
+ "base": "49ba31db",
+ "change": "706d1885",
+ "load": [
+  {
+   "port": "5197",
+   "source": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "files": {
+    "StylizedBushView.js": "200 p2=false",
+    "StylizedGroundDetailView.js": "200 p2=false",
+    "TreeLodAssembler.js": "200 p2=false",
+    "lod/ScatterInstanceRows.js": "200 p2=false",
+    "lod/InstancePoolGrowth.js": "200 p2=false",
+    "lod/InstanceLodRows.js": "200 p2=false"
+   },
+   "errors": [],
+   "bad": [],
+   "readyS": 35.8,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 0,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 0,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 0,
+     "capacity": 457200,
+     "instanceMiB": 43.52,
+     "capacities": [
+      3600
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 9600,
+     "instanceMiB": 0.7,
+     "capacities": [
+      2400
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 0,
+     "capacity": 89856,
+     "instanceMiB": 7.78,
+     "capacities": [
+      2304
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 34560,
+     "instanceMiB": 3.43,
+     "capacities": [
+      2304
+     ]
+    }
+   }
+  },
+  {
+   "port": "5198",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "files": {
+    "StylizedBushView.js": "200 p2=true",
+    "StylizedGroundDetailView.js": "200 p2=true",
+    "TreeLodAssembler.js": "200 p2=true",
+    "lod/ScatterInstanceRows.js": "200 p2=true",
+    "lod/InstancePoolGrowth.js": "200 p2=true",
+    "lod/InstanceLodRows.js": "200 p2=true"
+   },
+   "errors": [],
+   "bad": [],
+   "readyS": 34.7,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 0,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 0,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 0,
+     "capacity": 130048,
+     "instanceMiB": 12.38,
+     "capacities": [
+      1024
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 4096,
+     "instanceMiB": 0.3,
+     "capacities": [
+      1024
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 0,
+     "capacity": 39936,
+     "instanceMiB": 3.46,
+     "capacities": [
+      1024
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 15360,
+     "instanceMiB": 1.52,
+     "capacities": [
+      1024
+     ]
+    }
+   }
+  }
+ ],
+ "memory": [
+  {
+   "pair": 0,
+   "arm": "base",
+   "source": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "errors": [],
+   "bad": [],
+   "readyS": 34.4,
+   "backingMiB": 1101.4,
+   "webgpu": true,
+   "totalMiB": 1089.7,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 1358,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 2049,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 1155,
+     "capacity": 457200,
+     "instanceMiB": 43.52,
+     "capacities": [
+      3600
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 9600,
+     "instanceMiB": 0.7,
+     "capacities": [
+      2400
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 601,
+     "capacity": 89856,
+     "instanceMiB": 7.78,
+     "capacities": [
+      2304
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 897,
+     "capacity": 34560,
+     "instanceMiB": 3.43,
+     "capacities": [
+      2304
+     ]
+    }
+   }
+  },
+  {
+   "pair": 0,
+   "arm": "growable",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "errors": [],
+   "bad": [],
+   "readyS": 33.9,
+   "backingMiB": 912.1,
+   "webgpu": true,
+   "totalMiB": 902,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 1358,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 2049,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 1167,
+     "capacity": 130048,
+     "instanceMiB": 12.38,
+     "capacities": [
+      1024
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 4096,
+     "instanceMiB": 0.3,
+     "capacities": [
+      1024
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 601,
+     "capacity": 39936,
+     "instanceMiB": 3.46,
+     "capacities": [
+      1024
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 897,
+     "capacity": 15360,
+     "instanceMiB": 1.52,
+     "capacities": [
+      1024
+     ]
+    }
+   }
+  },
+  {
+   "pair": 1,
+   "arm": "growable",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "errors": [],
+   "bad": [],
+   "readyS": 34.4,
+   "backingMiB": 911.6,
+   "webgpu": true,
+   "totalMiB": 902,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 1358,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 2049,
+     "capacity": 21504,
+     "instanceMiB": 2.13,
+     "capacities": [
+      1024
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 1150,
+     "capacity": 130048,
+     "instanceMiB": 12.38,
+     "capacities": [
+      1024
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 4096,
+     "instanceMiB": 0.3,
+     "capacities": [
+      1024
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 601,
+     "capacity": 39936,
+     "instanceMiB": 3.46,
+     "capacities": [
+      1024
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 897,
+     "capacity": 15360,
+     "instanceMiB": 1.52,
+     "capacities": [
+      1024
+     ]
+    }
+   }
+  },
+  {
+   "pair": 1,
+   "arm": "base",
+   "source": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "errors": [],
+   "bad": [],
+   "readyS": 33.8,
+   "backingMiB": 1100.7,
+   "webgpu": true,
+   "totalMiB": 1089.7,
+   "pools": {
+    "bush-near": {
+     "meshes": 21,
+     "drawn": 1358,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "bush-proxy": {
+     "meshes": 21,
+     "drawn": 2049,
+     "capacity": 452760,
+     "instanceMiB": 44.91,
+     "capacities": [
+      21560
+     ]
+    },
+    "groundDetail-near": {
+     "meshes": 127,
+     "drawn": 1163,
+     "capacity": 457200,
+     "instanceMiB": 43.52,
+     "capacities": [
+      3600
+     ]
+    },
+    "aquaticPlant-near": {
+     "meshes": 15,
+     "drawn": 0,
+     "capacity": 5400,
+     "instanceMiB": 0.4,
+     "capacities": [
+      360
+     ]
+    },
+    "shoreLife-near": {
+     "meshes": 4,
+     "drawn": 0,
+     "capacity": 9600,
+     "instanceMiB": 0.7,
+     "capacities": [
+      2400
+     ]
+    },
+    "forestDebris-near": {
+     "meshes": 39,
+     "drawn": 601,
+     "capacity": 89856,
+     "instanceMiB": 7.78,
+     "capacities": [
+      2304
+     ]
+    },
+    "tropicalPlant-near": {
+     "meshes": 15,
+     "drawn": 897,
+     "capacity": 34560,
+     "instanceMiB": 3.43,
+     "capacities": [
+      2304
+     ]
+    }
+   }
+  }
+ ],
+ "forced": [
+  {
+   "run": "growth-default",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 116,
+   "swaps": [
+    {
+     "frame": 1012,
+     "meshes": 31,
+     "swapFrameMs": 350.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1075,
+     "meshes": 15,
+     "swapFrameMs": 233.6,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1076,
+     "meshes": 5,
+     "swapFrameMs": 2383.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1184,
+     "meshes": 36,
+     "swapFrameMs": 350.1,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1927,
+     "meshes": 2,
+     "swapFrameMs": 16.9,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2039,
+     "meshes": 8,
+     "swapFrameMs": 83.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2186,
+     "meshes": 17,
+     "swapFrameMs": 150,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2355,
+     "meshes": 2,
+     "swapFrameMs": 16.6,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 0,
+   "hiddenNamesRecorded": false,
+   "pools": {
+    "bush-near": {
+     "drawn": 1086,
+     "capacities": [
+      16,
+      4,
+      64,
+      128,
+      512,
+      32,
+      256
+     ],
+     "instanceMiB": 0.21
+    },
+    "bush-proxy": {
+     "drawn": 2478,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.38
+    },
+    "groundDetail-near": {
+     "drawn": 1098,
+     "capacities": [
+      4,
+      16,
+      64,
+      32,
+      8,
+      128
+     ],
+     "instanceMiB": 0.22
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 293,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2433,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 0,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.2,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "p999Ms": 97.395,
+    "maxMs": 150,
+    "meanMs": 17.124
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 39,
+    "tropicalPlantPoolGrowths": 6,
+    "forestDebrisPoolGrowths": 5,
+    "groundDetailPoolGrowths": 51,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-start1024",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 0,
+   "hiddenNamesRecorded": false,
+   "pools": {
+    "bush-near": {
+     "drawn": 1012,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.13
+    },
+    "bush-proxy": {
+     "drawn": 1985,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.13
+    },
+    "groundDetail-near": {
+     "drawn": 1098,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 12.38
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "longFrames=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2435,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 2746,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.5,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 20.016,
+    "p999Ms": 47.159,
+    "maxMs": 100,
+    "meanMs": 16.907
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-start256",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 7,
+   "swaps": [
+    {
+     "frame": 1001,
+     "meshes": 4,
+     "swapFrameMs": 83.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1063,
+     "meshes": 1,
+     "swapFrameMs": 33.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2031,
+     "meshes": 2,
+     "swapFrameMs": 33.4,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 0,
+   "hiddenNamesRecorded": false,
+   "pools": {
+    "bush-near": {
+     "drawn": 1012,
+     "capacities": [
+      256,
+      512
+     ],
+     "instanceMiB": 0.58
+    },
+    "bush-proxy": {
+     "drawn": 1985,
+     "capacities": [
+      256,
+      512
+     ],
+     "instanceMiB": 0.63
+    },
+    "groundDetail-near": {
+     "drawn": 1091,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 3.09
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.28
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.07
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      512,
+      256
+     ],
+     "instanceMiB": 0.88
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.38
+    }
+   },
+   "start": 256,
+   "extra": "longFrames=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2437,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 2502,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 15.7,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.2,
+    "p999Ms": 33.482,
+    "maxMs": 100.9,
+    "meanMs": 16.935
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 6,
+    "forestDebrisPoolGrowths": 1
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "control-5197",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 74,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1012,
+     "capacities": [
+      21560
+     ],
+     "instanceMiB": 44.91
+    },
+    "bush-proxy": {
+     "drawn": 1985,
+     "capacities": [
+      21560
+     ],
+     "instanceMiB": 44.91
+    },
+    "groundDetail-near": {
+     "drawn": 1158,
+     "capacities": [
+      3600
+     ],
+     "instanceMiB": 43.52
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      2400
+     ],
+     "instanceMiB": 0.7
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      2304
+     ],
+     "instanceMiB": 7.78
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      2304
+     ],
+     "instanceMiB": 3.43
+    }
+   },
+   "start": 1024,
+   "extra": "",
+   "source": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "patchedStart": 0,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2539,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 5963,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.3,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.917,
+    "p999Ms": 46.88,
+    "maxMs": 83.2,
+    "meanMs": 16.878
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "control-5198",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 40,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1012,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.13
+    },
+    "bush-proxy": {
+     "drawn": 1985,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.13
+    },
+    "groundDetail-near": {
+     "drawn": 1098,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 12.38
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2472,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 2698,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.3,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 16.917,
+    "p999Ms": 46.962,
+    "maxMs": 83.4,
+    "meanMs": 16.878
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-slicing",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 100,
+   "swaps": [
+    {
+     "frame": 1032,
+     "meshes": 5,
+     "swapFrameMs": 33.5,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1057,
+     "meshes": 15,
+     "swapFrameMs": 133.5,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1059,
+     "meshes": 31,
+     "swapFrameMs": 283.5,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1209,
+     "meshes": 36,
+     "swapFrameMs": 133.4,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2048,
+     "meshes": 2,
+     "swapFrameMs": 16.8,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2176,
+     "meshes": 9,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2446,
+     "meshes": 2,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 21,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1086,
+     "capacities": [
+      16,
+      4,
+      64,
+      128,
+      512,
+      256,
+      32
+     ],
+     "instanceMiB": 0.22
+    },
+    "bush-proxy": {
+     "drawn": 2478,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.4
+    },
+    "groundDetail-near": {
+     "drawn": 1159,
+     "capacities": [
+      4,
+      16,
+      32,
+      8,
+      64,
+      128
+     ],
+     "instanceMiB": 0.18
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "initialInstanceUploadSlicing=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2528,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 668,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.4,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "p999Ms": 33.4,
+    "maxMs": 100,
+    "meanMs": 16.921
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": true,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "forestDebrisPoolGrowths": 5,
+    "tropicalPlantPoolGrowths": 6,
+    "bushPoolGrowths": 40,
+    "groundDetailPoolGrowths": 35,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-staged",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 106,
+   "swaps": [
+    {
+     "frame": 1004,
+     "meshes": 31,
+     "swapFrameMs": 350,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1067,
+     "meshes": 15,
+     "swapFrameMs": 199.9,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1068,
+     "meshes": 5,
+     "swapFrameMs": 2399.9,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1177,
+     "meshes": 35,
+     "swapFrameMs": 383.4,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1926,
+     "meshes": 2,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2055,
+     "meshes": 9,
+     "swapFrameMs": 83.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2381,
+     "meshes": 2,
+     "swapFrameMs": 16.6,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2450,
+     "meshes": 7,
+     "swapFrameMs": 83.4,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 1,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1012,
+     "capacities": [
+      32,
+      4,
+      128,
+      256,
+      64,
+      16,
+      512
+     ],
+     "instanceMiB": 0.23
+    },
+    "bush-proxy": {
+     "drawn": 1985,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.4
+    },
+    "groundDetail-near": {
+     "drawn": 1158,
+     "capacities": [
+      4,
+      16,
+      32,
+      8,
+      64,
+      128
+     ],
+     "instanceMiB": 0.18
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 191,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "regionalInstancePublicationBudget=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2452,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 17,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.4,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "p999Ms": 77.406,
+    "maxMs": 100.1,
+    "meanMs": 16.964
+   },
+   "modes": {
+    "staged": [
+     true,
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 40,
+    "tropicalPlantPoolGrowths": 6,
+    "forestDebrisPoolGrowths": 5,
+    "groundDetailPoolGrowths": 34,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-culling",
+   "leftoverCheck": "by name only (can miss leftover meshes)",
+   "grownMeshes": 115,
+   "swaps": [
+    {
+     "frame": 1014,
+     "meshes": 31,
+     "swapFrameMs": 350.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1088,
+     "meshes": 5,
+     "swapFrameMs": 66.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1102,
+     "meshes": 15,
+     "swapFrameMs": 183.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1199,
+     "meshes": 36,
+     "swapFrameMs": 383.4,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1950,
+     "meshes": 2,
+     "swapFrameMs": 33.2,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2058,
+     "meshes": 10,
+     "swapFrameMs": 100,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2210,
+     "meshes": 14,
+     "swapFrameMs": 183.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2394,
+     "meshes": 2,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 1,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1086,
+     "capacities": [
+      16,
+      4,
+      64,
+      128,
+      512,
+      256,
+      32
+     ],
+     "instanceMiB": 0.22
+    },
+    "bush-proxy": {
+     "drawn": 2478,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.42
+    },
+    "groundDetail-near": {
+     "drawn": 1091,
+     "capacities": [
+      4,
+      16,
+      64,
+      32,
+      8,
+      128
+     ],
+     "instanceMiB": 0.21
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 293,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 56,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "detailVisibility=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2446,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 27,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "settled": true,
+   "dt": {
+    "minMs": 16.4,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "p999Ms": 100,
+    "maxMs": 183.3,
+    "meanMs": 17.183
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     true,
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 41,
+    "forestDebrisPoolGrowths": 5,
+    "tropicalPlantPoolGrowths": 6,
+    "groundDetailPoolGrowths": 49,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-default2",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 115,
+   "swaps": [
+    {
+     "frame": 1014,
+     "meshes": 31,
+     "swapFrameMs": 366.9,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1076,
+     "meshes": 5,
+     "swapFrameMs": 83,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1090,
+     "meshes": 15,
+     "swapFrameMs": 183.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1186,
+     "meshes": 35,
+     "swapFrameMs": 349.9,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1934,
+     "meshes": 2,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2041,
+     "meshes": 10,
+     "swapFrameMs": 100,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2196,
+     "meshes": 15,
+     "swapFrameMs": 150.1,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2374,
+     "meshes": 2,
+     "swapFrameMs": 16.7,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 1,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1086,
+     "capacities": [
+      16,
+      4,
+      64,
+      128,
+      512,
+      32,
+      256
+     ],
+     "instanceMiB": 0.22
+    },
+    "bush-proxy": {
+     "drawn": 2478,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.41
+    },
+    "groundDetail-near": {
+     "drawn": 1091,
+     "capacities": [
+      4,
+      16,
+      64,
+      32,
+      8,
+      128
+     ],
+     "instanceMiB": 0.21
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 293,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 94,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2437,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 12,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "instancedChildren": {
+    "bush": {
+     "found": 42,
+     "owned": 42,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 127,
+     "owned": 127,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 16.4,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.3,
+    "p999Ms": 99.984,
+    "maxMs": 150.1,
+    "meanMs": 17.139
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 41,
+    "forestDebrisPoolGrowths": 5,
+    "tropicalPlantPoolGrowths": 6,
+    "groundDetailPoolGrowths": 49,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "growth-culling2",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 117,
+   "swaps": [
+    {
+     "frame": 1013,
+     "meshes": 31,
+     "swapFrameMs": 350,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1070,
+     "meshes": 15,
+     "swapFrameMs": 200.3,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1071,
+     "meshes": 5,
+     "swapFrameMs": 2366.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1178,
+     "meshes": 36,
+     "swapFrameMs": 416.8,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1935,
+     "meshes": 2,
+     "swapFrameMs": 16.8,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2040,
+     "meshes": 9,
+     "swapFrameMs": 83.4,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2189,
+     "meshes": 17,
+     "swapFrameMs": 216.7,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 2389,
+     "meshes": 2,
+     "swapFrameMs": 16.6,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 1,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1086,
+     "capacities": [
+      16,
+      4,
+      64,
+      128,
+      512,
+      256,
+      32
+     ],
+     "instanceMiB": 0.22
+    },
+    "bush-proxy": {
+     "drawn": 2478,
+     "capacities": [
+      128,
+      4,
+      512,
+      256,
+      32,
+      64
+     ],
+     "instanceMiB": 0.4
+    },
+    "groundDetail-near": {
+     "drawn": 1098,
+     "capacities": [
+      4,
+      16,
+      64,
+      32,
+      8,
+      128
+     ],
+     "instanceMiB": 0.22
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      4
+     ],
+     "instanceMiB": 0
+    },
+    "shoreLife-near": {
+     "drawn": 47,
+     "capacities": [
+      8,
+      16
+     ],
+     "instanceMiB": 0
+    },
+    "forestDebris-near": {
+     "drawn": 293,
+     "capacities": [
+      512,
+      4,
+      128,
+      256,
+      16,
+      64
+     ],
+     "instanceMiB": 0.09
+    },
+    "tropicalPlant-near": {
+     "drawn": 52,
+     "capacities": [
+      16,
+      8,
+      128,
+      64
+     ],
+     "instanceMiB": 0.12
+    }
+   },
+   "start": 4,
+   "extra": "detailVisibility=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2426,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 8,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "instancedChildren": {
+    "bush": {
+     "found": 42,
+     "owned": 42,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 254,
+     "owned": 127,
+     "copies": 127,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 30,
+     "owned": 15,
+     "copies": 15,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 15.8,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.2,
+    "p999Ms": 97.294,
+    "maxMs": 216.7,
+    "meanMs": 17.168
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     true,
+     false,
+     false,
+     false,
+     true
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 40,
+    "tropicalPlantPoolGrowths": 6,
+    "forestDebrisPoolGrowths": 5,
+    "groundDetailPoolGrowths": 51,
+    "shoreLifePoolGrowths": 4
+   },
+   "drops": null,
+   "webgpu": true
+  }
+ ],
+ "fastTravel": [
+  {
+   "run": "fast-b1",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 20,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 566,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.44
+    },
+    "bush-proxy": {
+     "drawn": 1764,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.44
+    },
+    "groundDetail-near": {
+     "drawn": 1056,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 13.04
+    },
+    "aquaticPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 85,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=-5667&z=93&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 2513,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 342,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 957.4204527637937,
+   "boosted": 1763,
+   "peak": {
+    "groundDetail-near": 79,
+    "aquaticPlant-near": 0,
+    "shoreLife-near": 50,
+    "forestDebris-near": 0,
+    "bush-near": 162,
+    "bush-proxy": 330,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 48,
+     "owned": 48,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 134,
+     "owned": 134,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 14.9,
+    "p50Ms": 16.7,
+    "p95Ms": 16.8,
+    "p99Ms": 33.322,
+    "p999Ms": 33.5,
+    "maxMs": 50,
+    "meanMs": 16.95
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b2",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 29,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 652,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.54
+    },
+    "bush-proxy": {
+     "drawn": 1895,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.54
+    },
+    "groundDetail-near": {
+     "drawn": 1571,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 13.18
+    },
+    "aquaticPlant-near": {
+     "drawn": 10,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.5
+    },
+    "shoreLife-near": {
+     "drawn": 85,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 5,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=501&z=-2833&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3139,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 3974,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 819.6270794825618,
+   "boosted": 1902,
+   "peak": {
+    "groundDetail-near": 268,
+    "aquaticPlant-near": 3,
+    "shoreLife-near": 35,
+    "forestDebris-near": 4,
+    "bush-near": 217,
+    "bush-proxy": 453,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 50,
+     "owned": 50,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 136,
+     "owned": 136,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 19,
+     "owned": 19,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 16,
+    "p50Ms": 16.7,
+    "p95Ms": 33.4,
+    "p99Ms": 49.8,
+    "p999Ms": 115.821,
+    "maxMs": 116.9,
+    "meanMs": 18.746
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b3",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 15,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 817,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.44
+    },
+    "bush-proxy": {
+     "drawn": 2136,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.44
+    },
+    "groundDetail-near": {
+     "drawn": 1565,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 12.48
+    },
+    "aquaticPlant-near": {
+     "drawn": 8,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 100,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 6,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=-14373&z=-3467&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3146,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 1388,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 767.5585922872027,
+   "boosted": 1923,
+   "peak": {
+    "groundDetail-near": 127,
+    "aquaticPlant-near": 2,
+    "shoreLife-near": 38,
+    "forestDebris-near": 4,
+    "bush-near": 136,
+    "bush-proxy": 633,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 48,
+     "owned": 48,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 128,
+     "owned": 128,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 15.6,
+    "p50Ms": 16.7,
+    "p95Ms": 33.4,
+    "p99Ms": 33.5,
+    "p999Ms": 66.6,
+    "maxMs": 83.4,
+    "meanMs": 18.96
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b8",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 4,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1757,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.64
+    },
+    "bush-proxy": {
+     "drawn": 2855,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.64
+    },
+    "groundDetail-near": {
+     "drawn": 1951,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 12.78
+    },
+    "aquaticPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.5
+    },
+    "shoreLife-near": {
+     "drawn": 44,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 850,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=-1997&z=-2889&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3166,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 575,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 822.7770955326012,
+   "boosted": 2062,
+   "peak": {
+    "groundDetail-near": 239,
+    "aquaticPlant-near": 0,
+    "shoreLife-near": 24,
+    "forestDebris-near": 451,
+    "bush-near": 438,
+    "bush-proxy": 506,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 52,
+     "owned": 52,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 132,
+     "owned": 132,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 19,
+     "owned": 19,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 14.4,
+    "p50Ms": 16.7,
+    "p95Ms": 33.4,
+    "p99Ms": 33.551,
+    "p999Ms": 65.816,
+    "maxMs": 83.4,
+    "meanMs": 19.032
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b10",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 17,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 336,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.54
+    },
+    "bush-proxy": {
+     "drawn": 612,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.54
+    },
+    "groundDetail-near": {
+     "drawn": 783,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 13.11
+    },
+    "aquaticPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 9,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=-4803&z=14351&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3110,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 2470,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 789.5800067415475,
+   "boosted": 1881,
+   "peak": {
+    "groundDetail-near": 129,
+    "aquaticPlant-near": 0,
+    "shoreLife-near": 6,
+    "forestDebris-near": 0,
+    "bush-near": 91,
+    "bush-proxy": 149,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 50,
+     "owned": 50,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 135,
+     "owned": 135,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 15.1,
+    "p50Ms": 16.7,
+    "p95Ms": 33.2,
+    "p99Ms": 50.137,
+    "p999Ms": 83.587,
+    "maxMs": 716.7,
+    "meanMs": 18.766
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b11",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 0,
+   "swaps": [],
+   "hiddenMeshes": 5,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1436,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.64
+    },
+    "bush-proxy": {
+     "drawn": 2740,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 2.64
+    },
+    "groundDetail-near": {
+     "drawn": 1647,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 13.11
+    },
+    "aquaticPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      360
+     ],
+     "instanceMiB": 0.4
+    },
+    "shoreLife-near": {
+     "drawn": 6,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 0.3
+    },
+    "forestDebris-near": {
+     "drawn": 573,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 3.46
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      1024
+     ],
+     "instanceMiB": 1.52
+    }
+   },
+   "start": 1024,
+   "extra": "x=75&z=-7561&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3227,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 412,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 674.260640171448,
+   "boosted": 1988,
+   "peak": {
+    "groundDetail-near": 257,
+    "aquaticPlant-near": 0,
+    "shoreLife-near": 4,
+    "forestDebris-near": 332,
+    "bush-near": 324,
+    "bush-proxy": 605,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 52,
+     "owned": 52,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 135,
+     "owned": 135,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 13.4,
+    "p50Ms": 16.7,
+    "p95Ms": 33.4,
+    "p99Ms": 76.105,
+    "p999Ms": 389.106,
+    "maxMs": 483.5,
+    "meanMs": 21.173
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {},
+   "drops": null,
+   "webgpu": true
+  },
+  {
+   "run": "fast-b8grow",
+   "leftoverCheck": "by object identity",
+   "grownMeshes": 9,
+   "swaps": [
+    {
+     "frame": 1785,
+     "meshes": 8,
+     "swapFrameMs": 200,
+     "late": 0,
+     "neverDrawn": 0
+    },
+    {
+     "frame": 1873,
+     "meshes": 1,
+     "swapFrameMs": 50.6,
+     "late": 0,
+     "neverDrawn": 0
+    }
+   ],
+   "hiddenMeshes": 4,
+   "hiddenNamesRecorded": true,
+   "pools": {
+    "bush-near": {
+     "drawn": 1757,
+     "capacities": [
+      256,
+      512
+     ],
+     "instanceMiB": 0.74
+    },
+    "bush-proxy": {
+     "drawn": 2855,
+     "capacities": [
+      256,
+      512,
+      1024
+     ],
+     "instanceMiB": 0.84
+    },
+    "groundDetail-near": {
+     "drawn": 1948,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 3.19
+    },
+    "aquaticPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.36
+    },
+    "shoreLife-near": {
+     "drawn": 44,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.07
+    },
+    "forestDebris-near": {
+     "drawn": 850,
+     "capacities": [
+      512,
+      256
+     ],
+     "instanceMiB": 0.88
+    },
+    "tropicalPlant-near": {
+     "drawn": 0,
+     "capacities": [
+      256
+     ],
+     "instanceMiB": 0.38
+    }
+   },
+   "start": 256,
+   "extra": "x=-1997&z=-2889&explorationBoost=1",
+   "source": "706d1885e9da655002fe6fe6c2f13a4d7acb8d6f",
+   "patchedStart": 1,
+   "patchedCommit": 1,
+   "errors": [],
+   "bad": [],
+   "frame": 3253,
+   "overflow": 0,
+   "detached": 0,
+   "hidden": 633,
+   "missing": 0,
+   "missingExamples": [],
+   "unexpectedMeshes": 0,
+   "distance": 822.7223088834896,
+   "boosted": 2081,
+   "peak": {
+    "groundDetail-near": 203,
+    "aquaticPlant-near": 0,
+    "shoreLife-near": 24,
+    "forestDebris-near": 415,
+    "bush-near": 452,
+    "bush-proxy": 517,
+    "tropicalPlant-near": 0
+   },
+   "instancedChildren": {
+    "bush": {
+     "found": 52,
+     "owned": 52,
+     "copies": 0,
+     "extra": []
+    },
+    "groundDetail": {
+     "found": 132,
+     "owned": 132,
+     "copies": 0,
+     "extra": []
+    },
+    "aquaticPlant": {
+     "found": 19,
+     "owned": 19,
+     "copies": 0,
+     "extra": []
+    },
+    "shoreLife": {
+     "found": 4,
+     "owned": 4,
+     "copies": 0,
+     "extra": []
+    },
+    "forestDebris": {
+     "found": 39,
+     "owned": 39,
+     "copies": 0,
+     "extra": []
+    },
+    "tropicalPlant": {
+     "found": 15,
+     "owned": 15,
+     "copies": 0,
+     "extra": []
+    }
+   },
+   "settled": true,
+   "dt": {
+    "minMs": 12.8,
+    "p50Ms": 16.7,
+    "p95Ms": 33.4,
+    "p99Ms": 33.5,
+    "p999Ms": 65.915,
+    "maxMs": 83.3,
+    "meanMs": 19.068
+   },
+   "modes": {
+    "staged": [
+     false,
+     false,
+     false,
+     false,
+     false,
+     false
+    ],
+    "slicing": false,
+    "culling": [
+     false,
+     false,
+     false,
+     false,
+     false
+    ]
+   },
+   "growths": {
+    "bushPoolGrowths": 8,
+    "forestDebrisPoolGrowths": 1
+   },
+   "drops": null,
+   "webgpu": true
+  }
+ ]
+}
