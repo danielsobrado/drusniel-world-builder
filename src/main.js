@@ -1612,26 +1612,27 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
   if (window.location.search.includes('qaRecovery=1')) console.log('Recovery boot: prewarm');
   boot.start('prewarm', 'Compiling shaders — this is the long one');
   let finishWaterPrewarm = null;
+  const trace = assetStartupTelemetry.trace;
   try {
-    await startup.wait(spellRuntime?.precompile?.(terrainView.renderer));
-    stylizedSurface.prewarmStreamingResources(terrainView.renderer);
+    await startup.wait(trace.measure('warmup.spells', async () => spellRuntime?.precompile?.(terrainView.renderer)));
+    trace.measureSync('warmup.streamingTextures', () => stylizedSurface.prewarmStreamingResources(terrainView.renderer));
     finishWaterPrewarm = stylizedSurface.beginWaterRefractionPrewarm();
-    await startup.wait(assetStartupTelemetry.trace.measure('warmup.initialScene', async () => {
+    await startup.wait(trace.measure('warmup.initialScene', async () => {
       const warmed = await weatherController?.precompile(terrainView.renderer, editorCamera.camera);
       if (!warmed) await terrainView.renderer.compileAsync(terrainView.scene, editorCamera.camera);
     }));
     if (finishWaterPrewarm) {
-      terrainView.renderer.render(terrainView.scene, editorCamera.camera);
+      trace.measureSync('warmup.waterRefraction', () => terrainView.renderer.render(terrainView.scene, editorCamera.camera));
     }
     worldWind.update(0, editorCamera.camera.position, terrainView.floatingOrigin.getState(), null);
     worldWind.render(terrainView.renderer);
-    await startup.wait(characterView?.prewarm(terrainView.renderer, playerController.camera));
-    await startup.wait(postProcessingController.precompile(playerController.camera));
-    terrainView.prewarmPostProcessing(playerController.camera);
-    assetStartupTelemetry.trace.measureSync('warmup.actualPass', () => withPreparationFrame(terrainView.renderer, null,
+    await startup.wait(trace.measure('warmup.character', async () => characterView?.prewarm(terrainView.renderer, playerController.camera)));
+    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(playerController.camera)));
+    trace.measureSync('warmup.postPass', () => terrainView.prewarmPostProcessing(playerController.camera));
+    trace.measureSync('warmup.actualPass', () => withPreparationFrame(terrainView.renderer, null,
       () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera))));
     postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET);
-    assetStartupTelemetry.trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
+    trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
   } catch (error) {
     startup.throwIfLost();
     console.warn('Render pipeline pre-warm failed; pipelines will compile on demand.', error);

@@ -6,6 +6,7 @@ import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js'
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
 import { installOpaqueShadowColor } from '../render/shadows/OpaqueShadowColor.js';
+import { assetStartupTelemetry } from './performance/AssetStartupTelemetry.js';
 import { uniform } from 'three/tsl';
 import {
   PERF_COUNTER_OCCLUSION_CANDIDATES,
@@ -444,7 +445,7 @@ export class InfiniteTerrainView {
         powerPreference: this.rendererConfig.powerPreference ?? 'high-performance',
       });
     }
-    await this.renderer.init();
+    await assetStartupTelemetry.trace.measure('terrain.rendererInit', () => this.renderer.init());
     this.rendererBackendStatus = inspectRendererBackend(this.renderer);
     this.rendererCapabilities = inspectRendererCapabilities(this.renderer, { forceWebGL: this.rendererConfig.forceWebGL });
     // Material graphs must follow the actual backend when device creation falls back.
@@ -490,8 +491,8 @@ export class InfiniteTerrainView {
         + 'GPU compute vegetation and voxel paths will use their documented fallbacks.',
       );
     }
-    await this.updateStreaming({ x: 0, z: 0 }, 0, true);
-    await this.drainPendingUploads();
+    await assetStartupTelemetry.trace.measure('terrain.streaming', () => this.updateStreaming({ x: 0, z: 0 }, 0, true));
+    await assetStartupTelemetry.trace.measure('terrain.uploads', () => this.drainPendingUploads());
   }
 
   getRendererBackendStatus() {
