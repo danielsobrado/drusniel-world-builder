@@ -19,7 +19,7 @@ The proposal listed likely causes. Measuring first changed which ones matter:
 | Leaks on location revisits (M3a) | Six Stonehold hall visits: flat by the fifth return | No leak in this route |
 | Town kit textures (M4) | Up to 276 MiB as RGBA8 in the source GLB, but only with `?towns=kit` | Deferred: opt-in and already retires when idle |
 | *Not in the proposal* | Saves changed the simulation's future | **Fixed** |
-| *Not in the proposal* | Unused tree fallback buffers: 209 MiB in the renderer total and 209 MiB in JS buffers | **Next** (P1 below) |
+| *Not in the proposal* | Unused tree fallback buffers: at least 249 MiB in the renderer total and in JS buffers | **Done** (P1 below) |
 
 ## Rules
 
@@ -71,42 +71,37 @@ mips, where Three records it. That corrects `renderer.info.memory.total` and the
 budgets that read it. All of those budgets are off by default, so default rendering
 does not change. Set their thresholds only from captures taken after this change.
 
-## Next
-
 ### P1. Tree fallback pool
 
-`stylized-pine-impostor-fallback` reserves 2,298,400 instances and draws 32 at the
-start position. It draws trees the impostor atlases cannot represent, but every
-prototype is sized for the whole impostor radius.
+`stylized-pine-impostor-fallback` draws the distant trees the impostor atlases
+cannot represent. It reserved 2,298,400 instances, because every prototype was sized
+for the whole impostor radius. Eight runs never needed more than 35 per prototype.
 
-Making only this pool lazy saved 209 MiB of renderer-counted memory and 209 MiB of
-JS ArrayBuffers (17% of each) with the same tree counts. It **failed** its movement
-gate: mean p95 rose 7.5% and average FPS fell 4.2%. The result varies a lot between
-runs, so the cause is not proven. The change was removed. To reproduce it, pass
-`createLazyInstancedRenderers` for `fallbackImpostorRenderers` only, in
-`StylizedTreeView.createRenderResources`.
+Each prototype now starts at `FALLBACK_START_CAPACITY` (256). `InstancePoolGrowth`
+builds a larger pool, doubling up to the old size, when a rebuild needs it. The old
+trees keep drawing until the rebuild publishes, and a cancelled rebuild discards the
+new meshes. There is no flag.
 
-Any edit to `StylizedTreeView.js` invalidates the tree impostor bake, so plan one
-`npm run bake:impostors` for the final design.
+Draws still waiting for preparation are hidden. Growth waits for its new draws, and
+if that times out, it stops tracking them so they draw at once. The wait alone was
+not enough: see the
+[evidence](../../qa/memory-optimization/2026-11-30/summary-2026-11-30.md#growable-tree-fallback-pool).
 
-1. Record the fallback count for each prototype on the forest, snow and fast-travel
-   routes. The 49 seen in the six movement runs are not a safe limit.
-2. Try a small starting capacity that grows in steps before it is needed. Compare it
-   with a lazy pool that is prepared before its first use. Never drop trees:
-   `stylizedInstancesDroppedByCapacity` and `forestInstancesDroppedByCapacity` must
-   stay 0, or be unset, meaning nothing was dropped.
-3. Keep the old trees visible until the new buffers are ready. If that needs LOD
-   Phase 2, wait for it.
+Growing costs one slow frame (42–90 ms with the default settings, from a forced
+start at 4). No measured route grows from 256. Growth is likely without usable
+atlases, when the pool draws every distant tree; that case was not measured live.
 
-**Gate:** at least 150 MiB less in both measures, no missing trees in motion, p95
-and p99 within 5% over at least five interleaved pairs, and valid baked impostors.
+An earlier lazy pool saved 209 MiB in each measure but **failed** its movement gate
+(mean p95 +7.5%), and was removed. The cause was not proven.
+
+## Next
 
 ### P2. Other reserved instance buffers
 
 At the start position, instance matrices alone reserve 27.6 MiB each for the bush
 near and proxy pools, and 27.9 MiB for ground detail. None had visible instances
 there, but other biomes use them, so measure those before changing anything. Reuse
-the design accepted in P1.
+`InstancePoolGrowth` from P1.
 
 ### P3. Duplicate CPU copies
 
@@ -139,7 +134,7 @@ optional narration before removing anything from the scene. Page
 | Exact saves | PASS |
 | Resident scenarios | PASS |
 | Texture accounting | PASS (WebGPU; not run on WebGL) |
-| P1 tree fallback | FAIL on frame pacing; removed |
+| P1 tree fallback | PASS for the growable pool (one route for frame times; growth without atlases not run live). The earlier lazy pool FAILED |
 | P2, P3 | NOT STARTED |
 | P4, P5 | NOT TESTED |
 
