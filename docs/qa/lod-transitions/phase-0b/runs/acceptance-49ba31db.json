@@ -1,0 +1,1557 @@
+{
+ "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+ "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+ "rawFolder": "tmp/lod-phase-0b/acceptance-49ba31db",
+ "comparisonSource": "runs/sweep-matrix-comparison.json",
+ "note": "Each version ran in its own batch, so cross-version differences are not an alternating A/B.",
+ "arms": {
+  "bog-cross/on": {
+   "valid": 3,
+   "medians": {
+    "avgFps": 97.94,
+    "p95Ms": 12.9,
+    "p99Ms": 27.15,
+    "p999Ms": 34.968,
+    "maxMs": 41.6,
+    "hitches": 45,
+    "gpuP50Ms": 5.2449280000000025,
+    "gpuAvgMs": 5.228713056603776,
+    "settleSeconds": 20.2,
+    "samplerCpuPerFrameMs": 0.007763023555765844
+   },
+   "d7650d59": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 89.52,
+     "p95Ms": 15.055,
+     "p99Ms": 28.38,
+     "p999Ms": 36.677,
+     "maxMs": 48.2,
+     "hitches": 66,
+     "gpuP50Ms": 5.393408000000002,
+     "gpuAvgMs": 5.339581678756479,
+     "cpuUpdateP50Ms": 10.35,
+     "cpuSubmitP50Ms": 5.699999988079071,
+     "settleSeconds": 63.9,
+     "drawsPerFrame": 204,
+     "trianglesPerFrame": 54735403,
+     "rendererAccountedBytes": 1211687399,
+     "samplerCpuPerFrameMs": 0.009795704769676053
+    }
+   },
+   "phase0": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 92.69,
+     "p95Ms": 14.09,
+     "p99Ms": 27.648,
+     "p999Ms": 37.445,
+     "maxMs": 51.5,
+     "hitches": 56,
+     "gpuP50Ms": 5.391,
+     "gpuAvgMs": 5.389,
+     "cpuUpdateP50Ms": 10.1,
+     "cpuSubmitP50Ms": 5.5,
+     "settleSeconds": 65.5,
+     "drawsPerFrame": 205,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": 0.024
+    }
+   }
+  },
+  "construction-ring/on": {
+   "valid": 3,
+   "medians": {
+    "avgFps": 71.27,
+    "p95Ms": 23.5,
+    "p99Ms": 33.5,
+    "p999Ms": 48.558,
+    "maxMs": 99.3,
+    "hitches": 153,
+    "gpuP50Ms": 3.8256639999999993,
+    "gpuAvgMs": 3.8373541366459643,
+    "settleSeconds": 13.5,
+    "samplerCpuPerFrameMs": 0.010042432816817702
+   },
+   "d7650d59": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 66.67,
+     "p95Ms": 29,
+     "p99Ms": 34.668,
+     "p999Ms": 42.774,
+     "maxMs": 49.3,
+     "hitches": 283,
+     "gpuP50Ms": 3.8594559999999984,
+     "gpuAvgMs": 3.771363945205481,
+     "cpuUpdateP50Ms": 12.3,
+     "cpuSubmitP50Ms": 7.700000017881393,
+     "settleSeconds": 66.7,
+     "drawsPerFrame": 346,
+     "trianglesPerFrame": 24853247.5,
+     "rendererAccountedBytes": 1328467917,
+     "samplerCpuPerFrameMs": 0.01185296356275577
+    }
+   },
+   "phase0": {
+    "valid": 0,
+    "medians": {
+     "avgFps": null,
+     "p95Ms": null,
+     "p99Ms": null,
+     "p999Ms": null,
+     "maxMs": null,
+     "hitches": null,
+     "gpuP50Ms": null,
+     "gpuAvgMs": null,
+     "cpuUpdateP50Ms": null,
+     "cpuSubmitP50Ms": null,
+     "settleSeconds": null,
+     "drawsPerFrame": null,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": null
+    }
+   }
+  },
+  "grassland/off": {
+   "valid": 3,
+   "medians": {
+    "avgFps": 81.43,
+    "p95Ms": 18.465,
+    "p99Ms": 32.148,
+    "p999Ms": 43.999,
+    "maxMs": 55.8,
+    "hitches": 106,
+    "gpuP50Ms": 4.084735999999999,
+    "gpuAvgMs": 4.242692243093922,
+    "settleSeconds": 13.7,
+    "samplerCpuPerFrameMs": null
+   },
+   "d7650d59": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 70.33,
+     "p95Ms": 26.625,
+     "p99Ms": 34.972,
+     "p999Ms": 62.128,
+     "maxMs": 336.7,
+     "hitches": 214,
+     "gpuP50Ms": 4.301823999999998,
+     "gpuAvgMs": 4.439809673202615,
+     "cpuUpdateP50Ms": 11.6,
+     "cpuSubmitP50Ms": 7.199999988079071,
+     "settleSeconds": 64.3,
+     "drawsPerFrame": 209,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": null
+    }
+   },
+   "phase0": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 71.41,
+     "p95Ms": 27.5,
+     "p99Ms": 33.874,
+     "p999Ms": 223.206,
+     "maxMs": 289.1,
+     "hitches": 175,
+     "gpuP50Ms": 4.193,
+     "gpuAvgMs": 4.331,
+     "cpuUpdateP50Ms": 11.4,
+     "cpuSubmitP50Ms": 6.7,
+     "settleSeconds": 72.5,
+     "drawsPerFrame": 220,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": null
+    }
+   }
+  },
+  "grassland/on": {
+   "valid": 3,
+   "medians": {
+    "avgFps": 83.38,
+    "p95Ms": 17.4,
+    "p99Ms": 31.002,
+    "p999Ms": 42.881,
+    "maxMs": 85.8,
+    "hitches": 98,
+    "gpuP50Ms": 3.9956479999999996,
+    "gpuAvgMs": 4.2075664516129025,
+    "settleSeconds": 13.5,
+    "samplerCpuPerFrameMs": 0.00875824826630419
+   },
+   "d7650d59": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 74.8,
+     "p95Ms": 22.595,
+     "p99Ms": 32.7,
+     "p999Ms": 45.242,
+     "maxMs": 344.9,
+     "hitches": 142,
+     "gpuP50Ms": 4.206592000000002,
+     "gpuAvgMs": 4.341697177914112,
+     "cpuUpdateP50Ms": 11.3,
+     "cpuSubmitP50Ms": 6.699999988079071,
+     "settleSeconds": 63.8,
+     "drawsPerFrame": 208,
+     "trianglesPerFrame": 15038549.5,
+     "rendererAccountedBytes": 1306872786,
+     "samplerCpuPerFrameMs": 0.011073825663368174
+    }
+   },
+   "phase0": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 71.19,
+     "p95Ms": 26.69,
+     "p99Ms": 34.463,
+     "p999Ms": 237.168,
+     "maxMs": 306.7,
+     "hitches": 195,
+     "gpuP50Ms": 4.149,
+     "gpuAvgMs": 4.315,
+     "cpuUpdateP50Ms": 11.4,
+     "cpuSubmitP50Ms": 6.7,
+     "settleSeconds": 92.3,
+     "drawsPerFrame": 220,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": 0.03
+    }
+   }
+  },
+  "settlement-approach/on": {
+   "valid": 3,
+   "medians": {
+    "avgFps": 66.4,
+    "p95Ms": 30.345,
+    "p99Ms": 35.545,
+    "p999Ms": 76.552,
+    "maxMs": 100.4,
+    "hitches": 184,
+    "gpuP50Ms": 7.646208000000003,
+    "gpuAvgMs": 7.509905297297294,
+    "settleSeconds": 32.7,
+    "samplerCpuPerFrameMs": 0.014019388669378094
+   },
+   "d7650d59": {
+    "valid": 3,
+    "medians": {
+     "avgFps": 62.02,
+     "p95Ms": 31.455,
+     "p99Ms": 44.461,
+     "p999Ms": 99.712,
+     "maxMs": 116.5,
+     "hitches": 274,
+     "gpuP50Ms": 7.672832000000002,
+     "gpuAvgMs": 7.550990840579712,
+     "cpuUpdateP50Ms": 13.3,
+     "cpuSubmitP50Ms": 8.300000011920929,
+     "settleSeconds": 91.4,
+     "drawsPerFrame": 397,
+     "trianglesPerFrame": 57514046.5,
+     "rendererAccountedBytes": 1894926273,
+     "samplerCpuPerFrameMs": 0.015853658391208184
+    }
+   },
+   "phase0": {
+    "valid": 2,
+    "medians": {
+     "avgFps": 69.46000000000001,
+     "p95Ms": 28.310000000000002,
+     "p99Ms": 36.772999999999996,
+     "p999Ms": 83.5005,
+     "maxMs": 100.4,
+     "hitches": 135,
+     "gpuP50Ms": 7.058,
+     "gpuAvgMs": 6.992,
+     "cpuUpdateP50Ms": 12.45,
+     "cpuSubmitP50Ms": 7.65,
+     "settleSeconds": 115.15,
+     "drawsPerFrame": 376,
+     "trianglesPerFrame": null,
+     "rendererAccountedBytes": null,
+     "samplerCpuPerFrameMs": 0.0325
+    }
+   }
+  }
+ },
+ "runs": [
+  {
+   "label": "bog-cross-default-on-120s-1",
+   "arm": "bog-cross-default-on",
+   "sha256": "7e1498be192ab6cf9222a28f0c2dc2b347a5cbeb5f647a66437240af1e8a1689",
+   "valid": true,
+   "failed": [],
+   "fps": 95.55,
+   "p50Ms": 10.5,
+   "p95Ms": 12.9,
+   "p99Ms": 27.15,
+   "p999Ms": 37.86,
+   "maxMs": 41.6,
+   "hitches": 45,
+   "frames": 1911,
+   "settleSeconds": 20.2,
+   "over50": 0,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 5.2572160000000006,
+   "endBlockedJobs": 2,
+   "gpuAvg": 5.253173894736842,
+   "samplerCpuPerFrameMs": 0.008320251180513064,
+   "samplerMaxMs": 0.29999999701976776,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 18,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 7.5,
+   "worstFrame": {
+    "dtMs": 41.6,
+    "atMs": 3552.2999999999884,
+    "previousRenderMs": 29.6,
+    "previousReflectionCpuMs": 0
+   }
+  },
+  {
+   "label": "bog-cross-default-on-120s-2",
+   "arm": "bog-cross-default-on",
+   "sha256": "0e45c706d520f9e9b2ae1327afeef04f2cfe1b6bc65b3efcb33759fceb6bdfb5",
+   "valid": true,
+   "failed": [],
+   "fps": 97.94,
+   "p50Ms": 10.2,
+   "p95Ms": 12.6,
+   "p99Ms": 25.716,
+   "p999Ms": 34.926,
+   "maxMs": 40.8,
+   "hitches": 38,
+   "frames": 1958,
+   "settleSeconds": 20.4,
+   "over50": 0,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 5.244928000000001,
+   "endBlockedJobs": 2,
+   "gpuAvg": 5.228713056603776,
+   "samplerCpuPerFrameMs": 0.007763023555765844,
+   "samplerMaxMs": 0.29999999701976776,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 20,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 10.299999997019768,
+   "worstFrame": {
+    "dtMs": 40.8,
+    "atMs": 2686.0999999999913,
+    "previousRenderMs": 5.8,
+    "previousReflectionCpuMs": 0
+   }
+  },
+  {
+   "label": "bog-cross-default-on-120s-3",
+   "arm": "bog-cross-default-on",
+   "sha256": "ad6779f555d3fb60b1283b024c78e1445d2d162467644a317de5a214698626e4",
+   "valid": true,
+   "failed": [],
+   "fps": 99.51,
+   "p50Ms": 9.9,
+   "p95Ms": 12.955,
+   "p99Ms": 27.166,
+   "p999Ms": 34.968,
+   "maxMs": 49.2,
+   "hitches": 54,
+   "frames": 1990,
+   "settleSeconds": 19.1,
+   "over50": 0,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 5.2449280000000025,
+   "endBlockedJobs": 2,
+   "gpuAvg": 5.221777943925234,
+   "samplerCpuPerFrameMs": 0.007638190933807411,
+   "samplerMaxMs": 0.30000001192092896,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 20,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 16.099999994039536,
+   "worstFrame": {
+    "dtMs": 49.2,
+    "atMs": 13348.199999999997,
+    "previousRenderMs": 37.7,
+    "previousReflectionCpuMs": 0
+   }
+  },
+  {
+   "label": "construction-ring-default-on-120s-1",
+   "arm": "construction-ring-default-on",
+   "sha256": "a73a2253d939cd9306c6f3421863867b472a4c465adc7fe153013af9ddea5c6a",
+   "valid": true,
+   "failed": [],
+   "fps": 72.48,
+   "p50Ms": 13,
+   "p95Ms": 22.32,
+   "p99Ms": 33.352,
+   "p999Ms": 46.097,
+   "maxMs": 99.3,
+   "hitches": 149,
+   "frames": 1449,
+   "settleSeconds": 13.4,
+   "over50": 1,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 3.8256639999999993,
+   "endBlockedJobs": 2,
+   "gpuAvg": 3.8373541366459643,
+   "samplerCpuPerFrameMs": 0.008488612896084703,
+   "samplerMaxMs": 0.30000001192092896,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 17,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 2,
+   "maxReflectionCpuMs": 84.70000000298023,
+   "worstFrame": {
+    "dtMs": 99.3,
+    "atMs": 14293.800000000003,
+    "previousRenderMs": 91,
+    "previousReflectionCpuMs": 84.70000000298023
+   }
+  },
+  {
+   "label": "construction-ring-default-on-120s-2",
+   "arm": "construction-ring-default-on",
+   "sha256": "345505b32f63665df3ee1beb5624a60f32729bf53359e7ee3cb1705ee5c4b489",
+   "valid": true,
+   "failed": [],
+   "fps": 71.27,
+   "p50Ms": 13.1,
+   "p95Ms": 24.58,
+   "p99Ms": 34.452,
+   "p999Ms": 48.558,
+   "maxMs": 96.4,
+   "hitches": 153,
+   "frames": 1425,
+   "settleSeconds": 13.5,
+   "over50": 1,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 3.816447999999999,
+   "endBlockedJobs": 3,
+   "gpuAvg": 3.802260125786162,
+   "samplerCpuPerFrameMs": 0.010385964952017131,
+   "samplerMaxMs": 1.4000000059604645,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 18,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 2,
+   "maxReflectionCpuMs": 83.59999999403954,
+   "worstFrame": {
+    "dtMs": 96.4,
+    "atMs": 14298.599999999999,
+    "previousRenderMs": 89.9,
+    "previousReflectionCpuMs": 83.59999999403954
+   }
+  },
+  {
+   "label": "construction-ring-default-on-120s-3",
+   "arm": "construction-ring-default-on",
+   "sha256": "2d7bfeffd2e087e31988bbd938e67f7ed0fec3d560d70d8ee9060c0b0ab95512",
+   "valid": true,
+   "failed": [],
+   "fps": 70.74,
+   "p50Ms": 13.3,
+   "p95Ms": 23.5,
+   "p99Ms": 33.5,
+   "p999Ms": 57.792,
+   "maxMs": 99.8,
+   "hitches": 157,
+   "frames": 1414,
+   "settleSeconds": 14.1,
+   "over50": 2,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 3.908607999999999,
+   "endBlockedJobs": 3,
+   "gpuAvg": 3.846830987341773,
+   "samplerCpuPerFrameMs": 0.010042432816817702,
+   "samplerMaxMs": 1.800000011920929,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 17,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 2,
+   "maxReflectionCpuMs": 83.3999999910593,
+   "worstFrame": {
+    "dtMs": 99.8,
+    "atMs": 14318.399999999994,
+    "previousRenderMs": 90.4,
+    "previousReflectionCpuMs": 83.3999999910593
+   }
+  },
+  {
+   "label": "grassland-default-off-120s-1",
+   "arm": "grassland-default-off",
+   "sha256": "2de960954f7346dc7c24c9a4752fb599cb85a64a4564bf032be5283d10d4989b",
+   "valid": true,
+   "failed": [],
+   "fps": 81.43,
+   "p50Ms": 11.6,
+   "p95Ms": 18.465,
+   "p99Ms": 31.646,
+   "p999Ms": 43.999,
+   "maxMs": 53,
+   "hitches": 106,
+   "frames": 1628,
+   "settleSeconds": 14,
+   "over50": 1,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 4.084735999999999,
+   "endBlockedJobs": 5,
+   "gpuAvg": 4.242692243093922,
+   "samplerCpuPerFrameMs": null,
+   "samplerMaxMs": null,
+   "transitions": null,
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 49,
+   "worstFrame": {
+    "dtMs": 53,
+    "atMs": 3183.199999999997,
+    "previousRenderMs": 57.9,
+    "previousReflectionCpuMs": 49
+   }
+  },
+  {
+   "label": "grassland-default-off-120s-2",
+   "arm": "grassland-default-off",
+   "sha256": "3b544eaf0971ec82ff9d43d1fbc92071950031082d842f5d02065180adb34393",
+   "valid": true,
+   "failed": [],
+   "fps": 80.68,
+   "p50Ms": 11.7,
+   "p95Ms": 19,
+   "p99Ms": 32.488,
+   "p999Ms": 40.286,
+   "maxMs": 64.8,
+   "hitches": 110,
+   "frames": 1613,
+   "settleSeconds": 13.4,
+   "over50": 1,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 4.110336000000002,
+   "endBlockedJobs": 5,
+   "gpuAvg": 4.282680888888888,
+   "samplerCpuPerFrameMs": null,
+   "samplerMaxMs": null,
+   "transitions": null,
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 43.79999999701977,
+   "worstFrame": {
+    "dtMs": 64.8,
+    "atMs": 3199,
+    "previousRenderMs": 52.3,
+    "previousReflectionCpuMs": 43.79999999701977
+   }
+  },
+  {
+   "label": "grassland-default-off-120s-3",
+   "arm": "grassland-default-off",
+   "sha256": "5767177d8099435d24d4d6b03f7a9bb6a3b1abda39dcecea3529b9848575c35a",
+   "valid": true,
+   "failed": [],
+   "fps": 81.48,
+   "p50Ms": 11.6,
+   "p95Ms": 17.16,
+   "p99Ms": 32.148,
+   "p999Ms": 47.339,
+   "maxMs": 55.8,
+   "hitches": 90,
+   "frames": 1629,
+   "settleSeconds": 13.7,
+   "over50": 2,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 4.009984000000002,
+   "endBlockedJobs": 4,
+   "gpuAvg": 4.144105370165746,
+   "samplerCpuPerFrameMs": null,
+   "samplerMaxMs": null,
+   "transitions": null,
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 51.5,
+   "worstFrame": {
+    "dtMs": 55.8,
+    "atMs": 3191.699999999997,
+    "previousRenderMs": 62.2,
+    "previousReflectionCpuMs": 51.5
+   }
+  },
+  {
+   "label": "grassland-default-on-120s-1",
+   "arm": "grassland-default-on",
+   "sha256": "cca2d639a8bc67c8912d617158790e7a92f223ac341d130eb7d8d1fa9ccfc3a1",
+   "valid": true,
+   "failed": [],
+   "fps": 82.68,
+   "p50Ms": 11.4,
+   "p95Ms": 17.74,
+   "p99Ms": 33.296,
+   "p999Ms": 42.881,
+   "maxMs": 74.3,
+   "hitches": 102,
+   "frames": 1653,
+   "settleSeconds": 13.5,
+   "over50": 2,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 4.064256000000003,
+   "endBlockedJobs": 5,
+   "gpuAvg": 4.232125217391305,
+   "samplerCpuPerFrameMs": 0.00925589840987633,
+   "samplerMaxMs": 1.5,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 13,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 59.29999999701977,
+   "worstFrame": {
+    "dtMs": 74.3,
+    "atMs": 3183.300000000003,
+    "previousRenderMs": 77.4,
+    "previousReflectionCpuMs": 59.29999999701977
+   }
+  },
+  {
+   "label": "grassland-default-on-120s-2",
+   "arm": "grassland-default-on",
+   "sha256": "443208e7c35af5ea17cd69cd9b3472808a9677220e118a9c47a9ed6d1f81b8af",
+   "valid": true,
+   "failed": [],
+   "fps": 83.38,
+   "p50Ms": 11.3,
+   "p95Ms": 17.4,
+   "p99Ms": 31.002,
+   "p999Ms": 36.001,
+   "maxMs": 87.2,
+   "hitches": 98,
+   "frames": 1667,
+   "settleSeconds": 13.2,
+   "over50": 1,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 3.9956479999999996,
+   "endBlockedJobs": 5,
+   "gpuAvg": 4.2075664516129025,
+   "samplerCpuPerFrameMs": 0.00875824826630419,
+   "samplerMaxMs": 1,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 13,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 71.20000000298023,
+   "worstFrame": {
+    "dtMs": 87.2,
+    "atMs": 3222.7000000000044,
+    "previousRenderMs": 81.4,
+    "previousReflectionCpuMs": 71.20000000298023
+   }
+  },
+  {
+   "label": "grassland-default-on-120s-3",
+   "arm": "grassland-default-on",
+   "sha256": "721a9c41fd7e9dafd39855f2093b9f6ef509e1825fdefe52595aa6668693ccbf",
+   "valid": true,
+   "failed": [],
+   "fps": 84.44,
+   "p50Ms": 11.2,
+   "p95Ms": 16.6,
+   "p99Ms": 29.439,
+   "p999Ms": 48.545,
+   "maxMs": 85.8,
+   "hitches": 83,
+   "frames": 1688,
+   "settleSeconds": 13.5,
+   "over50": 2,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 3.8635519999999994,
+   "endBlockedJobs": 5,
+   "gpuAvg": 4.088592340425532,
+   "samplerCpuPerFrameMs": 0.008708530816280447,
+   "samplerMaxMs": 0.29999999701976776,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 13,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 1,
+   "maxReflectionCpuMs": 58,
+   "worstFrame": {
+    "dtMs": 85.8,
+    "atMs": 3255.699999999997,
+    "previousRenderMs": 71.1,
+    "previousReflectionCpuMs": 58
+   }
+  },
+  {
+   "label": "settlement-approach-default-on-120s-1",
+   "arm": "settlement-approach-default-on",
+   "sha256": "ae0280f987ce39117cba15a53c14c71a22e61ec7f3a309520fd1efa5bfed8e0a",
+   "valid": true,
+   "failed": [],
+   "fps": 67.09,
+   "p50Ms": 13.5,
+   "p95Ms": 30.2,
+   "p99Ms": 35.12,
+   "p999Ms": 72.828,
+   "maxMs": 102.5,
+   "hitches": 181,
+   "frames": 1341,
+   "settleSeconds": 32.9,
+   "over50": 5,
+   "over100": 1,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 7.646208000000003,
+   "endBlockedJobs": 3,
+   "gpuAvg": 7.533258738255033,
+   "samplerCpuPerFrameMs": 0.014019388669378094,
+   "samplerMaxMs": 1.5999999940395355,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 17,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 0,
+   "worstFrame": {
+    "dtMs": 102.5,
+    "atMs": 16361.399999999994,
+    "previousRenderMs": 7.8,
+    "previousReflectionCpuMs": 0
+   }
+  },
+  {
+   "label": "settlement-approach-default-on-120s-2",
+   "arm": "settlement-approach-default-on",
+   "sha256": "5ef3327605970308af2dbe6cfb3f34292986bd3ea284928353d8fc4391b2b8cb",
+   "valid": true,
+   "failed": [],
+   "fps": 66.4,
+   "p50Ms": 13.7,
+   "p95Ms": 30.53,
+   "p99Ms": 42.11,
+   "p999Ms": 76.552,
+   "maxMs": 91.2,
+   "hitches": 184,
+   "frames": 1328,
+   "settleSeconds": 32.7,
+   "over50": 7,
+   "over100": 0,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 7.663616000000003,
+   "endBlockedJobs": 3,
+   "gpuAvg": 7.509905297297294,
+   "samplerCpuPerFrameMs": 0.013855421747339058,
+   "samplerMaxMs": 0.4000000059604645,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 17,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 0,
+   "worstFrame": {
+    "dtMs": 91.2,
+    "atMs": 15426.100000000006,
+    "previousRenderMs": 8.4,
+    "previousReflectionCpuMs": 0
+   }
+  },
+  {
+   "label": "settlement-approach-default-on-120s-3",
+   "arm": "settlement-approach-default-on",
+   "sha256": "958201e5b4f4dcf39e85e5b1a9321043ff7126a5aa7a02ba582266df2b8600f8",
+   "valid": true,
+   "failed": [],
+   "fps": 65.64,
+   "p50Ms": 13.7,
+   "p95Ms": 30.345,
+   "p99Ms": 35.545,
+   "p999Ms": 85.255,
+   "maxMs": 100.4,
+   "hitches": 202,
+   "frames": 1312,
+   "settleSeconds": 32.4,
+   "over50": 5,
+   "over100": 1,
+   "drops": {
+    "forestInstancesDroppedByCapacity": 0,
+    "treeImpostorRecordsDropped.cpu": 0,
+    "treeImpostorRecordsDropped.gpu": 0,
+    "stylizedInstancesDroppedByCapacity": "missing (none)"
+   },
+   "gpuP50": 7.632896000000002,
+   "endBlockedJobs": 3,
+   "gpuAvg": 7.4938844931506905,
+   "samplerCpuPerFrameMs": 0.014710365896817387,
+   "samplerMaxMs": 2,
+   "transitions": {
+    "tree": {
+     "peakTransitioning": 17,
+     "peakOverlapping": 6
+    },
+    "rock": {
+     "peakTransitioning": 14,
+     "peakOverlapping": 0
+    },
+    "bush": {
+     "peakTransitioning": 16,
+     "peakOverlapping": 6
+    }
+   },
+   "handoffTimeoutsDelta": null,
+   "reflectionFacesOver30Ms": 0,
+   "maxReflectionCpuMs": 0,
+   "worstFrame": {
+    "dtMs": 100.4,
+    "atMs": 16332.699999999997,
+    "previousRenderMs": 8.2,
+    "previousReflectionCpuMs": 0
+   }
+  }
+ ],
+ "invocations": [
+  {
+   "label": "grassland-default-off-120s-1",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "0",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-off-120s-1.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:46:17.622Z",
+   "finishedAt": "2026-11-30T15:47:44.459Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "grassland-default-on-120s-1",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-on-120s-1.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:47:44.812Z",
+   "finishedAt": "2026-11-30T15:49:07.988Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "bog-cross-default-on-120s-1",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "bog-cross",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/bog-cross-default-on-120s-1.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:49:08.389Z",
+   "finishedAt": "2026-11-30T15:50:42.949Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "settlement-approach-default-on-120s-1",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "settlement-approach",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/settlement-approach-default-on-120s-1.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:50:43.348Z",
+   "finishedAt": "2026-11-30T15:52:31.074Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "construction-ring-default-on-120s-1",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "construction-ring",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/construction-ring-default-on-120s-1.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:52:31.439Z",
+   "finishedAt": "2026-11-30T15:53:55.051Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "grassland-default-on-120s-2",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-on-120s-2.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:53:55.448Z",
+   "finishedAt": "2026-11-30T15:55:18.304Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "grassland-default-off-120s-2",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "0",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-off-120s-2.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:55:18.650Z",
+   "finishedAt": "2026-11-30T15:56:41.841Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "bog-cross-default-on-120s-2",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "bog-cross",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/bog-cross-default-on-120s-2.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:56:42.238Z",
+   "finishedAt": "2026-11-30T15:58:18.555Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "settlement-approach-default-on-120s-2",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "settlement-approach",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/settlement-approach-default-on-120s-2.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T15:58:18.945Z",
+   "finishedAt": "2026-11-30T16:00:07.396Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "construction-ring-default-on-120s-2",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "construction-ring",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/construction-ring-default-on-120s-2.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:00:07.791Z",
+   "finishedAt": "2026-11-30T16:01:32.351Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "grassland-default-off-120s-3",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "0",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-off-120s-3.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:01:32.745Z",
+   "finishedAt": "2026-11-30T16:02:56.393Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "grassland-default-on-120s-3",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "chunk-cross",
+    "--x",
+    "-1869",
+    "--z",
+    "-4003",
+    "--yaw",
+    "142.55359",
+    "--pitch",
+    "-4.58366",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/grassland-default-on-120s-3.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:02:56.772Z",
+   "finishedAt": "2026-11-30T16:04:20.203Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "bog-cross-default-on-120s-3",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "bog-cross",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/bog-cross-default-on-120s-3.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:04:20.550Z",
+   "finishedAt": "2026-11-30T16:05:54.894Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "settlement-approach-default-on-120s-3",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "settlement-approach",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/settlement-approach-default-on-120s-3.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:05:55.246Z",
+   "finishedAt": "2026-11-30T16:07:42.913Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  },
+  {
+   "label": "construction-ring-default-on-120s-3",
+   "script": "scripts/run-perf-qa.mjs",
+   "args": [
+    "--qa",
+    "construction-ring",
+    "--url",
+    "http://localhost:5196",
+    "--warmup",
+    "8",
+    "--duration",
+    "20",
+    "--settle",
+    "--settleTimeout",
+    "120",
+    "--gpuTimings",
+    "1",
+    "--hitchMs",
+    "16.667",
+    "--headed",
+    "--lodBaseline",
+    "1",
+    "--out",
+    "tmp/lod-phase-0b/acceptance-49ba31db/construction-ring-default-on-120s-3.json"
+   ],
+   "code": 0,
+   "startedAt": "2026-11-30T16:07:43.271Z",
+   "finishedAt": "2026-11-30T16:09:08.121Z",
+   "sourceSha": "49ba31dbccc9f0d41874b41d58c61a712a62f9ff",
+   "snapshotSha256": "f8b856bd1b143a196a2f58b234b5db991dbcb8abc04a075d11f963df46ba7922",
+   "otherBrowsersAtEnd": null
+  }
+ ]
+}

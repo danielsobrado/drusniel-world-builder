@@ -1,5 +1,12 @@
 # Phase 0B current candidate
 
+**Latest:** the 15 approved foreground runs on
+`49ba31dbccc9f0d41874b41d58c61a712a62f9ff` are all valid. The
+[acceptance report](acceptance-2026-11-30.md) covers the results, smaller scope,
+regressions, snow-cap fix and open items. Phase 0B still needs the user's
+decision, and Phase 1 is still on hold. The sections below are the earlier
+history. "Candidate" and "current" there refer to the commits they name.
+
 Phase 1 is still on hold. The earlier gallery, replay and matrix evidence
 applies to the source revisions identified in those reports. Main now includes
 changes to ground publication, tree demand, auxiliary draw readiness and

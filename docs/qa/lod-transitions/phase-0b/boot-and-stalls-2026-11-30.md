@@ -429,5 +429,7 @@ that does not settle.
   was last measured on `66025601`, at 24.1–24.6 s.
 - The longest grassland frame was higher in both pinned runs of `0131da4a`.
 - Prototype 32's loading proxy outline is still rough.
-- Foreground acceptance of these commits, and the gaps listed in the
-  [current candidate](current-candidate.md).
+- The foreground runs have since finished: see the
+  [acceptance report](acceptance-2026-11-30.md). Still open are the gaps it lists
+  and those in the
+  [current candidate](current-candidate-2026-11-30.md).

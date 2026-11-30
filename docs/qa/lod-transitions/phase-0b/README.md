@@ -1,13 +1,18 @@
 # Phase 0B evidence
 
-**Current verdict: PARTIAL. Phase 1 is not ready.** The gallery passes and valid
-RTX 4080 runs are available. The first reflection capture can still stall a frame.
+**Current verdict: PARTIAL, waiting for the user's decision. Phase 1 has not
+started.** All 15 approved foreground runs on `49ba31db` are valid. See the
+[acceptance report](acceptance-2026-11-30.md) for the results, smaller scope and
+open items. The 289–345 ms grassland stalls did not recur: the longest frame in
+the six runs was 87.2 ms. Construction's longest frames got worse, at 96–100 ms,
+right after reflection work. The gallery last passed on `0131da4a` and was not
+rerun.
 
 The [follow-up](follow-up.md) supersedes the gallery and hardware status in the
 initial checkpoint below. The original report and obstructed captures remain
 available for comparison.
 
-The [current candidate](current-candidate.md) records the later source
+The [current candidate](current-candidate-2026-11-30.md) records the later source
 changes, rebuild and source-integrity validation. It also records the
 object-level reflection trace, the opt-in budget trial, and the separate
 native batch for the bush LOD publication fix.
