@@ -1628,8 +1628,12 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     worldWind.update(0, editorCamera.camera.position, terrainView.floatingOrigin.getState(), null);
     worldWind.render(terrainView.renderer);
     await startup.wait(trace.measure('warmup.character', async () => characterView?.prewarm(terrainView.renderer, playerController.camera)));
-    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(playerController.camera)));
-    trace.measureSync('warmup.postPass', () => terrainView.prewarmPostProcessing(playerController.camera));
+    // The world opens in the editor's view, whose camera takes another render path
+    // than the player's. The full warmup below prepares the player's.
+    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
+    await startup.wait(trace.measure('warmup.editorView', () => Promise.all(
+      collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
+        () => terrainView.prewarmPostProcessing(editorCamera.camera))))));
     const renderFullWarmup = () => withPreparationFrame(terrainView.renderer, null,
       () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera)));
     // Compile in parallel first; the second render uses and submits the finished pipelines.
@@ -1653,6 +1657,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
   const drawPreparation = new StreamedDrawPreparation({ scene: terrainView.scene, renderer: terrainView.renderer,
     settings: config.exploration.drawPreparation, render: (camera, draws) => {
       terrainView.prewarmPostProcessing(camera);
+      // Walking from the editor changes render path, which would compile these draws at once.
+      if (camera === editorCamera.camera) {
+        withPreparationFrame(terrainView.renderer, null, () => terrainView.prewarmPostProcessing(playerController.camera));
+      }
       stylizedSurface.reflections?.prepareDraws(draws, stylizedSurface.rockView?.root);
     },
     initialInstanceBudget: terrainView.stylizedConfig?.enhancements?.initialInstanceUploadSlicing ? terrainView.stylizedConfig.enhancements.initialInstanceUploadBudget : null,

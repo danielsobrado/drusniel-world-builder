@@ -621,12 +621,19 @@ export class InfiniteTerrainView {
     PerfCounters.inc('gpuOcclusionDispatchCpuMs', stats.dispatchMs);
   }
 
+  /**
+   * Must choose its path exactly as `draw` in `render` does. God rays refuse the
+   * editor's orthographic camera, so stopping there prepares nothing it draws.
+   */
   prewarmPostProcessing(camera) {
-    if (this.godRays.enabled && ['volumetric', 'cinematic'].includes(this.godRays.technique)) {
-      return this.godRays.prewarm(camera);
-    }
+    if (
+      this.godRays.enabled
+      && ['volumetric', 'cinematic'].includes(this.godRays.technique)
+      && this.godRays.prewarm(camera)
+    ) return true;
     if (this.postProcessing?.warmup(camera)) return true;
-    return this.godRays.prewarm(camera);
+    if (!this.godRays.prewarm(camera)) this.renderer.render(this.scene, camera);
+    return true;
   }
 
   getStreamingStatus() {
