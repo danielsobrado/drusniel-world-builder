@@ -124,6 +124,38 @@ test('conifer proxy retains the authored horizontal crown envelope', () => {
   } finally { disposeProxy(proxy); trunk.dispose(); leaf.dispose(); sourceMaterial.dispose(); }
 });
 
+test('sparse conifer tiers keep their width but not a solid cone, and dense ones stay solid', () => {
+  const build = (leaves) => {
+    const trunk = new THREE.CylinderGeometry(0.1, 0.2, 10, 8);
+    trunk.translate(0, 5, 0);
+    const material = new THREE.MeshBasicMaterial();
+    material.userData.crownProfileKey = 'conifer';
+    const proxy = createTreeProxyPrototype([{ kind: 'trunk', geometry: trunk },
+      ...leaves.map(geometry => ({ kind: 'leaf', geometry, material }))], PROXY_CONFIG);
+    const crown = proxy.proxyParts.find(part => part.kind === 'leaf').geometry;
+    const position = crown.getAttribute('position');
+    // Area of the crown seen from the side, counting each closed tier's front and back.
+    let side = 0;
+    for (let i = 0; i < position.count; i += 3) {
+      const [a, b, c] = [0, 1, 2].map(k => new THREE.Vector3().fromBufferAttribute(position, i + k));
+      side += Math.abs(b.sub(a).cross(c.sub(a)).z) / 4;
+    }
+    const width = crown.boundingBox.getSize(new THREE.Vector3()).x;
+    const count = position.count;
+    disposeProxy(proxy);
+    trunk.dispose(); material.dispose(); leaves.forEach(geometry => geometry.dispose());
+    return { side, width, count };
+  };
+  const sprays = [2, 4, 6, 8].map(y => new THREE.BoxGeometry(6, 0.1, 6).translate(0, y, 0));
+  const sparse = build(sprays);
+  const dense = build([new THREE.ConeGeometry(3, 8, 24, 8).translate(0, 5, 0)]);
+  assert.ok(sparse.width >= 6 - 1e-4, `flat sprays keep their reach (${sparse.width})`);
+  assert.ok(dense.width >= 5.9);
+  assert.ok(sparse.side < dense.side * 0.5, `sparse ${sparse.side}, dense ${dense.side}`);
+  assert.ok(dense.side > 8, `a dense crown keeps full tiers (${dense.side})`);
+  assert.equal(sparse.count, dense.count, 'density never changes the vertex count');
+});
+
 test('conifer proxies follow one-sided, bare and leaning sources', () => {
   // A trunk leaning from x = 0 to x = 1, one branch tip far to +x, and foliage only low down.
   const trunk = new THREE.CylinderGeometry(0.1, 0.2, 10, 8);

@@ -162,6 +162,29 @@ try {
       ...left.map((value, index) => Math.abs(value - right[index])),
     );
     const horizontalDiameter = (bounds) => Math.max(bounds.size[0], bounds.size[2]);
+    // Widest horizontal slice. A leaning trunk's bounds also include its lean.
+    const sectionDiameterOf = (geometry) => {
+      const position = geometry.attributes.position;
+      const slices = new Map();
+      for (let i = 0; i < position.count; i += 1) {
+        const key = position.getY(i).toFixed(3);
+        const x = position.getX(i);
+        const z = position.getZ(i);
+        const slice = slices.get(key);
+        if (!slice) slices.set(key, { minX: x, maxX: x, minZ: z, maxZ: z });
+        else {
+          slice.minX = Math.min(slice.minX, x);
+          slice.maxX = Math.max(slice.maxX, x);
+          slice.minZ = Math.min(slice.minZ, z);
+          slice.maxZ = Math.max(slice.maxZ, z);
+        }
+      }
+      let diameter = 0;
+      for (const slice of slices.values()) {
+        diameter = Math.max(diameter, slice.maxX - slice.minX, slice.maxZ - slice.minZ);
+      }
+      return diameter;
+    };
     const stressedProxyBounds = (bounds, pivot, kind) => {
       if (!pivot) return bounds;
       const horizontalScale = kind === 'leaf' ? 0.55 : 0.94;
@@ -202,6 +225,7 @@ try {
           kind: part.kind,
           bounds,
           stressedBounds: stressedProxyBounds(bounds, morphologyPivot, part.kind),
+          sectionDiameter: sectionDiameterOf(part.geometry),
           triangles: trianglesOf(part.geometry),
           morphologyPivot,
           trunkConnectorBounds: part.geometry.userData.trunkConnectorBounds ?? null,
@@ -220,7 +244,7 @@ try {
           && trunk.bounds.center[2] <= crown.bounds.max[2]
         : false;
       const diameterRatio = crown && trunk
-        ? horizontalDiameter(trunk.bounds) / horizontalDiameter(crown.bounds)
+        ? trunk.sectionDiameter / horizontalDiameter(crown.bounds)
         : Number.POSITIVE_INFINITY;
       const stressedTrunkInsideCrown = crown && trunk
         ? trunk.stressedBounds.center[0] >= crown.stressedBounds.min[0]
