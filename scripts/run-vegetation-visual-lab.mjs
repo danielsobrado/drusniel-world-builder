@@ -10,14 +10,16 @@ import { captureVisualHarness } from './lib/world-visual-harness.mjs';
 import { fileHash } from './lib/world-visual-report.mjs';
 import { acquirePerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
-import { validateSweep, validateVariant, resolveLabPose } from './lib/vegetation-lab-config.mjs';
+import { validateSweep, validateVariant, resolveLabPose, resolveLabSite } from './lib/vegetation-lab-config.mjs';
 import { VegetationLabSession } from './lib/vegetation-lab-session.mjs';
+import { compareLabImages } from './lib/vegetation-lab-diff.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling'];
 const { values } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5173' },
-  poses: { type: 'string' }, pose: { type: 'string' },
+  poses: { type: 'string' }, pose: { type: 'string' }, site: { type: 'string' },
+  catalog: { type: 'string', default: path.join(ROOT, 'docs/qa/world-surface-context/pr-00/cameras.yaml') },
   sweep: { type: 'string', default: path.join(ROOT, 'config/qa/vegetation-sweep.yaml') },
   out: { type: 'string' }, interactive: { type: 'boolean', default: false },
 } });
@@ -28,21 +30,22 @@ async function writeReport(out, report) {
   await rename(temp, path.join(out, 'report.json'));
   const cards = report.captures.map(shot => '<figure><figcaption>' + shot.id + ' | ' +
     Math.round(shot.timings.totalMs) + ' ms</figcaption><a href="' + shot.id + '.png"><img loading="lazy" src="' +
-    shot.id + '.png"></a><pre>' + JSON.stringify(shot.requested) + '</pre></figure>').join('');
+    shot.id + '.png"></a><pre>' + JSON.stringify(shot.requested) + '</pre>' + (shot.difference ? '<a href="' + shot.id + '-diff.png">Difference image</a> | RGB delta: ' + shot.difference.meanAbsoluteRgb.toFixed(2) : '') + '</figure>').join('');
   await writeFile(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Vegetation visual lab</title><style>body{background:#15191e;color:#eee;font:16px system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto}pre{white-space:pre-wrap}</style><h1>Vegetation visual lab</h1><p>Exploratory warm captures; temporal state is not yet deterministic. No formal acceptance.</p><main>' + cards + '</main>');
 }
 
 async function main() {
-  if (!values.poses || !values.pose || !values.out) throw new Error('Required: --poses <manifest.json> --pose <id> --out <new-directory>');
+  if (!values.out || (values.site ? Boolean(values.poses || values.pose) : !values.poses || !values.pose)) throw new Error('Required: --out <new-directory> and either --site B05/C01 or --poses <manifest.json> --pose <id>');
   const config = validateSweep(yaml.load(await readFile(values.sweep, 'utf8')));
-  const manifest = JSON.parse(await readFile(values.poses, 'utf8'));
-  const pose = resolveLabPose(manifest, values.pose);
+  const site = values.site ? resolveLabSite(yaml.load(await readFile(values.catalog, 'utf8')), values.site) : null;
+  const manifest = site ? { target: null } : JSON.parse(await readFile(values.poses, 'utf8'));
+  const pose = site?.pose ?? resolveLabPose(manifest, values.pose);
   const out = path.resolve(values.out);
   await mkdir(path.dirname(out), { recursive: true });
   await mkdir(out);
   await mkdir(path.join(ROOT, 'tmp'), { recursive: true });
   const report = { schemaVersion: 1, exploratory: true, status: 'running', pose, target: manifest.target, config,
-    poseManifestHash: await fileHash(values.poses), sweepHash: await fileHash(values.sweep), captures: [], startedAt: new Date().toISOString() };
+    site, poseManifestHash: await fileHash(site ? values.catalog : values.poses), sweepHash: await fileHash(values.sweep), captures: [], startedAt: new Date().toISOString() };
   const release = acquirePerfRunLock(path.join(ROOT, 'tmp', 'perf-browser-' + process.platform + '.lock'), { label: 'Vegetation lab' });
   let browser, session, errors;
   try {
@@ -62,12 +65,24 @@ async function main() {
     });
     if (report.adapter.backend !== 'webgpu' || !report.adapter.queue || report.adapter.fallback ||
       /swiftshader|lavapipe|llvmpipe|warp|basic render/i.test(JSON.stringify(report.adapter))) throw new Error('Hardware WebGPU required.');
+    if (site?.world === 'astalor') await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
+    if (site?.seed !== null && site?.seed !== undefined) {
+      const seed = await page.evaluate(() => {
+        const e = window.__editor;
+        return e.terrainView.worldStore.generator?.seed ?? e.config.map?.seed ?? null;
+      });
+      if (String(seed) !== String(site.seed)) throw new Error('Procedural site world seed mismatch.');
+    }
     await page.evaluate(() => window.__worldVisualQa.setAvatarVisible(false));
     session = new VegetationLabSession(page, config);
     report.preparation = await session.prepare(pose, manifest.target);
+    if (site?.expectedBiome != null && site.expectedBiome !== report.preparation.state.biome) throw new Error('Site biome mismatch.');
     const ids = new Set();
     const capture = async variant => {
       const shot = await session.capture(variant, path.join(out, variant.id + '.png'));
+      if (variant.id !== 'baseline') {
+        shot.difference = await compareLabImages(path.join(out, 'baseline.png'), path.join(out, variant.id + '.png'), path.join(out, variant.id + '-diff.png'));
+      }
       report.captures.push(shot);
       await writeReport(out, report);
       console.log(variant.id + ': ' + Math.round(shot.timings.totalMs) + ' ms');
@@ -94,6 +109,7 @@ async function main() {
       } finally { input.close(); }
     }
     await capture({ id: 'restored', parameters: null });
+    report.baselineRestoration = report.captures.at(-1).difference;
     report.sourceStable = visualSourceStayedFixed(report.source, await captureVisualSource(values.url, ROOT));
     report.errors = errors.snapshot();
     if (!report.sourceStable || report.errors.count) throw new Error('Source changed or browser errors were recorded.');

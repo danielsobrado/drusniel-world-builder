@@ -150,3 +150,14 @@ npm run qa:vegetation:lab -- --url http://localhost:5248 --poses tmp/veg-lab/pos
 ~~~
 
 At the prompt enter `{"id":"try-two","parameters":{"transmission":1.4,"sharedFill":1.1}}` and press Enter; repeat with unique IDs; type quit to capture restored baseline and close. Omitted multipliers restore defaults. Existing camera and placement sets are checked across variants. Warm captures are exploratory only: wind/temporal history is not fully deterministic; world identity and exact rendered target/LOD verification, targeted material hot replacement, disk caching and measured resource budgets remain TODO. No claim that the latency target is reached. Native execution and A/A pixel calibration are required before shader acceptance.
+
+
+## 14. Fixed biome sites and warm difference images
+
+The warm lab also accepts `--site B05/C01` in place of `--poses ... --pose ...`. It reuses the existing [WSC camera catalog](world-surface-context/pr-00/cameras.yaml), checks procedural seed and expected biome, and loads Astalor for its fixed imported-world cameras. Dynamic discovery, fixture-only and settlement-relative cameras must first be resolved to saved poses. No new guessed coordinates are introduced.
+
+~~~sh
+npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --out tmp/veg-lab/taiga-01 --interactive
+~~~
+
+Each nonbaseline capture now produces an amplified RGB difference PNG, mean absolute RGB difference and changed-pixel fraction against baseline. The restored-baseline difference is reported separately as a first A/A diagnostic, not a deterministic acceptance gate. The warm lab remains exploratory until wind and temporal history are reproducible. Native hardware results are pending.

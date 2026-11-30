@@ -41,3 +41,19 @@ export function resolveLabPose(manifest, id) {
   if (pose.mode === 'fly' && !validNumber(pose.heightAboveGround, 0, 100000)) throw new Error('Invalid fly height.');
   return pose;
 }
+
+
+/** Reuse the curated WSC world cameras; unresolved discoveries must first be saved. */
+export function resolveLabSite(catalog, id) {
+  if (catalog?.schemaVersion !== 1 || typeof id !== 'string' || !/^B[0-9]{2}\/C[0-9]{2}$/.test(id)) throw new Error('Invalid biome site ID.');
+  const [locationId, cameraId] = id.split('/');
+  const location = catalog.locations?.[locationId];
+  const camera = location?.cameras?.[cameraId];
+  if (!camera || !['procedural', 'astalor'].includes(location.world) || location.findBiome || location.stillmeadow) {
+    throw new Error('Site needs a previously resolved fixed world camera: ' + id);
+  }
+  const pose = { ...camera, id: locationId.toLowerCase() + '-' + cameraId.toLowerCase() };
+  resolveLabPose({ schemaVersion: 1, poses: [pose] }, pose.id);
+  return { pose, world: location.world, expectedBiome: location.tileId ?? null,
+    seed: catalog.worlds?.[location.world]?.seed ?? null, label: location.name };
+}

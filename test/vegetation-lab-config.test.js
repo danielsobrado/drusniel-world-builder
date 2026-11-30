@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSweep, validateVariant, resolveLabPose } from '../scripts/lib/vegetation-lab-config.mjs';
+import { validateSweep, validateVariant, resolveLabPose, resolveLabSite } from '../scripts/lib/vegetation-lab-config.mjs';
 
 const config = () => ({ schemaVersion: 1, viewport: { width: 1280, height: 720 },
   lighting: { preset: 'highfield', hour: 12, weather: 'off' }, framesPerVariant: 8, timeoutMs: 30000, maxVariants: 4,
@@ -27,4 +27,18 @@ test('pose is exact and never silently substituted', () => {
   assert.equal(resolveLabPose(manifest, 'crown-mid'), pose);
   assert.throws(() => resolveLabPose(manifest, 'missing'));
   assert.throws(() => resolveLabPose({ ...manifest, poses: [pose, pose] }, 'crown-mid'));
+});
+
+
+test('fixed biome sites reuse existing camera and reject unresolved discovery', () => {
+  const camera = { x: 1, z: 2, yaw: 0, pitch: 0, mode: 'player' };
+  const catalog = { schemaVersion: 1, worlds: { procedural: { seed: 918273 } },
+    locations: { B05: { world: 'procedural', tileId: 9, cameras: { C01: camera } },
+      B07: { world: 'procedural', findBiome: true, cameras: { C01: camera } } } };
+  const site = resolveLabSite(catalog, 'B05/C01');
+  assert.equal(site.pose.x, camera.x);
+  assert.equal(site.expectedBiome, 9);
+  assert.equal(site.seed, 918273);
+  assert.throws(() => resolveLabSite(catalog, 'B07/C01'));
+  assert.throws(() => resolveLabSite(catalog, 'B99/C01'));
 });
