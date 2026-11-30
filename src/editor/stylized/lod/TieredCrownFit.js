@@ -4,13 +4,35 @@ const SIDES = 7;
 /** Keeps a bare tier wrapped around its trunk instead of collapsing to a line. */
 const MINIMUM_RADIUS = 0.035;
 /** Silhouette cells across the crown. Triangles are sampled at least this finely. */
-const CROWN_CELLS = 64;
-const MAXIMUM_TRIANGLE_STEPS = 96;
-/** Keeps a cell key unique: no crown is this many cells tall or wide. */
-const CELL_STRIDE = 1 << 16;
+const CROWN_CELLS = 128;
+const MAXIMUM_TRIANGLE_STEPS = 128;
+/** A one-sided crown reaches up to its full width from the trunk, on either side. */
+const GRID_COLUMNS = CROWN_CELLS * 2 + 3;
 /** The thinnest plate a sparse tier becomes, as a share of its full height. */
 const MINIMUM_SOLIDITY = 0.12;
 const AXIS_SLICE = 0.05;
+/** Above the root flare and usually below the branches. */
+const STEM_SLICE = [0.05, 0.25];
+
+/** Crown cells seen along one horizontal direction, so overlapping leaves count once. */
+class SilhouetteGrid {
+  constructor(minY, height, cell) {
+    this.minY = minY;
+    this.cell = cell;
+    this.rows = Math.ceil(height / cell) + 1;
+    this.cells = new Uint8Array(this.rows * GRID_COLUMNS);
+  }
+
+  /** Returns 1 for a newly covered cell. */
+  add(across, y) {
+    const row = Math.min(this.rows - 1, Math.max(0, Math.round((y - this.minY) / this.cell)));
+    const column = Math.min(GRID_COLUMNS - 1, Math.max(0, Math.round(across / this.cell) + CROWN_CELLS + 1));
+    const key = row * GRID_COLUMNS + column;
+    if (this.cells[key]) return 0;
+    this.cells[key] = 1;
+    return 1;
+  }
+}
 
 function partPositions(parts, kind) {
   return parts.filter(part => part.kind === kind).map(part => part.geometry.getAttribute('position'));
@@ -36,6 +58,24 @@ export function resolveTrunkAxis(parts, trunkBounds) {
     const t = THREE.MathUtils.clamp((y - min.y) / height, 0, 1);
     return { x: foot.x + (tip.x - foot.x) * t, z: foot.z + (tip.z - foot.z) * t };
   };
+}
+
+/** The trunk's own thickness: the median ignores the few branch vertices this low. */
+export function measureTrunkDiameter(parts, trunkBounds, axis) {
+  const { min, max } = trunkBounds;
+  const [low, high] = STEM_SLICE.map(share => min.y + (max.y - min.y) * share);
+  const distances = [];
+  for (const position of partPositions(parts, 'trunk')) {
+    for (let i = 0; i < position.count; i++) {
+      const y = position.getY(i);
+      if (y < low || y > high) continue;
+      const at = axis(y);
+      distances.push(Math.hypot(position.getX(i) - at.x, position.getZ(i) - at.z));
+    }
+  }
+  if (!distances.length) return Infinity;
+  distances.sort((a, b) => a - b);
+  return distances[distances.length >> 1] * 2;
 }
 
 /** Moves geometry built around x = z = 0 onto the trunk axis, lean included. */
@@ -73,6 +113,18 @@ function forEachSurfacePoint(geometry, spacing, visit) {
   }
 }
 
+/** Width of a tier's base seen from the side, averaged over the x and z views. */
+function silhouetteWidth(radii) {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  radii.forEach((radius, side) => {
+    const angle = side / SIDES * Math.PI * 2;
+    const x = Math.sin(angle) * radius, z = Math.cos(angle) * radius;
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  });
+  return (maxX - minX + maxZ - minZ) / 2;
+}
+
 /**
  * One cone per profile tier, each side reaching as far as the source foliage
  * does in that direction at that height, so bare and one-sided crowns stay so.
@@ -85,11 +137,11 @@ export function buildFittedTiers(parts, profile, { crownWidth, crownHeight, leaf
     const height = crownHeight * heightScale;
     const centerY = leafCenter.y + offsetY * crownHeight;
     return { height, baseY: centerY - height / 2, weightedY: 0, weight: 0,
-      // Occupied cells seen along z and along x, so overlapping leaves count once.
-      silhouettes: [new Set(), new Set()],
+      reachSquared: (crownWidth * MINIMUM_RADIUS) ** 2,
       radii: new Float64Array(SIDES).fill(crownWidth * MINIMUM_RADIUS) };
   }).sort((a, b) => a.baseY - b.baseY);
 
+  const grids = [0, 1].map(() => new SilhouetteGrid(leafCenter.y - crownHeight / 2, crownHeight, cell));
   for (const part of parts) {
     if (part.kind !== 'leaf') continue;
     forEachSurfacePoint(part.geometry, cell, (x, y, z) => {
@@ -97,26 +149,32 @@ export function buildFittedTiers(parts, profile, { crownWidth, crownHeight, leaf
       for (const candidate of tiers) if (y >= candidate.baseY) tier = candidate;
       const at = axis(y);
       const dx = x - at.x, dz = z - at.z;
-      const row = Math.round(y / cell) * CELL_STRIDE;
-      const before = tier.silhouettes[0].size + tier.silhouettes[1].size;
-      tier.silhouettes[0].add(row + Math.round(dx / cell));
-      tier.silhouettes[1].add(row + Math.round(dz / cell));
-      const added = tier.silhouettes[0].size + tier.silhouettes[1].size - before;
+      const added = grids[0].add(dx, y) + grids[1].add(dz, y);
       tier.weightedY += y * added;
       tier.weight += added;
+      // Most points are inside every side's reach, so skip their angle.
+      const distanceSquared = dx * dx + dz * dz;
+      if (distanceSquared <= tier.reachSquared) return;
       // ConeGeometry places side k at (sin, cos) of its angle.
       const side = (Math.round(Math.atan2(dx, dz) / (Math.PI * 2) * SIDES) + SIDES) % SIDES;
-      tier.radii[side] = Math.max(tier.radii[side], Math.hypot(dx, dz));
+      const distance = Math.sqrt(distanceSquared);
+      if (distance <= tier.radii[side]) return;
+      tier.radii[side] = distance;
+      tier.reachSquared = Math.min(...tier.radii) ** 2;
     });
   }
 
   return tiers.map(({ height: fullHeight, baseY, radii, weightedY, weight }, index) => {
-    const meanRadius = radii.reduce((sum, radius) => sum + radius, 0) / SIDES;
+    const width = silhouetteWidth(radii);
     // The part of this cone not covered by the next one up.
     const band = Math.min(fullHeight, (tiers[index + 1]?.baseY ?? Infinity) - baseY);
-    const coneArea = meanRadius * band * (2 - band / fullHeight);
+    const visibleArea = width * band * (1 - band / fullHeight / 2);
     const foliageArea = weight / 2 * cell * cell;
-    const solidity = weight === 0 ? 1 : THREE.MathUtils.clamp(foliageArea / coneArea, MINIMUM_SOLIDITY, 1);
+    const coverage = foliageArea / visibleArea;
+    // A sparse tier's plate matches the foliage area exactly. Nearly full tiers ease into a whole cone.
+    const solidity = weight === 0 ? 1 : THREE.MathUtils.clamp(THREE.MathUtils.lerp(
+      foliageArea / (width * fullHeight / 2), coverage, THREE.MathUtils.smoothstep(coverage, 0.6, 1),
+    ), MINIMUM_SOLIDITY, 1);
     const height = fullHeight * solidity;
     const centerY = weight === 0 ? baseY + fullHeight / 2
       : THREE.MathUtils.clamp(weightedY / weight, baseY + height / 2, baseY + fullHeight - height / 2);

@@ -18,7 +18,7 @@ import {
 import { rainOnObject, wetCoat } from '../surfaceCoatings/WetCoat.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
-import { buildFittedTiers, followAxis, resolveTrunkAxis } from './TieredCrownFit.js';
+import { buildFittedTiers, followAxis, measureTrunkDiameter, resolveTrunkAxis } from './TieredCrownFit.js';
 import { inheritCoatCoverage } from '../surfaceCoatings/CoatCoverage.js';
 
 function unionBounds(parts, kind = null) {
@@ -250,7 +250,8 @@ export function createTreeProxyPrototype(parts, config) {
     canopyGeometry.boundingBox.max.z - canopyGeometry.boundingBox.min.z,
   );
   const branchInclusiveDiameter = Math.max(trunkSize.x, trunkSize.z);
-  const proxyTrunkDiameter = Math.min(branchInclusiveDiameter, actualCanopyWidth * 0.14);
+  const proxyTrunkDiameter = Math.min(branchInclusiveDiameter, actualCanopyWidth * 0.14,
+    axis ? measureTrunkDiameter(parts, trunkBounds, axis) : Infinity);
   const trunkGeometry = new THREE.CylinderGeometry(
     Math.max(0.04, proxyTrunkDiameter * (axis ? 0.12 : 0.34)),
     Math.max(0.05, proxyTrunkDiameter * 0.5),
