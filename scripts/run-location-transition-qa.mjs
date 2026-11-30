@@ -67,7 +67,8 @@ try {
   });
   report.adapter = await page.evaluate(() => {
     const backend = window.__editor.terrainView.renderer.backend;
-    const info = backend?.adapter?.info;
+    // Three r187 keeps only the device, which carries its adapter's identity.
+    const info = backend?.device?.adapterInfo;
     return info ? { webgpu: backend.isWebGPUBackend === true, vendor: info.vendor, architecture: info.architecture, description: info.description,
       isFallbackAdapter: info.isFallbackAdapter ?? null } : null;
   });
