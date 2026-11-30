@@ -1797,6 +1797,7 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     deferredWork.beginFrame();
     const profiling = perfQa?.beginFrame(frameTimestamp) ?? false;
     deferredWork.setWarmup(perfQa?.warmingUp ?? false);
+    stylizedSurface.reserveOverdueReflection(performance.now());
     drawPreparation.beginFrame(deferredWork);
     // Terrain pages unblock collision and scenery dependencies. Spend their
     // existing shared allowance before optional preparation can consume its floor.

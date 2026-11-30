@@ -457,12 +457,14 @@ export class StylizedSurfaceView {
       }
       const prepared = this.reflections?.prepare(camera, this) ?? null;
       this.reflectionPrepared = prepared;
-      this.reflectionReservation?.cancel();
+      const overdueReservation = this.reflectionReservation;
       this.reflectionReservation = null;
-      const captureTurn = this.reflections?.captureSchedule.nextFrame() ?? false;
+      const captureTurn = (this.reflections?.captureSchedule.nextFrame() ?? false) || Boolean(overdueReservation);
       const gpuBusy = this.reflections?.gpuPressure?.busy === true;
       if (prepared && captureTurn && gpuBusy) PerfCounters.inc('reflectionGpuDeferredFrames');
       const due = Boolean(prepared && now >= this.reflections.nextCapture);
+      // Leaving water or finishing a capture must not leave the next one overdue.
+      if (!due) this.reflections?.captureSchedule.clearDeferral();
       const allowed = this.reflectionAdmission ? this.reflectionAdmission.allow({ now, due,
         kind: this.reflections.planarPending ? 'planar' : 'cube', turn: captureTurn || !this.reserveDeferredWork,
         invalid: this.reflections.planarPending ? !this.reflections.planarValid.value : !this.reflections.valid.value,
@@ -477,12 +479,17 @@ export class StylizedSurfaceView {
         && now >= this.reflections.nextCapture
         && this.reserveDeferredWork
       ) {
-        this.reflectionReservation = this.reflections.captureSchedule.reserve({
+        if (overdueReservation) this.reflections.captureSchedule.clearDeferral();
+        this.reflectionReservation = overdueReservation ?? this.reflections.captureSchedule.reserve({
           now, estimate: this.reflections.captureBudgetMs,
           contended: this.hasPublicationPressure?.() ?? false,
           reserve: this.reserveDeferredWork, reserveStrict: this.reserveStrictDeferredWork,
         });
         if (!this.reflectionReservation) PerfCounters.inc('reflectionCaptureDeferredFrames');
+      } else if (overdueReservation) {
+        // Blocked elsewhere: wait again rather than take the allowance every frame.
+        overdueReservation.cancel();
+        this.reflections.captureSchedule.clearDeferral();
       }
       // Standalone views have no shared scheduler; preserve their direct capture path.
       this.reflectionBudgetReserved = Boolean(
@@ -891,13 +898,17 @@ export class StylizedSurfaceView {
     return sceneryPreparationStatus(this);
   }
 
-  /** Share one preparation allowance between player collision and rendering. */
-  reserveReflectionCapture(camera, now) {
+  /**
+   * Captures run after the main draw, when busy frames have no allowance left.
+   * Call at frame start so an overdue one debits the budget before other queues.
+   */
+  reserveOverdueReflection(now) {
     this.reflectionReservation?.cancel();
     this.reflectionReservation = null;
-    if (this.reflections?.prepare(camera, this) && now >= this.reflections.nextCapture) {
-      this.reflectionReservation = this.reserveDeferredWork?.(this.reflections.captureBudgetMs) ?? null;
-    }
+    const reflections = this.reflections;
+    if (!reflections?.captureSchedule.overdue(now) || reflections.gpuPressure.busy) return;
+    this.reflectionReservation = this.reserveDeferredWork?.(reflections.captureBudgetMs) ?? null;
+    if (this.reflectionReservation) PerfCounters.inc('reflectionCaptureOverdueReservations');
   }
 
   beginFrame(timestamp) {

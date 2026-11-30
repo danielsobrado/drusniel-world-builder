@@ -14,25 +14,18 @@ export class ReflectionCaptureSchedule {
 
   budgetMs(kind) { return Math.max(0.25, this.estimates[kind] ?? this.initialCpuMs) * this.safetyFactor; }
 
+  /** A capture refused for this long must reserve before other work spends the frame. */
+  overdue(now) { return this.deferredSince !== null && now - this.deferredSince >= this.maxDeferralMs; }
+
+  clearDeferral() { this.deferredSince = null; }
+
   reserve({ now, estimate, contended, reserve, reserveStrict }) {
-    if (!reserveStrict) {
-      this.deferredSince = null;
-      return reserve(estimate);
-    }
-    const strict = reserveStrict(estimate);
-    if (strict) {
-      this.deferredSince = null;
-      return strict;
-    }
-    if (!contended) {
-      this.deferredSince = null;
-      return reserve(estimate);
-    }
+    // Any refusal counts, including a late turn that finds the shared budget spent.
     this.deferredSince ??= now;
-    if (now - this.deferredSince < this.maxDeferralMs) return null;
-    const fallback = reserve(estimate);
-    if (fallback) this.deferredSince = null;
-    return fallback;
+    const reservation = reserveStrict?.(estimate)
+      ?? (!reserveStrict || !contended || this.overdue(now) ? reserve(estimate) : null);
+    if (reservation) this.clearDeferral();
+    return reservation;
   }
 
   record(kind, cpuMs) {
