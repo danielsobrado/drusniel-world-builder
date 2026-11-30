@@ -165,8 +165,15 @@ export class GroundContactField {
     const needsRecenter = !Number.isFinite(this.centerX)
       || Math.abs(fx - this.centerX) >= RECENTER_THRESHOLD_M
       || Math.abs(fz - this.centerZ) >= RECENTER_THRESHOLD_M;
-    const targetX = needsRecenter ? Math.round(fx / this.texelMeters) * this.texelMeters : this.centerX;
-    const targetZ = needsRecenter ? Math.round(fz / this.texelMeters) * this.texelMeters : this.centerZ;
+    // A moving focus crosses a texel before a spread-out build lands. Following it would
+    // restart the build every texel and could starve it, so keep a build that still fits.
+    const pending = this.pendingBuild;
+    const keepsPending = needsRecenter && pending
+      && Math.abs(fx - pending.centerX) < RECENTER_THRESHOLD_M
+      && Math.abs(fz - pending.centerZ) < RECENTER_THRESHOLD_M;
+    const snap = value => Math.round(value / this.texelMeters) * this.texelMeters;
+    const targetX = !needsRecenter ? this.centerX : keepsPending ? pending.centerX : snap(fx);
+    const targetZ = !needsRecenter ? this.centerZ : keepsPending ? pending.centerZ : snap(fz);
 
     const chunkSize = this.terrainView.worldStore?.chunkSize ?? 64;
     const tileSize = this.terrainView.worldStore?.tileSize ?? 2;

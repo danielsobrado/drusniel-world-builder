@@ -218,3 +218,42 @@ test('a budgeted 16 m recentre is sliced too, keeping the old window shown until
     field.dispose();
   }
 });
+
+test('a recentre finishes while the player keeps running, and a far jump still restarts it', () => {
+  const slots = makeSlots();
+  const field = new WorldSurfaceContextField({ terrainView: { worldStore: { chunkSize, tileSize }, slots }, config });
+  const budget = { canPublish: () => true };
+  const realNow = performance.now.bind(performance);
+  let clock = 0;
+  try {
+    field.update({ x: -40, z: -3 }, { x: 0, z: 0 }, budget);
+    performance.now = () => (clock += 1);
+    // A run at 60 FPS crosses a 1 m texel about every eight frames, and a build takes far longer.
+    let x = -23.6, frames = 0;
+    field.update({ x, z: -3 }, { x: 0, z: 0 }, budget);
+    const { centerX } = field.pendingBuild;
+    assert.equal(centerX, -24);
+    while (field.centerX !== centerX && frames < 100) {
+      x += 0.13;
+      frames += 1;
+      assert.equal(field.update({ x, z: -3 }, { x: 0, z: 0 }, budget), true, 'the old window stays shown meanwhile');
+      assert.ok(!field.pendingBuild || field.pendingBuild.centerX === centerX, 'crossing a texel keeps the build in flight');
+    }
+    assert.equal(field.centerX, centerX, `still rebuilding after ${frames} frames`);
+    assert.equal(field.pendingBuild, null);
+    performance.now = realNow;
+    assertMatchesFull(slots, { x: centerX, z: -3 }, 'after a recentre during a run');
+    // The comparison field shared the global textures; restore this window before recentring again.
+    field.lastSlotSignature = '';
+    field.rebuildCache.invalidate();
+    field.update({ x, z: -3 }, { x: 0, z: 0 });
+    performance.now = () => (clock += 1);
+    field.update({ x: centerX + 17, z: -3 }, { x: 0, z: 0 }, budget);
+    assert.equal(field.pendingBuild.centerX, centerX + 17);
+    field.update({ x: centerX + 40, z: -3 }, { x: 0, z: 0 }, budget);
+    assert.equal(field.pendingBuild.centerX, centerX + 40, 'a build too far from the player is replaced');
+  } finally {
+    performance.now = realNow;
+    field.dispose();
+  }
+});
