@@ -1,5 +1,6 @@
 const STATUS_LABELS = Object.freeze({
   disabled: 'Disabled in editor.config.yaml.',
+  idle: 'Hidden. The GPU chunks are created when first shown.',
   pending: 'Preparing streamed GPU marching-cubes slots…',
   unsupported: 'Unavailable: the active renderer is not using WebGPU.',
   failed: 'GPU marching-cubes initialization failed.',
@@ -132,9 +133,10 @@ export class VoxelPrototypeUi {
 
   render() {
     const state = this.prototype.getStatus();
-    this.toggleButton.disabled = !state.ready;
-    this.applyButton.disabled = !state.ready || this.stampStore.size >= state.maxStamps;
-    this.useCursorButton.disabled = !state.ready;
+    const usable = state.ready || state.code === 'idle';
+    this.toggleButton.disabled = !usable;
+    this.applyButton.disabled = !usable || this.stampStore.size >= state.maxStamps;
+    this.useCursorButton.disabled = !usable;
     this.clearButton.disabled = this.stampStore.size === 0;
 
     for (const button of this.operationRow.querySelectorAll('[data-voxel-operation]')) {
@@ -142,7 +144,8 @@ export class VoxelPrototypeUi {
     }
 
     if (!state.ready) {
-      this.toggleButton.textContent = 'Marching cubes unavailable';
+      this.toggleButton.textContent = usable ? 'Show streamed chunks'
+        : state.code === 'pending' ? 'Preparing chunks…' : 'Marching cubes unavailable';
       this.status.textContent = state.error ?? STATUS_LABELS[state.code] ?? 'Unavailable.';
       return;
     }

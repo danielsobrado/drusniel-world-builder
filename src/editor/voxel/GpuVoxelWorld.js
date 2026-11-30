@@ -104,6 +104,7 @@ export class GpuVoxelWorld {
     this.pendingFocusWorld = null;
     this.clock = 0;
     this.visible = layout.visible;
+    this.initialization = null;
     this.initialized = false;
     this.disposed = false;
     this.positionOriginX = Number.NaN;
@@ -111,12 +112,24 @@ export class GpuVoxelWorld {
     this.positionTerrainRevision = Number.NaN;
   }
 
+  /** Hidden chunks take no GPU memory or compute until they are first shown. */
+  get idle() {
+    return !this.visible && !this.initialization && this.layout.enabled
+      && Boolean(this.terrainView.renderer.backend?.isWebGPUBackend);
+  }
+
   getStatus() {
-    return aggregateStatus(this.slots, this.layout, this.stampStore, this.focusChunk);
+    const status = aggregateStatus(this.slots, this.layout, this.stampStore, this.focusChunk);
+    return this.idle ? Object.freeze({ ...status, code: 'idle' }) : status;
   }
 
   async initialize(focusWorld = { x: 0, z: 0 }) {
-    if (this.disposed) return this.getStatus();
+    if (this.disposed || this.idle) return this.getStatus();
+    this.initialization ??= this.createChunks(focusWorld);
+    return this.initialization;
+  }
+
+  async createChunks(focusWorld) {
     this.updateAssignments(focusWorld, false);
     for (const slot of this.slots) {
       if (this.disposed) return this.getStatus();
@@ -130,6 +143,8 @@ export class GpuVoxelWorld {
     this.unsubscribeStamps = this.stampStore?.subscribe((stamps) => {
       this.applyStampSnapshot(stamps);
     });
+    // Stamps may have changed while the chunks were being created.
+    this.applyStampSnapshot(this.stampStore?.list() ?? []);
     return this.getStatus();
   }
 
@@ -234,6 +249,13 @@ export class GpuVoxelWorld {
   }
 
   setVisible(visible) {
+    if (visible && this.idle) {
+      this.visible = true;
+      this.initialize(this.pendingFocusWorld ?? undefined).then((status) => {
+        if (status.code === 'failed') console.error('GPU voxel world failed to initialize.', status.error);
+      }, (error) => console.error('GPU voxel world failed to initialize.', error));
+      return true;
+    }
     if (!this.getStatus().ready) {
       return false;
     }
@@ -254,6 +276,8 @@ export class GpuVoxelWorld {
     if (nextKey !== this.focusKey) {
       this.pendingFocusWorld = { x: focusWorld.x, z: focusWorld.z };
     }
+    // Reassigning a chunk during its first passes would rebuild it twice at once.
+    if (!this.initialized) return;
 
     const rebuilding = this.slots.some((slot) => slot.chunk.getStatus().rebuilding);
     if (this.pendingFocusWorld && !rebuilding) {

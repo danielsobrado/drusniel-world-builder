@@ -217,7 +217,7 @@ export class GpuVoxelChunk {
     try {
       this.createGpuResources();
       this.uploadStamps();
-      await this.regeneratePasses();
+      await this.regeneratePasses({ compile: true });
       if (this.disposed) return this.getStatus();
       this.statusCode = STATUS_READY;
       this.group.visible = this.layout.visible;
@@ -232,7 +232,7 @@ export class GpuVoxelChunk {
     return this.getStatus();
   }
 
-  async regeneratePasses() {
+  async regeneratePasses({ compile = false } = {}) {
     if (!this.computeInit
         || !this.computeDensity
         || !this.computeSmooth
@@ -249,6 +249,8 @@ export class GpuVoxelChunk {
       this.computeEmit,
     ];
     const computePromise = (async () => {
+      // A first dispatch would compile each program synchronously and freeze rendering.
+      if (compile) await this.renderer.compileComputeAsync(computeNodes);
       for (const node of computeNodes) {
         if (this.disposed) return;
         await this.renderer.computeAsync(node);
