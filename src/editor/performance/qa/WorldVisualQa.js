@@ -12,6 +12,7 @@ import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
+import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
@@ -185,8 +186,31 @@ export class WorldVisualQa {
     this.motion=motion;
     try{return await motion.finished;}finally{if(this.motion===motion)this.motion=null;e.playerController.setHarnessKeys([]);}
   }
+  setVegetationLabParameters(values = null) {
+    if(this.disposed)throw new Error('Visual QA is disposed.');
+    setFoliageVisualOverride(values);
+    return foliageVisualState();
+  }
+  vegetationLabParameters() {return foliageVisualState();}
+  async waitVegetationLabFrames({frames=8,timeoutMs=30000}={}) {
+    if(!Number.isInteger(frames)||frames<1||frames>120||!Number.isFinite(timeoutMs)||timeoutMs<=0)throw new Error('Invalid visual frame budget.');
+    const start=performance.now(),initial=this.visualFrameSerial??0;
+    while(!this.disposed&&(this.visualFrameSerial??0)-initial<frames) {
+      if(performance.now()-start>timeoutMs)throw new Error('Visual frame fence timed out.');
+      await frame();
+    }
+    if(this.disposed)throw new Error('Visual QA disposed during frame fence.');
+    const queue=this.editor.terrainView.renderer.backend?.device?.queue;
+    if(!queue?.onSubmittedWorkDone)throw new Error('Hardware GPU queue fence unavailable.');
+    let timer;
+    try {
+      await Promise.race([queue.onSubmittedWorkDone(),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Visual GPU fence timed out.')),timeoutMs);})]);
+    } finally {clearTimeout(timer);}
+    return {frames:(this.visualFrameSerial??0)-initial,wallMs:performance.now()-start};
+  }
   beforeMovement(timestamp) {this.motion?.beforeMovement(timestamp);}
   afterFrame(timestamp,wetnessDeltaSeconds) {
+    this.visualFrameSerial=(this.visualFrameSerial??0)+1;
     this.weatherSimulationSeconds+=Math.max(0,wetnessDeltaSeconds);
     this.motion?.afterFrame(timestamp);
   }
@@ -209,5 +233,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
+  dispose() {setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
 }

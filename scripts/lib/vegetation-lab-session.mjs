@@ -1,0 +1,86 @@
+import { performance } from 'node:perf_hooks';
+import { captureWorldCanvas } from './world-visual-canvas.mjs';
+import { prepareVisualPose } from './world-visual-prepare-pose.mjs';
+import { fileHash } from './world-visual-report.mjs';
+
+const POSITION_TOLERANCE = 0.05;
+const ROTATION_TOLERANCE = 0.0001;
+const FRAME_TIMEOUT = 180000;
+
+export async function labState(page) {
+  return page.evaluate(() => {
+    const qa = window.__worldVisualQa;
+    const d = qa.diagnostics();
+    const camera = window.__editor.viewModeController.camera;
+    return {
+      ready: d.readiness.ready, assetsReady: d.assetIntegrity.ready, clock: d.clock,
+      position: [d.canonical.x, camera.position.y, d.canonical.z],
+      quaternion: camera.quaternion.toArray(), fov: camera.fov, biome: d.actualBiomeId,
+      placements: d.placements, backend: d.backend, sky: d.sky, weather: d.weather,
+      wind: d.wind, resources: d.resources, render: qa.renderStats(),
+      parameters: qa.vegetationLabParameters(),
+    };
+  });
+}
+
+export function assertLabState(reference, state) {
+  if (!state.ready || !state.assetsReady || !state.clock?.paused || state.backend !== 'webgpu') throw new Error('Scene or assets not ready.');
+  if (!reference) return;
+  if (state.biome !== reference.biome || state.clock.hour !== reference.clock.hour ||
+      Math.abs(state.fov - reference.fov) > ROTATION_TOLERANCE ||
+      Math.hypot(...state.position.map((v, i) => v - reference.position[i])) > POSITION_TOLERANCE ||
+      state.quaternion.some((v, i) => Math.abs(v - reference.quaternion[i]) > ROTATION_TOLERANCE) ||
+      JSON.stringify(state.placements) !== JSON.stringify(reference.placements)) throw new Error('Warm scene identity changed; prepare the pose again.');
+}
+
+export class VegetationLabSession {
+  constructor(page, config) {
+    this.page = page;
+    this.config = config;
+    this.reference = null;
+  }
+
+  async prepare(pose, target) {
+    const start = performance.now();
+    await this.page.evaluate(light => window.__worldVisualQa.setLighting(light), this.config.lighting);
+    await prepareVisualPose(this.page, pose, { minimumMs: 0, timeoutMs: FRAME_TIMEOUT });
+    await this.page.evaluate(() => window.__worldVisualQa.settleLighting());
+    await this.page.evaluate(() => window.__worldVisualQa.setVegetationLabParameters(null));
+    const state = await labState(this.page);
+    assertLabState(null, state);
+    if (Math.hypot(state.position[0] - pose.x, state.position[2] - pose.z) > POSITION_TOLERANCE) throw new Error('Prepared pose position mismatch.');
+    if (target?.stableId && pose.targetDistance !== undefined && !state.placements.tree.includes(target.stableId)) throw new Error('Target placement missing.');
+    this.reference = state;
+    if (!await this.page.evaluate(() => window.__worldVisualQa.setCaptureUi(true))) throw new Error('Clean capture mode was blocked.');
+    return { wallMs: performance.now() - start, state };
+  }
+
+  async capture(variant, file) {
+    if (!this.reference) throw new Error('Prepare a scene first.');
+    const start = performance.now();
+    await this.page.evaluate(value => window.__worldVisualQa.setVegetationLabParameters(value), variant.parameters);
+    const appliedMs = performance.now() - start;
+    const fence = await this.page.evaluate(options => window.__worldVisualQa.waitVegetationLabFrames(options), {
+      frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs,
+    });
+    const before = await labState(this.page);
+    assertLabState(this.reference, before);
+    const captureStart = performance.now();
+    await captureWorldCanvas(this.page, file);
+    const captureMs = performance.now() - captureStart;
+    const after = await labState(this.page);
+    assertLabState(this.reference, after);
+    if (JSON.stringify(before.parameters.override) !== JSON.stringify(after.parameters.override)) throw new Error('Visual parameters changed during capture.');
+    return { id: variant.id, requested: variant.parameters, state: after, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
+  }
+
+  async close() {
+    this.reference = null;
+    await this.page.evaluate(() => {
+      const qa = window.__worldVisualQa;
+      qa.setVegetationLabParameters(null);
+      qa.setCaptureUi(false);
+      qa.setAvatarVisible(true);
+    });
+  }
+}

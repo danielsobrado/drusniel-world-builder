@@ -1,0 +1,43 @@
+const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+const PARAMETERS = new Set(['transmission', 'sharedFill', 'airReach']);
+const RESERVED = new Set(['baseline', 'restored']);
+const validNumber = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
+
+export function validateVariant(variant, existing = new Set()) {
+  if (!variant || typeof variant.id !== 'string' || !ID.test(variant.id) || RESERVED.has(variant.id) || existing.has(variant.id)) {
+    throw new Error('Invalid, duplicate or reserved variant ID.');
+  }
+  const params = variant.parameters;
+  if (!params || typeof params !== 'object' || Array.isArray(params)) throw new Error('Variant parameters must be an object.');
+  for (const [key, value] of Object.entries(params)) {
+    if (!PARAMETERS.has(key) || !validNumber(value, 0, 2)) throw new Error('Invalid variant parameter: ' + key);
+  }
+  return { id: variant.id, parameters: { ...params } };
+}
+
+export function validateSweep(config) {
+  if (!config || config.schemaVersion !== 1 || !Array.isArray(config.variants)) throw new Error('Invalid sweep schema.');
+  const { viewport, lighting, framesPerVariant, timeoutMs, maxVariants } = config;
+  if (!viewport || !['width', 'height'].every(key => Number.isInteger(viewport[key]) && validNumber(viewport[key], 320, 3840))) throw new Error('Invalid viewport.');
+  if (!lighting || typeof lighting.preset !== 'string' || !validNumber(lighting.hour, 0, 24) || lighting.weather !== 'off') throw new Error('Warm sweeps require fixed dry lighting.');
+  if (!Number.isInteger(framesPerVariant) || !validNumber(framesPerVariant, 1, 120) || !Number.isInteger(timeoutMs) || !validNumber(timeoutMs, 1000, 120000)) throw new Error('Invalid frame budget.');
+  if (!Number.isInteger(maxVariants) || !validNumber(maxVariants, 1, 100) || config.variants.length > maxVariants) throw new Error('Invalid variant budget.');
+  const ids = new Set();
+  const variants = config.variants.map(value => {
+    const variant = validateVariant(value, ids);
+    ids.add(variant.id);
+    return variant;
+  });
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, variants };
+}
+
+export function resolveLabPose(manifest, id) {
+  if (!manifest || manifest.schemaVersion !== 1 || !Array.isArray(manifest.poses)) throw new Error('Invalid tree pose manifest.');
+  const matches = manifest.poses.filter(pose => pose.id === id);
+  if (matches.length !== 1) throw new Error('Pose must resolve uniquely: ' + id);
+  const pose = matches[0];
+  if (![pose.x, pose.z, pose.yaw, pose.pitch].every(Number.isFinite) || !['player', 'fly'].includes(pose.mode)) throw new Error('Invalid camera pose.');
+  if (pose.fov !== undefined && !validNumber(pose.fov, 1, 179)) throw new Error('Invalid camera FOV.');
+  if (pose.mode === 'fly' && !validNumber(pose.heightAboveGround, 0, 100000)) throw new Error('Invalid fly height.');
+  return pose;
+}

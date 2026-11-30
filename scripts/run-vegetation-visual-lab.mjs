@@ -1,0 +1,116 @@
+import { chromium } from 'playwright';
+import yaml from 'js-yaml';
+import { parseArgs } from 'node:util';
+import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { captureVisualSource, visualSourceStayedFixed } from './lib/world-visual-source.mjs';
+import { captureVisualHarness } from './lib/world-visual-harness.mjs';
+import { fileHash } from './lib/world-visual-report.mjs';
+import { acquirePerfRunLock } from './perf-run-lock.mjs';
+import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
+import { validateSweep, validateVariant, resolveLabPose } from './lib/vegetation-lab-config.mjs';
+import { VegetationLabSession } from './lib/vegetation-lab-session.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling'];
+const { values } = parseArgs({ options: {
+  url: { type: 'string', default: 'http://localhost:5173' },
+  poses: { type: 'string' }, pose: { type: 'string' },
+  sweep: { type: 'string', default: path.join(ROOT, 'config/qa/vegetation-sweep.yaml') },
+  out: { type: 'string' }, interactive: { type: 'boolean', default: false },
+} });
+
+async function writeReport(out, report) {
+  const temp = path.join(out, 'report.tmp');
+  await writeFile(temp, JSON.stringify(report, null, 2) + '\n');
+  await rename(temp, path.join(out, 'report.json'));
+  const cards = report.captures.map(shot => '<figure><figcaption>' + shot.id + ' | ' +
+    Math.round(shot.timings.totalMs) + ' ms</figcaption><a href="' + shot.id + '.png"><img loading="lazy" src="' +
+    shot.id + '.png"></a><pre>' + JSON.stringify(shot.requested) + '</pre></figure>').join('');
+  await writeFile(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Vegetation visual lab</title><style>body{background:#15191e;color:#eee;font:16px system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto}pre{white-space:pre-wrap}</style><h1>Vegetation visual lab</h1><p>Exploratory warm captures; temporal state is not yet deterministic. No formal acceptance.</p><main>' + cards + '</main>');
+}
+
+async function main() {
+  if (!values.poses || !values.pose || !values.out) throw new Error('Required: --poses <manifest.json> --pose <id> --out <new-directory>');
+  const config = validateSweep(yaml.load(await readFile(values.sweep, 'utf8')));
+  const manifest = JSON.parse(await readFile(values.poses, 'utf8'));
+  const pose = resolveLabPose(manifest, values.pose);
+  const out = path.resolve(values.out);
+  await mkdir(path.dirname(out), { recursive: true });
+  await mkdir(out);
+  await mkdir(path.join(ROOT, 'tmp'), { recursive: true });
+  const report = { schemaVersion: 1, exploratory: true, status: 'running', pose, target: manifest.target, config,
+    poseManifestHash: await fileHash(values.poses), sweepHash: await fileHash(values.sweep), captures: [], startedAt: new Date().toISOString() };
+  const release = acquirePerfRunLock(path.join(ROOT, 'tmp', 'perf-browser-' + process.platform + '.lock'), { label: 'Vegetation lab' });
+  let browser, session, errors;
+  try {
+    report.source = await captureVisualSource(values.url, ROOT);
+    report.harness = await captureVisualHarness(import.meta.url, ROOT);
+    browser = await chromium.launch({ headless: false, args: BROWSER_ARGS });
+    const context = await browser.newContext({ viewport: config.viewport, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    errors = createBrowserErrorMonitor(page);
+    await page.goto(new URL('/?qaVisual=1', values.url).href, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => typeof window.__worldVisualQa?.setVegetationLabParameters === 'function', null, { timeout: 180000 });
+    report.adapter = await page.evaluate(async () => {
+      const renderer = window.__editor.terrainView.renderer;
+      const info = renderer.backend?.adapter?.info;
+      return { backend: window.__editor.terrainView.rendererBackendStatus.mode, vendor: info?.vendor, architecture: info?.architecture,
+        description: info?.description, fallback: info?.isFallbackAdapter, queue: Boolean(renderer.backend?.device?.queue) };
+    });
+    if (report.adapter.backend !== 'webgpu' || !report.adapter.queue || report.adapter.fallback ||
+      /swiftshader|lavapipe|llvmpipe|warp|basic render/i.test(JSON.stringify(report.adapter))) throw new Error('Hardware WebGPU required.');
+    await page.evaluate(() => window.__worldVisualQa.setAvatarVisible(false));
+    session = new VegetationLabSession(page, config);
+    report.preparation = await session.prepare(pose, manifest.target);
+    const ids = new Set();
+    const capture = async variant => {
+      const shot = await session.capture(variant, path.join(out, variant.id + '.png'));
+      report.captures.push(shot);
+      await writeReport(out, report);
+      console.log(variant.id + ': ' + Math.round(shot.timings.totalMs) + ' ms');
+    };
+    await capture({ id: 'baseline', parameters: null });
+    for (const variant of config.variants) {
+      await capture(variant);
+      ids.add(variant.id);
+    }
+    if (values.interactive) {
+      const input = createInterface({ input: process.stdin, output: process.stdout, terminal: Boolean(process.stdin.isTTY) });
+      try {
+        console.log('Enter one JSON variant per line; type quit to restore the baseline and close.');
+        for await (const line of input) {
+          if (line.trim() === 'quit') break;
+          if (!line.trim()) continue;
+          if (ids.size >= config.maxVariants) { console.log('Variant budget reached.'); break; }
+          let variant;
+          try { variant = validateVariant(JSON.parse(line), ids); }
+          catch (error) { console.error(error.message); continue; }
+          await capture(variant);
+          ids.add(variant.id);
+        }
+      } finally { input.close(); }
+    }
+    await capture({ id: 'restored', parameters: null });
+    report.sourceStable = visualSourceStayedFixed(report.source, await captureVisualSource(values.url, ROOT));
+    report.errors = errors.snapshot();
+    if (!report.sourceStable || report.errors.count) throw new Error('Source changed or browser errors were recorded.');
+    report.status = 'captured';
+  } catch (error) {
+    report.status = 'failed';
+    report.failure = error.stack;
+    process.exitCode = 1;
+  } finally {
+    try { await session?.close(); }
+    catch (error) { report.cleanupFailure = error.message; report.status = 'failed'; process.exitCode = 1; }
+    try { await browser?.close(); }
+    catch (error) { report.browserCloseFailure = error.message; report.status = 'failed'; process.exitCode = 1; }
+    release();
+    report.finishedAt = new Date().toISOString();
+    await writeReport(out, report);
+  }
+}
+
+main().catch(error => { console.error(error.stack); process.exitCode = 1; });

@@ -60,6 +60,7 @@
     "qa:weather:browser": "node scripts/run-weather-shader-qa.mjs",
     "qa:assets:startup": "node scripts/run-asset-startup-qa.mjs",
     "qa:vegetation:lod": "node scripts/run-vegetation-lod-qa.mjs",
+    "qa:vegetation:lab": "node scripts/run-vegetation-visual-lab.mjs",
     "verify:asset-serving": "node scripts/verify-asset-serving.mjs",
     "qa:workshop:install": "playwright install chromium",
     "qa:workshop": "node scripts/run-workshop-qa.mjs",

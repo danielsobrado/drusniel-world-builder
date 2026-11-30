@@ -137,3 +137,16 @@ Unit: schema validation, canonical hash ordering, cache key dependency changes, 
 ## 12. Maintenance record
 
 For each harness PR update: implemented status, changed paths, dependency/cache rules, reproducible CLI, schema migrations, local tests and results, measured timings and hardware, limitations and next action. Maintain explicit TODOs for unsupported state controls; do not claim deterministic wind, persistent caches, shader hot reload or performance targets until implemented and demonstrated. Current blockers: no native execution evidence for initial two commits; no full species catalog, animation freeze, persistent variant session or targeted shader recompilation yet. No production shading changes in P0A.
+
+
+## 13. Initial warm-session implementation
+
+The persistent sweep adds `npm run qa:vegetation:lab`, YAML settings at `config/qa/vegetation-sweep.yaml`, one-browser capture session and optional interactive stdin. It prepares one existing saved pose once, uses existing engine residency rather than duplicating meshes, applies synchronized multipliers to the already present transmission/shared fill/air reach uniforms, waits for actual rendered frame count and the WebGPU queue, and captures baseline, named variants and restored baseline. Shared fill and air reach also affect non-foliage consumers; these are scene-wide diagnostic controls. No new shader graph or extra vertex attributes are added. Reports and HTML are updated after each variant. Each run needs a new output directory.
+
+Example after serving the current revision and generating a pose manifest with the existing tree-scene runner:
+
+~~~sh
+npm run qa:vegetation:lab -- --url http://localhost:5248 --poses tmp/veg-lab/poses.json --pose crown-mid --out tmp/veg-lab/sweep-01 --interactive
+~~~
+
+At the prompt enter `{"id":"try-two","parameters":{"transmission":1.4,"sharedFill":1.1}}` and press Enter; repeat with unique IDs; type quit to capture restored baseline and close. Omitted multipliers restore defaults. Existing camera and placement sets are checked across variants. Warm captures are exploratory only: wind/temporal history is not fully deterministic; world identity and exact rendered target/LOD verification, targeted material hot replacement, disk caching and measured resource budgets remain TODO. No claim that the latency target is reached. Native execution and A/A pixel calibration are required before shader acceptance.

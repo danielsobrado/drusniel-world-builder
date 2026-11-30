@@ -103,6 +103,35 @@ export const foliageLight = Object.freeze({
   airReach: uniform(1),
 });
 
+let visualOverride = null;
+const VISUAL_MULTIPLIER_MAX = 2;
+
+/** QA multipliers of existing uniforms. Null restores normal synchronization. */
+export function setFoliageVisualOverride(values = null) {
+  if (values === null) {
+    visualOverride = null;
+    return;
+  }
+  if (typeof values !== 'object' || Array.isArray(values)) throw new Error('Invalid foliage visual override.');
+  const validated = { transmission: 1, sharedFill: 1, airReach: 1 };
+  for (const [key, value] of Object.entries(values)) {
+    if (!Object.hasOwn(validated, key) || !Number.isFinite(value) || value < 0 || value > VISUAL_MULTIPLIER_MAX) {
+      throw new Error(`Invalid foliage visual multiplier: ${key}`);
+    }
+    validated[key] = value;
+  }
+  visualOverride = Object.freeze(validated);
+}
+
+export function foliageVisualState() {
+  return {
+    override: visualOverride ? { ...visualOverride } : null,
+    transmission: foliageLight.strength.value,
+    sharedFill: foliageLight.fill.value,
+    airReach: foliageLight.airReach.value,
+  };
+}
+
 /**
  * Copies the hemisphere's linear colour and capped intensity into the fill.
  *
@@ -119,10 +148,10 @@ export function syncFoliageLight(sky, fogColor = null) {
   if (fogLuminance > 1e-4) air.copy(fogColor).multiplyScalar(luminance(foliageLight.skyColor.value) / fogLuminance);
   if (hemisphere) foliageLight.groundColor.value.copy(hemisphere.groundColor);
   else foliageLight.groundColor.value.setRGB(0, 0, 0);
-  foliageLight.airReach.value = airReach(sky?.fogDensityScale);
-  foliageLight.fill.value = Math.min(Math.max(hemisphere?.intensity ?? 0, 0) * 0.35, 0.7);
+  foliageLight.airReach.value = airReach(sky?.fogDensityScale) * (visualOverride?.airReach ?? 1);
+  foliageLight.fill.value = Math.min(Math.max(hemisphere?.intensity ?? 0, 0) * 0.35, 0.7) * (visualOverride?.sharedFill ?? 1);
   // Light intensity and colour are already included in the lighting model.
-  foliageLight.strength.value = sky?.directional ? 0.28 : 0;
+  foliageLight.strength.value = sky?.directional ? 0.28 * (visualOverride?.transmission ?? 1) : 0;
   if (sky?.directional) foliageLight.sunDirection.value.copy(sky.directional.position)
     .sub(sky.directional.target.position).normalize();
 }
