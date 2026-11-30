@@ -6,6 +6,7 @@ import { CommandSearch } from './CommandSearch.js';
 import { SceneOutliner } from './SceneOutliner.js';
 import { ViewportOverlay } from './ViewportOverlay.js';
 import { WorkspaceInspector } from './WorkspaceInspector.js';
+import { bindWorkspaceTabs } from './WorkspaceTabs.js';
 import { clampOutlinerHeightPercent, clampPanelWidth, loadWorkspacePreferences, saveWorkspacePreferences, validateWorkspaceConfig, workspacePreferences } from './WorkspaceConfig.js';
 import './WorkspaceThemes.css';
 import './EditorWorkspace.css';
@@ -18,15 +19,14 @@ const MENUS = {
   Build: ['tool.construction', 'construction.draw', 'construction.edit', 'construction.delete'],
   View: ['view.world-map', 'view.reset-camera', 'view.command-search', 'view.overlays', 'view.workspace.explore', 'view.workspace.natural'],
 };
-const TOOLBOX_GROUPS = ['Edit', 'Create', 'Terrain', 'Build'];
+const TOOLBOX_TABS = { Edit: 'edit', Create: 'create', Terrain: 'terrain', Build: 'build' };
 
 const SELECTED_ICONS = {
-  'tool.select': 'select', 'tool.terrain': 'terrain', 'tool.object': 'decor', 'tool.construction': 'wall',
-  'tool.settings': 'settings', 'tool.workshop': 'workshop', 'construction.draw': 'build', 'construction.edit': 'wall',
+  'tool.select': 'select', 'tool.terrain': 'terrain', 'tool.object': 'object', 'tool.construction': 'wall',
+  'tool.settings': 'settings', 'tool.workshop': 'workshop', 'construction.draw': 'draw', 'construction.edit': 'anchors',
   'view.world-map': 'map', 'edit.undo': 'undo', 'edit.redo': 'redo', 'object.move': 'move',
   'object.rotate': 'rotate', 'object.duplicate': 'duplicate', 'view.toolbox': 'toolbox', 'view.inspector': 'inspector',
-  'object.delete': 'trash', 'construction.delete': 'trash', 'terrain.paint': 'terrain', 'terrain.raise': 'terrain',
-  'terrain.lower': 'terrain', 'terrain.smooth': 'terrain',
+  'object.delete': 'trash', 'construction.delete': 'trash',
   ...Object.fromEntries([...NATURAL_EDITOR_UI_CONFIG.primaryTools, ...NATURAL_EDITOR_UI_CONFIG.buildActions]
     .filter(({ objectCategory }) => objectCategory).map(({ id, icon }) => [`asset.${id}`, icon])),
 };
@@ -76,7 +76,8 @@ export class EditorWorkspace {
       <div class="workspace-tool-group">${this.button('view.inspector', 'icon')}</div>`);
     this.toolbox = makeElement('div', 'workspace-toolbox-heading', `
       <h2 class="workspace-panel-heading" id="workspace-toolbox-title">Toolbox</h2>
-      <div data-workspace-categories></div><h2 class="workspace-panel-heading workspace-active-tool">Active Tool</h2>`);
+      ${this.toolboxMarkup()}<h2 class="workspace-panel-heading workspace-active-tool">Active Tool</h2>`);
+    this.showToolboxTab = bindWorkspaceTabs(this.toolbox);
     this.rail = makeElement('nav', 'workspace-rail workspace-chrome', '');
     this.rail.setAttribute('aria-label', 'Workspace tools');
     this.sidebar.prepend(this.toolbox);
@@ -166,7 +167,7 @@ export class EditorWorkspace {
     const icon = naturalEditorIcon(SELECTED_ICONS[id]);
     return `<button type="button" class="workspace-${style}-button" data-command="${id}" ${controls}
       aria-label="${label}" title="${label}${shortcut ? ` (${shortcut})` : ''}">
-      ${style === 'menu' ? label : style === 'tool' ? `<span class="workspace-tool-icon">${icon}</span><span>${label}</span>` : icon}
+      ${style === 'menu' ? label : icon}
       ${style === 'menu' && shortcut ? `<kbd>${shortcut}</kbd>` : ''}</button>`;
   }
 
@@ -253,7 +254,7 @@ export class EditorWorkspace {
       if (switched && this.weatherGroup) this.weatherGroup.open = id === 'environment';
       if (switched) this.properties.showTab(id === 'environment' ? 'world' : 'properties');
       this.rail.innerHTML = profile.tools.map((command) => this.button(command, 'icon')).join('');
-      this.toolbox.querySelector('[data-workspace-categories]').innerHTML = this.toolboxMarkup(profile.tools);
+      if (switched) this.showToolboxTab(Object.keys(TOOLBOX_TABS).find((label) => MENUS[label].includes(profile.initialTool)));
       this.overlay.setShortcuts(profile.tools);
       const state = this.state ?? this.editor.controller.getState();
       if (switched && (!initial || id !== 'world') && !state.selectedObject && !state.selectedConstruction) this.commands.execute(profile.initialTool);
@@ -263,12 +264,15 @@ export class EditorWorkspace {
     if (remember) this.save();
   }
 
-  // shortcut: groups reopen per workspace on every switch; persist open groups if users ask for it.
-  toolboxMarkup(tools) {
-    const relevant = (label) => MENUS[label].some((id) => tools.includes(id));
-    return [...TOOLBOX_GROUPS].sort((a, b) => relevant(b) - relevant(a)).map((label) => `
-      <details class="workspace-toolbox-group"${relevant(label) ? ' open' : ''}><summary>${label}</summary>
-        <div>${MENUS[label].map((id) => this.button(id, 'tool')).join('')}</div></details>`).join('');
+  toolboxMarkup() {
+    const tabs = Object.entries(TOOLBOX_TABS);
+    // The terrain operations are already icons in the active Terrain tool, right below the tabs.
+    return `<div class="workspace-panel-tabs workspace-toolbox-tabs" role="tablist" aria-labelledby="workspace-toolbox-title">
+      ${tabs.map(([label, icon]) => `<button type="button" role="tab" id="workspace-tab-${label}" data-tab="${label}"
+        aria-controls="workspace-panel-${label}" aria-label="${label}" title="${label}">${naturalEditorIcon(icon)}</button>`).join('')}
+      </div>${tabs.map(([label]) => `
+      <div class="workspace-toolbox-panel" role="tabpanel" id="workspace-panel-${label}" aria-labelledby="workspace-tab-${label}">
+        ${MENUS[label].filter((id) => !id.startsWith('terrain.')).map((id) => this.button(id, 'icon')).join('')}</div>`).join('')}`;
   }
 
   updatePresentation() {
@@ -276,6 +280,8 @@ export class EditorWorkspace {
     this.shell.toggleAttribute('data-docked', docked);
     this.shell.dataset.naturalUiInstalled = String(!docked);
     this.placeWorldDetails(docked);
+    // The natural skin draws its own tooltip for these icons.
+    for (const button of this.sidebar.querySelectorAll('[data-terrain-mode]')) button.title = docked ? button.textContent : '';
     this.queueRender();
   }
 

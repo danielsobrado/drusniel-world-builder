@@ -88,7 +88,7 @@
   box-shadow: var(--workspace-shadow);
 }
 
-.workspace-menu-button, .workspace-tool-button, .workspace-icon-button, .workspace-search-trigger,
+.workspace-menu-button, .workspace-icon-button, .workspace-search-trigger,
 .workspace-properties button {
   color: inherit;
   border: 1px solid transparent;
@@ -97,7 +97,7 @@
   cursor: pointer;
 }
 
-.workspace-menu-button, .workspace-tool-button {
+.workspace-menu-button {
   display: flex;
   align-items: center;
   width: 100%;
@@ -161,8 +161,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-:is(.workspace-menu-button, .workspace-tool-button, .workspace-icon-button, .workspace-search-trigger, .workspace-properties button):enabled:hover { background: var(--workspace-hover); }
-.workspace-tool-button[aria-pressed='true'] { background: var(--workspace-selection); color: var(--workspace-accent); font-weight: 650; }
+:is(.workspace-menu-button, .workspace-icon-button, .workspace-search-trigger, .workspace-properties button):enabled:hover { background: var(--workspace-hover); }
 .workspace-icon-button[aria-pressed='true'], .workspace-icon-button[aria-expanded='true'] { background: var(--workspace-accent); color: var(--workspace-on-accent); }
 .workspace-icon-button:is([aria-pressed='true'], [aria-expanded='true']):enabled:hover { background: var(--workspace-accent); filter: brightness(.92); }
 .editor-shell[data-docked] :is(.workspace-chrome, .sidebar) :focus-visible, .workspace-command-search :focus-visible {
@@ -193,12 +192,16 @@
 .editor-shell[data-docked] .sidebar .tool-panel { padding: 10px; }
 .editor-shell[data-docked] .sidebar .tool-panel :is(h2, h3, .panel-subheading) { color: var(--workspace-ink); }
 .editor-shell[data-docked] .sidebar .tool-panel h2 { letter-spacing: .04em; }
+.editor-shell[data-docked] .sidebar .tool-panel .panel-subheading { margin-top: 12px; }
 .editor-shell[data-docked] .sidebar :is(.tile-button, .brush-button, .action-button, .tool-button, .selection-card, .search-field, .object-card, .settings-group) { border-radius: 4px; }
 .editor-shell[data-docked] .sidebar :is(.tile-button, .brush-button, .action-button, .tool-button, input:not([type='range']), select) { min-height: var(--workspace-field-height); }
 .editor-shell[data-docked] .sidebar :is(.tile-button, .brush-button, .tool-button).is-active { color: var(--workspace-accent); }
-.editor-shell[data-docked] .sidebar .tile-palette { grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 4px; }
-.editor-shell[data-docked] .sidebar .tile-button { padding: 3px 6px; }
-.editor-shell[data-docked] .sidebar .tile-button__label { font-size: 12px; }
+/* Biome swatches; names come from each tile's title. */
+.editor-shell[data-docked] .sidebar .tile-palette { grid-template-columns: repeat(auto-fill, minmax(30px, 1fr)); gap: 4px; }
+.editor-shell[data-docked] .sidebar .tile-button { position: relative; display: block; aspect-ratio: 1; padding: 3px; }
+.editor-shell[data-docked] .sidebar .tile-button__swatch { display: block; width: 100%; height: 100%; border-radius: 2px; }
+.editor-shell[data-docked] .sidebar .tile-button__label { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.editor-shell[data-docked] .sidebar .tile-button__shortcut { display: none; }
 .editor-shell[data-docked] .sidebar :is([data-panel='select'], [data-role='selected-construction'], [data-action='delete-construction']) { display: none; }
 .editor-shell[data-docked][data-natural-panel='select'] .workspace-active-tool { display: none; }
 .editor-shell[data-docked] .natural-object-card-wrap { position: relative; min-width: 0; }
@@ -231,7 +234,15 @@
   cursor: pointer;
 }
 .editor-shell[data-docked] .natural-quick-group button > span { margin-inline-end: 4px; }
-[data-workspace-categories] { padding: 2px 6px 8px; }
+.editor-shell[data-docked] .sidebar [data-role='terrain-mode-row'] { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.editor-shell[data-docked] .sidebar [data-terrain-mode] { display: grid; place-items: center; padding: 0; font-size: 0; }
+.editor-shell[data-docked] .sidebar [data-terrain-mode]::before {
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  content: '';
+  mask: var(--mode-icon) center / contain no-repeat;
+}
 
 /* Workspace tabs: shown when the menu bar has room, the picker otherwise. */
 .workspace-tabs { display: flex; align-self: stretch; margin-inline-start: 8px; }
@@ -257,24 +268,11 @@
   scrollbar-width: none;
 }
 
-.workspace-toolbox-group summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: var(--workspace-row);
-  padding-inline: 4px;
-  font-weight: 650;
-  list-style: none;
-  cursor: pointer;
-}
-.workspace-toolbox-group summary::-webkit-details-marker { display: none; }
-.workspace-toolbox-group summary::before { content: '›'; width: 8px; color: var(--workspace-muted); transition: rotate .12s; }
-.workspace-toolbox-group[open] summary::before { rotate: 90deg; }
-.workspace-toolbox-group > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 1px 4px; padding: 0 0 6px 6px; }
-.workspace-toolbox-group .workspace-tool-button { padding-inline: 4px; gap: 6px; }
-.workspace-toolbox-group .workspace-tool-button > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.workspace-tool-icon { display: grid; place-items: center; width: 17px; flex: none; color: var(--workspace-muted); }
-.workspace-tool-button[aria-pressed='true'] .workspace-tool-icon { color: inherit; }
+.workspace-toolbox-tabs [role='tab'] { display: grid; flex: 1; place-items: center; }
+.workspace-toolbox-tabs [role='tab'][aria-selected='true'] { color: var(--workspace-accent); }
+.workspace-toolbox-panel { display: flex; gap: 2px; padding: 4px 6px; }
+.workspace-toolbox-panel .workspace-icon-button { flex-shrink: 1; min-width: 0; }
+.workspace-toolbox-panel[hidden] { display: none; }
 .workspace-panel-heading {
   display: flex;
   align-items: center;

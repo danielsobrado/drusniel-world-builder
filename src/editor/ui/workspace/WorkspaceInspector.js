@@ -1,13 +1,14 @@
 import { ConstructionInspector } from '../../construction/ui/ConstructionInspector.js';
 import { WORLD_TOOLS } from '../commands/EditorCommands.js';
+import { bindWorkspaceTabs } from './WorkspaceTabs.js';
 
 export class WorkspaceInspector {
   constructor(host, editor) {
     this.editor = editor;
     host.innerHTML = `
       <div class="workspace-panel-tabs" role="tablist" aria-label="Inspector">
-        <button type="button" role="tab" id="workspace-tab-properties" aria-controls="workspace-panel-properties" data-inspector-tab="properties">Properties</button>
-        <button type="button" role="tab" id="workspace-tab-world" aria-controls="workspace-panel-world" data-inspector-tab="world">World</button>
+        <button type="button" role="tab" id="workspace-tab-properties" aria-controls="workspace-panel-properties" data-tab="properties">Properties</button>
+        <button type="button" role="tab" id="workspace-tab-world" aria-controls="workspace-panel-world" data-tab="world">World</button>
       </div>
       <div class="workspace-properties workspace-world" role="tabpanel" id="workspace-panel-world" aria-labelledby="workspace-tab-world" hidden></div>
       <div class="workspace-properties" role="tabpanel" id="workspace-panel-properties" aria-labelledby="workspace-tab-properties">
@@ -33,21 +34,8 @@ export class WorkspaceInspector {
           <button type="button" data-command="construction.delete">Delete wall</button>
         </div>
       </div>`;
-    this.host = host;
     this.worldPanel = host.querySelector('#workspace-panel-world');
-    this.tabs = [...host.querySelectorAll('[role="tab"]')];
-    host.querySelector('[role="tablist"]').addEventListener('click', ({ target }) => {
-      const tab = target.closest('[role="tab"]');
-      if (tab) this.showTab(tab.dataset.inspectorTab);
-    });
-    host.querySelector('[role="tablist"]').addEventListener('keydown', (event) => {
-      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-      event.preventDefault();
-      const index = this.tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
-      const next = this.tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + this.tabs.length) % this.tabs.length];
-      this.showTab(next.dataset.inspectorTab);
-      next.focus();
-    });
+    this.showTab = bindWorkspaceTabs(host);
     this.showTab('properties');
     this.tool = host.querySelector('[data-properties="tool"]');
     this.object = host.querySelector('[data-properties="object"]');
@@ -80,15 +68,6 @@ export class WorkspaceInspector {
       });
       target.value = selectedObject()?.[target.dataset.coordinate] ?? '';
     });
-  }
-
-  showTab(id) {
-    for (const tab of this.tabs) {
-      const selected = tab.dataset.inspectorTab === id;
-      tab.setAttribute('aria-selected', selected);
-      tab.tabIndex = selected ? 0 : -1;
-      this.host.querySelector(`#${tab.getAttribute('aria-controls')}`).hidden = !selected;
-    }
   }
 
   render(state) {

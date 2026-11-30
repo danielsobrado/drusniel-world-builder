@@ -115,19 +115,20 @@
   color: var(--glade-cream);
 }
 
-.editor-shell[data-natural-ui-installed="true"] [data-terrain-mode="paint"] {
+/* Shared with the docked workspace, which draws these icons in its own style. */
+[data-terrain-mode="paint"] {
   --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4.5 19.5 9.5 11 18l-5-5z'/%3E%3Cpath d='M6 13c-2 .5-2.5 2.5-2.5 4.5 0 1 .5 2 .5 2 2 0 4-.5 4.5-2.5'/%3E%3C/svg%3E");
 }
 
-.editor-shell[data-natural-ui-installed="true"] [data-terrain-mode="raise"] {
+[data-terrain-mode="raise"] {
   --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 19c3-5 5.5-7 9-7s6 2 9 7'/%3E%3Cpath d='M12 9V3M9 6l3-3 3 3'/%3E%3C/svg%3E");
 }
 
-.editor-shell[data-natural-ui-installed="true"] [data-terrain-mode="lower"] {
+[data-terrain-mode="lower"] {
   --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 13c3 5 5.5 7 9 7s6-2 9-7'/%3E%3Cpath d='M12 3v8M9 8l3 3 3-3'/%3E%3C/svg%3E");
 }
 
-.editor-shell[data-natural-ui-installed="true"] [data-terrain-mode="smooth"] {
+[data-terrain-mode="smooth"] {
   --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 9c2.5-2.5 4.5-2.5 6 0s3.5 2.5 6 0 4.5-2.5 6 0'/%3E%3Cpath d='M3 16h18'/%3E%3C/svg%3E");
 }
 
