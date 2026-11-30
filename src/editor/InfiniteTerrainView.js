@@ -2,6 +2,7 @@ import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
 import { FULL_TERRAIN_FEATURES, terrainRegionalFeatures } from './materials/TerrainRegionalFeatures.js';
 import { waterFieldHasCoverage } from './water/WaterField.js';
 import * as THREE from 'three/webgpu';
+import { installCompressedTextureAccounting } from '../render/compressedTextureAccounting.js';
 import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js';
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
@@ -356,6 +357,7 @@ export class InfiniteTerrainView {
       requiredLimits: this.requiredLimits,
       trackTimestamp: new URLSearchParams(window.location.search).get('gpuTimings') === '1' || stylizedConfig?.enhancements?.measuredGpuAdmission === true,
     });
+    installCompressedTextureAccounting(this.renderer);
     this.samplerPruning = installUnusedSamplerPruning(this.renderer);
     this.emptyDrawSkip = installEmptyDrawSkip(this.renderer);
     installOpaqueShadowColor(this.renderer);
