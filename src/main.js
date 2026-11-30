@@ -146,6 +146,7 @@ import { getUnderwaterBlend } from './editor/water/underwaterState.js';
 import { StreamedDrawPreparation } from './render/preparation/StreamedDrawPreparation.js';
 import { withSceneWarmup } from './render/preparation/SceneWarmup.js';
 import { withPreparationFrame } from './render/preparation/DrawPreparation.js';
+import { collectRenderPipelines } from './render/preparation/AsyncRenderPipelines.js';
 import { ExplorationRuntime } from './editor/exploration/ExplorationRuntime.js';
 /** How long the drow holds the casting stance after a spell fires. */
 const SPELL_CAST_POSE_MS = 520;
@@ -1629,8 +1630,12 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     await startup.wait(trace.measure('warmup.character', async () => characterView?.prewarm(terrainView.renderer, playerController.camera)));
     await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(playerController.camera)));
     trace.measureSync('warmup.postPass', () => terrainView.prewarmPostProcessing(playerController.camera));
-    trace.measureSync('warmup.actualPass', () => withPreparationFrame(terrainView.renderer, null,
-      () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera))));
+    const renderFullWarmup = () => withPreparationFrame(terrainView.renderer, null,
+      () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera)));
+    // Compile in parallel first; the second render uses and submits the finished pipelines.
+    await startup.wait(trace.measure('warmup.parallelPipelines', () => Promise.all(
+      collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup))));
+    trace.measureSync('warmup.actualPass', renderFullWarmup);
     postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET);
     trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
   } catch (error) {

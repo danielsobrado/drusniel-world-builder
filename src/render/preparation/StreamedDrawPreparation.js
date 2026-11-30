@@ -1,4 +1,5 @@
 import { withDrawPreparation, withPreparationFrame } from './DrawPreparation.js';
+import { collectRenderPipelines } from './AsyncRenderPipelines.js';
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
 import { BudgetedAttributeInitialization } from './BudgetedAttributeInitialization.js';
 import { acquireReflectionShadowRegistry } from '../reflections/ReflectionShadowRegistry.js';
@@ -9,6 +10,8 @@ import { DrawPreparationPriority } from './DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
 
 const MAX_WAIT_FRAMES = 4;
+// Shader compilers share the CPU with gameplay, so only a few draws compile at once.
+const MAX_COMPILING_DRAWS = 4;
 export const INITIAL_UPLOAD_BYTES_PER_FRAME = 768 * 1024;
 
 /** New renderers are staged on the same scene/pass cache before publication. */
@@ -20,6 +23,9 @@ export class StreamedDrawPreparation {
     this.bypassedVariants = new WeakMap();
     this.stagedMaterials = new Map();
     this.pending = new Set();
+    // Rendered draws whose pipelines are still compiling. They stay pending, so hidden.
+    this.compiling = new Map();
+    this.compileJobs = new Set();
     this.firstUsePending = new WeakSet();
     this.handoffRequests = new WeakMap();
     this.isolated = new WeakSet();
@@ -42,16 +48,24 @@ export class StreamedDrawPreparation {
     this.hierarchyLease = null;
     this.preparationCostMs = null;
   }
+  get canPrepare() {
+    return this.compiling.size < MAX_COMPILING_DRAWS && this.pending.size > this.compiling.size;
+  }
+  nextWaiting() {
+    for (const mesh of this.pending) if (!this.compiling.has(mesh)) return mesh;
+    return undefined;
+  }
   get uploadSliceBytes() { return this.initialInstanceBudget?.sliceBytes ?? INITIAL_UPLOAD_BYTES_PER_FRAME; }
 
   beginFrame(budget) {
     this.geometryUploads.beginFrame();
+    this.publishCompiled();
     this.revealPending();
     this.reservation?.cancel();
     this.reservation = null;
     this.releaseUpload?.();
     this.releaseUpload = null;
-    if (this.disposed || !this.settings.enabled || this.pending.size === 0) {
+    if (this.disposed || !this.settings.enabled || !this.canPrepare) {
       this.waitFrames = 0;
       return;
     }
@@ -61,7 +75,7 @@ export class StreamedDrawPreparation {
     if (++this.waitFrames >= MAX_WAIT_FRAMES) {
       this.reservation = budget.reserve(6);
       if (this.reservation) {
-        const mesh = this.pending.values().next().value;
+        const mesh = this.nextWaiting();
         const attributes = this.initialUploadAttributes.get(mesh);
         const sliced = attributes && this.attributeInitialization.supported;
         const excluded = sliced ? [...attributes] : [];
@@ -209,6 +223,7 @@ export class StreamedDrawPreparation {
   cancel(mesh) {
     this.firstUsePending.delete(mesh);
     if (this.pending.delete(mesh)) {
+      this.compiling.delete(mesh);
       this.cancelDiagnostics(mesh);
       this.attributeInitialization.cancel(this.initialUploadAttributes.get(mesh) ?? []);
       this.geometryUploads.cancel(mesh);
@@ -225,7 +240,8 @@ export class StreamedDrawPreparation {
   flush(camera, shouldYield = null, byteLimit = this.uploadSliceBytes, budget = null, fifo = false) {
     this.revealPending();
     if (shouldYield?.()) return;
-    if (this.disposed || !this.settings.enabled || this.pending.size === 0) return;
+    this.publishCompiled();
+    if (this.disposed || !this.settings.enabled || !this.canPrepare) return;
     const targets = [];
     const materials = new Map();
     const plannedBuffers = new Set();
@@ -235,7 +251,8 @@ export class StreamedDrawPreparation {
     // cost, while retaining the one-job progress guarantee.
     const slackMs = budget?.slack?.strictAvailable?.() ?? Infinity;
     const targetLimit = this.preparationCostMs === null ? 1
-      : Math.min(this.settings.meshesPerFrame, Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
+      : Math.min(this.settings.meshesPerFrame, MAX_COMPILING_DRAWS - this.compiling.size,
+        Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
     const uploadStarted = performance.now();
     let budgetedBytes = 0;
     let meadowBytes = 0;
@@ -249,6 +266,7 @@ export class StreamedDrawPreparation {
       const canDraw = () => fifo || !budget?.settings?.enabled || this.preparationCostMs === null
         || budget.slack.strictAvailable() >= this.preparationCostMs * (targets.length + 1);
       for (const mesh of order) {
+        if (this.compiling.has(mesh)) continue;
         if (shouldYield?.() || inspected++ >= 64) break;
         const isolated = this.isolated.has(mesh) || Boolean(this.initialInstanceBudget && initialComputeDraw(mesh)?.isDormant());
         if (isolated && targets.length) break;
@@ -312,13 +330,17 @@ export class StreamedDrawPreparation {
           if (queuedAt !== undefined) PerfCounters.inc('streamedDrawQueueWaitMs', prepareStarted - queuedAt);
         }
       }
+      let pipelines = [];
       const prepared = withPreparationFrame(this.renderer, null, () => {
         try {
           if (this.initialInstanceBudget) for (const target of targets) {
             const compute = initialComputeDraw(target);
             if (compute?.isDormant()) compute.prepare();
           }
-          withDrawPreparation(this.scene, targets, () => this.render(camera, targets), this.hierarchy.owners);
+          withDrawPreparation(this.scene, targets, () => {
+            pipelines = collectRenderPipelines(this.renderer, ({ object }) => targets.includes(object),
+              () => this.render(camera, targets));
+          }, this.hierarchy.owners);
           return true;
         } catch (error) {
           if (this.renderer._isDeviceLost) throw error;
@@ -357,28 +379,21 @@ export class StreamedDrawPreparation {
       // Count attempted publication even when a shader error forces isolation.
       PerfCounters.inc('streamedDrawInitialUploadBytes', uploadBytes - budgetedBytes);
       if (!prepared) return;
-      if (this.enqueuedAt) {
-        PerfCounters.inc('streamedDrawPassCpuMs', preparedAt - prepareStarted);
-        PerfCounters.inc('streamedDrawJobsCompleted', targets.length);
-      }
+      if (this.enqueuedAt) PerfCounters.inc('streamedDrawPassCpuMs', preparedAt - prepareStarted);
       for (const target of targets) {
-        if (this.enqueuedAt) {
-          const queuedAt = this.enqueuedAt.get(target);
-          if (queuedAt !== undefined) PerfCounters.inc('streamedDrawReadyDelayMs', preparedAt - queuedAt);
-          this.enqueuedAt.delete(target);
-        }
-        this.markPrepared(target, target.material);
-        this.stagedMaterials.delete(target);
         this.initialUploadBytes.delete(target);
         this.attributeInitialization.release(this.initialUploadAttributes.get(target) ?? []);
         this.initialUploadAttributes.delete(target);
       }
       this.invalidateHistory?.();
-      PerfCounters.inc('streamedDrawsPrepared', targets.length);
+      // A draw can share a pipeline an earlier one is still compiling, so it waits for those too.
+      if (pipelines.length || this.compileJobs.size) this.waitForPipelines(targets, pipelines);
+      else for (const target of targets) this.publish(target, target.material);
     } catch (error) {
       this.cancelAllDiagnostics();
       this.settings = { ...this.settings, enabled: false };
-      this.pending.clear(); this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+      this.pending.clear(); this.compiling.clear(); this.compileJobs.clear();
+      this.stagedMaterials.clear(); this.initialUploadBytes.clear();
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
       this.releaseInitialInstanceBinding?.();
@@ -389,6 +404,42 @@ export class StreamedDrawPreparation {
       for (const [mesh, material] of materials) mesh.material = material;
       PerfCounters.inc('streamedDrawPreparationMs', performance.now() - started);
     }
+  }
+  waitForPipelines(targets, pipelines) {
+    const job = { materials: new Map(), ready: false, promise: null };
+    for (const target of targets) {
+      job.materials.set(target, target.material);
+      this.pending.add(target);
+      this.compiling.set(target, job);
+    }
+    job.promise = Promise.all([...pipelines, ...[...this.compileJobs].map(other => other.promise)])
+      .then(() => { job.ready = true; });
+    this.compileJobs.add(job);
+  }
+  publishCompiled() {
+    for (const job of this.compileJobs) {
+      if (!job.ready) continue;
+      this.compileJobs.delete(job);
+      for (const [mesh, material] of job.materials) {
+        if (this.compiling.get(mesh) !== job) continue;
+        this.compiling.delete(mesh);
+        // A material replaced meanwhile stays pending and is prepared again.
+        if ((this.stagedMaterials.get(mesh) ?? mesh.material) !== material) continue;
+        this.pending.delete(mesh);
+        this.publish(mesh, material);
+      }
+    }
+  }
+  publish(mesh, material) {
+    if (this.enqueuedAt) {
+      const queuedAt = this.enqueuedAt.get(mesh);
+      if (queuedAt !== undefined) PerfCounters.inc('streamedDrawReadyDelayMs', performance.now() - queuedAt);
+      this.enqueuedAt.delete(mesh);
+      PerfCounters.inc('streamedDrawJobsCompleted');
+    }
+    this.markPrepared(mesh, material);
+    this.stagedMaterials.delete(mesh);
+    PerfCounters.inc('streamedDrawsPrepared');
   }
   hidePending() {
     for (const mesh of this.pending) {
@@ -419,7 +470,8 @@ export class StreamedDrawPreparation {
     this.reservation?.cancel(); this.reservation = null;
     this.releaseUpload?.(); this.releaseUpload = null;
     this.hierarchyLease?.release(); this.hierarchyLease = null; this.hierarchy = null;
-    this.revealPending(); this.disposed = true; this.pending.clear(); this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+    this.revealPending(); this.disposed = true; this.pending.clear();
+    this.compiling.clear(); this.compileJobs.clear(); this.stagedMaterials.clear(); this.initialUploadBytes.clear();
     this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
     this.geometryUploads.dispose();
     this.releaseInitialInstanceBinding?.();
