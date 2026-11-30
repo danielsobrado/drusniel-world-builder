@@ -72,7 +72,7 @@ test('a bush rebuild that outlasts the cross-fade publishes the newest LOD plan'
   };
   Object.assign(view.terrainView, { focusChunk: focus, floatingOrigin: { getState: () => ({ x: 0, z: 0 }) } });
   Object.assign(view, {
-    root: {}, meshes: [], proxyMeshes: [], placements: [],
+    root: {}, meshes: [], proxyMeshes: [], proxyPrototypes: [], placements: [],
     instanceAnchor: { x: 0, z: 0, follow() {}, place() {} },
     instanceRows: new ScatterInstanceRows('bush', () => ({}), () => ({})),
   });

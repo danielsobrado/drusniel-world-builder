@@ -383,7 +383,7 @@ function* assembleTreeLod({
   yield* prepareLazyInstancedRenderers(renderers, near);
   yield* prepareLazyInstancedRenderers(proxyRenderers, proxy);
   yield* prepareLazyInstancedRenderers(fallbackImpostorRenderers, fallback);
-  yield* fallbackGrowth.prepare(fallback);
+  yield* fallbackGrowth.prepare(fallback.map(records => records.length));
   yield;
   const staged = getPublicationBudget && getPublicationAnchor;
   const preparedImpostors = new Map();

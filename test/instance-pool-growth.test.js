@@ -40,7 +40,7 @@ for (const [mode, publish] of [['direct', value => value], ['staged', staged]]) 
     const before = pool[0];
     trees(2);
     rebuildTreeLod(publish(request));
-    assert.equal(pool[0], before, 'a full pool does not grow');
+    assert.ok(pool[0] === before, 'a full pool does not grow');
     trees(5);
     rebuildTreeLod(publish(request));
     assert.deepEqual(capacities(pool[0]), [8, 8]);
@@ -53,7 +53,7 @@ for (const [mode, publish] of [['direct', value => value], ['staged', staged]]) 
       assert.equal(matrix.elements[12], index);
     }
     assert.ok(before.every(mesh => !root.children.includes(mesh)));
-    assert.equal(pool[1], other);
+    assert.ok(pool[1] === other, 'other prototypes keep their meshes');
     assert.equal(root.children.length, 4);
     assert.equal(PerfCounters.get('forestInstancesDroppedByCapacity'), 0);
   });
@@ -74,7 +74,7 @@ for (const [mode, publish] of [['direct', value => value], ['staged', staged]]) 
     trees(5);
     let steps = 0;
     for (let iterator = iterateTreeLod(publish(request)); !iterator.next().done; steps++);
-    assert.notEqual(pool[0], before);
+    assert.ok(pool[0] !== before, 'an overflowing pool grows');
 
     const again = fixture();
     again.trees(2);
@@ -85,7 +85,7 @@ for (const [mode, publish] of [['direct', value => value], ['staged', staged]]) 
       const iterator = iterateTreeLod(publish(again.request));
       for (let step = 0; step < stop; step++) iterator.next();
       iterator.return();
-      assert.equal(again.pool[0], kept, `stopped after ${stop} of ${steps}`);
+      assert.ok(again.pool[0] === kept, `stopped after ${stop} of ${steps}`);
       assert.deepEqual(counts(kept), [2, 2]);
       assert.ok(kept.every(mesh => mesh.visible));
       assert.equal(again.root.children.length, 4);
@@ -99,7 +99,7 @@ test('a lazy pool grows only what it has allocated', () => {
   trees(5);
   rebuildTreeLod(request);
   assert.deepEqual(capacities(pool[0]), [8, 8]);
-  assert.deepEqual(pool[1], []);
+  assert.equal(pool[1].length, 0);
   assert.equal(root.children.length, 2);
 });
 
@@ -117,7 +117,7 @@ for (const [mode, publish] of [['direct', value => value], ['staged', staged]]) 
   try {
     const iterator = iterateTreeLod(publish(request));
     for (let step = 0; step < 200; step++) assert.equal(iterator.next().done, false);
-    assert.equal(pool[0], before);
+    assert.ok(pool[0] === before, 'the old meshes stay until the larger draws are prepared');
     assert.deepEqual(counts(before), [2, 2]);
     ready = true;
     while (!iterator.next().done);

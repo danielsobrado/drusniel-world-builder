@@ -26,6 +26,15 @@ export class InstanceLodRows {
     return this.plan(transitions, baseVersions, changedRows);
   }
 
+  /** Rows `band` will hold once `changes` are applied. */
+  countAfter(band, changes) {
+    let count = this.buckets[band].length;
+    for (const [id, representations] of changes) {
+      count += Number(representations.some(row => row.band === band)) - Number(this.indices[band].has(id));
+    }
+    return count;
+  }
+
   patch(changes, transitions) {
     return completeIterator(this.iteratePatch(changes, transitions, false));
   }

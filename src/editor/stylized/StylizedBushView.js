@@ -19,7 +19,8 @@ import {
   disposeInstancedRenderers,
   pruneStateMap,
 } from './lod/StylizedLodRuntime.js';
-import { drawnRepresentations, ScatterInstanceRows } from './lod/ScatterInstanceRows.js';
+import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
+import { drawnRepresentations, ScatterInstanceRows, SCATTER_START_CAPACITY } from './lod/ScatterInstanceRows.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
 import { ScatterClusterField } from './forest/ScatterClusterField.js';
 import { canopyShade, forestFloorDensity, understoryClusterDensity } from './forest/ForestFloor.js';
@@ -295,11 +296,7 @@ export class StylizedBushView {
     this.proxyPrototypes.push(...newProxyPrototypes);
     this.prototypeHeight = Math.max(...this.prototypes.map((prototype) => prototype.height));
 
-    const settings = lodSettings(this.config);
-    const capacity = instanceCapacity({
-      residentRadius: settings.proxyRadius + 1,
-      perChunk: bushes.perChunk,
-    });
+    const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());
     this.meshes.push(...yield* iterateInstancedRenderers({
       root: this.root,
       renderer: this.terrainView.renderer,
@@ -317,6 +314,27 @@ export class StylizedBushView {
       castShadow: BUSH_CAST_SHADOW,
     }));
     this.prototypeRevision += 1;
+  }
+
+  /** The most instances one prototype could need. */
+  maxInstances() {
+    return instanceCapacity({
+      residentRadius: lodSettings(this.config).proxyRadius + 1,
+      perChunk: this.config.bushes.perChunk,
+    });
+  }
+
+  /** Built when a rebuild runs: an install's staged view would not publish it. */
+  poolGrowth(pool, prototypes, band) {
+    return new InstancePoolGrowth(pool, {
+      root: this.root,
+      renderer: this.terrainView.renderer,
+      partsByPrototype: prototypes.map(prototype => [prototype]),
+      name: `stylized-bush-${band}`,
+      castShadow: BUSH_CAST_SHADOW,
+      maxCapacity: this.maxInstances(),
+      counter: 'bushPoolGrowths',
+    });
   }
 
   /**
@@ -643,15 +661,27 @@ export class StylizedBushView {
     yield* this.instanceRows.stageRetired(job);
 
     let counts;
-    if (this.sceneryPublicationBudget) {
-      const proposed = this.instanceAnchor.proposed(this.terrainView.floatingOrigin.getState());
-      const publication = yield* this.instanceRows.prepareCommit(job, this.meshes, this.proxyMeshes, proposed);
-      counts = yield* publication.publish(() => this.sceneryPublicationBudget);
-      this.instanceAnchor.x = proposed.x;
-      this.instanceAnchor.z = proposed.z;
-    } else {
-      this.instanceAnchor.follow(this.terrainView.floatingOrigin.getState());
-      counts = this.instanceRows.commit(job, this.meshes, this.proxyMeshes, this.instanceAnchor);
+    const near = this.poolGrowth(this.meshes, this.prototypes, 'near');
+    const proxy = this.poolGrowth(this.proxyMeshes, this.proxyPrototypes, 'proxy');
+    try {
+      yield* near.prepare(this.instanceRows.requestedCounts(job, 'near'));
+      yield* proxy.prepare(this.instanceRows.requestedCounts(job, 'proxy'));
+      const grown = { near: near.replacements, proxy: proxy.replacements };
+      if (this.sceneryPublicationBudget) {
+        const proposed = this.instanceAnchor.proposed(this.terrainView.floatingOrigin.getState());
+        const publication = yield* this.instanceRows.prepareCommit(job, near.renderers, proxy.renderers, proposed, false, grown);
+        counts = yield* publication.publish(() => this.sceneryPublicationBudget);
+        this.instanceAnchor.x = proposed.x;
+        this.instanceAnchor.z = proposed.z;
+      } else {
+        this.instanceAnchor.follow(this.terrainView.floatingOrigin.getState());
+        counts = this.instanceRows.commit(job, near.renderers, proxy.renderers, this.instanceAnchor, false, grown);
+      }
+      near.commit();
+      proxy.commit();
+    } finally {
+      near.cancel();
+      proxy.cancel();
     }
     this.instanceAnchor.place(this.root, this.terrainView.floatingOrigin.getState());
     if (counts.manifestsChanged) this.placements = this.instanceRows.placements();

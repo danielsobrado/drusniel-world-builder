@@ -3,6 +3,12 @@ import { iterateInstanceWrites, writeInstances } from './StylizedLodRuntime.js';
 import { InstancePublicationPlan } from './InstancePublicationPlan.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 
+/**
+ * Instances each scatter prototype reserves before it grows. Measured routes peak
+ * at 704, for one bush prototype; every layer's own capacity is still its maximum.
+ */
+export const SCATTER_START_CAPACITY = 1024;
+
 const RETIRED = Object.freeze([]);
 const NO_CHANGES = new Map();
 
@@ -109,14 +115,22 @@ export class ScatterInstanceRows {
     }
   }
 
+  /** Rows each prototype's `band` will hold once `job` is published. */
+  requestedCounts(job, band) {
+    const length = Math.max(this.storage.length, job.changes.length);
+    return Array.from({ length }, (_, prototype) => (this.storage[prototype] ?? new InstanceLodRows(['near', 'proxy']))
+      .countAfter(band, job.changes[prototype] ?? NO_CHANGES));
+  }
+
   /**
    * Publish a staged rebuild. Moving the anchor offsets every matrix, so that write
    * is complete; every other write visits only its changed rows, and instance
    * bounds tighten again at that anchor move.
    *
+   * @param {?{ near: Map, proxy: Map }} [grown] prototypes whose new, empty meshes need every row
    * @returns {{ near: number, proxy: number, manifestsChanged: boolean }}
    */
-  commit(job, nearRenderers, proxyRenderers, anchor, forceFull = false) {
+  commit(job, nearRenderers, proxyRenderers, anchor, forceFull = false, grown = null) {
     const rebased = anchor.x !== this.anchorX || anchor.z !== this.anchorZ;
     this.anchorX = anchor.x;
     this.anchorZ = anchor.z;
@@ -127,8 +141,8 @@ export class ScatterInstanceRows {
       const plan = storage.patch(job.changes[prototype] ?? NO_CHANGES, 0);
       near.push(plan.buckets.near);
       proxy.push(plan.buckets.proxy);
-      nearRows.push(plan.changedRows.near);
-      proxyRows.push(plan.changedRows.proxy);
+      nearRows.push(grown?.near?.has(prototype) ? null : plan.changedRows.near);
+      proxyRows.push(grown?.proxy?.has(prototype) ? null : plan.changedRows.proxy);
       changedRows += plan.changedRows.near.length + plan.changedRows.proxy.length;
     }
     PerfCounters.inc(`${this.name}RowsChanged`, changedRows);
@@ -139,7 +153,7 @@ export class ScatterInstanceRows {
   }
 
   /** Assemble replacement storage and attribute rows without changing published data. */
-  *prepareCommit(job, nearRenderers, proxyRenderers, anchor, forceFull = false) {
+  *prepareCommit(job, nearRenderers, proxyRenderers, anchor, forceFull = false, grown = null) {
     const rebased = anchor.x !== this.anchorX || anchor.z !== this.anchorZ;
     const nextStorage = this.storage.slice();
     const near = [], proxy = [], nearRows = [], proxyRows = [];
@@ -153,8 +167,8 @@ export class ScatterInstanceRows {
         : storage.plan(0, { ...storage.versions }, { near: [], proxy: [] });
       near.push(plan.buckets.near);
       proxy.push(plan.buckets.proxy);
-      nearRows.push(plan.changedRows.near);
-      proxyRows.push(plan.changedRows.proxy);
+      nearRows.push(grown?.near?.has(prototype) ? null : plan.changedRows.near);
+      proxyRows.push(grown?.proxy?.has(prototype) ? null : plan.changedRows.proxy);
       changedRows += plan.changedRows.near.length + plan.changedRows.proxy.length;
       yield;
     }

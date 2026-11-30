@@ -17,7 +17,8 @@ import {
   disposeInstancedRenderers,
 } from './lod/StylizedLodRuntime.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
-import { ScatterInstanceRows } from './lod/ScatterInstanceRows.js';
+import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
+import { ScatterInstanceRows, SCATTER_START_CAPACITY } from './lod/ScatterInstanceRows.js';
 import { iterateAuthoredGroupedPrototypes } from './StylizedPrototypeBake.js';
 import { acceptsStrategicDetailPlacement } from './StrategicDetailPlacement.js';
 import { registerPrototypeIndices } from './BiomeAssetPalette.js';
@@ -343,10 +344,7 @@ export class StylizedGroundDetailView {
       regionalCharacterField: this.regionalCharacterField,
       communities: true,
     });
-    const capacity = instanceCapacity({
-      residentRadius: this.layerConfig.residentRadius,
-      perChunk: this.layerConfig.perChunk,
-    });
+    const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());
     this.meshes.push(...yield* iterateInstancedRenderers({
       root: this.root,
       partsByPrototype: this.prototypes.slice(firstNewPrototype),
@@ -356,6 +354,27 @@ export class StylizedGroundDetailView {
       castShadow: this.layerConfig.castShadow === true,
     }));
     this.prototypeRevision += 1;
+  }
+
+  /** The most instances one prototype could need. */
+  maxInstances() {
+    return instanceCapacity({
+      residentRadius: this.layerConfig.residentRadius,
+      perChunk: this.layerConfig.perChunk,
+    });
+  }
+
+  /** Built when a rebuild runs: an install's staged view would not publish it. */
+  poolGrowth() {
+    return new InstancePoolGrowth(this.meshes, {
+      root: this.root,
+      renderer: this.terrainView.renderer,
+      partsByPrototype: this.prototypes,
+      name: `stylized-${this.layerName}`,
+      castShadow: this.layerConfig.castShadow === true,
+      maxCapacity: this.maxInstances(),
+      counter: `${this.layerName}PoolGrowths`,
+    });
   }
 
   /**
@@ -429,10 +448,7 @@ export class StylizedGroundDetailView {
       regionalCharacterField: this.regionalCharacterField,
       communities: true,
     });
-    const capacity = instanceCapacity({
-      residentRadius: this.layerConfig.residentRadius,
-      perChunk: this.layerConfig.perChunk,
-    });
+    const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());
     this.meshes.push(...createInstancedRenderers({
       root: this.root,
       partsByPrototype: this.prototypes.slice(firstNewPrototype),
@@ -454,10 +470,7 @@ export class StylizedGroundDetailView {
     if (upgraded && this.prototypes.length > 0 && this.terrainView?.renderer) {
       disposeInstancedRenderers(this.root, this.meshes);
       this.meshes = [];
-      const capacity = instanceCapacity({
-        residentRadius: this.layerConfig.residentRadius,
-        perChunk: this.layerConfig.perChunk,
-      });
+      const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());
       this.meshes.push(...createInstancedRenderers({
         root: this.root,
         partsByPrototype: this.prototypes,
@@ -857,11 +870,19 @@ export class StylizedGroundDetailView {
     const changed = job.changes.some(changes => changes?.size > 0);
     if (!this.visibility || changed || rebased || job.manifestsChanged) {
       let counts;
-      if (this.sceneryPublicationBudget) {
-        const publication = yield* this.instanceRows.prepareCommit(job, this.meshes, [], proposed, Boolean(this.visibility));
-        counts = yield* publication.publish(() => this.sceneryPublicationBudget);
-      } else {
-        counts = this.instanceRows.commit(job, this.meshes, [], proposed, Boolean(this.visibility));
+      const growth = this.poolGrowth();
+      try {
+        yield* growth.prepare(this.instanceRows.requestedCounts(job, 'near'));
+        const grown = { near: growth.replacements };
+        if (this.sceneryPublicationBudget) {
+          const publication = yield* this.instanceRows.prepareCommit(job, growth.renderers, [], proposed, Boolean(this.visibility), grown);
+          counts = yield* publication.publish(() => this.sceneryPublicationBudget);
+        } else {
+          counts = this.instanceRows.commit(job, growth.renderers, [], proposed, Boolean(this.visibility), grown);
+        }
+        growth.commit();
+      } finally {
+        growth.cancel();
       }
       this.instanceAnchor.x = proposed.x;
       this.instanceAnchor.z = proposed.z;

@@ -10,7 +10,7 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
  * replacements that were not committed.
  */
 export class InstancePoolGrowth {
-  /** @param {?object} options the pool's `createInstancedRenderers` options plus `maxCapacity`; null never grows */
+  /** @param {?object} options the pool's `createInstancedRenderers` options plus `maxCapacity` and an optional growth `counter`; null never grows */
   constructor(pool, options = null) {
     this.pool = pool;
     this.options = options;
@@ -18,13 +18,14 @@ export class InstancePoolGrowth {
     this.replacements = new Map();
   }
 
-  *prepare(instancesByPrototype) {
+  /** @param {number[]} counts instances each prototype is about to publish */
+  *prepare(counts) {
     if (!this.options) return;
     const { maxCapacity, ...options } = this.options;
     for (const [index, parts] of this.pool.entries()) {
       if (!parts.length) continue;
       const current = parts[0].instanceMatrix.count;
-      const required = Math.min(instancesByPrototype[index]?.length ?? 0, maxCapacity);
+      const required = Math.min(counts[index] ?? 0, maxCapacity);
       if (required <= current) continue;
       yield;
       let capacity = current;
@@ -45,7 +46,7 @@ export class InstancePoolGrowth {
     for (const [index, replacement] of this.replacements) {
       disposeInstancedRenderers(this.options.root, [this.pool[index]]);
       this.pool[index] = replacement;
-      PerfCounters.inc('treeFallbackPoolGrowths');
+      PerfCounters.inc(this.options.counter ?? 'treeFallbackPoolGrowths');
     }
     this.replacements.clear();
     this.renderers = this.pool;
