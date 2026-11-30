@@ -412,7 +412,7 @@ async function bakeWithPlaywright(url, downloadDirectory, diagnostics) {
     });
     // Prevent unhandledRejection masking the real navigation/bake error if we abort early.
     downloadPromise.catch(() => {});
-    await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: COMMAND_TIMEOUT_MS });
+    await page.goto(url.href, { waitUntil: 'domcontentloaded', timeout: bakeTimeoutMs() });
     await page.waitForFunction(
       () => ['done', 'failed'].includes(window.__treeImpostorBakeStatus),
       null,
