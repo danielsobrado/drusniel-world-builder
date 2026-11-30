@@ -95,6 +95,8 @@ export class UnderwaterViewController {
       };
       this.causticsPrewarmHook = (camera) => {
         const original = this.originalTerrainPrewarm?.call(terrainView, camera) ?? false;
+        // Only an active player can submerge, so the editor's camera never dives.
+        if (camera.isOrthographicCamera) return original;
         // ShadowNode caches by camera + node-frame ID. Surface and underwater
         // warmups must not share that ID, or the latter skips its shadow draws
         // and their material variants compile on the first dive instead.

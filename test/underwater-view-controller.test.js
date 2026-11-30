@@ -94,6 +94,9 @@ test('surface and optical warmups use distinct node frames so shadow variants ar
   assert.equal(frame.frameId, 14);
   assert.equal(frame.time, 7, 'preparation must not advance animation time');
   assert.equal(frame.deltaTime, .016);
+  observed.length = 0;
+  assert.equal(terrainView.prewarmPostProcessing(new THREE.OrthographicCamera()), true);
+  assert.deepEqual(observed, [['surface', 14]], 'the editor camera never dives, so it skips both underwater passes');
   controller.dispose();
 });
 
