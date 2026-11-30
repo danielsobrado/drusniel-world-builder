@@ -30,6 +30,22 @@ import { scaledToneMapping } from '../sceneExposure.js';
 
 export { createPostProcessingTopologySignature };
 
+let sceneOutputs = null;
+
+/**
+ * Every topology renders the same outputs. Three keys render contexts by MRT node
+ * id, so a node per graph would prepare every visible material again per topology.
+ */
+export function sharedSceneOutputs() {
+  sceneOutputs ??= mrt({
+    output,
+    normal: packNormalToRGB(normalView),
+    velocity,
+    material: packMaterialDataNode(),
+  });
+  return sceneOutputs;
+}
+
 /**
  * One HDR scene pass produces all full-resolution post-processing inputs.
  */
@@ -52,12 +68,7 @@ export class PostProcessingGraph {
 
     this.scenePass = pass(scene, camera);
     this.scenePass.name = 'World Post-Processing Scene Pass';
-    this.scenePass.setMRT(mrt({
-      output,
-      normal: packNormalToRGB(normalView),
-      velocity,
-      material: packMaterialDataNode(),
-    }));
+    this.scenePass.setMRT(sharedSceneOutputs());
     const taaEnabled = settings?.antiAliasing?.enabled === true;
     const taaUpscale = taaEnabled && settings.antiAliasing.mode === 'traau';
     this.sceneResolutionScale = taaUpscale ? settings.renderScale : 1;
