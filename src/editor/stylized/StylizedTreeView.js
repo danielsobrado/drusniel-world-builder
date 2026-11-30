@@ -180,6 +180,12 @@ export function shouldScheduleTreeLodRebuild({
   return timestamp - lastRebuildAt >= minimumIntervalMs;
 }
 
+/**
+ * Fallback trees are the few the impostor atlases cannot draw: measured routes peak at 35
+ * per prototype. The pool grows toward the whole impostor radius when atlases are missing.
+ */
+const FALLBACK_START_CAPACITY = 256;
+
 export class StylizedTreeView {
   constructor({
     terrainView,
@@ -731,15 +737,17 @@ export class StylizedTreeView {
       castShadow: false,
       tintLeaves: true,
     });
-    this.fallbackImpostorRenderers = createPool({
+    const fallbackOptions = {
       root: this.root,
       renderer: this.terrainView.renderer,
       partsByPrototype: this.proxyPrototypes,
-      capacity: impostorCapacity,
+      capacity: Math.min(FALLBACK_START_CAPACITY, impostorCapacity),
       name: 'stylized-pine-impostor-fallback',
       castShadow: false,
       tintLeaves: true,
-    });
+    };
+    this.fallbackImpostorRenderers = createPool(fallbackOptions);
+    this.fallbackGrowthOptions = { ...fallbackOptions, maxCapacity: impostorCapacity };
     // Skipped outright when the band is off rather than left empty: the renderer
     // sizes itself for the cluster radius, so an unreachable band still cost about
     // a megabyte of instance buffers.
@@ -1044,6 +1052,7 @@ export class StylizedTreeView {
       renderers: this.renderers,
       proxyRenderers: this.proxyRenderers,
       fallbackImpostorRenderers: this.fallbackImpostorRenderers,
+      fallbackGrowthOptions: this.fallbackGrowthOptions,
       clusterRenderers: this.clusterRenderers,
       understoryRenderers: this.understoryRenderers,
       resolveLeafTint: (record) => this.resolveLeafTint(record),

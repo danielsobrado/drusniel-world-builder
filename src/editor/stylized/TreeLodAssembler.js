@@ -10,6 +10,7 @@ import {
   treeRenderSeed,
 } from './forest/TreeAppearance.js';
 import { aggregateCanopyClusters } from './lod/canopyCluster.js';
+import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
 import { iterateInstanceWrites, prepareLazyInstancedRenderers, writeInstances } from './lod/StylizedLodRuntime.js';
 import { InstancePublicationPlan } from './lod/InstancePublicationPlan.js';
 
@@ -190,7 +191,17 @@ export function selectTreePhysicalRepresentation({
   return band;
 }
 
-export function* iterateTreeLod({
+export function* iterateTreeLod(options) {
+  const fallbackGrowth = new InstancePoolGrowth(options.fallbackImpostorRenderers, options.fallbackGrowthOptions);
+  try {
+    return yield* assembleTreeLod({ ...options, fallbackGrowth });
+  } finally {
+    // A cancelled or failed rebuild must not leave its larger meshes behind.
+    fallbackGrowth.cancel();
+  }
+}
+
+function* assembleTreeLod({
   plan,
   rockSource,
   manifestStore,
@@ -202,6 +213,7 @@ export function* iterateTreeLod({
   renderers,
   proxyRenderers,
   fallbackImpostorRenderers,
+  fallbackGrowth,
   clusterRenderers,
   understoryRenderers = [],
   resolveLeafTint = null,
@@ -371,6 +383,7 @@ export function* iterateTreeLod({
   yield* prepareLazyInstancedRenderers(renderers, near);
   yield* prepareLazyInstancedRenderers(proxyRenderers, proxy);
   yield* prepareLazyInstancedRenderers(fallbackImpostorRenderers, fallback);
+  yield* fallbackGrowth.prepare(fallback);
   yield;
   const staged = getPublicationBudget && getPublicationAnchor;
   const preparedImpostors = new Map();
@@ -380,7 +393,7 @@ export function* iterateTreeLod({
     const publication = new InstancePublicationPlan();
     nearCount = yield* iterateInstanceWrites(renderers, near, proposed, null, publication);
     proxyCount = yield* iterateInstanceWrites(proxyRenderers, proxy, proposed, null, publication);
-    fallbackCount = yield* iterateInstanceWrites(fallbackImpostorRenderers, fallback, proposed, null, publication);
+    fallbackCount = yield* iterateInstanceWrites(fallbackGrowth.renderers, fallback, proposed, null, publication);
     clusterCount = yield* iterateInstanceWrites(clusterRenderers, clusters, proposed, null, publication);
     understoryCount = yield* iterateInstanceWrites(understoryRenderers, understory, proposed, null, publication);
     for (let index = 0; index < impostorBatches.length; index++) {
@@ -391,13 +404,15 @@ export function* iterateTreeLod({
     yield* publication.publish(getPublicationBudget, () => {
       beforePublish?.(proposed);
       retainManifests(active);
+      fallbackGrowth.commit();
     });
   } else {
     beforePublish?.();
     retainManifests(active);
     nearCount = writeInstances(renderers, near, anchor);
     proxyCount = writeInstances(proxyRenderers, proxy, anchor);
-    fallbackCount = writeInstances(fallbackImpostorRenderers, fallback, anchor);
+    fallbackCount = writeInstances(fallbackGrowth.renderers, fallback, anchor);
+    fallbackGrowth.commit();
     clusterCount = writeInstances(clusterRenderers, clusters, anchor);
     understoryCount = writeInstances(understoryRenderers, understory, anchor);
   }
