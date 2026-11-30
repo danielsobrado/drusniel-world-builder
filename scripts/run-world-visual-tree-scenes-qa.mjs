@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { captureVisualSource, visualSourceStayedFixed } from './lib/world-visual-source.mjs';
 import { captureVisualHarness } from './lib/world-visual-harness.mjs';
 import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
+import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 import { fileHash } from './lib/world-visual-report.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
@@ -20,12 +21,23 @@ const posesFile = path.resolve(option('--poses', path.join(out, 'poses.json')));
 const origin = { x: Number(option('--x', 2005)), z: Number(option('--z', 2941)) };
 // --motion a,b: record only those motion clips (no stills), e.g. to repeat one clip into a separate --out.
 const motionOnly = option('--motion', '') ? option('--motion', '').split(',') : null;
+const poseIds = option('--pose', '').split(',').filter(Boolean);
+const lightIds = option('--light', '').split(',').filter(Boolean);
+const species = option('--species', null);
+const targetId = option('--target-id', null);
+const stillsOnly = process.argv.includes('--stills-only') || Boolean(poseIds.length || lightIds.length || species || targetId);
+if (motionOnly && stillsOnly) throw new Error('Motion and still-only selection cannot be combined.');
+if (!Number.isFinite(origin.x) || !Number.isFinite(origin.z)) throw new Error('Invalid origin coordinates.');
 const VIEWPORT = { width: 1600, height: 900 };
 // The sky preset drives the lights; a paused clock's hour alone never rewrites them (dayNightCycle.update).
 const DRY_LIGHTS = { day: { preset: 'highfield', hour: 12 }, 'low-sun': { preset: 'emberfall', hour: 19 },
   overcast: { preset: 'highfield', hour: 12, weather: 'overcast' }, night: { preset: 'moonrise', hour: 21 } };
 const WEATHER_PASSES = [['rain', { preset: 'highfield', hour: 12, weather: 'rain' }], ['snow', { preset: 'highfield', hour: 12, weather: 'snow' }]];
 const WEATHER_WARM_SECONDS = 30;
+const selectedLights = lightIds.length ? lightIds : stillsOnly ? ['day'] : Object.keys(DRY_LIGHTS);
+if (selectedLights.some(id => !Object.hasOwn(DRY_LIGHTS, id)) || new Set(selectedLights).size !== selectedLights.length) throw new Error('Invalid light selection.');
+const FAST_SETTLE = { minimumMs: 0, timeoutMs: 180000 };
+const POSE_TOLERANCE = 0.05;
 const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default'];
 await mkdir(out, { recursive: true });
 
@@ -33,7 +45,9 @@ const qa = (page, fn, arg) => page.evaluate(fn, arg);
 const snapshot = page => qa(page, () => {
   const d = window.__worldVisualQa.diagnostics();
   const counters = Object.fromEntries(Object.entries(d.counters ?? {}).filter(([k]) => /tree|impostor/i.test(k)));
-  return { canonical: d.canonical, origin: d.origin, yaw: d.yaw, pitch: d.pitch, actualBiomeId: d.actualBiomeId,
+  const camera = window.__editor.viewModeController.camera;
+  return { canonical: d.canonical, origin: d.origin, cameraY: camera.position.y, quaternion: camera.quaternion.toArray(), fov: camera.fov,
+    yaw: d.yaw, pitch: d.pitch, actualBiomeId: d.actualBiomeId,
     assetIntegrity: d.assetIntegrity, ready: d.readiness.ready, sky: d.sky, wind: d.wind, weather: d.weather,
     backend: d.backend, clock: d.clock, treeCounters: counters, treePlacements: d.placements.tree.length };
 });
@@ -55,8 +69,8 @@ async function openApp(browser, contextOptions = {}) {
 }
 
 async function cutAndSettle(page, pose) {
-  await qa(page, p => window.__worldVisualQa.cut(p), pose);
-  return qa(page, () => window.__worldVisualQa.settle({ minimumMs: 16000, timeoutMs: 180000 }));
+  const { readiness } = await prepareVisualPose(page, pose, stillsOnly ? FAST_SETTLE : { minimumMs: 16000, timeoutMs: 180000 });
+  return readiness;
 }
 
 const YAW_CONVENTIONS = [(dx, dz) => Math.atan2(-dx, -dz), (dx, dz) => Math.atan2(dx, dz), (dx, dz) => Math.atan2(-dx, dz), (dx, dz) => Math.atan2(dx, -dz)];
@@ -73,7 +87,8 @@ async function facingConvention(page, from, target) {
 async function buildPoses(page) {
   await cutAndSettle(page, { ...origin, yaw: 0, pitch: 0, mode: 'player' });
   const start = await snapshot(page), vegetation = await qa(page, () => window.__worldVisualQa.vegetation({ radius: 60, limit: 64 }));
-  const target = vegetation.trees.find(t => t.distance > 6) ?? vegetation.trees[0];
+  const matching = vegetation.trees.filter(t => (!species || String(t.speciesId) === species) && (!targetId || t.stableId === targetId));
+  const target = matching.find(t => t.distance > 6) ?? matching[0];
   if (!target) throw new Error(`No tree within 60 m of ${JSON.stringify(origin)}.`);
   const at = (distance, angle) => ({ x: target.x + Math.sin(angle) * distance, z: target.z + Math.cos(angle) * distance });
   const bearing = Math.atan2(origin.x - target.x, origin.z - target.z);
@@ -109,9 +124,20 @@ async function buildPoses(page) {
 
 async function still(page, file, report, meta) {
   if (!await qa(page, () => window.__worldVisualQa.setCaptureUi(true))) throw new Error('Clean capture mode was blocked.');
-  await captureWorldCanvas(page, path.join(out, 'stills', file));
-  await qa(page, () => window.__worldVisualQa.setCaptureUi(false));
-  report.stills.push({ path: `stills/${file}`, sha256: await fileHash(path.join(out, 'stills', file)), ...meta, state: await snapshot(page) });
+  try {
+    const before = await snapshot(page);
+    if (!before.ready || !before.assetIntegrity?.ready || !before.clock?.paused) throw new Error('Capture state is not ready or clock is not paused.');
+    const pose = meta.requestedPose;
+    if (pose && Math.hypot(before.canonical.x - pose.x, before.canonical.z - pose.z) > POSE_TOLERANCE) throw new Error('Camera position mismatch.');
+    await captureWorldCanvas(page, path.join(out, 'stills', file));
+    const state = await snapshot(page);
+    if (!state.ready || !state.assetIntegrity?.ready) throw new Error('Readiness lost during capture.');
+    if (Math.hypot(state.canonical.x - before.canonical.x, state.canonical.z - before.canonical.z, state.cameraY - before.cameraY) > POSE_TOLERANCE ||
+      state.quaternion.some((value, index) => Math.abs(value - before.quaternion[index]) > 0.0001)) throw new Error('Camera moved during capture.');
+    report.stills.push({ path: `stills/${file}`, sha256: await fileHash(path.join(out, 'stills', file)), ...meta, state });
+  } finally {
+    await qa(page, () => window.__worldVisualQa.setCaptureUi(false));
+  }
 }
 
 async function setLight(page, light) {
@@ -157,17 +183,25 @@ try {
   if (existsSync(posesFile)) manifest = JSON.parse(await readFile(posesFile, 'utf8'));
   else { manifest = await buildPoses(page); await writeFile(posesFile, JSON.stringify(manifest, null, 2)); }
   report.poseManifest = { path: posesFile, sha256: await fileHash(posesFile) };
-  for (const pose of motionOnly ? [] : manifest.poses) {
+  if (manifest.schemaVersion !== 1 || !Array.isArray(manifest.poses) || !manifest.poses.length) throw new Error('Invalid pose manifest.');
+  const ids = manifest.poses.map(p => p.id);
+  if (ids.some(id => typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(id)) || new Set(ids).size !== ids.length) throw new Error('Invalid pose IDs.');
+  if (poseIds.some(id => !ids.includes(id))) throw new Error('Unknown pose selection.');
+  if (species && String(manifest.target?.speciesId) !== species || targetId && manifest.target?.stableId !== targetId) throw new Error('Saved manifest target mismatch.');
+  const poses = manifest.poses.filter(p => !poseIds.length || poseIds.includes(p.id));
+  report.selection = { stillsOnly, poseIds: poses.map(p => p.id), lightIds: selectedLights, species, targetId };
+  for (const pose of motionOnly ? [] : poses) {
     console.log(`Tree scenes: ${pose.id}`);
     try {
       const readiness = await cutAndSettle(page, pose);
-      for (const [name, light] of Object.entries(DRY_LIGHTS)) {
+      for (const name of selectedLights) {
+        const light = DRY_LIGHTS[name];
         const lighting = await setLight(page, light);
-        await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, readinessWaitMs: readiness.waitedMs, lightingStableFrames: lighting.stableFrames });
+        await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, readinessWaitMs: readiness.waitedMs, lightingStableFrames: lighting.stableFrames, requestedPose: pose, target: manifest.target });
       }
     } catch (error) { report.failures.push({ pose: pose.id, error: error.message }); }
   }
-  for (const [name, light] of motionOnly ? [] : WEATHER_PASSES) {
+  for (const [name, light] of (motionOnly || stillsOnly) ? [] : WEATHER_PASSES) {
     console.log(`Tree scenes: weather ${name}`);
     try {
       await setLight(page, light);
@@ -184,7 +218,7 @@ try {
   // Motion is recorded in its own context; recordings are never timing evidence.
   await mkdir(path.join(out, 'motion'), { recursive: true });
   const record = async (id, run) => {
-    if (motionOnly && !motionOnly.includes(id)) return;
+    if (stillsOnly || (motionOnly && !motionOnly.includes(id))) return;
     console.log(`Tree scenes: motion ${id}`);
     const session = await openApp(browser, { recordVideo: { dir: path.join(out, 'motion'), size: VIEWPORT } });
     try { report.motion[id] = await run(session.page); }
@@ -230,6 +264,7 @@ try {
   // floatingOriginThreshold is 4096 m: start 56 m short of it and retreat along +x (yaw π/2) so the origin rebases mid-clip.
   await record('rebase-fly', page => recordFlyOut(page, { x: 4040, z: origin.z, yaw: Math.PI / 2, pitch: -0.15, mode: 'fly', fov: 60 }));
   await record('fly-out', page => recordFlyOut(page, byId('crown-mid').mode === 'fly' ? byId('crown-mid') : { ...byId('crown-mid'), mode: 'fly', fov: 60 }));
+  if (stillsOnly && report.stills.length !== poses.length * selectedLights.length) throw new Error('Incomplete still capture matrix.');
   const end = await captureVisualSource(url, repo);
   report.sourceStable = visualSourceStayedFixed(report, end);
 } catch (error) { report.failure = error.stack; process.exitCode = 1; }
