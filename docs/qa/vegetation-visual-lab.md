@@ -161,3 +161,7 @@ npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --out tm
 ~~~
 
 Each nonbaseline capture now produces an amplified RGB difference PNG, mean absolute RGB difference and changed-pixel fraction against baseline. The restored-baseline difference is reported separately as a first A/A diagnostic, not a deterministic acceptance gate. The warm lab remains exploratory until wind and temporal history are reproducible. Native hardware results are pending.
+
+## 15. Capture identity hardening
+
+Warm captures reject incomplete or nonfinite camera identity, changed sky/weather state, and mismatched normalized parameter overrides before and after capture. Effective uniform values must be finite. This is not proof of deterministic animation or GPU uniform synchronization. Native regression and A/A calibration remain required.

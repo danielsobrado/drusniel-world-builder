@@ -3,6 +3,8 @@ import { captureWorldCanvas } from './world-visual-canvas.mjs';
 import { prepareVisualPose } from './world-visual-prepare-pose.mjs';
 import { fileHash } from './world-visual-report.mjs';
 
+import { assertCaptureParameters, assertCaptureIdentity } from './vegetation-lab-identity.mjs';
+
 const POSITION_TOLERANCE = 0.05;
 const ROTATION_TOLERANCE = 0.0001;
 const FRAME_TIMEOUT = 180000;
@@ -25,6 +27,7 @@ export async function labState(page) {
 
 export function assertLabState(reference, state) {
   if (!state.ready || !state.assetsReady || !state.clock?.paused || state.backend !== 'webgpu') throw new Error('Scene or assets not ready.');
+  assertCaptureIdentity(reference, state);
   if (!reference) return;
   if (state.biome !== reference.biome || state.clock.hour !== reference.clock.hour ||
       Math.abs(state.fov - reference.fov) > ROTATION_TOLERANCE ||
@@ -65,11 +68,13 @@ export class VegetationLabSession {
     });
     const before = await labState(this.page);
     assertLabState(this.reference, before);
+    assertCaptureParameters(variant.parameters, before.parameters);
     const captureStart = performance.now();
     await captureWorldCanvas(this.page, file);
     const captureMs = performance.now() - captureStart;
     const after = await labState(this.page);
     assertLabState(this.reference, after);
+    assertCaptureParameters(variant.parameters, after.parameters);
     if (JSON.stringify(before.parameters.override) !== JSON.stringify(after.parameters.override)) throw new Error('Visual parameters changed during capture.');
     return { id: variant.id, requested: variant.parameters, state: after, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
   }
