@@ -18,6 +18,7 @@ import {
 import { rainOnObject, wetCoat } from '../surfaceCoatings/WetCoat.js';
 import { sampleWorldSurfaceContextVarying } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from '../worldSurfaceContext/WorldSurfaceContactNodes.js';
+import { buildFittedTiers, followAxis, resolveTrunkAxis } from './TieredCrownFit.js';
 import { inheritCoatCoverage } from '../surfaceCoatings/CoatCoverage.js';
 
 function unionBounds(parts, kind = null) {
@@ -139,6 +140,9 @@ function makeTreeTrunkMaterial(config) {
   return applyTreeBarkWetSurface(material, settings);
 }
 
+/** Covers the trunk (at most 14% of the crown) without bulging past fitted tiers. */
+const TIERED_CONNECTOR_SCALE = 0.2;
+
 function buildConnectorLobe(crownWidth, crownHeight, leafCenter, offsetY, scale) {
   const geometry = new THREE.IcosahedronGeometry(0.5, 0);
   geometry.scale(crownWidth * scale, crownHeight * scale, crownWidth * scale);
@@ -150,21 +154,6 @@ function buildConnectorLobe(crownWidth, crownHeight, leafCenter, offsetY, scale)
 
 function buildProfileProxyLobes(profile, crownWidth, crownHeight, leafCenter) {
   const geometries = [];
-  if (profile.shape === 'tiered-cone') {
-    for (const [offsetY, radiusScale, heightScale] of profile.tiers) {
-      const indexed = new THREE.ConeGeometry(0.5, 1, 7, 1, false);
-      const geometry = indexed.toNonIndexed();
-      indexed.dispose();
-      geometry.scale(crownWidth * radiusScale, crownHeight * heightScale, crownWidth * radiusScale);
-      geometry.translate(leafCenter.x, leafCenter.y + offsetY * crownHeight, leafCenter.z);
-      geometry.computeBoundingBox();
-      geometry.computeBoundingSphere();
-      geometries.push(geometry);
-    }
-    geometries.push(buildConnectorLobe(crownWidth, crownHeight, leafCenter, -0.24, 0.46));
-    return geometries;
-  }
-
   const [aspectX, aspectY, aspectZ] = profile.aspect ?? [1, 1, 1];
   for (let index = 0; index < profile.lobes.length; index += 1) {
     const [offsetX, offsetY, offsetZ, scale] = profile.lobes[index];
@@ -218,17 +207,23 @@ export function createTreeProxyPrototype(parts, config) {
 
   const crownWidth = Math.max(0.2, Math.max(leafSize.x, leafSize.z));
   const crownHeight = Math.max(0.2, leafSize.y);
-  const crownLobeGeometries = buildProfileProxyLobes(profile, crownWidth, crownHeight, leafCenter);
-  if (profile.shape === 'tiered-cone') {
+  const axis = profile.shape === 'tiered-cone' ? resolveTrunkAxis(parts, trunkBounds) : null;
+  const crownLobeGeometries = axis
+    ? buildFittedTiers(parts, profile, { crownWidth, crownHeight, leafCenter, axis })
+    : buildProfileProxyLobes(profile, crownWidth, crownHeight, leafCenter);
+  if (axis) {
+    const pivot = axis(leafCenter.y);
+    crownLobeGeometries.push(buildConnectorLobe(crownWidth, crownHeight,
+      { ...pivot, y: leafCenter.y }, -0.24, TIERED_CONNECTOR_SCALE));
     const envelope = new THREE.Box3();
     for (const geometry of crownLobeGeometries) envelope.union(geometry.boundingBox);
     const size = envelope.getSize(new THREE.Vector3());
     const scaleX = Math.max(1, leafSize.x / Math.max(0.001, size.x));
     const scaleZ = Math.max(1, leafSize.z / Math.max(0.001, size.z));
     for (const geometry of crownLobeGeometries) {
-      geometry.translate(-leafCenter.x, 0, -leafCenter.z);
+      geometry.translate(-pivot.x, 0, -pivot.z);
       geometry.scale(scaleX, 1, scaleZ);
-      geometry.translate(leafCenter.x, 0, leafCenter.z);
+      geometry.translate(pivot.x, 0, pivot.z);
       geometry.computeBoundingBox();
     }
   }
@@ -257,15 +252,18 @@ export function createTreeProxyPrototype(parts, config) {
   const branchInclusiveDiameter = Math.max(trunkSize.x, trunkSize.z);
   const proxyTrunkDiameter = Math.min(branchInclusiveDiameter, actualCanopyWidth * 0.14);
   const trunkGeometry = new THREE.CylinderGeometry(
-    Math.max(0.04, proxyTrunkDiameter * 0.34),
+    Math.max(0.04, proxyTrunkDiameter * (axis ? 0.12 : 0.34)),
     Math.max(0.05, proxyTrunkDiameter * 0.5),
     Math.max(0.1, trunkSize.y),
     5,
     1,
   );
-  trunkGeometry.translate(trunkCenter.x, trunkCenter.y, trunkCenter.z);
-  trunkGeometry.computeBoundingBox();
-  trunkGeometry.computeBoundingSphere();
+  if (axis) followAxis(trunkGeometry.translate(0, trunkCenter.y, 0), axis);
+  else {
+    trunkGeometry.translate(trunkCenter.x, trunkCenter.y, trunkCenter.z);
+    trunkGeometry.computeBoundingBox();
+    trunkGeometry.computeBoundingSphere();
+  }
 
   const grade = resolveCanopyGrade(config.trees?.canopyGrade);
   const proxyFallback = grade

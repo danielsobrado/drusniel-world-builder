@@ -123,3 +123,52 @@ test('conifer proxy retains the authored horizontal crown envelope', () => {
     assert.ok(actual.z >= original.z - 1e-5);
   } finally { disposeProxy(proxy); trunk.dispose(); leaf.dispose(); sourceMaterial.dispose(); }
 });
+
+test('conifer proxies follow one-sided, bare and leaning sources', () => {
+  // A trunk leaning from x = 0 to x = 1, one branch tip far to +x, and foliage only low down.
+  const trunk = new THREE.CylinderGeometry(0.1, 0.2, 10, 8);
+  trunk.translate(0, 5, 0);
+  const trunkPosition = trunk.getAttribute('position');
+  for (let i = 0; i < trunkPosition.count; i++) {
+    trunkPosition.setX(i, trunkPosition.getX(i) + trunkPosition.getY(i) / 10);
+  }
+  const branch = new THREE.BoxGeometry(6, 0.1, 0.1);
+  branch.translate(3, 3, 0);
+  const foliage = new THREE.BoxGeometry(5, 1, 1);
+  foliage.translate(2.5, 2.5, 0);
+  const tip = new THREE.BoxGeometry(0.3, 0.3, 0.3);
+  tip.translate(0.95, 9.5, 0);
+  const material = new THREE.MeshBasicMaterial();
+  material.userData.crownProfileKey = 'conifer';
+  const proxy = createTreeProxyPrototype([
+    { kind: 'trunk', geometry: trunk }, { kind: 'trunk', geometry: branch },
+    { kind: 'leaf', geometry: foliage, material }, { kind: 'leaf', geometry: tip, material },
+  ], PROXY_CONFIG);
+  try {
+    const crown = proxy.proxyParts.find(part => part.kind === 'leaf').geometry.getAttribute('position');
+    const reach = (above, below) => {
+      let min = Infinity, max = -Infinity;
+      for (let i = 0; i < crown.count; i++) {
+        const y = crown.getY(i);
+        if (y < above || y > below) continue;
+        min = Math.min(min, crown.getX(i)); max = Math.max(max, crown.getX(i));
+      }
+      return { left: 0.25 - min, right: max - 0.25, width: max - min };
+    };
+    const low = reach(1.5, 3.5), high = reach(6.5, 9);
+    assert.ok(low.right > low.left * 3, `one-sided foliage stays one-sided (${low.left}, ${low.right})`);
+    assert.ok(high.width < low.width * 0.35, `bare branches gain no solid tiers (${high.width}, ${low.width})`);
+    const stem = proxy.proxyParts.find(part => part.kind === 'trunk').geometry;
+    const position = stem.getAttribute('position');
+    const centre = wanted => {
+      let sum = 0, count = 0;
+      for (let i = 0; i < position.count; i++) if (Math.abs(position.getY(i) - wanted) < 0.01) { sum += position.getX(i); count++; }
+      return sum / count;
+    };
+    assert.ok(Math.abs(centre(0)) < 0.15 && Math.abs(centre(10) - 1) < 0.15, `trunk follows its lean (${centre(0)}, ${centre(10)})`);
+  } finally {
+    disposeProxy(proxy);
+    for (const geometry of [trunk, branch, foliage, tip]) geometry.dispose();
+    material.dispose();
+  }
+});
