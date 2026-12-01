@@ -165,3 +165,7 @@ Each nonbaseline capture now produces an amplified RGB difference PNG, mean abso
 ## 15. Capture identity hardening
 
 Warm captures reject incomplete or nonfinite camera identity, changed sky/weather state, and mismatched normalized parameter overrides before and after capture. Effective uniform values must be finite. This is not proof of deterministic animation or GPU uniform synchronization. Native regression and A/A calibration remain required.
+
+## 16. Fixed animation phase
+
+The warm sweep accepts `animationSeconds` (default zero). It fixes tree, shared plant sway, meadow shader, water visual and world wind field clocks without freezing streaming or LOD timestamps. Wind field redraw becomes urgent when the fixed phase differs from the last draw; the live wind clock resumes after cleanup. Capture metadata checks the requested override. Temporal history, other animation consumers and actual GPU field convergence still require verification; captures remain exploratory. Native A/A and regression execution pending.

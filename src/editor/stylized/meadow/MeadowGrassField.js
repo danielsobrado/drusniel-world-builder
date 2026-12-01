@@ -1,3 +1,4 @@
+import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import { applyMeadowGrowth } from './MeadowGrowthUpdates.js';
 import { resolveMeadowGrowth } from './meadowGrowthProfiles.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
@@ -281,7 +282,7 @@ export class MeadowGrassField {
         viewCone.tangent = Math.tan((camera.fov ?? 60) * Math.PI / 360) * (camera.aspect ?? 1);
       }
     }
-    this.uniforms.time.value = timestamp / 1000;
+    this.uniforms.time.value = vegetationVisualTime(timestamp / 1000);
     this.uniforms.origin.value.set(origin.x, origin.z);
     this.syncLight();
     const bladePadding = meadowBladeBoundsPadding(this.uniforms, this.tuning, this.dirtBladeCut);

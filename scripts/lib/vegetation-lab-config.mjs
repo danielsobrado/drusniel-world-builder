@@ -22,13 +22,15 @@ export function validateSweep(config) {
   if (!lighting || typeof lighting.preset !== 'string' || !validNumber(lighting.hour, 0, 24) || lighting.weather !== 'off') throw new Error('Warm sweeps require fixed dry lighting.');
   if (!Number.isInteger(framesPerVariant) || !validNumber(framesPerVariant, 1, 120) || !Number.isInteger(timeoutMs) || !validNumber(timeoutMs, 1000, 120000)) throw new Error('Invalid frame budget.');
   if (!Number.isInteger(maxVariants) || !validNumber(maxVariants, 1, 100) || config.variants.length > maxVariants) throw new Error('Invalid variant budget.');
+  const animationSeconds = config.animationSeconds ?? 0;
+  if (!validNumber(animationSeconds, 0, 86400)) throw new Error('Invalid animation time.');
   const ids = new Set();
   const variants = config.variants.map(value => {
     const variant = validateVariant(value, ids);
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, variants };
 }
 
 export function resolveLabPose(manifest, id) {

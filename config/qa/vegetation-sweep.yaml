@@ -15,3 +15,5 @@ variants:
     parameters: {sharedFill: 1.25}
   - id: balanced
     parameters: {transmission: 1.25, sharedFill: 1.15}
+
+animationSeconds: 0

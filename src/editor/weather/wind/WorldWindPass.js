@@ -1,3 +1,4 @@
+import { vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 /**
  * Renders the world wind field into `worldWindTarget` at its scheduled cadence, and
  * answers CPU queries for the same field.
@@ -122,7 +123,14 @@ export class WorldWindPass {
    *   the storm's wind channel (StormState frame `wind`)
    */
   update(dt, cameraRender, origin, weather = null) {
-    this.time += Math.min(Math.max(Number.isFinite(dt) ? dt : 0, 0), 0.25);
+    const fixedTime = vegetationVisualTimeOverride();
+    if (fixedTime !== null) {
+      this.liveTime ??= this.time;
+      this.time = fixedTime;
+    } else {
+      this.time = (this.liveTime ?? this.time) + Math.min(Math.max(Number.isFinite(dt) ? dt : 0, 0), 0.25);
+      this.liveTime = null;
+    }
     const prevailing = prevailingWindFromWeather(weather, this.defaultDirection);
     const shape = stormWindShape(prevailing.intensity, weather?.storm ?? 0, this.params);
     this.directionDegrees = prevailing.directionDegrees;
@@ -166,7 +174,8 @@ export class WorldWindPass {
     const changed = !this.renderedCenter || this.centerCanonical.x !== this.renderedCenter.x
       || this.centerCanonical.z !== this.renderedCenter.z || !this.renderedWind
       || Math.abs(this.directionDegrees - this.renderedWind.direction) > 2
-      || Math.abs(this.intensity - this.renderedWind.intensity) > 0.05;
+      || Math.abs(this.intensity - this.renderedWind.intensity) > 0.05
+      || (vegetationVisualTimeOverride() !== null && this.renderedWind.time !== this.time);
     if (scheduler) return scheduler.run('wind', budget, () => this.draw(renderer), {
       urgent: changed, intervalMs: scheduler.settings.windIntervalMs,
       maxDeferralMs: scheduler.settings.windMaxDeferralMs,
@@ -191,6 +200,7 @@ export class WorldWindPass {
     this.renderedWind ??= { direction: 0, intensity: 0 };
     this.renderedWind.direction = this.directionDegrees;
     this.renderedWind.intensity = this.intensity;
+    this.renderedWind.time = this.time;
     this.publishWindow(this.renderedCenter);
   }
 

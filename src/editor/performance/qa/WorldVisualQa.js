@@ -1,3 +1,4 @@
+import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 import { WorldVisualMotion,WORLD_VISUAL_MOTION_SCHEMA_VERSION } from './WorldVisualMotion.js';
 import { staticLightingComponents,staticLightingChange } from './WorldVisualLighting.js';
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
@@ -186,6 +187,13 @@ export class WorldVisualQa {
     this.motion=motion;
     try{return await motion.finished;}finally{if(this.motion===motion)this.motion=null;e.playerController.setHarnessKeys([]);}
   }
+  setVegetationLabTime(seconds = null) {
+    if(this.disposed)throw new Error('Visual QA is disposed.');
+    setVegetationVisualTime(seconds);
+    setWaterTimeOverride(seconds);
+    return vegetationVisualTimeOverride();
+  }
+  vegetationLabTime() {return vegetationVisualTimeOverride();}
   setVegetationLabParameters(values = null) {
     if(this.disposed)throw new Error('Visual QA is disposed.');
     setFoliageVisualOverride(values);
@@ -233,5 +241,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
+  dispose() {setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
 }

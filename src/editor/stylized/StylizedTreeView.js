@@ -1,3 +1,4 @@
+import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { TreeSourceOwnership } from './forest/TreeSourceOwnership.js';
 import { RegionalImpostorResidency } from './impostor/RegionalImpostorResidency.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
@@ -904,7 +905,7 @@ export class StylizedTreeView {
   }
 
   update(timestamp, camera, rockSource = null) {
-    this.time.value = timestamp / 1000;
+    this.time.value = vegetationVisualTime(timestamp / 1000);
     if (this.disposed || !this.manifestStore || !this.terrainView.focusChunkKey || !camera) return;
     const focus = this.terrainView.focusChunk;
     const origin = this.terrainView.floatingOrigin.getState();

@@ -20,7 +20,7 @@ export async function labState(page) {
       quaternion: camera.quaternion.toArray(), fov: camera.fov, biome: d.actualBiomeId,
       placements: d.placements, backend: d.backend, sky: d.sky, weather: d.weather,
       wind: d.wind, resources: d.resources, render: qa.renderStats(),
-      parameters: qa.vegetationLabParameters(),
+      parameters: qa.vegetationLabParameters(), animationSeconds: qa.vegetationLabTime(),
     };
   });
 }
@@ -29,7 +29,7 @@ export function assertLabState(reference, state) {
   if (!state.ready || !state.assetsReady || !state.clock?.paused || state.backend !== 'webgpu') throw new Error('Scene or assets not ready.');
   assertCaptureIdentity(reference, state);
   if (!reference) return;
-  if (state.biome !== reference.biome || state.clock.hour !== reference.clock.hour ||
+  if (state.animationSeconds !== reference.animationSeconds || state.biome !== reference.biome || state.clock.hour !== reference.clock.hour ||
       Math.abs(state.fov - reference.fov) > ROTATION_TOLERANCE ||
       Math.hypot(...state.position.map((v, i) => v - reference.position[i])) > POSITION_TOLERANCE ||
       state.quaternion.some((v, i) => Math.abs(v - reference.quaternion[i]) > ROTATION_TOLERANCE) ||
@@ -46,11 +46,13 @@ export class VegetationLabSession {
   async prepare(pose, target) {
     const start = performance.now();
     await this.page.evaluate(light => window.__worldVisualQa.setLighting(light), this.config.lighting);
+    await this.page.evaluate(seconds => window.__worldVisualQa.setVegetationLabTime(seconds), this.config.animationSeconds);
     await prepareVisualPose(this.page, pose, { minimumMs: 0, timeoutMs: FRAME_TIMEOUT });
     await this.page.evaluate(() => window.__worldVisualQa.settleLighting());
     await this.page.evaluate(() => window.__worldVisualQa.setVegetationLabParameters(null));
     const state = await labState(this.page);
     assertLabState(null, state);
+    if (state.animationSeconds !== this.config.animationSeconds) throw new Error('Animation override missing.');
     if (Math.hypot(state.position[0] - pose.x, state.position[2] - pose.z) > POSITION_TOLERANCE) throw new Error('Prepared pose position mismatch.');
     if (target?.stableId && pose.targetDistance !== undefined && !state.placements.tree.includes(target.stableId)) throw new Error('Target placement missing.');
     this.reference = state;
@@ -83,6 +85,7 @@ export class VegetationLabSession {
     this.reference = null;
     await this.page.evaluate(() => {
       const qa = window.__worldVisualQa;
+      qa.setVegetationLabTime(null);
       qa.setVegetationLabParameters(null);
       qa.setCaptureUi(false);
       qa.setAvatarVisible(true);

@@ -1,3 +1,4 @@
+import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { attribute, cos, positionLocal, sin, vec3 } from 'three/tsl';
 import { frameUniform as uniform } from '../../render/FrameUniforms.js';
 
@@ -55,5 +56,5 @@ export function applyPlantSway(material, { amount, frequency = 2.4, speed = 1.6 
 
 /** The clock the sway reads, advanced from the frame loop. */
 export function advancePlantSway(timestamp) {
-  plantSwayTime.value = (Number(timestamp) || 0) / 1000;
+  plantSwayTime.value = vegetationVisualTime((Number(timestamp) || 0) / 1000);
 }
