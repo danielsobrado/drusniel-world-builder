@@ -121,9 +121,12 @@ Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
   that point, the live arrays keep extra entries; the snow-cap ones are empty
   placeholders and harmless, but the next install's rocks read the cancelled
   rocks' footprint ellipses, so their contact shade can take the wrong shape
-  (same shape if the same variants are retried). Fix: add the three names to
-  `ARRAYS`; the uncancelled path is unchanged. Not applied, because it changes
-  game code after the frozen `1643ea82`. `formationPrototypeIndices` is assigned
+  (same shape if the same variants are retried). **Fixed on 2026-12-01 at the
+  user's request**, after `1643ea82`: the three names are now in `ARRAYS`, and
+  `test/variant-installation.test.js` cancels a rock install just before
+  publication (it leaked 9 ellipses before the fix). Installs that are not
+  cancelled publish the same arrays as before. The 15 runs on the frozen
+  `1643ea82` don't include it. `formationPrototypeIndices` is assigned
   on the stage and never published (the old "formations may use excluded rocks"
   item); publishing it changes rock placement and belongs to the unapproved rock
   fix.

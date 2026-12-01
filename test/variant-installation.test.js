@@ -98,6 +98,23 @@ for (const kind of ['rock', 'bush']) test(`cancelled ${kind} installation dispos
   assert.equal(view.root.children.length, 0);
 });
 
+test('a rock install cancelled just before publication leaves ellipses and snow caps untouched', t => {
+  const { view, reference, variants } = fixture(t, 'rock');
+  const count = installVariants(reference, variants);
+  let steps = 0;
+  while (!count.next().done) steps++;
+  assert.equal(reference.prototypeEllipses.length, reference.prototypes.length);
+  assert.equal(reference.snowCapMeshes.length, reference.prototypes.length);
+  // The last yield comes after the whole job has run, just before publication.
+  const job = installVariants(view, variants);
+  for (let step = 0; step < steps; step++) job.next();
+  job.return();
+  assert.equal(view.prototypes.length, 0);
+  assert.equal(view.prototypeEllipses.length, 0);
+  assert.equal(view.snowCapGeometries.length, 0);
+  assert.equal(view.snowCapMeshes.length, 0);
+});
+
 test('variant residency retains an unfinished job across deadlines and cancels it on disposal', () => {
   let steps = 0, published = false, closed = false;
   const layer = { id: 'test', *apply() {

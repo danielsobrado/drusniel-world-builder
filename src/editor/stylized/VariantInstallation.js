@@ -4,7 +4,7 @@ import { authoredCollisionProxyForGeometry, releaseAuthoredCollisionProxy } from
 const ARRAYS = ['prototypes', 'proxyPrototypes', 'meshes', 'proxyMeshes',
   'prototypeBiomeRules', 'prototypeHeights', 'prototypeFootprints', 'prototypeConform',
   'prototypeHeightOffsets', 'prototypePlacementRules', 'prototypeWaterRules',
-  'prototypeStrandRules', 'prototypeShoreRules'];
+  'prototypeStrandRules', 'prototypeShoreRules', 'prototypeEllipses', 'snowCapGeometries', 'snowCapMeshes'];
 const VALUES = ['prototypeIndexForRoll', 'prototypeBiomeRulesSignature', 'prototypeHeight',
   'prototypeRevision', 'clusterField', 'pathClearance', 'proceduralAlpineInstalled',
   'winterPrototypesInstalled', 'snowCapCapacity'];
