@@ -1,5 +1,7 @@
 import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
 import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
+import { splitFoliageCalibration } from './foliageCalibrationParameters.js';
+import { foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
 import * as THREE from 'three/webgpu';
 import {
   cameraViewMatrix,
@@ -107,10 +109,16 @@ export const foliageLight = Object.freeze({
 
 let visualOverride = null;
 
-/** QA multipliers of existing uniforms. Null restores normal synchronization. */
+/**
+ * QA multipliers of existing uniforms, plus foliage calibration keys as absolute
+ * values (foliageCalibrationParameters.js). Both are validated before anything
+ * changes. Null restores normal synchronization.
+ */
 export function setFoliageVisualOverride(values = null) {
-  visualOverride = normalizeFoliageVisualOverride(values);
+  const { calibration, rest } = values === null ? { calibration: null, rest: null } : splitFoliageCalibration(values);
+  visualOverride = normalizeFoliageVisualOverride(rest);
   syncFoliageVisualUniforms(visualOverride);
+  setFoliageCalibrationOverride(calibration);
 }
 
 export function foliageVisualState() {
@@ -120,6 +128,7 @@ export function foliageVisualState() {
     sharedFill: foliageLight.fill.value,
     airReach: foliageLight.airReach.value,
     ...foliageVisualUniformValues(),
+    calibration: foliageCalibrationState().active,
   };
 }
 

@@ -26,6 +26,8 @@ const { values } = parseArgs({ options: {
   'candidate-cache': { type: 'string' },
   'terrain-cache': { type: 'string' },
   out: { type: 'string' }, interactive: { type: 'boolean', default: false },
+  // One sweep file across a day: overrides the sweep's lighting hour (validated with it).
+  hour: { type: 'string' },
 } });
 
 async function writeReport(out, report) {
@@ -40,7 +42,9 @@ async function writeReport(out, report) {
 
 async function main() {
   if (!values.out || (values.site ? Boolean(values.poses || values.pose) : !values.poses || !values.pose)) throw new Error('Required: --out <new-directory> and either --site B05/C01 or --poses <manifest.json> --pose <id>');
-  const config = validateSweep(yaml.load(await readFile(values.sweep, 'utf8')));
+  const sweep = yaml.load(await readFile(values.sweep, 'utf8'));
+  if (values.hour !== undefined && sweep?.lighting) sweep.lighting.hour = Number(values.hour);
+  const config = validateSweep(sweep);
   const site = values.site ? resolveLabSite(yaml.load(await readFile(values.catalog, 'utf8')), values.site) : null;
   const manifest = site ? { target: null } : JSON.parse(await readFile(values.poses, 'utf8'));
   const pose = site?.pose ?? resolveLabPose(manifest, values.pose);

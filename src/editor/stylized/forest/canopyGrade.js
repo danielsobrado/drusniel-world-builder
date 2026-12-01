@@ -1,4 +1,7 @@
 import { color as colorNode, dot, mix, smoothstep, vec3 } from 'three/tsl';
+import { foliageCalibration } from './foliageCalibration.js';
+
+const LUMA = vec3(0.2126, 0.7152, 0.0722);
 
 /**
  * grass-test's canopy grade (`AdventurePalette.adventureCanopyColor`): an
@@ -19,12 +22,10 @@ export const DEFAULT_CANOPY_GRADE = Object.freeze({
   shadow: '#265840',
   light: '#8ca358',
   tint: 0.9,
-  /**
-   * Gain on the leaf luminance before it picks a point on the ramp. Our KTX2
-   * leaf atlases average ~0.12 linear luminance, which at 1 parks every crown on
-   * the dark shadow colour; 3.2 spreads leaf sprays across shadow, mid and lit tones.
-   */
-  exposure: 3.2,
+  // The ramp's response (exposure, curve, pigment) is live calibration, shared
+  // with the impostor bake: foliageCalibration.js `canopy*`. Our KTX2 leaf atlases
+  // average ~0.12 linear luminance, so the exposure gain (3.2) spreads leaf
+  // sprays across shadow, mid and lit tones instead of parking them on the shadow.
 });
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -41,8 +42,8 @@ export function resolveCanopyGrade(source) {
   if (!Number.isFinite(grade.tint) || grade.tint < 0 || grade.tint > 1) {
     throw new Error('Invalid editor configuration: stylizedSurface.trees.canopyGrade.tint must be in [0, 1].');
   }
-  if (!Number.isFinite(grade.exposure) || grade.exposure <= 0) {
-    throw new Error('Invalid editor configuration: stylizedSurface.trees.canopyGrade.exposure must be positive.');
+  if ('exposure' in grade) {
+    throw new Error('Invalid editor configuration: stylizedSurface.trees.canopyGrade.exposure moved to trees.foliageCalibration.canopyExposure.');
   }
   return grade;
 }
@@ -53,10 +54,15 @@ export function resolveCanopyGrade(source) {
  */
 export function gradeCanopy(sample, grade) {
   if (!grade) return sample;
-  const luminance = dot(sample, vec3(0.2126, 0.7152, 0.0722));
+  const luminance = dot(sample, LUMA);
   // Preserve organic spray depth (0.18..0.90) so leaf clusters hold texture without harsh speckle.
-  const texRamp = smoothstep(0.03, 0.82, luminance.mul(grade.exposure)).mul(0.72).add(0.18);
+  const texRamp = smoothstep(0.03, foliageCalibration.canopyCurve, luminance.mul(foliageCalibration.canopyExposure))
+    .mul(0.72).add(0.18);
   const ramp = mix(colorNode(grade.shadow), colorNode(grade.light), texRamp);
+  // The texel's own hue at the ramp's value: luminance follows the ramp, chroma the
+  // leaf. Capped at 1 so a saturated blue texel cannot blow out; 0 is the plain ramp.
+  const pigment = sample.mul(dot(ramp, LUMA).div(luminance.max(1e-4))).min(vec3(1));
+  const graded = mix(ramp, pigment, foliageCalibration.canopyPigment);
   // The dark-texel guard stays on the raw luminance: painted branch detail keeps its colour.
-  return mix(sample, ramp, smoothstep(0.025, 0.14, luminance).mul(grade.tint));
+  return mix(sample, graded, smoothstep(0.025, 0.14, luminance).mul(grade.tint));
 }

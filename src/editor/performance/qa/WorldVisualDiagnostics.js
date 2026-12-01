@@ -108,7 +108,7 @@ function terrainSlotTemplate(editor, key) {
 }
 
 /**
- * Runtime visual diagnostics controller for WSC PR 0 (D00–D25).
+ * Runtime visual diagnostics controller for WSC PR 0 (D00–D27).
  *
  * Disabled (`D00`) by default: zero materials are cloned or modified until
  * explicitly activated through `WorldVisualQa.setDiagnosticMode(...)`.
@@ -293,6 +293,18 @@ export class WorldVisualDiagnostics {
       return shadowMat;
     }
 
+    // Foliage only: drawn unlit in a clone of the source, whose own setupPosition
+    // blends the canopy normal and whose graph carries the interior visibility.
+    if ((modeId === 'D26' || modeId === 'D27') && source.foliageVisibilityNode !== undefined) {
+      const clone = source.clone();
+      clone.colorNode = modeId === 'D26'
+        ? normalWorld.normalize().mul(0.5).add(0.5)
+        : vec3(source.foliageVisibilityNode ?? float(1));
+      clone.emissiveNode = vec3(0);
+      clone.foliageAtmosphereNode = null;
+      clone.lights = false;
+      return clone;
+    }
     const coat = COAT_DIAGNOSTICS[modeId];
     const coverage = coat ? coatCoverageOf(source)[coat.layer] : null;
     if (coverage) {
@@ -431,6 +443,8 @@ export class WorldVisualDiagnostics {
       }
       case 'D22':
       case 'D23':
+      case 'D26':
+      case 'D27':
         // A surface that publishes no such coat (CoatCoverage) reads neutral purple,
         // not as zero coverage; one that does is drawn by buildDiagnosticMaterial.
         return NO_COAT;

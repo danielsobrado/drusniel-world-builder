@@ -6,6 +6,7 @@ import { authoredTexture } from './AuthoredTextureNode.js';
 import { authoredGreenMask, gradePlantPart, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
+import { applyLeafShadowTransmittance } from './forest/foliageCalibration.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { understoryEdgeNodes } from './forest/crownEdge.js';
 import { applyCloudShadow } from './CloudShadow.js';
@@ -199,6 +200,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
     seatPlantNormal(material, baseT, groundContact);
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), plantGreen);
     material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
+    applyLeafShadowTransmittance(material);
     // A crown's puff normal points a mat's lower leaves at the ground, so it scales with the crown like the interior shade.
     const crownShare = (1 - interiorFloor) / 0.55;
     if (bounds && crownShare > 0) {

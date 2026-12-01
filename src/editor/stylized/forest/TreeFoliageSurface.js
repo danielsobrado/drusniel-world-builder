@@ -5,6 +5,7 @@ import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
 import { resolveTreeFoliageSettings } from './treeSurfaceSettings.js';
 import { DEFAULT_CROWN_PROFILES, crownMacroNormalNode } from './crownProfile.js';
 import { setRuntimeUserData } from '../../../render/materials/runtimeUserData.js';
+import { applyLeafShadowTransmittance } from './foliageCalibration.js';
 
 /** Outward multi-lobe puff normal computed on the GPU in prototype space (no extra buffers). */
 export function crownPuffNormalNode(bounds, puffStrength = 0.34, upBias = 0.22) {
@@ -92,6 +93,7 @@ export function configureTreeFoliageSurface(material, {
   material.foliageVisibilityNode = sky;
   material.foliageWrapDiffuseNode = visual.surfaceWrap.mul(settings.wrapDiffuse);
   material.foliageRimGlowNode = visual.surfaceRim.mul(settings.rimGlow);
+  applyLeafShadowTransmittance(material);
   material.foliageWetnessNode = surfaceWetnessUniform.mul(settings.wetStrength).mul(sky)
     .mul(normalWorld.y.abs().mul(0.35).add(0.65).clamp(0, 1));
   material.foliageNeedleSpecularNode = float(settings.needleSpecular);

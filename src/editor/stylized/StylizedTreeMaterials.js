@@ -37,6 +37,7 @@ import { foliageWindPosition } from './forest/foliageWind.js';
 import { assignTreeFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
 import { sampleWorldSurfaceContextAt } from './worldSurfaceContext/WorldSurfaceContextState.js';
+import { foliageCalibration } from './forest/foliageCalibration.js';
 export { createAuthoredTrunkMaterial, createStylizedTrunkMaterial } from './forest/TreeBarkMaterial.js';
 
 function colorNode(value) {
@@ -167,8 +168,9 @@ export function createStylizedLeafMaterial({
     const heightGrade = canopyGrade
       ? mix(vec3(0.86, 0.92, 0.94), vec3(1.04, 1.03, 0.96), normalizedHeight)
       : vec3(1);
+    // The same visibility also dims AO, sky fill and direct sun; its albedo share is calibration.
     const coreGrade = canopyGrade
-      ? mix(vec3(0.84, 0.92, 0.93), vec3(1, 1, 1), surface.visibility)
+      ? mix(vec3(1), mix(vec3(0.84, 0.92, 0.93), vec3(1, 1, 1), surface.visibility), foliageCalibration.crownCoreGrade)
       : vec3(1);
     const crown = authoredColor.mul(paletteValue(palette, config, 'brightness')).mul(heightGrade).mul(coreGrade);
     const centerXZ = canopyBounds

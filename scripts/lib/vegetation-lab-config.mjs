@@ -1,4 +1,5 @@
 import { normalizeFoliageVisualOverride } from '../../src/editor/stylized/forest/FoliageVisualParameters.js';
+import { splitFoliageCalibration } from '../../src/editor/stylized/forest/foliageCalibrationParameters.js';
 
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 const RESERVED = new Set(['baseline', 'restored']);
@@ -10,7 +11,8 @@ export function validateVariant(variant, existing = new Set()) {
   }
   const params = variant.parameters;
   if (!params || typeof params !== 'object' || Array.isArray(params)) throw new Error('Variant parameters must be an object.');
-  normalizeFoliageVisualOverride(params);
+  // Multipliers and absolute calibration keys (foliageCalibrationParameters.js).
+  normalizeFoliageVisualOverride(splitFoliageCalibration(params).rest);
   return { id: variant.id, parameters: { ...params } };
 }
 

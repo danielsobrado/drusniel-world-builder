@@ -64,6 +64,7 @@ import { GrassBladeProfilePool } from './GrassBladeProfilePool.js';
 import { StylizedRockView } from './StylizedRockView.js';
 import { CoastalRockImpact } from './CoastalRockImpact.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
+import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
 import { StylizedSkyView } from './StylizedSkyView.js';
 import { StylizedTreeView } from './StylizedTreeView.js';
@@ -89,6 +90,7 @@ export class StylizedSurfaceView {
     this.terrainView = terrainView;
     this.objectMap = objectMap;
     this.config = config;
+    configureFoliageCalibration(config.trees?.foliageCalibration);
     this.regionalResources = config.enhancements?.regionalResourceBudget ? new RegionalResourceBudget(config.enhancements.regionalBudget) : null;
     this.regionalDensity = config.enhancements?.regionalDensityBudget ? new RegionalDensityBudget(config.enhancements.regionalBudget) : null;
     const rendererAdmission = config.enhancements?.rendererAdmissionBudget === true;

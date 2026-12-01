@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DEFAULT_CANOPY_GRADE, gradeCanopy, resolveCanopyGrade } from '../src/editor/stylized/forest/canopyGrade.js';
+import { FOLIAGE_CALIBRATION_RANGES } from '../src/editor/stylized/forest/foliageCalibrationParameters.js';
 
 test('the canopy grade defaults to the donor palette and can be turned off', () => {
   const grade = resolveCanopyGrade(undefined);
@@ -19,8 +20,7 @@ test('the canopy grade rejects bad colours and tints', () => {
 });
 
 test('the grade lifts our dark leaf atlases up the ramp by default', () => {
-  assert.ok(resolveCanopyGrade(undefined).exposure > 1);
-  assert.equal(resolveCanopyGrade({ exposure: 1 }).exposure, 1);
+  assert.ok(FOLIAGE_CALIBRATION_RANGES.canopyExposure.baseline > 1);
 });
 
 test('an ungraded canopy passes its sample through', () => {

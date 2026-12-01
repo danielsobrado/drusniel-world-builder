@@ -1,6 +1,6 @@
 /**
  * Pure registry and categorical palette for World Surface Context (WSC) PR 0
- * visual diagnostic modes (D00–D25).
+ * visual diagnostic modes (D00–D27).
  *
  * Production defaults to `D00` (disabled). No shader nodes are built unless a QA
  * harness explicitly activates a diagnostic mode.
@@ -77,6 +77,8 @@ export const WSC_DIAGNOSTIC_MODES = Object.freeze({
   D23: Object.freeze({ id: 'D23', slug: 'snow', label: 'Snow coat coverage', supported: true, stage: 'raw-input' }),
   D24: Object.freeze({ id: 'D24', slug: 'material-family', label: 'Material family', supported: true, stage: 'classification' }),
   D25: Object.freeze({ id: 'D25', slug: 'chunk-boundaries', label: 'Chunk & field boundaries', supported: true, stage: 'overlay' }),
+  D26: Object.freeze({ id: 'D26', slug: 'foliage-normal', label: 'Foliage shading normal', supported: true, stage: 'resolved-surface' }),
+  D27: Object.freeze({ id: 'D27', slug: 'foliage-visibility', label: 'Foliage interior visibility', supported: true, stage: 'resolved-surface' }),
 });
 
 const BY_SLUG = new Map(Object.values(WSC_DIAGNOSTIC_MODES).map((entry) => [entry.slug, entry.id]));

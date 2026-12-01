@@ -214,3 +214,19 @@ modes:
     stage: overlay
     units: canonical grid overlay
     legend: Red=128 m terrain chunk borders, Yellow=8 m meadow tile borders, Cyan=128 m GroundContactField boundary over unlit albedo
+  D26:
+    slug: foliage-normal
+    label: Foliage shading normal
+    category: foliage
+    supported: true
+    stage: resolved-surface
+    units: world normal remapped to 0..1
+    legend: Foliage only. World shading normal after the canopy-normal blend (compare with D05 geometry normals); non-foliage draws neutral purple
+  D27:
+    slug: foliage-visibility
+    label: Foliage interior visibility
+    category: foliage
+    supported: true
+    stage: resolved-surface
+    units: linear 0..1
+    legend: Foliage only. Interior visibility as the lighting uses it (crown canopyVisibility after occlusionStrength and minimumVisibility, understory crown interior); black=occluded, white=open; non-foliage draws neutral purple

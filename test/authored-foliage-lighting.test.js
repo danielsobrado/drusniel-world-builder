@@ -46,7 +46,9 @@ test('authored plants and both bush representations share the optional cloud sha
     const near = cloneBushMaterial(source, { config }), proxy = createBushProxyMaterial(source, { config });
     for (const material of [authored, near, proxy]) {
       assert.equal(!!material.userData.cloudShadow, enabled);
-      assert.equal(typeof material.receivedShadowNode === 'function', enabled);
+      // Leaf shadow transmittance (foliageCalibration.js) wraps the shadow on every plant; cloud multiplies after it.
+      assert.equal(typeof material.receivedShadowNode, 'function');
+      assert.equal(material.userData.leafShadowTransmittance, true);
     }
   }
 });

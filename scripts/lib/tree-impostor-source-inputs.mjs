@@ -12,6 +12,8 @@ const SOURCES = [
   'src/editor/stylized/AuthoredTextureNode.js',
   'src/editor/stylized/AuthoredFoliageMaterial.js',
   'src/editor/stylized/forest/canopyGrade.js',
+  'src/editor/stylized/forest/foliageCalibration.js',
+  'src/editor/stylized/forest/foliageCalibrationParameters.js',
   'src/editor/stylized/forest/barkGrade.js',
   'src/editor/stylized/forest/TreeBarkMaterial.js',
   'src/editor/stylized/forest/TreeSurfaceMaterial.js',

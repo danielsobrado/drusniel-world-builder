@@ -1,4 +1,5 @@
 import { resolveTreeFoliageSettings, resolveTreeBarkSettings } from '../forest/treeSurfaceSettings.js';
+import { BASELINE_FOLIAGE_CALIBRATION, FOLIAGE_CALIBRATION_BAKED_KEYS, resolveFoliageCalibration } from '../forest/foliageCalibrationParameters.js';
 
 export const TREE_IMPOSTOR_MANIFEST_VERSION = 5;
 export const TREE_IMPOSTOR_LEGACY_MANIFEST_VERSION = 2;
@@ -105,11 +106,27 @@ function prototypeToken(parts) {
   }).join('|');
 }
 
+/**
+ * Only the calibration keys that change baked albedo belong to the signature; the
+ * lighting keys are live uniforms on the impostor too. At baseline nothing is added,
+ * so atlases baked before the calibration existed stay valid.
+ */
+function bakedFoliageCalibration(source) {
+  const calibration = resolveFoliageCalibration(source);
+  const baked = Object.fromEntries(FOLIAGE_CALIBRATION_BAKED_KEYS
+    .filter(key => calibration[key] !== BASELINE_FOLIAGE_CALIBRATION[key])
+    .map(key => [key, calibration[key]]));
+  return Object.keys(baked).length ? baked : undefined;
+}
+
 function treeBakeConfiguration(trees) {
   if (!trees || typeof trees !== 'object') return null;
-  return Object.fromEntries(
-    Object.entries(trees).filter(([key]) => !RUNTIME_TREE_FIELDS.has(key)),
+  const result = Object.fromEntries(
+    Object.entries(trees).filter(([key]) => !RUNTIME_TREE_FIELDS.has(key) && key !== 'foliageCalibration'),
   );
+  const calibration = bakedFoliageCalibration(trees.foliageCalibration);
+  if (calibration) result.foliageCalibration = calibration;
+  return result;
 }
 
 export function treeImpostorBakeConfiguration(config) {

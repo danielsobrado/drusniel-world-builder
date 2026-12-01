@@ -1,0 +1,44 @@
+# Foliage lighting review (docs/foliage-lighting-2026-12-01.md): experiments A01-A11
+# against the lab's own baseline (A00 = the configured calibration, captured three
+# times for repeatability). Every key is a live uniform, so the whole sweep runs in
+# one warm session without recompiling or regenerating geometry. canopy*,
+# crownCoreGrade, interiorSunFloor and leafShadowTransmittance are absolute values
+# (foliageCalibrationParameters.js); the rest are FoliageVisualParameters multipliers
+# of the shipped constants (crownFill 1.833 = sky fill 0.48 -> 0.88, the understory's).
+# Run the same file at other hours with --hour (8 morning, 12 noon, 18.5 sunset).
+schemaVersion: 1
+viewport: {width: 1280, height: 720}
+lighting: {preset: highfield, hour: 12, weather: 'off'}
+framesPerVariant: 8
+timeoutMs: 30000
+maxVariants: 16
+animationSeconds: 0
+baselineRepeats: 3
+variants:
+  - id: a01-pigment
+    parameters: {canopyPigment: 0.35}
+  - id: a02-exposure
+    parameters: {canopyExposure: 2.5}
+  - id: a03-curve
+    parameters: {canopyCurve: 1.1}
+  - id: a04-single-attenuation
+    parameters: {crownSkyFloor: 0, crownBounceFloor: 0, crownCoreGrade: 0, interiorSunFloor: 0.72}
+  - id: a05-shared-sky
+    parameters: {crownFill: 1.833}
+  - id: a06-shared-bounce
+    parameters: {crownBounce: 1.65}
+  - id: a07-normal-blend
+    parameters: {surfaceNormalBlend: 1.12}
+  - id: a08-wrap
+    parameters: {surfaceWrap: 0.75}
+  - id: a09-transmission-rim
+    parameters: {surfaceTransmission: 0.85, surfaceRim: 0.7}
+  - id: a10-leaf-shadow
+    parameters: {leafShadowTransmittance: 0.15}
+  # Provisional: assembled from analysis, to be replaced by the experiments that
+  # win in the captures. Not a validated selection.
+  - id: a11-combined
+    parameters: {canopyPigment: 0.2, canopyExposure: 2.8, canopyCurve: 1.0,
+      crownSkyFloor: 0, crownBounceFloor: 0, crownCoreGrade: 0, interiorSunFloor: 0.72,
+      crownFill: 1.667, surfaceNormalBlend: 1.1, surfaceWrap: 0.8, surfaceRim: 0.8,
+      leafShadowTransmittance: 0.12}

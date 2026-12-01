@@ -1,5 +1,6 @@
 import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, positionLocal, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
 import { foliageLight } from './foliageLight.js';
+import { foliageCalibration } from './foliageCalibration.js';
 
 const classes = new WeakMap();
 
@@ -120,7 +121,7 @@ export function foliageMaterialClass(Base) {
         const fraction = amount.mul(foliageLight.strength).clamp(0, 1);
         // Reserve a share of reflected energy for transmission and let baked canopy
         // occlusion softly shade sheltered interior leaves from direct sun.
-        const coreSun = mix(float(0.56), float(1), visibility);
+        const coreSun = mix(foliageCalibration.interiorSunFloor, float(1), visibility);
         const directScale = fraction.mul(snow.oneMinus()).oneMinus().mul(mix(coreSun, float(1), snow));
         direct.call(this, thickness && directional
           ? { ...data, lightColor: data.lightColor.mul(directScale) } : data, nodeBuilder);

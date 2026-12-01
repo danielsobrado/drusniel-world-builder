@@ -26,6 +26,7 @@ import { acquireDeadwoodNoise } from '../forest/deadwoodNoise.js';
 import { authoredGreenMask, gradePlantPart, resolveFoliagePalette } from '../forest/foliagePalette.js';
 import { understoryShadeEmission } from '../forest/foliageLight.js';
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
+import { applyLeafShadowTransmittance } from '../forest/foliageCalibration.js';
 import { assignBushFoliageMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { createProceduralBarkTextures } from '../forest/ProceduralBarkTextures.js';
 import { deadwoodMaterial } from '../forest/forestDebrisPrototypes.js';
@@ -130,6 +131,7 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
   if (!blossom) {
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.30), plantGreen);
     material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
+    applyLeafShadowTransmittance(material);
   }
 
   applyPlantMotion(material, {

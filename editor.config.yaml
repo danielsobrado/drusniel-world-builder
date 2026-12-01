@@ -2799,6 +2799,18 @@ stylizedSurface:
   trees:
     # Per-prototype sky visibility; no per-instance CPU or screen-space pass.
     canopyOcclusion: { resolution: 16, density: 0.65 }
+    # Foliage lighting calibration the QA multipliers cannot express (live uniforms read
+    # by crowns, proxies, the impostor bake and understory: foliageCalibration.js).
+    # Pre-review values; docs/foliage-lighting-2026-12-01.md has the A01-A11
+    # experiments and which knob answers which complaint. canopy* and
+    # crownCoreGrade are baked into impostor atlases: change them with a rebake.
+    foliageCalibration:
+      canopyExposure: 3.2
+      canopyCurve: 0.82
+      canopyPigment: 0
+      crownCoreGrade: 1
+      interiorSunFloor: 0.56
+      leafShadowTransmittance: 0
     crownProfiles:
       broadleaf:
         shape: ellipsoid
