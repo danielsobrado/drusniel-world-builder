@@ -1,3 +1,4 @@
+import { PreparedPlacementLabCache } from './PreparedPlacementLabCache.js';
 import { createSampleLookup } from './PreparedSampleTable.js';
 import { resolveForestSeed } from '../stylized/forest/ForestRuntimeConfig.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -174,7 +175,15 @@ export class PreparedPlacementStore {
       tileOverrides: this.overridesIn('tile', x, z, margin),
       heightOverrides: this.overridesIn('height', x, z, margin),
     };
-    this.world.chunkWorker.request(x, z, { priority: priority + 100, placementSamplingConfig })
+    const generator = this.world.generator;
+    const current = () => !this.disposed && this.pending.get(key) === token &&
+      this.world.generator === generator && this.signature(x, z) === signature;
+    const bake = () => this.world.chunkWorker.request(x, z, { priority: priority + 100, placementSamplingConfig });
+    const result = this.labCache?.active && generator?.constructor?.name === 'ProceduralWorldGenerator'
+      ? this.labCache.build({ chunkX: x, chunkZ: z, chunkSize: this.world.chunkSize,
+        generator: generator.toMetadata(), placementSamplingConfig }, bake, current)
+      : bake();
+    result
       .then(page => {
         if (!this.disposed && this.pending.get(key) === token) this.completed.push({ key, x, z, token, page });
         else PerfCounters.inc('placementStaleResults');
@@ -243,8 +252,17 @@ export class PreparedPlacementStore {
 
   field(label, x, z) { return this.get(x, z)?.fields[label] ?? null; }
 
+  configureLabCache(transport) {
+    if (this.disposed || this.world.generator?.constructor?.name !== 'ProceduralWorldGenerator') return false;
+    this.labCache?.dispose();
+    this.labCache = new PreparedPlacementLabCache(transport);
+    return true;
+  }
+
   dispose() {
     this.disposed = true;
+    this.labCache?.dispose();
+    this.labCache = null;
     for (const token of this.pending.values()) {
       this.world.chunkWorker.cancel?.(token.x, token.z, 'placement:');
     }

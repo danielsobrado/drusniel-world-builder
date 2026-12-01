@@ -25,3 +25,6 @@ candidateCache: {maxEntries: 256, maxBytes: 33554432, reuseShaderRevisions: fals
 
 # Optional CPU terrain material pages; enabled by --terrain-cache <directory>.
 terrainBakeCache: {maxEntries: 128, maxBytes: 67108864}
+
+# Optional worker placement pages; enabled by --placement-cache <directory>.
+placementCache: {maxEntries: 128, maxBytes: 67108864}

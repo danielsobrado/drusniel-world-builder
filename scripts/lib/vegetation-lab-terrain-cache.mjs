@@ -5,8 +5,15 @@ const HASH = /^[a-f0-9]{64}$/;
 const CHANNELS = ['macroTint', 'terrainShape', 'materialWeights', 'wetnessShoreline', 'farColor', 'farNormal', 'canopyWater'];
 const BINDING = '__vegetationTerrainCache';
 
+function validTerrainRecord(record) {
+  return Boolean(record && typeof record === 'object' &&
+    Object.keys(record).length === CHANNELS.length &&
+    CHANNELS.every(name => typeof record[name] === 'string'));
+}
+
 export class TerrainBakeRecords {
-  constructor(budget, entries = []) {
+  constructor(budget, entries = [], validate = validTerrainRecord) {
+    this.validate = validate;
     this.budget = budget;
     this.entries = new Map();
     this.bytes = 0;
@@ -17,9 +24,7 @@ export class TerrainBakeRecords {
   }
 
   put(key, record) {
-    if (!HASH.test(key ?? '') || !record || typeof record !== 'object' ||
-        Object.keys(record).length !== CHANNELS.length ||
-        !CHANNELS.every(name => typeof record[name] === 'string')) return false;
+    if (!HASH.test(key ?? '') || !this.validate(record)) return false;
     const size = Buffer.byteLength(JSON.stringify([key, record])) + 1;
     if (size > this.budget.maxBytes) return false;
     const old = this.entries.get(key);

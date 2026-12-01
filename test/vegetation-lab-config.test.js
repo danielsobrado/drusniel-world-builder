@@ -70,3 +70,9 @@ test('terrain material cache has independent bounded budgets', () => {
   assert.throws(()=>validateSweep({...config(),terrainBakeCache:{maxEntries:0,maxBytes:4096}}));
   assert.throws(()=>validateSweep({...config(),terrainBakeCache:{maxEntries:2,maxBytes:134217729}}));
 });
+
+test('placement cache has independent bounded budgets', () => {
+  assert.deepEqual(validateSweep(config()).placementCache,{maxEntries:128,maxBytes:67108864});
+  assert.throws(()=>validateSweep({...config(),placementCache:{maxEntries:0,maxBytes:4096}}));
+  assert.throws(()=>validateSweep({...config(),placementCache:{maxEntries:2,maxBytes:134217729}}));
+});

@@ -38,13 +38,18 @@ export function validateSweep(config) {
       !Number.isInteger(terrainBakeCache.maxBytes) || !validNumber(terrainBakeCache.maxBytes, 1024, 134217728)) {
     throw new Error('Invalid terrain bake cache budget.');
   }
+  const placementCache = config.placementCache ?? { maxEntries: 128, maxBytes: 67108864 };
+  if (!Number.isInteger(placementCache.maxEntries) || !validNumber(placementCache.maxEntries, 1, 625) ||
+      !Number.isInteger(placementCache.maxBytes) || !validNumber(placementCache.maxBytes, 1024, 134217728)) {
+    throw new Error('Invalid placement cache budget.');
+  }
   const ids = new Set();
   const variants = config.variants.map(value => {
     const variant = validateVariant(value, ids);
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, placementCache, variants };
 }
 
 export function resolveLabPose(manifest, id) {
