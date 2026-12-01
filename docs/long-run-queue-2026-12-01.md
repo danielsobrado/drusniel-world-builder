@@ -32,7 +32,15 @@ it has the same GPU (RTX 4080).
      `node scripts/serve-world-visual-snapshot.mjs <full sha> <port>`.
 3. Run items in order, one at a time, in the background. After a timed run only
    check its exit code; parse nothing heavy until the batch ends.
-4. Mark each item here with its date, result and evidence path, rename this file
+4. **Pausing.** If the user needs the PC back mid-run, stop the run and every
+   browser and server it started, then write under the item what finished, where
+   its output is and the exact command that continues it. Runners with
+   `--resume` continue in the same `--out` from their checkpoint, keeping only
+   units of the same frozen source and selection: `run-world-visual-tree-scenes-qa.mjs`
+   (`<out>/checkpoint.json`), `run-perf-matrix.mjs` and `run-wsc-pr0-capture.mjs`.
+   Without one, rerun the unfinished arm. A new long runner takes a checkpoint
+   too: `scripts/lib/run-checkpoint.mjs`.
+5. Mark each item here with its date, result and evidence path, rename this file
    to the new date (`git mv`), fix the link in `CLAUDE.md`, and commit.
 
 ## Queue
@@ -201,7 +209,8 @@ it has the same GPU (RTX 4080).
   Paused by the user during arm B. **To finish:** serve
   `node scripts/serve-world-visual-snapshot.mjs 7fba7fe8 5251`, run
   `node scripts/run-world-visual-tree-scenes-qa.mjs --url http://localhost:5251 --out tmp/item11/motion-B --poses tmp/item11/poses.json`
-  (no `--light`: it forces stills only), then
+  (no `--light`: it forces stills only; add `--resume` to continue it after
+  another pause), then
   `node scripts/compare-world-visual-tree-scenes.mjs --before tmp/item11/motion-A --after tmp/item11/motion-B --out artifacts/qa/foliage-lighting/item11-motion`
   and check the `day` and `low-sun` clips as below.
 

@@ -1,6 +1,8 @@
 // QA-only: tree scene stills and motion recordings for a revision A/B through the existing __worldVisualQa controls.
 // node scripts/run-world-visual-tree-scenes-qa.mjs --url <frozen-server> --out <dir> --poses <manifest.json>
 // The first run writes the pose manifest; later runs reuse it so both revisions share identical poses.
+// --resume continues a stopped run in the same --out: stills, weather passes and motion clips it already
+// finished (same frozen source, poses and selection; see <out>/checkpoint.json) are kept, the rest captured.
 import { chromium } from 'playwright';
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -13,6 +15,7 @@ import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 import { fileHash } from './lib/world-visual-report.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
+import { openRunCheckpoint } from './lib/run-checkpoint.mjs';
 
 const option = (name, fallback) => process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : fallback;
 const repo = fileURLToPath(new URL('../', import.meta.url));
@@ -25,6 +28,7 @@ const poseIds = option('--pose', '').split(',').filter(Boolean);
 const lightIds = option('--light', '').split(',').filter(Boolean);
 const species = option('--species', null);
 const targetId = option('--target-id', null);
+const resume = process.argv.includes('--resume');
 const stillsOnly = process.argv.includes('--stills-only') || Boolean(poseIds.length || lightIds.length || species || targetId);
 if (motionOnly && stillsOnly) throw new Error('Motion and still-only selection cannot be combined.');
 if (!Number.isFinite(origin.x) || !Number.isFinite(origin.z)) throw new Error('Invalid origin coordinates.');
@@ -171,7 +175,7 @@ async function recordFlyOut(page, pose) {
 const release = await waitForPerfRunLock(path.join(repo, 'tmp', `perf-browser-${process.platform}.lock`));
 const report = { schemaVersion: 1, ...await captureVisualSource(url, repo), harness: await captureVisualHarness(import.meta.url, repo),
   startedAt: new Date().toISOString(), viewport: VIEWPORT, stills: [], motion: {}, failures: [] };
-let browser;
+let browser, checkpoint;
 try {
   if (report.dirtyFiles.length) throw new Error(`Frozen snapshot server required; dirty: ${report.dirtyFiles.join(', ')}`);
   browser = await chromium.launch({ headless: false, args: BROWSER_ARGS });
@@ -190,19 +194,35 @@ try {
   if (species && String(manifest.target?.speciesId) !== species || targetId && manifest.target?.stableId !== targetId) throw new Error('Saved manifest target mismatch.');
   const poses = manifest.poses.filter(p => !poseIds.length || poseIds.includes(p.id));
   report.selection = { stillsOnly, poseIds: poses.map(p => p.id), lightIds: selectedLights, species, targetId };
+  checkpoint = openRunCheckpoint(path.join(out, 'checkpoint.json'), {
+    sourceSha: report.sourceSha, snapshot: report.sourceSnapshot?.sha256 ?? null, poses: report.poseManifest.sha256,
+    selection: report.selection, motionOnly,
+  }, { resume });
+  if (resume) console.log(checkpoint.stale ? 'Tree scenes: checkpoint is for another source or selection; starting over.' : `Tree scenes: resuming with ${checkpoint.resumed} finished units.`);
+  // A unit is kept only while its files are still on disk.
+  const finished = (id, files) => { const unit = checkpoint.get(id); return unit && files(unit).every(file => existsSync(path.join(out, file))) ? unit : null; };
+  const finishedStill = file => finished(`still:${file}`, unit => [unit.path]);
   for (const pose of motionOnly ? [] : poses) {
+    const pending = selectedLights.filter(name => !finishedStill(`${pose.id}-${name}.png`));
+    for (const name of selectedLights) if (!pending.includes(name)) report.stills.push(finishedStill(`${pose.id}-${name}.png`));
+    if (!pending.length) continue;
     console.log(`Tree scenes: ${pose.id}`);
     try {
       const readiness = await cutAndSettle(page, pose);
-      for (const name of selectedLights) {
+      for (const name of pending) {
         const light = DRY_LIGHTS[name];
         const lighting = await setLight(page, light);
         await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, readinessWaitMs: readiness.waitedMs, lightingStableFrames: lighting.stableFrames, requestedPose: pose, target: manifest.target });
+        checkpoint.put(`still:${pose.id}-${name}.png`, report.stills.at(-1));
       }
     } catch (error) { report.failures.push({ pose: pose.id, error: error.message }); }
   }
   for (const [name, light] of (motionOnly || stillsOnly) ? [] : WEATHER_PASSES) {
+    // A weather pass is one unit: its stills depend on the warm-up before them.
+    const done = finished(`weather:${name}`, unit => unit.stills.map(s => s.path));
+    if (done) { report.motion[`${name}-warm`] = done.warm; report.stills.push(...done.stills); continue; }
     console.log(`Tree scenes: weather ${name}`);
+    const first = report.stills.length;
     try {
       await setLight(page, light);
       report.motion[`${name}-warm`] = await qa(page, s => window.__worldVisualQa.warmWeather(s), WEATHER_WARM_SECONDS);
@@ -210,6 +230,7 @@ try {
         await cutAndSettle(page, pose);
         await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, weatherOrder: WEATHER_PASSES.map(([n]) => n) });
       }
+      checkpoint.put(`weather:${name}`, { warm: report.motion[`${name}-warm`], stills: report.stills.slice(first) });
     } catch (error) { report.failures.push({ pose: `weather-${name}`, error: error.message }); }
   }
   report.errors = errors.snapshot();
@@ -219,15 +240,19 @@ try {
   await mkdir(path.join(out, 'motion'), { recursive: true });
   const record = async (id, run) => {
     if (stillsOnly || (motionOnly && !motionOnly.includes(id))) return;
+    const done = finished(`motion:${id}`, unit => [unit.video.path, ...(unit.frames ?? []).map(f => f.path)]);
+    if (done) { report.motion[id] = done; return; }
     console.log(`Tree scenes: motion ${id}`);
     const session = await openApp(browser, { recordVideo: { dir: path.join(out, 'motion'), size: VIEWPORT } });
-    try { report.motion[id] = await run(session.page); }
+    let ok = false;
+    try { report.motion[id] = await run(session.page); ok = true; }
     catch (error) { report.failures.push({ pose: `motion-${id}`, error: error.message }); }
     finally {
       report.motion[id] = { ...report.motion[id], errors: session.errors.snapshot() };
       const video = session.page.video(); await session.context.close();
       const file = path.join(out, 'motion', `${id}.webm`); await rename(await video.path(), file);
       report.motion[id].video = { path: `motion/${id}.webm`, sha256: await fileHash(file) };
+      if (ok && !report.motion[id].errors?.count) checkpoint.put(`motion:${id}`, report.motion[id]);
     }
   };
   const byId = id => manifest.poses.find(p => p.id === id);
