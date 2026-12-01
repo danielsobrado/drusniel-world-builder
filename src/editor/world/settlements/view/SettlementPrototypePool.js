@@ -72,7 +72,8 @@ export class SettlementPrototypePool {
    * asking). `key` must already tell two dressings apart. Idempotent; the
    * nearest requests are built first.
    */
-  request(key, { style, kind, variant, surfaces }, priority) {
+  /** `count`: placements that will draw this variant, so its tiers start that big. */
+  request(key, { style, kind, variant, surfaces }, priority, count = 0) {
     let entry = this.entries.get(key);
     if (!entry) {
       entry = { key, style, kind, variant, surfaces, priority, state: 'queued', near: null, far: null, failed: null };
@@ -83,6 +84,7 @@ export class SettlementPrototypePool {
       entry.priority = priority;
       if (entry.state === 'queued') this.queueSortDirty = true;
     }
+    if (count > (entry.capacity ?? 0)) entry.capacity = count;
     return entry;
   }
 
@@ -185,15 +187,11 @@ export class SettlementPrototypePool {
       gradeSettlementMaterial(material, slot, { plastered });
       snowSettlementMaterial(material, slot);
     }
-    const part = (packed, isFarMasonry = false) => {
-      // Unplastered masonry far shells come from the workshop shell geometry tagged as 'mortar',
-      // but their near tier is stone masonry: keep the stone PBR material so far keeps/walls
-      // do not flatten into smooth mortar.
-      const slot = isFarMasonry && !plastered && packed.slot === 'mortar' && materials.stone ? 'stone' : packed.slot;
-      return { slot, geometry: geometryFrom(packed), material: materials[slot] ?? materials.stone };
-    };
-    const near = data.near.map((packed) => part(packed, false));
-    let far = data.far ? data.far.map((packed) => part(packed, true)) : null;
+    // A masonry far shell keeps its own slots: its UVs are laid out for the mortar
+    // set, and the stone set on them stretched into flat grey swirls (2026-12-01 A/B).
+    const part = (packed) => ({ slot: packed.slot, geometry: geometryFrom(packed), material: materials[packed.slot] ?? materials.stone });
+    const near = data.near.map(part);
+    let far = data.far ? data.far.map(part) : null;
     if (!far && data.archetype === 'house') {
       const kept = near.filter(({ slot }) => HOUSE_FAR_SLOTS.includes(slot));
       if (kept.length > 0 && kept.length < near.length) far = kept;
@@ -226,16 +224,20 @@ export class SettlementPrototypePool {
     // instance's variation; this one is the material's own colour, unchanged.
     for (const { material } of parts) material.colorNode ??= materialColor;
     // Every instance carries its town's snow (SettlementSnow) in `instanceBiomeLook.w`.
+    // Sized for every placement up front: growing mid-approach staged a replacement
+    // tier, and the skyline covered the whole town until it was published.
+    let capacity = MIN_CAPACITY;
+    while (capacity < (entry.capacity ?? 0)) capacity *= 2;
     const [meshes] = createInstancedRenderers({
       root: this.root,
       renderer: this.renderer,
       partsByPrototype: [parts.map((part) => ({ ...part, instanceBiomeLook: true }))],
-      capacity: MIN_CAPACITY,
+      capacity,
       name,
       castShadow,
       timedFade: true,
     });
-    const result = { meshes, capacity: MIN_CAPACITY, castShadow, name, materials: parts.map(({ material }) => material) };
+    const result = { meshes, capacity, castShadow, name, materials: parts.map(({ material }) => material) };
     if (!this.publications.stage(result)) this.stage(meshes);
     return result;
   }

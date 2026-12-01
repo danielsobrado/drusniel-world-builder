@@ -13,22 +13,33 @@ let passes = 0;
  * How far the camera may turn (unit-vector change, ~15°) or move (metres) from
  * where a pass started before that pass no longer says what is in view. A city's
  * pass spans hundreds of frames; when any camera motion voided it, a walk through
- * one never handed its massing over to the houses.
+ * one never handed its massing over to the houses. A move alone is only stale
+ * once the pass re-checking it has ended: a run outpaced a city's pass, and the
+ * massing flashed back over a town still fully drawn (2026-12-01).
  */
 const COVERAGE_TURN = 0.25, COVERAGE_METRES = 80;
 
-function cameraDrifted(then, now) {
+function cameraDrifted(then, now, checking) {
   if (!then) return true;
   const a = then.elements, b = now.elements;
   for (let index = 0; index < 12; index += 1) if (Math.abs(a[index] - b[index]) > COVERAGE_TURN) return true;
-  return Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]) > COVERAGE_METRES;
+  return !checking && Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]) > COVERAGE_METRES;
+}
+
+/** How many of a site's placements draw `key`; counted once per site. */
+export function settlementKeyCount(site, key) {
+  if (!site.keyCounts) {
+    site.keyCounts = new Map();
+    for (const placement of site.placements ?? []) site.keyCounts.set(placement.key, (site.keyCounts.get(placement.key) ?? 0) + 1);
+  }
+  return site.keyCounts.get(key) ?? 0;
 }
 
 /** A paved site is not a replacement for its still-loading building silhouettes. */
 export function settlementSiteDrawn(view, site) {
   const coverage = site?.buildingCoverage;
   if (!site?.surfaces || site.job || !site.pavingReady || !coverage?.complete
-      || (view.cameraMatrix && cameraDrifted(coverage.camera, view.cameraMatrix))) return false;
+      || (view.cameraMatrix && cameraDrifted(coverage.camera, view.cameraMatrix, Boolean(view.selectionJob)))) return false;
   for (const [key, bands] of coverage.required) {
     const entry = view.pool.get(key);
     if (!entry) return false;
@@ -94,7 +105,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           let entry = null;
           if (distance <= range + 20 || placement.shown > 0) {
             source.kind = placement.kind; source.variant = placement.variant;
-            entry = view.pool.request(placement.key, source, distance);
+            entry = view.pool.request(placement.key, source, distance, settlementKeyCount(site, placement.key));
           }
           if (entry?.state === 'ready') {
             // Each band fades on the GPU's clock from when its target last changed

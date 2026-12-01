@@ -107,6 +107,12 @@ test('skyline handover waits for this site buildings, fades and published tiers'
   delete tier.publication;
   f.entries.set('unrelated-town', { state: 'queued' });
   assert.equal(settlementSiteDrawn(f.view, site), true, 'unrelated content does not hold the skyline');
+  site.buildingCoverage.camera = new Matrix4();
+  f.view.cameraMatrix = new Matrix4().makeTranslation(0, 0, 120);
+  f.view.selectionJob = {};
+  assert.equal(settlementSiteDrawn(f.view, site), true, 'a move keeps the handover while a pass re-checks it');
+  f.view.selectionJob = null;
+  assert.equal(settlementSiteDrawn(f.view, site), false, 'a move past the limit with no pass running is stale');
   f.view.cameraMatrix = new Matrix4().makeRotationY(Math.PI / 2);
   assert.equal(settlementSiteDrawn(f.view, site), false, 'a camera turn invalidates old coverage');
   f.entries.get('house-0').state = 'failed';

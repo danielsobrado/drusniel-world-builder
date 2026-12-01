@@ -73,3 +73,16 @@ test('worker failure requeues variants in nearest order after the previous queue
     pool.dispose();
   }
 });
+
+test('a variant tier starts sized for every placement that draws it, so an approach never grows it', () => {
+  const pool = new SettlementPrototypePool({ root: new Group(), worker: { available: false, inFlight: 0, dispose() {} } });
+  try {
+    const entry = pool.request('wall', source, 1, 37);
+    pool.request('wall', source, 1, 5);
+    assert.equal(entry.capacity, 37, 'a smaller count never shrinks the hint');
+    const tier = pool.createTier(entry, 'near', [{ slot: 'stone', geometry: new BoxGeometry(), material: new MeshBasicNodeMaterial() }], true);
+    assert.equal(tier.capacity, 64);
+    entry.near = tier;
+    assert.ok(pool.tier(entry, 'near', 37) === tier, 'no growth for the counted placements');
+  } finally { pool.dispose(); }
+});

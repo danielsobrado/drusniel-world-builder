@@ -22,11 +22,10 @@ test('ApproachPredictor returns focus when stationary and projects bounded looka
   assert.deepEqual(teleported, { x: 5000, z: 0 });
 });
 
-test('SettlementSkyline material provides PBR roughnessNode and normalNode alongside colorNode', () => {
+test('SettlementSkyline paints colour only: noise normals lit as squiggles over the town', () => {
   const scene = new THREE.Scene();
   const skyline = new SettlementSkyline({ scene });
   assert.ok(skyline.material.colorNode, 'skyline material must have colorNode');
-  assert.ok(skyline.material.roughnessNode, 'skyline material must have roughnessNode');
-  assert.ok(skyline.material.normalNode, 'skyline material must have normalNode');
+  assert.equal(skyline.material.normalNode, null, 'no perturbed normals on the massing');
   skyline.dispose();
 });

@@ -11,7 +11,7 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
-import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn } from './SettlementSelection.js';
+import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount } from './SettlementSelection.js';
 
 export const SETTLEMENT_VIEW = Object.freeze({
   /** Settlements whose edge is within this many metres of the camera are drawn. */
@@ -210,7 +210,7 @@ export class SettlementView {
       source.kind = placement.kind;
       source.variant = placement.variant;
       const dist = Math.hypot(placement.x - focus.x, placement.z - focus.z);
-      this.pool.request(placement.key, source, dist);
+      this.pool.request(placement.key, source, dist, settlementKeyCount(site, placement.key));
     }
   }
 
