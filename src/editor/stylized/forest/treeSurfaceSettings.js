@@ -1,3 +1,4 @@
+import { resolveSpeciesOpticalProfile } from './speciesOpticalProfiles.js';
 import { resolveCrownProfileKey } from './crownProfile.js';
 
 const unit = (value, name) => {
@@ -17,8 +18,10 @@ export function resolveTreeFoliageSettings(trees = {}, species = 'broadleaf') {
     occlusionStrength: 0.56, minimumVisibility: 0.38,
     wetStrength: 0.55, wetRoughness: 0.28, needleSpecular: 0,
     ...input, ...(input.species?.[family] ?? {}),
+    ...resolveSpeciesOpticalProfile(input.bySpecies, species),
   };
   delete settings.species;
+  delete settings.bySpecies;
   settings.crownProfile = resolveCrownProfileKey(species, settings.crownProfile);
   for (const key of [
     'transmission', 'thickness', 'normalBlend', 'impostorNormalBlend',

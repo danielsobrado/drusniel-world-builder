@@ -272,3 +272,22 @@ Append --surface-cache tmp/veg-lab/cache to the cold/warm commands in sections 2
 Set captureMode: render-frame in a sweep YAML to request a canvas PNG on the exact render callback serial (the serial at parameter application plus framesPerVariant). The QA adapter invokes canvas.toBlob during that frame task after the main renderer call, records camera/placement/lighting/temporal state during the callback and waits for the GPU queue and PNG encoding. The host checks the requested frame serial, state, image dimensions and nontransparent pixels, then writes the PNG without overwriting. Missing, late, overlapping or timed-out captures reject. No fallback to a different frame is silently accepted.
 
 The default remains compositor (Playwright canvas screenshot). Canvas snapshots on actual WebGPU hardware, color/alpha parity with the compositor, GPU wait behavior and A/A calibration must be tested before making render-frame the default. Exact render callback identity does not guarantee deterministic pixel output or identical TAA sample history across independent launches. Fully opaque but blank images require visual review. The screenshot may exclude compositor effects not part of the renderer canvas. Native acceptance is not implied by unit tests of the scheduling logic.
+
+## 26. Exact prototype-species optical profiles
+
+The existing foliageLighting.species broadleaf/conifer settings are family defaults. The new optional foliageLighting.bySpecies mapping overrides individual optical properties for the prototype's primary species ID after family settings. The mapping is validated, unknown properties are rejected, and the resolved material metadata excludes the mapping itself. Proxies already consume the near material's resolved settings; baked impostors carry the resolved surface metadata. Existing atlas signatures include this configuration, so changing profiles requires a rebake and validation. No production YAML values have been selected or changed.
+
+Example experiment (not a recommended production value):
+
+~~~yaml
+stylizedSurface:
+  trees:
+    foliageLighting:
+      bySpecies:
+        conifer_narrow: {thickness: 0.85, transmission: 0.58}
+        broadleaf_tall: {normalBlend: 0.76}
+~~~
+
+Use an isolated candidate config, keep the existing family/default entries, and rebuild the relevant impostor assets through the normal bake workflow. This operates per prototype, not per placement: a shared prototype uses its first configured species consistently, and per-biome instance tint/snow still uses the existing biome-looks pipeline. It does not introduce extra vertex attributes or change species selection. Run the existing optical sweep and species-focused near/proxy/impostor comparisons before selecting production values.
+
+Targeted arbitrary TSL graph hot replacement is not implemented by this change. Materials carry shared nodes, graph-dependent clone and custom runtime metadata, shadow hooks and baked albedo; simply marking materials needsUpdate or disposing them is insufficient. Keep uniform sweeps warm and use a compatible frozen revision plus the persistent CPU caches for source changes until a safe material replacement transaction is available. Native rendering, regression execution and visual profile acceptance remain required.
