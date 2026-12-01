@@ -352,25 +352,38 @@ export class WaterReflectionController {
   dispose() { this.disposed = true; this.gpuPressure.dispose(); this.invalidate(); this.residency.clear(); this.shadowRegistryLease?.release(); for (const target of this.targets) target.dispose(); this.planarTarget?.dispose(); this.surfaceFallbackCube?.dispose(); this.surfaceFallbackPlanar?.dispose(); this.preparationTarget?.dispose(); }
 
   /**
-   * Build streamed rocks' cube-pass shaders as they load. Each rock has its own
-   * node graph, and the first face near water otherwise builds them all at once.
+   * Build streamed scenery's cube-pass shaders as it loads. Many draws have their
+   * own node graph, and the first face near water otherwise builds them all at once.
    * Call inside withDrawPreparation, which reveals only the draws being prepared.
+   */
+  prepareDraws(draws, sceneryRoots) {
+    if (this.disposed || this.capturing || !draws.some(draw => sceneryRoots.includes(draw.parent))) return;
+    this.renderPreparation([]);
+    PerfCounters.inc('waterReflectionDrawPreparations');
+  }
+
+  /** The same for everything present at startup. Call inside withSceneWarmup. */
+  prepareScene(surface) {
+    if (this.disposed || this.capturing) return;
+    // Captures hide the water, so its material is never drawn into a cube.
+    this.renderPreparation(surface.waterSlots.map(slot => slot.mesh));
+  }
+
+  /**
    * Three keys its render context by attachment format, not target or size, so
    * one texel prepares the real faces without touching a capture in progress.
    */
-  prepareDraws(draws, rockRoot) {
-    if (this.disposed || this.capturing || !rockRoot || !draws.some(draw => draw.parent === rockRoot)) return;
+  renderPreparation(hidden) {
     const { renderer, scene } = this.view;
     if (this.cubeCamera.coordinateSystem !== renderer.coordinateSystem) {
       this.cubeCamera.coordinateSystem = renderer.coordinateSystem;
       this.cubeCamera.updateCoordinateSystem();
     }
     this.preparationTarget ??= new CubeRenderTarget(1, CUBE_TARGET);
-    withReflectionCapture(renderer, scene, [], () => {
+    withReflectionCapture(renderer, scene, hidden, () => {
       renderer.setRenderTarget(this.preparationTarget, 0);
       renderer.render(scene, this.cubeCamera.children[0]);
     });
-    PerfCounters.inc('waterReflectionDrawPreparations');
   }
 
   prewarm(camera, surface) {

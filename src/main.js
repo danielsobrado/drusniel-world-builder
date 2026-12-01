@@ -1640,6 +1640,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     await startup.wait(trace.measure('warmup.parallelPipelines', () => Promise.all(
       collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup))));
     trace.measureSync('warmup.actualPass', renderFullWarmup);
+    // The first reflection otherwise builds the startup scenery's cube-pass shaders in one frame.
+    await startup.wait(trace.measure('warmup.reflections', () => Promise.all(
+      collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
+        () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface)))))));
     postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET);
     trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
   } catch (error) {
@@ -1661,7 +1665,8 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
       if (camera === editorCamera.camera) {
         withPreparationFrame(terrainView.renderer, null, () => terrainView.prewarmPostProcessing(playerController.camera));
       }
-      stylizedSurface.reflections?.prepareDraws(draws, stylizedSurface.rockView?.root);
+      stylizedSurface.reflections?.prepareDraws(draws, [stylizedSurface.treeView, stylizedSurface.rockView,
+        stylizedSurface.bushView, ...stylizedSurface.detailViews].map(view => view?.root));
     },
     initialInstanceBudget: terrainView.stylizedConfig?.enhancements?.initialInstanceUploadSlicing ? terrainView.stylizedConfig.enhancements.initialInstanceUploadBudget : null,
     diagnostics: Boolean(perfQaConfig),

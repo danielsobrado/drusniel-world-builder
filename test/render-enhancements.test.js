@@ -212,7 +212,7 @@ test('opt-in cold rock budget retries the back face before publishing a probe', 
   }
 });
 
-test('streamed rocks prepare in the render context of the real cube faces', () => {
+test('streamed scenery prepares in the render context of the real cube faces', () => {
   let target = null, renderedCamera = null;
   const rendered = [];
   const renderer = { coordinateSystem: WebGPUCoordinateSystem, autoClear: false,
@@ -221,16 +221,20 @@ test('streamed rocks prepare in the render context of the real cube faces', () =
     render: (_scene, camera) => { rendered.push(target); renderedCamera = camera; } };
   const controller = new WaterReflectionController({ renderer, scene: new Scene(), chunkWorldSize: 32 },
     resolveRenderEnhancements().waterReflections);
-  const rockRoot = new Group(), rock = new Group();
+  const rockRoot = new Group(), plantRoot = new Group(), rock = new Group(), plant = new Group();
   rockRoot.add(rock);
+  plantRoot.add(plant);
+  const roots = [rockRoot, plantRoot];
   try {
     controller.face = 3;
-    controller.prepareDraws([new Group()], rockRoot);
-    controller.prepareDraws([rock], null);
-    assert.equal(rendered.length, 0, 'only streamed rocks pay for the extra pass');
+    controller.prepareDraws([new Group()], roots);
+    controller.prepareDraws([rock], []);
+    assert.equal(rendered.length, 0, 'only streamed scenery pays for the extra pass');
 
-    controller.prepareDraws([new Group(), rock], rockRoot);
-    assert.equal(rendered.length, 1);
+    controller.prepareDraws([plant], roots);
+    assert.equal(rendered.length, 1, 'a batch without a rock is prepared too');
+    controller.prepareDraws([new Group(), rock], roots);
+    assert.equal(rendered.length, 2);
     // The fields of Three's RenderContexts key: a mismatch would prepare a context no face uses.
     const contextKey = ({ textures, texture, samples, depthBuffer, stencilBuffer }) => [
       textures.length, texture.format, texture.type, samples, depthBuffer, stencilBuffer];
@@ -244,6 +248,32 @@ test('streamed rocks prepare in the render context of the real cube faces', () =
   } finally {
     controller.dispose();
   }
-  controller.prepareDraws([rock], rockRoot);
+  controller.prepareDraws([rock], roots);
+  assert.equal(rendered.length, 2);
+});
+
+test('the startup scene prepares for the cube faces without its water', () => {
+  let target = null;
+  const rendered = [], water = new Group(), tree = new Group(), scene = new Scene();
+  scene.add(water, tree);
+  const renderer = { coordinateSystem: WebGPUCoordinateSystem, autoClear: false,
+    getRenderTarget: () => target, setRenderTarget: value => { target = value; },
+    getMRT: () => null, setMRT: () => {},
+    render: () => rendered.push({ target, water: water.visible, tree: tree.visible }) };
+  const controller = new WaterReflectionController({ renderer, scene, chunkWorldSize: 32 },
+    resolveRenderEnhancements().waterReflections);
+  try {
+    controller.prepareScene({ waterSlots: [{ mesh: water }] });
+    assert.equal(rendered.length, 1);
+    assert.ok(!controller.targets.includes(rendered[0].target));
+    assert.deepEqual([rendered[0].water, rendered[0].tree], [false, true], 'captures never draw the water');
+    assert.equal(water.visible, true);
+    assert.equal(target, null);
+    assert.equal(controller.face, 0);
+    assert.equal(controller.valid.value, 0, 'preparing publishes no reflection');
+  } finally {
+    controller.dispose();
+  }
+  controller.prepareScene({ waterSlots: [{ mesh: water }] });
   assert.equal(rendered.length, 1);
 });
