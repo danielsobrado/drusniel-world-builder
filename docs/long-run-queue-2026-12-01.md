@@ -137,7 +137,9 @@ it has the same GPU (RTX 4080).
   timed). 22 runs (8 sites × hours, `scripts/run-vegetation-visual-matrix.mjs`), all
   captured; one rerun after a Windows file-lock on `report.json`. Then the winners'
   combinations C1–C4. Verdicts and numbers in the plan's §5.1; evidence in
-  `artifacts/qa/foliage-lighting/`. Proposed: **C2**, waiting for the user.
+  `artifacts/qa/foliage-lighting/`. **C2 approved and made the default** the same day.
+- Still pending, needs the user's go-ahead (timed, so browsers closed): A/B of the
+  C2 commit against its parent, and the LOD-transition check below.
 - The first attempt on `db3c660c` is void (drifting clouds, mist and particles;
   preset pinned the sun): fixed in `db3c660c`/`c7aa777d`.
 

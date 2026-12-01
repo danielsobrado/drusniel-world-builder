@@ -2810,7 +2810,8 @@ stylizedSurface:
       canopyPigment: 0
       crownCoreGrade: 1
       interiorSunFloor: 0.56
-      leafShadowTransmittance: 0
+      # Leaves are not opaque occluders (2026-12-01 sweep C2).
+      leafShadowTransmittance: 0.15
     crownProfiles:
       broadleaf:
         shape: ellipsoid

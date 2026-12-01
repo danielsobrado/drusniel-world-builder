@@ -2,10 +2,12 @@
 
 **Status (2026-12-01):** diagnosis, calibration infrastructure, experiments, diagnostic
 views and regression tests are implemented, and the A01–A11 sweep has run across eight
-sites at three hours (§5.1). **Production values are still the pre-review look (A00)**:
-the proposed combination, C2, waits for the user's approval, then its timed A/B and
-LOD-transition check ([long-run queue](long-run-queue-2026-12-01.md) item 9). Visual
-acceptance is the user's.
+sites at three hours (§5.1). **Production now uses C2** (approved by the user
+2026-12-01): crown sky fill and ground bounce match the understory's
+(`CROWN_FILL` 0.88, `CROWN_BOUNCE` 1.65) and `leafShadowTransmittance` is 0.15. Its
+timed A/B and LOD-transition check are still queued
+([long-run queue](long-run-queue-2026-12-01.md) item 9); final visual acceptance is the
+user's.
 
 ## 1. The complaint
 
@@ -230,13 +232,15 @@ highlights. Combinations of the winners (`config/qa/foliage-lighting-candidates.
 | C3 | `crownFill 1.5`, `τ 0.1`, `crownBounce 1.3` | +10.6% | +6.4% | +5.3% | +1.8% | 10.25 |
 | C4 | `crownFill 1.833`, `crownBounce 1.65` | +12.8% | +6.8% | +4.2% | +2.0% | 10.02 |
 
-**Proposed: C2** — the most contrast compression, shadows lifted twice as much as
+**Selected: C2** (user-approved 2026-12-01) — the most contrast compression, shadows lifted twice as much as
 highlights, no clipping, saturation +2.8% (no yellow cast seen). Visually: at sunset
 the deciduous crown goes from a near-black mass to a readable green volume, forest-edge
 and wetland crowns sit nearer the understory's value, and interiors stay darker than
 the shell. All three keys are live: **no impostor rebake**, and impostors follow at
-once. Adopting it means `CROWN_FILL` 0.48 → 0.88 and `CROWN_BOUNCE` 1.0 → 1.65 in
-`foliageLight.js`, and `leafShadowTransmittance: 0.15` in `editor.config.yaml`.
+once. Adopted as `CROWN_FILL` 0.48 → 0.88 and `CROWN_BOUNCE` 1.0 → 1.65 in
+`foliageLight.js`, and `leafShadowTransmittance: 0.15` in `editor.config.yaml`. The
+lab multipliers' identity is now C2, so a sweep's baseline is C2 and `crownFill 0.545`,
+`crownBounce 0.606`, `leafShadowTransmittance 0` reproduce the old look.
 Evidence: `artifacts/qa/foliage-lighting/` (`experiments/matrix-c7aa777d`,
 `experiments/candidates-c7aa777d`, `final/baseline-vs-c2-*.jpg`, `comparisons/`).
 

@@ -43,11 +43,16 @@ const CROWN_AIR_END = 260;
 const CROWN_AIR = 0.26;
 /** Thicker air pulls the ramp in by the root of its fog scale, up to this factor. */
 const MAX_AIR_REACH = 2.5;
-/** Share of the sky fill a crown's and a trunk's shaded faces take. */
-const CROWN_FILL = 0.48;
+/**
+ * Share of the sky fill a crown's and a trunk's shaded faces take. Crowns take the
+ * understory's (UNDERSTORY_FILL), so trees and bushes stand in one light: at 0.48
+ * shaded crowns got ~75% of a bush's light and read black at sunset (2026-12-01
+ * sweep C2, docs/foliage-lighting-2026-12-01.md §5.1).
+ */
+const CROWN_FILL = 0.88;
 const BARK_FILL = 1.05;
-/** Share of the ground's bounce light a downward/lower face takes. */
-const CROWN_BOUNCE = 1.0;
+/** Share of the ground's bounce light a downward/lower face takes; crowns match the understory's (C2). */
+const CROWN_BOUNCE = 1.65;
 const BARK_BOUNCE = 1.3;
 /**
  * Stone takes several times bark's share: under this scene's thin ambient a backlit
