@@ -438,6 +438,33 @@ const WINTER_SPECS = Object.freeze([
   Object.freeze({ id: 'winter-frosted-scrub', motion: 'woody-shrub', proxyProfile: 'lowMound', scale: 1.08, create: createWinterFrostedScrub }),
 ]);
 
+function measureVertexColorRamp(geometry) {
+  const pos = geometry.getAttribute('position');
+  const col = geometry.getAttribute('color');
+  if (!pos?.count || !col?.count) return null;
+  geometry.computeBoundingBox();
+  const midY = (geometry.boundingBox.min.y + geometry.boundingBox.max.y) * 0.5;
+  const lo = [0, 0, 0, 0];
+  const hi = [0, 0, 0, 0];
+  for (let i = 0; i < col.count; i += 1) {
+    const bucket = pos.getY(i) < midY ? lo : hi;
+    bucket[0] += col.getX(i);
+    bucket[1] += col.getY(i);
+    bucket[2] += col.getZ(i);
+    bucket[3] += 1;
+  }
+  const totalCount = Math.max(1, lo[3] + hi[3]);
+  const mean = [(lo[0] + hi[0]) / totalCount, (lo[1] + hi[1]) / totalCount, (lo[2] + hi[2]) / totalCount];
+  const avg = (bucket) => (bucket[3] > 0 ? [bucket[0] / bucket[3], bucket[1] / bucket[3], bucket[2] / bucket[3]] : mean);
+  return Object.freeze({
+    base: Object.freeze(avg(lo)),
+    tip: Object.freeze(avg(hi)),
+    transmission: 0.06,
+    wrap: 0.18,
+    rim: 0.05,
+  });
+}
+
 /**
  * Builds the 4 dormant winter shrub & dry winter grass prototypes for `StylizedBushView`.
  */
@@ -452,6 +479,7 @@ export function buildWinterVegetationPrototypes(config) {
     };
     const height = Math.max(0.1, bounds.max[1] - bounds.min[1]);
     const material = createWinterVegetationMaterial(config, { height, bounds, motion: spec.motion });
+    material.userData.proxyDirectRamp = measureVertexColorRamp(geometry);
     return {
       id: spec.id,
       geometry,

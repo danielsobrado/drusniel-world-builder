@@ -265,11 +265,16 @@ export function createBushProxyMaterial(sourceMaterial, {
     vec3(top.r, top.g, top.b),
     heightMix,
   );
+  const directRamp = sourceMaterial?.userData?.proxyDirectRamp;
   const bands = sourceMaterial?.userData?.proxyBands;
-  const local = palette && bands
-    ? gradedProxyBands(bands, palette, config)
-    : (config ? meadowPatchOnPlant(ramp, config) : ramp);
-  const shadedColor = biomeLook ? biomeUnderstoryColor(local) : local;
+  const shadedColor = directRamp
+    ? mix(vec3(...directRamp.base), vec3(...directRamp.tip), heightMix)
+    : (() => {
+      const local = palette && bands
+        ? gradedProxyBands(bands, palette, config)
+        : (config ? meadowPatchOnPlant(ramp, config) : ramp);
+      return biomeLook ? biomeUnderstoryColor(local) : local;
+    })();
   const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bushProxy');
   const localHeightM = positionGeometry.y.sub(float(minimumHeight));
   const worldHeightT = positionWorld.y.sub(groundContact.height).div(Math.max(0.35, height)).clamp(0, 1);
@@ -292,9 +297,9 @@ export function createBushProxyMaterial(sourceMaterial, {
     .mul(mix(float(UNDERSTORY_FOOT_FILL), float(1.0), baseRamp)).mul(interior), groundedProxy);
   material.aoNode = interior;
   material.foliageVisibilityNode = interior;
-  material.foliageTransmissionNode = float(0.2).mul(mix(float(0.28), float(1.0), baseRamp));
-  material.foliageWrapDiffuseNode = float(0.32);
-  material.foliageRimGlowNode = float(0.14).mul(baseRamp);
+  material.foliageTransmissionNode = float(directRamp?.transmission ?? 0.2).mul(mix(float(0.28), float(1.0), baseRamp));
+  material.foliageWrapDiffuseNode = float(directRamp?.wrap ?? 0.32);
+  material.foliageRimGlowNode = float(directRamp?.rim ?? 0.14).mul(baseRamp);
   applyLeafShadowTransmittance(material);
   seatPlantNormal(material, baseT, groundContact);
   if (bounds) {
