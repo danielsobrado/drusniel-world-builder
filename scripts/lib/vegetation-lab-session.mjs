@@ -3,6 +3,7 @@ import { captureWorldCanvas } from './world-visual-canvas.mjs';
 import { prepareVisualPose } from './world-visual-prepare-pose.mjs';
 import { fileHash } from './world-visual-report.mjs';
 
+import { assertLabRenderState, assertLabShadows } from './vegetation-lab-render-state.mjs';
 import { assertCaptureParameters, assertCaptureIdentity } from './vegetation-lab-identity.mjs';
 
 const POSITION_TOLERANCE = 0.05;
@@ -21,6 +22,7 @@ export async function labState(page) {
       placements: d.placements, backend: d.backend, sky: d.sky, weather: d.weather,
       wind: d.wind, resources: d.resources, render: qa.renderStats(),
       parameters: qa.vegetationLabParameters(), animationSeconds: qa.vegetationLabTime(),
+      renderState: qa.vegetationLabRenderState(),
     };
   });
 }
@@ -50,8 +52,13 @@ export class VegetationLabSession {
     await prepareVisualPose(this.page, pose, { minimumMs: 0, timeoutMs: FRAME_TIMEOUT });
     await this.page.evaluate(() => window.__worldVisualQa.settleLighting());
     await this.page.evaluate(() => window.__worldVisualQa.setVegetationLabParameters(null));
+    const shadowCount = await this.page.evaluate(() => window.__worldVisualQa.refreshVegetationLabShadows());
+    await this.page.evaluate(options => window.__worldVisualQa.waitVegetationLabFrames(options), {
+      frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs,
+    });
     const state = await labState(this.page);
     assertLabState(null, state);
+    assertLabShadows(state.renderState, shadowCount);
     if (state.animationSeconds !== this.config.animationSeconds) throw new Error('Animation override missing.');
     if (Math.hypot(state.position[0] - pose.x, state.position[2] - pose.z) > POSITION_TOLERANCE) throw new Error('Prepared pose position mismatch.');
     if (target?.stableId && pose.targetDistance !== undefined && !state.placements.tree.includes(target.stableId)) throw new Error('Target placement missing.');
@@ -63,7 +70,7 @@ export class VegetationLabSession {
   async capture(variant, file) {
     if (!this.reference) throw new Error('Prepare a scene first.');
     const start = performance.now();
-    await this.page.evaluate(value => window.__worldVisualQa.setVegetationLabParameters(value), variant.parameters);
+    const applied = await this.page.evaluate(value => window.__worldVisualQa.applyVegetationLabVariant(value), variant.parameters);
     const appliedMs = performance.now() - start;
     const fence = await this.page.evaluate(options => window.__worldVisualQa.waitVegetationLabFrames(options), {
       frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs,
@@ -71,14 +78,16 @@ export class VegetationLabSession {
     const before = await labState(this.page);
     assertLabState(this.reference, before);
     assertCaptureParameters(variant.parameters, before.parameters);
+    assertLabRenderState(this.reference.renderState, before.renderState, applied.resetCount);
     const captureStart = performance.now();
     await captureWorldCanvas(this.page, file);
     const captureMs = performance.now() - captureStart;
     const after = await labState(this.page);
     assertLabState(this.reference, after);
     assertCaptureParameters(variant.parameters, after.parameters);
+    assertLabRenderState(this.reference.renderState, after.renderState, applied.resetCount);
     if (JSON.stringify(before.parameters.override) !== JSON.stringify(after.parameters.override)) throw new Error('Visual parameters changed during capture.');
-    return { id: variant.id, requested: variant.parameters, state: after, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
+    return { id: variant.id, requested: variant.parameters, state: after, renderEvidence: { applied, before: before.renderState, after: after.renderState, fence }, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
   }
 
   async close() {

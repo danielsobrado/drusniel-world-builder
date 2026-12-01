@@ -1,3 +1,4 @@
+import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRenderState } from './VegetationLabRenderState.js';
 import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 import { WorldVisualMotion,WORLD_VISUAL_MOTION_SCHEMA_VERSION } from './WorldVisualMotion.js';
 import { staticLightingComponents,staticLightingChange } from './WorldVisualLighting.js';
@@ -200,6 +201,13 @@ export class WorldVisualQa {
     return foliageVisualState();
   }
   vegetationLabParameters() {return foliageVisualState();}
+  refreshVegetationLabShadows() {return refreshVegetationLabShadows(this.editor);}
+  vegetationLabRenderState() {return vegetationLabRenderState(this.editor);}
+  applyVegetationLabVariant(values) {
+    if(this.disposed)throw new Error('Visual QA is disposed.');
+    this.setVegetationLabParameters(values);
+    return {resetCount:resetVegetationLabHistory(this.editor), frameSerial:this.visualFrameSerial??0};
+  }
   async waitVegetationLabFrames({frames=8,timeoutMs=30000}={}) {
     if(!Number.isInteger(frames)||frames<1||frames>120||!Number.isFinite(timeoutMs)||timeoutMs<=0)throw new Error('Invalid visual frame budget.');
     const start=performance.now(),initial=this.visualFrameSerial??0;
