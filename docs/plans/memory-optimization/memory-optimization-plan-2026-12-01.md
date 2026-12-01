@@ -143,6 +143,8 @@ Lowering the peak would mean reclaiming during entry, which is a separate change
 needs approval. Changing the thresholds needs the rest of the
 [location acceptance](../../qa/location-gpu-restoration-acceptance.md): other sites,
 the separate variants, native 1080p, longer first-return captures and visual checks.
+A test of four sites, four variants and 1080p was prepared but never started, because
+the PC came into use.
 The harness's adapter check is fixed; before that, no run could pass.
 
 ### P5. Long runs
@@ -150,20 +152,32 @@ The harness's adapter check is fixed; before that, no run could pass.
 Measured (see the
 [evidence](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#long-runs)):
 device loss and recovery, 20 location visits, 60 minutes (stationary after about four
-minutes), a 24-minute loop, and frame times at 1080p.
+minutes), 24- and 50-minute loops, frame times and memory at 1080p, forced pool growth
+on WebGL, and a 50-year scenario.
 
 Still open:
 
-1. **ArrayBuffers grow by about 0.17 MiB per location visit.** No tracked JS allocation
-   site explains it. Look next at memory the browser allocates itself. Do not guess at
-   a fix: at about 17 MiB over 100 visits, it can wait for a cause.
-2. **ArrayBuffers rose along the moving loop.** A longer run over the same loop must
-   show whether they level off.
-3. **Not covered:** large or long-running scenarios, play alongside local AI, WebGL
-   other than in recovery, 1080p memory and a long run over new terrain. The AI
-   runtime is a separate process, so measure its VRAM with native tools and delay
-   optional narration before removing anything from the scene. Page
-   `NarrationStore.messages` only if a long conversation shows a real cost.
+1. **ArrayBuffers grow by about 2.4 MiB per minute while moving**, even over places
+   already visited. The renderer total is flat and the bake cache is full, and the
+   cause is unknown. Trace it with the heap-snapshot probe before changing anything,
+   and compare with a build from before P1. This is the most important open item.
+2. **Not covered:** a long run over new terrain (one run stopped after two samples),
+   steady-state WebGL memory, several large scenarios at once and the extended
+   location test (P4).
+3. **Blocked:** play alongside local AI. It was not running, and starting it needs the
+   owner's approval. The AI runtime is a separate process, so measure its VRAM with
+   native tools, and delay optional narration before removing anything from the
+   scene. Page `NarrationStore.messages` only if a long conversation shows a real cost.
+
+Closed by the
+[follow-up](../../qa/memory-optimization/2026-11-30/summary-2026-12-01.md#follow-up):
+
+- The 0.17 MiB of ArrayBuffer growth per location visit is the terrain bake cache
+  filling up to its limit of about 16.5 MiB, not a leak. No code was changed.
+- 1080p needs 144 MiB more than 720p.
+- Forced pool growth works on WebGL, and texture totals there are realistic.
+- A 50-year scenario adds 13.4 MiB to the process, and its save reloads with the
+  same checksum.
 
 ## Status
 
@@ -172,13 +186,12 @@ Still open:
 | Baseline | PARTIAL: backend at 1/10/50 scenarios; game at the start position and six visits to one location |
 | Exact saves | PASS |
 | Resident scenarios | PASS |
-| Texture accounting | PASS (WebGPU; not run on WebGL) |
+| Texture accounting | PASS on WebGPU. On WebGL, totals are realistic, but individual textures were not checked |
 | P1 tree fallback | PASS for the growable pool (one route for frame times; growth without atlases not run live). The earlier lazy pool FAILED |
 | P2 bush and detail pools | PASS (one route for frame times; no growth from 1,024 seen live; leftover meshes checked only by name in slicing and staged modes) |
 | P3 voxel chunks | PASS (one route for frame times; chunks not shown while moving). The first version FAILED |
 | P4 location budgets | Normal thresholds NOT TESTED: never reached. Lowered thresholds: eviction and restore PASS, but no lower peak; first-return timing INCONCLUSIVE. Defaults unchanged |
-| P5 long runs | PARTIAL. Device recovery and a 56-minute stationary test PASS. Renderer memory is stable over 20 visits and a 12.8 km loop. Small ArrayBuffer growth per visit (source unknown), and the loop's ArrayBuffers are INCONCLUSIVE. 1080p frame times only |
+| P5 long runs | PARTIAL. PASS: device recovery, a 56-minute stationary test, the per-visit growth (a cache with a limit), forced growth on WebGL and a 50-year scenario. Renderer memory is stable over 20 visits and 26 km. **FAIL: ArrayBuffers grow by about 2.4 MiB per minute while moving, cause unknown.** 1080p measured. NOT TESTED: new terrain, steady-state WebGL memory and several large scenarios at once. BLOCKED: local AI |
 
-Every item has now been worked through. The items marked NOT TESTED, PARTIAL or
-INCONCLUSIVE are still open, so this is not a production-readiness sign-off for the
-whole plan.
+The items marked FAIL, PARTIAL, NOT TESTED, INCONCLUSIVE or BLOCKED are still open, so
+**the plan is not finished** and this is not a production-readiness sign-off.

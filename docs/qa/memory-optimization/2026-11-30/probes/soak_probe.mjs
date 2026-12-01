@@ -1,5 +1,5 @@
 // A long moving session, with renderer memory, heap and ArrayBuffers sampled after forced garbage collection.
-// node soak_probe.mjs <repo> <port> <out.json> <minutes> [extraQuery] [loopRadiusMetres]
+// node soak_probe.mjs <repo> <port> <out.json> <minutes> [extraQuery] [loopRadiusMetres] [loop|line]
 // With a loop radius, the project's QaRouteWalker steers around a circle and hops past obstacles.
 import { existsSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-const [repo, port, out, minutes, extra = '', radius = '0'] = process.argv.slice(2);
+const [repo, port, out, minutes, extra = '', radius = '0', shape = 'loop'] = process.argv.slice(2);
 const mod = await import(pathToFileURL(createRequire(`${repo}/package.json`).resolve('playwright')).href);
 const { chromium } = mod.default ?? mod;
 const result = { source: (await (await fetch(`http://localhost:${port}/__worldVisualSource`)).json()).sourceSha,
@@ -17,6 +17,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 function stopReason(startedAt) {
   if (existsSync(path.join(here, 'STOP'))) return 'STOP file';
   const idle = +execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(here, 'idle.ps1')], { encoding: 'utf8' });
+  const open = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(here, 'browsers.ps1')], { encoding: 'utf8' }).trim();
+  if (open) return `browser open: ${open}`;
   return idle < (Date.now() - startedAt) / 1000 - 5 ? `PC used ${idle} s ago` : null;
 }
 const save = () => writeFileSync(out, JSON.stringify(result, null, 1));
@@ -27,6 +29,7 @@ try {
   page.on('console', m => { if (m.type() === 'error') result.errors.push(m.text().slice(0, 300)); });
   page.on('crash', () => result.errors.push('page crashed'));
   result.loopRadius = +radius;
+  result.shape = shape;
   result.routePatched = 0;
   if (+radius) await page.route('**/qa/PerfQaHarness.js*', async route => {
     const response = await route.fetch();
@@ -36,9 +39,10 @@ try {
     });
     await route.fulfill({ response, body });
   });
-  await page.addInitScript(r => {
-    window.__soakRoute = Array.from({ length: 60 }, (_, i) => ({ x: r * Math.sin(i / 60 * 2 * Math.PI), z: r * (1 - Math.cos(i / 60 * 2 * Math.PI)) }));
-  }, +radius);
+  // A line is 400 points, 60 m apart, so it never turns back in an hour.
+  await page.addInitScript(([r, kind]) => {
+    window.__soakRoute = kind === 'line' ? Array.from({ length: 400 }, (_, i) => ({ x: i * 60 * Math.SQRT1_2, z: -i * 60 * Math.SQRT1_2 })) : Array.from({ length: 60 }, (_, i) => ({ x: r * Math.sin(i / 60 * 2 * Math.PI), z: r * (1 - Math.cos(i / 60 * 2 * Math.PI)) }));
+  }, [+radius, shape]);
   const cdp = await page.context().newCDPSession(page);
   await page.addInitScript(() => {
     const s = window.__soak = { frames: 0, over100: 0, over1000: 0, max: 0, last: performance.now(), distance: 0, chunks: 0, at: null, chunk: null };
@@ -74,7 +78,8 @@ try {
       ...await page.evaluate(() => {
         const e = window.__editor, m = e.terrainView.renderer.info.memory, s = window.__soak;
         const row = { status: window.__perfQa.status, totalMiB: +(m.total / 2 ** 20).toFixed(1), textures: m.textures, programs: m.programs, geometries: m.geometries,
-          frames: s.frames, over100: s.over100, over1000: s.over1000, maxMs: Math.round(s.max), distance: Math.round(s.distance), chunks: s.chunks, hops: window.__soakWalker?.hops ?? null, waypoint: window.__soakWalker?.index ?? null, deviceLost: e.terrainView.renderer._isDeviceLost === true };
+          frames: s.frames, over100: s.over100, over1000: s.over1000, maxMs: Math.round(s.max), distance: Math.round(s.distance), chunks: s.chunks, at: s.at && { x: Math.round(s.at.x), z: Math.round(s.at.z) },
+          bake: (b => b && { entries: b.entries, MiB: +(b.residentBytes / 2 ** 20).toFixed(2), evictions: b.evictions })(e.stylizedSurface.materialBakeRuntime?.getStats()), hops: window.__soakWalker?.hops ?? null, waypoint: window.__soakWalker?.index ?? null, deviceLost: e.terrainView.renderer._isDeviceLost === true };
         Object.assign(s, { frames: 0, over100: 0, over1000: 0, max: 0 });
         return row;
       }) };

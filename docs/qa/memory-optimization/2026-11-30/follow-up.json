@@ -1,0 +1,2435 @@
+{
+ "source": "1bd0704e",
+ "perVisitGrowth": {
+  "failedMethod": {
+   "why": "Runtime.queryObjects returns no ArrayBuffers or typed arrays, even on a blank page with known ones, so its zero is not a result.",
+   "run": {
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "mode": "visit",
+    "cycles": 8,
+    "errors": [],
+    "samples": [
+     {
+      "cycle": 0,
+      "backingMiB": 871.529,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 1,
+      "backingMiB": 894.487,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 2,
+      "backingMiB": 894.659,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 3,
+      "backingMiB": 894.83,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 4,
+      "backingMiB": 895.002,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 5,
+      "backingMiB": 895.174,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 6,
+      "backingMiB": 895.346,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 7,
+      "backingMiB": 895.518,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     },
+     {
+      "cycle": 8,
+      "backingMiB": 895.69,
+      "liveBuffers": 0,
+      "liveMiB": 0
+     }
+    ],
+    "accumulating": []
+   }
+  },
+  "heapSnapshotSelfTest": {
+   "mode": "selftest",
+   "cycles": 8,
+   "judgedCycles": [
+    4,
+    6
+   ],
+   "errors": [],
+   "samples": [
+    {
+     "cycle": 0,
+     "backingMiB": 0,
+     "heapMiB": 0.5,
+     "lastId": 41745
+    },
+    {
+     "cycle": 1,
+     "backingMiB": 0.176,
+     "heapMiB": 0.5,
+     "lastId": 42377
+    },
+    {
+     "cycle": 2,
+     "backingMiB": 0.348,
+     "heapMiB": 0.5,
+     "lastId": 42387
+    },
+    {
+     "cycle": 3,
+     "backingMiB": 0.52,
+     "heapMiB": 0.5,
+     "lastId": 42397
+    },
+    {
+     "cycle": 4,
+     "backingMiB": 0.691,
+     "heapMiB": 0.5,
+     "lastId": 42407
+    },
+    {
+     "cycle": 5,
+     "backingMiB": 0.863,
+     "heapMiB": 0.5,
+     "lastId": 42417
+    },
+    {
+     "cycle": 6,
+     "backingMiB": 1.035,
+     "heapMiB": 0.5,
+     "lastId": 42427
+    },
+    {
+     "cycle": 7,
+     "backingMiB": 1.207,
+     "heapMiB": 0.5,
+     "lastId": 42453
+    },
+    {
+     "cycle": 8,
+     "backingMiB": 1.379,
+     "heapMiB": 0.5,
+     "lastId": 42469
+    }
+   ],
+   "watermarks": {
+    "0": 41745,
+    "1": 42377,
+    "2": 42387,
+    "3": 42397,
+    "4": 42407,
+    "5": 42417,
+    "6": 42427,
+    "7": 42453,
+    "8": 42469
+   },
+   "survivors": {
+    "nodes": 27871,
+    "edges": 119208,
+    "snapshotMiB": 2.4,
+    "allBuffers": {
+     "count": 9,
+     "MiB": 1.4
+    },
+    "matched": {
+     "count": 3,
+     "MiB": 0.5156
+    },
+    "bySize": {
+     "180224": 3
+    },
+    "groups": [
+     {
+      "key": "ArrayBuffer.backing_store  <  Float32Array.buffer  <  Object.payload  <  Array.[#]  <  Object.list  <  Window [JSGlobalObject] / ://.leakRoot  <  system / NativeContext / ://.global_object  <  (Global handles).1 / V8PerContextData::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 3,
+      "bytes": 540672,
+      "sizes": {
+       "180224": 3
+      }
+     }
+    ]
+   },
+   "coverage": 1.015
+  },
+  "heapSnapshot": {
+   "mode": "visit",
+   "cycles": 8,
+   "judgedCycles": [
+    4,
+    6
+   ],
+   "errors": [],
+   "samples": [
+    {
+     "cycle": 0,
+     "backingMiB": 871.356,
+     "heapMiB": 289.6,
+     "lastId": 10910991
+    },
+    {
+     "cycle": 1,
+     "backingMiB": 894.243,
+     "heapMiB": 296.7,
+     "lastId": 11513403
+    },
+    {
+     "cycle": 2,
+     "backingMiB": 894.415,
+     "heapMiB": 294.7,
+     "lastId": 12093269
+    },
+    {
+     "cycle": 3,
+     "backingMiB": 894.586,
+     "heapMiB": 295,
+     "lastId": 12648721
+    },
+    {
+     "cycle": 4,
+     "backingMiB": 894.758,
+     "heapMiB": 295.5,
+     "lastId": 13230965
+    },
+    {
+     "cycle": 5,
+     "backingMiB": 895.887,
+     "heapMiB": 295.7,
+     "lastId": 13793947
+    },
+    {
+     "cycle": 6,
+     "backingMiB": 896.059,
+     "heapMiB": 296,
+     "lastId": 14363011
+    },
+    {
+     "cycle": 7,
+     "backingMiB": 896.231,
+     "heapMiB": 298.6,
+     "lastId": 14926895
+    },
+    {
+     "cycle": 8,
+     "backingMiB": 896.403,
+     "heapMiB": 299.1,
+     "lastId": 15413067
+    }
+   ],
+   "watermarks": {
+    "0": 10903357,
+    "1": 11513403,
+    "2": 12085929,
+    "3": 12641977,
+    "4": 13224205,
+    "5": 13787531,
+    "6": 14356273,
+    "7": 14926895,
+    "8": 15413067
+   },
+   "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+   "survivors": {
+    "nodes": 9611154,
+    "edges": 40432510,
+    "snapshotMiB": 870.1,
+    "allBuffers": {
+     "count": 28268,
+     "MiB": 772.8
+    },
+    "matched": {
+     "count": 48,
+     "MiB": 1.4727
+    },
+    "bySize": {
+     "8192": 18,
+     "16384": 24,
+     "100352": 2,
+     "200704": 4
+    },
+    "groups": [
+     {
+      "key": "ArrayBuffer.backing_store  <  Float32Array.buffer  <  Object.data  <  Array.[#]  <  .6  <  Map.table  <  MeadowTileLayer.pools  <  MeadowGrassField.blades  <  StylizedSurfaceView.meadowGrass  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 2,
+      "bytes": 401408,
+      "sizes": {
+       "200704": 2
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Float32Array.buffer  <  Object.position  <  Array.[#]  <  .6  <  Map.table  <  MeadowTileLayer.pools  <  MeadowGrassField.blades  <  StylizedSurfaceView.meadowGrass  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 2,
+      "bytes": 401408,
+      "sizes": {
+       "200704": 2
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Float32Array.buffer  <  Object.rotation  <  Array.[#]  <  .6  <  Map.table  <  MeadowTileLayer.pools  <  MeadowGrassField.blades  <  StylizedSurfaceView.meadowGrass  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 2,
+      "bytes": 200704,
+      "sizes": {
+       "100352": 2
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .311  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .311  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint16Array.buffer  <  Object.terrainShape  <  Object.channels  <  Object.value  <  .311  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.macroTint  <  Object.channels  <  Object.value  <  .311  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.macroTint  <  Object.channels  <  Object.value  <  .338  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint16Array.buffer  <  Object.terrainShape  <  Object.channels  <  Object.value  <  .338  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .338  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .338  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint16Array.buffer  <  Object.terrainShape  <  Object.channels  <  Object.value  <  .329  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .329  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .329  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.macroTint  <  Object.channels  <  Object.value  <  .329  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .293  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .293  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .302  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint16Array.buffer  <  Object.terrainShape  <  Object.channels  <  Object.value  <  .302  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.macroTint  <  Object.channels  <  Object.value  <  .302  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .302  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint16Array.buffer  <  Object.terrainShape  <  Object.channels  <  Object.value  <  .320  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.farColor  <  Object.channels  <  Object.value  <  .320  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.macroTint  <  Object.channels  <  Object.value  <  .320  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     },
+     {
+      "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.materialWeights  <  Object.channels  <  Object.value  <  .320  <  Map.table  <  TerrainMaterialBakeCache.entries  <  TerrainMaterialBakeRuntime.cache  <  StylizedSurfaceView.materialBakeRuntime  <  Object.stylizedSurface  <  Window [JSGlobalObject] / http://localhost:5197.__editor  <  system / NativeContext / http://localhost:5197.global_object  <  (Global handles).1 / blink::ScriptStateProtectingContext::context_  <  (GC roots).[#]  <  .[#]",
+      "count": 1,
+      "bytes": 16384,
+      "sizes": {
+       "16384": 1
+      }
+     }
+    ]
+   },
+   "coverage": 0.862
+  },
+  "bakeCacheNormalLimit": {
+   "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+   "visits": 8,
+   "requestedLimit": null,
+   "patched": 0,
+   "errors": [],
+   "samples": [
+    {
+     "visit": 0,
+     "backingMiB": 871.393,
+     "entries": 52,
+     "accountedMiB": 4.469,
+     "cacheBuffersMiB": 4.469,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 52,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x8",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 1,
+     "backingMiB": 894.279,
+     "entries": 54,
+     "accountedMiB": 4.641,
+     "cacheBuffersMiB": 4.641,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 54,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x10",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 2,
+     "backingMiB": 894.451,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 56,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x12",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 3,
+     "backingMiB": 894.623,
+     "entries": 58,
+     "accountedMiB": 4.984,
+     "cacheBuffersMiB": 4.984,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 58,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x14",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 4,
+     "backingMiB": 894.795,
+     "entries": 60,
+     "accountedMiB": 5.156,
+     "cacheBuffersMiB": 5.156,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 60,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x16",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 5,
+     "backingMiB": 896.403,
+     "entries": 62,
+     "accountedMiB": 5.328,
+     "cacheBuffersMiB": 5.328,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 62,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x18",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 6,
+     "backingMiB": 896.574,
+     "entries": 64,
+     "accountedMiB": 5.5,
+     "cacheBuffersMiB": 5.5,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 64,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x20",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 7,
+     "backingMiB": 896.746,
+     "entries": 66,
+     "accountedMiB": 5.672,
+     "cacheBuffersMiB": 5.672,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 66,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x22",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 8,
+     "backingMiB": 896.918,
+     "entries": 68,
+     "accountedMiB": 5.844,
+     "cacheBuffersMiB": 5.844,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 68,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x24",
+      "terrain-material-slot:v1:balanced:0:-1 x7",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x5",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x3",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    }
+   ],
+   "liveLimit": {
+    "maxEntries": 192,
+    "maxBytes": 100663296
+   }
+  },
+  "bakeCacheLimit56": {
+   "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+   "visits": 10,
+   "requestedLimit": 56,
+   "patched": 1,
+   "errors": [],
+   "samples": [
+    {
+     "visit": 0,
+     "backingMiB": 871.808,
+     "entries": 50,
+     "accountedMiB": 4.297,
+     "cacheBuffersMiB": 4.297,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 50,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x7",
+      "terrain-material-slot:v1:balanced:0:-1 x6",
+      "terrain-material-slot:v1:balanced:-1:0 x4",
+      "terrain-material-slot:v1:balanced:1:0 x3",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 1,
+     "backingMiB": 894.695,
+     "entries": 52,
+     "accountedMiB": 4.469,
+     "cacheBuffersMiB": 4.469,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 52,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x9",
+      "terrain-material-slot:v1:balanced:0:-1 x6",
+      "terrain-material-slot:v1:balanced:-1:0 x4",
+      "terrain-material-slot:v1:balanced:1:0 x3",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 2,
+     "backingMiB": 894.866,
+     "entries": 54,
+     "accountedMiB": 4.641,
+     "cacheBuffersMiB": 4.641,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 54,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x11",
+      "terrain-material-slot:v1:balanced:0:-1 x6",
+      "terrain-material-slot:v1:balanced:-1:0 x4",
+      "terrain-material-slot:v1:balanced:1:0 x3",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 3,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 0,
+     "builds": 56,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:0 x13",
+      "terrain-material-slot:v1:balanced:0:-1 x6",
+      "terrain-material-slot:v1:balanced:-1:0 x4",
+      "terrain-material-slot:v1:balanced:1:0 x3",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 4,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 2,
+     "builds": 58,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:-1:0 x4",
+      "terrain-material-slot:v1:balanced:1:0 x3",
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:0 x14",
+      "terrain-material-slot:v1:balanced:0:-1 x5",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 5,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 4,
+     "builds": 60,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:-1:-1 x3",
+      "terrain-material-slot:v1:balanced:0:0 x16",
+      "terrain-material-slot:v1:balanced:0:-1 x5",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 6,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 6,
+     "builds": 62,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:-1 x5",
+      "terrain-material-slot:v1:balanced:0:0 x17",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:-1:-1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 7,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 8,
+     "builds": 64,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:-1 x4",
+      "terrain-material-slot:v1:balanced:0:0 x18",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:-1:-1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 8,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 10,
+     "builds": 66,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:-1 x3",
+      "terrain-material-slot:v1:balanced:0:0 x19",
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:-1:-1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 9,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 12,
+     "builds": 68,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:-1:0 x3",
+      "terrain-material-slot:v1:balanced:0:0 x20",
+      "terrain-material-slot:v1:balanced:0:-1 x2",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:-1:-1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    },
+    {
+     "visit": 10,
+     "backingMiB": 895.038,
+     "entries": 56,
+     "accountedMiB": 4.813,
+     "cacheBuffersMiB": 4.813,
+     "leases": 25,
+     "evictions": 14,
+     "builds": 70,
+     "duplicatedChunks": [
+      "terrain-material-slot:v1:balanced:0:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:0 x2",
+      "terrain-material-slot:v1:balanced:1:0 x2",
+      "terrain-material-slot:v1:balanced:0:1 x2",
+      "terrain-material-slot:v1:balanced:-1:-1 x2",
+      "terrain-material-slot:v1:balanced:1:-1 x2",
+      "terrain-material-slot:v1:balanced:-1:1 x2",
+      "terrain-material-slot:v1:balanced:1:1 x2"
+     ],
+     "changedKeys": 0,
+     "changedSample": []
+    }
+   ],
+   "liveLimit": {
+    "maxEntries": 56,
+    "maxBytes": 100663296
+   }
+  }
+ },
+ "views": {
+  "note": "Both WebGL rows timed out waiting for scenery preparation to finish.",
+  "rows": [
+   {
+    "round": 0,
+    "name": "webgpu-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable"
+    ],
+    "bad": [],
+    "readyS": 83.9,
+    "backingMiB": 871.3,
+    "backend": "webgpu",
+    "webgpu": true,
+    "totalMiB": 860.5,
+    "texturesMiB": 450.1,
+    "textures": 1061,
+    "drawingBuffer": [
+     700,
+     634
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": true
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "tropicalPlant": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     }
+    },
+    "voxelButton": "Show streamed chunks",
+    "voxelStatus": "Hidden. The GPU chunks are created when first shown."
+   },
+   {
+    "round": 0,
+    "name": "webgpu-1080",
+    "width": 1920,
+    "height": 1080,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable"
+    ],
+    "bad": [],
+    "readyS": 146.6,
+    "backingMiB": 870.4,
+    "backend": "webgpu",
+    "webgpu": true,
+    "totalMiB": 1004.5,
+    "texturesMiB": 593.4,
+    "textures": 1061,
+    "drawingBuffer": [
+     1340,
+     994
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": true
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "tropicalPlant": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     }
+    },
+    "voxelButton": "Show streamed chunks",
+    "voxelStatus": "Hidden. The GPU chunks are created when first shown."
+   },
+   {
+    "round": 0,
+    "name": "webgl-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "[ocean-fft] off: off on the low water tier."
+    ],
+    "bad": [],
+    "failed": "TimeoutError: page.waitForFunction: Timeout 400000ms exceeded."
+   },
+   {
+    "round": 1,
+    "name": "webgl-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "[ocean-fft] off: off on the low water tier."
+    ],
+    "bad": [],
+    "failed": "TimeoutError: page.waitForFunction: Timeout 400000ms exceeded."
+   },
+   {
+    "round": 1,
+    "name": "webgpu-1080",
+    "width": 1920,
+    "height": 1080,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable"
+    ],
+    "bad": [],
+    "readyS": 146.1,
+    "backingMiB": 870.2,
+    "backend": "webgpu",
+    "webgpu": true,
+    "totalMiB": 1004.5,
+    "texturesMiB": 593.4,
+    "textures": 1061,
+    "drawingBuffer": [
+     1340,
+     994
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": true
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "tropicalPlant": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     }
+    },
+    "voxelButton": "Show streamed chunks",
+    "voxelStatus": "Hidden. The GPU chunks are created when first shown."
+   },
+   {
+    "round": 1,
+    "name": "webgpu-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "The powerPreference option is currently ignored when calling requestAdapter() on Windows. See https://crbug.com/369219127",
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "THREE.TSL: Declaration name 'sandMicroGrain' of 'vec4' is a reserved keyword or already in use. Renamed to 'sandMicroGrain_1'. Stack trace not available. Enable"
+    ],
+    "bad": [],
+    "readyS": 142.3,
+    "backingMiB": 869.5,
+    "backend": "webgpu",
+    "webgpu": true,
+    "totalMiB": 860.5,
+    "texturesMiB": 450.1,
+    "textures": 1061,
+    "drawingBuffer": [
+     700,
+     634
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": true
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     },
+     "tropicalPlant": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": true
+     }
+    },
+    "voxelButton": "Show streamed chunks",
+    "voxelStatus": "Hidden. The GPU chunks are created when first shown."
+   }
+  ]
+ },
+ "webglWithoutWaiting": {
+  "note": "Scenery was still being prepared, so these are not steady-state totals.",
+  "rows": [
+   {
+    "round": 0,
+    "name": "webgl-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "[ocean-fft] off: off on the low water tier."
+    ],
+    "bad": [],
+    "readyS": 179.8,
+    "backingMiB": 805.6,
+    "streaming": 0,
+    "bakeEnabled": null,
+    "backend": "webgl",
+    "webgpu": false,
+    "totalMiB": 753.6,
+    "texturesMiB": 388.6,
+    "textures": 614,
+    "drawingBuffer": [
+     700,
+     634
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": false
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "tropicalPlant": {
+      "capacities": [],
+      "storageMatrices": false
+     }
+    },
+    "voxelButton": "Marching cubes unavailable",
+    "voxelStatus": "GPU marching cubes requires the WebGPU backend.",
+    "preparation": {
+     "ready": false,
+     "queueDepth": 109,
+     "variants": 51,
+     "geology": 467,
+     "staged": 4,
+     "errors": []
+    }
+   },
+   {
+    "round": 1,
+    "name": "webgl-720",
+    "width": 1280,
+    "height": 720,
+    "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+    "errors": [],
+    "warnings": [
+     "THREE.MeshPhysicalMaterial: The \"iridescenceThicknessRange\" property has been replaced by \"iridescenceThicknessMinimum\" and \"iridescenceThicknessMaximum\".",
+     "[ocean-fft] off: off on the low water tier."
+    ],
+    "bad": [],
+    "readyS": 290.7,
+    "backingMiB": 773.1,
+    "streaming": 0,
+    "bakeEnabled": null,
+    "backend": "webgl",
+    "webgpu": false,
+    "totalMiB": 746.8,
+    "texturesMiB": 385.3,
+    "textures": 604,
+    "drawingBuffer": [
+     700,
+     634
+    ],
+    "pixelRatio": 1,
+    "pools": {
+     "bush": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "groundDetail": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "aquaticPlant": {
+      "capacities": [
+       360
+      ],
+      "storageMatrices": false
+     },
+     "shoreLife": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "forestDebris": {
+      "capacities": [
+       1024
+      ],
+      "storageMatrices": false
+     },
+     "tropicalPlant": {
+      "capacities": [],
+      "storageMatrices": false
+     }
+    },
+    "voxelButton": "Marching cubes unavailable",
+    "voxelStatus": "GPU marching cubes requires the WebGPU backend.",
+    "preparation": {
+     "ready": false,
+     "queueDepth": 126,
+     "variants": 55,
+     "geology": 563,
+     "staged": 5,
+     "errors": []
+    }
+   }
+  ]
+ },
+ "webglForcedGrowth": {
+  "start": 4,
+  "extra": "forceWebGL=1",
+  "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+  "patchedStart": 1,
+  "patchedCommit": 1,
+  "errors": [],
+  "bad": [],
+  "frame": 2271,
+  "overflow": 0,
+  "detached": 0,
+  "hidden": 107,
+  "missing": 0,
+  "missingExamples": [],
+  "unexpectedMeshes": 0,
+  "distance": 318.0594599999994,
+  "boosted": 0,
+  "peak": {
+   "groundDetail-near": 124,
+   "aquaticPlant-near": 2,
+   "shoreLife-near": 16,
+   "forestDebris-near": 279,
+   "bush-near": 397,
+   "bush-proxy": 426,
+   "tropicalPlant-near": 114
+  },
+  "settled": true,
+  "dt": {
+   "minMs": 16.5,
+   "p50Ms": 16.7,
+   "p95Ms": 16.8,
+   "p99Ms": 33.4,
+   "p999Ms": 162.124,
+   "maxMs": 200.1,
+   "meanMs": 17.514
+  },
+  "modes": {
+   "staged": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ],
+   "slicing": false,
+   "culling": [
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "growths": {
+   "bushPoolGrowths": 41,
+   "tropicalPlantPoolGrowths": 6,
+   "forestDebrisPoolGrowths": 5,
+   "groundDetailPoolGrowths": 51,
+   "shoreLifePoolGrowths": 4
+  },
+  "drops": null,
+  "webgpu": false,
+  "grownMeshes": 117,
+  "late": 0,
+  "neverDrawn": 0,
+  "instancedChildren": {
+   "bush": {
+    "found": 42,
+    "owned": 42,
+    "copies": 0,
+    "extra": []
+   },
+   "groundDetail": {
+    "found": 127,
+    "owned": 127,
+    "copies": 0,
+    "extra": []
+   },
+   "aquaticPlant": {
+    "found": 15,
+    "owned": 15,
+    "copies": 0,
+    "extra": []
+   },
+   "shoreLife": {
+    "found": 4,
+    "owned": 4,
+    "copies": 0,
+    "extra": []
+   },
+   "forestDebris": {
+    "found": 39,
+    "owned": 39,
+    "copies": 0,
+    "extra": []
+   },
+   "tropicalPlant": {
+    "found": 15,
+    "owned": 15,
+    "copies": 0,
+    "extra": []
+   }
+  }
+ },
+ "loop50Minutes": {
+  "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+  "minutes": 50,
+  "extra": "speed=run",
+  "startedAt": "2026-11-30T23:08:24.184Z",
+  "errors": [],
+  "samples": [
+   {
+    "minute": 0.3,
+    "heapMiB": 258.6,
+    "backingMiB": 875.6,
+    "status": "running",
+    "totalMiB": 848.9,
+    "textures": 985,
+    "programs": 1063,
+    "geometries": 763,
+    "frames": 1443,
+    "over100": 26,
+    "over1000": 3,
+    "maxMs": 7951,
+    "distance": 251,
+    "chunks": 2,
+    "at": {
+     "x": 244,
+     "z": 52
+    },
+    "bake": {
+     "entries": 0,
+     "MiB": 0,
+     "evictions": 0
+    },
+    "hops": 5,
+    "waypoint": 6,
+    "deviceLost": false
+   },
+   {
+    "minute": 2.3,
+    "heapMiB": 324.2,
+    "backingMiB": 1001,
+    "status": "running",
+    "totalMiB": 915.4,
+    "textures": 1214,
+    "programs": 1198,
+    "geometries": 861,
+    "frames": 7134,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 183,
+    "distance": 1246,
+    "chunks": 11,
+    "at": {
+     "x": 524,
+     "z": 891
+    },
+    "bake": {
+     "entries": 117,
+     "MiB": 10.05,
+     "evictions": 0
+    },
+    "hops": 6,
+    "waypoint": 20,
+    "deviceLost": false
+   },
+   {
+    "minute": 4.3,
+    "heapMiB": 354,
+    "backingMiB": 1062.7,
+    "status": "running",
+    "totalMiB": 930.4,
+    "textures": 1218,
+    "programs": 1205,
+    "geometries": 861,
+    "frames": 7151,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 184,
+    "distance": 2011,
+    "chunks": 19,
+    "at": {
+     "x": -126,
+     "z": 1186
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 47
+    },
+    "hops": 6,
+    "waypoint": 33,
+    "deviceLost": false
+   },
+   {
+    "minute": 6.3,
+    "heapMiB": 394,
+    "backingMiB": 1107.6,
+    "status": "running",
+    "totalMiB": 931.8,
+    "textures": 1224,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7134,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 3135,
+    "chunks": 30,
+    "at": {
+     "x": -522,
+     "z": 305
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 158
+    },
+    "hops": 7,
+    "waypoint": 50,
+    "deviceLost": false
+   },
+   {
+    "minute": 8.3,
+    "heapMiB": 401.6,
+    "backingMiB": 1120.4,
+    "status": "running",
+    "totalMiB": 931.9,
+    "textures": 1225,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7125,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 4336,
+    "chunks": 44,
+    "at": {
+     "x": -548,
+     "z": 356
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 354
+    },
+    "hops": 7,
+    "waypoint": 48,
+    "deviceLost": false
+   },
+   {
+    "minute": 10.3,
+    "heapMiB": 396.5,
+    "backingMiB": 1110.4,
+    "status": "running",
+    "totalMiB": 931.9,
+    "textures": 1225,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7149,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 5507,
+    "chunks": 55,
+    "at": {
+     "x": -23,
+     "z": 1199
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 492
+    },
+    "hops": 8,
+    "waypoint": 30,
+    "deviceLost": false
+   },
+   {
+    "minute": 12.3,
+    "heapMiB": 397.9,
+    "backingMiB": 1119.6,
+    "status": "running",
+    "totalMiB": 932.3,
+    "textures": 1226,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7144,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 200,
+    "distance": 6334,
+    "chunks": 64,
+    "at": {
+     "x": 583,
+     "z": 737
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 632
+    },
+    "hops": 8,
+    "waypoint": 17,
+    "deviceLost": false
+   },
+   {
+    "minute": 14.3,
+    "heapMiB": 407.9,
+    "backingMiB": 1150.6,
+    "status": "running",
+    "totalMiB": 932.9,
+    "textures": 1226,
+    "programs": 1219,
+    "geometries": 865,
+    "frames": 7141,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 250,
+    "distance": 7469,
+    "chunks": 75,
+    "at": {
+     "x": 52,
+     "z": 1
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 739
+    },
+    "hops": 8,
+    "waypoint": 1,
+    "deviceLost": false
+   },
+   {
+    "minute": 16.3,
+    "heapMiB": 399.7,
+    "backingMiB": 1134.4,
+    "status": "running",
+    "totalMiB": 932.2,
+    "textures": 1227,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7137,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 8577,
+    "chunks": 85,
+    "at": {
+     "x": 560,
+     "z": 812
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 937
+    },
+    "hops": 8,
+    "waypoint": 19,
+    "deviceLost": false
+   },
+   {
+    "minute": 18.3,
+    "heapMiB": 397.5,
+    "backingMiB": 1135,
+    "status": "running",
+    "totalMiB": 932,
+    "textures": 1227,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7157,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 9345,
+    "chunks": 93,
+    "at": {
+     "x": -42,
+     "z": 1198
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1062
+    },
+    "hops": 8,
+    "waypoint": 31,
+    "deviceLost": false
+   },
+   {
+    "minute": 20.3,
+    "heapMiB": 408,
+    "backingMiB": 1140,
+    "status": "running",
+    "totalMiB": 932,
+    "textures": 1228,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7137,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 267,
+    "distance": 10466,
+    "chunks": 104,
+    "at": {
+     "x": -559,
+     "z": 383
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1160
+    },
+    "hops": 9,
+    "waypoint": 49,
+    "deviceLost": false
+   },
+   {
+    "minute": 22.3,
+    "heapMiB": 406.5,
+    "backingMiB": 1145.6,
+    "status": "running",
+    "totalMiB": 932,
+    "textures": 1229,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7114,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 11671,
+    "chunks": 117,
+    "at": {
+     "x": -508,
+     "z": 282
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1334
+    },
+    "hops": 9,
+    "waypoint": 50,
+    "deviceLost": false
+   },
+   {
+    "minute": 24.3,
+    "heapMiB": 401.8,
+    "backingMiB": 1136,
+    "status": "running",
+    "totalMiB": 932,
+    "textures": 1229,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7127,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 12830,
+    "chunks": 129,
+    "at": {
+     "x": -117,
+     "z": 1188
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1513
+    },
+    "hops": 10,
+    "waypoint": 31,
+    "deviceLost": false
+   },
+   {
+    "minute": 26.3,
+    "heapMiB": 401.4,
+    "backingMiB": 1139.5,
+    "status": "running",
+    "totalMiB": 932.4,
+    "textures": 1230,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7151,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 200,
+    "distance": 13629,
+    "chunks": 137,
+    "at": {
+     "x": 543,
+     "z": 854
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1650
+    },
+    "hops": 10,
+    "waypoint": 19,
+    "deviceLost": false
+   },
+   {
+    "minute": 28.3,
+    "heapMiB": 406,
+    "backingMiB": 1174,
+    "status": "running",
+    "totalMiB": 933,
+    "textures": 1230,
+    "programs": 1219,
+    "geometries": 865,
+    "frames": 7146,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 14581,
+    "chunks": 146,
+    "at": {
+     "x": 245,
+     "z": 52
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1756
+    },
+    "hops": 10,
+    "waypoint": 3,
+    "deviceLost": false
+   },
+   {
+    "minute": 30.3,
+    "heapMiB": 400.3,
+    "backingMiB": 1158,
+    "status": "running",
+    "totalMiB": 932.5,
+    "textures": 1230,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7143,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 15861,
+    "chunks": 158,
+    "at": {
+     "x": 593,
+     "z": 683
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 1950
+    },
+    "hops": 10,
+    "waypoint": 17,
+    "deviceLost": false
+   },
+   {
+    "minute": 32.3,
+    "heapMiB": 400.4,
+    "backingMiB": 1160.8,
+    "status": "running",
+    "totalMiB": 932.1,
+    "textures": 1230,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7150,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 16660,
+    "chunks": 166,
+    "at": {
+     "x": 61,
+     "z": 1196
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2077
+    },
+    "hops": 10,
+    "waypoint": 30,
+    "deviceLost": false
+   },
+   {
+    "minute": 34.3,
+    "heapMiB": 410.9,
+    "backingMiB": 1188.5,
+    "status": "running",
+    "totalMiB": 932.1,
+    "textures": 1231,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7145,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 17642,
+    "chunks": 176,
+    "at": {
+     "x": -599,
+     "z": 620
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2148
+    },
+    "hops": 10,
+    "waypoint": 45,
+    "deviceLost": false
+   },
+   {
+    "minute": 36.3,
+    "heapMiB": 409.9,
+    "backingMiB": 1191.3,
+    "status": "running",
+    "totalMiB": 932.1,
+    "textures": 1232,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7108,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 18985,
+    "chunks": 190,
+    "at": {
+     "x": -446,
+     "z": 199
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2350
+    },
+    "hops": 11,
+    "waypoint": 51,
+    "deviceLost": false
+   },
+   {
+    "minute": 38.3,
+    "heapMiB": 404.6,
+    "backingMiB": 1161.7,
+    "status": "running",
+    "totalMiB": 932.1,
+    "textures": 1232,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7136,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 216,
+    "distance": 20133,
+    "chunks": 202,
+    "at": {
+     "x": -227,
+     "z": 1154
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2513
+    },
+    "hops": 12,
+    "waypoint": 33,
+    "deviceLost": false
+   },
+   {
+    "minute": 40.3,
+    "heapMiB": 404.3,
+    "backingMiB": 1174.9,
+    "status": "running",
+    "totalMiB": 932.5,
+    "textures": 1233,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7151,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 20929,
+    "chunks": 209,
+    "at": {
+     "x": 483,
+     "z": 955
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2627
+    },
+    "hops": 12,
+    "waypoint": 20,
+    "deviceLost": false
+   },
+   {
+    "minute": 42.3,
+    "heapMiB": 403.7,
+    "backingMiB": 1197.8,
+    "status": "running",
+    "totalMiB": 932.7,
+    "textures": 1233,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7159,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 21645,
+    "chunks": 216,
+    "at": {
+     "x": 507,
+     "z": 282
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2762
+    },
+    "hops": 12,
+    "waypoint": 9,
+    "deviceLost": false
+   },
+   {
+    "minute": 44.3,
+    "heapMiB": 402.1,
+    "backingMiB": 1183.6,
+    "status": "running",
+    "totalMiB": 932.6,
+    "textures": 1233,
+    "programs": 1211,
+    "geometries": 863,
+    "frames": 7114,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 217,
+    "distance": 23160,
+    "chunks": 231,
+    "at": {
+     "x": 598,
+     "z": 564
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 2963
+    },
+    "hops": 12,
+    "waypoint": 15,
+    "deviceLost": false
+   },
+   {
+    "minute": 46.3,
+    "heapMiB": 403.4,
+    "backingMiB": 1185.3,
+    "status": "running",
+    "totalMiB": 932.2,
+    "textures": 1233,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7147,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 23960,
+    "chunks": 239,
+    "at": {
+     "x": 176,
+     "z": 1173
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 3104
+    },
+    "hops": 12,
+    "waypoint": 28,
+    "deviceLost": false
+   },
+   {
+    "minute": 48.3,
+    "heapMiB": 409.3,
+    "backingMiB": 1211.1,
+    "status": "running",
+    "totalMiB": 932.2,
+    "textures": 1233,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7160,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 233,
+    "distance": 24675,
+    "chunks": 246,
+    "at": {
+     "x": -467,
+     "z": 975
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 3169
+    },
+    "hops": 12,
+    "waypoint": 39,
+    "deviceLost": false
+   },
+   {
+    "minute": 50.3,
+    "heapMiB": 410.7,
+    "backingMiB": 1217.3,
+    "status": "running",
+    "totalMiB": 932.2,
+    "textures": 1234,
+    "programs": 1211,
+    "geometries": 862,
+    "frames": 7109,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 267,
+    "distance": 26032,
+    "chunks": 261,
+    "at": {
+     "x": -131,
+     "z": 15
+    },
+    "bake": {
+     "entries": 192,
+     "MiB": 16.5,
+     "evictions": 3311
+    },
+    "hops": 13,
+    "waypoint": 57,
+    "deviceLost": false
+   }
+  ],
+  "loopRadius": 600,
+  "shape": "loop",
+  "routePatched": 1,
+  "stoppedEarly": null,
+  "endedAt": "2026-11-30T23:59:12.579Z"
+ },
+ "line24Minutes": {
+  "note": "Stopped by its own check after two samples because the PC was in use. Not a result.",
+  "source": "1bd0704eb419e259ff6e8cdd6c6b55921d615691",
+  "minutes": 24,
+  "extra": "speed=run",
+  "startedAt": "2026-11-30T23:59:14.058Z",
+  "errors": [],
+  "samples": [
+   {
+    "minute": 0.3,
+    "heapMiB": 258.7,
+    "backingMiB": 872.9,
+    "status": "running",
+    "totalMiB": 850.3,
+    "textures": 996,
+    "programs": 1063,
+    "geometries": 764,
+    "frames": 1391,
+    "over100": 29,
+    "over1000": 3,
+    "maxMs": 8050,
+    "distance": 240,
+    "chunks": 3,
+    "at": {
+     "x": 170,
+     "z": -170
+    },
+    "bake": {
+     "entries": 0,
+     "MiB": 0,
+     "evictions": 0
+    },
+    "hops": 4,
+    "waypoint": 5,
+    "deviceLost": false
+   },
+   {
+    "minute": 2.3,
+    "heapMiB": 355,
+    "backingMiB": 1035.1,
+    "status": "running",
+    "totalMiB": 933.4,
+    "textures": 1215,
+    "programs": 1198,
+    "geometries": 861,
+    "frames": 7118,
+    "over100": 3,
+    "over1000": 0,
+    "maxMs": 200,
+    "distance": 1954,
+    "chunks": 12,
+    "at": {
+     "x": 1379,
+     "z": -1379
+    },
+    "bake": {
+     "entries": 62,
+     "MiB": 5.33,
+     "evictions": 0
+    },
+    "hops": 10,
+    "waypoint": 33,
+    "deviceLost": false
+   }
+  ],
+  "loopRadius": 1,
+  "shape": "line",
+  "routePatched": 1,
+  "stoppedEarly": "PC used 0 s ago",
+  "endedAt": "2026-12-01T00:02:01.285Z"
+ },
+ "scenario50Years": {
+  "years": 50,
+  "modelMiB": 93.6,
+  "rows": [
+   {
+    "year": 0,
+    "privateMiB": 102.9,
+    "saveMiB": 1.262,
+    "secondsPerYear": 0
+   },
+   {
+    "year": 5,
+    "privateMiB": 106.3,
+    "saveMiB": 1.562,
+    "secondsPerYear": 0.15
+   },
+   {
+    "year": 10,
+    "privateMiB": 107.4,
+    "saveMiB": 1.777,
+    "secondsPerYear": 0.16
+   },
+   {
+    "year": 15,
+    "privateMiB": 110.1,
+    "saveMiB": 1.979,
+    "secondsPerYear": 0.21
+   },
+   {
+    "year": 20,
+    "privateMiB": 111.1,
+    "saveMiB": 2.176,
+    "secondsPerYear": 0.18
+   },
+   {
+    "year": 25,
+    "privateMiB": 112.1,
+    "saveMiB": 2.311,
+    "secondsPerYear": 0.18
+   },
+   {
+    "year": 30,
+    "privateMiB": 113.1,
+    "saveMiB": 2.422,
+    "secondsPerYear": 0.2
+   },
+   {
+    "year": 35,
+    "privateMiB": 113.1,
+    "saveMiB": 2.526,
+    "secondsPerYear": 0.18
+   },
+   {
+    "year": 40,
+    "privateMiB": 114.8,
+    "saveMiB": 2.624,
+    "secondsPerYear": 0.19
+   },
+   {
+    "year": 45,
+    "privateMiB": 115.3,
+    "saveMiB": 2.712,
+    "secondsPerYear": 0.18
+   },
+   {
+    "year": 50,
+    "privateMiB": 116.3,
+    "saveMiB": 2.799,
+    "secondsPerYear": 0.19
+   }
+  ],
+  "largestLists": {
+   ".state.settlements[].society.businesses[]": 2489,
+   ".events[]": 1000,
+   ".state.history[]": 601,
+   ".state.cast.relationships[]": 530,
+   ".state.cast.people[]": 232,
+   ".state.trade.delivered[]": 200,
+   ".state.cast.households[]": 154,
+   ".state.trade.markets[].priceHistory[]": 121,
+   ".state.cast.names.settlement:azgaar-burg:60.given[]": 60,
+   ".state.cast.names.settlement:azgaar-burg:113.given[]": 60,
+   ".state.cast.names.settlement:azgaar-burg:238.given[]": 60,
+   ".state.cast.dwellings[]": 54
+  },
+  "reload": {
+   "seconds": 0.06,
+   "bothManagersMiB": 142.4,
+   "statusKeys": [
+    "checksum",
+    "createdAt",
+    "date",
+    "description",
+    "error",
+    "eventSeq",
+    "id",
+    "journalRoot",
+    "name",
+    "parent",
+    "population",
+    "populationInTransit",
+    "readOnly",
+    "replayable",
+    "revisions",
+    "rulesCurrent",
+    "rulesFingerprint",
+    "running",
+    "schemaVersion",
+    "scope",
+    "seed",
+    "settlementIds",
+    "snapshotSeq",
+    "snapshots",
+    "speed"
+   ],
+   "checksumMatches": true,
+   "day": [
+    null,
+    null
+   ]
+  }
+ }
+}
