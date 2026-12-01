@@ -7,6 +7,7 @@ import { resolveValleyFogConfig } from '../editor/stylized/mist/valleyFogConfig.
 import { resolveMeadowGrassConfig } from '../editor/stylized/meadow/meadowGrassConfig.js';
 import { resolveCinematicFinish } from '../editor/stylized/cinematicFinish.js';
 import { resolveSnowSurfaceConfig } from '../editor/stylized/SnowSurfaceConfig.js';
+import { REFLECTION_PARTICIPATION } from '../render/visibility/RenderPassParticipation.js';
 
 function assertBoolean(value, path) {
   if (typeof value !== 'boolean') {
@@ -691,6 +692,12 @@ export function validateStylizedLodConfig(config) {
   validateGroundDetailLayer(surface.tropicalKit, 'stylizedSurface.tropicalKit');
   validateAquaticFlora(surface.aquaticPlants);
   validateShoreLife(surface.shoreLife);
+  for (const layer of ['groundDetails', 'aquaticPlants', 'tropicalKit', 'forestDebris', 'shoreLife']) {
+    const mode = surface[layer]?.reflection;
+    if (mode !== undefined && !REFLECTION_PARTICIPATION.includes(mode)) {
+      throw new Error(`Invalid editor configuration: stylizedSurface.${layer}.reflection must be one of ${REFLECTION_PARTICIPATION.join(', ')}.`);
+    }
+  }
   // Resolved so an out-of-range contact strength is a config error naming its path
   // rather than ground that goes black under every tree.
   resolveContactShade(surface);

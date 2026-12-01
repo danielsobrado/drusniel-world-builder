@@ -2458,6 +2458,10 @@ stylizedSurface:
       32: 0.20
   groundDetails:
     enabled: true
+    # Pass representation (docs/plans/pass-specific-rendering/README.md): omitted from the
+    # 128 px water cube, which samples mostly above the horizon; kept in the planar
+    # mirror. Applies only with enhancements.renderLayerIsolation, pending acceptance.
+    reflection: planar
     # Authored accents stay in the walking ring; distant coverage remains the
     # procedural grass/impostor system measured by the performance harness.
     residentRadius: 1
@@ -2517,6 +2521,10 @@ stylizedSurface:
   # with the wood instead of spilling onto open biome ground.
   forestDebris:
     enabled: true
+    # Pass representation (docs/plans/pass-specific-rendering/README.md): omitted from the
+    # 128 px water cube, which samples mostly above the horizon; kept in the planar
+    # mirror. Applies only with enhancements.renderLayerIsolation, pending acceptance.
+    reflection: planar
     residentRadius: 1
     perChunk: 256
     tileIds: [5, 6, 7, 8, 9, 12]

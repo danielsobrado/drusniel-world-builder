@@ -2,6 +2,7 @@ import { applyJungleMist } from './ambient/jungleMistOutput.js';
 import { valueNoise } from '../world/valueNoise2d.js';
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
 import { BudgetedDetailVisibility } from './lod/BudgetedDetailVisibility.js';
+import { applyReflectionParticipation } from '../../render/visibility/RenderPassParticipation.js';
 import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import { retainPendingScatterWindow } from './PendingScatterWindow.js';
 import * as THREE from 'three/webgpu';
@@ -163,6 +164,7 @@ export class StylizedGroundDetailView {
     this.root.name = `stylized-${layerName}`;
     this.visibility = config.enhancements?.detailVisibility && layerConfig.castShadow !== true
       && ['groundDetail', 'tropicalPlant'].includes(layerName) ? new BudgetedDetailVisibility(this) : null;
+    applyReflectionParticipation(this.root, layerConfig.reflection);
     terrainView.scene.add(this.root);
   }
 

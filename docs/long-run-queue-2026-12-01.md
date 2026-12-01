@@ -101,6 +101,20 @@ it has the same GPU (RTX 4080).
   per arm, `continuousLodTransitions` on vs off. Evidence in
   `docs/qa/lod-transitions/phase-01/`, raw files in `tmp/lod-phase-01/`.
 
+### 7. Pass-specific rendering: cube detail omission — pending
+
+- Plan: [pass-specific rendering](plans/pass-specific-rendering/README.md) §6.
+- SHA: the commit that adds `docs/plans/pass-specific-rendering/README.md`
+  (freeze it with `serve-world-visual-snapshot.mjs`). About 15 minutes for 6 timed runs.
+- Arms, both with `?renderLayerIsolation=1`: A sets `groundDetails.reflection`
+  and `forestDebris.reflection` to `all` in a frozen export (never in the shared
+  checkout), B uses the committed `planar`.
+- `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 12 --settle --gpuTimings 1 --url <server>/?renderLayerIsolation=1`,
+  3 runs per arm, alternating A/B.
+- Check afterwards: `waterReflectionDrawCalls.cube`, `waterReflectionCpuMs.cube`,
+  whole-session `waterReflectionCpuMs`, render CPU p95/p99, max frame, and lake
+  screenshots of the shoreline cube term. Record results in the plan's §2/§6.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

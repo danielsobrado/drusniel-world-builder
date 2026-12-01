@@ -5,6 +5,21 @@ export function markTransientRenderObject(object) {
   return object;
 }
 
+/**
+ * A layer's reflection representation: `all` (both captures), `planar` (omitted from the
+ * low-resolution cube, which water samples mostly above the horizon) or `none`.
+ * Takes effect only under `renderLayerIsolation`. Tag before the object joins the scene,
+ * so the shared registry sees it on insertion.
+ */
+export const REFLECTION_PARTICIPATION = Object.freeze(['all', 'planar', 'none']);
+
+export function applyReflectionParticipation(object, mode = 'all') {
+  if (!REFLECTION_PARTICIPATION.includes(mode)) throw new RangeError(`Unknown reflection participation "${mode}".`);
+  object.userData.excludeFromReflection = mode === 'none';
+  object.userData.excludeFromCubeReflection = mode === 'planar';
+  return object;
+}
+
 export function excludesReflection(object, kind) {
   return object.userData?.excludeFromReflection === true
     || (kind === 'cube' && object.userData?.excludeFromCubeReflection === true);

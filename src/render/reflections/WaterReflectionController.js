@@ -246,6 +246,9 @@ export class WaterReflectionController {
     for (const object of this.overlayObjects) hidden.push(object);
     const started = performance.now();
     const captureKind = this.planarPending ? 'planar' : 'cube';
+    // Submitted work per capture kind, beside its CPU time (pass-specific-rendering baseline).
+    const info = this.view.renderer?.info?.render;
+    const drawCalls = info?.drawCalls ?? 0, triangles = info?.triangles ?? 0;
     if (this.layerIsolation && this.shadowRegistry) {
       const excluded = appendReflectionExclusions(this.shadowRegistry, hidden, captureKind);
       PerfCounters.inc(`reflectionLayerExcluded.${captureKind}`, excluded);
@@ -306,6 +309,11 @@ export class WaterReflectionController {
       this.lastCaptureCpuMs = performance.now() - started;
       this.captureSchedule.record(captureKind, this.lastCaptureCpuMs);
       PerfCounters.inc('waterReflectionCpuMs', this.lastCaptureCpuMs);
+      PerfCounters.inc(`waterReflectionCpuMs.${captureKind}`, this.lastCaptureCpuMs);
+      if (info) {
+        PerfCounters.inc(`waterReflectionDrawCalls.${captureKind}`, Math.max(0, info.drawCalls - drawCalls));
+        PerfCounters.inc(`waterReflectionTriangles.${captureKind}`, Math.max(0, info.triangles - triangles));
+      }
       PerfCounters.set('waterReflectionBudgetEstimateMs', this.captureBudgetMs);
     }
   }
