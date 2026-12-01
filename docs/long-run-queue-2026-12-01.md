@@ -130,7 +130,7 @@ it has the same GPU (RTX 4080).
   re-runs the whole settlement every frame; it waits for `fadeSettlesAt`. Look at the town edge as it
   fades in on the way into the town.
 
-### 9. Foliage lighting experiments A01–A11, then A/B — sweep done, A/B pending
+### 9. Foliage lighting experiments A01–A11, then A/B — done
 
 - **Ran 2026-12-01** (user's go-ahead), frozen `c7aa777d` on 5248, RTX 4080, with
   Chrome, Firefox and Edge open (not closed without the user's OK; the sweep is not
@@ -138,8 +138,11 @@ it has the same GPU (RTX 4080).
   captured; one rerun after a Windows file-lock on `report.json`. Then the winners'
   combinations C1–C4. Verdicts and numbers in the plan's §5.1; evidence in
   `artifacts/qa/foliage-lighting/`. **C2 approved and made the default** the same day.
-- Still pending, needs the user's go-ahead (timed, so browsers closed): A/B of the
-  C2 commit against its parent, and the LOD-transition check below.
+- **A/B and LOD check ran 2026-12-01** (user's go-ahead; Chrome, Firefox and Edge
+  closed): frozen `7fa3e298` vs `85da2fe6`, chunk-cross 3 pairs, bog-cross 6 pairs,
+  all exit 0. No regression beyond variability; pipelines identical. LOD gallery on
+  both arms passed. Numbers in the plan's §8; raw files in
+  `artifacts/qa/foliage-lighting/performance/` and `lod-transitions/`.
 - The first attempt on `db3c660c` is void (drifting clouds, mist and particles;
   preset pinned the sun): fixed in `db3c660c`/`c7aa777d`.
 

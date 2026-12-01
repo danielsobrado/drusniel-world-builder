@@ -5,9 +5,8 @@ views and regression tests are implemented, and the A01–A11 sweep has run acro
 sites at three hours (§5.1). **Production now uses C2** (approved by the user
 2026-12-01): crown sky fill and ground bounce match the understory's
 (`CROWN_FILL` 0.88, `CROWN_BOUNCE` 1.65) and `leafShadowTransmittance` is 0.15. Its
-timed A/B and LOD-transition check are still queued
-([long-run queue](long-run-queue-2026-12-01.md) item 9); final visual acceptance is the
-user's.
+timed A/B shows no regression and the LOD gallery shows near and proxy moving
+together (§8). Final visual acceptance is the user's.
 
 ## 1. The complaint
 
@@ -331,11 +330,34 @@ The offline `--required` source-input check was already stale before this work
 
 ## 8. Performance
 
-Not measured yet. Queue item 9 holds a timed A/B (A00 against the selected
-configuration, alternating, same `--warmup`) on `chunk-cross` and `bog-cross` with
-GPU timings, plus cold start for shader compilation. Record p50/p95/p99, worst frame,
-draw calls, triangles, pipelines compiled and GPU memory. Acceptance: no regression
-beyond run-to-run variability.
+Measured 2026-12-01: frozen `7fa3e298` (A, pre-C2) against `85da2fe6` (B, C2), RTX
+4080, headed, browsers closed, `--warmup 8 --duration 20 --settle --gpuTimings 1`,
+alternating A/B. `chunk-cross` 3 pairs, `bog-cross` 6 pairs. Medians:
+
+| Route | Metric | A | B | Δ |
+|---|---|---:|---:|---:|
+| chunk-cross | frame p50 / p95 / p99 (ms) | 12.6 / 20.1 / 32.0 | 12.4 / 19.6 / 32.6 | −1.6% / −2.5% / +1.6% |
+| chunk-cross | GPU render p50 / p95 (ms) | 3.82 / 4.38 | 3.83 / 4.30 | +0.1% / −1.7% |
+| chunk-cross | hitches > 33 ms | 8 (8, 8, 18) | 11 (8, 11, 19) | within A's spread |
+| bog-cross | frame p95 / p99 (ms) | 13.04 / 27.50 | 13.15 / 27.70 | +0.8% / +0.7% |
+| bog-cross | GPU render p50 / p95 (ms) | 5.30 / 6.25 | 5.30 / 6.32 | 0% / +1.1% |
+| bog-cross | hitches > 33 ms | 6.5 | 6.5 | 0 |
+
+Render pipelines created are identical (140 on chunk-cross, 80 on bog-cross), as are
+renderer texture counts and upload bytes; draw calls and triangles match. **No
+regression beyond run-to-run variability**, as expected of six frame uniforms and one
+fused multiply-add. GPU memory and cold-start compile time were not reported
+separately by the harness; the equal pipeline counts are the evidence that no
+variant was added. Raw runs: `artifacts/qa/foliage-lighting/performance/`.
+
+**LOD consistency.** `run-vegetation-lod-qa.mjs` on both arms (all 40 tree and 26
+bush prototypes, near and proxy galleries, every check passing): C2 brightens near
+trees by 2–5.5% and their proxies by 3–5%, so the proxy-to-near brightness ratio moves
+by at most ≈2%; bushes move 0.3%. Impostors read the same live uniforms (the aerial
+sweep site shows near and far crowns shifting together). Not measured: a
+moving-camera transition capture. Existing, independent of C2: in that gallery the
+tree proxies are flat, pale tiered cones, for broadleaf species too, and measure
+1.1–2.6× brighter than their near meshes; worth its own look at proxy shading.
 
 ## 9. Tuning guide
 
@@ -363,8 +385,9 @@ sweep, and if a baked key moved, rebake (§7).
 
 ## 10. Limitations and open items
 
-- No visual evidence, no performance measurement, no LOD-transition or moving-camera
-  check yet: all are queued (item 9). Visual acceptance needs the user.
+- Sweep, timed A/B and LOD gallery done (§5.1, §8). Not done: a moving-camera LOD
+  transition capture, gold or silver source atlases, foliage in a building's shadow.
+  Final visual acceptance is the user's.
 - `leafShadowTransmittance` lifts foliage under *any* shadow, including a trunk's or a
   building's, while the ground beside it does not get it; check that bushes in a
   building's shadow do not glow against the grass.
