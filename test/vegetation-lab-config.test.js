@@ -101,3 +101,11 @@ test('structural graph variants are explicit and bounded',()=> {
     {id:'structural',graphMode:'no-wrap-rim',parameters:{}});
   assert.throws(()=>validateVariant({id:'unsafe',graphMode:'unknown',parameters:{}}));
 });
+
+test('a sweep without a named preset lets the hour drive the sun', () => {
+  const sweep = { schemaVersion: 1, viewport: { width: 1280, height: 720 },
+    lighting: { preset: null, hour: 18.5, weather: 'off' }, framesPerVariant: 8, timeoutMs: 30000, maxVariants: 4,
+    variants: [{ id: 'x', parameters: { sharedFill: 1.1 } }] };
+  assert.equal(validateSweep(sweep).lighting.preset, null);
+  assert.throws(() => validateSweep({ ...sweep, lighting: { ...sweep.lighting, preset: 3 } }));
+});

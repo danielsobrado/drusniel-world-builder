@@ -1,3 +1,4 @@
+import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import * as THREE from 'three/webgpu';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 
@@ -78,7 +79,8 @@ export class ValleyFogController {
       PerfCounters.set('environmentFogFullSteps', this.settings.steps);
     }
     if (!this.patch.ready) return;
-    this.uniforms.time.value = Number(state.timeSeconds) || 0;
+    // The vegetation lab's frozen clock holds the mist still too (QA only).
+    this.uniforms.time.value = vegetationVisualTime(Number(state.timeSeconds) || 0);
     this.uniforms.weight.value = Math.max(0, Math.min(1, Number(state.weight) || 0));
     if (state.sunDirection) this.uniforms.sunDirection.value.copy(state.sunDirection);
     if (state.sunColor) this.uniforms.sunColor.value.set(state.sunColor);

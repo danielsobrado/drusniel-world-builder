@@ -7,3 +7,4 @@ cases:
   - {id: tropical-rainforest, site: B04/C01, hours: [8, 12, 18.5]}
   - {id: taiga, site: B05/C01, hours: [8, 12, 18.5]}
   - {id: wetland, site: B06/C01, hours: [8, 12, 18.5]}
+  - {id: forest-edge, site: B15/C01, hours: [8, 12, 18.5]}

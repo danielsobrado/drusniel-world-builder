@@ -1,3 +1,4 @@
+import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import * as THREE from 'three/webgpu';
 
 import { createFallingLeavesMaterial, createFallingLeavesUniforms } from './fallingLeavesMaterial.js';
@@ -136,7 +137,7 @@ export class FallingLeaves {
     this.uniforms.palette.forEach((color, index) => color.value.lerp(this.paletteTargets[index], blend));
     this.mesh.visible = amount.value > 0.01;
     if (!this.mesh.visible) return;
-    this.uniforms.time.value = seconds;
+    this.uniforms.time.value = vegetationVisualTime(seconds);
     this.uniforms.center.value.copy(camera.position);
     this.uniforms.wind.value.set(wind?.x ?? 0, wind?.z ?? 0);
     this.placeShelters();

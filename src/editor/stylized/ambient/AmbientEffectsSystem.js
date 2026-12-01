@@ -1,3 +1,4 @@
+import { vegetationVisualTimeOverride } from '../VegetationVisualClock.js';
 import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
@@ -180,7 +181,8 @@ export class AmbientEffectsSystem {
   update(deltaSeconds, state) {
     if (!this.enabled || !state.focus) return;
     const { focus, origin, presetName, wind, snowCountry = 0, seaLevel = 0 } = state;
-    const delta = Math.min(Math.max(Number(deltaSeconds) || 0, 0), MAX_STEP_SECONDS);
+    // A frozen vegetation-lab clock (QA only) holds the particles where they are.
+    const delta = vegetationVisualTimeOverride() === null ? Math.min(Math.max(Number(deltaSeconds) || 0, 0), MAX_STEP_SECONDS) : 0;
     this.elapsed += delta;
     this.levels.sea.value = seaLevel;
     if (!state.groundPrepared) {

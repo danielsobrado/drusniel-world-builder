@@ -22,7 +22,7 @@ export function validateSweep(config) {
   if (!config || config.schemaVersion !== 1 || !Array.isArray(config.variants)) throw new Error('Invalid sweep schema.');
   const { viewport, lighting, framesPerVariant, timeoutMs, maxVariants } = config;
   if (!viewport || !['width', 'height'].every(key => Number.isInteger(viewport[key]) && validNumber(viewport[key], 320, 3840))) throw new Error('Invalid viewport.');
-  if (!lighting || typeof lighting.preset !== 'string' || !validNumber(lighting.hour, 0, 24) || lighting.weather !== 'off') throw new Error('Warm sweeps require fixed dry lighting.');
+  if (!lighting || (lighting.preset !== null && typeof lighting.preset !== 'string') || !validNumber(lighting.hour, 0, 24) || lighting.weather !== 'off') throw new Error('Warm sweeps require fixed dry lighting.');
   if (!Number.isInteger(framesPerVariant) || !validNumber(framesPerVariant, 1, 120) || !Number.isInteger(timeoutMs) || !validNumber(timeoutMs, 1000, 120000)) throw new Error('Invalid frame budget.');
   if (!Number.isInteger(maxVariants) || !validNumber(maxVariants, 1, 100) || config.variants.length > maxVariants) throw new Error('Invalid variant budget.');
   const baselineRepeats = config.baselineRepeats ?? 3;
