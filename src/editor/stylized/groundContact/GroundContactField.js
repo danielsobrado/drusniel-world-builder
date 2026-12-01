@@ -1,3 +1,4 @@
+import { wscLabConfigIdentity, prepareWscLabBuild, rememberWscLabBuild } from './WscLabCache.js';
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { resolveMeadowGroundDetail } from '../meadow/meadowGroundDetailConfig.js';
@@ -117,6 +118,7 @@ export class GroundContactField {
     this.forestLitter = linearFromHex(config?.trees?.forestFloor?.litterColor ?? DEFAULT_SOIL_HEX);
     this.forestGrassCoreDensity = buildForestGrassCoreDensityTable(config);
     this.surfaceEvaluator = createTerrainSurfaceEvaluator(config);
+    this.labConfigIdentity = wscLabConfigIdentity(config);
     this.worldNoisePixels = null;
     this.worldNoiseVersion = 0;
     this.cancelNoiseSubscription = acquireWorldNoise(import.meta.env?.BASE_URL?.replace(/\/$/, '') ?? '').whenLoaded((pixels) => {
@@ -332,7 +334,7 @@ export class GroundContactField {
       originX, originZ, step, halfStep: step * 0.5, noiseVersion: this.worldNoiseVersion, slotsByChunk,
       chunkX: (x) => Math.floor(x / chunkWorldSize), chunkZ: (z) => Math.floor(-z / chunkWorldSize),
     });
-    return {
+    const job = {
       centerX, centerZ, originX, originZ, signature, slotsByChunk, signatures, reuse,
       noiseVersion: this.worldNoiseVersion, chunkWorldSize, row: 0, reused: 0,
       baseHeight: this.resolveBaseHeight(centerX, centerZ, chunkSize, tileSize, chunkWorldSize),
@@ -342,6 +344,8 @@ export class GroundContactField {
         worldNoisePixels: this.worldNoisePixels, slotsByChunk, chunkSize, tileSize, chunkWorldSize, step,
       }),
     };
+    prepareWscLabBuild(this, job, chunkSize, tileSize);
+    return job;
   }
 
   /** Builds rows into the back buffers until done or past `deadline`; returns whether done. */
@@ -398,6 +402,7 @@ export class GroundContactField {
       const slot = this.slotsByChunk.get(key);
       if (!slot || slotChunkSignature(slot) !== built) job.signatures.set(key, STALE_SIGNATURE);
     }
+    rememberWscLabBuild(this, job);
     this.rebuildCache.store({
       originX: job.originX, originZ: job.originZ, noiseVersion: job.noiseVersion, signatures: job.signatures,
       geo: this.buildGeo, base: this.buildBase, eco: this.buildEco, heights: this.texelHeights,

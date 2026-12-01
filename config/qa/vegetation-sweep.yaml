@@ -28,3 +28,8 @@ terrainBakeCache: {maxEntries: 128, maxBytes: 67108864}
 
 # Optional worker placement pages; enabled by --placement-cache <directory>.
 placementCache: {maxEntries: 128, maxBytes: 67108864}
+
+# Opt-in synchronous exact-input canopy and WSC caches; --surface-cache <directory>.
+surfaceCache:
+  canopy: {maxEntries: 32, maxBytes: 33554432}
+  wsc: {maxEntries: 8, maxBytes: 67108864}

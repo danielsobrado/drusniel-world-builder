@@ -15,6 +15,7 @@ import { VegetationLabSession } from './lib/vegetation-lab-session.mjs';
 import { prepareCandidateCache, finishCandidateCache } from './lib/vegetation-lab-candidate-cache.mjs';
 import { prepareTerrainCache, finishTerrainCache } from './lib/vegetation-lab-terrain-cache.mjs';
 import { preparePlacementCache, finishPlacementCache } from './lib/vegetation-lab-placement-cache.mjs';
+import { prepareSurfaceCache, finishSurfaceCache } from './lib/vegetation-lab-surface-cache.mjs';
 import { compareLabImages } from './lib/vegetation-lab-diff.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -27,6 +28,7 @@ const { values } = parseArgs({ options: {
   'candidate-cache': { type: 'string' },
   'terrain-cache': { type: 'string' },
   'placement-cache': { type: 'string' },
+  'surface-cache': { type: 'string' },
   out: { type: 'string' }, interactive: { type: 'boolean', default: false },
   // One sweep file across a day: overrides the sweep's lighting hour (validated with it).
   hour: { type: 'string' },
@@ -63,6 +65,7 @@ async function main() {
     report.harness = await captureVisualHarness(import.meta.url, ROOT);
     browser = await chromium.launch({ headless: false, args: BROWSER_ARGS });
     const context = await browser.newContext({ viewport: config.viewport, deviceScaleFactor: 1 });
+    report.surfaceCache = await prepareSurfaceCache(context, report.source, values['surface-cache'], config.surfaceCache);
     const page = await context.newPage();
     errors = createBrowserErrorMonitor(page);
     await page.goto(new URL('/?qaVisual=1', values.url).href, { waitUntil: 'domcontentloaded' });
@@ -135,6 +138,7 @@ async function main() {
     report.candidateCache = await finishCandidateCache(page, values['candidate-cache'], config.candidateCache, report.candidateCache);
     report.terrainBakeCache = await finishTerrainCache(page, values['terrain-cache'], config.terrainBakeCache, terrainCache);
     report.placementCache = await finishPlacementCache(page, values['placement-cache'], config.placementCache, placementCache);
+    report.surfaceCache = await finishSurfaceCache(page, values['surface-cache'], config.surfaceCache, report.surfaceCache);
     report.status = 'captured';
   } catch (error) {
     report.status = 'failed';

@@ -76,3 +76,9 @@ test('placement cache has independent bounded budgets', () => {
   assert.throws(()=>validateSweep({...config(),placementCache:{maxEntries:0,maxBytes:4096}}));
   assert.throws(()=>validateSweep({...config(),placementCache:{maxEntries:2,maxBytes:134217729}}));
 });
+
+test('surface cache budgets are independently bounded', () => {
+  assert.deepEqual(validateSweep(config()).surfaceCache,{
+    canopy:{maxEntries:32,maxBytes:33554432},wsc:{maxEntries:8,maxBytes:67108864}});
+  assert.throws(()=>validateSweep({...config(),surfaceCache:{canopy:{maxEntries:1,maxBytes:4096}}}));
+});

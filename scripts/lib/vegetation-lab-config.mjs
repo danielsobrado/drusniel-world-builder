@@ -43,13 +43,24 @@ export function validateSweep(config) {
       !Number.isInteger(placementCache.maxBytes) || !validNumber(placementCache.maxBytes, 1024, 134217728)) {
     throw new Error('Invalid placement cache budget.');
   }
+  const surfaceCache = config.surfaceCache ?? {
+    canopy: { maxEntries: 32, maxBytes: 33554432 },
+    wsc: { maxEntries: 8, maxBytes: 67108864 },
+  };
+  for (const kind of ['canopy', 'wsc']) {
+    const budget = surfaceCache[kind];
+    if (!budget || !Number.isInteger(budget.maxEntries) || !validNumber(budget.maxEntries, 1, 128) ||
+        !Number.isInteger(budget.maxBytes) || !validNumber(budget.maxBytes, 1024, 134217728)) {
+      throw new Error('Invalid surface cache budget: ' + kind);
+    }
+  }
   const ids = new Set();
   const variants = config.variants.map(value => {
     const variant = validateVariant(value, ids);
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, placementCache, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, placementCache, surfaceCache, variants };
 }
 
 export function resolveLabPose(manifest, id) {

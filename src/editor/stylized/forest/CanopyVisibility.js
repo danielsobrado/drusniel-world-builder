@@ -1,3 +1,4 @@
+import { cachedCanopyGrid } from './CanopyVisibilityLabCache.js';
 import { Box3, Vector3, InterleavedBuffer, InterleavedBufferAttribute } from 'three/webgpu';
 import { resolveCanopyBakeSettings } from './treeSurfaceSettings.js';
 
@@ -20,42 +21,46 @@ export function bakeCanopyVisibility(parts, trees = {}) {
   const size = bounds.getSize(new Vector3()).max(new Vector3(0.01, 0.01, 0.01));
   const cell = size.clone().divideScalar(n);
   const areaScale = (cell.x * cell.y + cell.x * cell.z + cell.y * cell.z) / 3;
-  const grid = new Float32Array(n ** 3);
   const index = (x, y, z) => x + n * (y + n * z);
-  const a = new Vector3(), b = new Vector3(), c = new Vector3(), cross = new Vector3(), point = new Vector3();
-  for (const { geometry } of leaves) {
-    const positions = geometry.getAttribute('position'), indices = geometry.index;
-    const count = indices?.count ?? positions.count;
-    for (let i = 0; i + 2 < count; i += 3) {
-      a.fromBufferAttribute(positions, indices ? indices.getX(i) : i);
-      b.fromBufferAttribute(positions, indices ? indices.getX(i + 1) : i + 1);
-      c.fromBufferAttribute(positions, indices ? indices.getX(i + 2) : i + 2);
-      const area = cross.subVectors(b, a).cross(point.subVectors(c, a)).length() * 0.5;
-      // Four interior samples avoid filling the empty AABB of a large leaf card.
-      for (const weights of TRIANGLE_SAMPLES) {
-        point.copy(a).multiplyScalar(weights[0]).addScaledVector(b, weights[1]).addScaledVector(c, weights[2]);
-        point.sub(bounds.min).divide(cell);
-        const x = Math.min(n - 1, Math.max(0, Math.floor(point.x)));
-        const y = Math.min(n - 1, Math.max(0, Math.floor(point.y)));
-        const z = Math.min(n - 1, Math.max(0, Math.floor(point.z)));
-        grid[index(x, y, z)] += area * 0.25 / areaScale;
+  const point = new Vector3();
+  const visibility = cachedCanopyGrid(leaves, n, extinction, () => {
+    const grid = new Float32Array(n ** 3);
+    const a = new Vector3(), b = new Vector3(), c = new Vector3(), cross = new Vector3();
+    for (const { geometry } of leaves) {
+      const positions = geometry.getAttribute('position'), indices = geometry.index;
+      const count = indices?.count ?? positions.count;
+      for (let i = 0; i + 2 < count; i += 3) {
+        a.fromBufferAttribute(positions, indices ? indices.getX(i) : i);
+        b.fromBufferAttribute(positions, indices ? indices.getX(i + 1) : i + 1);
+        c.fromBufferAttribute(positions, indices ? indices.getX(i + 2) : i + 2);
+        const area = cross.subVectors(b, a).cross(point.subVectors(c, a)).length() * 0.5;
+        // Four interior samples avoid filling the empty AABB of a large leaf card.
+        for (const weights of TRIANGLE_SAMPLES) {
+          point.copy(a).multiplyScalar(weights[0]).addScaledVector(b, weights[1]).addScaledVector(c, weights[2]);
+          point.sub(bounds.min).divide(cell);
+          const x = Math.min(n - 1, Math.max(0, Math.floor(point.x)));
+          const y = Math.min(n - 1, Math.max(0, Math.floor(point.y)));
+          const z = Math.min(n - 1, Math.max(0, Math.floor(point.z)));
+          grid[index(x, y, z)] += area * 0.25 / areaScale;
+        }
       }
     }
-  }
-  const visibility = new Float32Array(grid.length);
-  for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    let sky = 0;
-    for (const ray of SKY_RAYS) {
-      let depth = 0;
-      for (let step = 1; step < n * 2; step++) {
-        const sx = Math.floor(x + 0.5 + ray[0] * step), sy = Math.floor(y + 0.5 + ray[1] * step), sz = Math.floor(z + 0.5 + ray[2] * step);
-        if (sx < 0 || sx >= n || sy >= n || sz < 0 || sz >= n) break;
-        depth += Math.min(1, grid[index(sx, sy, sz)]);
+    const visibility = new Float32Array(grid.length);
+    for (let z = 0; z < n; z++) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let sky = 0;
+      for (const ray of SKY_RAYS) {
+        let depth = 0;
+        for (let step = 1; step < n * 2; step++) {
+          const sx = Math.floor(x + 0.5 + ray[0] * step), sy = Math.floor(y + 0.5 + ray[1] * step), sz = Math.floor(z + 0.5 + ray[2] * step);
+          if (sx < 0 || sx >= n || sy >= n || sz < 0 || sz >= n) break;
+          depth += Math.min(1, grid[index(sx, sy, sz)]);
+        }
+        sky += Math.exp(-depth * extinction);
       }
-      sky += Math.exp(-depth * extinction);
+      visibility[index(x, y, z)] = sky / SKY_RAYS.length;
     }
-    visibility[index(x, y, z)] = sky / SKY_RAYS.length;
-  }
+    return visibility;
+  });
   for (const { geometry } of leaves) {
     const positions = geometry.getAttribute('position');
     if (!geometry.getAttribute('normal')) geometry.computeVertexNormals();
