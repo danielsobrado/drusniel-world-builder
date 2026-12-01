@@ -78,9 +78,9 @@ async function attachCandidateCache(page, source, directory, budget) {
   const namespace = candidateCacheNamespace(source, identity, budget.reuseShaderRevisions);
   if (!namespace) return { status: 'unsupported-world' };
   const loaded = await readCandidateCache(directory, namespace, budget);
-  const attached = await page.evaluate(({ identity, entries, maxEntries }) =>
-    window.__editor.stylizedSurface.treeView?.manifestStore?.configureCandidateLabCache(identity, { entries, maxEntries }) ?? false,
-  { identity, entries: loaded.entries, maxEntries: budget.maxEntries });
+  const attached = await page.evaluate(({ identity, entries, maxEntries, maxBytes }) =>
+    window.__editor.stylizedSurface.treeView?.manifestStore?.configureCandidateLabCache(identity, { entries, maxEntries, maxBytes }) ?? false,
+  { identity, entries: loaded.entries, maxEntries: budget.maxEntries, maxBytes: budget.maxBytes });
   if (!attached) return { status: 'identity-changed' };
   return { status: loaded.status, namespace, dependency, loadedEntries: loaded.entries.length, readError: loaded.error };
 }

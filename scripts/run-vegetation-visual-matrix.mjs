@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import yaml from 'js-yaml';
 import { resolveLabSite } from './lib/vegetation-lab-config.mjs';
-import { expandVegetationMatrix, summarizeVegetationRun } from './lib/vegetation-lab-matrix.mjs';
+import { expandVegetationMatrix, summarizeVegetationRun, verifyMatrixArtifacts } from './lib/vegetation-lab-matrix.mjs';
 import { captureVisualSource, visualSourceStayedFixed } from './lib/world-visual-source.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -58,7 +58,9 @@ async function main() {
         await run(args);
         const result=JSON.parse(await readFile(path.join(dir,'report.json'),'utf8'));
         if (!visualSourceStayedFixed(source,result.source)) throw new Error('Sweep source mismatch.');
-        report.runs.push(summarizeVegetationRun(job,result));
+        const summary=summarizeVegetationRun(job,result);
+        await verifyMatrixArtifacts(dir,result);
+        report.runs.push(summary);
       } catch (error) {
         report.runs.push({...job,status:'failed',error:error.message});
         if (!values['continue-on-error']) throw error;

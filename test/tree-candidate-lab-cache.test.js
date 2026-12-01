@@ -53,3 +53,23 @@ test('world identity omits save timestamp and includes config and source world',
   owner.terrainView.worldStore.generator={};
   assert.equal(treeCandidateCacheIdentity(owner),null);
 });
+
+test('candidate cache bounds encoded bytes and owns a detached immutable copy', () => {
+  const owner=store();
+  const entry={...candidate,habitatFlags:{edge:true}};
+  const cache=new TreeCandidateLabCache(owner,{entries:[],maxEntries:5,maxBytes:2048});
+  record(cache,context,[entry]);
+  entry.habitatFlags.edge=false;
+  assert.equal(cache.get(0,0,context,10).generated[0].habitatFlags.edge,true);
+  assert.equal(Object.isFrozen(entry.habitatFlags),false);
+  const initial=cache.export();
+  assert.ok(initial.stats.encodedBudgetBytes>0);
+  record(cache,context,[{...candidate,extra:'x'.repeat(2048)}]);
+  assert.deepEqual(cache.export().entries,initial.entries);
+  assert.equal(cache.export().stats.rejected,1);
+  for(let i=0;i<20;i++)record(cache,{...context,signature:String(i)});
+  assert.ok(cache.export().stats.encodedBudgetBytes<=2048);
+  assert.ok(cache.export().stats.evictions>0);
+  owner.revisionTracker.revision++;
+  assert.equal(cache.export().stats.encodedBudgetBytes,0);
+});

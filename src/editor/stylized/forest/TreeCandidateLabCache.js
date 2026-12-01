@@ -62,21 +62,57 @@ function entryKey(chunkX, chunkZ, context) {
     context.blockers.map(({ x, z, radius }) => [x, z, radius ?? 0])]);
 }
 
+const DEFAULT_MAX_BYTES = 32 * 1024 * 1024;
+
 export class TreeCandidateLabCache {
-  constructor(store, { entries, maxEntries }) {
+  constructor(store, { entries, maxEntries, maxBytes = DEFAULT_MAX_BYTES }) {
     if (!Number.isInteger(maxEntries) || maxEntries < 1 || !Array.isArray(entries) ||
-        entries.length > maxEntries) throw new Error('Invalid tree candidate cache budget.');
+        entries.length > maxEntries || !Number.isSafeInteger(maxBytes) || maxBytes < 1) throw new Error('Invalid tree candidate cache budget.');
     this.store = store;
     this.revisions = revisionState(store);
     this.maxEntries = maxEntries;
-    this.entries = new Map(entries.filter(pair => Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string'));
+    this.maxBytes = maxBytes;
+    this.bytes = 0;
+    this.entries = new Map();
     this.stats = { hits: 0, misses: 0, stored: 0, rejected: 0, evictions: 0, invalidated: false };
+    for (const pair of entries) {
+      if (Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'string') {
+        this.put(pair[0], pair[1]);
+      }
+    }
+    this.stats.stored = 0;
+  }
+
+  remove(key) {
+    const item = this.entries.get(key);
+    if (!item) return false;
+    this.bytes -= item.bytes;
+    this.entries.delete(key);
+    return true;
+  }
+
+  put(key, entry) {
+    // Account for keys and escaped JSON in conservative UTF-16 encoded bytes.
+    const encoded = JSON.stringify([key, entry]);
+    const bytes = 2 * (encoded.length + 1);
+    if (bytes > this.maxBytes) { this.stats.rejected++; return false; }
+    const detached = freezeRecord(JSON.parse(encoded)[1]);
+    this.remove(key);
+    this.entries.set(key, { entry: detached, bytes });
+    this.bytes += bytes;
+    while (this.entries.size > this.maxEntries || this.bytes > this.maxBytes) {
+      this.remove(this.entries.keys().next().value);
+      this.stats.evictions++;
+    }
+    this.stats.stored++;
+    return true;
   }
 
   valid() {
     if (!this.stats.invalidated && revisionState(this.store).some((value, i) => value !== this.revisions[i])) {
       this.stats.invalidated = true;
       this.entries.clear();
+      this.bytes = 0;
     }
     return !this.stats.invalidated;
   }
@@ -84,16 +120,17 @@ export class TreeCandidateLabCache {
   get(chunkX, chunkZ, context, budget) {
     if (!this.valid()) return null;
     const key = entryKey(chunkX, chunkZ, context);
-    const entry = this.entries.get(key);
+    const item = this.entries.get(key);
+    const entry = item?.entry;
     if (!validEntry(entry, chunkX, chunkZ, this.store.prototypeCount, budget)) {
-      if (this.entries.delete(key)) this.stats.rejected++;
+      if (this.remove(key)) this.stats.rejected++;
       this.stats.misses++;
       return null;
     }
     this.entries.delete(key);
-    this.entries.set(key, entry);
+    this.entries.set(key, item);
     this.stats.hits++;
-    return freezeRecord(entry);
+    return entry;
   }
 
   remember(chunkX, chunkZ, context, budget, generated, counters) {
@@ -104,17 +141,12 @@ export class TreeCandidateLabCache {
       return;
     }
     const key = entryKey(chunkX, chunkZ, context);
-    this.entries.delete(key);
-    this.entries.set(key, entry);
-    this.stats.stored++;
-    while (this.entries.size > this.maxEntries) {
-      this.entries.delete(this.entries.keys().next().value);
-      this.stats.evictions++;
-    }
+    this.put(key, entry);
   }
 
   export() {
     const valid = this.valid();
-    return { stats: { ...this.stats, valid }, entries: [...this.entries] };
+    return { stats: { ...this.stats, valid, encodedBudgetBytes: this.bytes },
+      entries: [...this.entries].map(([key, item]) => [key, item.entry]) };
   }
 }

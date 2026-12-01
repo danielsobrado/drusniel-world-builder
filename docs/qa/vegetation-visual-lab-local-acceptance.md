@@ -1,6 +1,6 @@
 # Vegetation visual laboratory — local acceptance
 
-Status: **not accepted as a complete laboratory**. Production C2 was approved after the exploratory 22-session matrix; timed A/B and LOD verification remain open. Run on the native NVIDIA WebGPU target; use a clean checkout of the exact candidate and record its commit. No GitHub Actions. This document is a test procedure, not a record of completed tests.
+Status: **not accepted as a complete laboratory**. Production C2 was approved after the exploratory 22-session matrix; timed A/B and static LOD galleries are reported complete for 7fa3e298 vs 85da2fe6 (see docs/foliage-lighting-2026-12-01.md, section 8). Building-shadow and moving-camera LOD checks remain queued; full laboratory acceptance is still open. Run on the native NVIDIA WebGPU target; use a clean checkout of the exact candidate and record its commit. No GitHub Actions. This document is a test procedure, not a record of completed tests.
 
 ## Gate 0 — preflight
 
@@ -37,3 +37,7 @@ Original lab targets are goals, not demonstrated results: visible uniform feedba
 ## Deliverables
 
 Commit a dated acceptance report to docs/qa containing exact candidate SHA, commands and exit codes, pass/fail/blocked per gate, source and adapter identity, cold/warm measurements, cache parity evidence, image gallery paths, selected and rejected optics, atlas bake/validation evidence, and remaining defects. Keep large binary captures outside Git unless already required by the project's asset policy. Do not claim acceptance until all applicable gates pass; distinguish exploratory data from formal hardware evidence.
+
+## Evidence integrity and cache memory
+
+Matrix child reports must contain the complete ordered capture sequence, matching requested parameters and graph modes, site, hour and expected biome. PNG hashes are checked before each child run is included as captured. The candidate cache now also enforces the configured byte budget in browser memory using conservative encoded-size accounting (not a measured JS heap size), includes keys in that accounting, and stores detached immutable records. Check encodedBudgetBytes in candidateCache.stats. These changes do not establish native cache parity or speedups. The C2 A/B evidence predates these harness changes; do not attribute those performance measurements to this revision.
