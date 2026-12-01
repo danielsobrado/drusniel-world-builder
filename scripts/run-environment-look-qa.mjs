@@ -11,12 +11,13 @@ import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { lookMetrics, checkGates } from './lib/look-metrics.mjs';
 import { compareRenderedImages } from './lib/rendered-image-metrics.mjs';
 import { captureVisualSource } from './lib/world-visual-source.mjs';
+import { captureMaterialLab } from './lib/material-lab-qa.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5174' },
   out: { type: 'string', default: `docs/qa/environment-look/${new Date().toISOString().slice(0, 10)}` },
-  only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false },
+  only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
 } });
 const fixture = JSON.parse(await readFile(new URL('./fixtures/environment-look-shots.json', import.meta.url), 'utf8'));
 const poses = new Map(fixture.poses.map(pose => [pose.id, pose]));
@@ -25,7 +26,7 @@ for (const pose of fixture.poses.filter(pose => pose.canopy)) {
 }
 const nameOf = shot => `${shot.pose}-${shot.weather}-${shot.hour}`;
 const requested = args.only?.split(',');
-const selected = new Set(requested ?? fixture.shots.map(nameOf));
+const selected = new Set(requested ?? (args['material-lab'] ? [] : fixture.shots.map(nameOf)));
 for (const name of selected) if (!fixture.shots.some(shot => nameOf(shot) === name)) throw new Error(`Unknown shot: ${name}`);
 // A selected relational gate always gets its reference, even in a partial run.
 for (const shot of fixture.shots) if (selected.has(nameOf(shot))) {
@@ -59,6 +60,7 @@ try {
   });
   if (report.adapter.backend !== 'webgpu' || report.adapter.fallback
     || /swiftshader|lavapipe|llvmpipe|warp|basic render/i.test(JSON.stringify(report.adapter))) throw new Error('Hardware WebGPU required.');
+  if (args['material-lab']) report.materialLab = await captureMaterialLab(page, out);
   let world = 'procedural';
   for (const shot of shots) {
     const name = nameOf(shot), result = { name, requestedPose: poses.get(shot.pose), gates: [] };
@@ -125,7 +127,7 @@ try {
     const label = Buffer.from(`<svg width="400" height="20"><text x="5" y="15" fill="white" font-size="13">${name}</text></svg>`);
     tiles.push({ input: label, left, top }, { input: tile, left, top: top + 20 });
   }
-  await sharp({ create: { width: 1600, height: Math.ceil(report.shots.length / 4) * 245, channels: 3, background: '#15191d' } })
+  if (tiles.length) await sharp({ create: { width: 1600, height: Math.ceil(report.shots.length / 4) * 245, channels: 3, background: '#15191d' } })
     .composite(tiles).jpeg({ quality: 85 }).toFile(path.join(out, 'contact-sheet.jpg'));
   report.sourceAfterCapture = await captureVisualSource(args.url, root);
 } catch (error) { report.failure = error.stack; }

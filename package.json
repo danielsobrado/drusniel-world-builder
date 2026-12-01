@@ -112,10 +112,13 @@
   },
   "dependencies": {
     "@drusniel/procedural-stone": "github:danielsobrado/drusniel-procedural-stones#94a51a3",
+    "@xyflow/react": "^13.0.3",
     "js-yaml": "4.3.2",
     "meshoptimizer": "^1.2.0",
     "polygon-clipping": "0.15.7",
     "procedural-texture-lab": "github:danielsobrado/drusniel-procedural-textures#be248dd",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "straight-skeleton": "1.1.0",
     "three": "0.187.0",
     "three-mesh-bvh": "0.9.13"

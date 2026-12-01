@@ -4,6 +4,7 @@ import {
   select, sqrt, storage, uniform, vec3, vec4,
 } from 'three/tsl';
 import { GRAPH_OPS, GRAPH_TARGETS, LOOK_CHANNELS, MAX_LOOKS, MAX_NODES, MAX_VERTICES, compileEnvironmentGraph } from './EnvironmentLooks.js';
+import { surfaceGraphMath } from './SurfaceGraphMath.js';
 
 const ATLAS_CHUNKS = 16;
 const TABLE_WIDTH = 256;
@@ -156,15 +157,9 @@ function runGraph(program, index, header, values) {
     assign('number', () => program.constants.element(instruction).rgb);
     assign('color', () => program.constants.element(instruction).rgb);
     for (const [kind, get] of Object.entries(values)) assign(kind, get);
-    assign('add', () => a().add(b()));
-    assign('multiply', () => a().mul(b()));
-    assign('ramp', () => {
-      const span = c().x.sub(b().x);
-      const divisor = select(span.lessThan(0), span.min(-1e-6), span.max(1e-6));
-      return vec3(a().x.sub(b().x).div(divisor).smoothstep(0, 1));
-    });
-    assign('mixNumber', () => mix(a(), b(), c().x.clamp(0, 1)));
-    assign('mixColor', () => mix(a(), b(), c().x.clamp(0, 1)));
+    for (const [kind, calculate] of Object.entries(surfaceGraphMath)) {
+      assign(kind, () => calculate(...[a, b, c].slice(0, calculate.length).map(read => read())));
+    }
     result.element(instructionIndex).assign(value.clamp(-1e6, 1e6));
   });
   return result;

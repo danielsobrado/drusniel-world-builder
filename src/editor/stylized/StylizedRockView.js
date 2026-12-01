@@ -123,9 +123,11 @@ export function createStylizedRockMaterial(mesh, config, weathering, geometry = 
     applyRockWeathering(material, {
       settings: weathering.settings,
       seaLevel: weathering.seaLevel,
-      localWater: true,
-      biomeLook: true,
+      localWater: weathering.localWater ?? true,
+      biomeLook: weathering.biomeLook ?? true,
       ground,
+      surfaceLook: weathering.surfaceLook,
+      rainAmount: weathering.rainAmount,
       rootNode: ground ? attribute('instancePlantRoot', 'vec3') : null,
       impactSettings: config?.water?.coast?.rockImpact?.enabled
         && ['medium', 'high', 'ultra'].includes(config?.water?.qualityTier)

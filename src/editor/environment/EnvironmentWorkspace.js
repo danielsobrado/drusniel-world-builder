@@ -62,7 +62,11 @@ export class EnvironmentWorkspace {
     this.context = this.overlay.getContext('2d');
     this.editor.viewport.append(this.overlay);
     this.graph = new EnvironmentGraphPanel(workspace.shell, {
+      config: this.terrain.stylizedConfig,
+      renderer: this.terrain.renderer,
+      canPreviewWorld: () => this.controller.environmentLookRenderer.canPreview,
       preview: (target, graph) => this.preview(this.withGraph(target, graph)),
+      restore: () => this.clearPreview(),
       apply: (target, graph) => this.run(() => {
         this.commit(this.withGraph(target, graph));
         this.closeGraph(false);
@@ -185,9 +189,7 @@ export class EnvironmentWorkspace {
       this.properties.querySelector(`[data-page="${this.page}"]`).focus();
     }
     if (button.dataset.graphTarget) this.run(() => {
-      this.closeGraph(false);
-      const target = button.dataset.graphTarget;
-      this.graph.open(target, this.look?.graphs?.[target], this.label);
+      this.openGraph(button.dataset.graphTarget);
     });
     if (button.dataset.resetSwatch) this.run(() => this.commit(this.withSwatch(button.dataset.resetSwatch)));
     if (button.dataset.order && this.area) this.run(() => {
@@ -209,6 +211,12 @@ export class EnvironmentWorkspace {
       this.controller.focusCell(x, z);
       if (this.workspace.compact) this.workspace.showCompactPanel(null);
     }
+  }
+
+  openGraph(target, options) {
+    this.closeGraph(false);
+    this.showPage('surface');
+    void this.graph.open(target, this.look?.graphs?.[target], this.label, options);
   }
 
   onPropertiesInput({ target }) {
@@ -540,6 +548,7 @@ export class EnvironmentWorkspace {
   }
 
   dispose() {
+    this.graph.close();
     this.clearPreview();
     this.abort.abort();
     this.unsubscribeMap();

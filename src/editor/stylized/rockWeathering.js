@@ -173,6 +173,8 @@ export function applyRockWeathering(material, {
   ground = null,
   impactSettings = null,
   rootNode = null,
+  surfaceLook = environmentSurface,
+  rainAmount = null,
 }) {
   if (!settings?.enabled) return material;
   const sourceMap = material.map ?? null;
@@ -390,7 +392,7 @@ export function applyRockWeathering(material, {
 
   // Rain (PR 8): stones darken and glint in a shower with the ground around them,
   // ledges and tops first, sheltered by the same canopy; on top of any waterline soak.
-  const rain = rainOnObject(objectCanopy)
+  const rain = (rainAmount ?? rainOnObject(objectCanopy))
     .mul(smoothstep(-0.3, 0.1, up).mul(mix(float(0.45), float(1), up.max(0))))
     .mul(baselineWet.oneMinus());
   ({ color: weathered, roughness, normal } = wetCoat({ color: weathered, roughness, normal }, {
@@ -504,7 +506,7 @@ export function applyRockWeathering(material, {
     publishCoatCoverage(material, { snow: cover });
   }
 
-  const authored = environmentSurface('rock', weathered, roughness, {
+  const authored = surfaceLook('rock', weathered, roughness, {
     target: 'rock', ...coatCoverageOf(material), wetness: coatCoverageOf(material).wet,
   });
   material.colorNode = authored.color;

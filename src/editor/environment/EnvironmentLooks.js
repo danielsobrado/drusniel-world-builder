@@ -5,6 +5,7 @@ export const GRAPH_TARGETS = Object.freeze(['terrain', 'rock']);
 export const MAX_LOOKS = 32;
 export const MAX_VERTICES = 24;
 export const MAX_NODES = 24;
+export const MAX_GRAPH_TEXTURES = 4;
 
 // The order is the shader instruction code. Each register holds a scalar or RGB.
 export const GRAPH_NODES = Object.freeze({
@@ -23,29 +24,41 @@ export const GRAPH_NODES = Object.freeze({
   ramp: ['Ramp', 'float', ['Value', 'Start', 'End']],
   mixNumber: ['Mix numbers', 'float', ['From', 'To', 'Amount']],
   mixColor: ['Mix colors', 'color', ['From', 'To', 'Amount']],
+  tint: ['Tint', 'color', ['Color', 'Tint']],
+  textureColor: ['Texture color', 'color'],
+  textureChannel: ['Texture channel', 'float'],
 });
 export const GRAPH_OPS = Object.fromEntries(Object.keys(GRAPH_NODES).map((key, index) => [key, index]));
 const HEX = /^#[0-9a-f]{6}$/i;
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
-const graphType = (kind, index) => kind === 'mixColor' && index < 2 ? 'color' : 'float';
+const graphType = (kind, index) => kind === 'tint' || (kind === 'mixColor' && index < 2) ? 'color' : 'float';
 export const graphInputType = graphType;
-export const graphAllows = (kind, target) => kind !== 'moss' || target === 'rock';
+export const isTextureNode = kind => kind === 'textureColor' || kind === 'textureChannel';
+export const graphAllows = (kind, target, textures = false) =>
+  (kind !== 'moss' || target === 'rock') && (!isTextureNode(kind) || textures);
 export const isBiomeId = id => Number.isInteger(id) && (id >= 0 && id <= 12 || id >= 32 && id <= 254);
 
-export function compileEnvironmentGraph(graph, target) {
+export function compileEnvironmentGraph(graph, target, { textures = false } = {}) {
   assert(GRAPH_TARGETS.includes(target) && isRecord(graph) && Array.isArray(graph.nodes)
     && graph.nodes.length <= MAX_NODES && isRecord(graph.outputs), 'Invalid surface graph.');
   const nodes = new Map();
   for (const node of graph.nodes) {
     const spec = Object.hasOwn(GRAPH_NODES, node?.kind) && GRAPH_NODES[node.kind];
-    assert(spec && graphAllows(node.kind, target) && typeof node.id === 'string' && ID.test(node.id) && !nodes.has(node.id), 'Invalid or duplicate graph node.');
+    assert(spec && typeof node.id === 'string' && ID.test(node.id) && !nodes.has(node.id), 'Invalid or duplicate graph node.');
+    assert(graphAllows(node.kind, target, textures), `${spec[0]} is unavailable for this graph target.`);
     assert(Number.isFinite(node.x) && node.x >= 0 && node.x <= 16000
       && Number.isFinite(node.y) && node.y >= 0 && node.y <= 16000, 'Invalid graph position.');
     assert(Array.isArray(node.inputs) && node.inputs.length === (spec[2]?.length ?? 0), 'Invalid graph inputs.');
     if (node.kind === 'number') assert(Number.isFinite(node.value) && Math.abs(node.value) <= 1e6, 'Enter a finite number between −1,000,000 and 1,000,000.');
     if (node.kind === 'color') assert(typeof node.value === 'string' && HEX.test(node.value), 'Invalid graph color.');
+    if (isTextureNode(node.kind)) {
+      const { asset, tiling, channel } = node.value ?? {};
+      assert(typeof asset === 'string' && ID.test(asset), 'Choose a texture from the lab library.');
+      assert(Number.isFinite(tiling) && tiling >= 0.1 && tiling <= 32, 'Texture tiling must be between 0.1 and 32.');
+      if (node.kind === 'textureChannel') assert(['r', 'g', 'b', 'a'].includes(channel), 'Choose a valid texture channel.');
+    }
     nodes.set(node.id, node);
   }
   for (const node of nodes.values()) {
@@ -85,6 +98,8 @@ export function compileEnvironmentGraph(graph, target) {
     assert(source && GRAPH_NODES[source.kind][1] === (key === 'color' ? 'color' : 'float'), `Invalid ${key} output.`);
     return emit(id);
   });
+  assert(instructions.filter(({ op }) => op === GRAPH_OPS.textureColor || op === GRAPH_OPS.textureChannel).length <= MAX_GRAPH_TEXTURES,
+    `Connect up to ${MAX_GRAPH_TEXTURES} texture samples per preview.`);
   return { instructions, outputs };
 }
 

@@ -19,7 +19,7 @@ const MENUS = {
   Create: ['tool.object', 'asset.nature', 'asset.decor', 'asset.structures', 'asset.defenses', 'tool.workshop'],
   Terrain: ['tool.terrain', 'terrain.paint', 'terrain.raise', 'terrain.lower', 'terrain.smooth', 'tool.settings'],
   Build: ['tool.construction', 'construction.draw', 'construction.edit', 'construction.delete'],
-  View: ['view.world-map', 'view.reset-camera', 'view.command-search', 'view.overlays', 'view.workspace.explore', 'view.workspace.natural'],
+  View: ['view.world-map', 'view.visual-lab', 'view.reset-camera', 'view.command-search', 'view.overlays', 'view.workspace.explore', 'view.workspace.natural'],
 };
 const TOOLBOX_TABS = { Edit: 'edit', Create: 'create', Terrain: 'terrain', Build: 'build' };
 
@@ -151,6 +151,10 @@ export class EditorWorkspace {
   registerCommands(openMap, explore) {
     const enabled = () => !this.editor.controller.isWorldInputBlocked();
     this.commands.register('view.world-map', 'World map', openMap, { enabled });
+    this.commands.register('view.visual-lab', 'Visual Lab', () => {
+      this.selectWorkspace('environment');
+      this.environment.openGraph('rock', { maximized: true });
+    }, { enabled: () => !this.fixedNatural && enabled() });
     this.commands.register('view.command-search', 'Search commands', () => this.search.open(), { enabled, shortcut: 'Ctrl+K' });
     this.commands.register('view.workspace.explore', 'Explore / Play', explore, { enabled });
     for (const [id, label, page] of [['world-presets', 'World look presets', 'world'], ['map-source', 'Map source', 'map']]) {
