@@ -1,3 +1,4 @@
+import { foliageVisualUniforms as visual } from './FoliageVisualUniforms.js';
 import { Color } from 'three/webgpu';
 import { attribute, cos, float, materialAO, materialRoughness, mix, normalWorld, positionGeometry, positionView, sin, smoothstep, uv, vec3 } from 'three/tsl';
 import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
@@ -68,7 +69,7 @@ export function crownInteriorVisibilityNode(bounds, floor = 0.45) {
 
 /** Occlusion has a floor, retaining readable crown interiors and donor AO. */
 export function canopyVisibilityNode(visibility, settings) {
-  return mix(float(1), visibility.clamp(settings.minimumVisibility, 1), settings.occlusionStrength);
+  return mix(float(1), visibility.clamp(settings.minimumVisibility, 1), visual.surfaceOcclusion.mul(settings.occlusionStrength).clamp(0, 1));
 }
 
 /** Thickness is an optical estimate when the asset has no thickness texture. */
@@ -84,13 +85,13 @@ export function configureTreeFoliageSurface(material, {
 } = {}) {
   if (!settings.enabled) return { visibility: float(1) };
   const sky = canopyVisibilityNode(visibility, settings);
-  material.foliageTransmissionNode = float(settings.transmission);
+  material.foliageTransmissionNode = visual.surfaceTransmission.mul(settings.transmission);
   material.foliageThicknessNode = leafThicknessNode(settings, visibility, alpha, color.dot(vec3(0.2126, 0.7152, 0.0722)));
   material.foliageTransmissionColorNode = vec3(...new Color(settings.transmissionColor).toArray());
   material.foliageAbsorptionNode = float(settings.absorption);
   material.foliageVisibilityNode = sky;
-  material.foliageWrapDiffuseNode = float(settings.wrapDiffuse);
-  material.foliageRimGlowNode = float(settings.rimGlow);
+  material.foliageWrapDiffuseNode = visual.surfaceWrap.mul(settings.wrapDiffuse);
+  material.foliageRimGlowNode = visual.surfaceRim.mul(settings.rimGlow);
   material.foliageWetnessNode = surfaceWetnessUniform.mul(settings.wetStrength).mul(sky)
     .mul(normalWorld.y.abs().mul(0.35).add(0.65).clamp(0, 1));
   material.foliageNeedleSpecularNode = float(settings.needleSpecular);
@@ -115,7 +116,7 @@ export function configureTreeFoliageSurface(material, {
     });
     // Sheltered interior seams blend strongly toward the canopy-wide normal to erase cluster-on-cluster creases.
     const interiorBlend = Math.min(0.90, settings.normalBlend + 0.08);
-    material.foliageNormalBlendNode = mix(float(interiorBlend), float(settings.normalBlend), sky);
+    material.foliageNormalBlendNode = mix(float(interiorBlend), float(settings.normalBlend), sky).mul(visual.surfaceNormalBlend).clamp(0, 1);
   }
   if (bounds && settings.rimRuffle > 0) {
     material.foliageRimRuffleNode = crownRimRuffleNode(bounds, settings.rimRuffle);

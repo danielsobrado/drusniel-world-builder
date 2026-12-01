@@ -1,5 +1,6 @@
+import { normalizeFoliageVisualOverride } from '../../src/editor/stylized/forest/FoliageVisualParameters.js';
+
 const ID = /^[a-z0-9][a-z0-9_-]{0,63}$/;
-const PARAMETERS = new Set(['transmission', 'sharedFill', 'airReach']);
 const RESERVED = new Set(['baseline', 'restored']);
 const validNumber = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 
@@ -9,9 +10,7 @@ export function validateVariant(variant, existing = new Set()) {
   }
   const params = variant.parameters;
   if (!params || typeof params !== 'object' || Array.isArray(params)) throw new Error('Variant parameters must be an object.');
-  for (const [key, value] of Object.entries(params)) {
-    if (!PARAMETERS.has(key) || !validNumber(value, 0, 2)) throw new Error('Invalid variant parameter: ' + key);
-  }
+  normalizeFoliageVisualOverride(params);
   return { id: variant.id, parameters: { ...params } };
 }
 

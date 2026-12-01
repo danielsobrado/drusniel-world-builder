@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from 'node:util';
 
-const KEYS = ['transmission', 'sharedFill', 'airReach'];
+import { FOLIAGE_VISUAL_KEYS, SURFACE_KEYS, normalizeFoliageVisualOverride } from '../../src/editor/stylized/forest/FoliageVisualParameters.js';
 
 export function assertCaptureParameters(requested, actual) {
-  const expected = requested === null ? null : Object.fromEntries(KEYS.map(key => [key, requested[key] ?? 1]));
+  const expected = normalizeFoliageVisualOverride(requested);
   if (!actual || !isDeepStrictEqual(expected, actual.override) ||
-      KEYS.some(key => !Number.isFinite(actual[key]))) {
+      FOLIAGE_VISUAL_KEYS.some(key => !Number.isFinite(actual[key])) ||
+      SURFACE_KEYS.some(key => actual[key] !== (expected?.[key] ?? 1))) {
     throw new Error('Capture parameters do not match the requested override.');
   }
 }

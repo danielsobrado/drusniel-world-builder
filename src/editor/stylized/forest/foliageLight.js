@@ -1,3 +1,5 @@
+import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
+import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
 import * as THREE from 'three/webgpu';
 import {
   cameraViewMatrix,
@@ -104,23 +106,11 @@ export const foliageLight = Object.freeze({
 });
 
 let visualOverride = null;
-const VISUAL_MULTIPLIER_MAX = 2;
 
 /** QA multipliers of existing uniforms. Null restores normal synchronization. */
 export function setFoliageVisualOverride(values = null) {
-  if (values === null) {
-    visualOverride = null;
-    return;
-  }
-  if (typeof values !== 'object' || Array.isArray(values)) throw new Error('Invalid foliage visual override.');
-  const validated = { transmission: 1, sharedFill: 1, airReach: 1 };
-  for (const [key, value] of Object.entries(values)) {
-    if (!Object.hasOwn(validated, key) || !Number.isFinite(value) || value < 0 || value > VISUAL_MULTIPLIER_MAX) {
-      throw new Error(`Invalid foliage visual multiplier: ${key}`);
-    }
-    validated[key] = value;
-  }
-  visualOverride = Object.freeze(validated);
+  visualOverride = normalizeFoliageVisualOverride(values);
+  syncFoliageVisualUniforms(visualOverride);
 }
 
 export function foliageVisualState() {
@@ -129,6 +119,7 @@ export function foliageVisualState() {
     transmission: foliageLight.strength.value,
     sharedFill: foliageLight.fill.value,
     airReach: foliageLight.airReach.value,
+    ...foliageVisualUniformValues(),
   };
 }
 
@@ -192,7 +183,7 @@ export function applySkywardNormal(material) {
       clamp(sample.g.sub(max(sample.r, sample.b)).mul(8.0), 0.0, 1.0),
     )
     : float(SKYWARD_FOLIAGE_NORMAL);
-  material.normalNode = withAuthoredNormalMap(material, groundedNormal(material, mix(authored, up, skywardBlend).normalize()));
+  material.normalNode = withAuthoredNormalMap(material, groundedNormal(material, mix(authored, up, skywardBlend.mul(visual.understorySkyward).clamp(0, 1)).normalize()));
   return material;
 }
 
@@ -215,7 +206,7 @@ function groundedNormal(material, normal) {
  */
 export function withAuthoredNormalMap(material, geometricNormal) {
   if (!material.normalMap) return geometricNormal;
-  const mapped = normalMap(authoredTexture(material.normalMap), vec2(UNDERSTORY_NORMAL_STRENGTH));
+  const mapped = normalMap(authoredTexture(material.normalMap), vec2(visual.understoryNormalMap.mul(UNDERSTORY_NORMAL_STRENGTH)));
   return geometricNormal.add(mapped.sub(normalView)).normalize();
 }
 
@@ -238,11 +229,12 @@ export function treeFoliageSurfaceEmission(crown, visibility = float(1), localGr
   // Ground bounce lifts lower and underside puffs toward the local floor beneath the tree.
   const underside = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1).pow(1.6);
   // Restrained sky-fill floor preserves deep mossy interior shadows without washing into artificial cyan.
-  const skyVis = mix(float(0.28), float(1), visibility);
-  const coreTemp = mix(vec3(0.86, 0.96, 1.02), vec3(1, 1, 1), visibility);
-  const skyTerm = foliageSkyFill(crown.mul(coreTemp), CROWN_FILL).mul(skyVis);
+  const skyVis = mix(visual.crownSkyFloor.mul(0.28).clamp(0, 1), float(1), visibility);
+  const coreTint = mix(vec3(1), vec3(0.86, 0.96, 1.02), visual.crownCoreTint);
+  const coreTemp = mix(coreTint, vec3(1), visibility);
+  const skyTerm = foliageSkyFill(crown.mul(coreTemp), visual.crownFill.mul(CROWN_FILL)).mul(skyVis);
   return skyTerm
-    .add(crown.mul(ground).mul(foliageLight.fill).mul(underside).mul(CROWN_BOUNCE).mul(mix(float(0.35), float(1), visibility)));
+    .add(crown.mul(ground).mul(foliageLight.fill).mul(underside).mul(visual.crownBounce.mul(CROWN_BOUNCE)).mul(mix(visual.crownBounceFloor.mul(0.35).clamp(0, 1), float(1), visibility)));
 }
 
 /**
@@ -352,8 +344,8 @@ export function rockShadeEmission(stone, { snowCover = null, ambient = true } = 
  * canopy. Dimming it as well left shrubs at a fifth of the floor's fill, black blots.
  */
 export function understoryShadeEmission(plant, { blossom = false, airRim = null, ambient = true } = {}) {
-  const fill = blossom ? BLOSSOM_FILL : UNDERSTORY_FILL;
-  const bounce = blossom ? BLOSSOM_BOUNCE : UNDERSTORY_BOUNCE;
+  const fill = visual.understoryFill.mul(blossom ? BLOSSOM_FILL : UNDERSTORY_FILL);
+  const bounce = visual.understoryBounce.mul(blossom ? BLOSSOM_BOUNCE : UNDERSTORY_BOUNCE);
   const facing = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1);
   const edge = airRim ?? float(0);
   const rimColor = mix(foliageLight.airColor, foliageLight.skyColor, smoothstep(0.1, 0.85, normalWorld.y));
