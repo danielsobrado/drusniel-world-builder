@@ -1,3 +1,4 @@
+import { candidateSourceDependency } from './vegetation-candidate-dependencies.mjs';
 import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readFile, stat, writeFile, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
@@ -6,11 +7,14 @@ const SCHEMA = 1;
 const FILENAME = 'tree-candidates-v1.json';
 const sha256 = value => createHash('sha256').update(value).digest('hex');
 
-export function candidateCacheNamespace(source, identity) {
-  const snapshot = source?.sourceSnapshot;
-  if (!snapshot?.frozen || !/^[a-f0-9]{64}$/.test(snapshot.sha256) ||
-      !/^[a-f0-9]{40}$/.test(source.sourceSha) || typeof identity !== 'string' || !identity) return null;
-  return sha256(JSON.stringify([SCHEMA, source.sourceSha, snapshot.sha256, identity]));
+export function candidateCacheNamespace(source, identity, reuseShaderRevisions = false) {
+  const dependency = candidateSourceDependency(source, reuseShaderRevisions);
+  if (!dependency || typeof identity !== 'string' || !identity) return null;
+  // Retain the existing strict namespace for already populated caches.
+  if (dependency.mode === 'strict') {
+    return sha256(JSON.stringify([SCHEMA, source.sourceSha, source.sourceSnapshot.sha256, identity]));
+  }
+  return sha256(JSON.stringify([SCHEMA, dependency.mode, dependency.key, identity]));
 }
 
 export async function readCandidateCache(directory, namespace, budget) {
@@ -70,14 +74,15 @@ export async function prepareCandidateCache(page, source, directory, budget) {
 
 async function attachCandidateCache(page, source, directory, budget) {
   const identity = await page.evaluate(() => window.__editor.stylizedSurface.treeView?.manifestStore?.candidateLabIdentity?.() ?? null);
-  const namespace = candidateCacheNamespace(source, identity);
+  const dependency = candidateSourceDependency(source, budget.reuseShaderRevisions);
+  const namespace = candidateCacheNamespace(source, identity, budget.reuseShaderRevisions);
   if (!namespace) return { status: 'unsupported-world' };
   const loaded = await readCandidateCache(directory, namespace, budget);
   const attached = await page.evaluate(({ identity, entries, maxEntries }) =>
     window.__editor.stylizedSurface.treeView?.manifestStore?.configureCandidateLabCache(identity, { entries, maxEntries }) ?? false,
   { identity, entries: loaded.entries, maxEntries: budget.maxEntries });
   if (!attached) return { status: 'identity-changed' };
-  return { status: loaded.status, namespace, loadedEntries: loaded.entries.length, readError: loaded.error };
+  return { status: loaded.status, namespace, dependency, loadedEntries: loaded.entries.length, readError: loaded.error };
 }
 
 export async function finishCandidateCache(page, directory, budget, cache) {

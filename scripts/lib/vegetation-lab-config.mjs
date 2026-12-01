@@ -26,7 +26,8 @@ export function validateSweep(config) {
   const animationSeconds = config.animationSeconds ?? 0;
   if (!validNumber(animationSeconds, 0, 86400)) throw new Error('Invalid animation time.');
   const candidateCache = config.candidateCache ?? { maxEntries: 256, maxBytes: 33554432 };
-  if (!Number.isInteger(candidateCache.maxEntries) || !validNumber(candidateCache.maxEntries, 1, 625) ||
+  if ((candidateCache.reuseShaderRevisions !== undefined && typeof candidateCache.reuseShaderRevisions !== 'boolean') ||
+      !Number.isInteger(candidateCache.maxEntries) || !validNumber(candidateCache.maxEntries, 1, 625) ||
       !Number.isInteger(candidateCache.maxBytes) || !validNumber(candidateCache.maxBytes, 1024, 67108864)) {
     throw new Error('Invalid candidate cache budget.');
   }

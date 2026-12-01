@@ -29,4 +29,4 @@ variants:
     parameters: {crownFill: 1.2, crownBounce: 1.15, understoryFill: 1.1, surfaceOcclusion: 0.85, surfaceTransmission: 1.15}
 
 # Optional on-disk CPU candidate cache; enabled by --candidate-cache <directory>.
-candidateCache: {maxEntries: 256, maxBytes: 33554432}
+candidateCache: {maxEntries: 256, maxBytes: 33554432, reuseShaderRevisions: false}

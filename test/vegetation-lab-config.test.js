@@ -58,3 +58,9 @@ test('optional CPU candidate cache has bounded disk and entry budgets', () => {
   assert.deepEqual(validateSweep({...config(),candidateCache:{maxEntries:4,maxBytes:4096}}).candidateCache,
     {maxEntries:4,maxBytes:4096});
 });
+
+test('cross-revision reuse requires an explicit boolean setting', () => {
+  const candidateCache = {maxEntries:4,maxBytes:4096,reuseShaderRevisions:true};
+  assert.deepEqual(validateSweep({...config(),candidateCache}).candidateCache,candidateCache);
+  assert.throws(() => validateSweep({...config(),candidateCache:{...candidateCache,reuseShaderRevisions:'true'}}));
+});

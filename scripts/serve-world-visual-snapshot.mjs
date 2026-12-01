@@ -47,7 +47,15 @@ for(const asset of runtimeAssets.assets) {
  files.set(normalize(asset.output),bytes);fileHashes[asset.output]=asset.outputSha256;
 }
 for(const name of Object.keys(fileHashes))digest.update(name).update(files.get(normalize(name)));
-const manifest={schemaVersion:1,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString()};
+// The snapshot uses these live tooling inputs rather than their archived copies.
+const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
+ process.version,process.platform,process.arch,
+ ...['vite.config.js','scripts/compiled-yaml-plugin.mjs','scripts/content-library-plugin.mjs',
+ 'src/editor/ui/workspace/WorkspaceConfig.js','package-lock.json'].map(name=>[
+  name,createHash('sha256').update(readFileSync(path.join(root,name))).digest('hex'),
+ ]),
+])).digest('hex');
+const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString()};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
 const snapshot={name:'immutable-world-visual-snapshot',enforce:'pre',
  // Vite resolves imports on disk, so it cannot find a file that only the frozen revision has.
