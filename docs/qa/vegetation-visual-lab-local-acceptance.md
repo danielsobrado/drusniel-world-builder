@@ -41,3 +41,9 @@ Commit a dated acceptance report to docs/qa containing exact candidate SHA, comm
 ## Evidence integrity and cache memory
 
 Matrix child reports must contain the complete ordered capture sequence, matching requested parameters and graph modes, site, hour and expected biome. PNG hashes are checked before each child run is included as captured. The candidate cache now also enforces the configured byte budget in browser memory using conservative encoded-size accounting (not a measured JS heap size), includes keys in that accounting, and stores detached immutable records. Check encodedBudgetBytes in candidateCache.stats. These changes do not establish native cache parity or speedups. The C2 A/B evidence predates these harness changes; do not attribute those performance measurements to this revision.
+
+## Proxy crown atlas validation
+
+The proxy shading correction at 8c9b5a0 uses offline KTX2 atlas quartile colors and near-crown visibility. The reported static gallery improved proxy/near brightness ratios from 1.10–2.57 to 0.79–1.52 (most 0.94–1.22). This is prior local evidence, not acceptance of the current revision. Pine crown silhouette and moving-camera validation remain queued.
+
+After changing or optimizing tree GLBs, run npm run generate:tree-atlas-colors, review the generated table, then npm run validate:tree-atlas-colors. The latter recomputes the colors from actual optimized assets and fails without rewriting stale data. It is also part of validate:assets:production. KTX2 measurement failures and conflicting material-name measurements now fail explicitly. The shared authored crown shading module participates in offline impostor provenance; refresh stale impostor assets through the normal local bake rather than editing hashes. No proxy color measurements or atlas pixels were modified in this validation-only change. Native execution of the new check is required.
