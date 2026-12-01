@@ -19,6 +19,7 @@ import { directionFromAngles } from './StylizedGodRaysPostProcess.js';
 import { cloudFbmBands } from './sky/cloudNoise.js';
 import { cloudEdgeDetail } from './sky/cloudEdgeDetail.js';
 import { updateCloudShadows, wrapCloudCoordinate } from './CloudShadow.js';
+import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { createSkyLookUniforms, resolveSkyLook, writeSkyLookUniforms } from './sky/SkyLook.js';
 import { createHeatShimmerNodes, resolveHeatShimmerConfig } from './ambient/HeatShimmer.js';
 import { createMoonDiscNode, createStarFieldNode, STAR_FIELD_DEFAULTS } from './sky/starField.js';
@@ -465,7 +466,8 @@ export class StylizedSkyView {
 
   update(timestamp, camera) {
     if (!camera) return;
-    const timeSeconds = timestamp / 1000;
+    // The vegetation lab's frozen clock holds clouds and their shadows still too (QA only).
+    const timeSeconds = vegetationVisualTime(timestamp / 1000);
     this.time.value = timeSeconds;
     this.terrainView.godRays.setTime(timeSeconds);
     const canonicalCamera = this.terrainView.floatingOrigin.toCanonical(

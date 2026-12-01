@@ -1,4 +1,5 @@
 import { frameUniform } from '../../../render/FrameUniforms.js';
+import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { canopyPainterlyHarmony, crownLocalGroundBounce, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
@@ -251,5 +252,5 @@ export function updateImpostorCameraUniforms(uniforms, camera, timestamp = 0) {
   uniforms.cameraUp.value.set(elements[4], elements[5], elements[6]).normalize();
   const forwardY = Math.abs(elements[9]);
   uniforms.sphericalBlend.value = THREE.MathUtils.smoothstep(forwardY, 0.35, 0.82);
-  uniforms.time.value = timestamp / 1000;
+  uniforms.time.value = vegetationVisualTime(timestamp / 1000);
 }
