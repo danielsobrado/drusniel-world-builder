@@ -62,6 +62,7 @@
     "qa:vegetation:lod": "node scripts/run-vegetation-lod-qa.mjs",
     "qa:vegetation:lab": "node scripts/run-vegetation-visual-lab.mjs",
     "qa:vegetation:matrix": "node scripts/run-vegetation-visual-matrix.mjs",
+    "qa:vegetation:analyze": "node scripts/analyze-vegetation-lab.mjs",
     "verify:asset-serving": "node scripts/verify-asset-serving.mjs",
     "qa:workshop:install": "playwright install chromium",
     "qa:workshop": "node scripts/run-workshop-qa.mjs",

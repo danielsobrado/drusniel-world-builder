@@ -319,3 +319,21 @@ npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --sweep 
 ~~~
 
 The graph sweep compares existing uniform-off experiments with structural lobe removal. Uniform controls apply to tree surfaces where those uniforms are wired; structural removal also affects resident authored foliage with the corresponding nodes, so this is not automatically an identical-image A/B. Examine material coverage before comparing performance. Frame timings include pipeline warmup and capture work; they are not GPU draw-cost measurements. Native verification must prove changed shader programs, correct restoration, no resource leaks, and no unwanted compilation in unrelated materials. Arbitrary edited TSL source hot swapping, nonresident prototypes, future material factories and atlas replacement are not implemented by this restricted transaction. For source edits, use the frozen-revision workflow and existing cache policy. Production graph and atlas changes need local regression, rebake and visual acceptance.
+
+## 30. Offline image-region diagnostics
+
+The new analyzer verifies every PNG against its recorded SHA-256 and requires a complete stable-source report with A/A repeats and restoration. It runs after capture, so its work does not inflate shader-iteration timing. With no region file it measures the full frame; use visually verified normalized rectangular regions for a crown, understory or specific leaf group.
+
+~~~yaml
+schemaVersion: 1
+regions:
+  - {id: crown, x: 0.2, y: 0.1, width: 0.3, height: 0.4}
+~~~
+
+These coordinates are an illustrative format only, not validated camera ROIs. Select regions from the actual baseline image, avoiding background/sky pixels and mixed LOD boundaries when measuring a specific crown. Use the same fixed regions for every variant.
+
+~~~sh
+npm run qa:vegetation:analyze -- --report tmp/veg-lab/graph/report.json --regions path/to/regions.yaml --out tmp/veg-lab/graph/analysis.json
+~~~
+
+Measurements include linearized display luminance and quantiles, sRGB saturation/chroma, shadow/highlight clipping, top/bottom luminance and their difference. Results report each metric's A/A noise and change from baseline. These are display-referred proxies, not intrinsic leaf pigment retention or untonemapped scene radiance. For attribution use the existing D01/D02 albedo diagnostics and D26/D27 foliage-normal/visibility views; compare with fixed masks and native visual review. Numeric differences are not quality rankings.
