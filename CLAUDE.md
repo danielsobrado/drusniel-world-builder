@@ -35,6 +35,17 @@ the three plant layers, border behaviour and streaming. `tests/biomeContract.tes
 enforces the checklist; a missing piece is fixed in the biome's rows, and waived
 there only with a reason.
 
+## Foliage lighting
+
+Crown, proxy, impostor and understory lighting are tuned through live uniforms:
+lab multipliers (`FoliageVisualParameters.js`) and a configured calibration
+(`foliageCalibrationParameters.js`, `stylizedSurface.trees.foliageCalibration`) —
+see [foliage lighting](docs/foliage-lighting-2026-12-01.md) for the pipeline, the
+root causes and which knob answers which complaint. Tune there, not with new
+per-material constants; sweep changes with the vegetation lab. A key that changes
+baked impostor pixels (`canopy*`, `crownCoreGrade`, normal blends) lands
+together with an impostor rebake.
+
 ## Snow and moss coats
 
 Snow and moss on rocks, towns and trunks are coats with their own albedo,

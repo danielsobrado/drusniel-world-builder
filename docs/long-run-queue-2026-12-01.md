@@ -130,6 +130,26 @@ it has the same GPU (RTX 4080).
   re-runs the whole settlement every frame; it waits for `fadeSettlesAt`. Look at the town edge as it
   fades in on the way into the town.
 
+### 9. Foliage lighting experiments A01–A11, then A/B — pending
+
+- Plan and reasoning: [foliage lighting](foliage-lighting-2026-12-01.md) §5–§8.
+- SHA: the commit that adds `config/qa/foliage-lighting-sweep.yaml`. Any served
+  build at that SHA works for the sweep (every variant is a live uniform); use a
+  frozen snapshot for the timed A/B.
+- Sweep, headed, about 2–4 minutes per site and hour, one at a time:
+  `node scripts/run-vegetation-visual-lab.mjs --url <server> --site <B02|B05|B03|B15|B01>/C01 --sweep config/qa/foliage-lighting-sweep.yaml --hour <8|12|18.5> --out artifacts/qa/foliage-lighting/experiments/<site>-h<hour>`
+- Check afterwards: baseline repeat differences first (repeatability), then each
+  variant's `index.html`. Look for continuous crown gradients, interior depth,
+  crowns vs bushes in one light, no yellow or neon edges, and species still
+  distinct. Record each experiment as accepted or rejected with the reason in the
+  plan's §5. Bring the proposed combination to the user before changing defaults.
+- Only after a combination is chosen (a separate go-ahead): rebake the impostors if
+  a baked key changed (§7), the LOD transition check, then 3 alternating timed runs
+  per arm (A00 vs selected) on `chunk-cross` and `bog-cross`:
+  `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url <server>`.
+  The selected arm is the baseline SHA with the chosen values in a frozen export,
+  never edited in the shared checkout.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

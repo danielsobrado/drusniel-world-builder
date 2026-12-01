@@ -1,0 +1,300 @@
+# Foliage lighting, canopy shading and colour consistency
+
+**Status (2026-12-01):** diagnosis, calibration infrastructure, experiments A01–A11,
+diagnostic views and regression tests are implemented. **Production values are still
+the pre-review look (A00).** No screenshot, sweep or timed run has been taken yet:
+they need the PC to themselves and wait in the
+[long-run queue](long-run-queue-2026-12-01.md) (item 9). The final configuration is
+chosen from those captures, and visual acceptance is the user's.
+
+## 1. The complaint
+
+Crowns, understory and shaded leaves differ in colour in ways that look unnatural.
+The step between dark and lit foliage is too pronounced and in places nearly binary.
+The target is Tiny Glade's: soft, continuous crown gradients, rich but controlled
+colour, convincing depth, trees and understory in one light, and no snapping
+between LODs.
+
+## 2. Pipeline as found (`96503542`)
+
+Order of operations for a textured, graded tree crown (`createStylizedLeafMaterial`).
+The same graph feeds the proxy and, through `impostorAlbedoNode`, the impostor bake.
+
+```
+leaf texel (sRGB KTX2 → linear)
+ └─ gradeCanopy                       canopyGrade.js      ALBEDO  (baked into impostors)
+     luminance × 3.2 → smoothstep(0.03, 0.82) → ramp #265840 → #8ca358, 90% replacement
+ └─ × brightness × heightGrade        StylizedTreeMaterials ALBEDO (baked)
+     (0.86,0.92,0.94) at the crown base → (1.04,1.03,0.96) at the top
+ └─ × coreGrade(v)                    StylizedTreeMaterials ALBEDO (baked)      ← visibility #1
+ └─ × edge sky dissolve               crownEdge.js        (mesh only; impostors compose it live)
+ = crown albedo
+lighting (FoliageNodeMaterial, all live; impostors relight their baked albedo here too)
+ ├─ hemisphere irradiance × aoNode(v)                                         ← visibility #2
+ ├─ emission sky fill: skyColor·fill·CROWN_FILL(0.48)·mix(0.28, 1, v)         ← visibility #3
+ ├─ emission ground bounce: ·CROWN_BOUNCE(1.0)·underside^1.6·mix(0.35, 1, v)  ← visibility #4
+ ├─ direct sun: Lambert(shadowed light) × (1 − 0.22 transmission share) × mix(0.56, 1, v) ← #5
+ ├─ wrapped diffuse: (halfLambert^1.4 − N·L)·wrap·1.65·0.68 × v              ← visibility #6
+ ├─ transmission: exp(−thickness·absorption)·(back + gouache edge) × v        ← visibility #7
+ ├─ rim glow: grazing·backlight × smoothstep(0.25, 0.92, v)·v                 ← visibility #8
+ └─ atmosphere (air in-scatter, sky edge): untinted, after the crown
+normals: geometry normal → mix(crown macro normal, blend 0.80–0.88) in setupPosition
+shadow: CSM, 2 cascades, PCF 5-tap Vogel disk at radius 1, alpha-tested leaf cards
+v = canopyVisibilityNode = mix(1, clamp(baked sky visibility, 0.38, 1), 0.56) ∈ [0.653, 1]
+```
+
+The understory (`AuthoredFoliageMaterial`, `BushRenderAssets`, biome and winter
+prototypes) uses the same `FoliageNodeMaterial` lighting, an analytic crown interior
+instead of a baked one, its own palette ramp (`foliagePalette.js`) and
+`understoryShadeEmission` (fill 0.88, bounce 1.65, linear facing), wrap 0.32 and rim
+0.14 — all hard-coded per material.
+
+Colour management checked: textures are sampled as sRGB and decoded to linear;
+the grade's hex colours go through `THREE.Color` (sRGB → linear); luminance is taken
+on linear values; nothing applies a second gamma; tone mapping (ACES) is applied
+once in the output pass for every material alike. Impostors are **not** lit twice:
+the bake stores the graded albedo unlit and the impostor material relights it with
+the same functions (its baked visibility comes back through the normal atlas alpha).
+Baked AO is not duplicated between atlas and runtime either. What *is* duplicated is
+the canopy visibility inside one representation (below).
+
+## 3. Root causes
+
+Measured with the real shader functions on the CPU (`test/helpers/evaluateShaderNode`),
+not re-implementations; noon light (sun 3.0, hemisphere 2.0, fill 0.7); the scripts
+are `tmp/foliage-lighting/diag-grade.mjs` and `diag-stack.mjs`.
+
+**C1 — the grade erases leaf pigment (confirmed).** Above linear luminance ≈ 0.14
+every hue lands on the same channel ratio. Four test pigments (yellow-green, mid,
+blue-green, olive) that differ by up to 0.7 in red/green ratio leave the grade within
+0.06 of each other: `[0.71,1,0.28]`, `[0.67,1,0.29]`, `[0.65,1,0.31]`,
+`[0.71,1,0.29]` at L = 0.2. Species distinction then rests entirely on per-instance
+tints (`forestLeafTint.js`).
+
+**C2 — the grade's curve expands mid-tones and clips highlights (confirmed).**
+Output/input luminance: 0.06→0.076, 0.10→0.150, 0.14→0.211, 0.20→0.269,
+0.30→0.300. Slope ≈ 1.5 through the leaf atlases' mid-range, ≈ 0.3 above; every
+texel above L ≈ 0.256 clamps to the light end. Within a card that reads as speckle
+and flat bright patches. Below L ≈ 0.14 the dark-texel guard blends from the raw hue
+to the ramp hue, so mid-dark texels also change hue with value.
+
+**C3 — trees and understory are not in the same light (confirmed).** Crown sky fill
+is 0.48 against the understory's 0.88; crown bounce 1.0 (underside^1.6) against 1.65
+(linear facing); crown wrap 0.54–0.56 (conifer 0.44) against 0.32; crown rim
+0.20–0.30 against ≤ 0.14. Net, at the same exposure and normal, a crown gets **75%**
+of a bush's light in shade and **79%** in sun. More wrap and less fill also give
+crowns the higher sun/shade contrast of the two.
+
+**C4 — canopy visibility is applied eight times (confirmed).** Listed in §2. The two
+emission floors (`mix(0.28, 1, v)`, `mix(0.35, 1, v)`) re-floor a value that
+`canopyVisibilityNode` already floored, and `coreGrade` darkens the albedo that the
+AO, fill and sun terms then darken again. In the model, exterior-lit against
+interior-shaded is 2.42× (1.27 stops); interior lit/shade 1.74×.
+
+**C5 — the shadow edge is hard (confirmed by reading; size not measured).** 5-tap
+PCF at radius 1 over a 2,048 map on alpha-cut cards produces pixel-sharp dappling,
+and every directional term (Lambert, wrap, transmission, rim) is multiplied by the
+same shadowed light colour, so all of them switch off together at the edge. On the
+exterior the sun/shade step is 1.64× (0.71 stop) — not extreme on its own; the
+binary look is the hard edge plus C2's local contrast, not the overall ratio.
+
+Rejected hypotheses:
+
+- *Wrong colour space / double gamma* — checked above; none found.
+- *Impostors lit twice* — no; albedo is baked unlit and relit live.
+- *Missing canopy-normal smoothing* — already present (`normalBlend` 0.80–0.88 toward
+  the crown macro normal, more inside). Kept as experiment A07, not a root cause.
+- *Softening PCF globally (`shadow.radius`)* — would change every receiver (terrain,
+  towns), not foliage; not pursued without a measured need.
+- *Leaking a share of sun through the shadowed light colour* — `lightColor` already
+  carries the cloud shadow, so cloud-blocked sun would leak too. The adopted
+  mechanism (§4, A10) works on the raw shadow-map term instead.
+
+## 4. What changed
+
+Two sets of live frame uniforms now cover every contribution, and both reach mesh,
+proxy and impostor at once:
+
+- **QA multipliers** (`FoliageVisualParameters.js`, landed concurrently in
+  `c3e00f2b` by another session): `crownFill`, `crownSkyFloor`, `crownBounce`,
+  `crownBounceFloor`, `crownCoreTint`, `understoryFill`, `understoryBounce`,
+  `understoryNormalMap`, `understorySkyward`, `surfaceOcclusion`,
+  `surfaceNormalBlend`, `surfaceWrap`, `surfaceRim`, `surfaceTransmission`, plus the
+  older `transmission`, `sharedFill`, `airReach`. Identity is 1; they scale the
+  shipped constants and exist only for the lab. Adopting a winner means changing the
+  constant (or the per-species YAML value) it multiplies.
+- **Calibration** ([`foliageCalibrationParameters.js`](../src/editor/stylized/forest/foliageCalibrationParameters.js),
+  uniforms in [`foliageCalibration.js`](../src/editor/stylized/forest/foliageCalibration.js)),
+  added here for what a multiplier cannot express: absolute production values from
+  `stylizedSurface.trees.foliageCalibration`, currently the **pre-review values**.
+  The tests prove the defaults reproduce the old constants exactly.
+
+| Key | Baseline | What it is | Affects |
+|---|---:|---|---|
+| `canopyExposure` | 3.2 | `canopyGrade.exposure`, moved (the old key now throws) | grade, baked |
+| `canopyCurve` | 0.82 | the grade smoothstep's upper edge | grade, baked |
+| `canopyPigment` | 0 | new: share of the texel's own hue kept at the ramp's value | grade, baked |
+| `crownCoreGrade` | 1 | share of the cool interior *albedo* grade (`crownCoreTint` is the emission's) | albedo, baked |
+| `interiorSunFloor` | 0.56 | direct sun an occluded foliage texel keeps, crowns and understory | direct, live |
+| `leafShadowTransmittance` | 0 | new: share of blocked sun a foliage receiver keeps, `s + τ(1 − s)` | shadow, live |
+
+"Baked" keys change impostor atlas pixels: a non-baseline value enters the impostor
+source signature (`TreeImpostorManifest.treeBakeConfiguration`) and needs a rebake;
+at baseline nothing enters it, so the committed atlases stay valid (the runtime
+rejects atlases whose signature no longer matches the live config). "Live" keys
+never need a rebake. The QA multipliers are not in the signature; note that
+`surfaceNormalBlend` changes near crowns only, since impostor normals are baked.
+
+Other changes:
+
+- `applyLeafShadowTransmittance` wraps the raw shadow-map term on crowns (mesh,
+  proxy, impostor) and on every understory material. It composes with the cloud
+  shadow in either order, so cloud-blocked sun never leaks; τ = 0 is the plain
+  shadow. Meadow grass, bark and the terrain do not use it.
+- The vegetation lab accepts calibration keys as absolute values next to the
+  multipliers (`setFoliageVisualOverride`, `scripts/lib/vegetation-lab-config.mjs`),
+  validated together before anything changes. `--hour` reruns one sweep file at
+  another time of day.
+- Diagnostic views **D26** (foliage shading normal after the canopy blend; compare
+  D05) and **D27** (foliage interior visibility as the lighting uses it).
+- Both calibration files joined the impostor source-input file list.
+
+Cost: six frame-group uniforms and a handful of ALU ops (pigment: one dot, one
+divide, two mixes; shadow transmittance: one fused multiply-add per foliage pixel).
+No new textures, samplers, passes, attributes, instance buffers, shader variants or
+per-frame allocations. Understory and crown programs change once (the shadow hook is
+now always present), so their pipelines recompile once; no variant is added. Not
+yet measured (queue item 9).
+
+## 5. Experiments
+
+`config/qa/foliage-lighting-sweep.yaml`. The lab captures A00 three times for
+repeatability, then each experiment, then restores and re-captures. Model numbers
+below come from `diag-stack.mjs` (exterior crown at N·L 0.8; deep interior at
+v = 0.38, N·L 0.3; understory at full interior visibility).
+
+| ID | Change | Crown lit/shade | Ext-lit / int-shade | Crown/understory shade · sun | Notes |
+|---|---|---:|---:|---|---|
+| A00 | baseline | 1.64 | 2.42 | 0.75 · 0.79 | |
+| A01 | `canopyPigment 0.35` | — | — | — | albedo: keeps leaf hue (C1). Risk: gold or silver source atlases regain their hue; watch the alpine and autumn crowns |
+| A02 | `canopyExposure 2.5` | — | — | — | albedo: less mid-tone gain (C2) |
+| A03 | `canopyCurve 1.1` | — | — | — | albedo: later highlight clip, lower mid slope (C2) |
+| A04 | `crownSkyFloor 0`, `crownBounceFloor 0`, `crownCoreGrade 0`, `interiorSunFloor 0.72` | 1.64 | 2.47 | 0.75 · 0.79 | one visibility attenuation (C4); interior lit/shade 1.83 |
+| A05 | `crownFill 1.833` (sky fill 0.48 → 0.88) | 1.50 | 2.19 | 0.96 · 0.92 | shared sky fill (C3) |
+| A06 | `crownBounce 1.65` | 1.63 | 2.37 | 0.76 · 0.79 | small in the model: crown undersides see little ground. Expected to be rejected |
+| A07 | `surfaceNormalBlend 1.12` | — | — | — | smoother crown normals; near crowns only until the per-species `impostorNormalBlend` follows with a rebake |
+| A08 | `surfaceWrap 0.75` | 1.63 | 2.41 | 0.75 · 0.78 | closer to the understory's wrap (C3) |
+| A09 | `surfaceTransmission 0.85`, `surfaceRim 0.7` | — | — | — | backlit edges; check for neon rims |
+| A10 | `leafShadowTransmittance 0.15` | 1.50 | 2.28 | 0.76 · 0.79 | shadow contrast (C5) |
+| A11 | provisional combination | 1.43 | 2.21 | 0.91 · 0.89 | **not a selection** |
+
+The lighting model is an approximation (sky colour normalised to the sun's
+luminance; no shadow-map softness, no grade). It ranks the lighting experiments; it
+does not replace the captures. No experiment is accepted or rejected yet.
+
+### Selection procedure (when the queue runs)
+
+1. Sweep `foliage-lighting-sweep.yaml` at hours 8, 12 and 18.5 on sites B02
+   (deciduous forest), B05 (taiga conifers), B03 (temperate rainforest), B15
+   (forest edge) and B01 (grassland understory), and at least one backlit pose; read
+   the repeatability (baseline repeats) before any difference.
+2. Accept an experiment only where it is better at every hour and site, and keep
+   species distinct (A01–A03 on a gold or silver source atlas).
+3. Combine the winners into a new A11, sweep it, and only then write the values into
+   `editor.config.yaml`.
+4. If a baked key changed (`canopy*`, `crownCoreGrade`, or a normal blend): rebake
+   the impostors (§7), then check mesh→proxy→impostor transitions from several
+   angles (`run-vegetation-lod-qa.mjs`) and moving-camera captures.
+5. Timed A/B against A00 (§8). Then human visual acceptance.
+
+## 6. Comparison workflow
+
+```sh
+# app served (npm run dev, or a frozen snapshot for A/B evidence)
+node scripts/run-vegetation-visual-lab.mjs --site B02/C01 \
+  --sweep config/qa/foliage-lighting-sweep.yaml --hour 12 \
+  --out artifacts/qa/foliage-lighting/experiments/B02-C01-h12
+```
+
+Output: one PNG per variant with its difference image, `report.json` (source SHA,
+harness, adapter, requested parameters, repeatability) and an `index.html` contact
+sheet. `artifacts/` is outside Git. A single variant can be tried live with
+`--interactive` and a JSON line such as
+`{"id":"try","parameters":{"crownFill":1.6,"leafShadowTransmittance":0.1}}`.
+Nothing regenerates geometry or reloads textures: every key is a uniform.
+
+Isolating contributions:
+
+| What | How |
+|---|---|
+| source / graded albedo | D02 / D01 |
+| geometry / canopy normals | D05 / D26 |
+| direct, indirect, emissive, shadow | D16, D17, D18, D19 |
+| interior visibility (AO driver) | D27 |
+| sky fill only off | `crownFill 0` (crowns), `understoryFill 0`, `sharedFill 0` (scene-wide) |
+| bounce off | `crownBounce 0` |
+| transmission, wrap, rim off | `surfaceTransmission 0`, `surfaceWrap 0`, `surfaceRim 0` |
+| LOD tier | D20 |
+
+D26/D27 replace foliage materials with unlit clones only while selected; normal play
+builds none of them.
+
+## 7. Impostors
+
+Atlases bake the graded albedo and the crown normals. Lighting keys never need a
+rebake. Baked keys do; with any of them off baseline the runtime source signature
+changes and the old atlases are rejected (the runtime falls back), so a baked-key
+change and its rebake must land in the same commit:
+
+```sh
+node scripts/bake-tree-impostors.mjs   # existing pipeline; a long headless run → queue it
+npm run validate:impostors:required
+```
+
+The offline `--required` source-input check was already stale before this work
+(`StylizedTreeView.js` changed after the last bake); the next rebake refreshes it.
+
+## 8. Performance
+
+Not measured yet. Queue item 9 holds a timed A/B (A00 against the selected
+configuration, alternating, same `--warmup`) on `chunk-cross` and `bog-cross` with
+GPU timings, plus cold start for shader compilation. Record p50/p95/p99, worst frame,
+draw calls, triangles, pipelines compiled and GPU memory. Acceptance: no regression
+beyond run-to-run variability.
+
+## 9. Tuning guide
+
+| Symptom | First knob | Then |
+|---|---|---|
+| Crowns too dark in shade | `crownFill` (lab) → `CROWN_FILL` | `crownSkyFloor` (interior only) |
+| Interior too dark / muddy | `crownCoreGrade` ↓, `crownSkyFloor`/`crownBounceFloor` 0 | `interiorSunFloor` ↑, `surfaceOcclusion` ↓ |
+| Interior flat, no depth | `surfaceOcclusion` ↑ / `occlusionStrength` (species) | `interiorSunFloor` ↓ |
+| Too saturated / yellow in sun | `canopyGrade.light` | `surfaceWrap` ↓, `transmissionColor` |
+| Leaves look flat / two-tone | `canopyPigment` ↑ | `canopyCurve` ↑ |
+| Speckled, noisy cards | `canopyExposure` ↓ | `canopyCurve` ↑ |
+| Binary sun/shade step | `leafShadowTransmittance` ↑ | `surfaceWrap` ↓ with `crownFill` ↑ |
+| Neon or glowing edges | `surfaceRim` ↓ | `surfaceTransmission` ↓ |
+| Trees vs bushes mismatch | `crownFill`, `surfaceWrap` | `crownBounce`, `understoryFill` |
+
+Per-species values (`foliageLighting.species.*`: wrap, rim, thickness, normal blend)
+stay in `editor.config.yaml` and keep species distinct; the `surface*` multipliers
+scale them uniformly.
+
+**Adding a species.** Give it a `foliageLighting.species` entry only if it differs
+(thin needles: higher `thickness`, lower `transmission`), choose `canopyGrade: false`
+if its painted colour must survive, then sweep it at three hours with the lab on a
+pose that frames it. **Recalibrating.** Change only calibration or species keys,
+sweep, and if a baked key moved, rebake (§7).
+
+## 10. Limitations and open items
+
+- No visual evidence, no performance measurement, no LOD-transition or moving-camera
+  check yet: all are queued (item 9). Visual acceptance needs the user.
+- `leafShadowTransmittance` lifts foliage under *any* shadow, including a trunk's or a
+  building's, while the ground beside it does not get it; check that bushes in a
+  building's shadow do not glow against the grass.
+- The understory's own wrap and rim are still per-material constants; its fill and
+  bounce have lab multipliers. Only `interiorSunFloor` and `leafShadowTransmittance`
+  are literally shared with crowns.
+- Meadow grass is lit by its own model and is outside this calibration.
+- Softer shadow penumbrae (PCF radius per cascade) were not tried.

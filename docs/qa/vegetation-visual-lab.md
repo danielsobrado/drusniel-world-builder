@@ -149,6 +149,8 @@ Example after serving the current revision and generating a pose manifest with t
 npm run qa:vegetation:lab -- --url http://localhost:5248 --poses tmp/veg-lab/poses.json --pose crown-mid --out tmp/veg-lab/sweep-01 --interactive
 ~~~
 
+Foliage calibration keys (`foliageCalibrationParameters.js`: canopy grade exposure, curve and pigment, crown core grade, interior sun floor, leaf shadow transmittance) are also accepted as variant parameters, as absolute values in their own ranges; they are frame uniforms read by crowns, proxies, impostors and understory, so a variant still recompiles nothing. `--hour` reruns a sweep file at another hour. The A01–A11 foliage lighting experiments live in `config/qa/foliage-lighting-sweep.yaml` ([foliage lighting](../foliage-lighting-2026-12-01.md)).
+
 At the prompt enter `{"id":"try-two","parameters":{"transmission":1.4,"sharedFill":1.1}}` and press Enter; repeat with unique IDs; type quit to capture restored baseline and close. Omitted multipliers restore defaults. Existing camera and placement sets are checked across variants. Warm captures are exploratory only: wind/temporal history is not fully deterministic; world identity and exact rendered target/LOD verification, targeted material hot replacement, disk caching and measured resource budgets remain TODO. No claim that the latency target is reached. Native execution and A/A pixel calibration are required before shader acceptance.
 
 
