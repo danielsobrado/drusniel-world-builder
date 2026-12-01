@@ -190,11 +190,26 @@ export class SettlementSite {
     }
     yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
     this.paving.add(...this.stagedMeshes);
+    // Rooms are seen only through their openings; the street's doorways always draw.
+    this.interiorMeshes = this.stagedMeshes.filter(mesh => mesh.userData.interiorKey && mesh.userData.interiorKey !== 'exterior');
     this.surfaceResidencyMeshes = this.stagedMeshes;
     this.stagedMeshes = null;
     this.interiorArrays = null;
     this.pavingArrays = null;
     this.pavingReady = true;
+  }
+
+  /**
+   * Draws a cell's room batches only within `range` metres of its bounds (hidden
+   * again past `range + hysteresis`). From farther out a doorway is a few pixels,
+   * and every batch was a draw on every frame of an approach.
+   */
+  cullInteriors(focus, range, hysteresis) {
+    for (const mesh of this.interiorMeshes ?? []) {
+      const sphere = mesh.geometry.boundingSphere;
+      const gap = Math.hypot(sphere.center.x + this.centre.x - focus.x, sphere.center.z + this.centre.z - focus.z) - sphere.radius;
+      mesh.visible = gap < (mesh.visible ? range + hysteresis : range);
+    }
   }
 
   installPaving(shouldYield = () => false) {

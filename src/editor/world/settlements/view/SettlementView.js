@@ -11,7 +11,7 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
-import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount } from './SettlementSelection.js';
+import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount, settlementCoverageStale } from './SettlementSelection.js';
 
 export const SETTLEMENT_VIEW = Object.freeze({
   /** Settlements whose edge is within this many metres of the camera are drawn. */
@@ -26,6 +26,9 @@ export const SETTLEMENT_VIEW = Object.freeze({
   nearOut: 84,
   /** Street furniture is drawn only this close. */
   smallRange: 95,
+  /** Room interiors draw within this many metres of their 128 m cell, hidden again 10 m past it. */
+  interiorRange: 60,
+  interiorHysteresis: 10,
   /**
    * Buildings of an adopted site draw out to here (props stop at `smallRange`). Wide
    * enough for a whole population-sized city seen from `siteRadius`, so a site draws
@@ -353,6 +356,7 @@ export class SettlementView {
       }
       this.prewarmSiteVariants(site, this.predictedFocus ?? focus);
       site.paving.position.set(site.centre.x - origin.x, 0, site.centre.z - origin.z);
+      site.cullInteriors(focus, SETTLEMENT_VIEW.interiorRange, SETTLEMENT_VIEW.interiorHysteresis);
     }
     if (!this.selectionJob && (this.dirty || (this.fading && timestamp >= this.fadeSettlesAt) || moved || turned)) {
       const fullPass = this.fullSelectionNeeded;
@@ -368,7 +372,14 @@ export class SettlementView {
     while (this.selectionJob && (steps === 0 || !shouldYield())) {
       steps += 1;
       const step = this.selectionJob.next();
-      if (step.done) { this.selectionJob = null; this.fading = step.value; }
+      if (step.done) {
+        this.selectionJob = null; this.fading = step.value;
+        // A partial pass leaves the coverage camera behind; once it is stale, re-check
+        // the whole town, or a player who stops there sees the massing return for good.
+        for (const site of this.sites.values()) {
+          if (settlementCoverageStale(this, site)) { this.dirty = true; this.fullSelectionNeeded = true; break; }
+        }
+      }
       else if (step.value === ITERATOR_PENDING) break;
     }
     placeSettlementRows(this);

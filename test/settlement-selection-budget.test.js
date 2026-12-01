@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Group, Matrix4, MeshBasicNodeMaterial } from 'three/webgpu';
-import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn } from '../src/editor/world/settlements/view/SettlementSelection.js';
+import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementCoverageStale } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SETTLEMENT_VIEW, SettlementView } from '../src/editor/world/settlements/view/SettlementView.js';
 import { publishSettlementRows } from '../src/editor/world/settlements/view/SettlementRowPublication.js';
 import { ITERATOR_PENDING } from '../src/editor/stylized/ResumableIterator.js';
@@ -113,6 +113,7 @@ test('skyline handover waits for this site buildings, fades and published tiers'
   assert.equal(settlementSiteDrawn(f.view, site), true, 'a move keeps the handover while a pass re-checks it');
   f.view.selectionJob = null;
   assert.equal(settlementSiteDrawn(f.view, site), false, 'a move past the limit with no pass running is stale');
+  assert.equal(settlementCoverageStale(f.view, site), true, 'the view then schedules a full pass');
   f.view.cameraMatrix = new Matrix4().makeRotationY(Math.PI / 2);
   assert.equal(settlementSiteDrawn(f.view, site), false, 'a camera turn invalidates old coverage');
   f.entries.get('house-0').state = 'failed';

@@ -26,6 +26,12 @@ function cameraDrifted(then, now, checking) {
   return !checking && Math.hypot(a[12] - b[12], a[13] - b[13], a[14] - b[14]) > COVERAGE_METRES;
 }
 
+/** Whether a site's last coverage no longer says what is in view: it needs a full pass. */
+export function settlementCoverageStale(view, site) {
+  const coverage = site?.buildingCoverage;
+  return Boolean(coverage?.complete && view.cameraMatrix && cameraDrifted(coverage.camera, view.cameraMatrix, false));
+}
+
 /** How many of a site's placements draw `key`; counted once per site. */
 export function settlementKeyCount(site, key) {
   if (!site.keyCounts) {
