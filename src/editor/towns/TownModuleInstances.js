@@ -311,8 +311,10 @@ export class TownModuleInstances {
           if (!wantsFar(i)) leftFar.push(i);
           if (++units % 64 === 0) yield;
         }
-        const farCandidates = new Set(reached ?? this.spatial.near(x, z, nearOuter + TOWN_LOD_DEFAULTS.hysteresis + TOWN_LOD_DEFAULTS.splitRefresh));
-        if (this.prevFarExcluded) for (const i of this.prevFarExcluded) farCandidates.add(i);
+        const baseCandidates = reached ?? this.spatial.near(x, z, nearOuter + TOWN_LOD_DEFAULTS.hysteresis + TOWN_LOD_DEFAULTS.splitRefresh);
+        const farCandidates = this.prevFarExcluded?.size
+          ? new Set([...baseCandidates, ...this.prevFarExcluded])
+          : baseCandidates;
         for (const i of farCandidates) {
           if (wantsFar(i) && this.farSlots.slotOf[i] < 0) toFar.push(i);
           if (++units % 64 === 0) yield;

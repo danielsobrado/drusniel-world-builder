@@ -141,10 +141,12 @@ export class TownStreamer {
       const predicted = field.entriesNear(ahead.x / this.tileSize, -ahead.z / this.tileSize, this.loadRadius / this.tileSize);
       for (const { entry, distance } of predicted) {
         const id = entry.settlement.id;
-        if (this.towns.has(id) || this.pending.has(id) || this.buildJob?.entry.settlement.id === id) continue;
+        if (this.towns.has(id) || this.pending.has(id) || this.buildJob?.entry.settlement.id === id
+            || this.buildErrors.has(id)) continue;
+        const hadPlan = Boolean(entry.plan);
         plans.get(entry, distance * this.tileSize, this);
         if (!this.assets.ready) this.assets.ensure();
-        PerfCounters.inc('townPredictivePrefetches');
+        if (!hadPlan) PerfCounters.inc('townPredictivePrefetches');
       }
     }
     for (const [id, town] of this.towns) {
@@ -412,6 +414,7 @@ export class TownStreamer {
     this.preparation?.plans.release(this);
     this.cancelBuild();
     this.buildErrors.clear();
+    this.predictor.reset();
     for (const id of [...this.towns.keys()]) this.unload(id);
     this.pending.clear();
     this.lodCursor = null;

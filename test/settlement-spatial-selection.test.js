@@ -130,3 +130,23 @@ test('settlementFadeSnaps counts zero-duration snaps and settlementLodSwitches c
   drain(settlementSelectionJob(view, { x: 50, z: 0 }, 3000, { ...SETTINGS, fadeSeconds: 0 }));
   assert.ok(PerfCounters.get('settlementFadeSnaps') > 0);
 });
+
+test('far cell with a completed timed fade is visited once to settle to static before being skipped', () => {
+  PerfCounters.reset();
+  const placements = [makePlacement(20, 0), makePlacement(400, 0)];
+  const view = makeView(placements);
+  const site = view.sites.get(1);
+  // Pass 1 (full): starts timed fade-in on both cells (far cell has hasTimedFade = true).
+  drain(settlementSelectionJob(view, { x: 0, z: 0 }, 1000, SETTINGS, null, { fullPass: true }));
+  // Mark coverage complete artificially to simulate a partial pass right after fade ends.
+  site.buildingCoverage = { camera: null, complete: true, required: new Map() };
+  // Pass 2 (incremental at t=2000, after 0.35s fade finished): far cell MUST still be visited once to settle static!
+  PerfCounters.reset();
+  drain(settlementSelectionJob(view, { x: 2, z: 0 }, 2000, SETTINGS, null, { fullPass: false }));
+  assert.equal(PerfCounters.get('settlementFarCellsSkipped'), 0, 'far cell must settle to static before being skipped');
+  assert.equal(placements[1].sent.far, 1, 'far placement settled to static 1');
+  // Pass 3 (incremental at t=2500): now that it settled to static, the far cell IS skipped.
+  PerfCounters.reset();
+  drain(settlementSelectionJob(view, { x: 4, z: 0 }, 2500, SETTINGS, null, { fullPass: false }));
+  assert.equal(PerfCounters.get('settlementFarCellsSkipped'), 1, 'settled far cell is now skipped');
+});

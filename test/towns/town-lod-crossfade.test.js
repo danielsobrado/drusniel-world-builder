@@ -109,3 +109,40 @@ test('split town with fadeBand overlaps transition-ring placements in both kits 
   assert.ok(farAfter.has(0), 'previously excluded placement at x=0 must return to far kit after teleport');
   mesh.dispose();
 });
+
+test('modules without a far tier keep the static kit material and never fade out in split cities', () => {
+  const nearGeo = new THREE.BoxGeometry(2, 2, 2, 2, 2, 2);
+  const farGeo = new THREE.BoxGeometry(2, 2, 2, 1, 1, 1);
+  const assets = {
+    modules: new Map([
+      ['Wall', { opaque: nearGeo, glass: [] }],
+      ['Chimney', { opaque: farGeo, glass: [] }], // no far module -> must stay static
+    ]),
+    farModules: new Map([['Wall', { opaque: farGeo, glass: [] }]]),
+    isInterior: () => false,
+  };
+  const staticKit = makeKitMaterial('near');
+  const palette = {
+    createKitMaterial: (_look, tier) => makeKitMaterial(tier),
+    kitMaterial: () => staticKit,
+    glassMaterial: () => new THREE.MeshBasicMaterial(),
+  };
+  const values = new Float32Array([0, 0, 0, 0, 200, 0, 0, 0]);
+  const layout = {
+    settlementId: 2,
+    name: 'Splitburg',
+    anchor: { x: 0, z: 0 },
+    parts: new Map([['Wall', values], ['Chimney', values]]),
+    doors: [],
+  };
+  const mesh = new TownMesh({ assets, palette, layout });
+  mesh.split(0, 0, 100, 12);
+  const wall = mesh.modules.find((m) => m.nearMeshes[0].name.startsWith('Wall:'));
+  const chimney = mesh.modules.find((m) => m.nearMeshes[0].name.startsWith('Chimney:'));
+  assert.equal(wall.nearMeshes[0].material, mesh.nearKit);
+  assert.equal(wall.nearMeshes[0].material.userData.townKit.lodFade.value.y, 1);
+  assert.equal(chimney.nearMeshes[0].material, staticKit);
+  assert.equal(chimney.nearMeshes[0].material.userData.townKit.lodFade.value.y, 0, 'farless module must stay static');
+  assert.equal(chimney.nearMeshes[0].material.userData.townKit.lodFade.value.x, 1);
+  mesh.dispose();
+});

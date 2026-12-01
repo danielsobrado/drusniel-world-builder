@@ -16,18 +16,21 @@ export class SettlementPlacementGrid {
     this.placements = placements;
     this.cellSize = cellSize;
     this.cells = buildCells(placements, cellSize);
+    // Reusable scratch order array sorted in-place so classification passes allocate nothing.
+    this.ordered = [...this.cells];
   }
 
   /**
-   * Cells ordered nearest-first from `(focusX, focusZ)`.
-   * Each entry is `{ cell, distSq }` where `distSq` is squared distance to the cell centre.
+   * Cells sorted in-place nearest-first from `(focusX, focusZ)` with `cell.distSq` updated.
    */
   orderedCells(focusX, focusZ) {
-    const ordered = this.cells.map((cell) => {
+    const ordered = this.ordered;
+    for (let i = 0; i < ordered.length; i += 1) {
+      const cell = ordered[i];
       const dx = cell.centreX - focusX;
       const dz = cell.centreZ - focusZ;
-      return { cell, distSq: dx * dx + dz * dz };
-    });
+      cell.distSq = dx * dx + dz * dz;
+    }
     ordered.sort((a, b) => a.distSq - b.distSq);
     return ordered;
   }
@@ -48,13 +51,16 @@ function buildCells(placements, cellSize) {
         centreX: (cx + 0.5) * cellSize,
         centreZ: (cz + 0.5) * cellSize,
         indices: [],
-        fadingUntil: 0,
+        distSq: 0,
+        hasTimedFade: false,
       };
       byKey.set(key, cell);
     }
     cell.indices.push(index);
   }
-  return [...byKey.values()];
+  const cells = [...byKey.values()];
+  for (const cell of cells) cell.indices = Uint32Array.from(cell.indices);
+  return cells;
 }
 
 /** Lazily builds and caches the spatial grid for `site.placements`. */

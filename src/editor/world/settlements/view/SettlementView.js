@@ -190,8 +190,9 @@ export class SettlementView {
       if (this.sites.has(id)) continue;
       const edge = (distance - entry.reachCells) * tileSize;
       if (edge > SETTLEMENT_VIEW.siteRadius) continue;
+      const hadPlan = Boolean(entry.plan);
       this.plans.get(entry, edge, this);
-      PerfCounters.inc('settlementPredictivePrefetches');
+      if (!hadPlan) PerfCounters.inc('settlementPredictivePrefetches');
     }
   }
 

@@ -77,13 +77,15 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
       const ordered = grid ? grid.orderedCells(focus.x, focus.z) : [];
       const nearBandRadius = Math.max(settings.nearOut ?? 84, settings.smallRange ?? 95) + (grid?.cellSize ?? 48) * 1.5;
       const nearBandSq = nearBandRadius * nearBandRadius;
-      for (const { cell, distSq } of ordered) {
-        if (!siteFullPass && distSq > nearBandSq && cell.fadingUntil <= timestamp) {
+      for (const cell of ordered) {
+        if (!siteFullPass && cell.distSq > nearBandSq && !cell.hasTimedFade) {
           PerfCounters.inc('settlementFarCellsSkipped');
           continue;
         }
-        let cellFadingUntil = 0;
-        for (const index of cell.indices) {
+        let cellHasTimedFade = false;
+        const indices = cell.indices;
+        for (let ci = 0; ci < indices.length; ci += 1) {
+          const index = indices[ci];
           const placement = placements[index];
           const id = placement.objectId ??= `${site.id}:${index}`, distance = Math.hypot(placement.x - focus.x, placement.z - focus.z);
           const range = placement.small ? settings.smallRange : settings.farRange;
@@ -108,23 +110,27 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
             if (prevWantsNear !== undefined && prevWantsNear !== wantNear && inRange) {
               PerfCounters.inc('settlementLodSwitches');
             }
-            placement.nearClock = retargetFade(placement.nearClock, nextNearTarget, timestamp, seconds);
-            placement.farClock = entry.far ? retargetFade(placement.farClock, nextFarTarget, timestamp, seconds) : null;
-            const nearValue = fadeValue(placement.nearClock, timestamp, seconds);
-            const farValue = fadeValue(placement.farClock, timestamp, seconds);
+            const nearClock = placement.nearClock = retargetFade(placement.nearClock, nextNearTarget, timestamp, seconds);
+            const farClock = placement.farClock = entry.far ? retargetFade(placement.farClock, nextFarTarget, timestamp, seconds) : null;
+            const nearValue = fadeValue(nearClock, timestamp, seconds);
+            const farValue = farClock ? fadeValue(farClock, timestamp, seconds) : 0;
             if (prevNearTarget !== nextNearTarget && nearValue === nextNearTarget) {
               PerfCounters.inc('settlementFadeSnaps');
             }
-            if (entry.far && prevFarTarget !== nextFarTarget && farValue === nextFarTarget) {
+            if (farClock && prevFarTarget !== nextFarTarget && farValue === nextFarTarget) {
               PerfCounters.inc('settlementFadeSnaps');
             }
-            for (const clock of [placement.nearClock, placement.farClock]) {
-              if (clock && fadeValue(clock, timestamp, seconds) !== clock.target) {
-                const endsAt = fadeEndsAt(clock, seconds);
-                fading = true;
-                settlesAt = Math.max(settlesAt, endsAt);
-                cellFadingUntil = Math.max(cellFadingUntil, endsAt);
-              }
+            if (nearValue !== nearClock.target) {
+              const endsAt = fadeEndsAt(nearClock, seconds);
+              fading = true;
+              settlesAt = Math.max(settlesAt, endsAt);
+              cellHasTimedFade = true;
+            }
+            if (farClock && farValue !== farClock.target) {
+              const endsAt = fadeEndsAt(farClock, seconds);
+              fading = true;
+              settlesAt = Math.max(settlesAt, endsAt);
+              cellHasTimedFade = true;
             }
             placement.shown = Math.min(1, nearValue + farValue);
             let rows = view.rows.get(placement.key);
@@ -135,9 +141,11 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
             }
             rows.entry = entry;
             rows.seenAt.set(id, pass);
-            const live = (clock, value) => inView && clock && (clock.target === 1 || value > 0);
-            const nearFade = live(placement.nearClock, nearValue) ? encodeFade(placement.nearClock, timestamp, settings.fadeSeconds) : 0;
-            const farFade = live(placement.farClock, farValue) ? encodeFade(placement.farClock, timestamp, settings.fadeSeconds) : 0;
+            const nearLive = inView && (nearClock.target === 1 || nearValue > 0);
+            const farLive = inView && Boolean(farClock) && (farClock.target === 1 || farValue > 0);
+            const nearFade = nearLive ? encodeFade(nearClock, timestamp, seconds) : 0;
+            const farFade = farLive ? encodeFade(farClock, timestamp, seconds) : 0;
+            if (nearFade >= 2 || farFade >= 2) cellHasTimedFade = true;
             const drawn = nearFade > 0 || farFade > 0;
             if (drawn) {
               if (coverage && needsCoverage) {
@@ -169,7 +177,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           PerfCounters.inc('settlementPlacementsEvaluated');
           if (++units % SLICE === 0) { yield* flush(); yield; }
         }
-        cell.fadingUntil = cellFadingUntil;
+        cell.hasTimedFade = cellHasTimedFade;
       }
       yield* flush();
       if (siteFullPass) {

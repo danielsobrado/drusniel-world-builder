@@ -57,30 +57,40 @@ export class TownMesh {
 
   *prepare(assets, palette, layout) {
     const owned = typeof palette.createKitMaterial === 'function';
-    const nearKit = owned ? palette.createKitMaterial(this.look, 'near') : palette.kitMaterial(this.look);
-    const farKit = owned ? palette.createKitMaterial(this.look, 'far') : nearKit;
+    // Shared static material for modules without a far tier, interiors, and decoration modules
+    // so they never fade out during whole-town swaps or past splitRadius in split cities.
+    const staticKit = palette.kitMaterial(this.look);
+    const nearKit = owned ? palette.createKitMaterial(this.look, 'near') : staticKit;
+    const farKit = owned ? palette.createKitMaterial(this.look, 'far') : staticKit;
+    this.staticKit = staticKit;
     this.nearKit = nearKit;
     this.farKit = farKit;
     if (owned) this.ownedMaterials.push(nearKit, farKit);
     const glass = palette.glassMaterial();
-    const createMesh = (geometry, kind, count, level = 'near') => this.instanced(
+    const createMeshFor = (crossFades) => (geometry, kind, count, level = 'near') => this.instanced(
       geometry,
-      kind === 'glass' ? glass : (level === 'far' ? farKit : nearKit),
+      kind === 'glass' ? glass : (!crossFades ? staticKit : (level === 'far' ? farKit : nearKit)),
       count,
       kind === 'glass',
     );
     for (const [module, values] of layout.parts) {
       const near = assets.modules.get(module);
       if (!near) continue;
+      const far = simplerFar(near, assets.farModules.get(module));
+      const interior = assets.isInterior(module);
+      const isDecoration = Boolean(this.decorationSettings
+        && townDecorationMetadata(module, { count: values.length / 4, nearMeshes: [], farMeshes: [], interior }, assets.kit));
+      const crossFades = Boolean(far && !interior && !isDecoration);
       const instances = new TownModuleInstances({
         module,
         values,
         seeds: layout.partSeeds?.get(module) ?? null,
         near,
-        far: simplerFar(near, assets.farModules.get(module)),
-        interior: assets.isInterior(module),
+        far,
+        interior,
         farReach: isTownProp(module) ? TOWN_LOD_DEFAULTS.propReach : Infinity,
-        createMesh, deferred: true,
+        createMesh: createMeshFor(crossFades),
+        deferred: true,
       });
       yield* this.adopt(instances);
       if (this.decorationSettings) {
@@ -88,7 +98,7 @@ export class TownMesh {
         if (instances.decoration) this.decorationModules.push(instances);
       }
     }
-    yield* this.buildDoorsJob(assets, createMesh);
+    yield* this.buildDoorsJob(assets, createMeshFor(false));
   }
 
   *adopt(instances) {

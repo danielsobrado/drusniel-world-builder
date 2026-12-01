@@ -178,15 +178,20 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
     .add(sin(time.mul(21.4).add(base.y.mul(9.0))).mul(0.04))
     .add(1.06);
   // Only spray pixels and actively fading LOD transitions pay for dithering.
-  // Settled opaque town walls (lodCov === 1) avoid discarding altogether.
-  const timedCov = timedFadeNode(lodFade.x.mul(lodFade.z), TIMED_FADE_SECONDS);
-  const splitDist = place.xz.sub(lodFocus.xy).length();
-  const splitT = smoothstep(lodFocus.z, lodFocus.w, splitDist);
-  const splitCov = mix(splitT, float(1).sub(splitT), step(0, lodFade.z));
-  const lodCov = mix(timedCov, splitCov, lodFade.y);
+  // Settled opaque town walls (lodFade.y === 0 && lodFade.x === 1) skip fade math and discard completely.
   material.opacityNode = Fn(() => {
-    If(lodCov.lessThan(0.999), () => {
-      lodCov.lessThan(orientedScreenDitherThreshold(seed.x, lodFade.z)).discard();
+    If(lodFade.y.greaterThan(0.5), () => {
+      const splitDist = place.xz.sub(lodFocus.xy).length();
+      const splitT = smoothstep(lodFocus.z, lodFocus.w, splitDist);
+      const splitCov = mix(splitT, float(1).sub(splitT), step(0, lodFade.z));
+      If(splitCov.lessThan(0.999), () => {
+        splitCov.lessThan(orientedScreenDitherThreshold(seed.x, lodFade.z)).discard();
+      });
+    }).ElseIf(lodFade.x.notEqual(1), () => {
+      const timedCov = timedFadeNode(lodFade.x.mul(lodFade.z), lodFade.w);
+      If(timedCov.lessThan(0.999), () => {
+        timedCov.lessThan(orientedScreenDitherThreshold(seed.x, lodFade.z)).discard();
+      });
     });
     If(role.equal(ROLE.mist), () => {
       const threshold = sin(screenCoordinate.x.mul(12.9898).add(screenCoordinate.y.mul(78.233))).mul(43758.5453).fract();
