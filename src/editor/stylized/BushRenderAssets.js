@@ -8,6 +8,8 @@ import {
   positionGeometry,
   positionWorld,
   smoothstep,
+  texture,
+  uv,
   vec3,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -22,7 +24,6 @@ import {
   understoryFootShade,
 } from './AuthoredFoliageMaterial.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
-import { authoredTexture } from './AuthoredTextureNode.js';
 import { authoredGreenMask, gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { applySkywardNormal, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
@@ -301,13 +302,17 @@ export function createBushProxyMaterial(sourceMaterial, {
     vec3(top.r, top.g, top.b),
     heightMix,
   );
+  // Sample the resident atlas directly in [0, 1] UV space (ignoring glTF's KHR_texture_transform
+  // dequantization repeat on the near mesh, which would otherwise tile the leaf spray ~14x).
+  const proxyTexel = texturedCutout ? texture(sourceMap, uv()) : null;
   const directRamp = sourceMaterial?.userData?.proxyDirectRamp;
   const bands = sourceMaterial?.userData?.proxyBands;
   const shadedColor = directRamp
     ? mix(vec3(...directRamp.base), vec3(...directRamp.tip), heightMix)
     : texturedCutout
       ? (() => {
-        const sample = authoredFoliageColor(material);
+        const factor = material.color;
+        const sample = proxyTexel.rgb.mul(vec3(factor.r, factor.g, factor.b));
         const green = authoredGreenMask(sample);
         const graded = palette ? gradeUnderstory(sample, palette, green) : sample;
         const local = config ? mix(graded, meadowPatchOnPlant(graded, config), green) : graded;
@@ -351,7 +356,7 @@ export function createBushProxyMaterial(sourceMaterial, {
     material.foliageNormalBlendNode = float(0.72);
   }
   if (texturedCutout) {
-    material.opacityNode = authoredTexture(sourceMap).a;
+    material.opacityNode = proxyTexel.a;
     material.alphaTest = Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * 0.72);
     material.userData.proxyTexturedCutout = true;
   }
