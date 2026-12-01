@@ -1,7 +1,8 @@
+import { writeVegetationReport } from './lib/vegetation-lab-report-write.mjs';
 import { chromium } from 'playwright';
 import yaml from 'js-yaml';
 import { parseArgs } from 'node:util';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -35,9 +36,7 @@ const { values } = parseArgs({ options: {
 } });
 
 async function writeReport(out, report) {
-  const temp = path.join(out, 'report.tmp');
-  await writeFile(temp, JSON.stringify(report, null, 2) + '\n');
-  await rename(temp, path.join(out, 'report.json'));
+  await writeVegetationReport(path.join(out, 'report.json'), report);
   const cards = report.captures.map(shot => '<figure><figcaption>' + shot.id + ' | ' +
     Math.round(shot.timings.totalMs) + ' ms</figcaption><a href="' + shot.id + '.png"><img loading="lazy" src="' +
     shot.id + '.png"></a><pre>' + JSON.stringify({parameters:shot.requested,graphMode:shot.graphMode}) + '</pre>' + (shot.difference ? '<a href="' + shot.id + '-diff.png">Difference image</a> | RGB delta: ' + shot.difference.meanAbsoluteRgb.toFixed(2) : '') + '</figure>').join('');

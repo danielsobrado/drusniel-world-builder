@@ -1,5 +1,6 @@
+import { writeVegetationReport } from './lib/vegetation-lab-report-write.mjs';
 import { spawn } from 'node:child_process';
-import { mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -13,7 +14,7 @@ const { values } = parseArgs({ options: {
   url: {type:'string', default:'http://localhost:5248'},
   matrix: {type:'string', default:path.join(ROOT,'config/qa/vegetation-matrix.yaml')},
   catalog: {type:'string', default:path.join(ROOT,'docs/qa/world-surface-context/pr-00/cameras.yaml')},
-  sweep: {type:'string', default:path.join(ROOT,'config/qa/foliage-lighting-sweep.yaml')},
+  sweep: {type:'string', default:path.join(ROOT,'config/qa/foliage-c2-verification.yaml')},
   out: {type:'string'}, cache: {type:'string'}, 'continue-on-error': {type:'boolean', default:false},
 } });
 
@@ -27,9 +28,7 @@ function run(args) {
 }
 
 async function save(out, report) {
-  const temp=path.join(out,'matrix.tmp');
-  await writeFile(temp,JSON.stringify(report,null,2)+'\n');
-  await rename(temp,path.join(out,'matrix.json'));
+  await writeVegetationReport(path.join(out,'matrix.json'),report);
   const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
   const rows=report.runs.map(job=>'<tr><td>'+escape(job.label)+' / '+job.hour+'</td><td>'+
     (job.status==='captured'?'<a href="'+job.id+'/index.html">Gallery</a>':escape(job.error))+

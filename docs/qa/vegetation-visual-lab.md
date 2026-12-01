@@ -357,8 +357,9 @@ node scripts/summarize-foliage-matrix.mjs tmp/veg-lab/c2-matrix tmp/veg-lab/c2-s
 C2 is the baseline in this sweep. Negative changes for A00 are relative to C2,
 not the original A00-relative uplift. This is a warm appearance comparison,
 not a timed cross-commit performance comparison. The default matrix now has
-22 sessions including the forest-edge location; the default lighting sweep
-uses natural hour-driven light (preset: null).
+22 sessions including the forest-edge location; the matrix now defaults to the C2 verification sweep, which uses natural
+hour-driven light (preset: null). Select the historical sweep explicitly on
+its matching frozen source.
 
 The revised summary reads the matrix manifest rather than enumerating arbitrary
 directories, verifies source/hour/biome and sweep identity, recomputes all region
@@ -371,3 +372,9 @@ The original local captures must be reprocessed. C2 remains unchanged.
 Timed A/B, native LOD transitions, building-shadow behaviour and conifer-specific
 coverage remain pending, as does validation of the experimental caches and
 structural shader modes.
+
+Lab and matrix report writes use atomic replacement with bounded backoff for
+transient file-sharing errors (EPERM, EBUSY, EACCES), including the Windows
+report.json lock observed in the previous run. Persistent errors fail rather
+than delete the last valid report. JSON report writing remains outside per-shot
+capture timing. The retry behavior requires native verification.
