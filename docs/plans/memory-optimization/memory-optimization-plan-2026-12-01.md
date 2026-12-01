@@ -159,11 +159,12 @@ Still open:
 
 1. **ArrayBuffers grow by about 2.4 MiB per minute while moving**, even over places
    already visited. The renderer total is flat and the bake cache is full, and the
-   cause is unknown. Trace it with the heap-snapshot probe before changing anything,
+   cause is unknown. Trace it with `loop_heap_probe.mjs` (self-tested, but not yet run
+   on the game) before changing anything,
    and compare with a build from before P1. This is the most important open item.
 2. **Not covered:** a long run over new terrain (one run stopped after two samples),
-   steady-state WebGL memory, several large scenarios at once and the extended
-   location test (P4).
+   steady-state WebGL memory, several large scenarios stepped at once and the
+   extended location test (P4).
 3. **Blocked:** play alongside local AI. It was not running, and starting it needs the
    owner's approval. The AI runtime is a separate process, so measure its VRAM with
    native tools, and delay optional narration before removing anything from the
@@ -178,6 +179,8 @@ Closed by the
 - Forced pool growth works on WebGL, and texture totals there are realistic.
 - A 50-year scenario adds 13.4 MiB to the process, and its save reloads with the
   same checksum.
+- Fifty copies of that scenario add about 97 MiB when listed, at most 3 MiB more than
+  ten.
 
 ## Status
 
@@ -191,7 +194,7 @@ Closed by the
 | P2 bush and detail pools | PASS (one route for frame times; no growth from 1,024 seen live; leftover meshes checked only by name in slicing and staged modes) |
 | P3 voxel chunks | PASS (one route for frame times; chunks not shown while moving). The first version FAILED |
 | P4 location budgets | Normal thresholds NOT TESTED: never reached. Lowered thresholds: eviction and restore PASS, but no lower peak; first-return timing INCONCLUSIVE. Defaults unchanged |
-| P5 long runs | PARTIAL. PASS: device recovery, a 56-minute stationary test, the per-visit growth (a cache with a limit), forced growth on WebGL and a 50-year scenario. Renderer memory is stable over 20 visits and 26 km. **FAIL: ArrayBuffers grow by about 2.4 MiB per minute while moving, cause unknown.** 1080p measured. NOT TESTED: new terrain, steady-state WebGL memory and several large scenarios at once. BLOCKED: local AI |
+| P5 long runs | PARTIAL. PASS: device recovery, a 56-minute stationary test, the per-visit growth (a cache with a limit), forced growth on WebGL, a 50-year scenario and listing 50 copies of it. Renderer memory is stable over 20 visits and 26 km. **FAIL: ArrayBuffers grow by about 2.4 MiB per minute while moving, cause unknown.** 1080p measured. NOT TESTED: new terrain, steady-state WebGL memory and several large scenarios stepped at once. BLOCKED: local AI |
 
 The items marked FAIL, PARTIAL, NOT TESTED, INCONCLUSIVE or BLOCKED are still open, so
 **the plan is not finished** and this is not a production-readiness sign-off.

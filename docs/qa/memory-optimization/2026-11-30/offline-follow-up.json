@@ -1,0 +1,249 @@
+{
+ "manyScenarios": [
+  {
+   "scenarios": 1,
+   "run": 0,
+   "resident": 1,
+   "startupS": 0.04,
+   "listS": 0.025,
+   "listAgainS": 0.001,
+   "privateMiB": {
+    "model": 93.5,
+    "started": 116.6,
+    "listed": 117.3
+   },
+   "addedMiB": 23.8,
+   "peakWsMiB": 134.9
+  },
+  {
+   "scenarios": 1,
+   "run": 1,
+   "resident": 1,
+   "startupS": 0.04,
+   "listS": 0.027,
+   "listAgainS": 0.001,
+   "privateMiB": {
+    "model": 93.5,
+    "started": 116.6,
+    "listed": 117.3
+   },
+   "addedMiB": 23.8,
+   "peakWsMiB": 134.9
+  },
+  {
+   "scenarios": 1,
+   "run": 2,
+   "resident": 1,
+   "startupS": 0.04,
+   "listS": 0.026,
+   "listAgainS": 0.001,
+   "privateMiB": {
+    "model": 93.5,
+    "started": 116.6,
+    "listed": 117.3
+   },
+   "addedMiB": 23.8,
+   "peakWsMiB": 134.9
+  },
+  {
+   "scenarios": 10,
+   "run": 0,
+   "resident": 4,
+   "startupS": 0.6,
+   "listS": 0.113,
+   "listAgainS": 0.01,
+   "privateMiB": {
+    "model": 94.2,
+    "started": 189.7,
+    "listed": 188.4
+   },
+   "addedMiB": 94.2,
+   "peakWsMiB": 206.8
+  },
+  {
+   "scenarios": 10,
+   "run": 1,
+   "resident": 4,
+   "startupS": 0.61,
+   "listS": 0.11,
+   "listAgainS": 0.003,
+   "privateMiB": {
+    "model": 94.2,
+    "started": 189.7,
+    "listed": 188.4
+   },
+   "addedMiB": 94.2,
+   "peakWsMiB": 206.8
+  },
+  {
+   "scenarios": 10,
+   "run": 2,
+   "resident": 4,
+   "startupS": 0.6,
+   "listS": 0.11,
+   "listAgainS": 0.002,
+   "privateMiB": {
+    "model": 94.2,
+    "started": 190,
+    "listed": 190
+   },
+   "addedMiB": 95.9,
+   "peakWsMiB": 206.7
+  },
+  {
+   "scenarios": 50,
+   "run": 0,
+   "resident": 4,
+   "startupS": 3.6,
+   "listS": 0.117,
+   "listAgainS": 0.005,
+   "privateMiB": {
+    "model": 94.2,
+    "started": 191.1,
+    "listed": 191.1
+   },
+   "addedMiB": 96.9,
+   "peakWsMiB": 208.1
+  },
+  {
+   "scenarios": 50,
+   "run": 1,
+   "resident": 4,
+   "startupS": 3.39,
+   "listS": 0.113,
+   "listAgainS": 0.004,
+   "privateMiB": {
+    "model": 94.3,
+    "started": 190.1,
+    "listed": 190.1
+   },
+   "addedMiB": 95.8,
+   "peakWsMiB": 207.6
+  },
+  {
+   "scenarios": 50,
+   "run": 2,
+   "resident": 4,
+   "startupS": 3.36,
+   "listS": 0.114,
+   "listAgainS": 0.004,
+   "privateMiB": {
+    "model": 94.3,
+    "started": 190.1,
+    "listed": 190.1
+   },
+   "addedMiB": 95.8,
+   "peakWsMiB": 207.7
+  }
+ ],
+ "loopHeapSelfTest": {
+  "mode": "selftest",
+  "marks": {
+   "warm": 3,
+   "until": 7,
+   "end": 10
+  },
+  "errors": [],
+  "samples": [
+   {
+    "minute": 2,
+    "backingMiB": 0.156,
+    "heapMiB": 0.5,
+    "lastId": 42315
+   },
+   {
+    "minute": 3,
+    "backingMiB": 0.219,
+    "heapMiB": 0.5,
+    "lastId": 42329
+   },
+   {
+    "minute": 4,
+    "backingMiB": 0.281,
+    "heapMiB": 0.5,
+    "lastId": 42343
+   },
+   {
+    "minute": 6,
+    "backingMiB": 0.406,
+    "heapMiB": 0.5,
+    "lastId": 42513
+   },
+   {
+    "minute": 7,
+    "backingMiB": 0.469,
+    "heapMiB": 0.5,
+    "lastId": 42543
+   },
+   {
+    "minute": 8,
+    "backingMiB": 0.531,
+    "heapMiB": 0.5,
+    "lastId": 42561
+   },
+   {
+    "minute": 10,
+    "backingMiB": 0.656,
+    "heapMiB": 0.5,
+    "lastId": 42767
+   }
+  ],
+  "watermarks": {
+   "warm": 42329,
+   "until": 42543
+  },
+  "routePatched": 0,
+  "stoppedEarly": null,
+  "survivors": {
+   "nodes": 27835,
+   "edges": 119064,
+   "snapshotMiB": 2.4,
+   "allBuffers": {
+    "count": 11,
+    "MiB": 0.7
+   },
+   "matched": {
+    "count": 4,
+    "MiB": 0.25
+   },
+   "bySize": {
+    "65536": 4
+   },
+   "groups": [
+    {
+     "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.pixels  <  .21  <  Map.table  <  Object.kept  <  Window [JSGlobalObject] / ://.loopLeak  <  system / NativeContext / ://.global_object  <  (Global handles).1 / V8PerContextData::context_  <  (GC roots).[#]  <  .[#]",
+     "count": 1,
+     "bytes": 65536,
+     "sizes": {
+      "65536": 1
+     }
+    },
+    {
+     "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.pixels  <  .30  <  Map.table  <  Object.kept  <  Window [JSGlobalObject] / ://.loopLeak  <  system / NativeContext / ://.global_object  <  (Global handles).1 / V8PerContextData::context_  <  (GC roots).[#]  <  .[#]",
+     "count": 1,
+     "bytes": 65536,
+     "sizes": {
+      "65536": 1
+     }
+    },
+    {
+     "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.pixels  <  .27  <  Map.table  <  Object.kept  <  Window [JSGlobalObject] / ://.loopLeak  <  system / NativeContext / ://.global_object  <  (Global handles).1 / V8PerContextData::context_  <  (GC roots).[#]  <  .[#]",
+     "count": 1,
+     "bytes": 65536,
+     "sizes": {
+      "65536": 1
+     }
+    },
+    {
+     "key": "ArrayBuffer.backing_store  <  Uint8Array.buffer  <  Object.pixels  <  .24  <  Map.table  <  Object.kept  <  Window [JSGlobalObject] / ://.loopLeak  <  system / NativeContext / ://.global_object  <  (Global handles).1 / V8PerContextData::context_  <  (GC roots).[#]  <  .[#]",
+     "count": 1,
+     "bytes": 65536,
+     "sizes": {
+      "65536": 1
+     }
+    }
+   ]
+  },
+  "coverage": 1.067
+ }
+}

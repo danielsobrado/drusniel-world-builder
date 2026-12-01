@@ -26,8 +26,8 @@ export function explainBuffers(path, { minId, maxId, minBytes = 1024 }) {
   const nodes = integers(bytes, 'nodes', meta.node_count * N), edges = integers(bytes, 'edges', meta.edge_count * E);
   const stringsAt = bytes.lastIndexOf('"strings":[') + '"strings":'.length;
   const strings = JSON.parse(bytes.subarray(stringsAt, bytes.lastIndexOf('}')).toString('utf8'));
-  const nodeTypes = meta.meta.node_types[0], edgeTypes = meta.meta.edge_types[0];
-  const name = i => strings[nodes[i * N + n('name')]], type = i => nodeTypes[nodes[i * N + n('type')]], id = i => nodes[i * N + n('id')], size = i => nodes[i * N + n('self_size')];
+  const edgeTypes = meta.meta.edge_types[0];
+  const name = i => strings[nodes[i * N + n('name')]], id = i => nodes[i * N + n('id')], size = i => nodes[i * N + n('self_size')];
   const total = meta.node_count, first = new Uint32Array(total + 1);
   for (let i = 0; i < total; i++) first[i + 1] = first[i] + nodes[i * N + n('edge_count')];
   const isWeak = k => edgeTypes[edges[k * E + e('type')]] === 'weak';
