@@ -1,0 +1,4 @@
+schemaVersion: 1
+regions:
+  - {id: canopy, x: 0.25, y: 0.05, width: 0.5, height: 0.3}
+  - {id: understory, x: 0.25, y: 0.45, width: 0.5, height: 0.15}

@@ -1,0 +1,4 @@
+schemaVersion: 1
+regions:
+  - {id: crown-near, x: 0, y: 0, width: 0.2, height: 0.3}
+  - {id: crowns-far, x: 0.25, y: 0.15, width: 0.35, height: 0.22}

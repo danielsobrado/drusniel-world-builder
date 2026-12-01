@@ -130,7 +130,16 @@ it has the same GPU (RTX 4080).
   re-runs the whole settlement every frame; it waits for `fadeSettlesAt`. Look at the town edge as it
   fades in on the way into the town.
 
-### 9. Foliage lighting experiments A01–A11, then A/B — pending
+### 9. Foliage lighting experiments A01–A11, then A/B — sweep done, A/B pending
+
+- **Ran 2026-12-01** (user's go-ahead), frozen `c7aa777d` on 5248, RTX 4080, with
+  Chrome, Firefox and Edge open (not closed without the user's OK; the sweep is not
+  timed). 22 runs (8 sites × hours, `scripts/run-vegetation-visual-matrix.mjs`), all
+  captured; one rerun after a Windows file-lock on `report.json`. Then the winners'
+  combinations C1–C4. Verdicts and numbers in the plan's §5.1; evidence in
+  `artifacts/qa/foliage-lighting/`. Proposed: **C2**, waiting for the user.
+- The first attempt on `db3c660c` is void (drifting clouds, mist and particles;
+  preset pinned the sun): fixed in `db3c660c`/`c7aa777d`.
 
 - Plan and reasoning: [foliage lighting](foliage-lighting-2026-12-01.md) §5–§8.
 - SHA: the commit that adds `config/qa/foliage-lighting-sweep.yaml`. Any served
@@ -143,8 +152,8 @@ it has the same GPU (RTX 4080).
   crowns vs bushes in one light, no yellow or neon edges, and species still
   distinct. Record each experiment as accepted or rejected with the reason in the
   plan's §5. Bring the proposed combination to the user before changing defaults.
-- Only after a combination is chosen (a separate go-ahead): rebake the impostors if
-  a baked key changed (§7), the LOD transition check, then 3 alternating timed runs
+- Only after a combination is chosen (a separate go-ahead; C2 changes no baked key,
+  so no rebake): rebake the impostors if a baked key changed (§7), the LOD transition check, then 3 alternating timed runs
   per arm (A00 vs selected) on `chunk-cross` and `bog-cross`:
   `npm run qa:perf -- --headed --qa chunk-cross --warmup 8 --duration 20 --settle --gpuTimings 1 --url <server>`.
   The selected arm is the baseline SHA with the chosen values in a frozen export,

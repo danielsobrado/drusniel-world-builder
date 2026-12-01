@@ -1,11 +1,11 @@
 # Foliage lighting, canopy shading and colour consistency
 
-**Status (2026-12-01):** diagnosis, calibration infrastructure, experiments A01–A11,
-diagnostic views and regression tests are implemented. **Production values are still
-the pre-review look (A00).** No screenshot, sweep or timed run has been taken yet:
-they need the PC to themselves and wait in the
-[long-run queue](long-run-queue-2026-12-01.md) (item 9). The final configuration is
-chosen from those captures, and visual acceptance is the user's.
+**Status (2026-12-01):** diagnosis, calibration infrastructure, experiments, diagnostic
+views and regression tests are implemented, and the A01–A11 sweep has run across eight
+sites at three hours (§5.1). **Production values are still the pre-review look (A00)**:
+the proposed combination, C2, waits for the user's approval, then its timed A/B and
+LOD-transition check ([long-run queue](long-run-queue-2026-12-01.md) item 9). Visual
+acceptance is the user's.
 
 ## 1. The complaint
 
@@ -192,7 +192,65 @@ The lighting model is an approximation (sky colour normalised to the sun's
 luminance; no shadow-map softness, no grade). It ranks the lighting experiments; it
 does not replace the captures. No experiment is accepted or rejected yet.
 
-### Selection procedure (when the queue runs)
+### 5.1 Results (`c7aa777d`, 2026-12-01)
+
+Frozen snapshot of `c7aa777d`, RTX 4080, headed WebGPU, 1280×720, dry weather, frozen
+vegetation/cloud/mist/particle clock, no lighting preset (the hour drives the sun).
+Eight sites from the WSC camera catalog — grassland B01, deciduous B02 (ground and
+aerial), temperate rainforest B03, tropical rainforest B04, taiga B05, wetland B06,
+forest edge B15 — at 8:00, 12:00 and 18:30: 22 runs, each with three baseline
+captures for A/A noise and a restored baseline. Metrics are display-referred
+luminance percentiles and sRGB saturation over 38 hand-placed crown and understory
+regions (`config/qa/foliage-regions/`), averaged as relative change against each run's
+baseline (`scripts/summarize-foliage-matrix.mjs`). "Moved" counts regions where some
+metric changed by more than twice its A/A noise.
+
+| ID | Shadows P10 | Mid P50 | Highlights P90 | Saturation | Moved | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| A01 pigment 0.35 | −0.4% | −0.5% | +0.2% | −1.7% | 26/38 | **rejected**: no measurable gain in tone or colour; keeps the gold/silver-atlas risk |
+| A02 exposure 2.5 | −5.5% | −5.1% | −6.7% | −1.5% | 26/38 | **rejected**: darkens crowns that are already too dark |
+| A03 curve 1.1 | −5.5% | −5.4% | −7.2% | −1.7% | 26/38 | **rejected**: same |
+| A04 single attenuation | +0.4% | +1.1% | +2.2% | −0.1% | 19/38 | **rejected**: slightly *raises* contrast; needs a rebake for little effect |
+| A05 shared sky fill | **+9.6%** | +5.4% | +5.2% | +1.1% | 29/38 | **accepted**: lifts shade most, compresses contrast |
+| A06 shared bounce | +4.9% | +2.7% | +1.4% | +0.7% | 26/38 | **accepted**: shade-weighted (crown undersides) |
+| A07 normal blend 1.12 | +1.1% | −0.8% | −0.1% | −0.1% | 11/38 | **rejected**: within noise |
+| A08 wrap 0.75 | −1.2% | −2.2% | −1.7% | −0.6% | 23/38 | **rejected**: darkens |
+| A09 transmission/rim | +0.2% | −0.6% | −0.6% | −0.2% | 10/38 | **rejected**: within noise; no neon rims at baseline either |
+| A10 leaf shadow 0.15 | **+6.5%** | +3.3% | +4.5% | +1.0% | 26/38 | **accepted**: softens the sun/shade step |
+| A11 provisional | +0.5% | −2.8% | −4.1% | −2.3% | 28/38 | **rejected**: carries A02/A03 |
+
+Baseline crowns span **11.3:1** between their 90th and 10th luminance percentiles (≈3.5
+stops), the measured form of the "too pronounced" complaint; no variant clipped
+highlights. Combinations of the winners (`config/qa/foliage-lighting-candidates.yaml`):
+
+| Candidate | Keys | P10 | P50 | P90 | Sat. | P90/P10 |
+|---|---|---:|---:|---:|---:|---:|
+| C1 | `crownFill 1.833`, `leafShadowTransmittance 0.15` | +14.6% | +9.4% | +9.3% | +2.0% | 9.91 |
+| **C2** | C1 + `crownBounce 1.65` | **+18.7%** | +10.6% | +9.3% | +2.8% | **9.44** |
+| C3 | `crownFill 1.5`, `τ 0.1`, `crownBounce 1.3` | +10.6% | +6.4% | +5.3% | +1.8% | 10.25 |
+| C4 | `crownFill 1.833`, `crownBounce 1.65` | +12.8% | +6.8% | +4.2% | +2.0% | 10.02 |
+
+**Proposed: C2** — the most contrast compression, shadows lifted twice as much as
+highlights, no clipping, saturation +2.8% (no yellow cast seen). Visually: at sunset
+the deciduous crown goes from a near-black mass to a readable green volume, forest-edge
+and wetland crowns sit nearer the understory's value, and interiors stay darker than
+the shell. All three keys are live: **no impostor rebake**, and impostors follow at
+once. Adopting it means `CROWN_FILL` 0.48 → 0.88 and `CROWN_BOUNCE` 1.0 → 1.65 in
+`foliageLight.js`, and `leafShadowTransmittance: 0.15` in `editor.config.yaml`.
+Evidence: `artifacts/qa/foliage-lighting/` (`experiments/matrix-c7aa777d`,
+`experiments/candidates-c7aa777d`, `final/baseline-vs-c2-*.jpg`, `comparisons/`).
+
+Not covered by these captures: species with gold or silver source atlases, foliage
+in a building's shadow (A10's known risk), LOD transitions and moving camera, and
+performance. The taiga camera frames meadow shrubs, not conifers; conifers were
+judged from the temperate rainforest frame.
+
+The first matrix (`db3c660c`) is not evidence: clouds, mist and particles drifted
+(taiga A/A noise 6–8.5 against ≈1 elsewhere), and a named lighting preset pinned the
+sun so all three hours were noon. Both were fixed (`db3c660c`, `c7aa777d`) and the
+matrix rerun.
+
+### Selection procedure
 
 1. Sweep `foliage-lighting-sweep.yaml` at hours 8, 12 and 18.5 on sites B02
    (deciduous forest), B05 (taiga conifers), B03 (temperate rainforest), B15

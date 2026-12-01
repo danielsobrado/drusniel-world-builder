@@ -1,0 +1,4 @@
+schemaVersion: 1
+regions:
+  - {id: canopy, x: 0.25, y: 0.02, width: 0.5, height: 0.35}
+  - {id: shrub, x: 0.25, y: 0.45, width: 0.15, height: 0.15}

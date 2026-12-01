@@ -1,0 +1,4 @@
+schemaVersion: 1
+regions:
+  - {id: conifer-near, x: 0.8, y: 0.12, width: 0.2, height: 0.55}
+  - {id: tree, x: 0.25, y: 0.05, width: 0.18, height: 0.35}
