@@ -1,3 +1,4 @@
+import { VegetationGraphExperiment, validateVegetationGraphMode } from './VegetationGraphExperiment.js';
 import { VegetationFrameCapture } from './VegetationFrameCapture.js';
 import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRenderState } from './VegetationLabRenderState.js';
 import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
@@ -204,10 +205,28 @@ export class WorldVisualQa {
   vegetationLabParameters() {return foliageVisualState();}
   refreshVegetationLabShadows() {return refreshVegetationLabShadows(this.editor);}
   vegetationLabRenderState() {return vegetationLabRenderState(this.editor);}
-  applyVegetationLabVariant(values) {
+  setVegetationGraphMode(mode = 'baseline') {
+    validateVegetationGraphMode(mode);
+    if (mode !== 'baseline' && this.visualDiagnostics.getMode() !== 'D00') {
+      throw new Error('Structural vegetation experiments require normal rendering.');
+    }
+    this.vegetationGraph ??= new VegetationGraphExperiment();
+    const state = this.vegetationGraph.setMode(this.editor.terrainView.scene, mode);
+    if (mode !== 'baseline' && !state.affectedMaterials) {
+      this.vegetationGraph.restore();
+      throw new Error('No resident foliage materials support this graph experiment.');
+    }
+    return state;
+  }
+  syncVegetationGraph() {
+    this.vegetationGraph?.sync(this.editor.terrainView.scene);
+  }
+  applyVegetationLabVariant(values, graphMode = 'baseline') {
     if(this.disposed)throw new Error('Visual QA is disposed.');
+    validateVegetationGraphMode(graphMode);
     this.setVegetationLabParameters(values);
-    return {resetCount:resetVegetationLabHistory(this.editor), frameSerial:this.visualFrameSerial??0};
+    const graph = this.setVegetationGraphMode(graphMode);
+    return {graph, resetCount:resetVegetationLabHistory(this.editor), frameSerial:this.visualFrameSerial??0};
   }
   vegetationLabCaptureState() {
     const d = this.diagnostics(), camera = this.editor.viewModeController.camera;
@@ -219,13 +238,14 @@ export class WorldVisualQa {
       wind: d.wind, resources: d.resources, render: this.renderStats(),
       parameters: this.vegetationLabParameters(), animationSeconds: this.vegetationLabTime(),
       renderState: this.vegetationLabRenderState(),
+      graph: this.vegetationGraph?.state() ?? {mode:'baseline',generation:0,affectedMaterials:0},
     };
   }
-  captureVegetationLabFrame(values, {frames, timeoutMs}) {
+  captureVegetationLabFrame(values, {frames, timeoutMs, graphMode = 'baseline'}) {
     if (this.disposed) throw new Error('Visual QA is disposed.');
     this.vegetationFrameCapture ??= new VegetationFrameCapture();
     if (this.vegetationFrameCapture.pending) throw new Error('Frame capture already pending.');
-    const applied = this.applyVegetationLabVariant(values);
+    const applied = this.applyVegetationLabVariant(values, graphMode);
     return this.vegetationFrameCapture.arm({
       serial: applied.frameSerial, frames, timeoutMs,
       read: () => {
@@ -277,5 +297,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
+  dispose() {this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
 }

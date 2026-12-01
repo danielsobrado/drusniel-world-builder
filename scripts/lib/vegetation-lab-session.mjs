@@ -27,6 +27,14 @@ export function assertLabState(reference, state) {
       JSON.stringify(state.placements) !== JSON.stringify(reference.placements)) throw new Error('Warm scene identity changed; prepare the pose again.');
 }
 
+function assertGraphState(applied, state) {
+  const graph = state.graph;
+  if (!graph || graph.mode !== applied.graph.mode || graph.generation !== applied.graph.generation ||
+      graph.affectedMaterials !== applied.graph.affectedMaterials) {
+    throw new Error('Resident foliage graph changed during capture.');
+  }
+}
+
 export class VegetationLabSession {
   constructor(page, config) {
     this.page = page;
@@ -40,7 +48,10 @@ export class VegetationLabSession {
     await this.page.evaluate(seconds => window.__worldVisualQa.setVegetationLabTime(seconds), this.config.animationSeconds);
     await prepareVisualPose(this.page, pose, { minimumMs: 0, timeoutMs: FRAME_TIMEOUT });
     await this.page.evaluate(() => window.__worldVisualQa.settleLighting());
-    await this.page.evaluate(() => window.__worldVisualQa.setVegetationLabParameters(null));
+    await this.page.evaluate(() => {
+      window.__worldVisualQa.setVegetationGraphMode('baseline');
+      window.__worldVisualQa.setVegetationLabParameters(null);
+    });
     const shadowCount = await this.page.evaluate(() => window.__worldVisualQa.refreshVegetationLabShadows());
     await this.page.evaluate(options => window.__worldVisualQa.waitVegetationLabFrames(options), {
       frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs,
@@ -60,7 +71,8 @@ export class VegetationLabSession {
     if (!this.reference) throw new Error('Prepare a scene first.');
     if (this.config.captureMode === 'render-frame') return this.captureRenderFrame(variant, file);
     const start = performance.now();
-    const applied = await this.page.evaluate(value => window.__worldVisualQa.applyVegetationLabVariant(value), variant.parameters);
+    const applied = await this.page.evaluate(({parameters,graphMode}) => window.__worldVisualQa.applyVegetationLabVariant(parameters,graphMode),
+      {parameters:variant.parameters,graphMode:variant.graphMode ?? 'baseline'});
     const appliedMs = performance.now() - start;
     const fence = await this.page.evaluate(options => window.__worldVisualQa.waitVegetationLabFrames(options), {
       frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs,
@@ -68,6 +80,7 @@ export class VegetationLabSession {
     const before = await labState(this.page);
     assertLabState(this.reference, before);
     assertCaptureParameters(variant.parameters, before.parameters);
+    assertGraphState(applied, before);
     assertLabRenderState(this.reference.renderState, before.renderState, applied.resetCount);
     const captureStart = performance.now();
     await captureWorldCanvas(this.page, file);
@@ -75,9 +88,10 @@ export class VegetationLabSession {
     const after = await labState(this.page);
     assertLabState(this.reference, after);
     assertCaptureParameters(variant.parameters, after.parameters);
+    assertGraphState(applied, after);
     assertLabRenderState(this.reference.renderState, after.renderState, applied.resetCount);
     if (JSON.stringify(before.parameters.override) !== JSON.stringify(after.parameters.override)) throw new Error('Visual parameters changed during capture.');
-    return { id: variant.id, requested: variant.parameters, state: after, renderEvidence: { applied, before: before.renderState, after: after.renderState, fence }, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
+    return { id: variant.id, requested: variant.parameters, graphMode:variant.graphMode ?? 'baseline', state: after, renderEvidence: { applied, before: before.renderState, after: after.renderState, fence }, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
   }
 
   async captureRenderFrame(variant, file) {
@@ -86,9 +100,10 @@ export class VegetationLabSession {
     assertLabState(this.reference, before);
     const { png, state, applied, ...frame } = await this.page.evaluate(({ parameters, options }) =>
       window.__worldVisualQa.captureVegetationLabFrame(parameters, options),
-    { parameters: variant.parameters, options: { frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs } });
+    { parameters: variant.parameters, options: { frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs, graphMode:variant.graphMode ?? 'baseline' } });
     assertLabState(this.reference, state);
     assertCaptureParameters(variant.parameters, state.parameters);
+    assertGraphState(applied, state);
     assertLabRenderState(this.reference.renderState, state.renderState, applied.resetCount);
     if (frame.serial !== applied.frameSerial + this.config.framesPerVariant) throw new Error('Capture frame mismatch.');
     const bytes = Buffer.from(png, 'base64');
@@ -103,9 +118,10 @@ export class VegetationLabSession {
     const after = await labState(this.page);
     assertLabState(this.reference, after);
     assertCaptureParameters(variant.parameters, after.parameters);
+    assertGraphState(applied, after);
     assertLabRenderState(this.reference.renderState, after.renderState, applied.resetCount);
     await writeFile(file, bytes, { flag: 'wx' });
-    return { id: variant.id, requested: variant.parameters, state,
+    return { id: variant.id, requested: variant.parameters, graphMode:variant.graphMode ?? 'baseline', state,
       renderEvidence: { applied, frame, captured: state.renderState, after: after.renderState },
       timings: { frameCaptureMs: frame.wallMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
   }
@@ -114,6 +130,7 @@ export class VegetationLabSession {
     this.reference = null;
     await this.page.evaluate(() => {
       const qa = window.__worldVisualQa;
+      qa.setVegetationGraphMode('baseline');
       qa.setVegetationLabTime(null);
       qa.setVegetationLabParameters(null);
       qa.setCaptureUi(false);

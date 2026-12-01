@@ -40,7 +40,7 @@ async function writeReport(out, report) {
   await rename(temp, path.join(out, 'report.json'));
   const cards = report.captures.map(shot => '<figure><figcaption>' + shot.id + ' | ' +
     Math.round(shot.timings.totalMs) + ' ms</figcaption><a href="' + shot.id + '.png"><img loading="lazy" src="' +
-    shot.id + '.png"></a><pre>' + JSON.stringify(shot.requested) + '</pre>' + (shot.difference ? '<a href="' + shot.id + '-diff.png">Difference image</a> | RGB delta: ' + shot.difference.meanAbsoluteRgb.toFixed(2) : '') + '</figure>').join('');
+    shot.id + '.png"></a><pre>' + JSON.stringify({parameters:shot.requested,graphMode:shot.graphMode}) + '</pre>' + (shot.difference ? '<a href="' + shot.id + '-diff.png">Difference image</a> | RGB delta: ' + shot.difference.meanAbsoluteRgb.toFixed(2) : '') + '</figure>').join('');
   await writeFile(path.join(out, 'index.html'), '<!doctype html><meta charset="utf-8"><title>Vegetation visual lab</title><style>body{background:#15191e;color:#eee;font:16px system-ui;margin:24px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto}pre{white-space:pre-wrap}</style><h1>Vegetation visual lab</h1><p>Exploratory warm captures; temporal state is not yet deterministic. No formal acceptance.</p><main>' + cards + '</main>');
 }
 

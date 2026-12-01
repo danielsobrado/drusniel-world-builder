@@ -2168,7 +2168,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     drawPreparation.hidePending();
     roadsideDetails.editingVisible = viewModeController.mode === PLAYER_MODE_EDIT && !gameplayOverlayController.isWorldInputBlocked();
     roadsideDetailsUi.update();
-    if (import.meta.env.DEV) window.__worldVisualQa?.visualDiagnostics.syncMaterials();
+    if (import.meta.env.DEV) {
+      window.__worldVisualQa?.visualDiagnostics.syncMaterials();
+      window.__worldVisualQa?.syncVegetationGraph();
+    }
     runtimeGpuProfiler?.beginFrame(frameTimestamp);
     const diagnostics = postProcessingController.settings?.diagnostics;
     const auxiliaryScope = auxiliaryGpuFeedback && getUnderwaterBlend() === 0

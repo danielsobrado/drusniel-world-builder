@@ -1,3 +1,4 @@
+import { validateVegetationGraphMode } from '../../src/editor/performance/qa/VegetationGraphExperiment.js';
 import { normalizeFoliageVisualOverride } from '../../src/editor/stylized/forest/FoliageVisualParameters.js';
 import { splitFoliageCalibration } from '../../src/editor/stylized/forest/foliageCalibrationParameters.js';
 
@@ -13,7 +14,8 @@ export function validateVariant(variant, existing = new Set()) {
   if (!params || typeof params !== 'object' || Array.isArray(params)) throw new Error('Variant parameters must be an object.');
   // Multipliers and absolute calibration keys (foliageCalibrationParameters.js).
   normalizeFoliageVisualOverride(splitFoliageCalibration(params).rest);
-  return { id: variant.id, parameters: { ...params } };
+  const graphMode = validateVegetationGraphMode(variant.graphMode);
+  return { id: variant.id, parameters: { ...params }, ...(variant.graphMode === undefined ? {} : {graphMode}) };
 }
 
 export function validateSweep(config) {

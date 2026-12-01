@@ -95,3 +95,9 @@ test('calibration sweep accepts absolute values and rejects filename collisions'
   assert.throws(()=>validateVariant({id:'bad',parameters:JSON.parse('{"__proto__":1}')}));
   assert.throws(()=>validateVariant({id:'bad',parameters:{canopyPigment:2}}));
 });
+
+test('structural graph variants are explicit and bounded',()=> {
+  assert.deepEqual(validateVariant({id:'structural',graphMode:'no-wrap-rim',parameters:{}}),
+    {id:'structural',graphMode:'no-wrap-rim',parameters:{}});
+  assert.throws(()=>validateVariant({id:'unsafe',graphMode:'unknown',parameters:{}}));
+});
