@@ -1,3 +1,5 @@
+import { writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import { performance } from 'node:perf_hooks';
 import { captureWorldCanvas } from './world-visual-canvas.mjs';
 import { prepareVisualPose } from './world-visual-prepare-pose.mjs';
@@ -11,20 +13,7 @@ const ROTATION_TOLERANCE = 0.0001;
 const FRAME_TIMEOUT = 180000;
 
 export async function labState(page) {
-  return page.evaluate(() => {
-    const qa = window.__worldVisualQa;
-    const d = qa.diagnostics();
-    const camera = window.__editor.viewModeController.camera;
-    return {
-      ready: d.readiness.ready, assetsReady: d.assetIntegrity.ready, clock: d.clock,
-      position: [d.canonical.x, camera.position.y, d.canonical.z],
-      quaternion: camera.quaternion.toArray(), fov: camera.fov, biome: d.actualBiomeId,
-      placements: d.placements, backend: d.backend, sky: d.sky, weather: d.weather,
-      wind: d.wind, resources: d.resources, render: qa.renderStats(),
-      parameters: qa.vegetationLabParameters(), animationSeconds: qa.vegetationLabTime(),
-      renderState: qa.vegetationLabRenderState(),
-    };
-  });
+  return page.evaluate(() => window.__worldVisualQa.vegetationLabCaptureState());
 }
 
 export function assertLabState(reference, state) {
@@ -69,6 +58,7 @@ export class VegetationLabSession {
 
   async capture(variant, file) {
     if (!this.reference) throw new Error('Prepare a scene first.');
+    if (this.config.captureMode === 'render-frame') return this.captureRenderFrame(variant, file);
     const start = performance.now();
     const applied = await this.page.evaluate(value => window.__worldVisualQa.applyVegetationLabVariant(value), variant.parameters);
     const appliedMs = performance.now() - start;
@@ -88,6 +78,36 @@ export class VegetationLabSession {
     assertLabRenderState(this.reference.renderState, after.renderState, applied.resetCount);
     if (JSON.stringify(before.parameters.override) !== JSON.stringify(after.parameters.override)) throw new Error('Visual parameters changed during capture.');
     return { id: variant.id, requested: variant.parameters, state: after, renderEvidence: { applied, before: before.renderState, after: after.renderState, fence }, timings: { appliedMs, fenceMs: fence.wallMs, captureMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
+  }
+
+  async captureRenderFrame(variant, file) {
+    const start = performance.now();
+    const before = await labState(this.page);
+    assertLabState(this.reference, before);
+    const { png, state, applied, ...frame } = await this.page.evaluate(({ parameters, options }) =>
+      window.__worldVisualQa.captureVegetationLabFrame(parameters, options),
+    { parameters: variant.parameters, options: { frames: this.config.framesPerVariant, timeoutMs: this.config.timeoutMs } });
+    assertLabState(this.reference, state);
+    assertCaptureParameters(variant.parameters, state.parameters);
+    assertLabRenderState(this.reference.renderState, state.renderState, applied.resetCount);
+    if (frame.serial !== applied.frameSerial + this.config.framesPerVariant) throw new Error('Capture frame mismatch.');
+    const bytes = Buffer.from(png, 'base64');
+    const { info, data } = await sharp(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    if (info.width !== frame.width || info.height !== frame.height ||
+        frame.width !== this.config.viewport.width || frame.height !== this.config.viewport.height) {
+      throw new Error('Capture dimensions mismatch.');
+    }
+    let visible = false;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) { visible = true; break; }
+    if (!visible) throw new Error('Renderer frame is fully transparent.');
+    const after = await labState(this.page);
+    assertLabState(this.reference, after);
+    assertCaptureParameters(variant.parameters, after.parameters);
+    assertLabRenderState(this.reference.renderState, after.renderState, applied.resetCount);
+    await writeFile(file, bytes, { flag: 'wx' });
+    return { id: variant.id, requested: variant.parameters, state,
+      renderEvidence: { applied, frame, captured: state.renderState, after: after.renderState },
+      timings: { frameCaptureMs: frame.wallMs, totalMs: performance.now() - start }, sha256: await fileHash(file) };
   }
 
   async close() {

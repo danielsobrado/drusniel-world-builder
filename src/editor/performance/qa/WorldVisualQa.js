@@ -1,3 +1,4 @@
+import { VegetationFrameCapture } from './VegetationFrameCapture.js';
 import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRenderState } from './VegetationLabRenderState.js';
 import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 import { WorldVisualMotion,WORLD_VISUAL_MOTION_SCHEMA_VERSION } from './WorldVisualMotion.js';
@@ -208,6 +209,32 @@ export class WorldVisualQa {
     this.setVegetationLabParameters(values);
     return {resetCount:resetVegetationLabHistory(this.editor), frameSerial:this.visualFrameSerial??0};
   }
+  vegetationLabCaptureState() {
+    const d = this.diagnostics(), camera = this.editor.viewModeController.camera;
+    return {
+      ready: d.readiness.ready, assetsReady: d.assetIntegrity.ready, clock: d.clock,
+      position: [d.canonical.x, camera.position.y, d.canonical.z],
+      quaternion: camera.quaternion.toArray(), fov: camera.fov, biome: d.actualBiomeId,
+      placements: d.placements, backend: d.backend, sky: d.sky, weather: d.weather,
+      wind: d.wind, resources: d.resources, render: this.renderStats(),
+      parameters: this.vegetationLabParameters(), animationSeconds: this.vegetationLabTime(),
+      renderState: this.vegetationLabRenderState(),
+    };
+  }
+  captureVegetationLabFrame(values, {frames, timeoutMs}) {
+    if (this.disposed) throw new Error('Visual QA is disposed.');
+    this.vegetationFrameCapture ??= new VegetationFrameCapture();
+    if (this.vegetationFrameCapture.pending) throw new Error('Frame capture already pending.');
+    const applied = this.applyVegetationLabVariant(values);
+    return this.vegetationFrameCapture.arm({
+      serial: applied.frameSerial, frames, timeoutMs,
+      read: () => {
+        const renderer = this.editor.terrainView.renderer;
+        return { canvas: renderer.domElement, queue: renderer.backend?.device?.queue,
+          state: this.vegetationLabCaptureState() };
+      },
+    }).then(capture => ({ ...capture, applied }));
+  }
   async waitVegetationLabFrames({frames=8,timeoutMs=30000}={}) {
     if(!Number.isInteger(frames)||frames<1||frames>120||!Number.isFinite(timeoutMs)||timeoutMs<=0)throw new Error('Invalid visual frame budget.');
     const start=performance.now(),initial=this.visualFrameSerial??0;
@@ -229,6 +256,7 @@ export class WorldVisualQa {
     this.visualFrameSerial=(this.visualFrameSerial??0)+1;
     this.weatherSimulationSeconds+=Math.max(0,wetnessDeltaSeconds);
     this.motion?.afterFrame(timestamp);
+    this.vegetationFrameCapture?.afterFrame(this.visualFrameSerial, timestamp);
   }
   async warmWeather(seconds=20) {
     const start=this.weatherSimulationSeconds,wall=performance.now();
@@ -249,5 +277,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
+  dispose() {this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
 }

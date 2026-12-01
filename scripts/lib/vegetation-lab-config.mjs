@@ -54,13 +54,15 @@ export function validateSweep(config) {
       throw new Error('Invalid surface cache budget: ' + kind);
     }
   }
+  const captureMode = config.captureMode ?? 'compositor';
+  if (!['compositor', 'render-frame'].includes(captureMode)) throw new Error('Invalid vegetation capture mode.');
   const ids = new Set();
   const variants = config.variants.map(value => {
     const variant = validateVariant(value, ids);
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, placementCache, surfaceCache, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, terrainBakeCache, placementCache, surfaceCache, captureMode, variants };
 }
 
 export function resolveLabPose(manifest, id) {

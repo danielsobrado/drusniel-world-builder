@@ -82,3 +82,9 @@ test('surface cache budgets are independently bounded', () => {
     canopy:{maxEntries:32,maxBytes:33554432},wsc:{maxEntries:8,maxBytes:67108864}});
   assert.throws(()=>validateSweep({...config(),surfaceCache:{canopy:{maxEntries:1,maxBytes:4096}}}));
 });
+
+test('render-frame capture is explicit and defaults to compositor',()=>{
+  assert.equal(validateSweep(config()).captureMode,'compositor');
+  assert.equal(validateSweep({...config(),captureMode:'render-frame'}).captureMode,'render-frame');
+  assert.throws(()=>validateSweep({...config(),captureMode:'unknown'}));
+});
