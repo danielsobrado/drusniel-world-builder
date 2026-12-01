@@ -31,7 +31,7 @@ export function barkParallax(map, coords, channel, settings, { authoredTransform
       const previousDepth = float(0).toVar(), previousHeight = float(1).toVar();
       const height = sample(at).oneMinus().toVar();
       Loop(settings.steps, () => {
-        If(depth.greaterThanEqual(height), () => Break());
+        If(depth.greaterThanEqual(height), () => { Break(); });
         previousDepth.assign(depth); previousHeight.assign(height);
         at.subAssign(delta); depth.addAssign(1 / settings.steps);
         height.assign(sample(at).oneMinus());

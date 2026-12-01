@@ -94,3 +94,16 @@ test('synchronous chunk generation rejects chunks whose border vertex exceeds th
   );
   assert.equal(store.cache.size, 0);
 });
+
+test('a prepared page fills its whole generated block in one lookup', () => {
+  const store = createStore();
+  const size = CHUNK_SIZE, tiles = new Uint8Array(size * size).map((_, i) => i % 7);
+  const canonicalHeights = new Float64Array((size + 1) ** 2).map((_, i) => i * 0.5);
+  let lookups = 0;
+  store.preparedPlacementSamples = { get: () => { lookups += 1; return { tiles, canonicalHeights }; } };
+  for (let z = 0; z < size; z += 1) for (let x = 0; x < size; x += 1) {
+    assert.equal(store.generatedTile(x, z), tiles[z * size + x]);
+    assert.equal(store.generatedHeight(x, z), canonicalHeights[z * (size + 1) + x]);
+  }
+  assert.equal(lookups, 2, 'one lookup for tiles and one for heights, not one per cell');
+});

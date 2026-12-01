@@ -95,7 +95,7 @@ const areaWeight = Fn(([index, region]) => {
       const ab = b.sub(a);
       const ap = point.sub(a);
       If(a.y.greaterThan(point.y).notEqual(b.y.greaterThan(point.y)), () => {
-        If(point.x.lessThan(a.x.add(ab.x.mul(ap.y).div(ab.y))), () => inside.assign(inside.oneMinus()));
+        If(point.x.lessThan(a.x.add(ab.x.mul(ap.y).div(ab.y))), () => { inside.assign(inside.oneMinus()); });
       });
       If(region.z.greaterThan(0), () => {
         const d = ap.sub(ab.mul(dot(ap, ab).div(dot(ab, ab).max(1e-8)).clamp(0, 1)));
@@ -111,8 +111,8 @@ const areaWeight = Fn(([index, region]) => {
 
 function lookWeight(index, region, biome) {
   const weight = float(0).toVar();
-  If(region.x.lessThan(0), () => weight.assign(areaWeight(index, region)))
-    .Else(() => weight.assign(select(region.x.equal(biome), 1, 0)));
+  If(region.x.lessThan(0), () => { weight.assign(areaWeight(index, region)); })
+    .Else(() => { weight.assign(select(region.x.equal(biome), 1, 0)); });
   return weight;
 }
 
@@ -129,7 +129,7 @@ function environmentPalette(channel, baseColor) {
     const weight = float(0).toVar();
     If(count.greaterThan(0), () => {
       const biome = float(-1).toVar();
-      If(biomeCount.greaterThan(0), () => biome.assign(streamedBiome()));
+      If(biomeCount.greaterThan(0), () => { biome.assign(streamedBiome()); });
       Loop({ end: count, name: 'lookIndex' }, ({ lookIndex }) => {
         const swatch = palettes.element(lookIndex.mul(LOOK_CHANNELS.length).add(column)).toVar();
         If(swatch.w.greaterThan(0), () => {
@@ -153,7 +153,7 @@ function runGraph(program, index, header, values) {
     const a = () => result.element(op.y.toInt());
     const b = () => result.element(op.z.toInt());
     const c = () => result.element(op.w.toInt());
-    const assign = (kind, get) => If(op.x.equal(GRAPH_OPS[kind]), () => value.assign(get()));
+    const assign = (kind, get) => If(op.x.equal(GRAPH_OPS[kind]), () => { value.assign(get()); });
     assign('number', () => program.constants.element(instruction).rgb);
     assign('color', () => program.constants.element(instruction).rgb);
     for (const [kind, get] of Object.entries(values)) assign(kind, get);
@@ -182,7 +182,7 @@ export function environmentSurface(channel, baseColor, baseRoughness = float(0.8
     roughness.assign(baseRoughness);
     If(count.greaterThan(0), () => {
       const biome = tile ?? float(-1).toVar();
-      if (!tile) If(biomeCount.greaterThan(0), () => biome.assign(streamedBiome()));
+      if (!tile) If(biomeCount.greaterThan(0), () => { biome.assign(streamedBiome()); });
       const palette = vec3(0).toVar();
       palette.assign(stockColor);
       Loop({ end: count, name: 'lookIndex' }, ({ lookIndex: i }) => {
@@ -212,8 +212,8 @@ export function environmentSurface(channel, baseColor, baseRoughness = float(0.8
                 baseRoughness: () => vec3(roughness),
                 palette: () => graphPalette,
               });
-              If(header.y.greaterThanEqual(0), () => albedo.assign(registers.element(header.y.toInt()).clamp(0, 4)));
-              If(header.z.greaterThanEqual(0), () => roughness.assign(mix(roughness, registers.element(header.z.toInt()).x.clamp(0.04, 1), weight)));
+              If(header.y.greaterThanEqual(0), () => { albedo.assign(registers.element(header.y.toInt()).clamp(0, 4)); });
+              If(header.z.greaterThanEqual(0), () => { roughness.assign(mix(roughness, registers.element(header.z.toInt()).x.clamp(0.04, 1), weight)); });
             });
             color.assign(mix(color, albedo, weight));
           });

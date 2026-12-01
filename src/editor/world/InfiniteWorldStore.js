@@ -215,8 +215,14 @@ export class InfiniteWorldStore {
     const index = (cellZ - blockZ * size) * size + (cellX - blockX * size);
     if (block.filled[index]) return block.tiles[index];
     const prepared = this.preparedPlacementSamples?.get(blockX, blockZ);
-    const tileId = prepared ? prepared.tiles[index] : this.generator.sampleTile(cellX, cellZ);
-    if (!prepared) PerfCounters.inc('mainProceduralTileMisses');
+    if (prepared) {
+      // One page lookup fills the block: per-cell lookups cost a key and signature each.
+      block.tiles.set(prepared.tiles.subarray(0, size * size));
+      block.filled.fill(1);
+      return block.tiles[index];
+    }
+    const tileId = this.generator.sampleTile(cellX, cellZ);
+    PerfCounters.inc('mainProceduralTileMisses');
     block.tiles[index] = tileId;
     block.filled[index] = 1;
     return tileId;
@@ -302,13 +308,18 @@ export class InfiniteWorldStore {
     const index = (vertexZ - blockZ * size) * size + (vertexX - blockX * size);
     if (block.filled[index]) return block.heights[index];
     const prepared = this.preparedPlacementSamples?.get(blockX, blockZ);
-    const height = prepared ? prepared.canonicalHeights[
-      (vertexZ - blockZ * size) * (size + 1) + vertexX - blockX * size]
-      : this.generator.sampleHeight(vertexX, vertexZ);
-    if (!prepared) {
-      PerfCounters.inc('mainProceduralHeightMisses');
-      this.onProceduralSamplingMiss?.({ kind: 'height', x: vertexX, z: vertexZ });
+    if (prepared) {
+      // The page has a (size + 1)² vertex grid; the block keeps its size² corner.
+      const heights = prepared.canonicalHeights;
+      for (let row = 0; row < size; row += 1) {
+        block.heights.set(heights.subarray(row * (size + 1), row * (size + 1) + size), row * size);
+      }
+      block.filled.fill(1);
+      return block.heights[index];
     }
+    const height = this.generator.sampleHeight(vertexX, vertexZ);
+    PerfCounters.inc('mainProceduralHeightMisses');
+    this.onProceduralSamplingMiss?.({ kind: 'height', x: vertexX, z: vertexZ });
     block.heights[index] = height;
     block.filled[index] = 1;
     return height;
