@@ -22,7 +22,8 @@ import {
   understoryFootShade,
 } from './AuthoredFoliageMaterial.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
-import { gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
+import { authoredTexture } from './AuthoredTextureNode.js';
+import { authoredGreenMask, gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { applySkywardNormal, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
@@ -217,14 +218,40 @@ function fitGeometryToBounds(geometry, bounds) {
   geometry.translate(targetCenter.x, targetCenter.y, targetCenter.z);
 }
 
+const PROXY_UV_RADIUS = 0.46;
+
+/**
+ * Assigns undistorted per-triangle UVs inside `[0.04, 0.96]` on an icosahedron
+ * lobe, deterministically rotated/flipped per face so every lobe shows varied
+ * leaf clusters from the bush's own atlas without spherical pole pinching.
+ */
+function assignProxyLobeUvs(geometry, lobeIndex) {
+  const positions = geometry.getAttribute('position');
+  const triCount = Math.floor(positions.count / 3);
+  const uvs = new Float32Array(positions.count * 2);
+  for (let tri = 0; tri < triCount; tri += 1) {
+    const step = (lobeIndex * 5 + tri) % 6;
+    const baseAngle = step * (Math.PI / 3);
+    const flip = ((lobeIndex + tri) & 1) === 1 ? -1 : 1;
+    for (let corner = 0; corner < 3; corner += 1) {
+      const angle = baseAngle + flip * corner * ((Math.PI * 2) / 3);
+      const offset = (tri * 3 + corner) * 2;
+      uvs[offset] = 0.5 + Math.cos(angle) * PROXY_UV_RADIUS;
+      uvs[offset + 1] = 0.5 + Math.sin(angle) * PROXY_UV_RADIUS;
+    }
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  return geometry;
+}
+
 export function createBushProxyGeometry(sourceGeometry, { profile = 'default' } = {}) {
   if (!sourceGeometry?.isBufferGeometry) {
     throw new Error('Bush proxy generation requires buffer geometry.');
   }
   const profileName = BUSH_PROXY_PROFILES[profile] ? profile : 'default';
   const proxyBounds = expandedProxyBounds(sourceGeometry);
-  const lobes = BUSH_PROXY_PROFILES[profileName].map(([x, y, z, width, height, depth, rx, ry, rz]) => {
-    const geometry = new THREE.IcosahedronGeometry(1, 0);
+  const lobes = BUSH_PROXY_PROFILES[profileName].map(([x, y, z, width, height, depth, rx, ry, rz], lobeIndex) => {
+    const geometry = assignProxyLobeUvs(new THREE.IcosahedronGeometry(1, 0), lobeIndex);
     geometry.scale(width, height, depth);
     geometry.rotateX(rx);
     geometry.rotateY(ry);
@@ -259,7 +286,16 @@ export function createBushProxyMaterial(sourceMaterial, {
   const top = (palette?.tip ?? value.clone().lerp(new THREE.Color('#c8d48c'), 0.2)).clone();
   const height = Math.max(MIN_PROXY_EXTENT, maximumHeight - minimumHeight);
   const heightMix = clamp(positionGeometry.y.sub(float(minimumHeight)).div(float(height)), 0, 1);
-  const material = new (foliageMaterialClass(THREE.MeshLambertNodeMaterial))({ flatShading: false });
+  const sourceMap = sourceMaterial?.map ?? null;
+  const texturedCutout = Boolean(sourceMap && !sourceMaterial?.userData?.proxyDirectRamp);
+  const material = new (foliageMaterialClass(THREE.MeshLambertNodeMaterial))({
+    flatShading: false,
+    side: texturedCutout ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  if (texturedCutout) {
+    material.map = sourceMap;
+    material.color.copy(sourceMaterial.color ?? new THREE.Color('#ffffff'));
+  }
   const ramp = mix(
     vec3(bottom.r, bottom.g, bottom.b),
     vec3(top.r, top.g, top.b),
@@ -269,12 +305,20 @@ export function createBushProxyMaterial(sourceMaterial, {
   const bands = sourceMaterial?.userData?.proxyBands;
   const shadedColor = directRamp
     ? mix(vec3(...directRamp.base), vec3(...directRamp.tip), heightMix)
-    : (() => {
-      const local = palette && bands
-        ? gradedProxyBands(bands, palette, config)
-        : (config ? meadowPatchOnPlant(ramp, config) : ramp);
-      return biomeLook ? biomeUnderstoryColor(local) : local;
-    })();
+    : texturedCutout
+      ? (() => {
+        const sample = authoredFoliageColor(material);
+        const green = authoredGreenMask(sample);
+        const graded = palette ? gradeUnderstory(sample, palette, green) : sample;
+        const local = config ? mix(graded, meadowPatchOnPlant(graded, config), green) : graded;
+        return biomeLook ? biomeUnderstoryColor(local) : local;
+      })()
+      : (() => {
+        const local = palette && bands
+          ? gradedProxyBands(bands, palette, config)
+          : (config ? meadowPatchOnPlant(ramp, config) : ramp);
+        return biomeLook ? biomeUnderstoryColor(local) : local;
+      })();
   const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bushProxy');
   const localHeightM = positionGeometry.y.sub(float(minimumHeight));
   const worldHeightT = positionWorld.y.sub(groundContact.height).div(Math.max(0.35, height)).clamp(0, 1);
@@ -305,6 +349,11 @@ export function createBushProxyMaterial(sourceMaterial, {
   if (bounds) {
     material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);
     material.foliageNormalBlendNode = float(0.72);
+  }
+  if (texturedCutout) {
+    material.opacityNode = authoredTexture(sourceMap).a;
+    material.alphaTest = Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * 0.72);
+    material.userData.proxyTexturedCutout = true;
   }
   material.transparent = false;
   material.depthWrite = true;

@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
+import * as THREE from 'three/webgpu';
 import { buildWinterVegetationPrototypes } from '../src/editor/stylized/flora/winterVegetationPrototypes.js';
-import { createBushProxyPrototype } from '../src/editor/stylized/BushRenderAssets.js';
+import { BUSH_PROXY_TRIANGLES, createBushProxyPrototype } from '../src/editor/stylized/BushRenderAssets.js';
 import { rasterizeUvTriangle, buildMaterialUvCoverageMask } from '../scripts/lib/uv-atlas-coverage.mjs';
 
 const luma = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -86,4 +87,24 @@ test('buildMaterialUvCoverageMask applies KHR_texture_transform and ignores othe
   assert.ok(mask);
   assert.equal(mask[2 * 16 + 2], 0, 'untransformed top-left quadrant remains uncovered');
   assert.equal(mask[9 * 16 + 9], 1, 'transformed bottom-right quadrant [0.5..1, 0.5..1] is covered');
+});
+
+test('textured bush proxies reuse the near leaf atlas with cutout UVs and keep the 100-triangle budget', () => {
+  const map = new THREE.DataTexture(new Uint8Array([80, 150, 60, 255]), 1, 1);
+  const sourceGeometry = new THREE.BoxGeometry(1.2, 1.0, 1.2);
+  const sourceMaterial = new THREE.MeshBasicMaterial({ map, alphaTest: 0.35, side: THREE.DoubleSide });
+  const proxy = createBushProxyPrototype({ geometry: sourceGeometry, material: sourceMaterial }, { config: {} });
+
+  assert.equal(proxy.geometry.getAttribute('position').count / 3, BUSH_PROXY_TRIANGLES);
+  const uv = proxy.geometry.getAttribute('uv');
+  assert.ok(uv && uv.count === BUSH_PROXY_TRIANGLES * 3, 'per-face UVs assigned');
+  for (let i = 0; i < uv.count; i += 1) {
+    assert.ok(uv.getX(i) >= 0.03 && uv.getX(i) <= 0.97, 'U stays inside active atlas bounds');
+    assert.ok(uv.getY(i) >= 0.03 && uv.getY(i) <= 0.97, 'V stays inside active atlas bounds');
+  }
+  assert.equal(proxy.material.map, map, 'reuses resident near atlas with zero extra VRAM');
+  assert.equal(proxy.material.userData.proxyTexturedCutout, true);
+  assert.equal(proxy.material.side, THREE.DoubleSide);
+  assert.ok(proxy.material.opacityNode, 'cutout alpha wired');
+  assert.ok(proxy.material.alphaTest >= 0.24 && proxy.material.alphaTest <= 0.35);
 });
