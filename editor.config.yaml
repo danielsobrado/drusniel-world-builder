@@ -624,6 +624,7 @@ stylizedSurface:
         trunkMaterial: Boreal bark
         leafMaterial: Boreal needles
         species: [conifer_narrow, conifer_wide]
+        crownProfile: broadleaf
         barkProfile: pine
         barkScale: 0.8
         barkSeed: 367
