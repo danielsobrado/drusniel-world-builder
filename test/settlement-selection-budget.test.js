@@ -196,3 +196,12 @@ test('a cancelled rebase never publishes its proposed anchor or version', t => {
   run(f.view, 800);
   assert.equal(rows.anchor.x, 4096);
 });
+
+test('a pass publishes fade clocks the GPU runs, then static values once they settle', t => {
+  const f = fixture(t); run(f.view, 0);
+  const dither = f.entries.get('house-0').near.meshes[0].geometry.getAttribute('instanceDither').array;
+  assert.ok(dither[0] >= 2, 'a starting fade is published as a GPU clock, not a stepped value');
+  assert.equal(f.view.fadeSettlesAt, SETTLEMENT_VIEW.fadeSeconds * 1000);
+  assert.equal(run(f.view, 5000).fading, false);
+  assert.equal(dither[0], 1, 'a settled fade is static');
+});

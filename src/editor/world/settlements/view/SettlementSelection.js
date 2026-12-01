@@ -2,6 +2,7 @@ import { InstanceLodRows } from '../../../stylized/lod/InstanceLodRows.js';
 import { InstanceAnchor } from '../../../stylized/lod/InstanceAnchor.js';
 import { publishSettlementRows } from './SettlementRowPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
+import { encodeFade, fadeEndsAt, fadeValue, retargetFade } from '../../../stylized/lod/timedFade.js';
 
 const SLICE = 32;
 let passes = 0;
@@ -42,7 +43,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
   // Rows remember the pass that last saw each id: a per-pass set of ids was garbage on every placement.
   const pass = ++passes, pending = new Map(), pendingSents = new Map();
   const camera = view.cameraMatrix?.clone() ?? null;
-  let fading = false, shown = 0, buildings = 0, props = 0, units = 0;
+  let fading = false, settlesAt = 0, shown = 0, buildings = 0, props = 0, units = 0;
   const flush = function* () {
     // Every ready key is flushed each slice, mostly with no changes: yielding for
     // those stretched a city's pass over seconds, so its coverage was always stale.
@@ -68,24 +69,27 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
         const range = placement.small ? settings.smallRange : settings.farRange;
         const inView = !view.culls || view.inView(placement);
         const needsCoverage = index < site.plan.buildings.length && distance < range && inView;
-        // Elapsed wall time per placement keeps fade speed independent of how
-        // many frames the town's classification needs.
-        const fadeStep = placement.selectedAt === undefined ? 0
-          : Math.max(0, Math.min(settings.fadeSeconds, (timestamp - placement.selectedAt) / 1000)) / settings.fadeSeconds;
-        placement.selectedAt = timestamp;
         let entry = null;
         if (distance <= range + 20 || placement.shown > 0) {
           source.kind = placement.kind; source.variant = placement.variant;
           entry = view.pool.request(placement.key, source, distance);
         }
         if (entry?.state === 'ready') {
-          const wantNear = !entry.far || distance < (placement.blend > .5 ? settings.nearOut : settings.nearIn);
-          const blend = Math.max(0, Math.min(1, placement.blend + (wantNear ? fadeStep : -fadeStep)));
-          const visible = Math.max(0, Math.min(1, placement.shown + (distance < range ? fadeStep : -fadeStep)));
-          fading ||= blend !== placement.blend || visible !== placement.shown;
-          // A newly prepared placement must get a second evaluation to start its fade.
-          fading ||= visible < 1 && distance < range;
-          placement.blend = blend; placement.shown = visible;
+          // Each band fades on the GPU's clock from when its target last changed
+          // (timedFade.js), so a pass spanning many frames cannot skip a fade.
+          const seconds = settings.fadeSeconds, inRange = distance < range;
+          const wantNear = !entry.far || distance < (placement.wantsNear ? settings.nearOut : settings.nearIn);
+          placement.wantsNear = wantNear;
+          placement.nearClock = retargetFade(placement.nearClock, inRange && wantNear ? 1 : 0, timestamp, seconds);
+          placement.farClock = entry.far ? retargetFade(placement.farClock, inRange && !wantNear ? 1 : 0, timestamp, seconds) : null;
+          const nearValue = fadeValue(placement.nearClock, timestamp, seconds);
+          const farValue = fadeValue(placement.farClock, timestamp, seconds);
+          for (const clock of [placement.nearClock, placement.farClock]) {
+            if (clock && fadeValue(clock, timestamp, seconds) !== clock.target) {
+              fading = true; settlesAt = Math.max(settlesAt, fadeEndsAt(clock, seconds));
+            }
+          }
+          placement.shown = Math.min(1, nearValue + farValue);
           let rows = view.rows.get(placement.key);
           if (!rows) {
             rows = { entry, storage: new InstanceLodRows(['near', 'far']), anchor: new InstanceAnchor(), published: {}, tiers: new Map(),
@@ -94,10 +98,12 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           }
           rows.entry = entry;
           rows.seenAt.set(id, pass);
-          const drawn = visible > 0 && inView;
-          const nearFade = drawn ? visible * blend : 0, farFade = drawn && entry.far ? visible * (1 - blend) : 0;
+          const live = (clock, value) => inView && clock && (clock.target === 1 || value > 0);
+          const nearFade = live(placement.nearClock, nearValue) ? encodeFade(placement.nearClock, timestamp, settings.fadeSeconds) : 0;
+          const farFade = live(placement.farClock, farValue) ? encodeFade(placement.farClock, timestamp, settings.fadeSeconds) : 0;
+          const drawn = nearFade > 0 || farFade > 0;
           if (drawn) {
-            if (needsCoverage && (nearFade > 0 || farFade > 0)) {
+            if (needsCoverage) {
               if (!coverage.required.has(placement.key)) coverage.required.set(placement.key, new Set());
               if (nearFade > 0) coverage.required.get(placement.key).add('near');
               if (farFade > 0) coverage.required.get(placement.key).add('far');
@@ -150,6 +156,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
     }
     view.visibleBuildings = buildings; view.visibleProps = props;
     PerfCounters.set('settlementInstances', shown);
+    view.fadeSettlesAt = settlesAt;
     return fading;
   } finally {
     // A cancelled pass must resend classified but uncommitted placements.

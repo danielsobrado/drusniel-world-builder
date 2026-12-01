@@ -1,6 +1,6 @@
 # Phase 6 — Settlement building LOD transitions
 
-Status: plan. No code has changed yet. Starting main: d43c8fc9.
+Status: step 2 implemented and waiting for GPU QA. Starting main: d43c8fc9.
 
 The goal is visual continuity and even frame pacing when approaching and walking
 through towns. Cutting triangles further is not a goal.
@@ -25,7 +25,7 @@ Findings:
 ## Work, in order
 
 1. **Measure while moving.** Use `settlement-approach` plus a walk through a split city. Record per-frame time, LOD switches per frame, and fade steps of 1 (snaps). Also time shader compilation, texture upload, geometry preparation and instance publication separately. The existing `PerfCounters` and `--lodSubmissionDiagnostics` provide most of this. Add a `settlementFadeSnaps` counter. Queue the runs in the long-run queue, with an A/B against the unchanged code.
-2. **Make settlement fades independent of how long a pass takes (fixes finding 2).** Publish each row's fade direction and start time once, and let the dither shader compute `fade = clamp((now − start) / duration)`. Rows are then republished only when a placement reverses direction, not on every fade frame. This also removes the extra pass that re-runs the whole settlement after any frame with a fade in progress (`fading`).
+2. **Make settlement fades independent of how long a pass takes (fixes finding 2).** *Implemented 2026-12-01 and unit-tested. Not yet checked on the GPU: long-run queue item 8.* The fade clock is packed into `instanceDither.x`, so no vertex buffer is added (`stylized/lod/timedFade.js`). Publish each row's fade direction and start time once, and let the dither shader compute `fade = clamp((now − start) / duration)`. Rows are then republished only when a placement reverses direction, not on every fade frame. This also removes the extra pass that re-runs the whole settlement after any frame with a fade in progress (`fading`).
 3. **Spatially partition the passes.** Visit placements in cells, near cells first and far cells rarely, so a big city's near ring is classified within a few frames.
 4. **Town kit cross-fade (finding 1).** Reuse the same GPU fade for the kit swap and the split ring, so each building fades by its own distance rather than by a town-wide or 8 m step. Draw both kits only while a fade is in progress. Accept it only if the draw-call measurement from `TownLod` shows it is worth it.
 5. **Make the PBR look consistent across tiers (finding 3).** Find the cause first, then fix it in the tier that is wrong.

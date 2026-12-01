@@ -29,7 +29,8 @@ export class LodDirectSubmissionDiagnostics {
     for (let i = 0; i < count; i++) {
       const fade = Math.abs(dither.array[i * dither.itemSize]);
       if (fade === 0) zero++;
-      else if (fade < 1) fading++;
+      // Above 1 is a GPU-timed fade still in progress (stylized/lod/timedFade.js).
+      else if (fade !== 1) fading++;
     }
     PerfCounters.inc('lodDirectDraws');
     PerfCounters.inc('lodDirectInstances', count);

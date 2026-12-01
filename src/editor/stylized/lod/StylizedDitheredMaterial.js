@@ -22,6 +22,7 @@ import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import { canonicalFromRender } from '../../weather/wind/worldWindState.js';
 import { orientedScreenDitherThreshold } from './screenDither.js';
+import { timedFadeNode } from './timedFade.js';
 import { characterOcclusionKeep } from '../../character/CharacterOcclusion.js';
 import { setPreInstancePosition } from './preInstancePosition.js';
 import { applyCanopySnow, canopySnowCap, canopySnowTransmission, crownUpNode, trunkSnow, trunkSnowCap, withStormSnow } from '../forest/canopySnow.js';
@@ -106,6 +107,7 @@ export function createDitheredMaterial(sourceMaterial, {
   morphologyPivot = null,
   morphologyPivotY = 0,
   crownBounds = null,
+  timedFade = false,
 } = {}) {
   // Coat coverage lives beside the material, not in the userData clone() copies.
   const material = inheritCoatCoverage(sourceMaterial, sourceMaterial.clone());
@@ -121,9 +123,10 @@ export function createDitheredMaterial(sourceMaterial, {
   const seed = dither.y;
   const colorVariation = dither.z;
   const sourceOpacity = createSourceOpacityNode(material);
+  // `timedFade` rows may carry a fade clock instead of a value (timedFade.js).
   const fadeMask = step(
     orientedScreenDitherThreshold(seed, signedFade),
-    signedFade.abs(),
+    timedFade ? timedFadeNode(signedFade) : signedFade.abs(),
   );
   // Dither the LOD transition, not the texture's alpha. Multiplying alpha into
   // the threshold made partially transparent leaf texels sample a new random

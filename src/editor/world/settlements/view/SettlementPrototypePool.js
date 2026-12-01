@@ -222,6 +222,7 @@ export class SettlementPrototypePool {
       capacity: MIN_CAPACITY,
       name,
       castShadow,
+      timedFade: true,
     });
     const result = { meshes, capacity: MIN_CAPACITY, castShadow, name, materials: parts.map(({ material }) => material) };
     if (!this.publications.stage(result)) this.stage(meshes);
@@ -247,6 +248,7 @@ export class SettlementPrototypePool {
       reuseVertexArrays: true,
       name: tier.name,
       castShadow: tier.castShadow,
+      timedFade: true,
     });
     const result = { ...tier, meshes, capacity, publication: null };
     if (!this.publications.stage(result, tier, holdRows)) {

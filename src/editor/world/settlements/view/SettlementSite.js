@@ -136,7 +136,6 @@ export class SettlementSite {
       const colorVariation = placement.small ? 1 : 0.86 + placement.seed * 0.22;
       placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation };
       placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation };
-      placement.blend = 0;
       placement.shown = 0;
       placement.key = `${this.dressing.timberTone}|${placement.key}`;
       if (index % 16 === 15) yield;

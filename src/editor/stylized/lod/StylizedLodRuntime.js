@@ -156,6 +156,7 @@ export function* iterateInstancedRenderers({
   renderer = null,
   reuseVertexArrays = false,
   prototypeOffset = 0,
+  timedFade = false,
 }) {
   const result = [];
   for (const [prototypeIndex, parts] of partsByPrototype.entries()) {
@@ -185,6 +186,7 @@ export function* iterateInstancedRenderers({
           y: part.kind === 'leaf' && Number.isFinite(part.geometry.boundingBox?.min.y) ? part.geometry.boundingBox.min.y : 0,
           z: morphologyCenter.z } : null,
         crownBounds: tinted ? crownBounds(part.geometry) : null,
+        timedFade,
       });
       markOpaqueShadowColor(material, part.kind);
       yield material;

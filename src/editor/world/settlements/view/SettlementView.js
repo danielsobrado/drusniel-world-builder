@@ -7,6 +7,7 @@ import { settlementDusk } from './SettlementDusk.js';
 import { updateSettlementSunlight } from './SettlementWindowLight.js';
 import { SettlementSite } from './SettlementSite.js';
 import { SettlementSkyline } from './SettlementSkyline.js';
+import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/timedFade.js';
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn } from './SettlementSelection.js';
@@ -30,7 +31,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
    * all of its town and the skyline can step aside for it (SettlementSkyline isDrawn).
    */
   farRange: 1500,
-  fadeSeconds: 0.35,
+  fadeSeconds: TIMED_FADE_SECONDS,
   /** Metres the camera may move before levels of detail are re-chosen. */
   reselectMetres: 2,
   refreshMs: 500,
@@ -91,6 +92,8 @@ export class SettlementView {
     this.selected = { x: Infinity, z: Infinity };
     this.dirty = false;
     this.fading = false;
+    /** When the last fade of the finished pass ends; the GPU runs it until then. */
+    this.fadeSettlesAt = 0;
     this.starved = 0;
     this.rows = new Map();
     this.frustum = new Frustum();
@@ -293,6 +296,7 @@ export class SettlementView {
     if (this.sites.size === 0 && this.rows.size === 0 && this.plans.pending === 0 && this.registry.pending === 0 && this.skyline.pending === 0) return;
 
     const started = performance.now();
+    setTimedFadeTime(timestamp);
     this.pool.reveal(SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
     this.advanceWork(shouldYield);
     for (const site of this.sites.values()) {
@@ -303,7 +307,7 @@ export class SettlementView {
       }
       site.paving.position.set(site.centre.x - origin.x, 0, site.centre.z - origin.z);
     }
-    if (!this.selectionJob && (this.dirty || this.fading || moved || turned)) {
+    if (!this.selectionJob && (this.dirty || (this.fading && timestamp >= this.fadeSettlesAt) || moved || turned)) {
       this.selectionJob = settlementSelectionJob(this, { ...focus }, timestamp, SETTLEMENT_VIEW, budget);
       this.selected.x = focus.x; this.selected.z = focus.z;
       this.dirty = false;
