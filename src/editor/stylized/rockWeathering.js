@@ -511,7 +511,9 @@ export function applyRockWeathering(material, {
   });
   material.colorNode = authored.color;
   material.roughnessNode = authored.roughness;
-  if (normal !== stoneNormal) material.normalNode = normal;
+  if (authored.normal) material.normalNode = authored.normal;
+  else if (normal !== stoneNormal) material.normalNode = normal;
+  if (authored.metalness) material.metalnessNode = authored.metalness;
   material.needsUpdate = true;
   return material;
 }

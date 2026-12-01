@@ -6,8 +6,10 @@ export const MAX_LOOKS = 32;
 export const MAX_VERTICES = 24;
 export const MAX_NODES = 24;
 export const MAX_GRAPH_TEXTURES = 4;
+export const TEXTURE_PROJECTIONS = Object.freeze(['planar', 'triplanar']);
 
 // The order is the shader instruction code. Each register holds a scalar or RGB.
+// Existing indices 0–17 are preserved for saved-world compatibility; append new ops only.
 export const GRAPH_NODES = Object.freeze({
   number: ['Number', 'float'],
   color: ['Color', 'color'],
@@ -27,15 +29,33 @@ export const GRAPH_NODES = Object.freeze({
   tint: ['Tint', 'color', ['Color', 'Tint']],
   textureColor: ['Texture color', 'color'],
   textureChannel: ['Texture channel', 'float'],
+  subtract: ['Subtract', 'float', ['A', 'B']],
+  divide: ['Divide', 'float', ['A', 'B']],
+  power: ['Power', 'float', ['Base', 'Exponent']],
+  clamp: ['Clamp', 'float', ['Value', 'Min', 'Max']],
+  invert: ['Invert', 'float', ['Value']],
+  saturation: ['Saturation', 'color', ['Color', 'Amount']],
+  contrast: ['Contrast', 'color', ['Color', 'Amount']],
+  textureNormal: ['Normal map', 'normal'],
 });
 export const GRAPH_OPS = Object.fromEntries(Object.keys(GRAPH_NODES).map((key, index) => [key, index]));
 const HEX = /^#[0-9a-f]{6}$/i;
 const ID = /^[a-zA-Z0-9_-]{1,64}$/;
 const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
-const assert = (condition, message) => { if (!condition) throw new Error(message); };
-const graphType = (kind, index) => kind === 'tint' || (kind === 'mixColor' && index < 2) ? 'color' : 'float';
+const assert = (condition, message, nodeId = null) => {
+  if (condition) return;
+  const error = new Error(message);
+  if (nodeId) error.nodeId = nodeId;
+  throw error;
+};
+const graphType = (kind, index) => {
+  if (kind === 'tint') return 'color';
+  if (kind === 'mixColor' && index < 2) return 'color';
+  if ((kind === 'saturation' || kind === 'contrast') && index === 0) return 'color';
+  return 'float';
+};
 export const graphInputType = graphType;
-export const isTextureNode = kind => kind === 'textureColor' || kind === 'textureChannel';
+export const isTextureNode = kind => kind === 'textureColor' || kind === 'textureChannel' || kind === 'textureNormal';
 export const graphAllows = (kind, target, textures = false) =>
   (kind !== 'moss' || target === 'rock') && (!isTextureNode(kind) || textures);
 export const isBiomeId = id => Number.isInteger(id) && (id >= 0 && id <= 12 || id >= 32 && id <= 254);
@@ -47,17 +67,19 @@ export function compileEnvironmentGraph(graph, target, { textures = false } = {}
   for (const node of graph.nodes) {
     const spec = Object.hasOwn(GRAPH_NODES, node?.kind) && GRAPH_NODES[node.kind];
     assert(spec && typeof node.id === 'string' && ID.test(node.id) && !nodes.has(node.id), 'Invalid or duplicate graph node.');
-    assert(graphAllows(node.kind, target, textures), `${spec[0]} is unavailable for this graph target.`);
+    assert(graphAllows(node.kind, target, textures), `${spec[0]} is unavailable for this graph target.`, node.id);
     assert(Number.isFinite(node.x) && node.x >= 0 && node.x <= 16000
-      && Number.isFinite(node.y) && node.y >= 0 && node.y <= 16000, 'Invalid graph position.');
-    assert(Array.isArray(node.inputs) && node.inputs.length === (spec[2]?.length ?? 0), 'Invalid graph inputs.');
-    if (node.kind === 'number') assert(Number.isFinite(node.value) && Math.abs(node.value) <= 1e6, 'Enter a finite number between −1,000,000 and 1,000,000.');
-    if (node.kind === 'color') assert(typeof node.value === 'string' && HEX.test(node.value), 'Invalid graph color.');
+      && Number.isFinite(node.y) && node.y >= 0 && node.y <= 16000, 'Invalid graph position.', node.id);
+    assert(Array.isArray(node.inputs) && node.inputs.length === (spec[2]?.length ?? 0), 'Invalid graph inputs.', node.id);
+    if (node.kind === 'number') assert(Number.isFinite(node.value) && Math.abs(node.value) <= 1e6, 'Enter a finite number between −1,000,000 and 1,000,000.', node.id);
+    if (node.kind === 'color') assert(typeof node.value === 'string' && HEX.test(node.value), 'Invalid graph color.', node.id);
     if (isTextureNode(node.kind)) {
-      const { asset, tiling, channel } = node.value ?? {};
-      assert(typeof asset === 'string' && ID.test(asset), 'Choose a texture from the lab library.');
-      assert(Number.isFinite(tiling) && tiling >= 0.1 && tiling <= 32, 'Texture tiling must be between 0.1 and 32.');
-      if (node.kind === 'textureChannel') assert(['r', 'g', 'b', 'a'].includes(channel), 'Choose a valid texture channel.');
+      const { asset, tiling, channel, strength = 1, projection = 'planar' } = node.value ?? {};
+      assert(typeof asset === 'string' && ID.test(asset), 'Choose a texture from the lab library.', node.id);
+      assert(Number.isFinite(tiling) && tiling >= 0.1 && tiling <= 32, 'Texture tiling must be between 0.1 and 32.', node.id);
+      assert(TEXTURE_PROJECTIONS.includes(projection), 'Choose planar or triplanar projection.', node.id);
+      if (node.kind === 'textureChannel') assert(['r', 'g', 'b', 'a'].includes(channel), 'Choose a valid texture channel.', node.id);
+      if (node.kind === 'textureNormal') assert(Number.isFinite(strength) && strength >= 0 && strength <= 3, 'Normal strength must be between 0 and 3.', node.id);
     }
     nodes.set(node.id, node);
   }
@@ -65,14 +87,14 @@ export function compileEnvironmentGraph(graph, target, { textures = false } = {}
     node.inputs.forEach((id, index) => {
       if (id === null) return;
       const source = nodes.get(id);
-      assert(source && GRAPH_NODES[source.kind][1] === graphType(node.kind, index), `${GRAPH_NODES[node.kind][0]} has an incompatible connection.`);
+      assert(source && GRAPH_NODES[source.kind][1] === graphType(node.kind, index), `${GRAPH_NODES[node.kind][0]} has an incompatible connection.`, node.id);
     });
   }
   const visited = new Set();
   const visiting = new Set();
   function checkCycle(id) {
     if (id === null || visited.has(id)) return;
-    assert(!visiting.has(id), 'Graph contains a cycle.');
+    assert(!visiting.has(id), 'Graph contains a cycle.', id);
     visiting.add(id);
     nodes.get(id).inputs.forEach(checkCycle);
     visiting.delete(id);
@@ -81,11 +103,11 @@ export function compileEnvironmentGraph(graph, target, { textures = false } = {}
   nodes.forEach((_, id) => checkCycle(id));
   const instructions = [];
   const registers = new Map();
-  function emit(id) {
+  function emit(id, parentId = null) {
     if (registers.has(id)) return registers.get(id);
     const node = nodes.get(id);
-    assert(node, 'Connect every input that feeds an output.');
-    const args = node.inputs.map(emit);
+    assert(node, 'Connect every input that feeds an output.', parentId);
+    const args = node.inputs.map(inputId => emit(inputId, node.id));
     const register = instructions.length;
     registers.set(id, register);
     instructions.push({ op: GRAPH_OPS[node.kind], args, value: node.value });
@@ -95,12 +117,28 @@ export function compileEnvironmentGraph(graph, target, { textures = false } = {}
     const id = graph.outputs[key] ?? null;
     if (id === null) return -1;
     const source = nodes.get(id);
-    assert(source && GRAPH_NODES[source.kind][1] === (key === 'color' ? 'color' : 'float'), `Invalid ${key} output.`);
+    assert(source && GRAPH_NODES[source.kind][1] === (key === 'color' ? 'color' : 'float'), `Invalid ${key} output.`, id);
     return emit(id);
   });
-  assert(instructions.filter(({ op }) => op === GRAPH_OPS.textureColor || op === GRAPH_OPS.textureChannel).length <= MAX_GRAPH_TEXTURES,
-    `Connect up to ${MAX_GRAPH_TEXTURES} texture samples per preview.`);
-  return { instructions, outputs };
+  let normalOutput = -1;
+  let metalnessOutput = -1;
+  if (graph.outputs.normal != null) {
+    assert(textures, 'Normal output is available in Material Lab previews.');
+    const source = nodes.get(graph.outputs.normal);
+    assert(source && GRAPH_NODES[source.kind][1] === 'normal', 'Invalid normal output.', graph.outputs.normal);
+    normalOutput = emit(graph.outputs.normal);
+  }
+  if (graph.outputs.metalness != null) {
+    assert(textures, 'Metalness output is available in Material Lab previews.');
+    const source = nodes.get(graph.outputs.metalness);
+    assert(source && GRAPH_NODES[source.kind][1] === 'float', 'Invalid metalness output.', graph.outputs.metalness);
+    metalnessOutput = emit(graph.outputs.metalness);
+  }
+  assert(instructions.filter(({ op }) =>
+    op === GRAPH_OPS.textureColor || op === GRAPH_OPS.textureChannel || op === GRAPH_OPS.textureNormal,
+  ).length <= MAX_GRAPH_TEXTURES,
+  `Connect up to ${MAX_GRAPH_TEXTURES} texture samples per preview.`);
+  return { instructions, outputs, normalOutput, metalnessOutput };
 }
 
 function cross(a, b, c) {
