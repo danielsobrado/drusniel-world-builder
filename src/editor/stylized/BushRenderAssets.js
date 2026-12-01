@@ -25,7 +25,7 @@ import { applyPlantMotion } from './PlantMotionNodes.js';
 import { gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { applySkywardNormal, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
-import { applyLeafShadowTransmittance } from './forest/foliageCalibration.js';
+import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
@@ -300,7 +300,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   material.foliageTransmissionNode = float(directRamp?.transmission ?? 0.2).mul(mix(float(0.28), float(1.0), baseRamp));
   material.foliageWrapDiffuseNode = float(directRamp?.wrap ?? 0.32);
   material.foliageRimGlowNode = float(directRamp?.rim ?? 0.14).mul(baseRamp);
-  applyLeafShadowTransmittance(material);
+  applyCanopyGatedLeafShadowTransmittance(material, groundContact);
   seatPlantNormal(material, baseT, groundContact);
   if (bounds) {
     material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);

@@ -15,7 +15,7 @@ import {
 import { OrganicMeshBuilder, createSeededRng } from './floraMeshPrimitives.js';
 import { groundGeometry } from '../StylizedPrototypeBake.js';
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
-import { applyLeafShadowTransmittance } from '../forest/foliageCalibration.js';
+import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { applySkywardNormal, understoryShadeEmission } from '../forest/foliageLight.js';
 import { applyPlantMotion } from '../PlantMotionNodes.js';
 import { applyCloudShadow } from '../CloudShadow.js';
@@ -419,7 +419,7 @@ export function createWinterVegetationMaterial(config, {
   material.foliageTransmissionNode = mix(float(0.04), float(0.14), isSnowTuft);
   material.foliageWrapDiffuseNode = mix(float(0.14), float(0.36), isSnowTuft);
   material.foliageRimGlowNode = float(0.05).mul(baseRamp);
-  applyLeafShadowTransmittance(material);
+  applyCanopyGatedLeafShadowTransmittance(material, groundContact);
   seatPlantNormal(material, baseT, groundContact);
 
   applyPlantMotion(material, { wind: config?.wind, height: spanY, profile: motion, groundConform: true });
