@@ -6,7 +6,7 @@ const RESERVED = new Set(['baseline', 'restored']);
 const validNumber = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 
 export function validateVariant(variant, existing = new Set()) {
-  if (!variant || typeof variant.id !== 'string' || !ID.test(variant.id) || (RESERVED.has(variant.id) || variant.id.startsWith('baseline-repeat-')) || existing.has(variant.id)) {
+  if (!variant || typeof variant.id !== 'string' || !ID.test(variant.id) || variant.id.endsWith('-diff') || (RESERVED.has(variant.id) || variant.id.startsWith('baseline-repeat-')) || existing.has(variant.id)) {
     throw new Error('Invalid, duplicate or reserved variant ID.');
   }
   const params = variant.parameters;

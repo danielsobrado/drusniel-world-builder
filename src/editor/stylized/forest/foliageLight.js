@@ -122,13 +122,16 @@ export function setFoliageVisualOverride(values = null) {
 }
 
 export function foliageVisualState() {
+  const calibration = foliageCalibrationState();
   return {
     override: visualOverride ? { ...visualOverride } : null,
     transmission: foliageLight.strength.value,
     sharedFill: foliageLight.fill.value,
     airReach: foliageLight.airReach.value,
     ...foliageVisualUniformValues(),
-    calibration: foliageCalibrationState().active,
+    calibration: calibration.active,
+    calibrationConfigured: calibration.configured,
+    calibrationOverride: calibration.override,
   };
 }
 

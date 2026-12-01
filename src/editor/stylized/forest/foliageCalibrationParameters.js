@@ -32,11 +32,11 @@ export const BASELINE_FOLIAGE_CALIBRATION = Object.freeze(Object.fromEntries(
 /** Validates a full or partial calibration; unknown keys and out-of-range values throw. */
 export function validateFoliageCalibration(values, label = 'foliageCalibration') {
   if (values === undefined || values === null) return {};
-  if (typeof values !== 'object' || Array.isArray(values)) throw new Error(`Invalid ${label}: expected an object.`);
+  if (typeof values !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(values))) throw new Error(`Invalid ${label}: expected an object.`);
   const result = {};
   for (const [key, value] of Object.entries(values)) {
     const range = FOLIAGE_CALIBRATION_RANGES[key];
-    if (!range) throw new Error(`Invalid ${label}: unknown key ${key}.`);
+    if (!Object.hasOwn(FOLIAGE_CALIBRATION_RANGES, key)) throw new Error(`Invalid ${label}: unknown key ${key}.`);
     if (!Number.isFinite(value) || value < range.min || value > range.max) {
       throw new Error(`Invalid ${label}.${key}: must be within [${range.min}, ${range.max}].`);
     }
@@ -53,7 +53,7 @@ export function resolveFoliageCalibration(source) {
 /** Lab parameters: calibration keys (absolute) apart from the visual multipliers. */
 export function splitFoliageCalibration(values) {
   if (!values || typeof values !== 'object' || Array.isArray(values)) throw new Error('Invalid foliage visual override.');
-  const calibration = {}, rest = {};
+  const calibration = Object.create(null), rest = Object.create(null);
   for (const [key, value] of Object.entries(values)) {
     (Object.hasOwn(FOLIAGE_CALIBRATION_RANGES, key) ? calibration : rest)[key] = value;
   }

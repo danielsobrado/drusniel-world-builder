@@ -88,3 +88,10 @@ test('render-frame capture is explicit and defaults to compositor',()=>{
   assert.equal(validateSweep({...config(),captureMode:'render-frame'}).captureMode,'render-frame');
   assert.throws(()=>validateSweep({...config(),captureMode:'unknown'}));
 });
+
+test('calibration sweep accepts absolute values and rejects filename collisions',()=>{
+  assert.deepEqual(validateVariant({id:'pigment',parameters:{canopyExposure:3.2,canopyPigment:0.35}}).parameters,{canopyExposure:3.2,canopyPigment:0.35});
+  assert.throws(()=>validateVariant({id:'pigment-diff',parameters:{}}));
+  assert.throws(()=>validateVariant({id:'bad',parameters:JSON.parse('{"__proto__":1}')}));
+  assert.throws(()=>validateVariant({id:'bad',parameters:{canopyPigment:2}}));
+});

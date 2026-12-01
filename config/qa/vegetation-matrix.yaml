@@ -1,0 +1,9 @@
+schemaVersion: 1
+cases:
+  - {id: grassland, site: B01/C01, hours: [8, 12, 18.5]}
+  - {id: deciduous, site: B02/C01, hours: [8, 12, 18.5]}
+  - {id: deciduous-aerial, site: B02/C03, hours: [12]}
+  - {id: temperate-rainforest, site: B03/C01, hours: [8, 12, 18.5]}
+  - {id: tropical-rainforest, site: B04/C01, hours: [8, 12, 18.5]}
+  - {id: taiga, site: B05/C01, hours: [8, 12, 18.5]}
+  - {id: wetland, site: B06/C01, hours: [8, 12, 18.5]}

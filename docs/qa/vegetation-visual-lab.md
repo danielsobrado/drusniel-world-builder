@@ -291,3 +291,15 @@ stylizedSurface:
 Use an isolated candidate config, keep the existing family/default entries, and rebuild the relevant impostor assets through the normal bake workflow. This operates per prototype, not per placement: a shared prototype uses its first configured species consistently, and per-biome instance tint/snow still uses the existing biome-looks pipeline. It does not introduce extra vertex attributes or change species selection. Run the existing optical sweep and species-focused near/proxy/impostor comparisons before selecting production values.
 
 Targeted arbitrary TSL graph hot replacement is not implemented by this change. Materials carry shared nodes, graph-dependent clone and custom runtime metadata, shadow hooks and baked albedo; simply marking materials needsUpdate or disposing them is insufficient. Keep uniform sweeps warm and use a compatible frozen revision plus the persistent CPU caches for source changes until a safe material replacement transaction is available. Native rendering, regression execution and visual profile acceptance remain required.
+
+## 27. Integrated calibration and biome matrix
+
+The runtime and capture validator now distinguish optical multipliers from absolute foliage calibration. The requested override, configured baseline and effective absolute values must agree, including restoration to the configured (not necessarily factory) values. Variant IDs ending in -diff are reserved to prevent overwriting comparison images. Unknown and prototype-polluting calibration keys are rejected.
+
+The matrix runner uses the existing fixed camera catalog, and sequentially starts one warm session per site/hour. Its default matrix covers six forest/vegetation biomes, morning/noon/sunset, plus one aerial crown view (19 sessions). The default A01-A11 sweep produces independent repeatability measurements and baseline restoration per session. This is a full review matrix, not the seconds-scale inner loop: use a single-site lab for quick iteration. All jobs require the same frozen source; errors fail the matrix (optional --continue-on-error records additional failures). The gallery and JSON aggregate link to every captured result, track the maximum baseline RGB deviation as an exploratory noise reference, and mark variant changes above that reference. Larger changes are not automatically better.
+
+~~~sh
+npm run qa:vegetation:matrix -- --url http://localhost:5248 --cache tmp/veg-lab/cache --out tmp/veg-lab/lighting-matrix
+~~~
+
+Use a smaller matrix YAML for rapid runs and the existing tree target pose manifests for individual species and LOD close-ups. Biome-specific appearance is already supported by canopy/understory tint and snow; arbitrary per-instance biome optical coefficients are not implemented. Tree attributes are packed to the WebGPU buffer limit, so changing the packing must be verified across all near, proxy, shadow and impostor paths before use. Final production calibration, shader graph replacement and performance acceptance remain open. Do not promote A11 or any other unreviewed variant.
