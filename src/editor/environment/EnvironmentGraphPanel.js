@@ -126,9 +126,9 @@ export class EnvironmentGraphPanel {
     this.canvas.querySelectorAll('.invalid').forEach(node => node.classList.remove('invalid'));
     try {
       compileEnvironmentGraph(this.graph, this.target);
-      this.preview(this.target, this.graph);
-      this.message.textContent = this.graph.outputs.color || this.graph.outputs.roughness
-        ? 'Live preview' : 'Surface appearance inherited';
+      const live = this.preview(this.target, this.graph);
+      this.message.textContent = !this.graph.outputs.color && !this.graph.outputs.roughness
+        ? 'Surface appearance inherited' : live ? 'Live preview' : 'Live preview requires WebGPU';
       this.applyButton.disabled = false;
     } catch (error) {
       this.message.textContent = error.message;

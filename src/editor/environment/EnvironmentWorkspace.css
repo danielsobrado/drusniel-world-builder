@@ -53,6 +53,7 @@
 .environment-surface-list small { display: block; }
 .environment-surface-list button, .environment-actions button { background: var(--workspace-field); border-color: var(--workspace-line); }
 .environment-message { color: var(--workspace-danger); margin: 3px 8px; }
+.environment-preview-note { color: var(--workspace-muted); margin: 5px 8px; }
 .environment-message:empty { display: none; }
 .environment-tool { padding: 8px; }
 .environment-tool p { margin: 4px 0 8px; color: var(--workspace-muted); }

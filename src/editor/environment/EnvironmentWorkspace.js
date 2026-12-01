@@ -42,6 +42,7 @@ export class EnvironmentWorkspace {
     this.properties.className = 'environment-inspector';
     this.properties.innerHTML = `
       <header class="environment-selection"><strong></strong><select aria-label="Edit scope"></select></header>
+      <p class="environment-preview-note" ${this.controller.environmentLookRenderer.canPreview ? 'hidden' : ''}>Live appearance requires WebGPU. Edits are saved with the world.</p>
       <div class="environment-tabs" role="group" aria-label="Environment properties">
         <button type="button" data-page="palette">Palette</button>
         <button type="button" data-page="surface">Surface</button>
@@ -260,9 +261,12 @@ export class EnvironmentWorkspace {
   }
 
   preview(document) {
-    this.controller.environmentLookRenderer.setDocument(validateEnvironmentLooks(document, this.editor.tileMap.tileSize));
+    const validated = validateEnvironmentLooks(document, this.editor.tileMap.tileSize);
+    if (!this.controller.environmentLookRenderer.canPreview) return false;
+    this.controller.environmentLookRenderer.setDocument(validated);
     this.hasPreview = true;
     this.message('');
+    return true;
   }
 
   clearPreview() {

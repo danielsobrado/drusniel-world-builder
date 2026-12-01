@@ -1,44 +1,27 @@
-import { Color, DataTexture, FloatType, RGBAFormat, StorageBufferAttribute, Vector2, Vector4 } from 'three/webgpu';
+import { Color, StorageBufferAttribute, Vector2 } from 'three/webgpu';
 import {
   Fn, If, Loop, array, dot, float, ivec2, min, mix, normalWorld, positionWorld,
-  select, sqrt, storage, textureLoad, uniform, uniformArray, vec3, vec4,
+  select, sqrt, storage, uniform, vec3, vec4,
 } from 'three/tsl';
 import { GRAPH_OPS, GRAPH_TARGETS, LOOK_CHANNELS, MAX_LOOKS, MAX_NODES, MAX_VERTICES, compileEnvironmentGraph } from './EnvironmentLooks.js';
 
 const ATLAS_CHUNKS = 16;
 const TABLE_WIDTH = 256;
-const emptyAtlas = new DataTexture(new Float32Array(4), 1, 1, RGBAFormat, FloatType);
-const atlas = textureLoad(emptyAtlas);
-let configured = false;
 let storageNode = null;
 let storageImage = null;
 let tableLength = 0;
-const uniformGroups = new Map();
-const read = (x, y) => storageNode ? storageNode.element(y.mul(storageImage.width).add(x)) : atlas.load(ivec2(x, y));
-function table(length, groupKey) {
+const read = (x, y) => storageNode.element(y.mul(storageImage.width).add(x));
+function table(length) {
   const start = tableLength;
   tableLength += length;
-  let group;
-  let uniformOffset;
-  if (groupKey) {
-    group = uniformGroups.get(groupKey) ?? { length: 0, node: null };
-    uniformGroups.set(groupKey, group);
-    uniformOffset = group.length;
-    group.length += length;
-  }
   return {
     element(index) {
-      if (group?.node) return group.node.element(index.add(uniformOffset).toInt());
       const offset = index.add(start).toInt();
       return read(offset.mod(TABLE_WIDTH), offset.div(TABLE_WIDTH).toInt());
     },
     set(index, x, y, z, w) {
-      if (group?.node) {
-        group.node.array[uniformOffset + index].set(x, y, z, w);
-        return;
-      }
       const address = start + index;
-      const { data, width } = storageImage ?? atlas.value.image;
+      const { data, width } = storageImage;
       const offset = (Math.floor(address / TABLE_WIDTH) * width + address % TABLE_WIDTH) * 4;
       data[offset] = x;
       data[offset + 1] = y;
@@ -53,25 +36,21 @@ const atlasTags = table(ATLAS_CHUNKS ** 2);
 const atlasOrigin = uniform(new Vector2());
 const cellSize = uniform(1);
 const chunkCells = uniform(1, 'int');
-const regions = table(MAX_LOOKS, 'regions'); // biome id (-1 for an area), vertex count, feather, unused
-const bounds = table(MAX_LOOKS, 'regions');
-const edges = table(MAX_LOOKS * MAX_VERTICES, 'regions');
-const palettes = table(MAX_LOOKS * LOOK_CHANNELS.length, 'regions');
+const regions = table(MAX_LOOKS); // biome id (-1 for an area), vertex count, feather, unused
+const bounds = table(MAX_LOOKS);
+const edges = table(MAX_LOOKS * MAX_VERTICES);
+const palettes = table(MAX_LOOKS * LOOK_CHANNELS.length);
 const programs = Object.fromEntries(GRAPH_TARGETS.map(target => [target, {
-  headers: table(MAX_LOOKS, target),
-  code: table(MAX_LOOKS * MAX_NODES, target),
-  constants: table(MAX_LOOKS * MAX_NODES, `${target}-constants`),
+  headers: table(MAX_LOOKS),
+  code: table(MAX_LOOKS * MAX_NODES),
+  constants: table(MAX_LOOKS * MAX_NODES),
 }]));
 const TABLE_ROWS = Math.ceil(tableLength / TABLE_WIDTH);
 
 export function configureEnvironmentLookBackend(terrainView, webgpu) {
-  configured = true;
   storageNode = storageImage = null;
-  // Terrain already uses WebGL's texture units. Pack each fallback block
-  // below its portable 16 KiB minimum and reserve the texture for tile lookup.
-  for (const group of uniformGroups.values()) {
-    group.node = webgpu ? null : uniformArray(Array.from({ length: group.length }, () => new Vector4()), 'vec4');
-  }
+  // shortcut: full-scene WebGL linking stalls with look graphs enabled.
+  // Keep the editor and save data usable there until the fallback has room for the graphs.
   if (!webgpu) return;
   const size = terrainView.chunkSize;
   const width = Math.max(TABLE_WIDTH, Math.ceil(size * ATLAS_CHUNKS / 4));
@@ -195,7 +174,7 @@ function runGraph(program, index, header, values) {
 export function environmentSurface(channel, baseColor, baseRoughness = float(0.8), {
   target = null, tile = null, snow = float(0), moss = float(0), wetness = float(0),
 } = {}) {
-  if (!configured) return { color: baseColor, roughness: baseRoughness };
+  if (!storageNode) return { color: baseColor, roughness: baseRoughness };
   const program = programs[target];
   if (!program) return { color: environmentPalette(channel, baseColor), roughness: baseRoughness };
   const column = LOOK_CHANNELS.indexOf(channel);
@@ -257,11 +236,13 @@ export class EnvironmentLookRenderer {
     this.layers = [];
     this.pages = [];
     this.storage = storageImage;
+    this.canPreview = Boolean(this.storage);
     count.value = 0;
     biomeCount.value = 0;
   }
 
   setDocument(document) {
+    if (!this.canPreview) return;
     this.layers = [
       ...Object.entries(document.biomes).map(([id, look]) => ({ ...look, biome: Number(id) })),
       ...document.areas.map(look => ({ ...look, biome: -1 })),
@@ -270,7 +251,8 @@ export class EnvironmentLookRenderer {
     count.value = this.layers.length;
     biomeCount.value = this.layers.filter(look => look.biome >= 0).length;
     if (!count.value) return;
-    this.prepareTexture();
+    cellSize.value = this.terrain.worldStore.tileSize;
+    chunkCells.value = this.terrain.chunkSize;
     const color = new Color();
     this.layers.forEach((look, index) => {
       regions.set(index, look.biome, look.points?.length ?? 0, look.feather ?? 0, 0);
@@ -302,24 +284,8 @@ export class EnvironmentLookRenderer {
     this.update();
   }
 
-  prepareTexture() {
-    const size = this.terrain.chunkSize;
-    cellSize.value = this.terrain.worldStore.tileSize;
-    chunkCells.value = size;
-    if (this.storage) return;
-    const neededRows = TABLE_ROWS + (biomeCount.value ? size * ATLAS_CHUNKS : 0);
-    if (this.texture?.image.height >= neededRows) return;
-    const previous = this.texture;
-    const width = Math.max(TABLE_WIDTH, Math.ceil(size * ATLAS_CHUNKS / 4));
-    this.texture = new DataTexture(new Float32Array(width * neededRows * 4), width, neededRows, RGBAFormat, FloatType);
-    atlas.value = this.texture;
-    previous?.dispose();
-    this.pages.length = 0;
-    this.originX = NaN;
-  }
-
   update() {
-    if (!count.value) return;
+    if (!this.canPreview || !count.value) return;
     const { originX, originZ } = this.terrain.floatingOrigin;
     const size = this.terrain.chunkSize;
     if (originX !== this.originX || originZ !== this.originZ) {
@@ -333,7 +299,7 @@ export class EnvironmentLookRenderer {
       this.pages.length = 0;
       this.boundsDirty = true;
     }
-    const { data: pixels, width } = this.storage ?? this.texture.image;
+    const { data: pixels, width, attribute } = this.storage;
     let start = pixels.length;
     let end = 0;
     let tagsDirty = false;
@@ -372,22 +338,14 @@ export class EnvironmentLookRenderer {
       }
     }
     if (end <= start && !tagsDirty) return;
-    if (this.storage) {
-      const { attribute } = this.storage;
-      if (tagsDirty && start > 0) attribute.addUpdateRange(0, TABLE_WIDTH * 4);
-      if (end > start) attribute.addUpdateRange(start, end - start);
-      attribute.needsUpdate = true;
-    } else this.texture.needsUpdate = true;
+    if (tagsDirty && start > 0) attribute.addUpdateRange(0, TABLE_WIDTH * 4);
+    if (end > start) attribute.addUpdateRange(start, end - start);
+    attribute.needsUpdate = true;
   }
 
   dispose() {
-    configured = false;
     count.value = 0;
     biomeCount.value = 0;
-    if (this.texture) {
-      atlas.value = emptyAtlas;
-      this.texture.dispose();
-    }
     if (this.storage) {
       const backend = this.terrain.renderer.backend;
       if (backend.has(this.storage.attribute)) backend.destroyAttribute(this.storage.attribute);
