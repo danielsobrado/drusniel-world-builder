@@ -86,6 +86,7 @@ export function createStylizedLeafMaterial({
   // the swamp giants' grey moss and olive leaves are not canopy greens.
   canopyGrade = true,
   species = 'broadleaf',
+  opticalProfile = undefined,
   crownProfile = null,
   hasCanopyVisibility = false,
   canopyBounds = null,
@@ -146,7 +147,7 @@ export function createStylizedLeafMaterial({
   const uvChannel = map?.channel ?? 0;
   if (authoredColor) material.foliageTransmissionNode = float(0.8);
   const surface = configureTreeFoliageSurface(material, {
-    settings: resolveTreeFoliageSettings(config.trees, species),
+    settings: resolveTreeFoliageSettings(config.trees, species, opticalProfile),
     visibility: treeGeometryVisibility(hasCanopyVisibility),
     alpha: map ? authoredTexture(map).a : float(1), color: baseColor, bounds: canopyBounds,
     profile: resolvedProfile,

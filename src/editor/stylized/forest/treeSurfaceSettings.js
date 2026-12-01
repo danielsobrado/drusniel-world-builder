@@ -1,4 +1,4 @@
-import { resolveSpeciesOpticalProfile } from './speciesOpticalProfiles.js';
+import { resolveSpeciesOpticalProfile, validateOpticalProfile } from './speciesOpticalProfiles.js';
 import { resolveCrownProfileKey } from './crownProfile.js';
 
 const unit = (value, name) => {
@@ -7,7 +7,7 @@ const unit = (value, name) => {
 };
 
 /** Plain, serializable settings also travel with each baked prototype. */
-export function resolveTreeFoliageSettings(trees = {}, species = 'broadleaf') {
+export function resolveTreeFoliageSettings(trees = {}, species = 'broadleaf', opticalProfile = undefined) {
   const input = trees.foliageLighting ?? {};
   const family = String(Array.isArray(species) ? species[0] : species).startsWith('conifer') ? 'conifer' : 'broadleaf';
   const settings = {
@@ -19,6 +19,7 @@ export function resolveTreeFoliageSettings(trees = {}, species = 'broadleaf') {
     wetStrength: 0.55, wetRoughness: 0.28, needleSpecular: 0,
     ...input, ...(input.species?.[family] ?? {}),
     ...resolveSpeciesOpticalProfile(input.bySpecies, species),
+    ...validateOpticalProfile(opticalProfile),
   };
   delete settings.species;
   delete settings.bySpecies;

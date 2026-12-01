@@ -9,6 +9,19 @@ function plain(value) {
     [Object.prototype, null].includes(Object.getPrototypeOf(value));
 }
 
+export function validateOpticalProfile(profile, label = 'opticalProfile') {
+  if (profile === undefined) return {};
+  if (!plain(profile)) throw new Error('Invalid ' + label + ': expected a mapping.');
+  for (const [key, value] of Object.entries(profile)) {
+    const valid = UNIT_KEYS.has(key) ? Number.isFinite(value) && value >= 0 && value <= 1
+      : key === 'absorption' ? Number.isFinite(value) && value > 0
+      : key === 'transmissionColor' ? typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
+      : false;
+    if (!valid) throw new Error('Invalid ' + label + '.' + key);
+  }
+  return { ...profile };
+}
+
 export function validateSpeciesOpticalProfiles(input) {
   if (input === undefined) return {};
   if (!plain(input)) throw new Error('Invalid foliageLighting.bySpecies: expected a mapping.');
@@ -17,14 +30,7 @@ export function validateSpeciesOpticalProfiles(input) {
     if (!/^[a-z][a-z0-9_-]{0,63}$/.test(id) || ['constructor', 'prototype'].includes(id) || !plain(profile)) {
       throw new Error('Invalid foliageLighting.bySpecies profile: ' + id);
     }
-    for (const [key, value] of Object.entries(profile)) {
-      const valid = UNIT_KEYS.has(key) ? Number.isFinite(value) && value >= 0 && value <= 1
-        : key === 'absorption' ? Number.isFinite(value) && value > 0
-        : key === 'transmissionColor' ? typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
-        : false;
-      if (!valid) throw new Error('Invalid foliageLighting.bySpecies.' + id + '.' + key);
-    }
-    result[id] = { ...profile };
+    result[id] = validateOpticalProfile(profile, 'foliageLighting.bySpecies.' + id);
   }
   return result;
 }

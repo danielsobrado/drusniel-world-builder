@@ -399,6 +399,7 @@ export class StylizedTreeView {
         pivot: definition.pivot,
         rootProfile: rootProfileForSpecies(definition.species),
         species: definition.species,
+        opticalProfile: definition.opticalProfile,
         crownProfile: definition.crownProfile ?? null,
       });
       if (count === 0) {
@@ -487,6 +488,7 @@ export class StylizedTreeView {
       pivot = 'bounds',
       rootProfile = 'broadleaf',
       species = rootProfile,
+      opticalProfile = undefined,
       crownProfile = null,
     } = {},
   ) {
@@ -565,6 +567,7 @@ export class StylizedTreeView {
               leafGain,
               canopyGrade,
               species,
+              opticalProfile,
               crownProfile,
               hasCanopyVisibility: Boolean(part.geometry.getAttribute('canopyVisibility')),
               canopyBounds: unifiedCanopyBounds ?? {

@@ -38,3 +38,15 @@ test('new optical profiles participate in impostor bake configuration', () => {
   assert.deepEqual(treeImpostorBakeConfiguration(after).trees.foliageLighting.bySpecies,
     after.trees.foliageLighting.bySpecies);
 });
+
+test('biome-specialist asset profile overrides species and family without changing siblings', () => {
+  const trees={foliageLighting:{enabled:true,species:{conifer:{thickness:0.7}},bySpecies:{conifer_narrow:{thickness:0.8}}}};
+  const specialist=resolveTreeFoliageSettings(trees,'conifer_narrow',{thickness:0.9,wrapDiffuse:0.3});
+  assert.equal(specialist.thickness,0.9);
+  assert.equal(specialist.wrapDiffuse,0.3);
+  assert.equal(resolveTreeFoliageSettings(trees,'conifer_narrow').thickness,0.8);
+  assert.throws(()=>resolveTreeFoliageSettings(trees,'conifer_narrow',{normalBlend:2}));
+  const base={trees,assets:{treeVariants:[{scene:'/tree.glb',tileIds:[9]}]}};
+  const candidate={trees,assets:{treeVariants:[{scene:'/tree.glb',tileIds:[9],opticalProfile:{thickness:0.9}}]}};
+  assert.notDeepEqual(treeImpostorBakeConfiguration(base),treeImpostorBakeConfiguration(candidate));
+});

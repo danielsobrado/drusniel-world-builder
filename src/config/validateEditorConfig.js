@@ -1,3 +1,4 @@
+import { validateOpticalProfile, validateSpeciesOpticalProfiles } from '../editor/stylized/forest/speciesOpticalProfiles.js';
 import { validateSimulationConfig } from './validateSimulationConfig.js';
 import { clumpsFormCarpet, clumpsPerCell } from '../editor/stylized/grassLodMath.js';
 import {
@@ -704,6 +705,7 @@ function validateStylizedSurface(config) {
     }
   }
 
+  validateSpeciesOpticalProfiles(surface.trees?.foliageLighting?.bySpecies);
   const treeVariants = surface.assets?.treeVariants ?? [];
   if (!Array.isArray(treeVariants)) {
     throw new Error(
@@ -748,6 +750,7 @@ function validateStylizedSurface(config) {
         && (!Number.isFinite(variant.leafGain) || variant.leafGain <= 0 || variant.leafGain > 8)) {
       throw new Error(`Invalid editor configuration: ${path}.leafGain must be in (0, 8].`);
     }
+    validateOpticalProfile(variant.opticalProfile, `${path}.opticalProfile`);
     if (variant.canopyGrade !== undefined && typeof variant.canopyGrade !== 'boolean') {
       throw new Error(`Invalid editor configuration: ${path}.canopyGrade must be boolean.`);
     }
