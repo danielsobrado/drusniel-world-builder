@@ -385,9 +385,11 @@ sweep, and if a baked key moved, rebake (§7).
 
 ## 10. Limitations and open items
 
-- Sweep, timed A/B and LOD gallery done (§5.1, §8). Not done: a moving-camera LOD
-  transition capture, gold or silver source atlases, foliage in a building's shadow.
-  Final visual acceptance is the user's.
+- Sweep, timed A/B and LOD gallery done (§5.1, §8). Queued (long-run queue item 10):
+  foliage in a building's shadow (`config/qa/foliage-c2-checks.yaml`) and a
+  moving-camera LOD capture. Gold and pale leaf atlases were in the sweep's
+  deciduous and damp-biome sites; they matter again only if `canopyPigment` is
+  raised. Final visual acceptance is the user's.
 - `leafShadowTransmittance` lifts foliage under *any* shadow, including a trunk's or a
   building's, while the ground beside it does not get it; check that bushes in a
   building's shadow do not glow against the grass.

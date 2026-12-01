@@ -164,6 +164,32 @@ it has the same GPU (RTX 4080).
   The selected arm is the baseline SHA with the chosen values in a frozen export,
   never edited in the shared checkout.
 
+### 10. Foliage C2 follow-up: building shadow and moving-camera LOD — pending
+
+- Why: [foliage lighting](foliage-lighting-2026-12-01.md) §10. C2 is the default
+  since `85da2fe6`; these are the two risks its captures did not cover. (Gold and
+  pale leaf atlases were already in the item 9 sweep, and C2 does not change leaf
+  colour.)
+- **Building shadow**, headed, about 2 minutes per hour. Serve any build at or after
+  the commit adding `config/qa/foliage-c2-checks.yaml`, frozen:
+  `node scripts/run-vegetation-visual-lab.mjs --url <server> --site B18/C01 --sweep config/qa/foliage-c2-checks.yaml --hour <9|12|16> --out artifacts/qa/foliage-lighting/c2-checks/b18-h<hour>`
+  Check: in `index.html`, compare bushes standing in a building's or wall's shadow
+  with the grass beside them, baseline (C2, τ 0.15) against `no-leaf-shadow`. If C2's
+  bushes visibly glow there, the fix is to soften only foliage-cast shadow, not to
+  drop τ; report before changing anything.
+- **Moving-camera LOD**, headed, about 10 minutes per arm. Frozen servers for A =
+  `7fa3e298` (pre-C2) and B = `85da2fe6` (C2). First A writes the pose manifest; B
+  reuses it:
+  `node scripts/run-world-visual-tree-scenes-qa.mjs --url <A server> --out tmp/foliage-c2/motion-A --poses tmp/foliage-c2/poses.json`
+  `node scripts/run-world-visual-tree-scenes-qa.mjs --url <B server> --out tmp/foliage-c2/motion-B --poses tmp/foliage-c2/poses.json`
+  `node scripts/compare-world-visual-tree-scenes.mjs --before tmp/foliage-c2/motion-A --after tmp/foliage-c2/motion-B --out artifacts/qa/foliage-lighting/c2-checks/motion`
+  Check: watch the motion clips for brightness or colour snaps as crowns change
+  representation (near → proxy → impostor), comparing A and B at the same moment.
+  Confirm first that a clip actually crosses a proxy distance; if none does, say so
+  rather than calling it a pass. The proxy-shading session
+  ([its card](#local_695d4acc-3791-4beb-bd1f-10ba55ab9e27)) may change proxies
+  meanwhile: run on SHAs before its commits, or note which.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
