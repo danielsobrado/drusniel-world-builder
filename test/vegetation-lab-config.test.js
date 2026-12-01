@@ -49,3 +49,12 @@ test('baseline calibration is bounded and reserves repeat IDs', () => {
   assert.throws(() => validateSweep({...config(), baselineRepeats: 11}));
   assert.throws(() => validateVariant({id:'baseline-repeat-1',parameters:{}}));
 });
+
+test('optional CPU candidate cache has bounded disk and entry budgets', () => {
+  assert.deepEqual(validateSweep(config()).candidateCache,{maxEntries:256,maxBytes:33554432});
+  assert.throws(() => validateSweep({...config(),candidateCache:{maxEntries:0,maxBytes:4096}}));
+  assert.throws(() => validateSweep({...config(),candidateCache:{maxEntries:2,maxBytes:1}}));
+  assert.throws(() => validateSweep({...config(),candidateCache:{maxEntries:626,maxBytes:4096}}));
+  assert.deepEqual(validateSweep({...config(),candidateCache:{maxEntries:4,maxBytes:4096}}).candidateCache,
+    {maxEntries:4,maxBytes:4096});
+});

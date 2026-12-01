@@ -27,3 +27,6 @@ variants:
     parameters: {surfaceWrap: 1.3, surfaceRim: 0.6}
   - id: balanced-optics
     parameters: {crownFill: 1.2, crownBounce: 1.15, understoryFill: 1.1, surfaceOcclusion: 0.85, surfaceTransmission: 1.15}
+
+# Optional on-disk CPU candidate cache; enabled by --candidate-cache <directory>.
+candidateCache: {maxEntries: 256, maxBytes: 33554432}

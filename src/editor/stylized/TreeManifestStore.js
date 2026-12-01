@@ -1,3 +1,4 @@
+import { TreeCandidateLabCache, treeCandidateCacheIdentity } from './forest/TreeCandidateLabCache.js';
 import { createIteratorBuilder } from './ResumableIterator.js';
 import { finalizeTreeManifest } from './TreeManifestFinalizer.js';
 import { ForestEditRevisions } from './forest/ForestEditRevisions.js';
@@ -425,6 +426,14 @@ export class TreeManifestStore {
     };
   }
 
+  candidateLabIdentity() { return treeCandidateCacheIdentity(this); }
+
+  configureCandidateLabCache(identity, options) {
+    if (!identity || identity !== this.candidateLabIdentity()) return false;
+    this.candidateLabCache = new TreeCandidateLabCache(this, options);
+    return true;
+  }
+
   build(chunkX, chunkZ, rockSource, shouldYield = null) {
     if (shouldYield?.()) return null;
     const context = this.context(chunkX, chunkZ, rockSource);
@@ -433,17 +442,24 @@ export class TreeManifestStore {
     if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 0)) return null;
     const key = `${chunkX}:${chunkZ}`;
     let state = this.pendingBuilds.get(key);
-    if (!state || state.signature !== context.signature) {
+    if (!state || state.signature !== context.signature ||
+        (state.labCandidate && !this.candidateLabCache?.valid())) {
       state = this.createBuildState(chunkX, chunkZ, context);
+      state.labCandidate = this.candidateLabCache?.get(chunkX, chunkZ, context, state.candidateBudget) ?? null;
       this.pendingBuilds.set(key, state);
     }
 
     if (!state.finalizer) {
       const before = forestStats(this.forestField);
-      const generated = state.builder.step({ shouldYield });
+      const generated = state.labCandidate?.generated ?? state.builder.step({ shouldYield });
       addForestStatsDelta(state.accumulatedFieldStats, before, forestStats(this.forestField));
       PerfCounters.inc('treeManifestBuildSlices');
       if (generated === null) return null;
+      if (state.labCandidate) {
+        Object.assign(state.counters, state.labCandidate.counters);
+      } else {
+        this.candidateLabCache?.remember(chunkX, chunkZ, context, state.candidateBudget, generated, state.counters);
+      }
       state.generatedCount = generated.length;
       state.finalizer = createIteratorBuilder(() => finalizeTreeManifest(this, state, generated, chunkX, chunkZ));
     }
@@ -482,6 +498,7 @@ export class TreeManifestStore {
   }
 
   invalidateAll() {
+    this.candidateLabCache = null;
     this.cache.clear();
     this.contextCache.clear();
     this.pendingBuilds.clear();
@@ -616,5 +633,6 @@ export class TreeManifestStore {
     this.activeKeys.clear();
     this.cache.clear();
     this.contextCache.clear();
+    this.candidateLabCache = null;
   }
 }

@@ -189,3 +189,24 @@ npm run qa:vegetation:lab -- --site B05/C01 --sweep config/qa/vegetation-optics-
 ~~~
 
 The gallery records effective uniform values and validates that each new uniform matches the requested multiplier before and after capture. These are exploratory alternatives, not production tuning decisions. TODO: verify real material coverage, per-species controls and native performance/visual acceptance before promoting any variant. The sweep includes baseline, ten alternatives and a restored baseline in one resident scene.
+
+## 20. Persistent CPU candidate precomputation (first opt-in slice)
+
+TreeManifestStore already owns a bounded resident final-placement cache; the terrain material bake cache owns its leases and byte budget. Do not duplicate them. The new optional lab cache persists only completed tree candidates **before** the TreeManifestFinalizer. On a hit, skip the deterministic scatter, habitat evaluation and spacing stage; still run the existing preparation/rock blocker checks, planted-tree evaluation, root fitting, final placement publication, geometry, LOD, WSC, lighting and GPU upload. Normal runs without the cache flag follow the original generation path.
+
+Enable only against the existing frozen snapshot server and supported procedural world:
+
+~~~sh
+# Terminal 1: start an immutable server for the actual current revision.
+node scripts/serve-world-visual-snapshot.mjs <current-main-sha> 5248
+# Terminal 2: capture cold (use an empty dedicated cache directory).
+npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --candidate-cache tmp/veg-lab/cache --out tmp/veg-lab/cache-cold
+# Repeat with the SAME snapshot and cache directory; use a different report directory.
+npm run qa:vegetation:lab -- --url http://localhost:5248 --site B05/C01 --candidate-cache tmp/veg-lab/cache --out tmp/veg-lab/cache-warm
+~~~
+
+Replace the placeholder revision with a real commit. Both sweeps accept the same optional cache configuration (defaults: 256 entries and 32 MiB on disk). The dedicated directory contains tree-candidates-v1.json; one namespace per file, replaced atomically after a successful stable-source run. Cache loading verifies the byte budget, schema and SHA-256 of the serialized payload; a missing, incompatible or corrupt file is a cold miss. The checksum detects accidental corruption, not hostile edits: use a trusted local cache directory. Use a separate directory for independent worlds or concurrent worktrees. An attach failure or unsupported world is reported and falls back to normal preparation. Browser memory is entry-count bounded, not a measured byte bound.
+
+The namespace hashes schema, full frozen snapshot/source revision and the actual procedural world document (excluding save timestamp), objects, runtime config and species/habitat/path signatures. Per-entry keys include chunk coordinates, the engine's dependency signature and **exact** blocker positions and radii, not only its quantized change-detection digest. During the session, world/generator identity, revisions, forest edits and species/field signatures must remain unchanged; a change disables the disk cache for that session. Full manifest invalidation also detaches it. Entries must have valid owner, stable ID, prototype index, numeric geometry fields and lossless JSON data. Unsupported values (including nonfinite or negative zero) bypass persistence. Finalized root fitting is intentionally not persisted, and GPU handles are never serialized. The cache is conservative: shader-only source revisions currently invalidate it too. Imported maps, live development servers, cross-revision dependency reuse, and cache attachment before initial game startup are TODO, not supported guarantees.
+
+The report's candidateCache object records disk load status, loaded entries, cache hit/miss/rejection/store/eviction counts and saved entry/byte counts. It may show no hits if the existing resident cache already supplied a chunk, signatures differ, the tree store was unavailable, or candidates cannot round-trip losslessly. The normal manifest-build counters still include finalization of a cache hit. Compare preparation.wallMs and actual candidateCache.stats.hits across cold and warm runs, and verify final placement identities and images using A/A calibration; do not claim a speedup until measured. Native tests must cover changes to terrain, forest edits, blockers and prototype metadata, warm/cold parity and any cache memory/serialization cost. GPU caches, WSC baking, terrain disk caching and targeted shader replacement remain pending.

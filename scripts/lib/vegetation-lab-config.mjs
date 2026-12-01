@@ -25,13 +25,18 @@ export function validateSweep(config) {
   if (!Number.isInteger(baselineRepeats) || !validNumber(baselineRepeats, 3, 10)) throw new Error('Invalid baseline repeat count.');
   const animationSeconds = config.animationSeconds ?? 0;
   if (!validNumber(animationSeconds, 0, 86400)) throw new Error('Invalid animation time.');
+  const candidateCache = config.candidateCache ?? { maxEntries: 256, maxBytes: 33554432 };
+  if (!Number.isInteger(candidateCache.maxEntries) || !validNumber(candidateCache.maxEntries, 1, 625) ||
+      !Number.isInteger(candidateCache.maxBytes) || !validNumber(candidateCache.maxBytes, 1024, 67108864)) {
+    throw new Error('Invalid candidate cache budget.');
+  }
   const ids = new Set();
   const variants = config.variants.map(value => {
     const variant = validateVariant(value, ids);
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, candidateCache, variants };
 }
 
 export function resolveLabPose(manifest, id) {

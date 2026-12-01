@@ -19,3 +19,6 @@ variants:
 animationSeconds: 0
 
 baselineRepeats: 3
+
+# Optional on-disk CPU candidate cache; enabled by --candidate-cache <directory>.
+candidateCache: {maxEntries: 256, maxBytes: 33554432}
