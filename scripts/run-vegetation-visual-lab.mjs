@@ -88,6 +88,10 @@ async function main() {
       console.log(variant.id + ': ' + Math.round(shot.timings.totalMs) + ' ms');
     };
     await capture({ id: 'baseline', parameters: null });
+    for (let i = 1; i < config.baselineRepeats; i++) {
+      await capture({ id: `baseline-repeat-${i}`, parameters: null });
+    }
+    report.repeatability = report.captures.slice(1).map(shot => ({ id: shot.id, ...shot.difference }));
     for (const variant of config.variants) {
       await capture(variant);
       ids.add(variant.id);

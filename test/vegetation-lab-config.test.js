@@ -42,3 +42,10 @@ test('fixed biome sites reuse existing camera and reject unresolved discovery', 
   assert.throws(() => resolveLabSite(catalog, 'B07/C01'));
   assert.throws(() => resolveLabSite(catalog, 'B99/C01'));
 });
+
+test('baseline calibration is bounded and reserves repeat IDs', () => {
+  assert.equal(validateSweep(config()).baselineRepeats, 3);
+  assert.throws(() => validateSweep({...config(), baselineRepeats: 2}));
+  assert.throws(() => validateSweep({...config(), baselineRepeats: 11}));
+  assert.throws(() => validateVariant({id:'baseline-repeat-1',parameters:{}}));
+});

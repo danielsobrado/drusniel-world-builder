@@ -169,3 +169,7 @@ Warm captures reject incomplete or nonfinite camera identity, changed sky/weathe
 ## 16. Fixed animation phase
 
 The warm sweep accepts `animationSeconds` (default zero). It fixes tree, shared plant sway, meadow shader, water visual and world wind field clocks without freezing streaming or LOD timestamps. Wind field redraw becomes urgent when the fixed phase differs from the last draw; the live wind clock resumes after cleanup. Capture metadata checks the requested override. Temporal history, other animation consumers and actual GPU field convergence still require verification; captures remain exploratory. Native A/A and regression execution pending.
+
+## 17. Warm A/A calibration
+
+Each sweep captures three baseline images by default (`baselineRepeats`, range 3–10) before applying variants. The report records each repeat's RGB difference against the first baseline, independently of baseline restoration. These are exploratory measurements, not acceptance thresholds. Repeat on clean launches for cross-session calibration. The baseline-repeat prefix is reserved.

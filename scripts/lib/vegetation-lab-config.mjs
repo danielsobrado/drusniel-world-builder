@@ -4,7 +4,7 @@ const RESERVED = new Set(['baseline', 'restored']);
 const validNumber = (value, min, max) => Number.isFinite(value) && value >= min && value <= max;
 
 export function validateVariant(variant, existing = new Set()) {
-  if (!variant || typeof variant.id !== 'string' || !ID.test(variant.id) || RESERVED.has(variant.id) || existing.has(variant.id)) {
+  if (!variant || typeof variant.id !== 'string' || !ID.test(variant.id) || (RESERVED.has(variant.id) || variant.id.startsWith('baseline-repeat-')) || existing.has(variant.id)) {
     throw new Error('Invalid, duplicate or reserved variant ID.');
   }
   const params = variant.parameters;
@@ -22,6 +22,8 @@ export function validateSweep(config) {
   if (!lighting || typeof lighting.preset !== 'string' || !validNumber(lighting.hour, 0, 24) || lighting.weather !== 'off') throw new Error('Warm sweeps require fixed dry lighting.');
   if (!Number.isInteger(framesPerVariant) || !validNumber(framesPerVariant, 1, 120) || !Number.isInteger(timeoutMs) || !validNumber(timeoutMs, 1000, 120000)) throw new Error('Invalid frame budget.');
   if (!Number.isInteger(maxVariants) || !validNumber(maxVariants, 1, 100) || config.variants.length > maxVariants) throw new Error('Invalid variant budget.');
+  const baselineRepeats = config.baselineRepeats ?? 3;
+  if (!Number.isInteger(baselineRepeats) || !validNumber(baselineRepeats, 3, 10)) throw new Error('Invalid baseline repeat count.');
   const animationSeconds = config.animationSeconds ?? 0;
   if (!validNumber(animationSeconds, 0, 86400)) throw new Error('Invalid animation time.');
   const ids = new Set();
@@ -30,7 +32,7 @@ export function validateSweep(config) {
     ids.add(variant.id);
     return variant;
   });
-  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, variants };
+  return { viewport, lighting, framesPerVariant, timeoutMs, maxVariants, animationSeconds, baselineRepeats, variants };
 }
 
 export function resolveLabPose(manifest, id) {

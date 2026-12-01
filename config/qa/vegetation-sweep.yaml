@@ -17,3 +17,5 @@ variants:
     parameters: {transmission: 1.25, sharedFill: 1.15}
 
 animationSeconds: 0
+
+baselineRepeats: 3
