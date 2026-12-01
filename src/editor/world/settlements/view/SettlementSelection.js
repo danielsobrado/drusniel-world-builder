@@ -3,8 +3,11 @@ import { InstanceAnchor } from '../../../stylized/lod/InstanceAnchor.js';
 import { publishSettlementRows } from './SettlementRowPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { encodeFade, fadeEndsAt, fadeValue, retargetFade } from '../../../stylized/lod/timedFade.js';
+import { placementGridFor } from './SettlementPlacementGrid.js';
 
 const SLICE = 32;
+/** Metres the camera moves before far cells outside the near transition ring are revisited. */
+const FAR_CELL_REFRESH_METRES = 24;
 let passes = 0;
 /**
  * How far the camera may turn (unit-vector change, ~15°) or move (metres) from
@@ -39,11 +42,13 @@ export function settlementSiteDrawn(view, site) {
 
 /** Bounded classification and row publication. Unvisited placements keep their
  * last complete instance; no whole-town buffer comparison on every fade frame. */
-export function* settlementSelectionJob(view, focus, timestamp, settings, budget = null) {
+export function* settlementSelectionJob(view, focus, timestamp, settings, budget = null, options = {}) {
   // Rows remember the pass that last saw each id: a per-pass set of ids was garbage on every placement.
   const pass = ++passes, pending = new Map(), pendingSents = new Map();
   const camera = view.cameraMatrix?.clone() ?? null;
-  let fading = false, settlesAt = 0, shown = 0, buildings = 0, props = 0, units = 0;
+  const forceFull = options.fullPass !== false;
+  const farRefreshMetres = settings.farCellRefreshMetres ?? FAR_CELL_REFRESH_METRES;
+  let fading = false, settlesAt = 0, shown = 0, buildings = 0, props = 0, units = 0, allFullPass = true;
   const flush = function* () {
     // Every ready key is flushed each slice, mostly with no changes: yielding for
     // those stretched a city's pass over seconds, so its coverage was always stale.
@@ -60,102 +65,142 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
   try {
     for (const site of view.sites.values()) {
       if (!site.surfaces) continue;
-      const coverage = { camera, complete: Boolean(site.placements) && !site.job, required: new Map() };
-      const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
       const placements = site.placements ?? [];
-      for (let index = 0; index < placements.length; index += 1) {
-        const placement = placements[index];
-        const id = placement.objectId ??= `${site.id}:${index}`, distance = Math.hypot(placement.x - focus.x, placement.z - focus.z);
-        const range = placement.small ? settings.smallRange : settings.farRange;
-        const inView = !view.culls || view.inView(placement);
-        const needsCoverage = index < site.plan.buildings.length && distance < range && inView;
-        let entry = null;
-        if (distance <= range + 20 || placement.shown > 0) {
-          source.kind = placement.kind; source.variant = placement.variant;
-          entry = view.pool.request(placement.key, source, distance);
+      const siteFullPass = forceFull
+        || !site.buildingCoverage?.complete
+        || !site.lastFullFocus
+        || Math.hypot(focus.x - site.lastFullFocus.x, focus.z - site.lastFullFocus.z) >= farRefreshMetres;
+      if (!siteFullPass) allFullPass = false;
+      const coverage = siteFullPass ? { camera, complete: Boolean(site.placements) && !site.job, required: new Map() } : null;
+      const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
+      const grid = placementGridFor(site);
+      const ordered = grid ? grid.orderedCells(focus.x, focus.z) : [];
+      const nearBandRadius = Math.max(settings.nearOut ?? 84, settings.smallRange ?? 95) + (grid?.cellSize ?? 48) * 1.5;
+      const nearBandSq = nearBandRadius * nearBandRadius;
+      for (const { cell, distSq } of ordered) {
+        if (!siteFullPass && distSq > nearBandSq && cell.fadingUntil <= timestamp) {
+          PerfCounters.inc('settlementFarCellsSkipped');
+          continue;
         }
-        if (entry?.state === 'ready') {
-          // Each band fades on the GPU's clock from when its target last changed
-          // (timedFade.js), so a pass spanning many frames cannot skip a fade.
-          const seconds = settings.fadeSeconds, inRange = distance < range;
-          const wantNear = !entry.far || distance < (placement.wantsNear ? settings.nearOut : settings.nearIn);
-          placement.wantsNear = wantNear;
-          placement.nearClock = retargetFade(placement.nearClock, inRange && wantNear ? 1 : 0, timestamp, seconds);
-          placement.farClock = entry.far ? retargetFade(placement.farClock, inRange && !wantNear ? 1 : 0, timestamp, seconds) : null;
-          const nearValue = fadeValue(placement.nearClock, timestamp, seconds);
-          const farValue = fadeValue(placement.farClock, timestamp, seconds);
-          for (const clock of [placement.nearClock, placement.farClock]) {
-            if (clock && fadeValue(clock, timestamp, seconds) !== clock.target) {
-              fading = true; settlesAt = Math.max(settlesAt, fadeEndsAt(clock, seconds));
+        let cellFadingUntil = 0;
+        for (const index of cell.indices) {
+          const placement = placements[index];
+          const id = placement.objectId ??= `${site.id}:${index}`, distance = Math.hypot(placement.x - focus.x, placement.z - focus.z);
+          const range = placement.small ? settings.smallRange : settings.farRange;
+          const inView = !view.culls || view.inView(placement);
+          const needsCoverage = index < site.plan.buildings.length && distance < range && inView;
+          let entry = null;
+          if (distance <= range + 20 || placement.shown > 0) {
+            source.kind = placement.kind; source.variant = placement.variant;
+            entry = view.pool.request(placement.key, source, distance);
+          }
+          if (entry?.state === 'ready') {
+            // Each band fades on the GPU's clock from when its target last changed
+            // (timedFade.js), so a pass spanning many frames cannot skip a fade.
+            const seconds = settings.fadeSeconds, inRange = distance < range;
+            const prevWantsNear = placement.wantsNear;
+            const wantNear = !entry.far || distance < (placement.wantsNear ? settings.nearOut : settings.nearIn);
+            placement.wantsNear = wantNear;
+            const prevNearTarget = placement.nearClock?.target ?? 0;
+            const prevFarTarget = placement.farClock?.target ?? 0;
+            const nextNearTarget = inRange && wantNear ? 1 : 0;
+            const nextFarTarget = entry.far && inRange && !wantNear ? 1 : 0;
+            if (prevWantsNear !== undefined && prevWantsNear !== wantNear && inRange) {
+              PerfCounters.inc('settlementLodSwitches');
             }
-          }
-          placement.shown = Math.min(1, nearValue + farValue);
-          let rows = view.rows.get(placement.key);
-          if (!rows) {
-            rows = { entry, storage: new InstanceLodRows(['near', 'far']), anchor: new InstanceAnchor(), published: {}, tiers: new Map(),
-              seenAt: new Map() };
-            view.rows.set(placement.key, rows);
-          }
-          rows.entry = entry;
-          rows.seenAt.set(id, pass);
-          const live = (clock, value) => inView && clock && (clock.target === 1 || value > 0);
-          const nearFade = live(placement.nearClock, nearValue) ? encodeFade(placement.nearClock, timestamp, settings.fadeSeconds) : 0;
-          const farFade = live(placement.farClock, farValue) ? encodeFade(placement.farClock, timestamp, settings.fadeSeconds) : 0;
-          const drawn = nearFade > 0 || farFade > 0;
-          if (drawn) {
-            if (needsCoverage) {
-              if (!coverage.required.has(placement.key)) coverage.required.set(placement.key, new Set());
-              if (nearFade > 0) coverage.required.get(placement.key).add('near');
-              if (farFade > 0) coverage.required.get(placement.key).add('far');
+            placement.nearClock = retargetFade(placement.nearClock, nextNearTarget, timestamp, seconds);
+            placement.farClock = entry.far ? retargetFade(placement.farClock, nextFarTarget, timestamp, seconds) : null;
+            const nearValue = fadeValue(placement.nearClock, timestamp, seconds);
+            const farValue = fadeValue(placement.farClock, timestamp, seconds);
+            if (prevNearTarget !== nextNearTarget && nearValue === nextNearTarget) {
+              PerfCounters.inc('settlementFadeSnaps');
             }
-            shown++; if (index < site.plan.buildings.length) buildings++; else props++;
-          }
-          // Every ready key is still published each pass (its anchor follows the origin there),
-          // but a placement whose rows would compare equal sends no change and allocates nothing.
-          if (!pending.has(placement.key)) pending.set(placement.key, new Map());
-          const sent = placement.sent ??= { rows: null, near: 0, far: 0, nearMatrix: null, farMatrix: null };
-          if (sent.rows !== rows || sent.near !== nearFade || sent.far !== farFade
-              || sent.nearMatrix !== placement.near?.matrix || sent.farMatrix !== placement.far?.matrix) {
-            const representations = [];
-            if (nearFade > 0) representations.push({ ...placement.near, band: 'near', fade: nearFade, objectId: id,
-              biomeLook: site.biomeLook, quantizedFade: Math.fround(nearFade), ditherDirection: 1 });
-            if (farFade > 0) representations.push({ ...placement.far, band: 'far', fade: farFade, objectId: id,
-              biomeLook: site.biomeLook, quantizedFade: Math.fround(farFade), ditherDirection: -1 });
-            pending.get(placement.key).set(id, representations);
-            if (!pendingSents.has(placement.key)) pendingSents.set(placement.key, new Set());
-            pendingSents.get(placement.key).add(sent);
-            sent.rows = rows; sent.near = nearFade; sent.far = farFade;
-            sent.nearMatrix = placement.near?.matrix; sent.farMatrix = placement.far?.matrix;
-          }
-        } else if (placement.sent) placement.sent.rows = null;
-        if (needsCoverage && (entry?.state !== 'ready' || placement.shown < 1)) coverage.complete = false;
-        PerfCounters.inc('settlementPlacementsEvaluated');
-        if (++units % SLICE === 0) { yield* flush(); yield; }
+            if (entry.far && prevFarTarget !== nextFarTarget && farValue === nextFarTarget) {
+              PerfCounters.inc('settlementFadeSnaps');
+            }
+            for (const clock of [placement.nearClock, placement.farClock]) {
+              if (clock && fadeValue(clock, timestamp, seconds) !== clock.target) {
+                const endsAt = fadeEndsAt(clock, seconds);
+                fading = true;
+                settlesAt = Math.max(settlesAt, endsAt);
+                cellFadingUntil = Math.max(cellFadingUntil, endsAt);
+              }
+            }
+            placement.shown = Math.min(1, nearValue + farValue);
+            let rows = view.rows.get(placement.key);
+            if (!rows) {
+              rows = { entry, storage: new InstanceLodRows(['near', 'far']), anchor: new InstanceAnchor(), published: {}, tiers: new Map(),
+                seenAt: new Map() };
+              view.rows.set(placement.key, rows);
+            }
+            rows.entry = entry;
+            rows.seenAt.set(id, pass);
+            const live = (clock, value) => inView && clock && (clock.target === 1 || value > 0);
+            const nearFade = live(placement.nearClock, nearValue) ? encodeFade(placement.nearClock, timestamp, settings.fadeSeconds) : 0;
+            const farFade = live(placement.farClock, farValue) ? encodeFade(placement.farClock, timestamp, settings.fadeSeconds) : 0;
+            const drawn = nearFade > 0 || farFade > 0;
+            if (drawn) {
+              if (coverage && needsCoverage) {
+                if (!coverage.required.has(placement.key)) coverage.required.set(placement.key, new Set());
+                if (nearFade > 0) coverage.required.get(placement.key).add('near');
+                if (farFade > 0) coverage.required.get(placement.key).add('far');
+              }
+              shown++; if (index < site.plan.buildings.length) buildings++; else props++;
+            }
+            // Every ready key is still published each pass (its anchor follows the origin there),
+            // but a placement whose rows would compare equal sends no change and allocates nothing.
+            if (!pending.has(placement.key)) pending.set(placement.key, new Map());
+            const sent = placement.sent ??= { rows: null, near: 0, far: 0, nearMatrix: null, farMatrix: null };
+            if (sent.rows !== rows || sent.near !== nearFade || sent.far !== farFade
+                || sent.nearMatrix !== placement.near?.matrix || sent.farMatrix !== placement.far?.matrix) {
+              const representations = [];
+              if (nearFade > 0) representations.push({ ...placement.near, band: 'near', fade: nearFade, objectId: id,
+                biomeLook: site.biomeLook, quantizedFade: Math.fround(nearFade), ditherDirection: 1 });
+              if (farFade > 0) representations.push({ ...placement.far, band: 'far', fade: farFade, objectId: id,
+                biomeLook: site.biomeLook, quantizedFade: Math.fround(farFade), ditherDirection: -1 });
+              pending.get(placement.key).set(id, representations);
+              if (!pendingSents.has(placement.key)) pendingSents.set(placement.key, new Set());
+              pendingSents.get(placement.key).add(sent);
+              sent.rows = rows; sent.near = nearFade; sent.far = farFade;
+              sent.nearMatrix = placement.near?.matrix; sent.farMatrix = placement.far?.matrix;
+            }
+          } else if (placement.sent) placement.sent.rows = null;
+          if (coverage && needsCoverage && (entry?.state !== 'ready' || placement.shown < 1)) coverage.complete = false;
+          PerfCounters.inc('settlementPlacementsEvaluated');
+          if (++units % SLICE === 0) { yield* flush(); yield; }
+        }
+        cell.fadingUntil = cellFadingUntil;
       }
       yield* flush();
-      site.buildingCoverage = coverage;
+      if (siteFullPass) {
+        site.buildingCoverage = coverage;
+        site.lastFullFocus = { x: focus.x, z: focus.z };
+      }
     }
     yield* flush();
-    // Eviction and culled/unready placements retire locally, under the same slices.
-    for (const [key, rows] of view.rows) {
-      if (rows.entry.state !== 'ready') { view.rows.delete(key); continue; }
-      const inspected = new Set(), remove = new Map();
-      for (const band of ['near', 'far']) for (const id of rows.storage.indices[band].keys()) {
-        if (!inspected.has(id)) {
-          inspected.add(id);
-          if (rows.seenAt.get(id) !== pass) { remove.set(id, []); rows.seenAt.delete(id); }
+    // Eviction and culled/unready placements retire locally on full passes; partial near-cell passes
+    // intentionally leave settled far cells untouched.
+    if (allFullPass) {
+      for (const [key, rows] of view.rows) {
+        if (rows.entry.state !== 'ready') { view.rows.delete(key); continue; }
+        const inspected = new Set(), remove = new Map();
+        for (const band of ['near', 'far']) for (const id of rows.storage.indices[band].keys()) {
+          if (!inspected.has(id)) {
+            inspected.add(id);
+            if (rows.seenAt.get(id) !== pass) { remove.set(id, []); rows.seenAt.delete(id); }
+          }
+          // Scan retained IDs under the same budget, even when none need removal.
+          PerfCounters.inc('settlementRetirementRowsChecked');
+          if (++units % SLICE === 0) {
+            if (remove.size) { if (!(yield* publishSettlementRows(view, key, remove, budget))) view.dirty = true; remove.clear(); }
+            yield;
+          }
         }
-        // Scan retained IDs under the same budget, even when none need removal.
-        PerfCounters.inc('settlementRetirementRowsChecked');
-        if (++units % SLICE === 0) {
-          if (remove.size) { if (!(yield* publishSettlementRows(view, key, remove, budget))) view.dirty = true; remove.clear(); }
-          yield;
-        }
+        if (remove.size) { if (!(yield* publishSettlementRows(view, key, remove, budget))) view.dirty = true; yield; }
       }
-      if (remove.size) { if (!(yield* publishSettlementRows(view, key, remove, budget))) view.dirty = true; yield; }
+      view.visibleBuildings = buildings; view.visibleProps = props;
+      PerfCounters.set('settlementInstances', shown);
     }
-    view.visibleBuildings = buildings; view.visibleProps = props;
-    PerfCounters.set('settlementInstances', shown);
     view.fadeSettlesAt = settlesAt;
     return fading;
   } finally {

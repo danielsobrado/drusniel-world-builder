@@ -6,6 +6,7 @@ import { WAIT_FOR_TOWN_PUBLICATION } from './TownInstancePublication.js';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../render/preparation/StagedDrawPublication.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { settlementPreparationFor } from '../world/settlements/SettlementPreparation.js';
+import { ApproachPredictor } from '../world/settlements/approachPrediction.js';
 
 /**
  * Streams the Azgaar burgs around the viewer into the scene.
@@ -67,10 +68,12 @@ export class TownStreamer {
     this.nextQueryAt = 0;
     this.buildJob = null;
     this.buildErrors = new Map();
+    this.predictor = new ApproachPredictor({ lookaheadSeconds: 8, maxLookaheadMetres: 160 });
     this.stats = { resident: 0, instances: 0, colliders: 0, buildMs: 0, buildLatencyMs: 0 };
   }
 
   update(nowMs, focus, budget = null, protection = []) {
+    this.lastNowMs = nowMs;
     this.focus = focus;
     if (this.decorationSettings) this.decorationPoints = [focus, ...protection]
       .filter(point => Number.isFinite(point?.x) && Number.isFinite(point?.z))
@@ -81,12 +84,25 @@ export class TownStreamer {
       this.generator = generator;
     }
     if (!generator?.ensureSettlementField || !focus) return;
+    // Advance GPU-clocked whole-town cross-fades and keep split-ring focus uniforms live every frame.
+    for (const town of this.towns.values()) {
+      town.mesh.advanceLodTransition?.(nowMs);
+      if (town.split) {
+        town.mesh.setLodFocus?.(
+          focus.x - town.layout.anchor.x,
+          focus.z - town.layout.anchor.z,
+          this.lod.splitRadius,
+          this.lod.splitFadeBand ?? 0,
+        );
+      }
+    }
     this.prepareField(generator);
     const advancePlans = () => this.preparation.plans.advance(budget?.shouldYield ?? (() => false));
     if (!budget || !budget.shouldYield()) (budget?.runner ?? (run => run()))(advancePlans);
     if (nowMs >= this.nextQueryAt) {
       this.nextQueryAt = nowMs + this.queryIntervalMs;
-      this.refresh(generator, focus);
+      const ahead = this.predictor.update(focus, nowMs);
+      this.refresh(generator, focus, ahead);
     }
     const select = () => this.updateLods(focus, budget?.shouldYield, budget);
     (budget?.runner ?? (run => run()))(select);
@@ -99,7 +115,7 @@ export class TownStreamer {
     if (!budget || !budget.shouldYield()) (budget?.runner ?? (run => run()))(work);
   }
 
-  refresh(generator, focus) {
+  refresh(generator, focus, ahead = focus) {
     if (this.buildJob && this.distanceTo(this.buildJob.entry.settlement, focus)
         > this.unloadRadius + (this.buildJob.entry.plan.profile?.reach ?? 0)) this.cancelBuild();
     const cellX = focus.x / this.tileSize;
@@ -119,6 +135,17 @@ export class TownStreamer {
       }
       if (!ready) continue;
       this.pending.set(settlement.id, { settlement, plan });
+    }
+    // Predictive look-ahead: start planning and kit asset loading before hitting loadRadius.
+    if (ahead && field && Math.hypot(ahead.x - focus.x, ahead.z - focus.z) >= 12) {
+      const predicted = field.entriesNear(ahead.x / this.tileSize, -ahead.z / this.tileSize, this.loadRadius / this.tileSize);
+      for (const { entry, distance } of predicted) {
+        const id = entry.settlement.id;
+        if (this.towns.has(id) || this.pending.has(id) || this.buildJob?.entry.settlement.id === id) continue;
+        plans.get(entry, distance * this.tileSize, this);
+        if (!this.assets.ready) this.assets.ensure();
+        PerfCounters.inc('townPredictivePrefetches');
+      }
     }
     for (const [id, town] of this.towns) {
       const distance = Math.hypot(town.layout.anchor.x - focus.x, town.layout.anchor.z - focus.z);
@@ -197,8 +224,15 @@ export class TownStreamer {
       return;
     }
     const distance = townEdgeDistance(town.layout.anchor, town.reach, focus.x, focus.z);
-    const lod = selectTownLod(town.mesh.lod, distance, this.lod);
-    if (lod !== town.mesh.lod) town.mesh.setLod(lod);
+    const activeLod = town.mesh.lodTransition ? town.mesh.lodTransition.target : town.mesh.lod;
+    const lod = selectTownLod(activeLod, distance, this.lod);
+    if (lod !== activeLod) {
+      if (typeof town.mesh.beginLodTransition === 'function') {
+        town.mesh.beginLodTransition(lod, this.lastNowMs, this.lod.fadeSeconds);
+      } else {
+        town.mesh.setLod(lod);
+      }
+    }
     if (lod !== TOWN_LOD_NEAR) { yield* this.updateDecorations(town, budget); return; }
     const x = focus.x - town.layout.anchor.x;
     const z = focus.z - town.layout.anchor.z;
@@ -220,7 +254,7 @@ export class TownStreamer {
     const x = focus.x - town.layout.anchor.x;
     const z = focus.z - town.layout.anchor.z;
     if (needsRefresh(town.mesh.splitCentre, x, z, this.lod.splitRefresh)) {
-      yield* town.mesh.splitJob(x, z, this.lod.splitRadius, budget);
+      yield* town.mesh.splitJob(x, z, this.lod.splitRadius, budget, this.lod.splitFadeBand ?? 0);
     }
     if (needsRefresh(town.mesh.interiorCentre, x, z, this.lod.interiorRefresh)) {
       yield* town.mesh.cullInteriorsJob(x, z, this.lod.interiorRadius, budget);
@@ -295,7 +329,13 @@ export class TownStreamer {
     mesh.preparation = null;
     // A city publishes already split, never whole with the near kit for a frame.
     if (townSplits(best.plan.profile?.radius ?? 0, this.lod) && this.focus) {
-      yield* mesh.splitJob(this.focus.x - layout.anchor.x, this.focus.z - layout.anchor.z, this.lod.splitRadius);
+      yield* mesh.splitJob(
+        this.focus.x - layout.anchor.x,
+        this.focus.z - layout.anchor.z,
+        this.lod.splitRadius,
+        null,
+        this.lod.splitFadeBand ?? 0,
+      );
     }
     if (this.decorationSettings && this.decorationPoints.length) {
       const points = this.decorationPoints;

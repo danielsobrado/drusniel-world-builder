@@ -10,6 +10,7 @@ import { SettlementSkyline } from './SettlementSkyline.js';
 import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/timedFade.js';
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
+import { ApproachPredictor } from '../approachPrediction.js';
 import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn } from './SettlementSelection.js';
 
 export const SETTLEMENT_VIEW = Object.freeze({
@@ -89,8 +90,11 @@ export class SettlementView {
     this.origin = { x: 0, z: 0 };
     this.nextRefresh = 0;
     this.lastTimestamp = null;
+    this.predictor = new ApproachPredictor({ lookaheadSeconds: 8, maxLookaheadMetres: 140 });
+    this.predictedFocus = null;
     this.selected = { x: Infinity, z: Infinity };
     this.dirty = false;
+    this.fullSelectionNeeded = true;
     this.fading = false;
     /** When the last fade of the finished pass ends; the GPU runs it until then. */
     this.fadeSettlesAt = 0;
@@ -109,6 +113,7 @@ export class SettlementView {
     this.selectionJob?.return();
     this.selectionJob = null;
     this.dirty = true;
+    this.fullSelectionNeeded = true;
   }
 
   reset() {
@@ -120,6 +125,8 @@ export class SettlementView {
     this.pool.clear();
     this.rows.clear();
     this.rowPlacementState = null;
+    this.predictor.reset();
+    this.predictedFocus = null;
     this.nextRefresh = 0;
     this.dirty = true;
   }
@@ -171,6 +178,39 @@ export class SettlementView {
     const prefixes = [...this.sites.values()].map((site) => site.poolPrefix);
     this.pool.prune((key) => prefixes.some((prefix) => key.startsWith(prefix)));
     this.dirty = true;
+  }
+
+  /** Request plans for settlements along the player's predicted approach path before hitting siteRadius. */
+  prefetchAhead(focus, ahead, field) {
+    if (!field || !ahead || Math.hypot(ahead.x - focus.x, ahead.z - focus.z) < 12) return;
+    const tileSize = this.terrainView.worldStore.tileSize;
+    const candidates = field.entriesNear(ahead.x / tileSize, -ahead.z / tileSize, SETTLEMENT_VIEW.siteRadius / tileSize);
+    for (const { entry, distance } of candidates) {
+      const id = entry.settlement.id;
+      if (this.sites.has(id)) continue;
+      const edge = (distance - entry.reachCells) * tileSize;
+      if (edge > SETTLEMENT_VIEW.siteRadius) continue;
+      this.plans.get(entry, edge, this);
+      PerfCounters.inc('settlementPredictivePrefetches');
+    }
+  }
+
+  /** Pre-request unique building variants of a newly dressed site so geometry and shaders warm early. */
+  prewarmSiteVariants(site, focus) {
+    if (!site.surfaces || !site.placements || site.variantsPrewarmed) return;
+    site.variantsPrewarmed = true;
+    const seen = new Set();
+    const buildingCount = site.plan?.buildings?.length ?? site.placements.length;
+    const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
+    for (let i = 0; i < buildingCount; i += 1) {
+      const placement = site.placements[i];
+      if (!placement || seen.has(placement.key)) continue;
+      seen.add(placement.key);
+      source.kind = placement.kind;
+      source.variant = placement.variant;
+      const dist = Math.hypot(placement.x - focus.x, placement.z - focus.z);
+      this.pool.request(placement.key, source, dist);
+    }
   }
 
   /** One slice of deferred work: site preparation first, then a mesh variant. */
@@ -281,9 +321,12 @@ export class SettlementView {
 
     if (timestamp >= this.nextRefresh) {
       this.nextRefresh = timestamp + SETTLEMENT_VIEW.refreshMs;
+      const ahead = this.predictor.update(focus, timestamp);
+      this.predictedFocus = ahead;
       const field = this.preparation.field(generator);
       this.plans.begin(this);
       this.refreshSites(focus, field);
+      this.prefetchAhead(focus, ahead, field);
       this.skyline.refresh(field, focus, view.worldStore.tileSize, entry => this.plans.get(entry,
         Math.hypot(entry.settlement.cellX * view.worldStore.tileSize - focus.x,
           -entry.settlement.cellZ * view.worldStore.tileSize - focus.z), this));
@@ -291,6 +334,7 @@ export class SettlementView {
     }
     const moved = Math.hypot(focus.x - this.selected.x, focus.z - this.selected.z) > SETTLEMENT_VIEW.reselectMetres;
     const turned = this.aim(camera);
+    if (turned) this.fullSelectionNeeded = true;
     if (moved || turned) this.dirty = true;
     this.skyline.update(focus, origin);
     if (this.sites.size === 0 && this.rows.size === 0 && this.plans.pending === 0 && this.registry.pending === 0 && this.skyline.pending === 0) return;
@@ -304,13 +348,17 @@ export class SettlementView {
       if (site.surfaces && !site.dressed) {
         site.dressed = true;
         this.dirty = true;
+        this.fullSelectionNeeded = true;
       }
+      this.prewarmSiteVariants(site, this.predictedFocus ?? focus);
       site.paving.position.set(site.centre.x - origin.x, 0, site.centre.z - origin.z);
     }
     if (!this.selectionJob && (this.dirty || (this.fading && timestamp >= this.fadeSettlesAt) || moved || turned)) {
-      this.selectionJob = settlementSelectionJob(this, { ...focus }, timestamp, SETTLEMENT_VIEW, budget);
+      const fullPass = this.fullSelectionNeeded;
+      this.selectionJob = settlementSelectionJob(this, { ...focus }, timestamp, SETTLEMENT_VIEW, budget, { fullPass });
       this.selected.x = focus.x; this.selected.z = focus.z;
       this.dirty = false;
+      this.fullSelectionNeeded = false;
     }
     // At least one slice (SettlementSelection SLICE placements) a frame: run only on
     // spare budget, a capital's selection got none for a minute while the terrain

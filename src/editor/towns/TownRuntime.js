@@ -1,5 +1,6 @@
 import { townCollisionSource } from '../collision/providers/TownCollisionSource.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
+import { setTimedFadeTime } from '../stylized/lod/timedFade.js';
 import { TownDoorController } from './TownDoors.js';
 import { TownInteractionPrompt } from './TownInteractionPrompt.js';
 import { TownInteriorAtmosphere } from './TownInteriorAtmosphere.js';
@@ -89,6 +90,7 @@ export function createTownRuntime({
     update(timestamp, budget = null) {
       const delta = lastTimestamp === null ? 0 : (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
+      setTimedFadeTime(timestamp);
       townKitShared.sunElevation.value = isNight() ? NIGHT_ELEVATION : sun();
       if (decorationSettings) walker = getWalkerCanonical();
       streamer.update(timestamp, getFocusCanonical(), budget, decorationSettings ? [getCameraCanonical?.(), walker] : []);

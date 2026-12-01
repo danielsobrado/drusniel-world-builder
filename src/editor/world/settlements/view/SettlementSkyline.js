@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { abs, float, fract, mix, mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vec2, vertexColor } from 'three/tsl';
+import { abs, cameraViewMatrix, clamp, float, fract, mix, mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vec2, vec3, vec4, vertexColor } from 'three/tsl';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../../../render/preparation/StagedDrawPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
@@ -13,10 +13,10 @@ export const SETTLEMENT_SKYLINE = Object.freeze({ radius: 3200, near: 560, maxTo
  */
 
 /**
- * The massing's flat colour, painted like the rocks: broad tonal breakup, and on
+ * The massing's PBR surface, painted like the rocks: broad tonal breakup, and on
  * walls the rhythm of windows and floors, on roofs the courses of tiles, with a
- * darker foot. From world position alone, so it costs no geometry. A box of one
- * colour read as a white block standing in the street while a city loaded.
+ * darker foot, plus matching roughness and subtle micro-normal relief so distant
+ * silhouettes catch sunlight like the PBR buildings that replace them.
  */
 function paintedMassing(base) {
   const p = positionWorld;
@@ -30,12 +30,30 @@ function paintedMassing(base) {
     .mul(smoothstep(0.38, 0.42, floor)).mul(smoothstep(0.78, 0.74, floor));
   const band = smoothstep(0.02, 0.0, abs(floor.sub(0.06))).mul(0.12);
   const wall = base.mul(float(1).sub(window.mul(0.55)).sub(band));
-  const course = smoothstep(0.55, 0.95, fract(p.y.mul(2.8))).mul(0.14);
+  const coursePhase = fract(p.y.mul(2.8));
+  const course = smoothstep(0.55, 0.95, coursePhase).mul(0.14);
   const roofed = base.mul(float(1).sub(course));
-  const tone = mx_noise_float(p.mul(0.07)).mul(0.2).add(mx_noise_float(p.mul(0.6)).mul(0.08)).add(0.9);
+  const broadNoise = mx_noise_float(p.mul(0.07));
+  const fineNoise = mx_noise_float(p.mul(0.6));
+  const tone = broadNoise.mul(0.2).add(fineNoise.mul(0.08)).add(0.9);
   // Weathered toward the foot, as the real walls' damp band.
-  const foot = smoothstep(0, 3, p.y.sub(p.y.div(40).floor().mul(40))).mul(0.1).add(0.9);
-  return mix(wall.mul(foot), roofed, roof).mul(tone);
+  const footRamp = smoothstep(0, 3, p.y.sub(p.y.div(40).floor().mul(40)));
+  const foot = footRamp.mul(0.1).add(0.9);
+  const color = mix(wall.mul(foot), roofed, roof).mul(tone);
+
+  // Per-surface roughness: matte plaster walls, slightly smoother tile/slate roofs,
+  // and dark recessed window panes with a hint of glass sheen.
+  const wallRoughness = mix(float(0.88), float(0.38), window).sub(float(1).sub(footRamp).mul(0.08));
+  const roofRoughness = float(0.78).sub(course.mul(0.35));
+  const roughness = clamp(mix(wallRoughness, roofRoughness, roof).add(broadNoise.mul(0.06)).add(fineNoise.mul(0.04)), 0.3, 0.96);
+
+  // Subtle world-space micro-normal perturbation from roof courses and fine masonry noise,
+  // transformed into view space for MeshStandardNodeMaterial.normalNode.
+  const roofTilt = coursePhase.sub(0.5).mul(0.16).mul(roof);
+  const wallTilt = fineNoise.mul(0.08).mul(float(1).sub(roof));
+  const perturbedWorld = normalize(n.add(vec3(tangent.x.mul(wallTilt), roofTilt, tangent.y.mul(wallTilt))));
+  const perturbedNormal = normalize(cameraViewMatrix.mul(vec4(perturbedWorld, 0)).xyz);
+  return { color, roughness, normal: perturbedNormal };
 }
 
 /** Worker-prepared massing; installation and shader preparation are deferred. */
@@ -44,12 +62,14 @@ export class SettlementSkyline {
     this.root = new THREE.Group(); this.root.name = 'settlement-skylines'; scene.add(this.root);
     this.isDrawn = isDrawn;
     this.getDrawPreparation = getDrawPreparation;
-    this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
+    this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.88, metalness: 0,
       side: THREE.DoubleSide, flatShading: true });
     const painted = paintedMassing(vertexColor().rgb);
-    this.material.colorNode = painted;
+    this.material.colorNode = painted.color;
+    this.material.roughnessNode = painted.roughness;
+    this.material.normalNode = painted.normal;
     // Half the buildings' fill: at full fill a limewashed box glowed white beside the street.
-    this.material.emissiveNode = buildingShadeEmission(painted, { fill: 1.1, bounce: 1.3, ambient: false });
+    this.material.emissiveNode = buildingShadeEmission(painted.color, { fill: 1.1, bounce: 1.3, ambient: false });
     this.material.name = 'settlement-skyline';
     this.towns = new Map(); this.expected = new Map(); this.jobs = new Map(); this.failed = new Map();
     this.staged = new Map();

@@ -45,6 +45,8 @@ import { sampleWorldWind } from '../weather/wind/worldWindState.js';
 import { KIT_DATA_ATTRIBUTE } from './TownKitGeometry.js';
 import { RENDER_PALETTE, ROLE, surfaceOf } from './TownKitSurfaces.js';
 import { publishCoatCoverage } from '../stylized/surfaceCoatings/CoatCoverage.js';
+import { orientedScreenDitherThreshold } from '../stylized/lod/screenDither.js';
+import { TIMED_FADE_SECONDS, timedFadeNode } from '../stylized/lod/timedFade.js';
 
 /**
  * The one material every opaque town surface draws with.
@@ -112,8 +114,9 @@ const swayOffset = Fn(([weight]) => {
 /**
  * @param {import('./TownKitAtlas.js').TownKitAtlas} atlas
  * @param {object} look resolved look (TownMaterialPalette.resolveLook)
+ * @param {{ tier?: 'near' | 'far' }} [options]
  */
-export function createTownKitMaterial(atlas, look) {
+export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   const count = Math.max(1, atlas.rows.length);
   const table = () => uniformArray(new Array(count).fill(0).map(() => new THREE.Vector4()), 'vec4');
   const layers = table();
@@ -121,11 +124,17 @@ export function createTownKitMaterial(atlas, look) {
   const kinds = table();
   const relief = table();
   const snow = uniform(0);
-  const material = new THREE.MeshStandardNodeMaterial({ name: `TownKit ${look.key}` });
+  // x: encoded timedFade (1 = static opaque, 0 = hidden, >=2 = GPU-clock fade),
+  // y: mode (0 = timed whole-town swap, 1 = GPU distance split ring),
+  // z: complementary dither direction (+1 near, -1 far), w: fade seconds.
+  const lodFade = uniform(new THREE.Vector4(1, 0, tier === 'far' ? -1 : 1, TIMED_FADE_SECONDS));
+  // xy: viewer position in town-local XZ; z: splitInner; w: splitOuter.
+  const lodFocus = uniform(new THREE.Vector4(0, 0, 118, 142));
+  const material = new THREE.MeshStandardNodeMaterial({ name: `TownKit ${look.key}${tier === 'far' ? ':far' : ''}` });
   // The kit has open panes (lunettes, oriel facets, roof cheeks) authored one-sided.
   material.side = THREE.DoubleSide;
   material.alphaToCoverage = true;
-  material.userData.townKit = { layers, tints, kinds, relief, snow };
+  material.userData.townKit = { layers, tints, kinds, relief, snow, lodFade, lodFocus, tier };
   writeLook(material, atlas, look);
 
   const data = attribute(KIT_DATA_ATTRIBUTE, 'vec4');
@@ -168,8 +177,17 @@ export function createTownKitMaterial(atlas, look) {
     .add(sin(time.mul(13.7).add(flamePhase.mul(1.9)).add(place.y.mul(3.0))).mul(0.075))
     .add(sin(time.mul(21.4).add(base.y.mul(9.0))).mul(0.04))
     .add(1.06);
-  // Only spray pixels pay for dithering. Opaque town walls avoid a global alpha-hash pass.
+  // Only spray pixels and actively fading LOD transitions pay for dithering.
+  // Settled opaque town walls (lodCov === 1) avoid discarding altogether.
+  const timedCov = timedFadeNode(lodFade.x.mul(lodFade.z), TIMED_FADE_SECONDS);
+  const splitDist = place.xz.sub(lodFocus.xy).length();
+  const splitT = smoothstep(lodFocus.z, lodFocus.w, splitDist);
+  const splitCov = mix(splitT, float(1).sub(splitT), step(0, lodFade.z));
+  const lodCov = mix(timedCov, splitCov, lodFade.y);
   material.opacityNode = Fn(() => {
+    If(lodCov.lessThan(0.999), () => {
+      lodCov.lessThan(orientedScreenDitherThreshold(seed.x, lodFade.z)).discard();
+    });
     If(role.equal(ROLE.mist), () => {
       const threshold = sin(screenCoordinate.x.mul(12.9898).add(screenCoordinate.y.mul(78.233))).mul(43758.5453).fract();
       mistEdge.mul(mistEdge).mul(mistDrift).mul(0.16).lessThan(threshold).discard();

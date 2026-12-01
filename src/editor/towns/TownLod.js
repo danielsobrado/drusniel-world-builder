@@ -12,6 +12,8 @@
  * saved. The hysteresis band keeps a viewer hovering at the threshold from
  * flipping a town every frame.
  */
+import { TIMED_FADE_SECONDS } from '../stylized/lod/timedFade.js';
+
 export const TOWN_LOD_NEAR = 0;
 export const TOWN_LOD_FAR = 1;
 /** A big town: near kit round the viewer, far kit beyond (TownModuleInstances.split). */
@@ -20,6 +22,8 @@ export const TOWN_LOD_SPLIT = 2;
 export const TOWN_LOD_DEFAULTS = Object.freeze({
   farDistance: 100,
   hysteresis: 20,
+  /** Cross-fade duration (seconds) for whole-town near/far kit swaps on the GPU clock. */
+  fadeSeconds: TIMED_FADE_SECONDS,
   /** Interiors (floors, stairs, furniture) draw only within this radius of the viewer. */
   interiorRadius: 36,
   /** Metres the viewer moves before a town re-picks its nearby interiors. */
@@ -32,6 +36,8 @@ export const TOWN_LOD_DEFAULTS = Object.freeze({
    */
   splitTownRadius: 160,
   splitRadius: 130,
+  /** Half-width (metres) of the GPU distance cross-fade band around `splitRadius`. */
+  splitFadeBand: 12,
   /** Metres the viewer moves before a split town re-picks its near placements. */
   splitRefresh: 8,
   /** A split town's props and doors draw only this close: past it they are a few pixels. */

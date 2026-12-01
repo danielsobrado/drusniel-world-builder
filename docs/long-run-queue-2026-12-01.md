@@ -123,20 +123,23 @@ it has the same GPU (RTX 4080).
   whole-session `waterReflectionCpuMs`, render CPU p95/p99, max frame, and lake
   screenshots of the shoreline cube term. Record results in the plan's §2/§6.
 
-### 8. Settlement GPU-timed fades: smoke check and A/B — pending
+### 8. Settlement building LOD transitions (Phase 6 steps 1–6): smoke check and A/B — pending
 
-- Plan: [settlement building transitions](plans/lod-transitions/06-settlement-building-transitions-2026-12-01.md) step 2.
-- SHA: the commit that adds `test/timed-fade.test.js` (B). Control (A) is its parent. Freeze each one
+- Plan: [settlement building transitions](plans/lod-transitions/06-settlement-building-transitions-2026-12-01.md) steps 1–6.
+- SHA: HEAD of the Phase 6 commits (B). Control (A) is the parent of `96503542`. Freeze each one
   with `serve-world-visual-snapshot.mjs`.
 - Smoke first (headed, one run on B): `npm run qa:perf -- --headed --qa settlement-approach --warmup 8 --duration 20 --settle --settleTimeout 240 --gpuTimings 1 --lodSubmissionDiagnostics 1 --url <B server>`.
-  Fail it if the console shows a shader or pipeline error, or if `settlementInstances` is 0 when the
-  route arrives. Look at screenshots of the town edge to check that no buildings are missing and none
-  are stuck half-dithered.
+  Fail it if the console shows a shader or pipeline error, if `settlementInstances` is 0 when the
+  route arrives, or if `settlementFadeSnaps` / `townFadeSnaps` > 0. Look at paired screenshots of the
+  skyline handover, far tier, and town edge to confirm no buildings are missing, none are stuck
+  half-dithered, and distant masonry/skyline tiers no longer look flat.
 - Then 3 alternating runs per arm, the same command without `--lodSubmissionDiagnostics`.
-- Check afterwards: p95, p99, max and frames over 33.4 ms against A. Expect fewer
-  `settlementPlacementsEvaluated` per second on B, because a pass with a fade in progress no longer
-  re-runs the whole settlement every frame; it waits for `fadeSettlesAt`. Look at the town edge as it
-  fades in on the way into the town.
+- Check afterwards: p95, p99, max and frames over 33.4 ms against A, plus the new per-stage counters
+  (`settlementShaderCompileMs`, `settlementTextureLoadMs`, `settlementGeometryPrepMs`,
+  `settlementInstancePublishMs`, `settlementFarCellsSkipped`, `settlementPredictivePrefetches`,
+  `townPredictivePrefetches`). Expect fewer `settlementPlacementsEvaluated` per second on B (both
+  GPU-clocked fades and spatial far-cell skipping) and lower shadow pass cost from cutting far-tier
+  building shadow casting.
 
 ### 9. Foliage lighting experiments A01–A11, then A/B — done
 

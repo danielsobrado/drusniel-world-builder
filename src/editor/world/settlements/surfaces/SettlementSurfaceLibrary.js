@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import {
   SETTLEMENT_ROLE_FALLBACK,
   SETTLEMENT_SURFACE_ROLES,
@@ -43,6 +44,7 @@ export class SettlementSurfaceLibrary {
   }
 
   async loadPhotographed(name, config) {
+    const started = performance.now();
     const maps = {};
     const loaded = await Promise.allSettled(Object.entries(surfaceSetFiles(name)).map(async ([map, file]) => {
       maps[map] = configure(await this.loader.loadAsync(this.root + file), MAP_COLOR_SPACE[map], config.repeat);
@@ -52,6 +54,8 @@ export class SettlementSurfaceLibrary {
       Object.values(maps).forEach(map => map.dispose());
       throw failed.reason;
     }
+    PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);
+    PerfCounters.inc('settlementTexturesLoaded', Object.keys(maps).length);
     return Object.freeze({
       name,
       tileMetres: config.tileMetres,
@@ -61,6 +65,7 @@ export class SettlementSurfaceLibrary {
   }
 
   async generateProcedural(name, config) {
+    const started = performance.now();
     const [response, { SettlementProceduralBaker }] = await Promise.all([
       fetch(this.base + surfaceSetRecipe(name)),
       import('./SettlementProceduralBaker.js'),
@@ -69,7 +74,10 @@ export class SettlementSurfaceLibrary {
     const recipe = await response.json();
     if (this.disposed) throw new Error('Settlement surface library was disposed.');
     this.baker ??= new SettlementProceduralBaker(this.renderer);
-    return this.baker.bake(recipe, { name, ...config });
+    const baked = await this.baker.bake(recipe, { name, ...config });
+    PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);
+    PerfCounters.inc('settlementTexturesLoaded');
+    return baked;
   }
 
   acquireSet(name) {

@@ -97,13 +97,18 @@ export class TownMaterialPalette {
     this.glass = null;
   }
 
-  /** The opaque town material for a look. */
+  /** The shared opaque town material for a look. */
   kitMaterial(look) {
     const resolved = resolveLook(look);
     if (!this.cache.has(resolved.key)) {
       this.cache.set(resolved.key, this.factories.createKit(this.assets.atlas, resolved));
     }
     return this.cache.get(resolved.key);
+  }
+
+  /** A per-town opaque kit material sharing the atlas and pipeline, with independent LOD fade uniforms. */
+  createKitMaterial(look, tier = 'near') {
+    return this.factories.createKit(this.assets.atlas, resolveLook(look), { tier });
   }
 
   glassMaterial() {

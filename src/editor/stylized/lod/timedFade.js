@@ -28,6 +28,7 @@ export function setTimedFadeTime(timestampMs) {
 
 export function fadeValue(clock, now, seconds = TIMED_FADE_SECONDS) {
   if (!clock) return 0;
+  if (seconds <= 0) return clock.target;
   const moved = (now - clock.at) / (seconds * 1000);
   return Math.max(0, Math.min(1, clock.target ? clock.from + moved : clock.from - moved));
 }

@@ -121,8 +121,8 @@ export class TownModuleInstances {
     }
     const build = (geometry, level) => {
       const list = [];
-      if (geometry.opaque) list.push(this.mesh(createMesh(geometry.opaque, 'kit', this.count), module, level, true));
-      for (const glass of geometry.glass) list.push(this.mesh(createMesh(glass, 'glass', this.count), module, level, false));
+      if (geometry.opaque) list.push(this.mesh(createMesh(geometry.opaque, 'kit', this.count, level), module, level, true));
+      for (const glass of geometry.glass) list.push(this.mesh(createMesh(glass, 'glass', this.count, level), module, level, false));
       // The far kit starts past the sun's shadow range (TownLod.splitRadius), so
       // casting only drew the whole city again into every cascade.
       if (level === 'far') for (const mesh of list) mesh.castShadow = false;
@@ -162,6 +162,16 @@ export class TownModuleInstances {
     const far = lod === TOWN_LOD_FAR && this.farMeshes.length > 0;
     for (const mesh of this.nearMeshes) mesh.visible = !far && !(this.interior && lod === TOWN_LOD_FAR) && mesh.count > 0;
     for (const mesh of this.farMeshes) mesh.visible = far;
+  }
+
+  /** Temporarily draw both tiers during a whole-town GPU cross-fade. */
+  setCrossFading(active) {
+    if (!active || this.farMeshes.length === 0) {
+      this.setLod(this.lod);
+      return;
+    }
+    for (const mesh of this.nearMeshes) mesh.visible = mesh.count > 0;
+    for (const mesh of this.farMeshes) mesh.visible = mesh.count > 0;
   }
 
   /**
@@ -216,22 +226,24 @@ export class TownModuleInstances {
 
   /**
    * Big towns: near meshes draw the placements within `radius` of town-local (x, z),
-   * far meshes the rest. A module without a far level, or an interior one, keeps its
-   * own behaviour (all near; interiors use `cull`).
+   * far meshes the rest. When `fadeBand > 0`, placements in the ring around `radius`
+   * stay in both slot sets so the GPU cross-fades them continuously by distance.
    */
-  split(x, z, radius) {
-    drainJob(this.splitJob(x, z, radius));
+  split(x, z, radius, fadeBand = 0) {
+    drainJob(this.splitJob(x, z, radius, null, fadeBand));
   }
 
-  *splitJob(x, z, radius, budget = null) {
+  *splitJob(x, z, radius, budget = null, fadeBand = 0) {
     if (this.interior || this.farMeshes.length === 0) return;
     const initial = !this.nearSlots;
     this.nearSlots ??= new SlotSet(this.count);
     this.farSlots ??= new SlotSet(this.count);
-    const radiusSq = radius * radius;
+    const overlap = fadeBand > 0 ? fadeBand + TOWN_LOD_DEFAULTS.splitRefresh : 0;
+    const nearOuter = radius + overlap;
+    const nearOuterSq = nearOuter * nearOuter;
     // A building already drawn near keeps the near kit a band further out, or one on
     // the ring swaps kits (detail to blocks and back) every time the viewer re-picks.
-    const keep = radius + TOWN_LOD_DEFAULTS.hysteresis;
+    const keep = nearOuter + TOWN_LOD_DEFAULTS.hysteresis;
     const keepSq = keep * keep;
     const values = this.values;
     const next = new Set();
@@ -239,9 +251,24 @@ export class TownModuleInstances {
     for (const i of this.spatial.near(x, z, keep)) {
       const dx = values[i * 4] - x;
       const dz = values[i * 4 + 2] - z;
-      if (dx * dx + dz * dz <= (this.nearSlots.slotOf[i] >= 0 ? keepSq : radiusSq)) next.add(i);
+      if (dx * dx + dz * dz <= (this.nearSlots.slotOf[i] >= 0 ? keepSq : nearOuterSq)) next.add(i);
       PerfCounters.inc('townLodPlacementsEvaluated');
       if (++units % 64 === 0) yield;
+    }
+    let farExcluded = next;
+    if (overlap > 0) {
+      farExcluded = new Set();
+      const farInner = Math.max(0, radius - overlap);
+      const farInnerSq = farInner * farInner;
+      const farDrop = Math.max(0, farInner - TOWN_LOD_DEFAULTS.hysteresis);
+      const farDropSq = farDrop * farDrop;
+      for (const i of this.spatial.near(x, z, farInner)) {
+        const dx = values[i * 4] - x;
+        const dz = values[i * 4 + 2] - z;
+        const limitSq = this.farSlots.slotOf[i] >= 0 ? farDropSq : farInnerSq;
+        if (dx * dx + dz * dz <= limitSq) farExcluded.add(i);
+        if (++units % 64 === 0) yield;
+      }
     }
     // Past farReach a prop is a few pixels: it leaves the far meshes as well.
     let reached = null;
@@ -256,7 +283,7 @@ export class TownModuleInstances {
         if (++units % 64 === 0) yield;
       }
     }
-    const wantsFar = (i) => !next.has(i) && (!reached || reached.has(i));
+    const wantsFar = (i) => !farExcluded.has(i) && (!reached || reached.has(i));
     const nearDirty = [], farDirty = [];
     if (initial) {
       for (let i = 0; i < this.count; i++) {
@@ -275,15 +302,18 @@ export class TownModuleInstances {
         if (!next.has(i)) leftNear.push(i);
         if (++units % 64 === 0) yield;
       }
-      const leftFar = reached ? [] : toNear;
-      const toFar = reached ? [] : leftNear;
-      if (reached) {
+      const independentFar = Boolean(reached) || overlap > 0;
+      const leftFar = independentFar ? [] : toNear;
+      const toFar = independentFar ? [] : leftNear;
+      if (independentFar) {
         for (let slot = 0; slot < this.farSlots.count; slot++) {
           const i = this.farSlots.placementAt[slot];
           if (!wantsFar(i)) leftFar.push(i);
           if (++units % 64 === 0) yield;
         }
-        for (const i of reached) {
+        const farCandidates = new Set(reached ?? this.spatial.near(x, z, nearOuter + TOWN_LOD_DEFAULTS.hysteresis + TOWN_LOD_DEFAULTS.splitRefresh));
+        if (this.prevFarExcluded) for (const i of this.prevFarExcluded) farCandidates.add(i);
+        for (const i of farCandidates) {
           if (wantsFar(i) && this.farSlots.slotOf[i] < 0) toFar.push(i);
           if (++units % 64 === 0) yield;
         }
@@ -301,6 +331,7 @@ export class TownModuleInstances {
           yield* this.publishTierChange(i, next.has(i), wantsFar(i), budget);
           if (++units % 64 === 0) yield;
         }
+        this.prevFarExcluded = overlap > 0 ? farExcluded : null;
         return;
       }
       for (const [slots, dirty, remove, add] of [[this.nearSlots, nearDirty, leftNear, toNear], [this.farSlots, farDirty, leftFar, toFar]]) {
@@ -313,6 +344,7 @@ export class TownModuleInstances {
     yield;
     this.writeSlots(this.nearMeshes, this.nearSlots, nearDirty);
     this.writeSlots(this.farMeshes, this.farSlots, farDirty);
+    this.prevFarExcluded = overlap > 0 ? farExcluded : null;
     this.setLod(TOWN_LOD_SPLIT);
   }
 

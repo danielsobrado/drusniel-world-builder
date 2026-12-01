@@ -32,6 +32,7 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
     selections.push({ band, tier, instances, changed, dirty: partial ? [plan.changedRows[band]] : null });
   }
   if (!sliced) {
+    const publishStarted = performance.now();
     rows.anchor.x = proposed.x; rows.anchor.z = proposed.z;
     for (const { band, tier, instances, changed, dirty } of selections) {
       if (changed) {
@@ -41,6 +42,7 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
       // A held growth may survive cancellation or a configuration change.
       view.pool.publications?.completeRows(tier);
     }
+    PerfCounters.inc('settlementInstancePublishMs', performance.now() - publishStarted);
     return true;
   }
 
@@ -66,6 +68,7 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
   if (!isCurrent()) return false;
   if (!uploaded) yield* admitSceneryPublication(() => isCurrent() ? budget : null, () => publication.bytes());
   if (!isCurrent()) return false;
+  const commitStarted = performance.now();
   publication.commit(uploaded);
   rows.anchor.x = proposed.x; rows.anchor.z = proposed.z;
   for (const { band, tier, changed: dirty } of selections) {
@@ -73,6 +76,7 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
     else for (const mesh of tier.meshes) rows.tiers.get(tier).place(mesh, view.origin);
   }
   for (const { tier } of selections) view.pool.publications?.completeRows(tier);
+  PerfCounters.inc('settlementInstancePublishMs', performance.now() - commitStarted);
   PerfCounters.inc('settlementRowPublicationCommits');
   if (uploaded) PerfCounters.inc('settlementSlicedPublicationCommits');
   return true;

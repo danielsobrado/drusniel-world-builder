@@ -5,6 +5,7 @@ import { ITERATOR_PENDING } from '../stylized/ResumableIterator.js';
 
 /** Dirty slots are sorted and unique; pending ranges survive until the draw uploads them. */
 export function writeTownInstanceRows(meshes, matrices, colours, placementAt, count, dirty) {
+  const started = performance.now();
   for (const mesh of meshes) {
     for (const slot of dirty) {
       const index = placementAt[slot];
@@ -25,6 +26,7 @@ export function writeTownInstanceRows(meshes, matrices, colours, placementAt, co
       start = end + 1;
     }
   }
+  PerfCounters.inc('townInstancePublishMs', performance.now() - started);
 }
 
 export const WAIT_FOR_TOWN_PUBLICATION = 'wait-for-town-publication';
@@ -89,11 +91,13 @@ export function* publishTownSelections(selections, matrices, colours, budget = n
         step = iterator.next();
       }
       if (step.value) {
+        const commitStarted = performance.now();
         publication.commit(true);
         for (const { meshes, count, dirty } of selections) for (const mesh of meshes) {
           mesh.count = count;
           PerfCounters.inc('townInstanceRowsCopied', dirty.length);
         }
+        PerfCounters.inc('townInstancePublishMs', performance.now() - commitStarted);
         PerfCounters.inc('townSlicedPublicationCommits');
         return true;
       }

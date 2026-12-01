@@ -1,6 +1,7 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 import { resolveAssetUrl } from '../assets/assetUrl.js';
+import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { TownKitAtlas, readImagePixels } from './TownKitAtlas.js';
 import { mergeKitModule } from './TownKitGeometry.js';
 
@@ -76,7 +77,10 @@ export class TownKitAssets {
     }
     this.glassSource = materials.get(GLASS_MATERIAL) ?? null;
     materials.delete(GLASS_MATERIAL);
+    const atlasStarted = performance.now();
     this.atlas = new TownKitAtlas(materials.values(), this.readPixels);
+    PerfCounters.inc('townKitTextureUploadMs', performance.now() - atlasStarted);
+    const geomStarted = performance.now();
     this.repack(near, this.modules);
     if (far) {
       const farByModule = primitivesByModule(far);
@@ -85,6 +89,7 @@ export class TownKitAssets {
       for (const { primitives } of farByModule.values()) for (const { material } of primitives) farMaterials.add(material);
       disposeSourceMaterials([...farMaterials]);
     }
+    PerfCounters.inc('townGeometryPrepMs', performance.now() - geomStarted);
     for (const [name, { interior }] of near) if (interior) this.interior.add(name);
     disposeSourceMaterials([...materials.values()]);
   }

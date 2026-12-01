@@ -15,9 +15,10 @@ import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
 import { createSettlementStoneParts } from './SettlementStoneMesh.js';
 import { createSettlementTrimParts } from './SettlementTrimMesh.js';
 import { SettlementTierPublication } from './SettlementTierPublication.js';
+import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 
 /** Material families that still read as a house from across the town. */
-const HOUSE_FAR_SLOTS = Object.freeze(['mortar', 'roof', 'recess']);
+const HOUSE_FAR_SLOTS = Object.freeze(['mortar', 'stone', 'roof', 'recess']);
 const MIN_CAPACITY = 8;
 /** Variants the worker is asked for at once: enough to keep it busy, few enough to stay re-prioritisable. */
 const WORKER_REQUESTS = 2;
@@ -159,6 +160,7 @@ export class SettlementPrototypePool {
 
   complete(entry, build) {
     if (!this.isLive(entry)) return false;
+    const started = performance.now();
     try {
       build();
       entry.state = 'ready';
@@ -166,6 +168,8 @@ export class SettlementPrototypePool {
     } catch (error) {
       this.fail(entry, error);
       return false;
+    } finally {
+      PerfCounters.inc('settlementGeometryPrepMs', performance.now() - started);
     }
   }
 
@@ -181,17 +185,24 @@ export class SettlementPrototypePool {
       gradeSettlementMaterial(material, slot, { plastered });
       snowSettlementMaterial(material, slot);
     }
-    const part = (packed) => ({ slot: packed.slot, geometry: geometryFrom(packed), material: materials[packed.slot] ?? materials.stone });
-    const near = data.near.map(part);
-    let far = data.far ? data.far.map(part) : null;
+    const part = (packed, isFarMasonry = false) => {
+      // Unplastered masonry far shells come from the workshop shell geometry tagged as 'mortar',
+      // but their near tier is stone masonry: keep the stone PBR material so far keeps/walls
+      // do not flatten into smooth mortar.
+      const slot = isFarMasonry && !plastered && packed.slot === 'mortar' && materials.stone ? 'stone' : packed.slot;
+      return { slot, geometry: geometryFrom(packed), material: materials[slot] ?? materials.stone };
+    };
+    const near = data.near.map((packed) => part(packed, false));
+    let far = data.far ? data.far.map((packed) => part(packed, true)) : null;
     if (!far && data.archetype === 'house') {
       const kept = near.filter(({ slot }) => HOUSE_FAR_SLOTS.includes(slot));
       if (kept.length > 0 && kept.length < near.length) far = kept;
     }
     try {
       entry.near = this.createTier(entry, 'near', near, true);
-      // Far buildings keep their shadows: a town without them floats.
-      entry.far = far ? this.createTier(entry, 'far', far, true) : null;
+      // Far buildings sit past nearOut (84 m) and have ground-contact AO shading;
+      // skipping shadow casting avoids redrawing distant cities into every cascade.
+      entry.far = far ? this.createTier(entry, 'far', far, false) : null;
     } finally {
       // The instanced renderers hold their own geometry copies. Materials and
       // textures stay: the renderers' materials share them.
@@ -282,8 +293,11 @@ export class SettlementPrototypePool {
    * visible when it is called and builds pipelines for it in the background.
    */
   precompile(mesh, camera, scene) {
+    const started = performance.now();
     const ready = () => {
       this.compiling -= 1;
+      PerfCounters.inc('settlementShaderCompileMs', performance.now() - started);
+      PerfCounters.inc('settlementShadersCompiled');
       if (mesh.parent) this.unrevealed.push(mesh);
     };
     this.compiling += 1;

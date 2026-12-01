@@ -1,12 +1,13 @@
 import { drainJob } from '../world/settlements/SettlementArrayJobs.js';
 import * as THREE from 'three/webgpu';
 
-import { TOWN_LOD_DEFAULTS, TOWN_LOD_NEAR, TOWN_LOD_SPLIT } from './TownLod.js';
+import { TOWN_LOD_DEFAULTS, TOWN_LOD_FAR, TOWN_LOD_NEAR, TOWN_LOD_SPLIT } from './TownLod.js';
 import { townLook } from './TownMaterialPalette.js';
 import { isTownProp } from './TownPrefabCatalog.js';
 import { TownModuleInstances } from './TownModuleInstances.js';
 import { decorationPointsChanged, planTownDecorations, townDecorationMetadata } from './TownDecorationAdmission.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
+import { encodeFade, fadeEndsAt, retargetFade } from '../stylized/lod/timedFade.js';
 
 const DOOR_MODULE = 'Door_Leaf';
 // A far level costs a second set of draws, so only modules the far kit makes
@@ -42,6 +43,10 @@ export class TownMesh {
     this.instanceCount = 0;
     this.look = townLook(layout, climate);
     this.lod = TOWN_LOD_NEAR;
+    this.lodTransition = null;
+    this.nearKit = null;
+    this.farKit = null;
+    this.ownedMaterials = [];
     this.interiorCentre = null;
     this.modules = [];
     this.decorationSettings = decorationSettings;
@@ -51,10 +56,19 @@ export class TownMesh {
   }
 
   *prepare(assets, palette, layout) {
-    const kit = palette.kitMaterial(this.look);
+    const owned = typeof palette.createKitMaterial === 'function';
+    const nearKit = owned ? palette.createKitMaterial(this.look, 'near') : palette.kitMaterial(this.look);
+    const farKit = owned ? palette.createKitMaterial(this.look, 'far') : nearKit;
+    this.nearKit = nearKit;
+    this.farKit = farKit;
+    if (owned) this.ownedMaterials.push(nearKit, farKit);
     const glass = palette.glassMaterial();
-    const createMesh = (geometry, kind, count) => this.instanced(geometry, kind === 'glass' ? glass : kit,
-      count, kind === 'glass');
+    const createMesh = (geometry, kind, count, level = 'near') => this.instanced(
+      geometry,
+      kind === 'glass' ? glass : (level === 'far' ? farKit : nearKit),
+      count,
+      kind === 'glass',
+    );
     for (const [module, values] of layout.parts) {
       const near = assets.modules.get(module);
       if (!near) continue;
@@ -89,17 +103,72 @@ export class TownMesh {
 
   setLod(lod) {
     this.lod = lod;
+    this.lodTransition = null;
+    const mode = lod === TOWN_LOD_SPLIT ? 1 : 0;
+    if (this.nearKit?.userData?.townKit?.lodFade) this.nearKit.userData.townKit.lodFade.value.set(1, mode, 1, TOWN_LOD_DEFAULTS.fadeSeconds);
+    if (this.farKit?.userData?.townKit?.lodFade) this.farKit.userData.townKit.lodFade.value.set(1, mode, -1, TOWN_LOD_DEFAULTS.fadeSeconds);
     for (const instances of this.modules) if (!instances.decoration) instances.setLod(lod);
   }
 
-  /** A big town: near kit within `radius` of the town-local point (x, z), far kit beyond. */
-  split(x, z, radius) {
-    drainJob(this.splitJob(x, z, radius));
+  /**
+   * Cross-fade a whole town between `TOWN_LOD_NEAR` and `TOWN_LOD_FAR` on the GPU clock.
+   * Both kits draw only while the transition is in flight; `advanceLodTransition` hides
+   * the outgoing kit once the fade completes so steady-state draw count stays unchanged.
+   */
+  beginLodTransition(targetLod, nowMs, fadeSeconds = TOWN_LOD_DEFAULTS.fadeSeconds) {
+    const currentTarget = this.lodTransition ? this.lodTransition.target : this.lod;
+    if (targetLod === currentTarget) return;
+    PerfCounters.inc('townLodSwitches');
+    const nearFade = this.nearKit?.userData?.townKit?.lodFade;
+    const farFade = this.farKit?.userData?.townKit?.lodFade;
+    const hasBoth = Boolean(nearFade && farFade && this.nearKit !== this.farKit
+      && this.modules.some(m => !m.decoration && m.farMeshes.length > 0));
+    if (!hasBoth || fadeSeconds <= 0 || !Number.isFinite(nowMs)) {
+      if (hasBoth && fadeSeconds <= 0) PerfCounters.inc('townFadeSnaps');
+      this.setLod(targetLod);
+      return;
+    }
+    const prev = this.lodTransition;
+    const nearStart = prev?.nearClock ?? { from: this.lod === TOWN_LOD_NEAR ? 1 : 0, at: nowMs, target: this.lod === TOWN_LOD_NEAR ? 1 : 0 };
+    const farStart = prev?.farClock ?? { from: this.lod === TOWN_LOD_FAR ? 1 : 0, at: nowMs, target: this.lod === TOWN_LOD_FAR ? 1 : 0 };
+    const nearClock = retargetFade(nearStart, targetLod === TOWN_LOD_NEAR ? 1 : 0, nowMs, fadeSeconds);
+    const farClock = retargetFade(farStart, targetLod === TOWN_LOD_FAR ? 1 : 0, nowMs, fadeSeconds);
+    const endsAt = Math.max(fadeEndsAt(nearClock, fadeSeconds), fadeEndsAt(farClock, fadeSeconds));
+    nearFade.value.set(encodeFade(nearClock, nowMs, fadeSeconds), 0, 1, fadeSeconds);
+    farFade.value.set(encodeFade(farClock, nowMs, fadeSeconds), 0, -1, fadeSeconds);
+    this.lodTransition = { target: targetLod, nearClock, farClock, endsAt };
+    for (const instances of this.modules) if (!instances.decoration) instances.setCrossFading(true);
   }
 
-  *splitJob(x, z, radius, budget = null) {
+  /** Complete an active whole-town cross-fade once its GPU clock reaches `endsAt`. */
+  advanceLodTransition(nowMs) {
+    if (!this.lodTransition || nowMs < this.lodTransition.endsAt) return false;
+    this.setLod(this.lodTransition.target);
+    return true;
+  }
+
+  /** Update the GPU distance fade ring focus for a split city (one uniform write per frame). */
+  setLodFocus(localX, localZ, splitRadius = TOWN_LOD_DEFAULTS.splitRadius, fadeBand = TOWN_LOD_DEFAULTS.splitFadeBand) {
+    const inner = Math.max(0, splitRadius - fadeBand);
+    const outer = splitRadius + fadeBand;
+    for (const kit of [this.nearKit, this.farKit]) {
+      const data = kit?.userData?.townKit;
+      if (!data) continue;
+      data.lodFocus.value.set(localX, localZ, inner, outer);
+      if (this.lod === TOWN_LOD_SPLIT) data.lodFade.value.y = 1;
+    }
+  }
+
+  /** A big town: near kit within `radius` of the town-local point (x, z), far kit beyond. */
+  split(x, z, radius, fadeBand = 0) {
+    drainJob(this.splitJob(x, z, radius, null, fadeBand));
+  }
+
+  *splitJob(x, z, radius, budget = null, fadeBand = 0) {
     this.lod = TOWN_LOD_SPLIT;
-    for (const instances of this.modules) { if (!instances.decoration) yield* instances.splitJob(x, z, radius, budget); yield; }
+    this.lodTransition = null;
+    if (fadeBand > 0) this.setLodFocus(x, z, radius, fadeBand);
+    for (const instances of this.modules) { if (!instances.decoration) yield* instances.splitJob(x, z, radius, budget, fadeBand); yield; }
     this.splitCentre = { x, z };
   }
 
@@ -185,5 +254,7 @@ export class TownMesh {
     this.group.removeFromParent();
     for (const child of this.group.children) child.dispose?.();
     this.group.clear();
+    for (const material of this.ownedMaterials) material.dispose?.();
+    this.ownedMaterials.length = 0;
   }
 }
