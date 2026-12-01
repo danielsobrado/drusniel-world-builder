@@ -1,36 +1,65 @@
-// Foliage sweep summary: per-site crown/understory regions (config/qa/foliage-regions),
-// analyze-vegetation-lab per run, then relative change of P10/P50/P90 and saturation
-// per variant across every run, with how many regions moved beyond 2x A/A noise.
-// Usage: node scripts/summarize-foliage-matrix.mjs <matrixDir> <rows.json>
-// Runs analyze-vegetation-lab per run with its site's regions, then tabulates crown deltas vs A/A noise.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, existsSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sha256 } from './lib/world-visual-report.mjs';
+import { visualSourceStayedFixed } from './lib/world-visual-source.mjs';
+import { foliageSummaryRows, aggregateFoliageRows } from './lib/foliage-matrix-summary.mjs';
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const [matrixDir, outFile] = process.argv.slice(2);
-const KEYS = ['luminanceP10','luminanceP50','luminanceP90','meanSrgbSaturation','topMinusBottomLuminance','highlightClipFraction'];
-const rows = [];
-for (const run of readdirSync(matrixDir, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)) {
-  const site = run.replace(/-h[0-9_]+$/, '');
-  const regions = path.join('config/qa/foliage-regions', site + '.yaml');
-  const analysis = path.join(matrixDir, run, 'analysis-regions.json');
-  if (!existsSync(analysis)) execFileSync(process.execPath, ['scripts/analyze-vegetation-lab.mjs', '--report', path.join(matrixDir, run, 'report.json'), '--regions', regions, '--out', analysis]);
-  const a = JSON.parse(readFileSync(analysis, 'utf8'));
-  for (const region of a.regions) for (const shot of region.shots) {
-    if (shot.id.startsWith('baseline-repeat') || shot.id === 'restored') continue;
-    const row = { run, region: region.id, variant: shot.id };
-    for (const k of KEYS) { row[k] = shot.delta[k]; row[k + 'Noise'] = region.aaMaxAbsoluteDelta[k]; }
-    row.baselineP10 = region.baseline.luminanceP10; row.p90base = region.baseline.luminanceP90; row.baselineP50 = region.baseline.luminanceP50; row.baselineSat = region.baseline.meanSrgbSaturation;
-    rows.push(row);
-  }
+const ID = /^[a-z0-9][a-z0-9_-]*-h[0-9_]+$/;
+const percent = value => value === null ? 'n/a' : (value * 100).toFixed(2) + '%';
+
+function main() {
+  if (!matrixDir || !outFile) throw new Error('Usage: node scripts/summarize-foliage-matrix.mjs <matrixDir> <new-summary.json>');
+  const directory = path.resolve(matrixDir);
+  const matrixBytes = readFileSync(path.join(directory, 'matrix.json'));
+  const matrix = JSON.parse(matrixBytes);
+  if (matrix.status !== 'captured' || !matrix.source?.sourceSnapshot?.frozen ||
+      !Array.isArray(matrix.runs) || !matrix.runs.length) throw new Error('A completed frozen-source matrix is required.');
+  const scratch = mkdtempSync(path.join(tmpdir(), 'foliage-summary-'));
+  const rows = [], inputs = [], ids = new Set();
+  let sweepHash, variantIds;
+  try {
+    for (const job of matrix.runs) {
+      if (job.status !== 'captured' || !ID.test(job.id) || ids.has(job.id)) throw new Error('Invalid matrix run: ' + job.id);
+      ids.add(job.id);
+      const reportFile = path.join(directory, job.id, 'report.json');
+      const reportBytes = readFileSync(reportFile), report = JSON.parse(reportBytes);
+      if (!visualSourceStayedFixed(matrix.source, report.source) || report.config?.lighting?.hour !== job.hour ||
+          report.site?.expectedBiome !== job.expectedBiome) throw new Error('Run identity mismatch: ' + job.id);
+      const variants = report.captures.filter(shot => shot.id !== 'baseline' && shot.id !== 'restored' &&
+        !shot.id.startsWith('baseline-repeat-')).map(shot => shot.id);
+      sweepHash ??= report.sweepHash;
+      variantIds ??= variants;
+      if (!sweepHash || report.sweepHash !== sweepHash || JSON.stringify(variants) !== JSON.stringify(variantIds)) {
+        throw new Error('Mixed sweeps: ' + job.id);
+      }
+      const site = job.id.replace(/-h[0-9_]+$/, '');
+      const regions = path.join(ROOT, 'config/qa/foliage-regions', site + '.yaml');
+      const regionBytes = readFileSync(regions);
+      const analysisFile = path.join(scratch, job.id + '.json');
+      execFileSync(process.execPath, [path.join(ROOT, 'scripts/analyze-vegetation-lab.mjs'),
+        '--report', reportFile, '--regions', regions, '--out', analysisFile], { cwd: ROOT, stdio: 'inherit' });
+      const analysis = JSON.parse(readFileSync(analysisFile, 'utf8'));
+      if (analysis.reportSha256 !== sha256(reportBytes) ||
+          sha256(readFileSync(regions)) !== sha256(regionBytes)) throw new Error('Analysis input changed: ' + job.id);
+      rows.push(...foliageSummaryRows(job.id, analysis));
+      inputs.push({ run: job.id, reportSha256: analysis.reportSha256, regionsSha256: sha256(regionBytes) });
+    }
+    const aggregate = aggregateFoliageRows(rows);
+    if (!aggregate.length || aggregate.some(item => item.regionCount !== aggregate[0].regionCount)) throw new Error('Incomplete region coverage.');
+    writeFileSync(path.resolve(outFile), JSON.stringify({ schemaVersion: 2, exploratory: true,
+      source: matrix.source, matrixSha256: sha256(matrixBytes), sweepHash, inputs, rows, aggregate }, null, 2) + '\n', { flag: 'wx' });
+    for (const item of aggregate) {
+      console.log(item.variant, 'P10', percent(item.relative.luminanceP10.mean),
+        'P50', percent(item.relative.luminanceP50.mean), 'P90', percent(item.relative.luminanceP90.mean),
+        'saturation', percent(item.relative.meanSrgbSaturation.mean),
+        'highlight clipping', percent(item.highlightClip.absolute),
+        'moved', item.movedRegions + '/' + item.regionCount);
+    }
+  } finally { rmSync(scratch, { recursive: true, force: true }); }
 }
-writeFileSync(outFile, JSON.stringify(rows, null, 1));
-// Per-variant aggregate: mean relative change of P10 (shadows), P50, P90, saturation; count of regions where |delta| > 2x noise.
-const by = {};
-for (const r of rows) (by[r.variant] ??= []).push(r);
-const f = v => (v >= 0 ? '+' : '') + (100 * v).toFixed(1) + '%';
-console.log('variant'.padEnd(24), 'P10(shadow)', ' P50     ', ' P90     ', ' sat     ', ' clip(abs)', 'P90/P10', 'sig/regions');
-for (const [variant, list] of Object.entries(by)) {
-  const rel = k => list.reduce((s, r) => s + r[k] / Math.max(1e-4, k === 'meanSrgbSaturation' ? r.baselineSat : k === 'luminanceP10' ? r.baselineP10 : r.baselineP50), 0) / list.length;
-  const sig = list.filter(r => ['luminanceP10','luminanceP50','luminanceP90','meanSrgbSaturation'].some(k => Math.abs(r[k]) > 2 * Math.max(r[k + 'Noise'], 1e-3))).length;
-  console.log(variant.padEnd(24), f(rel('luminanceP10')).padStart(9), f(rel('luminanceP50')).padStart(9), f(rel('luminanceP90')).padStart(9), f(rel('meanSrgbSaturation')).padStart(9), (list.reduce((a,r)=>a+r.highlightClipFraction,0)/list.length*100).toFixed(3).padStart(9)+'%', (list.reduce((a,r)=>a+(r.p90base + r.luminanceP90) / Math.max(1e-4, r.baselineP10 + r.luminanceP10),0)/list.length).toFixed(2).padStart(7), `${sig}/${list.length}`);
-}
+try { main(); } catch (error) { console.error(error.stack); process.exitCode = 1; }

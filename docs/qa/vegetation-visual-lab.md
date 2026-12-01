@@ -337,3 +337,37 @@ npm run qa:vegetation:analyze -- --report tmp/veg-lab/graph/report.json --region
 ~~~
 
 Measurements include linearized display luminance and quantiles, sRGB saturation/chroma, shadow/highlight clipping, top/bottom luminance and their difference. Results report each metric's A/A noise and change from baseline. These are display-referred proxies, not intrinsic leaf pigment retention or untonemapped scene radiance. For attribution use the existing D01/D02 albedo diagnostics and D26/D27 foliage-normal/visibility views; compare with fixed masks and native visual review. Numeric differences are not quality rankings.
+
+## 31. C2 production follow-up and corrected aggregation
+
+Main adopted the user-approved C2 optical settings in 85da2fe: crown fill 0.88,
+bounce 1.65 and leaf-shadow transmission 0.15. The A01–A11 and C1–C4 experiment
+YAML files were authored for the old A00 constants; running them now would
+multiply C2, not recreate their historical candidates. Use the frozen c7aa777d
+snapshot for reproducing those experiments, or use the new C2 verification
+sweep on a C2 snapshot to compare current production against the previous A00
+appearance, and to isolate each adopted term.
+
+~~~sh
+npm run qa:vegetation:lab -- --url http://localhost:5248 --site B02/C01 --sweep config/qa/foliage-c2-verification.yaml --out tmp/veg-lab/c2-check
+npm run qa:vegetation:matrix -- --url http://localhost:5248 --sweep config/qa/foliage-c2-verification.yaml --out tmp/veg-lab/c2-matrix
+node scripts/summarize-foliage-matrix.mjs tmp/veg-lab/c2-matrix tmp/veg-lab/c2-summary.json
+~~~
+
+C2 is the baseline in this sweep. Negative changes for A00 are relative to C2,
+not the original A00-relative uplift. This is a warm appearance comparison,
+not a timed cross-commit performance comparison. The default matrix now has
+22 sessions including the forest-edge location; the default lighting sweep
+uses natural hour-driven light (preset: null).
+
+The revised summary reads the matrix manifest rather than enumerating arbitrary
+directories, verifies source/hour/biome and sweep identity, recomputes all region
+analysis from SHA-verified captures, and writes schema version 2 with report,
+ROI and matrix hashes, rows and aggregate values. P90 percentages now use P90
+as denominator rather than P50; absolute and delta clipping are separate.
+Near-zero denominators are excluded with explicit eligible counts. Do not
+compare the new aggregates blindly to the earlier summary's numbers.
+The original local captures must be reprocessed. C2 remains unchanged.
+Timed A/B, native LOD transitions, building-shadow behaviour and conifer-specific
+coverage remain pending, as does validation of the experimental caches and
+structural shader modes.

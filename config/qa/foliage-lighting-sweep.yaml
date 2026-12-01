@@ -1,3 +1,4 @@
+# Historical A00-relative experiments: reproduce on frozen c7aa777d, not current C2.
 # Foliage lighting review (docs/foliage-lighting-2026-12-01.md): experiments A01-A11
 # against the lab's own baseline (A00 = the configured calibration, captured three
 # times for repeatability). Every key is a live uniform, so the whole sweep runs in

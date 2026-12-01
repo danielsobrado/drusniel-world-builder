@@ -1,0 +1,18 @@
+# Production C2 baseline vs pre-C2 A00. Use only with the C2 constants (0.88 / 1.65).
+schemaVersion: 1
+viewport: {width: 1280, height: 720}
+lighting: {preset: null, hour: 12, weather: 'off'}
+framesPerVariant: 8
+timeoutMs: 30000
+maxVariants: 8
+animationSeconds: 0
+baselineRepeats: 3
+variants:
+  - id: a00-previous
+    parameters: {crownFill: 0.5454545454545454, crownBounce: 0.6060606060606061, leafShadowTransmittance: 0}
+  - id: without-shared-fill
+    parameters: {crownFill: 0.5454545454545454}
+  - id: without-shared-bounce
+    parameters: {crownBounce: 0.6060606060606061}
+  - id: without-leaf-shadow
+    parameters: {leafShadowTransmittance: 0}

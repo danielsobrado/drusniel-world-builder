@@ -1,6 +1,6 @@
 # Vegetation visual laboratory — local acceptance
 
-Status: **not accepted**. Run on the native NVIDIA WebGPU target; use a clean checkout of the exact candidate and record its commit. No GitHub Actions. This document is a test procedure, not a record of completed tests.
+Status: **not accepted as a complete laboratory**. Production C2 was approved after the exploratory 22-session matrix; timed A/B and LOD verification remain open. Run on the native NVIDIA WebGPU target; use a clean checkout of the exact candidate and record its commit. No GitHub Actions. This document is a test procedure, not a record of completed tests.
 
 ## Gate 0 — preflight
 
@@ -19,10 +19,10 @@ Use the same immutable source, pose, lighting and sweep for each run. With separ
 
 ## Gate 3 — optics and structural variants
 
-Run the A01–A11 lighting matrix:
-npm run qa:vegetation:matrix -- --url http://localhost:5248 --cache tmp/veg-lab/cache --out tmp/veg-lab/lighting-matrix
+For historical A01–A11 results use the frozen c7aa777d source, not current C2. On current C2 run the verification matrix:
+npm run qa:vegetation:matrix -- --url http://localhost:5248 --sweep config/qa/foliage-c2-verification.yaml --cache tmp/veg-lab/cache --out tmp/veg-lab/c2-matrix
 
-Review each gallery, with the matrix JSON identifying source, adapter, A/A noise, restoration and timings. The default is 19 separate warm sessions, not a single seconds-scale experiment. Use the single-site lab for rapid iterations. Include the existing tree target pose manifests for species and near/proxy/impostor comparisons; do not treat a wide biome image as isolated species evidence.
+Review each gallery, with the matrix JSON identifying source, adapter, A/A noise, restoration and timings. The default is 22 separate warm sessions, not a single seconds-scale experiment. Use the single-site lab for rapid iterations. Include the existing tree target pose manifests for species and near/proxy/impostor comparisons; do not treat a wide biome image as isolated species evidence.
 
 Run config/qa/vegetation-graph-sweep.yaml using a fresh output directory. Prove the targeted modes change the intended resident shader programs, restore original node references, do not rebuild geometry, and do not trigger unrelated material recompilation or persistent GPU resource growth. Compare stable GPU timing separately from capture and initial shader-build timing. Arbitrary edited TSL source hot replacement is outside the supported graph transaction.
 
@@ -30,7 +30,7 @@ Use npm run qa:vegetation:analyze -- --report <report.json> --regions <visually-
 
 ## Gate 4 — promotion and performance
 
-Only after review, select candidate species and biome-specialist profiles and absolute calibration values. Keep rejected variants and evidence; do not promote the provisional A11 by default. Rebake affected impostors and re-run asset validation, the full matrix, and motion/LOD comparisons. No new vertex attributes or arbitrary per-instance biome coefficients should be introduced without a separate GPU budget/packing review.
+C2 is already the approved production lighting baseline. Only after review, select any additional candidate species and biome-specialist profiles and absolute calibration values. Keep rejected variants and evidence; do not promote the provisional A11 by default. Rebake affected impostors and re-run asset validation, the full matrix, and motion/LOD comparisons. No new vertex attributes or arbitrary per-instance biome coefficients should be introduced without a separate GPU budget/packing review.
 
 Original lab targets are goals, not demonstrated results: visible uniform feedback <=100 ms, warm capture <=1 s, ten variants <=15 s excluding preparation. Record actual capture, fence, preparation and total times, as well as first/steady frame timing and repeatability. Compare same hardware/settings with caches disabled and enabled. Document reasons for any missed target, including compile or readback overhead.
 

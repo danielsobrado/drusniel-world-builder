@@ -196,6 +196,19 @@ does not replace the captures. No experiment is accepted or rejected yet.
 
 ### 5.1 Results (`c7aa777d`, 2026-12-01)
 
+**Reporting correction (2026-12-01):** review found the original summary script
+divided P90 deltas by the P50 baseline. The P90 percentages in the two historical
+tables below are therefore not valid relative P90 changes. Its clipping column
+also reported a change in clipping rather than absolute clipping; a zero change
+does not establish that no pixels were clipped. The revised summary recomputes
+the images, uses each percentile's own baseline, reports absolute and delta
+clipping, and excludes near-zero relative denominators with explicit counts.
+Re-run it against the archived matrices before quoting corrected percentages,
+contrast averages or clipping conclusions. Historical numbers are retained
+for traceability; the user-approved C2 production configuration is unchanged.
+The original captures are local artifacts and were not available to this review.
+
+
 Frozen snapshot of `c7aa777d`, RTX 4080, headed WebGPU, 1280×720, dry weather, frozen
 vegetation/cloud/mist/particle clock, no lighting preset (the hour drives the sun).
 Eight sites from the WSC camera catalog — grassland B01, deciduous B02 (ground and
