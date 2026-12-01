@@ -2,6 +2,7 @@ import { EditorController } from './EditorController.js';
 import { RoadsideDetailsStore } from './roadside/RoadsideDetailsStore.js';
 import { evaluateObjectSurface } from './TerrainPlacement.js';
 import { createWorldDocument, loadWorldDocument } from './WorldDocument.js';
+import { emptyEnvironmentLooks, validateEnvironmentLooks } from './environment/EnvironmentLooks.js';
 import { worldToCell } from './world/WorldCoordinates.js';
 import { hasForestEdits } from './forest/ForestEditDocument.js';
 import { SettlementSamplingPreparation } from './world/settlements/SettlementSamplingPreparation.js';
@@ -77,6 +78,7 @@ function restoreAuxiliaryLoadState({
 export class TerrainAwareEditorController extends EditorController {
   constructor(options) {
     super(options);
+    this.environmentLooks = emptyEnvironmentLooks();
     this.voxelStampStore = options.voxelStampStore ?? null;
     this.worldStore = options.worldStore ?? options.tileMap?.worldStore ?? null;
     this.campaign = null;
@@ -235,6 +237,10 @@ export class TerrainAwareEditorController extends EditorController {
   }
 
   applyHistory(entry, direction) {
+    if (entry.kind === 'environment-looks') {
+      this.publishEnvironmentLooks(direction === 'undo' ? entry.before : entry.after);
+      return;
+    }
     if (entry.kind === 'roadside-detail') {
       if (entry.object) this.objectMap.applyChange({ before: null, after: entry.object }, direction);
       this.roadsideDetails.replaceDocument(direction === 'undo' ? entry.before : entry.after);
@@ -250,6 +256,7 @@ export class TerrainAwareEditorController extends EditorController {
       return;
     }
     if (entry.kind === 'infinite-world') {
+      if (entry.beforeEnvironmentLooks) this.publishEnvironmentLooks(direction === 'undo' ? entry.beforeEnvironmentLooks : entry.afterEnvironmentLooks);
       this.roadsideDetails.replaceDocument(direction === 'undo' ? entry.beforeRoadside : entry.afterRoadside);
       this.worldStore.restoreSnapshot(
         direction === 'undo' ? entry.beforeWorld : entry.afterWorld,
@@ -289,6 +296,7 @@ export class TerrainAwareEditorController extends EditorController {
       throw new Error('Clearing the world requires an infinite world store.');
     }
     const beforeWorld = this.worldStore.createSnapshot();
+    const beforeEnvironmentLooks = this.environmentLooks;
     const beforeRoadside = this.roadsideDetails.toDocument();
     const beforeObjects = this.objectMap.clear();
     const beforeVoxelStamps = this.voxelStampStore?.clear() ?? [];
@@ -303,13 +311,17 @@ export class TerrainAwareEditorController extends EditorController {
         && beforeConstructions.length === 0
         && beforeRoadside.suppressed.length === 0
         && beforeRoadside.enabled === undefined
-        && !beforeCampaign) {
+        && !beforeCampaign
+        && !Object.keys(beforeEnvironmentLooks.biomes).length
+        && !beforeEnvironmentLooks.areas.length) {
       return;
     }
     this.worldStore.clearOverrides();
     this.campaign = null;
     this.importWarnings = [];
     const afterWorld = this.worldStore.createSnapshot();
+    const afterEnvironmentLooks = emptyEnvironmentLooks();
+    this.publishEnvironmentLooks(afterEnvironmentLooks);
     this.roadsideDetails.replaceDocument(null);
     this.commitHistory({
       kind: 'infinite-world',
@@ -317,6 +329,8 @@ export class TerrainAwareEditorController extends EditorController {
       afterRoadside: this.roadsideDetails.toDocument(),
       beforeWorld,
       afterWorld,
+      beforeEnvironmentLooks,
+      afterEnvironmentLooks,
       beforeObjects,
       afterObjects: [],
       beforeVoxelStamps,
@@ -335,9 +349,29 @@ export class TerrainAwareEditorController extends EditorController {
     this.emitMap();
   }
 
+  publishEnvironmentLooks(document) {
+    this.environmentLooks = document;
+    this.environmentLookRenderer?.setDocument(document);
+    this.onEnvironmentLooksChanged?.();
+  }
+
+  commitEnvironmentLooks(document) {
+    const before = this.environmentLooks;
+    const after = validateEnvironmentLooks(document, this.tileMap.tileSize);
+    if (JSON.stringify(before) === JSON.stringify(after)) {
+      this.environmentLookRenderer?.setDocument(before);
+      return;
+    }
+    this.publishEnvironmentLooks(after);
+    this.commitHistory({ kind: 'environment-looks', before, after });
+    this.emitMap();
+    this.emitState();
+  }
+
   toDocument() {
     return {
       roadsideDetails: this.roadsideDetails.toDocument(),
+      environmentLooks: structuredClone(this.environmentLooks),
       ...createWorldDocument(
         this.tileMap,
         this.heightField,
@@ -402,6 +436,7 @@ export class TerrainAwareEditorController extends EditorController {
     preserveInventory = false,
     loadReason = 'WORLD_LOADED',
   } = {}) {
+    const environmentLooks = validateEnvironmentLooks(document.environmentLooks, this.tileMap.tileSize);
     const previousProceduralAssets = this.proceduralAssetManager?.toDocument() ?? null;
     const previousConstructions = this.constructionStore?.toDocument() ?? null;
     const previousConstructionMaterials = this.constructionMaterialStore?.toDocument() ?? null;
@@ -476,6 +511,7 @@ export class TerrainAwareEditorController extends EditorController {
         after: this.inventoryStore.toDocument(),
       });
     }
+    this.publishEnvironmentLooks(environmentLooks);
     this.campaign = cloneCampaign(document.campaign);
     this.importWarnings = Array.isArray(document.importWarnings)
       ? [...document.importWarnings]

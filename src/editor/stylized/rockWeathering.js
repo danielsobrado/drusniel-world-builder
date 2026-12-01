@@ -42,7 +42,8 @@ import { stormSnowCoverAt } from '../weather/storm/snowField/snowFieldState.js';
 import { sampleCoastalRockImpactState } from './CoastalRockImpactStateNodes.js';
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
-import { publishCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
+import { coatCoverageOf, publishCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { rainOnObject, wetCoat } from './surfaceCoatings/WetCoat.js';
 
 /**
@@ -503,8 +504,11 @@ export function applyRockWeathering(material, {
     publishCoatCoverage(material, { snow: cover });
   }
 
-  material.colorNode = weathered;
-  material.roughnessNode = roughness;
+  const authored = environmentSurface('rock', weathered, roughness, {
+    target: 'rock', ...coatCoverageOf(material), wetness: coatCoverageOf(material).wet,
+  });
+  material.colorNode = authored.color;
+  material.roughnessNode = authored.roughness;
   if (normal !== stoneNormal) material.normalNode = normal;
   material.needsUpdate = true;
   return material;

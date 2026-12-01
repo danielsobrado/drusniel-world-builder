@@ -92,7 +92,8 @@ import {
 } from './materials/TerrainSlotBindings.js';
 import { TERRAIN_SURFACE_CONSTANTS } from './stylized/worldSurfaceContext/TerrainSurfaceEvaluator.js';
 import { surfaceMaskTextureUv } from './world/SurfaceMaskTexture.js';
-import { publishCoatCoverage } from './stylized/surfaceCoatings/CoatCoverage.js';
+import { coatCoverageOf, publishCoatCoverage } from './stylized/surfaceCoatings/CoatCoverage.js';
+import { environmentSurface } from './environment/EnvironmentLookNodes.js';
 
 const {
   HEIGHT_SHADE_SCALE,
@@ -745,6 +746,12 @@ export function createTerrainMaterial({
       material.colorNode = frost.applyColor(material.colorNode);
       material.roughnessNode = frost.applyRoughness(material.roughnessNode);
     }
+    const authored = environmentSurface('soil', material.colorNode, material.roughnessNode, {
+      target: 'terrain', tile: tileSample.a.mul(255).round(), snow: coatCoverageOf(material).snow,
+      wetness: rainWetness.wet,
+    });
+    material.colorNode = authored.color;
+    material.roughnessNode = authored.roughness;
     // A spell's light on the ground round it: one uniform light rather than a
     // scene light, skipped behind a uniform branch while no spell is lit.
     if (spellWorldEnabled) {

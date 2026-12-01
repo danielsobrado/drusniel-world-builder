@@ -1,3 +1,4 @@
+import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
@@ -194,7 +195,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   if (barkSurface.enabled) material.roughnessNode = mix(
     wetSurfaceRoughness(float(barkSurface.roughness), barkWet, barkSurface), material.roughnessNode ?? float(0.9), foliageMask,
   );
-  material.colorNode = snowed.color;
+  material.colorNode = environmentSurface('canopy', snowed.color).color;
   material.emissiveNode = snowed.emissive;
   material.normalNode = normalize(cameraViewMatrix.mul(vec4(worldNormal, 0)).xyz);
   // Keep atlas alpha stable at full coverage. Feeding it into the stochastic

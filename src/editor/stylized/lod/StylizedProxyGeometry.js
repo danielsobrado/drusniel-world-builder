@@ -1,3 +1,4 @@
+import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import * as THREE from 'three/webgpu';
 import { attribute, positionGeometry, positionWorld, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -146,6 +147,7 @@ function makeTreeLeafMaterial(
   const time = treeWindTimeFor(config);
   // `treeWindTimeFor` always yields a node, so a config without a wind block has
   // to be rejected here or prototype construction throws on it.
+  material.colorNode = environmentSurface('canopy', material.colorNode).color;
   if (!time || !bounds || !Array.isArray(wind?.direction)) return material;
   material.positionNode = foliageWindPosition({
     config, time, minimumY: bounds.min.y, maximumY: bounds.max.y, flutter: false,

@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, dot, float, materialAO, materialRoughness, mix, mx_noise_float, normalWorld, positionGeometry, positionWorld, sin, smoothstep, vec3 } from 'three/tsl';
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { surfaceWetnessUniform } from '../weather/surfaceWetness.js';
 import { LOOK_SNOW_STEPS } from '../biomes/BiomeLooks.js';
 import { authoredTexture } from './AuthoredTextureNode.js';
@@ -180,7 +181,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
       greenMask: plantGreen,
     })
     : null;
-  material.colorNode = edge ? groundedColor.mul(edge.airRim.oneMinus()) : groundedColor;
+  material.colorNode = environmentSurface('understory', edge ? groundedColor.mul(edge.airRim.oneMinus()) : groundedColor).color;
   if (edge) {
     let opacity = edge.opacity;
     if (material.alphaMap) opacity = opacity.mul(authoredTexture(material.alphaMap).g);

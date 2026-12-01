@@ -1,3 +1,5 @@
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
+import { varying } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import {
   attribute,
@@ -124,6 +126,7 @@ export class MacroFarTerrainView {
     this.ice = new Float32Array(vertexCount);
     this.pendingHeights = new Float32Array(vertexCount);
     this.pendingTileIds = new Int32Array(vertexCount);
+    this.biomes = new Float32Array(vertexCount);
     this.pendingForest = new Float32Array(vertexCount);
     this.buildPlanarCoordinates();
     this.geometry = new THREE.BufferGeometry();
@@ -132,6 +135,7 @@ export class MacroFarTerrainView {
     this.geometry.setAttribute('snowCover', new THREE.BufferAttribute(this.snow, 1));
     this.geometry.setAttribute('iceCover', new THREE.BufferAttribute(this.ice, 1));
     this.geometry.setAttribute('normal', new THREE.BufferAttribute(this.normals, 3));
+    this.geometry.setAttribute('environmentBiome', new THREE.BufferAttribute(this.biomes, 1));
     this.geometry.setIndex(this.buildIndices());
 
     this.material = this.createMaterial(config);
@@ -163,7 +167,10 @@ export class MacroFarTerrainView {
       iceCover: attribute('iceCover', 'float'),
       snowColor: this.snowColor,
     });
-    const ground = this.alpine.color;
+    const ground = environmentSurface('soil', this.alpine.color, undefined, {
+      target: 'terrain', tile: varying(attribute('environmentBiome', 'float')).round(),
+      snow: attribute('snowCover', 'float').max(stormSnowCoverUniform),
+    }).color;
     material.colorNode = ground;
     material.normalNode = this.alpine.normal;
     const aerial = config.stylizedSurface?.sky?.aerial;
@@ -469,12 +476,14 @@ export class MacroFarTerrainView {
     this.snow.set(this.pendingSnow);
     this.ice.set(this.pendingIce);
     this.normals.set(this.pendingNormals);
+    this.biomes.set(job.tileIds);
     this.alpine?.setOrigin(this.floatingOrigin.getState());
     this.geometry.getAttribute('position').needsUpdate = true;
     this.geometry.getAttribute('color').needsUpdate = true;
     this.geometry.getAttribute('snowCover').needsUpdate = true;
     this.geometry.getAttribute('iceCover').needsUpdate = true;
     this.geometry.getAttribute('normal').needsUpdate = true;
+    this.geometry.getAttribute('environmentBiome').needsUpdate = true;
     // The backdrop is never frustum-culled, so recomputing bounds here only
     // adds a full-vertex pass to the origin-snap publication frame.
     this.builtOriginX = job.originX;

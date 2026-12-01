@@ -29,6 +29,7 @@ import { EditorCamera } from './editor/EditorCamera.js';
 import { EditorUi } from './editor/EditorUi.js';
 import { NaturalEditorUi } from './editor/ui/NaturalEditorUi.js';
 import { EditorWorkspace } from './editor/ui/workspace/EditorWorkspace.js';
+import { EnvironmentLookRenderer } from './editor/environment/EnvironmentLookNodes.js';
 import { InfiniteTerrainView } from './editor/InfiniteTerrainView.js';
 import { MacroFarTerrainView } from './editor/world/MacroFarTerrainView.js';
 import { createLocationRuntime } from './editor/locations/createLocationRuntime.js';
@@ -764,6 +765,10 @@ const kitTowns = kitTownsEnabled();
     baseUrl: import.meta.env.BASE_URL,
   });
   resources.own(godsEndAssets);
+  const environmentLookRenderer = new EnvironmentLookRenderer(terrainView);
+  resources.own(environmentLookRenderer);
+  controller.environmentLookRenderer = environmentLookRenderer;
+  environmentLookRenderer.setDocument(controller.environmentLooks);
   const roadsideDetails = new RoadsideDetailsView({ terrainView, controller, assets: godsEndAssets, surface: stylizedSurface,
     constructionSpatialIndex,
     enabled: config.stylizedSurface.enhancements?.roadsideLanterns === true });
@@ -1701,6 +1706,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     const { prepareBogCross } = await import('./editor/performance/qa/BogCrossFixture.js');
     terrainView.settlementQaRoute = await prepareBogCross({ controller, terrainView, config });
   }
+  if (perfQaConfig?.scenarioId === 'chunk-cross' && new URLSearchParams(window.location.search).get('qaEnvironmentLooks') === '1') {
+    const { prepareEnvironmentLookFixture } = await import('./editor/performance/qa/EnvironmentLookFixture.js');
+    prepareEnvironmentLookFixture(controller, perfQaConfig.spawn);
+  }
   // An explicit `?yaw=` frames a fixture route from another angle (visual captures).
   if (terrainView.settlementQaRoute && new URLSearchParams(window.location.search).has('yaw')) {
     delete terrainView.settlementQaRoute.yawDegrees;
@@ -1979,6 +1988,8 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     }
     stylizedSurface.workBudgetMs = deferredWork.peek(stylizedSurface.frameBudgetMs);
     stylizedSurface.update(frameTimestamp, viewModeController.camera, playerBody);
+    environmentLookRenderer.update();
+    editorWorkspace.environment.draw();
     exploration.update(frameTimestamp, canonicalFocus, playerBody, deferredWork);
     deferredWork.run(() => settlementView.update(canonicalFocus, frameTimestamp, deferredWork.shouldYield, viewModeController.camera, deferredWork));
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;

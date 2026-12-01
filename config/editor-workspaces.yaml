@@ -25,9 +25,9 @@ workspaces:
     outliner: true
   environment:
     label: Environment Editor
-    initialTool: tool.settings
-    tools: [tool.terrain, asset.nature, tool.settings, view.world-map]
-    outliner: false
+    initialTool: environment.pick
+    tools: [environment.pick, environment.draw, environment.reshape, environment.mask, tool.settings, view.world-map]
+    outliner: true
   natural:
     label: Natural Building
 themes:

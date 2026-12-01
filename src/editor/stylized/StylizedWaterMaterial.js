@@ -1,3 +1,4 @@
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { ALL_WATER_FEATURES, WATER_FEATURES } from './WaterFeatureProfile.js';
 import * as THREE from 'three/webgpu';
 import { assignMaterialData, REFLECTION_CLASSES } from '../../render/postprocessing/PostProcessingMaterialData.js';
@@ -378,7 +379,7 @@ export function createStylizedWaterMaterial({
     const regionTint = seaStateUniforms.waterTint;
     const regionReach = oneMinus(smoothstep(250, 600, distance));
     const regional = mix(depthColor, vec3(dot(depthColor, vec3(0.2126, 0.7152, 0.0722))), regionTint.w).mul(regionTint.xyz);
-    depthColor = mix(depthColor, regional, regionReach);
+    depthColor = environmentSurface('water', mix(depthColor, regional, regionReach)).color;
     bodyColor = mix(
       depthColor,
       colorNode(optics.underwaterColor),

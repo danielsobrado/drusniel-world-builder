@@ -6,13 +6,15 @@ import { CommandSearch } from './CommandSearch.js';
 import { SceneOutliner } from './SceneOutliner.js';
 import { ViewportOverlay } from './ViewportOverlay.js';
 import { WorkspaceInspector } from './WorkspaceInspector.js';
+import { WorkspaceSettings } from './WorkspaceSettings.js';
+import { ENVIRONMENT_TOOLS, EnvironmentWorkspace } from '../../environment/EnvironmentWorkspace.js';
 import { bindWorkspaceTabs } from './WorkspaceTabs.js';
 import { clampOutlinerHeightPercent, clampPanelWidth, loadWorkspacePreferences, saveWorkspacePreferences, validateWorkspaceConfig, workspacePreferences } from './WorkspaceConfig.js';
 import './WorkspaceThemes.css';
 import './EditorWorkspace.css';
 
 const MENUS = {
-  File: ['file.save', 'file.load', 'file.import', 'file.export', 'file.clear'],
+  File: ['file.save', 'file.load', 'file.import', 'file.export', 'file.world-presets', 'file.map-source', 'file.clear'],
   Edit: ['edit.undo', 'edit.redo', 'tool.select', 'object.move', 'object.rotate', 'object.duplicate', 'object.delete'],
   Create: ['tool.object', 'asset.nature', 'asset.decor', 'asset.structures', 'asset.defenses', 'tool.workshop'],
   Terrain: ['tool.terrain', 'terrain.paint', 'terrain.raise', 'terrain.lower', 'terrain.smooth', 'tool.settings'],
@@ -27,6 +29,7 @@ const SELECTED_ICONS = {
   'view.world-map': 'map', 'edit.undo': 'undo', 'edit.redo': 'redo', 'object.move': 'move',
   'object.rotate': 'rotate', 'object.duplicate': 'duplicate', 'view.toolbox': 'toolbox', 'view.inspector': 'inspector',
   'object.delete': 'trash', 'construction.delete': 'trash',
+  ...Object.fromEntries(Object.entries(ENVIRONMENT_TOOLS).map(([mode, [, icon]]) => [`environment.${mode}`, icon])),
   ...Object.fromEntries([...NATURAL_EDITOR_UI_CONFIG.primaryTools, ...NATURAL_EDITOR_UI_CONFIG.buildActions]
     .filter(({ objectCategory }) => objectCategory).map(({ id, icon }) => [`asset.${id}`, icon])),
 };
@@ -95,10 +98,14 @@ export class EditorWorkspace {
     this.shell.append(this.inspector);
     this.outliner = new SceneOutliner(this.inspector.firstElementChild, editor);
     this.properties = new WorkspaceInspector(this.inspector.lastElementChild, editor);
+    this.inspector.lastElementChild.classList.add('workspace-standard-inspector');
+    this.settings = new WorkspaceSettings(this.editor.godRaysPanel);
+    this.environment = new EnvironmentWorkspace(this);
     this.extras = makeElement('div', 'workspace-panel-extras', '');
     this.properties.worldPanel.append(this.extras);
     this.overlay = new ViewportOverlay(editor.viewport, editor);
     this.search = new CommandSearch(this.shell, this.commands);
+    this.menu.querySelector('.workspace-search-trigger').before(this.buttonElement('file.save'));
     this.workspacePicker = this.menu.querySelector('.workspace-select');
     for (const [id, { label }] of Object.entries(config.workspaces)) this.workspacePicker.add(new Option(label, id));
     this.workspacePicker.add(new Option('Asset Workshop', 'workshop'));
@@ -146,6 +153,22 @@ export class EditorWorkspace {
     this.commands.register('view.world-map', 'World map', openMap, { enabled });
     this.commands.register('view.command-search', 'Search commands', () => this.search.open(), { enabled, shortcut: 'Ctrl+K' });
     this.commands.register('view.workspace.explore', 'Explore / Play', explore, { enabled });
+    for (const [id, label, page] of [['world-presets', 'World look presets', 'world'], ['map-source', 'Map source', 'map']]) {
+      this.commands.register(`file.${id}`, label, () => {
+        this.settings.show(page);
+        this.commands.execute('tool.settings');
+        if (this.compact) this.showCompactPanel('toolbox');
+        else if (!this.preferences.panels.toolbox.visible) this.togglePanel('toolbox');
+      }, { enabled });
+    }
+    for (const [mode, [label]] of Object.entries(ENVIRONMENT_TOOLS)) {
+      this.commands.register(`environment.${mode}`, label, () => {
+        if (this.editor.controller.tool !== 'select') this.commands.execute('tool.select');
+        this.environment.setMode(mode);
+        if (this.compact && mode === 'draw') this.showCompactPanel('toolbox');
+        this.queueRender();
+      }, { enabled: () => enabled() && this.shell.dataset.workspace === 'environment' });
+    }
     this.commands.register('view.overlays', 'Toggle viewport overlays', () => {
       this.preferences.overlays = !this.preferences.overlays;
       this.applyPreferences();
@@ -167,8 +190,14 @@ export class EditorWorkspace {
     const icon = naturalEditorIcon(SELECTED_ICONS[id]);
     return `<button type="button" class="workspace-${style}-button" data-command="${id}" ${controls}
       aria-label="${label}" title="${label}${shortcut ? ` (${shortcut})` : ''}">
-      ${style === 'menu' ? label : icon}
+      ${style === 'icon' ? icon : label}
       ${style === 'menu' && shortcut ? `<kbd>${shortcut}</kbd>` : ''}</button>`;
+  }
+
+  buttonElement(id) {
+    const template = document.createElement('template');
+    template.innerHTML = this.button(id, 'quick');
+    return template.content.firstElementChild;
   }
 
   appearanceMarkup() {
@@ -249,15 +278,17 @@ export class EditorWorkspace {
       this.shell.append(this.status);
       this.status.prepend(this.mode, this.lastCommand);
       this.status.append(this.stream, this.fps.output);
-      this.outliner.host.hidden = !profile.outliner;
+      this.outliner.host.hidden = !profile.outliner || id === 'environment';
       this.inspector.classList.toggle('has-outliner', profile.outliner);
-      if (switched && this.weatherGroup) this.weatherGroup.open = id === 'environment';
       if (switched) this.properties.showTab(id === 'environment' ? 'world' : 'properties');
       this.rail.innerHTML = profile.tools.map((command) => this.button(command, 'icon')).join('');
-      if (switched) this.showToolboxTab(Object.keys(TOOLBOX_TABS).find((label) => MENUS[label].includes(profile.initialTool)));
+      const toolboxTab = Object.keys(TOOLBOX_TABS).find((label) => MENUS[label].includes(profile.initialTool));
+      if (switched && toolboxTab) this.showToolboxTab(toolboxTab);
       this.overlay.setShortcuts(profile.tools);
       const state = this.state ?? this.editor.controller.getState();
-      if (switched && (!initial || id !== 'world') && !state.selectedObject && !state.selectedConstruction) this.commands.execute(profile.initialTool);
+      if (switched && (!initial || id !== 'world') && (id === 'environment' || !state.selectedObject && !state.selectedConstruction)) {
+        this.commands.execute(profile.initialTool);
+      }
     }
     this.syncPanels();
     this.queueRender();
@@ -279,6 +310,10 @@ export class EditorWorkspace {
     const docked = this.preferences.workspace !== 'natural' && !this.exploring;
     this.shell.toggleAttribute('data-docked', docked);
     this.shell.dataset.naturalUiInstalled = String(!docked);
+    const environment = docked && this.preferences.workspace === 'environment';
+    this.shell.toggleAttribute('data-environment-active', environment);
+    this.environment.setActive(environment);
+    this.settings.setDocked(docked);
     this.placeWorldDetails(docked);
     // The natural skin draws its own tooltip for these icons.
     for (const button of this.sidebar.querySelectorAll('[data-terrain-mode]')) button.title = docked ? button.textContent : '';
@@ -289,11 +324,9 @@ export class EditorWorkspace {
     this.roadside = roadside;
     this.roadsideHome = roadside.parentElement;
     this.weather = weather;
+    this.settings.setWeather(weather);
     if (weather) {
       this.weatherHome = weather.parentElement;
-      this.weatherGroup = makeElement('details', 'workspace-weather', '<summary>Weather</summary>');
-      this.weatherGroup.open = this.preferences.workspace === 'environment';
-      this.extras.append(this.weatherGroup);
     }
     this.placeWorldDetails(this.shell.hasAttribute('data-docked'));
   }
@@ -304,7 +337,7 @@ export class EditorWorkspace {
       if (this.roadside.parentElement !== host) host.prepend(this.roadside);
     }
     if (this.weather) {
-      const host = docked ? this.weatherGroup : this.weatherHome;
+      const host = docked ? this.settings.sections.weather : this.weatherHome;
       if (this.weather.parentElement !== host) host.append(this.weather);
     }
   }
@@ -317,6 +350,7 @@ export class EditorWorkspace {
 
   escape(event) {
     if (this.search.close()) return true;
+    if (this.environment.active && this.environment.escape()) return true;
     const openMenu = this.menu.querySelector('details[open]');
     if (openMenu) {
       this.closeMenus();
@@ -484,15 +518,17 @@ export class EditorWorkspace {
     if (!this.shell.hasAttribute('data-docked')) return;
     this.outliner.update(state);
     this.properties.render(state);
+    this.shell.toggleAttribute('data-settings-open', state.tool === 'settings');
     this.overlay.update(state);
     for (const button of this.shell.querySelectorAll('button[data-command]')) {
       const id = button.dataset.command;
-      const active = id.startsWith('asset.')
+      const active = id.startsWith('environment.') ? state.tool !== 'settings' && id === `environment.${this.environment.mode}`
+        : id.startsWith('asset.')
         ? state.tool === 'object' && this.editor.objectCategory === ASSET_CATEGORIES[id]
         : id.startsWith('construction.') ? state.tool === 'construction' && id === `construction.${state.constructionMode}`
           : id === `tool.${state.tool}` && (state.tool !== 'object' || this.editor.objectCategory === 'all');
       button.disabled = !this.commands.get(id)?.enabled();
-      if (button.closest('.workspace-toolbar, .workspace-rail, .workspace-toolbox-heading') && /^(tool|asset|construction)\./.test(id)) {
+      if (button.closest('.workspace-toolbar, .workspace-rail, .workspace-toolbox-heading') && /^(tool|asset|construction|environment)\./.test(id)) {
         button.setAttribute('aria-pressed', active);
       }
     }
@@ -510,6 +546,7 @@ export class EditorWorkspace {
     this.unsubscribeCommands();
     this.outliner.dispose();
     this.properties.dispose();
+    this.environment.dispose();
     this.search.close();
   }
 }

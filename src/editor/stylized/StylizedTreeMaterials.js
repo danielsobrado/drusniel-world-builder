@@ -33,6 +33,7 @@ import { configureTreeFoliageSurface, treeGeometryVisibility } from './forest/Tr
 import { resolveTreeFoliageSettings } from './forest/treeSurfaceSettings.js';
 import { resolveCrownProfileKey, resolveCrownProfiles } from './forest/crownProfile.js';
 import { addTreeEmission, createTreeSurfaceMaterial } from './forest/TreeSurfaceMaterial.js';
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { foliageWindPosition } from './forest/foliageWind.js';
 import { assignTreeFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
@@ -241,5 +242,6 @@ export function createStylizedLeafMaterial({
         : (config.trees.cardAlphaTest ?? 0.32));
   }
   material.transparent = false;
+  material.colorNode = environmentSurface('canopy', material.colorNode).color;
   return assignTreeFoliageMaterialData(material);
 }

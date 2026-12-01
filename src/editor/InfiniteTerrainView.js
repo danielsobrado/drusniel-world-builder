@@ -33,6 +33,7 @@ import {
 } from './materials/TerrainMaterialBakeGpu.js';
 import { TERRAIN_SLOT_KEY } from './materials/TerrainSlotBindings.js';
 import { cellCenterToWorld, worldToCell } from './world/WorldCoordinates.js';
+import { configureEnvironmentLookBackend } from './environment/EnvironmentLookNodes.js';
 import {
   createTerrainSlotPlan,
   selectTerrainResidentDescriptors,
@@ -452,6 +453,7 @@ export class InfiniteTerrainView {
     this.rendererCapabilities = inspectRendererCapabilities(this.renderer, { forceWebGL: this.rendererConfig.forceWebGL });
     // Material graphs must follow the actual backend when device creation falls back.
     this.stylizedConfig = terrainRendererProfile(this.stylizedConfig, { forceWebGL: this.rendererBackendStatus.webgl });
+    configureEnvironmentLookBackend(this, this.rendererBackendStatus.webgpu);
     const sharedMaterial = createSharedTerrainMaterialSource({
       worldStore: this.worldStore,
       stylizedConfig: this.stylizedConfig,
