@@ -17,7 +17,7 @@
     {
       "name": "lod-0b",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "F:/drusniel-cache/lod-phase-0b-a3ddd517", "run", "dev", "--", "--port", "5173", "--strictPort"],
+      "runtimeArgs": ["--prefix", "F:/drusniel-cache/lod-phase-0b-ffc77cec", "run", "dev", "--", "--port", "5173", "--strictPort"],
       "port": 5173,
       "autoPort": false
     },
