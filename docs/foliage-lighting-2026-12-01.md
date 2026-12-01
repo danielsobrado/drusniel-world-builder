@@ -357,7 +357,36 @@ by at most ≈2%; bushes move 0.3%. Impostors read the same live uniforms (the a
 sweep site shows near and far crowns shifting together). Not measured: a
 moving-camera transition capture. Existing, independent of C2: in that gallery the
 tree proxies are flat, pale tiered cones, for broadleaf species too, and measure
-1.1–2.6× brighter than their near meshes; worth its own look at proxy shading.
+1.1–2.6× brighter than their near meshes; worth its own look at proxy shading (§8.1).
+
+### 8.1 Proxy crowns
+
+The gap above was real, not a gallery artefact: the gallery draws the world's own
+proxy renderers. Two causes, both in `StylizedProxyGeometry.js`:
+
+- **Colour.** Every tree leaf atlas ships as KTX2, which the browser cannot read
+  back, so `textureMeanColor` always failed and every textured proxy fell back to
+  one pale, ungraded green (swamp leaves average L≈0.05; the fallback ≈0.22).
+  `scripts/generate-tree-atlas-colors.mjs` now measures each atlas offline into
+  `lod/treeAtlasColors.js` as four luminance-quartile colours. The near material
+  records them with its paint, leaf gain and brightness (`userData.proxyCrown`);
+  the proxy grades each quartile with the live `gradeCanopy` and averages (the
+  grade is nonlinear, so grading the mean alone ran 15–30% bright), then shades
+  it with `shadeAuthoredCrown`, the near crown's own height and core grade.
+  Rerun the script when a tree GLB is added or re-textured; a test checks every
+  configured crown has an entry.
+- **Light.** A hull is all outside, so its baked canopy visibility (which dims AO,
+  sky fill and sun) read far higher than the near crown's interior-heavy leaves.
+  The proxy's visibility is scaled to the near crown's mean.
+
+Gallery proxy/near luminance per sheet (`lod-transitions/B` before, `D2` after;
+sheets include trunks): 1.10–2.57 → 0.79–1.52, most 0.94–1.22. The swamp sheet's
+0.79 is its pale grey near trunks against the brown proxy trunk; its crowns match.
+Left: the boreal pines (14, 15) are tagged conifer, so their proxy is tiered cones
+under a rounded crown — fixing their `crownProfile` changes the impostor signature,
+so it waits for a rebake (long-run queue item 11). Proxy trunks still use
+`barkTint`, and bush proxies (1.4–2.2×) were not touched. Not yet seen: a moving
+camera at noon and sunset (queue item 11).
 
 ## 9. Tuning guide
 

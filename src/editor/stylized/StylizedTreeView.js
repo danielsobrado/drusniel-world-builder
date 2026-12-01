@@ -45,6 +45,7 @@ import {
 } from './lod/StylizedLodRuntime.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
 import { createCameraChunkDistance } from './lod/chunkLodDistance.js';
+import { treeAtlasColor } from './lod/treeAtlasColors.js';
 import {
   createCanopyClusterPart,
   createForestUnderstoryPrototypes,
@@ -353,6 +354,7 @@ export class StylizedTreeView {
       // The primary scene is the dark spruces.
       rootProfile: 'conifer',
       species: 'conifer_evergreen',
+      sceneUrl: this.config.assets.scene,
     });
     if (primaryCount === 0) {
       throw new Error('No pine prototype contains both configured trunk and leaf materials.');
@@ -401,6 +403,7 @@ export class StylizedTreeView {
         species: definition.species,
         opticalProfile: definition.opticalProfile,
         crownProfile: definition.crownProfile ?? null,
+        sceneUrl: definition.scene,
       });
       if (count === 0) {
         throw new Error(
@@ -490,6 +493,7 @@ export class StylizedTreeView {
       species = rootProfile,
       opticalProfile = undefined,
       crownProfile = null,
+      sceneUrl = null,
     } = {},
   ) {
     scene.updateMatrixWorld(true);
@@ -570,6 +574,7 @@ export class StylizedTreeView {
               opticalProfile,
               crownProfile,
               hasCanopyVisibility: Boolean(part.geometry.getAttribute('canopyVisibility')),
+              atlasColor: treeAtlasColor(sceneUrl, originalSource?.name),
               canopyBounds: unifiedCanopyBounds ?? {
                 min: part.geometry.boundingBox.min.toArray(),
                 max: part.geometry.boundingBox.max.toArray(),

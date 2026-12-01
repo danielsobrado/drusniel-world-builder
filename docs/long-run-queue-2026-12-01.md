@@ -190,6 +190,28 @@ it has the same GPU (RTX 4080).
   ([its card](#local_695d4acc-3791-4beb-bd1f-10ba55ab9e27)) may change proxies
   meanwhile: run on SHAs before its commits, or note which.
 
+### 11. Tree proxies: pine crown profile with impostor rebake, then noon/sunset LOD check — pending
+
+- Why: [foliage lighting](foliage-lighting-2026-12-01.md) §8.1. Proxy crowns now
+  take the near crown's atlas colour, grade and shading. Left over: the boreal pines
+  (prototypes 14 and 15) are tagged conifer, so their proxy is a stack of tiered
+  cones under a rounded crown. The fix is one line, but any `treeVariants` edit
+  changes the impostor source signature and every atlas is rejected until rebaked,
+  so it must land together with the rebake.
+- In a frozen export of `main`, add `crownProfile: broadleaf` to the
+  `/assets/trees/boreal/boreal-pine.glb` entry in `editor.config.yaml`, then
+  (headless, several minutes): `node scripts/bake-tree-impostors.mjs` and
+  `npm run validate:impostors:required`. Commit the config line and the new
+  atlases together on `main`.
+- Then, headless: `node scripts/run-vegetation-lod-qa.mjs --url <server> --out artifacts/qa/foliage-lighting/lod-transitions/E`
+  and `node tmp/foliage-lighting/lod-ratio.mjs artifacts/qa/foliage-lighting/lod-transitions/D2 artifacts/qa/foliage-lighting/lod-transitions/E`.
+  Check: the pines' proxy (`tree-proxy-12-15.png`, right two) is a rounded crown.
+- Moving-camera noon and sunset check, headed: item 10's tree-scenes capture
+  (`run-world-visual-tree-scenes-qa.mjs`; its `day` and `low-sun` lights are noon
+  and sunset), before (`e3eba28e`) against after this item. Check: no brightness or
+  shape snap where crowns change from near to proxy; first confirm a clip crosses
+  the proxy distance. Can share a batch with item 10.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

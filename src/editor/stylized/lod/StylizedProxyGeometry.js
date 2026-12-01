@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, positionWorld, vec3 } from 'three/tsl';
+import { attribute, positionGeometry, positionWorld, vec3 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { treeWindTimeFor } from '../forest/TreeWindTime.js';
 import { foliageWindPosition } from '../forest/foliageWind.js';
@@ -8,7 +8,8 @@ import { configureTreeFoliageSurface } from '../forest/TreeFoliageSurface.js';
 import { resolveTreeFoliageSettings, resolveTreeBarkSettings } from '../forest/treeSurfaceSettings.js';
 import { bakeCanopyVisibility } from '../forest/CanopyVisibility.js';
 import { treeFoliageEmission, treeBarkEmission } from '../forest/foliageLight.js';
-import { resolveCanopyGrade } from '../forest/canopyGrade.js';
+import { gradeCanopy, resolveCanopyGrade } from '../forest/canopyGrade.js';
+import { shadeAuthoredCrown } from '../forest/authoredCrownShade.js';
 import { applyTreeBarkWetSurface } from '../forest/TreeWetSurface.js';
 import {
   applyCrownProfileNormals,
@@ -86,6 +87,26 @@ function proxyCanopyColor(parts, fallback) {
   return count > 0 ? new THREE.Color().setRGB(sum.x / count, sum.y / count, sum.z / count) : fallback;
 }
 
+/**
+ * A hull is all outside, so its baked sky visibility reads far higher than the
+ * near crown's leaves, many of which sit inside: darken it to the near mean.
+ */
+function matchCanopyVisibility(geometry, nearMean) {
+  const visibility = geometry.getAttribute('canopyVisibility');
+  let sum = 0;
+  for (let i = 0; i < visibility.count; i++) sum += visibility.getX(i);
+  const scale = Math.min(1, nearMean / Math.max(1e-4, sum / visibility.count));
+  for (let i = 0; i < visibility.count; i++) visibility.setX(i, visibility.getX(i) * scale);
+  visibility.data.needsUpdate = true;
+}
+
+/** The near crown's graded paint (StylizedTreeMaterials.js `proxyCrown`), averaged over its atlas quartiles. */
+function proxyCrownBase(crown, config) {
+  const grade = crown.canopyGrade ? resolveCanopyGrade(config.trees?.canopyGrade) : null;
+  const graded = crown.bands.map((band) => gradeCanopy(vec3(...band), grade));
+  return graded.reduce((sum, band) => sum.add(band)).div(graded.length);
+}
+
 function makeTreeLeafMaterial(
   color,
   config,
@@ -93,20 +114,31 @@ function makeTreeLeafMaterial(
   geometry,
   settings = resolveTreeFoliageSettings(config.trees),
   profile = null,
+  crown = null,
 ) {
   const material = settings.enabled
     ? new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({ roughness: 0.9, metalness: 0, side: THREE.DoubleSide })
     : makeMaterial(color);
+  // The near crown's own colour and shading, from its atlas mean (crown), or a flat colour.
+  const base = crown ? proxyCrownBase(crown, config) : vec3(...new THREE.Color(color).toArray());
+  material.colorNode = base;
   if (settings.enabled) {
-    const value = new THREE.Color(color);
-    material.colorNode = vec3(...value.toArray());
     bakeCanopyVisibility([{ kind: 'leaf', geometry }], config.trees);
+    if (crown?.visibility != null) matchCanopyVisibility(geometry, crown.visibility);
     const surface = configureTreeFoliageSurface(material, { settings,
-      visibility: attribute('canopyVisibility', 'float'), color: material.colorNode,
+      visibility: attribute('canopyVisibility', 'float'), color: base,
       bounds: { min: bounds.min.toArray(), max: bounds.max.toArray() },
       profile,
       needleUvChannel: geometry.hasAttribute('uv') ? 0 : null,
     });
+    if (crown) {
+      material.colorNode = shadeAuthoredCrown(base, {
+        canopyGrade: crown.canopyGrade,
+        brightness: crown.brightness,
+        normalizedHeight: positionGeometry.y.sub(bounds.min.y).div(Math.max(0.001, bounds.max.y - bounds.min.y)).clamp(0, 1),
+        visibility: surface.visibility,
+      });
+    }
     material.emissiveNode = treeFoliageEmission(material.colorNode, null, surface.visibility);
   }
   const wind = config.wind;
@@ -284,6 +316,7 @@ export function createTreeProxyPrototype(parts, config) {
           canopyGeometry,
           leafSurface,
           profile,
+          leafMaterial?.userData?.proxyCrown,
         ),
         kind: 'leaf',
       },

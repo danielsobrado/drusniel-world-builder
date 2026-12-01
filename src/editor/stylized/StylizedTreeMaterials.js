@@ -37,7 +37,7 @@ import { foliageWindPosition } from './forest/foliageWind.js';
 import { assignTreeFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
 import { sampleWorldSurfaceContextAt } from './worldSurfaceContext/WorldSurfaceContextState.js';
-import { foliageCalibration } from './forest/foliageCalibration.js';
+import { shadeAuthoredCrown } from './forest/authoredCrownShade.js';
 export { createAuthoredTrunkMaterial, createStylizedTrunkMaterial } from './forest/TreeBarkMaterial.js';
 
 function colorNode(value) {
@@ -59,6 +59,27 @@ function applyCanopyRim(baseColor, config, palette) {
     colorNode(paletteValue(palette, config, 'rimColor')),
     rim.mul(strength),
   );
+}
+
+/** The crown's paint without its texture: the source colour times its mean COLOR_0. */
+function paintedMean(source, geometry, vertexColor) {
+  const color = new THREE.Color(source?.color ?? '#ffffff');
+  const colors = vertexColor ? geometry?.getAttribute('color') : null;
+  if (!colors?.count) return color;
+  const sum = [0, 0, 0];
+  for (let i = 0; i < colors.count; i++) {
+    sum[0] += colors.getX(i); sum[1] += colors.getY(i); sum[2] += colors.getZ(i);
+  }
+  return color.multiply(new THREE.Color(sum[0] / colors.count, sum[1] / colors.count, sum[2] / colors.count));
+}
+
+/** How much sky the crown's leaves see on average (CanopyVisibility.js), or null before the bake. */
+function meanCanopyVisibility(geometry) {
+  const visibility = geometry?.getAttribute('canopyVisibility');
+  if (!visibility?.count) return null;
+  let sum = 0;
+  for (let i = 0; i < visibility.count; i++) sum += visibility.getX(i);
+  return sum / visibility.count;
 }
 
 export function createStylizedLeafMaterial({
@@ -90,6 +111,8 @@ export function createStylizedLeafMaterial({
   crownProfile = null,
   hasCanopyVisibility = false,
   canopyBounds = null,
+  // The leaf map's opaque texels as luminance-quartile mean colours (treeAtlasColors.js), for the proxy.
+  atlasColor = null,
 }) {
   registerTreeWindTime(config, time);
   // Height within the crown from the prototype's own geometry: `positionLocal`
@@ -165,15 +188,9 @@ export function createStylizedLeafMaterial({
     // sky fill in the shaded interior and sun through the leaves. No rim and no
     // noise variation — on a crown of flat cards both key to each card's own
     // facing and paint it in cream and dark-green camouflage patches.
-    // Graded crowns keep biome/grade hue ownership with gentle top-to-base warmth separation.
-    const heightGrade = canopyGrade
-      ? mix(vec3(0.86, 0.92, 0.94), vec3(1.04, 1.03, 0.96), normalizedHeight)
-      : vec3(1);
-    // The same visibility also dims AO, sky fill and direct sun; its albedo share is calibration.
-    const coreGrade = canopyGrade
-      ? mix(vec3(1), mix(vec3(0.84, 0.92, 0.93), vec3(1, 1, 1), surface.visibility), foliageCalibration.crownCoreGrade)
-      : vec3(1);
-    const crown = authoredColor.mul(paletteValue(palette, config, 'brightness')).mul(heightGrade).mul(coreGrade);
+    const crown = shadeAuthoredCrown(authoredColor, {
+      canopyGrade, brightness: paletteValue(palette, config, 'brightness'), normalizedHeight, visibility: surface.visibility,
+    });
     const centerXZ = canopyBounds
       ? [(canopyBounds.min[0] + canopyBounds.max[0]) * 0.5, (canopyBounds.min[2] + canopyBounds.max[2]) * 0.5]
       : null;
@@ -192,6 +209,13 @@ export function createStylizedLeafMaterial({
     addTreeEmission(material, treeFoliageSurfaceEmission(crown, surface.visibility, localGroundBounce));
     material.foliageAtmosphereNode = treeFoliageAtmosphereEmission(edge?.sky);
     setRuntimeUserData(material, 'crownOpacity', edge?.opacity ?? null);
+    const paint = paintedMean(source, geometry, vertexColor).multiplyScalar(leafGain);
+    material.userData.proxyCrown = atlasColor && {
+      bands: atlasColor.map((band) => new THREE.Color().fromArray(band).multiply(paint).toArray()),
+      canopyGrade,
+      brightness: paletteValue(palette, config, 'brightness'),
+      visibility: meanCanopyVisibility(geometry),
+    };
     // Its biome and autumn tints are ratios against the grade, not the palette.
     material.userData.gradedCanopy = canopyGrade;
   } else {
@@ -201,6 +225,14 @@ export function createStylizedLeafMaterial({
     if (authoredColor || material.foliageThicknessNode) {
       addTreeEmission(material, treeFoliageSurfaceEmission(leafColor, surface.visibility, localGroundBounce));
       material.foliageAtmosphereNode = treeFoliageAtmosphereEmission(null);
+    }
+    if (authoredColor) {
+      material.userData.proxyCrown = {
+        bands: [paintedMean(source, geometry, true).toArray()],
+        canopyGrade: false,
+        brightness: paletteValue(palette, config, 'brightness'),
+        visibility: meanCanopyVisibility(geometry),
+      };
     }
   }
   if (map) {
