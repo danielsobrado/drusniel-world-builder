@@ -190,7 +190,20 @@ it has the same GPU (RTX 4080).
   ([its card](#local_695d4acc-3791-4beb-bd1f-10ba55ab9e27)) may change proxies
   meanwhile: run on SHAs before its commits, or note which.
 
-### 11. Tree proxies: pine crown profile with impostor rebake, then noon/sunset LOD check — pending
+### 11. Tree proxies: pine crown profile with impostor rebake, then noon/sunset LOD check — partly done, motion arm B paused
+
+- **2026-12-01 result.** Config and rebake landed in `7fba7fe8` (the bake needs
+  `--timeout 900`; the default 180 s stops at prototype 17 of 40).
+  `validate:impostors:required` passes. Gallery `E` (frozen `7fba7fe8`): 335/335,
+  pines' proxy is now a rounded crown; `tree 12-15` ratio 1.52 → 1.32 (still
+  brighter than near), other sheets as in G. Motion arm A (frozen `e3eba28e`,
+  ~22 min) is done in `tmp/item11/motion-A` with the shared `tmp/item11/poses.json`.
+  Paused by the user during arm B. **To finish:** serve
+  `node scripts/serve-world-visual-snapshot.mjs 7fba7fe8 5251`, run
+  `node scripts/run-world-visual-tree-scenes-qa.mjs --url http://localhost:5251 --out tmp/item11/motion-B --poses tmp/item11/poses.json`
+  (no `--light`: it forces stills only), then
+  `node scripts/compare-world-visual-tree-scenes.mjs --before tmp/item11/motion-A --after tmp/item11/motion-B --out artifacts/qa/foliage-lighting/item11-motion`
+  and check the `day` and `low-sun` clips as below.
 
 - Why: [foliage lighting](foliage-lighting-2026-12-01.md) §8.1. Proxy crowns now
   take the near crown's atlas colour, grade and shading. Left over: the boreal pines
