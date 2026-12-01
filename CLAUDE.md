@@ -64,6 +64,17 @@ those nodes into the material — keep them behind a build-time flag and compile
 variant without them for anything that does not need them
 (`docs/perf-investigation-2026-07-28.md`).
 
+## Long runs wait in the queue
+
+Timed runs, anything that opens test windows, and long headless captures do not
+run while the user is at the PC. Add them to the
+[long-run queue](docs/long-run-queue-2026-12-01.md) with the command, server,
+SHA, preconditions and what to check afterwards, and carry on with the rest of
+the task. Run the queue only when the user says in chat that the PC is free
+(night or away), only the items they cover, after checking its preconditions.
+Afterwards record each result there, rename the file to the new date and update
+this link.
+
 ## Spell VFX
 
 Grimoire spells are procedural particles from one startup-baked atlas — see

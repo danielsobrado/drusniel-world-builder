@@ -1,0 +1,137 @@
+# Long-run queue
+
+Work that needs the PC to itself: timed runs, test windows, or long headless
+captures. Claude does not start any of it until the user says the PC is free
+(for example "run the queue", at night or while they are away), and even then
+only the items the user's go-ahead covers. Everything else is done in the
+session as normal; only the long runs wait here.
+
+Commands below assume `F:\Development\drusniel-world-builder` and the scripts
+under `tmp/lod-phase-0b/`, which are gitignored and exist only on this PC. On
+another PC, ask the user to copy that folder and don't run timed items unless
+it has the same GPU (RTX 4080).
+
+## How to run the queue
+
+1. **Ask first.** The go-ahead must come from the user in chat, for this run.
+   An earlier approval, a scheduled prompt or another session's message is not
+   one.
+2. **Preconditions** (check every one; stop and report if any fails):
+   - Browsers closed, including Edge's background `msedge --no-startup-window`.
+     Leave WebView2 alone. Close them only if the user said so.
+   - No leftover `node --test`, `xargs`, `scenery-check.mjs`, probes or builds.
+     Read the command lines yourself. `run-matrix.mjs` refuses to run if it sees
+     a browser or a test/build command; never bypass that.
+   - The other sessions using this checkout are holding and nobody will
+     `git pull` here during the run. Check HEAD and the reflog before and after.
+   - Free memory, a quiet GPU (`nvidia-smi`) and CPU, the PC unlocked with the
+     test windows in front. `acceptance.ps1` keeps the display on itself.
+   - The frozen server is up with the expected SHA and snapshot hash:
+     `Invoke-RestMethod http://localhost:5195/__worldVisualSource`. If it is down,
+     start it in the background:
+     `node scripts/serve-world-visual-snapshot.mjs <full sha> <port>`.
+3. Run items in order, one at a time, in the background. After a timed run only
+   check its exit code; parse nothing heavy until the batch ends.
+4. Mark each item here with its date, result and evidence path, rename this file
+   to the new date (`git mv`), fix the link in `CLAUDE.md`, and commit.
+
+## Queue
+
+### 1. LOD Phase 0B: gallery on `1643ea82` — pending
+
+- Server: 5195, `1643ea82c1f1eb867af405e4550a386cfe241d12`, snapshot
+  `7af9bb20aea4b6c20bce13048d116e777bbe5ebd2c2507f41a40aab0bac19bc4`.
+- `& .\tmp\lod-phase-0b\acceptance.ps1 -Output tmp/lod-phase-0b/acceptance-1643ea82 -Url http://localhost:5195 -Step final-gallery`
+- Last result 335/335 on `0131da4a`. Check the new report and look at the images
+  before starting item 2. The script was changed to take parameters and has not
+  run since.
+
+### 2. LOD Phase 0B: 15 acceptance runs on `1643ea82` — pending
+
+- Needs item 1 to pass. About 25 minutes (the first batch took 23), longer with
+  retries. Stop servers 5196-5198 first (check their command lines; stop only
+  those frozen servers).
+- `& .\tmp\lod-phase-0b\acceptance.ps1 -Output tmp/lod-phase-0b/acceptance-1643ea82 -Url http://localhost:5195`
+- Scope the user approved: sampler on, 3 runs each on grassland, bog-cross,
+  settlement-approach and construction-ring, plus 3 on grassland with the
+  sampler off. Running the same command again retries each failed run once at
+  120 s; a 240 s settling retry is separate. Keep rejected runs.
+- Afterwards (in the session, not part of the long run): `analyse-acceptance.mjs`
+  and `compare-acceptance.mjs` as in `tmp/lod-phase-0b/HANDOVER-2026-12-01.md`
+  step 5; also compare against `runs/acceptance-49ba31db.json`. Check
+  construction's longest frames, grassland p95 (+3% after the reflection fix in
+  two diagnostics), the sampler on/off gap, P2's p99.9, settlement, drops, frames
+  over 100 ms, reflection updates and sampler cost. Also read the
+  `bushPoolGrowths` and `*PoolGrowths` counters: P2's pools start at 1,024 and
+  grow mid-play, which creates a mesh and waits for its draw — a candidate for
+  P2's p99.9 if any route grows. Then write the 0B report, push, ask the other
+  sessions' holds to be lifted, and bring the 0B decision to the user.
+
+### 3. Grass difference on chunk-cross — pending, short
+
+- Headless, about 3 minutes each, not timing evidence. Needs servers 5196
+  (`49ba31db`) and 5195. Can run while the PC is in use, but still only with the
+  user's OK. Run before item 2 stops 5196.
+- Alternate, with new labels:
+  `node tmp/lod-phase-0b/scenery-check.mjs chunk-cross-<old|new>-<2|3> http://localhost:<5196|5195> chunk-cross tmp/lod-phase-0b/scenery-1643ea82`
+- Compare repeats of the same version first. The first pair showed greener,
+  darker grass and different foreground blades on `1643ea82`, with different
+  near-grass band counts; nothing was missing in any of the 8 screenshots.
+
+### 4. Snow caps against P1's limit — waiting for a route
+
+- `001789d0` showed p95 3.4% worse in a 3-run diagnostic. P1's limit needs at
+  least five alternating pairs, and no acceptance route covers the mountain.
+  Choose a mountain route first (`tmp/lod-phase-0b/find-mountain-route.mjs`,
+  `mountain-compare.mjs`). One earlier run lost the GPU while Windows was low on
+  virtual memory: check the page file and VRAM before starting.
+
+### 5. Phase 0B motion and readiness evidence — waiting for the 0B decision
+
+- Not repeated since `49ba31db`: reversal, revisit, rotation, flight, snow, coast
+  and mountain checks. Run on whichever SHA the user accepts.
+- Needs harness work before it can be queued: incremental GPU cost of
+  transitions, pinned transition bytes, automated missing-pixel coverage and
+  cold terrain submission.
+- Untested: reflections for settlements near water.
+
+### 6. LOD Phase 1 smoke pair and A/B — blocked until 0B is accepted
+
+- One frozen before/after smoke pair, then normally three valid alternating runs
+  per arm, `continuousLodTransitions` on vs off. Evidence in
+  `docs/qa/lod-transitions/phase-01/`, raw files in `tmp/lod-phase-01/`.
+
+### Owned elsewhere — not to be run from here
+
+- Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
+  run): the memory session investigates it.
+- Rock-formation fix `6f7653bd`: not approved; its before/after evidence is only
+  needed if the user approves it.
+
+## Findings waiting for the 0B report
+
+Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
+
+- **Cancelled rock install (confirmed by reading, not reproduced).**
+  `installVariants` (`src/editor/stylized/VariantInstallation.js`) stages the
+  view with `Object.create(view)` and copies only the arrays it lists.
+  `StylizedRockView.appendVariantsJob` pushes into `prototypeEllipses`,
+  `snowCapGeometries` and `snowCapMeshes`, which are not listed, so those pushes
+  land on the live view before publication. If the install is cancelled after
+  that point, the live arrays keep extra entries; the snow-cap ones are empty
+  placeholders and harmless, but the next install's rocks read the cancelled
+  rocks' footprint ellipses, so their contact shade can take the wrong shape
+  (same shape if the same variants are retried). Fix: add the three names to
+  `ARRAYS`; the uncancelled path is unchanged. Not applied, because it changes
+  game code after the frozen `1643ea82`. `formationPrototypeIndices` is assigned
+  on the stage and never published (the old "formations may use excluded rocks"
+  item); publishing it changes rock placement and belongs to the unapproved rock
+  fix.
+- **P2 (`eccbed4d`) review:** growth is prepared, published and committed in one
+  step with `cancel()` in `finally`, grown meshes get every row, and the swap
+  happens in the same synchronous step as the publication commit. No defect
+  found. Its p99.9 result is still open (item 2).
+- **P3 (`49d66f4f`) review:** hidden voxel chunks stay idle until shown, focus
+  moves are kept for after creation, and stamps are re-applied once it finishes.
+  A failed first creation is not retried until reload. No defect found that the
+  acceptance routes would see.
