@@ -591,6 +591,8 @@ export class StylizedTreeView {
                 vertexColor: Boolean(part.geometry.getAttribute('color')),
                 sway,
                 config: this.config,
+                atlasColor: treeAtlasColor(sceneUrl, originalSource?.name),
+                geometry: part.geometry,
               })
               : createStylizedTrunkMaterial({ textures: barkTextures, config: this.config, sway,
                 barkWeathering: this.barkWeatheringSettings }));

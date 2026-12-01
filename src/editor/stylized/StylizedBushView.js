@@ -1,5 +1,6 @@
 import { completeIterator, ITERATOR_PENDING } from './ResumableIterator.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
+import { treeAtlasColor } from './lod/treeAtlasColors.js';
 import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
 import { retainPendingScatterWindow } from './PendingScatterWindow.js';
 import * as THREE from 'three/webgpu';
@@ -228,6 +229,7 @@ export class StylizedBushView {
           bounds: { min: geometry.boundingBox.min.toArray(), max: geometry.boundingBox.max.toArray() },
           tileId: rule?.paletteTileId ?? rule?.tileIds?.[0],
           biomeLook: true,
+          atlasColor: treeAtlasColor(scenePath, sourceMaterial.name),
         }),
         kind: 'bush',
         instanceBiomeLook: true,

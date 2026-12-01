@@ -384,9 +384,34 @@ sheets include trunks): 1.10–2.57 → 0.79–1.52, most 0.94–1.22. The swamp
 0.79 is its pale grey near trunks against the brown proxy trunk; its crowns match.
 Left: the boreal pines (14, 15) are tagged conifer, so their proxy is tiered cones
 under a rounded crown — fixing their `crownProfile` changes the impostor signature,
-so it waits for a rebake (long-run queue item 11). Proxy trunks still use
-`barkTint`, and bush proxies (1.4–2.2×) were not touched. Not yet seen: a moving
+so it waits for a rebake (long-run queue item 11). Not yet seen: a moving
 camera at noon and sunset (queue item 11).
+
+### 8.2 Proxy trunks and bushes
+
+- **Trunks.** The near bark material records its mean pre-grade colour
+  (`authoredBarkMean`, `userData.proxyBark`): the bark profile's measured scan or
+  procedural pair (`BARK_PROFILE_COLORS`, same script) dressed as the shader dresses
+  it, else the atlas quartiles under the source colour. The proxy applies
+  `gradeBarkRgb` — the bark grade is affine, so grading the mean is exact. Swamp
+  proxy trunks are now pale grey like their near trunks, not `barkTint` brown.
+- **Bushes.** The proxy painted the palette's full base→tip ramp by height (mean
+  t≈0.5); the near bush maps its darker atlas into t≈0.16–0.72 through
+  `gradeUnderstory`. The bush material now records its atlas quartiles
+  (`userData.proxyBands`) and the proxy grades each as the near does. Each band
+  also carries its texels' mean green-leaf mask: a quartile mixes green and brown
+  texels, and its mean reads as non-green, so grading the mean alone turned every
+  proxy khaki.
+
+Gallery `G`: bushes 1.4–2.2 → 0.90–1.18; the procedural winter shrubs (sheet
+24-25, no atlas) stay 1.49. Trees unchanged apart from trunks.
+
+Judged by eye (`lod-transitions/G`): crown and bush hue and value now hold across
+the swap. What remains is form, not colour — proxies are flat-valued solid hulls
+while near crowns carry texel contrast and see-through gaps (sparse swamp crowns
+read darker as proxies, 0.78). The standard fix for that is a captured, not
+computed, proxy colour: bake the near material's albedo (after grade) onto the
+hull, or skip mesh proxies for sparse species and go straight to impostors.
 
 ## 9. Tuning guide
 

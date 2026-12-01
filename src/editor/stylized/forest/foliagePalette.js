@@ -84,9 +84,8 @@ export function authoredGreenMask(sample) {
 }
 
 /** Keep painted veins, stems and blossoms while harmonising them with the biome palette. */
-export function gradeUnderstory(sample, palette) {
+export function gradeUnderstory(sample, palette, green = authoredGreenMask(sample)) {
   const luminance = dot(sample, vec3(0.2126, 0.7152, 0.0722));
-  const green = authoredGreenMask(sample);
   const earth = bleached(vec3(...palette.base.toArray()), 0.28, 0.72).mul(vec3(1.16, 1.0, 0.86));
   const mutedAccent = mix(
     mix(vec3(luminance), sample, 0.80),

@@ -38,6 +38,7 @@ import { assignTreeFoliageMaterialData } from '../../render/postprocessing/PostP
 import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
 import { sampleWorldSurfaceContextAt } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { shadeAuthoredCrown } from './forest/authoredCrownShade.js';
+import { meanVertexColor } from './forest/meanVertexColor.js';
 export { createAuthoredTrunkMaterial, createStylizedTrunkMaterial } from './forest/TreeBarkMaterial.js';
 
 function colorNode(value) {
@@ -64,13 +65,7 @@ function applyCanopyRim(baseColor, config, palette) {
 /** The crown's paint without its texture: the source colour times its mean COLOR_0. */
 function paintedMean(source, geometry, vertexColor) {
   const color = new THREE.Color(source?.color ?? '#ffffff');
-  const colors = vertexColor ? geometry?.getAttribute('color') : null;
-  if (!colors?.count) return color;
-  const sum = [0, 0, 0];
-  for (let i = 0; i < colors.count; i++) {
-    sum[0] += colors.getX(i); sum[1] += colors.getY(i); sum[2] += colors.getZ(i);
-  }
-  return color.multiply(new THREE.Color(sum[0] / colors.count, sum[1] / colors.count, sum[2] / colors.count));
+  return vertexColor ? color.multiply(meanVertexColor(geometry)) : color;
 }
 
 /** How much sky the crown's leaves see on average (CanopyVisibility.js), or null before the bake. */

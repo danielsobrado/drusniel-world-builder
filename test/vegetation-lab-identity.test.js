@@ -29,7 +29,7 @@ test('capture parameters require normalized requested values and finite effectiv
 
 test('rejects unapplied surface uniform and incomplete restoration', () => {
   const override = normalizeFoliageVisualOverride({ crownFill: 1.5 });
-  const actual = { ...override, override };
+  const actual = { ...calibration, ...override, override };
   assert.doesNotThrow(() => assertCaptureParameters({ crownFill: 1.5 }, actual));
   assert.throws(() => assertCaptureParameters({ crownFill: 1.5 }, { ...actual, crownFill: 1 }));
   const restored = { ...calibration, ...normalizeFoliageVisualOverride({}), override: null, calibrationOverride: null };

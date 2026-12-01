@@ -9,6 +9,7 @@ import { resolveTreeFoliageSettings, resolveTreeBarkSettings } from '../forest/t
 import { bakeCanopyVisibility } from '../forest/CanopyVisibility.js';
 import { treeFoliageEmission, treeBarkEmission } from '../forest/foliageLight.js';
 import { gradeCanopy, resolveCanopyGrade } from '../forest/canopyGrade.js';
+import { gradeBarkRgb, resolveBarkGrade } from '../forest/barkGrade.js';
 import { shadeAuthoredCrown } from '../forest/authoredCrownShade.js';
 import { applyTreeBarkWetSurface } from '../forest/TreeWetSurface.js';
 import {
@@ -152,12 +153,18 @@ function makeTreeLeafMaterial(
   return material;
 }
 
-function makeTreeTrunkMaterial(config) {
+/** The near trunk's mean colour (TreeBarkMaterial.js `proxyBark`) under its grade, which is affine, so exact on the mean. */
+function proxyBarkColor(bark, config) {
+  if (!bark) return new THREE.Color(config.trees.barkTint).toArray();
+  return gradeBarkRgb(bark, resolveBarkGrade(config.trees.barkGrade));
+}
+
+function makeTreeTrunkMaterial(config, bark = null) {
   const settings = resolveTreeBarkSettings(config.trees);
-  if (!settings.enabled) return makeMaterial(config.trees.barkTint);
+  const color = proxyBarkColor(bark, config);
+  if (!settings.enabled) return makeMaterial(new THREE.Color().fromArray(color));
   const material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({ roughness: settings.roughness });
-  const value = new THREE.Color(config.trees.barkTint);
-  material.colorNode = vec3(...value.toArray());
+  material.colorNode = vec3(...color);
   // The near trunk's foot (barkWeathering): soil collar and the ground's own light, so the LOD swap keeps it.
   const contact = applyWorldSurfaceContact({
     surface: { color: material.colorNode },
@@ -322,7 +329,7 @@ export function createTreeProxyPrototype(parts, config) {
       },
       {
         geometry: trunkGeometry,
-        material: makeTreeTrunkMaterial(config),
+        material: makeTreeTrunkMaterial(config, parts.find(part => part.kind === 'trunk')?.material?.userData?.proxyBark),
         kind: 'trunk',
       },
     ],

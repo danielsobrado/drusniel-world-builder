@@ -22,7 +22,7 @@ import {
   understoryFootShade,
 } from './AuthoredFoliageMaterial.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
-import { resolveFoliagePalette } from './forest/foliagePalette.js';
+import { gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { applySkywardNormal, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyLeafShadowTransmittance } from './forest/foliageCalibration.js';
@@ -134,9 +134,15 @@ function usesCutout(material) {
   );
 }
 
-export function cloneBushMaterial(source, { config = null, height = 0, tileId = null, motion = 'woody-shrub', biomeLook = false, bounds = null } = {}) {
+export function cloneBushMaterial(source, { config = null, height = 0, tileId = null, motion = 'woody-shrub', biomeLook = false, bounds = null, atlasColor = null } = {}) {
   if (!source?.isMaterial) throw new Error('Bush prototypes require an authored material.');
   const material = cloneAuthoredNodeMaterial(source, { lit: true });
+  // The texture's measured quartiles (treeAtlasColors.js) under the colour factor, as
+  // authoredFoliageColor samples it: the proxy grades them as this bush grades its texels.
+  if (material.map && atlasColor) {
+    const factor = new THREE.Color(material.color ?? '#ffffff');
+    material.userData.proxyBands = atlasColor.map((band) => [...new THREE.Color().fromArray(band).multiply(factor).toArray(), band[3]]);
+  }
   if (material.map?.colorSpace !== undefined) {
     material.map.colorSpace = THREE.SRGBColorSpace;
   }
@@ -155,6 +161,20 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   material.needsUpdate = true;
   applyJungleMist(material, config?.ambientEffects);
   return assignBushFoliageMaterialData(material);
+}
+
+/**
+ * The near bush's colour as applyUnderstoryPalette grades it, averaged over its texture's
+ * quartiles: the grade is nonlinear, so each band is graded and patched before averaging.
+ */
+function gradedProxyBands(bands, palette, config) {
+  const local = bands.map(([r, g, b, green]) => {
+    // The band's measured per-texel mask: its mean colour alone would read as earth.
+    const mask = float(green);
+    const graded = gradeUnderstory(vec3(r, g, b), palette, mask);
+    return mix(graded, meadowPatchOnPlant(graded, config), mask);
+  });
+  return local.reduce((sum, band) => sum.add(band)).div(local.length);
 }
 
 function proxyColor(sourceMaterial, fallbackColor) {
@@ -245,7 +265,10 @@ export function createBushProxyMaterial(sourceMaterial, {
     vec3(top.r, top.g, top.b),
     heightMix,
   );
-  const local = config ? meadowPatchOnPlant(ramp, config) : ramp;
+  const bands = sourceMaterial?.userData?.proxyBands;
+  const local = palette && bands
+    ? gradedProxyBands(bands, palette, config)
+    : (config ? meadowPatchOnPlant(ramp, config) : ramp);
   const shadedColor = biomeLook ? biomeUnderstoryColor(local) : local;
   const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bushProxy');
   const localHeightM = positionGeometry.y.sub(float(minimumHeight));

@@ -12,8 +12,38 @@ import { resolveTreeBarkSettings } from './treeSurfaceSettings.js';
 import { foliageMaterialClass } from './FoliageNodeMaterial.js';
 import { barkParallax } from './BarkParallax.js';
 import { applyTreeBarkWetSurface } from './TreeWetSurface.js';
+import { meanVertexColor } from './meanVertexColor.js';
+import { BARK_PROFILE_COLORS } from '../lod/treeAtlasColors.js';
 
 const colorNode = value => vec3(...new THREE.Color(value).toArray());
+
+/** How a bark-profile pair dresses the source colour: albedo gain and share, and the height's shade range. */
+const PROFILE_ALBEDO_GAIN = 1.35;
+const PROFILE_ALBEDO_SHARE = 0.72;
+const PROFILE_HEIGHT_SHADE = [0.45, 0.68];
+const FALLBACK_PROFILE_COLOR = '#6b4a30';
+
+/**
+ * The near trunk's mean colour before its grade, for its proxy: the profile pair's
+ * measured mean (BARK_PROFILE_COLORS) dressed as the shader dresses it, else the
+ * atlas's quartile means times the source colour. Null when neither is measured.
+ */
+export function authoredBarkMean({ source, sourceMap = null, barkTextures, atlasColor, profileColors = BARK_PROFILE_COLORS }) {
+  if (barkTextures) {
+    const stats = profileColors?.[barkTextures.profile];
+    if (!stats) return null;
+    const shade = stats.height * PROFILE_HEIGHT_SHADE[0] + PROFILE_HEIGHT_SHADE[1];
+    return new THREE.Color(source?.color ?? FALLBACK_PROFILE_COLOR)
+      .lerp(new THREE.Color().fromArray(stats.decoded).multiplyScalar(PROFILE_ALBEDO_GAIN), PROFILE_ALBEDO_SHARE)
+      .multiplyScalar(shade);
+  }
+  const color = new THREE.Color(source?.color ?? '#ffffff');
+  if (!(sourceMap ?? source?.map)) return color;
+  if (!atlasColor) return null;
+  const mean = atlasColor.reduce((sum, band) => sum.add(new THREE.Color().fromArray(band)), new THREE.Color(0, 0, 0))
+    .multiplyScalar(1 / atlasColor.length);
+  return color.multiply(mean);
+}
 
 /** tan of the steepest tilt the height bump may add: about 31°. */
 const MAX_BUMP_SLOPE = 0.6;
@@ -98,7 +128,7 @@ function barkProjection(textures, scale, surface) {
 export function createAuthoredTrunkMaterial({
   source, sourceMap = null, barkTextures = null, barkScale = 0.8,
   barkWeathering = null, barkGrade = null, sway = null, vertexColor = false,
-  config = null,
+  config = null, atlasColor = null, geometry = null,
 }) {
   const surface = resolveTreeBarkSettings(config?.trees);
   let material;
@@ -137,8 +167,8 @@ export function createAuthoredTrunkMaterial({
     const normalRoughness = projection.sample(barkTextures.normalRoughness);
     const decodedAlbedo = albedoHeight.rgb.mul(albedoHeight.rgb);
     material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({ side: source?.side ?? THREE.FrontSide });
-    material.colorNode = mix(colorNode(source?.color ?? '#6b4a30'), decodedAlbedo.mul(1.35), 0.72)
-      .mul(albedoHeight.a.mul(0.45).add(0.68));
+    material.colorNode = mix(colorNode(source?.color ?? FALLBACK_PROFILE_COLOR), decodedAlbedo.mul(PROFILE_ALBEDO_GAIN), PROFILE_ALBEDO_SHARE)
+      .mul(albedoHeight.a.mul(PROFILE_HEIGHT_SHADE[0]).add(PROFILE_HEIGHT_SHADE[1]));
     const samples = projection.samples(barkTextures.normalRoughness).map((packed, i) => barkPackedNormal(packed, projection.coordinates[i]));
     const packedNormal = samples[0].mul(projection.weights.x).add(samples[1].mul(projection.weights.y)).add(samples[2].mul(projection.weights.z));
     material.normalNode = packedNormal.add(barkBumpNormal(albedoHeight.a.mul(0.025)).sub(normalViewGeometry)).normalize();
@@ -148,6 +178,9 @@ export function createAuthoredTrunkMaterial({
     material.metalness = 0;
   }
   if (vertexColor) material.colorNode = material.colorNode.mul(attribute('color', 'vec3'));
+  // Read by the proxy trunk (StylizedProxyGeometry.js), which grades it as this trunk is graded.
+  const mean = authoredBarkMean({ source, sourceMap, barkTextures, atlasColor });
+  if (mean) material.userData.proxyBark = (vertexColor ? mean.multiply(meanVertexColor(geometry)) : mean).toArray();
   return finishBark(material, { barkWeathering, barkGrade, sway, surface });
 }
 

@@ -211,3 +211,17 @@ test('conifer proxies follow one-sided, bare and leaning sources', () => {
     material.dispose();
   }
 });
+
+test('the proxy trunk takes its near trunk\'s measured bark colour, graded alike', () => {
+  const leaf = new THREE.ConeGeometry(1, 4).translate(0, 3, 0);
+  const bark = new THREE.MeshBasicMaterial();
+  bark.userData.proxyBark = [0.3, 0.2, 0.1];
+  const parts = [{ kind: 'trunk', geometry: new THREE.CylinderGeometry(0.2, 0.3, 3), material: bark }, { kind: 'leaf', geometry: leaf }];
+  const plain = createTreeProxyPrototype(parts, PROXY_CONFIG);
+  const graded = createTreeProxyPrototype(parts, { trees: { ...PROXY_CONFIG.trees, barkGrade: { strength: 1, contrast: 0.5, pivot: 0.2, saturation: 1 } } });
+  try {
+    const color = (proxy) => proxy.proxyParts.find(part => part.kind === 'trunk').material.color.toArray();
+    assert.deepEqual(color(plain).map(v => +v.toFixed(5)), [0.3, 0.2, 0.1]);
+    assert.deepEqual(color(graded).map(v => +v.toFixed(5)), [0.25, 0.2, 0.15]);
+  } finally { disposeProxy(plain); disposeProxy(graded); parts.forEach(part => part.geometry.dispose()); bark.dispose(); }
+});
