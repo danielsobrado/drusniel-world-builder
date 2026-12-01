@@ -1,6 +1,6 @@
 # Phase 6 — Settlement building LOD transitions
 
-Status: steps 1–6 implemented and unit-tested; waiting for GPU QA (long-run queue item 8). Starting main: d43c8fc9.
+Status: steps 1–6 implemented; GPU QA done 2026-12-01 (long-run queue item 8): timing neutral, visual regressions found and fixed in `65c72f93` and `1d074d53`. Starting main: d43c8fc9.
 
 The goal is visual continuity and even frame pacing when approaching and walking
 through towns. Cutting triangles further is not a goal.

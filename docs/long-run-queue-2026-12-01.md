@@ -123,23 +123,50 @@ it has the same GPU (RTX 4080).
   whole-session `waterReflectionCpuMs`, render CPU p95/p99, max frame, and lake
   screenshots of the shoreline cube term. Record results in the plan's §2/§6.
 
-### 8. Settlement building LOD transitions (Phase 6 steps 1–6): smoke check and A/B — pending
+### 8. Settlement building LOD transitions (Phase 6 steps 1–6): smoke check and A/B — done
 
-- Plan: [settlement building transitions](plans/lod-transitions/06-settlement-building-transitions-2026-12-01.md) steps 1–6.
-- SHA: HEAD of the Phase 6 commits (B). Control (A) is the parent of `96503542`. Freeze each one
-  with `serve-world-visual-snapshot.mjs`.
-- Smoke first (headed, one run on B): `npm run qa:perf -- --headed --qa settlement-approach --warmup 8 --duration 20 --settle --settleTimeout 240 --gpuTimings 1 --lodSubmissionDiagnostics 1 --url <B server>`.
-  Fail it if the console shows a shader or pipeline error, if `settlementInstances` is 0 when the
-  route arrives, or if `settlementFadeSnaps` / `townFadeSnaps` > 0. Look at paired screenshots of the
-  skyline handover, far tier, and town edge to confirm no buildings are missing, none are stuck
-  half-dithered, and distant masonry/skyline tiers no longer look flat.
-- Then 3 alternating runs per arm, the same command without `--lodSubmissionDiagnostics`.
-- Check afterwards: p95, p99, max and frames over 33.4 ms against A, plus the new per-stage counters
-  (`settlementShaderCompileMs`, `settlementTextureLoadMs`, `settlementGeometryPrepMs`,
-  `settlementInstancePublishMs`, `settlementFarCellsSkipped`, `settlementPredictivePrefetches`,
-  `townPredictivePrefetches`). Expect fewer `settlementPlacementsEvaluated` per second on B (both
-  GPU-clocked fades and spatial far-cell skipping) and lower shadow pass cost from cutting far-tier
-  building shadow casting.
+- **Ran 2026-12-01** (user's go-ahead; Chrome and Firefox open, not closed without the user's
+  OK, and alternating arms). RTX 4080. Raw files in `tmp/phase6/` (gitignored).
+- **Arms.** To keep foliage commits out of the comparison, A was an unreferenced commit
+  `c97ab1b9` (`refs/qa/phase6-arm-a`): `238b8235` with the 22 Phase 6 source files at
+  `8acd5984`. B was `238b8235`.
+- **Smoke on B:** no browser, shader or pipeline errors; 1,171 settlement instances; settled;
+  0 fade snaps over 7 LOD switches.
+- **Timing, 3 pairs, settlement-approach:** neutral. Average FPS A 62.3/62.7/63.2 vs B
+  62.1/62.7/61.4; p95 32.0/32.0/31.7 vs 32.6/31.6/32.1; max 88/83/94 vs 100/120/103 (within
+  run-to-run spread).
+- **Visual check (videos, end screenshots, in-page probes) found, all fixed:**
+  - `65c72f93`: Phase 6 gave masonry far shells the stone set (grey swirls) and the skyline
+    noise roughness/normals (squiggles); both reverted.
+  - `65c72f93`: the skyline returned over the drawn town near the gate, in both arms. A run
+    outpaced the city's pass; near tiers also grew mid-approach. Fixed by keeping the handover
+    on a move while a pass re-checks, and by sizing tiers per placement count.
+  - `1d074d53`: after stopping, a stale coverage camera kept the skyline up. Now a full pass
+    re-checks.
+- **Also fixed:**
+  - `a9faa2d0`: TSL `If(c, () => x.assign(y))` statements were dropped by three, and each
+    shader build warned (2,748 warnings per 8 s).
+  - `a9faa2d0`: per-cell prepared-page lookups (the hottest app function).
+  - `1d074d53`: room interiors now draw only within 60 m of their cell, about 45 draws a frame
+    fewer.
+- **Fixes A/B, 3 pairs each:** A2 `630cc775` (`refs/qa/fixes-arm-a`: `1d074d53` with this
+  session's 9 files at `238b8235`) vs B2 `1d074d53`.
+
+  | Route | Metric | A2 | B2 |
+  |---|---|---|---|
+  | settlement-approach | Average FPS | 62.1/61.9/62.1 | 63.7/66.3/65.3 |
+  | | Render CPU avg, ms | 9.03/9.09/8.95 | 8.48/8.01/8.29 |
+  | | p50, ms | 14.5/14.4/14.4 | 13.8/13.4/13.6 |
+  | | p95, ms | 32.3/32.2/32.2 | 32.1/30.9/31.5 |
+  | chunk-cross | Average FPS | 76.0/75.1/82.5 | 76.3/73.8/80.5 |
+
+  Chunk-cross is neutral, as expected away from towns.
+- **Still open:**
+  - Settlement p95 is about 31 ms. A trace of B2 shows main-thread frames at 13.1 ms p50 and
+    19.5 ms p95. Rendering CPU is about 8 ms for about 360 draws, and three re-binds every
+    node material on every draw.
+  - The rest is sliced scenery work: scatter candidates, path clearance, meadow tiles.
+  - One 66 ms microtask (a promise continuation) in 10 s of trace is unexplained.
 
 ### 9. Foliage lighting experiments A01–A11, then A/B — done
 
