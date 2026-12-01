@@ -13,6 +13,7 @@ import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 import { validateSweep, validateVariant, resolveLabPose, resolveLabSite } from './lib/vegetation-lab-config.mjs';
 import { VegetationLabSession } from './lib/vegetation-lab-session.mjs';
 import { prepareCandidateCache, finishCandidateCache } from './lib/vegetation-lab-candidate-cache.mjs';
+import { prepareTerrainCache, finishTerrainCache } from './lib/vegetation-lab-terrain-cache.mjs';
 import { compareLabImages } from './lib/vegetation-lab-diff.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
@@ -23,6 +24,7 @@ const { values } = parseArgs({ options: {
   catalog: { type: 'string', default: path.join(ROOT, 'docs/qa/world-surface-context/pr-00/cameras.yaml') },
   sweep: { type: 'string', default: path.join(ROOT, 'config/qa/vegetation-sweep.yaml') },
   'candidate-cache': { type: 'string' },
+  'terrain-cache': { type: 'string' },
   out: { type: 'string' }, interactive: { type: 'boolean', default: false },
 } });
 
@@ -49,7 +51,7 @@ async function main() {
   const report = { schemaVersion: 1, exploratory: true, status: 'running', pose, target: manifest.target, config,
     site, poseManifestHash: await fileHash(site ? values.catalog : values.poses), sweepHash: await fileHash(values.sweep), captures: [], startedAt: new Date().toISOString() };
   const release = acquirePerfRunLock(path.join(ROOT, 'tmp', 'perf-browser-' + process.platform + '.lock'), { label: 'Vegetation lab' });
-  let browser, session, errors;
+  let browser, session, errors, terrainCache;
   try {
     report.source = await captureVisualSource(values.url, ROOT);
     report.harness = await captureVisualHarness(import.meta.url, ROOT);
@@ -77,6 +79,8 @@ async function main() {
     }
     await page.evaluate(() => window.__worldVisualQa.setAvatarVisible(false));
     report.candidateCache = await prepareCandidateCache(page, report.source, values['candidate-cache'], config.candidateCache);
+    terrainCache = await prepareTerrainCache(page, report.source, values['terrain-cache'], config.terrainBakeCache);
+    report.terrainBakeCache = terrainCache.report;
     session = new VegetationLabSession(page, config);
     report.preparation = await session.prepare(pose, manifest.target);
     if (site?.expectedBiome != null && site.expectedBiome !== report.preparation.state.biome) throw new Error('Site biome mismatch.');
@@ -121,6 +125,7 @@ async function main() {
     report.errors = errors.snapshot();
     if (!report.sourceStable || report.errors.count) throw new Error('Source changed or browser errors were recorded.');
     report.candidateCache = await finishCandidateCache(page, values['candidate-cache'], config.candidateCache, report.candidateCache);
+    report.terrainBakeCache = await finishTerrainCache(page, values['terrain-cache'], config.terrainBakeCache, terrainCache);
     report.status = 'captured';
   } catch (error) {
     report.status = 'failed';

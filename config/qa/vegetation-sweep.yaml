@@ -22,3 +22,6 @@ baselineRepeats: 3
 
 # Optional on-disk CPU candidate cache; enabled by --candidate-cache <directory>.
 candidateCache: {maxEntries: 256, maxBytes: 33554432, reuseShaderRevisions: false}
+
+# Optional CPU terrain material pages; enabled by --terrain-cache <directory>.
+terrainBakeCache: {maxEntries: 128, maxBytes: 67108864}

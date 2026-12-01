@@ -64,3 +64,9 @@ test('cross-revision reuse requires an explicit boolean setting', () => {
   assert.deepEqual(validateSweep({...config(),candidateCache}).candidateCache,candidateCache);
   assert.throws(() => validateSweep({...config(),candidateCache:{...candidateCache,reuseShaderRevisions:'true'}}));
 });
+
+test('terrain material cache has independent bounded budgets', () => {
+  assert.deepEqual(validateSweep(config()).terrainBakeCache,{maxEntries:128,maxBytes:67108864});
+  assert.throws(()=>validateSweep({...config(),terrainBakeCache:{maxEntries:0,maxBytes:4096}}));
+  assert.throws(()=>validateSweep({...config(),terrainBakeCache:{maxEntries:2,maxBytes:134217729}}));
+});

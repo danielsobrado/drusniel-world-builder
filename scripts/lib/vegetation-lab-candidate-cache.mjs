@@ -17,8 +17,8 @@ export function candidateCacheNamespace(source, identity, reuseShaderRevisions =
   return sha256(JSON.stringify([SCHEMA, dependency.mode, dependency.key, identity]));
 }
 
-export async function readCandidateCache(directory, namespace, budget) {
-  const file = path.join(directory, FILENAME);
+export async function readCandidateCache(directory, namespace, budget, filename = FILENAME) {
+  const file = path.join(directory, filename);
   try {
     if ((await stat(file)).size > budget.maxBytes) return { entries: [], status: 'oversize' };
     const raw = await readFile(file);
@@ -41,7 +41,7 @@ function encode(namespace, entries) {
   return JSON.stringify({ schema: SCHEMA, sha256: sha256(JSON.stringify(payload)), payload });
 }
 
-export async function writeCandidateCache(directory, namespace, entries, budget) {
+export async function writeCandidateCache(directory, namespace, entries, budget, filename = FILENAME) {
   let retained = entries.slice(-budget.maxEntries);
   let raw = encode(namespace, retained);
   // Drop older entries first without quadratic per-entry reserialization.
@@ -51,7 +51,7 @@ export async function writeCandidateCache(directory, namespace, entries, budget)
   }
   if (Buffer.byteLength(raw) > budget.maxBytes) throw new Error('Cache byte budget too small.');
   await mkdir(directory, { recursive: true });
-  const file = path.join(directory, FILENAME);
+  const file = path.join(directory, filename);
   const temporary = file + '.' + randomUUID() + '.tmp';
   try {
     await writeFile(temporary, raw, { flag: 'wx' });

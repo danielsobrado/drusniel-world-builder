@@ -1,3 +1,4 @@
+import { TerrainBakeLabCache } from './TerrainBakeLabCache.js';
 import { terrainMaterialRecipeFingerprint } from './TerrainMaterialRecipe.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { TerrainMaterialBakeCache } from './TerrainMaterialBakeCache.js';
@@ -315,10 +316,13 @@ export class TerrainMaterialBakeRuntime {
       };
       const worker = this.terrainView.worldStore.chunkWorker;
       const offThread = worker?.workerCount > 0 && this.bakePage === bakeTerrainMaterialPage;
-      const result = worker && this.bakePage === bakeTerrainMaterialPage
-        ? await worker.request(descriptor.chunkX, descriptor.chunkZ,
+      const bake = () => worker && this.bakePage === bakeTerrainMaterialPage
+        ? worker.request(descriptor.chunkX, descriptor.chunkZ,
           { priority: 200 + focusDistance(slot, this.terrainView.focusChunk), materialBakeRequest: request })
-        : await this.bakePage(request);
+        : this.bakePage(request);
+      const result = this.labCache && this.bakePage === bakeTerrainMaterialPage
+        ? await this.labCache.build(request, bake)
+        : await bake();
       PerfCounters.inc(offThread ? 'terrainMaterialBakeWorkerWallMs' : 'terrainMaterialBakeCpuMs', result.value.durationMs ?? 0);
       return result;
     };
@@ -392,6 +396,13 @@ export class TerrainMaterialBakeRuntime {
     this.publishCounters();
   }
 
+  configureLabCache(transport) {
+    if (this.disposed || !this.enabled || this.bakePage !== bakeTerrainMaterialPage) return false;
+    this.labCache?.dispose();
+    this.labCache = new TerrainBakeLabCache(transport);
+    return true;
+  }
+
   getStats() {
     return this.cache?.getStats() ?? Object.freeze({
       entries: 0,
@@ -404,6 +415,8 @@ export class TerrainMaterialBakeRuntime {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.labCache?.dispose();
+    this.labCache = null;
     for (const [slotIndex, state] of this.states) {
       state.generation += 1;
       state.lease?.release();
