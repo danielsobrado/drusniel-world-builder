@@ -66,7 +66,26 @@ export class PreparedPlacementStore {
         this.world.chunkWorker.reprioritize?.(cx, cz, priority, 'placement:');
       }
     }
+    this.purgeCompleted(item => !withinPreparationWindow(item.x, item.z, this.window));
     this.evictIfNeeded();
+  }
+
+  purgeCompleted(predicate) {
+    let remaining = 0;
+    for (let i = this.completedHead; i < this.completed.length; i += 1) {
+      const item = this.completed[i];
+      if (!item) continue;
+      if (predicate(item)) {
+        this.completed[i] = null;
+        PerfCounters.inc('placementStaleResults');
+      } else {
+        remaining += 1;
+      }
+    }
+    if (remaining === 0) {
+      this.completed.length = 0;
+      this.completedHead = 0;
+    }
   }
 
   signature(x, z) { return this.revisions.signature(x, z, this.halo); }
@@ -164,9 +183,12 @@ export class PreparedPlacementStore {
     if (!withinPreparationWindow(x, z, this.window)) return;
     const key = `${x}:${z}`;
     const signature = this.signature(x, z);
-    if (this.pending.get(key)?.signature === signature) return;
+    const generator = this.world.generator;
+    const existing = this.pending.get(key);
+    if (existing?.signature === signature && existing?.generator === generator) return;
     this.world.chunkWorker.cancel?.(x, z, 'placement:');
-    const token = { signature, started: performance.now(), x, z };
+    this.purgeCompleted(item => item.key === key);
+    const token = { signature, generator, started: performance.now(), x, z };
     this.pending.set(key, token);
     const margin = this.halo * this.world.chunkSize;
     const placementSamplingConfig = {
@@ -175,9 +197,9 @@ export class PreparedPlacementStore {
       tileOverrides: this.overridesIn('tile', x, z, margin),
       heightOverrides: this.overridesIn('height', x, z, margin),
     };
-    const generator = this.world.generator;
-    const current = () => !this.disposed && this.pending.get(key) === token &&
-      this.world.generator === generator && this.signature(x, z) === signature;
+    const current = () => !this.disposed && this.pending.get(key) === token
+      && this.world.generator === generator && this.signature(x, z) === signature
+      && withinPreparationWindow(x, z, this.window);
     const bake = () => this.world.chunkWorker.request(x, z, { priority: priority + 100, placementSamplingConfig });
     const result = this.labCache?.active && generator?.constructor?.name === 'ProceduralWorldGenerator'
       ? this.labCache.build({ chunkX: x, chunkZ: z, chunkSize: this.world.chunkSize,
@@ -185,9 +207,10 @@ export class PreparedPlacementStore {
       : bake();
     result
       .then(page => {
-        if (!this.disposed && this.pending.get(key) === token) {
+        if (current()) {
           this.completed.push({ key, x, z, token, page, completedAt: performance.now() });
         } else {
+          if (this.pending.get(key) === token) this.pending.delete(key);
           PerfCounters.inc('placementStaleResults');
         }
       })
@@ -208,9 +231,13 @@ export class PreparedPlacementStore {
   flush(shouldYield = null) {
     while (this.completedHead < this.completed.length && !shouldYield?.()) {
       const idx = this.completedHead++;
-      const { key, x, z, token, page } = this.completed[idx];
+      const item = this.completed[idx];
       this.completed[idx] = null;
-      if (this.pending.get(key) !== token || token.signature !== this.signature(x, z)) {
+      if (!item) continue;
+      const { key, x, z, token, page } = item;
+      if (this.pending.get(key) !== token
+          || token.generator !== this.world.generator
+          || token.signature !== this.signature(x, z)) {
         PerfCounters.inc('placementStaleResults');
         if (this.pending.get(key) === token) this.pending.delete(key);
         continue;

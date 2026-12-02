@@ -38,8 +38,13 @@ export class SettlementMeshWorkerClient {
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      // A style is frozen plain data; structured clone carries it as is.
-      this.worker.postMessage({ id, style, kind, variant });
+      try {
+        // A style is frozen plain data; structured clone carries it as is.
+        this.worker.postMessage({ id, style, kind, variant });
+      } catch (error) {
+        this.pending.delete(id);
+        reject(error);
+      }
     });
   }
 

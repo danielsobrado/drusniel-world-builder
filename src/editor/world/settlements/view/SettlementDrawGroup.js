@@ -277,8 +277,10 @@ export class SettlementDrawGroup {
     const { instanceStart } = slot.placement;
     const attributes = instanceAttributes(member);
     const versions = attributes.map(([, attribute]) => attribute.version);
+    const groupRevision = member.userData?.groupRevision ?? 0;
     const moved = !slot.matrix || !slot.matrix.equals(member.matrix);
-    if (!moved && slot.versions && versions.every((version, index) => version === slot.versions[index]) && slot.copied === member.count) return;
+    if (!moved && slot.versions && slot.groupRevision === groupRevision
+        && versions.every((version, index) => version === slot.versions[index]) && slot.copied === member.count) return;
     const count = member.count;
     for (const [name, attribute] of attributes) {
       const into = name === 'instanceMatrix' ? mesh.instanceMatrix : mesh.geometry.attributes[name];
@@ -290,6 +292,7 @@ export class SettlementDrawGroup {
       attribute.clearUpdateRanges();
     }
     slot.versions = versions;
+    slot.groupRevision = groupRevision;
     slot.copied = count;
     (slot.matrix ??= new THREE.Matrix4()).copy(member.matrix);
     this.boundsDirty = true;

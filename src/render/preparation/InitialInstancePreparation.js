@@ -50,7 +50,11 @@ export function acquireInitialInstanceHandoff(mesh) {
 }
 
 export function cancelInitialInstanceDraw(mesh) {
-  preparations.get(meshRenderers.get(mesh))?.cancel(mesh);
+  const renderer = meshRenderers.get(mesh);
+  const initialPreparation = preparations.get(renderer);
+  const drawPreparation = drawPreparations.get(renderer);
+  initialPreparation?.cancel(mesh);
+  if (drawPreparation && drawPreparation !== initialPreparation) drawPreparation.cancel(mesh);
   meshRenderers.delete(mesh);
   computeDraws.delete(mesh);
 }

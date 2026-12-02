@@ -92,16 +92,21 @@ export class StagedGeometryUploads {
     const { backend, _attributes: manager } = this.renderer;
     const entries = this.entries(mesh).filter(entry => !excluded.includes(entry.attribute));
     let jobs = this.jobs.get(mesh);
-    if (!jobs) this.jobs.set(mesh, jobs = new Map());
-    const wanted = new Set(entries.map(entry => entry.attribute));
-    for (const attribute of jobs.keys()) if (!wanted.has(attribute)) this.drop(jobs, attribute);
+    if (jobs) {
+      const wanted = new Set(entries.map(entry => entry.attribute));
+      for (const attribute of jobs.keys()) if (!wanted.has(attribute)) this.drop(jobs, attribute);
+      if (jobs.size === 0) { this.jobs.delete(mesh); jobs = undefined; }
+    }
     let bytes = 0;
     const attributes = [];
     for (const entry of entries) {
       const { attribute } = entry;
-      let job = jobs.get(attribute);
+      let job = jobs?.get(attribute);
       if (backend.get(attribute).buffer) {
-        this.drop(jobs, attribute);
+        if (jobs) {
+          this.drop(jobs, attribute);
+          if (jobs.size === 0) { this.jobs.delete(mesh); jobs = undefined; }
+        }
         continue;
       }
       if (this.settings && (manager.has(attribute) || (backend.getBufferAttribute && backend.getBufferAttribute(attribute) !== attribute))) {
@@ -118,6 +123,7 @@ export class StagedGeometryUploads {
           PerfCounters.inc(`${this.counterPrefix}Restarts`);
         } else {
           this.drop(jobs, attribute);
+          if (jobs.size === 0) { this.jobs.delete(mesh); jobs = undefined; }
           job = null;
         }
       }
@@ -136,6 +142,7 @@ export class StagedGeometryUploads {
         const started = performance.now();
         const buffer = backend.device.createBuffer({ size, usage: usage | flags.COPY_SRC | flags.COPY_DST, label: attribute.name });
         job = { ...entry, array: attribute.array, version: attribute.version, buffer, offset: 0, size, restarts: 0, device: backend.device };
+        if (!jobs) this.jobs.set(mesh, jobs = new Map());
         jobs.set(attribute, job);
         this.detachedBytes += size;
         this.allocations++;
@@ -175,25 +182,31 @@ export class StagedGeometryUploads {
     this.fallbacks.delete(mesh);
     const jobs = this.jobs.get(mesh);
     if (!jobs) return;
-    for (const [attribute, job] of jobs) {
-      const data = backend.get(attribute);
-      if (data.buffer || job.device !== backend.device || attribute.version !== job.version || attribute.array !== job.array || job.offset !== job.size
-          || (this.settings && manager.has(attribute))) {
-        this.drop(jobs, attribute);
-        continue;
+    try {
+      for (const [attribute, job] of jobs) {
+        const data = backend.get(attribute);
+        if (data.buffer || job.device !== backend.device || attribute.version !== job.version || attribute.array !== job.array || job.offset !== job.size
+            || (this.settings && manager.has(attribute))) {
+          this.drop(jobs, attribute);
+          continue;
+        }
+        data.buffer = job.buffer;
+        try { manager.update(attribute, job.type); }
+        catch (error) {
+          if (data.buffer === job.buffer) delete data.buffer;
+          this.drop(jobs, attribute);
+          throw error;
+        }
+        attribute.clearUpdateRanges();
+        this.drop(jobs, attribute, false);
+        if (this.settings) PerfCounters.inc(`${this.counterPrefix}AdoptedBuffers`);
       }
-      data.buffer = job.buffer;
-      try { manager.update(attribute, job.type); }
-      catch (error) {
-        if (data.buffer === job.buffer) delete data.buffer;
-        this.drop(jobs, attribute);
-        throw error;
-      }
-      attribute.clearUpdateRanges();
-      this.drop(jobs, attribute, false);
-      if (this.settings) PerfCounters.inc(`${this.counterPrefix}AdoptedBuffers`);
+    } catch (error) {
+      for (const attribute of [...jobs.keys()]) this.drop(jobs, attribute);
+      throw error;
+    } finally {
+      this.jobs.delete(mesh);
     }
-    this.jobs.delete(mesh);
   }
 
   cancel(mesh) {

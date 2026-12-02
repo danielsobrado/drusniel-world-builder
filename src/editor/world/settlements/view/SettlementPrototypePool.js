@@ -189,7 +189,8 @@ export class SettlementPrototypePool {
     // thread that owns the textures — dressed in the town's own surface sets.
     const plastered = hasPlasterWalls(recipe);
     // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
-    const { materials, fresh } = this.canon.adopt(entry, withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe)), plastered);
+    const { materials, fresh, unshared } = this.canon.adopt(entry, withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe)), plastered);
+    entry.ownedMaterials = unshared;
     lightSettlementMaterials(fresh);
     for (const [slot, material] of Object.entries(fresh)) {
       gradeSettlementMaterial(material, slot, { plastered });
@@ -209,6 +210,12 @@ export class SettlementPrototypePool {
       // Far buildings sit past nearOut (84 m) and have ground-contact AO shading;
       // skipping shadow casting avoids redrawing distant cities into every cascade.
       entry.far = far ? this.createTier(entry, 'far', far, false, true) : null;
+    } catch (error) {
+      for (const tier of [entry.near, entry.far]) if (tier) this.publications.release(tier);
+      entry.near = null;
+      entry.far = null;
+      this.releaseMaterials(entry);
+      throw error;
     } finally {
       // The instanced renderers hold their own geometry copies. Materials and
       // textures stay: the renderers' materials share them.
@@ -219,8 +226,12 @@ export class SettlementPrototypePool {
   /** Stone and trim are a few hundred triangles at most: one tier serves every distance. */
   installCrafted(entry) {
     const parts = isStoneKind(entry.kind) ? createSettlementStoneParts(entry) : createSettlementTrimParts(entry);
+    entry.ownedMaterials = [...new Set(parts.map(({ material }) => material))];
     try {
       entry.near = this.createTier(entry, 'near', parts, true);
+    } catch (error) {
+      this.releaseMaterials(entry);
+      throw error;
     } finally {
       for (const { geometry } of parts) geometry.dispose();
     }
@@ -327,11 +338,12 @@ export class SettlementPrototypePool {
    */
   precompile(mesh, camera, scene) {
     const started = performance.now();
+    const wasVisible = mesh.visible;
     const ready = () => {
       this.compiling -= 1;
       PerfCounters.inc('settlementShaderCompileMs', performance.now() - started);
       PerfCounters.inc('settlementShadersCompiled');
-      if (mesh.parent) this.unrevealed.push(mesh);
+      if (mesh.parent && !mesh.visible) this.unrevealed.push(mesh);
     };
     this.compiling += 1;
     mesh.visible = true;
@@ -341,7 +353,7 @@ export class SettlementPrototypePool {
     } catch {
       compiled = null;
     } finally {
-      mesh.visible = false;
+      mesh.visible = wasVisible;
     }
     // A renderer that cannot precompile just shows the mesh and compiles it then.
     Promise.resolve(compiled).then(ready, ready);
@@ -363,8 +375,21 @@ export class SettlementPrototypePool {
       const mesh = this.unrevealed.shift();
       // A mesh grown or released since it was staged is no longer in the scene.
       if (!mesh.parent) continue;
-      mesh.visible = true;
+      mesh.visible = !mesh.isInstancedMesh || mesh.count > 0;
       shown += 1;
+    }
+  }
+
+  releaseMaterials(entry) {
+    this.canon.release(entry);
+    if (entry.ownedMaterials) {
+      for (const material of entry.ownedMaterials) material.dispose?.();
+      entry.ownedMaterials = null;
+    }
+    for (const [source, shared] of this.instanceMaterials) {
+      if (!shared.users.delete(entry) || shared.users.size) continue;
+      shared.material.dispose();
+      this.instanceMaterials.delete(source);
     }
   }
 
@@ -372,12 +397,7 @@ export class SettlementPrototypePool {
     for (const tier of [entry.near, entry.far]) if (tier) this.publications.release(tier);
     entry.near = null;
     entry.far = null;
-    this.canon.release(entry);
-    for (const [source, shared] of this.instanceMaterials) {
-      if (!shared.users.delete(entry) || shared.users.size) continue;
-      shared.material.dispose();
-      this.instanceMaterials.delete(source);
-    }
+    this.releaseMaterials(entry);
     // Whoever still holds the entry must see it is gone, not a ready one with no meshes.
     entry.state = 'released';
     this.entries.delete(entry.key);

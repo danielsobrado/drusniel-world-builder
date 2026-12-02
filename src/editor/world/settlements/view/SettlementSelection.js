@@ -51,7 +51,8 @@ export function settlementSiteDrawn(view, site) {
     if (!entry) return false;
     for (const band of bands) {
       const tier = entry[band];
-      if (!tier || tier.publication || !tier.meshes.every(mesh => mesh.parent === view.root && mesh.visible && mesh.count > 0)) return false;
+      const active = tier?.publication?.previous ?? tier;
+      if (!active || active.publication || !active.meshes.every(mesh => mesh.parent === view.root && mesh.visible && mesh.count > 0)) return false;
     }
   }
   return true;

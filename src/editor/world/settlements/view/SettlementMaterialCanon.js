@@ -61,6 +61,7 @@ export class SettlementMaterialCanon {
   adopt(owner, materials, plastered) {
     const shared = {};
     const fresh = {};
+    const unshared = [];
     for (const [slot, material] of Object.entries(materials)) {
       const signature = workshopMaterialSignature(material, slot, plastered);
       const known = signature === null ? null : this.entries.get(signature);
@@ -71,19 +72,24 @@ export class SettlementMaterialCanon {
         continue;
       }
       if (signature !== null) this.entries.set(signature, { material, users: new Set([owner]) });
+      else unshared.push(material);
       shared[slot] = material;
       fresh[slot] = material;
     }
-    return { materials: shared, fresh };
+    return { materials: shared, fresh, unshared };
   }
 
   release(owner) {
     for (const [signature, entry] of this.entries) {
-      if (entry.users.delete(owner) && entry.users.size === 0) this.entries.delete(signature);
+      if (entry.users.delete(owner) && entry.users.size === 0) {
+        this.entries.delete(signature);
+        entry.material.dispose?.();
+      }
     }
   }
 
   clear() {
+    for (const entry of this.entries.values()) entry.material.dispose?.();
     this.entries.clear();
   }
 }

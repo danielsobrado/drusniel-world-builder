@@ -28,11 +28,18 @@ export class BudgetedAttributeInitialization {
         const created = !data.buffer;
         if (created) {
           const started = performance.now();
-          data.buffer = backend.device.createBuffer({ label: attribute.name,
+          const buffer = backend.device.createBuffer({ label: attribute.name,
             size: attribute.array.byteLength,
             usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+          data.buffer = buffer;
           // Register Three's normal accounting, generations and disposal listeners.
-          manager.update(attribute, AttributeType.VERTEX);
+          try {
+            manager.update(attribute, AttributeType.VERTEX);
+          } catch (error) {
+            if (data.buffer === buffer) delete data.buffer;
+            buffer.destroy?.();
+            throw error;
+          }
           PerfCounters.inc('meadowInitialGpuAllocationBytes', attribute.array.byteLength);
           PerfCounters.inc('meadowInitialGpuAllocationMs', performance.now() - started);
         }

@@ -70,6 +70,13 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
   if (!isCurrent()) return false;
   const commitStarted = performance.now();
   publication.commit(uploaded);
+  if (uploaded) {
+    for (const { tier } of changed) {
+      for (const mesh of tier.meshes) {
+        mesh.userData.groupRevision = (mesh.userData.groupRevision ?? 0) + 1;
+      }
+    }
+  }
   rows.anchor.x = proposed.x; rows.anchor.z = proposed.z;
   for (const { band, tier, changed: dirty } of selections) {
     if (dirty) markPublished(rows, band, tier, plan.signatures[band], proposed, view.origin);

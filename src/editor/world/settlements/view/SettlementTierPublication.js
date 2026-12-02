@@ -9,7 +9,7 @@ export class SettlementTierPublication {
 
   stage(tier, previous = null, holdRows = false) {
     const preparation = this.getPreparation();
-    if (!preparation?.settings.enabled) return false;
+    if (!preparation?.settings.enabled || preparation.disposed) return false;
     if (previous?.publication) previous = this.cancel(previous);
     const job = stagedDrawPublication(this.root, tier.meshes, preparation);
     const publication = { tier, previous, job, prepared: false, rowsReady: !holdRows };

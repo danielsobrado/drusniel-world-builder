@@ -82,8 +82,14 @@ export class StreamedTextureWarmup {
 
   cancel(mesh) {
     const job = this.jobs.get(mesh);
-    if (job) this.staged.cancel(job.textures[job.index]);
     this.jobs.delete(mesh);
+    if (!job) return;
+    const texture = job.textures[job.index];
+    if (!texture) return;
+    for (const other of this.jobs.values()) {
+      if (other.textures[other.index] === texture) return;
+    }
+    this.staged.cancel(texture);
   }
   dispose() { this.staged.dispose(); this.jobs.clear(); }
 }

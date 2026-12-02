@@ -149,6 +149,7 @@ export class UrlWorldContentProvider {
     this.fetchImpl = resolved;
     this.requestTimeoutMs = requestTimeoutMs;
     this.controllers = new Set();
+    this.activeRequests = new Set();
     this.disposed = false;
   }
 
@@ -164,9 +165,22 @@ export class UrlWorldContentProvider {
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
     if (controller) this.controllers.add(controller);
     let timeoutId = null;
+    let rejectRace = null;
+    const active = {
+      cancel: () => {
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+          timeoutId = null;
+        }
+        controller?.abort();
+        rejectRace?.(new Error('World content URL provider is disposed.'));
+      },
+    };
+    this.activeRequests.add(active);
 
     try {
       const requestPromise = Promise.resolve().then(async () => {
+        this.assertActive();
         const response = await this.fetchImpl(
           url,
           controller ? { signal: controller.signal } : undefined,
@@ -180,17 +194,25 @@ export class UrlWorldContentProvider {
         this.assertActive();
         return content;
       });
+      // Prevent unhandled rejection if dispose() or timeout settles Promise.race first.
+      requestPromise.catch(() => {});
       return await Promise.race([
         requestPromise,
         new Promise((_, reject) => {
+          rejectRace = reject;
           timeoutId = setTimeout(() => {
+            timeoutId = null;
             controller?.abort();
             reject(timeoutError(this.requestTimeoutMs));
           }, this.requestTimeoutMs);
         }),
       ]);
     } finally {
-      if (timeoutId !== null) clearTimeout(timeoutId);
+      if (timeoutId !== null) {
+        clearTimeout(timeoutId);
+        timeoutId = null;
+      }
+      this.activeRequests.delete(active);
       if (controller) this.controllers.delete(controller);
     }
   }
@@ -198,6 +220,9 @@ export class UrlWorldContentProvider {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    const requests = [...this.activeRequests];
+    this.activeRequests.clear();
+    for (const active of requests) active.cancel();
     for (const controller of this.controllers) controller.abort();
     this.controllers.clear();
   }

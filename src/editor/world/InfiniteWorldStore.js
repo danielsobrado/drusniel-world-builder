@@ -218,9 +218,13 @@ export class InfiniteWorldStore {
     const prepared = this.preparedPlacementSamples?.get(blockX, blockZ);
     if (prepared) {
       // One page lookup fills the block: per-cell lookups cost a key and signature each.
+      // Prepared placement pages include authored edits; never memoize overridden cells.
       block.tiles.set(prepared.tiles.subarray(0, size * size));
       block.filled.fill(1);
-      return block.tiles[index];
+      for (const overridden of this.tileOverrides.block(blockX, blockZ)?.keys() ?? []) {
+        block.filled[overridden] = 0;
+      }
+      if (block.filled[index]) return block.tiles[index];
     }
     const tileId = this.generator.sampleTile(cellX, cellZ);
     PerfCounters.inc('mainProceduralTileMisses');
@@ -312,12 +316,16 @@ export class InfiniteWorldStore {
     const prepared = this.preparedPlacementSamples?.get(blockX, blockZ);
     if (prepared) {
       // The page has a (size + 1)² vertex grid; the block keeps its size² corner.
+      // Prepared placement pages include authored edits; never memoize overridden vertices.
       const heights = prepared.canonicalHeights;
       for (let row = 0; row < size; row += 1) {
         block.heights.set(heights.subarray(row * (size + 1), row * (size + 1) + size), row * size);
       }
       block.filled.fill(1);
-      return block.heights[index];
+      for (const overridden of this.heightOverrides.block(blockX, blockZ)?.keys() ?? []) {
+        block.filled[overridden] = 0;
+      }
+      if (block.filled[index]) return block.heights[index];
     }
     const height = this.generator.sampleHeight(vertexX, vertexZ);
     PerfCounters.inc('mainProceduralHeightMisses');

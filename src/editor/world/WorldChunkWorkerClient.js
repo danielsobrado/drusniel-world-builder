@@ -243,6 +243,9 @@ export class WorldChunkWorkerClient {
       : materialBakeRequest ? `material:${materialBakeRequest.descriptor.key}`
       : `${placementSamplingConfig ? 'placement:' : ''}${chunkKey(chunkX, chunkZ)}`;
     return new Promise((resolve, reject) => {
+      if (this.queuedByKey.has(key)) {
+        this.cancelQueued(key);
+      }
       const job = {
         id,
         request,
@@ -436,7 +439,11 @@ export class WorldChunkWorkerClient {
     }
 
     this.onWorkersChanged?.();
-    this.settlementConnections?.connect(workerIndex);
+    try {
+      this.settlementConnections?.connect(workerIndex);
+    } catch (connectError) {
+      console.error('Failed to connect replacement worker to settlement lane.', connectError);
+    }
 
     if (this.workerCount === 0) {
       const queued = [...this.queue];
@@ -459,7 +466,17 @@ export class WorldChunkWorkerClient {
       return;
     }
     this.disposed = true;
-    this.settlementWorker?.dispose();
+    if (this.settlementWorker) {
+      this.settlementWorker.onWorkersChanged = null;
+      this.settlementWorker.dispose();
+      this.settlementWorker = null;
+    }
+    this.settlementConnections?.connected?.clear?.();
+    this.settlementConnections = null;
+    this.settlementCacheStatuses?.clear?.();
+    this.onWorkersChanged = null;
+    this.baseTerrain = null;
+    this.waterPreparation = null;
     for (const worker of this.workers) {
       worker?.terminate();
     }
