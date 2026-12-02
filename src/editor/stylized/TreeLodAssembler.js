@@ -180,6 +180,12 @@ export function isTreeImpostorMorphologyCompatible(placement) {
   return treeMorphology(placement)[1] <= IMPOSTOR_VERTICAL_MORPH_MAX;
 }
 
+function isImpostorBatchReady(batch, preparation) {
+  if (!batch) return false;
+  const mesh = batch.batch?.mesh;
+  return !(mesh && preparation?.pending?.has(mesh));
+}
+
 export function selectTreePhysicalRepresentation({
   band,
   hasImpostor,
@@ -238,6 +244,7 @@ function* assembleTreeLod({
   const understory = createInstances(1);
   const active = new Set();
   const impostorDemand = new Set();
+  const preparation = getDrawPreparation();
   const ordered = [...plan.entries].sort((left, right) => (
     left.chunkDistance - right.chunkDistance
     || left.chunkZ - right.chunkZ
@@ -302,7 +309,7 @@ function* assembleTreeLod({
           if (isTreeImpostorMorphologyCompatible(placement)) impostorDemand.add(prototypeIndex);
           const atlas = impostorAtlases[prototypeIndex];
           const batch = impostorBatches[prototypeIndex];
-          if (atlas && batch && isTreeImpostorMorphologyCompatible(placement)) {
+          if (atlas && isImpostorBatchReady(batch, preparation) && isTreeImpostorMorphologyCompatible(placement)) {
             impostors[prototypeIndex].push(impostorRecord(
               placement,
               atlas,
@@ -344,7 +351,7 @@ function* assembleTreeLod({
           const batch = impostorBatches[prototypeIndex];
           const physical = selectTreePhysicalRepresentation({
             band: representation.band,
-            hasImpostor: Boolean(atlas && batch),
+            hasImpostor: Boolean(atlas && isImpostorBatchReady(batch, preparation)),
             morphologyCompatible: isTreeImpostorMorphologyCompatible(placement),
           });
           if (physical === 'impostor') {
@@ -416,11 +423,11 @@ function* assembleTreeLod({
     clusterCount = writeInstances(clusterRenderers, clusters, anchor);
     understoryCount = writeInstances(understoryRenderers, understory, anchor);
   }
-  const preparation = getDrawPreparation();
-  if (preparation) for (const pool of [renderers, proxyRenderers, fallbackImpostorRenderers]) {
+  const activePreparation = getDrawPreparation();
+  if (activePreparation) for (const pool of [renderers, proxyRenderers, fallbackImpostorRenderers]) {
     for (const parts of pool) for (const mesh of parts) {
       if (mesh.count > 0 && mesh.userData.lazyPrototype) {
-        preparation.register(mesh);
+        activePreparation.register(mesh);
         delete mesh.userData.lazyPrototype;
       }
     }

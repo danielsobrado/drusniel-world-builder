@@ -86,7 +86,7 @@ test('tree impostor batches share the camera cull inputs within each render pass
     assert.equal(submissions.length, 1);
     assert.equal(submissions[0].length, 6);
     const projection = new THREE.Matrix4().multiplyMatrices(main.camera.projectionMatrix, main.camera.matrixWorldInverse);
-    const planes = new THREE.Frustum().setFromProjectionMatrix(projection).planes;
+    const planes = new THREE.Frustum().setFromProjectionMatrix(projection, main.camera.coordinateSystem).planes;
     const expected = new Float32Array(planes.flatMap(plane => [...plane.normal, plane.constant]));
     for (const entry of impostorBatches) assert.deepEqual(entry.batch.planeBuffer.array, expected);
 

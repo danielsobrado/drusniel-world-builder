@@ -46,9 +46,8 @@ export class TreeImpostorCamera {
 
   get gpuPlaneValues() {
     if (this.gpuReady) return this.planes;
-    // Keep the GPU cull's existing projection convention.
     this.gpuFrustum ??= new THREE.Frustum();
-    const frustum = this.gpuFrustum.setFromProjectionMatrix(this.projectionView);
+    const frustum = this.gpuFrustum.setFromProjectionMatrix(this.projectionView, this.camera.coordinateSystem);
     const values = this.planes ??= new Float32Array(6 * 4);
     for (let index = 0; index < 6; index += 1) {
       const { normal, constant } = frustum.planes[index];

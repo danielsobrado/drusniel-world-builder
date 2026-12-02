@@ -99,7 +99,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const viewDelta = cameraPosition.sub(transform.xyz);
   const localAzimuth = mod(atan(viewDelta.x, viewDelta.z).sub(parameters.x).add(TWO_PI), TWO_PI);
   const columnPosition = localAzimuth.div(TWO_PI).mul(atlas.columns);
-  const column0 = floor(columnPosition);
+  const column0 = mod(floor(columnPosition), atlas.columns);
   const column1 = mod(column0.add(1), atlas.columns);
   const columnBlend = fract(columnPosition);
   const elevation = atan(viewDelta.y, length(viewDelta.xz));

@@ -63,6 +63,7 @@ export class GpuTreeImpostorBatch {
     this.surfaceCullInvalid = false;
     this.surfaceBounds = null;
     this.viewState = new Float64Array(VIEW_STATE_SIZE);
+    this.lastCoordinateSystem = null;
     this.disposed = false;
 
     const geometry = createGeometry();
@@ -276,6 +277,10 @@ export class GpuTreeImpostorBatch {
     }
     write(32, origin.x);
     write(33, origin.z);
+    if (this.lastCoordinateSystem !== camera.coordinateSystem) {
+      this.lastCoordinateSystem = camera.coordinateSystem;
+      changed = true;
+    }
     return changed;
   }
 

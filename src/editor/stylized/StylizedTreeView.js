@@ -246,6 +246,7 @@ export class StylizedTreeView {
     this.understoryPrototypes = [];
     this.impostorAtlases = [];
     this.impostorBatches = [];
+    this.pendingImpostorPreparation = new Set();
     this.impostorVersion = 0;
     this.impostorReady = Promise.resolve(null);
     this.textures = [];
@@ -849,6 +850,7 @@ export class StylizedTreeView {
           },
           release: atlas => disposeTreeImpostorAtlases([atlas]),
           remove: index => {
+            this.pendingImpostorPreparation?.delete(this.impostorBatches[index]?.batch?.mesh);
             this.impostorBatches[index]?.dispose();
             disposeTreeImpostorAtlases([this.impostorAtlases[index]]);
             this.impostorBatches[index] = null;
@@ -924,10 +926,32 @@ export class StylizedTreeView {
       mesh.userData.deferInitialPreparation = !preparation;
       preparation?.register(mesh);
     }
+    const primary = batch?.batch?.mesh;
+    if (primary && preparation?.pending?.has(primary)) {
+      this.pendingImpostorPreparation ??= new Set();
+      this.pendingImpostorPreparation.add(primary);
+    }
   }
 
   registerImpostorPreparation() {
     for (const batch of this.impostorBatches ?? []) this.prepareImpostorBatch(batch);
+  }
+
+  syncPreparedImpostorBatches() {
+    const pending = this.pendingImpostorPreparation;
+    if (!pending?.size) return;
+    const preparation = this.terrainView.drawPreparation;
+    let promoted = false;
+    for (const mesh of pending) {
+      if (!preparation?.pending?.has(mesh)) {
+        pending.delete(mesh);
+        promoted = true;
+      }
+    }
+    if (promoted) {
+      this.impostorVersion += 1;
+      this.lastUpdateKey = null;
+    }
   }
 
   updateImpostorCounters() {
@@ -940,6 +964,7 @@ export class StylizedTreeView {
   update(timestamp, camera, rockSource = null) {
     this.time.value = vegetationVisualTime(timestamp / 1000);
     if (this.disposed || !this.manifestStore || !this.terrainView.focusChunkKey || !camera) return;
+    this.syncPreparedImpostorBatches();
     const focus = this.terrainView.focusChunk;
     const origin = this.terrainView.floatingOrigin.getState();
     this.instanceAnchor.place(this.root, origin);
@@ -1034,7 +1059,9 @@ export class StylizedTreeView {
       };
     }
 
-    if (this.config.enhancements?.initialInstanceUploadSlicing) this.impostorView = { camera, timestamp };
+    // Remember the active camera so any deferred LOD commit later in this frame
+    // immediately re-culls impostor batches before rendering.
+    this.impostorView = { camera, timestamp };
     this.updateImpostorVisibility(camera, origin, timestamp);
   }
 
@@ -1202,6 +1229,7 @@ export class StylizedTreeView {
     disposeInstancedRenderers(this.root, this.clusterRenderers);
     disposeInstancedRenderers(this.root, this.understoryRenderers);
     this.regionalImpostors?.dispose();
+    this.pendingImpostorPreparation?.clear();
     for (const batch of this.impostorBatches) batch?.dispose();
     disposeTreeImpostorAtlases(this.impostorAtlases);
     disposePrototypeParts(this.prototypes);
