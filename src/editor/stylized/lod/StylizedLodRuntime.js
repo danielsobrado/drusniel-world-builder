@@ -1,4 +1,4 @@
-import { trackInitialInstanceMesh, registerInitialInstanceDraw, cancelInitialInstanceDraw } from '../../../render/preparation/InitialInstancePreparation.js';
+import { trackInitialInstanceMesh, registerInitialInstanceDraw, registerDeferredDraw, cancelInitialInstanceDraw } from '../../../render/preparation/InitialInstancePreparation.js';
 import * as THREE from 'three/webgpu';
 import {
   advanceLodTransition,
@@ -359,6 +359,10 @@ export function* iterateInstanceWrites(renderers, instancesByPrototype, anchor =
         mesh.count = writableCount;
         // Empty pools should not reach object/material binding work every frame.
         mesh.visible = writableCount > 0;
+        if (writableCount > 0 && mesh.userData.deferInitialPreparation) {
+          mesh.userData.deferInitialPreparation = false;
+          registerDeferredDraw(mesh);
+        }
         registerInitialInstanceDraw(mesh);
       };
       if (!stage) publishCount();

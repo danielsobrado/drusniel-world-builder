@@ -4,7 +4,7 @@ import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
 import { BudgetedAttributeInitialization } from './BudgetedAttributeInitialization.js';
 import { acquireReflectionShadowRegistry } from '../reflections/ReflectionShadowRegistry.js';
 import { DrawUploadEstimate } from './DrawUploadEstimate.js';
-import { isDirectInstanceMesh, bindInitialInstancePreparation, initialComputeDraw, isDormantInitialDraw } from './InitialInstancePreparation.js';
+import { isDirectInstanceMesh, bindDrawPreparation, bindInitialInstancePreparation, initialComputeDraw, isDormantInitialDraw } from './InitialInstancePreparation.js';
 import { StagedGeometryUploads } from './StagedGeometryUploads.js';
 import { DrawPreparationPriority } from './DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
@@ -35,6 +35,7 @@ export class StreamedDrawPreparation {
     this.attributeInitialization = new BudgetedAttributeInitialization(renderer);
     this.geometryUploads = new StagedGeometryUploads(renderer, initialInstanceBudget);
     this.initialInstanceBudget = this.geometryUploads.supported ? initialInstanceBudget : null;
+    this.releaseDrawPreparationBinding = bindDrawPreparation(renderer, this);
     this.releaseInitialInstanceBinding = this.initialInstanceBudget ? bindInitialInstancePreparation(renderer, this) : null;
     this.priority = new DrawPreparationPriority();
     this.textureWarmup = new StreamedTextureWarmup(renderer);
@@ -396,7 +397,8 @@ export class StreamedDrawPreparation {
       this.stagedMaterials.clear(); this.initialUploadBytes.clear();
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
-      this.releaseInitialInstanceBinding?.();
+      this.releaseDrawPreparationBinding?.();
+    this.releaseInitialInstanceBinding?.();
       this.textureWarmup.dispose();
       PerfCounters.inc('streamedDrawPreparationFailures');
       console.warn('Streamed draw preparation unavailable.', error);
@@ -474,6 +476,7 @@ export class StreamedDrawPreparation {
     this.compiling.clear(); this.compileJobs.clear(); this.stagedMaterials.clear(); this.initialUploadBytes.clear();
     this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
     this.geometryUploads.dispose();
+    this.releaseDrawPreparationBinding?.();
     this.releaseInitialInstanceBinding?.();
     this.textureWarmup.dispose();
   }

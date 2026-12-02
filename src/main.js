@@ -1640,20 +1640,38 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
       if (finishWaterPrewarm) {
         trace.measureSync('warmup.waterRefraction', () => terrainView.renderer.render(terrainView.scene, editorCamera.camera));
       }
-      await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
     }
+    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
+
+    // Defer dormant (count === 0) biome/fallback/detail instanced pools from synchronous boot
+    // compilation when StreamedDrawPreparation is enabled; they compile asynchronously on first
+    // non-zero population instead of building hundreds of unused biome shaders at spawn.
+    const deferDormantInstanced = config.exploration.drawPreparation?.enabled
+      ? (object) => object.isInstancedMesh === true && object.count === 0
+        && typeof object.name === 'string' && (
+          object.name.startsWith('stylized-pine-impostor-fallback')
+          || object.name.startsWith('stylized-pine-near')
+          || object.name.startsWith('stylized-pine-proxy')
+          || object.name.startsWith('stylized-groundDetail')
+          || object.name.startsWith('stylized-forestDebris')
+          || object.name.startsWith('stylized-aquaticPlant')
+          || object.name.startsWith('stylized-shoreLife')
+        )
+      : null;
 
     // Collect editor, full-scene player, and reflection pipelines together so WebGPU compiles
     // them concurrently on background compiler threads instead of awaiting each pass serially.
     const renderFullWarmup = () => withPreparationFrame(terrainView.renderer, null,
-      () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera)));
+      () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera),
+        { shouldDefer: deferDormantInstanced }));
     await startup.wait(trace.measure('warmup.parallelPipelines', () => {
       const pendingPipelines = [
         ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
           () => terrainView.prewarmPostProcessing(editorCamera.camera))),
         ...collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup),
         ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
-          () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface)))),
+          () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface),
+            { shouldDefer: deferDormantInstanced }))),
       ];
       return Promise.all(pendingPipelines);
     }));

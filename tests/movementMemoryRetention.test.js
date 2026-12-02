@@ -8,6 +8,12 @@ import { PreparedPlacementStore } from '../src/editor/world/PreparedPlacementSto
 import { InfiniteWorldStore } from '../src/editor/world/InfiniteWorldStore.js';
 import { TerrainMaterialBakeCache } from '../src/editor/materials/TerrainMaterialBakeCache.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
+import { withSceneWarmup } from '../src/render/preparation/SceneWarmup.js';
+import {
+  bindDrawPreparation,
+  registerDeferredDraw,
+  trackInitialInstanceMesh,
+} from '../src/render/preparation/InitialInstancePreparation.js';
 
 function makeIndexedTriangleGeometry(verts = 12) {
   const geometry = new THREE.BufferGeometry();
@@ -252,5 +258,45 @@ describe('Movement memory retention fixes and QA counters', () => {
     world.getHeight(0, 0);
     assert.equal(PerfCounters.get('worldGeneratedTileCacheBytes'), 16 * 16 * 2);
     assert.equal(PerfCounters.get('worldGeneratedHeightCacheBytes'), 16 * 16 * 9);
+  });
+
+  it('withSceneWarmup defers dormant InstancedMeshes and registerDeferredDraw routes them to StreamedDrawPreparation', () => {
+    const scene = new THREE.Scene();
+    const mat = new THREE.MeshBasicMaterial();
+    const dormant = new THREE.InstancedMesh(makeIndexedTriangleGeometry(4), mat, 8);
+    dormant.name = 'stylized-groundDetail-0';
+    dormant.count = 0;
+    dormant.visible = false;
+    const active = new THREE.InstancedMesh(makeIndexedTriangleGeometry(4), mat, 8);
+    active.name = 'stylized-groundDetail-1';
+    active.count = 3;
+    active.visible = true;
+    scene.add(dormant, active);
+
+    let dormantVisibleDuringWarmup = null;
+    let dormantCountDuringWarmup = null;
+    let activeVisibleDuringWarmup = null;
+    withSceneWarmup(scene, () => {
+      dormantVisibleDuringWarmup = dormant.visible;
+      dormantCountDuringWarmup = dormant.count;
+      activeVisibleDuringWarmup = active.visible;
+    }, { shouldDefer: (o) => o.isInstancedMesh && o.count === 0 });
+
+    assert.equal(dormantVisibleDuringWarmup, false);
+    assert.equal(dormantCountDuringWarmup, 0);
+    assert.equal(dormant.userData.deferInitialPreparation, true);
+    assert.equal(activeVisibleDuringWarmup, true);
+    assert.equal(active.userData.deferInitialPreparation, undefined);
+
+    const renderer = {};
+    const registered = [];
+    const release = bindDrawPreparation(renderer, { register: (m) => registered.push(m) });
+    trackInitialInstanceMesh(dormant, renderer);
+    registerDeferredDraw(dormant);
+    assert.deepEqual(registered, [dormant]);
+    release();
+    mat.dispose();
+    dormant.geometry.dispose();
+    active.geometry.dispose();
   });
 });

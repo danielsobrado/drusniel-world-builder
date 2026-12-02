@@ -1,9 +1,20 @@
 const preparations = new WeakMap();
+const drawPreparations = new WeakMap();
 const meshRenderers = new WeakMap();
 const computeDraws = new WeakMap();
 
 export function isDirectInstanceMesh(mesh) {
   return mesh?.isInstancedMesh === true && mesh.instanceMatrix?.isStorageInstancedBufferAttribute === true;
+}
+
+export function bindDrawPreparation(renderer, preparation) {
+  if (!renderer || !preparation) return () => {};
+  drawPreparations.set(renderer, preparation);
+  return () => { if (drawPreparations.get(renderer) === preparation) drawPreparations.delete(renderer); };
+}
+
+export function registerDeferredDraw(mesh) {
+  drawPreparations.get(meshRenderers.get(mesh))?.register(mesh);
 }
 
 export function bindInitialInstancePreparation(renderer, preparation) {
@@ -12,7 +23,7 @@ export function bindInitialInstancePreparation(renderer, preparation) {
 }
 
 export function trackInitialInstanceMesh(mesh, renderer) {
-  if (renderer && isDirectInstanceMesh(mesh)) meshRenderers.set(mesh, renderer);
+  if (renderer && mesh?.isInstancedMesh === true) meshRenderers.set(mesh, renderer);
 }
 
 export function trackInitialComputeDraw(mesh, renderer, draw) {
