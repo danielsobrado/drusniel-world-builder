@@ -5,6 +5,7 @@ import * as THREE from 'three/webgpu';
 import { createTerrainMediumMaterial } from '../src/editor/materials/TerrainMediumMaterial.js';
 import { createTerrainFarMaterial } from '../src/editor/materials/TerrainFarMaterial.js';
 import { createTerrainReflectionMaterial } from '../src/editor/materials/TerrainReflectionMaterial.js';
+import { InfiniteTerrainView } from '../src/editor/InfiniteTerrainView.js';
 import { installOpaqueShadowColor } from '../src/render/shadows/OpaqueShadowColor.js';
 
 function createDummyTexture(size = 4, type = THREE.UnsignedByteType) {
@@ -72,4 +73,59 @@ test('Medium and Far terrain materials preserve height displacement and mark opa
   tileTexture.dispose();
   heightTexture.dispose();
   forestFloorTexture.dispose();
+});
+
+test('progressiveStartupTerrain holds near slots on medium during boot and upgrades asynchronously', () => {
+  const nearMat = { name: 'terrain-near' };
+  const mediumMat = { name: 'terrain-medium' };
+  const farMat = { name: 'terrain-far' };
+  const sharedMaterial = () => nearMat;
+  sharedMaterial.medium = () => mediumMat;
+  sharedMaterial.far = () => farMat;
+
+  const requested = [];
+  const nearSlot = {
+    page: { waterFieldPixels: null },
+    descriptor: { chunkX: 0, chunkZ: 0 },
+    mesh: { visible: true, material: farMat, userData: {} },
+    material: farMat,
+    desiredMaterial: null,
+  };
+  const farSlot = {
+    page: { waterFieldPixels: null },
+    descriptor: { chunkX: 3, chunkZ: 0 },
+    mesh: { visible: true, material: farMat, userData: {} },
+    material: farMat,
+    desiredMaterial: null,
+  };
+
+  const view = Object.create(InfiniteTerrainView.prototype);
+  view.focusChunk = { chunkX: 0, chunkZ: 0 };
+  view.sharedTerrainMaterial = sharedMaterial;
+  view.stylizedConfig = { enhancements: { regionalTerrainProfiles: false } };
+  view.progressiveStartupTerrain = true;
+  view.drawPreparation = null;
+  view.slots = [nearSlot, farSlot];
+
+  // During boot, near slot uses medium and far slot stays far.
+  view.selectTerrainMaterial(nearSlot);
+  view.selectTerrainMaterial(farSlot);
+  assert.equal(nearSlot.mesh.material, mediumMat);
+  assert.equal(farSlot.mesh.material, farMat);
+
+  // After boot warmup, drawPreparation is attached and progressiveStartupTerrain finishes.
+  view.drawPreparation = {
+    isMaterialReady: (_mesh, mat) => mat === mediumMat || mat === farMat,
+    requestMaterial: (mesh, mat) => { requested.push([mesh, mat]); return true; },
+    cancel: () => {},
+  };
+  view.finishProgressiveStartupTerrain();
+
+  assert.equal(view.progressiveStartupTerrain, false);
+  // Near slot keeps medium visible while near material compiles asynchronously.
+  assert.equal(nearSlot.mesh.material, mediumMat);
+  assert.equal(nearSlot.desiredMaterial, nearMat);
+  assert.equal(requested.length, 1);
+  assert.equal(requested[0][0], nearSlot.mesh);
+  assert.equal(requested[0][1], nearMat);
 });

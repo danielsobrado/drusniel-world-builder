@@ -410,7 +410,10 @@ async function initializeEditor(restoreState, resources, startup) {
   const deferInitialTerrain = Boolean(restoreState || bootSceneSettings?.pendingWorldKey
     || isLoadableMap(bootSceneSettings?.document.map));
   try {
-    await startup.wait(terrainView.initialize({ deferInitialTerrain }));
+    await startup.wait(terrainView.initialize({
+      deferInitialTerrain,
+      progressiveStartupTerrain: Boolean(config.exploration.drawPreparation?.enabled),
+    }));
   } catch (error) {
     boot.fail(error);
     terrainView.dispose();
@@ -1719,6 +1722,7 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
   resources.own(drawPreparation);
   drawPreparation.markInitialScene(); terrainView.drawPreparation = drawPreparation;
+  terrainView.finishProgressiveStartupTerrain();
   if (perfQaConfig) {
     const reflections = stylizedSurface.reflections;
     const targets = new Map((reflections?.targets ?? []).map((target, index) => [target, `waterReflectionCube${index}`]));

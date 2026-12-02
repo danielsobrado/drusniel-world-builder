@@ -478,6 +478,7 @@ export class InfiniteTerrainView {
       fragmentBudget: stylizedConfig.enhancements?.environmentalFragmentAdmission ? stylizedConfig.enhancements.environmentalFragmentBudget : null,
     });
     this.slots = [];
+    this.progressiveStartupTerrain = false;
 
     this.preview = new THREE.Mesh(
       new THREE.PlaneGeometry(worldStore.tileSize, worldStore.tileSize),
@@ -496,7 +497,7 @@ export class InfiniteTerrainView {
     this.unsubscribeWorld = worldStore.subscribe((change) => this.onWorldChange(change));
   }
 
-  async initialize({ deferInitialTerrain = false } = {}) {
+  async initialize({ deferInitialTerrain = false, progressiveStartupTerrain = false } = {}) {
     if (!this.rendererConfig.forceWebGL) {
       await raiseDeviceLimits(this.requiredLimits, {
         powerPreference: this.rendererConfig.powerPreference ?? 'high-performance',
@@ -504,8 +505,13 @@ export class InfiniteTerrainView {
     }
     await assetStartupTelemetry.trace.measure('terrain.rendererInit', () => this.renderer.init());
     this.rendererBackendStatus = inspectRendererBackend(this.renderer);
-    if (this.rendererBackendStatus.webgpu && typeof window !== 'undefined') {
-      const search = new URLSearchParams(window.location?.search ?? '');
+    const search = typeof window !== 'undefined' ? new URLSearchParams(window.location?.search ?? '') : null;
+    this.progressiveStartupTerrain = Boolean(
+      progressiveStartupTerrain
+      && this.rendererBackendStatus.webgpu
+      && search?.get('progressiveStartupTerrain') !== '0',
+    );
+    if (this.rendererBackendStatus.webgpu && search) {
       if (search.get('shaderProfile') === '1' || search.get('profile') === '1') {
         this.shaderProfiler = createShaderComplexityProfiler();
         this.shaderProfiler.attach(this.renderer.backend?.device);
@@ -1116,7 +1122,7 @@ export class InfiniteTerrainView {
     let desired;
     if (chunkDistance >= 3 && this.sharedTerrainMaterial.far) {
       desired = this.sharedTerrainMaterial.far(slotData, bakeState);
-    } else if (chunkDistance === 2 && this.sharedTerrainMaterial.medium) {
+    } else if ((chunkDistance === 2 || this.progressiveStartupTerrain) && this.sharedTerrainMaterial.medium) {
       desired = this.sharedTerrainMaterial.medium(slotData, bakeState);
     } else if (this.stylizedConfig.enhancements?.regionalTerrainProfiles) {
       const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
@@ -1153,6 +1159,12 @@ export class InfiniteTerrainView {
       if (staged) active.add(staged);
     }
     return this.sharedTerrainMaterial?.retireIdle(active, now, idleMs, limit) ?? 0;
+  }
+
+  finishProgressiveStartupTerrain() {
+    if (!this.progressiveStartupTerrain) return;
+    this.progressiveStartupTerrain = false;
+    this.updateTerrainMaterialProfiles();
   }
 
   updateTerrainMaterialProfiles() {
