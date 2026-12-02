@@ -132,33 +132,36 @@ test('GPU visibility refreshes for changed positions and radii but not appearanc
 test('CPU visibility reuses stationary frames and refreshes for camera, projection, origin and records', () => {
   const { batch, camera, atlas } = createFixture(CpuTreeImpostorBatch);
   let checks = 0;
-  const intersectsSphere = batch.frustum.intersectsSphere.bind(batch.frustum);
-  batch.frustum.intersectsSphere = sphere => { checks++; return intersectsSphere(sphere); };
+  const update = (view, origin, timestamp) => {
+    const visible = batch.update(view, origin, timestamp);
+    checks += batch.lastCullRecordCount;
+    return visible;
+  };
   try {
     batch.setRecords([record]);
-    assert.equal(batch.update(camera, { x: 0, z: 0 }), 1);
-    for (let frame = 1; frame <= 100; frame++) batch.update(camera, { x: 0, z: 0 }, frame);
+    assert.equal(update(camera, { x: 0, z: 0 }), 1);
+    for (let frame = 1; frame <= 100; frame++) update(camera, { x: 0, z: 0 }, frame);
     assert.equal(checks, 1);
     assert.equal(batch.uniforms.time.value, 0.1, 'animation time must still advance');
     camera.position.x = 0.1;
-    batch.update(camera, { x: 0, z: 0 });
+    update(camera, { x: 0, z: 0 });
     assert.equal(checks, 2);
     camera.fov = 70; camera.updateProjectionMatrix();
-    batch.update(camera, { x: 0, z: 0 });
+    update(camera, { x: 0, z: 0 });
     assert.equal(checks, 3);
-    batch.update(camera, { x: 1, z: 0 });
+    update(camera, { x: 1, z: 0 });
     assert.equal(checks, 4);
     assert.equal(batch.geometry.getAttribute('instanceTransform').array[0], -1);
     batch.setRecords([{ ...record, x: 1000 }]);
-    assert.equal(batch.update(camera, { x: 1, z: 0 }), 0);
+    assert.equal(update(camera, { x: 1, z: 0 }), 0);
     assert.equal(checks, 5);
     batch.setRecords([record]);
     const reflection = camera.clone(); reflection.lookAt(0, 0, 10);
-    assert.equal(batch.update(reflection, { x: 0, z: 0 }), 0);
-    assert.equal(batch.update(camera, { x: 0, z: 0 }), 1,
+    assert.equal(update(reflection, { x: 0, z: 0 }), 0);
+    assert.equal(update(camera, { x: 0, z: 0 }), 1,
       'returning from a reflection camera must restore the main view');
     camera.coordinateSystem = THREE.WebGPUCoordinateSystem;
-    batch.update(camera, { x: 0, z: 0 });
+    update(camera, { x: 0, z: 0 });
     assert.equal(checks, 8);
   } finally { batch.dispose(); atlas.albedo.dispose(); atlas.normal.dispose(); }
 });

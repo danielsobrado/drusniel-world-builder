@@ -6,7 +6,8 @@ import {
 } from '../src/editor/stylized/forest/forestDebrisGeometry.js';
 import { createForestDebrisPrototypes } from '../src/editor/stylized/forest/forestDebrisPrototypes.js';
 import {
-  collectChunkObstacleCircles,
+  chunkPlacementLists,
+  collectObstacleCircles,
   collectDebrisContactFootprints,
   collectDebrisGrassZones,
   computePrototypeFootprint,
@@ -34,15 +35,15 @@ test('footprintHitsObstacle blocks a fallen log intersecting a tree trunk and al
   assert.equal(footprintHitsObstacle({ x: 10, z: 20, scale: 1, rotationY: Math.PI / 2 }, footprint, obstacles), false);
 });
 
-test('collectChunkObstacleCircles gathers trees from neighbouring chunks and rock blockers', () => {
-  const result = collectChunkObstacleCircles(2, 3, {
-    treePlacementsProvider: (cx, cz) => (cx === 3 && cz === 3 ? [{ x: 100, z: -100, scale: 1.5 }] : null),
-    rockBlockersProvider: () => ({ placements: [{ x: 80, z: -90, radius: 1.2 }], signature: 'r1' }),
+test('obstacle circles include trees from neighbouring chunks and rock blockers', () => {
+  const trees = chunkPlacementLists(2, 3,
+    (cx, cz) => (cx === 3 && cz === 3 ? [{ x: 100, z: -100, scale: 1.5 }] : null));
+  const obstacles = collectObstacleCircles({
+    trees, rocks: [{ x: 80, z: -90, radius: 1.2 }], bushes: [], debris: [],
   });
-  assert.equal(result.obstacles.length, 2);
-  assert.ok(result.obstacles[0].radius >= 0.8);
-  assert.equal(result.obstacles[1].radius, 1.2);
-  assert.equal(result.signature, 't1:rr1');
+  assert.equal(obstacles.length, 2);
+  assert.ok(obstacles[0].radius >= 0.8);
+  assert.equal(obstacles[1].radius, 1.2);
 });
 
 test('pathBlockedForFootprint catches elongated log ends protruding into a walk path', () => {

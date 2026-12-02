@@ -227,7 +227,7 @@ export class GpuTreeImpostorBatch {
     return count;
   }
 
-  updatePlanes(cameraView) {
+  updatePlanes(camera, cameraView = (this.cameraView ??= new TreeImpostorCamera()).prepare(camera)) {
     this.planeBuffer.array.set(cameraView.gpuPlaneValues);
     markAttributeRangeUpdated(
       this.planeBuffer,
@@ -292,7 +292,7 @@ export class GpuTreeImpostorBatch {
     if (typeof this.renderer.compute !== 'function' || this.computePending) return false;
     this.viewChanged(camera, origin);
     if (this.recordCount > 0) {
-      this.updatePlanes(cameraView);
+      this.updatePlanes(camera, cameraView);
       this.computeCull.dispatchSize = this.recordCount;
     }
     const nodes = this.recordCount > 0 ? this.cullPass : this.computeReset;
@@ -323,7 +323,7 @@ export class GpuTreeImpostorBatch {
     }
 
     if (!this.viewChanged(camera, origin) && !this.cullStale) return null;
-    this.updatePlanes(cameraView);
+    this.updatePlanes(camera, cameraView);
     // One array shares a command encoder; two calls would cost one encoder each.
     this.computeCull.dispatchSize = this.recordCount;
     this.cullStale = !this.submitComputes(this.cullPass, computeQueue);

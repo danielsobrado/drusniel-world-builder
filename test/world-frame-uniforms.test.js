@@ -5,7 +5,8 @@ import { frameGroup, objectGroup } from 'three/tsl';
 import { GrassTuning } from '../src/editor/stylized/GrassTuning.js';
 import { blownStreakUniforms } from '../src/editor/stylized/ambient/BlownStreaks.js';
 import { jungleMistUniforms } from '../src/editor/stylized/ambient/JungleMist.js';
-import { createCpuTreeImpostorMaterial, updateImpostorCameraUniforms } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
+import { createCpuTreeImpostorMaterial } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
+import { TreeImpostorCamera } from '../src/editor/stylized/impostor/TreeImpostorCamera.js';
 import { createSnowfallField } from '../src/editor/weather/snowfall/SnowfallField.js';
 import { StylizedTreeView } from '../src/editor/stylized/StylizedTreeView.js';
 import { registerTreeWindTime, treeWindTimeFor } from '../src/editor/stylized/forest/TreeWindTime.js';
@@ -43,10 +44,11 @@ test('impostor camera state and reflection clocks remain per render', () => {
     }
     assert.equal(uniforms.windStrength.groupNode, frameGroup);
     const camera = new THREE.PerspectiveCamera();
-    updateImpostorCameraUniforms(uniforms, camera, 1000);
+    const cameraView = new TreeImpostorCamera();
+    cameraView.prepare(camera, 1000).applyUniforms(uniforms);
     const right = uniforms.cameraRight.value.clone();
     camera.rotation.y = Math.PI / 2;
-    updateImpostorCameraUniforms(uniforms, camera, 2000);
+    cameraView.prepare(camera, 2000).applyUniforms(uniforms);
     assert.ok(uniforms.cameraRight.value.distanceTo(right) > 1);
     assert.equal(uniforms.time.value, 2);
   } finally { material.dispose(); albedo.dispose(); normal.dispose(); }

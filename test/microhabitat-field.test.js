@@ -1,17 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
-  collectChunkTreeBases,
+  collectTreeBases,
   microhabitatAffinityWeight,
   normalizeAffinity,
   sampleMicrohabitat,
 } from '../src/editor/stylized/MicrohabitatField.js';
 import { createBiomePrototypeSelector } from '../src/editor/stylized/BiomePrototypeSelector.js';
+import { chunkPlacementLists } from '../src/editor/stylized/UnderstoryClearance.js';
 
 test('sampleMicrohabitat derives deterministic log, treeBase, water, shade, and gap signals across chunk boundaries', () => {
-  const treeBases = collectChunkTreeBases(0, 0, (cx, cz) => (
+  const trees = chunkPlacementLists(0, 0, (cx, cz) => (
     cx === 1 && cz === 0 ? [{ x: 64.2, z: -12, scale: 1.2 }] : []
   ));
+  const treeBases = collectTreeBases(trees);
   const logSpines = [{ x0: 10, z0: 4, x1: 14, z1: 4, radius: 0.24, older: true }];
 
   const nearLog = sampleMicrohabitat(12, 4.5, {
