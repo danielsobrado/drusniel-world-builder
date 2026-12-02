@@ -118,8 +118,10 @@ camera:
   damping: 0.1
 player:
   fovDegrees: 68
-  walkSpeed: 9
-  runMultiplier: 1.8
+  # Human pace: 1.6 m/s walk, 5 m/s run (docs/world-scale-assessment-2026-12-02.md).
+  # Perf and visual QA keep their own prescribed 9 m/s (qa/qaMovementSpeeds.js).
+  walkSpeed: 1.6
+  runMultiplier: 3.125
   jumpSpeed: 8
   gravity: 24
   eyeHeight: 1.7

@@ -6,6 +6,7 @@ import { PerfQaSettleGate } from './PerfQaSettleGate.js';
 import { QaRouteWalker } from './QaRouteWalker.js';
 import { buildPerfReport, downloadPerfReport } from './buildPerfReport.js';
 import { createMovementPlan, parseQaParams } from './parseQaParams.js';
+import { QA_MOVEMENT_SPEEDS } from './qaMovementSpeeds.js';
 
 function degreesToRadians(degrees) {
   return (degrees * Math.PI) / 180;
@@ -172,6 +173,7 @@ export class PerfQaHarness {
     this.phaseFrameCount = 0;
 
     this.playerController.setHarnessActive(true);
+    this.playerController.speedMode?.pinSpeeds(QA_MOVEMENT_SPEEDS);
     this.playerController.speedMode?.setActive(this.config.explorationBoost);
     this.viewModeController.enterWalkMode(spawn, {
       requestPointerLock: false,
@@ -511,6 +513,8 @@ export class PerfQaHarness {
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();
+    // After the report, which records the speeds the route ran at.
+    this.playerController.speedMode?.pinSpeeds(null);
     if (typeof window !== 'undefined') {
       window.__perfQaReport = this.report;
       try {
@@ -659,6 +663,7 @@ export class PerfQaHarness {
     }
     this.playerController.setHarnessActive(false);
     this.playerController.setHarnessKeys([]);
+    this.playerController.speedMode?.pinSpeeds(null);
     this.profiler.stop();
     if (this.overlay) {
       this.overlay.querySelector('[data-role="download"]')

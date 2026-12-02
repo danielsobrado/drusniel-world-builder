@@ -22,6 +22,17 @@ test('double-tap toggles travel without repeats, compounding or modifying source
   disabled.setActive(true); assert.equal(disabled.config, original);
 });
 
+test('QA can pin route speeds over the authored pace and restore it', () => {
+  const original = Object.freeze({ walkSpeed: 1.6, runMultiplier: 3.125, gravity: 20 });
+  const mode = new ExplorationSpeedMode(original);
+  mode.pinSpeeds({ walkSpeed: 9, runMultiplier: 1.8 });
+  assert.equal(mode.config.walkSpeed, 9); assert.equal(mode.config.runMultiplier, 1.8);
+  assert.equal(mode.config.gravity, 20);
+  mode.setActive(true); assert.equal(mode.config.walkSpeed, 27, 'boost compounds the pinned walk');
+  mode.pinSpeeds(null); assert.equal(mode.config.walkSpeed, 1.6 * 3);
+  mode.setActive(false); assert.equal(mode.config, original);
+});
+
 test('fast travel still goes through collision resolution and respects a not-ready destination', () => {
   const original = { walkSpeed: 5, runMultiplier: 2, gravity: 20, eyeHeight: 1.8,
     groundSnapDistance: 0.3, stepHeight: 0.5, jumpSpeed: 7 };

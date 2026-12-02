@@ -1,6 +1,7 @@
 import {COLLISION_LAYERS} from '../../collision/CollisionLayers.js';
 import {MEADOW_SHAPE_COUNT} from '../../stylized/meadow/meadowGrassShapes.js';
 import {MAX_MEADOW_PALETTES} from '../../stylized/meadow/meadowPalettes.js';
+import {QA_MOVEMENT_SPEEDS} from './qaMovementSpeeds.js';
 
 export const VISUAL_SYNTHETIC={centerX:-8960,centerZ:7680,sideMeters:256,height:24};
 /** Ordinary authored overrides, consumed by the real workers and collision pipeline. */
@@ -22,7 +23,7 @@ export function createVisualSyntheticDocument(document) {
 export function selectVisualSyntheticRoute(editor) {
  const {centerX,centerZ,height}=VISUAL_SYNTHETIC,player=editor.playerController,runtime=player.collisionRuntime;
  if(!runtime)throw new Error('Synthetic route requires the production collision runtime.');
- const length=player.config.walkSpeed*4*(1+player.config.runMultiplier),attempts=[];
+ const length=QA_MOVEMENT_SPEEDS.walkSpeed*4*(1+QA_MOVEMENT_SPEEDS.runMultiplier),attempts=[];
  for(let x=centerX-112;x<=centerX-16;x+=2) {
   const start={x,y:height,z:centerZ+100},end={x,y:height,z:start.z-length-2};
   // Keep the conservative one-metre clearance, with a valid capsule whose

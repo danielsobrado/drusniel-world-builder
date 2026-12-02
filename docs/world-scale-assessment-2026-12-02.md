@@ -339,6 +339,7 @@ Each phase lands on its own, keeps tests green, and is A/B'd with `qa:perf` agai
 - **Done:** offline baseline script and test, and the audit above.
 - **To do:** capture before-screenshots at the viewpoint set at today's scale, plus a `qa:perf` route run. Queue them in the long-run queue.
 - **Biome hypothesis: confirmed by measurement (see §1.3).** Macro biomes never changed along 78 km of routes. Micro-climate changed every 48 m. A 1.6 m/s walk alone takes the gap from 6.9 s to 39 s, while running at 5 m/s still gives 12.5 s. A visual check in a visible window is still to do: walk at 1.6 m/s, then with `variation` 1,500 / 300 m.
+- **Applied for that check (2026-12-02):** `player.walkSpeed: 1.6` and `runMultiplier: 3.125` (5 m/s run) in `editor.config.yaml`, and `climate.variation` 1,500 / 300 m in `config/environmental-fields.yaml`. Keyed QA routes (`qa:perf` and the visual walk-sprint-turn) stay on their prescribed 9 m/s × 1.8 through `src/editor/performance/qa/qaMovementSpeeds.js`, so A/Bs against older commits remain comparable.
 - Accept when: baseline numbers and screenshots are committed under `artifacts/qa/world-scale/`.
 
 ### Phase 1: physical units and central config

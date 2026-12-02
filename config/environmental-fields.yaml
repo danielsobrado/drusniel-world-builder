@@ -13,9 +13,12 @@ climate:
   waterMoistureReachCells: 20
   waterMoistureGain: 0.26
   generatorClimateBlend: 0.65
+  # Micro-climate wavelengths. At 280 / 52 m the ground shifted every 48 m along
+  # Astalor routes (every 4–7 s at a run); 1500 / 300 m is ~4 shifts per km.
+  # Measure with scripts/world-scale-route-sampling.mjs.
   variation:
-    macroMeters: 280
-    mesoMeters: 52
+    macroMeters: 1500
+    mesoMeters: 300
     geologyMeters: 420
     temperatureSwing: 0.10
     moistureSwing: 0.15

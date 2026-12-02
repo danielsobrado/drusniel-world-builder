@@ -3,6 +3,7 @@ import { VegetationFrameCapture } from './VegetationFrameCapture.js';
 import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRenderState } from './VegetationLabRenderState.js';
 import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 import { WorldVisualMotion,WORLD_VISUAL_MOTION_SCHEMA_VERSION } from './WorldVisualMotion.js';
+import { QA_MOVEMENT_SPEEDS } from './qaMovementSpeeds.js';
 import { staticLightingComponents,staticLightingChange } from './WorldVisualLighting.js';
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
 import { PerfCounters } from './PerfCounters.js';
@@ -186,9 +187,10 @@ export class WorldVisualQa {
     const e=this.editor,view=e.viewModeController,canonical=e.terrainView.floatingOrigin.toCanonical(e.playerController.state.x,e.playerController.state.z);
     if(!this.readiness().ready||view.isThirdPerson!==(cameraMode==='third-person')||Math.hypot(canonical.x-startPose.x,canonical.z-startPose.z)>.01)throw new Error('Motion preparation became stale.');
     this.preparedMotion=null;
+    e.playerController.speedMode.pinSpeeds(QA_MOVEMENT_SPEEDS);
     const motion=new WorldVisualMotion(e,{startPose,cameraMode,readiness:()=>this.readiness()});
     this.motion=motion;
-    try{return await motion.finished;}finally{if(this.motion===motion)this.motion=null;e.playerController.setHarnessKeys([]);}
+    try{return await motion.finished;}finally{if(this.motion===motion)this.motion=null;e.playerController.setHarnessKeys([]);e.playerController.speedMode.pinSpeeds(null);}
   }
   setVegetationLabTime(seconds = null) {
     if(this.disposed)throw new Error('Visual QA is disposed.');

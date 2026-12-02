@@ -7,13 +7,19 @@ export class ExplorationSpeedMode {
     this.multiplier = settings.speedMultiplier ?? 3;
     this.windowMs = settings.doubleTapWindowMs ?? 300;
     this.now = now;
-    this.normalConfig = config;
-    this.fastConfig = { ...config, walkSpeed: config.walkSpeed * this.multiplier };
+    this.authoredConfig = config;
+    this.pinSpeeds(null);
     this.active = false;
     this.resetGesture();
   }
 
   get config() { return this.active ? this.fastConfig : this.normalConfig; }
+
+  /** QA routes run at fixed speeds (`{ walkSpeed, runMultiplier }`); null restores the authored ones. */
+  pinSpeeds(speeds) {
+    this.normalConfig = speeds ? { ...this.authoredConfig, ...speeds } : this.authoredConfig;
+    this.fastConfig = { ...this.normalConfig, walkSpeed: this.normalConfig.walkSpeed * this.multiplier };
+  }
 
   setActive(active) {
     this.active = this.enabled && Boolean(active);

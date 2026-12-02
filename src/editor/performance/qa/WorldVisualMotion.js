@@ -68,7 +68,7 @@ export class WorldVisualMotion {
   if(error){this.reject(error);return;}
   const player=this.editor.playerController;
   this.resolve({sequenceId:'walk-sprint-turn-v1',cameraMode:this.cameraMode,wallStartMs:this.wallStartMs,wallDurationMs:performance.now()-this.startedAt,
-   elapsedSimulationSeconds:this.elapsed,settings:{walkSpeed:player.config.walkSpeed,runMultiplier:player.config.runMultiplier,effectiveWalkSpeed:player.speedMode.config.walkSpeed,explorationBoost:player.speedMode.active,
+   elapsedSimulationSeconds:this.elapsed,settings:{walkSpeed:player.speedMode.normalConfig.walkSpeed,runMultiplier:player.speedMode.normalConfig.runMultiplier,effectiveWalkSpeed:player.speedMode.config.walkSpeed,explorationBoost:player.speedMode.active,
     collisionSkinWidth:this.editor.config.collision.player.skinWidth,firstPersonFov:player.camera.fov,thirdPersonFov:this.editor.viewModeController.thirdPersonCamera?.camera.fov},frames:this.frames});
  }
 }
