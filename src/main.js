@@ -420,7 +420,8 @@ async function initializeEditor(restoreState, resources, startup) {
     worldStore.dispose();
     throw error;
   }
-  const postProcessingController = new PostProcessingController({
+  const bootTrace = assetStartupTelemetry.trace;
+  const postProcessingController = bootTrace.measureSync('boot.postProcessing', () => new PostProcessingController({
     renderer: terrainView.renderer,
     scene: terrainView.scene,
     postProcessingStore,
@@ -431,7 +432,7 @@ async function initializeEditor(restoreState, resources, startup) {
       terrainView.godRays.enabled
       && terrainView.godRays.technique === 'volumetric'
     ),
-  });
+  }));
   resources.own(postProcessingController);
   terrainView.setPostProcessingController(postProcessingController);
   const temporalUnsubscribers = [];
@@ -524,7 +525,7 @@ async function initializeEditor(restoreState, resources, startup) {
     lodConfig: config.objects?.lod,
   });
   resources.defer(() => proceduralAssetManager.clearInstalled());
-  const stylizedSurface = new StylizedSurfaceView({
+  const stylizedSurface = bootTrace.measureSync('boot.stylizedSurface', () => new StylizedSurfaceView({
     terrainView,
     objectMap,
     config: terrainView.stylizedConfig,
@@ -534,7 +535,7 @@ async function initializeEditor(restoreState, resources, startup) {
     // here rather than guessed at in the surface config: bark and ground have to
     // whiten at the same altitude, and this is the only place that can see both.
     snowBand: config.world?.farTerrain,
-  });
+  }));
   resources.own(stylizedSurface);
   boot.start('assets');
   const releaseAssetProgress = bindAssetProgress(boot);
@@ -1692,7 +1693,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
       ];
       return Promise.all(pendingPipelines);
     }));
-    trace.measureSync('warmup.actualPass', renderFullWarmup);
+    await startup.wait(trace.measure('warmup.actualPass', () => {
+      const extraPipelines = collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup);
+      return extraPipelines.length > 0 ? Promise.all(extraPipelines) : Promise.resolve();
+    }));
     postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET);
     trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
   } catch (error) {

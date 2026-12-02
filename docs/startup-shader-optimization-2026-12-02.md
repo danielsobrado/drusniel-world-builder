@@ -102,3 +102,17 @@ registered right after `markInitialScene()`. Prepared meshes stay hidden until c
 `MeadowBandBatch` registers with draw preparation, so a pass that preparation does not
 cover still draws them. The 40 impostor shaders differ only per prototype; one shared
 material would compile once instead of 40 times.
+
+### Pass 3: Async Parallel `warmup.actualPass` + Granular `boot.terrain` Spans + `regionalLazyTrees` A/B
+
+Switching `warmup.actualPass` in [main.js](../src/main.js) to collect second-pass pipelines asynchronously via `collectRenderPipelines` eliminated 129 synchronous `createRenderPipeline` stalls during boot (`render-sync`: **133 → 4**) and cut `warmup.actualPass` from **1,047 ms → 149–162 ms**, bringing cold boot below **10 seconds** (**9.49 s**).
+
+Granular spans also isolated the remaining uninstrumented time inside `boot.terrain` (3.26 s): `boot.postProcessing` is 3 ms while `new StylizedSurfaceView(...)` (`boot.stylizedSurface`) accounts for **1,909 ms** synchronously on the main thread.
+
+| Metric | Default (async `actualPass`) | `regionalLazyTrees=1` (reverse A/B) | Notes |
+| --- | ---: | ---: | --- |
+| **Navigation to first frame** | **9,485.1 ms** (9.49 s) | 14,728.8 ms (14.73 s) | `regionalLazyTrees` kept `false` by default due to +5.2 s cold-boot regression |
+| `warmup.actualPass` | **148.5 ms** | 338.3 ms | Down from 1,047.3 ms (-85.8%) |
+| `render-sync` pipelines | **4** | **4** | Down from 133 (-97.0%) |
+| Total shaders (boot + 10 s) | 837 (16.8 MB WGSL) | **367 (4.4 MB WGSL)** | -56% shaders / -74% WGSL with lazy trees |
+| Post-first-frame 10 s frame p95 | 90.7 ms (76 hitches > 50 ms) | **20.9 ms (7 hitches > 50 ms)** | 4.3× smoother post-boot streaming with lazy trees |
