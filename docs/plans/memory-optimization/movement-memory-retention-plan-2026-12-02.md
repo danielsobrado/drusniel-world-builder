@@ -91,18 +91,25 @@ Profiling `?profile=1` on `18281ca0` (`navToFirstFrame = 35,553 ms`, `boot.prewa
 1. `warmup.spells` (`3,734 ms`) and `warmup.initialScene` (`1,318 ms`) both called `renderer.compileAsync(scene, camera)` on the entire scene in the non-post-processed render context before `withSceneWarmup` compiled the real nested post-processing passes.
 2. `withSceneWarmup` forced **377 empty (`count === 0`) `InstancedMesh` pools** (377 unique materials across unspawned biomes, fallback trees, ground details, forest debris, aquatic plants, and shore life) to `count = 1` and `visible = true`, causing `707` synchronous `nodeBuild` calls (`8,086 ms` CPU) and allocating hundreds of unused GPU buffers.
 
-**Fix (`836d2930`):** Skip redundant standalone `compileAsync(scene)` passes on WebGPU when nested post-processing warmup is active; fan out editor, player, and reflection `collectRenderPipelines` in one `Promise.all`; and defer dormant (`count === 0`) biome/fallback/detail `InstancedMesh`es via `withSceneWarmup({ shouldDefer })` + `StreamedDrawPreparation` (`bindDrawPreparation` / `registerDeferredDraw`) so only active prototypes compile asynchronously on first non-zero population.
+**Round 1 (`836d2930`):** Skip redundant standalone `compileAsync(scene)` passes on WebGPU when nested post-processing warmup is active; fan out editor, player, and reflection `collectRenderPipelines` in one `Promise.all`; and defer dormant (`count === 0`) biome/fallback/detail `InstancedMesh`es via `withSceneWarmup({ shouldDefer })` + `StreamedDrawPreparation` (`bindDrawPreparation` / `registerDeferredDraw`) so only active prototypes compile asynchronously on first non-zero population.
 
-| Spawn metric (`?profile=1`, frozen `18281ca0` → `836d2930`) | Before (`18281ca0`) | After (`836d2930`) | Change |
-|---|---|---|---|
-| `nodeBuild` ("other") count / CPU | 707 / 8,086 ms | **280 / 1,992 ms** | **-60.4% / -75.4%** |
-| `nodeBuildAsyncWall` ("other") | 136 / 2,510 ms | **8 / 254 ms** | **-94.1% / -89.9%** |
-| `createProgram` count | 891 | **451** | **-49.4%** |
-| `createRenderPipeline` count | 561 | **246** | **-56.1%** |
-| `createAttribute` / `createStorageAttribute` GPU buffers | 2,896 / 536 | **809 / 164** | **-72.1% / -69.4%** |
-| `boot.prewarm` wall time | 20,575 ms | **17,507 ms** | **-3.07 s (-14.9%)** |
-| `navToFirstFrame` wall time | 35,553 ms | **33,542 ms** | **-2.01 s** |
-| Remaining wall-time bottleneck | — | Dawn compiling the 792 KB terrain megashader (`3,447 ms` single `createProgram`) | Separate shader-splitting task |
+**Round 2 (`bf6ec414`, `578fd0ca`):**
+- `bf6ec414`: Extended `deferDormantInstanced` in `src/main.js` to cover dormant `stylized-bush-*`, `stylized-rock-*`, `stylized-tropicalPlant`, and empty `stylized-flowers-*` pools, and wired `StylizedFlowerSlot.applyPendingRebuild` to register deferred flower meshes with `drawPreparation` on first `mesh.visible = true`.
+- `578fd0ca`: CDP CPU profiling of `boot.terrain` (`11.02 s`, with `7.35 s` synchronous JS after `terrain.uploads`) revealed **`7.04 s` (98%)** was spent in `createBiomeUnderstoryPrototypes` (`4.77 s`) and `createForestDebrisPrototypes` (`2.27 s`) inside `meshDetailRefine.js` (`bakeContactAndNeighbourAO` `2.37 s`, `subdivideGeometryRedGreen` `1.67 s`, `sculptPositionKeyedRelief` `0.88 s`) and duplicate `ProceduralBarkTextures.js` baking (`1.29 s`). Eliminated string-keyed maps/sets in `meshDetailRefine.js` (uniform 1→4 fast path, 51/52-bit safe-integer keys, flat 3D spatial grid, dot-product pre-filter + saturation early-exit before `Math.sqrt`), and vectorized + cached `createProceduralBarkPixels` (1x height grid + periodic linear central differences instead of 5x `barkHeight` per pixel, zero per-cell Worley allocations, bounded pixel cache shared across callers).
+
+| Spawn metric (`?profile=1`, frozen builds) | Before (`18281ca0`) | Round 1 (`836d2930`) | Round 2a (`bf6ec414`) | Round 2b (`578fd0ca`) | Total Change |
+|---|---|---|---|---|---|
+| `boot.terrain` wall time | 10,368 ms | 10,393 ms | 11,022 ms | **5,822 ms** | **-4.55 s (-43.8%)** |
+| `navToAssets` wall time | 16,955 ms | 16,580 ms | 16,593 ms | **10,466 ms** | **-6.49 s (-38.3%)** |
+| `boot.prewarm` wall time | 20,575 ms | 17,507 ms | 16,804 ms | **17,910 ms** | **-2.67 s (-13.0%)** |
+| `navToFirstFrame` wall time | 37,932 ms | 34,477 ms | 33,804 ms | **28,795 ms** | **-9.14 s (-24.1%)** |
+| `nodeBuild` ("other") count / CPU | 707 / 8,086 ms | 280 / 1,992 ms | 231 / 1,412 ms | **231 / 1,575 ms** | **-67.3% / -80.5%** |
+| `nodeBuildAsyncWall` ("other") | 136 / 2,510 ms | 8 / 254 ms | 9 / 191 ms | **9 / 518 ms** | **-93.4% / -79.4%** |
+| `createProgram` count | 891 | 451 | 449 | **449** | **-49.6%** |
+| `createRenderPipeline` count | 561 | 246 | 245 | **245** | **-56.3%** |
+| `createAttribute` / `createStorageAttribute` GPU buffers | 2,896 / 536 | 809 / 164 | 564 / 164 | **564 / 164** | **-80.5% / -69.4%** |
+| Console / page errors | 0 | 0 | 0 | **0** | 0 |
+| Remaining wall-time bottleneck | — | — | — | Dawn compiling the 792 KB terrain megashader (`3,694 ms` single `createProgram`) + `terrain.uploads` (`3,479 ms`) | Separate shader-splitting task |
 
 ---
 
