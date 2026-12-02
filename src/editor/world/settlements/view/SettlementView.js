@@ -383,6 +383,7 @@ export class SettlementView {
       else if (step.value === ITERATOR_PENDING) break;
     }
     placeSettlementRows(this);
+    this.pool.groups.update(camera, view.scene);
     PerfCounters.inc('settlementViewCpuMs', performance.now() - started);
   }
 

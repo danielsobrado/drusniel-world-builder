@@ -1,0 +1,291 @@
+import * as THREE from 'three/webgpu';
+import { createDitheredMaterial } from '../../../stylized/lod/StylizedDitheredMaterial.js';
+
+/** A member drawn through its group is kept off every camera on this layer. */
+export const GROUPED_LAYER = 31;
+/**
+ * Indirect arguments per member. Indexed: indexCount, instanceCount, firstIndex,
+ * baseVertex, firstInstance. Workshop meshes are plain triangle lists:
+ * vertexCount, instanceCount, firstVertex, firstInstance.
+ */
+const INDEXED_ARGS = 5, LIST_ARGS = 4;
+const IDENTITY_TRANSLATION = 12;
+const sphere = new THREE.Sphere();
+const EMPTY = new Uint32Array(INDEXED_ARGS);
+
+function grow(needed, current) {
+  let capacity = Math.max(current, 64);
+  while (capacity < needed) capacity *= 2;
+  return capacity;
+}
+
+function vertexAttributes(geometry) {
+  return Object.entries(geometry.attributes).filter(([, attribute]) => !attribute.isInstancedBufferAttribute);
+}
+
+function instanceAttributes(mesh) {
+  return [['instanceMatrix', mesh.instanceMatrix], ...Object.entries(mesh.geometry.attributes)
+    .filter(([, attribute]) => attribute.isInstancedBufferAttribute)];
+}
+
+function markRange(attribute, start, count) {
+  if (count <= 0) return;
+  attribute.addUpdateRange(start * attribute.itemSize, count * attribute.itemSize);
+  attribute.needsUpdate = true;
+}
+
+/**
+ * Every pooled settlement mesh of one material, drawn as one mesh.
+ *
+ * Each member keeps its own instanced mesh, which selection and publication
+ * write exactly as before. The group mirrors them: their geometry appended to
+ * one vertex buffer, their instance rows copied to their own range of one
+ * instance buffer, and one indirect draw per member, all in a single draw
+ * call. three refreshes a node material in full on every draw (~0.025 ms), and
+ * a town drew each of its variants' four to seven materials separately.
+ *
+ * Indirect draws with a non-zero first instance need WebGPU's
+ * `indirect-first-instance`; the owner checks it (SettlementDrawGroups).
+ */
+export class SettlementDrawGroup {
+  constructor({ parent, renderer, source, castShadow, receiveShadow, indexed }) {
+    Object.assign(this, { parent, renderer, source, castShadow, receiveShadow, indexed });
+    this.stride = indexed ? INDEXED_ARGS : LIST_ARGS;
+    // Built as each member's own is (StylizedLodRuntime): a settlement part has no tree kind.
+    this.material = createDitheredMaterial(source, { timedFade: true });
+    this.members = [];
+    this.mesh = null;
+    this.building = null;
+    this.vertexUsed = 0;
+    this.indexUsed = 0;
+    this.instanceUsed = 0;
+    this.dead = 0;
+    this.boundsDirty = true;
+  }
+
+  /** Room for `member` in the live mesh; false when it needs a rebuild. */
+  fits(member) {
+    const mesh = this.mesh;
+    if (!mesh || this.building) return false;
+    const geometry = mesh.geometry;
+    return this.vertexUsed + member.geometry.attributes.position.count <= geometry.attributes.position.count
+      && (!this.indexed || this.indexUsed + member.geometry.index.count <= geometry.index.count)
+      && this.instanceUsed + member.instanceMatrix.count <= mesh.instanceMatrix.count
+      && this.members.length < geometry.indirect.count;
+  }
+
+  /** Appends `member`: drawn by the group from the next frame, or once a rebuild compiles. */
+  admit(member, camera, scene) {
+    const slot = { mesh: member, placedIn: null, claimed: false, versions: null, matrix: null, count: -1, alive: true };
+    if (this.fits(member)) {
+      this.place(slot, this.mesh);
+      this.members.push(slot);
+      this.claim(slot);
+    } else {
+      this.members.push(slot);
+      this.rebuild(camera, scene);
+    }
+  }
+
+  /** Copies a member's vertices and indices into `mesh` at the next free range. */
+  place(slot, mesh) {
+    const { geometry } = slot.mesh;
+    const target = mesh.geometry;
+    slot.vertexStart = this.vertexUsed;
+    slot.indexStart = this.indexUsed;
+    slot.instanceStart = this.instanceUsed;
+    slot.capacity = slot.mesh.instanceMatrix.count;
+    // What one draw covers: its indices, or for a triangle list its vertices.
+    slot.drawCount = this.indexed ? geometry.index.count : geometry.attributes.position.count;
+    for (const [name, attribute] of vertexAttributes(geometry)) {
+      const into = target.attributes[name];
+      into.array.set(attribute.array, slot.vertexStart * attribute.itemSize);
+      markRange(into, slot.vertexStart, attribute.count);
+    }
+    if (this.indexed) {
+      target.index.array.set(geometry.index.array, slot.indexStart);
+      markRange(target.index, slot.indexStart, slot.drawCount);
+      this.indexUsed += slot.drawCount;
+    }
+    this.vertexUsed += geometry.attributes.position.count;
+    this.instanceUsed += slot.capacity;
+    slot.versions = null;
+    slot.placedIn = mesh;
+  }
+
+  claim(slot) {
+    slot.claimed = true;
+    slot.mesh.layers.set(GROUPED_LAYER);
+  }
+
+  /** A mesh sized for every live member and more, compiled before it replaces the live one. */
+  rebuild(camera, scene) {
+    if (this.building) { this.building.stale = true; return; }
+    const live = this.members.filter(slot => slot.alive);
+    const first = live[0]?.mesh;
+    if (!first) return;
+    const vertices = live.reduce((sum, slot) => sum + slot.mesh.geometry.attributes.position.count, 0);
+    const instances = live.reduce((sum, slot) => sum + slot.mesh.instanceMatrix.count, 0);
+    const vertexCapacity = grow(vertices, this.mesh ? this.mesh.geometry.attributes.position.count : 0);
+    const geometry = new THREE.BufferGeometry();
+    for (const [name, attribute] of vertexAttributes(first.geometry)) {
+      const Type = attribute.array.constructor;
+      geometry.setAttribute(name, new THREE.BufferAttribute(new Type(vertexCapacity * attribute.itemSize), attribute.itemSize, attribute.normalized));
+    }
+    if (this.indexed) {
+      const indices = live.reduce((sum, slot) => sum + slot.mesh.geometry.index.count, 0);
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(grow(indices, this.mesh?.geometry.index.count ?? 0)), 1));
+    }
+    const instanceCapacity = grow(instances, this.mesh?.instanceMatrix.count ?? 0);
+    for (const [name, attribute] of instanceAttributes(first)) {
+      if (name === 'instanceMatrix') continue;
+      geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(instanceCapacity * attribute.itemSize), attribute.itemSize));
+    }
+    const slots = grow(live.length + 1, this.mesh?.geometry.indirect.count ?? 0);
+    geometry.setIndirect(new THREE.IndirectStorageBufferAttribute(new Uint32Array(slots * this.stride), this.stride), []);
+    const mesh = new THREE.InstancedMesh(geometry, this.material, instanceCapacity);
+    mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
+    Object.assign(mesh, { count: instanceCapacity, castShadow: this.castShadow, receiveShadow: this.receiveShadow, matrixAutoUpdate: false,
+      name: `settlement-group-${this.source.userData?.workshopSlot ?? 'part'}` });
+    mesh.userData.skipWarmup = true;
+    this.vertexUsed = 0; this.indexUsed = 0; this.instanceUsed = 0; this.dead = 0;
+    for (const slot of live) this.place(slot, mesh);
+    this.members = live;
+    this.building = { mesh, stale: false };
+    this.compile(mesh, camera, scene);
+  }
+
+  compile(mesh, camera, scene) {
+    const done = () => this.finish(mesh, camera, scene);
+    mesh.visible = false;
+    this.parent.add(mesh);
+    if (!camera || !scene || typeof this.renderer?.compileAsync !== 'function') { done(); return; }
+    mesh.visible = true;
+    let compiling;
+    try { compiling = this.renderer.compileAsync(mesh, camera, scene); } catch { compiling = null; } finally { mesh.visible = false; }
+    Promise.resolve(compiling).then(done, done);
+  }
+
+  finish(mesh, camera, scene) {
+    if (this.building?.mesh !== mesh) return;
+    const stale = this.building.stale;
+    const previous = this.mesh;
+    this.building = null;
+    this.mesh = mesh;
+    mesh.visible = true;
+    if (previous) {
+      previous.removeFromParent();
+      previous.geometry.dispose();
+      previous.dispose();
+    }
+    // Members admitted while this mesh compiled are not in it: they wait for the next rebuild.
+    for (const slot of this.members) { slot.versions = null; if (slot.alive && slot.placedIn === mesh) this.claim(slot); }
+    this.boundsDirty = true;
+    if (stale) this.rebuild(camera, scene);
+  }
+
+  /** Mirrors every claimed member's instance rows and counts. Returns whether the group is empty. */
+  sync(root, camera, scene) {
+    for (const slot of this.members) {
+      if (slot.alive && slot.mesh.parent !== root) {
+        slot.alive = false;
+        this.dead += slot.drawCount ?? 0;
+      }
+    }
+    if (!this.members.some(slot => slot.alive)) { this.dispose(); return true; }
+    if (this.dead > (this.indexed ? this.indexUsed : this.vertexUsed) / 2 && !this.building) this.rebuild(camera, scene);
+    const mesh = this.mesh;
+    if (!mesh) return false;
+    const args = mesh.geometry.indirect.array;
+    let argsChanged = false;
+    this.members.forEach((slot, index) => {
+      const offset = index * this.stride;
+      // Admitted during a rebuild, past this mesh's draws: the next rebuild sizes for it.
+      if (offset + this.stride > args.length) return;
+      const placed = slot.placedIn === mesh;
+      const count = placed && slot.alive && slot.claimed && slot.mesh.visible ? slot.mesh.count : 0;
+      if (count > 0) this.copyInstances(slot, mesh);
+      const row = !placed ? EMPTY.subarray(0, this.stride) : this.indexed
+        ? [slot.drawCount, count, slot.indexStart, slot.vertexStart, slot.instanceStart]
+        : [slot.drawCount, count, slot.vertexStart, slot.instanceStart];
+      if (row.some((value, at) => args[offset + at] !== value)) {
+        args.set(row, offset);
+        argsChanged = true;
+      }
+      if (slot.count !== count) { slot.count = count; this.boundsDirty = true; }
+    });
+    if (argsChanged) mesh.geometry.indirect.needsUpdate = true;
+    // One encoded draw per member slot this mesh holds, none for its spare capacity.
+    const draws = Math.min(this.members.length, mesh.geometry.indirect.count);
+    if (mesh.geometry.indirectOffset.length !== draws) {
+      mesh.geometry.indirectOffset = Array.from({ length: draws }, (_, index) => index * this.stride * 4);
+    }
+    if (this.boundsDirty) this.updateBounds(mesh);
+    return false;
+  }
+
+  copyInstances(slot, mesh) {
+    const member = slot.mesh;
+    const attributes = instanceAttributes(member);
+    const versions = attributes.map(([, attribute]) => attribute.version);
+    const moved = !slot.matrix || !slot.matrix.equals(member.matrix);
+    if (!moved && slot.versions && versions.every((version, index) => version === slot.versions[index]) && slot.copied === member.count) return;
+    const count = member.count;
+    for (const [name, attribute] of attributes) {
+      const into = name === 'instanceMatrix' ? mesh.instanceMatrix : mesh.geometry.attributes[name];
+      const size = attribute.itemSize;
+      into.array.set(attribute.array.subarray(0, count * size), slot.instanceStart * size);
+      if (name === 'instanceMatrix') this.transform(into.array, slot.instanceStart, count, member.matrix);
+      markRange(into, slot.instanceStart, count);
+      // The member is never drawn, so nothing else consumes the ranges its writers marked.
+      attribute.clearUpdateRanges();
+    }
+    slot.versions = versions;
+    slot.copied = count;
+    (slot.matrix ??= new THREE.Matrix4()).copy(member.matrix);
+    this.boundsDirty = true;
+  }
+
+  /** Members sit at their anchor (InstanceAnchor); the group sits at the root's origin. */
+  transform(array, start, count, matrix) {
+    const e = matrix.elements;
+    const translationOnly = e[0] === 1 && e[5] === 1 && e[10] === 1 && e[1] === 0 && e[2] === 0 && e[4] === 0
+      && e[6] === 0 && e[8] === 0 && e[9] === 0;
+    if (translationOnly) {
+      for (let index = start; index < start + count; index += 1) {
+        const offset = index * 16 + IDENTITY_TRANSLATION;
+        array[offset] += e[12]; array[offset + 1] += e[13]; array[offset + 2] += e[14];
+      }
+      return;
+    }
+    const instance = new THREE.Matrix4();
+    for (let index = start; index < start + count; index += 1) {
+      instance.fromArray(array, index * 16).premultiply(matrix).toArray(array, index * 16);
+    }
+  }
+
+  updateBounds(mesh) {
+    const bounds = (mesh.boundingSphere ??= new THREE.Sphere()).makeEmpty();
+    for (const slot of this.members) {
+      if (!(slot.count > 0)) continue;
+      if (!slot.mesh.boundingSphere) slot.mesh.computeBoundingSphere();
+      if (slot.mesh.boundingSphere.isEmpty()) continue;
+      bounds.union(sphere.copy(slot.mesh.boundingSphere).applyMatrix4(slot.mesh.matrix));
+    }
+    mesh.visible = !bounds.isEmpty();
+    this.boundsDirty = false;
+  }
+
+  dispose() {
+    for (const mesh of [this.mesh, this.building?.mesh]) {
+      if (!mesh) continue;
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      mesh.dispose();
+    }
+    this.material.dispose();
+    this.mesh = null;
+    this.building = null;
+    this.members = [];
+  }
+}

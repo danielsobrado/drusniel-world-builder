@@ -15,6 +15,8 @@ import { SettlementMeshWorkerClient } from './SettlementMeshWorkerClient.js';
 import { createSettlementStoneParts } from './SettlementStoneMesh.js';
 import { createSettlementTrimParts } from './SettlementTrimMesh.js';
 import { SettlementTierPublication } from './SettlementTierPublication.js';
+import { SettlementMaterialCanon } from './SettlementMaterialCanon.js';
+import { SettlementDrawGroups } from './SettlementDrawGroups.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 
 /** Material families that still read as a house from across the town. */
@@ -49,9 +51,11 @@ function geometryFrom(packed) {
  * it takes the workshop's own shell tier, which the mesh data carries.
  */
 export class SettlementPrototypePool {
-  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null }) {
+  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true }) {
     this.root = root;
     this.renderer = renderer;
+    this.canon = new SettlementMaterialCanon();
+    this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups });
     this.retirementVersion = 0;
     this.publications = new SettlementTierPublication(root, getDrawPreparation,
       meshes => { disposeInstancedRenderers(root, [meshes]); this.retirementVersion++; });
@@ -180,10 +184,11 @@ export class SettlementPrototypePool {
     const recipe = normalizeProceduralRecipe(buildingRecipe(entry.style, entry.kind, entry.variant));
     // The same call the generator makes, here so the materials are born on the
     // thread that owns the textures — dressed in the town's own surface sets.
-    const materials = withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe));
-    lightSettlementMaterials(materials);
     const plastered = hasPlasterWalls(recipe);
-    for (const [slot, material] of Object.entries(materials)) {
+    // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
+    const { materials, fresh } = this.canon.adopt(entry, withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe)), plastered);
+    lightSettlementMaterials(fresh);
+    for (const [slot, material] of Object.entries(fresh)) {
       gradeSettlementMaterial(material, slot, { plastered });
       snowSettlementMaterial(material, slot);
     }
@@ -197,10 +202,10 @@ export class SettlementPrototypePool {
       if (kept.length > 0 && kept.length < near.length) far = kept;
     }
     try {
-      entry.near = this.createTier(entry, 'near', near, true);
+      entry.near = this.createTier(entry, 'near', near, true, true);
       // Far buildings sit past nearOut (84 m) and have ground-contact AO shading;
       // skipping shadow casting avoids redrawing distant cities into every cascade.
-      entry.far = far ? this.createTier(entry, 'far', far, false) : null;
+      entry.far = far ? this.createTier(entry, 'far', far, false, true) : null;
     } finally {
       // The instanced renderers hold their own geometry copies. Materials and
       // textures stay: the renderers' materials share them.
@@ -218,7 +223,8 @@ export class SettlementPrototypePool {
     }
   }
 
-  createTier(entry, tier, parts, castShadow) {
+  /** `grouped`: the tier's meshes join the draw groups of their shared materials. */
+  createTier(entry, tier, parts, castShadow, grouped = false) {
     const name = `settlement-${entry.key}-${tier}`;
     // The dithered instance material scales an explicit colour node by each
     // instance's variation; this one is the material's own colour, unchanged.
@@ -237,7 +243,8 @@ export class SettlementPrototypePool {
       castShadow,
       timedFade: true,
     });
-    const result = { meshes, capacity, castShadow, name, materials: parts.map(({ material }) => material) };
+    const result = { meshes, capacity, castShadow, name, grouped, materials: parts.map(({ material }) => material) };
+    if (grouped) meshes.forEach((mesh, index) => this.groups.add(mesh, result.materials[index]));
     if (!this.publications.stage(result)) this.stage(meshes);
     return result;
   }
@@ -264,6 +271,7 @@ export class SettlementPrototypePool {
       timedFade: true,
     });
     const result = { ...tier, meshes, capacity, publication: null };
+    if (tier.grouped) meshes.forEach((mesh, index) => this.groups.add(mesh, tier.materials[index]));
     if (!this.publications.stage(result, tier, holdRows)) {
       this.publications.release(tier);
       this.stage(meshes);
@@ -341,6 +349,7 @@ export class SettlementPrototypePool {
     for (const tier of [entry.near, entry.far]) if (tier) this.publications.release(tier);
     entry.near = null;
     entry.far = null;
+    this.canon.release(entry);
     // Whoever still holds the entry must see it is gone, not a ready one with no meshes.
     entry.state = 'released';
     this.entries.delete(entry.key);
@@ -358,10 +367,13 @@ export class SettlementPrototypePool {
   /** Forget every variant. The worker stays: the pool is reused across worlds. */
   clear() {
     this.prune(() => false);
+    this.canon.clear();
+    this.groups.clear();
   }
 
   dispose() {
     this.clear();
+    this.groups.dispose();
     this.worker.dispose();
   }
 }
