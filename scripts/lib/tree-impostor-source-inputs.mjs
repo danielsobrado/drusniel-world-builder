@@ -10,6 +10,7 @@ const SOURCES = [
   'src/editor/stylized/StylizedTreePrototypes.js',
   'src/editor/stylized/StylizedPrototypeBake.js',
   'src/editor/stylized/AuthoredTextureNode.js',
+  'src/editor/stylized/RepeatMipTextureLoad.js',
   'src/editor/stylized/AuthoredFoliageMaterial.js',
   'src/editor/stylized/forest/canopyGrade.js',
   'src/editor/stylized/forest/authoredCrownShade.js',

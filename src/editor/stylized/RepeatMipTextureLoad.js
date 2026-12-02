@@ -1,4 +1,4 @@
-import { texture, wgslFn } from 'three/tsl';
+import { Fn, floor, fract, int, length, max, mix, texture, textureSize, vec2, wgslFn } from 'three/tsl';
 
 const repeatMipSampleWgsl = wgslFn(`
 fn repeatMipTextureLoad(tex: texture_2d<f32>, p: vec2<f32>, ddx: vec2<f32>, ddy: vec2<f32>) -> vec4<f32> {
@@ -43,7 +43,25 @@ fn repeatMipTextureLoad(tex: texture_2d<f32>, p: vec2<f32>, ddx: vec2<f32>, ddy:
 }
 `);
 
+const sample = Fn(([handle, point, dx, dy], builder) => {
+  if (builder.renderer.backend.isWebGPUBackend) return repeatMipSampleWgsl(handle, point, dx, dy);
+
+  const baseSize = vec2(textureSize(handle));
+  const maxLevel = max(baseSize.x, baseSize.y).log2().floor();
+  const level = max(length(dx.mul(baseSize)), length(dy.mul(baseSize))).max(1).log2().clamp(0, maxLevel);
+  const bilinear = (lod) => {
+    const size = vec2(textureSize(handle, int(lod)));
+    const texel = fract(point).mul(size).sub(0.5);
+    const base = floor(texel);
+    const weight = fract(texel);
+    const load = (x, y) => handle.load(base.add(vec2(x, y)).mod(size)).level(lod);
+    return mix(mix(load(0, 0), load(1, 0), weight.x), mix(load(0, 1), load(1, 1), weight.x), weight.y);
+  };
+  const low = floor(level);
+  return mix(bilinear(low), bilinear(low.add(1).min(maxLevel)), fract(level));
+});
+
 /** Repeat-wrapped trilinear filtering without consuming a WebGPU sampler binding. */
 export function repeatMipTextureLoad(map, point, dx, dy) {
-  return repeatMipSampleWgsl(texture(map).setSampler(false), point, dx, dy);
+  return sample(texture(map).setSampler(false), point, dx, dy);
 }

@@ -25,7 +25,7 @@ test('asset startup telemetry reports decode, transcode, and residency totals', 
   now = 15;
   telemetry.markAssetsReady();
   now = 20;
-  telemetry.markFirstFrame();
+  telemetry.markFrame();
 
   const report = telemetry.getReport();
   assert.equal(report.status, 'done');

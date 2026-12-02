@@ -13,6 +13,7 @@ function createMesh() {
   geometry.setAttribute('instanceLeafTint', new THREE.InstancedBufferAttribute(new Float32Array(8), 4));
   return {
     geometry,
+    userData: {},
     instanceMatrix: new THREE.InstancedBufferAttribute(new Float32Array(32), 16),
     count: 0,
     computeBoundingSphere() {},

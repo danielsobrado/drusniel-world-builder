@@ -10,6 +10,7 @@ function createMesh() {
   geometry.setAttribute('instanceDither', new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 3), 3));
   return {
     geometry,
+    userData: {},
     instanceMatrix: new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 16), 16),
     count: 0,
     computeBoundingSphere() { this.boundingSphere = new THREE.Sphere(); },

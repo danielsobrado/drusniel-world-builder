@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { float, uniform } from 'three/tsl';
+import { uniform } from 'three/tsl';
 import {
   applyCanopyGatedLeafShadowTransmittance,
 } from '../src/editor/stylized/forest/understoryShadowTransmittance.js';
