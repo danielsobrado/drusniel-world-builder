@@ -73,17 +73,36 @@ All runs used frozen snapshot servers (`scripts/serve-world-visual-snapshot.mjs`
 
 Post-fix runs used frozen commit `18281ca0` with the optimized `< 15 min` headed soak mode (`--boost` / `explorationBoost=1`, 1-minute sampling) covering ~5 km per run.
 
-| Metric (recorded separately) | Before (`6d7ee8c2`, 36 min, min 12 → 36) | After (`18281ca0`, 11 min `--boost`, min 7 → 11) | After (`18281ca0`, 14 min `--boost`, min 8 → 14) |
+| Metric (recorded separately) | Before (`6d7ee8c2`, 36 min loop, min 12 → 36) | After P0 fix (`18281ca0`, 14 min `--boost` loop, min 8 → 14) | After P0 + spawn opt (`836d2930`, 10 min `--boost` new terrain `z = 0 → -10.5 km`, min 6 → 10) |
 |---|---|---|---|
-| Main-thread `ArrayBuffers` (MiB) | 1137.28 → 1142.45 *(+1.86 to +2.45 MiB/min at matched waypoints; 21.98 MiB leaked in min 12–24)* | 1129.71 → 1107.65 **(-22.06 MiB)** | 1112.91 → 1108.41 **(-4.50 MiB, -0.75 MiB/min)** |
-| Main-thread JS heap (MiB) | 418.73 → 404.50 | 433.60 → 422.83 | 403.44 → 402.22 |
-| Renderer total (MiB) | 935.95 → 936.53 | 933.42 → 933.79 | 933.40 → 933.85 |
-| Browser process private (MiB) | n/a | 9443.4 → 9344.6 | 9274.8 → 9290.5 |
-| Native GPU VRAM (`nvidia-smi`, MiB) | 4662 → 5097 **(+435 MiB)** | 4333 → 4338 **(+5 MiB)** | 4359 → 4363 **(+4 MiB)** |
-| Worker `ArrayBuffers` (18 workers, MiB) | 298.44 → 262.11 | 278.83 → 286.92 | 252.77 → 255.37 |
+| Main-thread `ArrayBuffers` (MiB) | 1137.28 → 1142.45 *(+1.86 to +2.45 MiB/min at matched waypoints; 21.98 MiB leaked in min 12–24)* | 1112.91 → 1108.41 **(-4.50 MiB, -0.75 MiB/min)** | 1147.24 → 1144.81 **(-2.43 MiB, -0.61 MiB/min)** |
+| Main-thread JS heap (MiB) | 418.73 → 404.50 | 403.44 → 402.22 | 404.23 → 407.89 |
+| Renderer total (MiB) | 935.95 → 936.53 | 933.40 → 933.85 | **755.28 → 768.44** *(-165 to -230 MiB vs. before spawn opt)* |
+| Browser process private (MiB) | n/a | 9274.8 → 9290.5 | **8202.4 → 8330.4** *(-1.0 to -1.95 GiB vs. before spawn opt)* |
+| Native GPU VRAM (`nvidia-smi`, MiB) | 4662 → 5097 **(+435 MiB)** | 4359 → 4363 **(+4 MiB)** | **3942 → 3984** *(-375 to -524 MiB vs. before spawn opt)* |
+| Worker `ArrayBuffers` (18 workers, MiB) | 298.44 → 262.11 | 252.77 → 255.37 | 270.18 → 272.83 |
 | `Mesh(path-bridges-batch)` leaked objs / ROs / MiB | **125 / 610 / 35.19 MiB** | **0 / 0 / 0.00 MiB** | **0 / 0 / 0.00 MiB** |
 | Leaked `RenderObject`s in post-saturation window | **74 (`21.98 MiB`)** | **0 (`0.00 MiB`)** | **0 (`0.00 MiB`)** |
 | Browser errors | 0 | 0 | 0 |
+
+### Spawn / startup warmup optimization (`836d2930`)
+
+Profiling `?profile=1` on `18281ca0` (`navToFirstFrame = 35,553 ms`, `boot.prewarm = 20,575 ms`) revealed two major startup wastes:
+1. `warmup.spells` (`3,734 ms`) and `warmup.initialScene` (`1,318 ms`) both called `renderer.compileAsync(scene, camera)` on the entire scene in the non-post-processed render context before `withSceneWarmup` compiled the real nested post-processing passes.
+2. `withSceneWarmup` forced **377 empty (`count === 0`) `InstancedMesh` pools** (377 unique materials across unspawned biomes, fallback trees, ground details, forest debris, aquatic plants, and shore life) to `count = 1` and `visible = true`, causing `707` synchronous `nodeBuild` calls (`8,086 ms` CPU) and allocating hundreds of unused GPU buffers.
+
+**Fix (`836d2930`):** Skip redundant standalone `compileAsync(scene)` passes on WebGPU when nested post-processing warmup is active; fan out editor, player, and reflection `collectRenderPipelines` in one `Promise.all`; and defer dormant (`count === 0`) biome/fallback/detail `InstancedMesh`es via `withSceneWarmup({ shouldDefer })` + `StreamedDrawPreparation` (`bindDrawPreparation` / `registerDeferredDraw`) so only active prototypes compile asynchronously on first non-zero population.
+
+| Spawn metric (`?profile=1`, frozen `18281ca0` → `836d2930`) | Before (`18281ca0`) | After (`836d2930`) | Change |
+|---|---|---|---|
+| `nodeBuild` ("other") count / CPU | 707 / 8,086 ms | **280 / 1,992 ms** | **-60.4% / -75.4%** |
+| `nodeBuildAsyncWall` ("other") | 136 / 2,510 ms | **8 / 254 ms** | **-94.1% / -89.9%** |
+| `createProgram` count | 891 | **451** | **-49.4%** |
+| `createRenderPipeline` count | 561 | **246** | **-56.1%** |
+| `createAttribute` / `createStorageAttribute` GPU buffers | 2,896 / 536 | **809 / 164** | **-72.1% / -69.4%** |
+| `boot.prewarm` wall time | 20,575 ms | **17,507 ms** | **-3.07 s (-14.9%)** |
+| `navToFirstFrame` wall time | 35,553 ms | **33,542 ms** | **-2.01 s** |
+| Remaining wall-time bottleneck | — | Dawn compiling the 792 KB terrain megashader (`3,447 ms` single `createProgram`) | Separate shader-splitting task |
 
 ---
 
