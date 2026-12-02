@@ -102,6 +102,10 @@ export class StylizedFlowerSlot {
       && this.terrainSlot.descriptor?.key === this.readyKey
       && this.hasInstances(),
     );
+    if (this.mesh.visible && this.mesh.userData.deferInitialPreparation) {
+      this.mesh.userData.deferInitialPreparation = false;
+      this.terrainView?.drawPreparation?.register(this.mesh);
+    }
     return true;
   }
 

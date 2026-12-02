@@ -1643,20 +1643,27 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     }
     await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
 
-    // Defer dormant (count === 0) biome/fallback/detail instanced pools from synchronous boot
-    // compilation when StreamedDrawPreparation is enabled; they compile asynchronously on first
-    // non-zero population instead of building hundreds of unused biome shaders at spawn.
+    // Defer dormant (count === 0) biome/fallback/detail instanced pools and empty flower slots
+    // from synchronous boot compilation when StreamedDrawPreparation is enabled; they compile
+    // asynchronously on first non-zero population instead of building hundreds of unused shaders.
     const deferDormantInstanced = config.exploration.drawPreparation?.enabled
-      ? (object) => object.isInstancedMesh === true && object.count === 0
-        && typeof object.name === 'string' && (
+      ? (object) => typeof object.name === 'string' && (
+        (object.isInstancedMesh === true && object.count === 0 && (
           object.name.startsWith('stylized-pine-impostor-fallback')
           || object.name.startsWith('stylized-pine-near')
           || object.name.startsWith('stylized-pine-proxy')
+          || object.name.startsWith('stylized-bush-near')
+          || object.name.startsWith('stylized-bush-proxy')
+          || object.name.startsWith('stylized-rock-near')
+          || object.name.startsWith('stylized-rock-proxy')
           || object.name.startsWith('stylized-groundDetail')
           || object.name.startsWith('stylized-forestDebris')
+          || object.name.startsWith('stylized-tropicalPlant')
           || object.name.startsWith('stylized-aquaticPlant')
           || object.name.startsWith('stylized-shoreLife')
-        )
+        ))
+        || (object.name.startsWith('stylized-flowers-') && !object.visible && object.geometry?.instanceCount === 0)
+      )
       : null;
 
     // Collect editor, full-scene player, and reflection pipelines together so WebGPU compiles
