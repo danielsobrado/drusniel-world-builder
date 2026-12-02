@@ -264,6 +264,34 @@ it has the same GPU (RTX 4080).
   shape snap where crowns change from near to proxy; first confirm a clip crosses
   the proxy distance. Can share a batch with item 10.
 
+### 12. Settlement draw groups: A/B — done
+
+- **Ran 2026-12-02** (night, under the user's earlier "PC is free"; Chrome and Firefox open,
+  alternating arms). RTX 4080. Raw files in `tmp/merge/` (gitignored).
+- **Arms:** A `f5776fae` (5265), B `4bd0731f` (5268): the draw groups (`f4cdc6ee`), a shared
+  instance material per group (`d3ef23d8`) and staged group rebuilds (`4bd0731f`). Nothing
+  else lies between them.
+- **Smoke on B:** no page, shader or validation errors; 117 member meshes drawn by 18 groups;
+  settlement draws at the gate 136 → 41 a frame, 54 → 30 in shadow maps. Screenshots at 3, 8,
+  13, 18 s and the end match A.
+- **Timing, 3 pairs each:**
+
+  | Route | Metric | A | B |
+  |---|---|---|---|
+  | settlement-approach | Average FPS | 70.4/70.2/71.6 | 80.2/79.2/79.6 |
+  | | Render CPU avg, ms | 7.63/7.68/7.36 | 6.14/6.34/6.27 |
+  | | p50, ms | 12.9/12.9/12.6 | 11.4/11.5/11.4 |
+  | | p95, ms | 29.5/27.6/28.7 | 20.3/21.2/20.8 |
+  | | max, ms | 101.9/103.4/86.8 | 89.6/83.2/85.0 |
+  | chunk-cross (1 pair) | Average FPS | 83.2 | 82.8 |
+
+- **Found and fixed on the way:** the first version (`f4cdc6ee`) built each group's shader
+  separately from its members' and re-uploaded a rebuilt group in one frame (worst 105 ms,
+  settlement view CPU doubled). The shared material and staged rebuilds took group work to
+  253 ms per approach, worst frame 18 ms.
+- **Still open:** settlement view CPU is about 0.1 ms a frame above A (instance-row mirroring).
+  p99 (~33 ms) is unchanged in both arms; those frames lie outside the app's phases.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

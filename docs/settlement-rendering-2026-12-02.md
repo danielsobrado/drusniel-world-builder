@@ -53,6 +53,34 @@ dropping frames (worst frame while a town fills in: 160–250 ms → 44–85 ms)
 The view takes its turn from the frame's deferred budget and runs anyway after
 `starvationFrames`, so a busy frame cannot starve it for good.
 
+### One draw per material
+
+three refreshes a node material in full on every draw (about 0.025 ms of main
+thread), and a town drew every variant's four to seven material families
+separately: about 136 settlement draws a frame at the gate, plus 54 in the
+shadow maps. Two things merge them, without touching selection, fades or
+coverage:
+
+- `SettlementMaterialCanon` shares equal workshop materials across variants: a
+  style's 336 collapse to 13–15. Equal means every property, with textures
+  compared by image source, so a procedurally textured material never matches.
+  Grouped renderers of one material also share one instance material, which
+  the pool owns (`sharedInstanceMaterial`), so the shader is built once.
+- `SettlementDrawGroups` mirrors every published near or far mesh of one
+  material into one mesh (`SettlementDrawGroup`): member geometry appended to
+  one vertex buffer and instance rows copied to the member's own range of one
+  instance buffer, drawn with one `drawIndirect` per member whose
+  `firstInstance` selects its rows. Instance attributes are read unchanged, so
+  every material decoration works as before. The members stay where selection
+  writes them, on a layer no camera draws (`GROUPED_LAYER`); until a member is
+  in a ready group it draws itself, so nothing gaps.
+
+At the gate that is 41 draws and 30 in shadow, from 18 groups. A group that
+outgrows its buffers is rebuilt and uploaded in slices by the draw-preparation
+queue while the old one still draws. It needs WebGPU's
+`indirect-first-instance`; without it every mesh draws itself. Crafted stone
+and trim keep their own draws.
+
 ## Collision
 
 `SettlementCollisionProvider` is a component of the natural collision provider.

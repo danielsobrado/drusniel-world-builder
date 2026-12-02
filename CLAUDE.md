@@ -79,7 +79,7 @@ variant without them for anything that does not need them
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/long-run-queue-2026-12-01.md) with the command, server,
+[long-run queue](docs/long-run-queue-2026-12-02.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -140,7 +140,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/settlement-rendering-2026-11-26.md). Surface textures are
+[settlement rendering](docs/settlement-rendering-2026-12-02.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
