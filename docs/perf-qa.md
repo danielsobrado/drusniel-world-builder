@@ -2,6 +2,10 @@
 
 Deterministic harness for reproducing and measuring player-mode stutter while moving across the streamed world.
 
+The [December 2 critical-path review](critical-path-performance-review-2026-12-02.md)
+records the grassland draw census, reflection comparison, meadow scrolling change,
+and follow-up opportunities for terrain, placement reads, and the minimap.
+
 > The 2026-11-12 grass/shadow comparison is recorded in
 > [grass-shadow-perf-2026-11-12.md](grass-shadow-perf-2026-11-12.md): 16 accepted
 > headed NVIDIA WebGPU captures, A/B/A/B at grassland, closed rainforest,
