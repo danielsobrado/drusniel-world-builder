@@ -45,7 +45,11 @@ it has the same GPU (RTX 4080).
 
 ## Queue
 
-### 1. LOD Phase 0B: gallery on `1643ea82` — pending
+### 1. LOD Phase 0B: gallery on `1643ea82` — done
+
+- **Ran 2026-12-02** (user's go-ahead, Chrome closed with their OK). 335/335; every near and
+  proxy model renders, pines' proxies still tiered cones as expected before `7fba7fe8`.
+  Raw files in `tmp/lod-phase-0b/acceptance-1643ea82/gallery-isolated/`.
 
 - Server: 5195, `1643ea82c1f1eb867af405e4550a386cfe241d12`, snapshot
   `7af9bb20aea4b6c20bce13048d116e777bbe5ebd2c2507f41a40aab0bac19bc4`.
@@ -54,7 +58,25 @@ it has the same GPU (RTX 4080).
   before starting item 2. The script was changed to take parameters and has not
   run since.
 
-### 2. LOD Phase 0B: 15 acceptance runs on `1643ea82` — pending
+### 2. LOD Phase 0B: 15 acceptance runs on `1643ea82` — ran, report and decision pending
+
+- **Ran 2026-12-02**, 14:08–14:28, HEAD unchanged. 15/15 valid at the first attempt (no
+  retries), 0 instance drops, no `*PoolGrowths` counter fired in any run. Raw files in
+  `tmp/lod-phase-0b/acceptance-1643ea82/`; summary `docs/qa/lod-transitions/phase-0b/runs/acceptance-1643ea82.json`
+  (gitignored). Medians, `49ba31db` → `1643ea82` (batches at different times, not an A/B):
+
+  | Arm | FPS | p95 ms | p99.9 ms | max ms | GPU p50 ms |
+  |---|---|---|---|---|---|
+  | bog-cross on | 97.9 → 97.0 | 12.9 → 12.7 | 35.0 → 35.1 | 41.6 → 41.4 | 5.24 → 5.27 |
+  | construction-ring on | 71.3 → 72.6 | 23.5 → 23.7 | 48.6 → 43.0 | 99.3 → 50.0 | 3.83 → 3.83 |
+  | grassland off | 81.4 → 83.7 | 18.5 → 17.8 | 44.0 → 35.7 | 55.8 → 40.6 | 4.08 → 3.91 |
+  | grassland on | 83.4 → 83.2 | 17.4 → 18.0 | 42.9 → 35.5 | 85.8 → 51.1 | 4.00 → 4.00 |
+  | settlement-approach on | 66.4 → 65.4 | 30.3 → 30.7 | 76.6 → 81.5 | 100.4 → 83.8 | 7.65 → 7.66 |
+
+  Construction's worst frame halved; grassland p95 +3% with the sampler on, as the two
+  diagnostics predicted; sampler on/off gap ~1% p95, sampler CPU 0.01 ms/frame. Settlement
+  p99.9 +6% (one 101.9 ms frame in run 1, the only one over 100 ms in the batch).
+- **Still to do:** the 0B report, lifting the other sessions' holds, and the 0B decision.
 
 - Needs item 1 to pass. About 25 minutes (the first batch took 23), longer with
   retries. Stop servers 5196-5198 first (check their command lines; stop only
@@ -75,7 +97,14 @@ it has the same GPU (RTX 4080).
   P2's p99.9 if any route grows. Then write the 0B report, push, ask the other
   sessions' holds to be lifted, and bring the 0B decision to the user.
 
-### 3. Grass difference on chunk-cross — pending, short
+### 3. Grass difference on chunk-cross — done
+
+- **Ran 2026-12-02**, one repeat per version (`chunk-cross-old-2`, `chunk-cross-new-2` in
+  `tmp/lod-phase-0b/scenery-1643ea82/`). No version difference: within each pair the mean
+  colour matches to ~1 RGB unit, frame and foreground band. Repeats of the *same* version
+  differ in near-grass band counts (old: 30,219 vs 41,662 high-band blades), so the first
+  pair's count difference was run-to-run. The second pair is darker in both versions
+  (lighting at capture time), not a code difference.
 
 - Headless, about 3 minutes each, not timing evidence. Needs servers 5196
   (`49ba31db`) and 5195. Can run while the PC is in use, but still only with the
@@ -109,7 +138,17 @@ it has the same GPU (RTX 4080).
   per arm, `continuousLodTransitions` on vs off. Evidence in
   `docs/qa/lod-transitions/phase-01/`, raw files in `tmp/lod-phase-01/`.
 
-### 7. Pass-specific rendering: cube detail omission — pending
+### 7. Pass-specific rendering: cube detail omission — ran, inconclusive
+
+- **Ran 2026-12-02**: A `7dc71b90` (`refs/qa/item7-arm-a`, `cfdec3ec` with both keys `all`)
+  vs B `cfdec3ec`, 3 alternating pairs, all exit 0; config readback confirms isolation on and
+  the keys per arm. Raw files in `tmp/item7/`. Timing equal: FPS A 90.6/88.3/86.9 vs B
+  89.5/90.2/89.3, p95 15.5/15.8/16.4 vs 15.7/15.2/15.8 ms, max 38.6/46.7/46.7 vs 50.2/46.5/48.9.
+- **Not answered:** neither arm recorded a `waterReflectionCpuMs.*` or
+  `waterReflectionDrawCalls.*` counter in the measured window (`reflectionAdmissionEligible.cube`
+  0), so the cube captures the change omits never ran there. Before rerunning, find where the
+  61 faces per session happen (warmup?) and measure over the whole session or at the lake
+  pose; no lake screenshots were taken.
 
 - Plan: [pass-specific rendering](plans/pass-specific-rendering/README.md) §6.
 - SHA: the commit that adds `docs/plans/pass-specific-rendering/README.md`
@@ -202,7 +241,18 @@ it has the same GPU (RTX 4080).
   The selected arm is the baseline SHA with the chosen values in a frozen export,
   never edited in the shared checkout.
 
-### 10. Foliage C2 follow-up: building shadow and moving-camera LOD — pending
+### 10. Foliage C2 follow-up: building shadow and moving-camera LOD — motion done, shadow inconclusive
+
+- **Ran 2026-12-02.** Arm B reused item 11's `tmp/item11/motion-A` (`e3eba28e` differs from
+  `85da2fe6` only in QA scripts and configs); arm A `7fa3e298` with the same poses in
+  `tmp/foliage-c2/motion-A`; stills compared in `tmp/foliage-c2/c2-checks/motion`. The
+  `fly-out` and `rebase-fly` clips travel 320 m, past the proxy distance. Frame-to-frame
+  jumps on a 32×18 grid are the same in both arms (p99.9 140–148 on `fly-out`, 139–141 on
+  `rebase-fly`), so C2 adds no representation snaps.
+- **Building shadow: not answered.** Sweep at 9 and 16 h (noon skipped: shortest shadows) on
+  frozen `7fba7fe8`, in `tmp/foliage-c2/c2-checks/b18-h*`. B18/C01 frames a town square with
+  no bushes in a building's shadow; variant diffs (mean 2.7–3.9) are residents, particles and
+  cloud shadow, near the baseline repeats (1.8–2.4). Needs a pose with bushes in shade.
 
 - Why: [foliage lighting](foliage-lighting-2026-12-01.md) §10. C2 is the default
   since `85da2fe6`; these are the two risks its captures did not cover. (Gold and
@@ -228,7 +278,11 @@ it has the same GPU (RTX 4080).
   ([its card](#local_695d4acc-3791-4beb-bd1f-10ba55ab9e27)) may change proxies
   meanwhile: run on SHAs before its commits, or note which.
 
-### 11. Tree proxies: pine crown profile with impostor rebake, then noon/sunset LOD check — partly done, motion arm B paused
+### 11. Tree proxies: pine crown profile with impostor rebake, then noon/sunset LOD check — done
+
+- **Arm B ran 2026-12-02** (frozen `7fba7fe8`, `tmp/item11/motion-B`, exit 0); comparison in
+  `tmp/item11/compare-motion`. Grid jumps match arm A (`fly-out` p99.9 148/148, `rebase-fly`
+  139/138, `walk` 175/184): no new snap where crowns change representation.
 
 - **2026-12-01 result.** Config and rebake landed in `7fba7fe8` (the bake needs
   `--timeout 900`; the default 180 s stops at prototype 17 of 40).
@@ -291,6 +345,24 @@ it has the same GPU (RTX 4080).
   253 ms per approach, worst frame 18 ms.
 - **Still open:** settlement view CPU is about 0.1 ms a frame above A (instance-row mirroring).
   p99 (~33 ms) is unchanged in both arms; those frames lie outside the app's phases.
+
+### 13. Progressive startup terrain (P8): repeated A/B with full-terrain timing — done
+
+- **Ran 2026-12-02** on `84ceb6fc` (`vite preview` on 4189, headed, cache disabled),
+  `node scripts/run-shader-profile-qa.mjs --headed --url http://127.0.0.1:4189 [--query progressiveStartupTerrain=0]`,
+  3 alternating pairs, all exit 0, 0 browser errors. Raw files in `tmp/p8-ab/`. Run 1 of each
+  arm hit a cold driver shader cache (both ~40 s to full terrain); pairs 2–3:
+
+  | Metric | P8 off | P8 on |
+  |---|---|---|
+  | First frame | 9.81 / 9.78 s | 6.90 / 6.87 s |
+  | Full-quality terrain | 25.4 / 25.5 s | 14.7 / 14.2 s |
+  | Frames in 10 s after first frame | 4 / 3 | 226 / 213 |
+  | Longest frame after first frame | 13.5 / 13.3 s | 5.5 / 5.0 s |
+  | `warmup.parallelPipelines` | 2.49 / 2.51 s | 0.81 / 0.86 s |
+
+- **Open:** both arms freeze for seconds right after the first frame — see
+  [startup shader optimization](startup-shader-optimization-2026-12-02.md).
 
 ### Owned elsewhere — not to be run from here
 

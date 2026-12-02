@@ -50,3 +50,28 @@ node scripts/run-shader-profile-qa.mjs --headed --url http://127.0.0.1:4189 --ou
 | Slowest async pipeline (`maxAsync`) | 4,550.7 ms | **1,559.3 ms** | **-2.99 s (-65.7%)** |
 | Largest boot shader WGSL | 341.8 KB (near terrain fragment) | **79.3 KB** (`vertex_meadow-grass-blades`) | **-262.5 KB (-76.8%)** |
 | Total WGSL across boot | 8,452.7 KB (433 modules) | **7,755.9 KB** (429 modules) | -696.8 KB |
+
+### Pass 3: P8 repeated, with time to full-quality terrain (2026-12-02, `84ceb6fc`)
+
+Pass 2 was one run per arm, and the unchanged arm moved by ~2 s between passes, so it was
+repeated with two new telemetry fields: `navigationToFullTerrainMs` (every visible terrain
+slot on its final material) and `postFirstFrame` (frames, p95, max and hitches over 50 ms in
+the 10 s after the first frame). Three alternating pairs; run 1 of each arm hit a cold driver
+shader cache and is left out (raw files in `tmp/p8-ab/`, gitignored):
+
+| Metric | `progressiveStartupTerrain=0` | P8 on (default) |
+| --- | ---: | ---: |
+| Navigation to first frame | 9.81 / 9.78 s | **6.90 / 6.87 s** |
+| Navigation to full-quality terrain | 25.4 / 25.5 s | **14.7 / 14.2 s** |
+| Frames in the 10 s after first frame | 4 / 3 | 226 / 213 |
+| Longest frame after first frame | 13.5 / 13.3 s | 5.5 / 5.0 s |
+| `warmup.parallelPipelines` | 2.49 / 2.51 s | 0.81 / 0.86 s |
+
+P8 is kept: about 2.9 s earlier first frame and 11 s earlier full terrain. Pass 2's claim of
+"no popping" does not hold: near ground draws with the medium material until the full one is
+ready (~7 s here), then swaps.
+
+**Open: the frame after the first one stalls for seconds in both arms** (13 s without P8,
+~5 s with it). The first frame is reported while the screen then freezes, so first-frame time
+overstates how soon the game is usable. Next: trace that frame (likely a pipeline built
+synchronously on first draw that warmup did not cover) and warm or defer it.
