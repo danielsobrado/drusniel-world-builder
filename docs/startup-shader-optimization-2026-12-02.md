@@ -35,3 +35,18 @@ npm run build
 npx vite preview --port 4189 --host 127.0.0.1
 node scripts/run-shader-profile-qa.mjs --headed --url http://127.0.0.1:4189 --out tmp/shader-profile-default.json
 ```
+
+### Pass 2: Progressive Startup Terrain Shader (P8, with `regionalTerrainProfiles=1`)
+
+`progressiveStartupTerrain` (default on WebGPU when `StreamedDrawPreparation` is enabled; opt-out via `?progressiveStartupTerrain=0`) renders initial boot slots with `TerrainMediumMaterial` / `TerrainFarMaterial` during `warmup.parallelPipelines`, then queues the full near-terrain shader asynchronously via `finishProgressiveStartupTerrain()` once `drawPreparation` is attached.
+
+| Metric | `progressiveStartupTerrain=0` | `progressiveStartupTerrain=1` (default) | Delta |
+| --- | ---: | ---: | ---: |
+| **Navigation to first frame** | 14,478.4 ms (14.48 s) | **10,378.5 ms** (10.38 s) | **-4.10 s (-28.3%)** |
+| Navigation to assets ready | 6,750.8 ms | 6,873.0 ms | +0.12 s |
+| `terrain.uploads` (spawn ring) | 849.1 ms | **786.5 ms** | -0.06 s |
+| `warmup.parallelPipelines` | 5,178.0 ms | **1,770.4 ms** | **-3.41 s (-65.8%)** |
+| `warmup.actualPass` | 1,525.8 ms | **1,047.3 ms** | -0.48 s |
+| Slowest async pipeline (`maxAsync`) | 4,550.7 ms | **1,559.3 ms** | **-2.99 s (-65.7%)** |
+| Largest boot shader WGSL | 341.8 KB (near terrain fragment) | **79.3 KB** (`vertex_meadow-grass-blades`) | **-262.5 KB (-76.8%)** |
+| Total WGSL across boot | 8,452.7 KB (433 modules) | **7,755.9 KB** (429 modules) | -696.8 KB |
