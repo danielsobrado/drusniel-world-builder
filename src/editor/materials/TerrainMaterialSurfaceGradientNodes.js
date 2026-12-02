@@ -19,6 +19,10 @@ function decodeUpperHemisphereOctNormal(encoded) {
   return vec3(x, y, z).normalize();
 }
 
+export function createTerrainMacroNormal(encodedNormal) {
+  return transformDirection(decodeUpperHemisphereOctNormal(encodedNormal), cameraViewMatrix);
+}
+
 /**
  * Geometric specular antialiasing (Kaplanyan/Tokuyoshi): roughness widens where
  * the normal changes faster than a pixel resolves. Wet sand's tight lobe otherwise

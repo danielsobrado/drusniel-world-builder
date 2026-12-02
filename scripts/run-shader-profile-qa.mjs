@@ -1,0 +1,99 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function readArg(name, fallback = null) {
+  const index = process.argv.indexOf(`--${name}`);
+  return index === -1 ? fallback : (process.argv[index + 1] ?? fallback);
+}
+
+function hasFlag(name) {
+  return process.argv.includes(`--${name}`);
+}
+
+const baseUrl = readArg('url', 'http://127.0.0.1:4189').replace(/\/$/, '');
+const extraQuery = readArg('query', '');
+const outputPath = path.resolve(readArg('out', path.join(root, 'tmp', 'shader-profile-qa.json')));
+const timeoutMs = Number(readArg('timeoutMs', '180000'));
+
+fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+
+const browser = await chromium.launch({
+  headless: !hasFlag('headed'),
+  args: [
+    '--enable-unsafe-webgpu',
+    '--ignore-gpu-blocklist',
+    '--use-angle=default',
+    '--enable-gpu-rasterization',
+  ],
+});
+
+try {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+  const page = await context.newPage();
+  page.setDefaultTimeout(timeoutMs);
+  const errors = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(`console: ${msg.text()}`);
+  });
+  page.on('pageerror', (err) => errors.push(`page: ${err.message}`));
+
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Network.enable');
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+
+  const target = new URL(baseUrl);
+  target.pathname = `${target.pathname.replace(/\/$/, '')}/`;
+  target.searchParams.set('assetQa', '1');
+  target.searchParams.set('profile', '1');
+  target.searchParams.set('shaderProfile', '1');
+  if (extraQuery) {
+    for (const [k, v] of new URLSearchParams(extraQuery).entries()) {
+      target.searchParams.set(k, v);
+    }
+  }
+
+  await page.goto(target.href, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+  await page.waitForFunction(
+    () => window.__assetStartupTelemetry?.status === 'done',
+    null,
+    { timeout: timeoutMs },
+  );
+
+  const data = await page.evaluate(() => {
+    const startup = window.__assetStartupTelemetry.getReport();
+    const shaderProfile = window.__shaderProfiler?.getReport({ topN: 12 }) ?? null;
+    return { startup, shaderProfile };
+  });
+
+  fs.writeFileSync(outputPath, `${JSON.stringify({ url: target.href, errors, ...data }, null, 2)}\n`);
+
+  if (errors.length > 0) {
+    console.warn(`Browser console errors (${errors.length}): ${errors[0]}`);
+  }
+
+  const s = data.startup;
+  const p = data.shaderProfile;
+  console.log(`URL: ${target.href}`);
+  console.log(`First frame: ${s.navigationToFirstFrameMs} ms | Assets ready: ${s.navigationToAssetsReadyMs} ms`);
+  if (s.diagnostics?.spans?.length) {
+    const interesting = new Set(['terrain.rendererInit', 'terrain.streaming', 'terrain.uploads', 'warmup.character', 'warmup.postCompile', 'warmup.parallelPipelines', 'warmup.actualPass', 'warmup.waterCaptures']);
+    for (const span of s.diagnostics.spans) {
+      if (interesting.has(span.name)) console.log(`  stage ${span.name}: ${span.durationMs} ms`);
+    }
+  }
+  if (p) {
+    console.log(`Shaders: ${p.shaderModules} total (${p.uniqueShaderModules} unique, ${p.duplicateShaderModules} dup) | WGSL: ${(p.totalWgslBytes / 1024).toFixed(1)} KB`);
+    console.log(`Pipelines: ${p.pipelines} total (${p.uniquePipelines} unique, ${p.duplicatePipelines} dup) | kinds=${JSON.stringify(p.pipelinesByKind)} | maxAsync=${p.maxAsyncCompleteMs} ms`);
+    console.log('Top 6 largest shaders:');
+    for (const mod of p.largestShaders.slice(0, 6)) {
+      console.log(`  #${mod.index} ${(mod.bytes / 1024).toFixed(1)} KB | fns=${mod.fnCount} samples=${mod.textureSampleCount} vars=${mod.varCount} hash=${mod.sourceHash} label="${mod.label}"`);
+    }
+  }
+  await context.close();
+} finally {
+  await browser.close();
+}

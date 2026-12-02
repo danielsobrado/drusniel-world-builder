@@ -28,7 +28,7 @@ export const RENDER_ENHANCEMENT_DEFAULTS = Object.freeze({
     surfaceEvictionsPerSample: 4, surfaceMaxEvictedBytes: 33554432, surfaceRestoreBytesPerFrame: 2097152, surfaceRestoresPerFrame: 4 }),
   geologyAdmissionBudget: Object.freeze({ triangleBudget: 100000, protectMeters: 64, minimumScaleMultiplier: 24, maxExtraDraws: 8, recoveryRatio: 0.85 }),
   locationDecorationBudget: Object.freeze({ cellMeters: 24, protectMeters: 24, maxDistanceMeters: 100, triangleBudget: 60000, drawBudget: 24, recoveryMeters: 4, boundsPaddingMeters: 1, refreshMeters: 1 }),
-  regionalTerrainProfiles: false,
+  regionalTerrainProfiles: true,
   regionalLazyTrees: false,
   regionalTreeSourceRelease: false,
   regionalResourceBudget: false,

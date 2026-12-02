@@ -7,6 +7,7 @@ import { groundFillLight } from '../stylized/forest/foliageLight.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { applyCloudShadow } from '../stylized/CloudShadow.js';
 import { applyJungleMist } from '../stylized/ambient/jungleMistOutput.js';
+import { markOpaqueShadowColor } from '../../render/shadows/OpaqueShadowColor.js';
 
 /**
  * Lightweight far-distance terrain material (Chebyshev chunk distance >= 2).
@@ -28,6 +29,7 @@ export function createTerrainFarMaterial({
     metalness: 0,
     side: THREE.DoubleSide,
   });
+  markOpaqueShadowColor(material, 'terrain');
   const terrainUv = uv();
   const tileSample = slotTexture('tileTexture', tileTexture, terrainUv);
   const tileColor = tileSample.rgb;

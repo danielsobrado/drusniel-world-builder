@@ -102,7 +102,7 @@ locationDecorationBudget:
   boundsPaddingMeters: 1
   refreshMeters: 1
 # Opt-in until regional visual and GPU acceptance.
-regionalTerrainProfiles: false
+regionalTerrainProfiles: true
 regionalLazyTrees: false
 regionalTreeSourceRelease: false
 regionalResourceBudget: false

@@ -32,6 +32,7 @@ import {
 } from 'three/tsl';
 import { WORLD_NOISE_LAYERS, WORLD_NOISE_METERS } from './stylized/worldNoiseLayout.js';
 import { assignTerrainMaterialData } from '../render/postprocessing/PostProcessingMaterialData.js';
+import { markOpaqueShadowColor } from '../render/shadows/OpaqueShadowColor.js';
 import { createTerrainMaterialBakedSurface } from './materials/TerrainMaterialBakedNodes.js';
 import { antialiasSpecularRoughness } from './materials/TerrainMaterialSurfaceGradientNodes.js';
 import { terrainGrassCover } from './materials/TerrainGrassCoverNodes.js';
@@ -681,10 +682,11 @@ export function createTerrainMaterial({
       ? antialiasSpecularRoughness(surface.roughness, bakedSurface.normal)
       : surface.roughness;
     material.roughnessNode = filteredRoughness;
+    const powder = glacierIce ? glacierIce.share.oneMinus().toVar() : float(1);
+    const snowWeight = bakedSurface.snow ? bakedSurface.snow.mul(powder).toVar() : null;
     if (snowSurface) {
       // Glints and transmitted light belong to the powder, not to the bare ice beside it.
       // Sand quartz glints & sunlit grazing sheen share the same sun-shadowed specular path.
-      const powder = glacierIce ? glacierIce.share.oneMinus() : float(1);
       const sandSunResponse = desertSandSunResponse.add(coastSandSunResponse).mul(oneMinus(bakedSurface.snow));
       const sunResponse = (glacierIce
         ? snowSurface.sunResponse.mul(powder).add(glacierIce.sunGlaze)
@@ -700,9 +702,9 @@ export function createTerrainMaterial({
       const combinedCavity = baseCavity.mul(snowContactAo);
       const cavityOcclusion = mix(float(1), combinedCavity, powder);
       // The baked snow this terrain lays, for the coat diagnostics (D23).
-      publishCoatCoverage(material, { snow: bakedSurface.snow.mul(powder) });
+      publishCoatCoverage(material, { snow: snowWeight });
       applySnowLighting(material, sunResponse, {
-        snowWeight: bakedSurface.snow.mul(powder),
+        snowWeight,
         cavityOcclusion,
         snowBounce: snowSurface.snowBounce.mul(powder),
       });
@@ -730,9 +732,8 @@ export function createTerrainMaterial({
     const frostWorldNormal = bakedSurface.normal
       ? normalize(cameraWorldMatrix.mul(vec4(bakedSurface.normal, 0)).xyz)
       : null;
-    const frostCold = bakedSurface.snow
-      ? (glacierIce ? bakedSurface.snow.mul(glacierIce.share.oneMinus()) : bakedSurface.snow)
-        .mul(oneMinus(smoothstep(0.32, 0.82, bakedSurface.snow)))
+    const frostCold = snowWeight
+      ? snowWeight.mul(oneMinus(smoothstep(0.32, 0.82, bakedSurface.snow)))
       : null;
     const frost = surfaceEffects?.frost?.enabled && frostWorldNormal && frostCold
       ? createFrostShading({
@@ -790,6 +791,7 @@ export function createTerrainMaterial({
       : float(0);
     material.positionNode = positionLocal.add(vec3(0, 0, terrainHeight.add(snowDeformDz)));
     applyCloudShadow(material, stylizedConfig.sky);
+    markOpaqueShadowColor(material, 'terrain');
     return assignTerrainMaterialData(material);
   } catch (error) {
     material.dispose();

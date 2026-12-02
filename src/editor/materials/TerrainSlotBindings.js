@@ -1,26 +1,7 @@
 import { Matrix3 } from 'three/webgpu';
-import { floor, fract, mix, texture, textureSize, uniform, vec2, wgslFn } from 'three/tsl';
+import { floor, fract, mix, texture, textureSize, uniform, vec2 } from 'three/tsl';
 
 import { getTerrainMaterialBakeGpuState } from './TerrainMaterialBakeGpu.js';
-
-const bilinearLoadWgsl = wgslFn(`
-fn bilinearTextureLoad(tex: texture_2d<f32>, uv: vec2<f32>) -> vec4<f32> {
-  let size = vec2<f32>(textureDimensions(tex, 0));
-  let texel = uv * size - vec2<f32>(0.5);
-  let base = floor(texel);
-  let weight = fract(texel);
-  let limit = size - vec2<f32>(1.0);
-  let c00 = vec2<i32>(clamp(base, vec2<f32>(0.0), limit));
-  let c10 = vec2<i32>(clamp(base + vec2<f32>(1.0, 0.0), vec2<f32>(0.0), limit));
-  let c01 = vec2<i32>(clamp(base + vec2<f32>(0.0, 1.0), vec2<f32>(0.0), limit));
-  let c11 = vec2<i32>(clamp(base + vec2<f32>(1.0, 1.0), vec2<f32>(0.0), limit));
-  return mix(
-    mix(textureLoad(tex, c00, 0u), textureLoad(tex, c10, 0u), weight.x),
-    mix(textureLoad(tex, c01, 0u), textureLoad(tex, c11, 0u), weight.x),
-    weight.y
-  );
-}
-`);
 
 /**
  * One terrain material shared by every terrain slot, each slot drawing its own
@@ -69,13 +50,8 @@ export function perObjectTexture(template, uvNode, read, node = texture(template
  * bake read this way frees one for the path dirt (stylized/path).
  */
 export function bilinearLoad(template, uvNode, read = null, transform = null) {
-  if (!transform) {
-    const load = texture(template).setSampler(false);
-    const texNode = read ? perObjectTexture(template, null, read, load) : load;
-    return bilinearLoadWgsl(texNode, uvNode).toVar();
-  }
   const { texels, blend } = bilinearTexels(template, uvNode, read);
-  return blend(texels.map(transform)).toVar();
+  return blend(transform ? texels.map(transform) : texels).toVar();
 }
 
 /** Allows multiple decoded quantities to share their raw texture reads. */

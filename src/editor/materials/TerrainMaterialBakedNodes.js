@@ -382,6 +382,7 @@ export function createTerrainMaterialBakedSurface({
   const aridCode = samples.macroTint.a;
   const bakedSandShare = aridCode.sub(128 / 255).div(127 / 255).clamp(0, 1);
   const bakedMineralShare = float(128 / 255).sub(aridCode).div(128 / 255).clamp(0, 1);
+  const bakeReady = gpuState.ready.greaterThan(0.5);
   return {
     color: withFreshSandColor(assembleBakedColor({
       nearDetailed,
@@ -399,19 +400,19 @@ export function createTerrainMaterialBakedSurface({
     roughness: readyRoughness,
     normal: readyNormal,
     /** 0..1 baked rock, for the stone laid over it (TerrainRockDetail.js). */
-    rock: select(gpuState.ready.greaterThan(0.5), weights.b, float(0)),
+    rock: select(bakeReady, weights.b, float(0)),
     /** 0..1 baked snow cover, for snow-only shading on top. */
-    snow: select(gpuState.ready.greaterThan(0.5), weights.a, float(0)),
+    snow: select(bakeReady, weights.a, float(0)),
     /** 0..1 baked canopy over the ground, which shelters it from rain. */
-    canopy: select(gpuState.ready.greaterThan(0.5), samples.canopyWater.r, float(0)),
-    wetness: select(gpuState.ready.greaterThan(0.5), samples.wetnessShoreline.r, float(0)),
+    canopy: select(bakeReady, samples.canopyWater.r, float(0)),
+    wetness: select(bakeReady, samples.wetnessShoreline.r, float(0)),
     /** Baked slope (r, tan) and curvature (g), for the rain's puddles. */
     shape: samples.terrainShape,
     /** Baked open water (g) and shoreline, which take no puddles. */
     water: max(samples.canopyWater.g, samples.wetnessShoreline.g),
     /** Continuous baked arid ecotone shares (macroTint.a), or -1 before bake readiness. */
-    sandShare: select(gpuState.ready.greaterThan(0.5), bakedSandShare, float(-1)),
-    mineralShare: select(gpuState.ready.greaterThan(0.5), bakedMineralShare, float(-1)),
+    sandShare: select(bakeReady, bakedSandShare, float(-1)),
+    mineralShare: select(bakeReady, bakedMineralShare, float(-1)),
     /** Shared low-frequency world-noise reflectance multiplier (keeps post-bake layers like grassVolume aligned). */
     worldNoiseMultiplier: noiseShaping?.multiplier ?? vec3(1),
   };

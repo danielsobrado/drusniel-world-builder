@@ -1,5 +1,5 @@
-// Tree and rock colours are vec3 (tests/opaqueShadowColor.test.js), so their alpha is always 1.
-const OPAQUE_COLOR_KINDS = new Set(['leaf', 'trunk', 'rock']);
+// Tree, rock, and terrain colours are vec3 (tests/opaqueShadowColor.test.js), so their alpha is always 1.
+const OPAQUE_COLOR_KINDS = new Set(['leaf', 'trunk', 'rock', 'terrain']);
 
 /** Lets a caster's shadow skip its colour graph. Its map cutout and masks are kept. */
 export function markOpaqueShadowColor(material, kind) {

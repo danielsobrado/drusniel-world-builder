@@ -96,10 +96,11 @@ test('impostor demand limits concurrency, rejects stale completions and retires 
   residency.dispose();
 });
 
-test('regional flags are independent and experimental by default', () => {
+test('regional flags are independent with regionalTerrainProfiles enabled by default', () => {
   const defaults = resolveRenderEnhancements();
-  for (const key of ['regionalTerrainProfiles', 'regionalLazyTrees', 'regionalResourceBudget', 'regionalDensityBudget']) assert.equal(defaults[key], false);
-  const enabled = resolveRenderEnhancements({}, '?regionalLazyTrees=1&regionalResourceBudget=1');
+  assert.equal(defaults.regionalTerrainProfiles, true);
+  for (const key of ['regionalLazyTrees', 'regionalResourceBudget', 'regionalDensityBudget']) assert.equal(defaults[key], false);
+  const enabled = resolveRenderEnhancements({}, '?regionalLazyTrees=1&regionalResourceBudget=1&regionalTerrainProfiles=0');
   assert.equal(enabled.regionalLazyTrees, true);
   assert.equal(enabled.regionalResourceBudget, true);
   assert.equal(enabled.regionalTerrainProfiles, false);

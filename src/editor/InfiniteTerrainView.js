@@ -7,6 +7,7 @@ import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js'
 import { installSurfaceAnisotropy } from '../render/SurfaceAnisotropyController.js';
 import { installEmptyDrawSkip } from '../render/skipEmptyDraws.js';
 import { installOpaqueShadowColor } from '../render/shadows/OpaqueShadowColor.js';
+import { createShaderComplexityProfiler } from '../render/diagnostics/ShaderComplexityProfiler.js';
 import { assetStartupTelemetry } from './performance/AssetStartupTelemetry.js';
 import { uniform } from 'three/tsl';
 import {
@@ -17,6 +18,7 @@ import {
   PerfCounters,
 } from './performance/qa/PerfCounters.js';
 import { createTerrainMaterial } from './terrainMaterial.js';
+import { createTerrainMediumMaterial } from './materials/TerrainMediumMaterial.js';
 import { createTerrainFarMaterial } from './materials/TerrainFarMaterial.js';
 import { createTerrainReflectionMaterial } from './materials/TerrainReflectionMaterial.js';
 import { terrainRendererProfile } from './materials/TerrainRendererProfile.js';
@@ -161,6 +163,7 @@ function createSharedTerrainMaterialSource({
     return material;
   };
   let reflectionMaterial = null;
+  let mediumMaterial = null;
   let farMaterial = null;
   get.reflection = (slotData, bakeGpuState) => {
     if (!reflectionMaterial && slotData) {
@@ -171,6 +174,19 @@ function createSharedTerrainMaterialSource({
       });
     }
     return reflectionMaterial;
+  };
+  get.medium = (slotData, bakeGpuState) => {
+    if (!mediumMaterial && slotData) {
+      mediumMaterial = createTerrainMediumMaterial({
+        tileTexture: slotData.tileTexture,
+        heightTexture: slotData.heightTexture,
+        forestFloorTexture: slotData.forestFloorTexture,
+        bakeGpuState: createSlotBakeGpuState(bakeGpuState),
+        stylizedConfig,
+        surfaceEffects,
+      });
+    }
+    return mediumMaterial;
   };
   get.far = (slotData, bakeGpuState) => {
     if (!farMaterial && slotData) {
@@ -191,6 +207,8 @@ function createSharedTerrainMaterialSource({
     materials.clear();
     reflectionMaterial?.dispose();
     reflectionMaterial = null;
+    mediumMaterial?.dispose();
+    mediumMaterial = null;
     farMaterial?.dispose();
     farMaterial = null;
   };
@@ -486,6 +504,14 @@ export class InfiniteTerrainView {
     }
     await assetStartupTelemetry.trace.measure('terrain.rendererInit', () => this.renderer.init());
     this.rendererBackendStatus = inspectRendererBackend(this.renderer);
+    if (this.rendererBackendStatus.webgpu && typeof window !== 'undefined') {
+      const search = new URLSearchParams(window.location?.search ?? '');
+      if (search.get('shaderProfile') === '1' || search.get('profile') === '1') {
+        this.shaderProfiler = createShaderComplexityProfiler();
+        this.shaderProfiler.attach(this.renderer.backend?.device);
+        window.__shaderProfiler = this.shaderProfiler;
+      }
+    }
     this.rendererCapabilities = inspectRendererCapabilities(this.renderer, { forceWebGL: this.rendererConfig.forceWebGL });
     // Material graphs must follow the actual backend when device creation falls back.
     this.stylizedConfig = terrainRendererProfile(this.stylizedConfig, { forceWebGL: this.rendererBackendStatus.webgl });
@@ -1088,8 +1114,10 @@ export class InfiniteTerrainView {
     const slotData = slot.mesh.userData[TERRAIN_SLOT_KEY];
     const bakeState = getTerrainMaterialBakeGpuState(slot.mesh);
     let desired;
-    if (chunkDistance >= 2 && this.sharedTerrainMaterial.far) {
+    if (chunkDistance >= 3 && this.sharedTerrainMaterial.far) {
       desired = this.sharedTerrainMaterial.far(slotData, bakeState);
+    } else if (chunkDistance === 2 && this.sharedTerrainMaterial.medium) {
+      desired = this.sharedTerrainMaterial.medium(slotData, bakeState);
     } else if (this.stylizedConfig.enhancements?.regionalTerrainProfiles) {
       const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
       const features = terrainRegionalFeatures(page, this.stylizedConfig, wet);
@@ -1346,6 +1374,8 @@ export class InfiniteTerrainView {
       return;
     }
     this.disposed = true;
+    this.shaderProfiler?.detach();
+    this.shaderProfiler = null;
     this.surfaceAnisotropy?.dispose();
     this.emptyDrawSkip?.dispose();
     this.samplerPruning?.dispose();
