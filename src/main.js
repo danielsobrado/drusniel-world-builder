@@ -1620,35 +1620,44 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
   let finishWaterPrewarm = null;
   const trace = assetStartupTelemetry.trace;
   try {
-    await startup.wait(trace.measure('warmup.spells', async () => spellRuntime?.precompile?.(terrainView.renderer)));
     trace.measureSync('warmup.streamingTextures', () => stylizedSurface.prewarmStreamingResources(terrainView.renderer));
     finishWaterPrewarm = stylizedSurface.beginWaterRefractionPrewarm();
-    await startup.wait(trace.measure('warmup.initialScene', async () => {
-      const warmed = await weatherController?.precompile(terrainView.renderer, editorCamera.camera);
-      if (!warmed) await terrainView.renderer.compileAsync(terrainView.scene, editorCamera.camera);
-    }));
-    if (finishWaterPrewarm) {
-      trace.measureSync('warmup.waterRefraction', () => terrainView.renderer.render(terrainView.scene, editorCamera.camera));
-    }
     worldWind.update(0, editorCamera.camera.position, terrainView.floatingOrigin.getState(), null);
     worldWind.render(terrainView.renderer);
     await startup.wait(trace.measure('warmup.character', async () => characterView?.prewarm(terrainView.renderer, playerController.camera)));
-    // The world opens in the editor's view, whose camera takes another render path
-    // than the player's. The full warmup below prepares the player's.
-    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
-    await startup.wait(trace.measure('warmup.editorView', () => Promise.all(
-      collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
-        () => terrainView.prewarmPostProcessing(editorCamera.camera))))));
+
+    const useNestedParallelWarmup = terrainView.renderer.backend?.isWebGPUBackend === true
+      && !postProcessingController.isBypassed();
+    if (!useNestedParallelWarmup) {
+      // Standalone compileAsync passes are only needed when WebGPU nested post-processing
+      // warmup is unavailable; otherwise withSceneWarmup below compiles spells, weather,
+      // water refraction, and post-processing in the real nested render contexts.
+      await startup.wait(trace.measure('warmup.spells', async () => spellRuntime?.precompile?.(terrainView.renderer)));
+      await startup.wait(trace.measure('warmup.initialScene', async () => {
+        const warmed = await weatherController?.precompile(terrainView.renderer, editorCamera.camera);
+        if (!warmed) await terrainView.renderer.compileAsync(terrainView.scene, editorCamera.camera);
+      }));
+      if (finishWaterPrewarm) {
+        trace.measureSync('warmup.waterRefraction', () => terrainView.renderer.render(terrainView.scene, editorCamera.camera));
+      }
+      await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
+    }
+
+    // Collect editor, full-scene player, and reflection pipelines together so WebGPU compiles
+    // them concurrently on background compiler threads instead of awaiting each pass serially.
     const renderFullWarmup = () => withPreparationFrame(terrainView.renderer, null,
       () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(playerController.camera)));
-    // Compile in parallel first; the second render uses and submits the finished pipelines.
-    await startup.wait(trace.measure('warmup.parallelPipelines', () => Promise.all(
-      collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup))));
+    await startup.wait(trace.measure('warmup.parallelPipelines', () => {
+      const pendingPipelines = [
+        ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
+          () => terrainView.prewarmPostProcessing(editorCamera.camera))),
+        ...collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup),
+        ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
+          () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface)))),
+      ];
+      return Promise.all(pendingPipelines);
+    }));
     trace.measureSync('warmup.actualPass', renderFullWarmup);
-    // The first reflection otherwise builds the startup scenery's cube-pass shaders in one frame.
-    await startup.wait(trace.measure('warmup.reflections', () => Promise.all(
-      collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
-        () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface)))))));
     postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET);
     trace.measureSync('warmup.waterCaptures', () => stylizedSurface.reflections?.prewarm(editorCamera.camera, stylizedSurface));
   } catch (error) {
