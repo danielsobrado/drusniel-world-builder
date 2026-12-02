@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
-import { float, normalWorld, positionGeometry, positionView, vec3 } from 'three/tsl';
-import { createCpuTreeImpostorMaterial, treeImpostorBarkEmission } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
+import { float, normalWorld, positionGeometry, positionView, vec3, vec4 } from 'three/tsl';
+import { blendImpostorViews, createCpuTreeImpostorMaterial, treeImpostorBarkEmission } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
+import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from '../src/editor/stylized/impostor/TreeImpostorNormalEncoding.js';
 import { treeBarkEmission, syncFoliageLight } from '../src/editor/stylized/forest/foliageLight.js';
 import { evaluateShaderNode as evaluate } from './helpers/evaluateShaderNode.js';
 import { buildShader } from './helpers/buildShader.js';
@@ -30,4 +31,42 @@ test('impostor bark lighting generates valid WGSL with the existing instance lay
     geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(data), 4));
   }
   buildShader(new THREE.InstancedMesh(geometry, material, 1));
+});
+
+test('coverage-weighted view blending preserves crown rim color, normal, and foliage mask', () => {
+  const leafAlbedo = vec4(0.2, 0.7, 0.15, 1.0);
+  const emptyAlbedo = vec4(0, 0, 0, 0);
+  const leafNormal = vec4(0.55, 0.85, 0.75, 230 / 255);
+  const emptyNormal = vec4(0, 0, 0, 0);
+
+  // Silhouette edge: view 00 is covered foliage, view 10 is empty background at columnBlend=0.4.
+  const edge = blendImpostorViews(
+    leafAlbedo, emptyAlbedo, emptyAlbedo, emptyAlbedo,
+    leafNormal, emptyNormal, emptyNormal, emptyNormal,
+    float(0.4), float(0.0),
+  );
+  const edgeAlbedo = evaluate(edge.albedo);
+  const edgeNormal = evaluate(edge.normalSample);
+  const edgeMask = evaluate(decodeTreeFoliageMaskNode(edge.normalSample.a));
+  const edgeVisibility = evaluate(decodeTreeCanopyVisibilityNode(edge.normalSample.a));
+
+  assert.ok(Math.abs(edgeAlbedo[3] - 0.6) < 1e-5, `alpha should blend smoothly: ${edgeAlbedo[3]}`);
+  assert.ok(Math.abs(edgeAlbedo[0] - 0.2) < 1e-5);
+  assert.ok(Math.abs(edgeAlbedo[1] - 0.7) < 1e-5);
+  assert.ok(Math.abs(edgeAlbedo[2] - 0.15) < 1e-5);
+  assert.ok(Math.abs(edgeNormal[0] - 0.55) < 1e-5);
+  assert.ok(Math.abs(edgeNormal[1] - 0.85) < 1e-5);
+  assert.ok(Math.abs(edgeNormal[2] - 0.75) < 1e-5);
+  assert.ok(Math.abs(edgeMask - 1.0) < 1e-5, `rim foliage must not degrade into bark: ${edgeMask}`);
+  assert.ok(Math.abs(edgeVisibility - (230 - 192) / 63) < 1e-4);
+
+  // Fully transparent pixel must remain finite (no NaN division by zero).
+  const empty = blendImpostorViews(
+    emptyAlbedo, emptyAlbedo, emptyAlbedo, emptyAlbedo,
+    emptyNormal, emptyNormal, emptyNormal, emptyNormal,
+    float(0.5), float(0.5),
+  );
+  for (const value of [...evaluate(empty.albedo), ...evaluate(empty.normalSample)]) {
+    assert.ok(Number.isFinite(value), `expected finite value, got ${value}`);
+  }
 });

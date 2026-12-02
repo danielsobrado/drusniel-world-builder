@@ -1123,7 +1123,7 @@ export class StylizedTreeView {
       resolvePrototypeIndex: (placement) => this.resolvePalettePrototypeIndex(placement),
     }), 'pendingLodRebuild');
     if (completed) {
-      this.lastLodRebuildAt = performance.now();
+      this.lastLodRebuildAt = job?.timestamp ?? performance.now();
       // Deferred scenery commits can run after the normal camera cull for this frame.
       if (this.impostorView) {
         const { camera, timestamp } = this.impostorView;

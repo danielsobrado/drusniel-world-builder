@@ -15,6 +15,7 @@ import {
   floor,
   fract,
   length,
+  max,
   min,
   mix,
   mod,
@@ -48,6 +49,35 @@ import { wetSurfaceRoughness } from '../forest/TreeWetSurface.js';
 import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
 
 const TWO_PI = Math.PI * 2;
+
+/**
+ * Coverage-weighted bilinear blend of four impostor atlas views.
+ * Alpha uses the unweighted bilinear blend so silhouettes morph smoothly,
+ * while albedo RGB and normal RGBA (view normal + foliage mask / visibility)
+ * are weighted by each view's coverage so empty background texels never
+ * darken crown edges, twist normals, or misclassify rim foliage as bark.
+ */
+export function blendImpostorViews(a00, a10, a01, a11, n00, n10, n01, n11, columnBlend, rowBlend) {
+  const c0 = columnBlend.oneMinus();
+  const r0 = rowBlend.oneMinus();
+  const w00 = c0.mul(r0).mul(a00.a);
+  const w10 = columnBlend.mul(r0).mul(a10.a);
+  const w01 = c0.mul(rowBlend).mul(a01.a);
+  const w11 = columnBlend.mul(rowBlend).mul(a11.a);
+  const alpha = w00.add(w10).add(w01).add(w11);
+  const invWeight = float(1).div(max(alpha, float(1e-4)));
+  const albedoRgb = a00.rgb.mul(w00)
+    .add(a10.rgb.mul(w10))
+    .add(a01.rgb.mul(w01))
+    .add(a11.rgb.mul(w11))
+    .mul(invWeight);
+  const normalSample = n00.mul(w00)
+    .add(n10.mul(w10))
+    .add(n01.mul(w01))
+    .add(n11.mul(w11))
+    .mul(invWeight);
+  return { albedo: vec4(albedoRgb, alpha), normalSample };
+}
 
 export function treeImpostorBarkEmission(color, foliageMask, worldNormal, atlas) {
   // Billboard vertices are in [-.5,.5], not prototype metres. Restore height
@@ -121,13 +151,18 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     localUv.x.add(column).div(atlas.columns),
     localUv.y.add(row).div(atlas.rows),
   ));
-  const blendAtlas = (map) => mix(
-    mix(sampleAtlas(map, column0, row0), sampleAtlas(map, column1, row0), columnBlend),
-    mix(sampleAtlas(map, column0, row1), sampleAtlas(map, column1, row1), columnBlend),
+  const { albedo, normalSample } = blendImpostorViews(
+    sampleAtlas(atlas.albedo, column0, row0),
+    sampleAtlas(atlas.albedo, column1, row0),
+    sampleAtlas(atlas.albedo, column0, row1),
+    sampleAtlas(atlas.albedo, column1, row1),
+    sampleAtlas(atlas.normal, column0, row0),
+    sampleAtlas(atlas.normal, column1, row0),
+    sampleAtlas(atlas.normal, column0, row1),
+    sampleAtlas(atlas.normal, column1, row1),
+    columnBlend,
     rowBlend,
   );
-  const albedo = blendAtlas(atlas.albedo);
-  const normalSample = blendAtlas(atlas.normal);
   const foliageMask = decodeTreeFoliageMaskNode(normalSample.a);
   const viewNormal = normalSample.rgb.mul(2).sub(1);
   const worldNormal = normalize(
