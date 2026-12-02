@@ -912,15 +912,17 @@ export class StylizedTreeView {
   /**
    * Impostors arrive after the boot warmup, so their first draw would build every
    * prototype's pipeline synchronously (a multi-second GPU stall after the first frame).
-   * Hand them to draw preparation; before it exists, keep `markInitialScene` from marking
-   * them prepared so `registerImpostorPreparation` can enqueue them once it does.
+   * Hand them to draw preparation. Before it exists they may land mid-warmup, whose final
+   * pass would build them synchronously, so keep them out of the warmup and of
+   * `markInitialScene` until `registerImpostorPreparation` enqueues them (as water slots do).
    */
   prepareImpostorBatch(batch) {
     const preparation = this.terrainView.drawPreparation;
     for (const mesh of [batch?.batch.mesh, batch?.auxiliary?.mesh]) {
       if (!mesh) continue;
-      if (preparation) preparation.register(mesh);
-      else mesh.userData.deferInitialPreparation = true;
+      mesh.userData.skipWarmup = !preparation;
+      mesh.userData.deferInitialPreparation = !preparation;
+      preparation?.register(mesh);
     }
   }
 

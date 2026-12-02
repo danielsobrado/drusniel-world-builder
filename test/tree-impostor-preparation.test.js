@@ -13,11 +13,16 @@ test('impostor batches go through draw preparation, also when they arrive before
   view.impostorBatches = [early, null];
 
   view.prepareImpostorBatch(early);
-  assert.equal(early.batch.mesh.userData.deferInitialPreparation, true);
-  assert.equal(early.auxiliary.mesh.userData.deferInitialPreparation, true);
+  for (const mesh of [early.batch.mesh, early.auxiliary.mesh]) {
+    assert.equal(mesh.userData.deferInitialPreparation, true);
+    assert.equal(mesh.userData.skipWarmup, true);
+  }
 
   const registered = [];
-  view.terrainView.drawPreparation = { register: (mesh) => registered.push(mesh.name) };
+  // discover() ignores skipWarmup meshes, so the flags must be cleared before registering.
+  view.terrainView.drawPreparation = {
+    register: (mesh) => { assert.equal(mesh.userData.skipWarmup, false); registered.push(mesh.name); },
+  };
   view.registerImpostorPreparation();
   const late = fakeBatch('late');
   view.prepareImpostorBatch(late);

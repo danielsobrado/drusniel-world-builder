@@ -116,3 +116,32 @@ Granular spans also isolated the remaining uninstrumented time inside `boot.terr
 | `render-sync` pipelines | **4** | **4** | Down from 133 (-97.0%) |
 | Total shaders (boot + 10 s) | 837 (16.8 MB WGSL) | **367 (4.4 MB WGSL)** | -56% shaders / -74% WGSL with lazy trees |
 | Post-first-frame 10 s frame p95 | 90.7 ms (76 hitches > 50 ms) | **20.9 ms (7 hitches > 50 ms)** | 4.3× smoother post-boot streaming with lazy trees |
+
+### Pass 5: the remaining meadow hitches (2026-12-02) — explained, not removed
+
+The ~0.3–0.5 s frames at +1.6 s and +2.4 s are `meadow-grass-cards` and `meadow-grass-blades`
+built synchronously. Recording every pipeline's stack, colour targets and WGSL showed why:
+the warmed meadow variants differ from the drawn ones only in `positionViewDirection`,
+which three.js emits as the constant `(0,0,1)` for an **orthographic** camera. The world
+opens in the editor view; the boot warmup prepares the editor camera without
+`withSceneWarmup`, so meadow pages, which have no instances at boot, get no editor
+variant, yet `markInitialScene()` marks them prepared.
+
+Two fixes were measured and rejected (prod build, headed, 3 runs per arm):
+
+- **Warm both god-ray and post-processing paths in `prewarmPostProcessing`.** Adds ~80
+  MRT pipelines to boot: first frame 7.6–7.7 → 8.3–9.2 s, `warmup.parallelPipelines`
+  0.83–0.86 → 1.6–2.4 s, hitches in the 10 s after first frame 33–40 → 70–73, full terrain
+  18.5–19.1 → 21.9–25.3 s. (The editor full-scene warmup variant cost about the same.)
+- **Let `markInitialScene()` skip meshes hidden at boot.** No synchronous builds remain,
+  but meadow then waits in draw preparation behind its budgeted instance upload
+  (768 KB/frame): grass still missing 10 s after the first frame and only partly back at
+  25 s, instead of appearing at +2 s with one hitch.
+
+Kept: impostor batches that arrive before draw preparation exists also set `skipWarmup`,
+so a batch landing mid-warmup is not built synchronously by the final warm pass (seen in
+dev builds, where the atlases load sooner: 40–160 synchronous pipelines in that pass).
+
+Next, if the meadow hitch matters: compile only the editor-camera pipeline for meadow
+(no upload, no hiding) after the first frame, e.g. by requesting its material through
+draw preparation without the initial-upload attributes.
