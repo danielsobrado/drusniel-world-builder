@@ -52,7 +52,10 @@ test('scroll preserves float press and mark channels; cut clear removes only tra
   }
   const marks=Array.from(map.pixels).filter((_,i)=>i%4===1||i%4===2);
   map.shiftOrigin(8000000,-8000000);const values=map.press.slice();map.shiftOrigin(-8000000,8000000);assert.deepEqual(map.press,values);
-  map.clearPress();assert.ok(map.press.every(v=>v===0));assert.ok(map.pressScratch.every(v=>v===0));assert.equal(map.peak,0);
+  map.clearPress();
+  assert.ok(map.press.every(value => value === 0));
+  assert.ok(map.pixels.every((value, index) => index % 4 !== 0 || value === 0));
+  assert.equal(map.peak, 0);
   assert.deepEqual(Array.from(map.pixels).filter((_,i)=>i%4===1||i%4===2),marks);
  }finally{map.dispose();}
 });
