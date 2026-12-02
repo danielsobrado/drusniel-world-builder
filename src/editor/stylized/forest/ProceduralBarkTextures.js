@@ -131,8 +131,12 @@ export const BARK_PROFILES = Object.freeze({
   }),
 });
 
+const MAX_CACHED_BARK_PIXELS = 16;
+const barkPixelsCache = new Map();
+const worleyOut = { nearest: 0, edge: 0 };
+
 function clamp01(value) {
-  return Math.min(1, Math.max(0, value));
+  return value < 0 ? 0 : (value > 1 ? 1 : value);
 }
 
 function toByte(value) {
@@ -148,16 +152,13 @@ function hash2(x, y, seed) {
   return (hash >>> 0) / 4294967296;
 }
 
-function hash22(x, y, seed) {
-  return [hash2(x, y, seed), hash2(x + 19, y - 37, seed ^ 0x9e3779b9)];
-}
-
 function wrap(value, period) {
-  return ((value % period) + period) % period;
+  const m = value % period;
+  return m < 0 ? m + period : m;
 }
 
 function periodicValueNoise2(x, y, period, seed) {
-  const safePeriod = Math.max(1, Math.round(period));
+  const safePeriod = period > 1 ? Math.round(period) : 1;
   const integerX = Math.floor(x);
   const integerY = Math.floor(y);
   const fractionX = x - integerX;
@@ -165,13 +166,15 @@ function periodicValueNoise2(x, y, period, seed) {
   const blendX = fractionX * fractionX * (3 - 2 * fractionX);
   const blendY = fractionY * fractionY * (3 - 2 * fractionY);
   const x0 = wrap(integerX, safePeriod);
-  const x1 = wrap(integerX + 1, safePeriod);
+  const x1 = x0 + 1 === safePeriod ? 0 : x0 + 1;
   const y0 = wrap(integerY, safePeriod);
-  const y1 = wrap(integerY + 1, safePeriod);
-  const bottom = hash2(x0, y0, seed)
-    + (hash2(x1, y0, seed) - hash2(x0, y0, seed)) * blendX;
-  const top = hash2(x0, y1, seed)
-    + (hash2(x1, y1, seed) - hash2(x0, y1, seed)) * blendX;
+  const y1 = y0 + 1 === safePeriod ? 0 : y0 + 1;
+  const h00 = hash2(x0, y0, seed);
+  const h10 = hash2(x1, y0, seed);
+  const h01 = hash2(x0, y1, seed);
+  const h11 = hash2(x1, y1, seed);
+  const bottom = h00 + (h10 - h00) * blendX;
+  const top = h01 + (h11 - h01) * blendX;
   return bottom + (top - bottom) * blendY;
 }
 
@@ -193,25 +196,25 @@ function periodicFbm(x, y, octaves, period, seed) {
 }
 
 function periodicWorleyEdge(x, y, periodX, periodY, seed) {
-  const safePeriodX = Math.max(1, Math.round(periodX));
-  const safePeriodY = Math.max(1, Math.round(periodY));
+  const safePeriodX = periodX > 1 ? Math.round(periodX) : 1;
+  const safePeriodY = periodY > 1 ? Math.round(periodY) : 1;
   const integerX = Math.floor(x);
   const integerY = Math.floor(y);
   const fractionX = x - integerX;
   const fractionY = y - integerY;
   let nearest = Number.POSITIVE_INFINITY;
   let second = Number.POSITIVE_INFINITY;
+  const seedY = seed ^ 0x9e3779b9;
 
   for (let offsetY = -1; offsetY <= 1; offsetY += 1) {
+    const wy = wrap(integerY + offsetY, safePeriodY);
     for (let offsetX = -1; offsetX <= 1; offsetX += 1) {
-      const [pointX, pointY] = hash22(
-        wrap(integerX + offsetX, safePeriodX),
-        wrap(integerY + offsetY, safePeriodY),
-        seed,
-      );
+      const wx = wrap(integerX + offsetX, safePeriodX);
+      const pointX = hash2(wx, wy, seed);
+      const pointY = hash2(wx + 19, wy - 37, seedY);
       const deltaX = offsetX + pointX - fractionX;
       const deltaY = offsetY + pointY - fractionY;
-      const distance = Math.hypot(deltaX, deltaY);
+      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
       if (distance < nearest) {
         second = nearest;
         nearest = distance;
@@ -221,10 +224,27 @@ function periodicWorleyEdge(x, y, periodX, periodY, seed) {
     }
   }
 
-  return {
-    nearest: clamp01(nearest / Math.SQRT2),
-    edge: clamp01((second - nearest) / Math.SQRT2),
-  };
+  worleyOut.nearest = clamp01(nearest * Math.SQRT1_2);
+  worleyOut.edge = clamp01((second - nearest) * Math.SQRT1_2);
+  return worleyOut;
+}
+
+function samplePeriodicRow(heightGrid, resolution, xFloat, rowOffset) {
+  const ix = Math.floor(xFloat);
+  const fx = xFloat - ix;
+  const x0 = wrap(ix, resolution);
+  const x1 = x0 + 1 === resolution ? 0 : x0 + 1;
+  return heightGrid[rowOffset + x0] + (heightGrid[rowOffset + x1] - heightGrid[rowOffset + x0]) * fx;
+}
+
+function samplePeriodicCol(heightGrid, resolution, x, yFloat) {
+  const iy = Math.floor(yFloat);
+  const fy = yFloat - iy;
+  const y0 = wrap(iy, resolution);
+  const y1 = y0 + 1 === resolution ? 0 : y0 + 1;
+  const h0 = heightGrid[y0 * resolution + x];
+  const h1 = heightGrid[y1 * resolution + x];
+  return h0 + (h1 - h0) * fy;
 }
 
 function barkHeight(profile, u, v, seed) {
@@ -276,35 +296,52 @@ export function createProceduralBarkPixels({
     throw new Error(`Procedural bark resolution must be an integer of at least 4.`);
   }
 
-  const albedoHeight = new Uint8Array(resolution * resolution * 4);
-  const normalRoughness = new Uint8Array(resolution * resolution * 4);
-  const derivativeStep = 1.6 / resolution;
+  const cacheKey = `${profileId}:${seed}:${resolution}`;
+  const cached = barkPixelsCache.get(cacheKey);
+  if (cached) return cached;
+
+  const totalPixels = resolution * resolution;
+  const heightGrid = new Float32Array(totalPixels);
+  const invRes = 1 / resolution;
+  for (let y = 0; y < resolution; y += 1) {
+    const v = (y + 0.5) * invRes;
+    const rowOffset = y * resolution;
+    for (let x = 0; x < resolution; x += 1) {
+      heightGrid[rowOffset + x] = barkHeight(profile, (x + 0.5) * invRes, v, seed);
+    }
+  }
+
+  const albedoHeight = new Uint8Array(totalPixels * 4);
+  const normalRoughness = new Uint8Array(totalPixels * 4);
+  const derivativeTexels = 1.6;
 
   for (let y = 0; y < resolution; y += 1) {
+    const v = (y + 0.5) * invRes;
+    const rowOffset = y * resolution;
     for (let x = 0; x < resolution; x += 1) {
-      const u = (x + 0.5) / resolution;
-      const v = (y + 0.5) / resolution;
-      const height = barkHeight(profile, u, v, seed);
-      const heightX0 = barkHeight(profile, u - derivativeStep, v, seed);
-      const heightX1 = barkHeight(profile, u + derivativeStep, v, seed);
-      const heightY0 = barkHeight(profile, u, v - derivativeStep, seed);
-      const heightY1 = barkHeight(profile, u, v + derivativeStep, seed);
+      const u = (x + 0.5) * invRes;
+      const height = heightGrid[rowOffset + x];
+      const heightX0 = samplePeriodicRow(heightGrid, resolution, x - derivativeTexels, rowOffset);
+      const heightX1 = samplePeriodicRow(heightGrid, resolution, x + derivativeTexels, rowOffset);
+      const heightY0 = samplePeriodicCol(heightGrid, resolution, x, y - derivativeTexels);
+      const heightY1 = samplePeriodicCol(heightGrid, resolution, x, y + derivativeTexels);
       const normalX = (heightX0 - heightX1) * profile.normalStrength * 0.5;
       const normalY = (heightY0 - heightY1) * profile.normalStrength * 0.5;
-      const inverseLength = 1 / Math.max(Math.hypot(normalX, normalY, 1), 0.0001);
+      const inverseLength = 1 / Math.max(Math.sqrt(normalX * normalX + normalY * normalY + 1), 0.0001);
       const normalizedHeight = clamp01(height);
       const mottle = (
         periodicValueNoise2(u * 2, v * 2, 2, seed + 201) - 0.5
       ) * profile.mottle;
+      const mottleScale = 1 + mottle;
       let red = (
         profile.deep[0] + (profile.high[0] - profile.deep[0]) * normalizedHeight
-      ) * (1 + mottle);
+      ) * mottleScale;
       let green = (
         profile.deep[1] + (profile.high[1] - profile.deep[1]) * normalizedHeight
-      ) * (1 + mottle);
+      ) * mottleScale;
       let blue = (
         profile.deep[2] + (profile.high[2] - profile.deep[2]) * normalizedHeight
-      ) * (1 + mottle);
+      ) * mottleScale;
 
       if (profile.lenticels > 0) {
         const lenticel = 1 - clamp01(
@@ -319,7 +356,7 @@ export function createProceduralBarkPixels({
         profile.roughness
           + (height - 0.5) * profile.roughnessVariation * 2,
       );
-      const offset = (y * resolution + x) * 4;
+      const offset = (rowOffset + x) * 4;
       albedoHeight[offset] = toByte(Math.sqrt(clamp01(red)));
       albedoHeight[offset + 1] = toByte(Math.sqrt(clamp01(green)));
       albedoHeight[offset + 2] = toByte(Math.sqrt(clamp01(blue)));
@@ -331,13 +368,18 @@ export function createProceduralBarkPixels({
     }
   }
 
-  return Object.freeze({
+  const result = Object.freeze({
     profile: profileId,
     seed,
     resolution,
     albedoHeight,
     normalRoughness,
   });
+  if (barkPixelsCache.size >= MAX_CACHED_BARK_PIXELS) {
+    barkPixelsCache.delete(barkPixelsCache.keys().next().value);
+  }
+  barkPixelsCache.set(cacheKey, result);
+  return result;
 }
 
 function createTexture(pixels, resolution, name) {
