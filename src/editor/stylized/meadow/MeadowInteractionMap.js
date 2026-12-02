@@ -40,6 +40,7 @@ export const GRASS_MARK_KINDS = 8;
  */
 const MARK_FADE_FRAMES = Object.freeze([10, 9, 10, 5, 9, 1, 2, 6]);
 const MARK_KIND_SHIFT = 5;
+const EMPTY_PIXEL = new Uint32Array(new Uint8Array([0, 0, 0, 255]).buffer)[0];
 
 export class MeadowInteractionMap {
   /**
@@ -72,9 +73,8 @@ export class MeadowInteractionMap {
     this.markPeak = 0;
     this.ink = { minX: 0, minY: 0, maxX: -1, maxY: -1 };
     this.pixels = new Uint8Array(resolution * resolution * 4);
-    this.scratch = new Uint8Array(resolution * resolution * 3);
+    this.pixelWords = new Uint32Array(this.pixels.buffer);
     this.press = new Float32Array(resolution * resolution);
-    this.pressScratch = new Float32Array(resolution * resolution);
     this.clearPixels();
     this.texture = new THREE.DataTexture(this.pixels, resolution, resolution, THREE.RGBAFormat, THREE.UnsignedByteType);
     this.texture.colorSpace = THREE.NoColorSpace;
@@ -84,10 +84,8 @@ export class MeadowInteractionMap {
   }
 
   clearPixels() {
-    this.pixels.fill(0);
+    this.pixelWords.fill(EMPTY_PIXEL);
     this.press.fill(0);
-    this.pressScratch.fill(0);
-    for (let index = 3; index < this.pixels.length; index += 4) this.pixels[index] = 255;
   }
 
   hasInk() {
@@ -195,45 +193,56 @@ export class MeadowInteractionMap {
 
   /** Scrolls the ink so it stays put in the world as the window follows the player. */
   scroll(deltaX, deltaZ) {
-    const perMetre = this.resolution / this.worldSize;
+    const { resolution, pixelWords, press } = this;
+    const perMetre = resolution / this.worldSize;
     const shiftX = Math.trunc(deltaX * perMetre);
     const shiftY = Math.trunc(deltaZ * perMetre);
     if ((shiftX === 0 && shiftY === 0) || !this.hasInk()) return;
     this.textureDirty = true;
     const { minX: oldMinX, minY: oldMinY, maxX: oldMaxX, maxY: oldMaxY } = this.ink;
-    const width = oldMaxX - oldMinX + 1;
-    for (let y = oldMinY; y <= oldMaxY; y += 1) {
-      for (let x = oldMinX; x <= oldMaxX; x += 1) {
-        const offset = (y * this.resolution + x) * 4;
-        const cell = ((y - oldMinY) * width + (x - oldMinX)) * 3;
-        this.pressScratch[cell/3]=this.press[y*this.resolution+x];
-        this.press[y*this.resolution+x]=0;
-        for (let channel = 0; channel < 3; channel += 1) {
-          this.scratch[cell + channel] = this.pixels[offset + channel];
-          this.pixels[offset + channel] = 0;
-        }
-      }
-    }
-    const last = this.resolution - 1;
+    const last = resolution - 1;
     const minX = Math.max(0, oldMinX - shiftX);
     const maxX = Math.min(last, oldMaxX - shiftX);
     const minY = Math.max(0, oldMinY - shiftY);
     const maxY = Math.min(last, oldMaxY - shiftY);
-    if (maxX < minX || maxY < minY) {
+    const remains = minX <= maxX && minY <= maxY;
+    if (remains) {
+      // Follow the copy direction so an overlapping write cannot replace an unread row.
+      const rows = maxY - minY + 1;
+      const width = maxX - minX + 1;
+      for (let row = 0; row < rows; row += 1) {
+        const y = shiftY >= 0 ? minY + row : maxY - row;
+        const destination = y * resolution + minX;
+        const source = (y + shiftY) * resolution + minX + shiftX;
+        pixelWords.copyWithin(destination, source, source + width);
+        press.copyWithin(destination, source, source + width);
+      }
+    }
+    for (let y = oldMinY; y <= oldMaxY; y += 1) {
+      const base = y * resolution;
+      if (!remains || y < minY || y > maxY) {
+        pixelWords.fill(EMPTY_PIXEL, base + oldMinX, base + oldMaxX + 1);
+        press.fill(0, base + oldMinX, base + oldMaxX + 1);
+        continue;
+      }
+      if (oldMinX < minX) {
+        const end = base + Math.min(minX, oldMaxX + 1);
+        pixelWords.fill(EMPTY_PIXEL, base + oldMinX, end);
+        press.fill(0, base + oldMinX, end);
+      }
+      if (oldMaxX > maxX) {
+        const start = base + Math.max(maxX + 1, oldMinX);
+        pixelWords.fill(EMPTY_PIXEL, start, base + oldMaxX + 1);
+        press.fill(0, start, base + oldMaxX + 1);
+      }
+    }
+    if (!remains) {
       this.clearInk();
       this.peak = 0;
       this.markPeak = 0;
       return;
     }
     Object.assign(this.ink, { minX, minY, maxX, maxY });
-    for (let y = minY; y <= maxY; y += 1) {
-      for (let x = minX; x <= maxX; x += 1) {
-        const offset = (y * this.resolution + x) * 4;
-        const cell = ((y + shiftY - oldMinY) * width + (x + shiftX - oldMinX)) * 3;
-        for (let channel = 0; channel < 3; channel += 1) this.pixels[offset + channel] = this.scratch[cell + channel];
-        this.press[y*this.resolution+x]=this.pressScratch[cell/3];
-      }
-    }
   }
 
   /** Stamps a sphere; only where it reaches the ground does it press the grass. */
@@ -364,7 +373,8 @@ export class MeadowInteractionMap {
   }
 
   clearPress() {
-    this.press.fill(0);this.pressScratch.fill(0);this.peak=0;
+    this.press.fill(0);
+    this.peak = 0;
     let changed = this.textureDirty;
     for(let i=0;i<this.pixels.length;i+=4) {
       changed ||= this.pixels[i] !== 0;

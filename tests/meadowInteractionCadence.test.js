@@ -91,3 +91,35 @@ test('rebasing retains mark pixels and scrolling out of the window immediately u
     map.dispose();
   }
 });
+
+test('overlapping and clipped scrolls move RGBA pixels and full-precision pressure together', () => {
+  const size = 16;
+  const blank = [0, 0, 0, 255];
+  for (const [dx, dz] of [[2, 1], [-2, -1], [1, 0], [-1, 0], [9, 0], [0, -9], [16, 0]]) {
+    const map = new MeadowInteractionMap({ resolution: size, worldSize: size });
+    try {
+      map.pressDisc(-2, 0, 4, 0.73);
+      map.markDisc(1, -2, 5, GRASS_MARK.FROST, 0.9);
+      const pixels = map.pixels.slice();
+      const press = map.press.slice();
+      map.scroll(dx, dz);
+
+      for (let z = 0; z < size; z += 1) {
+        for (let x = 0; x < size; x += 1) {
+          const cell = z * size + x;
+          const sourceX = x + dx;
+          const sourceZ = z + dz;
+          const inside = sourceX >= 0 && sourceX < size && sourceZ >= 0 && sourceZ < size;
+          const source = sourceZ * size + sourceX;
+          assert.deepEqual([...map.pixels.subarray(cell * 4, cell * 4 + 4)],
+            inside ? [...pixels.subarray(source * 4, source * 4 + 4)] : blank,
+            `RGBA at (${x}, ${z}) after (${dx}, ${dz})`);
+          assert.equal(map.press[cell], inside ? press[source] : 0,
+            `pressure at (${x}, ${z}) after (${dx}, ${dz})`);
+        }
+      }
+    } finally {
+      map.dispose();
+    }
+  }
+});
