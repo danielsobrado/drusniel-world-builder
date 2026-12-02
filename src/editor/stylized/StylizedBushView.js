@@ -419,14 +419,16 @@ export class StylizedBushView {
   }
 
   candidateCacheFor(context, forestField) {
+    const chunks = this.candidateChunks ??= new Map();
     if (this.candidateContext !== context || this.candidateForest !== forestField) {
       this.candidateContext = context;
       this.candidateForest = forestField;
-      this.candidateChunks = new Map();
+      this.candidateGeneration = (this.candidateGeneration ?? 0) + 1;
+      chunks.clear();
     }
-    const chunks = this.candidateChunks;
+    const generation = this.candidateGeneration;
     return (x, z) => {
-      const key = `${x}:${z}`;
+      const key = `${generation}:${x}:${z}`;
       let candidates = chunks.get(key);
       if (!candidates) {
         candidates = [];
