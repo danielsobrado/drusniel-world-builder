@@ -63,6 +63,12 @@ try {
     { timeout: timeoutMs },
   );
 
+  // Keep sampling after the first frame: the full terrain material and the post-frame hitch window land later.
+  await page.waitForFunction(() => {
+    const r = window.__assetStartupTelemetry.getReport();
+    return r.postFirstFrame.complete && r.navigationToFullTerrainMs !== null;
+  }, null, { timeout: timeoutMs }).catch(() => errors.push('qa: full terrain or post-frame window did not complete'));
+
   const data = await page.evaluate(() => {
     const startup = window.__assetStartupTelemetry.getReport();
     const shaderProfile = window.__shaderProfiler?.getReport({ topN: 12 }) ?? null;
@@ -79,6 +85,8 @@ try {
   const p = data.shaderProfile;
   console.log(`URL: ${target.href}`);
   console.log(`First frame: ${s.navigationToFirstFrameMs} ms | Assets ready: ${s.navigationToAssetsReadyMs} ms`);
+  const pf = s.postFirstFrame;
+  console.log(`Full terrain: ${s.navigationToFullTerrainMs} ms | after first frame (${pf.windowMs} ms): ${pf.frames} frames, p95 ${pf.p95FrameMs} ms, max ${pf.maxFrameMs} ms, hitches>${pf.hitchMs} ms: ${pf.hitches}`);
   if (s.diagnostics?.spans?.length) {
     const interesting = new Set(['terrain.rendererInit', 'terrain.streaming', 'terrain.uploads', 'warmup.character', 'warmup.postCompile', 'warmup.parallelPipelines', 'warmup.actualPass', 'warmup.waterCaptures']);
     for (const span of s.diagnostics.spans) {

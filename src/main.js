@@ -2248,7 +2248,7 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     deferredWork.endFrame();
     spatialOverlay?.update(frameTimestamp);
     if (import.meta.env.DEV) window.__worldVisualQa?.afterFrame(frameTimestamp,frameDelta);
-    assetStartupTelemetry.markFirstFrame();
+    assetStartupTelemetry.markFrame();
     if (profiling) {
       perfQa.mark('render');
       const voxelStatusLive = voxelPrototype.getStatus?.() ?? null;

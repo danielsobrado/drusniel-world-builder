@@ -81,12 +81,19 @@ function textureStorage(texture) {
   };
 }
 
+const POST_FIRST_FRAME_WINDOW_MS = 10000;
+const HITCH_MS = 50;
+
 export class AssetStartupTelemetry {
   constructor({ clock = () => performance.now(), navigationStart = 0 } = {}) {
     this.clock = clock;
     this.startedAt = navigationStart;
     this.assetsReadyAt = null;
     this.firstFrameAt = null;
+    this.fullTerrainAt = null;
+    this.lastFrameAt = null;
+    this.postFrameIntervals = [];
+    this.postFrameComplete = false;
     this.status = 'loading';
     this.assets = [];
     this.meshoptDecodes = [];
@@ -164,10 +171,22 @@ export class AssetStartupTelemetry {
     this.status = 'assets-ready';
   }
 
-  markFirstFrame() {
-    if (this.firstFrameAt !== null) return;
-    this.firstFrameAt = this.clock();
-    this.status = 'done';
+  /** Called every rendered frame: stamps the first one, then records frame intervals for a window after it. */
+  markFrame() {
+    const now = this.clock();
+    if (this.firstFrameAt === null) {
+      this.firstFrameAt = now;
+      this.status = 'done';
+    } else if (!this.postFrameComplete) {
+      this.postFrameIntervals.push(now - this.lastFrameAt);
+      this.postFrameComplete = now - this.firstFrameAt >= POST_FIRST_FRAME_WINDOW_MS;
+    }
+    this.lastFrameAt = now;
+  }
+
+  /** Every visible terrain slot is drawing its final (full-quality) material. */
+  markFullTerrain() {
+    if (this.fullTerrainAt === null) this.fullTerrainAt = this.clock();
   }
 
   getReport() {
@@ -188,6 +207,18 @@ export class AssetStartupTelemetry {
       navigationToFirstFrameMs: this.firstFrameAt === null
         ? null
         : round(this.firstFrameAt - this.startedAt),
+      navigationToFullTerrainMs: this.fullTerrainAt === null
+        ? null
+        : round(this.fullTerrainAt - this.startedAt),
+      postFirstFrame: {
+        windowMs: POST_FIRST_FRAME_WINDOW_MS,
+        complete: this.postFrameComplete,
+        frames: this.postFrameIntervals.length,
+        p95FrameMs: percentile(this.postFrameIntervals, 0.95),
+        maxFrameMs: round(Math.max(0, ...this.postFrameIntervals)),
+        hitchMs: HITCH_MS,
+        hitches: this.postFrameIntervals.filter((ms) => ms > HITCH_MS).length,
+      },
       assetCount: this.assets.length,
       failedAssets: this.assets.filter((entry) => entry.failed).length,
       assets: this.assets.map((entry) => ({ ...entry })),

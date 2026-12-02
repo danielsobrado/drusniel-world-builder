@@ -1168,15 +1168,18 @@ export class InfiniteTerrainView {
   }
 
   updateTerrainMaterialProfiles() {
+    let settled = !this.progressiveStartupTerrain;
+    let drawn = 0;
     for (const slot of this.slots) {
-      if (slot.page && slot.mesh.visible) this.selectTerrainMaterial(slot);
+      if (slot.page && slot.mesh.visible) { this.selectTerrainMaterial(slot); drawn++; }
       const desired = slot.desiredMaterial;
       if (!desired || slot.material === desired || !slot.mesh.visible) continue;
       if (this.drawPreparation?.isMaterialReady(slot.mesh, desired)) {
         slot.material = desired;
         slot.mesh.material = desired;
-      }
+      } else settled = false;
     }
+    if (settled && drawn > 0) assetStartupTelemetry.markFullTerrain();
   }
 
   uploadPage(slot, page) {
