@@ -10,7 +10,7 @@ function makeView() {
     revisionTracker: { signature: () => 'revision:0' },
     prototypes: [{}], clusterField: { signature: 'cluster:0' },
     prototypeBiomeRules: [], prototypeIndexForRoll: () => 0,
-    manifestCache: new Map(), pendingManifests: new Map(),
+    manifestCache: new Map(), pendingManifests: new Map(), manifestVersion: 0,
     config: { bushes: { perChunk: 12, tileIds: [6], minScale: 1, maxScale: 1, radius: 0.2 } },
     terrainView: {
       worldStore: { chunkSize: 8, tileSize: 2 },
@@ -45,6 +45,30 @@ test('bush streaming waits for prepared terrain, resumes slices, and reuses the 
   assert.deepEqual(result, expected);
   assert.equal(actual.view.pendingManifests.size, 0);
   assert.strictEqual(actual.view.manifestForChunk(0, 0, blockers, () => true), result);
+});
+
+test('bush manifests share candidates across their halos and redo them after an edit', () => {
+  const { view, prepare } = makeView();
+  prepare();
+  let calls = 0;
+  view.createCandidateEvaluator = () => candidate => {
+    calls++;
+    return candidate.index % 2 === 0 ? true : null;
+  };
+  const empty = { signature: 'empty', placements: [] };
+  const center = view.manifestForChunk(0, 0, empty);
+  assert.equal(calls, 108);
+  const neighbor = view.manifestForChunk(1, 0, empty);
+  assert.equal(calls, 144);
+  assert.ok(neighbor.length > 0);
+  const bush = center[0];
+  const blocked = { signature: 'rock', placements: [{ x: bush.x, z: bush.z, radius: 0.3 }] };
+  assert.ok(view.manifestForChunk(0, 0, blocked).every(placement => placement.stableId !== bush.stableId));
+  assert.equal(calls, 144);
+
+  view.revisionTracker = { revision: 1, signature: () => 'revision:1' };
+  assert.deepEqual(view.manifestForChunk(1, 0, empty), neighbor);
+  assert.equal(calls, 252);
 });
 
 test('a bush rebuild that outlasts the cross-fade publishes the newest LOD plan', () => {

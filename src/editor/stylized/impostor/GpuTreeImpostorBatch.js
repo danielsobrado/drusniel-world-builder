@@ -18,7 +18,8 @@ import {
 import { markAttributeRangeUpdated, markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { completeIterator } from '../ResumableIterator.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
-import { createGpuTreeImpostorMaterial, updateImpostorCameraUniforms } from './TreeImpostorMaterial.js';
+import { createGpuTreeImpostorMaterial } from './TreeImpostorMaterial.js';
+import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
 const WORKGROUP_SIZE = 64;
 const DEFAULT_APPEARANCE = Object.freeze([1, 1, 1, 1]);
@@ -63,8 +64,6 @@ export class GpuTreeImpostorBatch {
     this.surfaceBounds = null;
     this.viewState = new Float64Array(VIEW_STATE_SIZE);
     this.disposed = false;
-    this.frustum = new THREE.Frustum();
-    this.projectionView = new THREE.Matrix4();
 
     const geometry = createGeometry();
     const transformBuffer = new THREE.StorageBufferAttribute(new Float32Array(capacity * 4), 4);
@@ -228,18 +227,8 @@ export class GpuTreeImpostorBatch {
     return count;
   }
 
-  updatePlanes(camera) {
-    this.projectionView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    this.frustum.setFromProjectionMatrix(this.projectionView);
-    const values = this.planeBuffer.array;
-    for (let index = 0; index < 6; index += 1) {
-      const plane = this.frustum.planes[index];
-      const offset = index * 4;
-      values[offset] = plane.normal.x;
-      values[offset + 1] = plane.normal.y;
-      values[offset + 2] = plane.normal.z;
-      values[offset + 3] = plane.constant;
-    }
+  updatePlanes(cameraView) {
+    this.planeBuffer.array.set(cameraView.gpuPlaneValues);
     markAttributeRangeUpdated(
       this.planeBuffer,
       6,
@@ -299,11 +288,11 @@ export class GpuTreeImpostorBatch {
     this.mesh.visible = false;
   }
 
-  regenerateSurfaceCull(camera, origin) {
+  regenerateSurfaceCull(camera, origin, cameraView) {
     if (typeof this.renderer.compute !== 'function' || this.computePending) return false;
     this.viewChanged(camera, origin);
     if (this.recordCount > 0) {
-      this.updatePlanes(camera);
+      this.updatePlanes(cameraView);
       this.computeCull.dispatchSize = this.recordCount;
     }
     const nodes = this.recordCount > 0 ? this.cullPass : this.computeReset;
@@ -317,12 +306,13 @@ export class GpuTreeImpostorBatch {
   }
 
   /** @param {?Array} [computeQueue] collects the passes for one shared `renderer.compute` */
-  update(camera, origin, timestamp = 0, computeQueue = null) {
+  update(camera, origin, timestamp = 0, computeQueue = null, cameraView = null) {
     if (this.disposed) return null;
-    updateImpostorCameraUniforms(this.uniforms, camera, timestamp);
+    cameraView ??= (this.cameraView ??= new TreeImpostorCamera()).prepare(camera, timestamp);
+    cameraView.applyUniforms(this.uniforms);
     this.originUniform.value.set(origin.x, 0, origin.z);
     if (this.surfaceCullInvalid) {
-      this.regenerateSurfaceCull(camera, origin);
+      this.regenerateSurfaceCull(camera, origin, cameraView);
       return this.recordCount === 0 ? 0 : null;
     }
     if (this.recordCount === 0) {
@@ -333,7 +323,7 @@ export class GpuTreeImpostorBatch {
     }
 
     if (!this.viewChanged(camera, origin) && !this.cullStale) return null;
-    this.updatePlanes(camera);
+    this.updatePlanes(cameraView);
     // One array shares a command encoder; two calls would cost one encoder each.
     this.computeCull.dispatchSize = this.recordCount;
     this.cullStale = !this.submitComputes(this.cullPass, computeQueue);

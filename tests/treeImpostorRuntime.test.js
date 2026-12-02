@@ -5,6 +5,8 @@ import { rebuildTreeLod } from '../src/editor/stylized/TreeLodAssembler.js';
 import { TreeImpostorAssetLoader } from '../src/editor/stylized/impostor/TreeImpostorAssets.js';
 import { TREE_IMPOSTOR_MANIFEST_VERSION } from '../src/editor/stylized/impostor/TreeImpostorManifest.js';
 import { TreeImpostorBatch } from '../src/editor/stylized/impostor/TreeImpostorBatch.js';
+import { StylizedTreeView } from '../src/editor/stylized/StylizedTreeView.js';
+import { withAuxiliaryScene } from '../src/render/reflections/ReflectionScene.js';
 
 test('CPU fallback and auxiliary views both receive the ambient composer',()=>{
   const atlas={...prototype(0),albedo:new THREE.Texture(),normal:new THREE.Texture()};
@@ -50,6 +52,60 @@ function prototype(index) {
     normal: `/assets/impostors/trees/prototype-${index}-normal.png`,
   };
 }
+
+test('tree impostor batches share the camera cull inputs within each render pass', () => {
+  const scene = new THREE.Scene();
+  const atlas = { ...prototype(0), albedo: new THREE.Texture(), normal: new THREE.Texture() };
+  const submissions = [];
+  const renderer = { backend: { isWebGPUBackend: true }, compute: nodes => submissions.push(nodes) };
+  const impostorBatches = Array.from({ length: 3 }, (_, index) => {
+    const batch = new TreeImpostorBatch({
+      renderer, scene, atlas, capacity: 1, name: `tree-${index}`, gpuCulling: true, auxiliaryViews: true,
+    });
+    batch.setRecords([{ x: 0, y: 0, z: -6, scale: 1, yaw: 0, fade: 1, seed: 0, radius: 1 }]);
+    return batch;
+  });
+  const makeCamera = (x, coordinateSystem) => {
+    const camera = new THREE.PerspectiveCamera(55, 1.7, 0.1, 100);
+    camera.coordinateSystem = coordinateSystem;
+    camera.updateProjectionMatrix();
+    camera.position.x = x;
+    const update = camera.updateMatrixWorld.bind(camera);
+    let count = 0;
+    camera.updateMatrixWorld = () => { count++; update(); };
+    return { camera, updates: () => count };
+  };
+  try {
+    const view = { terrainView: { renderer }, impostorBatches };
+    const main = makeCamera(0, THREE.WebGPUCoordinateSystem);
+    const reflection = makeCamera(35, THREE.WebGPUCoordinateSystem);
+    const origin = { x: 0, z: 0 };
+    const update = () => StylizedTreeView.prototype.updateImpostorVisibility.call(view, main.camera, origin, 2000);
+    update();
+    assert.equal(main.updates(), 1);
+    assert.equal(submissions.length, 1);
+    assert.equal(submissions[0].length, 6);
+    const projection = new THREE.Matrix4().multiplyMatrices(main.camera.projectionMatrix, main.camera.matrixWorldInverse);
+    const planes = new THREE.Frustum().setFromProjectionMatrix(projection).planes;
+    const expected = new Float32Array(planes.flatMap(plane => [...plane.normal, plane.constant]));
+    for (const entry of impostorBatches) assert.deepEqual(entry.batch.planeBuffer.array, expected);
+
+    withAuxiliaryScene({ treeView: view }, reflection.camera, origin, 2000, () => {
+      assert.ok(impostorBatches.every(entry => !entry.batch.mesh.visible && !entry.auxiliary.mesh.visible));
+    });
+    assert.equal(reflection.updates(), 1);
+    assert.ok(impostorBatches.every(entry => entry.batch.mesh.visible));
+    update();
+    assert.equal(submissions.length, 1);
+    origin.x = 128;
+    update();
+    assert.equal(submissions.length, 2);
+  } finally {
+    impostorBatches.forEach(batch => batch.dispose());
+    atlas.albedo.dispose();
+    atlas.normal.dispose();
+  }
+});
 
 test('falls back to low-poly proxy geometry while textured impostors are unavailable', () => {
   const near = createRenderer();

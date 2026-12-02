@@ -59,6 +59,7 @@ import {
 import { foliageTextureBytes } from './impostor/FoliageKtx2Loader.js';
 import { TreeImpostorBaker } from './impostor/TreeImpostorBaker.js';
 import { TreeImpostorBatch } from './impostor/TreeImpostorBatch.js';
+import { TreeImpostorCamera } from './impostor/TreeImpostorCamera.js';
 import { createTreeImpostorSourceSignature } from './impostor/TreeImpostorManifest.js';
 import { registerPrototypeIndices } from './BiomeAssetPalette.js';
 import { applyCloudShadow } from './CloudShadow.js';
@@ -1021,9 +1022,11 @@ export class StylizedTreeView {
     // One encoder for every species; each `compute` call otherwise costs its own.
     const renderer = this.terrainView.renderer;
     const computeQueue = typeof renderer?.compute === 'function' ? [] : null;
+    let cameraView;
     for (const batch of this.impostorBatches) {
       if (!batch) continue;
-      const result = batch.update(camera, origin, timestamp, computeQueue);
+      cameraView ??= (this.impostorCamera ??= new TreeImpostorCamera()).prepare(camera, timestamp);
+      const result = batch.update(camera, origin, timestamp, computeQueue, cameraView);
       if (Number.isFinite(result.submitted)) {
         submitted[result.mode] += result.submitted;
       } else {

@@ -34,17 +34,19 @@ import { placementTileId } from '../biomes/BiomeLooks.js';
 import { understoryLookAt } from '../biomes/understoryRampLooks.js';
 import { createOceanDistanceField } from '../water/OceanDistanceField.js';
 import {
-  collectChunkDebrisLogs,
-  collectChunkObstacleCircles,
+  chunkPlacementLists,
+  collectDebrisGrassZones,
+  collectObstacleCircles,
   computePrototypeFootprint,
   footprintHitsObstacle,
   nearestDebrisLog,
   pathBlockedForFootprint,
 } from './UnderstoryClearance.js';
-import { collectChunkTreeBases, sampleMicrohabitat } from './MicrohabitatField.js';
+import { collectTreeBases, sampleMicrohabitat } from './MicrohabitatField.js';
 
 const DETAIL_UP = new THREE.Vector3(0, 1, 0);
 const DETAIL_REPRESENTATIONS = Object.freeze([{ band: 'near', fade: 1, ditherDirection: 1 }]);
+const CHUNK_NEIGHBORHOOD_CENTER = 4;
 const DETAIL_SCRATCH = {
   position: new THREE.Vector3(),
   quaternion: new THREE.Quaternion(),
@@ -131,7 +133,9 @@ export class StylizedGroundDetailView {
     this.bushPlacementsProvider = bushPlacementsProvider;
     this.debrisPlacementsProvider = debrisPlacementsProvider;
     this.debrisFootprintsProvider = debrisFootprintsProvider;
-    this.obstacleVersionProvider = obstacleVersionProvider;
+    this.obstacleVersionProvider = obstacleVersionProvider
+      ?? (treePlacementsProvider || rockBlockersProvider || bushPlacementsProvider || debrisPlacementsProvider
+        ? null : () => 0);
     this.prototypeIndicesByAsset = new Map();
     this.prototypes = [];
     this.prototypeFootprints = [];
@@ -152,6 +156,7 @@ export class StylizedGroundDetailView {
     this.prototypeRevision = 0;
     this.meshes = [];
     this.manifestCache = new Map();
+    this.manifestVersion = 0;
     this.pendingManifests = new Map();
     this.lastUpdateKey = null;
     this.pendingRebuild = null;
@@ -490,48 +495,83 @@ export class StylizedGroundDetailView {
     return upgraded;
   }
 
+  obstaclesForChunk(chunkX, chunkZ, previous) {
+    const version = this.obstacleVersionProvider?.();
+    const revision = this.revisionTracker.revision;
+    let rockSnapshot;
+    if (previous && version !== undefined && previous.version === version && previous.revision === revision) {
+      if (!previous.rockPending) return previous;
+      rockSnapshot = this.rockBlockersProvider(chunkX, chunkZ);
+      if (!rockSnapshot) return previous;
+    }
+    const trees = chunkPlacementLists(chunkX, chunkZ, this.treePlacementsProvider);
+    const bushes = chunkPlacementLists(chunkX, chunkZ, this.bushPlacementsProvider);
+    const debris = chunkPlacementLists(chunkX, chunkZ, this.debrisPlacementsProvider);
+    rockSnapshot ??= this.rockBlockersProvider?.(chunkX, chunkZ);
+    const rocks = Array.isArray(rockSnapshot) ? rockSnapshot : rockSnapshot?.placements;
+    const footprints = this.debrisFootprintsProvider?.();
+    const sources = [...trees, ...bushes, ...debris, rocks, footprints, footprints?.length];
+    // Placement producers replace published arrays. A version change elsewhere in the
+    // world can leave every input in this neighborhood identical.
+    if (previous && sources.length === previous.sources.length
+        && sources.every((source, index) => source === previous.sources[index])) {
+      previous.version = version;
+      previous.revision = revision;
+      return previous;
+    }
+    const debrisZones = debris.map(placements => collectDebrisGrassZones(placements, footprints));
+    return {
+      version, revision, sources, rockPending: Boolean(this.rockBlockersProvider && !rockSnapshot),
+      obstacles: collectObstacleCircles({ trees, rocks, bushes, debris: debrisZones }),
+      nurseLogs: this.layerName === 'groundDetail' ? debrisZones.flat().filter(zone => zone.kind === 'log') : [],
+      localLogs: debrisZones[CHUNK_NEIGHBORHOOD_CENTER]?.filter(zone => zone.kind === 'log') ?? [],
+      treeBases: this.layerName === 'groundDetail' || this.layerName === 'forestDebris' ? collectTreeBases(trees) : [],
+    };
+  }
+
   manifestForChunk(chunkX, chunkZ, shouldYield = null) {
     const forestField = this.forestFieldProvider?.();
     this.pathClearance ??= this.terrainView.tileMap
       ? createPathClearanceField(this.terrainView, this.config)
       : null;
-    const { obstacles, signature: obstacleSignature } = collectChunkObstacleCircles(chunkX, chunkZ, {
-      treePlacementsProvider: this.treePlacementsProvider,
-      rockBlockersProvider: this.rockBlockersProvider,
-      bushPlacementsProvider: this.bushPlacementsProvider,
-      debrisPlacementsProvider: this.debrisPlacementsProvider,
-      debrisFootprintsProvider: this.debrisFootprintsProvider,
-    });
-    const nurseLogs = this.layerName === 'groundDetail'
-      ? collectChunkDebrisLogs(chunkX, chunkZ, this.debrisPlacementsProvider, this.debrisFootprintsProvider)
-      : [];
-    const treeBases = (this.layerName === 'groundDetail' || this.layerName === 'forestDebris')
-      ? collectChunkTreeBases(chunkX, chunkZ, this.treePlacementsProvider)
-      : [];
-    const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
     const key = [
       this.revisionTracker.signature(chunkX, chunkZ, 1),
-      this.prototypes.length,
-      this.layerConfig.perChunk,
-      this.layerConfig.tileIds.join(','),
-      JSON.stringify(this.layerConfig.densityByTile ?? null),
-      this.layerConfig.regionalChannel ?? 'meadow',
-      JSON.stringify(this.layerConfig.water ?? null),
-      JSON.stringify(this.layerConfig.surfaceWater ?? null),
-      JSON.stringify(this.prototypeBiomeRules),
-      JSON.stringify(this.prototypePlacementRules),
-      JSON.stringify(this.prototypeWaterRules),
-      JSON.stringify(this.prototypeStrandRules),
-      JSON.stringify(this.prototypeShoreRules),
+      this.prototypeRevision,
       this.pathClearance?.signature ?? 'nopath',
       this.regionalCharacterField?.signature ?? 'uniform-regions',
       forestField?.signature ?? 'uniform-forest',
-      obstacleSignature,
       this.biomeAssetPalette?.revision ?? 0,
     ].join('|');
     const cacheKey = `${chunkX}:${chunkZ}`;
     const cached = this.manifestCache.get(cacheKey);
-    if (cached?.key === key) return cached.placements;
+    let state = this.pendingManifests.get(cacheKey);
+    const input = this.obstaclesForChunk(chunkX, chunkZ, (state ?? cached)?.input);
+    if (cached?.key === key && cached.input === input) return cached.placements;
+    if (state?.key !== key || state.input !== input) {
+      state = { key, input };
+      this.pendingManifests.set(cacheKey, state);
+    }
+    const prepared = this.terrainView.preparedPlacement;
+    if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
+    if (!state.builder) {
+      state.options = this.manifestOptions(chunkX, chunkZ, forestField, input);
+      state.builder = createStableChunkManifestBuilder(state.options);
+    }
+    const before = state.builder.progress;
+    const built = state.builder.step({ shouldYield });
+    this.workProgress = (this.workProgress ?? 0) + state.builder.progress - before;
+    if (built === null) return null;
+    const placements = this.layerName === 'groundDetail'
+      ? Object.freeze(this.appendNurseLogFlora(built.slice(), input.localLogs, state.options))
+      : built;
+    this.pendingManifests.delete(cacheKey);
+    this.manifestCache.set(cacheKey, { key, input, placements });
+    this.manifestVersion += 1;
+    return placements;
+  }
+
+  manifestOptions(chunkX, chunkZ, forestField, { obstacles, nurseLogs, treeBases }) {
+    const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
     const options = {
       kind: this.layerName,
       chunkX,
@@ -718,37 +758,14 @@ export class StylizedGroundDetailView {
           : null;
       },
     };
-    const prepared = this.terrainView.preparedPlacement;
-    if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
-    let state = this.pendingManifests.get(cacheKey);
-    if (state?.key !== key) {
-      state = { key, builder: createStableChunkManifestBuilder(options) };
-      this.pendingManifests.set(cacheKey, state);
-    }
-    const before = state.builder.progress;
-    const built = state.builder.step({ shouldYield });
-    this.workProgress = (this.workProgress ?? 0) + state.builder.progress - before;
-    if (built === null) return null;
-    const placements = this.layerName === 'groundDetail'
-      ? Object.freeze(this.appendNurseLogFlora(built.slice(), chunkX, chunkZ, options))
-      : built;
-    this.pendingManifests.delete(cacheKey);
-    this.manifestCache.set(cacheKey, { key, placements });
-    return placements;
+    return options;
   }
 
   /**
    * Adds deterministic flanking ferns/herbs and perched nurse-log seedlings along fallen
    * logs owned by `(chunkX, chunkZ)` using existing instanced prototypes.
    */
-  appendNurseLogFlora(placements, chunkX, chunkZ, options) {
-    const localLogs = collectChunkDebrisLogs(
-      chunkX,
-      chunkZ,
-      this.debrisPlacementsProvider,
-      this.debrisFootprintsProvider,
-      0,
-    );
+  appendNurseLogFlora(placements, localLogs, options) {
     if (localLogs.length === 0) return placements;
     const candidateAssets = {
       fern: '/assets/ground/scans/forest-fern-02.glb',
@@ -898,7 +915,9 @@ export class StylizedGroundDetailView {
     }
     this.instanceAnchor.place(this.root, this.terrainView.floatingOrigin.getState());
     for (const key of this.manifestCache.keys()) {
-      if (!activeChunks.has(key)) this.manifestCache.delete(key);
+      if (activeChunks.has(key)) continue;
+      this.manifestCache.delete(key);
+      this.manifestVersion += 1;
     }
     return true;
   }

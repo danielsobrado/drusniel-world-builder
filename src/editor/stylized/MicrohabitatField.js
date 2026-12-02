@@ -16,25 +16,21 @@ function smoothstep(edge0, edge1, value) {
  * Collects world-space tree root-halo circles `{ x, z, reach }` across the
  * 3x3 chunk neighborhood for microhabitat queries around trunks.
  */
-export function collectChunkTreeBases(chunkX, chunkZ, treePlacementsProvider = null, out = []) {
-  if (typeof treePlacementsProvider !== 'function') return out;
-  for (let dz = -1; dz <= 1; dz += 1) {
-    for (let dx = -1; dx <= 1; dx += 1) {
-      const trees = treePlacementsProvider(chunkX + dx, chunkZ + dz);
-      if (!Array.isArray(trees) || trees.length === 0) continue;
-      for (let i = 0; i < trees.length; i += 1) {
-        const tree = trees[i];
-        const scale = tree.scale ?? 1;
-        out.push({
-          x: tree.x,
-          z: tree.z,
-          reach: Math.max(1.8, 2.8 * scale),
-          radius: Math.max(0.28, 0.42 * scale),
-        });
-      }
+export function collectTreeBases(lists) {
+  const bases = [];
+  for (const trees of lists) {
+    if (!trees) continue;
+    for (const tree of trees) {
+      const scale = tree.scale ?? 1;
+      bases.push({
+        x: tree.x,
+        z: tree.z,
+        reach: Math.max(1.8, 2.8 * scale),
+        radius: Math.max(0.28, 0.42 * scale),
+      });
     }
   }
-  return out;
+  return bases;
 }
 
 function maxTreeBaseProximity(x, z, treeBases) {

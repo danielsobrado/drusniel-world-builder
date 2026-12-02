@@ -40,99 +40,57 @@ export function computePrototypeFootprint(parts = []) {
   });
 }
 
-/**
- * Collects obstacle circles `{ x, z, radius }` around `chunkX, chunkZ` (including
- * adjacent chunks so long props like fallen logs cannot clip across chunk borders
- * into neighbouring tree trunks, rocks, bushes, or solid deadwood).
- */
-export function collectChunkObstacleCircles(chunkX, chunkZ, {
-  treePlacementsProvider = null,
-  rockBlockersProvider = null,
-  bushPlacementsProvider = null,
-  debrisPlacementsProvider = null,
-  debrisFootprintsProvider = null,
-  trunkClearance = DEFAULT_TRUNK_CLEARANCE,
-} = {}) {
+export function chunkPlacementLists(chunkX, chunkZ, provider) {
+  const lists = [];
+  if (!provider) return lists;
+  for (let dz = -1; dz <= 1; dz += 1) {
+    for (let dx = -1; dx <= 1; dx += 1) lists.push(provider(chunkX + dx, chunkZ + dz));
+  }
+  return lists;
+}
+
+/** Include adjacent chunks so long props cannot clip across a chunk border. */
+export function collectObstacleCircles({ trees, rocks, bushes, debris }) {
   const obstacles = [];
-  let treeCount = 0;
-  if (typeof treePlacementsProvider === 'function') {
-    for (let dz = -1; dz <= 1; dz += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const trees = treePlacementsProvider(chunkX + dx, chunkZ + dz);
-        if (!Array.isArray(trees) || trees.length === 0) continue;
-        treeCount += trees.length;
-        for (const tree of trees) {
-          const radius = Math.max(MIN_TRUNK_RADIUS, trunkClearance * (tree.scale ?? 1));
-          obstacles.push({ x: tree.x, z: tree.z, radius });
-        }
-      }
+  for (const list of trees) {
+    if (!list) continue;
+    for (const tree of list) {
+      const radius = Math.max(MIN_TRUNK_RADIUS, DEFAULT_TRUNK_CLEARANCE * (tree.scale ?? 1));
+      obstacles.push({ x: tree.x, z: tree.z, radius });
     }
   }
-  const rockSnapshot = typeof rockBlockersProvider === 'function'
-    ? rockBlockersProvider(chunkX, chunkZ)
-    : null;
-  const rockPlacements = Array.isArray(rockSnapshot)
-    ? rockSnapshot
-    : (rockSnapshot?.placements ?? []);
-  for (const rock of rockPlacements) {
+  for (const rock of rocks ?? []) {
     if ((rock.radius ?? 0) > 0) obstacles.push(rock);
   }
-  const rockSig = rockSnapshot?.signature ?? rockPlacements.length;
 
-  let bushCount = 0;
-  if (typeof bushPlacementsProvider === 'function') {
-    for (let dz = -1; dz <= 1; dz += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const bushes = bushPlacementsProvider(chunkX + dx, chunkZ + dz);
-        if (!Array.isArray(bushes) || bushes.length === 0) continue;
-        bushCount += bushes.length;
-        for (const bush of bushes) {
+  for (const list of bushes) {
+    if (!list) continue;
+    for (const bush of list) {
+      obstacles.push({
+        x: bush.x,
+        z: bush.z,
+        radius: Math.max(MIN_BUSH_RADIUS, DEFAULT_BUSH_CLEARANCE * (bush.scale ?? 1)),
+      });
+    }
+  }
+
+  for (const zones of debris) {
+    for (const zone of zones) {
+      if (zone.kind === 'log') {
+        const logBlockRadius = zone.radius * 0.65;
+        for (const s of [0, 0.5, 1]) {
           obstacles.push({
-            x: bush.x,
-            z: bush.z,
-            radius: Math.max(MIN_BUSH_RADIUS, DEFAULT_BUSH_CLEARANCE * (bush.scale ?? 1)),
+            x: zone.x0 + (zone.x1 - zone.x0) * s,
+            z: zone.z0 + (zone.z1 - zone.z0) * s,
+            radius: logBlockRadius,
           });
         }
+      } else {
+        obstacles.push({ x: zone.x, z: zone.z, radius: zone.radius * 0.72 });
       }
     }
   }
-
-  let debrisCount = 0;
-  if (typeof debrisPlacementsProvider === 'function') {
-    const footprints = typeof debrisFootprintsProvider === 'function' ? debrisFootprintsProvider() : null;
-    for (let dz = -1; dz <= 1; dz += 1) {
-      for (let dx = -1; dx <= 1; dx += 1) {
-        const debris = debrisPlacementsProvider(chunkX + dx, chunkZ + dz);
-        if (!Array.isArray(debris) || debris.length === 0) continue;
-        debrisCount += debris.length;
-        const zones = collectDebrisGrassZones(debris, footprints);
-        for (const zone of zones) {
-          if (zone.kind === 'log') {
-            const logBlockRadius = zone.radius * 0.65;
-            for (const s of [0, 0.5, 1]) {
-              obstacles.push({
-                x: zone.x0 + (zone.x1 - zone.x0) * s,
-                z: zone.z0 + (zone.z1 - zone.z0) * s,
-                radius: logBlockRadius,
-              });
-            }
-          } else {
-            obstacles.push({ x: zone.x, z: zone.z, radius: zone.radius * 0.72 });
-          }
-        }
-      }
-    }
-  }
-
-  const baseSig = `t${treeCount}:r${rockSig}`;
-  const extras = [
-    typeof bushPlacementsProvider === 'function' ? `b${bushCount}` : null,
-    typeof debrisPlacementsProvider === 'function' ? `d${debrisCount}` : null,
-  ].filter(Boolean);
-  return {
-    obstacles,
-    signature: extras.length > 0 ? `${baseSig}:${extras.join(':')}` : baseSig,
-  };
+  return obstacles;
 }
 
 /**
@@ -286,32 +244,6 @@ export function collectDebrisGrassZones(placements = [], footprints = [], out = 
     }
   }
   return out;
-}
-
-/**
- * Collects fallen log spine segments `{ x0, z0, x1, z1, radius, older }` across the
- * 3x3 chunk neighborhood so middle-layer plants can hug flanks or perch on nurse logs.
- */
-export function collectChunkDebrisLogs(
-  chunkX,
-  chunkZ,
-  debrisPlacementsProvider = null,
-  debrisFootprintsProvider = null,
-  radius = 1,
-) {
-  const logs = [];
-  if (typeof debrisPlacementsProvider !== 'function') return logs;
-  const footprints = typeof debrisFootprintsProvider === 'function' ? debrisFootprintsProvider() : null;
-  for (let dz = -radius; dz <= radius; dz += 1) {
-    for (let dx = -radius; dx <= radius; dx += 1) {
-      const debris = debrisPlacementsProvider(chunkX + dx, chunkZ + dz);
-      if (!Array.isArray(debris) || debris.length === 0) continue;
-      for (const zone of collectDebrisGrassZones(debris, footprints)) {
-        if (zone.kind === 'log') logs.push(zone);
-      }
-    }
-  }
-  return logs;
 }
 
 /** Distance from `(x, z)` to the nearest fallen log spine segment in `logs`. */

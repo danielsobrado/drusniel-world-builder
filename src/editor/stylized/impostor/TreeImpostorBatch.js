@@ -45,10 +45,12 @@ export class TreeImpostorBatch {
     return { mode: this.mode, requested: records.length, accepted: count, dropped: records.length - count };
   }
 
-  update(camera, origin, timestamp = 0, computeQueue = null) {
+  update(camera, origin, timestamp = 0, computeQueue = null, cameraView) {
     return Object.freeze({
       mode: this.mode,
-      submitted: this.batch.update(camera, origin, timestamp, computeQueue),
+      submitted: this.mode === 'gpu'
+        ? this.batch.update(camera, origin, timestamp, computeQueue, cameraView)
+        : this.batch.update(camera, origin, timestamp, cameraView),
       accepted: this.acceptedRecords,
     });
   }
@@ -58,12 +60,12 @@ export class TreeImpostorBatch {
     this.auxiliary?.dispose();
   }
 
-  withCamera(camera, origin, timestamp, operation) {
+  withCamera(camera, origin, timestamp, operation, cameraView) {
     if (!this.auxiliary) return operation();
     const visible = this.batch.mesh.visible, auxiliaryVisible = this.auxiliary.mesh.visible;
     try {
       const started = performance.now();
-      try { this.auxiliary.update(camera, origin, timestamp); }
+      try { this.auxiliary.update(camera, origin, timestamp, cameraView); }
       finally {
         const elapsed = performance.now() - started;
         PerfCounters.inc('treeImpostorAuxiliaryCpuMs', elapsed);

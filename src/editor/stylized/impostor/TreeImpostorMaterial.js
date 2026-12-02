@@ -1,6 +1,5 @@
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
-import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { canopyPainterlyHarmony, crownLocalGroundBounce, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
@@ -244,14 +243,4 @@ export function createGpuTreeImpostorMaterial({
     readParameters: () => parameterRead.element(visibleRead.element(instanceIndex)),
     readAppearance: () => appearanceRead.element(visibleRead.element(instanceIndex)),
   });
-}
-
-export function updateImpostorCameraUniforms(uniforms, camera, timestamp = 0) {
-  camera.updateMatrixWorld();
-  const elements = camera.matrixWorld.elements;
-  uniforms.cameraRight.value.set(elements[0], elements[1], elements[2]).normalize();
-  uniforms.cameraUp.value.set(elements[4], elements[5], elements[6]).normalize();
-  const forwardY = Math.abs(elements[9]);
-  uniforms.sphericalBlend.value = THREE.MathUtils.smoothstep(forwardY, 0.35, 0.82);
-  uniforms.time.value = vegetationVisualTime(timestamp / 1000);
 }

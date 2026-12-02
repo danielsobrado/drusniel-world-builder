@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
-import { createCpuTreeImpostorMaterial, updateImpostorCameraUniforms } from './TreeImpostorMaterial.js';
+import { createCpuTreeImpostorMaterial } from './TreeImpostorMaterial.js';
+import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
 const DEFAULT_APPEARANCE = Object.freeze([1, 1, 1, 1]);
 
@@ -57,8 +58,6 @@ export class CpuTreeImpostorBatch {
     this.mesh.receiveShadow = true;
     scene.add(this.mesh);
     this.scene = scene;
-    this.frustum = new THREE.Frustum();
-    this.projectionView = new THREE.Matrix4();
     this.lastProjectionView = new THREE.Matrix4();
     this.lastOriginX = Number.NaN;
     this.lastOriginZ = Number.NaN;
@@ -75,24 +74,25 @@ export class CpuTreeImpostorBatch {
     return this.records.length;
   }
 
-  update(camera, origin, timestamp = 0) {
+  update(camera, origin, timestamp = 0, cameraView = null) {
     this.lastCullRecordCount = 0;
     this.lastCullReused = false;
-    updateImpostorCameraUniforms(this.uniforms, camera, timestamp);
-    this.projectionView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    if (!this.recordsDirty && this.projectionView.equals(this.lastProjectionView)
+    cameraView ??= (this.cameraView ??= new TreeImpostorCamera()).prepare(camera, timestamp);
+    cameraView.applyUniforms(this.uniforms);
+    const projectionView = cameraView.projectionView;
+    if (!this.recordsDirty && projectionView.equals(this.lastProjectionView)
         && origin.x === this.lastOriginX && origin.z === this.lastOriginZ
         && camera.coordinateSystem === this.lastCoordinateSystem) {
       this.lastCullReused = true;
       this.mesh.visible = this.geometry.instanceCount > 0;
       return this.geometry.instanceCount;
     }
-    this.lastProjectionView.copy(this.projectionView);
+    this.lastProjectionView.copy(projectionView);
     this.lastOriginX = origin.x;
     this.lastOriginZ = origin.z;
     this.lastCoordinateSystem = camera.coordinateSystem;
     this.recordsDirty = false;
-    this.frustum.setFromProjectionMatrix(this.projectionView, camera.coordinateSystem);
+    const frustum = cameraView.cpuFrustum;
     const transforms = this.geometry.getAttribute('instanceTransform');
     const parameters = this.geometry.getAttribute('instanceImpostorParams');
     const appearances = this.geometry.getAttribute('instanceImpostorAppearance');
@@ -109,7 +109,7 @@ export class CpuTreeImpostorBatch {
         record.z - origin.z,
       );
       this.sphere.radius = record.radius;
-      if (!this.frustum.intersectsSphere(this.sphere)) continue;
+      if (!frustum.intersectsSphere(this.sphere)) continue;
       writeImpostorAttribute(transforms, count,
         record.x - origin.x, record.y, record.z - origin.z, record.scale, transformRange);
       writeImpostorAttribute(parameters, count,

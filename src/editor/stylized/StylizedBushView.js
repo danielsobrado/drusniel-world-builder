@@ -47,6 +47,7 @@ import { buildWinterVegetationPrototypes } from './flora/winterVegetationPrototy
 const BUSH_CLUSTER_SEED_OFFSET = 0x5b;
 const BUSH_PRIORITY_CHANNEL = 31;
 const BUSH_RANDOM_CHANNEL_OFFSET = 64;
+const BUSH_CANDIDATE_CHUNK_LIMIT = 128;
 
 function lodSettings(config) {
   const bush = config.lod?.bush ?? {};
@@ -137,6 +138,7 @@ export class StylizedBushView {
     this.winterPrototypesInstalled = false;
     this.placements = [];
     this.manifestCache = new Map();
+    this.manifestVersion = 0;
     this.pendingManifests = new Map();
     this.chunkLodStates = new Map();
     this.lastUpdateKey = null;
@@ -345,7 +347,7 @@ export class StylizedBushView {
    * local density, so raising density reveals new bushes without moving existing
    * ones.
    */
-  createCandidateEvaluator() {
+  createCandidateEvaluator(forestField = this.forestFieldProvider?.()) {
     const bushes = this.config.bushes;
     const forestFloorConfig = this.config.trees.forestFloor ?? {};
     const edgeAffinity = Number.isFinite(bushes.edgeAffinity) ? bushes.edgeAffinity : 0.45;
@@ -353,7 +355,6 @@ export class StylizedBushView {
     return (candidate) => {
       if (blocksPath?.(candidate)) return null;
       const cluster = this.clusterField.sample(candidate.x, candidate.z);
-      const forestField = this.forestFieldProvider?.();
       const habitat = forestField?.sample(candidate.x, candidate.z) ?? null;
       const regionalScrub = this.regionalCharacterField?.sampleChannel(
         candidate.x,
@@ -417,25 +418,63 @@ export class StylizedBushView {
     };
   }
 
+  candidateCacheFor(context, forestField) {
+    if (this.candidateContext !== context || this.candidateForest !== forestField) {
+      this.candidateContext = context;
+      this.candidateForest = forestField;
+      this.candidateChunks = new Map();
+    }
+    const chunks = this.candidateChunks;
+    return (x, z) => {
+      const key = `${x}:${z}`;
+      let candidates = chunks.get(key);
+      if (!candidates) {
+        candidates = [];
+        chunks.set(key, candidates);
+        if (chunks.size > BUSH_CANDIDATE_CHUNK_LIMIT) chunks.delete(chunks.keys().next().value);
+      }
+      return candidates;
+    };
+  }
+
   manifestForChunk(chunkX, chunkZ, blockers, shouldYield = null) {
-    const key = [
-      this.revisionTracker.signature(chunkX, chunkZ, 1),
-      this.prototypes.length,
+    const forestField = this.forestFieldProvider?.();
+    const context = [
+      this.prototypeRevision,
       this.clusterField.signature,
-      this.forestFieldProvider?.()?.signature ?? 'uniform',
+      forestField?.signature ?? 'uniform',
       this.regionalCharacterField?.signature ?? 'uniform-regions',
-      JSON.stringify(this.prototypeBiomeRules),
       this.pathClearance?.signature ?? 'nopath',
-      blockers.signature,
       this.biomeAssetPalette?.revision ?? 0,
     ].join('|');
+    const key = `${this.revisionTracker.signature(chunkX, chunkZ, 2)}|${context}|${blockers.signature}`;
     const cacheKey = `${chunkX}:${chunkZ}`;
     const cached = this.manifestCache.get(cacheKey);
     if (cached?.key === key) return cached.placements;
 
+    const prepared = this.terrainView.preparedPlacement;
+    if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
+    let state = this.pendingManifests.get(cacheKey);
+    if (state?.key !== key) {
+      const options = this.manifestOptions(chunkX, chunkZ, blockers, forestField);
+      options.candidateCacheForChunk = this.candidateCacheFor(`${this.revisionTracker.revision}|${context}`, forestField);
+      state = { key, builder: createStableChunkManifestBuilder(options) };
+      this.pendingManifests.set(cacheKey, state);
+    }
+    const before = state.builder.progress;
+    const placements = state.builder.step({ shouldYield });
+    this.workProgress = (this.workProgress ?? 0) + state.builder.progress - before;
+    if (placements === null) return null;
+    this.pendingManifests.delete(cacheKey);
+    this.manifestCache.set(cacheKey, { key, placements });
+    this.manifestVersion += 1;
+    return placements;
+  }
+
+  manifestOptions(chunkX, chunkZ, blockers, forestField) {
     const bushes = this.config.bushes;
     const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
-    const options = {
+    return {
       kind: 'bush',
       chunkX,
       chunkZ,
@@ -448,7 +487,7 @@ export class StylizedBushView {
       prototypeCount: this.prototypes.length,
       prototypeIndexForRoll: (roll, tileId, x, z) => {
         const needsHabitat = this.prototypeIndexForRoll.usesCanopy || this.prototypeIndexForRoll.usesMicrohabitat;
-        const habitat = needsHabitat ? (this.forestFieldProvider?.()?.sample(x, z) ?? null) : null;
+        const habitat = needsHabitat ? (forestField?.sample(x, z) ?? null) : null;
         const microhabitat = this.prototypeIndexForRoll.usesMicrohabitat
           ? sampleMicrohabitat(x, z, { habitat, out: microScratch })
           : null;
@@ -474,22 +513,8 @@ export class StylizedBushView {
       blockers: blockers.placements,
       randomChannelOffset: BUSH_RANDOM_CHANNEL_OFFSET,
       priorityChannel: BUSH_PRIORITY_CHANNEL,
-      candidateEvaluator: this.createCandidateEvaluator(),
+      candidateEvaluator: this.createCandidateEvaluator(forestField),
     };
-    const prepared = this.terrainView.preparedPlacement;
-    if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
-    let state = this.pendingManifests.get(cacheKey);
-    if (state?.key !== key) {
-      state = { key, builder: createStableChunkManifestBuilder(options) };
-      this.pendingManifests.set(cacheKey, state);
-    }
-    const before = state.builder.progress;
-    const placements = state.builder.step({ shouldYield });
-    this.workProgress = (this.workProgress ?? 0) + state.builder.progress - before;
-    if (placements === null) return null;
-    this.pendingManifests.delete(cacheKey);
-    this.manifestCache.set(cacheKey, { key, placements });
-    return placements;
   }
 
   update(timestamp, camera, rockSource = null) {
@@ -547,7 +572,7 @@ export class StylizedBushView {
       pruneStateMap(this.chunkLodStates, plan.entries);
       this.previousPlan = plan;
     }
-    const revisionSignature = this.revisionTracker.windowSignature(focus, renderRadius + 1, 1);
+    const revisionSignature = this.revisionTracker.windowSignature(focus, renderRadius + 1, 2);
     const updateKey = `${focus.chunkX}:${focus.chunkZ}:${revisionSignature}:${
       plan.signature
     }:${this.biomeAssetPalette?.revision ?? 0}:p${this.prototypeRevision}`
@@ -694,7 +719,9 @@ export class StylizedBushView {
     PerfCounters.set('bushClusterFieldCacheHits', this.clusterField.stats.cacheHits);
 
     for (const key of this.manifestCache.keys()) {
-      if (!activeChunks.has(key)) this.manifestCache.delete(key);
+      if (activeChunks.has(key)) continue;
+      this.manifestCache.delete(key);
+      this.manifestVersion += 1;
     }
     return true;
   }
@@ -705,6 +732,7 @@ export class StylizedBushView {
     cancelStagedViewRebuild(this);
     this.pendingRebuild = null;
     this.pendingManifests.clear();
+    this.candidateChunks?.clear();
     this.terrainView.scene.remove(this.root);
     disposeInstancedRenderers(this.root, this.meshes);
     disposeInstancedRenderers(this.root, this.proxyMeshes);

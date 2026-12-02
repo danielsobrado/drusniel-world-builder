@@ -225,14 +225,18 @@ export class StylizedSurfaceView {
         regionalCharacterField: this.regionalCharacterField,
       })
       : null;
+    const treeAndRockVersion = () => `${this.treeView?.manifestStore?.version ?? 0}:${this.rockView?.manifestStore?.version ?? 0
+    }:${this.rockView?.prototypeRevision ?? 0}:${this.rockView?.biomeAssetPalette?.revision ?? 0}`;
     const detailObstacleProviders = {
       treePlacementsProvider: (chunkX, chunkZ) => this.treeView?.manifestStore?.peek(chunkX, chunkZ) ?? null,
       rockBlockersProvider: (chunkX, chunkZ) => this.rockView?.manifestStore?.blockerSnapshotForChunk?.(chunkX, chunkZ, 1) ?? null,
-      obstacleVersionProvider: () => `${this.treeView?.manifestStore?.version ?? 0}:${this.rockView?.manifestStore?.version ?? 0}:${this.forestDebrisView?.lastUpdateKey ?? ''}`,
+      obstacleVersionProvider: treeAndRockVersion,
     };
     const understoryDebrisProviders = {
       debrisPlacementsProvider: (chunkX, chunkZ) => this.forestDebrisView?.manifestCache.get(`${chunkX}:${chunkZ}`)?.placements ?? null,
       debrisFootprintsProvider: () => this.forestDebrisView?.prototypeFootprints ?? null,
+      obstacleVersionProvider: () => `${treeAndRockVersion()}:${this.forestDebrisView?.manifestVersion ?? 0
+      }:${this.forestDebrisView?.prototypeRevision ?? 0}`,
     };
     this.groundDetailView = this.enabled
       && !this.impostorBakeMode
@@ -327,7 +331,7 @@ export class StylizedSurfaceView {
         forestFieldProvider: () => this.treeView?.manifestStore?.forestField ?? null,
         ...detailObstacleProviders,
         bushPlacementsProvider: (chunkX, chunkZ) => this.bushView?.manifestCache.get(`${chunkX}:${chunkZ}`)?.placements ?? null,
-        obstacleVersionProvider: () => `${this.treeView?.manifestStore?.version ?? 0}:${this.rockView?.manifestStore?.version ?? 0}:${this.bushView?.lastUpdateKey ?? ''}`,
+        obstacleVersionProvider: () => `${treeAndRockVersion()}:${this.bushView?.manifestVersion ?? 0}`,
       })
       : null;
     this.forestDebrisView?.appendProceduralPrototypes(createForestDebrisPrototypes(config.forestDebris, {

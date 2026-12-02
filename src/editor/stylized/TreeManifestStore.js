@@ -577,6 +577,7 @@ export class TreeManifestStore {
       for (const [key] of unpinned.slice(0, this.cache.size - this.cacheLimit)) {
         this.cache.delete(key);
         this.contextCache.delete(key);
+        this.version++;
       }
     }
     for (const key of this.pendingBuilds.keys()) {

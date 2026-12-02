@@ -291,6 +291,7 @@ export function createStableChunkManifestBuilder({
   randomChannelOffset = 0,
   priorityChannel = DEFAULT_PRIORITY_CHANNEL,
   candidateEvaluator = null,
+  candidateCacheForChunk = null,
   maxAccepted = Number.POSITIVE_INFINITY,
 }) {
   if (!Number.isInteger(prototypeCount) || prototypeCount < 1) {
@@ -309,6 +310,7 @@ export function createStableChunkManifestBuilder({
   let candidateChunkX = minimumChunkX;
   let candidateChunkZ = chunkZ - haloChunks;
   let candidateIndex = 0;
+  let candidateCache = null;
   let candidates = [];
   let authoritativeCandidates = null;
   let spacingIndex = null;
@@ -331,6 +333,7 @@ export function createStableChunkManifestBuilder({
     candidateIndex += 1;
     if (candidateIndex < perChunk) return;
     candidateIndex = 0;
+    candidateCache = null;
     candidateChunkX += 1;
     if (candidateChunkX <= maximumChunkX) return;
     candidateChunkX = minimumChunkX;
@@ -358,12 +361,17 @@ export function createStableChunkManifestBuilder({
           advanceCandidate();
           continue;
         }
-        candidateArgs.chunkX = candidateChunkX;
-        candidateArgs.chunkZ = candidateChunkZ;
-        candidateArgs.index = candidateIndex;
-        candidateArgs.shouldYield = yieldRequested;
-        const candidate = createCandidate(candidateArgs);
-        if (candidate === CANDIDATE_PENDING) return null;
+        candidateCache ??= candidateCacheForChunk?.(candidateChunkX, candidateChunkZ);
+        let candidate = candidateCache?.[candidateIndex];
+        if (candidate === undefined) {
+          candidateArgs.chunkX = candidateChunkX;
+          candidateArgs.chunkZ = candidateChunkZ;
+          candidateArgs.index = candidateIndex;
+          candidateArgs.shouldYield = yieldRequested;
+          candidate = createCandidate(candidateArgs);
+          if (candidate === CANDIDATE_PENDING) return null;
+          if (candidateCache) candidateCache[candidateIndex] = candidate;
+        }
         if (candidate) candidates.push(candidate);
         advanceCandidate();
         workUnits += 1;

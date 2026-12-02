@@ -1,6 +1,7 @@
 import { floorDiv } from '../world/WorldCoordinates.js';
 
 const MATERIAL_REVISION_FIELDS = Object.freeze(['tile', 'height', 'water', 'canopy']);
+const SIGNATURE_CACHE_LIMIT = 1024;
 
 function keyFor(chunkX, chunkZ) {
   return `${chunkX}:${chunkZ}`;
@@ -20,6 +21,7 @@ export class StylizedChunkRevisionTracker {
     this.revisions = new Map();
     this.materialRevisionMaps = createMaterialRevisionMaps();
     this.zeroSignatures = new Map();
+    this.chunkSignatures = new Map();
     this.windowSignatures = new Map();
     this.unsubscribe = worldStore.subscribe((change) => this.onWorldChange(change));
   }
@@ -30,6 +32,7 @@ export class StylizedChunkRevisionTracker {
       this.revision += 1;
       this.materialClock += 1;
       this.revisions.clear();
+      this.chunkSignatures.clear();
       for (const revisions of Object.values(this.materialRevisionMaps)) revisions.clear();
       this.zeroSignatures.clear();
       return;
@@ -124,13 +127,21 @@ export class StylizedChunkRevisionTracker {
     if (this.revisions.size === 0) {
       return this.zeroSignature(`s${halo}`, (halo * 2 + 1) ** 2, ':');
     }
+    const key = `${chunkX}:${chunkZ}:${halo}`;
+    const cached = this.chunkSignatures.get(key);
+    if (cached?.revision === this.revision) return cached.value;
     const values = [`e${this.epoch}`];
     for (let offsetZ = -halo; offsetZ <= halo; offsetZ += 1) {
       for (let offsetX = -halo; offsetX <= halo; offsetX += 1) {
         values.push(this.revisions.get(keyFor(chunkX + offsetX, chunkZ + offsetZ)) ?? 0);
       }
     }
-    return values.join(':');
+    const value = values.join(':');
+    this.chunkSignatures.set(key, { revision: this.revision, value });
+    if (this.chunkSignatures.size > SIGNATURE_CACHE_LIMIT) {
+      this.chunkSignatures.delete(this.chunkSignatures.keys().next().value);
+    }
+    return value;
   }
 
   windowSignature(focus, radius, halo = 0) {
@@ -166,6 +177,7 @@ export class StylizedChunkRevisionTracker {
     this.unsubscribe?.();
     this.unsubscribe = null;
     this.revisions.clear();
+    this.chunkSignatures.clear();
     this.windowSignatures.clear();
     for (const revisions of Object.values(this.materialRevisionMaps)) revisions.clear();
   }
