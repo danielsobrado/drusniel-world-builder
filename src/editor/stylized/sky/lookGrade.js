@@ -16,8 +16,10 @@ export const lookGrade = Object.freeze({
 const clamp01 = (value) => Math.max(0, Math.min(1, value));
 
 /**
- * Night and storm drain colour, a storm gains contrast, a low clear sun warms
- * the highlights, and night deepens the blue lift.
+ * Night and storm drain colour, a storm gains contrast, and a low clear sun warms
+ * the highlights. Night keeps the configured lift: boosted 2.5× it outweighed the
+ * moonlit scene itself (night values sit near 0.01–0.02 linear) and flattened every
+ * night frame into one navy band; the night look opens the exposure instead.
  *
  * @param {{ nightness?: number, night?: boolean, overcastAmount?: number, stormAmount?: number, sunElevation?: number }} look
  */
@@ -31,7 +33,7 @@ export function resolveLookGrade(look) {
     saturation: (1 - 0.18 * night) * (1 - 0.06 * cover) * (1 - 0.1 * storm),
     contrast: 1 + 0.06 * storm,
     gain: [1 + 0.05 * golden, 1, 1 - 0.06 * golden],
-    lift: 1 + 1.5 * night,
+    lift: 1,
   };
 }
 

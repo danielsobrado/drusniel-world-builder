@@ -23,7 +23,10 @@ import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellW
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowPigment } from './meadowPigment.js';
+import { meadowWetCoat } from './meadowWetness.js';
 export { meadowBladeWorldNormal } from './meadowBladeNormals.js';
+
+const BLADE_ROUGHNESS = 0.9;
 
 /**
  * One material for every band's batch.
@@ -45,7 +48,7 @@ export function createMeadowBladeMaterial({
   // shade instead of plunging dark relative to Standard terrain (WSC PR 3).
   const material = new THREE.MeshStandardNodeMaterial({
     metalness: 0,
-    roughness: 0.9,
+    roughness: BLADE_ROUGHNESS,
     side: THREE.DoubleSide,
   });
   material.name = 'meadow-grass-blades';
@@ -60,9 +63,12 @@ export function createMeadowBladeMaterial({
   material.positionNode = position;
 
   const blade = meadowInstance(uniforms.origin);
-  const { pigment, bladeValue, rootShade, canopy, color: albedo, height } = meadowPigment({
+  const { pigment, bladeValue, rootShade, canopy, color: dryAlbedo, height } = meadowPigment({
     uniforms, tuning, config, blade, marks: true, height: profileHeight,
   });
+  const wet = meadowWetCoat(dryAlbedo, canopy, config, BLADE_ROUGHNESS);
+  const albedo = wet.color;
+  material.roughnessNode = wet.roughness;
 
   // Deformation-aware shading uses the normal computed with the vertex position.
   // Interpolation adds no second wind, tuft or interaction-map evaluation.

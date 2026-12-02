@@ -38,7 +38,10 @@ test('diffuse sky sees a low sun and a cloud lid in daylight, while night retain
   assert.ok(luminance(underCloud) < luminance(new THREE.Color(covered.cloudCore)));
   const half = skyAmbientColor({ ...covered, overcastAmount: 0.5 });
   assert.ok(Math.abs(luminance(half) - (luminance(onlySky) + luminance(underCloud)) / 2) < 1e-6);
-  assert.ok(skyAmbientColor({ ...covered, nightness: 1 }).equals(new THREE.Color(covered.highColor)));
+  // Night takes a third of its moonlit horizon band, so faces out of the moon still get fill.
+  const night = luminance(skyAmbientColor({ ...covered, nightness: 1 }));
+  const zenithNight = luminance(new THREE.Color(covered.highColor)), band = luminance(new THREE.Color(covered.lowColor));
+  assert.ok(Math.abs(night - (zenithNight + 0.35 * (band - zenithNight))) < 1e-6);
 });
 
 test('a paler sky light keeps the zenith luminance and only loses saturation', () => {

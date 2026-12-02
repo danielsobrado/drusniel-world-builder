@@ -35,7 +35,11 @@ const SNOW_FOG = '#dde4ec';
  * The 150 m fog used to stand in for this by greying the wood; without it a storm
  * floor under canopy read black. The sky follows only a quarter of it.
  */
-const RAIN_EXPOSURE = 1.8;
+// Rain leaves ~15 % of clear-noon light (sun ×0.1, sky fill ×1.1): at 1.8 the frame
+// still fell to a third of its dry value and greyed flat.
+const RAIN_EXPOSURE = 2.6;
+/** A night storm opens this share as far as a daylight one: dark, but not crushed to one level. */
+const NIGHT_RAIN_OPENING = 0.4;
 /** Night scale of the storm fog colours, linear (≈ ×0.35 in sRGB): a storm at night stays dark. */
 const NIGHT_FOG = 0.1;
 
@@ -84,8 +88,8 @@ export function stormAirLook(look, { storm = 0, snowShare = 0 } = {}, baseFogDen
   result.whiteout = Math.max(look.whiteout ?? 0, whiteout);
   // Snow light comes from everywhere: the white air lifts the ambient the cloud took.
   result.ambientIntensity = look.ambientIntensity * (1 + 0.35 * share * s);
-  // Rain only, by day: snow air is already bright, and a night storm stays dark.
-  const open = (RAIN_EXPOSURE - 1) * smoothstep(0.2, 1, s) * (1 - share) * (1 - nightness);
+  // Rain only: snow air is already bright. A night storm opens less and stays darker than day.
+  const open = (RAIN_EXPOSURE - 1) * smoothstep(0.2, 1, s) * (1 - share) * (1 - (1 - NIGHT_RAIN_OPENING) * nightness);
   result.exposure = (look.exposure ?? 1) * (1 + open);
   return result;
 }

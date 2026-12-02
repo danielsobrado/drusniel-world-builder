@@ -36,6 +36,7 @@ import { meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowPigment } from './meadowPigment.js';
+import { meadowWetCoat } from './meadowWetness.js';
 import { meadowWindFrontNodes } from './meadowWindNodes.js';
 
 /** The card atlas: three silhouettes side by side, each a 2 × 2 block of clumps. */
@@ -122,7 +123,11 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
   material.alphaTest = ALPHA_TEST;
   material.transparent = false;
 
-  const { pigment, canopy, color: albedo, height } = meadowPigment({ uniforms, tuning, config, blade: card, melted: true });
+  const { pigment, canopy, color: dryAlbedo, height } = meadowPigment({ uniforms, tuning, config, blade: card, melted: true });
+  // Far cards hand over to the terrain: they must wet with it or a dry band shows in rain.
+  const wet = meadowWetCoat(dryAlbedo, canopy, config, 0.9);
+  const albedo = wet.color;
+  material.roughnessNode = wet.roughness;
   material.colorNode = albedo;
   material.normalNode = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz.normalize();
   const view = normalize(cameraPosition.sub(positionWorld));

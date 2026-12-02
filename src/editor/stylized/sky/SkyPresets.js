@@ -197,6 +197,8 @@ export const SKY_PRESETS = Object.freeze({
     groundLightColor: '#151c1b',
     fogColor: '#263d52',
     cloudShadowStrength: 0.25,
+    // The eye adapts to moonlight: opened, the grade's lift no longer has to stand in for it.
+    exposure: 1.8,
     night: true,
   }),
 });

@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 
 const domeSample = new THREE.Color();
+/** Share of the night dome's fill from its moonlit horizon band (lowColor). */
+const NIGHT_HORIZON_SHARE = 0.35;
 
 /**
  * The sky's light on the world — the hemisphere light's sky colour — for a
@@ -26,6 +28,9 @@ export function skyAmbientColor(look, target = new THREE.Color()) {
     const lowSun = 1 - THREE.MathUtils.smoothstep(look.sunElevation, 0, 24);
     target.lerp(domeSample.set(look.lowColor), 0.16 * daylight * lowSun);
   }
+  // At night the moonlit horizon band is most of the dome's light: the near-black
+  // zenith alone left every face out of the moon unlit (grass read as black sticks).
+  if (daylight < 1 && look.lowColor) target.lerp(domeSample.set(look.lowColor), NIGHT_HORIZON_SHARE * (1 - daylight));
   if (look.overcastAmount > 0 && look.cloudCore) {
     const cover = THREE.MathUtils.clamp(look.overcastAmount, 0, 1);
     target.lerp(domeSample.set(look.cloudCore), 0.65 * daylight * cover);
