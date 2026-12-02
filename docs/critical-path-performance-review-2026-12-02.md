@@ -78,3 +78,30 @@ The startup probe used headless Chromium with native WebGPU on the RTX 4080. Bot
 Both runs showed the preset's edited tile and recorded zero browser errors. These are assignment counts, which include cancellations and repeat assignments. The elapsed times come from one diagnostic pair. Local reports are `boot-validated-control.json`, `boot-validated-candidate.json`, and `boot-embedded-candidate.json` for the incompatible preset.
 
 The device-loss probe on `58e092f4` restored flight and issued 49 terrain assignments, beginning at the saved camera's chunk `(4, 4)`. It reported one Three.js attribute disposal exception during renderer teardown. The earlier recovery report on `6d7ee8c2` records the same exception. See `boot-flight-recovery-device-loss.json` and `tmp/renderer-recovery-qa/report.json`.
+
+## Scenery input and culling reuse
+
+The next pass covers four sources of repeated work in foliage placement and draw preparation. The control is `9668d424`. `c3e319ec` implements the changes and `52f3466d` keeps the bush cache at a single 128-chunk limit across edits.
+
+| Path | Change | Isolated check |
+| --- | --- | --- |
+| Ground detail | Reuse each chunk's obstacle inputs across build slices and cache hits. Validate published tree, rock, bush and debris sources when their revisions change. Array identity detects a replacement at the same count. | Ten slices reuse the first nine tree-provider reads. Moving a tree onto a plant clears the blocked placement. An unrelated obstacle revision reuses the completed manifest. |
+| Bush scatter | Share evaluated candidates by source chunk and scatter index. Each manifest still applies its own blockers and spacing. | Evaluations in the 5×5 audit fixture fell from 99,000 to 21,560. Advancing one column fell from 19,800 to 3,080. All 5,717 placements matched. The regression test covers boundary reuse, rejected candidates, blocker changes, and edits. |
+| Terrain revision keys | Memoize the exact per-chunk signature by neighborhood size and tracker revision. Bound the memo to 1,024 entries. | In the audit fixture, 8,000 samples after an edit used 16 distinct chunk signatures across 32,000 requests. The zero-edit fast path still applies. |
+| Tree impostors | Prepare billboard axes and view-projection data once per camera pass. Reuse the extracted planes across batches. Main and reflection views use their own camera data. | The test checks the exact uploaded plane values and one matrix preparation per view, including a floating-origin recull and a distinct reflected camera. Each GPU batch retains ownership of its plane buffer. |
+
+This command runs the focused regression cases.
+
+```powershell
+node --test tests/groundDetailManifestStreaming.test.js tests/bushManifestStreaming.test.js tests/stylizedChunkRevisionTracker.test.js tests/treeImpostorRuntime.test.js tests/stableScatterManifest.test.js tests/scatterClustering.test.js
+```
+
+The deterministic `edited-world` harness ran on the frozen control and candidate with two seconds of warmup, settling enabled, and six seconds of measurement. Both ran at 1280×720 in native headless Chromium with WebGPU on the RTX 4080.
+
+| Metric | `9668d424` | `52f3466d` |
+| --- | ---: | ---: |
+| Bush clustering field builds plus cache hits | 371,948 | 80,040 |
+| Mean scenery CPU per frame | 7.90 ms | 5.00 ms |
+| Frame interval p95 | 66.68 ms | 34.30 ms |
+
+Both runs applied two terrain edits, had zero browser errors, and ended with 49 resident terrain chunks and all nine collision chunks ready. The final counts matched for near bushes (1,359), proxy bushes (2,049), ground detail (1,119), and forest debris (605). The bush counter includes pre-measurement work. Frame timings come from one diagnostic pair. The raw reports are `followup-control-edited.json` and `followup-candidate-edited.json` under `tmp/critical-path-review-dec01/`.

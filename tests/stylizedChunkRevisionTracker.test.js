@@ -42,3 +42,18 @@ test('reset invalidates all cached signatures', () => {
   assert.notEqual(tracker.signature(10, 10), before);
   tracker.dispose();
 });
+
+test('one halo signature scan serves repeated lookups until the next edit', () => {
+  const store = new WorldStoreStub();
+  const tracker = new StylizedChunkRevisionTracker({ worldStore: store });
+  store.emit({ kind: 'tile', cells: [{ x: 65, z: 1 }] });
+  const get = tracker.revisions.get.bind(tracker.revisions);
+  let reads = 0;
+  tracker.revisions.get = key => { reads++; return get(key); };
+  const signature = tracker.signature(0, 0, 1);
+  for (let i = 0; i < 100; i++) assert.equal(tracker.signature(0, 0, 1), signature);
+  assert.equal(reads, 9);
+  store.emit({ kind: 'height', vertices: [{ x: 1, z: 1 }] });
+  assert.notEqual(tracker.signature(0, 0, 1), signature);
+  tracker.dispose();
+});
