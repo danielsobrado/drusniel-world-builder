@@ -75,3 +75,30 @@ ready (~7 s here), then swaps.
 ~5 s with it). The first frame is reported while the screen then freezes, so first-frame time
 overstates how soon the game is usable. Next: trace that frame (likely a pipeline built
 synchronously on first draw that warmup did not cover) and warm or defer it.
+
+### Pass 4: the stall after the first frame was the tree impostors (2026-12-02)
+
+Traced with a CPU profile, long-animation-frame entries and per-pipeline creation times
+(`createdAtMs`, added to `ShaderComplexityProfiler`). During the 5.2 s frame the main thread
+was idle (160 ms of script); the frame waited on the GPU process, which was compiling 40
+pipelines created **synchronously** in one frame: `stylized-pine-impostor-0…39`, one
+`MeshStandardNodeMaterial` per tree prototype, 42 KB fragment shader each. Their atlases
+load after the boot warmup (`initializeImpostors` is not awaited), and nothing registered the
+batches with `StreamedDrawPreparation`, so their first draw built every pipeline on the spot.
+
+Fix: `StylizedTreeView.prepareImpostorBatch` registers each batch's meshes with draw
+preparation; batches that arrive before it exists are flagged `deferInitialPreparation` and
+registered right after `markInitialScene()`. Prepared meshes stay hidden until compiled.
+
+| P8 on, after first frame | Before | After |
+| --- | ---: | ---: |
+| Longest frame | 5.2 s | **0.42–0.49 s** |
+| Frames in the next 10 s | ~195–226 | **519–650** |
+| Synchronous pipelines built | 64 | 6 |
+| First frame / full terrain (runner, 2 runs) | 6.9 s / 14.2–14.7 s | 7.1–7.3 s / 11.2–17.9 s |
+
+**Left:** the remaining ~480 ms and ~310 ms frames are `meadow-grass-blades` (108 KB) and
+`meadow-grass-cards` (76 KB) built synchronously at +2.1 s and +2.6 s, although
+`MeadowBandBatch` registers with draw preparation, so a pass that preparation does not
+cover still draws them. The 40 impostor shaders differ only per prototype; one shared
+material would compile once instead of 40 times.

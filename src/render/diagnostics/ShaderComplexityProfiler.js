@@ -71,6 +71,7 @@ export function createShaderComplexityProfiler({ now = () => performance.now(), 
       label: descriptor?.label || '',
       ...metrics,
       createMs: Number(createMs.toFixed(3)),
+      createdAtMs: Number(now().toFixed(1)),
     };
     modules.push(entry);
     if (result && typeof result === 'object') {
@@ -104,6 +105,7 @@ export function createShaderComplexityProfiler({ now = () => performance.now(), 
       computeHash: computeMeta?.sourceHash ?? null,
       submitMs: Number(submitMs.toFixed(3)),
       completeMs: promise ? null : Number(submitMs.toFixed(3)),
+      createdAtMs: Number(now().toFixed(1)),
     };
     pipelines.push(entry);
     if (promise && typeof promise.then === 'function') {

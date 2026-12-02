@@ -905,7 +905,27 @@ export class StylizedTreeView {
     });
     applyCloudShadow(batch.batch.material, this.config.sky);
     if (batch.auxiliary) applyCloudShadow(batch.auxiliary.material, this.config.sky);
+    this.prepareImpostorBatch(batch);
     return batch;
+  }
+
+  /**
+   * Impostors arrive after the boot warmup, so their first draw would build every
+   * prototype's pipeline synchronously (a multi-second GPU stall after the first frame).
+   * Hand them to draw preparation; before it exists, keep `markInitialScene` from marking
+   * them prepared so `registerImpostorPreparation` can enqueue them once it does.
+   */
+  prepareImpostorBatch(batch) {
+    const preparation = this.terrainView.drawPreparation;
+    for (const mesh of [batch?.batch.mesh, batch?.auxiliary?.mesh]) {
+      if (!mesh) continue;
+      if (preparation) preparation.register(mesh);
+      else mesh.userData.deferInitialPreparation = true;
+    }
+  }
+
+  registerImpostorPreparation() {
+    for (const batch of this.impostorBatches ?? []) this.prepareImpostorBatch(batch);
   }
 
   updateImpostorCounters() {
