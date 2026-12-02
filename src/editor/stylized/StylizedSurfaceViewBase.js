@@ -33,8 +33,8 @@ import { StylizedBuildQueue } from './StylizedBuildQueue.js';
 import { StylizedChunkRevisionTracker } from './StylizedChunkRevisionTracker.js';
 import { StylizedFlowerView } from './StylizedFlowerView.js';
 import { StylizedGroundDetailView } from './StylizedGroundDetailView.js';
-import { createForestDebrisPrototypes } from './forest/forestDebrisPrototypes.js';
-import { createBiomeUnderstoryPrototypes } from './flora/biomeUnderstoryPrototypes.js';
+import { createForestDebrisPrototypeStepper } from './forest/forestDebrisPrototypes.js';
+import { createBiomeUnderstoryPrototypeStepper } from './flora/biomeUnderstoryPrototypes.js';
 import { createShoreLifePrototypes } from './shoreLifePrototypes.js';
 import { OceanFftController } from '../water/fft/OceanFftController.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
@@ -77,6 +77,7 @@ import { GrassTuning } from './GrassTuning.js';
 import { MeadowGrassField } from './meadow/MeadowGrassField.js';
 import { resolveMeadowGrassConfig } from './meadow/meadowGrassConfig.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
+import { assetStartupTelemetry } from '../performance/AssetStartupTelemetry.js';
 
 export class StylizedSurfaceView {
   constructor({
@@ -130,9 +131,10 @@ export class StylizedSurfaceView {
     if (this.enabled && !this.impostorBakeMode) {
       for (const terrainSlot of terrainView.slots) terrainSlot.mesh.receiveShadow = true;
     }
-    this.skyView = this.enabled && !this.impostorBakeMode && config.sky.enabled
+    const trace = assetStartupTelemetry.trace;
+    this.skyView = trace.measureSync('surface.sky', () => (this.enabled && !this.impostorBakeMode && config.sky.enabled
       ? new StylizedSkyView({ terrainView, config })
-      : null;
+      : null));
     const sunDirection = this.skyView?.sunDirection ?? vec3(0.35, 0.85, 0.25);
     this.icebergView = this.enabled && !this.impostorBakeMode && this.skyView && config.icebergs?.enabled !== false
       ? new IcebergView({
@@ -294,9 +296,9 @@ export class StylizedSurfaceView {
     // layer as the authored aquatic variants, on the same water rule, but they need
     // no scene to load so they install here.
     if (this.aquaticPlantView) {
-      this.aquaticPlantView.appendProceduralPrototypes(
+      trace.measureSync('surface.aquaticProtos', () => this.aquaticPlantView.appendProceduralPrototypes(
         createAquaticFloraPrototypes(config.aquaticPlants, config.water),
-      );
+      ));
     }
     // Shore life is procedural, so unlike the authored layers it installs here and
     // now: there is no scene to fetch and nothing to stream in through residency.
@@ -314,9 +316,9 @@ export class StylizedSurfaceView {
       })
       : null;
     if (this.shoreLifeView) {
-      this.shoreLifeView.appendProceduralPrototypes(
+      trace.measureSync('surface.shoreLifeProtos', () => this.shoreLifeView.appendProceduralPrototypes(
         createShoreLifePrototypes(config.shoreLife),
-      );
+      ));
     }
     this.forestDebrisView = this.enabled
       && !this.impostorBakeMode
@@ -334,20 +336,34 @@ export class StylizedSurfaceView {
         obstacleVersionProvider: () => `${treeAndRockVersion()}:${this.bushView?.manifestVersion ?? 0}`,
       })
       : null;
-    this.forestDebrisView?.appendProceduralPrototypes(createForestDebrisPrototypes(config.forestDebris, {
+    // Heavy procedural prototype sets (deadwood ~690 ms + biome understory ~1080 ms)
+    // are time-sliced after the first rendered frame (~4 ms/frame) so neither boot
+    // nor post-boot frames stall; `getPreparationStatus()` tracks them for settle gates.
+    this.proceduralPrototypeFramesSeen = 0;
+    this.pendingProceduralPrototypes = [];
+    const proceduralEnv = {
       soilColor: config.trees?.forestFloor?.litterColor,
       floorColor: config.trees?.forestFloor?.groundCoreColor,
       barkGrade: config.trees?.barkGrade,
       baseUrl,
       config,
-    }));
-    this.groundDetailView?.appendProceduralPrototypes(createBiomeUnderstoryPrototypes(config, {
-      soilColor: config.trees?.forestFloor?.litterColor,
-      floorColor: config.trees?.forestFloor?.groundCoreColor,
-      barkGrade: config.trees?.barkGrade,
-      baseUrl,
-      config,
-    }));
+    };
+    if (this.forestDebrisView) {
+      this.pendingProceduralPrototypes.push({
+        view: this.forestDebrisView,
+        createStepper: () => createForestDebrisPrototypeStepper(config.forestDebris, proceduralEnv),
+        stepper: null,
+        built: [],
+      });
+    }
+    if (this.groundDetailView) {
+      this.pendingProceduralPrototypes.push({
+        view: this.groundDetailView,
+        createStepper: () => createBiomeUnderstoryPrototypeStepper(config, proceduralEnv),
+        stepper: null,
+        built: [],
+      });
+    }
     // Every per-chunk detail layer, authored or procedural, is rebuilt and disposed
     // the same way; the array is what keeps a new layer from having to be added to
     // three separate places.
@@ -392,7 +408,7 @@ export class StylizedSurfaceView {
     // `grass.system: meadow` draws grass-test's meadow (meadow/MeadowGrassField.js)
     // in place of the per-chunk clump slots; `clumps` keeps the slots for A/B.
     const meadowSettings = config.grass?.system === 'meadow' ? resolveMeadowGrassConfig(config.grass.meadow) : null;
-    this.meadowGrass = this.enabled && !this.impostorBakeMode && meadowSettings
+    this.meadowGrass = trace.measureSync('surface.meadow', () => (this.enabled && !this.impostorBakeMode && meadowSettings
       ? new MeadowGrassField({
         scene: terrainView.scene,
         terrainView,
@@ -409,7 +425,7 @@ export class StylizedSurfaceView {
         debrisPlacementsProvider: (chunkX, chunkZ) => this.forestDebrisView?.manifestCache.get(`${chunkX}:${chunkZ}`)?.placements ?? null,
         debrisFootprintsProvider: () => this.forestDebrisView?.prototypeFootprints ?? null,
       })
-      : null;
+      : null));
     this.groundContactField = this.enabled && !this.impostorBakeMode && config.worldSurfaceContextField !== false
       ? new GroundContactField({ terrainView, config })
       : null;
@@ -528,7 +544,7 @@ export class StylizedSurfaceView {
       if (this.reflectionBudgetReserved) this.runDeferredWork ? this.runDeferredWork(capture) : capture();
       this.reflectionBudgetReserved = false;
     };
-    this.waterSlots = this.enabled && !this.impostorBakeMode && config.water?.enabled
+    this.waterSlots = trace.measureSync('surface.waterSlots', () => (this.enabled && !this.impostorBakeMode && config.water?.enabled
       ? terrainView.slots.map((terrainSlot) => new StylizedWaterSlot({
         terrainSlot,
         terrainView,
@@ -536,7 +552,7 @@ export class StylizedSurfaceView {
         sunDirection,
         sharedMaterials: this.sharedWaterMaterials,
       }))
-      : [];
+      : []));
     this.waterObstacleUpdates = new WaterObstacleUpdates(this);
     for (const slot of this.slots) slot.mesh.receiveShadow = true;
     // Shared per-frame ceiling for the heavy scatter rebuilds. Rocks, trees and
@@ -901,7 +917,9 @@ export class StylizedSurfaceView {
   }
 
   getPreparationStatus() {
-    return sceneryPreparationStatus(this);
+    const base = sceneryPreparationStatus(this);
+    const pendingProceduralPrototypes = this.pendingProceduralPrototypes?.length ?? 0;
+    return { ...base, pendingProceduralPrototypes, ready: base.ready && pendingProceduralPrototypes === 0 };
   }
 
   /**
@@ -951,8 +969,23 @@ export class StylizedSurfaceView {
     // so reports describe current water residency instead of accumulating one
     // increment per slot on every frame.
     resetWaterChunkGauges();
-    // Ahead of the layer updates: a variant installed here is picked up by this
-    // frame's rebuild scheduling rather than waiting for the next one.
+    // Skip frame 0 so procedural prototype slicing never delays first-frame presentation.
+    if (this.pendingProceduralPrototypes?.length > 0 && ++this.proceduralPrototypeFramesSeen > 1) {
+      const stepNext = () => {
+        const job = this.pendingProceduralPrototypes[0];
+        if (!job) return;
+        job.stepper ??= job.createStepper();
+        const slice = job.stepper.step(4);
+        if (slice.length > 0) job.built.push(...slice);
+        if (job.stepper.remaining <= 0) {
+          this.pendingProceduralPrototypes.shift();
+          job.view?.appendProceduralPrototypes(job.built);
+          if (job.view?.root) this.terrainView?.drawPreparation?.discover(job.view.root);
+        }
+      };
+      if (this.runDeferredWork) this.runDeferredWork(stepNext);
+      else stepNext();
+    }
     const updateVariants = () => this.variantResidency?.update(this.frameStartedAt, this.shouldYieldWork);
     if (this.runDeferredWork) this.runDeferredWork(updateVariants);
     else updateVariants();
@@ -1314,6 +1347,7 @@ export class StylizedSurfaceView {
   }
 
   dispose() {
+    this.pendingProceduralPrototypes = [];
     this.regionalSpatial?.dispose();
     this.spatialDiagnostics?.dispose();
     this.preparedPlacement?.dispose();

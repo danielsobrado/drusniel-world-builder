@@ -150,3 +150,19 @@ draw preparation without the initial-upload attributes.
 (`withSceneWarmup(..., { only })`), compiling their orthographic variants during warmup
 (2 extra pipelines instead of ~150). On the dev build, no meadow pipeline is built
 synchronously after the first frame any more, and the grass is visible from the start.
+
+### Pass 4: Time-Sliced Procedural Debris & Biome Understory Prototypes
+
+Granular `surface.*` spans inside `StylizedSurfaceViewBase` revealed that **96%** of the synchronous `boot.stylizedSurface` cost (1,847 ms) came from two calls: `createForestDebrisPrototypes` (691 ms) and `createBiomeUnderstoryPrototypes` (1,080 ms, building 80 biome-wide flora prototypes synchronously before frame 0).
+
+Adding `createForestDebrisPrototypeStepper` in [forestDebrisPrototypes.js](../src/editor/stylized/forest/forestDebrisPrototypes.js) and `createBiomeUnderstoryPrototypeStepper` in [biomeUnderstoryPrototypes.js](../src/editor/stylized/flora/biomeUnderstoryPrototypes.js), and time-slicing them in [StylizedSurfaceViewBase.js](../src/editor/stylized/StylizedSurfaceViewBase.js) (~4 ms/frame starting after frame 0, tracked in `getPreparationStatus()` for settle gates), dropped `boot.stylizedSurface` from **1,847 ms → ~115 ms** and eliminated the 1.68 s unsliced post-boot frame spike:
+
+| Metric | Pass 3 (before slicing) | Pass 4 (time-sliced) | Delta |
+| --- | ---: | ---: | ---: |
+| **Navigation to first frame** | 9,609.5 ms (9.61 s) | **8,241.2 ms** (8.24 s) | **-1.37 s (-14.2%)** |
+| **Full terrain ready** | 28,649.1 ms (28.65 s) | **13,956.3 ms** (13.96 s) | **-14.69 s (-51.3%)** |
+| `warmup.parallelPipelines` | 2,050.1 ms | **1,359.3 ms** | **-0.69 s (-33.7%)** |
+| Post-boot 10 s frame p95 | 84.7 ms (74 hitches > 50 ms) | **46.7 ms (20 hitches > 50 ms)** | **-44.9% p95 / -73.0% hitches** |
+| Post-boot 10 s `max` frame | 274.7 ms (1,678.9 ms unsliced) | **287.8 ms** | No post-boot stall |
+| Total shaders (boot + 10 s) | 564 (10.94 MB WGSL) | **218 (3.03 MB WGSL)** | **-61.3% shaders / -72.3% WGSL** |
+| Total pipelines (boot + 10 s) | 322 | **136** | **-57.8% pipelines** |

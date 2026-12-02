@@ -205,11 +205,10 @@ function createGlacialIceFloraMaterial(baseUrl = '') {
 }
 
 /**
- * Builds `StylizedGroundDetailView` prototype definitions for all 80 biome-specific
- * trunks, understories, small plants, and glacier formations across biomes `0–14` and `32`,
- * wired with PBR normal/roughness maps and smooth terrain contact skirts.
+ * Time-sliced builder for all 80 biome-specific trunks, understories, small plants,
+ * and glacier formations so boot and post-boot frames never stall in one burst.
  */
-export function createBiomeUnderstoryPrototypes(config = {}, environment = {}) {
+export function createBiomeUnderstoryPrototypeStepper(config = {}, environment = {}) {
   const baseUrl = environment.baseUrl ?? '';
   const deadwoodNoise = acquireDeadwoodNoise(baseUrl);
   const barkByProfile = new Map();
@@ -219,8 +218,9 @@ export function createBiomeUnderstoryPrototypes(config = {}, environment = {}) {
     }
     return barkByProfile.get(profile);
   };
+  let index = 0;
 
-  return BIOME_FLORA_CATALOG.map((entry) => {
+  function buildEntry(entry) {
     const geometry = entry.createGeometry();
     let material;
     let swapScannedBark = null;
@@ -262,5 +262,27 @@ export function createBiomeUnderstoryPrototypes(config = {}, environment = {}) {
         return scan ? swapScannedBark(scan) : false;
       },
     };
-  });
+  }
+
+  return {
+    get remaining() { return BIOME_FLORA_CATALOG.length - index; },
+    step(budgetMs = 4) {
+      const batch = [];
+      const started = Number.isFinite(budgetMs) ? performance.now() : 0;
+      while (index < BIOME_FLORA_CATALOG.length) {
+        batch.push(buildEntry(BIOME_FLORA_CATALOG[index++]));
+        if (Number.isFinite(budgetMs) && performance.now() - started >= budgetMs) break;
+      }
+      return batch;
+    },
+  };
+}
+
+/**
+ * Builds `StylizedGroundDetailView` prototype definitions for all 80 biome-specific
+ * trunks, understories, small plants, and glacier formations across biomes `0–14` and `32`,
+ * wired with PBR normal/roughness maps and smooth terrain contact skirts.
+ */
+export function createBiomeUnderstoryPrototypes(config = {}, environment = {}) {
+  return createBiomeUnderstoryPrototypeStepper(config, environment).step(Infinity);
 }

@@ -402,9 +402,13 @@ const KINDS = Object.freeze({
   shelfFungusLog: Object.freeze({ geometry: createShelfFungusLogGeometry, roughness: 0.93, deadwood: true, horizontal: true, conform: true, bumpScale: 0.024 }),
 });
 
-/** Turns `stylizedSurface.forestDebris.variants` into prototype definitions. */
-export function createForestDebrisPrototypes(layer = {}, environment = {}) {
-  const definitions = [];
+/**
+ * Time-sliced builder for `stylizedSurface.forestDebris.variants` so boot and
+ * post-boot frames never stall for hundreds of milliseconds building all deadwood
+ * geometries at once.
+ */
+export function createForestDebrisPrototypeStepper(layer = {}, environment = {}) {
+  const entries = Object.entries(layer.variants ?? {});
   const barkByProfile = new Map();
   const getBarkTextures = (profile = 'spruce') => {
     if (!barkByProfile.has(profile)) {
@@ -412,86 +416,109 @@ export function createForestDebrisPrototypes(layer = {}, environment = {}) {
     }
     return barkByProfile.get(profile);
   };
+  let index = 0;
 
-  for (const [id, entry] of Object.entries(layer.variants ?? {})) {
-    const kind = entry?.kind ?? id;
-    const builder = KINDS[kind];
-    if (!builder || entry.enabled === false) continue;
+  function buildNext() {
+    while (index < entries.length) {
+      const [id, entry] = entries[index++];
+      const kind = entry?.kind ?? id;
+      const builder = KINDS[kind];
+      if (!builder || entry.enabled === false) continue;
 
-    let material;
-    let swapScannedBark = null;
-    const barkProfile = entry.barkProfile ?? 'spruce';
-    const olderWood = Boolean(
-      entry.olderWood
-      ?? (entry.variant === 'nurse' || entry.variant === 'hollow' || entry.variant === 'weathered'),
-    );
-    if (builder.deadwood) {
-      const deadwood = deadwoodMaterial(getBarkTextures(barkProfile), {
-        ...environment,
-        barkProfile,
-        horizontal: builder.horizontal,
+      let material;
+      let swapScannedBark = null;
+      const barkProfile = entry.barkProfile ?? 'spruce';
+      const olderWood = Boolean(
+        entry.olderWood
+        ?? (entry.variant === 'nurse' || entry.variant === 'hollow' || entry.variant === 'weathered'),
+      );
+      if (builder.deadwood) {
+        const deadwood = deadwoodMaterial(getBarkTextures(barkProfile), {
+          ...environment,
+          barkProfile,
+          horizontal: builder.horizontal,
+          olderWood,
+          roughness: builder.roughness,
+          bumpScale: builder.bumpScale,
+        });
+        material = deadwood.material;
+        swapScannedBark = deadwood.swapScannedBark;
+      } else if (builder.moss) {
+        const mossNodes = mossSurfaceNodes(environment);
+        material = new THREE.MeshStandardNodeMaterial({
+          vertexColors: false,
+          roughness: builder.roughness,
+          metalness: 0,
+          side: builder.side ?? THREE.FrontSide,
+          ...mossNodes,
+        });
+      } else if (builder.fungi) {
+        const dither = attribute('instanceDither', 'vec3');
+        const fungiHue = mix(vertexColorRgb(), vertexColorRgb().mul(vec3(1.12, 0.94, 0.84)), dither.y);
+        const fungiAlbedo = fungiHue.mul(smoothstep(-0.02, 0.04, positionGeometry.y).mul(0.35).add(0.65));
+        material = new THREE.MeshStandardNodeMaterial({
+          vertexColors: false,
+          roughness: builder.roughness,
+          metalness: 0,
+          side: builder.side ?? THREE.FrontSide,
+          colorNode: fungiAlbedo,
+          emissiveNode: understoryShadeEmission(fungiAlbedo),
+        });
+      } else {
+        material = new THREE.MeshStandardNodeMaterial({
+          vertexColors: true,
+          roughness: builder.roughness,
+          metalness: 0,
+          side: builder.side ?? THREE.FrontSide,
+        });
+      }
+
+      const geometryOptions = entry.variant ? { variant: entry.variant } : undefined;
+      return {
+        id,
+        kind,
+        variant: entry.variant ?? null,
         olderWood,
-        roughness: builder.roughness,
-        bumpScale: builder.bumpScale,
-      });
-      material = deadwood.material;
-      swapScannedBark = deadwood.swapScannedBark;
-    } else if (builder.moss) {
-      const mossNodes = mossSurfaceNodes(environment);
-      material = new THREE.MeshStandardNodeMaterial({
-        vertexColors: false,
-        roughness: builder.roughness,
-        metalness: 0,
-        side: builder.side ?? THREE.FrontSide,
-        ...mossNodes,
-      });
-    } else if (builder.fungi) {
-      const dither = attribute('instanceDither', 'vec3');
-      const fungiHue = mix(vertexColorRgb(), vertexColorRgb().mul(vec3(1.12, 0.94, 0.84)), dither.y);
-      const fungiAlbedo = fungiHue.mul(smoothstep(-0.02, 0.04, positionGeometry.y).mul(0.35).add(0.65));
-      material = new THREE.MeshStandardNodeMaterial({
-        vertexColors: false,
-        roughness: builder.roughness,
-        metalness: 0,
-        side: builder.side ?? THREE.FrontSide,
-        colorNode: fungiAlbedo,
-        emissiveNode: understoryShadeEmission(fungiAlbedo),
-      });
-    } else {
-      material = new THREE.MeshStandardNodeMaterial({
-        vertexColors: true,
-        roughness: builder.roughness,
-        metalness: 0,
-        side: builder.side ?? THREE.FrontSide,
-      });
+        barkProfile: builder.deadwood ? barkProfile : null,
+        conform: entry.conform ?? builder.conform ?? false,
+        radius: Number.isFinite(entry.radius) ? entry.radius : null,
+        minCanopy: Number.isFinite(entry.minCanopy) ? entry.minCanopy : 0,
+        minShoreClearance: Number.isFinite(entry.minShoreClearance) ? entry.minShoreClearance : 0,
+        affinity: entry.affinity ?? null,
+        parts: [{
+          geometry: builder.geometry(geometryOptions),
+          material,
+          kind: 'detail',
+          instanceBiomeLook: Boolean(builder.deadwood || builder.moss),
+        }],
+        tileIds: entry.tileIds ?? null,
+        weight: entry.weight ?? 1,
+        syncScannedBark(barkScans) {
+          if (!swapScannedBark || !(barkScans instanceof Map)) return false;
+          const scan = barkScans.get(barkProfile);
+          return scan ? swapScannedBark(scan) : false;
+        },
+      };
     }
-
-    const geometryOptions = entry.variant ? { variant: entry.variant } : undefined;
-    definitions.push({
-      id,
-      kind,
-      variant: entry.variant ?? null,
-      olderWood,
-      barkProfile: builder.deadwood ? barkProfile : null,
-      conform: entry.conform ?? builder.conform ?? false,
-      radius: Number.isFinite(entry.radius) ? entry.radius : null,
-      minCanopy: Number.isFinite(entry.minCanopy) ? entry.minCanopy : 0,
-      minShoreClearance: Number.isFinite(entry.minShoreClearance) ? entry.minShoreClearance : 0,
-      affinity: entry.affinity ?? null,
-      parts: [{
-        geometry: builder.geometry(geometryOptions),
-        material,
-        kind: 'detail',
-        instanceBiomeLook: Boolean(builder.deadwood || builder.moss),
-      }],
-      tileIds: entry.tileIds ?? null,
-      weight: entry.weight ?? 1,
-      syncScannedBark(barkScans) {
-        if (!swapScannedBark || !(barkScans instanceof Map)) return false;
-        const scan = barkScans.get(barkProfile);
-        return scan ? swapScannedBark(scan) : false;
-      },
-    });
+    return null;
   }
-  return definitions;
+
+  return {
+    get remaining() { return entries.length - index; },
+    step(budgetMs = 4) {
+      const batch = [];
+      const started = Number.isFinite(budgetMs) ? performance.now() : 0;
+      while (index < entries.length) {
+        const def = buildNext();
+        if (def) batch.push(def);
+        if (Number.isFinite(budgetMs) && performance.now() - started >= budgetMs) break;
+      }
+      return batch;
+    },
+  };
+}
+
+/** Turns `stylizedSurface.forestDebris.variants` into prototype definitions. */
+export function createForestDebrisPrototypes(layer = {}, environment = {}) {
+  return createForestDebrisPrototypeStepper(layer, environment).step(Infinity);
 }
