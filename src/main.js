@@ -1684,8 +1684,11 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
         { shouldDefer: deferDormantInstanced }));
     await startup.wait(trace.measure('warmup.parallelPipelines', () => {
       const pendingPipelines = [
+        // The editor's orthographic camera needs its own variants. Meadow pages have no
+        // instances yet, so reveal just them: warming the whole hidden scene for it cost ~1 s.
         ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
-          () => terrainView.prewarmPostProcessing(editorCamera.camera))),
+          () => withSceneWarmup(terrainView.scene, () => terrainView.prewarmPostProcessing(editorCamera.camera),
+            { only: object => typeof object.name === 'string' && object.name.startsWith('meadow-grass') }))),
         ...collectRenderPipelines(terrainView.renderer, () => true, renderFullWarmup),
         ...collectRenderPipelines(terrainView.renderer, () => true, () => withPreparationFrame(terrainView.renderer, null,
           () => withSceneWarmup(terrainView.scene, () => stylizedSurface.reflections?.prepareScene(stylizedSurface),

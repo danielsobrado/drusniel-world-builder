@@ -1,7 +1,8 @@
 // Prepare the actual nested render passes without rasterizing hidden variants.
 // Using compileAsync(scene, camera) alone builds a different render-context
 // cache from a scene pass inside a post-processing pass (and its reflections).
-export function withSceneWarmup(scene, render, { shouldDefer = null } = {}) {
+// `only` limits which objects are revealed; the rest keep their real visibility.
+export function withSceneWarmup(scene, render, { shouldDefer = null, only = null } = {}) {
   const objects = new Map();
   const geometries = new Map();
   scene.traverse(object => {
@@ -27,9 +28,10 @@ export function withSceneWarmup(scene, render, { shouldDefer = null } = {}) {
         const morphCount = Math.max(0, ...Object.values(object.geometry?.morphAttributes ?? {}).map(values => values.length));
         if (morphCount) object.morphTargetInfluences = new Array(morphCount).fill(0);
       }
-      const deferred = Boolean(shouldDefer?.(object));
+      const reveal = !only || only(object);
+      const deferred = reveal && Boolean(shouldDefer?.(object));
       if (deferred) object.userData.deferInitialPreparation = true;
-      let visible = object.userData.skipWarmup !== true && !deferred;
+      let visible = reveal ? object.userData.skipWarmup !== true && !deferred : object.visible;
       if (object.isLight) {
         // Revealing hidden ancestors must not add lights to the shader key.
         for (let ancestor = object; ancestor; ancestor = ancestor.parent) {

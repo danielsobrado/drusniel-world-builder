@@ -145,3 +145,8 @@ dev builds, where the atlases load sooner: 40–160 synchronous pipelines in tha
 Next, if the meadow hitch matters: compile only the editor-camera pipeline for meadow
 (no upload, no hiding) after the first frame, e.g. by requesting its material through
 draw preparation without the initial-upload attributes.
+
+**Fixed (same day):** the editor-camera warm pass now reveals only the meadow meshes
+(`withSceneWarmup(..., { only })`), compiling their orthographic variants during warmup
+(2 extra pipelines instead of ~150). On the dev build, no meadow pipeline is built
+synchronously after the first frame any more, and the grass is visible from the start.
