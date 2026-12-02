@@ -24,8 +24,9 @@ function supportsFirstInstance(renderer) {
  * every mesh draws itself, as before.
  */
 export class SettlementDrawGroups {
-  constructor({ root, renderer, enabled = true }) {
+  constructor({ root, renderer, enabled = true, getPreparation = () => null }) {
     this.root = root;
+    this.getPreparation = getPreparation;
     this.renderer = renderer;
     this.wanted = enabled;
     /** Settled on the first update: the renderer may not be initialised when the view is built. */
@@ -59,7 +60,8 @@ export class SettlementDrawGroups {
       let group = this.groups.get(key);
       if (!group) {
         group = new SettlementDrawGroup({ parent: this.container, renderer: this.renderer, material: mesh.material,
-          castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, indexed: Boolean(mesh.geometry.index) });
+          castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, indexed: Boolean(mesh.geometry.index),
+          getPreparation: this.getPreparation });
         this.groups.set(key, group);
       }
       group.admit(mesh, camera, scene);

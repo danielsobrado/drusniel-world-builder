@@ -132,3 +132,32 @@ test('triangle-list members draw with four indirect arguments each', () => {
   assert.deepEqual([...group.mesh.geometry.indirect.array.subarray(0, 8)], [vertices, 2, 0, 0, vertices, 1, vertices, 8]);
   assert.deepEqual(group.mesh.geometry.indirectOffset, [0, 16]);
 });
+
+test('a rebuild waits for the draw-preparation queue while the old mesh keeps drawing', () => {
+  const root = new THREE.Group();
+  let ready = false;
+  const preparation = { settings: { enabled: true }, requestMaterial() {}, isMaterialReady: () => ready, cancel() {} };
+  const groups = new SettlementDrawGroups({ root, renderer, getPreparation: () => preparation });
+  const source = new THREE.MeshStandardNodeMaterial();
+  const a = member(root, source, { capacity: 8, count: 1, x: 0 });
+  groups.add(a);
+  groups.update(null, null);
+  const [group] = groups.groups.values();
+  assert.equal(group.mesh, null, 'first build still preparing');
+  assert.ok(!a.layers.isEnabled(GROUPED_LAYER), 'draws itself meanwhile');
+  ready = true;
+  groups.update(null, null);
+  assert.ok(group.mesh?.parent === groups.container);
+  assert.ok(a.layers.isEnabled(GROUPED_LAYER));
+  const old = group.mesh;
+  ready = false;
+  const big = member(root, source, { capacity: 512, count: 1, x: 0 });
+  groups.add(big);
+  groups.update(null, null);
+  assert.ok(group.mesh === old && old.parent === groups.container, 'old mesh still drawn');
+  assert.ok(!big.layers.isEnabled(GROUPED_LAYER));
+  ready = true;
+  groups.update(null, null);
+  assert.ok(group.mesh !== old && old.parent === null);
+  assert.ok(big.layers.isEnabled(GROUPED_LAYER));
+});

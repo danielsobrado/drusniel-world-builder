@@ -56,7 +56,7 @@ export class SettlementPrototypePool {
     this.root = root;
     this.renderer = renderer;
     this.canon = new SettlementMaterialCanon();
-    this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups });
+    this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups, getPreparation: getDrawPreparation });
     /** Workshop material → the one instance material its renderers share, and the entries using it. */
     this.instanceMaterials = new Map();
     this.retirementVersion = 0;

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { stagedDrawPublication } from '../../../../render/preparation/StagedDrawPublication.js';
 
 /** A member drawn through its group is kept off every camera on this layer. */
 export const GROUPED_LAYER = 31;
@@ -49,8 +50,8 @@ function markRange(attribute, start, count) {
  */
 export class SettlementDrawGroup {
   /** `material`: the instance material every member draws with; its owner disposes it. */
-  constructor({ parent, renderer, material, castShadow, receiveShadow, indexed }) {
-    Object.assign(this, { parent, renderer, material, castShadow, receiveShadow, indexed });
+  constructor({ parent, renderer, material, castShadow, receiveShadow, indexed, getPreparation = () => null }) {
+    Object.assign(this, { parent, renderer, material, castShadow, receiveShadow, indexed, getPreparation });
     this.stride = indexed ? INDEXED_ARGS : LIST_ARGS;
     this.members = [];
     this.mesh = null;
@@ -154,7 +155,19 @@ export class SettlementDrawGroup {
     this.compile(mesh, camera, scene);
   }
 
+  /**
+   * Readies a built mesh off the frame. A rebuild re-uploads the whole merged
+   * geometry, which in one frame cost up to 83 ms (2026-12-02), so the
+   * draw-preparation queue uploads it in slices while the old mesh, and members
+   * admitted since, still draw (`advance`). Without the queue it compiles async.
+   */
   compile(mesh, camera, scene) {
+    const preparation = this.getPreparation();
+    if (preparation?.settings.enabled) {
+      this.building.job = stagedDrawPublication(this.parent, [mesh], preparation);
+      this.advance(camera, scene);
+      return;
+    }
     const done = () => this.finish(mesh, camera, scene);
     mesh.visible = false;
     this.parent.add(mesh);
@@ -163,6 +176,14 @@ export class SettlementDrawGroup {
     let compiling;
     try { compiling = this.renderer.compileAsync(mesh, camera, scene); } catch { compiling = null; } finally { mesh.visible = false; }
     Promise.resolve(compiling).then(done, done);
+  }
+
+  /** Steps a staged rebuild; the mesh replaces the live one once prepared. */
+  advance(camera, scene) {
+    const building = this.building;
+    if (!building?.job || !building.job.next().done) return;
+    this.parent.add(building.mesh);
+    this.finish(building.mesh, camera, scene);
   }
 
   finish(mesh, camera, scene) {
@@ -193,6 +214,7 @@ export class SettlementDrawGroup {
     }
     if (!this.members.some(slot => slot.alive)) { this.dispose(); return true; }
     if (this.dead > (this.indexed ? this.indexUsed : this.vertexUsed) / 2 && !this.building) this.rebuild(camera, scene);
+    this.advance(camera, scene);
     const mesh = this.mesh;
     if (!mesh) return false;
     const args = mesh.geometry.indirect.array;
@@ -276,6 +298,7 @@ export class SettlementDrawGroup {
   }
 
   dispose() {
+    this.building?.job?.return();
     for (const mesh of [this.mesh, this.building?.mesh]) {
       if (!mesh) continue;
       mesh.removeFromParent();
