@@ -29,6 +29,15 @@ saturation and hue of a region's mean colour.
    and the lift and gain split along with exposure. Noon is the reference.
 7. **Light has a key.** Sunlit and shaded ground are clearly apart, and crowns
    shade what is under them.
+8. **Vegetation shares one light model.** Grass, ground plants, shrubs and crowns
+   take the same sky fill, wrap and transmission, so the same albedo in the same
+   light reads the same on every layer ([vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md)).
+9. **Shade has a floor.** Shade comes from the sun's shadow and one canopy term,
+   applied once. Shaded vegetation stays in its hue family and readable; stacked
+   darkenings that send a forest floor or a shrub to black break this rule.
+10. **A biome is a gradient, not swatches.** Soil to grass to shrub to crown is one
+    ramp per biome; each layer samples it, and a texture's own hue is graded onto
+    it unless it is a protected accent (blossom, berry, bark, stone).
 
 ## Numbers
 
@@ -43,6 +52,8 @@ capture of a changed tree before turning them into gates.
 | Sky zenith, `sky.sat` | 0.35–0.50 | 0.23–0.50 |
 | Horizon band on open ground, `horizon.sat` | at least 0.15 | 0.05–0.19 |
 | Dark bare earth from the air, `mudShare` | half the baseline | not measured |
+| Shrub leaf pixels graded onto the ramp (leaf audit) | at least 0.3 of opaque pixels | 0.05–0.59 before `36bc7871`, 0.22–0.78 after |
+| Shaded vegetated ground under closed canopy, median luma at noon | draft 35 (480×270 capture) | 19–22 wetland, ~50 deciduous (2026-12-02) |
 
 The canopy figure was 70 until 2026-11-12. Crown shadows at full strength met it
 but drew shaded grass near-black; `sky.shadowIntensity: 0.7` keeps shaded grass

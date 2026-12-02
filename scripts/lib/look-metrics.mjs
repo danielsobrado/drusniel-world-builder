@@ -35,7 +35,7 @@ export function lookMetrics(data, width, height, regions = {}) {
   const skyRows = regions.sky ?? [0, Math.max(1, Math.floor(height * 0.3))];
   const groundRows = regions.ground ?? [Math.floor(height * 0.6), height];
   const bandRows = regions.band ?? [Math.floor(height * 0.4), Math.max(1, Math.floor(height * 0.8))];
-  // The sky just above a level horizon at the player poses' pitch (docs/look-bible.md).
+  // The sky just above a level horizon at the player poses' pitch (docs/look-bible-2026-12-02.md).
   const horizonRows = regions.horizon ?? [Math.floor(height * 0.35), Math.max(Math.floor(height * 0.35) + 1, Math.floor(height * 0.43))];
   const region = (y0, y1) => ({ ...regionStats(data, width, y0, y1), ...regionColor(data, width, y0, y1) });
   const full = region(0, height);

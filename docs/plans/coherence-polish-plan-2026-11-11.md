@@ -11,7 +11,7 @@ the only verification.
 
 | Commit | What |
 | --- | --- |
-| `7aa756ce` | Stage 0: `docs/look-bible.md`; `look-metrics.mjs` gains `sat` and `hue` per region, a `horizon` region, `satP95` and `mudShare`. |
+| `7aa756ce` | Stage 0: `docs/look-bible-2026-12-02.md`; `look-metrics.mjs` gains `sat` and `hue` per region, a `horizon` region, `satP95` and `mudShare`. |
 | `afadbcfb` | Stage 1: coherence phase 2 §5.1 (town bounce level), phase 3 §6.1 and §6.2 (autumn confined, taiga canopy 0.3), phase 4 (config values), phase 5 (storm deck). |
 | `3b7fc3c1` | Stage 2: one haze colour for tree, rock, plant and building in-scatter and for the far backdrop; `sky/lookGrade.js`; cloud core `#8e9db0`. |
 | `824dfa4b` | Stage 3 and 4.1: soils for tiles 4–8, default meadow base `#62883c`, duff half from the tile's soil, ragged contact-shade discs. |
@@ -74,7 +74,7 @@ work to land first.
    None adds a pass, a draw, a light or a sampler.
 4. `?crownShadows=1` at the forest and town poses: frame cost, and whether
    crowns darken or flicker from their own shadows.
-5. The numbers in `docs/look-bible.md` are drafts. Confirm them, then turn
+5. The numbers in `docs/look-bible-2026-12-02.md` are drafts. Confirm them, then turn
    them into fixture gates.
 
 ## Second pass — 2026-11-11 evening, from the understory QA captures
@@ -389,7 +389,7 @@ fixture. So "fold in" cannot mean "take over" for those two. Rule used below:
 **Why.** Every biome was tuned alone. Nothing states the target or fails when
 a colour leaves it.
 
-- **New `docs/look-bible.md`** (one page): the painterly-naturalism rules with
+- **New `docs/look-bible-2026-12-02.md`** (one page): the painterly-naturalism rules with
   numbers. Draft values, to be confirmed on the first capture:
   - Hue comes from the biome ramp; scans give shape, cutout and relief only.
   - Bare soil is a soil colour, never a map colour.
@@ -670,7 +670,7 @@ than the façades). `npm run qa:world:visual` town shots. Town A/B.
 | File | Purpose |
 | --- | --- |
 | `docs/plans/coherence-polish-plan-2026-11-11.md` | This plan as the repo's work order, first commit after approval. |
-| `docs/look-bible.md` | The stated target. |
+| `docs/look-bible-2026-12-02.md` | The stated target. |
 | `test/palette-coherence.test.js` | Palette lint. |
 
 Everything else edits existing files named in the stages. Reused as they are:

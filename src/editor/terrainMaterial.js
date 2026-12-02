@@ -362,7 +362,7 @@ export function createTerrainMaterial({
   if (stylizedConfig.contactShade?.enabled !== false) {
     const dull = mix(vec3(dot(groundColor, vec3(0.3, 0.59, 0.11))), groundColor, 0.5)
       .mul(vec3(1, 0.94, 0.76));
-    // Earth is one family per biome (docs/look-bible.md): half the duff's brown is
+    // Earth is one family per biome (docs/look-bible-2026-12-02.md): half the duff's brown is
     // the tile's own soil, so the floor under a tree matches the bare ground beside it.
     const earth = mix(
       colorNode(pathPaintSettings?.color ?? '#b7a476').mul(vec3(0.42, 0.35, 0.26)),

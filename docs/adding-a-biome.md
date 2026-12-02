@@ -12,7 +12,7 @@ out of an imported map, as Stonehold Badlands (32) shows.
 
 ## The approach: one hue family, three layers, one row
 
-The look target is in [look-bible.md](look-bible.md). For a biome it comes down
+The look target is in [look-bible-2026-12-02.md](look-bible-2026-12-02.md). For a biome it comes down
 to three things.
 
 1. **One hue family.** Grass, ground plants and shrubs share the biome's grass

@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 
 /**
- * How the finish's grade leans with the sky look (docs/look-bible.md, rule 6).
+ * How the finish's grade leans with the sky look (docs/look-bible-2026-12-02.md, rule 6).
  * Multipliers on the configured `cinematicFinish`, neutral at clear noon, so
  * hour and weather move the grade and not only the exposure.
  */
