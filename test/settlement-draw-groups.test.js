@@ -150,14 +150,60 @@ test('a rebuild waits for the draw-preparation queue while the old mesh keeps dr
   assert.ok(group.mesh?.parent === groups.container);
   assert.ok(a.layers.isEnabled(GROUPED_LAYER));
   const old = group.mesh;
+  const indices = a.geometry.index.count;
   ready = false;
   const big = member(root, source, { capacity: 512, count: 1, x: 0 });
   groups.add(big);
   groups.update(null, null);
   assert.ok(group.mesh === old && old.parent === groups.container, 'old mesh still drawn');
+  assert.equal(old.visible, true, 'old mesh stays visible while replacement prepares');
+  assert.deepEqual([...old.geometry.indirect.array.subarray(0, 5)], [indices, 1, 0, 0, 0],
+    'old mesh keeps live indirect draw count during staged rebuild');
   assert.ok(!big.layers.isEnabled(GROUPED_LAYER));
+  // Live updates to existing members still propagate to the old mesh on subsequent frames.
+  a.setMatrixAt(0, new THREE.Matrix4().makeTranslation(9, 0, 0));
+  a.instanceMatrix.needsUpdate = true;
+  groups.update(null, null);
+  assert.equal(old.visible, true);
+  assert.equal(old.geometry.indirect.array[1], 1);
+  assert.equal(old.instanceMatrix.array[12], 9);
   ready = true;
   groups.update(null, null);
   assert.ok(group.mesh !== old && old.parent === null);
+  assert.equal(group.mesh.visible, true);
+  assert.equal(group.mesh.geometry.indirect.array[1], 1);
+  assert.equal(group.mesh.geometry.indirect.array[6], 1);
   assert.ok(big.layers.isEnabled(GROUPED_LAYER));
+});
+
+test('removed members release mesh references immediately and compaction shrinks oversized buffers', () => {
+  const root = new THREE.Group();
+  const groups = new SettlementDrawGroups({ root, renderer });
+  const source = new THREE.MeshStandardNodeMaterial();
+  const small = member(root, source, { capacity: 8, count: 1, x: 0 });
+  const big = member(root, source, { capacity: 512, count: 2, x: 10 });
+  const extra = member(root, source, { capacity: 8, count: 1, x: 20 });
+  groups.add(small);
+  groups.add(big);
+  groups.add(extra);
+  groups.update(null, null);
+
+  const [group] = groups.groups.values();
+  const peakCapacity = group.mesh.instanceMatrix.count;
+  assert.ok(peakCapacity >= 512, 'group grew for the large member');
+
+  // Removing a small member that does not trigger compaction still drops its mesh reference immediately.
+  root.remove(extra);
+  groups.update(null, null);
+  const deadSlot = group.members.find(slot => !slot.alive);
+  assert.ok(deadSlot, 'dead slot remains until compaction');
+  assert.equal(deadSlot.mesh, null, 'dead slot drops its strong mesh reference immediately');
+
+  // Removing the 512-instance member triggers instance-waste compaction and shrinks the buffer.
+  root.remove(big);
+  groups.update(null, null);
+  assert.ok(group.mesh.instanceMatrix.count < peakCapacity, 'instance buffer shrank after compaction');
+  assert.equal(group.mesh.instanceMatrix.count, 64, 'shrank to minimum capacity for remaining 8-instance member');
+  assert.equal(group.members.length, 1);
+  assert.equal(group.mesh.geometry.indirect.array[1], 1);
 });

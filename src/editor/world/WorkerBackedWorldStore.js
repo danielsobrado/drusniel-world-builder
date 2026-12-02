@@ -19,6 +19,25 @@ import { INFINITE_WORLD_FORMAT_VERSION } from './worldConstants.js';
 
 const MAX_TILE_ID = 255;
 const EDIT_QUIET_PERIOD_MS = 50;
+const PAGE_BUFFER_FIELDS = [
+  'tiles',
+  'heights',
+  'tilePixels',
+  'surfaceMaskPixels',
+  'waterFieldPixels',
+  'waterFlowPixels',
+  'waterAppearancePixels',
+];
+
+function pageArrayBytes(page) {
+  if (!page || typeof page !== 'object') return 0;
+  let bytes = 0;
+  for (const field of PAGE_BUFFER_FIELDS) {
+    const array = page[field];
+    if (ArrayBuffer.isView(array)) bytes += array.byteLength;
+  }
+  return bytes;
+}
 
 function recordWaterGeneration(page, durationMs) {
   page.timings = {
@@ -121,6 +140,8 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
     this.contentProvider = contentProvider;
     this.surfaceMaskConfig = surfaceMaskConfig ?? createSurfaceMaskConfig(null);
     this.pendingChunks = new Map();
+    this.pendingRequests = new Map();
+    this.pendingRetainedBytes = 0;
     this.baseTerrainRevision = 0;
     this.worldStateEpoch = 0;
     this.disposed = false;
@@ -151,7 +172,7 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
         this.baseTerrainRevision = previousRevision;
       } catch (rollbackError) {
         this.baseTerrainRevision = previousRevision + 1;
-        this.pendingChunks.clear();
+        this.cancelAllPending('World chunk request superseded by a base terrain change.');
         throw new AggregateError(
           [error, rollbackError],
           'World base terrain configuration failed and worker rollback was incomplete.',
@@ -160,7 +181,22 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
       throw error;
     }
     this.baseTerrainRevision = previousRevision + 1;
+    this.cancelAllPending('World chunk request superseded by a base terrain change.');
+  }
+
+  updatePendingRetainedBytes(entry, nextBytes) {
+    const delta = nextBytes - entry.retainedBytes;
+    if (delta === 0) return;
+    entry.retainedBytes = nextBytes;
+    this.pendingRetainedBytes = Math.max(0, this.pendingRetainedBytes + delta);
+    PerfCounters.set('worldPendingRequestRetainedBytes', this.pendingRetainedBytes);
+  }
+
+  cancelAllPending(message = 'World chunk request cancelled.') {
+    const entries = [...this.pendingRequests.values()];
+    this.pendingRequests.clear();
     this.pendingChunks.clear();
+    for (const entry of entries) entry.cancel(message);
   }
 
   get coastalTileHalo() {
@@ -254,42 +290,140 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
 
     const sourceRevision = this.baseTerrainRevision;
     const sourceEpoch = this.worldStateEpoch;
-    const workerRequest = Promise.resolve().then(() => this.requestWorkerPage(chunkX, chunkZ, priority));
-    const contentRequest = Promise.resolve().then(() => {
-      if (this.disposed) {
-        throw createCancelledRequestError('World chunk request cancelled by store disposal.');
-      }
-      return this.contentProvider
-        ? this.contentProvider.getChunk(this.getContentWorldId(), chunkX, chunkZ)
-        : null;
+    let resolveRequest;
+    let rejectRequest;
+    const request = new Promise((resolve, reject) => {
+      resolveRequest = resolve;
+      rejectRequest = reject;
     });
-    let request;
-    request = Promise.all([workerRequest, contentRequest])
-      .then(async ([page, content]) => {
+
+    const isStale = () => this.disposed
+      || sourceRevision !== this.baseTerrainRevision
+      || sourceEpoch !== this.worldStateEpoch;
+
+    const cleanup = () => {
+      this.updatePendingRetainedBytes(entry, 0);
+      entry.page = null;
+      entry.content = null;
+      if (this.pendingChunks.get(key) === request) this.pendingChunks.delete(key);
+      if (this.pendingRequests.get(key) === entry) this.pendingRequests.delete(key);
+    };
+
+    const entry = {
+      key,
+      chunkX,
+      chunkZ,
+      page: null,
+      hasPage: false,
+      content: null,
+      hasContent: false,
+      retainedBytes: 0,
+      settled: false,
+      completing: false,
+      cancel: (message = 'World chunk request cancelled.') => {
+        if (entry.settled) return false;
+        entry.settled = true;
+        cleanup();
+        this.chunkWorker.cancel?.(chunkX, chunkZ);
+        rejectRequest(createCancelledRequestError(message));
+        return true;
+      },
+    };
+
+    const fail = (error) => {
+      if (entry.settled) return;
+      entry.settled = true;
+      cleanup();
+      rejectRequest(error);
+    };
+
+    const tryComplete = async () => {
+      if (entry.settled || entry.completing || !entry.hasPage || !entry.hasContent) return;
+      entry.completing = true;
+      let page = entry.page;
+      const content = entry.content;
+      entry.page = null;
+      entry.content = null;
+      this.updatePendingRetainedBytes(entry, 0);
+      try {
         if (this.disposed) {
-          throw createCancelledRequestError('World chunk request cancelled by store disposal.');
+          fail(createCancelledRequestError('World chunk request cancelled by store disposal.'));
+          return;
         }
         if (sourceRevision !== this.baseTerrainRevision || sourceEpoch !== this.worldStateEpoch) {
-          throw createCancelledRequestError('World chunk request superseded by a base terrain change.');
+          fail(createCancelledRequestError('World chunk request superseded by a base terrain change.'));
+          return;
         }
         if (!this.pageEditsMatch(page.editState, chunkX, chunkZ)) {
+          page = null;
           page = await this.requestWorkerPage(chunkX, chunkZ, priority);
-          if (this.disposed || sourceRevision !== this.baseTerrainRevision || sourceEpoch !== this.worldStateEpoch) {
-            throw createCancelledRequestError('World chunk request superseded by a world change.');
+          if (entry.settled) return;
+          if (isStale()) {
+            fail(createCancelledRequestError('World chunk request superseded by a world change.'));
+            return;
           }
         }
         assertWorkerPage(page, chunkX, chunkZ, this.chunkSize);
-        return this.completeWorkerPage({
+        const completed = this.completeWorkerPage({
           ...page,
           ...(content ? { content } : {}),
         });
-      })
-      .finally(() => {
-        if (this.pendingChunks.get(key) === request) {
-          this.pendingChunks.delete(key);
-        }
-      });
+        if (entry.settled) return;
+        entry.settled = true;
+        cleanup();
+        resolveRequest(completed);
+      } catch (error) {
+        fail(error);
+      }
+    };
+
     this.pendingChunks.set(key, request);
+    this.pendingRequests.set(key, entry);
+
+    Promise.resolve()
+      .then(() => {
+        if (entry.settled) return null;
+        return this.requestWorkerPage(chunkX, chunkZ, priority);
+      })
+      .then((page) => {
+        if (entry.settled) return;
+        if (isStale()) {
+          entry.cancel(this.disposed
+            ? 'World chunk request cancelled by store disposal.'
+            : 'World chunk request superseded by a base terrain change.');
+          return;
+        }
+        entry.page = page;
+        entry.hasPage = true;
+        if (!entry.hasContent) {
+          this.updatePendingRetainedBytes(entry, pageArrayBytes(page));
+        }
+        tryComplete();
+      }, fail);
+
+    Promise.resolve()
+      .then(() => {
+        if (entry.settled) return null;
+        if (this.disposed) {
+          throw createCancelledRequestError('World chunk request cancelled by store disposal.');
+        }
+        return this.contentProvider
+          ? this.contentProvider.getChunk(this.getContentWorldId(), chunkX, chunkZ)
+          : null;
+      })
+      .then((content) => {
+        if (entry.settled) return;
+        if (isStale()) {
+          entry.cancel(this.disposed
+            ? 'World chunk request cancelled by store disposal.'
+            : 'World chunk request superseded by a base terrain change.');
+          return;
+        }
+        entry.content = content;
+        entry.hasContent = true;
+        tryComplete();
+      }, fail);
+
     return request;
   }
 
@@ -302,6 +436,8 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
   }
 
   cancelChunk(chunkX, chunkZ) {
+    const entry = this.pendingRequests.get(chunkKey(chunkX, chunkZ));
+    if (entry) return entry.cancel('World chunk request cancelled.');
     return this.chunkWorker.cancel?.(chunkX, chunkZ) ?? false;
   }
 
@@ -346,13 +482,13 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
 
   clearOverrides() {
     this.worldStateEpoch += 1;
-    this.pendingChunks.clear();
+    this.cancelAllPending('World chunk request superseded by a world change.');
     return super.clearOverrides();
   }
 
   restoreSnapshot(snapshot) {
     this.worldStateEpoch += 1;
-    this.pendingChunks.clear();
+    this.cancelAllPending('World chunk request superseded by a world change.');
     super.restoreSnapshot(snapshot);
   }
 
@@ -372,7 +508,7 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
 
   restoreTransactionSnapshot(snapshot, { emit = true } = {}) {
     this.worldStateEpoch += 1;
-    this.pendingChunks.clear();
+    this.cancelAllPending('World chunk request superseded by a world change.');
     if (this.baseTerrain !== snapshot.baseTerrain) {
       this.setBaseTerrain(snapshot.baseTerrain);
     }
@@ -385,7 +521,7 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
 
   loadDocument(document) {
     this.worldStateEpoch += 1;
-    this.pendingChunks.clear();
+    this.cancelAllPending('World chunk request superseded by a world change.');
     const previous = this.createTransactionSnapshot();
 
     try {
@@ -414,7 +550,13 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
-    this.pendingChunks.clear();
+    this.cancelAllPending('World chunk request cancelled by store disposal.');
+    this.cache.clear();
+    this.generatedTileBlocks.clear();
+    this.generatedHeightBlocks.clear();
+    this.lastTileBlock = null;
+    this.lastHeightBlock = null;
+    this.listeners.clear();
 
     const errors = [];
     try {

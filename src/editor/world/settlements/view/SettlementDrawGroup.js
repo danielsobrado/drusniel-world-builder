@@ -13,11 +13,12 @@ const IDENTITY_TRANSLATION = 12;
 const sphere = new THREE.Sphere();
 const EMPTY = new Uint32Array(INDEXED_ARGS);
 
-/** Doubling, with half again of headroom: a town's variants join one at a time. */
-function grow(needed, current) {
-  let capacity = Math.max(current, 64);
-  while (capacity < needed * 1.5) capacity *= 2;
-  return capacity;
+/** Power-of-two capacity with 1.5x headroom; shrinks on rebuild when demand drops below 25%. */
+function sizeCapacity(needed, current) {
+  let target = 64;
+  while (target < needed * 1.5) target *= 2;
+  if (current > target && needed * 4 >= current) return current;
+  return target;
 }
 
 function vertexAttributes(geometry) {
@@ -60,6 +61,7 @@ export class SettlementDrawGroup {
     this.indexUsed = 0;
     this.instanceUsed = 0;
     this.dead = 0;
+    this.deadInstances = 0;
     this.boundsDirty = true;
   }
 
@@ -76,9 +78,10 @@ export class SettlementDrawGroup {
 
   /** Appends `member`: drawn by the group from the next frame, or once a rebuild compiles. */
   admit(member, camera, scene) {
-    const slot = { mesh: member, placedIn: null, claimed: false, versions: null, matrix: null, count: -1, alive: true };
+    const slot = { mesh: member, placedIn: null, placement: null, claimed: false, versions: null, matrix: null, count: -1, copied: -1, alive: true };
     if (this.fits(member)) {
-      this.place(slot, this.mesh);
+      slot.placement = this.placeInto(slot, this.mesh, this);
+      slot.placedIn = this.mesh;
       this.members.push(slot);
       this.claim(slot);
     } else {
@@ -87,30 +90,29 @@ export class SettlementDrawGroup {
     }
   }
 
-  /** Copies a member's vertices and indices into `mesh` at the next free range. */
-  place(slot, mesh) {
+  /** Copies a member's vertices and indices into `mesh` at the next free range in `usage`. */
+  placeInto(slot, mesh, usage) {
     const { geometry } = slot.mesh;
     const target = mesh.geometry;
-    slot.vertexStart = this.vertexUsed;
-    slot.indexStart = this.indexUsed;
-    slot.instanceStart = this.instanceUsed;
-    slot.capacity = slot.mesh.instanceMatrix.count;
+    const vertexStart = usage.vertexUsed;
+    const indexStart = usage.indexUsed;
+    const instanceStart = usage.instanceUsed;
+    const capacity = slot.mesh.instanceMatrix.count;
     // What one draw covers: its indices, or for a triangle list its vertices.
-    slot.drawCount = this.indexed ? geometry.index.count : geometry.attributes.position.count;
+    const drawCount = this.indexed ? geometry.index.count : geometry.attributes.position.count;
     for (const [name, attribute] of vertexAttributes(geometry)) {
       const into = target.attributes[name];
-      into.array.set(attribute.array, slot.vertexStart * attribute.itemSize);
-      markRange(into, slot.vertexStart, attribute.count);
+      into.array.set(attribute.array, vertexStart * attribute.itemSize);
+      markRange(into, vertexStart, attribute.count);
     }
     if (this.indexed) {
-      target.index.array.set(geometry.index.array, slot.indexStart);
-      markRange(target.index, slot.indexStart, slot.drawCount);
-      this.indexUsed += slot.drawCount;
+      target.index.array.set(geometry.index.array, indexStart);
+      markRange(target.index, indexStart, drawCount);
+      usage.indexUsed += drawCount;
     }
-    this.vertexUsed += geometry.attributes.position.count;
-    this.instanceUsed += slot.capacity;
-    slot.versions = null;
-    slot.placedIn = mesh;
+    usage.vertexUsed += geometry.attributes.position.count;
+    usage.instanceUsed += capacity;
+    return { vertexStart, indexStart, instanceStart, capacity, drawCount };
   }
 
   claim(slot) {
@@ -126,7 +128,7 @@ export class SettlementDrawGroup {
     if (!first) return;
     const vertices = live.reduce((sum, slot) => sum + slot.mesh.geometry.attributes.position.count, 0);
     const instances = live.reduce((sum, slot) => sum + slot.mesh.instanceMatrix.count, 0);
-    const vertexCapacity = grow(vertices, this.mesh ? this.mesh.geometry.attributes.position.count : 0);
+    const vertexCapacity = sizeCapacity(vertices, this.mesh ? this.mesh.geometry.attributes.position.count : 0);
     const geometry = new THREE.BufferGeometry();
     for (const [name, attribute] of vertexAttributes(first.geometry)) {
       const Type = attribute.array.constructor;
@@ -134,24 +136,23 @@ export class SettlementDrawGroup {
     }
     if (this.indexed) {
       const indices = live.reduce((sum, slot) => sum + slot.mesh.geometry.index.count, 0);
-      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(grow(indices, this.mesh?.geometry.index.count ?? 0)), 1));
+      geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(sizeCapacity(indices, this.mesh?.geometry.index.count ?? 0)), 1));
     }
-    const instanceCapacity = grow(instances, this.mesh?.instanceMatrix.count ?? 0);
+    const instanceCapacity = sizeCapacity(instances, this.mesh?.instanceMatrix.count ?? 0);
     for (const [name, attribute] of instanceAttributes(first)) {
       if (name === 'instanceMatrix') continue;
       geometry.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(instanceCapacity * attribute.itemSize), attribute.itemSize));
     }
-    const slots = grow(live.length + 1, this.mesh?.geometry.indirect.count ?? 0);
+    const slots = sizeCapacity(live.length + 1, this.mesh?.geometry.indirect.count ?? 0);
     geometry.setIndirect(new THREE.IndirectStorageBufferAttribute(new Uint32Array(slots * this.stride), this.stride), []);
     const mesh = new THREE.InstancedMesh(geometry, this.material, instanceCapacity);
     mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
     Object.assign(mesh, { count: instanceCapacity, castShadow: this.castShadow, receiveShadow: this.receiveShadow, matrixAutoUpdate: false,
       name: `settlement-group-${this.material.userData?.workshopSlot ?? 'part'}` });
     mesh.userData.skipWarmup = true;
-    this.vertexUsed = 0; this.indexUsed = 0; this.instanceUsed = 0; this.dead = 0;
-    for (const slot of live) this.place(slot, mesh);
-    this.members = live;
-    this.building = { mesh, stale: false };
+    const staged = { mesh, stale: false, vertexUsed: 0, indexUsed: 0, instanceUsed: 0, placements: new Map(), job: null };
+    for (const slot of live) staged.placements.set(slot, this.placeInto(slot, mesh, staged));
+    this.building = staged;
     this.compile(mesh, camera, scene);
   }
 
@@ -187,21 +188,41 @@ export class SettlementDrawGroup {
   }
 
   finish(mesh, camera, scene) {
-    if (this.building?.mesh !== mesh) return;
-    const stale = this.building.stale;
+    const building = this.building;
+    if (building?.mesh !== mesh) return;
+    const stale = building.stale;
     const previous = this.mesh;
     this.building = null;
     this.mesh = mesh;
+    this.vertexUsed = building.vertexUsed;
+    this.indexUsed = building.indexUsed;
+    this.instanceUsed = building.instanceUsed;
+    this.dead = 0;
+    this.deadInstances = 0;
     mesh.visible = true;
     if (previous) {
       previous.removeFromParent();
       previous.geometry.dispose();
       previous.dispose();
     }
+    for (const [slot, placement] of building.placements) {
+      if (!slot.alive) {
+        this.dead += placement.drawCount;
+        this.deadInstances += placement.capacity;
+      }
+    }
+    this.members = this.members.filter(slot => slot.alive);
     // Members admitted while this mesh compiled are not in it: they wait for the next rebuild.
-    for (const slot of this.members) { slot.versions = null; if (slot.alive && slot.placedIn === mesh) this.claim(slot); }
+    for (const slot of this.members) {
+      const placement = building.placements.get(slot) ?? null;
+      slot.placement = placement;
+      slot.placedIn = placement ? mesh : null;
+      slot.versions = null;
+      slot.copied = -1;
+      if (placement) this.claim(slot);
+    }
     this.boundsDirty = true;
-    if (stale) this.rebuild(camera, scene);
+    if (stale && this.members.length > 0) this.rebuild(camera, scene);
   }
 
   /** Mirrors every claimed member's instance rows and counts. Returns whether the group is empty. */
@@ -209,11 +230,16 @@ export class SettlementDrawGroup {
     for (const slot of this.members) {
       if (slot.alive && slot.mesh.parent !== root) {
         slot.alive = false;
-        this.dead += slot.drawCount ?? 0;
+        this.dead += slot.placement?.drawCount ?? 0;
+        this.deadInstances += slot.placement?.capacity ?? 0;
+        slot.mesh = null;
+        slot.matrix = null;
+        slot.versions = null;
       }
     }
     if (!this.members.some(slot => slot.alive)) { this.dispose(); return true; }
-    if (this.dead > (this.indexed ? this.indexUsed : this.vertexUsed) / 2 && !this.building) this.rebuild(camera, scene);
+    const used = this.indexed ? this.indexUsed : this.vertexUsed;
+    if (!this.building && (this.dead > used / 2 || this.deadInstances > this.instanceUsed / 2)) this.rebuild(camera, scene);
     this.advance(camera, scene);
     const mesh = this.mesh;
     if (!mesh) return false;
@@ -223,12 +249,13 @@ export class SettlementDrawGroup {
       const offset = index * this.stride;
       // Admitted during a rebuild, past this mesh's draws: the next rebuild sizes for it.
       if (offset + this.stride > args.length) return;
-      const placed = slot.placedIn === mesh;
+      const placement = slot.placedIn === mesh ? slot.placement : null;
+      const placed = placement !== null;
       const count = placed && slot.alive && slot.claimed && slot.mesh.visible ? slot.mesh.count : 0;
       if (count > 0) this.copyInstances(slot, mesh);
       const row = !placed ? EMPTY.subarray(0, this.stride) : this.indexed
-        ? [slot.drawCount, count, slot.indexStart, slot.vertexStart, slot.instanceStart]
-        : [slot.drawCount, count, slot.vertexStart, slot.instanceStart];
+        ? [placement.drawCount, count, placement.indexStart, placement.vertexStart, placement.instanceStart]
+        : [placement.drawCount, count, placement.vertexStart, placement.instanceStart];
       if (row.some((value, at) => args[offset + at] !== value)) {
         args.set(row, offset);
         argsChanged = true;
@@ -247,6 +274,7 @@ export class SettlementDrawGroup {
 
   copyInstances(slot, mesh) {
     const member = slot.mesh;
+    const { instanceStart } = slot.placement;
     const attributes = instanceAttributes(member);
     const versions = attributes.map(([, attribute]) => attribute.version);
     const moved = !slot.matrix || !slot.matrix.equals(member.matrix);
@@ -255,9 +283,9 @@ export class SettlementDrawGroup {
     for (const [name, attribute] of attributes) {
       const into = name === 'instanceMatrix' ? mesh.instanceMatrix : mesh.geometry.attributes[name];
       const size = attribute.itemSize;
-      into.array.set(attribute.array.subarray(0, count * size), slot.instanceStart * size);
-      if (name === 'instanceMatrix') this.transform(into.array, slot.instanceStart, count, member.matrix);
-      markRange(into, slot.instanceStart, count);
+      into.array.set(attribute.array.subarray(0, count * size), instanceStart * size);
+      if (name === 'instanceMatrix') this.transform(into.array, instanceStart, count, member.matrix);
+      markRange(into, instanceStart, count);
       // The member is never drawn, so nothing else consumes the ranges its writers marked.
       attribute.clearUpdateRanges();
     }
@@ -288,7 +316,7 @@ export class SettlementDrawGroup {
   updateBounds(mesh) {
     const bounds = (mesh.boundingSphere ??= new THREE.Sphere()).makeEmpty();
     for (const slot of this.members) {
-      if (!(slot.count > 0)) continue;
+      if (!(slot.count > 0) || !slot.mesh) continue;
       if (!slot.mesh.boundingSphere) slot.mesh.computeBoundingSphere();
       if (slot.mesh.boundingSphere.isEmpty()) continue;
       bounds.union(sphere.copy(slot.mesh.boundingSphere).applyMatrix4(slot.mesh.matrix));
@@ -299,6 +327,7 @@ export class SettlementDrawGroup {
 
   dispose() {
     this.building?.job?.return();
+    this.building?.placements?.clear();
     for (const mesh of [this.mesh, this.building?.mesh]) {
       if (!mesh) continue;
       mesh.removeFromParent();

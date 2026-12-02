@@ -26,6 +26,8 @@ export class StreamedDrawPreparation {
     // Rendered draws whose pipelines are still compiling. They stay pending, so hidden.
     this.compiling = new Map();
     this.compileJobs = new Set();
+    this.activePipelines = new Set();
+    this.inFlightPipelineDraws = 0;
     this.firstUsePending = new WeakSet();
     this.handoffRequests = new WeakMap();
     this.isolated = new WeakSet();
@@ -49,8 +51,11 @@ export class StreamedDrawPreparation {
     this.hierarchyLease = null;
     this.preparationCostMs = null;
   }
+  get activeCompilingDraws() {
+    return Math.max(this.compiling.size, this.inFlightPipelineDraws);
+  }
   get canPrepare() {
-    return this.compiling.size < MAX_COMPILING_DRAWS && this.pending.size > this.compiling.size;
+    return this.activeCompilingDraws < MAX_COMPILING_DRAWS && this.pending.size > this.compiling.size;
   }
   nextWaiting() {
     for (const mesh of this.pending) if (!this.compiling.has(mesh)) return mesh;
@@ -224,7 +229,12 @@ export class StreamedDrawPreparation {
   cancel(mesh) {
     this.firstUsePending.delete(mesh);
     if (this.pending.delete(mesh)) {
+      const job = this.compiling.get(mesh);
       this.compiling.delete(mesh);
+      if (job) {
+        job.materials.delete(mesh);
+        if (job.materials.size === 0) this.compileJobs.delete(job);
+      }
       this.cancelDiagnostics(mesh);
       this.attributeInitialization.cancel(this.initialUploadAttributes.get(mesh) ?? []);
       this.geometryUploads.cancel(mesh);
@@ -252,7 +262,7 @@ export class StreamedDrawPreparation {
     // cost, while retaining the one-job progress guarantee.
     const slackMs = budget?.slack?.strictAvailable?.() ?? Infinity;
     const targetLimit = this.preparationCostMs === null ? 1
-      : Math.min(this.settings.meshesPerFrame, MAX_COMPILING_DRAWS - this.compiling.size,
+      : Math.min(this.settings.meshesPerFrame, MAX_COMPILING_DRAWS - this.activeCompilingDraws,
         Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
     const uploadStarted = performance.now();
     let budgetedBytes = 0;
@@ -388,12 +398,14 @@ export class StreamedDrawPreparation {
       }
       this.invalidateHistory?.();
       // A draw can share a pipeline an earlier one is still compiling, so it waits for those too.
-      if (pipelines.length || this.compileJobs.size) this.waitForPipelines(targets, pipelines);
+      if (pipelines.length || this.activePipelines.size) this.waitForPipelines(targets, pipelines);
       else for (const target of targets) this.publish(target, target.material);
     } catch (error) {
       this.cancelAllDiagnostics();
       this.settings = { ...this.settings, enabled: false };
-      this.pending.clear(); this.compiling.clear(); this.compileJobs.clear();
+      this.pending.clear(); this.compiling.clear();
+      for (const job of this.compileJobs) job.materials.clear();
+      this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
       this.stagedMaterials.clear(); this.initialUploadBytes.clear();
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
@@ -408,15 +420,31 @@ export class StreamedDrawPreparation {
     }
   }
   waitForPipelines(targets, pipelines) {
-    const job = { materials: new Map(), ready: false, promise: null };
+    const job = { materials: new Map(), ready: false };
     for (const target of targets) {
       job.materials.set(target, target.material);
       this.pending.add(target);
       this.compiling.set(target, job);
     }
-    job.promise = Promise.all([...pipelines, ...[...this.compileJobs].map(other => other.promise)])
-      .then(() => { job.ready = true; });
+    const tracked = [];
+    for (const pipeline of pipelines) {
+      const settled = Promise.resolve(pipeline).catch(() => {});
+      this.activePipelines.add(settled);
+      settled.finally(() => this.activePipelines.delete(settled));
+      tracked.push(settled);
+    }
+    if (tracked.length) {
+      const drawCount = targets.length;
+      this.inFlightPipelineDraws += drawCount;
+      Promise.all(tracked).finally(() => {
+        this.inFlightPipelineDraws = Math.max(0, this.inFlightPipelineDraws - drawCount);
+      });
+    }
     this.compileJobs.add(job);
+    Promise.all([...this.activePipelines]).then(() => {
+      job.ready = true;
+      if (job.materials.size === 0) this.compileJobs.delete(job);
+    });
   }
   publishCompiled() {
     for (const job of this.compileJobs) {
@@ -430,6 +458,7 @@ export class StreamedDrawPreparation {
         this.pending.delete(mesh);
         this.publish(mesh, material);
       }
+      job.materials.clear();
     }
   }
   publish(mesh, material) {
@@ -473,7 +502,10 @@ export class StreamedDrawPreparation {
     this.releaseUpload?.(); this.releaseUpload = null;
     this.hierarchyLease?.release(); this.hierarchyLease = null; this.hierarchy = null;
     this.revealPending(); this.disposed = true; this.pending.clear();
-    this.compiling.clear(); this.compileJobs.clear(); this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+    this.compiling.clear();
+    for (const job of this.compileJobs) job.materials.clear();
+    this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
+    this.stagedMaterials.clear(); this.initialUploadBytes.clear();
     this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
     this.geometryUploads.dispose();
     this.releaseDrawPreparationBinding?.();

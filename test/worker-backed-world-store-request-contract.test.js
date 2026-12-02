@@ -272,3 +272,88 @@ test('continuous edits coalesce into one quiet-period regeneration and preserve 
     assert.equal(requests.length, 3);
   } finally { store.dispose(); }
 });
+
+test('cancelling a chunk while content retrieval is slow immediately releases retained terrain page bytes', async () => {
+  const contentResolvers = new Map();
+  let workerCancelled = 0;
+  const store = createStore({
+    chunkWorker: {
+      request(chunkX, chunkZ) {
+        return Promise.resolve(createPage(chunkX, chunkZ));
+      },
+      cancel() {
+        workerCancelled += 1;
+        return true;
+      },
+    },
+    contentProvider: {
+      getChunk(_worldId, chunkX, chunkZ) {
+        return new Promise((resolve) => {
+          contentResolvers.set(`${chunkX}:${chunkZ}`, resolve);
+        });
+      },
+      dispose() {},
+    },
+  });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  try {
+    const reqA = store.requestChunk(0, 0);
+    const reqB = store.requestChunk(1, 0);
+    await turn();
+    assert.equal(store.pendingChunks.size, 2);
+    assert.ok(store.pendingRetainedBytes > 0, 'completed terrain pages awaiting slow content are accounted in bytes');
+
+    const beforeBytes = store.pendingRetainedBytes;
+    assert.equal(store.cancelChunk(0, 0), true);
+    await assert.rejects(reqA, (error) => error?.cancelled === true);
+    assert.equal(store.pendingChunks.size, 1);
+    assert.ok(store.pendingRetainedBytes < beforeBytes && store.pendingRetainedBytes > 0);
+    assert.equal(workerCancelled, 1);
+
+    // Rapid world revision (clearOverrides) cancels remaining slow requests and drops retained bytes to zero.
+    store.clearOverrides();
+    await assert.rejects(reqB, (error) => error?.cancelled === true);
+    assert.equal(store.pendingChunks.size, 0);
+    assert.equal(store.pendingRetainedBytes, 0);
+
+    // Late content settlements cannot repopulate the cache or retained-byte accounting.
+    for (const resolve of contentResolvers.values()) resolve({ entities: [] });
+    await turn();
+    assert.equal(store.cache.size, 0);
+    assert.equal(store.pendingRetainedBytes, 0);
+  } finally {
+    store.dispose();
+  }
+});
+
+test('failed content retrieval after worker completion releases retained terrain page bytes', async () => {
+  let rejectContent;
+  const store = createStore({
+    chunkWorker: {
+      request(chunkX, chunkZ) {
+        return Promise.resolve(createPage(chunkX, chunkZ));
+      },
+    },
+    contentProvider: {
+      getChunk() {
+        return new Promise((_resolve, reject) => {
+          rejectContent = reject;
+        });
+      },
+      dispose() {},
+    },
+  });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  try {
+    const request = store.requestChunk(0, 0);
+    await turn();
+    assert.ok(store.pendingRetainedBytes > 0);
+    rejectContent(new Error('content timeout'));
+    await assert.rejects(request, /content timeout/);
+    assert.equal(store.pendingChunks.size, 0);
+    assert.equal(store.pendingRetainedBytes, 0);
+    assert.equal(store.cache.size, 0);
+  } finally {
+    store.dispose();
+  }
+});

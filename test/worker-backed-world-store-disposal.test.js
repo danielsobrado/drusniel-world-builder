@@ -93,3 +93,48 @@ test('multiple cleanup failures are reported together', () => {
   );
   assert.equal(store.disposed, true);
 });
+
+test('disposal clears terrain page cache, generated memo blocks, and listeners', async () => {
+  const store = createStore({
+    chunkWorker: {
+      request(chunkX, chunkZ) {
+        return Promise.resolve({
+          key: `${chunkX}:${chunkZ}`,
+          chunkX,
+          chunkZ,
+          originX: chunkX * CHUNK_SIZE,
+          originZ: chunkZ * CHUNK_SIZE,
+          tiles: new Uint8Array(CHUNK_SIZE ** 2),
+          heights: new Float32Array((CHUNK_SIZE + 1) ** 2),
+          tilePixels: new Uint8Array(CHUNK_SIZE ** 2 * 4),
+          surfaceMaskPixels: new Uint8Array((CHUNK_SIZE + 1) ** 2 * 4),
+          waterFieldPixels: new Uint16Array((CHUNK_SIZE + 1) ** 2 * 4),
+          waterFlowPixels: new Uint8Array((CHUNK_SIZE + 1) ** 2 * 4),
+          waterAppearancePixels: new Uint8Array((CHUNK_SIZE + 1) ** 2 * 4),
+        });
+      },
+      setBaseTerrain() {},
+      dispose() {},
+    },
+  });
+
+  store.subscribe(() => {});
+  await store.requestChunk(0, 0);
+  store.generatedTile(0, 0);
+  store.generatedHeight(0, 0);
+  assert.equal(store.cache.size, 1);
+  assert.ok(store.generatedTileBlocks.size > 0);
+  assert.ok(store.generatedHeightBlocks.size > 0);
+  assert.ok(store.lastTileBlock !== null);
+  assert.ok(store.lastHeightBlock !== null);
+  assert.equal(store.listeners.size, 1);
+
+  store.dispose();
+
+  assert.equal(store.cache.size, 0);
+  assert.equal(store.generatedTileBlocks.size, 0);
+  assert.equal(store.generatedHeightBlocks.size, 0);
+  assert.equal(store.lastTileBlock, null);
+  assert.equal(store.lastHeightBlock, null);
+  assert.equal(store.listeners.size, 0);
+});

@@ -136,3 +136,47 @@ test('cancelled or replaced draws never publish the pipelines they started with'
     assert.ok(f.preparation.isMaterialReady(replaced, replacement), 'the replacement is prepared next');
   } finally { f.dispose(); replacement.dispose(); }
 });
+
+test('cancelling compiling draws releases mesh references while keeping the driver backlog capped', async () => {
+  const f = fixture(10);
+  try {
+    for (let i = 0; i < 8; i++) f.preparation.flush({});
+    assert.equal(f.requests.length, 8);
+    // Cancel all 8 compiling meshes while their GPU pipelines are still in flight.
+    for (let i = 0; i < 8; i++) f.preparation.cancel(f.meshes[i]);
+    assert.equal(f.preparation.compileJobs.size, 0, 'empty cancelled jobs are removed immediately');
+    assert.equal(f.preparation.compiling.size, 0);
+    assert.equal(f.preparation.inFlightPipelineDraws, 8, 'unsettled driver compilations still count');
+    // Cap still prevents starting more work until driver pipelines settle.
+    f.preparation.flush({});
+    assert.equal(f.requests.length, 8, 'cancelled in-flight pipelines still enforce the cap');
+    // Settling the driver pipelines frees the slots for the remaining 2 meshes.
+    for (const request of f.requests) request.finish();
+    await settle();
+    assert.equal(f.preparation.inFlightPipelineDraws, 0);
+    assert.equal(f.preparation.activePipelines.size, 0);
+    f.preparation.flush({});
+    f.preparation.flush({});
+    assert.equal(f.requests.length, 10);
+  } finally { f.dispose(); }
+});
+
+test('a draw sharing a pipeline from a cancelled draw still waits for that pipeline to finish', async () => {
+  const f = fixture(2, { pipelinesFor: object => object === f.meshes[0] });
+  const [first, second] = f.meshes;
+  try {
+    f.preparation.flush({}, null, undefined, null, true);
+    f.preparation.cancel(first);
+    assert.equal(f.preparation.compileJobs.size, 0);
+    assert.equal(f.preparation.activePipelines.size, 1);
+    f.preparation.flush({}, null, undefined, null, true);
+    await settle();
+    f.preparation.flush({});
+    assert.equal(f.preparation.isMaterialReady(second, second.material), false,
+      'second draw waits for the shared pipeline even though the first draw was cancelled');
+    f.requests[0].finish();
+    await settle();
+    f.preparation.flush({});
+    assert.ok(f.preparation.isMaterialReady(second, second.material));
+  } finally { f.dispose(); }
+});
