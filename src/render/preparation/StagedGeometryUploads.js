@@ -75,6 +75,7 @@ export class StagedGeometryUploads {
     if (destroy) job.buffer.destroy();
     jobs.delete(attribute);
     this.detachedBytes -= job.size;
+    PerfCounters.set('stagedGeometryPendingUploadBytes', this.detachedBytes);
     if (this.settings) PerfCounters.set(`${this.counterPrefix}DetachedBytes`, this.detachedBytes);
   }
 
@@ -138,6 +139,7 @@ export class StagedGeometryUploads {
         jobs.set(attribute, job);
         this.detachedBytes += size;
         this.allocations++;
+        PerfCounters.set('stagedGeometryPendingUploadBytes', this.detachedBytes);
         PerfCounters.inc('stagedGeometryAllocationBytes', size);
         PerfCounters.inc('stagedGeometryAllocationMs', performance.now() - started);
         if (this.settings) {

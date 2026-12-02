@@ -255,7 +255,14 @@ export class WorldChunkWorkerClient {
       this.queue.push(job);
       this.queuedByKey.set(key, job);
       this.pump();
+      this.publishQueueCounters();
     });
+  }
+
+  publishQueueCounters() {
+    if (this.settlementLane) return;
+    PerfCounters.set('workerQueuedRequests', this.queue.length);
+    PerfCounters.set('workerInFlightRequests', this.pending.size);
   }
 
   /** Raise/lower the priority of a still-queued request. No-op once dispatched. */
@@ -287,6 +294,7 @@ export class WorldChunkWorkerClient {
     }
     this.queuedByKey.delete(key);
     this.queue.remove(job.id);
+    this.publishQueueCounters();
     const error = new Error('World chunk request cancelled.');
     error.cancelled = true;
     job.reject(error);
@@ -369,6 +377,7 @@ export class WorldChunkWorkerClient {
       pending.resolve(page);
     }
     this.pump();
+    this.publishQueueCounters();
   }
 
   onMessageError(event, workerIndex, sourceWorker) {
@@ -442,6 +451,7 @@ export class WorldChunkWorkerClient {
     }
 
     this.pump();
+    this.publishQueueCounters();
   }
 
   dispose() {

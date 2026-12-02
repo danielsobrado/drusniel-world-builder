@@ -358,11 +358,16 @@ export class TerrainMaterialBakeCache {
 
   getStats() {
     let activeLeases = 0;
-    for (const entry of this.entries.values()) activeLeases += entry.refs;
+    let retiredBytes = 0;
+    for (const entry of this.entries.values()) {
+      activeLeases += entry.refs;
+      if (entry.retired) retiredBytes += entry.byteLength;
+    }
     return Object.freeze({
       ...this.counters,
       entries: this.entries.size,
       residentBytes: this.residentBytes,
+      retiredBytes,
       activeLeases,
       inFlight: this.inFlight.size,
     });

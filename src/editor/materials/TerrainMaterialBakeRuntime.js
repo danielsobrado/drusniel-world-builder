@@ -349,10 +349,14 @@ export class TerrainMaterialBakeRuntime {
     const stats = this.cache.getStats();
     PerfCounters.set('terrainMaterialBakeEntries', stats.entries);
     PerfCounters.set('terrainMaterialBakeResidentBytes', stats.residentBytes);
+    PerfCounters.set('terrainMaterialBakeRetiredBytes', stats.retiredBytes ?? 0);
     PerfCounters.set('terrainMaterialBakeInFlight', stats.inFlight);
     PerfCounters.set('terrainMaterialBakeActiveLeases', stats.activeLeases);
     PerfCounters.set('terrainMaterialBakeHits', stats.hits);
     PerfCounters.set('terrainMaterialBakeMisses', stats.misses);
+    PerfCounters.set('terrainMaterialBakeBuildsCompleted', stats.buildsCompleted ?? 0);
+    PerfCounters.set('terrainMaterialBakeEvictions', stats.evictions ?? 0);
+    PerfCounters.set('terrainMaterialBakeDisposals', stats.disposals ?? 0);
     PerfCounters.set('terrainMaterialBakeBuildFailures', stats.buildFailures);
   }
 

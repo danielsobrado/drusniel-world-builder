@@ -44,9 +44,13 @@ export class InstancePoolGrowth {
 
   commit() {
     for (const [index, replacement] of this.replacements) {
+      const oldCap = this.pool[index]?.[0]?.instanceMatrix?.count ?? 0;
+      const newCap = replacement?.[0]?.instanceMatrix?.count ?? 0;
       disposeInstancedRenderers(this.options.root, [this.pool[index]]);
       this.pool[index] = replacement;
       PerfCounters.inc(this.options.counter ?? 'treeFallbackPoolGrowths');
+      PerfCounters.inc('instancePoolGrowths');
+      if (newCap > oldCap) PerfCounters.inc('instancePoolCapacityAdded', newCap - oldCap);
     }
     this.replacements.clear();
     this.renderers = this.pool;

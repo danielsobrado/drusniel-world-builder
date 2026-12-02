@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { abs, float, fract, mix, mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vec2, vertexColor } from 'three/tsl';
+import { disposeRenderableObject } from '../../../../render/disposeRenderableObject.js';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../../../render/preparation/StagedDrawPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
@@ -61,7 +62,9 @@ export class SettlementSkyline {
       SETTLEMENT_SKYLINE.radius / tileSize).slice(0, SETTLEMENT_SKYLINE.maxTowns) : [];
     this.expected = new Map(near.map(({ entry }) => [entry.settlement.id, entry]));
     for (const [id, town] of this.towns) if (!this.expected.has(id)) {
-      town.mesh.geometry.dispose(); town.mesh.removeFromParent(); this.towns.delete(id);
+      disposeRenderableObject(town.mesh, { drawPreparation: this.getDrawPreparation?.() });
+      PerfCounters.inc('settlementSkylinesDisposed');
+      this.towns.delete(id);
     }
     for (const [id, job] of this.jobs) if (!this.expected.has(id)) {
       job.return(); this.jobs.delete(id);
@@ -93,7 +96,13 @@ export class SettlementSkyline {
       yield* stagedDrawPublication(this.root, [mesh], this.getDrawPreparation());
       this.place({ id, mesh, centre }); this.root.add(mesh); this.towns.set(id, { id, mesh, centre }); published = true;
       PerfCounters.inc('settlementSkylinesInstalled');
-    } finally { this.staged.delete(id); if (!published) { mesh?.removeFromParent(); geometry.dispose(); } }
+    } finally {
+      this.staged.delete(id);
+      if (!published) {
+        if (mesh) disposeRenderableObject(mesh, { drawPreparation: this.getDrawPreparation?.() });
+        else geometry.dispose();
+      }
+    }
   }
 
   advance(shouldYield) {
@@ -128,7 +137,11 @@ export class SettlementSkyline {
   }
   clear() {
     for (const job of this.jobs.values()) job.return(); this.jobs.clear();
-    for (const { mesh } of this.towns.values()) { mesh.geometry.dispose(); mesh.removeFromParent(); }
+    const drawPreparation = this.getDrawPreparation?.();
+    for (const { mesh } of this.towns.values()) {
+      disposeRenderableObject(mesh, { drawPreparation });
+      PerfCounters.inc('settlementSkylinesDisposed');
+    }
     this.towns.clear(); this.expected.clear(); this.failed.clear();
   }
   dispose() { this.clear(); this.material.dispose(); this.root.removeFromParent(); }

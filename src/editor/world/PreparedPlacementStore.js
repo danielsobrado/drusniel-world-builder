@@ -185,8 +185,11 @@ export class PreparedPlacementStore {
       : bake();
     result
       .then(page => {
-        if (!this.disposed && this.pending.get(key) === token) this.completed.push({ key, x, z, token, page });
-        else PerfCounters.inc('placementStaleResults');
+        if (!this.disposed && this.pending.get(key) === token) {
+          this.completed.push({ key, x, z, token, page, completedAt: performance.now() });
+        } else {
+          PerfCounters.inc('placementStaleResults');
+        }
       })
       .catch(error => {
         if (this.pending.get(key) === token) this.pending.delete(key);
@@ -204,7 +207,9 @@ export class PreparedPlacementStore {
 
   flush(shouldYield = null) {
     while (this.completedHead < this.completed.length && !shouldYield?.()) {
-      const { key, x, z, token, page } = this.completed[this.completedHead++];
+      const idx = this.completedHead++;
+      const { key, x, z, token, page } = this.completed[idx];
+      this.completed[idx] = null;
       if (this.pending.get(key) !== token || token.signature !== this.signature(x, z)) {
         PerfCounters.inc('placementStaleResults');
         if (this.pending.get(key) === token) this.pending.delete(key);
@@ -229,15 +234,37 @@ export class PreparedPlacementStore {
       this.completedHead = 0;
     }
     this.evictIfNeeded();
+    const now = performance.now();
+    let completedBytes = 0;
+    let oldestCompleted = Number.POSITIVE_INFINITY;
+    for (let i = this.completedHead; i < this.completed.length; i += 1) {
+      const item = this.completed[i];
+      if (!item) continue;
+      completedBytes += item.page?.arrayBytes ?? 0;
+      if (item.completedAt < oldestCompleted) oldestCompleted = item.completedAt;
+    }
+    let pinnedBytes = 0;
+    let pinnedEntries = 0;
+    for (const key of this.pinnedKeys) {
+      const entry = this.entries.get(key);
+      if (!entry) continue;
+      pinnedEntries += 1;
+      pinnedBytes += entry.page?.arrayBytes ?? 0;
+    }
     PerfCounters.set('placementPreparedEntries', this.entries.size);
     PerfCounters.set('placementPreparedPending', this.pending.size);
     PerfCounters.set('placementPreparedArrayBytes', this.arrayBytes);
+    PerfCounters.set('placementCompletedQueueEntries', this.completed.length - this.completedHead);
+    PerfCounters.set('placementCompletedQueueBytes', completedBytes);
+    PerfCounters.set('placementCompletedOldestMs', Number.isFinite(oldestCompleted) ? Math.max(0, now - oldestCompleted) : 0);
+    PerfCounters.set('placementPinnedEntries', pinnedEntries);
+    PerfCounters.set('placementPinnedBytes', pinnedBytes);
     let oldestRequest = Number.POSITIVE_INFINITY;
     for (const token of this.pending.values()) {
       if (token.started < oldestRequest) oldestRequest = token.started;
     }
     PerfCounters.set('placementOldestRequestMs', this.pending.size
-      ? performance.now() - oldestRequest : 0);
+      ? Math.max(0, now - oldestRequest) : 0);
   }
 
   forestSample(x, z) {

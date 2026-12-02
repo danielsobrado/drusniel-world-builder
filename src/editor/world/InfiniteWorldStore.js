@@ -200,6 +200,7 @@ export class InfiniteWorldStore {
         this.generatedTileBlocks.delete(oldest);
       }
       this.generatedTileBlocks.set(key, block);
+      PerfCounters.set('worldGeneratedTileCacheBytes', this.generatedTileBlocks.size * size * size * 2);
     }
     this.lastTileBlockX = blockX;
     this.lastTileBlockZ = blockZ;
@@ -275,6 +276,7 @@ export class InfiniteWorldStore {
         this.generatedHeightBlocks.delete(oldest);
       }
       this.generatedHeightBlocks.set(key, block);
+      PerfCounters.set('worldGeneratedHeightCacheBytes', this.generatedHeightBlocks.size * size * size * 9);
     }
     this.lastHeightBlockX = blockX;
     this.lastHeightBlockZ = blockZ;

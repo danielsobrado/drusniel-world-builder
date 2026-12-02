@@ -1,3 +1,4 @@
+import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
 import { buildConstructionGrowth } from '../compile/ConstructionGrowthBuilder.js';
 import { CONSTRUCTION_MATERIAL_SLOT } from './ConstructionMaterialSlots.js';
 
@@ -8,7 +9,7 @@ export function refreshConstructionGrowth(entry, terrainView) {
     const module = modules.get(id);
     const stoneMeshes = resident.meshes.filter(mesh => mesh.userData.constructionMaterialSlot !== CONSTRUCTION_MATERIAL_SLOT.GROWTH);
     for (const mesh of resident.meshes) if (!stoneMeshes.includes(mesh)) {
-      entry.group.remove(mesh); mesh.geometry.dispose();
+      disposeRenderableObject(mesh);
     }
     resident.meshes = stoneMeshes;
     const oldTriangles = resident.stats?.growthTriangles ?? 0;

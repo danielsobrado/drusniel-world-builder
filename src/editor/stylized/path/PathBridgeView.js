@@ -1,4 +1,6 @@
 import * as THREE from 'three/webgpu';
+import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
+import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { CellResidency } from '../lod/CellResidency.js';
 import { InstanceAnchor } from '../lod/InstanceAnchor.js';
 import {
@@ -93,8 +95,8 @@ export class PathBridgeView {
     this.anchor.place(this.root, origin);
 
     if (this.mesh) {
-      this.root.remove(this.mesh);
-      this.mesh.geometry.dispose();
+      disposeRenderableObject(this.mesh, { drawPreparation: this.terrainView?.drawPreparation });
+      PerfCounters.inc('pathBridgeMeshesDisposed');
       this.mesh = null;
     }
 
@@ -114,6 +116,7 @@ export class PathBridgeView {
     this.terrainView?.drawPreparation?.register(mesh);
     this.root.add(mesh);
     this.mesh = mesh;
+    PerfCounters.inc('pathBridgeMeshesCreated');
   }
 
   invalidate() {
@@ -126,8 +129,8 @@ export class PathBridgeView {
 
   dispose() {
     if (this.mesh) {
-      this.root.remove(this.mesh);
-      this.mesh.geometry.dispose();
+      disposeRenderableObject(this.mesh, { drawPreparation: this.terrainView?.drawPreparation });
+      PerfCounters.inc('pathBridgeMeshesDisposed');
       this.mesh = null;
     }
     this.material.dispose();
