@@ -750,7 +750,8 @@ export function createTerrainMaterial({
       target: 'terrain', tile: tileSample.a.mul(255).round(), snow: coatCoverageOf(material).snow,
       wetness: rainWetness.wet,
     });
-    material.colorNode = authored.color;
+    const finalColor = authored.color.toVar();
+    material.colorNode = finalColor;
     material.roughnessNode = authored.roughness;
     // A spell's light on the ground round it: one uniform light rather than a
     // scene light, skipped behind a uniform branch while no spell is lit.

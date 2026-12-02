@@ -51,7 +51,7 @@ export function perObjectTexture(template, uvNode, read, node = texture(template
  */
 export function bilinearLoad(template, uvNode, read = null, transform = null) {
   const { texels, blend } = bilinearTexels(template, uvNode, read);
-  return blend(transform ? texels.map(transform) : texels);
+  return blend(transform ? texels.map(transform) : texels).toVar();
 }
 
 /** Allows multiple decoded quantities to share their raw texture reads. */

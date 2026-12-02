@@ -255,7 +255,7 @@ export class WaterReflectionController {
     }
     this.capturing = true;
     try {
-      withReflectionCapture(this.view.renderer, this.view.scene, hidden, () => {
+      this.withReflectionTerrainMaterial(() => withReflectionCapture(this.view.renderer, this.view.scene, hidden, () => {
         if (this.planarPending) {
           this.capturePlanar(camera, wet, origin, now, surface);
           this.planarPending = false;
@@ -302,7 +302,7 @@ export class WaterReflectionController {
           this.nextCapture = now + this.config.intervalMs;
           this.planarPending = Boolean(this.planarTarget);
         }
-      }, this.captureScratch);
+      }, this.captureScratch));
     } finally {
       this.capturing = false;
       if (budgetReserved) this.gpuPressure.submitted();
@@ -377,6 +377,22 @@ export class WaterReflectionController {
     this.renderPreparation(surface.waterSlots.map(slot => slot.mesh));
   }
 
+  withReflectionTerrainMaterial(operation) {
+    const material = this.view.getReflectionTerrainMaterial?.();
+    const slots = this.view.slots;
+    if (!material || !slots?.length) return operation();
+    const saved = [];
+    for (const slot of slots) {
+      if (!slot?.mesh) continue;
+      saved.push([slot.mesh, slot.mesh.material]);
+      slot.mesh.material = material;
+    }
+    try { return operation(); }
+    finally {
+      for (const [mesh, original] of saved) mesh.material = original;
+    }
+  }
+
   /**
    * Three keys its render context by attachment format, not target or size, so
    * one texel prepares the real faces without touching a capture in progress.
@@ -388,10 +404,10 @@ export class WaterReflectionController {
       this.cubeCamera.updateCoordinateSystem();
     }
     this.preparationTarget ??= new CubeRenderTarget(1, CUBE_TARGET);
-    withReflectionCapture(renderer, scene, hidden, () => {
+    this.withReflectionTerrainMaterial(() => withReflectionCapture(renderer, scene, hidden, () => {
       renderer.setRenderTarget(this.preparationTarget, 0);
       renderer.render(scene, this.cubeCamera.children[0]);
-    });
+    }));
   }
 
   prewarm(camera, surface) {

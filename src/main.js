@@ -1646,8 +1646,8 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
       if (finishWaterPrewarm) {
         trace.measureSync('warmup.waterRefraction', () => terrainView.renderer.render(terrainView.scene, editorCamera.camera));
       }
+      await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
     }
-    await startup.wait(trace.measure('warmup.postCompile', () => postProcessingController.precompile(editorCamera.camera)));
 
     // Defer dormant (count === 0) biome/fallback/detail instanced pools and empty flower slots
     // from synchronous boot compilation when StreamedDrawPreparation is enabled; they compile

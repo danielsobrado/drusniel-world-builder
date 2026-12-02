@@ -17,6 +17,7 @@ import {
   PerfCounters,
 } from './performance/qa/PerfCounters.js';
 import { createTerrainMaterial } from './terrainMaterial.js';
+import { createTerrainReflectionMaterial } from './materials/TerrainReflectionMaterial.js';
 import { terrainRendererProfile } from './materials/TerrainRendererProfile.js';
 import { createCoastPatternOrigins } from './stylized/CoastSwashShading.js';
 import { CoastalSwashField } from './water/CoastalSwashField.js';
@@ -31,7 +32,7 @@ import {
   createTerrainMaterialBakeGpuState,
   getTerrainMaterialBakeGpuState,
 } from './materials/TerrainMaterialBakeGpu.js';
-import { TERRAIN_SLOT_KEY } from './materials/TerrainSlotBindings.js';
+import { TERRAIN_SLOT_KEY, createSlotBakeGpuState } from './materials/TerrainSlotBindings.js';
 import { cellCenterToWorld, worldToCell } from './world/WorldCoordinates.js';
 import { configureEnvironmentLookBackend } from './environment/EnvironmentLookNodes.js';
 import {
@@ -158,8 +159,24 @@ function createSharedTerrainMaterialSource({
     materials.set(key, material);
     return material;
   };
+  let reflectionMaterial = null;
+  get.reflection = (slotData, bakeGpuState) => {
+    if (!reflectionMaterial && slotData) {
+      reflectionMaterial = createTerrainReflectionMaterial({
+        tileTexture: slotData.tileTexture,
+        heightTexture: slotData.heightTexture,
+        bakeGpuState: createSlotBakeGpuState(bakeGpuState),
+      });
+    }
+    return reflectionMaterial;
+  };
   get.retireIdle = (active, now, idleMs, limit) => pruneRegionalMaterials(materials, idle, active, now, idleMs, limit);
-  get.dispose = () => { for (const material of materials.values()) material.dispose(); materials.clear(); };
+  get.dispose = () => {
+    for (const material of materials.values()) material.dispose();
+    materials.clear();
+    reflectionMaterial?.dispose();
+    reflectionMaterial = null;
+  };
   return get;
 }
 
@@ -1027,6 +1044,15 @@ export class InfiniteTerrainView {
       slot.mesh.material = desired;
       slot.material = desired;
     } else preparation.requestMaterial(slot.mesh, desired);
+  }
+
+  getReflectionTerrainMaterial() {
+    const slot = this.slots[0];
+    if (!slot || !this.sharedTerrainMaterial?.reflection) return null;
+    return this.sharedTerrainMaterial.reflection(
+      slot.mesh.userData[TERRAIN_SLOT_KEY],
+      getTerrainMaterialBakeGpuState(slot.mesh),
+    );
   }
 
   retireRegionalMaterials(now, idleMs, limit) {
