@@ -124,8 +124,8 @@ export const SKY_PRESETS = Object.freeze({
     cloudEdge: '#ffd2b0',
     cloudRim: '#ffb35c',
     directionalColor: '#ffc284',
-    directionalIntensity: 2.6,
-    ambientIntensity: 0.85,
+    directionalIntensity: 1.95,
+    ambientIntensity: 1.2,
     ambientSaturation: 0.35,
     groundLightColor: '#514538',
     shadowRadius: 2.8,
@@ -172,8 +172,10 @@ export const SKY_PRESETS = Object.freeze({
     sunGlowColor: '#ffd77d',
     sunColor: '#fff9dc',
     directionalColor: '#ffd27a',
-    directionalIntensity: 3.0,
-    ambientIntensity: 1.9,
+    // A low sun is weaker than noon's and the blue sky carries the shade, so shadows
+    // read cool against warm light (2026-12-02 live test at 17:00: sun x0.75, sky x1.4).
+    directionalIntensity: 2.25,
+    ambientIntensity: 2.6,
     groundLightColor: '#51402a',
     fogColor: '#a8cbd0',
   }),
