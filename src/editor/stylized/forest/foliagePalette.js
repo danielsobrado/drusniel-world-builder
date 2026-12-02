@@ -78,9 +78,18 @@ function applyUnderstoryWeathering(color) {
   return mix(grounded, bleached(color), skyFacing.mul(0.04));
 }
 
-/** Per-pixel green-leaf detector shared between grading and meadow patch tinting. */
+/**
+ * Per-pixel green-leaf detector shared between grading and meadow patch tinting.
+ * Measured against the pixel's own green (chromaticity), not as an absolute
+ * difference: the shrub atlases paint muted sage and olive leaves, and the old
+ * `g − max(r, b) > 0.06` caught 5–45 % of their leaves, so most shrubs kept their
+ * authored colour and each species wore a different, off-biome green (2026-12-02).
+ * Leaves may lean yellow (red up to 0.9 of green); green must clearly beat blue, so
+ * grey stone, bark, blossoms and berries stay protected.
+ */
 export function authoredGreenMask(sample) {
-  return smoothstep(0.005, 0.06, sample.g.sub(max(sample.r, sample.b)));
+  const lead = sample.g.sub(max(sample.r.mul(0.9), sample.b.mul(1.25)));
+  return smoothstep(0.02, 0.15, lead.div(max(sample.g, 0.001)));
 }
 
 /** Keep painted veins, stems and blossoms while harmonising them with the biome palette. */
