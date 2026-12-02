@@ -1,4 +1,5 @@
 import {
+  Fn,
   abs,
   clamp,
   cos,
@@ -28,44 +29,65 @@ export function wrapNoiseOrigin(center) {
   return center.sub(floor(center.div(NOISE_WRAP_METRES).add(0.5)).mul(NOISE_WRAP_METRES));
 }
 
-function hash2(position) {
-  const value = fract(position.mul(vec2(127.1, 311.7)));
-  const mixed = value.add(dot(value, value.add(19.19)));
+const hash2Fn = Fn(([position]) => {
+  const value = fract(position.mul(vec2(127.1, 311.7))).toVar();
+  const mixed = value.add(dot(value, value.add(19.19))).toVar();
   return fract(mixed.x.mul(mixed.y));
-}
+}).setLayout({
+  name: 'stylizedHash2',
+  type: 'float',
+  inputs: [{ name: 'position', type: 'vec2' }],
+});
 
-function noise2(position) {
-  const integer = floor(position);
-  const fraction = fract(position);
-  const curve = fraction.mul(fraction).mul(vec2(3).sub(fraction.mul(2)));
+const noise2Fn = Fn(([position]) => {
+  const integer = floor(position).toVar();
+  const fraction = fract(position).toVar();
+  const curve = fraction.mul(fraction).mul(vec2(3).sub(fraction.mul(2))).toVar();
   const north = mix(
-    hash2(integer),
-    hash2(integer.add(vec2(1, 0))),
+    hash2Fn(integer),
+    hash2Fn(integer.add(vec2(1, 0))),
     curve.x,
   );
   const south = mix(
-    hash2(integer.add(vec2(0, 1))),
-    hash2(integer.add(vec2(1, 1))),
+    hash2Fn(integer.add(vec2(0, 1))),
+    hash2Fn(integer.add(vec2(1, 1))),
     curve.x,
   );
   return mix(north, south, curve.y);
-}
+}).setLayout({
+  name: 'stylizedNoise2',
+  type: 'float',
+  inputs: [{ name: 'position', type: 'vec2' }],
+});
 
-function stylizedFbm2Sum(position) {
-  const octave0 = noise2(position).mul(0.5);
-  const octave1 = noise2(position.mul(2.03).add(vec2(3.1, 7.7))).mul(0.25);
-  return octave0.add(octave1);
-}
+const stylizedFbm2Fn = Fn(([position]) => {
+  const octave0 = noise2Fn(position).mul(0.5);
+  const octave1 = noise2Fn(position.mul(2.03).add(vec2(3.1, 7.7))).mul(0.25);
+  return octave0.add(octave1).div(0.75);
+}).setLayout({
+  name: 'stylizedFbm2',
+  type: 'float',
+  inputs: [{ name: 'position', type: 'vec2' }],
+});
+
+const stylizedFbmFn = Fn(([position]) => {
+  const octave0 = noise2Fn(position).mul(0.5);
+  const octave1 = noise2Fn(position.mul(2.03).add(vec2(3.1, 7.7))).mul(0.25);
+  const octave2 = noise2Fn(position.mul(4.1209).add(vec2(9.393, 23.331))).mul(0.125);
+  const octave3 = noise2Fn(position.mul(8.365427).add(vec2(22.168, 55.062))).mul(0.0625);
+  return octave0.add(octave1).add(octave2).add(octave3).div(0.9375);
+}).setLayout({
+  name: 'stylizedFbm',
+  type: 'float',
+  inputs: [{ name: 'position', type: 'vec2' }],
+});
 
 export function stylizedFbm2(position) {
-  return stylizedFbm2Sum(position).div(0.75);
+  return stylizedFbm2Fn(position);
 }
 
 export function stylizedFbm(position) {
-  const lowerOctaves = stylizedFbm2Sum(position);
-  const octave2 = noise2(position.mul(4.1209).add(vec2(9.393, 23.331))).mul(0.125);
-  const octave3 = noise2(position.mul(8.365427).add(vec2(22.168, 55.062))).mul(0.0625);
-  return lowerOctaves.add(octave2).add(octave3).div(0.9375);
+  return stylizedFbmFn(position);
 }
 
 export function stylizedDirtMask(worldXZ, settings) {

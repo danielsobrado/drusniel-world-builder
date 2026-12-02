@@ -1655,13 +1655,14 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     const deferDormantInstanced = config.exploration.drawPreparation?.enabled
       ? (object) => typeof object.name === 'string' && (
         (object.isInstancedMesh === true && object.count === 0 && (
-          object.name.startsWith('stylized-pine-impostor-fallback')
+          object.name.startsWith('stylized-pine-impostor')
           || object.name.startsWith('stylized-pine-near')
           || object.name.startsWith('stylized-pine-proxy')
           || object.name.startsWith('stylized-bush-near')
           || object.name.startsWith('stylized-bush-proxy')
           || object.name.startsWith('stylized-rock-near')
           || object.name.startsWith('stylized-rock-proxy')
+          || object.name.startsWith('stylized-rock-snowcap')
           || object.name.startsWith('stylized-groundDetail')
           || object.name.startsWith('stylized-forestDebris')
           || object.name.startsWith('stylized-tropicalPlant')
