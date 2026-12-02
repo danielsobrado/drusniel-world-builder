@@ -17,6 +17,7 @@ import {
   PerfCounters,
 } from './performance/qa/PerfCounters.js';
 import { createTerrainMaterial } from './terrainMaterial.js';
+import { createTerrainFarMaterial } from './materials/TerrainFarMaterial.js';
 import { createTerrainReflectionMaterial } from './materials/TerrainReflectionMaterial.js';
 import { terrainRendererProfile } from './materials/TerrainRendererProfile.js';
 import { createCoastPatternOrigins } from './stylized/CoastSwashShading.js';
@@ -160,6 +161,7 @@ function createSharedTerrainMaterialSource({
     return material;
   };
   let reflectionMaterial = null;
+  let farMaterial = null;
   get.reflection = (slotData, bakeGpuState) => {
     if (!reflectionMaterial && slotData) {
       reflectionMaterial = createTerrainReflectionMaterial({
@@ -170,12 +172,27 @@ function createSharedTerrainMaterialSource({
     }
     return reflectionMaterial;
   };
+  get.far = (slotData, bakeGpuState) => {
+    if (!farMaterial && slotData) {
+      farMaterial = createTerrainFarMaterial({
+        tileTexture: slotData.tileTexture,
+        heightTexture: slotData.heightTexture,
+        forestFloorTexture: slotData.forestFloorTexture,
+        bakeGpuState: createSlotBakeGpuState(bakeGpuState),
+        stylizedConfig,
+        surfaceEffects,
+      });
+    }
+    return farMaterial;
+  };
   get.retireIdle = (active, now, idleMs, limit) => pruneRegionalMaterials(materials, idle, active, now, idleMs, limit);
   get.dispose = () => {
     for (const material of materials.values()) material.dispose();
     materials.clear();
     reflectionMaterial?.dispose();
     reflectionMaterial = null;
+    farMaterial?.dispose();
+    farMaterial = null;
   };
   return get;
 }
@@ -255,7 +272,9 @@ function createSlot({ slotIndex, scene, geometry, worldStore, stylizedConfig, sh
     transitionPatterns,
   };
   const bakeGpuState = createTerrainMaterialBakeGpuState(stylizedConfig.materialBake);
-  const material = sharedMaterial(slotData, bakeGpuState, false);
+  const material = sharedMaterial.far
+    ? sharedMaterial.far(slotData, bakeGpuState)
+    : sharedMaterial(slotData, bakeGpuState, true);
   // Own bounds over the shared buffers: the height is applied in the shader.
   const mesh = new THREE.Mesh(createSlotGeometry(geometry), material);
   // What the shared material draws for this slot, and its own bake.
@@ -517,7 +536,7 @@ export class InfiniteTerrainView {
 
   async prepareInitialTerrain(focus) {
     await assetStartupTelemetry.trace.measure('terrain.streaming', () => this.updateStreaming(focus, 0, true));
-    await assetStartupTelemetry.trace.measure('terrain.uploads', () => this.drainPendingUploads());
+    await assetStartupTelemetry.trace.measure('terrain.uploads', () => this.drainSpawnRingUploads(1));
   }
 
   getRendererBackendStatus() {
@@ -875,10 +894,12 @@ export class InfiniteTerrainView {
         }
       });
 
+    slot.pendingFetch = fetchPromise;
     this.pendingFetches.add(fetchPromise);
     try {
       await fetchPromise;
     } finally {
+      if (slot.pendingFetch === fetchPromise) slot.pendingFetch = null;
       this.pendingFetches.delete(fetchPromise);
     }
   }
@@ -1013,6 +1034,32 @@ export class InfiniteTerrainView {
     return result;
   }
 
+  async drainSpawnRingUploads(radius = 1) {
+    const focus = this.focusChunk;
+    const isCurrent = (job) => (
+      !this.disposed
+      && job.slot.token === job.token
+      && job.slot.key === job.slot.descriptor?.key
+    );
+    while (!this.disposed) {
+      this.commitQueue.drain((job) => this.commitPage(job.slot, job.page), isCurrent);
+      if (!focus) break;
+      const ringFetches = [];
+      for (const slot of this.slots) {
+        const desc = slot.descriptor;
+        if (!desc || !slot.pendingFetch) continue;
+        if (Math.max(Math.abs(desc.chunkX - focus.chunkX), Math.abs(desc.chunkZ - focus.chunkZ)) <= radius) {
+          ringFetches.push(slot.pendingFetch);
+        }
+      }
+      if (ringFetches.length === 0) break;
+      await Promise.allSettled(ringFetches);
+    }
+    if (!this.disposed) {
+      this.commitQueue.drain((job) => this.commitPage(job.slot, job.page), isCurrent);
+    }
+  }
+
   async drainPendingUploads() {
     while (!this.disposed && (this.pendingFetches.size > 0 || this.commitQueue.size > 0)) {
       if (this.pendingFetches.size > 0) {
@@ -1033,10 +1080,24 @@ export class InfiniteTerrainView {
   selectTerrainMaterial(slot) {
     const page = slot.page;
     if (!page || !this.sharedTerrainMaterial) return;
-    const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
-    const features = this.stylizedConfig.enhancements?.regionalTerrainProfiles
-      ? terrainRegionalFeatures(page, this.stylizedConfig, wet) : FULL_TERRAIN_FEATURES;
-    const desired = this.sharedTerrainMaterial(slot.mesh.userData[TERRAIN_SLOT_KEY], getTerrainMaterialBakeGpuState(slot.mesh), wet, features);
+    const focus = this.focusChunk;
+    const desc = slot.descriptor;
+    const chunkDistance = focus && desc
+      ? Math.max(Math.abs(desc.chunkX - focus.chunkX), Math.abs(desc.chunkZ - focus.chunkZ))
+      : 0;
+    const slotData = slot.mesh.userData[TERRAIN_SLOT_KEY];
+    const bakeState = getTerrainMaterialBakeGpuState(slot.mesh);
+    let desired;
+    if (chunkDistance >= 2 && this.sharedTerrainMaterial.far) {
+      desired = this.sharedTerrainMaterial.far(slotData, bakeState);
+    } else if (this.stylizedConfig.enhancements?.regionalTerrainProfiles) {
+      const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
+      const features = terrainRegionalFeatures(page, this.stylizedConfig, wet);
+      desired = this.sharedTerrainMaterial(slotData, bakeState, wet, features);
+    } else {
+      desired = this.sharedTerrainMaterial(slotData, bakeState, true, FULL_TERRAIN_FEATURES);
+    }
+    if (slot.desiredMaterial === desired && slot.material === desired) return;
     slot.desiredMaterial = desired;
     const preparation = this.drawPreparation;
     if (!preparation || preparation.isMaterialReady(slot.mesh, desired)) {
@@ -1068,6 +1129,7 @@ export class InfiniteTerrainView {
 
   updateTerrainMaterialProfiles() {
     for (const slot of this.slots) {
+      if (slot.page && slot.mesh.visible) this.selectTerrainMaterial(slot);
       const desired = slot.desiredMaterial;
       if (!desired || slot.material === desired || !slot.mesh.visible) continue;
       if (this.drawPreparation?.isMaterialReady(slot.mesh, desired)) {
