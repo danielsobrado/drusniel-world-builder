@@ -132,7 +132,7 @@ import { PROCEDURAL_HERO_ID } from './config/validateCharacterConfig.js';
 
 import { RendererStartupGuard } from './editor/lifecycle/RendererStartupGuard.js';
 import { RendererRecovery } from './editor/lifecycle/RendererRecovery.js';
-import { captureEditorRecoveryState, restoreEditorRecoveryState } from './editor/lifecycle/EditorRecoveryState.js';
+import { captureEditorRecoveryState, recoveryTerrainFocus, restoreEditorRecoveryState } from './editor/lifecycle/EditorRecoveryState.js';
 import { ResourceScope } from './editor/lifecycle/ResourceScope.js';
 import { DeferredWorkBudget } from './editor/performance/DeferredWorkBudget.js';
 import { reserveEnvironmentalGroundTurn } from './editor/performance/EnvironmentalGroundTurn.js';
@@ -153,7 +153,7 @@ import { ExplorationRuntime } from './editor/exploration/ExplorationRuntime.js';
 const SPELL_CAST_POSE_MS = 520;
 import './editor/weather/weather.css';
 import './editor/spells/spell_menu.css';
-import { applySceneAssetSettings } from './editor/settings/SceneSettings.js';
+import { applySceneAssetSettings, isLoadableMap } from './editor/settings/SceneSettings.js';
 import {
   loadBootSceneSettings,
   resolveLocalGlb,
@@ -407,8 +407,10 @@ async function initializeEditor(restoreState, resources, startup) {
 
   if (window.location.search.includes('qaRecovery=1')) console.log('Recovery boot: GPU init');
   boot.start('terrain');
+  const deferInitialTerrain = Boolean(restoreState || bootSceneSettings?.pendingWorldKey
+    || isLoadableMap(bootSceneSettings?.document.map));
   try {
-    await startup.wait(terrainView.initialize());
+    await startup.wait(terrainView.initialize({ deferInitialTerrain }));
   } catch (error) {
     boot.fail(error);
     terrainView.dispose();
@@ -948,6 +950,10 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     stylizedSurface.ready?.catch?.(() => {});
     stylizedSurface.bakeRequest?.catch?.(() => {});
     return;
+  }
+  if (deferInitialTerrain) {
+    const focus = restoreState ? recoveryTerrainFocus(restoreState) : viewModeController.getFocusWorld();
+    await startup.wait(terrainView.prepareInitialTerrain(floatingOrigin.toCanonical(focus.x, focus.z)));
   }
   ui.syncGodRaysSettings(terrainView.godRays.getSettings());
   const proceduralWorkshop = new ProceduralWorkshopUi({

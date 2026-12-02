@@ -442,7 +442,7 @@ export class InfiniteTerrainView {
     this.unsubscribeWorld = worldStore.subscribe((change) => this.onWorldChange(change));
   }
 
-  async initialize() {
+  async initialize({ deferInitialTerrain = false } = {}) {
     if (!this.rendererConfig.forceWebGL) {
       await raiseDeviceLimits(this.requiredLimits, {
         powerPreference: this.rendererConfig.powerPreference ?? 'high-performance',
@@ -495,7 +495,11 @@ export class InfiniteTerrainView {
         + 'GPU compute vegetation and voxel paths will use their documented fallbacks.',
       );
     }
-    await assetStartupTelemetry.trace.measure('terrain.streaming', () => this.updateStreaming({ x: 0, z: 0 }, 0, true));
+    if (!deferInitialTerrain) await this.prepareInitialTerrain({ x: 0, z: 0 });
+  }
+
+  async prepareInitialTerrain(focus) {
+    await assetStartupTelemetry.trace.measure('terrain.streaming', () => this.updateStreaming(focus, 0, true));
     await assetStartupTelemetry.trace.measure('terrain.uploads', () => this.drainPendingUploads());
   }
 

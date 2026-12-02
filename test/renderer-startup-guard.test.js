@@ -2,6 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { RendererStartupGuard } from '../src/editor/lifecycle/RendererStartupGuard.js';
 import { RendererRecovery } from '../src/editor/lifecycle/RendererRecovery.js';
+import { recoveryTerrainFocus } from '../src/editor/lifecycle/EditorRecoveryState.js';
+import { PLAYER_MODE_EDIT, PLAYER_MODE_FLY, PLAYER_MODE_WALK } from '../src/editor/player/playerConstants.js';
+
+test('recovery primes the orbit target, the walker position, or the flight camera', () => {
+  const state = {
+    editor: { position: [100, 35, 125], target: [78, 5, 90] },
+    player: { state: { x: -8500, y: 5, z: 2000 } },
+  };
+  assert.deepEqual(recoveryTerrainFocus({ ...state, mode: PLAYER_MODE_EDIT }), { x: 78, z: 90 });
+  assert.deepEqual(recoveryTerrainFocus({ ...state, mode: PLAYER_MODE_WALK, paused: true }), { x: -8500, z: 2000 });
+  assert.deepEqual(recoveryTerrainFocus({
+    ...state, mode: PLAYER_MODE_FLY, flight: { position: [13000, 150, -7000] },
+  }), { x: 13000, z: -7000 });
+});
 
 test('startup loss rejects an unresolved shader compile and restores its handler', async () => {
   const original = () => {}; const renderer = { onDeviceLost: original };

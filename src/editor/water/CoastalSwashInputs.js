@@ -78,6 +78,7 @@ export class CoastalSwashInputs {
     this.diffraction = resolveSeaDiffraction(diffraction ?? undefined);
     this.texture = createTexture(size);
     this.revision = null;
+    this.shelter = null;
     this.originX = NaN;
     this.originZ = NaN;
     this.oceanCount = 0;
@@ -146,12 +147,14 @@ export class CoastalSwashInputs {
     }
     smoothField(signedDistances, size, 2);
     const pixels = this.texture.image.data;
+    // Moving the window leaves the canonical diffraction lattice valid.
+    if (this.revision !== revision) this.shelter = null;
     const shelter = this.diffraction.enabled
-      ? createSeaDiffractionSampler({
+      ? (this.shelter ??= createSeaDiffractionSampler({
         sampleWater: (cellX, cellZ) => sampleWorldStoreWaterSurface(worldStore, cellX, cellZ),
         tileSizeMeters: tileSize,
         settings: this.diffraction,
-      })
+      }))
       : null;
     const range = this.runupMeters + 3;
     let eligibleCount = 0;

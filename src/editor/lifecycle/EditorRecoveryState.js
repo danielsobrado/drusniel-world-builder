@@ -1,4 +1,14 @@
 import { PLAYER_MODE_WALK } from '../player/playerConstants.js';
+
+export function recoveryTerrainFocus(state) {
+  if (state.mode === PLAYER_MODE_WALK) {
+    const { x, z } = state.player.state;
+    return { x, z };
+  }
+  const [x, , z] = state.flight?.position ?? state.editor.target;
+  return { x, z };
+}
+
 /** In-memory state for a renderer restart; generated meshes never enter it. */
 export function captureEditorRecoveryState({ controller, editorCamera, playerController,
   viewModeController, proceduralWorkshop, floatingOrigin, exploration }) {

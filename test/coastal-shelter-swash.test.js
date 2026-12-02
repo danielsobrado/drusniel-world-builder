@@ -75,6 +75,32 @@ test('disabled diffraction preserves the existing persistent state input', () =>
   }
 });
 
+test('scrolling reuses overlapping diffraction samples and preserves the input texture', () => {
+  const { world } = coastWorld();
+  let probes = 0;
+  const sample = world.generator.sampleWaterSurface;
+  world.generator.sampleWaterSurface = (x, z) => {
+    probes += 1;
+    return sample(x, z);
+  };
+  const settings = resolveSeaDiffraction({ enabled: true });
+  const scrolling = new CoastalSwashInputs(world, 64, 1, 4, settings);
+  const cold = new CoastalSwashInputs(world, 64, 1, 4, settings);
+  try {
+    scrolling.update(-32, -32);
+    probes = 0;
+    scrolling.update(-32, -24);
+    const warmProbes = probes;
+    probes = 0;
+    cold.update(-32, -24);
+    assert.ok(warmProbes < probes, `scrolled window used ${warmProbes} probes, cold window used ${probes}`);
+    assert.deepEqual(scrolling.texture.image.data, cold.texture.image.data);
+  } finally {
+    scrolling.dispose();
+    cold.dispose();
+  }
+});
+
 test('sheltered waves inject less mobile foam, leaving normal decay in place', () => {
   const config = resolveCoastalSwashConfig();
   const base = {

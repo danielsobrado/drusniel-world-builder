@@ -144,16 +144,20 @@ export function footprintHitsObstacle(candidate, footprint, obstacles = []) {
   const scale = candidate.scale ?? 1;
   const hx = (footprint?.halfX ?? candidate.radius ?? MIN_FOOTPRINT_EXTENT) * scale;
   const hz = (footprint?.halfZ ?? candidate.radius ?? MIN_FOOTPRINT_EXTENT) * scale;
-  const yaw = candidate.rotationY ?? 0;
-  const cos = Math.cos(yaw);
-  const sin = Math.sin(yaw);
+  const footprintReach = Math.hypot(hx, hz);
+  let cos, sin;
   for (let i = 0; i < obstacles.length; i += 1) {
     const obs = obstacles[i];
     const dx = obs.x - candidate.x;
     const dz = obs.z - candidate.z;
     const r = obs.radius ?? 0;
-    const maxReach = Math.hypot(hx, hz) + r;
+    const maxReach = footprintReach + r;
     if (dx * dx + dz * dz >= maxReach * maxReach) continue;
+    if (cos === undefined) {
+      const yaw = candidate.rotationY ?? 0;
+      cos = Math.cos(yaw);
+      sin = Math.sin(yaw);
+    }
     const lx = dx * cos - dz * sin;
     const lz = dx * sin + dz * cos;
     const cx = Math.max(-hx, Math.min(hx, lx));
