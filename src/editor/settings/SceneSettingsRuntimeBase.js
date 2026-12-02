@@ -185,6 +185,16 @@ export async function resolveLocalGlb(assetId) {
   return URL.createObjectURL(stored.blob);
 }
 
+export function prefetchBootMap({ boot = null, config, resolveAzgaarOptions = null } = {}) {
+  const map = boot?.document?.map;
+  if (!boot || boot.pendingWorldKey || map?.kind !== 'url' || !isLoadableMap(map)) return null;
+  const url = resolveSettingsReference(map.url, boot.sourceUrl ?? globalThis.location?.href);
+  const promise = importMapUrl(url, { config, resolveAzgaarOptions });
+  // Prevent unhandled-rejection noise if boot aborts before loadMap consumes it.
+  promise.catch(() => {});
+  return { url, promise };
+}
+
 export class SceneSettingsRuntime {
   constructor({
     controller,
@@ -194,6 +204,7 @@ export class SceneSettingsRuntime {
     postProcessing = null,
     config,
     boot = null,
+    prefetchedMap = null,
     resolveAzgaarOptions = null,
     afterMapLoad = null,
     onSceneReload = null,
@@ -206,6 +217,7 @@ export class SceneSettingsRuntime {
     this.godRays = godRays;
     this.postProcessing = postProcessingStore ?? postProcessing;
     this.config = config;
+    this.prefetchedMap = prefetchedMap;
     this.resolveAzgaarOptions = resolveAzgaarOptions;
     this.afterMapLoad = afterMapLoad;
     this.onSceneReload = onSceneReload;
@@ -294,10 +306,14 @@ export class SceneSettingsRuntime {
     const visualSettings = this.capture();
     if (map.kind === 'url') {
       const url = resolveSettingsReference(map.url, baseUrl);
-      worldDocument = await importMapUrl(url, {
-        config: this.config,
-        resolveAzgaarOptions: this.resolveAzgaarOptions,
-      });
+      const prefetched = this.prefetchedMap?.url === url ? this.prefetchedMap : null;
+      this.prefetchedMap = null;
+      worldDocument = await (prefetched
+        ? prefetched.promise
+        : importMapUrl(url, {
+          config: this.config,
+          resolveAzgaarOptions: this.resolveAzgaarOptions,
+        }));
       resolvedMap = { ...map, url };
     } else {
       // The import gets the copy — a non-Azgaar document is returned aliased and

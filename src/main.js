@@ -156,6 +156,7 @@ import './editor/spells/spell_menu.css';
 import { applySceneAssetSettings, isLoadableMap } from './editor/settings/SceneSettings.js';
 import {
   loadBootSceneSettings,
+  prefetchBootMap,
   resolveLocalGlb,
   SceneSettingsRuntime,
 } from './editor/settings/SceneSettingsRuntime.js';
@@ -407,6 +408,13 @@ async function initializeEditor(restoreState, resources, startup) {
 
   if (window.location.search.includes('qaRecovery=1')) console.log('Recovery boot: GPU init');
   boot.start('terrain');
+  const prefetchedMap = !restoreState
+    ? prefetchBootMap({
+      boot: bootSceneSettings,
+      config,
+      resolveAzgaarOptions: (summary) => ui.resolveAzgaarImportOptions(summary),
+    })
+    : null;
   const deferInitialTerrain = Boolean(restoreState || bootSceneSettings?.pendingWorldKey
     || isLoadableMap(bootSceneSettings?.document.map));
   try {
@@ -908,6 +916,7 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     postProcessingStore,
     config,
     boot: bootSceneSettings,
+    prefetchedMap,
     resolveAzgaarOptions: (summary) => ui.resolveAzgaarImportOptions(summary),
     afterMapLoad: async (worldDocument) => {
       ui.syncImportedBiomeTiles(worldDocument);
