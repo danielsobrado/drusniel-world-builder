@@ -94,6 +94,23 @@ Problems:
 Measured Azgaar biome patches (contiguous same-biome land) at source scale: **365 patches,
 median 131 km and p90 371 km on a side**.
 
+**Measured along routes (`scripts/world-scale-route-sampling.mjs`):** sixteen 6 km straight routes, each starting at
+every 25th Astalor burg, sampled every 4 m through the real `AzgaarMacroWorldGenerator` and
+`sampleEnvironmentalPoint`. On 78 km of land they crossed **zero biome borders**. Road tiles are excluded,
+because they were the only tile-ID changes. Temperature, moisture or fertility moved by the configured swing (0.1)
+**16 times per km**. That is the visible "the place changed" signal, and it does not depend on world scale.
+The rate was the same at a 512 km width.
+
+| `climate.variation` macro / meso | Changes per km | Seconds between changes at 1.6 / 5 / 9 / 16.2 m/s |
+|---|---:|---|
+| 280 m / 52 m (today) | 16.1 | 39 / 12.5 / **6.9** / **3.8** |
+| 1,500 m / 300 m | 4.0 | 155 / 50 / 28 / 15 |
+| 1,500 m / 600 m | 2.7 | 228 / 73 / 41 / 23 |
+
+**So "biomes change too fast" means micro-climate changing every 4–7 s at today's speeds.**
+A 1.6 m/s walk alone stretches that to 39 s, but a 5 m/s run is still 12.5 s. Fixing it needs
+both the speed change and wider variation.
+
 ### 1.4 Movement, character and camera
 
 | Setting | Where | Value | Comment |
@@ -262,6 +279,7 @@ Use what exists before adding anything:
 | Need | Tool |
 |---|---|
 | Offline map statistics (heights, macro slopes, biome patch sizes, burg spacing) at any width | **`scripts/world-scale-baseline.mjs`** (new, read-only; test `tests/worldScaleBaseline.test.js`). `node scripts/world-scale-baseline.mjs "maps/Astalor Full 2026-07-23-20-37.json" --width-km 512` |
+| Biome and micro-climate change rate along fixed routes, in seconds per speed | **`scripts/world-scale-route-sampling.mjs`** (new, read-only). `… --width-km 512 --variation 1500,300` |
 | Frame time, percentiles, hitches, heap, startup | `npm run qa:perf` (see `docs/perf-qa.md`), always A/B at the same `--warmup` |
 | Fixed viewpoints, screenshots, walk/sprint motion | `npm run qa:world:visual` (`WorldVisualQa.js`, sequence `walk-sprint-turn-v1`) |
 | Scripted tours | `ScenicTour.js` |
@@ -320,7 +338,7 @@ Each phase lands on its own, keeps tests green, and is A/B'd with `qa:perf` agai
 ### Phase 0: baseline (this document plus the harness)
 - **Done:** offline baseline script and test, and the audit above.
 - **To do:** capture before-screenshots at the viewpoint set at today's scale, plus a `qa:perf` route run. Queue them in the long-run queue.
-- **Confirm the biome hypothesis:** in the dev server, set `walkSpeed: 1.6` only and judge whether "biomes change too fast" goes away. This is one config line.
+- **Biome hypothesis: confirmed by measurement (see §1.3).** Macro biomes never changed along 78 km of routes. Micro-climate changed every 48 m. A 1.6 m/s walk alone takes the gap from 6.9 s to 39 s, while running at 5 m/s still gives 12.5 s. A visual check in a visible window is still to do: walk at 1.6 m/s, then with `variation` 1,500 / 300 m.
 - Accept when: baseline numbers and screenshots are committed under `artifacts/qa/world-scale/`.
 
 ### Phase 1: physical units and central config
