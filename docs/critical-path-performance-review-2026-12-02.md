@@ -57,3 +57,24 @@ node scripts/run-perf-qa.mjs --headed --url http://127.0.0.1:5198 --qa chunk-cro
 For the reflection comparison, add `?renderLayerIsolation=1` to the URL. For CPU attribution, add `--cpu-profile tmp/critical-path-review-dec01/repeat.cpuprofile` on a separate diagnostic run. Use the callback preceding a long frame interval when attributing a stall. Raw timing reports and the profile were saved locally under `tmp/critical-path-review-dec01/`. The four reflection captures are named `frozen-grass-timing.json`, `frozen-grass-isolation.json`, `frozen-grass-isolation-2.json`, and `frozen-grass-timing-2.json`.
 
 For the meadow comparison, serve `0f7c4b92` and `2d6c7301` separately and use the same harness command on both. The raw reports are `meadow-control-a1.json`, `meadow-candidate-b1.json`, `meadow-candidate-b2.json`, and `meadow-control-a2.json`. The direct benchmark results are in `meadow-commit-bench.json`. Run `node --test test/meadow-interaction-press-disc.test.js tests/meadowInteractionCadence.test.js` to check texture and pressure behavior.
+
+## Follow-up optimizations
+
+`cb5e911c` implements three follow-up findings. The comparisons below use `a2f7c72b` as the control.
+
+- **Understory clearance.** Compute the footprint's bounding radius once per candidate and calculate rotation only after an obstacle passes the distance check. All 4,800 placement decisions matched in synthetic tests with 24–768 obstacles per fixture. The isolated timing runs are in `understory-shipped-probe.json`.
+- **Coastal swash.** Keep the bounded diffraction lattice across window moves and reset it when the world terrain revision changes. Fourteen windows moving by 8 m produced byte-identical textures, including after a headland edit. Ray probes fell from 7,103 to 1,474 at high quality and from 12,159 to 2,194 at ultra. The counts are in `swash-shipped-probe.json`.
+- **Startup terrain.** When startup has a saved world or a loadable preset, allocate renderer resources first and wait to request terrain until world loading finishes. Recovery uses the saved orbit target, player position, or flight camera. A rejected incompatible preset still filled the procedural fallback before its first frame.
+
+The 47 focused tests, ESLint on the changed files, and the production build passed. The shoreline probe measures ray queries and the understory probe measures isolated placement work.
+
+The startup probe used headless Chromium with native WebGPU on the RTX 4080. Both builds loaded the same embedded version 6 world with a distinctive tile edit. It counted terrain slot assignments and inspected the visible pages when the first-frame signal reached the harness.
+
+| Build | Assignments before preset | Assignments after preset | Visible pages at check | Navigation to first frame |
+| --- | ---: | ---: | ---: | ---: |
+| `a2f7c72b` | 49 | 98 | 12 | 35.96 s |
+| `cb5e911c` | 0 | 49 | 49 | 33.60 s |
+
+Both runs showed the preset's edited tile and recorded zero browser errors. These are assignment counts, which include cancellations and repeat assignments. The elapsed times come from one diagnostic pair. Local reports are `boot-validated-control.json`, `boot-validated-candidate.json`, and `boot-embedded-candidate.json` for the incompatible preset.
+
+The device-loss probe on `58e092f4` restored flight and issued 49 terrain assignments, beginning at the saved camera's chunk `(4, 4)`. It reported one Three.js attribute disposal exception during renderer teardown. The earlier recovery report on `6d7ee8c2` records the same exception. See `boot-flight-recovery-device-loss.json` and `tmp/renderer-recovery-qa/report.json`.
