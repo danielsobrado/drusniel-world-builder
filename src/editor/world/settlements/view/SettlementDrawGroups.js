@@ -37,14 +37,11 @@ export class SettlementDrawGroups {
     this.waiting = new Map();
   }
 
-  /**
-   * Register a pooled mesh drawn with `source` (its undecorated-by-instancing
-   * workshop material).
-   */
-  add(mesh, source) {
+  /** Register a pooled mesh; it groups with those drawn with the same instance material. */
+  add(mesh) {
     if (this.enabled === false || !this.wanted) return;
-    const key = `${source.uuid}|${mesh.castShadow}|${mesh.receiveShadow}|${Boolean(mesh.geometry.index)}|${layoutKey(mesh)}`;
-    this.waiting.set(mesh, { key, source });
+    const key = `${mesh.material.uuid}|${mesh.castShadow}|${mesh.receiveShadow}|${Boolean(mesh.geometry.index)}|${layoutKey(mesh)}`;
+    this.waiting.set(mesh, key);
     mesh.addEventListener('dispose', () => this.waiting.delete(mesh));
   }
 
@@ -56,12 +53,12 @@ export class SettlementDrawGroups {
       else this.waiting.clear();
     }
     if (!this.enabled) return;
-    for (const [mesh, { key, source }] of this.waiting) {
+    for (const [mesh, key] of this.waiting) {
       if (mesh.parent !== this.root || !mesh.visible) continue;
       this.waiting.delete(mesh);
       let group = this.groups.get(key);
       if (!group) {
-        group = new SettlementDrawGroup({ parent: this.container, renderer: this.renderer, source,
+        group = new SettlementDrawGroup({ parent: this.container, renderer: this.renderer, material: mesh.material,
           castShadow: mesh.castShadow, receiveShadow: mesh.receiveShadow, indexed: Boolean(mesh.geometry.index) });
         this.groups.set(key, group);
       }

@@ -17,6 +17,7 @@ import { createSettlementTrimParts } from './SettlementTrimMesh.js';
 import { SettlementTierPublication } from './SettlementTierPublication.js';
 import { SettlementMaterialCanon } from './SettlementMaterialCanon.js';
 import { SettlementDrawGroups } from './SettlementDrawGroups.js';
+import { createDitheredMaterial } from '../../../stylized/lod/StylizedDitheredMaterial.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 
 /** Material families that still read as a house from across the town. */
@@ -56,6 +57,8 @@ export class SettlementPrototypePool {
     this.renderer = renderer;
     this.canon = new SettlementMaterialCanon();
     this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups });
+    /** Workshop material → the one instance material its renderers share, and the entries using it. */
+    this.instanceMaterials = new Map();
     this.retirementVersion = 0;
     this.publications = new SettlementTierPublication(root, getDrawPreparation,
       meshes => { disposeInstancedRenderers(root, [meshes]); this.retirementVersion++; });
@@ -237,16 +240,35 @@ export class SettlementPrototypePool {
     const [meshes] = createInstancedRenderers({
       root: this.root,
       renderer: this.renderer,
-      partsByPrototype: [parts.map((part) => ({ ...part, instanceBiomeLook: true }))],
+      partsByPrototype: [parts.map((part) => ({ ...part, instanceBiomeLook: true,
+        instanceMaterial: grouped ? this.instanceMaterial(entry, part.material) : undefined }))],
       capacity,
       name,
       castShadow,
       timedFade: true,
     });
     const result = { meshes, capacity, castShadow, name, grouped, materials: parts.map(({ material }) => material) };
-    if (grouped) meshes.forEach((mesh, index) => this.groups.add(mesh, result.materials[index]));
+    if (grouped) for (const mesh of meshes) this.groups.add(mesh);
     if (!this.publications.stage(result)) this.stage(meshes);
     return result;
+  }
+
+  /**
+   * The instance material every grouped renderer of `source` draws with, so the
+   * renderers and their draw group (SettlementDrawGroup) build one shader. The
+   * pool disposes it once no entry uses it.
+   */
+  instanceMaterial(entry, source) {
+    let shared = this.instanceMaterials.get(source);
+    if (!shared) {
+      // Built as StylizedLodRuntime builds each renderer's own: a settlement part has no tree kind.
+      const material = createDitheredMaterial(source, { timedFade: true });
+      material.userData.sharedInstanceMaterial = true;
+      shared = { material, users: new Set() };
+      this.instanceMaterials.set(source, shared);
+    }
+    shared.users.add(entry);
+    return shared.material;
   }
 
   /**
@@ -259,7 +281,8 @@ export class SettlementPrototypePool {
     if (!tier || count <= tier.capacity) return tier;
     let capacity = tier.capacity;
     while (capacity < count) capacity *= 2;
-    const sources = tier.meshes.map((mesh, index) => ({ geometry: mesh.geometry, material: tier.materials[index], instanceBiomeLook: true }));
+    const sources = tier.meshes.map((mesh, index) => ({ geometry: mesh.geometry, material: tier.materials[index], instanceBiomeLook: true,
+      instanceMaterial: tier.grouped ? this.instanceMaterial(entry, tier.materials[index]) : undefined }));
     const [meshes] = createInstancedRenderers({
       root: this.root,
       renderer: this.renderer,
@@ -271,7 +294,7 @@ export class SettlementPrototypePool {
       timedFade: true,
     });
     const result = { ...tier, meshes, capacity, publication: null };
-    if (tier.grouped) meshes.forEach((mesh, index) => this.groups.add(mesh, tier.materials[index]));
+    if (tier.grouped) for (const mesh of meshes) this.groups.add(mesh);
     if (!this.publications.stage(result, tier, holdRows)) {
       this.publications.release(tier);
       this.stage(meshes);
@@ -350,6 +373,11 @@ export class SettlementPrototypePool {
     entry.near = null;
     entry.far = null;
     this.canon.release(entry);
+    for (const [source, shared] of this.instanceMaterials) {
+      if (!shared.users.delete(entry) || shared.users.size) continue;
+      shared.material.dispose();
+      this.instanceMaterials.delete(source);
+    }
     // Whoever still holds the entry must see it is gone, not a ready one with no meshes.
     entry.state = 'released';
     this.entries.delete(entry.key);

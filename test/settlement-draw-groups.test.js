@@ -12,7 +12,7 @@ function member(root, source, { capacity, count, x, list = false }) {
   const box = new THREE.BoxGeometry(1, 1, 1);
   const geometry = list ? box.toNonIndexed() : box;
   geometry.setAttribute('instanceDither', new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3));
-  const mesh = new THREE.InstancedMesh(geometry, new THREE.MeshStandardNodeMaterial(), capacity);
+  const mesh = new THREE.InstancedMesh(geometry, source, capacity);
   mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
   for (let index = 0; index < count; index += 1) {
     mesh.setMatrixAt(index, new THREE.Matrix4().makeTranslation(index, 0, 0));
@@ -32,8 +32,8 @@ test('meshes of one material draw as one indirect multi-draw, each from its own 
   const source = new THREE.MeshStandardNodeMaterial();
   const a = member(root, source, { capacity: 8, count: 2, x: 100 });
   const b = member(root, source, { capacity: 4, count: 3, x: -50 });
-  groups.add(a, source);
-  groups.add(b, source);
+  groups.add(a);
+  groups.add(b);
   groups.update(null, null);
 
   assert.equal(groups.groups.size, 1);
@@ -70,7 +70,7 @@ test('a member waits for publication, and a full group rebuilds with every live 
   const source = new THREE.MeshStandardNodeMaterial();
   const first = member(root, source, { capacity: 8, count: 1, x: 0 });
   first.visible = false;
-  groups.add(first, source);
+  groups.add(first);
   groups.update(null, null);
   assert.equal(groups.groups.size, 0, 'unpublished meshes draw themselves');
   first.visible = true;
@@ -78,7 +78,7 @@ test('a member waits for publication, and a full group rebuilds with every live 
   const [group] = groups.groups.values();
   const before = group.mesh;
   const big = member(root, source, { capacity: 256, count: 1, x: 0 });
-  groups.add(big, source);
+  groups.add(big);
   groups.update(null, null);
   assert.notEqual(group.mesh, before, 'outgrew its instance buffer');
   assert.equal(before.parent, null);
@@ -90,7 +90,7 @@ test('without indirect-first-instance nothing is grouped', () => {
   const groups = new SettlementDrawGroups({ root, renderer: { backend: { isWebGPUBackend: true }, hasFeature: () => false } });
   const source = new THREE.MeshStandardNodeMaterial();
   const mesh = member(root, source, { capacity: 8, count: 1, x: 0 });
-  groups.add(mesh, source);
+  groups.add(mesh);
   groups.update(null, null);
   assert.equal(groups.groups.size, 0);
   assert.equal(mesh.layers.mask, 1);
@@ -123,8 +123,8 @@ test('triangle-list members draw with four indirect arguments each', () => {
   const source = new THREE.MeshStandardNodeMaterial();
   const a = member(root, source, { capacity: 8, count: 2, x: 0, list: true });
   const b = member(root, source, { capacity: 8, count: 1, x: 0, list: true });
-  groups.add(a, source);
-  groups.add(b, source);
+  groups.add(a);
+  groups.add(b);
   groups.update(null, null);
   const [group] = groups.groups.values();
   const vertices = a.geometry.attributes.position.count;

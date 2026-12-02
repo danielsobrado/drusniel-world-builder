@@ -179,7 +179,9 @@ export function* iterateInstancedRenderers({
         geometry.setAttribute('instanceRootPlane', new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3));
       }
       yield geometry;
-      const material = createDitheredMaterial(part.material, {
+      // A caller may hand every renderer of one source the same instance material
+      // (`sharedInstanceMaterial`): one shader build, and the caller disposes it.
+      const material = part.instanceMaterial ?? createDitheredMaterial(part.material, {
         tinted,
         kind: morphed ? part.kind : null,
         morphologyPivot: morphologyCenter ? { x: morphologyCenter.x,
@@ -489,7 +491,7 @@ export function disposeInstancedRenderers(root, renderers) {
       cancelInitialInstanceDraw(mesh);
       root.remove(mesh);
       mesh.geometry.dispose();
-      mesh.material.dispose();
+      if (!mesh.material.userData.sharedInstanceMaterial) mesh.material.dispose();
       mesh.dispose();
     }
   }

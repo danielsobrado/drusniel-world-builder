@@ -1,5 +1,4 @@
 import * as THREE from 'three/webgpu';
-import { createDitheredMaterial } from '../../../stylized/lod/StylizedDitheredMaterial.js';
 
 /** A member drawn through its group is kept off every camera on this layer. */
 export const GROUPED_LAYER = 31;
@@ -13,9 +12,10 @@ const IDENTITY_TRANSLATION = 12;
 const sphere = new THREE.Sphere();
 const EMPTY = new Uint32Array(INDEXED_ARGS);
 
+/** Doubling, with half again of headroom: a town's variants join one at a time. */
 function grow(needed, current) {
   let capacity = Math.max(current, 64);
-  while (capacity < needed) capacity *= 2;
+  while (capacity < needed * 1.5) capacity *= 2;
   return capacity;
 }
 
@@ -48,11 +48,10 @@ function markRange(attribute, start, count) {
  * `indirect-first-instance`; the owner checks it (SettlementDrawGroups).
  */
 export class SettlementDrawGroup {
-  constructor({ parent, renderer, source, castShadow, receiveShadow, indexed }) {
-    Object.assign(this, { parent, renderer, source, castShadow, receiveShadow, indexed });
+  /** `material`: the instance material every member draws with; its owner disposes it. */
+  constructor({ parent, renderer, material, castShadow, receiveShadow, indexed }) {
+    Object.assign(this, { parent, renderer, material, castShadow, receiveShadow, indexed });
     this.stride = indexed ? INDEXED_ARGS : LIST_ARGS;
-    // Built as each member's own is (StylizedLodRuntime): a settlement part has no tree kind.
-    this.material = createDitheredMaterial(source, { timedFade: true });
     this.members = [];
     this.mesh = null;
     this.building = null;
@@ -146,7 +145,7 @@ export class SettlementDrawGroup {
     const mesh = new THREE.InstancedMesh(geometry, this.material, instanceCapacity);
     mesh.instanceMatrix = new THREE.StorageInstancedBufferAttribute(mesh.instanceMatrix.array, 16);
     Object.assign(mesh, { count: instanceCapacity, castShadow: this.castShadow, receiveShadow: this.receiveShadow, matrixAutoUpdate: false,
-      name: `settlement-group-${this.source.userData?.workshopSlot ?? 'part'}` });
+      name: `settlement-group-${this.material.userData?.workshopSlot ?? 'part'}` });
     mesh.userData.skipWarmup = true;
     this.vertexUsed = 0; this.indexUsed = 0; this.instanceUsed = 0; this.dead = 0;
     for (const slot of live) this.place(slot, mesh);
@@ -283,7 +282,6 @@ export class SettlementDrawGroup {
       mesh.geometry.dispose();
       mesh.dispose();
     }
-    this.material.dispose();
     this.mesh = null;
     this.building = null;
     this.members = [];
