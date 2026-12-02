@@ -10,7 +10,10 @@ import { foliageCalibration } from './foliageCalibration.js';
 export function shadeAuthoredCrown(color, { canopyGrade, brightness, normalizedHeight, visibility }) {
   const lit = color.mul(brightness);
   if (!canopyGrade) return lit;
-  const heightGrade = mix(vec3(0.86, 0.92, 0.94), vec3(1.04, 1.03, 0.96), normalizedHeight);
+  // Cool, deeper base to warm, light-catching top; `crownHeightGrade` scales the swing (1 = the 2026-11 tone).
+  const heightGrade = vec3(1).add(
+    mix(vec3(-0.14, -0.08, -0.06), vec3(0.04, 0.03, -0.04), normalizedHeight).mul(foliageCalibration.crownHeightGrade),
+  );
   // The same visibility also dims AO, sky fill and direct sun; its albedo share is calibration.
   const coreGrade = mix(vec3(1), mix(vec3(0.84, 0.92, 0.93), vec3(1, 1, 1), visibility), foliageCalibration.crownCoreGrade);
   return lit.mul(heightGrade).mul(coreGrade);

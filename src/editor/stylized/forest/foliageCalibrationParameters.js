@@ -12,6 +12,8 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
   canopyCurve: Object.freeze({ min: 0.3, max: 2, baseline: 0.82 }),
   /** Share of each texel's own hue kept at the ramp's value (0 = two-colour ramp). */
   canopyPigment: Object.freeze({ min: 0, max: 1, baseline: 0 }),
+  /** Strength of a textured crown's base-to-top tone (cool deep base, warm lit top); 1 is the original swing. */
+  crownHeightGrade: Object.freeze({ min: 0, max: 3, baseline: 1 }),
   /** Share of the cool interior albedo grade; the same visibility also drives AO and fill. */
   crownCoreGrade: Object.freeze({ min: 0, max: 1, baseline: 1 }),
   /** Direct sun a fully occluded foliage texel keeps (crowns and understory). */
@@ -23,7 +25,7 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
 export const FOLIAGE_CALIBRATION_KEYS = Object.freeze(Object.keys(FOLIAGE_CALIBRATION_RANGES));
 
 /** Keys frozen into impostor atlases (graded albedo): a change needs a rebake. */
-export const FOLIAGE_CALIBRATION_BAKED_KEYS = Object.freeze(['canopyExposure', 'canopyCurve', 'canopyPigment', 'crownCoreGrade']);
+export const FOLIAGE_CALIBRATION_BAKED_KEYS = Object.freeze(['canopyExposure', 'canopyCurve', 'canopyPigment', 'crownHeightGrade', 'crownCoreGrade']);
 
 export const BASELINE_FOLIAGE_CALIBRATION = Object.freeze(Object.fromEntries(
   FOLIAGE_CALIBRATION_KEYS.map(key => [key, FOLIAGE_CALIBRATION_RANGES[key].baseline]),

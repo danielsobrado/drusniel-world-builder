@@ -2811,6 +2811,7 @@ stylizedSurface:
       canopyExposure: 3.2
       canopyCurve: 0.82
       canopyPigment: 0
+      crownHeightGrade: 1
       crownCoreGrade: 1
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).

@@ -364,6 +364,22 @@ it has the same GPU (RTX 4080).
 - **Open:** both arms freeze for seconds right after the first frame — see
   [startup shader optimization](startup-shader-optimization-2026-12-02.md).
 
+### 14. Crown gradient: tuned calibration with impostor rebake — pending
+
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 1. Crowns get a
+  stronger cool-base to warm-top tone (`crownHeightGrade`, new, baseline 1 = old look) and
+  more tonal spread. Chosen in a live lab sweep at B15/C01 and B02/C01 (tmp/crowns/sweep2,
+  variant v4). These are baked keys, so they ship only with a rebake. The atlases at
+  `ca991ab2` are already stale (`2236d080` changed `AuthoredFoliageMaterial.js`, a bake
+  input), so this one rebake covers both.
+- In the shared checkout, set in `editor.config.yaml` `stylizedSurface.trees.foliageCalibration`:
+  `crownHeightGrade: 2.5`, `canopyPigment: 0.25`, `canopyCurve: 1.1`. Then, headless,
+  several minutes: `node scripts/bake-tree-impostors.mjs --timeout 900` and
+  `npm run validate:impostors:required`. Commit the config and the atlases together.
+- Check afterwards: the LOD gallery (`node scripts/run-vegetation-lod-qa.mjs --url <server>
+  --out artifacts/qa/foliage-lighting/lod-transitions/F`), crowns near vs proxy vs impostor
+  in one tone; then the crown sweep at noon and 17:00 (`tmp/crowns/sweep.mjs`).
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
