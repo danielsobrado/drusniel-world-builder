@@ -75,10 +75,10 @@ test('rain fog greys toward dark blue-grey, snow toward white with a whiteout', 
   assert.ok(snow.ambientIntensity > rain.ambientIntensity, 'white air lifts the light');
   const night = stormAirLook({ ...day, nightness: 1, fogColor: '#1a2230' }, { storm: 1, snowShare: 1 }, 0.0015);
   assert.ok(luminance(night.fogColor) < luminance(snow.fogColor) * 0.5, 'a night blizzard stays dark');
-  assert.ok(Math.abs(rain.exposure / (day.exposure ?? 1) - 2.6) < 1e-9, 'the eye opens under a daylight storm');
+  assert.ok(Math.abs(rain.exposure / (day.exposure ?? 1) - 1.9) < 1e-9, 'the eye opens under a daylight storm');
   assert.equal(snow.exposure, day.exposure ?? 1, 'snow air needs no opening');
   const nightRain = stormAirLook({ ...day, nightness: 1 }, { storm: 1, snowShare: 0 }, 0.0015);
-  assert.ok(Math.abs(nightRain.exposure / (day.exposure ?? 1) - 1.64) < 1e-9, 'a night storm opens less than a day one');
+  assert.ok(Math.abs(nightRain.exposure / (day.exposure ?? 1) - 1.36) < 1e-9, 'a night storm opens less than a day one');
   assert.ok(nightRain.exposure < rain.exposure, 'and stays darker');
 });
 

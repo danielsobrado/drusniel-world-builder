@@ -35,9 +35,10 @@ const SNOW_FOG = '#dde4ec';
  * The 150 m fog used to stand in for this by greying the wood; without it a storm
  * floor under canopy read black. The sky follows only a quarter of it.
  */
-// Rain leaves ~15 % of clear-noon light (sun ×0.1, sky fill ×1.1): at 1.8 the frame
-// still fell to a third of its dry value and greyed flat.
-const RAIN_EXPOSURE = 2.6;
+// Rain leaves ~15 % of clear-noon light (sun ×0.1, sky fill ×1.1). At 1.8 the frame
+// fell to a third of its dry value; at 2.6 rain read as bright as a dry day and broke
+// the qa:look rule that rain stays at most 0.8 of dry (wetland-rain-12, 1.07).
+const RAIN_EXPOSURE = 1.9;
 /** A night storm opens this share as far as a daylight one: dark, but not crushed to one level. */
 const NIGHT_RAIN_OPENING = 0.4;
 /** Night scale of the storm fog colours, linear (≈ ×0.35 in sRGB): a storm at night stays dark. */
