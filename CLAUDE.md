@@ -75,6 +75,11 @@ those nodes into the material — keep them behind a build-time flag and compile
 variant without them for anything that does not need them
 (`docs/perf-investigation-2026-07-28.md`).
 
+A baked terrain PVS was measured and rejected: terrain hides almost nothing
+inside the ranges where scatter is drawn — see
+[precomputed visibility](docs/architecture/precomputed-visibility-2026-12-02.md).
+Rerun its measurement command before proposing PVS or occlusion work again.
+
 ## Long runs wait in the queue
 
 Timed runs, anything that opens test windows, and long headless captures do not
