@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import {
   abs,
   cameraPosition,
+  cameraProjectionMatrix,
   clamp,
   densityFogFactor,
   dot,
@@ -131,7 +132,10 @@ export class SunHazeFog {
       presence: this.presence,
     });
     const aerial = aerialFactorNode({ distance, rise: toFragment.y, settings, densityScale: this.aerialScale });
-    this.node = fog(color, max(densityFogFactor(this.density), aerial));
+    // Distance to an orthographic camera (the editor's map view, ~250 m up) is not view depth;
+    // fogging by it turned the whole editor view grey. projection[3][3] is 1 there, 0 in perspective.
+    const perspective = oneMinus(cameraProjectionMatrix.element(3).w);
+    this.node = fog(color, max(densityFogFactor(this.density), aerial).mul(perspective));
     scene.fogNode = this.node;
   }
 
