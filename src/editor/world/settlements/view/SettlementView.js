@@ -12,7 +12,8 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
-import { placementDistrictKey, updateDistrictTargets } from './SettlementDistrictLod.js';
+import { advanceSettlementPrewarm } from './SettlementPrewarm.js';
+import { updateDistrictTargets } from './SettlementDistrictLod.js';
 import { settlementDistrictDrawn, settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount, settlementCoverageStale } from './SettlementSelection.js';
 
 export const SETTLEMENT_VIEW = Object.freeze({
@@ -80,7 +81,8 @@ export class SettlementView {
     this.pavingRoot = new Group();
     this.pavingRoot.name = 'settlement-paving';
     terrainView.scene.add(this.root, this.pavingRoot);
-    this.pool = new SettlementPrototypePool({ root: this.root, renderer: terrainView.renderer,
+    this.prototypeBudget = getSettlementVisualQualityConfig().prototypes;
+    this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer,
       getDrawPreparation: () => terrainView.drawPreparation });
     this.districtLod = getSettlementVisualQualityConfig().districtLod;
     this.skyline = new SettlementSkyline({ scene: terrainView.scene, districtEnabled: this.districtLod.enabled,
@@ -205,21 +207,12 @@ export class SettlementView {
 
   /** Pre-request unique building variants of a newly dressed site so geometry and shaders warm early. */
   prewarmSiteVariants(site, focus) {
-    if (!site.surfaces || !site.placements || site.variantsPrewarmed) return;
-    site.variantsPrewarmed = true;
-    const seen = new Set();
-    const buildingCount = site.plan?.buildings?.length ?? site.placements.length;
-    const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
-    for (let i = 0; i < buildingCount; i += 1) {
-      const placement = site.placements[i];
-      if (!placement || seen.has(placement.key) || (site.districtTargets?.size && site.districtTargets.has(placementDistrictKey(site, placement)))) continue;
-      seen.add(placement.key);
-      source.kind = placement.kind;
-      source.variant = placement.variant;
-      source.architecture = placement.architecture;
-      const dist = Math.hypot(placement.x - focus.x, placement.z - focus.z);
-      this.pool.request(placement.key, source, dist, settlementKeyCount(site, placement.key));
-    }
+    advanceSettlementPrewarm(site, focus, this.prototypeBudget, (placement, distance) => {
+      this.pool.request(placement.key, {
+        style: site.plan.profile.style, kind: placement.kind, variant: placement.variant,
+        surfaces: site.surfaces, architecture: placement.architecture,
+      }, distance, settlementKeyCount(site, placement.key));
+    });
   }
 
   /** One slice of deferred work: site preparation first, then a mesh variant. */
