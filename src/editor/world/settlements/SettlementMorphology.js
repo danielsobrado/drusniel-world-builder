@@ -10,6 +10,53 @@ const SLOPE_TRIGGER = 0.10;
 const MAX_CONTOUR_SHIFT = 2.8;
 const GRADIENT_STEP = 3.0;
 const ALLEY_WIDTH = 2.4;
+const CORRIDOR_SAMPLE_SPACING = 1;
+
+function segmentDistanceSquared(px, pz, ax, az, bx, bz) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  const lengthSq = dx * dx + dz * dz;
+  const t = lengthSq > 0 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lengthSq)) : 0;
+  return (px - ax - t * dx) ** 2 + (pz - az - t * dz) ** 2;
+}
+
+function corridorBuildable(a, b, width, isBuildable) {
+  if (typeof isBuildable !== 'function') return true;
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) return false;
+  const samples = Math.ceil(length / CORRIDOR_SAMPLE_SPACING);
+  const nx = -dz / length * width / 2;
+  const nz = dx / length * width / 2;
+  for (let i = 0; i <= samples; i += 1) {
+    const x = a[0] + dx * i / samples;
+    const z = a[1] + dz * i / samples;
+    for (const side of [-1, 0, 1]) {
+      if (!isBuildable(x + nx * side, z + nz * side)) return false;
+    }
+  }
+  return true;
+}
+
+function maximumGrade(points, sampleHeight) {
+  let grade = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    const a = points[i - 1];
+    const b = points[i];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 1e-6) return Infinity;
+    const samples = Math.ceil(length / CORRIDOR_SAMPLE_SPACING);
+    let previous = sampleHeight(...a);
+    for (let j = 1; j <= samples; j += 1) {
+      const h = sampleHeight(a[0] + (b[0] - a[0]) * j / samples, a[1] + (b[1] - a[1]) * j / samples);
+      if (!Number.isFinite(h) || !Number.isFinite(previous)) return Infinity;
+      grade = Math.max(grade, Math.abs(h - previous) * samples / length);
+      previous = h;
+    }
+  }
+  return grade;
+}
 
 /**
  * Gently bends interior waypoints of secondary local lanes (`kind === 'lane'`)
@@ -19,7 +66,7 @@ const ALLEY_WIDTH = 2.4;
 export function contourRefineLanes(streets, sampleHeight, isBuildable) {
   if (typeof sampleHeight !== 'function') return streets;
   return streets.map((street) => {
-    if (street.kind !== 'lane' || (street.points?.length ?? 0) < 3) return street;
+    if (street.kind !== 'lane' || street.avenue || (street.points?.length ?? 0) < 3) return street;
     const refined = street.points.map((pt, index) => {
       if (index === 0 || index === street.points.length - 1) return pt;
       const [x, z] = pt;
@@ -41,7 +88,10 @@ export function contourRefineLanes(streets, sampleHeight, isBuildable) {
       if (typeof isBuildable === 'function' && !isBuildable(nx, nz)) return pt;
       return [nx, nz];
     });
-    return { ...street, points: refined };
+    if (!refined.slice(1).every((point, i) => corridorBuildable(refined[i], point, street.width ?? 3.2, isBuildable))) return street;
+    const previousGrade = maximumGrade(street.points, sampleHeight);
+    const refinedGrade = maximumGrade(refined, sampleHeight);
+    return refinedGrade < previousGrade - 1e-6 ? { ...street, points: refined } : street;
   });
 }
 
@@ -73,11 +123,10 @@ export function planPedestrianAlleys({ streets, squares = [], profile, isBuildab
       const ez = mz + nz * alleyLen;
       if (Math.hypot(ex, ez) > (profile.radius ?? 80) * 0.92) continue;
       const clearsSquares = squares.every((sq) => (
-        Math.hypot(mx - sq.x, mz - sq.z) > sq.radius + 4
-        && Math.hypot(ex - sq.x, ez - sq.z) > sq.radius + 4
+        segmentDistanceSquared(sq.x, sq.z, mx, mz, ex, ez) > (sq.radius + 4 + ALLEY_WIDTH / 2) ** 2
       ));
       if (!clearsSquares) continue;
-      if (typeof isBuildable === 'function' && (!isBuildable(mx + nx * 6, mz + nz * 6) || !isBuildable(ex, ez))) continue;
+      if (!corridorBuildable([mx, mz], [ex, ez], ALLEY_WIDTH, isBuildable)) continue;
       alleys.push({
         kind: 'alley',
         width: ALLEY_WIDTH,
