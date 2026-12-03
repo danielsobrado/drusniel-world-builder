@@ -5,7 +5,7 @@ import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementP
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
 import { settlementFoundationJob } from './SettlementFoundationGeometry.js';
-import { gradeSettlementMaterial } from './SettlementGrade.js';
+import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
@@ -207,7 +207,7 @@ export class SettlementSite {
         metalness: 0,
       });
       material.userData.workshopSlot = 'stone';
-      gradeSettlementMaterial(material, 'stone', { plastered: false });
+      gradeTownMaterial(material, 'stone', { plastered: false });
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(this.foundationArrays.positions, 3));
       geometry.setAttribute('uv', new THREE.BufferAttribute(this.foundationArrays.uvs, 2));
