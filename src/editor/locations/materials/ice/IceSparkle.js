@@ -1,5 +1,5 @@
 import {
-  clamp, dot, float, fwidth, length, max, normalize, pow, smoothstep, texture, vec2, vec3,
+  clamp, dot, float, fwidth, length, max, pow, smoothstep, texture, vec2, vec3,
 } from 'three/tsl';
 import { viewDirection } from '../LocationShading.js';
 
