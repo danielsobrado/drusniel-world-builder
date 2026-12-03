@@ -1794,8 +1794,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
   });
   resources.own(perfQa);
   const gpuAdmissionSettings = terrainView.stylizedConfig?.enhancements;
-  const runtimeGpuProfiler = gpuAdmissionSettings?.measuredGpuAdmission && !perfQa?.gpuProfiler?.enabled
-    ? new GpuPassProfiler(terrainView.renderer, { requested: true, sampleEvery: gpuAdmissionSettings.gpuAdmissionBudget.sampleEvery, retainHistory: false, staggerSamples: Boolean(stylizedSurface.farShadowAdmission || stylizedSurface.reflectionAdmission) }) : null;
+  const visualGpuTimings = import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1'
+    && new URLSearchParams(window.location.search).get('gpuTimings') === '1';
+  const runtimeGpuProfiler = (gpuAdmissionSettings?.measuredGpuAdmission || visualGpuTimings) && !perfQa?.gpuProfiler?.enabled
+    ? new GpuPassProfiler(terrainView.renderer, { requested: true, sampleEvery: gpuAdmissionSettings?.gpuAdmissionBudget?.sampleEvery ?? 8, retainHistory: false, staggerSamples: Boolean(stylizedSurface.farShadowAdmission || stylizedSurface.reflectionAdmission) }) : null;
   if (runtimeGpuProfiler) resources.own(runtimeGpuProfiler);
   const admissionGpuProfiler = runtimeGpuProfiler ?? perfQa?.gpuProfiler;
   if (gpuAdmissionSettings?.measuredGpuAdmission && admissionGpuProfiler?.enabled) {
@@ -2323,7 +2325,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(hudPresentation);
   if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor,{hudVisibility,hudPresentation});
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1') {
-    const visualQa = new WorldVisualQa(window.__editor);
+    const visualQa = new WorldVisualQa(window.__editor, { gpuProfiler: admissionGpuProfiler });
     window.__worldVisualQa = visualQa;
     resources.own(visualQa);
     resources.defer(() => { if (window.__worldVisualQa === visualQa) delete window.__worldVisualQa; });
