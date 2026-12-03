@@ -168,7 +168,10 @@ export class ConstructionView {
       radius: residencyRadius, chunkWorldSize: terrainView.chunkWorldSize ?? 128 });
     this.buildQueue = new ConstructionBuildQueue();
     this.moduleBuilder = new ConstructionModuleBuilder({ terrainView });
-    this.lodCache = new ConstructionLodCache(lodCacheOptions);
+    this.lodCache = new ConstructionLodCache({
+      ...lodCacheOptions,
+      getDrawPreparation: () => this.terrainView?.drawPreparation ?? null,
+    });
     this.lodCameraState = new Int32Array(10);
     this.lodCameraState.fill(0x7fffffff);
     this.lodDirty = true;
@@ -330,12 +333,12 @@ export class ConstructionView {
       this.previewedMaterialId = null;
       this.releasePreviewMaterials();
     }
-    if (entry.shellMesh) disposeRenderableObject(entry.shellMesh);
+    if (entry.shellMesh) this.disposeRenderable(entry.shellMesh);
     for (const module of entry.modules.values()) {
       updateModuleStats(this.stats, module.stats, null);
       this.disposeResidentBuild(module);
-      for (const mesh of module.meshes ?? []) disposeRenderableObject(mesh);
-      if (module.shellMesh) disposeRenderableObject(module.shellMesh);
+      for (const mesh of module.meshes ?? []) this.disposeRenderable(mesh);
+      if (module.shellMesh) this.disposeRenderable(module.shellMesh);
     }
     releaseConstructionMaterials(entry.materials);
     this.root.remove(entry.group);
@@ -344,6 +347,10 @@ export class ConstructionView {
     this.buildQueue.removeConstruction(constructionId);
     this.stats.queueDepth = this.buildQueue.length;
     this.refreshResidentCount();
+  }
+
+  disposeRenderable(object) {
+    disposeRenderableObject(object, { drawPreparation: this.terrainView?.drawPreparation ?? null });
   }
 
   refreshResidentCount() {
@@ -421,10 +428,7 @@ export class ConstructionView {
     // shell used, rather than a second sampling that could seam differently.
     entry.shellPath = sampleShellPath(record);
 
-    if (entry.shellMesh) {
-      entry.group.remove(entry.shellMesh);
-      entry.shellMesh.geometry.dispose();
-    }
+    if (entry.shellMesh) this.disposeRenderable(entry.shellMesh);
     const shellMesh = new THREE.Mesh(
       buildWallGeometry(record, this.terrainView, entry.origin),
       record.id === this.selectedId ? this.selectedMaterial : this.shellMaterials.forRecord(record),
@@ -619,14 +623,8 @@ export class ConstructionView {
       updateModuleStats(this.stats, stale.stats, null);
       this.buildQueue.removeModule(entry.record.id, moduleId);
       this.disposeResidentBuild(stale);
-      for (const mesh of stale.meshes ?? []) {
-        entry.group.remove(mesh);
-        mesh.geometry.dispose();
-      }
-      if (stale.shellMesh) {
-        entry.group.remove(stale.shellMesh);
-        stale.shellMesh.geometry.dispose();
-      }
+      for (const mesh of stale.meshes ?? []) this.disposeRenderable(mesh);
+      if (stale.shellMesh) this.disposeRenderable(stale.shellMesh);
       entry.modules.delete(moduleId);
     }
     this.refreshResidentCount();
@@ -653,10 +651,7 @@ export class ConstructionView {
     const material = entry.record.id === this.selectedId
       ? this.selectedMaterial
       : this.shellMaterials.forRecord(entry.record);
-    if (entry.shellMesh) {
-      entry.group.remove(entry.shellMesh);
-      entry.shellMesh.geometry.dispose();
-    }
+    if (entry.shellMesh) this.disposeRenderable(entry.shellMesh);
     const shellMesh = new THREE.Mesh(geometry, material);
     shellMesh.name = `construction-shell:${entry.record.id}`;
     shellMesh.userData.constructionId = entry.record.id;
@@ -693,10 +688,7 @@ export class ConstructionView {
       heightAt,
     });
     if (!geometry) return;
-    if (resident.shellMesh) {
-      entry.group.remove(resident.shellMesh);
-      resident.shellMesh.geometry.dispose();
-    }
+    if (resident.shellMesh) this.disposeRenderable(resident.shellMesh);
     const mesh = new THREE.Mesh(
       geometry,
       entry.record.id === this.selectedId
@@ -949,8 +941,8 @@ export class ConstructionView {
 
     for (const stale of resident.meshes) {
       if (built.meshes.includes(stale)) continue;
-      entry.group.remove(stale);
-      if (!cacheOutgoing || !outgoing.includes(stale)) stale.geometry.dispose();
+      if (!cacheOutgoing || !outgoing.includes(stale)) this.disposeRenderable(stale);
+      else entry.group.remove(stale);
     }
     for (const mesh of built.meshes) {
       mesh.visible = true;
@@ -974,8 +966,16 @@ export class ConstructionView {
       placements: state.placements,
       terrainRevision,
     };
-    if (this.previewedMaterialId === entry.record.id) this.applySelectionMaterial(entry.record.id, entry);
-    else this.applyResidentMaterials(entry, entry.record.id === this.selectedId, [resident]);
+    this.applyResidentMaterials(entry, entry.record.id === this.selectedId, [resident]);
+    if (this.previewedMaterialId === entry.record.id && this.previewMaterials) {
+      for (const mesh of resident.meshes) {
+        const slot = mesh.userData.constructionMaterialSlot;
+        if (slot === CONSTRUCTION_MATERIAL_SLOT.GROWTH) continue;
+        mesh.material = slot === CONSTRUCTION_MATERIAL_SLOT.MORTAR
+          ? this.previewMaterials.mortar
+          : this.previewMaterials.stone;
+      }
+    }
     this.updateShellVisibility(entry, resident);
     return true;
   }
@@ -1057,15 +1057,16 @@ export class ConstructionView {
 
   rebuildHandles() {
     for (const mesh of this.handleMeshes) {
+      const ownsGeometry = Boolean(mesh.geometry
+        && mesh.geometry !== this.handleGeometry
+        && mesh.geometry !== this.tangentHandleGeometry);
+      this.terrainView?.drawPreparation?.cancel?.(mesh);
       this.root.remove(mesh);
-      if (mesh.geometry && mesh.geometry !== this.handleGeometry
-        && mesh.geometry !== this.tangentHandleGeometry) {
-        mesh.geometry.dispose();
-      }
+      mesh.dispatchEvent({ type: 'dispose' });
+      if (ownsGeometry) mesh.geometry.dispose();
     }
     for (const line of this.handleLines) {
-      this.root.remove(line);
-      line.geometry.dispose();
+      this.disposeRenderable(line);
     }
     this.handleMeshes = [];
     this.handleLines = [];

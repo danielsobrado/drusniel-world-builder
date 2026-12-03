@@ -7,6 +7,7 @@ import {
 import { ConstructionGeometryWorkerClient } from '../compile/ConstructionGeometryWorkerClient.js';
 import { decodeConstructionGeometry } from '../compile/ConstructionGeometryCodec.js';
 import { createConstructionGroundPatch, advanceConstructionGroundPatch } from '../compile/ConstructionGroundPatch.js';
+import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
 
 const DEFAULT_PLACEMENTS_PER_SLICE = 8;
 
@@ -165,15 +166,16 @@ export class ConstructionModuleBuilder {
 
   dispose(state) {
     if (!state) return;
+    const drawPreparation = this.terrainView?.drawPreparation ?? null;
     state.cancelled = true;
     state.workerProduct = null;
-    for (const mesh of state.cachedMasonry?.meshes ?? []) mesh.geometry.dispose();
+    for (const mesh of state.cachedMasonry?.meshes ?? []) disposeRenderableObject(mesh, { drawPreparation });
     state.cachedMasonry = null;
     for (const batch of state.batches ?? []) {
-      for (const mesh of batch.meshes ?? []) mesh.geometry.dispose();
+      for (const mesh of batch.meshes ?? []) disposeRenderableObject(mesh, { drawPreparation });
     }
     state.batches?.splice(0);
-    if (state.ownsGrowth) state.growth?.geometry?.dispose();
+    if (state.ownsGrowth && state.growth) disposeRenderableObject(state.growth, { drawPreparation });
     state.growth = null;
     state.ownsGrowth = false;
   }

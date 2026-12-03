@@ -9,7 +9,7 @@ export function refreshConstructionGrowth(entry, terrainView) {
     const module = modules.get(id);
     const stoneMeshes = resident.meshes.filter(mesh => mesh.userData.constructionMaterialSlot !== CONSTRUCTION_MATERIAL_SLOT.GROWTH);
     for (const mesh of resident.meshes) if (!stoneMeshes.includes(mesh)) {
-      disposeRenderableObject(mesh);
+      disposeRenderableObject(mesh, { drawPreparation: terrainView?.drawPreparation });
     }
     resident.meshes = stoneMeshes;
     const oldTriangles = resident.stats?.growthTriangles ?? 0;

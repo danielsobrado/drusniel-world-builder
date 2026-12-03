@@ -3,9 +3,10 @@ import { disposeRenderableObject } from '../../../render/disposeRenderableObject
 /** Detached masonry only. Growth stays with the live module so LOD changes can
  * retain the exact same ivy; materials are owned by the construction, not this cache. */
 export class ConstructionLodCache {
-  constructor({ maxBytes = 32 * 1024 * 1024, maxEntries = 128 } = {}) {
+  constructor({ maxBytes = 32 * 1024 * 1024, maxEntries = 128, getDrawPreparation = null } = {}) {
     this.maxBytes = Math.max(0, maxBytes);
     this.maxEntries = Math.max(0, maxEntries);
+    this.getDrawPreparation = getDrawPreparation;
     this.entries = new Map();
     this.bytes = 0;
   }
@@ -35,7 +36,8 @@ export class ConstructionLodCache {
     const entry = this.entries.get(key);
     if (!entry) return;
     this.entries.delete(key); this.bytes -= entry.bytes;
-    for (const mesh of entry.product.meshes) disposeRenderableObject(mesh);
+    const drawPreparation = this.getDrawPreparation?.() ?? null;
+    for (const mesh of entry.product.meshes) disposeRenderableObject(mesh, { drawPreparation });
   }
 
   invalidate(constructionId, moduleId = null) {
