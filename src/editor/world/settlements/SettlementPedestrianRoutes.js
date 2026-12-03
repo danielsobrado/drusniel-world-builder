@@ -15,7 +15,7 @@ function samePoint(a, b) {
   return Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-6;
 }
 
-function segmentValid(a, b, { occupancy, heightAt, width, ignoreFootprints = [] }) {
+export function pedestrianSegmentValid(a, b, { occupancy, heightAt, width = PEDESTRIAN_POLICY.width, ignoreFootprints = [] }) {
   const corridor = pathCorridor(a, b, width);
   if (!corridor) return true;
   if (!occupancy.fits(corridor, { clearance: 0.05, ignoreStreets: true, ignoreSquares: true,
@@ -57,7 +57,7 @@ export function findPedestrianRoute(from, to, { occupancy, heightAt, width = PED
   for (const points of choices) {
     if (length(points) > PEDESTRIAN_POLICY.maxLength) continue;
     if (firstDirection && (points[1][0] - from[0]) * firstDirection[0] + (points[1][1] - from[1]) * firstDirection[1] <= 0) continue;
-    if (points.slice(1).every((point, i) => segmentValid(points[i], point, {
+    if (points.slice(1).every((point, i) => pedestrianSegmentValid(points[i], point, {
       occupancy, heightAt, width, ignoreFootprints: i === 0 ? firstIgnore : [],
     }))) return points;
   }
@@ -94,7 +94,7 @@ export function planEntranceAccess({ buildings, foundationPlan, occupancy, heigh
       const localZ = (from[0] - own.x) * front[0] + (from[1] - own.z) * front[1];
       const distance = Math.max(0, own.halfDepth - localZ + PEDESTRIAN_POLICY.width / 2 + 0.10);
       start = [from[0] + front[0] * distance, from[1] + front[1] * distance];
-      if (!segmentValid(from, start, { occupancy, heightAt, width: PEDESTRIAN_POLICY.width, ignoreFootprints: [own] })) {
+      if (!pedestrianSegmentValid(from, start, { occupancy, heightAt, width: PEDESTRIAN_POLICY.width, ignoreFootprints: [own] })) {
         unresolved.push(index); continue;
       }
       prefix = [from];
