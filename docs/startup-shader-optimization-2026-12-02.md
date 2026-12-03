@@ -166,3 +166,28 @@ Adding `createForestDebrisPrototypeStepper` in [forestDebrisPrototypes.js](../sr
 | Post-boot 10 s `max` frame | 274.7 ms (1,678.9 ms unsliced) | **287.8 ms** | No post-boot stall |
 | Total shaders (boot + 10 s) | 564 (10.94 MB WGSL) | **218 (3.03 MB WGSL)** | **-61.3% shaders / -72.3% WGSL** |
 | Total pipelines (boot + 10 s) | 322 | **136** | **-57.8% pipelines** |
+
+### Pass 5 (2026-12-03): WGSL `Fn().setLayout()` Deduplication, Bake-Load Dedup, Shared Tree Impostor Materials, and Near-Terrain Priority (`177620d9`, `55fffcc2`)
+
+Re-baselining `HEAD` (`acd8a015`) after the settlement, mountain-morphology, and forest-floor changes showed first frame remained fast (**6.72–7.59 s**), but full-quality terrain readiness had regressed to **26.59–26.83 s** with **550–564 shaders (11.1 MB WGSL)**, **309–322 pipelines**, a **361.2 KB** Near terrain fragment shader (`maxAsync` 6.43 s), and **67–69 hitches > 50 ms** during the 10 s post-boot window.
+
+Four targeted changes landed and were verified on headed RTX 4080 WebGPU (`vite preview` on 4189, cache disabled, zero browser errors):
+
+1. **P2 Pass 2 — Lossless WGSL Deduplication (`177620d9`)**: Wrapped inlined TSL helpers in `Fn().setLayout(...)` ([windNoise.js](../src/editor/weather/wind/windNoise.js), [PeriodicNoiseNodes.js](../src/editor/stylized/PeriodicNoiseNodes.js), [TerrainMaterialStochasticNodes.js](../src/editor/materials/TerrainMaterialStochasticNodes.js), [meadowNoise.js](../src/editor/stylized/meadow/meadowNoise.js), [TerrainMicrogeometryNodes.js](../src/editor/materials/TerrainMicrogeometryNodes.js)) and replaced branching `select(bakeReady, ...)` outputs in [TerrainMaterialBakedNodes.js](../src/editor/materials/TerrainMaterialBakedNodes.js) with a branchless `0/1` factor so TSL emits each 4-tap bilinear bake load once instead of twice. Near terrain fragment WGSL dropped **361.2 KB → 233.5 KB (-35.4%)**, vars **2,551 → 1,425 (-44.1%)**, texture loads **128 → 110 (-18 per pixel)**, and `vertex_meadow-grass-blades` **79.7 KB → 55.7 KB (-30.1%)**.
+2. **Shared Tree Impostor Materials (`55fffcc2`)**: Added per-object atlas textures, atlas metrics uniforms, and GPU storage-buffer bindings in [TreeImpostorMaterial.js](../src/editor/stylized/impostor/TreeImpostorMaterial.js), [GpuTreeImpostorBatch.js](../src/editor/stylized/impostor/GpuTreeImpostorBatch.js), [CpuTreeImpostorBatch.js](../src/editor/stylized/impostor/CpuTreeImpostorBatch.js), [TreeImpostorBatch.js](../src/editor/stylized/impostor/TreeImpostorBatch.js), and [StylizedTreeView.js](../src/editor/stylized/StylizedTreeView.js) so all 40 tree prototypes share one GPU and one CPU impostor material instead of compiling 80 separate 43 KB materials.
+3. **Near-Terrain Draw-Prep Priority**: In [main.js](../src/main.js), queued `terrainView.finishProgressiveStartupTerrain()` ahead of `stylizedSurface.treeView?.registerImpostorPreparation()` so Near terrain starts compiling immediately instead of waiting ~7 s behind impostor meshes.
+4. **P5 / P9 / P10 Assessment**:
+   - **P5**: Kept `snow` and `rain` universal in [TerrainRegionalFeatures.js](../src/editor/materials/TerrainRegionalFeatures.js) to avoid mid-gameplay shader stalls during weather transitions.
+   - **P9**: Persistent content-addressed terrain bake caching already exists in [TerrainBakeLabCache.js](../src/editor/materials/TerrainBakeLabCache.js); `terrain.uploads` is already ~0.81 s and WebGPU does not expose portable compiled pipeline binaries.
+   - **P10**: Deferred — terrain already uses 7 baked channels and all 16 fragment samplers; adding more baked textures would increase VRAM and upload cost without improving the 6.57–6.80 s first-frame path.
+
+| Metric (headed RTX 4080, 2 warm-cache runs) | `acd8a015` Baseline | Pass 5 Final | Delta |
+| --- | ---: | ---: | ---: |
+| **Navigation to first frame** | 7.59 / 6.72 s | **6.57 / 6.80 s** | Within ~6.6–6.8 s |
+| **Full-quality terrain ready** | 26.59 / 26.83 s | **15.94 / 15.65 s** | **-10.9 s (-40.6%)** |
+| Slowest async pipeline (`maxAsync`) | 6,094 / 6,426 ms | **2,331 / 2,070 ms** | **-65.0%** |
+| Near terrain fragment WGSL | 361.2 KB (128 samples, 2,551 vars) | **233.5 KB (110 samples, 1,425 vars)** | **-127.7 KB (-35.4%)** |
+| Total shaders (boot + 10 s) | 564 / 550 (11.1 MB WGSL) | **232 (3.00 MB WGSL)** | **-58% shaders / -73% WGSL** |
+| Total pipelines (boot + 10 s) | 322 / 309 | **146** | **-53% pipelines** |
+| Post-first-frame 10 s frames | 291 / 296 | **545 / 599** | **+95% frames** |
+| Post-first-frame 10 s p95 / hitches > 50 ms | 83.6 / 82.5 ms (69 / 67) | **37.3 / 36.3 ms (18 / 17)** | **-56% p95 / -74% hitches** |

@@ -1744,8 +1744,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
   resources.own(drawPreparation);
   drawPreparation.markInitialScene(); terrainView.drawPreparation = drawPreparation;
-  stylizedSurface.treeView?.registerImpostorPreparation();
+  // Queue full near-terrain compilation ahead of background impostor batches so
+  // progressive startup swaps Medium -> Near as early as possible.
   terrainView.finishProgressiveStartupTerrain();
+  stylizedSurface.treeView?.registerImpostorPreparation();
   if (perfQaConfig) {
     const reflections = stylizedSurface.reflections;
     const targets = new Map((reflections?.targets ?? []).map((target, index) => [target, `waterReflectionCube${index}`]));
