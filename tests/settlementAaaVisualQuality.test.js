@@ -318,8 +318,8 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 25, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 25);
+test('Determinism, version 26, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 26);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
@@ -438,7 +438,7 @@ test('Release gate rejects unresolved entrances even after visual approval', () 
     expectedShotCount: shots.length,
     startupMs: 10000,
     errors: { count: 0 },
-    foundationStatus: { unresolvedEntrances: [0] },
+    foundationStatus: { unresolvedEntrances: [0], unresolvedAccessRoutes: [] },
     shots,
     traversal: { distanceTravelled: 20, durationSeconds: 30, ...telemetry },
     captureFingerprint: 'example',
