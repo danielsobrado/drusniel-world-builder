@@ -1,0 +1,56 @@
+version: 1
+upstream: dcf309bd86bd521083d9c70f01f2de45fdc7c457
+sourceFiles:
+  LICENSE: d4d05f5e3ce7f9f87babc06fed2b4ea5c150de62
+  src/lib/branch.js: 4190ff8cf42281cd7c67bdfc214e25e86d0516ef
+  src/lib/enums.js: f6c71409170f1dfc710495c0947626d37341ed92
+  src/lib/options.js: 4b280f86f66dcbd9f3323e3dcbfa3b47d00bee04
+  src/lib/rng.js: ea181d41dc881417047d2532ddaa3a9b153aca85
+  src/lib/tree.js: 8d726ee33f2495295522870f50a2ce060efddec2
+  src/lib/trellis.js: e4bc29aa3b18442da19f7b0a10cc96459079e3b2
+  src/lib/presets/oak_medium.json: c2ba9e5cd8cbeda38f54e0dead56169b21262413
+  src/lib/presets/aspen_medium.json: eeb3497ce0b91382c096c5486984e65e57ff80fe
+  src/lib/presets/bush_1.json: 9bb29d8f5f1e12f28d0554ff88b1d0716d886c90
+limits:
+  variants: 16
+  branches: 600
+  leafCards: 12000
+  vertices: 120000
+lods:
+  - id: lod0
+    maxTriangles: 18000
+    detail: {}
+  - id: lod1
+    maxTriangles: 9000
+    detail: {sectionStride: 2, segmentFactor: 0.65, leafStride: 2, leafScale: 1.2, billboard: single}
+  - id: lod2
+    maxTriangles: 5000
+    detail: {sectionStride: 4, segmentFactor: 0.45, leafStride: 4, leafScale: 1.3, billboard: single}
+recipes:
+  - id: woodland-oak
+    species: broadleaf_round
+    preset: oak_medium
+    seeds: [35729, 35730, 35731]
+    height: 12
+    normalBlend: 0.45
+    overrides: {leaves: {count: 8}}
+    bark: public/assets/gods-end/Assets/terrain/fantasy-textures/bark-rugged.jpg
+    leaf: public/assets/gods-end/Assets/terrain/fantasy-textures/leaves-green.png
+  - id: woodland-aspen
+    species: broadleaf_tall
+    preset: aspen_medium
+    seeds: [201, 202, 203]
+    height: 14
+    normalBlend: 0.4
+    overrides: {branch: {children: {0: 6, 1: 3, 2: 3}}, leaves: {count: 8}}
+    bark: public/assets/gods-end/Assets/terrain/fantasy-textures/bark-peeling.jpg
+    leaf: public/assets/gods-end/Assets/terrain/fantasy-textures/leaves-pale.png
+  - id: woodland-shrub
+    species: shrub
+    preset: bush_1
+    seeds: [45590, 45591, 45592]
+    height: 1.8
+    normalBlend: 0.4
+    overrides: {branch: {sections: {0: 4, 1: 4, 2: 3, 3: 2}}, leaves: {count: 8}}
+    bark: public/assets/gods-end/Assets/terrain/fantasy-textures/bark-rugged.jpg
+    leaf: public/assets/textures/leaf/bush_card.png
