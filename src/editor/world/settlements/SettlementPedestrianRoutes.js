@@ -41,7 +41,7 @@ function segmentValid(a, b, { occupancy, heightAt, width, ignoreFootprints = [] 
 }
 
 /** A deterministic bounded local search, not a global navigation mesh. */
-export function findPedestrianRoute(from, to, { occupancy, heightAt, width = PEDESTRIAN_POLICY.width, firstIgnore = [] }) {
+export function findPedestrianRoute(from, to, { occupancy, heightAt, width = PEDESTRIAN_POLICY.width, firstIgnore = [], firstDirection = null }) {
   const dx = to[0] - from[0], dz = to[1] - from[1];
   const distance = Math.hypot(dx, dz);
   if (!Number.isFinite(distance) || distance > PEDESTRIAN_POLICY.maxLength) return null;
@@ -56,6 +56,7 @@ export function findPedestrianRoute(from, to, { occupancy, heightAt, width = PED
   choices.sort((a, b) => length(a) - length(b));
   for (const points of choices) {
     if (length(points) > PEDESTRIAN_POLICY.maxLength) continue;
+    if (firstDirection && (points[1][0] - from[0]) * firstDirection[0] + (points[1][1] - from[1]) * firstDirection[1] <= 0) continue;
     if (points.slice(1).every((point, i) => segmentValid(points[i], point, {
       occupancy, heightAt, width, ignoreFootprints: i === 0 ? firstIgnore : [],
     }))) return points;
@@ -98,7 +99,8 @@ export function planEntranceAccess({ buildings, foundationPlan, occupancy, heigh
       }
       prefix = [from];
     }
-    const route = findPedestrianRoute(start, building.front, { occupancy, heightAt, firstIgnore });
+    const firstDirection = stair ? [from[0] - stair.planX, from[1] - stair.planZ] : null;
+    const route = findPedestrianRoute(start, building.front, { occupancy, heightAt, firstIgnore, firstDirection });
     if (!route) { unresolved.push(index); continue; }
     routes.set(index, [...prefix, ...route]);
   }
