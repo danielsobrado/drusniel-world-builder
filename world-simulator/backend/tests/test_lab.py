@@ -117,6 +117,55 @@ def test_restart_completes_a_restore_interrupted_before_archive_publication(fres
     assert asyncio.run(restarted.replay(scenario_id))["matches"]
 
 
+def test_restart_does_not_overwrite_a_snapshot_saved_before_the_scenario_bundle(fresh_model, monkeypatch):
+    scenario_id = "baseline-pilot"
+    manager = ScenarioManager(fresh_model)
+
+    def interrupt(*args, **kwargs):
+        raise OSError("Scenario bundle write failed")
+
+    monkeypatch.setattr(manager.store, "save", interrupt)
+    with pytest.raises(OSError, match="bundle write failed"):
+        manager.snapshot(scenario_id, "Survives restart")
+
+    restarted = ScenarioManager(fresh_model)
+    replacement = restarted.snapshot(scenario_id, "After restart")
+    assert replacement.id == "snap-002"
+    assert [row["label"] for row in restarted.snapshot_list(scenario_id)] == ["Survives restart", "After restart"]
+
+
+def test_failed_snapshot_write_leaves_the_scenario_metadata_intact(fresh_model, monkeypatch):
+    scenario_id = "baseline-pilot"
+    manager = ScenarioManager(fresh_model)
+    before = manager.session(scenario_id).meta
+
+    def interrupt(*args, **kwargs):
+        raise OSError("Snapshot write failed")
+
+    monkeypatch.setattr(manager.store, "save_snapshot", interrupt)
+    with pytest.raises(OSError, match="Snapshot write failed"):
+        manager.snapshot(scenario_id, "Failed snapshot")
+
+    assert manager.session(scenario_id).meta == before
+    assert manager.snapshot_list(scenario_id) == []
+
+
+def test_failed_intervention_archive_write_leaves_the_scenario_intact(fresh_model, monkeypatch):
+    scenario_id = "baseline-pilot"
+    manager = ScenarioManager(fresh_model)
+    before = manager.session(scenario_id).state
+    route = before.trade.routes[0]
+
+    def interrupt(*args, **kwargs):
+        raise OSError("History write failed")
+
+    monkeypatch.setattr(manager.archive(scenario_id), "append", interrupt)
+    with pytest.raises(OSError, match="History write failed"):
+        manager.intervene(scenario_id, Intervention(kind="bandit-surge", routeId=route.id, bandits=12))
+
+    assert manager.session(scenario_id).state == before
+
+
 def test_a_branch_with_a_disaster_compares_against_its_parent_and_replays(fresh_model):
     manager = ScenarioManager(fresh_model)
     manager.step("baseline-pilot", 30)

@@ -177,16 +177,22 @@ function squareFurniture({ profile, signature, occupancy, square, props, random 
   occupancy.claim(rect(cx, cz, squareRadius * 2, squareRadius * 2, 0), { soft: true });
 }
 
-/** A market street's stalls, in a row down its middle, each facing a kerb in turn. */
+/** Stalls down the middle of a market street, with room for door-to-street routes. */
 function marketStreetStalls({ occupancy, streets, props }) {
   for (const street of streets) {
     if (!street.market) continue;
     const length = polylineLength(street.points);
     let side = 1;
     for (let s = 5; s < length - 4; s += 8) {
-      const at = pointAlong(street.points, s);
-      if (!at) continue;
-      placeProp(occupancy, props, 'stall', s % 16 < 8 ? 0 : 1, at.x, at.z, at.along + Math.PI / 2 * side, { ignoreStreets: true });
+      const variant = s % 16 < 8 ? 0 : 1;
+      for (const [along, across] of [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2]]) {
+        const at = pointAlong(street.points, s + along);
+        if (!at) continue;
+        const x = at.x + Math.cos(at.along) * across;
+        const z = at.z - Math.sin(at.along) * across;
+        if (placeProp(occupancy, props, 'stall', variant, x, z,
+          at.along + Math.PI / 2 * side, { ignoreStreets: true })) break;
+      }
       side = -side;
     }
   }

@@ -94,8 +94,9 @@ function placeScene(scene, props, items, { needsFirst = false } = {}) {
   for (const [index, item] of items.entries()) {
     const hands = item.side === 'both' ? [-1, 1] : [item.side === 'watch' ? scene.side : -scene.side];
     const placed = hands.map((hand) => placeItem(scene, props, item, hand));
-    if (needsFirst && index === 0 && !placed.some(Boolean)) return;
+    if (needsFirst && index === 0 && !placed.some(Boolean)) return false;
   }
+  return true;
 }
 
 /** The town's colours either side of the passage, hung on the gatehouse itself: no ground, no claim. */
@@ -152,7 +153,10 @@ export function planGateApproaches({ streets, defences, occupancy, gateProfile, 
     gateBanners(scene, props);
     placeScene(scene, props, gateProfile.checkpoint);
     // Not every gate has a trader waiting at it.
-    if (index % gateProfile.merchantEvery === 0) placeScene(scene, props, gateProfile.merchantStop, { needsFirst: true });
+    if (index % gateProfile.merchantEvery === 0
+      && !placeScene(scene, props, gateProfile.merchantStop, { needsFirst: true })) {
+      placeScene({ ...scene, side: -scene.side }, props, gateProfile.merchantStop, { needsFirst: true });
+    }
     wallFootRubble(scene, props);
   }
   return { approaches, props };

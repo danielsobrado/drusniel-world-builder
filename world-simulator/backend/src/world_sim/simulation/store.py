@@ -86,7 +86,10 @@ class ScenarioStore:
 
     def snapshot_count(self, scenario_id: str) -> int:
         """Counts the files without reading them; a snapshot holds a whole state."""
-        return sum(1 for _ in (self._dir(scenario_id) / "snapshots").glob("*.json"))
+        return len(self.snapshot_ids(scenario_id))
+
+    def snapshot_ids(self, scenario_id: str) -> set[str]:
+        return {path.stem for path in (self._dir(scenario_id) / "snapshots").glob("*.json")}
 
     def snapshots(self, scenario_id: str, *, legacy_only: bool = False) -> list[dict[str, Any]]:
         folder = self._dir(scenario_id) / "snapshots"

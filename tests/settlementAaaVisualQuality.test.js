@@ -318,8 +318,8 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 24, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 24);
+test('Determinism, version 25, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 25);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });

@@ -225,29 +225,26 @@ export class SettlementView {
     const starving = shouldYield();
     if (starving && ++this.starved < SETTLEMENT_VIEW.starvationFrames) return;
     this.starved = 0;
-    // A starved slice gets a short time budget, not one `yieldNow` call: the checks
-    // between stages used to spend that one call, so a city's site never advanced.
+    // A starved slice gets a short budget and lets a site start one step even
+    // when dispatch and earlier preparation have used up that budget.
     const sliceEnd = performance.now() + SETTLEMENT_VIEW.starvedSliceMs;
     const yieldNow = starving ? () => performance.now() >= sliceEnd : shouldYield;
     // The worker generates variants while the site still prepares; installing waits below.
     this.pool.dispatch();
     this.plans.advance(yieldNow);
-    if (yieldNow()) return;
+    if (!starving && yieldNow()) return;
     this.skyline.advance(yieldNow);
-    if (yieldNow()) return;
-    // A starved slice still does one unit, then stops.
-    let units = 0;
-    const gate = () => units++ > 0 && yieldNow();
+    if (!starving && yieldNow()) return;
     for (const site of this.sites.values()) {
       if (site.job) {
         const started = performance.now();
-        if (site.advance(gate)) this.dirty = true;
+        if (site.advance(yieldNow)) this.dirty = true;
         PerfCounters.inc('settlementPreparationCpuMs', performance.now() - started);
         return;
       }
       if (!site.pavingReady && site.surfaces) {
         const started = performance.now();
-        if (site.installPaving(gate)) this.dirty = true;
+        if (site.installPaving(yieldNow)) this.dirty = true;
         PerfCounters.inc('settlementInstallationCpuMs', performance.now() - started);
         // Paving that stopped only to wait for its shaders leaves the slice to the
         // buildings: holding them back here left a town flat for ~25 s (2026-12-03).
@@ -255,7 +252,7 @@ export class SettlementView {
         break;
       }
     }
-    if (this.pool.advance()) this.dirty = true;
+    if (!yieldNow() && this.pool.advance()) this.dirty = true;
   }
 
   /**

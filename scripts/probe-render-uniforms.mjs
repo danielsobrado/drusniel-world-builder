@@ -1,7 +1,6 @@
 // Diagnostic probe for docs/plans/performance-plan-2026-11-10.md. Needs `npm run dev` serving; not a frame-pacing measurement.
 // Usage: node scripts/probe-render-uniforms.mjs <qa-scenario> "<extra query>" <out.json> [baseUrl]
 import fs from 'node:fs';
-import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +14,7 @@ fs.mkdirSync(path.join(root, 'tmp'), { recursive: true });
 const release = acquirePerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 let browser;
 try {
+const { chromium } = await import('playwright');
 const url = `${base}/?qa=${qa}&warmup=900&duration=5&download=0&autostart=1${extra ?? ''}`;
 browser = await chromium.launch({ headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--enable-gpu-rasterization'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });

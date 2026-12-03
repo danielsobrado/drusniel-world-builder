@@ -440,8 +440,9 @@ class ScenarioManager:
     def record_player_event(self, scenario_id: str, incident: dict[str, Any]) -> None:
         """Records something the player did with a person (a first meeting) as canonical history, and saves."""
         s = self.writable(scenario_id)
-        s.state, events = player_event(s.state, incident, self.rules(s))
+        state, events = player_event(s.state, incident, self.rules(s))
         self.archive(scenario_id).append(events)
+        s.state = state
         self._journal(s, {"op": "player", "incident": incident})
         self._event(s, incident["kind"], incident["message"], eventId=events[0].id, personId=incident.get("person"))
         self._persist(s)
@@ -452,10 +453,11 @@ class ScenarioManager:
         if s.running:
             raise ApiError(409, "running", "Pause the scenario before intervening")
         try:
-            s.state, events = intervene(s.state, spec, self.rules(s))
+            state, events = intervene(s.state, spec, self.rules(s))
         except InvalidIntervention as exc:
             raise ApiError(400, "invalid_intervention", str(exc)) from exc
         self.archive(scenario_id).append(events)
+        s.state = state
         self._journal(s, {"op": "intervene", "spec": spec.model_dump()})
         self._event(s, "intervention", events[0].summary, eventId=events[0].id, settlementId=events[0].settlementId,
                     businessId=events[0].businessId, routeId=events[0].routeId)
@@ -651,16 +653,22 @@ class ScenarioManager:
 
     def snapshot(self, scenario_id: str, label: str) -> SnapshotMeta:
         s = self.writable(scenario_id)
-        if self.store.snapshot_count(scenario_id) >= self.limits["maxSnapshots"]:
+        existing = self.store.snapshot_ids(scenario_id)
+        if len(existing) >= self.limits["maxSnapshots"]:
             raise ApiError(409, "limit_reached", f"At most {self.limits['maxSnapshots']} snapshots per scenario")
-        s.meta = s.meta.model_copy(update={"snapshotSeq": s.meta.snapshotSeq + 1})
-        self._journal(s, {"op": "mark"})     # later steps start a new command, so the snapshot's prefix stays exact
-        meta = SnapshotMeta(id=f"snap-{s.meta.snapshotSeq:03d}", label=label.strip() or s.state.date.label, date=s.state.date,
+        # A snapshot may have reached disk before its updated sequence in the scenario bundle.
+        sequence = s.meta.snapshotSeq + 1
+        while f"snap-{sequence:03d}" in existing:
+            sequence += 1
+        pending = replace(s, meta=s.meta.model_copy(update={"snapshotSeq": sequence}))
+        self._journal(pending, {"op": "mark"})     # later steps start a new command, so the snapshot's prefix stays exact
+        meta = SnapshotMeta(id=f"snap-{sequence:03d}", label=label.strip() or s.state.date.label, date=s.state.date,
                             checksum=s.checksum, createdAt=_now(),
-                            journalAt=len(s.meta.journal) if s.meta.journal is not None else None)
+                            journalAt=len(pending.meta.journal) if pending.meta.journal is not None else None)
         history = self.archive(scenario_id).query(before=s.state.historySeq, limit=None)
         self.store.save_snapshot(scenario_id, meta.model_dump(), s.state.model_dump(),
-                                 history=[e.model_dump() for e in history], journal=s.meta.journal)
+                                 history=[e.model_dump() for e in history], journal=pending.meta.journal)
+        s.meta = pending.meta
         self._event(s, "snapshot", f"Snapshot “{meta.label}” saved", snapshotId=meta.id)
         self._persist(s)
         return meta

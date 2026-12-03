@@ -7,22 +7,24 @@ import { SettlementView } from '../src/editor/world/settlements/view/SettlementV
 // A city's site used to stall forever while terrain streaming spent the whole
 // deferred budget: the starved slice's one permitted unit went to the checks
 // between stages, so the site and the mesh pool never ran.
-test('a starved slice still advances a preparing site and dispatches variants', () => {
+test('a starved slice still advances a preparing site after earlier stages exhaust its budget', (t) => {
+  let clock = 0;
+  t.mock.method(performance, 'now', () => clock);
   let siteUnits = 0;
   let dispatched = 0;
   const view = {
     starved: 0,
     dirty: false,
-    plans: { advance() {} },
+    plans: { advance() { clock += 3; } },
     skyline: { advance() {} },
-    sites: new Map([[1, { job: {}, advance(gate) { while (!gate()) siteUnits += 1; return false; } }]]),
+    sites: new Map([[1, { job: {}, advance(gate) { do { siteUnits += 1; } while (!gate()); return false; } }]]),
     pool: { dispatch() { dispatched += 1; }, advance() { return false; } },
   };
   const starving = () => true;
   SettlementView.prototype.advanceWork.call(view, starving);
   assert.equal(siteUnits, 0, 'the first starved frame waits');
   SettlementView.prototype.advanceWork.call(view, starving);
-  assert.ok(siteUnits >= 1, 'the second starved frame does site work');
+  assert.equal(siteUnits, 1, 'the second starved frame does one site unit');
   assert.equal(dispatched, 1);
 });
 
