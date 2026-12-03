@@ -261,19 +261,21 @@ ambientEffects:
       wander:
         radius: 0.5714
         frequency: 0.22
-      # Small sparks: at 0.11-0.18 m one drifting past the lens drew a large glowing ball (2026-12-03).
+      # Small sparks: at 0.11-0.18 m one drifting past the lens drew a large glowing ball, and
+      # still read big at 0.07-0.11 (2026-12-03). The bloom halo grows with emission, and the
+      # biggest are the nearest, so they fade out within a few metres of the lens.
       size:
+      - 0.045
       - 0.07
-      - 0.11
       shape: firefly
       color: '#c8ff6a'
       lighting: emissive
-      emissive: 6
+      emissive: 4.5
       blending: additive
       blink:
         rate: 1.3
         sharpness: 5
-      nearFade: 0.2857
+      nearFade: 1.2
     spores:
       region:
       - jungle
