@@ -137,6 +137,8 @@ export function bakeRegionalMorphology({
   sampleBaseElevation = null,
   sampleUpliftMask = null,
   sampleRidgeBoost = null,
+  sampleCatchment = null,
+  catchmentIncisionGain = 0,
   rivers = [],
   passes = [],
   ridgeSpines = [],
@@ -153,6 +155,7 @@ export function bakeRegionalMorphology({
 
   const elevation = new Float32Array(length);
   const upliftMask = new Float32Array(length);
+  const catchmentPrior = sampleCatchment && catchmentIncisionGain > 0 ? new Float32Array(length) : null;
   const riverMask = new Uint8Array(length);
   const pinnedMask = new Uint8Array(length);
   const pinnedHeight = new Float32Array(length);
@@ -214,6 +217,7 @@ export function bakeRegionalMorphology({
       }
       mask *= (1 - settlementBlend);
       upliftMask[idx] = mask;
+      if (catchmentPrior) catchmentPrior[idx] = clamp(sampleCatchment(worldX, worldZ), 0, 1);
 
       // Multi-scale hierarchy: massif (3-12 km) -> primary ridge (1-8 km) ->
       // secondary spurs (200-1000 m) -> ravines (30-300 m).
@@ -324,6 +328,8 @@ export function bakeRegionalMorphology({
     riverMask,
     pinnedMask,
     upliftMask,
+    catchmentPrior,
+    catchmentIncisionGain,
   });
 
   // Stage 5: Thermal erosion (relaxes steep cliffs & accumulates scree/talus aprons).

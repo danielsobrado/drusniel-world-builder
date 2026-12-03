@@ -18,6 +18,12 @@ regionDefaults:
   persistentCacheRegions: 16
   minimumRawHeight: 55
 
+# Coarse full-map drainage guidance; regional erosion still resolves local streams.
+catchment:
+  longEdge: 256
+  referenceAreaKm2: 100
+  incisionGain: 0.5
+
 ridgeSkeleton:
   nodeSpacingMeters: 1000
   influenceRadiusMeters: 1800

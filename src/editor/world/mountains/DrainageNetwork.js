@@ -93,6 +93,8 @@ export function applyStreamPowerErosion(
     riverMask = null,
     pinnedMask = null,
     upliftMask = null,
+    catchmentPrior = null,
+    catchmentIncisionGain = 0,
   } = {},
 ) {
   const length = width * height;
@@ -134,7 +136,13 @@ export function applyStreamPowerErosion(
         resistance = 1 - terraceStrength * 0.55 * clamp(band, 0, 1);
       }
       const localWeight = upliftMask ? (0.35 + 0.65 * upliftMask[i]) : 1;
-      const incision = stepScale * (a ** areaExp) * (s ** slopeExp) * resistance * localWeight;
+      // Coarse contributing area guides established local channels; it is not added
+      // to local cell counts, which would double-count rainfall.
+      const convergence = clamp((a - 1) / 8, 0, 1);
+      const catchmentGain = catchmentPrior
+        ? 1 + catchmentIncisionGain * catchmentPrior[i] * convergence * (upliftMask?.[i] ?? 1)
+        : 1;
+      const incision = stepScale * (a ** areaExp) * (s ** slopeExp) * resistance * localWeight * catchmentGain;
       next[i] = h - Math.min(maxDrop * 0.72, incision);
     }
 

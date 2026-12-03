@@ -6,6 +6,7 @@ import {
 import { bakeRegionalMorphology } from './RegionalMorphologyBaker.js';
 import { buildMountainRidgeSkeleton } from './MountainRidgeSkeleton.js';
 import { solveCanonicalRiverBeds } from './CanonicalRiverBeds.js';
+import { buildCanonicalCatchmentField } from './CanonicalCatchmentField.js';
 
 /**
  * Layer 1 (Canonical Azgaar Geography) -> Layer 2 (Deterministic Mountain Morphology).
@@ -19,7 +20,29 @@ import { solveCanonicalRiverBeds } from './CanonicalRiverBeds.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 4;
+export const MORPHOLOGY_GENERATOR_VERSION = 5;
+
+const catchmentFields = new WeakMap();
+
+function sharedCatchment(generator, config, sampleElevation, isWater) {
+  if (!config || config.incisionGain === 0) return null;
+  const key = JSON.stringify(config);
+  const cached = catchmentFields.get(generator);
+  if (cached?.key === key) return cached.field;
+  const { bounds, atlas, physical } = generator.source;
+  const metersPerCell = physical.widthMeters / bounds.widthCells;
+  const field = buildCanonicalCatchmentField({
+    minX: bounds.minCellX * metersPerCell,
+    minZ: bounds.minCellZ * metersPerCell,
+    maxX: (bounds.minCellX + bounds.widthCells) * metersPerCell,
+    maxZ: (bounds.minCellZ + bounds.heightCells) * metersPerCell,
+    atlasWidth: atlas.width,
+    atlasHeight: atlas.height,
+    sampleElevation, isWater, config,
+  });
+  catchmentFields.set(generator, { key, field });
+  return field;
+}
 
 function fnv1aUpdate(hash, byte) {
   let h = hash ^ (byte & 0xff);
@@ -288,6 +311,7 @@ export function bakeConstrainedAzgaarRegion({
     },
   });
 
+  const catchment = sharedCatchment(generator, profileCatalog.catchment, sampleBaseElevation, isWater);
   const baked = bakeRegionalMorphology({
     originX,
     originZ,
@@ -298,6 +322,8 @@ export function bakeConstrainedAzgaarRegion({
     sampleBaseElevation,
     sampleUpliftMask,
     sampleRidgeBoost: ridgeSkeleton?.sampleBoost,
+    sampleCatchment: catchment?.sample,
+    catchmentIncisionGain: profileCatalog.catchment?.incisionGain ?? 0,
     rivers,
     passes,
     settlements,

@@ -7,6 +7,7 @@
  */
 
 import { resolveRidgeSkeletonConfig } from './MountainRidgeSkeleton.js';
+import { resolveCatchmentConfig } from './CanonicalCatchmentField.js';
 
 export const MOUNTAIN_PROFILE_NAMES = Object.freeze([
   'alpine',
@@ -156,6 +157,7 @@ export function resolveMountainProfiles(source) {
       minimumRawHeight,
     }),
     ridgeSkeleton: resolveRidgeSkeletonConfig(source.ridgeSkeleton),
+    catchment: resolveCatchmentConfig(source.catchment),
     profiles: Object.freeze(profiles),
   });
 }

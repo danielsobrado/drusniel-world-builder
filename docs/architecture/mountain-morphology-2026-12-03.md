@@ -154,3 +154,9 @@ The browser runner uses a disposable Chromium context, actual IndexedDB and Web 
 ### Real-map browser import acceptance
 
 With Vite running, execute `npm run qa:mountain:import -- --url http://localhost:5173`. The runner loads the frozen Astalor Full JSON by default (override via `--map`), imports an unprepared baseline, imports prepared mountains twice through the actual module worker, compares canonical geography and encoded tiles, checks compact terrain-worker-source parity, then saves and reloads the prepared document through browser persistence. It records preparation timings but does not impose a hardware budget or assert that the repeat used a cache hit. The resulting report is written to `tmp/mountain-import-browser-qa.json`. TODO: execute on the target browser and resolve any failing real-map assertions. Rendering screenshots, character traversal, full-continent hydrology and runtime streaming are separate acceptance gates.
+
+### Shared macro catchments (generator v5)
+
+A bounded full-map priority-flood drainage graph now derives a smooth upstream contributing-area prior from canonical elevations, map boundaries and lake/ocean outlets. Flat terrain and depressions receive acyclic outlet paths without altering the original map. A single immutable field is reused by all regional bakes on the same preparation generator. Regional stream-power erosion uses the prior as a bounded gain only on locally converging mountain channels; it does not add coarse catchment area to local rainfall counts. Configuration lives in `mountain-profiles.yaml`; zero gain disables the field. New bakes receive v5 cache identities; saved v1–v4 fields remain untouched.
+
+This is globally consistent coarse hydrological guidance, not exact fine-grid discharge propagation between independently eroded regions. Actual regional seams, local pits and non-coincident river confluences still require real-map validation.
