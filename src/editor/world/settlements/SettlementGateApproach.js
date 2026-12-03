@@ -38,7 +38,10 @@ function gateApproach(gate, streets) {
   const halfWidths = [];
   const stations = Math.round(APPROACH_LENGTH / APPROACH_STEP);
   for (let index = 0; index <= stations; index += 1) {
-    const at = pointAlong(road, index * APPROACH_STEP);
+    // The last station lies exactly at the road's end; when no street runs past the gate
+    // the road is one 54 m leg whose float length can fall a hair short, and pointAlong
+    // then returned null and failed the whole town plan (Astalor chunks, 2026-12-03).
+    const at = pointAlong(road, index * APPROACH_STEP) ?? { x: road.at(-1)[0], z: road.at(-1)[1] };
     points.push([at.x, at.z]);
     const [wide, narrow] = APPROACH_HALF_WIDTH;
     halfWidths.push(wide + (narrow - wide) * (index / stations) ** 0.7);
