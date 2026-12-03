@@ -1,3 +1,4 @@
+import { RegionalMorphologyIndex } from './RegionalMorphologyIndex.js';
 import {
   decodeRegionalMorphologyTile,
   REGIONAL_MORPHOLOGY_ENCODING,
@@ -38,11 +39,14 @@ export class RegionalMorphologyField {
    * @param {object} [options]
    * @param {number} [options.edgeBlendMeters=256] feather width at outer region edges
    */
-  constructor(regions = [], { edgeBlendMeters = 256, decodedRegionLimit = 4 } = {}) {
+  constructor(regions = [], { edgeBlendMeters = 256, decodedRegionLimit = 4, blendMode = 'legacy-min' } = {}) {
     if (!Number.isSafeInteger(decodedRegionLimit) || decodedRegionLimit < 1) {
       throw new Error('Invalid decoded morphology region limit.');
     }
+    if (!['legacy-min', 'separable-v1'].includes(blendMode)) throw new Error('Invalid regional morphology blend mode.');
     this.regions = [];
+    this.index = null;
+    this.blendMode = blendMode;
     this.decodedRegions = new Map();
     this.decodedRegionLimit = decodedRegionLimit;
     this.edgeBlendMeters = Math.max(0, Number(edgeBlendMeters) || 0);
@@ -65,6 +69,9 @@ export class RegionalMorphologyField {
     }
     const maxX = region.originX + (region.width - 1) * region.spacingMeters;
     const maxZ = region.originZ + (region.height - 1) * region.spacingMeters;
+    if (!Number.isFinite(maxX) || !Number.isFinite(maxZ) || maxX <= region.originX || maxZ <= region.originZ) {
+      throw new Error('Invalid regional morphology tile extent.');
+    }
     const sameBounds = (entry) => entry.originX === region.originX
       && entry.originZ === region.originZ && entry.maxX === maxX && entry.maxZ === maxZ
       && entry.spacingMeters === region.spacingMeters;
@@ -76,16 +83,21 @@ export class RegionalMorphologyField {
     this.regions.push({ ...region, maxX, maxZ });
     this.regions.sort((a, b) => a.originX - b.originX || a.originZ - b.originZ
       || a.maxX - b.maxX || a.maxZ - b.maxZ || a.spacingMeters - b.spacingMeters);
+    this.index = null;
   }
 
   hasRegions() {
     return this.regions.length > 0;
   }
 
+  candidates(worldX, worldZ) {
+    this.index ??= new RegionalMorphologyIndex(this.regions);
+    return this.index.candidates(worldX, worldZ);
+  }
+
   /** Finds the first canonically ordered region covering a position, or null. */
   regionAt(worldX, worldZ) {
-    for (let i = 0; i < this.regions.length; i += 1) {
-      const region = this.regions[i];
+    for (const region of this.candidates(worldX, worldZ)) {
       if (worldX >= region.originX && worldX <= region.maxX
           && worldZ >= region.originZ && worldZ <= region.maxZ) {
         return region;
@@ -117,15 +129,16 @@ export class RegionalMorphologyField {
     let total = 0;
     let edgeRegion = null;
 
-    for (const region of this.regions) {
+    for (const region of this.candidates(worldX, worldZ)) {
       if (worldX < region.originX || worldX > region.maxX
           || worldZ < region.originZ || worldZ > region.maxZ) continue;
       out.valid = true;
       edgeRegion ??= region;
-      const edgeDist = Math.min(worldX - region.originX, region.maxX - worldX,
-        worldZ - region.originZ, region.maxZ - worldZ);
-      const weight = this.edgeBlendMeters > 0
-        ? smoothstep(0, this.edgeBlendMeters, edgeDist) : 1;
+      const distanceX = Math.min(worldX - region.originX, region.maxX - worldX);
+      const distanceZ = Math.min(worldZ - region.originZ, region.maxZ - worldZ);
+      const weight = this.edgeBlendMeters === 0 ? 1 : this.blendMode === 'separable-v1'
+        ? smoothstep(0, this.edgeBlendMeters, distanceX) * smoothstep(0, this.edgeBlendMeters, distanceZ)
+        : smoothstep(0, this.edgeBlendMeters, Math.min(distanceX, distanceZ));
       if (weight <= 0) continue;
       this.accumulate(region, worldX, worldZ, weight, out);
       total += weight;

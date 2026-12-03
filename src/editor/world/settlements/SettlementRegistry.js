@@ -21,6 +21,7 @@ export function settlementRegistryKey(source, seed) {
   if (source.regionalMorphology?.length) {
     inputs.push(source.regionalMorphologyOptions?.edgeBlendMeters,
       source.regionalMorphology.map((tile) => tile.cacheKey).sort());
+    if (source.regionalMorphologyOptions?.blendMode === 'separable-v1') inputs.push('separable-v1');
   }
   return digest(inputs);
 }

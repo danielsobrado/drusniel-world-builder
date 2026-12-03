@@ -70,7 +70,9 @@ export async function prepareAzgaarMorphology(document, {
   const preparedSource = {
     ...source,
     regionalMorphology: tiles,
-    regionalMorphologyOptions: { edgeBlendMeters: 2 * halo, decodedRegionLimit: defaults.decodedRegionLimit },
+    regionalMorphologyOptions: {
+      edgeBlendMeters: 2 * halo, decodedRegionLimit: defaults.decodedRegionLimit, blendMode: 'separable-v1',
+    },
   };
   delete preparedSource.settlementRegistry;
   if (preparedSource.settlements?.length) {
