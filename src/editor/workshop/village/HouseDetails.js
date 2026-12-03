@@ -85,7 +85,7 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
       radiusBottom: 0.12,
       height: 0.44,
       position: [px, y1 + 0.36, z],
-      sides: 10,
+      sides: 18,
     }), 'stone', 1));
     // Flared clay/stone chimney pot collar rim.
     kit.add('stone', kit.shade(cylinder({
@@ -94,7 +94,7 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
       radiusBottom: 0.105,
       height: 0.07,
       position: [px, y1 + 0.57, z],
-      sides: 10,
+      sides: 18,
     }), 'stone', 1));
     // Forged iron rain/spark hood on the primary flue pot.
     if (index === 0) {

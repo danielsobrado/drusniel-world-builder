@@ -35,6 +35,9 @@ test('Skyrim shopSign and awning trim emit multi-part PBR meshes with valid geom
     assert.equal(awningParts.length, 4, `awning variant ${variant} should emit wood + iron + cloth + stone parts`);
     for (const part of awningParts) {
       assertValidGeometry(part.geometry, `awning-${variant}`);
+      if (part.material.userData.workshopSlot === 'metal') {
+        assert.ok(part.material.normalMap && part.material.roughnessMap && part.material.aoMap, 'iron trim should have PBR normal/ARM maps');
+      }
       part.geometry.dispose();
       part.material.dispose();
     }
@@ -84,7 +87,15 @@ test('upgraded Nordic lantern props generate valid stone, wood, metal, and glow 
     try {
       const slots = new Set(parts.map((part) => part.material.userData.workshopSlot));
       assert.ok(slots.has('metal') && slots.has('glow') && slots.has('wood'), `${variant} missing expected material slots`);
-      for (const part of parts) assertValidGeometry(part.geometry, variant);
+      for (const part of parts) {
+        assertValidGeometry(part.geometry, variant);
+        if (part.material.userData.workshopSlot === 'metal') {
+          assert.ok(part.material.normalMap && part.material.roughnessMap && part.material.aoMap, `${variant} metal should have PBR maps`);
+        }
+        if (part.material.userData.workshopSlot === 'glow') {
+          assert.ok(part.material.normalMap && part.material.roughnessMap, `${variant} glow glass should have PBR maps`);
+        }
+      }
     } finally {
       disposeModelParts(parts);
     }

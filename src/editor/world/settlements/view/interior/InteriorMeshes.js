@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { attribute, mix, positionWorld, sin, texture, time, uv, vec3 } from 'three/tsl';
+import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
+import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { settlementDusk } from '../SettlementDusk.js';
-import { gradeSettlementMaterial } from '../SettlementGrade.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.06, 0.055, 0.07);
@@ -55,13 +56,16 @@ function exteriorTexturedMaterial(set, slot) {
     color: '#ffffff',
     map: set?.color ?? null,
     normalMap: set?.normal ?? null,
+    normalScale: new THREE.Vector2(1.0, 1.0),
     roughnessMap: set?.arm ?? null,
+    aoMap: set?.arm ?? null,
     vertexColors: true,
     roughness: set ? 1 : 0.9,
     metalness: 0,
+    envMapIntensity: 0.82,
   });
   material.userData.workshopSlot = slot;
-  gradeSettlementMaterial(material, slot, { plastered: false });
+  gradeTownMaterial(material, slot, { plastered: false });
   return material;
 }
 
@@ -73,11 +77,18 @@ function materialFor(key, surfaces) {
   if (key === 'exteriorWood') return exteriorTexturedMaterial(surfaces?.timber ?? null, 'wood');
   if (key === 'exteriorStone') return exteriorTexturedMaterial(surfaces?.stone ?? null, 'stone');
   if (key === 'exteriorIron') {
+    const ironPbr = getForgedIronPbrMaps();
     return new THREE.MeshStandardNodeMaterial({
       color: '#ffffff',
+      normalMap: ironPbr.normal,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughnessMap: ironPbr.arm,
+      metalnessMap: ironPbr.arm,
+      aoMap: ironPbr.arm,
       vertexColors: true,
-      roughness: 0.42,
-      metalness: 0.78,
+      roughness: 0.92,
+      metalness: 0.88,
+      envMapIntensity: 1.05,
     });
   }
   return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null);

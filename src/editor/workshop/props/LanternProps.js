@@ -55,8 +55,8 @@ export function buildLanternPost(kit, recipe) {
   // Forged iron hanging hook + 2-link chain down to the lantern suspension ring.
   const hookX = reach - 0.1;
   kit.add('metal', beamBetween([hookX, armY - 0.05, 0], [hookX, armY - 0.15, 0], 0.024));
-  kit.add('metal', ring({ inner: 0.018, outer: 0.036, height: 0.016, position: [hookX, armY - 0.17, 0], rotation: [Math.PI / 2, 0, 0], sides: 10 }));
-  kit.add('metal', ring({ inner: 0.018, outer: 0.036, height: 0.016, position: [hookX, armY - 0.22, 0], rotation: [Math.PI / 2, Math.PI / 2, 0], sides: 10 }));
+  kit.add('metal', ring({ inner: 0.018, outer: 0.036, height: 0.016, position: [hookX, armY - 0.17, 0], rotation: [Math.PI / 2, 0, 0], sides: 18 }));
+  kit.add('metal', ring({ inner: 0.018, outer: 0.036, height: 0.016, position: [hookX, armY - 0.22, 0], rotation: [Math.PI / 2, Math.PI / 2, 0], sides: 18 }));
   lantern(kit, { x: hookX, top: armY - 0.23, z: 0, size: 0.29, height: 0.44 });
 }
 

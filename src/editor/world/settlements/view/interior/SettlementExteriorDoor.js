@@ -21,25 +21,45 @@ function shade(color, factor) {
 }
 
 /**
- * Draw a forged iron pull-ring (4-segment diamond loop) on an escutcheon plate
- * mounted on a door face at `x`, facing `side` (+1 or -1).
+ * Draw a smooth 12-segment forged iron pull-ring on a beveled diamond
+ * escutcheon plate mounted on a door face at `x`, facing `side` (+1 or -1).
  */
 function ironRingHandle(b, x, y, z, side) {
-  const faceX = side > 0 ? x + 0.002 : x - 0.026;
-  // Diamond-proportioned escutcheon backplate.
-  b.box(faceX, faceX + 0.024, z - 0.045, z + 0.045, y - 0.075, y + 0.075, IRON, { underside: true });
-  // Boss stud holding the ring.
-  const bossX = side > 0 ? x + 0.02 : x - 0.042;
-  b.box(bossX, bossX + 0.022, z - 0.018, z + 0.018, y - 0.018, y + 0.018, IRON_BRIGHT, { underside: true });
-  // Hanging pull-ring below the boss.
-  const ringX = side > 0 ? x + 0.024 : x - 0.04;
-  const r = 0.046;
-  const t = 0.014;
+  const faceX = side > 0 ? x + 0.002 : x - 0.022;
+  // Beveled diamond escutcheon backplate (front face + perimeter).
+  b.box(faceX, faceX + 0.02, z - 0.042, z + 0.042, y - 0.072, y + 0.072, IRON, { underside: true, density: 2.2 });
+  // Smooth round boss stud holding the ring.
+  const bossX = side > 0 ? x + 0.022 : x - 0.036;
+  b.box(bossX, bossX + 0.018, z - 0.016, z + 0.016, y - 0.016, y + 0.016, IRON_BRIGHT, { underside: true, density: 2.2 });
+  // Smooth 12-segment hanging forged iron pull-ring below the boss.
+  const ringX = side > 0 ? x + 0.032 : x - 0.032;
+  const majorR = 0.044;
+  const minorR = 0.008;
   const cy = y - 0.052;
-  b.box(ringX, ringX + 0.016, z - r, z + r, cy + r - t, cy + r, IRON_BRIGHT, { underside: true });
-  b.box(ringX, ringX + 0.016, z - r, z + r, cy - r, cy - r + t, IRON_BRIGHT, { underside: true });
-  b.box(ringX, ringX + 0.016, z - r, z - r + t, cy - r + t, cy + r - t, IRON_BRIGHT, { underside: true });
-  b.box(ringX, ringX + 0.016, z + r - t, z + r, cy - r + t, cy + r - t, IRON_BRIGHT, { underside: true });
+  const segments = 12;
+  for (let i = 0; i < segments; i += 1) {
+    const a0 = (Math.PI * 2 * i) / segments;
+    const a1 = (Math.PI * 2 * (i + 1)) / segments;
+    const z0 = z + Math.cos(a0) * majorR;
+    const y0 = cy + Math.sin(a0) * majorR;
+    const z1 = z + Math.cos(a1) * majorR;
+    const y1 = cy + Math.sin(a1) * majorR;
+    const dz = z1 - z0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dz, dy) || 1;
+    // Outward radial normal in YZ plane.
+    const nz = dy / len;
+    const ny = -dz / len;
+    const o0z = z0 + nz * minorR; const o0y = y0 + ny * minorR;
+    const i0z = z0 - nz * minorR; const i0y = y0 - ny * minorR;
+    const o1z = z1 + nz * minorR; const o1y = y1 + ny * minorR;
+    const i1z = z1 - nz * minorR; const i1y = y1 - ny * minorR;
+    const xOuter = ringX + side * minorR;
+    const xInner = ringX - side * minorR;
+    b.quad([xOuter, i0y, i0z], [xOuter, o0y, o0z], [xOuter, o1y, o1z], [xOuter, i1y, i1z], [side, 0, 0], IRON_BRIGHT, 2.2);
+    b.quad([xInner, o0y, o0z], [xOuter, o0y, o0z], [xOuter, o1y, o1z], [xInner, o1y, o1z], [0, ny, nz], IRON, 2.2);
+    b.quad([xOuter, i0y, i0z], [xInner, i0y, i0z], [xInner, i1y, i1z], [xOuter, i1y, i1z], [0, -ny, -nz], IRON, 2.2);
+  }
 }
 
 /**
@@ -102,21 +122,30 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
     b.box(x0 - battenProud, x1 + battenProud, zStart + 0.01, zStart + length - 0.01, y0, y1, shade(TIMBER_BATTEN, 0.95), { underside: true, density: 1.0 });
   }
 
-  // Diagonal Z-brace segments between bottom and top battens on the inner face.
-  const braceSteps = 5;
+  // True smooth diagonal Z-brace beam between bottom and top battens on the inner face.
   const bz0 = zStart + stile;
   const bz1 = zStart + length - stile;
-  const by0 = bottom + height * 0.13;
-  const by1 = bottom + height * 0.87;
-  for (let s = 0; s < braceSteps; s += 1) {
-    const t0 = s / braceSteps;
-    const t1 = (s + 1) / braceSteps;
-    const sz0 = bz0 + (bz1 - bz0) * t0;
-    const sz1 = bz0 + (bz1 - bz0) * t1;
-    const sy0 = by0 + (by1 - by0) * t0;
-    const sy1 = by0 + (by1 - by0) * t1;
-    b.box(x0 - battenProud * 0.85, x0, sz0, sz1, Math.min(sy0, sy1) - 0.045, Math.max(sy0, sy1) + 0.045, shade(TIMBER_BATTEN, 0.9), { underside: true, density: 1.0 });
-  }
+  const by0 = bottom + height * 0.12;
+  const by1 = bottom + height * 0.88;
+  const ddz = bz1 - bz0;
+  const ddy = by1 - by0;
+  const dlen = Math.hypot(ddz, ddy) || 1;
+  const halfW = 0.046;
+  const pnz = -ddy / dlen;
+  const pny = ddz / dlen;
+  const bxOut = x0 - battenProud * 0.88;
+  const braceColor = shade(TIMBER_BATTEN, 0.92);
+  const p0 = [bxOut, by0 - pny * halfW, bz0 - pnz * halfW];
+  const p1 = [bxOut, by0 + pny * halfW, bz0 + pnz * halfW];
+  const p2 = [bxOut, by1 + pny * halfW, bz1 + pnz * halfW];
+  const p3 = [bxOut, by1 - pny * halfW, bz1 - pnz * halfW];
+  const q0 = [x0, p0[1], p0[2]];
+  const q1 = [x0, p1[1], p1[2]];
+  const q2 = [x0, p2[1], p2[2]];
+  const q3 = [x0, p3[1], p3[2]];
+  b.quad(p0, p1, p2, p3, [-1, 0, 0], braceColor, 1.0);
+  b.quad(p1, q1, q2, p2, [0, pny, pnz], shade(braceColor, 1.05), 1.0);
+  b.quad(q0, p0, p3, q3, [0, -pny, -pnz], shade(braceColor, 0.82), 1.0);
 
   // Forged iron hardware: hinge knuckles, twin strap hinges, corner bands, ring handle.
   b.use('exteriorIron');

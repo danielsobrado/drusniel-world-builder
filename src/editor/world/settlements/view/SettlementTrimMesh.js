@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { attribute, mx_noise_float, positionLocal, sin, smoothstep, time, uv, vec3, vertexColor } from 'three/tsl';
+import { getForgedIronPbrMaps, getWovenCanvasPbrMaps } from '../../../assets/detailPbrMaps.js';
 import { STONE_PALETTES } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { projectedUvAt } from '../../../workshop/WorkshopProjectedUv.js';
 import { WALL_STAIR } from '../SettlementTrim.js';
@@ -73,6 +74,134 @@ class TrimBuilder {
       this.positions.push(...point);
       this.normals.push(normal[0] / length, normal[1] / length, normal[2] / length);
       this.colors.push(...color);
+    }
+  }
+
+  /** A quad a→b→c→d with explicit per-vertex smooth normals. */
+  smoothQuad(a, b, c, d, na, nb, nc, nd, color) {
+    const verts = [[a, na], [b, nb], [c, nc], [a, na], [c, nc], [d, nd]];
+    for (const [p, n] of verts) {
+      const len = Math.hypot(n[0], n[1], n[2]) || 1;
+      this.positions.push(p[0], p[1], p[2]);
+      this.normals.push(n[0] / len, n[1] / len, n[2] / len);
+      this.colors.push(...color);
+    }
+  }
+
+  /** Orthonormal frame (u, v, dir) along vector `a → b`. */
+  _frame(a, b) {
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const dz = b[2] - a[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const dir = [dx / len, dy / len, dz / len];
+    const ref = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+    const ux = dir[1] * ref[2] - dir[2] * ref[1];
+    const uy = dir[2] * ref[0] - dir[0] * ref[2];
+    const uz = dir[0] * ref[1] - dir[1] * ref[0];
+    const ul = Math.hypot(ux, uy, uz) || 1;
+    const u = [ux / ul, uy / ul, uz / ul];
+    const v = [
+      dir[1] * u[2] - dir[2] * u[1],
+      dir[2] * u[0] - dir[0] * u[2],
+      dir[0] * u[1] - dir[1] * u[0],
+    ];
+    return { u, v, dir };
+  }
+
+  /** A true oriented 3D rectangular beam from `a` to `b` (no stair-stepping). */
+  beam(a, b, width, depth, color) {
+    const { u, v } = this._frame(a, b);
+    const hw = width / 2;
+    const hd = depth / 2;
+    const pt = (origin, su, sv) => [
+      origin[0] + u[0] * su * hw + v[0] * sv * hd,
+      origin[1] + u[1] * su * hw + v[1] * sv * hd,
+      origin[2] + u[2] * su * hw + v[2] * sv * hd,
+    ];
+    const a0 = pt(a, -1, -1); const a1 = pt(a, 1, -1); const a2 = pt(a, 1, 1); const a3 = pt(a, -1, 1);
+    const b0 = pt(b, -1, -1); const b1 = pt(b, 1, -1); const b2 = pt(b, 1, 1); const b3 = pt(b, -1, 1);
+    const s = (f) => color.map((c) => c * f);
+    this.quad(a0, a1, b1, b0, s(0.95));
+    this.quad(a1, a2, b2, b1, s(1.02));
+    this.quad(a2, a3, b3, b2, s(0.88));
+    this.quad(a3, a0, b0, b3, s(0.82));
+    this.quad(a3, a2, a1, a0, s(0.78));
+    this.quad(b0, b1, b2, b3, s(1.06));
+  }
+
+  /** A smooth-shaded cylinder/frustum from `a` (radius `r0`) to `b` (radius `r1`). */
+  cylinder(a, b, r0, r1, sides, color, { caps = true } = {}) {
+    const { u, v, dir } = this._frame(a, b);
+    const ringPt = (origin, r, ang) => {
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      return [
+        origin[0] + (u[0] * ca + v[0] * sa) * r,
+        origin[1] + (u[1] * ca + v[1] * sa) * r,
+        origin[2] + (u[2] * ca + v[2] * sa) * r,
+      ];
+    };
+    const normAt = (ang) => {
+      const ca = Math.cos(ang);
+      const sa = Math.sin(ang);
+      return [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
+    };
+    for (let i = 0; i < sides; i += 1) {
+      const ang0 = (Math.PI * 2 * i) / sides;
+      const ang1 = (Math.PI * 2 * (i + 1)) / sides;
+      const n0 = normAt(ang0);
+      const n1 = normAt(ang1);
+      const p00 = ringPt(a, r0, ang0);
+      const p10 = ringPt(a, r0, ang1);
+      const p11 = ringPt(b, r1, ang1);
+      const p01 = ringPt(b, r1, ang0);
+      this.smoothQuad(p00, p10, p11, p01, n0, n1, n1, n0, color);
+      if (caps) {
+        const negDir = [-dir[0], -dir[1], -dir[2]];
+        this.smoothQuad(a, p10, p00, a, negDir, negDir, negDir, negDir, color);
+        this.smoothQuad(b, p01, p11, b, dir, dir, dir, dir, color);
+      }
+    }
+  }
+
+  /** A smooth curved tubular bar swept along a 3D polyline. */
+  tube(points, radius, sides, color) {
+    for (let i = 0; i < points.length - 1; i += 1) {
+      this.cylinder(points[i], points[i + 1], radius, radius, sides, color, { caps: i === 0 || i === points.length - 2 });
+    }
+  }
+
+  /** A smooth 3D torus ring centred at `center`, lying in the plane perpendicular to `axis`. */
+  ring(center, axis, majorR, minorR, majorSides, minorSides, color) {
+    const end = [center[0] + axis[0], center[1] + axis[1], center[2] + axis[2]];
+    const { u, v, dir } = this._frame(center, end);
+    const pointAt = (theta, phi) => {
+      const ct = Math.cos(theta);
+      const st = Math.sin(theta);
+      const cp = Math.cos(phi);
+      const sp = Math.sin(phi);
+      const rad = [u[0] * ct + v[0] * st, u[1] * ct + v[1] * st, u[2] * ct + v[2] * st];
+      const n = [rad[0] * cp + dir[0] * sp, rad[1] * cp + dir[1] * sp, rad[2] * cp + dir[2] * sp];
+      const p = [
+        center[0] + rad[0] * majorR + n[0] * minorR,
+        center[1] + rad[1] * majorR + n[1] * minorR,
+        center[2] + rad[2] * majorR + n[2] * minorR,
+      ];
+      return [p, n];
+    };
+    for (let i = 0; i < majorSides; i += 1) {
+      const t0 = (Math.PI * 2 * i) / majorSides;
+      const t1 = (Math.PI * 2 * (i + 1)) / majorSides;
+      for (let j = 0; j < minorSides; j += 1) {
+        const p0 = (Math.PI * 2 * j) / minorSides;
+        const p1 = (Math.PI * 2 * (j + 1)) / minorSides;
+        const [a, na] = pointAt(t0, p0);
+        const [b, nb] = pointAt(t1, p0);
+        const [c, nc] = pointAt(t1, p1);
+        const [d, nd] = pointAt(t0, p1);
+        this.smoothQuad(a, b, c, d, na, nb, nc, nd, color);
+      }
     }
   }
 
@@ -303,21 +432,26 @@ function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
   const iron = role === 'iron';
   const cloth = role === 'cloth';
   const set = masonry ? surfaces?.stone ?? null : wooden ? surfaces?.timber ?? null : null;
+  const detailPbr = iron ? getForgedIronPbrMaps() : cloth ? getWovenCanvasPbrMaps() : null;
   const material = new THREE.MeshStandardNodeMaterial({
     color: '#ffffff',
     map: set?.color ?? null,
-    normalMap: set?.normal ?? null,
-    roughnessMap: set?.arm ?? null,
+    normalMap: set?.normal ?? detailPbr?.normal ?? null,
+    normalScale: new THREE.Vector2(iron ? 0.85 : cloth ? 0.72 : 1.0, iron ? 0.85 : cloth ? 0.72 : 1.0),
+    roughnessMap: set?.arm ?? detailPbr?.arm ?? null,
+    metalnessMap: iron ? detailPbr?.arm ?? null : null,
+    aoMap: set?.arm ?? detailPbr?.arm ?? null,
     vertexColors: !cloth,
-    roughness: iron ? 0.42 : set ? 1 : 0.9,
-    metalness: iron ? 0.78 : 0,
+    roughness: iron ? 0.92 : cloth ? 1.0 : set ? 1 : 0.9,
+    metalness: iron ? 0.88 : 0,
+    envMapIntensity: iron ? 1.05 : cloth ? 0.55 : 0.82,
     side: doubleSide || cloth ? THREE.DoubleSide : THREE.FrontSide,
   });
   material.userData.workshopSlot = masonry ? 'stone' : iron ? 'metal' : 'wood';
   if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
   else if (wooden) gradeSettlementMaterial(material, 'wood', { plastered: false });
   if (cloth) material.colorNode = canvasColour();
-  const uvDensity = masonry ? 0.58 : set ? 1.1 : cloth ? 1 : 0;
+  const uvDensity = masonry ? 0.58 : iron ? 2.2 : cloth ? 1.6 : set ? 1.1 : 1.0;
   return { geometry: builder.geometry({ uvDensity }), material, matrix: new THREE.Matrix4() };
 }
 

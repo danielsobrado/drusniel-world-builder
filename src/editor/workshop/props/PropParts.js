@@ -99,14 +99,18 @@ export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.28, height = 0.44
   const bodyTop = top - 0.14;
   const bodyBottom = bodyTop - height;
 
-  // Forged suspension ring + vented chimney cap & stepped bell hood.
-  kit.add('metal', ring({ inner: 0.022, outer: 0.042, height: 0.018, position: [x, top - 0.025, z], rotation: [Math.PI / 2, 0, 0], sides: 12 }));
+  // Forged suspension ring + smooth turned chimney vent cap & stepped pagoda hood.
+  kit.add('metal', ring({ inner: 0.022, outer: 0.042, height: 0.018, position: [x, top - 0.025, z], rotation: [Math.PI / 2, 0, 0], sides: 20 }));
   kit.add('metal', lathe([
-    [0.001, 0.14],
-    [0.014, 0.12],
-    [0.036, 0.095],
-    [0.026, 0.08],
-    [0.065, 0.055],
+    [0.001, 0.145],
+    [0.014, 0.125],
+    [0.04, 0.1],
+    [0.028, 0.082],
+    [0.068, 0.056],
+    [0.055, 0.042],
+  ], { sides: 18, position: [x, bodyTop, z] }));
+  kit.add('metal', lathe([
+    [0.064, 0.055],
     [topHalf * 1.18, 0.015],
     [topHalf * 1.38, 0],
     [topHalf * 1.05, -0.012],
@@ -143,7 +147,7 @@ export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.28, height = 0.44
     kit.add('metal', beamBetween(b1, t0, 0.012));
   }
 
-  // Turned drip-base and acorn drop finial underneath.
+  // Smooth turned drip-base and acorn drop finial underneath.
   kit.add('metal', lathe([
     [botHalf * 1.1, 0],
     [botHalf * 0.72, -0.04],
@@ -151,7 +155,7 @@ export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.28, height = 0.44
     [0.042, -0.095],
     [0.018, -0.13],
     [0.001, -0.145],
-  ], { sides: 8, position: [x, bodyBottom, z] }));
+  ], { sides: 18, position: [x, bodyBottom, z] }));
 }
 
 /** A spoked cart wheel standing in the YZ plane, centred at (x, radius, z). */

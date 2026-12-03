@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { createSurfaceTexturePixels } from '../assets/proceduralTexturePixels.js';
+import { getForgedIronPbrMaps, getRippledGlassPbrMaps } from '../assets/detailPbrMaps.js';
 import { mixSeed } from './ProceduralRandom.js';
 import { SETTLEMENT_SURFACE_SETS } from '../world/settlements/surfaces/SettlementDressing.js';
 import { getSurfaceTexture } from './ProceduralWorkshopTextureConfig.js';
@@ -580,6 +581,8 @@ export function createWorkshopMaterials(recipe) {
   // Roof decks carry no per-tile colour; they take the palette's mean, so the
   // neutral tile map reads as terracotta or slate on decks and shingles alike.
   roof.userData.vertexColorFill = roofAlbedo ? null : roofPaletteMean(recipe.topStyle);
+  const ironPbr = getForgedIronPbrMaps();
+  const glassPbr = getRippledGlassPbrMaps();
   return Object.freeze({
     stone,
     mortar: tagWorkshopMaterial(new THREE.MeshStandardNodeMaterial({
@@ -622,8 +625,14 @@ export function createWorkshopMaterials(recipe) {
     roof,
     metal: tagWorkshopMaterial(new THREE.MeshStandardNodeMaterial({
       color: '#b38a35',
-      roughness: 0.48,
-      metalness: 0.55,
+      normalMap: ironPbr.normal,
+      normalScale: new THREE.Vector2(0.85, 0.85),
+      roughnessMap: ironPbr.arm,
+      metalnessMap: ironPbr.arm,
+      aoMap: ironPbr.arm,
+      roughness: 0.9,
+      metalness: 0.82,
+      envMapIntensity: 1.05,
       side: THREE.DoubleSide,
     }), 'metal'),
     foliage: tagWorkshopMaterial(new THREE.MeshStandardNodeMaterial({
@@ -647,8 +656,12 @@ export function createWorkshopMaterials(recipe) {
     // placement would not scale.
     glow: tagWorkshopMaterial(new THREE.MeshStandardNodeMaterial({
       color: '#ffe2a8',
-      roughness: 0.35,
-      metalness: 0,
+      normalMap: glassPbr.normal,
+      normalScale: new THREE.Vector2(0.45, 0.45),
+      roughnessMap: glassPbr.arm,
+      roughness: 0.85,
+      metalness: 0.05,
+      envMapIntensity: 1.1,
       emissive: '#ffae45',
       emissiveIntensity: 1.6,
     }), 'glow'),
