@@ -1,6 +1,7 @@
 import { valueNoise } from './valueNoise2d.js';
 import { hexToRgbBytes } from '../tileCatalog.js';
 import { resolveBiomePriorForTile } from './EnvironmentalFieldConfig.js';
+import { createMountainClimateScratch, mountainEcologyModifiers } from './mountains/MountainEcology.js';
 
 /**
  * Packed 8-byte-per-cell continuous environmental fields for a chunk.
@@ -336,7 +337,8 @@ export function buildChunkEnvironmentalField({
   const [windX, windZ] = climate.prevailingWind;
   const { macroMeters, mesoMeters, geologyMeters, temperatureSwing, moistureSwing, fertilitySwing } = climate.variation;
   const steppeRgb = hexToRgbBytes(ecotone.thermalSteppeSoil);
-  const climateScratch = { temperature: 0, moisture: 0.5, fertility: 0.5, valid: false };
+  const climateScratch = createMountainClimateScratch();
+  const mountain = { moistureGain: 0, soilLoss: 0, geologyGain: 0 };
   const seed = worldSeed | 0;
 
   for (let z = 0; z < haloSize; z += 1) {
@@ -392,7 +394,10 @@ export function buildChunkEnvironmentalField({
       let baseMoist = ecotoneMix(moistPriors);
       let baseFert = ecotoneMix(fertPriors);
       if (sampleEnvironmentClimate) {
+        climateScratch.valid = false;
+        climateScratch.morphologyWeight = 0;
         const gen = sampleEnvironmentClimate(cellX, cellZ, climateScratch);
+        mountainEcologyModifiers(blends(halo[i]) ? gen : null, climate.mountain, mountain);
         if (gen?.valid) {
           const blend = climate.generatorClimateBlend;
           baseTemp = lerp(baseTemp, gen.temperature, blend * 0.55);
@@ -415,17 +420,19 @@ export function buildChunkEnvironmentalField({
       const moisture = clamp01(
         baseMoist
           + riparian
+          + mountain.moistureGain
           + clamp(curv * climate.concavityMoistureGain, -0.25, 0.35)
           - Math.max(0, solar - 0.5) * climate.solarDrying
           + mesoMoistNoise * moistureSwing,
       );
       haloMoisture[i] = moisture;
 
-      const geology = clamp01(lerp(ecotoneMix(geoPriors), geoNoise, 0.35));
+      const geology = clamp01(lerp(ecotoneMix(geoPriors), geoNoise, 0.35) + mountain.geologyGain);
       const thermalSuitability = 1 - Math.abs(temperature - 0.15) * 0.55;
       const fertility = clamp01(
         baseFert * (0.65 + 0.55 * moisture) * clamp(thermalSuitability, 0.25, 1.1)
           - s * 0.4
+          - mountain.soilLoss
           - Math.max(0, -curv) * climate.ridgeSoilLoss
           + mesoFertNoise * fertilitySwing,
       );
@@ -577,12 +584,13 @@ export function sampleEnvironmentalPoint({
   let baseTemp = sumTemp / count;
   let baseMoist = sumMoist / count;
   let baseFert = sumFert / count;
-  const geology = sumGeo / count;
+  const mountain = { moistureGain: 0, soilLoss: 0, geologyGain: 0 };
 
   if (typeof climateAt === 'function') {
     const cellX = Math.floor(x / tileSize);
     const cellZ = Math.floor(-z / tileSize);
-    const gen = climateAt(cellX, cellZ);
+    const gen = climateAt(cellX, cellZ, createMountainClimateScratch());
+    mountainEcologyModifiers(gen, climate.mountain, mountain);
     if (gen?.valid) {
       const blend = climate.generatorClimateBlend;
       baseTemp = lerp(baseTemp, gen.temperature, blend * 0.55);
@@ -611,8 +619,9 @@ export function sampleEnvironmentalPoint({
   const riparian = Number.isFinite(waterDistance) && waterDistance < climate.waterMoistureReachCells * tileSize
     ? (1 - smoothstep(0, climate.waterMoistureReachCells * tileSize, waterDistance)) * climate.waterMoistureGain
     : 0;
-  const moisture = clamp01(baseMoist + riparian - Math.max(0, solar - 0.5) * climate.solarDrying + moistNoise * moistureSwing);
-  const fertility = clamp01(baseFert * (0.65 + 0.55 * moisture) - slope * 0.4 + fertNoise * fertilitySwing);
+  const moisture = clamp01(baseMoist + riparian + mountain.moistureGain - Math.max(0, solar - 0.5) * climate.solarDrying + moistNoise * moistureSwing);
+  const fertility = clamp01(baseFert * (0.65 + 0.55 * moisture) - slope * 0.4 - mountain.soilLoss + fertNoise * fertilitySwing);
+  const geology = clamp01(sumGeo / count + mountain.geologyGain);
 
   return { temperature, moisture, solar, fertility, geology, slope, height: hCenter };
 }

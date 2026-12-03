@@ -22,6 +22,16 @@ export const DEFAULT_ENVIRONMENTAL_FIELDS = Object.freeze({
     waterMoistureReachCells: 20,
     waterMoistureGain: 0.26,
     generatorClimateBlend: 0.65,
+    mountain: Object.freeze({
+      drainageMoistureGain: 0.16,
+      valleyMoistureGain: 0.12,
+      crestSoilLoss: 0.16,
+      screeSoilLoss: 0.30,
+      rockSoilLoss: 0.22,
+      geologyGain: 0.24,
+      rockSlopeStart: 0.35,
+      rockSlopeFull: 0.85,
+    }),
     variation: Object.freeze({
       macroMeters: 280,
       mesoMeters: 52,
@@ -146,7 +156,17 @@ export function resolveEnvironmentalFieldConfig(source, search = '') {
   const rawVar = rawClimate.variation ?? {};
   if (!isRecord(rawVar)) fail(`${PATH}.climate.variation`, 'must be an object');
 
+  const rawMountain = rawClimate.mountain ?? {};
+  if (!isRecord(rawMountain)) fail(`${PATH}.climate.mountain`, 'must be an object');
+  const mountain = Object.fromEntries(Object.entries(defaults.climate.mountain).map(([key, value]) => [
+    key, inRange(rawMountain[key] ?? value, `${PATH}.climate.mountain.${key}`, 0, key.startsWith('rockSlope') ? 4 : 1),
+  ]));
+  if (mountain.rockSlopeFull <= mountain.rockSlopeStart) {
+    fail(`${PATH}.climate.mountain.rockSlopeFull`, 'must exceed rockSlopeStart');
+  }
+
   const climate = Object.freeze({
+    mountain: Object.freeze(mountain),
     lapseRatePerKm: inRange(rawClimate.lapseRatePerKm ?? defaults.climate.lapseRatePerKm, `${PATH}.climate.lapseRatePerKm`, 0, 3),
     solarDirection: unitVector2(rawClimate.solarDirection ?? defaults.climate.solarDirection, `${PATH}.climate.solarDirection`),
     solarWarmth: inRange(rawClimate.solarWarmth ?? defaults.climate.solarWarmth, `${PATH}.climate.solarWarmth`, 0, 1),

@@ -377,6 +377,7 @@ export class AzgaarMacroWorldGenerator {
   }
 
   sampleEnvironmentClimate(cellX, cellZ, out = { temperature: 0, moisture: 0.5, fertility: 0.5, valid: false }) {
+    if (out.includeMorphology) out.morphologyWeight = 0;
     if (!this.isInside(cellX + 0.5, cellZ + 0.5)) {
       out.valid = false;
       return out;
@@ -394,6 +395,16 @@ export class AzgaarMacroWorldGenerator {
     out.temperature = normalizedTemperature;
     out.moisture = normalizedMoisture;
     out.fertility = fertility === null ? normalizedMoisture : clamp(fertility, 0, 1);
+    if (out.includeMorphology && this.regionalMorphology) {
+      const sample = this.sampleRegionalMorphology(cellX + 0.5, cellZ + 0.5);
+      if (sample && sample.weight > 0) {
+        out.morphologyWeight = sample.weight;
+        out.morphologySlope = sample.slope;
+        out.morphologyCurvature = sample.curvature;
+        out.morphologyDrainage = sample.drainage;
+        out.morphologyTalus = sample.talus;
+      }
+    }
     out.valid = true;
     return out;
   }

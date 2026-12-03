@@ -76,7 +76,7 @@ function createForestField(terrainView, config, regionalCharacterField = null) {
     revisionProvider: () => terrainView.worldStore.revision,
     regionalCharacterField,
     environmentConfig: config.environment ?? null,
-    climateAt: (cellX, cellZ) => terrainView.worldStore.generator?.sampleEnvironmentClimate?.(cellX, cellZ) ?? null,
+    climateAt: (cellX, cellZ, out) => terrainView.worldStore.generator?.sampleEnvironmentClimate?.(cellX, cellZ, out) ?? null,
     config: habitat,
   });
   field.preparedProvider = (x, z) => terrainView.preparedPlacement?.forestSample(x, z);

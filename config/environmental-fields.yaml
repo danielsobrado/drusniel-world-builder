@@ -13,6 +13,16 @@ climate:
   waterMoistureReachCells: 20
   waterMoistureGain: 0.26
   generatorClimateBlend: 0.65
+  # Applies only to worlds with prepared morphology, fading at region edges.
+  mountain:
+    drainageMoistureGain: 0.16
+    valleyMoistureGain: 0.12
+    crestSoilLoss: 0.16
+    screeSoilLoss: 0.30
+    rockSoilLoss: 0.22
+    geologyGain: 0.24
+    rockSlopeStart: 0.35
+    rockSlopeFull: 0.85
   # Micro-climate wavelengths. At 280 / 52 m the ground shifted every 48 m along
   # Astalor routes (every 4–7 s at a run); 1500 / 300 m is ~4 shifts per km.
   # Measure with scripts/world-scale-route-sampling.mjs.

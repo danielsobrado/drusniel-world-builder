@@ -40,7 +40,7 @@ export function preparePlacementEcology(page, request, generator) {
   const regionalCharacterField = new RegionalCharacterField({ seed, config: regionalPlacement });
   if (trees.habitat?.enabled !== false) {
     const climateAt = typeof generator.sampleEnvironmentClimate === 'function'
-      ? (cellX, cellZ) => generator.sampleEnvironmentClimate(cellX, cellZ)
+      ? (cellX, cellZ, out) => generator.sampleEnvironmentClimate(cellX, cellZ, out)
       : null;
     const forest = new ForestHabitatField({ seed, tileSize, tileAt, heightAt,
       waterDistanceAt, regionalCharacterField, environmentConfig: config.ecology.environment ?? null,

@@ -103,3 +103,7 @@ playability still require validation. Existing unprepared worlds remain unchange
 New tests exercise cache identity, overlap order, Float32 save/reload and
 prepared main/terrain-worker sampling. Local Node, full game and RTX hardware
 acceptance have not been run for this change.
+
+### Mountain ecology integration
+
+Prepared terrain now exposes its drainage, convexity, slope and talus signals through an opt-in climate scratch object. Chunk environmental fields and point-based forest habitat queries apply the same configurable moisture, soil loss and geology modifiers, fading with morphology coverage. Existing biome IDs, packed field layout and unprepared-world output remain unchanged. Fine terrain already supplies elevation lapse, local slope and solar exposure; this change adds broad-scale catchment and scree information without new shader variants. Explicit profile-specific treelines, alpine snowlines and far-canopy parity still need visual tuning and validation.
