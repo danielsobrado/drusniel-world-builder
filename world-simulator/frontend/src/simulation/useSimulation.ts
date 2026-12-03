@@ -25,7 +25,7 @@ export interface Simulation {
   create: (body: Record<string, unknown>) => Promise<ScenarioStatus | null>;
   /** Injects an event (disaster, granary loss, outlaw surge) at the current day; returns the events recorded. */
   intervene: (body: Record<string, unknown>) => Promise<HistoryEventView[] | null>;
-  clearError: () => void;
+  retry: () => void;
 }
 
 export function domainVersion(sim: Simulation, domain: 'businesses' | 'peoples' | 'events' | 'snapshots'): string {
@@ -112,6 +112,10 @@ export function useSimulation(): Simulation {
       return created;
     },
     intervene: async (body) => (active ? act<HistoryEventView[]>(`${base}/interventions`, body) : null),
-    clearError: () => setError(null),
+    retry: () => {
+      setError(null);
+      if (configResult.error) configResult.reload();
+      void refresh();
+    },
   };
 }

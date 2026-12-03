@@ -275,6 +275,8 @@ export class GpuVoxelWorld {
     const nextKey = `${nextFocus.chunkX}:${nextFocus.chunkZ}`;
     if (nextKey !== this.focusKey) {
       this.pendingFocusWorld = { x: focusWorld.x, z: focusWorld.z };
+    } else {
+      this.pendingFocusWorld = null;
     }
     // Reassigning a chunk during its first passes would rebuild it twice at once.
     if (!this.initialized) return;

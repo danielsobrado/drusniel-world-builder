@@ -121,7 +121,7 @@ export function SimulationWorkspace({ sim, summary, onSelect }: { sim: Simulatio
   return (
     <>
       {sim.error && (
-        <div className="section"><ErrorState error={sim.error} onRetry={sim.clearError} /></div>
+        <div className="section"><ErrorState error={sim.error} onRetry={sim.retry} /></div>
       )}
       {!active ? <Empty>No scenario yet; create one below.</Empty> : (
         <section className="section">

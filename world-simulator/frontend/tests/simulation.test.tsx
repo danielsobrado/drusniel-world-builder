@@ -28,7 +28,7 @@ function fakeSim(extra: Partial<Simulation> = {}): Simulation {
     scenarios: [status()], active: status(), version: 'v1', busy: false, error: null,
     select: vi.fn(), step: vi.fn(async () => {}), run: vi.fn(async () => {}), pause: vi.fn(async () => {}),
     snapshot: vi.fn(async () => null), restore: vi.fn(async () => {}), create: vi.fn(async () => null), intervene: vi.fn(async () => null),
-    clearError: vi.fn(), ...extra,
+    retry: vi.fn(), ...extra,
   };
 }
 
@@ -80,6 +80,22 @@ describe('SimulationWorkspace', () => {
 });
 
 describe('useSimulation', () => {
+  it('reloads the scenario list when the user retries an initial load error', async () => {
+    let available = false;
+    mockApi({
+      '/api/simulation': fakeSim().config,
+      '/api/scenarios': () => available ? [status()] : { status: 503, error: { code: 'unavailable', message: 'Try again soon' } },
+    });
+    function Workspace() {
+      return <SimulationWorkspace sim={useSimulation()} summary={null} onSelect={() => {}} />;
+    }
+    render(<Workspace />);
+    await screen.findByText('Try again soon');
+    available = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('Pilot baseline')).toBeTruthy();
+  });
+
   it('posts JSON writes and refreshes the scenario list', async () => {
     let day = 0;
     const calls = mockApi({

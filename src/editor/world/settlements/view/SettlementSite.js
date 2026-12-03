@@ -79,8 +79,9 @@ export class SettlementSite {
     this.plan = plan;
     const preference = plan.profile.hasRegionalIdentity ? plan.profile.recipe?.architecture?.dressingPreference : null;
     this.dressing = dressingFor(entry.settlement, plan.profile.style, preference);
-    /** Tells this town's pooled meshes from another's: only the timber tone and the style differ. */
-    this.poolPrefix = `${this.dressing.timberTone}|${plan.profile.style.key}|`;
+    const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
+    this.buildingDressingKey = [timberTone, timber, plaster, stone, rubble, roof].join('|');
+    this.poolPrefix = `${this.buildingDressingKey}|${plan.profile.style.key}|`;
     this.surfaces = null;
     this.dressed = false;
     this.disposed = false;
@@ -120,7 +121,7 @@ export class SettlementSite {
       placement.near = { matrix, fade: 0, seed: placement.seed, ditherDirection: 1, colorVariation };
       placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation };
       placement.shown = 0;
-      placement.key = `${this.dressing.timberTone}|${placement.key}`;
+      placement.key = `${this.buildingDressingKey}|${placement.key}`;
       if (index % 16 === 15) yield;
     }
     this.placements = placements;

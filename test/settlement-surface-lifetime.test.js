@@ -3,8 +3,35 @@ import test from 'node:test';
 import { Texture } from 'three/webgpu';
 import { SettlementSurfaceLibrary } from '../src/editor/world/settlements/surfaces/SettlementSurfaceLibrary.js';
 import { SETTLEMENT_ROLE_FALLBACK } from '../src/editor/world/settlements/surfaces/SettlementDressing.js';
+import { SettlementSite } from '../src/editor/world/settlements/view/SettlementSite.js';
 
 const dressing = { ...SETTLEMENT_ROLE_FALLBACK, cobble: 'cobble-cut' };
+
+test('sites pool buildings only when their building surfaces and timber tone match', (t) => {
+  const plan = {
+    profile: { style: { key: 'test', topStyle: 'slate' } },
+    buildings: [{ kind: 'house', variant: 0, x: 0, z: 0, yaw: 0, pad: 0, width: 8, depth: 6 }],
+    props: [],
+    streets: [],
+  };
+  const library = { acquire: () => ({ surfaces: Promise.resolve({}), release() {} }) };
+  const site = (id) => {
+    const result = new SettlementSite({ entry: { settlement: { id, cellX: 0, cellZ: 0 } }, plan,
+      generator: { sampleHeight: () => 0 }, tileSize: 2, library });
+    t.after(() => result.dispose());
+    result.job.next();
+    return result;
+  };
+  const first = site(2), differentPlaster = site(4), sameDressing = site(3);
+  assert.equal(first.dressing.timberTone, differentPlaster.dressing.timberTone);
+  assert.notEqual(first.dressing.plaster, differentPlaster.dressing.plaster);
+  assert.notEqual(first.placements[0].key, differentPlaster.placements[0].key);
+  assert.equal(first.placements[0].key, sameDressing.placements[0].key);
+  for (const town of [first, differentPlaster, sameDressing]) {
+    assert.ok(town.placements[0].key.startsWith(town.poolPrefix));
+  }
+});
+
 function fixture() {
   const library = new SettlementSurfaceLibrary();
   let fail, disposed = 0, photographed = 0;

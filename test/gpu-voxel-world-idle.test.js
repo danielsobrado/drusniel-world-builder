@@ -90,3 +90,20 @@ test('chunks that start visible are created at startup, and unsupported renderer
   visible.world.dispose();
   unsupported.world.dispose();
 });
+
+test('returning to the resident focus cancels a move queued during voxel creation', async (t) => {
+  let release;
+  const { world, layout, log } = fixture({ hold: new Promise(resolve => { release = resolve; }) });
+  t.after(() => world.dispose());
+  const start = { x: 0, z: 0 };
+  const far = { x: layout.chunkCellsX * layout.voxelSize * 5, z: 0 };
+  world.toggle();
+  world.update(far);
+  world.update(start);
+  release();
+  await world.initialize();
+
+  world.update(start);
+  assert.deepEqual(world.getStatus().focusChunk, [0, 0]);
+  assert.deepEqual(log.rebuilt, []);
+});
