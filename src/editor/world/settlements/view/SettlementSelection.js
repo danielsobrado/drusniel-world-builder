@@ -75,7 +75,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
   const camera = view.cameraMatrix?.clone() ?? null;
   const forceFull = options.fullPass !== false;
   const farRefreshMetres = settings.farCellRefreshMetres ?? FAR_CELL_REFRESH_METRES;
-  let fading = false, settlesAt = 0, shown = 0, buildings = 0, props = 0, units = 0, allFullPass = true;
+  let fading = false, settlesAt = 0, shown = 0, buildings = 0, props = 0, units = 0, allFullPass = true, publicationFailed = false;
   const flush = function* () {
     // Every ready key is flushed each slice, mostly with no changes: yielding for
     // those stretched a city's pass over seconds, so its coverage was always stale.
@@ -83,6 +83,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
       if (!(yield* publishSettlementRows(view, key, changes, budget))) {
         for (const sent of pendingSents.get(key) ?? []) sent.rows = null;
         view.dirty = true;
+        publicationFailed = true;
       }
       pendingSents.delete(key);
       pending.delete(key);
@@ -92,6 +93,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
   try {
     for (const site of view.sites.values()) {
       if (!site.surfaces) continue;
+      publicationFailed = false;
       const placements = site.placements ?? [];
       const siteFullPass = forceFull
         || !site.buildingCoverage?.complete
@@ -222,6 +224,10 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
       }
       yield* flush();
       if (siteFullPass) {
+        if (publicationFailed) {
+          coverage.complete = false;
+          for (const district of districtCoverage?.values() ?? []) district.complete = false;
+        }
         site.buildingCoverage = coverage;
         site.districtCoverage = districtCoverage;
         site.lastFullFocus = { x: focus.x, z: focus.z };
