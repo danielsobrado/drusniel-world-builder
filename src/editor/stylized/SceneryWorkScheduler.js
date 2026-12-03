@@ -22,7 +22,12 @@ export class SceneryWorkScheduler {
 
 export function createSceneryConsumers(surface) {
   const viewConsumer = (layer, property = 'pendingRebuild') => ({
-    pending: () => Boolean(surface[`${layer}View`]?.[property]),
+    pending: () => {
+      const queue = surface[`${layer}BuildQueue`];
+      const view = surface[`${layer}View`];
+      if (queue.size && !view?.[property]) sync(layer, [view], property);
+      return Boolean(view?.[property]);
+    },
     run: () => {
       sync(layer, [surface[`${layer}View`]], property);
       surface[`${layer}BuildQueue`].flush((_job, shouldYield) => surface[`${layer}View`]?.applyPendingRebuild(shouldYield) ?? false);
@@ -62,7 +67,11 @@ export function createSceneryConsumers(surface) {
       run: () => surface.meadowGrass?.prepareFrame(surface.shouldYieldWork, surface.workBudgetProvider) },
     rockManifest: manifestConsumer('rock'), treeManifest: manifestConsumer('tree'),
     rock: viewConsumer('rock'), tree: viewConsumer('tree', 'pendingLodRebuild'), bush: viewConsumer('bush'),
-    detail: { pending: () => surface.detailViews.some(view => view.pendingRebuild), run: () => {
+    detail: { pending: () => {
+      const pending = surface.detailViews.some(view => view.pendingRebuild);
+      if (!pending && surface.detailBuildQueue.size) sync('detail', surface.detailViews);
+      return pending;
+    }, run: () => {
       sync('detail', surface.detailViews);
       surface.detailBuildQueue.flush((job, shouldYield) => {
         const view = surface.detailViews.find(view => job.key.startsWith(`${view.layerName}:`));
