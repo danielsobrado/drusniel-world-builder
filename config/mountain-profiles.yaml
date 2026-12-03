@@ -10,6 +10,8 @@ regionDefaults:
   regionSizeMeters: 16384
   sampleSpacingMeters: 32
   boundaryOverlapSamples: 16
+  maxPreparedRegions: 8
+  decodedRegionLimit: 4
 
 profiles:
   alpine:

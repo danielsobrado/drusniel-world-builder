@@ -72,3 +72,34 @@ Enforced by `test/azgaar-morphology-acceptance.test.js`:
 | M9 | River, road, settlement & navigation validation | Pending full Astalor validation |
 | M10 | Performance & visual acceptance (RTX 4080) | Pending long-run queue capture |
 | M11 | Repeat terrain occlusion & PVS measurements | Deferred until M10 sign-off |
+
+
+## Prepared-world integration
+
+Selected regions can now be baked offline and saved as a new playable world document:
+
+```sh
+node scripts/prepare-azgaar-morphology.mjs "maps/Astalor Full 2026-07-23-20-37.json" tmp/astalor-mountains.json --region=0,0 --region=1,0
+```
+
+Use `--settlement=<Azgaar burg id>` to select the region containing a named settlement.
+Region indices use the Azgaar cell axes, not signed scene Z. The output is a new
+world save, not an Azgaar Full JSON export. Load it through the existing world
+document loader. The tool refuses to overwrite an existing file or implicitly
+migrate authored edits.
+
+The preparation path uses a canonical SHA-256 world fingerprint, globally aligned
+region cores with overlapping bake margins, portable lossless Float32 fields,
+and a bounded decoded-region LRU. Prepared fields travel through the normal
+terrain worker source. Settlement registry identity includes the baked terrain
+identity, and the registry is rebuilt during preparation.
+
+This is an opt-in prepared-world path, not yet automatic whole-map background
+baking or IndexedDB tile streaming. The configured region count and decoded
+residency limits bound the initial scope. Overlap blending reduces seams, but
+cross-region watershed continuity and real-map road/river/settlement
+playability still require validation. Existing unprepared worlds remain unchanged.
+
+New tests exercise cache identity, overlap order, Float32 save/reload and
+prepared main/terrain-worker sampling. Local Node, full game and RTX hardware
+acceptance have not been run for this change.

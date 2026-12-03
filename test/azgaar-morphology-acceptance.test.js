@@ -8,6 +8,8 @@ import { createAzgaarMacroWorldSource } from '../src/editor/import/AzgaarMacroWo
 import { AzgaarMacroWorldGenerator } from '../src/editor/world/AzgaarMacroWorldGenerator.js';
 import { resolveMountainProfiles } from '../src/editor/world/mountains/MountainProfiles.js';
 import { RegionalMorphologyField } from '../src/editor/world/mountains/RegionalMorphologyField.js';
+import { prepareAzgaarMorphology } from '../src/editor/world/mountains/PrepareAzgaarMorphology.js';
+import { createTerrainWorkerBaseTerrain } from '../src/editor/world/TerrainWorkerBaseTerrain.js';
 import {
   MORPHOLOGY_GENERATOR_VERSION,
   bakeConstrainedAzgaarRegion,
@@ -121,12 +123,13 @@ function createTestSetup() {
   applyWorldScaleConfig(config, structuredClone(shippedWorldScale));
   const doc = createConstrainedAzgaarFixture();
   const source = createAzgaarMacroWorldSource(doc, config);
-  const generator = new AzgaarMacroWorldGenerator(source, config.world.seed);
-  return { config, doc, source, generator };
+  const metadata = { seed: config.world.seed, version: 1, heightScale: 1, seaLevel: config.world.seaLevel };
+  const generator = new AzgaarMacroWorldGenerator(source, metadata);
+  return { config, doc, source, generator, metadata };
 }
 
 test('Acceptance 1 & 9: deterministic regeneration and cache deletion produce bit-identical terrain', () => {
-  const { config, source, generator } = createTestSetup();
+  const { config, source, generator, metadata } = createTestSetup();
   const bounds = { originX: -6000, originZ: -6000, sizeMeters: 12000, spacingMeters: 128 };
 
   const bakeA = bakeConstrainedAzgaarRegion({
@@ -137,7 +140,7 @@ test('Acceptance 1 & 9: deterministic regeneration and cache deletion produce bi
   });
 
   // Simulate cache deletion and full regeneration from canonical Azgaar source.
-  const freshGenerator = new AzgaarMacroWorldGenerator(source, config.world.seed);
+  const freshGenerator = new AzgaarMacroWorldGenerator(source, metadata);
   const bakeB = bakeConstrainedAzgaarRegion({
     generator: freshGenerator,
     profileCatalog: shippedProfiles,
@@ -310,14 +313,14 @@ test('morphology cache covers geometry, climate, settings and canonical key orde
 });
 
 test('long crossing river and route segments are included even with endpoints outside the region', () => {
-  const { config, source } = createTestSetup();
+  const { source, metadata } = createTestSetup();
   const midZ = source.atlas.height / 2;
   const crossing = [[0, midZ], [source.atlas.width, midZ]];
   const generator = new AzgaarMacroWorldGenerator({
     ...source,
     rivers: [{ ...source.rivers[0], points: crossing }],
     routes: [{ ...source.routes[0], points: crossing }],
-  }, config.world.seed);
+  }, metadata);
   const baked = bakeConstrainedAzgaarRegion({
     generator, profileCatalog: shippedProfiles,
     originX: -512, originZ: -512, sizeMeters: 1024, spacingMeters: 64,
@@ -325,4 +328,37 @@ test('long crossing river and route segments are included even with endpoints ou
   });
   assert.equal(baked.constrainedRiverCount, 1);
   assert.equal(baked.constrainedRouteCount, 1);
+});
+
+
+test('prepared morphology survives JSON reload and reaches the terrain worker', async () => {
+  const { source, metadata, config } = createTestSetup();
+  const profileCatalog = resolveMountainProfiles({
+    ...shippedProfiles,
+    regionDefaults: {
+      ...shippedProfiles.regionDefaults,
+      regionSizeMeters: 2048, sampleSpacingMeters: 128, boundaryOverlapSamples: 2,
+    },
+  });
+  const document = { world: { baseTerrain: source, generator: metadata }, chunks: [], objects: [], voxelStamps: [] };
+  const prepared = await prepareAzgaarMorphology(document, {
+    profileCatalog, worldScale: config.worldScale, regionIndices: [[0, 0], [-1, 0]],
+  });
+  assert.equal(source.regionalMorphology, undefined);
+  const saved = JSON.parse(JSON.stringify(prepared)).world.baseTerrain;
+  assert.equal(saved.regionalMorphology.length, 2);
+  const workerSource = createTerrainWorkerBaseTerrain(saved);
+  assert.deepEqual(workerSource.regionalMorphology, saved.regionalMorphology);
+  const main = new AzgaarMacroWorldGenerator(saved, metadata);
+  const worker = new AzgaarMacroWorldGenerator(workerSource, metadata);
+  for (const [x, z] of [[-256, 128], [0, 128], [256, 128]]) {
+    const a = main.sampleRegionalMorphology(x, z);
+    const b = worker.sampleRegionalMorphology(x, z);
+    assert.ok(a?.valid && b?.valid);
+    assert.deepEqual(a, b);
+  }
+  assert.notEqual(main.settlementRegistryKey, new AzgaarMacroWorldGenerator(source, metadata).settlementRegistryKey);
+  await assert.rejects(prepareAzgaarMorphology({ ...document, objects: [{ id: 1 }] }, {
+    profileCatalog, worldScale: config.worldScale, regionIndices: [[0, 0]],
+  }), /fresh world/);
 });

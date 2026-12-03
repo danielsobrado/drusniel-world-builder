@@ -12,9 +12,14 @@ function digest(value) {
 }
 
 export function settlementRegistryKey(source, seed) {
-  return digest([SETTLEMENT_REGISTRY_VERSION, seed, source.settlements, source.bounds,
+  const inputs = [SETTLEMENT_REGISTRY_VERSION, seed, source.settlements, source.bounds,
     source.physical, source.atlas.width, source.atlas.height, source.atlas.fields?.elevation ?? source.atlas.heightData,
-    source.rivers, source.routes]);
+    source.rivers, source.routes];
+  if (source.regionalMorphology?.length) {
+    inputs.push(source.regionalMorphologyOptions?.edgeBlendMeters,
+      source.regionalMorphology.map((tile) => tile.cacheKey).sort());
+  }
+  return digest(inputs);
 }
 
 export function serializeSettlementRegistry(field, key) {

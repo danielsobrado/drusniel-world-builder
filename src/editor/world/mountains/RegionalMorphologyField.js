@@ -1,3 +1,9 @@
+import {
+  decodeRegionalMorphologyTile,
+  REGIONAL_MORPHOLOGY_ENCODING,
+  validateEncodedMorphologyTile,
+} from './RegionalMorphologyCodec.js';
+
 /**
  * Runtime regional mountain morphology cache & bilinear sampler (M7 & M8).
  *
@@ -32,8 +38,13 @@ export class RegionalMorphologyField {
    * @param {object} [options]
    * @param {number} [options.edgeBlendMeters=256] feather width at outer region edges
    */
-  constructor(regions = [], { edgeBlendMeters = 256 } = {}) {
+  constructor(regions = [], { edgeBlendMeters = 256, decodedRegionLimit = 4 } = {}) {
+    if (!Number.isSafeInteger(decodedRegionLimit) || decodedRegionLimit < 1) {
+      throw new Error('Invalid decoded morphology region limit.');
+    }
     this.regions = [];
+    this.decodedRegions = new Map();
+    this.decodedRegionLimit = decodedRegionLimit;
     this.edgeBlendMeters = Math.max(0, Number(edgeBlendMeters) || 0);
     for (const region of regions) {
       this.addRegion(region);
@@ -41,13 +52,15 @@ export class RegionalMorphologyField {
   }
 
   addRegion(region) {
+    const encoded = region?.encoding === REGIONAL_MORPHOLOGY_ENCODING;
+    if (encoded) validateEncodedMorphologyTile(region);
     if (!region || !Number.isSafeInteger(region.width) || !Number.isSafeInteger(region.height)
         || region.width < 2 || region.height < 2
         || !Number.isFinite(region.originX) || !Number.isFinite(region.originZ)
         || !Number.isFinite(region.spacingMeters) || region.spacingMeters <= 0
-        || region.elevation?.length !== region.width * region.height
-        || ['slope', 'curvature', 'drainage', 'talus'].some((name) =>
-          region[name] && region[name].length !== region.width * region.height)) {
+        || (!encoded && (region.elevation?.length !== region.width * region.height
+          || ['slope', 'curvature', 'drainage', 'talus'].some((name) =>
+            region[name] && region[name].length !== region.width * region.height)))) {
       throw new Error('RegionalMorphologyField requires valid baked morphology tile data.');
     }
     const maxX = region.originX + (region.width - 1) * region.spacingMeters;
@@ -131,7 +144,20 @@ export class RegionalMorphologyField {
     return out;
   }
 
+  resolveFields(region) {
+    if (region.encoding !== REGIONAL_MORPHOLOGY_ENCODING) return region;
+    let fields = this.decodedRegions.get(region);
+    if (fields) this.decodedRegions.delete(region);
+    else fields = decodeRegionalMorphologyTile(region);
+    this.decodedRegions.set(region, fields);
+    while (this.decodedRegions.size > this.decodedRegionLimit) {
+      this.decodedRegions.delete(this.decodedRegions.keys().next().value);
+    }
+    return fields;
+  }
+
   accumulate(region, worldX, worldZ, weight, out) {
+    const fields = this.resolveFields(region);
     const gx = clamp((worldX - region.originX) / region.spacingMeters, 0, region.width - 1);
     const gz = clamp((worldZ - region.originZ) / region.spacingMeters, 0, region.height - 1);
     const x0 = Math.floor(gx);
@@ -140,10 +166,10 @@ export class RegionalMorphologyField {
     const z1 = Math.min(region.height - 1, z0 + 1);
     const fx = gx - x0;
     const fz = gz - z0;
-    out.elevation += weight * bilinear(region.elevation, region.width, x0, z0, x1, z1, fx, fz);
-    if (region.slope) out.slope += weight * bilinear(region.slope, region.width, x0, z0, x1, z1, fx, fz);
-    if (region.curvature) out.curvature += weight * bilinear(region.curvature, region.width, x0, z0, x1, z1, fx, fz);
-    if (region.drainage) out.drainage += weight * bilinear(region.drainage, region.width, x0, z0, x1, z1, fx, fz);
-    if (region.talus) out.talus += weight * bilinear(region.talus, region.width, x0, z0, x1, z1, fx, fz);
+    out.elevation += weight * bilinear(fields.elevation, region.width, x0, z0, x1, z1, fx, fz);
+    if (fields.slope) out.slope += weight * bilinear(fields.slope, region.width, x0, z0, x1, z1, fx, fz);
+    if (fields.curvature) out.curvature += weight * bilinear(fields.curvature, region.width, x0, z0, x1, z1, fx, fz);
+    if (fields.drainage) out.drainage += weight * bilinear(fields.drainage, region.width, x0, z0, x1, z1, fx, fz);
+    if (fields.talus) out.talus += weight * bilinear(fields.talus, region.width, x0, z0, x1, z1, fx, fz);
   }
 }

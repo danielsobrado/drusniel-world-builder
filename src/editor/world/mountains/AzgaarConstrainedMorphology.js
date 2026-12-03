@@ -43,20 +43,22 @@ export function hashFloat32Field(array) {
  * Keyed by map content, world seed, scale config, morphology config, and
  * generator version — making the cache a pure optimization, never truth.
  */
-export function computeMorphologyCacheKey({
+export function serializeMorphologyCacheInputs({
   source,
   seed = 0,
   worldScale = null,
   mountainProfiles = null,
   generatorVersion = MORPHOLOGY_GENERATOR_VERSION,
   regionBounds = null,
+  worldFingerprint = null,
   fluvialIterations = 6,
   thermalIterations = 8,
 }) {
-  const payload = JSON.stringify({
+  return JSON.stringify({
     generatorVersion,
     seed,
-    source: source ? {
+    worldFingerprint,
+    source: source && !worldFingerprint ? {
       kind: source.kind,
       version: source.version,
       source: source.source,
@@ -79,6 +81,24 @@ export function computeMorphologyCacheKey({
   }, (_key, value) => value && typeof value === 'object' && !Array.isArray(value)
     ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
     : value);
+}
+
+/** Computes a canonical SHA-256 identity once before an offline multi-region bake. */
+export async function computeMorphologyWorldFingerprint(input) {
+  if (!globalThis.crypto?.subtle) throw new Error('SHA-256 requires Web Crypto.');
+  const payload = serializeMorphologyCacheInputs({ ...input, regionBounds: null, worldFingerprint: null });
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(payload));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export function computeMorphologyCacheKey(input) {
+  const generatorVersion = input.generatorVersion ?? MORPHOLOGY_GENERATOR_VERSION;
+  const payload = serializeMorphologyCacheInputs(input);
+  // Offline prepared worlds include a SHA-256 world identity and exact region bounds.
+  if (input.worldFingerprint) {
+    const { originX, originZ, sizeMeters, spacingMeters } = input.regionBounds;
+    return `morph-v${generatorVersion}-${input.worldFingerprint}-${originX}:${originZ}:${sizeMeters}:${spacingMeters}`;
+  }
 
   // Two independent 32-bit accumulators retain full UTF-16 code units.
   let a = 0x811c9dc5;
@@ -119,6 +139,7 @@ export function bakeConstrainedAzgaarRegion({
   spacingMeters = profileCatalog.regionDefaults?.sampleSpacingMeters ?? 32,
   worldScale = null,
   generatorVersion = MORPHOLOGY_GENERATOR_VERSION,
+  worldFingerprint = null,
   fluvialIterations = 6,
   thermalIterations = 8,
 }) {
@@ -246,6 +267,7 @@ export function bakeConstrainedAzgaarRegion({
     mountainProfiles: profileCatalog,
     generatorVersion,
     regionBounds,
+    worldFingerprint,
     fluvialIterations,
     thermalIterations,
   });

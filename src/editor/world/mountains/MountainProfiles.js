@@ -115,6 +115,16 @@ export function resolveMountainProfiles(source) {
     defaults.boundaryOverlapSamples ?? 16,
     'regionDefaults.boundaryOverlapSamples',
   );
+  const coreSamples = regionSizeMeters / sampleSpacingMeters;
+  const maxPreparedRegions = defaults.maxPreparedRegions ?? 8;
+  const decodedRegionLimit = defaults.decodedRegionLimit ?? 4;
+  if (!Number.isSafeInteger(coreSamples) || coreSamples < 16
+      || !Number.isSafeInteger(boundaryOverlapSamples) || boundaryOverlapSamples < 1
+      || boundaryOverlapSamples * 2 >= coreSamples
+      || !Number.isSafeInteger(maxPreparedRegions) || maxPreparedRegions < 1
+      || !Number.isSafeInteger(decodedRegionLimit) || decodedRegionLimit < 1) {
+    throw new Error('Invalid mountain region size, overlap, or residency budget.');
+  }
   if (!source.profiles || typeof source.profiles !== 'object') {
     throw new Error('Invalid mountain profile configuration: profiles must be an object.');
   }
@@ -128,6 +138,8 @@ export function resolveMountainProfiles(source) {
       regionSizeMeters,
       sampleSpacingMeters,
       boundaryOverlapSamples,
+      maxPreparedRegions,
+      decodedRegionLimit,
     }),
     profiles: Object.freeze(profiles),
   });

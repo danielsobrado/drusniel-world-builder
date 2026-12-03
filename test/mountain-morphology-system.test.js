@@ -17,6 +17,7 @@ import {
 } from '../src/editor/world/mountains/DrainageNetwork.js';
 import { bakeRegionalMorphology } from '../src/editor/world/mountains/RegionalMorphologyBaker.js';
 import { RegionalMorphologyField } from '../src/editor/world/mountains/RegionalMorphologyField.js';
+import { encodeRegionalMorphologyTile, decodeRegionalMorphologyTile, MORPHOLOGY_FIELDS } from '../src/editor/world/mountains/RegionalMorphologyCodec.js';
 import {
   ALPINE_LAB_VIEWPOINTS,
   bakeMountainLabRegion,
@@ -205,7 +206,7 @@ test('RegionalMorphologyField unifies near (sampleTerrainHeight) and far (sample
       azgaarGuidance: structuredClone(shippedGuidance),
     },
   });
-  const generator = new AzgaarMacroWorldGenerator(source, 12345);
+  const generator = new AzgaarMacroWorldGenerator(source, { seed: 12345, version: 1, heightScale: 1, seaLevel: -1.5 });
   generator.setRegionalMorphology(field);
 
   const farHeight = generator.sampleMacroColumn(0, 0).height;
@@ -237,4 +238,27 @@ test('overlapping morphology tiles blend continuously and independently of inser
   assert.equal(forward.sample(512, 256).elevation, 200);
   const scratch = forward.sample(384, 256);
   assert.equal(forward.sample(-1, -1, scratch).elevation, 0);
+});
+
+
+test('encoded morphology preserves Float32 bits and bounds decoded cache residency', () => {
+  const tile = (originX, cacheKey) => ({
+    originX, originZ: 0, width: 2, height: 2, spacingMeters: 32,
+    generatorVersion: 2, cacheKey,
+    ...Object.fromEntries(MORPHOLOGY_FIELDS.map((name) => [name, Float32Array.from([-0, 1.25, -3, 5])])),
+  });
+  const original = tile(0, 'left');
+  const encoded = JSON.parse(JSON.stringify(encodeRegionalMorphologyTile(original)));
+  const decoded = decodeRegionalMorphologyTile(encoded);
+  for (const name of MORPHOLOGY_FIELDS) {
+    assert.deepEqual(new Uint32Array(decoded[name].buffer), new Uint32Array(original[name].buffer));
+  }
+  const field = new RegionalMorphologyField([encoded, encodeRegionalMorphologyTile(tile(64, 'right'))],
+    { edgeBlendMeters: 0, decodedRegionLimit: 1 });
+  assert.equal(field.decodedRegions.size, 0);
+  assert.equal(field.sample(32, 0).elevation, 1.25);
+  assert.equal(field.sample(96, 0).elevation, 1.25);
+  assert.equal(field.decodedRegions.size, 1);
+  assert.equal(field.sample(32, 0).elevation, 1.25);
+  assert.equal(field.decodedRegions.size, 1);
 });

@@ -328,7 +328,7 @@ export class AzgaarMacroWorldGenerator {
       talus: 0,
     };
     this.regionalMorphology = Array.isArray(source.regionalMorphology) && source.regionalMorphology.length > 0
-      ? new RegionalMorphologyField(source.regionalMorphology)
+      ? new RegionalMorphologyField(source.regionalMorphology, source.regionalMorphologyOptions)
       : null;
   }
 

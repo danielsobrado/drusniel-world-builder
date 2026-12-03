@@ -75,6 +75,10 @@ export function createTerrainWorkerBaseTerrain(baseTerrain) {
     routes: cloneValue(baseTerrain.routes ?? []),
     ...(baseTerrain.settlements ? { settlements: cloneValue(baseTerrain.settlements) } : {}),
     ...(baseTerrain.settlementRegistry ? { settlementRegistry: cloneValue(baseTerrain.settlementRegistry) } : {}),
+    ...(baseTerrain.regionalMorphology ? {
+      regionalMorphology: cloneValue(baseTerrain.regionalMorphology),
+      regionalMorphologyOptions: cloneValue(baseTerrain.regionalMorphologyOptions),
+    } : {}),
   };
 }
 
