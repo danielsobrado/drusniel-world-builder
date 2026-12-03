@@ -107,7 +107,7 @@ export function contentLibraryPlugin(projectRoot) {
         const file = safeFile(path.join(projectRoot, directoryName), relative);
         const source = file ? await fs.readFile(file).catch(() => null) : null;
         if (!source) {
-          this.warn(`Content library reference "${fileName}" does not exist; skipping.`);
+          this.error(`Content library reference "${fileName}" is missing or unreadable.`);
           return null;
         }
         emitted.add(fileName);
@@ -122,7 +122,7 @@ export function contentLibraryPlugin(projectRoot) {
         try {
           manifest = JSON.parse(source.toString('utf8'));
         } catch (error) {
-          this.warn(`Content library manifest "${directoryName}/manifest.json" is not valid JSON: ${error.message}`);
+          this.error(`Content library manifest "${directoryName}/manifest.json" is not valid JSON: ${error.message}`);
           continue;
         }
         const from = `/${directoryName}/manifest.json`;
@@ -144,7 +144,7 @@ export function contentLibraryPlugin(projectRoot) {
           const document = JSON.parse(source.toString('utf8'));
           if (document?.map?.url) pending.push({ url: document.map.url, from: settingsPath });
         } catch (error) {
-          this.warn(`Settings document "${settingsPath}" is not valid JSON: ${error.message}`);
+          this.error(`Settings document "${settingsPath}" is not valid JSON: ${error.message}`);
         }
       }
     },
