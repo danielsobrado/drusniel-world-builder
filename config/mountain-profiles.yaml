@@ -13,6 +13,14 @@ regionDefaults:
   maxPreparedRegions: 8
   decodedRegionLimit: 4
 
+ridgeSkeleton:
+  nodeSpacingMeters: 1000
+  influenceRadiusMeters: 1800
+  minProminenceMeters: 25
+  minMountainness: 0.4
+  maxValleyness: 0.65
+  boostMeters: 260
+
 profiles:
   alpine:
     label: Alpine mountains

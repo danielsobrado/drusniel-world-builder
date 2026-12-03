@@ -136,6 +136,7 @@ export function bakeRegionalMorphology({
   seed = 918273,
   sampleBaseElevation = null,
   sampleUpliftMask = null,
+  sampleRidgeBoost = null,
   rivers = [],
   passes = [],
   ridgeSpines = [],
@@ -232,6 +233,9 @@ export function bakeRegionalMorphology({
         * (0.5 + 0.5 * valueNoise(worldX / (secondaryW * 1.4), worldZ / (secondaryW * 1.4), seed + 5741));
 
       let h = base + (connectedRange * uplift * mask) + (apron * uplift * 0.22);
+      if (sampleRidgeBoost && mask > 0) {
+        h += sampleRidgeBoost(worldX, worldZ) * mask;
+      }
 
       // Optional volcanic cone & summit caldera shaping.
       if (craterStrength > 0.01) {

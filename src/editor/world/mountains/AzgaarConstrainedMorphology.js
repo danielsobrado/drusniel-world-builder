@@ -4,6 +4,7 @@ import {
   classifyMountainProfileWeights,
 } from './MountainProfiles.js';
 import { bakeRegionalMorphology } from './RegionalMorphologyBaker.js';
+import { buildMountainRidgeSkeleton } from './MountainRidgeSkeleton.js';
 
 /**
  * Layer 1 (Canonical Azgaar Geography) -> Layer 2 (Deterministic Mountain Morphology).
@@ -17,7 +18,7 @@ import { bakeRegionalMorphology } from './RegionalMorphologyBaker.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 2;
+export const MORPHOLOGY_GENERATOR_VERSION = 3;
 
 function fnv1aUpdate(hash, byte) {
   let h = hash ^ (byte & 0xff);
@@ -97,7 +98,7 @@ export function computeMorphologyCacheKey(input) {
   // Offline prepared worlds include a SHA-256 world identity and exact region bounds.
   if (input.worldFingerprint) {
     const { originX, originZ, sizeMeters, spacingMeters } = input.regionBounds;
-    return `morph-v${generatorVersion}-${input.worldFingerprint}-${originX}:${originZ}:${sizeMeters}:${spacingMeters}`;
+    return `morph-v${generatorVersion}-${input.worldFingerprint}-${originX}:${originZ}:${sizeMeters}:${spacingMeters}:${input.fluvialIterations ?? 6}:${input.thermalIterations ?? 8}`;
   }
 
   // Two independent 32-bit accumulators retain full UTF-16 code units.
@@ -272,6 +273,22 @@ export function bakeConstrainedAzgaarRegion({
     thermalIterations,
   });
 
+  const ridgeSkeleton = profileCatalog.ridgeSkeleton && buildMountainRidgeSkeleton({
+    minX: originX, minZ: originZ, maxX: originX + sizeMeters, maxZ: originZ + sizeMeters,
+    config: profileCatalog.ridgeSkeleton,
+    sample(worldX, worldZ) {
+      if (isWater(worldX, worldZ)) return { land: false };
+      const [cx, cz] = worldToCell(worldX, worldZ);
+      return {
+        land: true,
+        elevation: sampleBaseElevation(worldX, worldZ),
+        mountainness: guidance.sampleContinuous('mountainness', cx - 0.5, cz - 0.5)
+          ?? landReliefFraction(generator.sampleRawHeight(cx, cz), source.terrain),
+        valleyness: guidance.sampleContinuous('valleyness', cx - 0.5, cz - 0.5) ?? 0,
+      };
+    },
+  });
+
   const baked = bakeRegionalMorphology({
     originX,
     originZ,
@@ -281,6 +298,7 @@ export function bakeConstrainedAzgaarRegion({
     seed: generator.seed,
     sampleBaseElevation,
     sampleUpliftMask,
+    sampleRidgeBoost: ridgeSkeleton?.sampleBoost,
     rivers,
     passes,
     settlements,
@@ -296,5 +314,7 @@ export function bakeConstrainedAzgaarRegion({
     constrainedSettlementCount: settlements.length,
     constrainedRiverCount: rivers.length,
     constrainedRouteCount: passes.length,
+    ridgeNodeCount: ridgeSkeleton?.nodeCount ?? 0,
+    ridgeLinkCount: ridgeSkeleton?.linkCount ?? 0,
   };
 }

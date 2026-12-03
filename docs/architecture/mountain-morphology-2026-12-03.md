@@ -107,3 +107,9 @@ acceptance have not been run for this change.
 ### Mountain ecology integration
 
 Prepared terrain now exposes its drainage, convexity, slope and talus signals through an opt-in climate scratch object. Chunk environmental fields and point-based forest habitat queries apply the same configurable moisture, soil loss and geology modifiers, fading with morphology coverage. Existing biome IDs, packed field layout and unprepared-world output remain unchanged. Fine terrain already supplies elevation lapse, local slope and solar exposure; this change adds broad-scale catchment and scree information without new shader variants. Explicit profile-specific treelines, alpine snowlines and far-canopy parity still need visual tuning and validation.
+
+### Azgaar ridge skeleton (generator v3)
+
+The constrained baker now extracts crest nodes and adjoining ridge links from a fixed world-space lattice of the imported elevation, mountainness and valley guidance. The same coordinates are evaluated for adjacent bakes with sufficient geometric margins. A bounded spatial index samples the strongest nearby link instead of summing all links. Uplift is applied before river, pass and settlement constraints and remains multiplied by the land/mountain mask. Lab-only explicit ridge spines are unchanged.
+
+The extraction is a conservative height-field heuristic, not a plate-tectonic simulation or a globally solved watershed network. Configuration lives in `config/mountain-profiles.yaml`. Synthetic regressions cover overlapping bounds, ridge connectivity, and valley exclusion; Astalor-scale profile calibration is still required. Existing v2 prepared documents retain their stored elevation fields, while new bakes receive v3 identities.

@@ -6,6 +6,8 @@
  * into normalized profile weights.
  */
 
+import { resolveRidgeSkeletonConfig } from './MountainRidgeSkeleton.js';
+
 export const MOUNTAIN_PROFILE_NAMES = Object.freeze([
   'alpine',
   'ancient',
@@ -141,6 +143,7 @@ export function resolveMountainProfiles(source) {
       maxPreparedRegions,
       decodedRegionLimit,
     }),
+    ridgeSkeleton: resolveRidgeSkeletonConfig(source.ridgeSkeleton),
     profiles: Object.freeze(profiles),
   });
 }
