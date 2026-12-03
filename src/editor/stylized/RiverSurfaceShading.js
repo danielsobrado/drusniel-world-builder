@@ -156,7 +156,13 @@ export function createRiverSurfaceNodes({
   const warp = vec2(macro.sub(.5).mul(2.6), macro.mul(macro).sub(.25).mul(1.9));
   const detailUv = patternXZ.mul(DETAIL_SCALE).add(warp);
   const geometric = positionWorld.dFdx().cross(positionWorld.dFdy());
-  const baseNormal = normalize(geometric.mul(select(geometric.y.lessThan(0), -1, 1))).toVar('riverBaseNormal');
+  const oriented = geometric.mul(select(geometric.y.lessThan(0), -1, 1));
+  const geometricLength = length(oriented);
+  const baseNormal = select(
+    geometricLength.greaterThan(1e-8),
+    oriented.div(max(geometricLength, 1e-8)),
+    vec3(0, 1, 0),
+  ).toVar('riverBaseNormal');
   const gradient = baseNormal.xz.length().div(max(baseNormal.y, .05));
   const energy = smoothstep(.002, .08, gradient).max(fall).max(obstacles.x.mul(.65));
   const margin = smoothstep(.2, 3.5, shoreDistance);

@@ -1,6 +1,6 @@
 import { Color } from 'three/webgpu';
 import {
-  Fn, If, cameraPosition, dFdx, dFdy, dot, int, step, texture, clamp, float, fwidth, max, min, mix, normalize, oneMinus, positionWorld, pow, reflect, smoothstep, vec2, vec3,
+  Fn, If, cameraPosition, dFdx, dFdy, dot, int, step, texture, clamp, float, max, min, mix, normalize, oneMinus, positionWorld, pow, reflect, smoothstep, vec2, vec3,
 } from 'three/tsl';
 import { acquireWorldNoise, worldNoiseField } from './worldNoise.js';
 import { acquireIceTextures } from './ice/iceTextures.js';
@@ -85,7 +85,11 @@ export function createFrozenWaterNodes({ appearance, patterns, localXZ, waterDep
   // Cracks: Voronoi cell edges (F2 - F1), warped so they run jagged rather than
   // straight. Contour lines of smooth noise looped like noodles. Only frozen
   // pixels pay the two 3x3 neighbourhoods.
-  const crackEdges = (point, width) => {
+  // Screen-space footprint hoisted out of the per-fragment branch so WGSL derivatives stay in uniform control flow.
+  const meterFootprint = max(dFdx(localXZ).length(), dFdy(localXZ).length()).mul(1.4).toVar('iceMeterFootprint');
+  const crackFootprint = meterFootprint.mul(FROZEN_WATER_PATTERN_FRAMES.iceCrack.scale).max(1e-4);
+  const fineCrackFootprint = meterFootprint.mul(FROZEN_WATER_PATTERN_FRAMES.iceCrackFine.scale).max(1e-4);
+  const crackEdges = (point, width, footprint) => {
     const distances = periodicVoronoiDistances(point, float(0), 0);
     let f1 = distances[0];
     let f2 = float(8);
@@ -94,7 +98,7 @@ export function createFrozenWaterNodes({ appearance, patterns, localXZ, waterDep
       f1 = min(f1, distance);
     }
     const gap = f2.sub(f1);
-    const footprint = fwidth(gap).max(1e-4);
+    // footprint passed in from uniform control flow above
     return oneMinus(smoothstep(width, footprint.mul(1.5).add(width), gap))
       .mul(oneMinus(smoothstep(0.08, 0.3, footprint)));
   };
@@ -112,15 +116,15 @@ export function createFrozenWaterNodes({ appearance, patterns, localXZ, waterDep
       ).sub(0.5).mul(0.6);
       const warp = warpAt(localXZ);
       const surface = max(
-        crackEdges(patterns.latticePoint('iceCrack', localXZ).add(warp), 0.025),
-        crackEdges(patterns.latticePoint('iceCrackFine', localXZ).add(warp.mul(1.6)), 0.02).mul(0.5),
+        crackEdges(patterns.latticePoint('iceCrack', localXZ).add(warp), 0.025, crackFootprint),
+        crackEdges(patterns.latticePoint('iceCrackFine', localXZ).add(warp.mul(1.6)), 0.02, fineCrackFootprint).mul(0.5),
       );
       // The warp is shared: the fracture plane runs straight down, so each layer
       // is the same crack seen through more ice.
       let deep = float(0);
       CRACK_LAYER_DEPTHS.forEach((depth, index) => {
         const fade = 1 - (index + 1) / (CRACK_LAYER_DEPTHS.length + 1);
-        deep = max(deep, crackEdges(patterns.latticePoint('iceCrack', below(depth)).add(warp), 0.03).mul(fade));
+        deep = max(deep, crackEdges(patterns.latticePoint('iceCrack', below(depth)).add(warp), 0.03, crackFootprint).mul(fade));
       });
       const slab = periodicVoronoiCellValue(patterns.latticePoint('iceCrack', localXZ).add(warp));
       result.assign(vec3(surface, deep, slab));

@@ -347,6 +347,7 @@ export class StylizedWaterSlot {
   }
 
   dispose() {
+    this.terrainView.drawPreparation?.cancel?.(this.mesh);
     const terrainData = this.terrainSlot.mesh.userData?.[TERRAIN_SLOT_KEY];
     if (terrainData?.waterSlot === this) delete terrainData.waterSlot;
     this.terrainView.scene.remove(this.mesh);

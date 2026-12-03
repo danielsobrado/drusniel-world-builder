@@ -212,7 +212,8 @@ export class UnderwaterCausticsPostProcess {
     camera.getWorldPosition(this.cameraPosition.value);
     const origin = this.floatingOrigin?.getState?.();
     if (origin && this.config.scale > 0) {
-      const period = (Math.PI * 2) / this.config.scale;
+      // Exact common period for wave coefficients (1, 0.73, -0.62, 1.31, 1.71, -0.41).
+      const period = (100 * Math.PI * 2) / this.config.scale;
       this.causticOriginOffset.value.set(
         ((origin.x % period) + period) % period,
         ((origin.z % period) + period) % period,

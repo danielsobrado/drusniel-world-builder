@@ -16,14 +16,18 @@ export class WaterObstacleUpdates {
       if (!slot.mesh.visible || !slot.hasWaterCoverage || !slot.hasRiverWater || !slot.isWithinRefractionRange()) { this.jobs.delete(slot); continue; }
       const descriptor = slot.terrainSlot.descriptor;
       if (slot.obstacleDescriptor === descriptor && slot.obstacleVersion === store.version) continue;
-      slot.obstacleVersion = store.version;
+      const pending = this.jobs.get(slot) ?? (this.active?.slot === slot ? this.active : null);
+      if (pending && pending.descriptor === descriptor && pending.version === store.version) continue;
       const entries = [];
       for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
         entries.push(view.placementsByChunk.get(`${descriptor.chunkX + dx}:${descriptor.chunkZ + dz}`));
       }
       const changed = slot.obstacleDescriptor !== descriptor || entries.some((entry, i) => entry !== slot.obstacleEntries?.[i]);
-      slot.obstacleDescriptor = descriptor; slot.obstacleEntries = entries;
-      if (changed) this.jobs.set(slot, { slot, descriptor, entries });
+      if (changed) {
+        this.jobs.set(slot, { slot, descriptor, entries, version: store.version });
+      } else {
+        slot.obstacleVersion = store.version;
+      }
     }
     PerfCounters.set('waterObstaclePending', this.jobs.size + (this.active ? 1 : 0));
   }
@@ -49,6 +53,9 @@ export class WaterObstacleUpdates {
       if (job.done) {
         if (surface.publicationBudget?.canPublish(this.scratch.byteLength) === false) break;
         job.slot.waterObstaclePixels.set(this.scratch); job.slot.waterObstacleTexture.needsUpdate = true;
+        job.slot.obstacleDescriptor = job.descriptor;
+        job.slot.obstacleVersion = job.version;
+        job.slot.obstacleEntries = job.entries;
         PerfCounters.inc('waterObstacleUploadBytes', this.scratch.byteLength);
         PerfCounters.inc('textureBytesUploaded', this.scratch.byteLength);
         this.active = null;
