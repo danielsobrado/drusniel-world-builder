@@ -27,6 +27,7 @@ export function createRoofSurface({
   sweep = 0,
   sag = 0,
   hip = 0,
+  shed = false,
 }) {
   const alongX = axis === 'x';
   const center = [(x0 + x1) / 2, (z0 + z1) / 2];
@@ -38,15 +39,16 @@ export function createRoofSurface({
   const halfDepth = (alongX ? z1 - z0 : x1 - x0) / 2;
   const eaves = halfDepth + overhang;
   const halfLength = halfSpan + endOverhang;
-  const hipRun = Math.min(eaves, Math.max(0, hip) * eaves);
+  const hipRun = shed ? 0 : Math.min(eaves, Math.max(0, hip) * eaves);
   const ridgeHalf = Math.max(0, halfLength - hipRun);
   const blend = Math.min(1, Math.max(0, sweep)) * 0.6;
-  const wallRatio = halfDepth / eaves;
+  const wallRatio = shed ? (1 + halfDepth / eaves) / 2 : halfDepth / eaves;
 
   const profile = (r) => (1 - blend) * r + blend * (2 * r - r * r);
   const wallProfile = profile(wallRatio);
 
   function ridgeHeight(a) {
+    if (shed) return height(0, a);
     const along = Math.max(-ridgeHalf, Math.min(ridgeHalf, a));
     const t = halfLength > 0 ? along / halfLength : 0;
     return wallTop + rise - sag * Math.max(0, 1 - t * t);
@@ -54,6 +56,7 @@ export function createRoofSurface({
 
   /** Roof height at ridge distance `r` and along-ridge position `a`. */
   function height(r, a = 0) {
+    if (shed) return wallTop + rise * (eaves * (1 - 2 * r) + halfDepth) / (2 * halfDepth);
     const ridge = ridgeHeight(a);
     return ridge - (ridge - wallTop) * profile(r) / wallProfile;
   }
@@ -77,6 +80,7 @@ export function createRoofSurface({
 
   /** Normalised ridge distance of a local point, accounting for hipped ends. */
   function ridgeDistance(a, c) {
+    if (shed) return (1 - c / eaves) / 2;
     const side = Math.abs(c) / eaves;
     const end = hipRun > 0 ? Math.max(0, Math.abs(a) - ridgeHalf) / hipRun : 0;
     return Math.max(side, end);
@@ -104,6 +108,7 @@ export function createRoofSurface({
 
   return Object.freeze({
     axis,
+    shed,
     alongAxis,
     acrossAxis,
     center,
