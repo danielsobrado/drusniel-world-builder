@@ -80,10 +80,10 @@ export class SettlementPrototypePool {
    * nearest requests are built first.
    */
   /** `count`: placements that will draw this variant, so its tiers start that big. */
-  request(key, { style, kind, variant, surfaces }, priority, count = 0) {
+  request(key, { style, kind, variant, surfaces, architecture = null }, priority, count = 0) {
     let entry = this.entries.get(key);
     if (!entry) {
-      entry = { key, style, kind, variant, surfaces, priority, state: 'queued', near: null, far: null, failed: null };
+      entry = { key, style, kind, variant, surfaces, architecture, priority, state: 'queued', near: null, far: null, failed: null };
       this.entries.set(key, entry);
       this.queue.push(entry);
       this.queueSortDirty = true;
@@ -135,7 +135,7 @@ export class SettlementPrototypePool {
       const entry = this.take((candidate) => !isCraftedKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
-      this.worker.build(entry.style, entry.kind, entry.variant).then(
+      this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture).then(
         (data) => { if (this.isLive(entry)) this.built.push({ entry, data }); },
         (error) => {
           // A worker that died takes nothing with it: the variant is generated here instead.
@@ -164,7 +164,7 @@ export class SettlementPrototypePool {
     if (!entry) return false;
     return this.complete(entry, () => (isCraftedKind(entry.kind)
       ? this.installCrafted(entry)
-      : this.install(entry, buildSettlementMeshData(entry.style, entry.kind, entry.variant).data)));
+      : this.install(entry, buildSettlementMeshData(entry.style, entry.kind, entry.variant, entry.architecture).data)));
   }
 
   complete(entry, build) {
@@ -184,7 +184,7 @@ export class SettlementPrototypePool {
 
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
-    const recipe = normalizeProceduralRecipe(buildingRecipe(entry.style, entry.kind, entry.variant));
+    const recipe = normalizeProceduralRecipe(buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture }));
     // The same call the generator makes, here so the materials are born on the
     // thread that owns the textures — dressed in the town's own surface sets.
     const plastered = hasPlasterWalls(recipe);
