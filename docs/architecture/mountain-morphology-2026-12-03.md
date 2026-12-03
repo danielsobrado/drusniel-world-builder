@@ -125,3 +125,17 @@ This solves shared imported vertex constraints, not arbitrary geometric intersec
 Set `regionDefaults.prepareOnImport: true` in `config/mountain-profiles.yaml` to enable preparation for new browser imports. The canonical atlas ranks highland regions deterministically, with the initial count and minimum raw height configured in YAML. Explicit import callers can set `prepareMountainMorphology` and `morphologyRegionIndices` to override selection. The existing import worker completes preparation before publishing the world; no resident terrain is mutated. Without a worker, explicit preparation is refused rather than freezing the main thread.
 
 A separate IndexedDB store holds checksummed encoded tiles keyed by their canonical SHA-256 generation identity. Cache reads validate identities, checksums and decoded fields; failure is treated as a miss. An atomic write prunes least-recently-accessed entries to the configured count (default 16). Cache failure does not prevent a valid fresh bake. Saved documents remain self-contained. This is preparation-time reuse, not lazy whole-continent runtime streaming. Default is disabled until native browser QA and real-map startup budgets are measured. TODO: add editor control and region progress, native IndexedDB regression and automatic connected-region selection based on travel routes.
+
+### Prepared-world playability diagnostics
+
+Use `?mountainMorphology=1` to opt into worker preparation for a fresh browser import, or `?mountainMorphology=0` for the legacy control. YAML still supplies the default. The imported world reports the number of prepared tiles; outside them the original generator remains active.
+
+Run the offline audit against a prepared save using the production water-domain generator:
+
+```sh
+npm run qa:mountain:playability -- tmp/astalor-mountains.json tmp/mountain-playability-report.json --strict
+``
+
+The audit measures final sampled road grades, deep-water crossings, settlement identity and displacement, and uphill water-surface segments. It clips route and river segments against the union of prepared tiles and never compares across uncovered gaps. Its deterministic sample budget, wading and gradient limits are configured in `config/mountain-playability-qa.yaml`. A failure or incomplete report returns a nonzero exit status in strict mode. River samples owned by lakes or other water bodies are reported separately, since mouth transitions can be legitimate. This is a diagnostic of sampled terrain, not a pathfinding, bridge, or character-controller proof. Existing source-map issues are not automatically modified.
+
+TODO: run the real Astalor audit, compare with the unprepared baseline, verify actual traversal and bridges, and perform hardware and visual acceptance before enabling automatic mountain preparation by default.

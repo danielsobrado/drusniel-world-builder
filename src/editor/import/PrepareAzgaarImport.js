@@ -18,14 +18,18 @@ export async function prepareAzgaarImport(document, config, options = {}) {
   const source = world.world.baseTerrain;
   const regionIndices = options.morphologyRegionIndices
     ?? selectMountainRegions(source, decodeGuidanceField(source, 'elevation'), profileCatalog.regionDefaults);
+  if (!Array.isArray(regionIndices)) throw new Error('Invalid morphology region selection.');
   if (!regionIndices.length) return world;
   const cache = new PreparedMorphologyCache(new IndexedDbMorphologyStore({
     maxEntries: profileCatalog.regionDefaults.persistentCacheRegions,
   }));
   try {
-    return await prepareAzgaarMorphology(world, {
+    const prepared = await prepareAzgaarMorphology(world, {
       profileCatalog, worldScale: config.worldScale, regionIndices, cache,
     });
+    const count = prepared.world.baseTerrain.regionalMorphology.length;
+    return { ...prepared, importWarnings: [...(prepared.importWarnings ?? []),
+      `Prepared ${count} mountain regions before publication; terrain outside these regions uses the original generator.`] };
   } finally {
     cache.dispose();
   }

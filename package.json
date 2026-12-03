@@ -105,6 +105,7 @@
     "qa:exploration": "node scripts/run-exploration-qa.mjs",
     "lint": "eslint .",
     "qa:recovery": "node scripts/run-renderer-recovery-qa.mjs",
+    "qa:mountain:playability": "node scripts/audit-mountain-playability.mjs",
     "qa:world:visual": "node scripts/run-world-visual-qa.mjs",
     "qa:look": "node scripts/run-environment-look-qa.mjs",
     "qa:biome-surface": "node scripts/run-biome-surface-qa.mjs",

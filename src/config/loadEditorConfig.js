@@ -84,7 +84,12 @@ export function loadEditorConfig() {
   registerSandFieldConfig(config.weatherEffects.sandField);
   config.stylizedSurface.trees.rootFit = config.exploration.treeRoots;
   config.import.azgaarGuidance = structuredClone(azgaarGuidanceConfigSource);
-  config.import.mountainProfiles = resolveMountainProfiles(structuredClone(mountainProfilesConfigSource));
+  const mountainProfiles = structuredClone(mountainProfilesConfigSource);
+  const mountainFlag = new URLSearchParams(runtimeSearch()).get('mountainMorphology');
+  if (mountainFlag === '0' || mountainFlag === '1') {
+    mountainProfiles.regionDefaults.prepareOnImport = mountainFlag === '1';
+  }
+  config.import.mountainProfiles = resolveMountainProfiles(mountainProfiles);
   // Each biome's look (config/biome-looks.yaml) hands the terrain, grass, trees
   // and air their columns before any of them is resolved.
   const terrainMaterialBakeSource = structuredClone(terrainMaterialBakeConfigSource);

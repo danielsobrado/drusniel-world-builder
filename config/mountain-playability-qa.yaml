@@ -1,0 +1,7 @@
+# Provisional gameplay acceptance thresholds; adjust with character movement tests.
+sampleStepMeters: 8
+maxRoadGrade: 0.14
+maxWadeDepthMeters: 0.4
+maxRiverRiseMeters: 0.2
+maxSettlementShiftMeters: 250
+maxSamples: 250000
