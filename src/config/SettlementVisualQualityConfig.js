@@ -56,6 +56,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
       underEaveStrength: 0.36,
       wallFootStrength: 0.24,
       wallFootHeightMeters: 0.55,
+      cavityStrength: 0.22,
     }),
   }),
   roads: Object.freeze({
@@ -131,6 +132,7 @@ export function resolveSettlementVisualQualityConfig(source) {
         underEaveStrength: assertRange(archAo.underEaveStrength, 0, 0.7, 'materials.archAo.underEaveStrength'),
         wallFootStrength: assertRange(archAo.wallFootStrength, 0, 0.7, 'materials.archAo.wallFootStrength'),
         wallFootHeightMeters: assertRange(archAo.wallFootHeightMeters, 0.1, 2, 'materials.archAo.wallFootHeightMeters'),
+        cavityStrength: assertRange(archAo.cavityStrength ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.materials.archAo.cavityStrength, 0, 0.7, 'materials.archAo.cavityStrength'),
       }),
     }),
     roads: Object.freeze({
