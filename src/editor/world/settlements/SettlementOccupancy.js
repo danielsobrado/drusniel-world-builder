@@ -64,6 +64,11 @@ function rectHitsStreets(box, segments, clearance) {
   return false;
 }
 
+function sameFootprint(box, other) {
+  return other && box.x === other.x && box.z === other.z && box.halfWidth === other.halfWidth
+    && box.halfDepth === other.halfDepth && box.yaw === other.yaw;
+}
+
 /**
  * Everything already claimed in a plan: streets, the square and accepted
  * footprints. `fits` is the single rule every placement goes through, so
@@ -97,9 +102,7 @@ export class SettlementOccupancy {
     const reach = Math.min(box.halfWidth, box.halfDepth);
     if (!ignoreSquares && this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
     for (const other of this.grid.near(box.x, box.z, box.radius + clearance + 4)) {
-      if ([ignoreFootprint, ...ignoreFootprints].some(ignored => ignored && other.box.x === ignored.x && other.box.z === ignored.z
-        && other.box.halfWidth === ignored.halfWidth && other.box.halfDepth === ignored.halfDepth
-        && other.box.yaw === ignored.yaw)) continue;
+      if (sameFootprint(other.box, ignoreFootprint) || (ignoreFootprints.length && ignoreFootprints.some(ignored => sameFootprint(other.box, ignored)))) continue;
       if (rectsOverlap(box, other.box, other.soft ? 0.2 : clearance)) return 'occupied';
     }
     if (!ignoreAccess) for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
