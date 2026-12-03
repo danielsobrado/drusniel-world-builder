@@ -25,6 +25,7 @@ export const FOUNDATION_SPEC = Object.freeze({
   stepWidth: 1.85,
   /** Straight flights beyond this count split into an upper flight, landing, and turned lower flight. */
   maxStraightSteps: 6,
+  maxTotalSteps: 40,
   landingDepth: 1.15,
 });
 
@@ -189,109 +190,67 @@ function makeStepRecord({ building, buildingIndex, stepIndex, lx0, lx1, lz0, lz1
   };
 }
 
-function planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt, steps }) {
+function planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt, steps, canPlace, reserve }) {
   const sin = Math.sin(building.yaw);
   const cos = Math.cos(building.yaw);
+  const toPlan = (x, z) => [building.x + cos * x + sin * z, building.z - sin * x + cos * z];
   const stepHalfW = Math.max(0.55, Math.min(halfW - 0.15, FOUNDATION_SPEC.stepWidth * 0.5));
-  const rawDoorX = Number.isFinite(building.door?.x) ? building.door.x : 0;
-  const maxDoorShift = Math.max(0, halfW - stepHalfW - 0.1);
-  const doorOffsetX = Math.max(-maxDoorShift, Math.min(maxDoorShift, rawDoorX));
-  const pad = building.pad;
+  const doorX = Number.isFinite(building.door?.x) ? building.door.x : 0;
+  const startZ = Math.max(halfD + FOUNDATION_SPEC.capOverhang, building.door?.z ?? 0);
+  const { stepRise, stepRun, maxStraightSteps, landingDepth } = FOUNDATION_SPEC;
+  const frontGround = heightAt(...toPlan(doorX, startZ + stepRun * 3));
+  if (!Number.isFinite(frontGround)) return false;
+  if (building.pad - frontGround <= stepRise) return true;
 
-  // Probe the ground where a straight flight would land, and refine if steeper.
-  const probeZ = halfD + FOUNDATION_SPEC.stepRun * 3;
-  const probeX = building.x + cos * doorOffsetX + sin * probeZ;
-  const probePz = building.z - sin * doorOffsetX + cos * probeZ;
-  const frontGround = heightAt(probeX, probePz);
-  const frontDrop = pad - frontGround;
-  if (!Number.isFinite(frontDrop) || frontDrop <= FOUNDATION_SPEC.stepRise) return;
-
-  // Strictly guarantee every riser <= FOUNDATION_SPEC.stepRise (0.18 m).
-  const requiredSteps = Math.max(1, Math.ceil(frontDrop / FOUNDATION_SPEC.stepRise));
-  const actualRiser = frontDrop / requiredSteps;
-
-  if (requiredSteps <= FOUNDATION_SPEC.maxStraightSteps) {
-    for (let s = 0; s < requiredSteps; s += 1) {
-      const stepTop = pad - (s + 1) * actualRiser;
-      const z0 = halfD + s * FOUNDATION_SPEC.stepRun;
-      const z1 = z0 + FOUNDATION_SPEC.stepRun;
-      steps.push(makeStepRecord({
-        building,
-        buildingIndex: index,
-        stepIndex: s,
-        lx0: doorOffsetX - stepHalfW,
-        lx1: doorOffsetX + stepHalfW,
-        lz0: z0,
-        lz1: z1,
-        topY: stepTop,
-        heightAt,
-        fallbackGround: minGround,
-      }));
+  const tryFlight = (count, turn) => {
+    const upper = turn === 0 ? count : Math.min(4, Math.floor(count / 2));
+    const rectangles = [];
+    for (let i = 0; i < upper; i += 1) {
+      rectangles.push({ lx0: doorX - stepHalfW, lx1: doorX + stepHalfW,
+        lz0: startZ + i * stepRun, lz1: startZ + (i + 1) * stepRun });
     }
-    return;
-  }
+    let endX = doorX;
+    let endZ = startZ + upper * stepRun;
+    if (turn !== 0) {
+      const landingZ0 = endZ;
+      const landingZ1 = landingZ0 + landingDepth;
+      rectangles.push({ lx0: doorX - stepHalfW, lx1: doorX + stepHalfW,
+        lz0: landingZ0, lz1: landingZ1, isLanding: true });
+      const lowerCount = count - upper - 1;
+      const edge = doorX + turn * stepHalfW;
+      for (let i = 0; i < lowerCount; i += 1) {
+        const a = edge + turn * i * stepRun;
+        const b = a + turn * stepRun;
+        rectangles.push({ lx0: Math.min(a, b), lx1: Math.max(a, b), lz0: landingZ0, lz1: landingZ1 });
+      }
+      endX = edge + turn * lowerCount * stepRun;
+      endZ = (landingZ0 + landingZ1) / 2;
+    }
+    const endGround = heightAt(...toPlan(endX, endZ));
+    const riser = (building.pad - endGround) / count;
+    if (!Number.isFinite(riser) || riser <= 0 || riser > stepRise + 1e-9) return false;
 
-  // Steep slope: upper flight -> intermediate landing -> lower flight turned parallel
-  // to the facade so stairs never project excessively into the street while keeping
-  // every single riser strictly <= 0.18 m.
-  const upperCount = Math.min(4, Math.floor(requiredSteps / 2));
-  let stepIdx = 0;
-  for (let s = 0; s < upperCount; s += 1) {
-    const stepTop = pad - (s + 1) * actualRiser;
-    const z0 = halfD + s * FOUNDATION_SPEC.stepRun;
-    const z1 = z0 + FOUNDATION_SPEC.stepRun;
-    steps.push(makeStepRecord({
-      building,
-      buildingIndex: index,
-      stepIndex: stepIdx++,
-      lx0: doorOffsetX - stepHalfW,
-      lx1: doorOffsetX + stepHalfW,
-      lz0: z0,
-      lz1: z1,
-      topY: stepTop,
-      heightAt,
-      fallbackGround: minGround,
+    const candidate = rectangles.map((box, i) => makeStepRecord({
+      ...box, building, buildingIndex: index, stepIndex: i,
+      topY: building.pad - (i + 1) * riser, heightAt, fallbackGround: minGround,
     }));
-  }
+    const last = candidate.at(-1);
+    if (Math.abs(last.topY - last.minGround) > stepRise + 1e-9) return false;
+    if (candidate.some((step) => step.minGround > step.topY + stepRise)) return false;
+    if (canPlace && !canPlace(building, candidate)) return false;
+    reserve?.(candidate);
+    steps.push(...candidate);
+    return true;
+  };
 
-  const landingZ0 = halfD + upperCount * FOUNDATION_SPEC.stepRun;
-  const landingZ1 = landingZ0 + FOUNDATION_SPEC.landingDepth;
-  const landingTop = pad - (upperCount + 1) * actualRiser;
-  steps.push(makeStepRecord({
-    building,
-    buildingIndex: index,
-    stepIndex: stepIdx++,
-    isLanding: true,
-    lx0: doorOffsetX - stepHalfW,
-    lx1: doorOffsetX + stepHalfW,
-    lz0: landingZ0,
-    lz1: landingZ1,
-    topY: landingTop,
-    heightAt,
-    fallbackGround: minGround,
-  }));
-
-  // Turn the lower flight parallel to the facade along the side with more room.
-  const turnDir = doorOffsetX >= 0 ? -1 : 1;
-  const lowerStartEdge = turnDir > 0 ? doorOffsetX + stepHalfW : doorOffsetX - stepHalfW;
-  const remaining = Math.max(1, requiredSteps - upperCount - 1);
-  for (let s = 0; s < remaining; s += 1) {
-    const stepTop = landingTop - (s + 1) * actualRiser;
-    const xA = lowerStartEdge + turnDir * s * FOUNDATION_SPEC.stepRun;
-    const xB = xA + turnDir * FOUNDATION_SPEC.stepRun;
-    steps.push(makeStepRecord({
-      building,
-      buildingIndex: index,
-      stepIndex: stepIdx++,
-      lx0: Math.min(xA, xB),
-      lx1: Math.max(xA, xB),
-      lz0: landingZ0,
-      lz1: landingZ1,
-      topY: stepTop,
-      heightAt,
-      fallbackGround: minGround,
-    }));
+  for (let count = 1; count <= maxStraightSteps; count += 1) {
+    if (tryFlight(count, 0)) return true;
   }
+  const preferredTurn = doorX >= 0 ? -1 : 1;
+  for (let count = maxStraightSteps + 1; count <= FOUNDATION_SPEC.maxTotalSteps; count += 1) {
+    if (tryFlight(count, preferredTurn) || tryFlight(count, -preferredTurn)) return true;
+  }
+  return false;
 }
 
 const FOUNDATION_PLAN_CACHE = new WeakMap();
@@ -300,10 +259,12 @@ const FOUNDATION_PLAN_CACHE = new WeakMap();
  * Incremental generator for planning foundations & stairs without main-thread
  * hitches on large cities. Caches the completed specification per `plan`.
  */
-export function* planBuildingFoundationsJob(plan, heightAt) {
+export function* planBuildingFoundationsJob(plan, heightAt, { plinthHeightAt = heightAt, canPlace, reserve } = {}) {
+  if (plan?.foundationPlan) return plan.foundationPlan;
   if (plan && FOUNDATION_PLAN_CACHE.has(plan)) return FOUNDATION_PLAN_CACHE.get(plan);
   const plinths = [];
   const steps = [];
+  const unresolvedEntrances = [];
   const buildings = plan?.buildings ?? [];
   for (let index = 0; index < buildings.length; index += 1) {
     const building = buildings[index];
@@ -317,7 +278,7 @@ export function* planBuildingFoundationsJob(plan, heightAt) {
     );
     const halfW = Math.max(FOUNDATION_SPEC.minHalfExtent, rawHalfW - inset);
     const halfD = Math.max(FOUNDATION_SPEC.minHalfExtent, rawHalfD - inset);
-    const minGround = samplePerimeterMin(building, halfW, halfD, heightAt);
+    const minGround = samplePerimeterMin(building, halfW, halfD, plinthHeightAt);
     const drop = building.pad - minGround;
     const minDrop = building.grammar?.foundationStyle === 'terraced-cellar' ? 0.10 : FOUNDATION_SPEC.minSlopeDrop;
     if (!Number.isFinite(drop) || drop < minDrop) continue;
@@ -338,18 +299,19 @@ export function* planBuildingFoundationsJob(plan, heightAt) {
       minGround,
     });
 
-    planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt, steps });
+    if (!planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt, steps, canPlace, reserve })) unresolvedEntrances.push(index);
     if (index % 8 === 7) yield;
   }
-  const result = Object.freeze({ plinths, steps });
+  const result = Object.freeze({ plinths, steps, unresolvedEntrances });
   if (plan) FOUNDATION_PLAN_CACHE.set(plan, result);
   return result;
 }
 
 /** Synchronous convenience wrapper (reuses cached result when already planned incrementally). */
-export function planBuildingFoundations(plan, heightAt) {
+export function planBuildingFoundations(plan, heightAt, options) {
+  if (plan?.foundationPlan) return plan.foundationPlan;
   if (plan && FOUNDATION_PLAN_CACHE.has(plan)) return FOUNDATION_PLAN_CACHE.get(plan);
-  const job = planBuildingFoundationsJob(plan, heightAt);
+  const job = planBuildingFoundationsJob(plan, heightAt, options);
   let step = job.next();
   while (!step.done) step = job.next();
   return step.value;
