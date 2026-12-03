@@ -22,6 +22,7 @@ test('authored trade keys include only the consumed entrance and chimney choices
   assert.throws(() => normalizeProceduralRecipe(buildingRecipe(style, 'shop', 0, { architecture: { entranceTreatment: 'unknown' } })));
   assert.throws(() => normalizeProceduralRecipe(buildingRecipe(style, 'shop', 0, { architecture: { ...architecture, roofForm: 'gable' } })));
   assert.equal(generatedHouseArchitecture('wall', 0, grammar), null);
+  assert.deepEqual(generatedHouseArchitecture('warehouse', 0, grammar), { entranceTreatment: 'awning-front' });
 });
 
 test('trade canopy fits available headroom and never introduces doorway posts', () => {
