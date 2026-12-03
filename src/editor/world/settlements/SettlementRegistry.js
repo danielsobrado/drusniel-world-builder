@@ -1,3 +1,6 @@
+import { DEFAULT_ARCHITECTURE_GRAMMAR, getArchitectureGrammarHash } from './SettlementArchitectureGrammar.js';
+import { SETTLEMENT_PLAN_VERSION } from './SettlementPlanner.js';
+
 /** Derived registry cache; source edits invalidate it rather than migrate it. */
 export const SETTLEMENT_REGISTRY_VERSION = 1;
 
@@ -12,7 +15,7 @@ function digest(value) {
 }
 
 export function settlementRegistryKey(source, seed) {
-  const inputs = [SETTLEMENT_REGISTRY_VERSION, seed, source.settlements, source.bounds,
+  const inputs = [SETTLEMENT_REGISTRY_VERSION, SETTLEMENT_PLAN_VERSION, getArchitectureGrammarHash(source.settlementArchitectureGrammar ?? DEFAULT_ARCHITECTURE_GRAMMAR), seed, source.settlements, source.bounds,
     source.physical, source.atlas.width, source.atlas.height, source.atlas.fields?.elevation ?? source.atlas.heightData,
     source.rivers, source.routes];
   if (source.regionalMorphology?.length) {
