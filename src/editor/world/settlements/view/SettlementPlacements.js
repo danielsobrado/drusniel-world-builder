@@ -1,4 +1,4 @@
-import { poolKey } from '../SettlementBuildingCatalog.js';
+import { architecturePoolSuffix, generatedHouseArchitecture, poolKey } from '../SettlementBuildingCatalog.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
 import { drainJob } from '../SettlementArrayJobs.js';
 
@@ -38,11 +38,13 @@ export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
   const styleKey = plan.profile.style.key;
   const place = (item, index, y, small) => {
     const world = planToWorld(settlement, tileSize, item.x, item.z);
+    const architecture = isCraftedKind(item.kind) ? null : generatedHouseArchitecture(item.kind, item.variant, item.grammar);
     return {
       // Stone and trim are pooled beside the workshop meshes, under the same style prefix.
-      key: isCraftedKind(item.kind) ? `${styleKey}|${item.kind}|${item.variant}` : poolKey(styleKey, item.kind, item.variant),
+      key: isCraftedKind(item.kind) ? `${styleKey}|${item.kind}|${item.variant}` : poolKey(styleKey, item.kind, item.variant) + architecturePoolSuffix(architecture),
       kind: item.kind,
       variant: item.variant,
+      architecture,
       small,
       x: world.x,
       y,
