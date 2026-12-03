@@ -33,14 +33,14 @@ export class SettlementMeshWorkerClient {
   }
 
   /** Resolves to the mesh data of one pooled variant (see SettlementMeshData). */
-  build(style, kind, variant) {
+  build(style, kind, variant, architecture = null) {
     if (!this.worker) return Promise.reject(new Error('Settlement mesh worker is unavailable.'));
     const id = this.nextId++;
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
       try {
         // A style is frozen plain data; structured clone carries it as is.
-        this.worker.postMessage({ id, style, kind, variant });
+        this.worker.postMessage({ id, style, kind, variant, architecture });
       } catch (error) {
         this.pending.delete(id);
         reject(error);
