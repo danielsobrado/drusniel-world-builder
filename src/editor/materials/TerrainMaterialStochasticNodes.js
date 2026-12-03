@@ -45,16 +45,29 @@ const MIN_PAIR_WEIGHT = 0.0001;
  * one `Fn`, so a branch reads a name instead of re-emitting the graph.
  */
 
-function hash2(cell, vector, offset = 0) {
+const stochasticHash2Fn = Fn(([cell, vx, vy, offset]) => {
   return fract(
-    sin(dot(cell.add(vec2(offset, offset * 0.618)), vec2(vector[0], vector[1])))
+    sin(dot(cell.add(vec2(offset, offset.mul(0.618))), vec2(vx, vy)))
       .mul(HASH_SCALE),
   );
+}).setLayout({
+  name: 'terrainStochasticHash2',
+  type: 'float',
+  inputs: [
+    { name: 'cell', type: 'vec2' },
+    { name: 'vx', type: 'float' },
+    { name: 'vy', type: 'float' },
+    { name: 'offset', type: 'float' },
+  ],
+});
+
+function hash2(cell, vector, offset = 0) {
+  return stochasticHash2Fn(cell, float(vector[0]), float(vector[1]), float(offset));
 }
 
-function rotateQuarterTurns(uvNode, hashNode) {
-  const quarter = floor(hashNode.mul(4));
-  return select(
+const rotateQuarterTurnsAndMirror = Fn(([uvNode, transformHash, mirror]) => {
+  const quarter = floor(transformHash.mul(4)).toVar();
+  const rotated = select(
     quarter.lessThan(1),
     uvNode,
     select(
@@ -66,12 +79,26 @@ function rotateQuarterTurns(uvNode, hashNode) {
         vec2(uvNode.y.negate(), uvNode.x),
       ),
     ),
+  ).toVar();
+  return select(
+    mirror,
+    vec2(rotated.x.negate(), rotated.y),
+    rotated,
   );
-}
+}).setLayout({
+  name: 'terrainRotateMirror',
+  type: 'vec2',
+  inputs: [
+    { name: 'uvNode', type: 'vec2' },
+    { name: 'transformHash', type: 'float' },
+    { name: 'mirror', type: 'bool' },
+  ],
+});
 
 function sampleVariant(atlas, baseUv, baseGrad, vertex, familyIndex, variantsPerFamily, scaleJitter) {
+  vertex = vertex.toVar();
   const variantHash = hash2(vertex, HASH_VECTOR_A);
-  const transformHash = hash2(vertex, HASH_VECTOR_B, 13.7);
+  const transformHash = hash2(vertex, HASH_VECTOR_B, 13.7).toVar();
   const mirrorHash = hash2(vertex, HASH_VECTOR_A, 29.3);
   const shiftX = hash2(vertex, HASH_VECTOR_B, 41.1);
   const shiftY = hash2(vertex, HASH_VECTOR_A, 57.9);
@@ -79,20 +106,12 @@ function sampleVariant(atlas, baseUv, baseGrad, vertex, familyIndex, variantsPer
   const variant = floor(variantHash.mul(variantsPerFamily));
   const layer = familyIndex.mul(variantsPerFamily).add(variant);
   const scale = mix(float(1 - scaleJitter), float(1 + scaleJitter), scaleHash).toVar();
-  const mirror = mirrorHash.greaterThan(0.5);
-  let sampleUv = baseUv.mul(scale).add(vec2(shiftX, shiftY)).toVar();
-  sampleUv = rotateQuarterTurns(sampleUv, transformHash).toVar();
-  sampleUv = select(
-    mirror,
-    vec2(sampleUv.x.negate(), sampleUv.y),
-    sampleUv,
-  );
+  const mirror = mirrorHash.greaterThan(0.5).toVar();
+  const sampleUv = rotateQuarterTurnsAndMirror(baseUv.mul(scale).add(vec2(shiftX, shiftY)), transformHash, mirror);
   if (baseGrad) {
-    const transformGrad = (grad) => {
-      const rotated = rotateQuarterTurns(grad.mul(scale).toVar(), transformHash).toVar();
-      return select(mirror, vec2(rotated.x.negate(), rotated.y), rotated);
-    };
-    return texture(atlas, sampleUv).grad(transformGrad(baseGrad[0]), transformGrad(baseGrad[1])).depth(layer).rgb;
+    const gradX = rotateQuarterTurnsAndMirror(baseGrad[0].mul(scale), transformHash, mirror);
+    const gradY = rotateQuarterTurnsAndMirror(baseGrad[1].mul(scale), transformHash, mirror);
+    return texture(atlas, sampleUv).grad(gradX, gradY).depth(layer).rgb;
   }
   return texture(atlas, sampleUv).depth(layer).rgb;
 }

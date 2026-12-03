@@ -383,6 +383,10 @@ export function createTerrainMaterialBakedSurface({
   const bakedSandShare = aridCode.sub(128 / 255).div(127 / 255).clamp(0, 1);
   const bakedMineralShare = float(128 / 255).sub(aridCode).div(128 / 255).clamp(0, 1);
   const bakeReady = gpuState.ready.greaterThan(0.5);
+  // Multiply/mix by a 0/1 factor instead of branching with select(bakeReady, weights, 0):
+  // TSL emits select() as an if/else and would otherwise emit all 4-tap bilinear bake loads
+  // inside the first if(bakeReady) block and then re-emit them a second time at top level.
+  const bakeReadyFactor = select(bakeReady, float(1), float(0));
   return {
     color: withFreshSandColor(assembleBakedColor({
       nearDetailed,
@@ -400,19 +404,19 @@ export function createTerrainMaterialBakedSurface({
     roughness: readyRoughness,
     normal: readyNormal,
     /** 0..1 baked rock, for the stone laid over it (TerrainRockDetail.js). */
-    rock: select(bakeReady, weights.b, float(0)),
+    rock: weights.b.mul(bakeReadyFactor),
     /** 0..1 baked snow cover, for snow-only shading on top. */
-    snow: select(bakeReady, weights.a, float(0)),
+    snow: weights.a.mul(bakeReadyFactor),
     /** 0..1 baked canopy over the ground, which shelters it from rain. */
-    canopy: select(bakeReady, samples.canopyWater.r, float(0)),
-    wetness: select(bakeReady, samples.wetnessShoreline.r, float(0)),
+    canopy: samples.canopyWater.r.mul(bakeReadyFactor),
+    wetness: samples.wetnessShoreline.r.mul(bakeReadyFactor),
     /** Baked slope (r, tan) and curvature (g), for the rain's puddles. */
     shape: samples.terrainShape,
     /** Baked open water (g) and shoreline, which take no puddles. */
     water: max(samples.canopyWater.g, samples.wetnessShoreline.g),
     /** Continuous baked arid ecotone shares (macroTint.a), or -1 before bake readiness. */
-    sandShare: select(bakeReady, bakedSandShare, float(-1)),
-    mineralShare: select(bakeReady, bakedMineralShare, float(-1)),
+    sandShare: mix(float(-1), bakedSandShare, bakeReadyFactor),
+    mineralShare: mix(float(-1), bakedMineralShare, bakeReadyFactor),
     /** Shared low-frequency world-noise reflectance multiplier (keeps post-bake layers like grassVolume aligned). */
     worldNoiseMultiplier: noiseShaping?.multiplier ?? vec3(1),
   };

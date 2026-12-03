@@ -68,21 +68,35 @@ export function periodicGradientNoise2dCpu(x, y) {
 }
 
 /** The lattice hash as its 32 raw bits, for a caller that wants more than one value per cell. */
-export function latticeHashBitsNode(cellX, cellY) {
+export const latticeHashBitsNode = Fn(([cellX, cellY]) => {
   let h = cellX.mul(uint(HASH_X)).bitXor(cellY.mul(uint(HASH_Y)));
   h = h.bitXor(h.shiftRight(uint(15))).mul(uint(HASH_MIX_A));
   h = h.bitXor(h.shiftRight(uint(12)));
   h = h.mul(uint(HASH_MIX_B));
   return h.bitXor(h.shiftRight(uint(15)));
-}
+}).setLayout({
+  name: 'latticeHashBits',
+  type: 'uint',
+  inputs: [
+    { name: 'cellX', type: 'uint' },
+    { name: 'cellY', type: 'uint' },
+  ],
+});
 
-export function latticeHashNode(cellX, cellY) {
+export const latticeHashNode = Fn(([cellX, cellY]) => {
   return float(latticeHashBitsNode(cellX, cellY)).div(TWO_POW_32);
-}
+}).setLayout({
+  name: 'latticeHash',
+  type: 'float',
+  inputs: [
+    { name: 'cellX', type: 'uint' },
+    { name: 'cellY', type: 'uint' },
+  ],
+});
 
 // Keep the return type explicit: nested warps otherwise expand this expression
 // repeatedly during type inference.
-function createGradientNoise2dNode(periodic) {
+function createGradientNoise2dNode(periodic, name) {
   return Fn(([point]) => {
     const cell = floor(point).toVar();
     const local = fract(point).toVar();
@@ -103,8 +117,12 @@ function createGradientNoise2dNode(periodic) {
     const x0 = mix(gradientDot(0, 0), gradientDot(1, 0), fade.x);
     const x1 = mix(gradientDot(0, 1), gradientDot(1, 1), fade.x);
     return mix(x0, x1, fade.y).add(0.5);
-  }, 'float');
+  }).setLayout({
+    name,
+    type: 'float',
+    inputs: [{ name: 'point', type: 'vec2' }],
+  });
 }
 
-export const gradientNoise2dNode = createGradientNoise2dNode(false);
-export const periodicGradientNoise2dNode = createGradientNoise2dNode(true);
+export const gradientNoise2dNode = createGradientNoise2dNode(false, 'gradientNoise2d');
+export const periodicGradientNoise2dNode = createGradientNoise2dNode(true, 'periodicGradientNoise2d');

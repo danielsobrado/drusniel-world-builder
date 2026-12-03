@@ -17,6 +17,7 @@ function hasFlag(name) {
 const baseUrl = readArg('url', 'http://127.0.0.1:4189').replace(/\/$/, '');
 const extraQuery = readArg('query', '');
 const outputPath = path.resolve(readArg('out', path.join(root, 'tmp', 'shader-profile-qa.json')));
+const dumpWgslDir = readArg('dump-wgsl', null);
 const timeoutMs = Number(readArg('timeoutMs', '180000'));
 
 fs.mkdirSync(path.dirname(outputPath), { recursive: true });
@@ -69,11 +70,30 @@ try {
     return r.postFirstFrame.complete && r.navigationToFullTerrainMs !== null;
   }, null, { timeout: timeoutMs }).catch(() => errors.push('qa: full terrain or post-frame window did not complete'));
 
-  const data = await page.evaluate(() => {
+  const data = await page.evaluate((wantDump) => {
     const startup = window.__assetStartupTelemetry.getReport();
     const shaderProfile = window.__shaderProfiler?.getReport({ topN: 12 }) ?? null;
-    return { startup, shaderProfile };
-  });
+    const dumpedSources = wantDump && shaderProfile
+      ? shaderProfile.largestShaders.slice(0, 4).map((mod) => ({
+        index: mod.index,
+        label: mod.label,
+        sourceHash: mod.sourceHash,
+        bytes: mod.bytes,
+        source: window.__shaderProfiler.getSource(mod.sourceHash),
+      }))
+      : null;
+    return { startup, shaderProfile, dumpedSources };
+  }, Boolean(dumpWgslDir));
+
+  if (dumpWgslDir && data.dumpedSources) {
+    fs.mkdirSync(dumpWgslDir, { recursive: true });
+    for (const item of data.dumpedSources) {
+      if (!item.source) continue;
+      const safeLabel = (item.label || 'shader').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      fs.writeFileSync(path.join(dumpWgslDir, `${item.index}_${safeLabel}_${item.sourceHash}.wgsl`), item.source);
+    }
+  }
+  delete data.dumpedSources;
 
   fs.writeFileSync(outputPath, `${JSON.stringify({ url: target.href, errors, ...data }, null, 2)}\n`);
 

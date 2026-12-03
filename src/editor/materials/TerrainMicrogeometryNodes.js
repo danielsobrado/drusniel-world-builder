@@ -1,4 +1,5 @@
 import {
+  Fn,
   abs,
   dot,
   floor,
@@ -20,16 +21,20 @@ function hash21(p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453123));
 }
 
-function valueNoise2D(p) {
-  const i = floor(p);
-  const f = fract(p);
-  const u = f.mul(f).mul(f.mul(-2).add(3));
+const valueNoise2D = Fn(([p]) => {
+  const i = floor(p).toVar();
+  const f = fract(p).toVar();
+  const u = f.mul(f).mul(f.mul(-2).add(3)).toVar();
   const a = hash21(i);
   const b = hash21(i.add(vec2(1, 0)));
   const c = hash21(i.add(vec2(0, 1)));
   const d = hash21(i.add(vec2(1, 1)));
   return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
-}
+}).setLayout({
+  name: 'terrainMicroValueNoise',
+  type: 'float',
+  inputs: [{ name: 'p', type: 'vec2' }],
+});
 
 /**
  * Walking-distance 0.1–1.5 m surface microgeometry in screen derivatives using zero

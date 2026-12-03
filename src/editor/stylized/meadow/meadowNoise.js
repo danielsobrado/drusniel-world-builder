@@ -24,4 +24,8 @@ export const meadowNoise = Fn(([point]) => {
     mix(gradientDot(vec2(0, 1)), gradientDot(vec2(1, 1)), fade.x),
     fade.y,
   ).add(0.5);
+}).setLayout({
+  name: 'meadowNoise',
+  type: 'float',
+  inputs: [{ name: 'point', type: 'vec2' }],
 });

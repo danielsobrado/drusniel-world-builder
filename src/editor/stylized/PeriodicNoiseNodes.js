@@ -1,4 +1,5 @@
 import {
+  Fn,
   abs,
   float,
   floor,
@@ -56,35 +57,56 @@ const HALF_BITS = 65536;
  * modulo for negative cells too.
  */
 function wrapCell(coordinate, period) {
-  return uint(int(coordinate)).bitAnd(uint(period - 1));
+  const mask = typeof period === 'number' ? uint(period - 1) : period.sub(uint(1));
+  return uint(int(coordinate)).bitAnd(mask);
 }
 
-function periodicValueNoise(position, period) {
-  const integer = floor(position);
-  const fraction = position.sub(integer);
-  const curve = fraction.mul(fraction).mul(vec2(3).sub(fraction.mul(2)));
-  const x0 = wrapCell(integer.x, period);
-  const x1 = wrapCell(integer.x.add(1), period);
-  const z0 = wrapCell(integer.y, period);
-  const z1 = wrapCell(integer.y.add(1), period);
+const periodicValueNoiseFn = Fn(([position, period]) => {
+  const integer = floor(position).toVar();
+  const fraction = position.sub(integer).toVar();
+  const curve = fraction.mul(fraction).mul(vec2(3).sub(fraction.mul(2))).toVar();
+  const x0 = wrapCell(integer.x, period).toVar();
+  const x1 = wrapCell(integer.x.add(1), period).toVar();
+  const z0 = wrapCell(integer.y, period).toVar();
+  const z1 = wrapCell(integer.y.add(1), period).toVar();
   const north = mix(latticeHashNode(x0, z0), latticeHashNode(x1, z0), curve.x);
   const south = mix(latticeHashNode(x0, z1), latticeHashNode(x1, z1), curve.x);
   return mix(north, south, curve.y);
+}).setLayout({
+  name: 'periodicValueNoise',
+  type: 'float',
+  inputs: [
+    { name: 'position', type: 'vec2' },
+    { name: 'period', type: 'uint' },
+  ],
+});
+
+function periodicValueNoise(position, period) {
+  return periodicValueNoiseFn(position, uint(period));
 }
 
-function periodicFbmOctaves(position, count) {
-  let sum = float(0);
-  let weight = 0;
-  for (let index = 0; index < count; index += 1) {
-    const octave = OCTAVES[index];
-    const point = octave.frequency === 1
-      ? position
-      : position.mul(octave.frequency).add(vec2(octave.offset[0], octave.offset[1]));
-    sum = sum.add(periodicValueNoise(point, PERIODIC_OCTAVE_PERIODS[index]).mul(octave.weight));
-    weight += octave.weight;
-  }
-  return sum.div(weight);
+function createPeriodicFbmFn(count, name) {
+  return Fn(([position]) => {
+    let sum = float(0);
+    let weight = 0;
+    for (let index = 0; index < count; index += 1) {
+      const octave = OCTAVES[index];
+      const point = octave.frequency === 1
+        ? position
+        : position.mul(octave.frequency).add(vec2(octave.offset[0], octave.offset[1]));
+      sum = sum.add(periodicValueNoise(point, PERIODIC_OCTAVE_PERIODS[index]).mul(octave.weight));
+      weight += octave.weight;
+    }
+    return sum.div(weight);
+  }).setLayout({
+    name,
+    type: 'float',
+    inputs: [{ name: 'position', type: 'vec2' }],
+  });
 }
+
+const periodicFbm2Fn = createPeriodicFbmFn(2, 'periodicFbm2');
+const periodicFbm4Fn = createPeriodicFbmFn(4, 'periodicFbm');
 
 /** One octave of value noise in [0, 1], periodic over PATTERN_PERIOD: four hashes. */
 export function periodicNoise(position, period = PATTERN_PERIOD) {
@@ -96,12 +118,12 @@ export function periodicNoise(position, period = PATTERN_PERIOD) {
 
 /** Two-octave FBM in [0, 1], periodic over PATTERN_PERIOD. */
 export function periodicFbm2(position) {
-  return periodicFbmOctaves(position, 2);
+  return periodicFbm2Fn(position);
 }
 
 /** Four-octave FBM in [0, 1], periodic over PATTERN_PERIOD. */
 export function periodicFbm(position) {
-  return periodicFbmOctaves(position, 4);
+  return periodicFbm4Fn(position);
 }
 
 /** A cell's point, each coordinate circling on its own phase: the hash's two halves. */
