@@ -74,6 +74,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
     duskStreetHazeOpacity: 0.055,
     streetHazeSpacingMeters: 24,
   }),
+  districtLod: Object.freeze({ enabled: false, nearMetres: 360, farMetres: 440 }),
   postProcessing: Object.freeze({
     contactOcclusion: Object.freeze({
       enabled: true,
@@ -98,6 +99,10 @@ export function resolveSettlementVisualQualityConfig(source) {
   const archAo = assertObject(materials.archAo, 'materials.archAo');
   const roads = assertObject(root.roads, 'roads');
   const atmosphere = assertObject(root.atmosphere, 'atmosphere');
+  const districtLod = assertObject(root.districtLod ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.districtLod, 'districtLod');
+  if (typeof districtLod.enabled !== 'boolean') throw new Error('Invalid settlement visual quality config: districtLod.enabled must be boolean.');
+  const nearMetres = assertRange(districtLod.nearMetres, 250, 1500, 'districtLod.nearMetres');
+  const farMetres = assertRange(districtLod.farMetres, nearMetres + 40, 2000, 'districtLod.farMetres');
   const postProcessing = root.postProcessing ? assertObject(root.postProcessing, 'postProcessing') : DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing;
   const contactOcclusion = assertObject(postProcessing.contactOcclusion ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing.contactOcclusion, 'postProcessing.contactOcclusion');
 
@@ -150,6 +155,7 @@ export function resolveSettlementVisualQualityConfig(source) {
       duskStreetHazeOpacity: assertRange(atmosphere.duskStreetHazeOpacity, 0, 0.2, 'atmosphere.duskStreetHazeOpacity'),
       streetHazeSpacingMeters: assertRange(atmosphere.streetHazeSpacingMeters, 8, 64, 'atmosphere.streetHazeSpacingMeters'),
     }),
+    districtLod: Object.freeze({ enabled: districtLod.enabled, nearMetres, farMetres }),
     postProcessing: Object.freeze({
       contactOcclusion: Object.freeze({
         enabled: Boolean(contactOcclusion.enabled),
