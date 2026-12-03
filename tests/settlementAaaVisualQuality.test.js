@@ -49,6 +49,8 @@ import {
 } from '../src/editor/world/settlements/SettlementMorphology.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
 import { normalizeProceduralRecipe } from '../src/editor/workshop/ProceduralAssetStore.js';
+import { SETTLEMENT_LAB_CONDITIONS, SETTLEMENT_LAB_DIAGNOSTIC_MODES, SETTLEMENT_LAB_SCENE_IDS } from '../src/editor/performance/qa/SettlementVisualLabPoses.js';
+import { GpuVisualSampleWindow } from '../src/editor/performance/qa/GpuVisualSampleWindow.js';
 import { createRoofSurface } from '../src/editor/workshop/village/HouseRoofSurface.js';
 import { createArchitecturalOcclusionField } from '../src/editor/world/settlements/view/ArchitecturalOcclusionField.js';
 import { bakeArchitecturalVertexAo, buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
@@ -418,16 +420,25 @@ test('Blocked stair flights are not emitted or reserved', () => {
 });
 
 test('Release gate rejects unresolved entrances even after visual approval', () => {
+  const scenes = [...SETTLEMENT_LAB_SCENE_IDS];
+  const conditions = Object.keys(SETTLEMENT_LAB_CONDITIONS);
+  const diagnosticModes = SETTLEMENT_LAB_DIAGNOSTIC_MODES.filter((mode) => mode !== 'D00');
+  const telemetry = { frames: 120, fps: 70, p95FrameMs: 15, p99FrameMs: 20, gpuFrameMs: 10, gpuSampleCount: 8, memory: { rendererTotalBytes: 1024 } };
+  const shot = (scene, condition, mode) => ({ name: `${scene}-${condition}-${mode}`, scene, condition, mode, captured: true, imageSha256: 'a'.repeat(64), telemetry });
+  const shots = scenes.flatMap((scene) => conditions.map((condition) => shot(scene, condition, 'D00')));
+  for (const mode of diagnosticModes) shots.push(shot(scenes[0], conditions[0], mode));
   const report = {
     releaseAcceptance: true,
     source: { sourceSha: 'abc', dirtyFiles: [] },
     sourceAfterCapture: { sourceSha: 'abc', dirtyFiles: [] },
-    expectedShotCount: 1,
+    scenes, conditions, diagnosticModes, diagnosticScene: scenes[0],
+    viewport: { width: 2560, height: 1440 }, adapter: { backend: 'webgpu', fallback: false },
+    expectedShotCount: shots.length,
     startupMs: 10000,
     errors: { count: 0 },
     foundationStatus: { unresolvedEntrances: [0] },
-    shots: [{ name: 'main', mode: 'D00', captured: true, telemetry: { fps: 70, p95FrameMs: 15, p99FrameMs: 20, gpuFrameMs: 10, memory: { rendererTotalBytes: 1024 } } }],
-    traversal: { distanceTravelled: 20, fps: 70, p95FrameMs: 15, p99FrameMs: 20, gpuFrameMs: 10 },
+    shots,
+    traversal: { distanceTravelled: 20, durationSeconds: 30, ...telemetry },
     captureFingerprint: 'example',
     visualReview: { approved: true, reviewer: 'QA', fingerprint: 'example' },
   };
@@ -436,6 +447,10 @@ test('Release gate rejects unresolved entrances even after visual approval', () 
   assert.equal(gates.visualReviewPassed, true);
   assert.equal(gates.correctnessPassed, false);
   assert.equal(gates.acceptancePassed, false);
+  report.foundationStatus.unresolvedEntrances = [];
+  assert.equal(evaluateSettlementLabGates(report).acceptancePassed, true);
+  report.shots[1] = report.shots[0];
+  assert.equal(evaluateSettlementLabGates(report).capturePassed, false);
 });
 
 test('Mono-pitch roofs have a single slope and preserve both wall lines in either orientation', () => {
@@ -470,4 +485,20 @@ test('All later occupancy-based decorations respect the actual offset entrance',
   occupancy.reserveAccess(access);
   assert.equal(occupancy.conflict(rect(access.x, access.z, 1, 1, 0)), 'access');
   assert.equal(occupancy.conflict(rect(-30, -30, 1, 1, 0)), null);
+});
+
+test('GPU visual capture rejects stale and duplicate timestamp results', () => {
+  const profiler = { latestSample: { timestamp: 9, totalMs: 99 } };
+  const window = new GpuVisualSampleWindow(profiler, () => 10);
+  window.observe();
+  profiler.latestSample = { timestamp: 9, totalMs: 98 };
+  window.observe();
+  profiler.latestSample = { timestamp: 11, totalMs: 5 };
+  window.observe();
+  window.observe();
+  profiler.latestSample = { timestamp: 12, totalMs: 9 };
+  window.observe();
+  assert.equal(window.summary().gpuSampleCount, 2);
+  assert.equal(window.summary().gpuFrameMs, 9);
+  assert.equal(new GpuVisualSampleWindow(null, () => 10).summary().gpuFrameMs, null);
 });
