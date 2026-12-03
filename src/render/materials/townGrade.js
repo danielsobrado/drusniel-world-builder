@@ -75,7 +75,7 @@ const SEED_SPREAD = 173;
  * @param {{ plastered?: boolean, seed?: import('three/tsl').Node }} [options]
  *   whether the `mortar` family is a rendered wall, and the weathering offset seed
  */
-export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y } = {}) {
+export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y, bakedAoNode = null } = {}) {
   if (slot === 'metal') {
     // The workshop's fittings are brass; a town's hinges, studs, brackets and
     // shutter stays are warm forged iron, lifted by the shared sky/ground bounce.
@@ -149,7 +149,9 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   const wallFootAo = slot === 'roof'
     ? float(0)
     : float(1).sub(smoothstep(0, wallFootHeightMeters, heightNode)).mul(wallFootStrength);
-  const archAo = clamp(float(1).sub(underEave).mul(float(1).sub(wallFootAo)), 0.35, 1);
+  const archAo = bakedAoNode === null
+    ? clamp(float(1).sub(underEave).mul(float(1).sub(wallFootAo)), 0.35, 1)
+    : clamp(bakedAoNode, 0.42, 1);
   material.colorNode = mossed.color;
   const wet = wetTownSurface(material.colorNode, mossed.roughness, normalWorld.y, TOWN_WET_FAMILIES[familyKey]);
   material.colorNode = wet.color;
