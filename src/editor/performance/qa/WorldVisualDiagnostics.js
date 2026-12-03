@@ -3,16 +3,22 @@ import {
   abs,
   attribute,
   clamp,
+  dFdx,
+  dFdy,
   float,
   fract,
+  length,
+  log2,
   max,
   mix,
   normalWorld,
   oneMinus,
+  positionView,
   positionWorld,
   smoothstep,
   step,
   uv,
+  vec2,
   vec3,
   vertexColor,
 } from 'three/tsl';
@@ -476,6 +482,47 @@ export class WorldVisualDiagnostics {
         let col = mix(base, vec3(0.95, 0.85, 0.15), tileDist.mul(0.45));
         col = mix(col, vec3(0.98, 0.14, 0.14), chunkDist);
         return mix(col, vec3(0.08, 0.96, 0.96), gcEdge);
+      }
+      case 'D28': {
+        // Per-material baked AO (aoMap red channel weighted by aoMapIntensity).
+        if (!source.aoMap) return vec3(1, 1, 1);
+        const intensity = float(Number.isFinite(source.aoMapIntensity) ? source.aoMapIntensity : 1);
+        const aoSample = authoredTexture(source.aoMap).r;
+        const ao = clamp(mix(float(1), aoSample, intensity), 0, 1);
+        return vec3(ao, ao, ao);
+      }
+      case 'D29': {
+        // View-depth visualization of CSM shadow cascade coverage.
+        const csm = this.editor?.stylizedSurface?.skyView?.cascades?.node ?? null;
+        const maxFar = Number.isFinite(csm?.maxFar)
+          ? csm.maxFar
+          : (Number.isFinite(config.sky?.shadowDistance) ? config.sky.shadowDistance : 120);
+        const rawBreak0 = Array.isArray(csm?.breaks) && Number.isFinite(csm.breaks[0]) ? csm.breaks[0] : null;
+        const split0 = rawBreak0 !== null
+          ? (rawBreak0 <= 1 ? rawBreak0 * maxFar : rawBreak0)
+          : maxFar * 0.35;
+        const viewDepth = positionView.z.negate();
+        const inFar = step(float(split0), viewDepth);
+        const outOfRange = step(float(maxFar), viewDepth);
+        let col = mix(vec3(0.15, 0.85, 0.25), vec3(0.95, 0.82, 0.12), inFar);
+        col = mix(col, vec3(0.88, 0.16, 0.14), outOfRange);
+        return col;
+      }
+      case 'D30': {
+        // Estimated texture mip level / texel density via screen-space UV derivatives.
+        const tex = source.map ?? source.normalMap ?? source.roughnessMap ?? null;
+        if (!tex) return vec3(0.32, 0.32, 0.35);
+        const width = Number.isFinite(tex.image?.width) && tex.image.width > 0 ? tex.image.width : 512;
+        const height = Number.isFinite(tex.image?.height) && tex.image.height > 0 ? tex.image.height : 512;
+        const texelUv = uv().mul(vec2(width, height));
+        const rho = max(length(dFdx(texelUv)), length(dFdy(texelUv)));
+        const mip = clamp(log2(max(rho, float(1e-4))), float(-2), float(6));
+        const toGreen = smoothstep(float(-1.5), float(0.25), mip);
+        const toYellow = smoothstep(float(0.75), float(2.5), mip);
+        const toRed = smoothstep(float(2.5), float(4.5), mip);
+        let col = mix(vec3(0.15, 0.45, 0.95), vec3(0.15, 0.85, 0.30), toGreen);
+        col = mix(col, vec3(0.95, 0.82, 0.12), toYellow);
+        return mix(col, vec3(0.92, 0.16, 0.14), toRed);
       }
       default:
         return vec3(1, 0, 1);

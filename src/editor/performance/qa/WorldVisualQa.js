@@ -16,6 +16,7 @@ import { WorldVisualLayerControls, worldVisualVegetation } from './WorldVisualVe
 import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo } from './WorldVisualSurfaceDemo.js';
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
+import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
@@ -72,6 +73,52 @@ export class WorldVisualQa {
     const info=this.editor.terrainView?.renderer?.info;
     return info?{calls:info.render?.calls??null,triangles:info.render?.triangles??null,
       geometries:info.memory?.geometries??null,textures:info.memory?.textures??null}:null;
+  }
+  settlementLabPoses(burgId=18) {
+    const store=this.editor.terrainView.worldStore;
+    const field=store.generator.ensureSettlementField();
+    const entry=field.entries.find(item=>Number(item.settlement.id)===Number(burgId));
+    if(!entry)throw new Error(`Settlement lab burg ${burgId} is absent from the loaded world.`);
+    const {plan}=field.ensurePlan(entry);
+    const tileSize=store.tileSize??this.editor.config.map.tileSize;
+    const originX=entry.settlement.cellX*tileSize, originZ=-entry.settlement.cellZ*tileSize;
+    const sampleHeight=(px,pz)=>store.generator.sampleHeightMeters(originX+px,originZ-pz);
+    return resolveSettlementLabPoses({settlement:entry.settlement,plan,tileSize,sampleHeight});
+  }
+  async measureFrameTelemetry({frames=20}={}) {
+    const deltas=[];
+    let last=performance.now();
+    for(let i=0;i<frames&&!this.disposed;i+=1) {
+      await frame();
+      const now=performance.now();
+      deltas.push(now-last);
+      last=now;
+    }
+    const sorted=[...deltas].sort((a,b)=>a-b);
+    const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
+    const p95FrameMs=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))]:null;
+    const stats=this.renderStats();
+    const resources=trackedWorldResources(this.editor);
+    const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
+    const compileStats=this.editor.assetStartupTelemetry?.getSnapshot?.()??null;
+    return {
+      frames:deltas.length,
+      avgFrameMs:avgFrameMs!==null?Number(avgFrameMs.toFixed(2)):null,
+      p95FrameMs:p95FrameMs!==null?Number(p95FrameMs.toFixed(2)):null,
+      fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
+      gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
+      shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
+      render:stats,
+      memory:{
+        geometryBytes:resources.geometryBytes,
+        textureBytes:resources.textureBytes,
+        instanceBytes:resources.instanceBytes,
+        totalTrackedBytes:resources.total,
+        rendererTotalBytes:resources.rendererAccounting?.totalBytes??null,
+        geometries:resources.counts?.geometries??null,
+        textures:resources.counts?.textures??null,
+      },
+    };
   }
   async syntheticIdentity() {
     const {visualSyntheticIdentity}=await import('./WorldVisualSynthetic.js');return visualSyntheticIdentity(this.editor);

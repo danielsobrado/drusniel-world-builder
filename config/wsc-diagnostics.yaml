@@ -230,3 +230,27 @@ modes:
     stage: resolved-surface
     units: linear 0..1
     legend: Foliage only. Interior visibility as the lighting uses it (crown canopyVisibility after occlusionStrength and minimumVisibility, understory crown interior); black=occluded, white=open; non-foliage draws neutral purple
+  D28:
+    slug: material-ao
+    label: Material ambient occlusion
+    category: surface
+    supported: true
+    stage: resolved-surface
+    units: linear 0..1
+    legend: Per-material aoMap red channel weighted by aoMapIntensity (black=occluded crevice, white=unoccluded or no aoMap)
+  D29:
+    slug: shadow-cascades
+    label: Shadow cascade coverage
+    category: lighting
+    supported: true
+    stage: isolated-lighting
+    units: cascade band index
+    legend: View-depth CSM coverage — Green=Cascade 0 (near), Yellow=Cascade 1 (far), Red=beyond shadow maxFar
+  D30:
+    slug: mipmaps
+    label: Texture mipmap density
+    category: surface
+    supported: true
+    stage: resolved-surface
+    units: estimated mip level (log2 texels/pixel)
+    legend: Blue=oversampled/magnified (<0), Green=1:1 optimal (0..1), Yellow=moderate mip (1..3), Red=high mip (>=4); grey=untextured

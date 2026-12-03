@@ -79,6 +79,9 @@ export const WSC_DIAGNOSTIC_MODES = Object.freeze({
   D25: Object.freeze({ id: 'D25', slug: 'chunk-boundaries', label: 'Chunk & field boundaries', supported: true, stage: 'overlay' }),
   D26: Object.freeze({ id: 'D26', slug: 'foliage-normal', label: 'Foliage shading normal', supported: true, stage: 'resolved-surface' }),
   D27: Object.freeze({ id: 'D27', slug: 'foliage-visibility', label: 'Foliage interior visibility', supported: true, stage: 'resolved-surface' }),
+  D28: Object.freeze({ id: 'D28', slug: 'material-ao', label: 'Material ambient occlusion', supported: true, stage: 'resolved-surface' }),
+  D29: Object.freeze({ id: 'D29', slug: 'shadow-cascades', label: 'Shadow cascade coverage', supported: true, stage: 'isolated-lighting' }),
+  D30: Object.freeze({ id: 'D30', slug: 'mipmaps', label: 'Texture mipmap density', supported: true, stage: 'resolved-surface' }),
 });
 
 const BY_SLUG = new Map(Object.values(WSC_DIAGNOSTIC_MODES).map((entry) => [entry.slug, entry.id]));
