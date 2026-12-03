@@ -55,3 +55,20 @@ test('object placement resolver removes pagehide ownership and collision registr
     windowStub.restore();
   }
 });
+
+test('cached navigation preserves collision object registration until actual unload', () => {
+  const windowStub = installWindowStub();
+  const resolver = createResolver();
+  try {
+    const onPageHide = windowStub.listeners.get('pagehide');
+    onPageHide({ persisted: true });
+    assert.equal(typeof resolver.releaseCollisionObjectSource, 'function');
+    assert.equal(windowStub.listeners.get('pagehide'), onPageHide);
+    onPageHide({ persisted: false });
+    assert.equal(resolver.releaseCollisionObjectSource, null);
+    assert.equal(windowStub.listeners.has('pagehide'), false);
+  } finally {
+    resolver.dispose();
+    windowStub.restore();
+  }
+});
