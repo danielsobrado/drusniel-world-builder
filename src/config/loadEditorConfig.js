@@ -7,6 +7,7 @@ import collisionConfigSource from '../../config/collision.yaml?compiled';
 import culturesConfigSource from '../../config/cultures.yaml?compiled';
 import configSource from '../../editor.config.yaml?compiled';
 import explorationConfigSource from '../../config/exploration.yaml?compiled';
+import mountainProfilesConfigSource from '../../config/mountain-profiles.yaml?compiled';
 import { applyMobileStartupProfile } from '../editor/exploration/MobileProfile.js';
 import { resolveExplorationConfig } from '../editor/exploration/ExplorationConfig.js';
 import terrainMaterialBakeConfigSource from '../../config/terrain-material-bake.yaml?compiled';
@@ -49,6 +50,7 @@ import { validateFarTerrainConfig } from './validateFarTerrainConfig.js';
 import { validateImportConfig } from './validateImportConfig.js';
 import { validateStylizedLodConfig } from './validateStylizedLodConfig.js';
 import { resolveCultureCatalog } from '../sim/config/cultureCatalog.js';
+import { resolveMountainProfiles } from '../editor/world/mountains/MountainProfiles.js';
 
 function runtimeSearch() {
   return typeof window === 'undefined' ? '' : window.location.search;
@@ -82,6 +84,7 @@ export function loadEditorConfig() {
   registerSandFieldConfig(config.weatherEffects.sandField);
   config.stylizedSurface.trees.rootFit = config.exploration.treeRoots;
   config.import.azgaarGuidance = structuredClone(azgaarGuidanceConfigSource);
+  config.import.mountainProfiles = resolveMountainProfiles(structuredClone(mountainProfilesConfigSource));
   // Each biome's look (config/biome-looks.yaml) hands the terrain, grass, trees
   // and air their columns before any of them is resolved.
   const terrainMaterialBakeSource = structuredClone(terrainMaterialBakeConfigSource);

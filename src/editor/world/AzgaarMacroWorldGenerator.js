@@ -23,6 +23,7 @@ import { settlementRegistryKey, validSettlementRegistry } from './settlements/Se
 import { validateSettlementMetadata } from './settlements/SettlementData.js';
 import { TILE_BY_KEY } from '../tileCatalog.js';
 import { WORLD_MAX_SAFE_CELL_COORDINATE } from './worldConstants.js';
+import { RegionalMorphologyField } from './mountains/RegionalMorphologyField.js';
 
 const WATER_TILE_ID = 0;
 /** Graded routes draw as the editor's Road tile, whose path shading already exists. */
@@ -317,6 +318,31 @@ export class AzgaarMacroWorldGenerator {
       source.atlas.width,
       source.atlas.height,
     );
+    this._morphologyScratch = {
+      valid: false,
+      weight: 0,
+      elevation: 0,
+      slope: 0,
+      curvature: 0,
+      drainage: 0,
+      talus: 0,
+    };
+    this.regionalMorphology = Array.isArray(source.regionalMorphology) && source.regionalMorphology.length > 0
+      ? new RegionalMorphologyField(source.regionalMorphology)
+      : null;
+  }
+
+  /** Mounts or clears a baked regional mountain morphology cache (shared by near & far terrain). */
+  setRegionalMorphology(field) {
+    this.regionalMorphology = field ?? null;
+  }
+
+  /** Samples baked regional morphology attributes at a world cell, or null if uncovered. */
+  sampleRegionalMorphology(cellX, cellZ, out = this._morphologyScratch) {
+    if (!this.regionalMorphology?.hasRegions()) return null;
+    const metersPerCell = this.source.physical.widthMeters / this.source.bounds.widthCells;
+    const sample = this.regionalMorphology.sample(cellX * metersPerCell, cellZ * metersPerCell, out);
+    return sample.valid ? sample : null;
   }
 
   ensureGuidance() {
@@ -620,15 +646,49 @@ export class AzgaarMacroWorldGenerator {
       ? climateSurfaceRelief(vertexX, vertexZ, this.seed, { sand, snow, mountain: elevationFraction }) * coastFade
       : 0;
     // The far backdrop skips landforms: it sits heightBias under them, past their reach.
-    const valley = this.valleyCarve(vertexX, vertexZ, base, coastFade);
-    return base
-      - valley
+    const macroHeight = this.sampleSharedMacroHeight(
+      vertexX,
+      vertexZ,
+      rawHeight,
+      base,
+      coastFade,
+      elevationFraction,
+      canyon,
+      alpine,
+      true,
+    );
+    return macroHeight
       + detail * coastFade * ruggedness * this.morphologyScale(vertexX, vertexZ)
       + landformRelief(vertexX, vertexZ, this.seed) * clamp((rawHeight - LAND_HEIGHT) / LANDFORM_COAST_RAW, 0, 1)
-      + surfaceRelief
-      + this.ridgeRelief(vertexX, vertexZ, elevationFraction, ridgeHeightWithFine) * coastFade * (1 - canyon) * (1 - alpine)
-      + this.alpineRelief(vertexX, vertexZ, alpine * coastFade, true)
-      + (canyon > 0 ? canyonRelief(vertexX, vertexZ, this.seed) * canyon * coastFade : 0);
+      + surfaceRelief;
+  }
+
+  /**
+   * Shared macro mountain structure used by BOTH `sampleTerrainHeight()` (near
+   * chunks) and `sampleMacroColumn()` (60 km far terrain) so mountain silhouettes
+   * never shift or pop as the camera approaches (M8).
+   */
+  sampleSharedMacroHeight(
+    vertexX,
+    vertexZ,
+    rawHeight,
+    base,
+    coastFade,
+    elevationFraction,
+    canyon,
+    alpine,
+    includeFine,
+  ) {
+    const ridgeFn = includeFine ? ridgeHeightWithFine : ridgeHeight;
+    const proceduralMacro = base
+      - this.valleyCarve(vertexX, vertexZ, base, coastFade)
+      + this.ridgeRelief(vertexX, vertexZ, elevationFraction, ridgeFn) * coastFade * (1 - canyon) * (1 - alpine)
+      + this.alpineRelief(vertexX, vertexZ, alpine * coastFade, includeFine)
+      + (canyon > 0 ? canyonRelief(vertexX, vertexZ, this.seed, includeFine) * canyon * coastFade : 0);
+
+    const baked = this.sampleRegionalMorphology(vertexX, vertexZ);
+    if (!baked || !(baked.weight > 0)) return proceduralMacro;
+    return lerp(proceduralMacro, baked.elevation, baked.weight);
   }
 
   /**
@@ -685,15 +745,22 @@ export class AzgaarMacroWorldGenerator {
       );
       height = lerp(height, this.source.terrain.minHeight * 0.35, amount);
     } else if (rawHeight >= LAND_HEIGHT) {
-      // The far backdrop carries the same crests and valley carving, so ranges
-      // keep their shape where near terrain hands over to it.
+      // The far backdrop shares the exact macro mountain structure (baked
+      // regional morphology + valley carving + ridges) with near terrain.
       const coastFade = clamp((rawHeight - LAND_HEIGHT) / 10, 0, 1);
       const canyon = this.canyonWeight(cellX, cellZ);
       const alpine = this.alpineWeight(cellX, cellZ);
-      height += -this.valleyCarve(cellX, cellZ, height, coastFade)
-        + this.ridgeRelief(cellX, cellZ, landReliefFraction(rawHeight, this.source.terrain)) * (1 - canyon) * (1 - alpine)
-        + this.alpineRelief(cellX, cellZ, alpine)
-        + (canyon > 0 ? canyonRelief(cellX, cellZ, this.seed, false) * canyon : 0);
+      height = this.sampleSharedMacroHeight(
+        cellX,
+        cellZ,
+        rawHeight,
+        height,
+        coastFade,
+        landReliefFraction(rawHeight, this.source.terrain),
+        canyon,
+        alpine,
+        false,
+      );
     }
     return { height, tileId: this.sampleTile(cellX, cellZ) };
   }

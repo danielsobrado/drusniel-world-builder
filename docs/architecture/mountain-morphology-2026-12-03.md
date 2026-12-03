@@ -1,0 +1,51 @@
+# Procedural Mountain Morphology System
+
+Status: Foundation implemented (M0 CLI + 16 km alpine preset, M1, M2, M3–M5 baker, M7 cache, M8 shared near/far integration). M6 (vegetation/material consumption of curvature/drainage/talus), in-editor Mountain Lab UI, and M9–M11 hardware/PVS acceptance remain next.
+
+## 1. Architecture overview
+
+Rather than inflating noise amplitude on flat domes, mountain morphology is generated in a dedicated regional pass between Azgaar macro geography and local 2 m chunk detail:
+
+```
+Azgaar map (elevation, rivers, biomes, climate)
+  -> Phase 1 geographic compression (config/world-scale.yaml: targetCellKm = 2.8)
+  -> Geological profile classification & blending (config/mountain-profiles.yaml)
+  -> Offline / worker RegionalMorphologyBaker (16 x 16 km @ 32 m ≈ 1 MB Float32)
+       1. Multi-scale connected uplift (massifs -> primary ridges -> spurs -> ravines)
+       2. Prescribed Azgaar river sinks & mountain pass corridors
+       3. D8 drainage network & stream-power fluvial erosion
+       4. Thermal talus erosion & scree deposition
+       5. Derived slope, curvature, drainage, and talus fields
+  -> RegionalMorphologyField (shared by sampleTerrainHeight & sampleMacroColumn)
+  -> Existing 2 m chunk micro-detail, TrailGrading, and EnvironmentalField
+```
+
+## 2. Implemented modules
+
+| Module | Responsibility |
+| --- | --- |
+| `config/mountain-profiles.yaml` | Six geological profiles (`alpine`, `ancient`, `forested`, `desert`, `glaciated`, `volcanic`) + regional cache defaults |
+| `src/editor/world/mountains/MountainProfiles.js` | Validation, smooth profile blending across geological transitions, and Azgaar climate/biome classification |
+| `src/editor/world/mountains/DrainageNetwork.js` | D8 steepest-descent drainage extraction, stream-power fluvial erosion (with U-valley & strata terracing), thermal talus erosion, slope & curvature |
+| `src/editor/world/mountains/RegionalMorphologyBaker.js` | End-to-end deterministic regional morphology baker (16 x 16 km @ 32 m in ~0.85 s, ~1 MB Float32 elevation) |
+| `src/editor/world/mountains/RegionalMorphologyField.js` | Zero-allocation bilinear regional cache with smooth outer edge feathering |
+| `src/editor/world/AzgaarMacroWorldGenerator.js` | Unified `sampleSharedMacroHeight()` shared between `sampleTerrainHeight()` and `sampleMacroColumn()` so near and far silhouettes match |
+| `src/editor/world/mountains/AlpineRegionLabPreset.js` | 16 x 16 km experimental alpine region preset (interconnected peaks, main river valley, pass, fixed viewpoints) |
+| `scripts/mountain-lab-bake.mjs` | CLI harness to bake all 6 profiles, output metrics JSON, and render NW-lit PGM hillshades under `tmp/mountain-lab/` |
+
+## 3. Phase status (M0–M11)
+
+| Phase | Deliverable | Status |
+| --- | --- | --- |
+| M0 | Mountain visual testing harness & 16 km alpine region | CLI & preset done; in-editor Mountain Lab UI pending |
+| M1 | Geographic compression & Azgaar elevation conversion | Done (`e55e78fa`) |
+| M2 | Geological regions & 6 YAML mountain profiles | Done |
+| M3 | Connected mountain ranges & intermediate-scale relief | Done in `RegionalMorphologyBaker` |
+| M4 | Drainage networks & stream-power valley erosion | Done in `DrainageNetwork.js` |
+| M5 | Cliffs, talus, foothills & geological detail | Done (`thermalTalusSlope`, strata terraces, craters, `talus` field) |
+| M6 | Altitude/slope/curvature/drainage vegetation & materials | Pending (wire `sampleRegionalMorphology()` into `EnvironmentalField`) |
+| M7 | Regional morphology baking & caching | Core cache done; worker/IndexedDB persistence per Astalor region pending |
+| M8 | Far terrain silhouette & LOD consistency | Shared `sampleSharedMacroHeight()` done |
+| M9 | River, road, settlement & navigation validation | Pending full Astalor validation |
+| M10 | Performance & visual acceptance (RTX 4080) | Pending long-run queue capture |
+| M11 | Repeat terrain occlusion & PVS measurements | Deferred until M10 sign-off |

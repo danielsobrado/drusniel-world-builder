@@ -1,0 +1,151 @@
+schemaVersion: 1
+
+# Geological mountain profiles (M2).
+# Geology sets the macro shape (ridges, valley cross-section, terraces, craters);
+# climate and biome drive erosion intensity, vegetation, snow and exposed rock.
+# Targets are in gameplay metres and blend smoothly across geological regions.
+
+regionDefaults:
+  # Default regional morphology tile (16 x 16 km @ 32 m = 512 x 512 -> ~1 MB Float32).
+  regionSizeMeters: 16384
+  sampleSpacingMeters: 32
+  boundaryOverlapSamples: 16
+
+profiles:
+  alpine:
+    label: Alpine mountains
+    targetReliefMeters: [800, 2200]
+    upliftMeters: 1550
+    ridgeSharpness: 1.85
+    massifWavelengthMeters: 6400
+    primaryRidgeWavelengthMeters: 2600
+    secondaryRidgeWavelengthMeters: 750
+    ravineWavelengthMeters: 180
+    fluvialErodibility: 0.42
+    areaExponent: 0.45
+    slopeExponent: 1.05
+    valleyWidthFactor: 0.45
+    valleyUShape: 0.15
+    thermalTalusSlope: 0.88
+    thermalStrength: 0.35
+    foothillStrength: 0.45
+    terraceStrength: 0.0
+    craterStrength: 0.0
+    treelineMeters: 1450
+    snowLineMeters: 1650
+    rockSlopeStart: 0.42
+
+  ancient:
+    label: Ancient eroded mountains
+    targetReliefMeters: [300, 1000]
+    upliftMeters: 680
+    ridgeSharpness: 0.72
+    massifWavelengthMeters: 7200
+    primaryRidgeWavelengthMeters: 3200
+    secondaryRidgeWavelengthMeters: 900
+    ravineWavelengthMeters: 240
+    fluvialErodibility: 0.58
+    areaExponent: 0.50
+    slopeExponent: 0.90
+    valleyWidthFactor: 0.78
+    valleyUShape: 0.40
+    thermalTalusSlope: 0.48
+    thermalStrength: 0.65
+    foothillStrength: 0.75
+    terraceStrength: 0.0
+    craterStrength: 0.0
+    treelineMeters: 1600
+    snowLineMeters: 2200
+    rockSlopeStart: 0.58
+
+  forested:
+    label: Forested mountains
+    targetReliefMeters: [400, 1500]
+    upliftMeters: 1050
+    ridgeSharpness: 1.20
+    massifWavelengthMeters: 6000
+    primaryRidgeWavelengthMeters: 2400
+    secondaryRidgeWavelengthMeters: 680
+    ravineWavelengthMeters: 170
+    fluvialErodibility: 0.50
+    areaExponent: 0.48
+    slopeExponent: 1.00
+    valleyWidthFactor: 0.62
+    valleyUShape: 0.25
+    thermalTalusSlope: 0.68
+    thermalStrength: 0.48
+    foothillStrength: 0.65
+    terraceStrength: 0.0
+    craterStrength: 0.0
+    treelineMeters: 1550
+    snowLineMeters: 1950
+    rockSlopeStart: 0.48
+
+  desert:
+    label: Desert mountains
+    targetReliefMeters: [300, 1500]
+    upliftMeters: 920
+    ridgeSharpness: 1.35
+    massifWavelengthMeters: 6800
+    primaryRidgeWavelengthMeters: 2800
+    secondaryRidgeWavelengthMeters: 800
+    ravineWavelengthMeters: 160
+    fluvialErodibility: 0.36
+    areaExponent: 0.42
+    slopeExponent: 1.15
+    valleyWidthFactor: 0.35
+    valleyUShape: 0.08
+    thermalTalusSlope: 0.95
+    thermalStrength: 0.28
+    foothillStrength: 0.38
+    terraceStrength: 0.72
+    craterStrength: 0.0
+    treelineMeters: 600
+    snowLineMeters: 3400
+    rockSlopeStart: 0.26
+
+  glaciated:
+    label: Glaciated mountains
+    targetReliefMeters: [800, 2500]
+    upliftMeters: 1780
+    ridgeSharpness: 2.05
+    massifWavelengthMeters: 7000
+    primaryRidgeWavelengthMeters: 2900
+    secondaryRidgeWavelengthMeters: 820
+    ravineWavelengthMeters: 200
+    fluvialErodibility: 0.46
+    areaExponent: 0.46
+    slopeExponent: 1.00
+    valleyWidthFactor: 0.85
+    valleyUShape: 0.82
+    thermalTalusSlope: 0.92
+    thermalStrength: 0.32
+    foothillStrength: 0.42
+    terraceStrength: 0.0
+    craterStrength: 0.0
+    treelineMeters: 950
+    snowLineMeters: 1100
+    rockSlopeStart: 0.45
+
+  volcanic:
+    label: Volcanic mountains
+    targetReliefMeters: [500, 2500]
+    upliftMeters: 1650
+    ridgeSharpness: 1.50
+    massifWavelengthMeters: 5400
+    primaryRidgeWavelengthMeters: 2100
+    secondaryRidgeWavelengthMeters: 600
+    ravineWavelengthMeters: 140
+    fluvialErodibility: 0.34
+    areaExponent: 0.40
+    slopeExponent: 1.10
+    valleyWidthFactor: 0.40
+    valleyUShape: 0.12
+    thermalTalusSlope: 0.82
+    thermalStrength: 0.36
+    foothillStrength: 0.55
+    terraceStrength: 0.10
+    craterStrength: 0.85
+    treelineMeters: 1350
+    snowLineMeters: 2100
+    rockSlopeStart: 0.36
