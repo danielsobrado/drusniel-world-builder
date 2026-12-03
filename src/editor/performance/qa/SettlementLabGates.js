@@ -119,7 +119,8 @@ export function validateStrictComparison(entry, baseShot, { baselineReport, burg
 export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE_BUDGETS) {
   const release = report.releaseAcceptance === true;
   const sourceUnchanged = (!release && !report.sourceAfterCapture)
-    || (report.source?.sourceSha === report.sourceAfterCapture?.sourceSha
+    || (typeof report.source?.sourceSha === 'string' && report.source.sourceSha.length > 0
+      && report.source.sourceSha === report.sourceAfterCapture?.sourceSha
       && JSON.stringify(report.source?.dirtyFiles ?? []) === JSON.stringify(report.sourceAfterCapture?.dirtyFiles ?? []));
 
   const expectedShotCount = report.expectedShotCount ?? 0;
@@ -130,6 +131,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
   const capturePassed = !report.failure
     && (report.errors?.count ?? 0) === 0
     && sourceUnchanged
+    && (!release || (report.source?.dirtyFiles?.length === 0 && report.sourceAfterCapture?.dirtyFiles?.length === 0))
     && expectedShotCount > 0
     && capturedShotCount === expectedShotCount
     && diagnosticsComplete;
@@ -146,7 +148,11 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     }
     if (report.traversal.blocked) traversalFailures.push('traversal blocked');
   }
-  const correctnessPassed = capturePassed && traversalFailures.length === 0;
+  const foundationFailures = [];
+  const unresolved = report.foundationStatus?.unresolvedEntrances;
+  if (release && !Array.isArray(unresolved)) foundationFailures.push('missing foundation evidence');
+  if (Array.isArray(unresolved) && unresolved.length) foundationFailures.push(`${unresolved.length} unresolved entrances`);
+  const correctnessPassed = capturePassed && traversalFailures.length === 0 && foundationFailures.length === 0;
 
   const performanceFailures = [];
   if (!Number.isFinite(report.startupMs)) performanceFailures.push('missing startupMs');
@@ -183,7 +189,10 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
   }
   const performancePassed = performanceFailures.length === 0;
 
-  const visualReviewPassed = report.visualReviewPassed === true ? true : null;
+  const visualReviewPassed = report.visualReview?.approved === true
+    && Boolean(report.visualReview.reviewer?.trim())
+    && typeof report.captureFingerprint === 'string'
+    && report.visualReview.fingerprint === report.captureFingerprint ? true : null;
   const acceptancePassed = capturePassed && comparisonPassed && correctnessPassed && performancePassed
     && (!release || visualReviewPassed === true);
 
@@ -196,6 +205,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     acceptancePassed,
     sourceUnchanged,
     traversalFailures,
+    foundationFailures,
     performanceFailures,
   };
 }
