@@ -398,6 +398,35 @@ it has the same GPU (RTX 4080).
   --out artifacts/qa/foliage-lighting/lod-transitions/F`), crowns near vs proxy vs impostor
   in one tone; then the crown sweep at noon and 17:00 (`tmp/crowns/sweep.mjs`).
 
+### 15. Forest floor shade budget, crown canopy and mounded shrubs: captures and A/B — queued
+
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 3 and the
+  2026-12-03 screenshots (near-black floor under broadleaf canopy, muddy conifer hill,
+  shrubs as stick vases in the meadow). Changes: `9b461129` (contact-shade duff 0.7,
+  darkening 0.2, `shadeFloor` 0.55, bark sky occlusion 0.55, crowns add `crownCover` 0.5
+  to the canopy channel) and `4a0f0b29` (coppice and sapling shrub templates rebuilt).
+- Server: `npm run dev` on the change; arm A as an unreferenced commit that reverts only
+  `src/editor/terrainMaterial.js`, `src/editor/stylized/contactShade.js`,
+  `src/editor/stylized/groundContact/contactShadeSources.js`,
+  `src/editor/stylized/StylizedSurfaceViewBase.js`,
+  `src/editor/stylized/worldSurfaceContext/WorldSurfaceAmbient.js` and the bush manifest
+  entries to `9b461129^` (GLBs for arm A: rebuild `build:aaa-bushes` at that commit, or
+  compare shrubs against `docs/qa/shrub-aaa-2026-11-25/`).
+- Preconditions: the Browser window must be painting (a covered window gives 0 rAF frames).
+- Poses (seed 918273, noon, weather off), from `docs/qa/shrub-aaa-2026-11-25/report.json`
+  plus one closed stand: grassland `-1869/-4003` yaw 2.488; core-deciduous `8693/15741`;
+  core-rainforest `12991/-1419` yaw −0.785; core-taiga `-7047/10475` yaw 0.785; closed
+  deciduous stand `8432/15594` yaw 0.8 pitch −0.15.
+- Check: (1) at the closed stand, D01 (albedo), D16 (direct) and D17 (indirect) on both
+  arms — the 2026-12-03 partial A/B moved the floor < 3 % and trunk bases +6 %, so find
+  which of albedo, shadow or ambient owns the darkness before tuning further; (2) floor
+  luma under canopy vs. open meadow, `groundContrast` ≥ 45; (3) a lone meadow tree shows
+  no brown disc (crown cover 0.5 stays under the duff ramp); (4) shrubs at grassland and
+  core-deciduous read as mounds with foliage to the ground, no bare-cane vases; (5)
+  `forestFloorTextureUploads` per frame unchanged; `qa:look` at the same poses.
+- Partial run 2026-12-03 (in-app pane, not the harness): change arm settings read back
+  live; closed-stand A/B luma above. Stopped when the window was covered.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
