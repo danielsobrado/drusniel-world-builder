@@ -131,9 +131,45 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [] } = {}
   });
 }
 
+/** Apply bounded roof and upper-wall choices without changing seeded ground-floor openings. */
+function applySettlementArchitecture(grammar, architecture) {
+  if (!architecture) return grammar;
+  const result = { ...grammar };
+  switch (architecture.roofForm) {
+    case 'hip':
+      result.hip = 0.65;
+      result.dormers = 0;
+      break;
+    case 'dormer-gable':
+      result.hip = 0;
+      result.dormers = 1;
+      break;
+    case 'steep-gable':
+      result.hip = 0;
+      result.dormers = 0;
+      result.pitchScale = Math.max(grammar.pitchScale, 1.15);
+      break;
+    case 'shed':
+      // TODO: add a true asymmetric mono-pitch roof to the workshop roof surface.
+      result.hip = 0;
+      result.dormers = 0;
+      result.pitchScale = Math.min(grammar.pitchScale, 0.65);
+      break;
+    default:
+      result.hip = 0;
+      result.dormers = 0;
+  }
+  if (architecture.wallLayering === 'timber') result.upperWall = 'boards';
+  else if (architecture.wallLayering === 'stone') result.upperWall = 'stone';
+  else result.upperWall = 'plaster';
+  if (architecture.chimneyStyle === 'none') result.chimney = 'none';
+  else if (result.chimney === 'none') result.chimney = 'ridge';
+  return result;
+}
+
 /** A seeded village or town house: every reroll is a different building. */
 export function generatedHouseDesign(recipe) {
-  const grammar = rollGrammar(recipe);
+  const grammar = applySettlementArchitecture(rollGrammar(recipe), recipe.houseArchitecture);
   const { width, depth, eave } = grammar;
   const main = { x0: -width / 2, x1: width / 2, z0: -depth / 2, z1: depth / 2 };
   const storeys = storeyStack(grammar, main, 'structure-main', '');
