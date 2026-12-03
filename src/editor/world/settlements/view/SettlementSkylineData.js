@@ -28,7 +28,18 @@ export function prepareSettlementSkyline(plan) {
   geometry.setAttribute('position', new BufferAttribute(arrays.positions, 3));
   geometry.setIndex(new BufferAttribute(arrays.indices, 1));
   geometry.computeVertexNormals(); geometry.computeBoundingSphere();
-  const result = { ...arrays, normals: geometry.getAttribute('normal').array,
+  const districts = arrays.districts.map((district) => {
+    const local = new BufferGeometry();
+    try {
+      const positions = arrays.positions.subarray(district.vertexStart * 3, (district.vertexStart + district.vertexCount) * 3);
+      local.setAttribute('position', new BufferAttribute(positions, 3));
+      local.computeBoundingSphere();
+      return { ...district, sphere: { center: local.boundingSphere.center.toArray(), radius: local.boundingSphere.radius } };
+    } finally {
+      local.dispose();
+    }
+  });
+  const result = { ...arrays, districts, normals: geometry.getAttribute('normal').array,
     sphere: { center: geometry.boundingSphere.center.toArray(), radius: geometry.boundingSphere.radius } };
   geometry.dispose();
   return result;
