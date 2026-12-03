@@ -1,5 +1,5 @@
 import { buildingEntry } from './SettlementBuildingCatalog.js';
-import { PlanGrid, rect, rectsOverlap } from './SettlementGeometry.js';
+import { rect } from './SettlementGeometry.js';
 import { marketHallReach } from './SettlementMarkets.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
@@ -94,7 +94,7 @@ function doorWalks({ signature, buildings, occupancy, props, walks, random }) {
   for (const building of buildings) {
     if (!building.front) continue;
     const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
-    const door = [building.x + front[0] * building.depth / 2, building.z + front[1] * building.depth / 2];
+    const door = doorPlanPosition(building);
     const [sx, sz] = building.front;
     if (Math.hypot(sx - door[0], sz - door[1]) > 0.8) {
       walks.push({ kind: 'walk', width: STREET_WIDTH.walk, points: [door, [sx, sz]] });
@@ -307,16 +307,24 @@ function regionalOverlayProps({ profile, occupancy, streets, squareRadius, props
  * exterior entry-stair zone. Used to reject any rotated prop footprint that
  * would obstruct entrance traversal.
  */
+export function doorPlanPosition(building) {
+  const sin = Math.sin(building.yaw);
+  const cos = Math.cos(building.yaw);
+  const x = building.door?.x ?? 0;
+  const z = building.door?.z ?? building.depth / 2;
+  return [building.x + cos * x + sin * z, building.z - sin * x + cos * z];
+}
+
 export function doorAccessRect(building) {
   if (!building?.front) return null;
   const sin = Math.sin(building.yaw);
   const cos = Math.cos(building.yaw);
-  const doorLocalX = Number.isFinite(building.door?.x) ? building.door.x : 0;
+  const [doorX, doorZ] = doorPlanPosition(building);
   const clearWidth = Math.max(2.2, (building.door?.width ?? 1.0) + 1.2);
-  const corridorDepth = 3.2;
-  const localZ = building.depth / 2 + corridorDepth / 2;
-  const cx = building.x + cos * doorLocalX + sin * localZ;
-  const cz = building.z - sin * doorLocalX + cos * localZ;
+  const streetReach = (building.front[0] - doorX) * sin + (building.front[1] - doorZ) * cos;
+  const corridorDepth = Math.max(3.2, streetReach);
+  const cx = doorX + sin * corridorDepth / 2;
+  const cz = doorZ + cos * corridorDepth / 2;
   return rect(cx, cz, clearWidth, corridorDepth, building.yaw);
 }
 
@@ -328,11 +336,6 @@ export function doorAccessRect(building) {
  * footprint against resolved doorway/entry-stair access polygons.
  */
 function streetVignettes({ buildings, occupancy, props, random }) {
-  const accessGrid = new PlanGrid();
-  for (const building of buildings) {
-    const access = doorAccessRect(building);
-    if (access) accessGrid.insert(access, access.x, access.z, access.radius + 0.3);
-  }
   for (const building of buildings) {
     if (!building.front) continue;
     const sin = Math.sin(building.yaw);
@@ -345,7 +348,6 @@ function streetVignettes({ buildings, occupancy, props, random }) {
       const pz = building.z - sin * alongOffset + cos * outDist;
       const [width, depth] = buildingEntry(propKind, variant).footprint;
       const box = rect(px, pz, width, depth, yaw);
-      if ([...accessGrid.near(box.x, box.z, box.radius + 0.3)].some((access) => rectsOverlap(box, access, 0.3))) return false;
       // Strict street clearance: never obstruct roadway or pedestrian corridor.
       if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false })) return false;
       occupancy.claim(box, { soft: true });
@@ -370,6 +372,10 @@ function streetVignettes({ buildings, occupancy, props, random }) {
 export function planDecor({ profile, signature = null, occupancy, streets, squareRadius, squares = [], buildings, fields, random, vignetteRandom = random }) {
   const props = [];
   const walks = [];
+  for (const building of buildings) {
+    const access = doorAccessRect(building);
+    if (access) occupancy.reserveAccess(access);
+  }
   for (const square of squares) squareFurniture({ profile, signature, occupancy, square, props, random });
   marketStreetStalls({ occupancy, streets, props });
   streetLanterns({ profile, signature, occupancy, streets, props, random });
