@@ -18,6 +18,7 @@ import { valueNoise } from './valueNoise2d.js';
 import { createBiomeBoundaryWarp } from './BiomeBoundaryWarp.js';
 import { TrailGrading, validateTrailGrading } from './TrailGrading.js';
 import { validateRouteMetadata } from '../import/AzgaarRoutes.js';
+import { DEFAULT_ARCHITECTURE_GRAMMAR, resolveArchitectureGrammarConfig } from './settlements/SettlementArchitectureGrammar.js';
 import { SettlementField } from './settlements/SettlementField.js';
 import { settlementRegistryKey, validSettlementRegistry } from './settlements/SettlementRegistry.js';
 import { validateSettlementMetadata } from './settlements/SettlementData.js';
@@ -245,6 +246,7 @@ export class AzgaarMacroWorldGenerator {
     validateRouteMetadata(source.routes);
     validateSettlementMetadata(source.settlements);
     this.source = source;
+    this.settlementArchitectureGrammar = resolveArchitectureGrammarConfig(source.settlementArchitectureGrammar ?? DEFAULT_ARCHITECTURE_GRAMMAR);
     this.trailGrading = undefined;
     this.settlementField = undefined;
     this.heights = decodeGuidanceField(source, 'elevation');
@@ -561,6 +563,7 @@ export class AzgaarMacroWorldGenerator {
       settlements,
       tileSize: physical?.widthMeters > 0 ? physical.widthMeters / bounds.widthCells : 2,
       worldSeed: this.seed,
+      architectureGrammar: this.settlementArchitectureGrammar,
       routes: (this.source.routes ?? []).map((route) => route.points.map(toCell)),
       sampleGround: (cellX, cellZ) => this.sampleGroundHeight(cellX, cellZ),
       isBuildable: (cellX, cellZ) => this.isDryLand(cellX, cellZ),
@@ -587,6 +590,7 @@ export class AzgaarMacroWorldGenerator {
   installSettlementRegistry(registry) {
     if (!validSettlementRegistry(registry, this.settlementRegistryKey)) throw new Error('Mismatched settlement registry.');
     this.settlementField = SettlementField.fromRegistry(registry, {
+      architectureGrammar: this.settlementArchitectureGrammar,
       sampleGround: (x, z) => this.sampleGroundHeight(x, z),
       isBuildable: (x, z) => this.isDryLand(x, z),
     });
