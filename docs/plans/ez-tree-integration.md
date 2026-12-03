@@ -8,6 +8,9 @@ Pinned upstream revision: dcf309bd86bd521083d9c70f01f2de45fdc7c457 (MIT). The lo
 - node --test test/ez-tree-config.test.js
 - node scripts/generate-ez-tree-candidates.mjs
 - node scripts/generate-ez-tree-candidates.mjs --offline
+- node scripts/validate-ez-tree-candidates.mjs tmp/ez-tree-candidates/<manifest hash>
+
+The GLB validator verifies content hashes, root hierarchy, material contracts, triangle counts, height and Khronos validation errors. It is an asset gate, not a visual acceptance gate.
 
 The generator writes a content-addressed candidate manifest and GLBs under tmp/ez-tree-candidates. Rerunning validates existing bytes if the output matches. A failed run does not publish a partial candidate library. This is an isolated first-stage implementation, not production asset replacement.
 
