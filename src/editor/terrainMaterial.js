@@ -54,6 +54,7 @@ import {
   stylizedPathWearMask,
   wrapNoiseOrigin,
 } from './stylized/StylizedNoiseNodes.js';
+import { resolveContactShade } from './stylized/contactShade.js';
 import { createCoastSwashNodes, DEFAULT_COAST_SWASH } from './stylized/CoastSwashShading.js';
 import { createCoastSandNodes } from './stylized/CoastSandShading.js';
 import { createTerrainWaterContext } from './stylized/TerrainOceanMask.js';
@@ -287,6 +288,8 @@ export function createTerrainMaterial({
     );
   }
   const forestFloorConfig = stylizedConfig.trees?.forestFloor ?? {};
+  // The open ground the forest floor replaces: its value bounds the floor's darkening below.
+  const openGroundColor = groundColor;
   const floorMoss = meadowGround?.root
     ? mix(colorNode(forestFloorConfig.groundCoreColor ?? '#273c25'), meadowGround.root.mul(0.78), 0.52)
     : colorNode(forestFloorConfig.groundCoreColor ?? '#273c25');
@@ -359,7 +362,8 @@ export function createTerrainMaterial({
   // `contactShade` is 0 on bare ground and 1 under a trunk's centre.
   const pathPaintSettings = resolvePathPaint(pathConfig.paint);
   let contactMatte = float(0);
-  if (stylizedConfig.contactShade?.enabled !== false) {
+  const contactSettings = resolveContactShade(stylizedConfig);
+  if (contactSettings) {
     const dull = mix(vec3(dot(groundColor, vec3(0.3, 0.59, 0.11))), groundColor, 0.5)
       .mul(vec3(1, 0.94, 0.76));
     // Earth is one family per biome (docs/look-bible-2026-12-02.md): half the duff's brown is
@@ -369,7 +373,7 @@ export function createTerrainMaterial({
       tileColor.mul(0.6),
       0.5,
     );
-    const duff = mix(dull.mul(0.45), earth, 0.5);
+    const duff = mix(dull.mul(contactSettings.duffValue), earth, 0.5);
     // A ragged edge, not a ruled disc: the ground's own variation and grain push
     // the contact weight in and out before the ramps.
     const contact = contactShade.mul(variation.mul(0.8).add(grain.mul(0.4)).add(1)).clamp(0, 1);
@@ -379,7 +383,8 @@ export function createTerrainMaterial({
     const duffWeight = smoothstep(0.02, 0.35, contact).mul(duffShare);
     contactMatte = smoothstep(0.08, 0.55, contact);
     groundColor = mix(groundColor, duff, duffWeight);
-    groundColor = groundColor.mul(oneMinus(smoothstep(0.1, 0.6, contact).mul(0.4)));
+    groundColor = groundColor.mul(oneMinus(smoothstep(0.1, 0.6, contact).mul(contactSettings.contactDarken)));
+    groundColor = max(groundColor, openGroundColor.mul(contactSettings.shadeFloor));
   }
   groundColor = max(groundColor, vec3(0));
   const proceduralColor = groundColor.mul(heightShade);

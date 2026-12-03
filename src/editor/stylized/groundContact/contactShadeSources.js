@@ -1,6 +1,7 @@
 import { contactShadeRadius } from '../contactShade.js';
 import { collectDebrisGrassZones } from '../UnderstoryClearance.js';
 import { footprintPhase } from './ecologicalFootprint.js';
+import { groveSpacingFactor } from '../forest/ForestSpeciesRegistry.js';
 
 const NEIGHBOR_OFFSETS = Object.freeze([
   [-1, -1], [0, -1], [1, -1],
@@ -35,6 +36,7 @@ export function collectChunkContactShadeSources({
   const sources = [];
   const debrisSources = [];
   const rootLitterSources = [];
+  const crownSources = [];
   const half = chunkWorldSize * 0.5;
   const cx = descriptor.centerWorldX;
   const cz = descriptor.centerWorldZ;
@@ -49,8 +51,16 @@ export function collectChunkContactShadeSources({
     for (const placement of trees) {
       const scale = placement.heightScale ?? placement.scale ?? 1;
       const radius = contactShadeRadius(settings, 'tree', scale);
-      if (!isOwn && !overlapsChunk(placement.x, placement.z, cx, cz, half, radius)) continue;
       const phase = footprintPhase(placement.x, placement.z);
+      // The crown's own radius: spacing without the grove factor that lets crowns overlap.
+      const crownRadius = Number.isFinite(placement.spacingRadius) && placement.ageClass !== 'dead'
+        ? placement.spacingRadius / groveSpacingFactor(placement.x, placement.z)
+        : 0;
+      if (settings.crownCover > 0 && crownRadius > 0
+        && (isOwn || overlapsChunk(placement.x, placement.z, cx, cz, half, crownRadius))) {
+        crownSources.push({ x: placement.x, z: placement.z, radius: crownRadius, strength: settings.crownCover });
+      }
+      if (!isOwn && !overlapsChunk(placement.x, placement.z, cx, cz, half, radius)) continue;
       sources.push({ x: placement.x, z: placement.z, radius, strength: settings.treeStrength, phase });
       if (settings.rootLitterStrength > 0 && settings.rootLitterRadiusShare > 0) {
         rootLitterSources.push({
@@ -135,7 +145,7 @@ export function collectChunkContactShadeSources({
     }
   }
 
-  return { sources, debrisSources, rootLitterSources };
+  return { sources, debrisSources, rootLitterSources, crownSources };
 }
 
 /** Stable key for `updateForestGroundTextures`, tracking neighbours and bushes. */

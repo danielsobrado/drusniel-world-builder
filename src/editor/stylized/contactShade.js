@@ -38,6 +38,18 @@ export const DEFAULT_CONTACT_SHADE = Object.freeze({
   rootLitterRadiusShare: 0.85,
   rootLitterStrength: 0.7,
   rootLitterOpenShare: 0.3,
+  // Shade budget (docs/plans/vegetation-cohesion): the duff is a hue, not a crush.
+  // At 0.45 value and a further 0.4 darkening, overlapping trunk patches turned a
+  // closed stand's whole floor near-black under the real sun shadow.
+  duffValue: 0.7,
+  contactDarken: 0.2,
+  // The forest floor (canopy tint, litter, duff) never drops below this share of
+  // the open ground it replaced: the shadow map supplies the rest of the shade.
+  shadeFloor: 0.55,
+  // Canopy from the standing crowns (forestFloorTexture R), on top of the habitat
+  // patch: each crown adds this much cover, so a lone tree shades its floor lightly
+  // and touching crowns close to full canopy. 0 keeps the patch field alone.
+  crownCover: 0.5,
 });
 
 export function resolveContactShade(config) {
@@ -51,7 +63,7 @@ export function resolveContactShade(config) {
     }
   }
   for (const key of ['treeStrength', 'rockStrength', 'bushStrength', 'rootLitterRadiusShare',
-    'rootLitterStrength', 'rootLitterOpenShare']) {
+    'rootLitterStrength', 'rootLitterOpenShare', 'duffValue', 'contactDarken', 'shadeFloor', 'crownCover']) {
     const value = Number(settings[key]);
     if (!Number.isFinite(value) || value < 0 || value > 1) {
       throw new Error(`Invalid editor configuration: contactShade.${key} must be within [0, 1].`);
@@ -92,6 +104,8 @@ export function contactShadeRadius(settings, kind, scale = 1) {
  * @param {number} [options.strengthScale] multiplies every source's strength
  * @param {number} [options.weightChannel] scales each texel's paint by this channel's value…
  * @param {number} [options.weightFloor] …from this share at 0 to the full paint at 1
+ * @param {'quadratic' | 'dome'} [options.falloff] `dome` (1 − d²) stays near full strength across a crown
+ * @param {boolean} [options.accumulate] add footprints instead of keeping the strongest, so overlaps close up
  * @returns {number} how many sources landed inside the texture
  */
 export function paintContactShade({
@@ -105,6 +119,8 @@ export function paintContactShade({
   strengthScale = 1,
   weightChannel = -1,
   weightFloor = 1,
+  falloff = 'quadratic',
+  accumulate = false,
 }) {
   if (!(pixels instanceof Uint8Array)) {
     throw new Error('Contact shade needs a byte texture to paint into.');
@@ -186,9 +202,11 @@ export function paintContactShade({
         // visible rim where it stops.
         const texel = (z * size + x) * 4;
         const weight = weightChannel < 0 ? 1 : weightFloor + (1 - weightFloor) * pixels[texel + weightChannel] / 255;
-        const value = Math.round((1 - distance) * (1 - distance) * strength * weight * 255);
+        const profile = falloff === 'dome' ? 1 - distance * distance : (1 - distance) * (1 - distance);
+        const value = Math.round(profile * strength * weight * 255);
         const index = texel + channel;
-        if (value > pixels[index]) pixels[index] = Math.min(255, value);
+        if (accumulate) pixels[index] = Math.min(255, pixels[index] + value);
+        else if (value > pixels[index]) pixels[index] = Math.min(255, value);
       }
     }
   }

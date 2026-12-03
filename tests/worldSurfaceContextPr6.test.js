@@ -7,6 +7,7 @@ import {
   resolveContactShade,
 } from '../src/editor/stylized/contactShade.js';
 import { collectChunkContactShadeSources } from '../src/editor/stylized/groundContact/contactShadeSources.js';
+import { groveSpacingFactor } from '../src/editor/stylized/forest/ForestSpeciesRegistry.js';
 import { ROOT_LOBE, footprintLobe, footprintPhase } from '../src/editor/stylized/groundContact/ecologicalFootprint.js';
 import { contactGrassSuppression } from '../src/editor/stylized/groundContact/GroundContactField.js';
 
@@ -147,4 +148,26 @@ test('PR 6 contact clears published vegetation coverage smoothly, and settings v
   assert.equal(DEFAULT_CONTACT_SHADE.rootLitterOpenShare, 0.3);
   assert.throws(() => resolveContactShade({ contactShade: { rootLitterOpenShare: 1.5 } }), /rootLitterOpenShare/);
   assert.equal(resolveContactShade({ contactShade: { enabled: false } }), null);
+});
+
+test('standing crowns add canopy cover to R: a lone crown is partial, touching crowns close up', () => {
+  const settings = { ...DEFAULT_CONTACT_SHADE };
+  const tree = (x) => ({ x, z: 0, spacingRadius: 4 * groveSpacingFactor(x, 0), ageClass: 'mature' });
+  const collect = (trees) => collectChunkContactShadeSources({
+    descriptor: { chunkX: 0, chunkZ: 0, centerWorldX: 0, centerWorldZ: 0 },
+    chunkWorldSize: SIZE,
+    settings,
+    treeView: { manifestStore: { get: () => trees, peek: () => [] } },
+  }).crownSources;
+  const lone = collect([tree(0)]);
+  assert.equal(lone.length, 1);
+  assert.ok(Math.abs(lone[0].radius - 4) < 1e-9, 'the grove factor is divided back out');
+  assert.equal(collect([{ ...tree(0), ageClass: 'dead' }]).length, 0, 'a snag has no crown');
+  const crowns = (sources) => paint(sources, { channel: 0, falloff: 'dome', accumulate: true });
+  const single = read(crowns(lone), 0, 0, 0);
+  assert.ok(single > 100 && single < 140, `a lone crown is half cover, got ${single}`);
+  // Dome, not quadratic: half way out a crown still shades most of its centre value.
+  assert.ok(read(crowns(lone), 2, 0, 0) > single * 0.5, 'dome: 0.6 of centre at 2.5 m (quadratic gives 0.14)');
+  const pair = crowns(collect([tree(-2), tree(2)]));
+  assert.ok(read(pair, 0, 0, 0) > single * 1.4, 'overlapping crowns add up');
 });

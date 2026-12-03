@@ -1279,7 +1279,7 @@ export class StylizedSurfaceView {
    */
   paintContactShade(terrainSlot, descriptor) {
     if (!this.contactShadeSettings) return;
-    const { sources, debrisSources, rootLitterSources } = collectChunkContactShadeSources({
+    const { sources, debrisSources, rootLitterSources, crownSources } = collectChunkContactShadeSources({
       descriptor,
       chunkWorldSize: this.chunkWorldSize,
       settings: this.contactShadeSettings,
@@ -1289,7 +1289,7 @@ export class StylizedSurfaceView {
       forestDebrisView: this.forestDebrisView,
       alpineRockView: this.alpineRockView,
     });
-    if (sources.length === 0) return;
+    if (sources.length === 0 && crownSources.length === 0) return;
     paintContactShade({
       pixels: terrainSlot.forestFloorPixels,
       size: terrainSlot.forestFloorSize,
@@ -1322,6 +1322,21 @@ export class StylizedSurfaceView {
         channel: 2,
         weightChannel: 0,
         weightFloor: this.contactShadeSettings.rootLitterOpenShare,
+      });
+    }
+    if (crownSources.length > 0) {
+      // Last: the root litter above is weighted by the habitat canopy alone, so a lone
+      // meadow tree keeps its grass; the standing crowns then add their own cover to R.
+      paintContactShade({
+        pixels: terrainSlot.forestFloorPixels,
+        size: terrainSlot.forestFloorSize,
+        centerWorldX: descriptor.centerWorldX,
+        centerWorldZ: descriptor.centerWorldZ,
+        chunkWorldSize: this.chunkWorldSize,
+        sources: crownSources,
+        channel: 0,
+        falloff: 'dome',
+        accumulate: true,
       });
     }
     PerfCounters.inc('contactShadeSlotsPainted', sources.length);
