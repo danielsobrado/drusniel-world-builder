@@ -41,6 +41,7 @@ const { values: args } = parseArgs({
     compare: { type: 'string' },
     'strict-compare': { type: 'boolean', default: false },
     'strict-clean': { type: 'boolean', default: false },
+    'release-acceptance': { type: 'boolean', default: false },
     traversal: { type: 'boolean', default: false },
     'traversal-seconds': { type: 'string', default: '6' },
     frames: { type: 'string', default: '24' },
@@ -88,6 +89,10 @@ if (cameraMode === 'locked' && !lockedCameraPoses) {
   throw new Error('--camera-mode locked requires --locked-cameras <file> or --compare <baseline-report.json>.');
 }
 
+if (args['release-acceptance'] && (vpW !== 2560 || vpH !== 1440 || !args.traversal || !args['all-conditions'] || !args['full-diagnostics'] || selectedScenes.length !== SETTLEMENT_LAB_SCENE_IDS.length || selectedConditions.length !== Object.keys(SETTLEMENT_LAB_CONDITIONS).length)) {
+  throw new Error('Release acceptance requires 1440p, all scenes/conditions, full diagnostics and traversal.');
+}
+if (!selectedScenes.length || !selectedConditions.length) throw new Error('Select at least one scene and condition.');
 const expectedShotCount = selectedScenes.length * selectedConditions.length
   + (selectedScenes.includes(args['diagnostic-scene']) ? diagnosticModes.length : 0);
 
@@ -102,6 +107,7 @@ const report = {
   burgId,
   cameraMode,
   strictCompare,
+  releaseAcceptance: args['release-acceptance'],
   viewport: { width: vpW, height: vpH },
   scenes: selectedScenes,
   conditions: selectedConditions,
@@ -201,7 +207,7 @@ try {
   report.source = source;
   report.commitSha = source.sourceSha ?? null;
   report.dirtyWorkingTree = (source.dirtyFiles?.length ?? 0) > 0;
-  if (args['strict-clean'] && report.dirtyWorkingTree) {
+  if ((args['strict-clean'] || args['release-acceptance']) && report.dirtyWorkingTree) {
     throw new Error(`Strict clean mode rejected dirty working tree: ${source.dirtyFiles.join(', ')}`);
   }
 
@@ -309,7 +315,7 @@ try {
   };
   report.passed = report.gates.acceptancePassed;
   await save();
-  if (!report.gates.capturePassed || !report.gates.comparisonPassed || !report.gates.correctnessPassed) {
+  if (!report.gates.acceptancePassed) {
     process.exitCode = 1;
   }
 }
