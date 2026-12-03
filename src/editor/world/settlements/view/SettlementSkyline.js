@@ -27,9 +27,9 @@ function paintedMassing(base) {
   const tangent = normalize(vec2(n.z, n.x.negate()).add(vec2(1e-4, 0)));
   const along = p.x.mul(tangent.x).add(p.z.mul(tangent.y));
   const bay = fract(along.div(2.6)), floor = fract(p.y.div(3.1));
-  const window = smoothstep(0.32, 0.36, bay).mul(smoothstep(0.68, 0.64, bay))
-    .mul(smoothstep(0.38, 0.42, floor)).mul(smoothstep(0.78, 0.74, floor));
-  const band = smoothstep(0.02, 0.0, abs(floor.sub(0.06))).mul(0.12);
+  const window = smoothstep(0.32, 0.36, bay).mul(float(1).sub(smoothstep(0.64, 0.68, bay)))
+    .mul(smoothstep(0.38, 0.42, floor)).mul(float(1).sub(smoothstep(0.74, 0.78, floor)));
+  const band = float(1).sub(smoothstep(0.0, 0.02, abs(floor.sub(0.06)))).mul(0.12);
   const wall = base.mul(float(1).sub(window.mul(0.55)).sub(band));
   const course = smoothstep(0.55, 0.95, fract(p.y.mul(2.8))).mul(0.14);
   const roofed = base.mul(float(1).sub(course));
@@ -41,9 +41,10 @@ function paintedMassing(base) {
 
 /** Worker-prepared massing; installation and shader preparation are deferred. */
 export class SettlementSkyline {
-  constructor({ scene, getDrawPreparation = () => null, isDrawn = null }) {
+  constructor({ scene, getDrawPreparation = () => null, isDrawn = null, isDistrictDrawn = null }) {
     this.root = new THREE.Group(); this.root.name = 'settlement-skylines'; scene.add(this.root);
     this.isDrawn = isDrawn;
+    this.isDistrictDrawn = isDistrictDrawn;
     this.getDrawPreparation = getDrawPreparation;
     this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
       side: THREE.DoubleSide, flatShading: true });
@@ -62,7 +63,7 @@ export class SettlementSkyline {
       SETTLEMENT_SKYLINE.radius / tileSize).slice(0, SETTLEMENT_SKYLINE.maxTowns) : [];
     this.expected = new Map(near.map(({ entry }) => [entry.settlement.id, entry]));
     for (const [id, town] of this.towns) if (!this.expected.has(id)) {
-      disposeRenderableObject(town.mesh, { drawPreparation: this.getDrawPreparation?.() });
+      this.disposeTown(town);
       PerfCounters.inc('settlementSkylinesDisposed');
       this.towns.delete(id);
     }
@@ -80,28 +81,71 @@ export class SettlementSkyline {
     }
   }
 
-  *install(id, arrays, centre) {
-    const geometry = new THREE.BufferGeometry(); let mesh = null, published = false;
+  disposeTown(town) {
+    const drawPreparation = this.getDrawPreparation?.();
+    if (town.districts?.length) {
+      for (const district of town.districts) disposeRenderableObject(district.mesh, { drawPreparation });
+      town.mesh.removeFromParent();
+    } else disposeRenderableObject(town.mesh, { drawPreparation });
+  }
+
+  *createMesh(id, arrays, range = null) {
+    const geometry = new THREE.BufferGeometry();
+    let complete = false;
     try {
       for (const [name, array] of [['position', arrays.positions], ['color', arrays.colors], ['normal', arrays.normals]]) {
-        yield; geometry.setAttribute(name, new THREE.BufferAttribute(array, 3));
+        yield;
+        const values = range ? array.subarray(range.vertexStart * 3, (range.vertexStart + range.vertexCount) * 3) : array;
+        geometry.setAttribute(name, new THREE.BufferAttribute(values, 3));
       }
-      yield; geometry.setIndex(new THREE.BufferAttribute(arrays.indices, 1));
-      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3().fromArray(arrays.sphere.center), arrays.sphere.radius);
       yield;
-      mesh = new THREE.Mesh(geometry, this.material); mesh.name = `settlement-skyline-${id}`;
+      let indices = arrays.indices;
+      if (range) {
+        const Type = range.vertexCount <= 65536 ? Uint16Array : Uint32Array;
+        indices = new Type(range.indexCount);
+        for (let i = 0; i < indices.length; i += 1) {
+          indices[i] = arrays.indices[range.indexStart + i] - range.vertexStart;
+          if (i % 4096 === 4095) yield;
+        }
+      }
+      geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      const sphere = range?.sphere ?? arrays.sphere;
+      geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3().fromArray(sphere.center), sphere.radius);
+      yield;
+      const mesh = new THREE.Mesh(geometry, this.material);
+      mesh.name = `settlement-skyline-${id}${range ? ':' + range.key : ''}`;
       mesh.castShadow = false; mesh.receiveShadow = false; mesh.userData.skipWarmup = true;
-      this.staged.set(id, { id, mesh, centre });
-      this.place({ id, mesh, centre });
-      yield* stagedDrawPublication(this.root, [mesh], this.getDrawPreparation());
-      this.place({ id, mesh, centre }); this.root.add(mesh); this.towns.set(id, { id, mesh, centre }); published = true;
+      complete = true;
+      return mesh;
+    } finally {
+      if (!complete) geometry.dispose();
+    }
+  }
+
+  *install(id, arrays, centre) {
+    let town = null, published = false;
+    try {
+      if (arrays.districts?.length) {
+        const mesh = new THREE.Group();
+        mesh.name = `settlement-skyline-${id}`;
+        town = { id, mesh, centre, districts: [] };
+        for (const range of arrays.districts) {
+          const child = yield* this.createMesh(id, arrays, range);
+          mesh.add(child);
+          town.districts.push({ key: range.key, sphere: range.sphere, mesh: child });
+        }
+      } else {
+        const mesh = yield* this.createMesh(id, arrays);
+        town = { id, mesh, centre };
+      }
+      this.staged.set(id, town);
+      this.place(town);
+      yield* stagedDrawPublication(this.root, [town.mesh], this.getDrawPreparation());
+      this.place(town); this.root.add(town.mesh); this.towns.set(id, town); published = true;
       PerfCounters.inc('settlementSkylinesInstalled');
     } finally {
       this.staged.delete(id);
-      if (!published) {
-        if (mesh) disposeRenderableObject(mesh, { drawPreparation: this.getDrawPreparation?.() });
-        else geometry.dispose();
-      }
+      if (!published && town) this.disposeTown(town);
     }
   }
 
@@ -119,10 +163,14 @@ export class SettlementSkyline {
     }
   }
 
-  place({ id, mesh, centre }) {
+  place({ id, mesh, centre, districts }) {
     mesh.position.set(centre.x - this.origin.x, 0, centre.z - this.origin.z);
-    mesh.visible = this.isDrawn ? !this.isDrawn(id)
+    const fallback = () => this.isDrawn ? !this.isDrawn(id)
       : Math.hypot(centre.x - this.focus.x, centre.z - this.focus.z) > SETTLEMENT_SKYLINE.near;
+    if (districts?.length && this.isDistrictDrawn) {
+      mesh.visible = true;
+      for (const district of districts) district.mesh.visible = !this.isDistrictDrawn(id, district.key);
+    } else mesh.visible = fallback();
   }
   update(focus, origin) {
     Object.assign(this.origin, origin); Object.assign(this.focus, focus);
@@ -131,15 +179,19 @@ export class SettlementSkyline {
   }
   get pending() { return this.expected.size - this.towns.size; }
   getPreparationStatus() {
-    return { ready: this.pending === 0 && this.failed.size === 0, expected: this.expected.size,
+    let districts = 0, visibleDistricts = 0;
+    for (const town of this.towns.values()) for (const district of town.districts ?? []) {
+      districts += 1;
+      visibleDistricts += Number(town.mesh.visible && district.mesh.visible);
+    }
+    return { districts, visibleDistricts, ready: this.pending === 0 && this.failed.size === 0, expected: this.expected.size,
       installed: this.towns.size, pending: this.pending, failed: this.failed.size,
       errors: [...this.failed.values()].map(error => error.message) };
   }
   clear() {
     for (const job of this.jobs.values()) job.return(); this.jobs.clear();
-    const drawPreparation = this.getDrawPreparation?.();
-    for (const { mesh } of this.towns.values()) {
-      disposeRenderableObject(mesh, { drawPreparation });
+    for (const town of this.towns.values()) {
+      this.disposeTown(town);
       PerfCounters.inc('settlementSkylinesDisposed');
     }
     this.towns.clear(); this.expected.clear(); this.failed.clear();
