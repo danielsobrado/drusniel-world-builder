@@ -716,6 +716,7 @@ export class InfiniteTerrainView {
       loading: this.slots.filter((slot) => slot.loading).length,
       pendingCommits: this.commitQueue.size,
       maxQueuedCommitAgeMs: this.commitQueue.maxQueuedAgeMs,
+      preparationGeneration: this.preparationGeneration ?? 0,
       capacity: this.slots.length,
       focusChunk: this.focusChunkKey,
       unavailableReason: this.worldStore.chunkWorker?.unavailableReason ?? null,
@@ -726,6 +727,7 @@ export class InfiniteTerrainView {
 
   cutToCanonical({ x, z }, timestamp = performance.now()) {
     if (![x, z, timestamp].every(Number.isFinite)) throw new Error('Camera cut coordinates and timestamp must be finite.');
+    this.preparationGeneration = (this.preparationGeneration ?? 0) + 1;
     this.lastFocus = { x, z };
     this.lastFocusTimestamp = timestamp;
     this.focusVelocity.x = 0;
