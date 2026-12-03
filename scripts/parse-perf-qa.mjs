@@ -30,6 +30,7 @@ console.log('=== PERF QA PARSE ===');
 console.log(`scenario: ${scenario.id ?? '?'} ${scenario.speed ?? ''}`);
 console.log(`frames: ${summary.frameCount}  durationMs: ${summary.durationMs}  avgFps: ${summary.avgFps}`);
 console.log(`dt p50/p95/p99/max: ${summary.dt?.p50Ms} / ${summary.dt?.p95Ms} / ${summary.dt?.p99Ms} / ${summary.dt?.maxMs}`);
+console.log(`FPS 1% / 0.1% lows: ${summary.fps1Low ?? 'n/a'} / ${summary.fps01Low ?? 'n/a'}`);
 console.log(`hitches: ${summary.hitchCount}  rate: ${summary.hitchRate}`);
 console.log(`counters: ${JSON.stringify(counters)}`);
 console.log(`phase max stylized/render: ${summary.phases?.stylized?.maxMs} / ${summary.phases?.render?.maxMs}`);
