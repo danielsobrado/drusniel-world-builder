@@ -35,7 +35,7 @@ export function settlementSkylineArrays(plan, colors) {
     vertexColors.push(color[0] * shade, color[1] * shade, color[2] * shade);
     return positions.length / 3 - 1;
   };
-  /** A quad given counter-clockwise as seen from outside, as two triangles. */
+  /** Plan-space face winding is reversed by the world-space Z reflection. */
   const quad = (a, b, c, d) => indices.push(a, c, b, a, d, c);
 
   const districts = [];
