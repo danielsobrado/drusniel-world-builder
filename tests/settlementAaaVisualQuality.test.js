@@ -24,7 +24,7 @@ import {
 import { prepareSurfaceJob } from '../src/editor/world/settlements/view/SettlementPreparationJobs.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { planSettlement, SETTLEMENT_PLAN_VERSION } from '../src/editor/world/settlements/SettlementPlanner.js';
-import { doorAccessRect, doorPlanPosition, planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
+import { accessCorridorRect, doorAccessRect, doorPlanPosition, planDecor, settlementEntranceRoutes } from '../src/editor/world/settlements/SettlementDecor.js';
 import { buildingEntry, buildingRecipe, generatedHouseArchitecture, architecturePoolSuffix } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { SettlementOccupancy } from '../src/editor/world/settlements/SettlementOccupancy.js';
@@ -532,4 +532,16 @@ test('Uphill entrances are not silently marked accessible', () => {
   const plan = planBuildingFoundations({ buildings: [building] }, () => 11);
   assert.deepEqual(plan.unresolvedEntrances, [0]);
   assert.equal(plan.steps.length, 0);
+});
+
+test('Entrance routes follow the actual lower stair exit and omit unresolved entrances', () => {
+  const building = { kind: 'house', x: 0, z: 0, width: 8, depth: 6, yaw: 0, front: [0, 8], door: { x: 1, z: 3 } };
+  const buildings = [building, { ...building, x: 20, front: [20, 8] }];
+  const routes = settlementEntranceRoutes(buildings, { steps: [{ buildingIndex: 0, exit: [-4, 6] }], unresolvedEntrances: [1] });
+  assert.deepEqual(routes.get(0), [[-4, 6], [0, 8]]);
+  assert.equal(routes.has(1), false);
+  const corridor = accessCorridorRect(...routes.get(0), 2.2);
+  assert.equal(corridor.x, -2);
+  assert.equal(corridor.z, 7);
+  assert.ok(Math.abs(corridor.halfDepth - Math.hypot(4, 2) / 2) < 1e-9);
 });
