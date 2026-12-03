@@ -3305,8 +3305,12 @@ stylizedSurface:
     # over ground that stayed green; 0.7 keeps shaded blades green and the shade
     # still clearly reads (2026-11-12 live A/B at the taiga pose). 0.6 (2026-12-03): canopy
     # floors in deciduous shade read near-black at 0.7; lifting them raised the look
-    # harness's under-canopy contrast rather than flattening it.
-    shadowIntensity: 0.6
+    # harness's under-canopy contrast rather than flattening it. 0.45 (2026-12-03): an
+    # ablation at the wetland pose showed the shaded floor is the sun's remnant, not
+    # sky fill (2x sky: 26 -> 30, no shadow: 59); 0.45 lifts canopy floors toward the
+    # look bible's 35 (wetland 29 -> 34, deciduous 31 -> 36) with ground saturation
+    # back in the hue family, and keeps lit/shade contrast (forest 67 -> 89).
+    shadowIntensity: 0.45
     # Matched to the sky's horizon band so terrain fades into the sky instead of
     # meeting it at a visible colour seam.
     fogColor: '#91bfd9'
