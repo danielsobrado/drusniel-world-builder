@@ -51,7 +51,15 @@ function openDatabase() {
         request.result.createObjectStore(STORE_NAME);
       }
     });
-    request.addEventListener('success', () => resolve(request.result));
+    let blocked = false;
+    request.addEventListener('blocked', () => {
+      blocked = true;
+      reject(new Error('IndexedDB open was blocked by another connection.'));
+    });
+    request.addEventListener('success', () => {
+      if (blocked) request.result.close();
+      else resolve(request.result);
+    });
     request.addEventListener('error', () => reject(request.error ?? new Error('IndexedDB failed to open.')));
   });
 }
@@ -151,8 +159,9 @@ function mergeDocumentLists(primary, local) {
 
 export async function saveToBrowser(storageKey, document) {
   let indexedDbError = null;
-  if (typeof indexedDB !== 'undefined') {
-    try {
+  const snapshot = structuredClone(document);
+  try {
+    if (typeof indexedDB !== 'undefined') {
       let previousLocal = null;
       try {
         previousLocal = localStorage.getItem(storageKey);
@@ -165,7 +174,7 @@ export async function saveToBrowser(storageKey, document) {
       } catch {
         // An invalid fallback must not prevent saving a valid document.
       }
-      const record = createBrowserStorageRecord(document, localRecord);
+      const record = createBrowserStorageRecord(snapshot, localRecord);
       await withStore('readwrite', (store) => store.put(record, storageKey));
       try {
         if (localStorage.getItem(storageKey) === previousLocal) {
@@ -175,13 +184,13 @@ export async function saveToBrowser(storageKey, document) {
         // The record acknowledges the old fallback even if cleanup is denied.
       }
       return;
-    } catch (error) {
-      indexedDbError = error;
-      warnIndexedDbFallback('save', error);
     }
+  } catch (error) {
+    indexedDbError = error;
+    warnIndexedDbFallback('save', error);
   }
   try {
-    saveToLocalStorage(storageKey, document);
+    saveToLocalStorage(storageKey, snapshot);
   } catch (fallbackError) {
     if (indexedDbError) {
       throw storageFailure('Unable to save the browser document.', indexedDbError, fallbackError);
@@ -193,13 +202,13 @@ export async function saveToBrowser(storageKey, document) {
 export async function loadFromBrowser(storageKey) {
   let indexedDbError = null;
   let primary = null;
-  if (typeof indexedDB !== 'undefined') {
-    try {
+  try {
+    if (typeof indexedDB !== 'undefined') {
       primary = await withStore('readonly', (store) => store.get(storageKey));
-    } catch (error) {
-      indexedDbError = error;
-      warnIndexedDbFallback('load', error);
     }
+  } catch (error) {
+    indexedDbError = error;
+    warnIndexedDbFallback('load', error);
   }
   try {
     const document = browserDocument(preferredBrowserRecord(primary, loadFromLocalStorage(storageKey)));
@@ -217,13 +226,13 @@ export async function loadFromBrowser(storageKey) {
 
 export async function deleteFromBrowser(storageKey) {
   let indexedDbError = null;
-  if (typeof indexedDB !== 'undefined') {
-    try {
+  try {
+    if (typeof indexedDB !== 'undefined') {
       await withStore('readwrite', (store) => store.delete(storageKey));
-    } catch (error) {
-      indexedDbError = error;
-      console.warn('IndexedDB delete failed; attempting localStorage cleanup.', error);
     }
+  } catch (error) {
+    indexedDbError = error;
+    console.warn('IndexedDB delete failed; attempting localStorage cleanup.', error);
   }
 
   let localStorageError = null;
@@ -247,20 +256,18 @@ export async function listBrowserDocuments(prefix) {
     throw new Error('Browser document prefixes must be strings.');
   }
   let indexedDbError = null;
-  if (typeof indexedDB !== 'undefined') {
-    try {
-      const documents = await listIndexedDbDocuments(prefix);
-      if (documents) {
-        try {
-          return mergeDocumentLists(documents, await listLocalStorageDocuments(prefix));
-        } catch {
-          return mergeDocumentLists(documents, []);
-        }
+  try {
+    const documents = await listIndexedDbDocuments(prefix);
+    if (documents) {
+      try {
+        return mergeDocumentLists(documents, await listLocalStorageDocuments(prefix));
+      } catch {
+        return mergeDocumentLists(documents, []);
       }
-    } catch (error) {
-      indexedDbError = error;
-      warnIndexedDbFallback('listing', error);
     }
+  } catch (error) {
+    indexedDbError = error;
+    warnIndexedDbFallback('listing', error);
   }
   try {
     const documents = await listLocalStorageDocuments(prefix);

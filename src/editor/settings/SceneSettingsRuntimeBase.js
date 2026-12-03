@@ -188,7 +188,13 @@ export async function resolveLocalGlb(assetId) {
 export function prefetchBootMap({ boot = null, config, resolveAzgaarOptions = null } = {}) {
   const map = boot?.document?.map;
   if (!boot || boot.pendingWorldKey || map?.kind !== 'url' || !isLoadableMap(map)) return null;
-  const url = resolveSettingsReference(map.url, boot.sourceUrl ?? globalThis.location?.href);
+  let url;
+  try {
+    url = resolveSettingsReference(map.url, boot.sourceUrl ?? globalThis.location?.href);
+  } catch {
+    // loadMap reports invalid references with the other recoverable preset errors.
+    return null;
+  }
   const promise = importMapUrl(url, { config, resolveAzgaarOptions });
   // Prevent unhandled-rejection noise if boot aborts before loadMap consumes it.
   promise.catch(() => {});

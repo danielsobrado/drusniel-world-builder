@@ -1,4 +1,5 @@
 import { checksumCanonical } from './canonicalSerialize.js';
+import { randomId } from '../../randomId.js';
 import { readReplayArchives } from './ReplayArchiveReader.js';
 
 const positive = (value, name) => {
@@ -34,7 +35,7 @@ export class SimulationHistory {
     this.maxPending = positive(config.maxPendingJournalSegments, 'maxPendingJournalSegments');
     this.checkpointInterval = positive(config.maximumCommandsBetweenSnapshots, 'maximumCommandsBetweenSnapshots');
     this.pending = new Map();
-    this.session = globalThis.crypto.randomUUID(); this.sequence = 0;
+    this.session = randomId(); this.sequence = 0;
     this.header = { version: 1, head: null, segments: 0, commands: 0, checkpoint: null, checkpointCommands: 0 };
   }
   get count() { return this.header.commands + this.journal.count; }

@@ -8,6 +8,54 @@ import { installBrowserStorage } from './fixtures/browser-storage.js';
 const KEY = 'world:recovery';
 const document = (name) => ({ version: 6, name });
 
+test('a denied IndexedDB getter still permits local browser saves', async t => {
+  installBrowserStorage(t);
+  Object.defineProperty(globalThis, 'indexedDB', { configurable: true, get() { throw new Error('access denied'); } });
+  await saveToBrowser(KEY, document('local'));
+  assert.deepEqual(await loadFromBrowser(KEY), document('local'));
+  assert.deepEqual(await listBrowserDocuments('world:'), [{ key: KEY, document: document('local') }]);
+  await assert.rejects(deleteFromBrowser(KEY), /Unable to delete/);
+  assert.equal(localStorage.getItem(KEY), null);
+});
+
+test('browser writes capture their input before waiting for IndexedDB', async t => {
+  const { faults } = installBrowserStorage(t);
+  for (const failedWrite of [false, true]) {
+    faults.write = failedWrite;
+    const value = { world: { name: 'at save' } };
+    const saving = saveToBrowser(KEY, value);
+    value.world.name = 'later edit';
+    await saving;
+    assert.deepEqual(await loadFromBrowser(KEY), { world: { name: 'at save' } });
+  }
+});
+
+test('a blocked database open uses the fallback and closes the delayed connection', async t => {
+  installBrowserStorage(t);
+  const request = new EventTarget();
+  request.result = { close: t.mock.fn() };
+  t.mock.method(indexedDB, 'open', () => request);
+  const saving = saveToBrowser(KEY, document('blocked'));
+  request.dispatchEvent(new Event('blocked'));
+  await saving;
+  request.dispatchEvent(new Event('success'));
+  assert.equal(request.result.close.mock.callCount(), 1);
+  assert.deepEqual(JSON.parse(localStorage.getItem(KEY)).document, document('blocked'));
+});
+
+test('local saves keep independent recovery tokens on ordinary HTTP origins', async t => {
+  const { local, faults } = installBrowserStorage(t);
+  faults.open = true;
+  const httpCrypto = { getRandomValues: crypto.getRandomValues.bind(crypto) };
+  t.mock.getter(globalThis, 'crypto', () => httpCrypto);
+  await saveToBrowser(KEY, document('first'));
+  const first = JSON.parse(local.get(KEY)).fallbackId;
+  await saveToBrowser(KEY, document('second'));
+  const second = JSON.parse(local.get(KEY)).fallbackId;
+  assert.ok(first && second && first !== second);
+  assert.deepEqual(await loadFromBrowser(KEY), document('second'));
+});
+
 for (const failure of ['open', 'write']) {
   test(`latest fallback save survives IndexedDB ${failure} recovery`, async (t) => {
     const { faults } = installBrowserStorage(t);

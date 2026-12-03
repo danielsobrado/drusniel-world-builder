@@ -33,6 +33,15 @@ try {
     const { createSimulationWorld, createMiniCampaignFixture } = await import('/src/sim/index.js');
     const { createIndexedDbSaveStore } = await import('/src/sim/persistence/IndexedDbSaveStore.js');
     const store = createIndexedDbSaveStore({ databaseName: 'simulation-storage-qa', namespace: 'campaign' });
+    const payload = { nested: { revision: 1 } };
+    const saving = store.save('captured', payload);
+    const archiving = store.putArchive('captured', payload);
+    payload.nested.revision = 2;
+    if (!(await saving).ok || !(await archiving).ok
+        || (await store.load('captured')).payload?.nested.revision !== 1
+        || (await store.getArchive('captured')).payload?.nested.revision !== 1) {
+      throw new Error('IndexedDB did not capture the payload at the start of the write');
+    }
     const config = { persistence: { journalSegmentCommands: 4, maxPendingJournalSegments: 2,
       maximumCommandsBetweenSnapshots: 8, maximumReasonLogEntries: 3 } };
     const world = createSimulationWorld({ campaign: createMiniCampaignFixture(), config, saveStore: store });

@@ -9,7 +9,7 @@ import {
   resolveSettingsReference,
   toMapReference,
 } from '../src/editor/settings/SceneSettings.js';
-import { SceneSettingsRuntime } from '../src/editor/settings/SceneSettingsRuntime.js';
+import { prefetchBootMap, SceneSettingsRuntime } from '../src/editor/settings/SceneSettingsRuntime.js';
 
 function config() {
   return {
@@ -156,6 +156,17 @@ test('settings references preserve absolute URLs and resolve relative paths', ()
     resolveSettingsReference(`${LOCAL_ASSET_SCHEME}rock-1`, 'https://example.test/'),
     `${LOCAL_ASSET_SCHEME}rock-1`,
   );
+});
+
+test('a malformed preset URL reaches the normal map load error handler after prefetch', async () => {
+  const boot = { sourceUrl: 'https://example.test/preset.json', document: createSceneSettingsDocument({
+    name: 'Broken URL', map: { kind: 'url', url: 'http://[invalid' },
+  }) };
+  const runtime = new SceneSettingsRuntime({
+    boot, prefetchedMap: prefetchBootMap({ boot, config: config() }), config: config(),
+    controller: {}, biomeAssetPalette: { toDocument: () => boot.document.biomeAssets, replaceDocument() {} },
+  });
+  await assert.rejects(runtime.applyInitialRuntime(), /not a usable settings reference/);
 });
 
 test('settings references refuse schemes nothing can be fetched over', () => {

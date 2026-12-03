@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { randomId } from '../../randomId.js';
 import { createRoot } from 'react-dom/client';
 import { Background, Controls, Handle, Position, ReactFlow, useReactFlow, ReactFlowProvider } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
@@ -297,7 +298,7 @@ function MaterialLab({ initial, target, name, config, renderer, maximized, canPr
   function addNodeOfKind(nodeKind, assetId = null) {
     if (!nodeKind || graph.nodes.length >= MAX_NODES) return;
     const offset = graph.nodes.length;
-    const id = Array.from(crypto.getRandomValues(new Uint32Array(4)), number => number.toString(16).padStart(8, '0')).join('');
+    const id = randomId();
     fitNode.current = id;
     setGraph(previous => ({ ...previous, nodes: [...previous.nodes, {
       id, kind: nodeKind, x: 15 + (offset % 2) * 205, y: 15 + Math.floor(offset / 2) * 145,

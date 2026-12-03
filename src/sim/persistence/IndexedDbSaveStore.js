@@ -5,7 +5,10 @@ export function createIndexedDbSaveStore({ indexedDB = globalThis.indexedDB,
   databaseName = 'drusniel-simulation', namespace = 'default' } = {}) {
   if (!indexedDB) throw new Error('indexeddb_unavailable');
   const scope = slot => JSON.stringify([namespace, slot]);
-  const envelope = payload => ({ payload, checksum: checksumCanonical(payload) });
+  const envelope = payload => {
+    const snapshot = structuredClone(payload);
+    return { payload: snapshot, checksum: checksumCanonical(snapshot) };
+  };
   const verified = record => {
     if (!record) return { ok: false, code: 'missing_save' };
     if (checksumCanonical(record.payload) !== record.checksum) return { ok: false, code: 'save_checksum_mismatch' };

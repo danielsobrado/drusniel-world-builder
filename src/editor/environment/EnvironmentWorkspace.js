@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { randomId } from '../../randomId.js';
 import biomeLooksSource from '../../../config/biome-looks.yaml?compiled';
 import { boundaryWeight, isBiomeId, LOOK_CHANNELS, MAX_VERTICES, validateBoundary, validateEnvironmentLooks } from './EnvironmentLooks.js';
 import { EnvironmentGraphPanel } from './EnvironmentGraphPanel.js';
@@ -342,7 +343,7 @@ export class EnvironmentWorkspace {
     const points = this.drawing ?? [];
     validateBoundary(points, this.editor.tileMap.tileSize);
     const next = this.draft();
-    const id = crypto.randomUUID();
+    const id = randomId();
     const cell = worldToCell(points[0].x, points[0].z, this.editor.tileMap.tileSize);
     const biome = this.editor.tileMap.get(cell.x, cell.z);
     let number = next.areas.length + 1;

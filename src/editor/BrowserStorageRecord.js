@@ -1,3 +1,5 @@
+import { randomId } from '../randomId.js';
+
 const RECORD_KIND = 'simcity-dnd-browser-document';
 
 function isRecord(value) {
@@ -19,7 +21,7 @@ export function createBrowserStorageRecord(document, localRecord, { fallback = f
     version: 1,
     document,
     ...(fallback
-      ? { fallbackId: globalThis.crypto.randomUUID() }
+      ? { fallbackId: randomId() }
       : { supersedesFallbackId: fallbackId(localRecord) }),
   };
 }
