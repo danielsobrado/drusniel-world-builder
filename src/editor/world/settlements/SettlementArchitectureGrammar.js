@@ -107,6 +107,14 @@ export function getArchitectureGrammarConfig() {
   return activeGrammar;
 }
 
+export function getArchitectureGrammarHash(config = activeGrammar) {
+  const normalized = resolveArchitectureGrammarConfig(config);
+  const text = JSON.stringify(normalized);
+  let hash = 2166136261;
+  for (const character of text) hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
 /** Classifies a building's wealth tier deterministically from kind, distance, and town rank. */
 export function classifyWealthTier(building, profile) {
   if (building.kind === 'keep' || building.kind === 'hall' || building.kind === 'chapel') return 'noble';
@@ -124,16 +132,16 @@ export function classifyWealthTier(building, profile) {
  * Resolves the deterministic semantic architectural grammar record for one
  * settlement building.
  */
-export function resolveBuildingGrammar(building, profile, random = () => 0.5) {
-  const config = getArchitectureGrammarConfig();
+export function resolveBuildingGrammar(building, profile, random = () => 0.5, config = getArchitectureGrammarConfig()) {
   const wealthTier = classifyWealthTier(building, profile);
   const tier = config.wealthTiers[wealthTier] ?? config.wealthTiers.common;
-  const trade = config.trades[building.kind] ?? config.trades.house;
+  const override = config.trades[building.kind];
+  const trade = override ?? config.trades.house;
   const roofIndex = Math.min(tier.roofForms.length - 1, Math.floor(random() * tier.roofForms.length));
   const maintenance = Math.max(0.05, Math.min(0.98, tier.maintenance + trade.maintenanceBias + (random() - 0.5) * 0.14));
   return Object.freeze({
     wealthTier,
-    foundationStyle: trade.foundationStyle ?? tier.foundationStyle,
+    foundationStyle: override?.foundationStyle ?? tier.foundationStyle,
     wallLayering: tier.wallLayering,
     roofForm: tier.roofForms[roofIndex],
     entranceTreatment: trade.entranceTreatment,
