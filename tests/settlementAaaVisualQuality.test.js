@@ -51,6 +51,8 @@ import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementPro
 import { normalizeProceduralRecipe } from '../src/editor/workshop/ProceduralAssetStore.js';
 import { SETTLEMENT_LAB_CONDITIONS, SETTLEMENT_LAB_DIAGNOSTIC_MODES, SETTLEMENT_LAB_SCENE_IDS } from '../src/editor/performance/qa/SettlementVisualLabPoses.js';
 import { GpuVisualSampleWindow } from '../src/editor/performance/qa/GpuVisualSampleWindow.js';
+import { evaluateHouseLod, needsHouseLod } from '../src/editor/world/settlements/view/SettlementHouseLod.js';
+import { entranceAdjustedPad } from '../src/editor/world/settlements/SettlementEntranceGrade.js';
 import { createRoofSurface } from '../src/editor/workshop/village/HouseRoofSurface.js';
 import { createArchitecturalOcclusionField } from '../src/editor/world/settlements/view/ArchitecturalOcclusionField.js';
 import { bakeArchitecturalVertexAo, buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
@@ -316,8 +318,8 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 23, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 23);
+test('Determinism, version 24, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 24);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
@@ -501,4 +503,33 @@ test('GPU visual capture rejects stale and duplicate timestamp results', () => {
   assert.equal(window.summary().gpuSampleCount, 2);
   assert.equal(window.summary().gpuFrameMs, 9);
   assert.equal(new GpuVisualSampleWindow(null, () => 10).summary().gpuFrameMs, null);
+});
+
+test('House LOD must keep timber and roof envelopes and save at least 15 percent of triangles', () => {
+  const part = (slot, triangles, offset = 0) => ({
+    slot, attributes: { position: { array: new Float32Array([offset, 0, 0, 4 + offset, 3, 4]) } },
+    index: new Uint32Array(triangles * 3),
+  });
+  const near = [part('wood', 1200), part('roof', 800)];
+  assert.equal(needsHouseLod(near), true);
+  assert.equal(evaluateHouseLod(near, [part('wood', 300), part('roof', 300)]).accepted, true);
+  assert.equal(evaluateHouseLod(near, [part('roof', 300)]).reason, 'structural-wood');
+  assert.equal(evaluateHouseLod(near, [part('wood', 300), part('roof', 300, 0.5)]).reason, 'envelope');
+  assert.equal(evaluateHouseLod(near, near).reason, 'triangle-savings');
+});
+
+test('Hillside pad adjustment is bounded and leaves flat plots and landmarks intact', () => {
+  const building = { kind: 'house', x: 0, z: 0, width: 4, depth: 4, yaw: 0, pad: 12, front: [0, 6], door: { x: 0, z: 2 } };
+  assert.equal(entranceAdjustedPad(building, (_x, z) => 12 - z * 0.3), 11.25);
+  assert.equal(entranceAdjustedPad(building, (_x, z) => 12 + z * 0.3), 12.75);
+  assert.equal(entranceAdjustedPad(building, () => 12), 12);
+  assert.equal(entranceAdjustedPad({ ...building, kind: 'keep' }, (_x, z) => 12 - z * 0.3), 12);
+  assert.equal(entranceAdjustedPad(building, () => NaN), 12);
+});
+
+test('Uphill entrances are not silently marked accessible', () => {
+  const building = { kind: 'house', x: 0, z: 0, width: 8, depth: 6, yaw: 0, pad: 10, front: [0, 8], door: { x: 0, z: 3 } };
+  const plan = planBuildingFoundations({ buildings: [building] }, () => 11);
+  assert.deepEqual(plan.unresolvedEntrances, [0]);
+  assert.equal(plan.steps.length, 0);
 });
