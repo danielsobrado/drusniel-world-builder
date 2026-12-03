@@ -4,7 +4,6 @@ import * as THREE from 'three/webgpu';
 import { ScreenSpaceShaftNode } from '../src/render/postprocessing/nodes/ScreenSpaceShaftNode.js';
 import { OceanFftRuntime } from '../src/editor/water/fft/OceanFftRuntime.js';
 import { RippleField } from '../src/editor/water/RippleField.js';
-import { UnderwaterCausticsPostProcess } from '../src/editor/water/UnderwaterCausticsPostProcess.js';
 import { TownMesh } from '../src/editor/towns/TownMesh.js';
 import { TOWN_LOD_SPLIT } from '../src/editor/towns/TownLod.js';
 import { ConstructionLodCache } from '../src/editor/construction/render/ConstructionLodCache.js';
@@ -91,29 +90,6 @@ test('RippleField starts active on WebGPU so residual singleton heights decay on
     gpuField.dispose();
     glField.dispose();
   }
-});
-
-test('UnderwaterCausticsPostProcess updates wrapped canonical offset on floating-origin rebase', () => {
-  let origin = { x: 0, z: 0 };
-  const post = new UnderwaterCausticsPostProcess({
-    renderer: {},
-    scene: new THREE.Scene(),
-    config: { enabled: true, scale: 0.5, speed: 1, contrast: 2, intensity: 0.4, depthFadeStart: 2, depthFadeEnd: 12, maxDistance: 40, color: '#ffffff' },
-    floatingOrigin: { getState: () => origin },
-  });
-  const camera = new THREE.PerspectiveCamera(60, 1.5, 0.1, 100);
-  camera.updateMatrixWorld();
-
-  post.updateCamera(camera);
-  assert.equal(post.causticOriginOffset.value.x, 0);
-  assert.equal(post.causticOriginOffset.value.y, 0);
-
-  origin = { x: 1024, z: -512 };
-  post.updateCamera(camera);
-  const period = (Math.PI * 2) / 0.5;
-  assert.ok(post.causticOriginOffset.value.x >= 0 && post.causticOriginOffset.value.x < period);
-  assert.ok(post.causticOriginOffset.value.y >= 0 && post.causticOriginOffset.value.y < period);
-  assert.ok(Math.abs(post.causticOriginOffset.value.x - (((1024 % period) + period) % period)) < 1e-5);
 });
 
 test('TownMesh.setLodFocus disables split fade mode when fadeBand <= 0', () => {

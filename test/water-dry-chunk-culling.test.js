@@ -1,29 +1,29 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { createWaterField, waterFieldHasCoverage } from '../src/editor/water/WaterField.js';
+import { Mesh, MeshBasicMaterial, PlaneGeometry, Scene } from 'three/webgpu';
+import { createWaterField, enrichPageWaterField, waterFieldHasCoverage } from '../src/editor/water/WaterField.js';
 import { StylizedWaterSlot } from '../src/editor/stylized/StylizedWaterSlot.js';
 
 const WATER_FIELD_CHANNELS = 4;
 
+function sampleWaterAt(coverageAt) {
+  return (x, z) => {
+    const coverage = coverageAt(x, z);
+    return {
+      coverage,
+      surfaceHeight: coverage > 0 ? 2 : 0,
+      bedHeight: 0,
+      depth: coverage > 0 ? 2 : 0,
+      flowX: 0,
+      flowZ: 0,
+      shoreDistance: coverage > 0 ? 0 : 8,
+    };
+  };
+}
+
 function fieldFor(coverageAt) {
-  return createWaterField({
-    originX: 0,
-    originZ: 0,
-    chunkSize: 4,
-    sampleWater: (x, z) => {
-      const coverage = coverageAt(x, z);
-      return {
-        coverage,
-        surfaceHeight: coverage > 0 ? 2 : 0,
-        bedHeight: 0,
-        depth: coverage > 0 ? 2 : 0,
-        flowX: 0,
-        flowZ: 0,
-        shoreDistance: coverage > 0 ? 0 : 8,
-      };
-    },
-  });
+  return createWaterField({ originX: 0, originZ: 0, chunkSize: 4, sampleWater: sampleWaterAt(coverageAt) });
 }
 
 test('a field with no covered vertex reads as dry', () => {
@@ -107,21 +107,30 @@ test('both material variants are disposed with the slot', async () => {
   assert.match(dispose, /this\.refractiveMaterial\?\.dispose\(\);/);
 });
 
-test('the water slot hides dry chunks so the viewport copy is not triggered', async () => {
-  const source = await readFile(
-    new URL('../src/editor/stylized/StylizedWaterSlot.js', import.meta.url),
-    'utf8',
-  );
-  assert.match(source, /waterFieldHasCoverage/);
-  // Coverage must be recomputed on upload, not cached from the generated page.
-  assert.match(
-    source,
-    /this\.hasWaterCoverage = waterFieldHasCoverage\(this\.waterFieldPixels\);/,
-  );
-  // Visibility must be decided after the upload, otherwise a chunk that just
-  // gained water would stay hidden for a frame.
-  const update = StylizedWaterSlot.prototype.update.toString();
-  const upload = update.indexOf('this.uploadField(page)');
-  const visibility = update.indexOf('this.mesh.visible = this.hasWaterCoverage');
-  assert.ok(upload >= 0 && visibility > upload, 'visibility is resolved after the upload');
+test('the water slot becomes visible when flooded and hidden when drained in the same update', () => {
+  const page = { originX: 0, originZ: 0, tiles: new Uint8Array(16) };
+  const geometry = new PlaneGeometry(4, 4);
+  const material = new MeshBasicMaterial();
+  const terrainSlot = {
+    mesh: new Mesh(geometry, material),
+    descriptor: { centerWorldX: 2, centerWorldZ: 2, originCellX: 0, originCellZ: 0 },
+    page,
+  };
+  const slot = new StylizedWaterSlot({
+    terrainSlot,
+    terrainView: { geometry, scene: new Scene(), chunkSize: 4, chunkWorldSize: 4, worldStore: { tileSize: 1 } },
+    config: { water: { enabled: true, scale: 1, noiseScale: 1 } },
+    sharedMaterials: { placeholder: material, get: () => material },
+  });
+  try {
+    for (const coverage of [0, 1, 0]) {
+      enrichPageWaterField(page, sampleWaterAt(() => coverage));
+      slot.update(0);
+      assert.equal(slot.mesh.visible, coverage > 0);
+    }
+  } finally {
+    slot.dispose();
+    geometry.dispose();
+    material.dispose();
+  }
 });

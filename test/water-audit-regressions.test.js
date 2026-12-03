@@ -98,7 +98,10 @@ test('UnderwaterCausticsPostProcess wraps causticOriginOffset by exact multi-wav
   });
   const camera = new THREE.PerspectiveCamera();
 
-  origin = { x: period + 12.5, z: period * 2 + 7.25 };
+  post.updateCamera(camera);
+  assert.deepEqual(post.causticOriginOffset.value.toArray(), [0, 0]);
+
+  origin = { x: period + 12.5, z: -period * 2 + 7.25 };
   post.updateCamera(camera);
   assert.ok(Math.abs(post.causticOriginOffset.value.x - 12.5) < 1e-3);
   assert.ok(Math.abs(post.causticOriginOffset.value.y - 7.25) < 1e-3);
