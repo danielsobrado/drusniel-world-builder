@@ -1,5 +1,7 @@
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
+import { planEntranceAccess, reservePedestrianRoute, PEDESTRIAN_POLICY } from './SettlementPedestrianRoutes.js';
+import { planPedestrianSpaces } from './SettlementPedestrianSpaces.js';
 import { planDecor } from './SettlementDecor.js';
 import { entranceAdjustedPad } from './SettlementEntranceGrade.js';
 import { planDefences } from './SettlementDefences.js';
@@ -18,7 +20,7 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 25;
+export const SETTLEMENT_PLAN_VERSION = 26;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
@@ -115,6 +117,9 @@ export function planSettlement({
     reserve: (steps) => { for (const step of steps) occupancy.claim(stairBox(step)); },
   });
 
+  const entranceAccess = planEntranceAccess({ buildings: allBuildings, foundationPlan, occupancy, heightAt });
+  for (const route of entranceAccess.routes.values()) reservePedestrianRoute(occupancy, route, PEDESTRIAN_POLICY.width);
+  const { links, courtyards } = planPedestrianSpaces({ streets, occupancy, heightAt, profile });
   const { props, walks } = planDecor({
     profile,
     signature,
@@ -127,6 +132,7 @@ export function planSettlement({
     random: stream(RNG_TAGS.decor),
     vignetteRandom: stream(RNG_TAGS.vignettes),
     foundationPlan,
+    entranceRoutes: entranceAccess.routes,
   });
   // Independent streams per secondary layer so retuning never reshuffles buildings or sibling layers.
   const stones = planStones({
@@ -166,7 +172,9 @@ export function planSettlement({
     squareRadius,
     // Every square, primary (at the origin, squareRadius) first: { x, z, radius, kind, name }.
     squares,
-    streets: [...streets, ...walks],
+    streets: [...streets, ...walks, ...links],
+    courtyards,
+    unresolvedAccessRoutes: entranceAccess.unresolved,
     buildings: allBuildings,
     foundationPlan,
     props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing],
