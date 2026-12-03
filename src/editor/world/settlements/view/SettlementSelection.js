@@ -3,7 +3,7 @@ import { InstanceAnchor } from '../../../stylized/lod/InstanceAnchor.js';
 import { publishSettlementRows } from './SettlementRowPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { encodeFade, fadeEndsAt, fadeValue, retargetFade } from '../../../stylized/lod/timedFade.js';
-import { DISTRICT_LOD, placementDistrictKey } from './SettlementDistrictLod.js';
+import { placementDistrictKey } from './SettlementDistrictLod.js';
 import { placementGridFor } from './SettlementPlacementGrid.js';
 
 const SLICE = 32;
@@ -95,11 +95,12 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
       const placements = site.placements ?? [];
       const siteFullPass = forceFull
         || !site.buildingCoverage?.complete
+        || (site.districtEnabled && !site.districtCoverage)
         || !site.lastFullFocus
         || Math.hypot(focus.x - site.lastFullFocus.x, focus.z - site.lastFullFocus.z) >= farRefreshMetres;
       if (!siteFullPass) allFullPass = false;
       const coverage = siteFullPass ? { camera, complete: Boolean(site.placements) && !site.job, required: new Map() } : null;
-      const districtCoverage = siteFullPass && site.plan.buildings.length >= DISTRICT_LOD.minBuildings ? new Map() : null;
+      const districtCoverage = siteFullPass && site.districtEnabled ? new Map() : null;
       const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
       const grid = placementGridFor(site);
       const ordered = grid ? grid.orderedCells(focus.x, focus.z) : [];
