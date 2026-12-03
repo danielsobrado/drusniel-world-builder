@@ -25,7 +25,11 @@ export function sceneryPreparationStatus(surface) {
     .reduce((sum, view) => sum + (view?.residency?.pending?.length ?? 0) + Number(Boolean(view?.publicationPending)), 0);
   const oldestRequiredJobAgeMs = Math.max(0, ...Object.values(queues).map(queue => queue.oldestAgeMs ?? 0));
   const supersededJobs = Object.values(queues).reduce((sum, queue) => sum + (queue.cancelled ?? 0), 0);
-  return { activeGeneration: surface.terrainView.preparationGeneration ?? 0, oldestRequiredJobAgeMs, supersededJobs, ready: queueDepth+fields+meadow+draws+variants+staged.length+waterObstacles+geology === 0 && errors.length === 0
+  const blockers = Object.entries({ ...Object.fromEntries(Object.entries(queues).map(([name, queue]) => [name, queue.depth])),
+    fields, meadow, draws, variants, waterObstacles, geology, staged: staged.length, errors: errors.length,
+    settlements: !settlements.ready, towns: !towns.ready, objects, farTerrain: !farTerrain.ready,
+    ambientGround, valleyGround, minimap }).filter(([, pending]) => pending).map(([name]) => name);
+  return { blockers, activeGeneration: surface.terrainView.preparationGeneration ?? 0, oldestRequiredJobAgeMs, supersededJobs, ready: queueDepth+fields+meadow+draws+variants+staged.length+waterObstacles+geology === 0 && errors.length === 0
       && settlements.ready && towns.ready && objects === 0 && farTerrain.ready && !ambientGround && !valleyGround && !minimap,
     settlements, towns, objects, farTerrain, ambientGround, valleyGround, minimap,
     queueDepth, fields, meadow, draws, variants, waterObstacles, geology, staged: staged.length, queues, errors,
