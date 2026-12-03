@@ -1,5 +1,6 @@
 import { resolveWorkshopOpeningLayout } from '../ProceduralWorkshopOpeningLayout.js';
 import { centreOnFootprint, HouseKit } from './HouseKit.js';
+import { buildTradeEntrance } from './HouseTradeEntrance.js';
 import { TILES_PER_ROOF } from './HouseRoof.js';
 import { buildStorey } from './HouseStoreys.js';
 import { bakeryDesign } from './variants/Bakery.js';
@@ -54,6 +55,7 @@ export function buildVillageHouse(recipe, sets) {
   const kit = new HouseKit(recipe, sets);
   const facades = new Map(house.storeys.map((storey) => [storey.id, buildStorey(kit, storey, resolved)]));
   house.build(kit, { resolved, facades });
+  buildTradeEntrance(kit, house, resolved, facades);
   centreOnFootprint(sets);
   return sets;
 }
