@@ -24,7 +24,7 @@ import {
 import { prepareSurfaceJob } from '../src/editor/world/settlements/view/SettlementPreparationJobs.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { planSettlement, SETTLEMENT_PLAN_VERSION } from '../src/editor/world/settlements/SettlementPlanner.js';
-import { doorAccessRect, planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
+import { doorAccessRect, doorPlanPosition, planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
 import { buildingEntry, buildingRecipe, generatedHouseArchitecture, architecturePoolSuffix } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { SettlementOccupancy } from '../src/editor/world/settlements/SettlementOccupancy.js';
@@ -49,6 +49,8 @@ import {
 } from '../src/editor/world/settlements/SettlementMorphology.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
 import { normalizeProceduralRecipe } from '../src/editor/workshop/ProceduralAssetStore.js';
+import { createRoofSurface } from '../src/editor/workshop/village/HouseRoofSurface.js';
+import { createArchitecturalOcclusionField } from '../src/editor/world/settlements/view/ArchitecturalOcclusionField.js';
 import { bakeArchitecturalVertexAo, buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
 
 function assertOutwardBoxWinding(arrays, center, triStart, triCount) {
@@ -312,8 +314,8 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 22, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 22);
+test('Determinism, version 23, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 23);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
@@ -369,13 +371,13 @@ test('Backlog P2: YAML architectural grammar, contour-refined lanes, pedestrian 
   });
   assert.ok(alleys.length >= 1 && alleys[0].kind === 'alley' && alleys[0].width === 2.4);
 
-  // Worker-baked architectural cavity/eave/foot AO produces bounded [0.42..1.0] attributes.
+  // Cavity visibility is independent of material eave and foot shading.
   const box = new THREE.BoxGeometry(6, 4, 6);
   box.translate(0, 2, 0);
   const ao = bakeArchitecturalVertexAo(box);
   assert.ok(ao instanceof Float32Array && ao.length === box.attributes.position.count);
-  assert.ok(ao.every((v) => v >= 0.42 && v <= 1.0));
-  assert.ok(Math.min(...ao) < 0.85, 'baked AO must darken underside/foot vertices');
+  assert.ok(ao.every((v) => v >= 0 && v <= 1.0));
+  assert.ok(ao.every((v) => v === 1), 'an isolated convex box must not acquire cavity darkening');
   box.dispose();
 });
 
@@ -434,4 +436,38 @@ test('Release gate rejects unresolved entrances even after visual approval', () 
   assert.equal(gates.visualReviewPassed, true);
   assert.equal(gates.correctnessPassed, false);
   assert.equal(gates.acceptancePassed, false);
+});
+
+test('Mono-pitch roofs have a single slope and preserve both wall lines in either orientation', () => {
+  for (const axis of ['x', 'z']) {
+    const roof = createRoofSurface({ x0: -4, x1: 4, z0: -3, z1: 3, axis, wallTop: 5, rise: 2, shed: true });
+    const sample = (c) => {
+      const [x, , z] = roof.toWorld(0, 0, c);
+      return roof.heightAt(x, z);
+    };
+    assert.equal(sample(-roof.halfDepth), 5);
+    assert.equal(sample(0), 6);
+    assert.equal(sample(roof.halfDepth), 7);
+    assert.ok(sample(-roof.eaves) < 5 && sample(roof.eaves) > 7);
+    assert.equal(roof.hipRun, 0);
+  }
+});
+
+test('Cavity field responds to nearby geometry and ignores non-structural slots', () => {
+  const part = { slot: 'stone', attributes: { position: { array: new Float32Array([0.55, 0.1, 0.1, 0.55, 0.2, 0.1, 0.55, 0.1, 0.2]) } }, index: null };
+  const field = createArchitecturalOcclusionField([part]);
+  assert.ok(field.sample(0.1, 0.1, 0.1, 1, 0, 0) < 1);
+  assert.equal(field.sample(0.1, 0.1, 0.1, -1, 0, 0), 1);
+  assert.equal(createArchitecturalOcclusionField([{ ...part, slot: 'foliage' }]).sample(0.1, 0.1, 0.1, 1, 0, 0), 1);
+});
+
+test('All later occupancy-based decorations respect the actual offset entrance', () => {
+  const building = { kind: 'house', x: 10, z: -10, width: 10, depth: 8, yaw: Math.PI / 2, front: [18, -10], door: { x: 2, z: 3, width: 1.2 } };
+  const [x, z] = doorPlanPosition(building);
+  assert.ok(Math.abs(x - 13) < 1e-9 && Math.abs(z + 12) < 1e-9);
+  const access = doorAccessRect(building);
+  const occupancy = new SettlementOccupancy({ streets: [], sampleHeight: () => 10, isBuildable: () => true });
+  occupancy.reserveAccess(access);
+  assert.equal(occupancy.conflict(rect(access.x, access.z, 1, 1, 0)), 'access');
+  assert.equal(occupancy.conflict(rect(-30, -30, 1, 1, 0)), null);
 });
