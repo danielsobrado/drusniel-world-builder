@@ -1,6 +1,7 @@
 import { settlementPlanIndexJob } from '../SettlementPlanIndex.js';
 import { SETTLEMENT_PLAN_VERSION } from '../SettlementPlanner.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
+import { validDistrictRanges } from './SettlementDistrictLod.js';
 import { SettlementRequestRetry } from './SettlementRequestRetry.js';
 
 /** Worker planning, then bounded index installation. Never plans a city in a view update. */
@@ -71,7 +72,7 @@ export class SettlementPlanPreparation {
       }
       if (!(result.skyline?.positions instanceof Float32Array) || !(result.skyline.normals instanceof Float32Array)
         || !(result.skyline.colors instanceof Float32Array) || !(result.skyline.indices instanceof Uint32Array)
-        || !Number.isFinite(result.skyline.sphere?.radius)) throw new Error(`Settlement ${id} returned invalid skyline data.`);
+        || !Number.isFinite(result.skyline.sphere?.radius) || !validDistrictRanges(result.skyline)) throw new Error(`Settlement ${id} returned invalid skyline data.`);
       request.plan = result.plan;
       request.skyline = result.skyline;
       request.job = settlementPlanIndexJob(result.plan);
