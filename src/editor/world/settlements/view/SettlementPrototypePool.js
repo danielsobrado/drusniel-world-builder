@@ -20,8 +20,6 @@ import { SettlementDrawGroups } from './SettlementDrawGroups.js';
 import { createDitheredMaterial } from '../../../stylized/lod/StylizedDitheredMaterial.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 
-/** Material families that still read as a house from across the town. */
-const HOUSE_FAR_SLOTS = Object.freeze(['mortar', 'stone', 'roof', 'recess']);
 const MIN_CAPACITY = 8;
 /** Variants the worker is asked for at once: enough to keep it busy, few enough to stay re-prioritisable. */
 const WORKER_REQUESTS = 2;
@@ -46,10 +44,8 @@ function geometryFrom(packed) {
  * the upload — and the view draws what exists so far. Without a worker the
  * generation happens here instead, one variant a call.
  *
- * Each variant has two tiers. A house's near mesh is already split by material
- * family, so its far tier is simply the plastered shell, the roof and the dark
- * openings. Masonry (walls, towers, keeps) is nearly all individual stones, so
- * it takes the workshop's own shell tier, which the mesh data carries.
+ * The worker supplies validated reduced-detail tiers. When no safe reduction
+ * exists, the complete near mesh remains visible at all distances.
  */
 export class SettlementPrototypePool {
   constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true }) {
@@ -200,10 +196,11 @@ export class SettlementPrototypePool {
     // set, and the stone set on them stretched into flat grey swirls (2026-12-01 A/B).
     const part = (packed) => ({ slot: packed.slot, geometry: geometryFrom(packed), material: materials[packed.slot] ?? materials.stone });
     const near = data.near.map(part);
-    let far = data.far ? data.far.map(part) : null;
-    if (!far && data.archetype === 'house') {
-      const kept = near.filter(({ slot }) => HOUSE_FAR_SLOTS.includes(slot));
-      if (kept.length > 0 && kept.length < near.length) far = kept;
+    const far = data.far ? data.far.map(part) : null;
+    entry.houseLod = data.houseLod ?? null;
+    if (entry.houseLod) {
+      PerfCounters.inc(entry.houseLod.accepted ? 'settlementHouseLodAccepted' : 'settlementHouseLodRejected');
+      if (entry.houseLod.accepted) PerfCounters.inc('settlementHouseLodTrianglesSaved', entry.houseLod.nearTriangles - entry.houseLod.farTriangles);
     }
     try {
       entry.near = this.createTier(entry, 'near', near, true, true);
