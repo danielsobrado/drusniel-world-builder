@@ -58,11 +58,10 @@ export class ObjectPlacementResolver {
         tileSize,
       });
       this.pagehideTarget = window;
-      this.pagehideListener = () => {
-        this.releaseCollisionRegistration();
-        this.pagehideTarget = null;
+      this.pagehideListener = (event) => {
+        if (!event.persisted) this.dispose();
       };
-      window.addEventListener('pagehide', this.pagehideListener, { once: true });
+      window.addEventListener('pagehide', this.pagehideListener);
     }
   }
 
