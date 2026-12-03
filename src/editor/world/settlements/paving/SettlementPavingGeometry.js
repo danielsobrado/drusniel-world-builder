@@ -21,7 +21,7 @@ const APPROACH_RIBBON_WIDTH = 1.15;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
 /** Cross-sectional road crown and shallow kerb gutters for paved cobble/flagstone streets. */
-const CROWN = Object.freeze({ centerLift: 0.065, gutterDip: -0.018, gutterShade: 0.88 });
+const CROWN = Object.freeze({ centerLift: 0.022, gutterDip: -0.022, gutterShade: 0.88 });
 /** Wheel tracks on a country road: metres from the crown, half a track's width, and how deep and dark. */
 const RUT = Object.freeze({ gauge: 0.8, half: 0.28, depth: 0.012, shade: 0.72 });
 /**

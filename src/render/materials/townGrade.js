@@ -85,7 +85,7 @@ const SEED_SPREAD = 173;
  * @param {{ plastered?: boolean, seed?: import('three/tsl').Node }} [options]
  *   whether the `mortar` family is a rendered wall, and the weathering offset seed
  */
-export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0) } = {}) {
+export function gradeTownMaterial(material, slot, { plastered = true, seed = float(0), heightNode = positionGeometry.y } = {}) {
   if (slot === 'metal') {
     // The workshop's fittings are brass; a town's hinges, studs, brackets and
     // shutter stays are warm forged iron, lifted by the shared sky/ground bounce.
@@ -125,7 +125,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   const weathered = weatherTownLayers(albedo, {
     place,
     up: normalWorld.y,
-    height: positionGeometry.y,
+    height: heightNode,
     family,
   });
   // Moss under the wet film: rain darkens and glosses it with the stone it grows on.
@@ -137,7 +137,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   if (slot !== 'roof') {
     // The wall's foot in the soil of the terrain it stands on (WSC PR 7), under moss and rain.
     footing = groundTownFoundation({ color: footColor, roughness: baseRoughness }, {
-      height: positionGeometry.y,
+      height: heightNode,
       noise: planarNoise(NOISE.patch, place.xz.mul(0.9)).sub(0.5),
     });
     footColor = footing.color;
@@ -153,7 +153,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   // Deterministic local architectural occlusion: darkens eave/lintel undersides and
   // the foundation contact seam without adding a screen-space pass.
   const underEave = smoothstep(-0.1, -0.75, normalWorld.y).mul(0.38);
-  const wallFootAo = slot === 'roof' ? float(0) : float(1).sub(smoothstep(0, 0.55, positionGeometry.y)).mul(0.24);
+  const wallFootAo = slot === 'roof' ? float(0) : float(1).sub(smoothstep(0, 0.55, heightNode)).mul(0.24);
   const archAo = float(1).sub(underEave).mul(float(1).sub(wallFootAo));
   material.colorNode = mossed.color.mul(archAo);
   const wet = wetTownSurface(material.colorNode, mossed.roughness, normalWorld.y, TOWN_WET_FAMILIES[familyKey]);

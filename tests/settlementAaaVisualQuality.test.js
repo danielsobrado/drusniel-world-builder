@@ -45,9 +45,32 @@ test('settlementFoundationJob builds retaining plinths and entry steps only on s
   assert.ok(arrays, 'expected foundation geometry for sloped building');
   assert.equal(arrays.kind, 'foundation');
   assert.ok(arrays.positions.length > 0 && arrays.indices.length > 0);
+  assert.ok(arrays.footHeights instanceof Float32Array && arrays.footHeights.length === arrays.positions.length / 3);
   drainJob(prepareSurfaceJob(arrays, true));
   assert.ok(arrays.normals instanceof Float32Array && arrays.normals.length === arrays.positions.length);
   assert.ok(arrays.boundingSphere && Number.isFinite(arrays.boundingSphere.radius));
+  // Every triangle of the primary retaining plinth box (first 5 quads = 10 tris) must face outward.
+  const center = new THREE.Vector3(0, 14, 0);
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const triNormal = new THREE.Vector3();
+  const triMid = new THREE.Vector3();
+  for (let i = 0; i < 30; i += 3) {
+    const ia = arrays.indices[i] * 3;
+    const ib = arrays.indices[i + 1] * 3;
+    const ic = arrays.indices[i + 2] * 3;
+    a.set(arrays.positions[ia], arrays.positions[ia + 1], arrays.positions[ia + 2]);
+    b.set(arrays.positions[ib], arrays.positions[ib + 1], arrays.positions[ib + 2]);
+    c.set(arrays.positions[ic], arrays.positions[ic + 1], arrays.positions[ic + 2]);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    triNormal.crossVectors(ab, ac).normalize();
+    triMid.copy(a).add(b).add(c).divideScalar(3).sub(center);
+    assert.ok(triNormal.dot(triMid) > 0, `foundation triangle ${i / 3} has inverted inward winding`);
+  }
   // Flat-only plan yields null.
   const flat = drainJob(settlementFoundationJob({ buildings: [plan.buildings[1]] }, () => 12));
   assert.equal(flat, null);
@@ -90,5 +113,5 @@ test('paved cobble streets include cross-sectional crown above gutter stations',
     if (cobble.positions[i] > maxY) maxY = cobble.positions[i];
     if (cobble.positions[i] < minY) minY = cobble.positions[i];
   }
-  assert.ok(maxY - minY > 0.05, `expected road crown height relief (>0.05 m), got ${(maxY - minY).toFixed(4)} m`);
+  assert.ok(maxY - minY > 0.04, `expected road crown height relief (>0.04 m), got ${(maxY - minY).toFixed(4)} m`);
 });

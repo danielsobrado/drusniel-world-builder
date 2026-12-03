@@ -30,40 +30,43 @@ class FoundationBuffer {
     this.positions = [];
     this.uvs = [];
     this.colors = [];
+    this.footHeights = [];
     this.indices = [];
   }
 
-  /** Appends an oriented quad in settlement-local space with outward winding and world-scale UVs. */
-  quad(a, b, c, d, colorBottom, colorTop = colorBottom) {
+  /** Appends an oriented quad in settlement-local space with outward CCW winding and world-scale UVs. */
+  quad(a, b, c, d, colorBottom, colorTop = colorBottom, footBottom = 0, footTop = footBottom) {
     const base = this.positions.length / 3;
     const width = Math.hypot(b[0] - a[0], b[2] - a[2]);
     const height = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]);
     const uMax = Math.max(0.25, width * 0.55);
     const vMax = Math.max(0.25, height * 0.55);
     const verts = [
-      [a, [0, 0], colorBottom],
-      [b, [uMax, 0], colorBottom],
-      [c, [uMax, vMax], colorTop],
-      [d, [0, vMax], colorTop],
+      [a, [0, 0], colorBottom, footBottom],
+      [b, [uMax, 0], colorBottom, footBottom],
+      [c, [uMax, vMax], colorTop, footTop],
+      [d, [0, vMax], colorTop, footTop],
     ];
-    for (const [p, uv, col] of verts) {
+    for (const [p, uv, col, fh] of verts) {
       this.positions.push(p[0], p[1], p[2]);
       this.uvs.push(uv[0], uv[1]);
       this.colors.push(col[0], col[1], col[2]);
+      this.footHeights.push(fh);
     }
     this.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
 
-  /** Appends an oriented 3D box in a building's local frame `(cx, cz, yaw)`. */
-  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop = colorBottom) {
+  /** Appends an oriented 3D box in a building's local frame `(cx, cz, yaw)` with outward normals. */
+  orientedBox(cx, cz, yaw, lx0, lx1, lz0, lz1, y0, y1, colorBottom, colorTop = colorBottom, groundRef = y0) {
     const sin = Math.sin(yaw);
     const cos = Math.cos(yaw);
+    // Settlement-local space negates plan Z (left-handed flip), so CCW outward winding
+    // on each face runs right-to-left in plan-local coordinates.
     const toLocal = (lx, y, lz) => [
       cx + cos * lx + sin * lz,
       y,
       -(cz - sin * lx + cos * lz),
     ];
-    // Four vertical walls (outward normals) + top cap.
     const p000 = toLocal(lx0, y0, lz0);
     const p100 = toLocal(lx1, y0, lz0);
     const p101 = toLocal(lx1, y0, lz1);
@@ -72,22 +75,24 @@ class FoundationBuffer {
     const p110 = toLocal(lx1, y1, lz0);
     const p111 = toLocal(lx1, y1, lz1);
     const p011 = toLocal(lx0, y1, lz1);
-    // Front (+lz)
-    this.quad(p001, p101, p111, p011, colorBottom, colorTop);
-    // Back (-lz)
-    this.quad(p100, p000, p010, p110, colorBottom, colorTop);
-    // Right (+lx)
-    this.quad(p101, p100, p110, p111, colorBottom, colorTop);
-    // Left (-lx)
-    this.quad(p000, p001, p011, p010, colorBottom, colorTop);
-    // Top (+y)
-    this.quad(p011, p111, p110, p010, colorTop, colorTop);
+    const fh0 = Math.max(0, y0 - groundRef);
+    const fh1 = Math.max(0, y1 - groundRef);
+    // Front (+lz plan → outward -Z at yaw=0)
+    this.quad(p101, p001, p011, p111, colorBottom, colorTop, fh0, fh1);
+    // Back (-lz plan → outward +Z at yaw=0)
+    this.quad(p000, p100, p110, p010, colorBottom, colorTop, fh0, fh1);
+    // Right (+lx plan → outward +X at yaw=0)
+    this.quad(p100, p101, p111, p110, colorBottom, colorTop, fh0, fh1);
+    // Left (-lx plan → outward -X at yaw=0)
+    this.quad(p001, p000, p010, p011, colorBottom, colorTop, fh0, fh1);
+    // Top (+y → outward +Y)
+    this.quad(p010, p110, p111, p011, colorTop, colorTop, fh1, fh1);
   }
 
   *arraysJob() {
     if (this.indices.length === 0) return null;
     const arrays = { kind: 'foundation' };
-    for (const name of ['positions', 'uvs', 'colors', 'indices']) {
+    for (const name of ['positions', 'uvs', 'colors', 'footHeights', 'indices']) {
       arrays[name] = yield* typedArrayJob(this[name], name === 'indices' ? Uint32Array : Float32Array);
     }
     return arrays;
@@ -143,6 +148,7 @@ export function* settlementFoundationJob(plan, heightAt) {
       topY - CAP_HEIGHT,
       STONE_DARK,
       STONE_BASE,
+      minGround,
     );
     // Projecting bevelled coping ledge at pad level.
     buffer.orientedBox(
@@ -157,6 +163,7 @@ export function* settlementFoundationJob(plan, heightAt) {
       topY,
       STONE_BASE,
       CAP_STONE,
+      minGround,
     );
 
     // Entry steps when the front doorway threshold sits above the street-side grade.
@@ -185,6 +192,7 @@ export function* settlementFoundationJob(plan, heightAt) {
           stepTop,
           STONE_DARK,
           CAP_STONE,
+          minGround,
         );
       }
     }

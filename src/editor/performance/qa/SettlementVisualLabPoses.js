@@ -115,10 +115,12 @@ function pickAlleyStreet(plan, mainStreet) {
 }
 
 function buildingFrontNormal(building) {
-  // In plan space, front-facing buildings carry `front` or yaw; compute outward street normal.
-  if (building.front && Number.isFinite(building.front.x) && Number.isFinite(building.front.z)) {
-    const dx = building.front.x - building.x;
-    const dz = building.front.z - building.z;
+  // In plan space, `front` is `[x, z]` (SettlementPlots) or `{ x, z }`; compute outward street normal.
+  const fx = Array.isArray(building.front) ? building.front[0] : building.front?.x;
+  const fz = Array.isArray(building.front) ? building.front[1] : building.front?.z;
+  if (Number.isFinite(fx) && Number.isFinite(fz)) {
+    const dx = fx - building.x;
+    const dz = fz - building.z;
     const len = Math.hypot(dx, dz);
     if (len > 1e-3) return [dx / len, dz / len];
   }

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { attribute } from 'three/tsl';
 import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
 import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
@@ -207,11 +208,12 @@ export class SettlementSite {
         metalness: 0,
       });
       material.userData.workshopSlot = 'stone';
-      gradeTownMaterial(material, 'stone', { plastered: false });
+      gradeTownMaterial(material, 'stone', { plastered: false, heightNode: attribute('footHeight', 'float') });
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.BufferAttribute(this.foundationArrays.positions, 3));
       geometry.setAttribute('uv', new THREE.BufferAttribute(this.foundationArrays.uvs, 2));
       geometry.setAttribute('color', new THREE.BufferAttribute(this.foundationArrays.colors, 3));
+      geometry.setAttribute('footHeight', new THREE.BufferAttribute(this.foundationArrays.footHeights, 1));
       geometry.setIndex(new THREE.BufferAttribute(this.foundationArrays.indices, 1));
       geometry.setAttribute('normal', new THREE.BufferAttribute(this.foundationArrays.normals, 3));
       geometry.boundingSphere = this.foundationArrays.boundingSphere;

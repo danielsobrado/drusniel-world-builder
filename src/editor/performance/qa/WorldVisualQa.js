@@ -85,6 +85,9 @@ export class WorldVisualQa {
     return resolveSettlementLabPoses({settlement:entry.settlement,plan,tileSize,sampleHeight});
   }
   async measureFrameTelemetry({frames=20}={}) {
+    const info=this.editor.terrainView?.renderer?.info;
+    const callsBefore=info?.render?.calls??null;
+    const trianglesBefore=info?.render?.triangles??null;
     const deltas=[];
     let last=performance.now();
     for(let i=0;i<frames&&!this.disposed;i+=1) {
@@ -97,6 +100,10 @@ export class WorldVisualQa {
     const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
     const p95FrameMs=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))]:null;
     const stats=this.renderStats();
+    const callsPerFrame=deltas.length&&Number.isFinite(callsBefore)&&Number.isFinite(stats?.calls)
+      ?Math.max(0,Math.round((stats.calls-callsBefore)/deltas.length)):null;
+    const trianglesPerFrame=deltas.length&&Number.isFinite(trianglesBefore)&&Number.isFinite(stats?.triangles)
+      ?Math.max(0,Math.round((stats.triangles-trianglesBefore)/deltas.length)):null;
     const resources=trackedWorldResources(this.editor);
     const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
     const compileStats=this.editor.assetStartupTelemetry?.getSnapshot?.()??null;
@@ -107,7 +114,7 @@ export class WorldVisualQa {
       fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
       gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
       shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
-      render:stats,
+      render:stats?{...stats,calls:callsPerFrame??stats.calls,triangles:trianglesPerFrame??stats.triangles}:null,
       memory:{
         geometryBytes:resources.geometryBytes,
         textureBytes:resources.textureBytes,
