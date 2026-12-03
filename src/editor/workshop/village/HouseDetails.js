@@ -88,7 +88,10 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
     position: [x, y1 + 0.075, z],
     batter: 0.12,
   }, { category: 'coping', heightRatio: 1 });
+  const authoredPots = pots;
   pots = tradeChimneyPots(kit.recipe.houseArchitecture, pots);
+  const crownSeed = kit.nextSeed;
+  if (pots !== authoredPots) kit.nextSeed += 100000;
   for (let index = 0; index < pots; index += 1) {
     const offset = pots === 1 ? 0 : (index / (pots - 1) - 0.5) * width * 0.5;
     const px = x + offset;
@@ -125,6 +128,8 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
       }));
     }
   }
+  // Preserve subsequent masonry seed lanes when the crown changes.
+  if (pots !== authoredPots) kit.nextSeed = crownSeed + authoredPots * 2;
 }
 
 /**
