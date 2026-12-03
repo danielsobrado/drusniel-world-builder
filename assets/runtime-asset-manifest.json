@@ -679,13 +679,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "261d7a912aee04ef65e3dc9fc14fa2fe2a2d602e0aea988a387f2bf2bba53c01",
-      "sourceSha256": "adca0beb5aef76e4edb30fad3c3d834eaae0fd36009e87cd123366680de9c537",
-      "outputSha256": "9d23c639bf80c0511d4dd67c8780655f3ad8876bbebbaea59778226a33e51ffb",
-      "sourceBytes": 2428496,
-      "outputBytes": 461304,
-      "gzipBytes": 454162,
-      "brotliBytes": 453209,
+      "cacheKey": "efd61483221051d6793ae0cdf554c5dabf079fa7e899f93508e51dffabb57466",
+      "sourceSha256": "b845d1ebe37236e4d6db47be38703e5dec3980e63cbef821537d36994365445e",
+      "outputSha256": "247765f35579b9fc123298ffb122f04bde802757a3486031b31854c7bdcad957",
+      "sourceBytes": 2435620,
+      "outputBytes": 463168,
+      "gzipBytes": 455459,
+      "brotliBytes": 454513,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -695,29 +695,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "stylized_bush": 1280
+          "stylized_bush": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.2845594882965088,
-            -0.07401648908853531,
-            -1.458940863609314
+            -1.216194987297058,
+            -0.2931707501411438,
+            -1.5397539138793945
           ],
           "max": [
-            1.3491929769515991,
-            1.9816149473190308,
-            1.1702945232391357
+            1.294466495513916,
+            1.8509280681610107,
+            1.3918006420135498
           ]
         },
-        "bufferBytes": 2426656,
-        "logicalAccessorBytes": 68112,
-        "logicalVertexBytes": 60432,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 68112,
+        "bufferBytes": 2433784,
+        "logicalAccessorBytes": 75240,
+        "logicalVertexBytes": 66768,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 75240,
         "imageBufferBytes": 2358541,
         "nodeNames": [
           "stylized_bush",
@@ -739,29 +739,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "stylized_bush": 1280
+          "stylized_bush": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.2845459,
-            -0.074016571,
-            -1.45892334
+            -1.21618652,
+            -0.293167114,
+            -1.53973389
           ],
           "max": [
-            1.34918213,
-            1.98162842,
-            1.17028809
+            1.29449463,
+            1.85095215,
+            1.39178467
           ]
         },
-        "bufferBytes": 495920,
-        "logicalAccessorBytes": 36637,
-        "logicalVertexBytes": 28957,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 37896,
+        "bufferBytes": 501744,
+        "logicalAccessorBytes": 40465,
+        "logicalVertexBytes": 31993,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 41856,
         "imageBufferBytes": 441003,
         "nodeNames": [
           "stylized_bush",
@@ -793,8 +793,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1259,
-        "triangles": 1280
+        "vertices": 1391,
+        "triangles": 1412
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -808,14 +808,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1280
+          "triangleCount": 1412
         },
         "data": {
-          "json": 3134,
-          "binary": 458024,
+          "json": 3135,
+          "binary": 459888,
           "buffers": {
-            "vertex": 15680,
-            "index": 1326,
+            "vertex": 17425,
+            "index": 1449,
             "animation": 0,
             "transform": 0,
             "image": 441003
@@ -849,13 +849,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "a12860383646397d732e7311bba12943efdaa22e78b8566df8b9d8c43f6ab714",
-      "sourceSha256": "5e3ebb48bfeda94641e1851fdb709a135838a9bc741971dedb5b47797611fe4e",
-      "outputSha256": "4c9cda78becf497cb144930a34c53f85d16f6c36484e81fb401ba32e03cf432d",
-      "sourceBytes": 2127856,
-      "outputBytes": 424724,
-      "gzipBytes": 418154,
-      "brotliBytes": 417206,
+      "cacheKey": "c2d1bf890c9483dcb2a130ab01cc900b85bc5c2698fb90b844cbaf2b753d5118",
+      "sourceSha256": "2b9450d4175117e6d5c1edc1abe935cf92df0357eeba179977c58008f4563e36",
+      "outputSha256": "29115bdc02869e21912255f4a8dc906beeb13ba80ca5d668229896fcd0153ecc",
+      "sourceBytes": 2134336,
+      "outputBytes": 426752,
+      "gzipBytes": 419506,
+      "brotliBytes": 418596,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -865,29 +865,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "bush_leaf": 1104
+          "bush_leaf": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.287135124206543,
-            -0.07552734017372131,
-            -0.8106939792633057
+            -0.915412187576294,
+            -0.2513560652732849,
+            -0.923815906047821
           ],
           "max": [
-            0.9504375457763672,
-            1.365586757659912,
-            1.0111753940582275
+            0.9444656372070312,
+            1.1617655754089355,
+            1.0906537771224976
           ]
         },
-        "bufferBytes": 2126040,
-        "logicalAccessorBytes": 58752,
-        "logicalVertexBytes": 52128,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 58752,
+        "bufferBytes": 2132520,
+        "logicalAccessorBytes": 65232,
+        "logicalVertexBytes": 57888,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 65232,
         "imageBufferBytes": 2067287,
         "nodeNames": [
           "small_bush",
@@ -909,29 +909,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "bush_leaf": 1104
+          "bush_leaf": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.28710938,
-            -0.0755271912,
-            -0.810699463
+            -0.915405273,
+            -0.251358032,
+            -0.923828125
           ],
           "max": [
-            0.950439453,
-            1.36560059,
-            1.01116943
+            0.944458008,
+            1.16174316,
+            1.09063721
           ]
         },
-        "bufferBytes": 454148,
-        "logicalAccessorBytes": 31602,
-        "logicalVertexBytes": 24978,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 32688,
+        "bufferBytes": 459776,
+        "logicalAccessorBytes": 35082,
+        "logicalVertexBytes": 27738,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 36288,
         "imageBufferBytes": 407011,
         "nodeNames": [
           "small_bush",
@@ -963,8 +963,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1086,
-        "triangles": 1104
+        "vertices": 1206,
+        "triangles": 1224
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -978,14 +978,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1104
+          "triangleCount": 1224
         },
         "data": {
           "json": 3121,
-          "binary": 421460,
+          "binary": 423488,
           "buffers": {
-            "vertex": 13294,
-            "index": 1137,
+            "vertex": 15216,
+            "index": 1250,
             "animation": 0,
             "transform": 0,
             "image": 407011
@@ -1019,13 +1019,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "40b687c1e81a25f1dfd7f281ab623a35faef250bd48f82eef81cee6c0561041d",
-      "sourceSha256": "8f7d4f9a127b6a3134e3fa0980fca0c436c53cbb4c286e324e89f0d1963a3eba",
-      "outputSha256": "25b6cb2e22107b763ec02c496359b3ce02c42e7e06ae21fd641af5191cfe9c42",
-      "sourceBytes": 2434972,
-      "outputBytes": 466216,
-      "gzipBytes": 458247,
-      "brotliBytes": 457177,
+      "cacheKey": "0df488c2d04535f32ddd3b8d5321a02cb3d3d3888ed47d26c5cea88a1bbed73f",
+      "sourceSha256": "a61c8a9afb31f689305923c963d2fda7917b91775191293904951a67e03e401e",
+      "outputSha256": "0e76dd9ef597e23485dd6e338f8a12dfb53eb3396c3b420dcde343be14c9cc6e",
+      "sourceBytes": 2442748,
+      "outputBytes": 468172,
+      "gzipBytes": 459654,
+      "brotliBytes": 458537,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -1035,29 +1035,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Leaves": 1456
+          "Leaves": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.6847176551818848,
-            -0.05741085857152939,
-            -1.720833420753479
+            -1.7824808359146118,
+            -0.38343966007232666,
+            -1.6292290687561035
           ],
           "max": [
-            1.6155917644500732,
-            3.0586278438568115,
-            1.8727644681930542
+            1.739119529724121,
+            2.7635295391082764,
+            1.821265697479248
           ]
         },
-        "bufferBytes": 2433180,
-        "logicalAccessorBytes": 77472,
-        "logicalVertexBytes": 68736,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 77472,
+        "bufferBytes": 2440956,
+        "logicalAccessorBytes": 85248,
+        "logicalVertexBytes": 75648,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 85248,
         "imageBufferBytes": 2355706,
         "nodeNames": [
           "bush2",
@@ -1079,29 +1079,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "Leaves": 1456
+          "Leaves": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.68469238,
-            -0.0574111938,
-            -1.7208252
+            -1.7824707,
+            -0.38343811,
+            -1.62921143
           ],
           "max": [
-            1.61560059,
-            3.05859375,
-            1.8727417
+            1.73913574,
+            2.7635498,
+            1.82128906
           ]
         },
-        "bufferBytes": 506080,
-        "logicalAccessorBytes": 41672,
-        "logicalVertexBytes": 32936,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 43104,
+        "bufferBytes": 512360,
+        "logicalAccessorBytes": 45848,
+        "logicalVertexBytes": 36248,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 47424,
         "imageBufferBytes": 443504,
         "nodeNames": [
           "bush2",
@@ -1133,8 +1133,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1432,
-        "triangles": 1456
+        "vertices": 1576,
+        "triangles": 1600
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -1148,14 +1148,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1456
+          "triangleCount": 1600
         },
         "data": {
-          "json": 3095,
-          "binary": 462976,
+          "json": 3093,
+          "binary": 464936,
           "buffers": {
-            "vertex": 17959,
-            "index": 1503,
+            "vertex": 19783,
+            "index": 1638,
             "animation": 0,
             "transform": 0,
             "image": 443504
@@ -1189,13 +1189,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "9617a06f3d89eda1acefa098bb5e16a1a34f986551d56e310436f1e61bfc3c39",
-      "sourceSha256": "acf379e3aa9221600bdbe0b7a69dba502508bc69664acbb4cd14f9f4f41ca415",
-      "outputSha256": "40f8342c4aea61461bb0af657a80a66438d788c40a15bd7f94e70366003316ef",
+      "cacheKey": "4e101d19cbd44a978d916a545fb07f0d2805328daa401c7c9441796cd3e2887c",
+      "sourceSha256": "42215241eb177487aad4850c87aa3af4db817839de31024991b6cb73ec177e70",
+      "outputSha256": "a466107e0aad5f4b0621ef40e5b831c9e5648b8481bdcbc16d628dcf162d0579",
       "sourceBytes": 2398776,
-      "outputBytes": 462452,
-      "gzipBytes": 454930,
-      "brotliBytes": 454101,
+      "outputBytes": 462472,
+      "gzipBytes": 455007,
+      "brotliBytes": 454235,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -1213,14 +1213,14 @@
         },
         "sceneBounds": {
           "min": [
-            -1.3314802646636963,
+            -1.3994686603546143,
             -0.05046612396836281,
-            -1.2754250764846802
+            -1.3420437574386597
           ],
           "max": [
-            1.3618963956832886,
+            1.4331272840499878,
             2.1780011653900146,
-            1.309809684753418
+            1.3777316808700562
           ]
         },
         "bufferBytes": 2396984,
@@ -1257,17 +1257,17 @@
         },
         "sceneBounds": {
           "min": [
-            -1.33148193,
+            -1.3994751,
             -0.0504665375,
-            -1.27545166
+            -1.34204102
           ],
           "max": [
-            1.36187744,
+            1.43310547,
             2.17797852,
-            1.30981445
+            1.37774658
           ]
         },
-        "bufferBytes": 496324,
+        "bufferBytes": 496348,
         "logicalAccessorBytes": 35877,
         "logicalVertexBytes": 28497,
         "logicalIndexBytes": 7380,
@@ -1321,10 +1321,10 @@
           "triangleCount": 1230
         },
         "data": {
-          "json": 3098,
-          "binary": 459208,
+          "json": 3097,
+          "binary": 459232,
           "buffers": {
-            "vertex": 15474,
+            "vertex": 15500,
             "index": 1249,
             "animation": 0,
             "transform": 0,
@@ -1359,13 +1359,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "f4483edb0738da6d840c72a34b96ea27e3553ab4d7b4e627771d96a30489d5fb",
-      "sourceSha256": "cbb7ec8b3120bde36d1c5ff8da7674673dea5be29af33b4b9cd246df2b795a88",
-      "outputSha256": "6f86b0d0a3d20e2ee6ab273c19b53f435db29e6ef1f85615b84c2172882089c9",
-      "sourceBytes": 3229860,
-      "outputBytes": 501964,
-      "gzipBytes": 493127,
-      "brotliBytes": 491955,
+      "cacheKey": "b49e46c75a21a918b6510d8446832ec5977153a80f129f8ca426505d402c4200",
+      "sourceSha256": "a005f76a9687927be8ef6ed0ece95e907328c4d2c5accc62e9fd1ceb8ce4eb83",
+      "outputSha256": "13c0817529e706305b483eaf3fbe39d5c7cc8dd783b3799064037aa800474d28",
+      "sourceBytes": 3236988,
+      "outputBytes": 503836,
+      "gzipBytes": 494406,
+      "brotliBytes": 493230,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -1375,29 +1375,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushMeadowGorse": 1280
+          "BushMeadowGorse": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.2559192180633545,
-            -0.05425488203763962,
-            -1.476030707359314
+            -1.3823277950286865,
+            -0.2514389753341675,
+            -1.2076348066329956
           ],
           "max": [
-            1.2894484996795654,
-            1.7171274423599243,
-            1.2896100282669067
+            1.3454267978668213,
+            1.783278465270996,
+            1.3994348049163818
           ]
         },
-        "bufferBytes": 3227984,
-        "logicalAccessorBytes": 68112,
-        "logicalVertexBytes": 60432,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 68112,
+        "bufferBytes": 3235112,
+        "logicalAccessorBytes": 75240,
+        "logicalVertexBytes": 66768,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 75240,
         "imageBufferBytes": 3159869,
         "nodeNames": [
           "bush-meadow-gorse-01",
@@ -1419,29 +1419,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushMeadowGorse": 1280
+          "BushMeadowGorse": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.25592041,
-            -0.0542545319,
-            -1.47601318
+            -1.38232422,
+            -0.251434326,
+            -1.2076416
           ],
           "max": [
-            1.28942871,
-            1.71710205,
-            1.28961182
+            1.34539795,
+            1.78326416,
+            1.39941406
           ]
         },
-        "bufferBytes": 536552,
-        "logicalAccessorBytes": 36637,
-        "logicalVertexBytes": 28957,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 37896,
+        "bufferBytes": 542384,
+        "logicalAccessorBytes": 40465,
+        "logicalVertexBytes": 31993,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 41856,
         "imageBufferBytes": 481754,
         "nodeNames": [
           "bush-meadow-gorse-01",
@@ -1473,8 +1473,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1259,
-        "triangles": 1280
+        "vertices": 1391,
+        "triangles": 1412
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -1488,14 +1488,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1280
+          "triangleCount": 1412
         },
         "data": {
-          "json": 3165,
-          "binary": 498656,
+          "json": 3163,
+          "binary": 500528,
           "buffers": {
-            "vertex": 15580,
-            "index": 1312,
+            "vertex": 17319,
+            "index": 1441,
             "animation": 0,
             "transform": 0,
             "image": 481754
@@ -1529,13 +1529,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "6e397e90c2dde451e1b178144f0177024e9d41720d6b77119cc60747868ead62",
-      "sourceSha256": "3f7069b387ef7828165c9e20c39957bd2bbf0206ac7a17be16dcdbcc87607640",
-      "outputSha256": "42f97a710efa8bf2a75eefd34fbaf7e6d2de22535394733d319e8338fcc2dde3",
-      "sourceBytes": 2354656,
-      "outputBytes": 451196,
-      "gzipBytes": 443399,
-      "brotliBytes": 442277,
+      "cacheKey": "6eaa8cb5aeca1224877858a0dc79ed063ac3f9caee2a3dfa4c8a74d5977af466",
+      "sourceSha256": "d4ba264ce5bc2352bf70e055e8f6d857ad69556666ae6d0de7d72b659e44171a",
+      "outputSha256": "359885f9cdf7036153be23a6460e479e3a5d3213e0e844ae118f9b99f4ae04b7",
+      "sourceBytes": 2362436,
+      "outputBytes": 453172,
+      "gzipBytes": 444784,
+      "brotliBytes": 443708,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -1545,29 +1545,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushWoodlandShrub04": 1456
+          "BushWoodlandShrub04": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.5942621231079102,
-            -0.07276874035596848,
-            -1.6798362731933594
+            -1.8345576524734497,
+            -0.23393382132053375,
+            -1.5585675239562988
           ],
           "max": [
-            1.4420479536056519,
-            1.6368328332901,
-            1.3274610042572021
+            1.402529001235962,
+            1.7020951509475708,
+            1.6474214792251587
           ]
         },
-        "bufferBytes": 2352768,
-        "logicalAccessorBytes": 77472,
-        "logicalVertexBytes": 68736,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 77472,
+        "bufferBytes": 2360544,
+        "logicalAccessorBytes": 85248,
+        "logicalVertexBytes": 75648,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 85248,
         "imageBufferBytes": 2275295,
         "nodeNames": [
           "bush-woodland-shrub-04",
@@ -1589,29 +1589,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushWoodlandShrub04": 1456
+          "BushWoodlandShrub04": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.59423828,
-            -0.072769165,
-            -1.67980957
+            -1.83453369,
+            -0.233932495,
+            -1.55859375
           ],
           "max": [
-            1.44207764,
-            1.63684082,
-            1.32745361
+            1.40252686,
+            1.7020874,
+            1.6473999
           ]
         },
-        "bufferBytes": 490980,
-        "logicalAccessorBytes": 41672,
-        "logicalVertexBytes": 32936,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 43104,
+        "bufferBytes": 497276,
+        "logicalAccessorBytes": 45848,
+        "logicalVertexBytes": 36248,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 47424,
         "imageBufferBytes": 428461,
         "nodeNames": [
           "bush-woodland-shrub-04",
@@ -1643,8 +1643,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1432,
-        "triangles": 1456
+        "vertices": 1576,
+        "triangles": 1600
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -1658,14 +1658,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1456
+          "triangleCount": 1600
         },
         "data": {
-          "json": 3177,
-          "binary": 447876,
+          "json": 3175,
+          "binary": 449852,
           "buffers": {
-            "vertex": 17908,
-            "index": 1496,
+            "vertex": 19738,
+            "index": 1643,
             "animation": 0,
             "transform": 0,
             "image": 428461
@@ -1699,13 +1699,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "9707fd35ab2f5cd600a7014265f26f716efc56d28e4caf25330ccbeadca1b4fa",
-      "sourceSha256": "353549f03ea5efcb42262a0ce252a702e81c29d92fb742225115fcc5811da2b3",
-      "outputSha256": "23d88ab3c2f90be2bb4e48af6722421fb4f62ca6f55f338d991ec218ab604dff",
-      "sourceBytes": 2723268,
-      "outputBytes": 499524,
-      "gzipBytes": 493126,
-      "brotliBytes": 492073,
+      "cacheKey": "7ecca24589e25c5982fbd1d77265bca829c6a758ad2183e9fbde527d350a9055",
+      "sourceSha256": "d0d5c4f2ed1a30d0cd364ccd6edbb7d97ce992beedac3d680ca233ff4393f788",
+      "outputSha256": "549b2758bc4709b03c3fe88b3d74c845404b5a35469e36d82fdc74dd62a91a07",
+      "sourceBytes": 2730396,
+      "outputBytes": 501120,
+      "gzipBytes": 494170,
+      "brotliBytes": 493035,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -1715,29 +1715,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushForestRhododendron": 1280
+          "BushForestRhododendron": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.6756540536880493,
-            -0.060978248715400696,
-            -1.6086591482162476
+            -1.6064265966415405,
+            -0.3046496510505676,
+            -1.4991228580474854
           ],
           "max": [
-            1.5377331972122192,
-            1.8106249570846558,
-            1.5430988073349
+            1.6381187438964844,
+            2.013941526412964,
+            1.6332305669784546
           ]
         },
-        "bufferBytes": 2721352,
-        "logicalAccessorBytes": 68112,
-        "logicalVertexBytes": 60432,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 68112,
+        "bufferBytes": 2728480,
+        "logicalAccessorBytes": 75240,
+        "logicalVertexBytes": 66768,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 75240,
         "imageBufferBytes": 2653237,
         "nodeNames": [
           "bush-forest-rhododendron-01",
@@ -1759,29 +1759,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushForestRhododendron": 1280
+          "BushForestRhododendron": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.67565918,
-            -0.0609779358,
-            -1.60864258
+            -1.60644531,
+            -0.304656982,
+            -1.49914551
           ],
           "max": [
-            1.53771973,
-            1.81060791,
-            1.54309082
+            1.63812256,
+            2.01391602,
+            1.63323975
           ]
         },
-        "bufferBytes": 534076,
-        "logicalAccessorBytes": 36637,
-        "logicalVertexBytes": 28957,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 37896,
+        "bufferBytes": 539632,
+        "logicalAccessorBytes": 40465,
+        "logicalVertexBytes": 31993,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 41856,
         "imageBufferBytes": 479016,
         "nodeNames": [
           "bush-forest-rhododendron-01",
@@ -1813,8 +1813,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1259,
-        "triangles": 1280
+        "vertices": 1391,
+        "triangles": 1412
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -1828,14 +1828,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1280
+          "triangleCount": 1412
         },
         "data": {
-          "json": 3201,
-          "binary": 496180,
+          "json": 3200,
+          "binary": 497776,
           "buffers": {
-            "vertex": 15843,
-            "index": 1316,
+            "vertex": 17309,
+            "index": 1444,
             "animation": 0,
             "transform": 0,
             "image": 479016
@@ -2039,13 +2039,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "7116e455e2740b445ae6952e2259b63c45938b0ec2365eebad75deaa6e3f976c",
-      "sourceSha256": "e98e3be11bfda6071a6c66b5bffbec655c5bef002054e86cc91e3e2655a8e251",
-      "outputSha256": "b04e141a84c756c65115af8e3c92f1a803573b1a1286cc9386cf31e6a6f25d22",
-      "sourceBytes": 2695404,
-      "outputBytes": 515132,
-      "gzipBytes": 505635,
-      "brotliBytes": 504577,
+      "cacheKey": "7299f0cf94764701dc4b7c1ddc7c6b09b7e38cb0b42948c51033d178df4601e4",
+      "sourceSha256": "e6e963a6e4608748077801b1de661dc3d9d7852abf858369dfbd8514b2172a05",
+      "outputSha256": "4da1d33097557b5e7c88ba9b6497e097c44468e247e2ba38276aa1051f6d12c0",
+      "sourceBytes": 2695400,
+      "outputBytes": 515172,
+      "gzipBytes": 505693,
+      "brotliBytes": 504691,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -2063,14 +2063,14 @@
         },
         "sceneBounds": {
           "min": [
-            -1.0667686462402344,
+            -1.0919837951660156,
             -0.05109751597046852,
-            -1.2549933195114136
+            -1.289678931236267
           ],
           "max": [
-            1.2275323867797852,
+            1.262276530265808,
             2.297394037246704,
-            1.2051472663879395
+            1.2332454919815063
           ]
         },
         "bufferBytes": 2693520,
@@ -2107,17 +2107,17 @@
         },
         "sceneBounds": {
           "min": [
-            -1.06677246,
+            -1.09197998,
             -0.0510978699,
-            -1.25500488
+            -1.28967285
           ],
           "max": [
-            1.22753906,
+            1.26226807,
             2.29736328,
-            1.20513916
+            1.23321533
           ]
         },
-        "bufferBytes": 561460,
+        "bufferBytes": 561500,
         "logicalAccessorBytes": 47985,
         "logicalVertexBytes": 38157,
         "logicalIndexBytes": 9828,
@@ -2172,9 +2172,9 @@
         },
         "data": {
           "json": 3170,
-          "binary": 511816,
+          "binary": 511856,
           "buffers": {
-            "vertex": 20510,
+            "vertex": 20543,
             "index": 1663,
             "animation": 0,
             "transform": 0,
@@ -2209,13 +2209,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "d4ea57eb429fb5800f31f30a4cd046b50e414f294788aff1900b2ddb8ba2ecae",
-      "sourceSha256": "238fc6c5d68dafb3a9a091c50df7b5b6a478c9f3e5242a050b831782978431be",
-      "outputSha256": "99cc330244ec56d6f60c263aa34e78d0ee3a6ae748fb7e17e8edb6a070d566e9",
-      "sourceBytes": 2149836,
-      "outputBytes": 418928,
-      "gzipBytes": 413136,
-      "brotliBytes": 412218,
+      "cacheKey": "2916783ef2f0c1820d7558968cb8d0f2d0f97472d84da2686f147adb429637ef",
+      "sourceSha256": "36b4769282013605a88b7e100f2ca65c6ac7525b5441de49207d0b82d6132a32",
+      "outputSha256": "fcfa95b7b260a699e95c3492453691f195d9bef61fb95a0b7332a420cbb96405",
+      "sourceBytes": 2156316,
+      "outputBytes": 420316,
+      "gzipBytes": 413994,
+      "brotliBytes": 413063,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -2225,29 +2225,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushBorealBilberry": 1104
+          "BushBorealBilberry": 1224
         },
         "sceneBounds": {
           "min": [
-            -0.9855309128761292,
-            -0.05133064091205597,
-            -1.0663411617279053
+            -1.0837849378585815,
+            -0.22273604571819305,
+            -0.9130570888519287
           ],
           "max": [
-            0.9330241680145264,
-            0.9513485431671143,
-            1.0669854879379272
+            0.8539634346961975,
+            1.0211412906646729,
+            0.9679003953933716
           ]
         },
-        "bufferBytes": 2147940,
-        "logicalAccessorBytes": 58752,
-        "logicalVertexBytes": 52128,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 58752,
+        "bufferBytes": 2154420,
+        "logicalAccessorBytes": 65232,
+        "logicalVertexBytes": 57888,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 65232,
         "imageBufferBytes": 2089185,
         "nodeNames": [
           "bush-boreal-bilberry-01",
@@ -2269,29 +2269,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushBorealBilberry": 1104
+          "BushBorealBilberry": 1224
         },
         "sceneBounds": {
           "min": [
-            -0.985534668,
-            -0.0513305664,
-            -1.06634521
+            -1.08380127,
+            -0.222732544,
+            -0.91305542
           ],
           "max": [
-            0.933013916,
-            0.95135498,
-            1.06695557
+            0.853973389,
+            1.02111816,
+            0.967895508
           ]
         },
-        "bufferBytes": 448288,
-        "logicalAccessorBytes": 31602,
-        "logicalVertexBytes": 24978,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 32688,
+        "bufferBytes": 453276,
+        "logicalAccessorBytes": 35082,
+        "logicalVertexBytes": 27738,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 36288,
         "imageBufferBytes": 400559,
         "nodeNames": [
           "bush-boreal-bilberry-01",
@@ -2323,8 +2323,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1086,
-        "triangles": 1104
+        "vertices": 1206,
+        "triangles": 1224
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -2338,14 +2338,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1104
+          "triangleCount": 1224
         },
         "data": {
-          "json": 3183,
-          "binary": 415600,
+          "json": 3182,
+          "binary": 416988,
           "buffers": {
-            "vertex": 13902,
-            "index": 1131,
+            "vertex": 15169,
+            "index": 1250,
             "animation": 0,
             "transform": 0,
             "image": 400559
@@ -2379,13 +2379,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "6d4a79b3f1fd32f08bfd93718803b69baafa7d49bc989aff6d6ddb592d2059c1",
-      "sourceSha256": "aa1a43df9cf7879a324632e136414ad61813d2e2dcc4233e3f9e2f40341e71f1",
-      "outputSha256": "5f969811c058d1fcfd4294e424a37e40825c018517560089e71096af0dd65ec8",
-      "sourceBytes": 2376912,
-      "outputBytes": 458448,
-      "gzipBytes": 450247,
-      "brotliBytes": 449103,
+      "cacheKey": "08d7f2811268942cd66e5dfb176b2c81a5efc0372469f0abb0c2f451690d954a",
+      "sourceSha256": "0fc9f3a2a8cb2d18a72c68bde73d5d8fcef93b4b24915d8f4ba60d5d0a9b43dc",
+      "outputSha256": "fe70121e541e16b5073e1ca968e50d8abf4f2f841cbbd9bcccfa72e32d78eadb",
+      "sourceBytes": 2384044,
+      "outputBytes": 460204,
+      "gzipBytes": 451325,
+      "brotliBytes": 450172,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -2395,29 +2395,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushSwampButtonbush": 1280
+          "BushSwampButtonbush": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.6674238443374634,
-            -0.0580928772687912,
-            -1.4286924600601196
+            -1.2700873613357544,
+            -0.26070672273635864,
+            -1.6324774026870728
           ],
           "max": [
-            1.636040449142456,
-            2.2391741275787354,
-            1.28249990940094
+            1.7188224792480469,
+            2.4321677684783936,
+            1.2655253410339355
           ]
         },
-        "bufferBytes": 2375016,
-        "logicalAccessorBytes": 68112,
-        "logicalVertexBytes": 60432,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 68112,
+        "bufferBytes": 2382144,
+        "logicalAccessorBytes": 75240,
+        "logicalVertexBytes": 66768,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 75240,
         "imageBufferBytes": 2306900,
         "nodeNames": [
           "bush-swamp-buttonbush-01",
@@ -2439,29 +2439,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushSwampButtonbush": 1280
+          "BushSwampButtonbush": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.66741943,
-            -0.0580921173,
-            -1.42871094
+            -1.27008057,
+            -0.26071167,
+            -1.63250732
           ],
           "max": [
-            1.63604736,
-            2.23913574,
-            1.2824707
+            1.71881104,
+            2.43212891,
+            1.26550293
           ]
         },
-        "bufferBytes": 493016,
-        "logicalAccessorBytes": 36637,
-        "logicalVertexBytes": 28957,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 37896,
+        "bufferBytes": 498732,
+        "logicalAccessorBytes": 40465,
+        "logicalVertexBytes": 31993,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 41856,
         "imageBufferBytes": 438253,
         "nodeNames": [
           "bush-swamp-buttonbush-01",
@@ -2493,8 +2493,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1259,
-        "triangles": 1280
+        "vertices": 1391,
+        "triangles": 1412
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -2508,14 +2508,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1280
+          "triangleCount": 1412
         },
         "data": {
-          "json": 3185,
-          "binary": 455120,
+          "json": 3184,
+          "binary": 456876,
           "buffers": {
-            "vertex": 15543,
-            "index": 1317,
+            "vertex": 17155,
+            "index": 1455,
             "animation": 0,
             "transform": 0,
             "image": 438253
@@ -2549,13 +2549,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "ea6138b16317296182e55a80e3846cd29efb9ff6557704c1dfec1da14b56c3c4",
-      "sourceSha256": "a2346197effb6678c78fce59ac01932380e8c5265dd8b22dc6ebd70cb97eb322",
-      "outputSha256": "0c8bc910a933bfe8b15a22b310e91d326329dd8f7d1deac95295f0e2a8795d85",
-      "sourceBytes": 2284632,
-      "outputBytes": 446476,
-      "gzipBytes": 438609,
-      "brotliBytes": 437681,
+      "cacheKey": "1959da1201144bfd6a06e9d8f745756ec410f16a070cb691969c1cdac10920d9",
+      "sourceSha256": "de8b8504eeb4f4d4c7274e6a59bc7fc7d02597fa9a4ac1781bff2d5eec109148",
+      "outputSha256": "757f5d557c8095f90a1e7b135d17c0caedfa814867295106fd7e7d39c87a7dc1",
+      "sourceBytes": 2292408,
+      "outputBytes": 448492,
+      "gzipBytes": 439987,
+      "brotliBytes": 439064,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -2565,29 +2565,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushWetlandWillow": 1456
+          "BushWetlandWillow": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.5199421644210815,
-            -0.0564524307847023,
-            -1.4543834924697876
+            -1.790874719619751,
+            -0.26222923398017883,
+            -1.7502853870391846
           ],
           "max": [
-            1.5347106456756592,
-            2.789452075958252,
-            1.4197578430175781
+            1.6931347846984863,
+            2.765643835067749,
+            1.7116554975509644
           ]
         },
-        "bufferBytes": 2282744,
-        "logicalAccessorBytes": 77472,
-        "logicalVertexBytes": 68736,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 77472,
+        "bufferBytes": 2290520,
+        "logicalAccessorBytes": 85248,
+        "logicalVertexBytes": 75648,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 85248,
         "imageBufferBytes": 2205269,
         "nodeNames": [
           "bush-wetland-willow-01",
@@ -2609,29 +2609,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1456,
-        "renderedTriangles": 1456,
+        "triangles": 1600,
+        "renderedTriangles": 1600,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushWetlandWillow": 1456
+          "BushWetlandWillow": 1600
         },
         "sceneBounds": {
           "min": [
-            -1.5199585,
-            -0.0564517975,
-            -1.45440674
+            -1.79089355,
+            -0.26222229,
+            -1.75030518
           ],
           "max": [
-            1.534729,
-            2.78942871,
-            1.41973877
+            1.69311523,
+            2.765625,
+            1.71166992
           ]
         },
-        "bufferBytes": 486264,
-        "logicalAccessorBytes": 41672,
-        "logicalVertexBytes": 32936,
-        "logicalIndexBytes": 8736,
-        "geometryBufferBytes": 43104,
+        "bufferBytes": 492600,
+        "logicalAccessorBytes": 45848,
+        "logicalVertexBytes": 36248,
+        "logicalIndexBytes": 9600,
+        "geometryBufferBytes": 47424,
         "imageBufferBytes": 423894,
         "nodeNames": [
           "bush-wetland-willow-01",
@@ -2663,8 +2663,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1432,
-        "triangles": 1456
+        "vertices": 1576,
+        "triangles": 1600
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -2678,14 +2678,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1456
+          "triangleCount": 1600
         },
         "data": {
-          "json": 3173,
-          "binary": 443160,
+          "json": 3172,
+          "binary": 445176,
           "buffers": {
-            "vertex": 17767,
-            "index": 1486,
+            "vertex": 19625,
+            "index": 1642,
             "animation": 0,
             "transform": 0,
             "image": 423894
@@ -2719,13 +2719,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "bd0adfe920fbdc99553f8e21c400e298d61a55eb1fe060a09ca8c09316ac5126",
-      "sourceSha256": "16304e85a3640d9c49cfa58eb7abb5174e74bea010973fb529303a652a6d1343",
-      "outputSha256": "8c4a2f87cb2668500e493f30635f3ba529b6459d4d9915ac2c8afac2cc660387",
-      "sourceBytes": 2674544,
-      "outputBytes": 495208,
-      "gzipBytes": 488746,
-      "brotliBytes": 487783,
+      "cacheKey": "755a665b02e564949b08f879e39274339eec30581a1c0441ae6f92ecb43e9442",
+      "sourceSha256": "e0e75c17b4ea2c9a572e590c0bc876019a25b8d8a2a020ace3511d3a8450cda4",
+      "outputSha256": "c89f31998a47c152859f666839f35ab25ab40354f0187cf0a24ac478ab7ef34e",
+      "sourceBytes": 2681676,
+      "outputBytes": 496760,
+      "gzipBytes": 489745,
+      "brotliBytes": 488781,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -2735,29 +2735,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushTropicalHibiscus": 1280
+          "BushTropicalHibiscus": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.4255030155181885,
-            -0.05589006841182709,
-            -1.525425672531128
+            -1.2575486898422241,
+            -0.32841724157333374,
+            -1.5456311702728271
           ],
           "max": [
-            1.5274659395217896,
-            1.975920557975769,
-            1.4683096408843994
+            1.5566866397857666,
+            2.1929550170898438,
+            1.7399905920028687
           ]
         },
-        "bufferBytes": 2672640,
-        "logicalAccessorBytes": 68112,
-        "logicalVertexBytes": 60432,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 68112,
+        "bufferBytes": 2679768,
+        "logicalAccessorBytes": 75240,
+        "logicalVertexBytes": 66768,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 75240,
         "imageBufferBytes": 2604527,
         "nodeNames": [
           "bush-tropical-hibiscus-01",
@@ -2779,29 +2779,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1280,
-        "renderedTriangles": 1280,
+        "triangles": 1412,
+        "renderedTriangles": 1412,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushTropicalHibiscus": 1280
+          "BushTropicalHibiscus": 1412
         },
         "sceneBounds": {
           "min": [
-            -1.42547607,
-            -0.0558891296,
-            -1.52545166
+            -1.25756836,
+            -0.328414917,
+            -1.5456543
           ],
           "max": [
-            1.52746582,
-            1.97589111,
-            1.46832275
+            1.55670166,
+            2.19299316,
+            1.73999023
           ]
         },
-        "bufferBytes": 529768,
-        "logicalAccessorBytes": 36637,
-        "logicalVertexBytes": 28957,
-        "logicalIndexBytes": 7680,
-        "geometryBufferBytes": 37896,
+        "bufferBytes": 535284,
+        "logicalAccessorBytes": 40465,
+        "logicalVertexBytes": 31993,
+        "logicalIndexBytes": 8472,
+        "geometryBufferBytes": 41856,
         "imageBufferBytes": 474677,
         "nodeNames": [
           "bush-tropical-hibiscus-01",
@@ -2833,8 +2833,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1259,
-        "triangles": 1280
+        "vertices": 1391,
+        "triangles": 1412
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -2848,14 +2848,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1280
+          "triangleCount": 1412
         },
         "data": {
-          "json": 3191,
-          "binary": 491872,
+          "json": 3189,
+          "binary": 493428,
           "buffers": {
-            "vertex": 15867,
-            "index": 1317,
+            "vertex": 17289,
+            "index": 1455,
             "animation": 0,
             "transform": 0,
             "image": 474677
@@ -3569,13 +3569,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "706617d157084fdf2739e846b16129b3a1d8249b7ec1f7b54d5bc44a54807962",
-      "sourceSha256": "ce083dbdbb4d1a51cfc67cd4cc5516bbde67177e03c4a5e6fef205e4ff1cdaaf",
-      "outputSha256": "b304273a7263a43ced5c07cc0f439e2669592d19c27fe6eba4805ecbae56c59b",
-      "sourceBytes": 2395472,
-      "outputBytes": 435844,
-      "gzipBytes": 429317,
-      "brotliBytes": 428335,
+      "cacheKey": "3752926673a49b334683e1f926c1d11da1cf9fd409797ac1928871cf19826124",
+      "sourceSha256": "edd88e51508cebb4e13d7fdf54a6ff8c949e1a959e21de7ea1b3a8686c20c9d8",
+      "outputSha256": "c656fc96d68901966c2cac00cb7bac812d8a41893e240796a9ce246874e60fda",
+      "sourceBytes": 2401952,
+      "outputBytes": 437604,
+      "gzipBytes": 430536,
+      "brotliBytes": 429533,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -3585,29 +3585,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushAridRooibos": 1104
+          "BushAridRooibos": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.3009916543960571,
-            -0.05498892441391945,
-            -1.2720962762832642
+            -1.2104051113128662,
+            -0.19112789630889893,
+            -1.189346432685852
           ],
           "max": [
-            1.2872496843338013,
-            1.7532597780227661,
-            1.1604714393615723
+            1.2566072940826416,
+            1.6205439567565918,
+            1.2068222761154175
           ]
         },
-        "bufferBytes": 2393596,
-        "logicalAccessorBytes": 58752,
-        "logicalVertexBytes": 52128,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 58752,
+        "bufferBytes": 2400076,
+        "logicalAccessorBytes": 65232,
+        "logicalVertexBytes": 57888,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 65232,
         "imageBufferBytes": 2334842,
         "nodeNames": [
           "bush-arid-rooibos-01",
@@ -3629,29 +3629,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushAridRooibos": 1104
+          "BushAridRooibos": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.30096436,
-            -0.0549888611,
-            -1.27209473
+            -1.21038818,
+            -0.191131592,
+            -1.18933105
           ],
           "max": [
-            1.28723145,
-            1.75323486,
-            1.16046143
+            1.2565918,
+            1.62054443,
+            1.20684814
           ]
         },
-        "bufferBytes": 465220,
-        "logicalAccessorBytes": 31602,
-        "logicalVertexBytes": 24978,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 32688,
+        "bufferBytes": 470584,
+        "logicalAccessorBytes": 35082,
+        "logicalVertexBytes": 27738,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 36288,
         "imageBufferBytes": 418044,
         "nodeNames": [
           "bush-arid-rooibos-01",
@@ -3683,8 +3683,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1086,
-        "triangles": 1104
+        "vertices": 1206,
+        "triangles": 1224
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -3698,14 +3698,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1104
+          "triangleCount": 1224
         },
         "data": {
-          "json": 3166,
-          "binary": 432532,
+          "json": 3164,
+          "binary": 434296,
           "buffers": {
-            "vertex": 13329,
-            "index": 1146,
+            "vertex": 14984,
+            "index": 1255,
             "animation": 0,
             "transform": 0,
             "image": 418044
@@ -3739,13 +3739,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "c18ad4bd05924d2b251b5e55352159860f51e6a47e8c613da9d6949981fb39e8",
-      "sourceSha256": "847eb5737eda9c7f599d428e554d2f59710f7cc4251a995105589d2ede2724b0",
-      "outputSha256": "4799d344745988adb9b2a5d0500a019999711b62fdf695c57cab6316607cf0db",
-      "sourceBytes": 2992528,
-      "outputBytes": 545260,
-      "gzipBytes": 539511,
-      "brotliBytes": 538437,
+      "cacheKey": "27e1810758987a92b50839b93b417f76bf386b69d7f87924d6632e365d32f24b",
+      "sourceSha256": "c4280609f46225c873d1fd514d4592fb9902c7b66ea1edad52093aa447e82ae4",
+      "outputSha256": "d1cfdadd9eb254ed3afe849849bf686ffa7ed2276eef7c2770288746b28ca1de",
+      "sourceBytes": 2999008,
+      "outputBytes": 546932,
+      "gzipBytes": 540676,
+      "brotliBytes": 539548,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -3755,29 +3755,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushAridDidelta": 1104
+          "BushAridDidelta": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.340437650680542,
-            -0.07442118227481842,
-            -1.2946168184280396
+            -1.2089327573776245,
+            -0.31128090620040894,
+            -1.1408581733703613
           ],
           "max": [
-            1.374403953552246,
-            1.6591349840164185,
-            1.2395317554473877
+            1.523281455039978,
+            1.358365774154663,
+            1.3997528553009033
           ]
         },
-        "bufferBytes": 2990652,
-        "logicalAccessorBytes": 58752,
-        "logicalVertexBytes": 52128,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 58752,
+        "bufferBytes": 2997132,
+        "logicalAccessorBytes": 65232,
+        "logicalVertexBytes": 57888,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 65232,
         "imageBufferBytes": 2931897,
         "nodeNames": [
           "bush-arid-didelta-01",
@@ -3799,29 +3799,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushAridDidelta": 1104
+          "BushAridDidelta": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.3404541,
-            -0.074420929,
-            -1.2946167
+            -1.20892334,
+            -0.311279297,
+            -1.14086914
           ],
           "max": [
-            1.37438965,
-            1.65911865,
-            1.23950195
+            1.52325439,
+            1.3583374,
+            1.39978027
           ]
         },
-        "bufferBytes": 574640,
-        "logicalAccessorBytes": 31602,
-        "logicalVertexBytes": 24978,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 32688,
+        "bufferBytes": 579912,
+        "logicalAccessorBytes": 35082,
+        "logicalVertexBytes": 27738,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 36288,
         "imageBufferBytes": 527353,
         "nodeNames": [
           "bush-arid-didelta-01",
@@ -3853,8 +3853,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1086,
-        "triangles": 1104
+        "vertices": 1206,
+        "triangles": 1224
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -3868,14 +3868,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1104
+          "triangleCount": 1224
         },
         "data": {
-          "json": 3162,
-          "binary": 541952,
+          "json": 3163,
+          "binary": 543624,
           "buffers": {
-            "vertex": 13443,
-            "index": 1141,
+            "vertex": 15005,
+            "index": 1253,
             "animation": 0,
             "transform": 0,
             "image": 527353
@@ -4079,13 +4079,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "fdd81b9b30cf3e4b380fb3d2cee5225286a05590fd7f8f1c891500510b44051b",
-      "sourceSha256": "3879983a4cbfa5df587f87fd882684a8b74796e4edcb46b496e3015ecfcf5413",
-      "outputSha256": "eb8d055bba0158bf725f389fdc60b8f0fb9982f882ee3b843d4fdc1dec720c56",
-      "sourceBytes": 2657104,
-      "outputBytes": 464012,
-      "gzipBytes": 457848,
-      "brotliBytes": 456885,
+      "cacheKey": "6f3f117f2423fbab77fafe530da147abe6b669daa8d0f200fa6d0dddf326e30d",
+      "sourceSha256": "7f1160dc08d5885c48ade041d5006cc51c2cbeb3e5c6a2abbe1154a9d3c9ab1e",
+      "outputSha256": "c23665ea72a8dab3bec00c86bdbd446fa61e72d04d6193d16210082b6f1dc3d9",
+      "sourceBytes": 2663580,
+      "outputBytes": 465772,
+      "gzipBytes": 459154,
+      "brotliBytes": 458112,
       "sourceStats": {
         "scenes": 1,
         "nodes": 2,
@@ -4095,29 +4095,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushSteppeSagebrush": 1104
+          "BushSteppeSagebrush": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.2234808206558228,
-            -0.059353332966566086,
-            -1.126823902130127
+            -1.3350467681884766,
+            -0.26357904076576233,
+            -1.140693187713623
           ],
           "max": [
-            1.2780680656433105,
-            1.4511224031448364,
-            1.2171657085418701
+            1.1853077411651611,
+            1.495262861251831,
+            1.3095264434814453
           ]
         },
-        "bufferBytes": 2655204,
-        "logicalAccessorBytes": 58752,
-        "logicalVertexBytes": 52128,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 58752,
+        "bufferBytes": 2661684,
+        "logicalAccessorBytes": 65232,
+        "logicalVertexBytes": 57888,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 65232,
         "imageBufferBytes": 2596447,
         "nodeNames": [
           "bush-steppe-sagebrush-01",
@@ -4139,29 +4139,29 @@
         "images": 2,
         "skins": 0,
         "animations": 0,
-        "triangles": 1104,
-        "renderedTriangles": 1104,
+        "triangles": 1224,
+        "renderedTriangles": 1224,
         "drawParts": 1,
         "materialTriangleCounts": {
-          "BushSteppeSagebrush": 1104
+          "BushSteppeSagebrush": 1224
         },
         "sceneBounds": {
           "min": [
-            -1.22351074,
-            -0.0593528748,
-            -1.12683105
+            -1.33502197,
+            -0.263580322,
+            -1.14068604
           ],
           "max": [
-            1.27807617,
-            1.45111084,
-            1.21716309
+            1.18530273,
+            1.49523926,
+            1.30950928
           ]
         },
-        "bufferBytes": 493368,
-        "logicalAccessorBytes": 31602,
-        "logicalVertexBytes": 24978,
-        "logicalIndexBytes": 6624,
-        "geometryBufferBytes": 32688,
+        "bufferBytes": 498732,
+        "logicalAccessorBytes": 35082,
+        "logicalVertexBytes": 27738,
+        "logicalIndexBytes": 7344,
+        "geometryBufferBytes": 36288,
         "imageBufferBytes": 446093,
         "nodeNames": [
           "bush-steppe-sagebrush-01",
@@ -4193,8 +4193,8 @@
         "infos": 4,
         "hints": 0,
         "drawCalls": 1,
-        "vertices": 1086,
-        "triangles": 1104
+        "vertices": 1206,
+        "triangles": 1224
       },
       "report": {
         "generator": "gltfpack 1.2",
@@ -4208,14 +4208,14 @@
         "render": {
           "drawCount": 1,
           "instanceCount": 1,
-          "triangleCount": 1104
+          "triangleCount": 1224
         },
         "data": {
-          "json": 3186,
-          "binary": 460680,
+          "json": 3185,
+          "binary": 462444,
           "buffers": {
-            "vertex": 13435,
-            "index": 1143,
+            "vertex": 15082,
+            "index": 1254,
             "animation": 0,
             "transform": 0,
             "image": 446093
@@ -22931,15 +22931,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 197182996,
-    "outputBytes": 49312216,
-    "gzipBytes": 45983052,
-    "brotliBytes": 45834304,
-    "logicalSourceVertexBytes": 48994984,
-    "logicalOutputVertexBytes": 23618533,
-    "logicalSourceIndexBytes": 7182024,
-    "logicalOutputIndexBytes": 6956640,
-    "savedBytes": 147870780,
-    "reductionRatio": 0.749916
+    "sourceBytes": 197274364,
+    "outputBytes": 49335472,
+    "gzipBytes": 45998954,
+    "brotliBytes": 45850105,
+    "logicalSourceVertexBytes": 49076200,
+    "logicalOutputVertexBytes": 23657449,
+    "logicalSourceIndexBytes": 7192176,
+    "logicalOutputIndexBytes": 6966792,
+    "savedBytes": 147938892,
+    "reductionRatio": 0.749914
   }
 }

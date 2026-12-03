@@ -255,14 +255,16 @@ def build_coppice_shrub(
         out = Vector((math.cos(yaw), math.sin(yaw), 0.0))
         side = Vector((-math.sin(yaw), math.cos(yaw), 0.0))
         # Vary cane heights organically so the crown silhouette is broken, never a dome.
-        h_var = (0.68 + 0.44 * ((i * 37) % 5) / 4.0) * rng.uniform(1.0 - asymmetry, 1.0 + asymmetry)
+        # Mounded, not a vase: outer canes stay nearly as tall as inner ones, so the
+        # crown reads as one mass from the ground up (2026-12-03 meadow captures).
+        h_var = (0.80 + 0.30 * ((i * 37) % 5) / 4.0) * rng.uniform(1.0 - asymmetry, 1.0 + asymmetry)
         r_var = rng.uniform(0.75, 1.18)
         z_top = height * h_var
         r_top = radius * r_var
         gnarl = radius * 0.12
 
         p0 = out * rng.uniform(0.02, 0.08) + Vector((0.0, 0.0, -0.04))
-        p1 = out * (r_top * 0.46) + side * rng.uniform(-gnarl, gnarl) + Vector((0.0, 0.0, z_top * 0.44))
+        p1 = out * (r_top * 0.58) + side * rng.uniform(-gnarl, gnarl) + Vector((0.0, 0.0, z_top * 0.36))
         p2 = out * r_top + side * rng.uniform(-gnarl, gnarl) + Vector((0.0, 0.0, z_top))
         add_cane(bm, uv, [p0, p1, p2], [cane_radius, cane_radius * 0.56, cane_radius * 0.18], sides=5, subdiv=2)
 
@@ -273,9 +275,11 @@ def build_coppice_shrub(
 
         # Tier 1: Lower-skirt / inner-core fullness (eliminates bare V-stick look!)
         if low_skirt:
-            low_pt = p0.lerp(p1, 0.62)
-            low_dir = (out * 0.82 + side * (sgn * 0.24) + Vector((0, 0, 0.34))).normalized()
-            add_volumetric_cluster(bm, uv, low_pt, low_dir, spray_len * 0.84, spray_w * 0.88, rng, cards=max(2, cards_per_node - 1), droop=droop * 1.15)
+            # Low on the cane and reaching outward, so foliage meets the ground and no
+            # bare stems show under the crown.
+            low_pt = p0.lerp(p1, 0.34)
+            low_dir = (out * 0.92 + side * (sgn * 0.24) + Vector((0, 0, 0.12))).normalized()
+            add_volumetric_cluster(bm, uv, low_pt, low_dir, spray_len * 0.9, spray_w * 0.92, rng, cards=cards_per_node, droop=droop * 1.3)
 
         # Tier 2: Mid-canopy lush volume around fork
         add_volumetric_cluster(bm, uv, f_end, (f_end - p1 + Vector((0, 0, 0.18))).normalized(), spray_len * 0.94, spray_w * 0.96, rng, cards=cards_per_node, droop=droop)
@@ -286,6 +290,8 @@ def build_coppice_shrub(
 
     # Central crown core cluster so aerial views see lush interior depth, not a hollow ring.
     add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.55)), Vector((0.08, -0.06, 1.0)).normalized(), spray_len * 0.95, spray_w * 1.0, rng, cards=4, spread=0.85, droop=droop)
+    # Lower core: fills the hollow between the canes that read as a stick cage.
+    add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.24)), Vector((-0.1, 0.12, 1.0)).normalized(), spray_len * 0.85, spray_w * 0.95, rng, cards=4, spread=1.1, droop=droop * 1.4)
     return finalize_shrub_mesh(name, bm, mat)
 
 
@@ -307,7 +313,7 @@ def build_sapling_shrub(name, mat, seed, height=1.75, radius=0.78, conifer=False
 
     tiers = 5 if conifer else 4
     for t_idx in range(tiers):
-        h_frac = (0.20 if conifer else 0.26) + (t_idx / max(1, tiers - 1)) * 0.66
+        h_frac = (0.16 if conifer else 0.18) + (t_idx / max(1, tiers - 1)) * (0.70 if conifer else 0.74)
         z = height * h_frac
         tier_r = radius * (1.08 - 0.68 * ((h_frac - 0.18) / 0.78))
         n_boughs = (5 - min(2, t_idx // 2)) if conifer else (4 if t_idx < 3 else 3)
