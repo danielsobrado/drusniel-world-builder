@@ -159,7 +159,7 @@ export class SettlementSite {
     this.pavingArrays = yield* settlementPavingJob(this.plan, heightAt, tileMetres);
     for (const arrays of this.pavingArrays) yield* prepareSurfaceJob(arrays, true);
     for (const arrays of this.interiorArrays ?? []) yield* prepareSurfaceJob(arrays);
-    if (this.foundationArrays) yield* prepareSurfaceJob(this.foundationArrays);
+    if (this.foundationArrays) yield* prepareSurfaceJob(this.foundationArrays, true);
   }
 
   /** Runs preparation until `shouldYield`. Returns true once paving geometry exists. */

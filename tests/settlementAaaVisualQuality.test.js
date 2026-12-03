@@ -6,6 +6,7 @@ import {
   TOWN_SHADOW_INTENSITY,
 } from '../src/editor/world/settlements/view/SettlementGroundBounce.js';
 import { settlementFoundationJob } from '../src/editor/world/settlements/view/SettlementFoundationGeometry.js';
+import { prepareSurfaceJob } from '../src/editor/world/settlements/view/SettlementPreparationJobs.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { planTrim, SETTLEMENT_TRIM } from '../src/editor/world/settlements/SettlementTrim.js';
 import { createSettlementTrimParts } from '../src/editor/world/settlements/view/SettlementTrimMesh.js';
@@ -44,6 +45,9 @@ test('settlementFoundationJob builds retaining plinths and entry steps only on s
   assert.ok(arrays, 'expected foundation geometry for sloped building');
   assert.equal(arrays.kind, 'foundation');
   assert.ok(arrays.positions.length > 0 && arrays.indices.length > 0);
+  drainJob(prepareSurfaceJob(arrays, true));
+  assert.ok(arrays.normals instanceof Float32Array && arrays.normals.length === arrays.positions.length);
+  assert.ok(arrays.boundingSphere && Number.isFinite(arrays.boundingSphere.radius));
   // Flat-only plan yields null.
   const flat = drainJob(settlementFoundationJob({ buildings: [plan.buildings[1]] }, () => 12));
   assert.equal(flat, null);
