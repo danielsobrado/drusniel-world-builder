@@ -10,6 +10,7 @@ import os
 import re
 from copy import deepcopy
 from pathlib import Path
+from time import sleep
 from typing import Any
 
 FORMAT_VERSION = 2   # 1 = PR2's separate scenario/state/events files
@@ -27,6 +28,15 @@ def _write(path: Path, value: Any) -> None:
     tmp = path.with_suffix(path.suffix + ".tmp")
     # Not compact_json: it sorts keys, and the engine's results depend on their order, so a sorted save changes the future.
     tmp.write_text(json.dumps(value, separators=(",", ":"), ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    for delay in (0.01, 0.025, 0.05):
+        try:
+            os.replace(tmp, path)
+            return
+        except PermissionError as exc:
+            # Windows readers can briefly prevent an otherwise atomic replacement.
+            if getattr(exc, "winerror", None) not in (5, 32, 33):
+                raise
+            sleep(delay)
     os.replace(tmp, path)
 
 
@@ -37,7 +47,7 @@ def _read(path: Path) -> Any:
 class ScenarioStore:
     def __init__(self, root: Path):
         self.root = root
-        self._snapshot_meta: dict[Path, tuple[tuple[int, int, int], dict[str, Any]]] = {}
+        self._snapshot_meta: dict[Path, tuple[tuple[int, int, int], dict[str, Any], bool]] = {}
         root.mkdir(parents=True, exist_ok=True)
 
     def _dir(self, scenario_id: str) -> Path:
@@ -67,14 +77,18 @@ class ScenarioStore:
         for name in LEGACY_FILES:  # the bundle now holds them
             (d / name).unlink(missing_ok=True)
 
-    def save_snapshot(self, scenario_id: str, meta: dict[str, Any], state: dict[str, Any]) -> None:
-        _write(self._dir(scenario_id) / "snapshots" / f"{meta['id']}.json", {"meta": meta, "state": state})
+    def save_snapshot(self, scenario_id: str, meta: dict[str, Any], state: dict[str, Any], *,
+                      history: list[dict[str, Any]] | None = None, journal: list[dict[str, Any]] | None = None) -> None:
+        snapshot = {"meta": meta, "state": state}
+        if history is not None:
+            snapshot.update(history=history, journal=journal)
+        _write(self._dir(scenario_id) / "snapshots" / f"{meta['id']}.json", snapshot)
 
     def snapshot_count(self, scenario_id: str) -> int:
         """Counts the files without reading them; a snapshot holds a whole state."""
         return sum(1 for _ in (self._dir(scenario_id) / "snapshots").glob("*.json"))
 
-    def snapshots(self, scenario_id: str) -> list[dict[str, Any]]:
+    def snapshots(self, scenario_id: str, *, legacy_only: bool = False) -> list[dict[str, Any]]:
         folder = self._dir(scenario_id) / "snapshots"
         if not folder.is_dir():
             return []
@@ -88,16 +102,17 @@ class ScenarioStore:
             signature = (stat.st_mtime_ns, stat.st_size, stat.st_ino)
             cached = self._snapshot_meta.get(path)
             if cached is None or cached[0] != signature:
-                cached = (signature, _read(path)["meta"])
+                snapshot = _read(path)
+                cached = (signature, snapshot["meta"], "history" not in snapshot)
                 self._snapshot_meta[path] = cached
-            rows.append(deepcopy(cached[1]))
+            if not legacy_only or cached[2]:
+                rows.append(deepcopy(cached[1]))
         return sorted(rows, key=lambda m: m["id"])
 
-    def load_snapshot(self, scenario_id: str, snapshot_id: str) -> tuple[dict[str, Any], dict[str, Any]] | None:
+    def load_snapshot(self, scenario_id: str, snapshot_id: str) -> dict[str, Any] | None:
         if not ID_PATTERN.match(snapshot_id):
             return None
         path = self._dir(scenario_id) / "snapshots" / f"{snapshot_id}.json"
         if not path.is_file():
             return None
-        raw = _read(path)
-        return raw["meta"], raw["state"]
+        return _read(path)

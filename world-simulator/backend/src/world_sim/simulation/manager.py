@@ -15,7 +15,7 @@ import itertools
 import time
 from collections import deque
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -134,6 +134,13 @@ class ScenarioManager:
             foreign = raw_state.get("world", {}).get("sourceFingerprint") != self.fingerprint
             rules = complete(raw_meta.get("rules") or {}, self.model.config.rules)
             state, stored_schema = migrate_state(raw_state, self.model, rules)
+            restore_id = raw_meta.get("restoreSnapshotId")
+            if restore_id and not foreign:
+                snapshot = self.store.load_snapshot(scenario_id, restore_id)
+                if snapshot is None or snapshot.get("history") is None:
+                    raise ValueError(f"Missing history for the restored snapshot {restore_id}")
+                self.archive(scenario_id).append([HistoryEvent(**e) for e in snapshot["history"]], replace_history=True)
+                raw_meta = {**raw_meta, "restoreSnapshotId": None}
         except (IncompatibleState, KeyError, ValueError) as exc:
             log.error("scenario cannot be loaded; files left untouched", exc, scenarioId=scenario_id)
             self.unloadable[scenario_id] = str(exc)
@@ -157,7 +164,7 @@ class ScenarioManager:
             self._event(session, "migrated", f"Upgraded saved state from schema v{stored_schema} to v{STATE_SCHEMA_VERSION}",
                         fromSchema=stored_schema)
             self._persist(session)
-        elif renamed:
+        elif renamed or restore_id:
             self._persist(session)
         self.archive(scenario_id).cut(state.historySeq)    # heals a crash between appending events and saving the bundle
         if not session.read_only and self._backstory(session):
@@ -239,7 +246,7 @@ class ScenarioManager:
 
     def status(self, s: Session) -> dict[str, Any]:
         return {
-            **s.meta.model_dump(exclude={"rules", "journal"}),
+            **s.meta.model_dump(exclude={"rules", "journal", "restoreSnapshotId"}),
             "replayable": s.meta.journal is not None,
             # False when the YAML has changed since the scenario froze its rules; it keeps running under its own.
             "rulesCurrent": s.meta.rulesFingerprint == fingerprint(freeze(self.model.config.rules)),
@@ -266,18 +273,21 @@ class ScenarioManager:
         self.session(scenario_id)
         return self.store.snapshots(scenario_id)
 
-    def _snapshot_state(self, scenario_id: str, snapshot_id: str) -> tuple[SnapshotMeta, ScenarioState]:
+    def _snapshot_state(self, scenario_id: str, snapshot_id: str) -> tuple[
+        SnapshotMeta, ScenarioState, list[HistoryEvent] | None, list[dict[str, Any]] | None,
+    ]:
         found = self.store.load_snapshot(scenario_id, snapshot_id)
         if found is None:
             raise ApiError(404, "not_found", f"No snapshot {snapshot_id}", {"id": snapshot_id})
-        raw_meta, raw_state = found
+        raw_meta, raw_state = found["meta"], found["state"]
         meta = SnapshotMeta(**raw_meta)
         # The stored state is checked before migrating, so a snapshot from an older schema stays usable. PR2 snapshots carry
         # the 8-hex FNV of their v1 state; newer ones the digest of the state as saved.
         intact = (checksum(raw_state) if len(meta.checksum) == 8 else state_digest(raw_state)) == meta.checksum
         if not intact:
             raise ApiError(500, "corrupt_snapshot", f"Snapshot {snapshot_id} does not match its checksum")
-        rules = self.rules(self.session(scenario_id))
+        session = self.session(scenario_id)
+        rules = self.rules(session)
         try:
             state, stored_schema = migrate_state(self._rename_saved_map(raw_state), self.model, rules)
         except IncompatibleState as exc:
@@ -288,7 +298,33 @@ class ScenarioManager:
         if stored_schema < STATE_SCHEMA_VERSION:
             state = self._restore_news(state, rules)
             meta = meta.model_copy(update={"journalAt": None})
-        return meta, state
+        if "history" in found:
+            return meta, state, [HistoryEvent(**e) for e in found["history"]], found["journal"] if meta.journalAt is not None else None
+        if state.historySeq > session.state.historySeq:
+            raise ApiError(409, "snapshot_history_missing", f"Snapshot {snapshot_id} is missing events from an earlier timeline")
+        journal = session.meta.journal
+        if journal is None or meta.journalAt is None or meta.journalAt > len(journal):
+            return meta, state, None, None
+        return meta, state, None, journal[:meta.journalAt]
+
+    def _preserve_legacy_snapshot_history(self, session: Session) -> None:
+        scenario_id = session.meta.id
+        legacy = self.store.snapshots(scenario_id, legacy_only=True)
+        if not legacy:
+            return
+        events = sorted(self.archive(scenario_id).query(before=session.state.historySeq, limit=None), key=lambda event: event.seq)
+        journal = session.meta.journal
+        for meta in legacy:
+            snapshot = self.store.load_snapshot(scenario_id, meta["id"])
+            if snapshot is None:
+                continue
+            state = snapshot["state"]
+            end = state.get("historySeq", 0)
+            if not 0 <= end <= len(events) or (end and events[end - 1].seq != end - 1):
+                continue
+            at = meta.get("journalAt")
+            prefix = journal[:at] if journal is not None and at is not None and at <= len(journal) else None
+            self.store.save_snapshot(scenario_id, meta, state, history=[e.model_dump() for e in events[:end]], journal=prefix)
 
     def _restore_news(self, state: ScenarioState, rules: dict[str, Any]) -> ScenarioState:
         if not state.historySeq:
@@ -356,17 +392,15 @@ class ScenarioManager:
             if not req.fromSnapshotId:
                 raise ApiError(400, "invalid_request", "Branching needs fromSnapshotId", {"parameter": "fromSnapshotId"})
             parent = self.writable(req.fromScenarioId)
-            snapshot, snap_state = self._snapshot_state(parent.meta.id, req.fromSnapshotId)
+            snapshot, snap_state, history, journal = self._snapshot_state(parent.meta.id, req.fromSnapshotId)
             state = snap_state.model_copy(update={"scenarioId": scenario_id})
-            branch = self.archive(scenario_id)
-            branch.cut(0)
-            self.archive(parent.meta.id).copy_to(branch, state.historySeq)
-            replayable = parent.meta.journal is not None and snapshot.journalAt is not None
+            if history is None:
+                history = self.archive(parent.meta.id).query(before=state.historySeq, limit=None)
+            self.archive(scenario_id).append(history, replace_history=True)
             meta = ScenarioMeta(id=scenario_id, name=req.name, description=req.description, scope=parent.meta.scope, seed=state.seed,
                                 parent=ParentRef(scenarioId=parent.meta.id, snapshotId=snapshot.id), createdAt=_now(),
                                 rules=parent.meta.rules, rulesFingerprint=parent.meta.rulesFingerprint,
-                                journal=parent.meta.journal[:snapshot.journalAt] if replayable else None,
-                                journalRoot=(parent.meta.journalRoot or parent.meta.id) if replayable else None)
+                                journal=journal, journalRoot=(parent.meta.journalRoot or parent.meta.id) if journal is not None else None)
             session = Session(meta, state, [])
             self._event(session, "branched", f"Branched from {parent.meta.name} at snapshot “{snapshot.label}” ({snapshot.date.label})")
         else:
@@ -624,7 +658,9 @@ class ScenarioManager:
         meta = SnapshotMeta(id=f"snap-{s.meta.snapshotSeq:03d}", label=label.strip() or s.state.date.label, date=s.state.date,
                             checksum=s.checksum, createdAt=_now(),
                             journalAt=len(s.meta.journal) if s.meta.journal is not None else None)
-        self.store.save_snapshot(scenario_id, meta.model_dump(), s.state.model_dump())
+        history = self.archive(scenario_id).query(before=s.state.historySeq, limit=None)
+        self.store.save_snapshot(scenario_id, meta.model_dump(), s.state.model_dump(),
+                                 history=[e.model_dump() for e in history], journal=s.meta.journal)
         self._event(s, "snapshot", f"Snapshot “{meta.label}” saved", snapshotId=meta.id)
         self._persist(s)
         return meta
@@ -633,13 +669,25 @@ class ScenarioManager:
         s = self.writable(scenario_id)
         if s.running:
             raise ApiError(409, "running", "Pause the scenario before restoring a snapshot")
-        meta, state = self._snapshot_state(scenario_id, snapshot_id)
-        s.state = state
-        journal = s.meta.journal[:meta.journalAt] if s.meta.journal is not None and meta.journalAt is not None else None
-        s.meta = s.meta.model_copy(update={"journal": journal})
-        self.archive(scenario_id).cut(state.historySeq)
-        self._event(s, "restored", f"Restored snapshot “{meta.label}” ({meta.date.label})", snapshotId=meta.id)
-        self._persist(s)
+        meta, state, history, journal = self._snapshot_state(scenario_id, snapshot_id)
+        self._preserve_legacy_snapshot_history(s)
+        restored = replace(s, state=state, events=s.events.copy(), meta=s.meta.model_copy(update={
+            "journal": journal, "restoreSnapshotId": snapshot_id if history is not None else None,
+        }))
+        self._event(restored, "restored", f"Restored snapshot “{meta.label}” ({meta.date.label})", snapshotId=meta.id)
+        self._persist(restored)
+        try:
+            archive = self.archive(scenario_id)
+            if history is None:
+                archive.cut(state.historySeq)
+            else:
+                archive.append(history, replace_history=True)
+        except Exception:
+            self._persist(s)
+            raise
+        s.state, s.events = restored.state, restored.events
+        s.meta = restored.meta.model_copy(update={"restoreSnapshotId": None})
+        s.dirty, s.saved_at = restored.dirty, restored.saved_at
         return s
 
     async def shutdown(self) -> None:

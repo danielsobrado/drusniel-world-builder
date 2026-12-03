@@ -2,6 +2,7 @@
 
 import asyncio
 
+import pytest
 from fastapi.testclient import TestClient
 
 from world_sim.api.app import create_app
@@ -66,6 +67,54 @@ def test_replay_reproduces_steps_interventions_and_restores(fresh_model):
     manager.intervene("baseline-pilot", Intervention(kind="bandit-surge", routeId=route.id, bandits=12))
     manager.step("baseline-pilot", 30)
     assert asyncio.run(manager.replay("baseline-pilot"))["matches"], "the journal was cut at the snapshot"
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_snapshots_keep_history_and_replay_after_restoring_an_alternate_timeline(fresh_model, legacy):
+    scenario_id = "baseline-pilot"
+    manager = ScenarioManager(fresh_model)
+    earlier = manager.snapshot(scenario_id, "Before")
+    manager.intervene(scenario_id, Intervention(kind="disaster", businessId=mine_of(manager).id, cause="fire"))
+    later = manager.snapshot(scenario_id, "After the fire")
+    if legacy:
+        state = manager.session(scenario_id).state
+        manager.store.save_snapshot(scenario_id, later.model_dump(), state.model_dump())
+    expected = manager.archive(scenario_id).query(limit=None)
+
+    manager.restore(scenario_id, earlier.id)
+    route = manager.session(scenario_id).state.trade.routes[0]
+    manager.intervene(scenario_id, Intervention(kind="bandit-surge", routeId=route.id, bandits=12))
+
+    manager = ScenarioManager(fresh_model)
+    comparison = Lab(manager).compare({"scenarioId": scenario_id}, {"scenarioId": scenario_id, "snapshotId": later.id})
+    assert any(event["kind"] == "disaster" for event in comparison["history"]["notableB"])
+    branch = manager.create(CreateScenario(name="Fire branch", fromScenarioId=scenario_id, fromSnapshotId=later.id))
+    assert manager.archive(branch.meta.id).query(limit=None) == expected
+    assert asyncio.run(manager.replay(branch.meta.id))["matches"]
+
+    manager.restore(scenario_id, later.id)
+    assert manager.archive(scenario_id).query(limit=None) == expected
+    assert asyncio.run(manager.replay(scenario_id))["matches"]
+
+
+def test_restart_completes_a_restore_interrupted_before_archive_publication(fresh_model, monkeypatch):
+    scenario_id = "baseline-pilot"
+    manager = ScenarioManager(fresh_model)
+    earlier = manager.snapshot(scenario_id, "Before")
+    manager.intervene(scenario_id, Intervention(kind="disaster", businessId=mine_of(manager).id))
+    later = manager.snapshot(scenario_id, "After")
+    manager.restore(scenario_id, earlier.id)
+
+    def interrupt(*args, **kwargs):
+        raise SystemExit("Interrupted after saving the restored bundle")
+
+    monkeypatch.setattr(manager.archive(scenario_id), "append", interrupt)
+    with pytest.raises(SystemExit):
+        manager.restore(scenario_id, later.id)
+
+    restarted = ScenarioManager(fresh_model)
+    assert restarted.session(scenario_id).checksum == later.checksum
+    assert asyncio.run(restarted.replay(scenario_id))["matches"]
 
 
 def test_a_branch_with_a_disaster_compares_against_its_parent_and_replays(fresh_model):

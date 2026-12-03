@@ -44,10 +44,13 @@ class HistoryArchive:
     def _db(self) -> sqlite3.Connection:
         return sqlite3.connect(self.path)
 
-    def append(self, events: list[HistoryEvent]) -> None:
-        if not events:
+    def append(self, events: list[HistoryEvent], *, replace_history: bool = False) -> None:
+        if not events and not replace_history:
             return
         with closing(self._db()) as db, db:
+            if replace_history:
+                for table in ("events", "participants", "entities", "causes"):
+                    db.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names
             db.executemany("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                            [(e.seq, e.id, e.day, e.kind, e.category, e.importance, e.source, e.settlementId, e.model_dump_json())
                             for e in events])
@@ -64,10 +67,6 @@ class HistoryArchive:
             for table in ("events", "participants", "entities", "causes"):
                 db.execute(f"DELETE FROM {table} WHERE seq >= ?", (seq,))  # noqa: S608 - fixed table names
 
-    def copy_to(self, other: "HistoryArchive", seq: int) -> None:
-        """Copies the events numbered below `seq` into another (empty) archive, for a branch."""
-        other.append(self.query(before=seq, limit=None))
-
     def _read_limit(self) -> int:
         return self.visible_before if self.visible_before is not None else 2**63 - 1
 
@@ -83,15 +82,22 @@ class HistoryArchive:
     def many(self, ids: list[str]) -> list[HistoryEvent]:
         if not ids:
             return []
+        placeholders = ",".join("?" * len(ids))
         with closing(self._db()) as db:
-            rows = db.execute(f"SELECT body FROM events WHERE id IN ({','.join('?' * len(ids))}) AND seq < ? ORDER BY seq", [*ids, self._read_limit()]).fetchall()  # noqa: S608
+            rows = db.execute(
+                f"SELECT body FROM events WHERE id IN ({placeholders}) AND seq < ? ORDER BY seq",  # noqa: S608
+                [*ids, self._read_limit()],
+            ).fetchall()
         return [HistoryEvent(**json.loads(r[0])) for r in rows]
 
     def consequences(self, event: HistoryEvent, limit: int = 20) -> list[HistoryEvent]:
         """Later events that name this one as a cause."""
         with closing(self._db()) as db:
-            rows = db.execute("SELECT e.body FROM causes c JOIN events e ON e.seq = c.seq WHERE c.cause = ? AND e.seq < ? ORDER BY c.seq LIMIT ?",
-                              (event.id, self._read_limit(), limit)).fetchall()
+            rows = db.execute(
+                "SELECT e.body FROM causes c JOIN events e ON e.seq = c.seq "
+                "WHERE c.cause = ? AND e.seq < ? ORDER BY c.seq LIMIT ?",
+                (event.id, self._read_limit(), limit),
+            ).fetchall()
         return [HistoryEvent(**json.loads(r[0])) for r in rows]
 
     def query(self, *, person: str | None = None, entity: str | None = None, kinds: list[str] | None = None,

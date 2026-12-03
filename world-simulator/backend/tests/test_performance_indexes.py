@@ -1,3 +1,4 @@
+from world_sim.simulation import store as store_module
 from world_sim.simulation.people.relationships import Ties
 from world_sim.simulation.store import ScenarioStore
 
@@ -38,3 +39,23 @@ def test_snapshot_metadata_is_cached_and_invalidated(tmp_path, monkeypatch):
     store.save_snapshot("scenario", {"id": "snap-001", "label": "updated"}, {"large": [2] * 200})
     assert store.snapshots("scenario")[0]["label"] == "updated"
     assert len(calls) == 1
+
+
+def test_atomic_scenario_save_retries_a_transient_windows_file_lock(tmp_path, monkeypatch):
+    store = ScenarioStore(tmp_path)
+    store.save("scenario", {}, {"day": 1}, [])
+    original_replace = store_module.os.replace
+    attempts = []
+
+    def replace_after_lock(source, destination):
+        attempts.append(destination)
+        if len(attempts) == 1:
+            error = PermissionError("Sharing violation")
+            error.winerror = 32
+            raise error
+        return original_replace(source, destination)
+
+    monkeypatch.setattr(store_module.os, "replace", replace_after_lock)
+    store.save("scenario", {}, {"day": 2}, [])
+    assert len(attempts) == 2
+    assert store.load("scenario")[1] == {"day": 2}

@@ -60,7 +60,7 @@ def month(previous: HouseholdFinances, *, households: int, population: int, inco
     full_food_cost = full_food * ration_price * cfg["copperPerTradeValue"]
     tiers = []
     paid_food, food_due, struggling = 0.0, 0.0, 0
-    for name, item in cfg["tiers"].items():
+    for name in cfg["tiers"]:
         count = counts[name]
         before = old.get(name)
         savings = before.savings if before else 0.0

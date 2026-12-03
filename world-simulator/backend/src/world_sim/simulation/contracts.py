@@ -235,6 +235,7 @@ class ScenarioMeta(Contract):
     # Every change since the baseline, for deterministic replay (simulation/replay.py); None when it cannot be replayed.
     journal: list[dict[str, Any]] | None = None
     journalRoot: str | None = None           # the scenario whose baseline the journal starts from (a branch's root)
+    restoreSnapshotId: str | None = None     # recover the matching archive if the restore was interrupted
 
 
 class SnapshotMeta(Contract):

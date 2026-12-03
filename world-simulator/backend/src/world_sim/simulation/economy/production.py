@@ -49,7 +49,8 @@ def food_flows(econ: SettlementEconomy, society: Society, population: int, cfg: 
 
 
 def run_production(econ: SettlementEconomy, society: Society, population: int,
-                   cfg: dict[str, Any], ration_multiplier: float = 1, harvest_factor: float = 1.0) -> tuple[SettlementEconomy, dict[str, float]]:
+                   cfg: dict[str, Any], ration_multiplier: float = 1,
+                   harvest_factor: float = 1.0) -> tuple[SettlementEconomy, dict[str, float]]:
     """Returns the updated economy and the month's net flow per good (produced minus used and eaten)."""
     rations = cfg["economy"]["food"]["good"]
     inv: dict[str, float] = defaultdict(float, econ.inventory)

@@ -45,14 +45,16 @@ class Lab:
         """A scenario's live state, or one of its snapshots, with the history up to it."""
         scenario_id = ref["scenarioId"]
         s = self.manager.session(scenario_id)
+        events = None
         if ref.get("snapshotId"):
-            snap, state = self.manager._snapshot_state(scenario_id, ref["snapshotId"])
+            snap, state, events, _ = self.manager._snapshot_state(scenario_id, ref["snapshotId"])
             name = f"{s.meta.name} · {snap.label}"
         else:
             state, name = s.state, s.meta.name
         # In recording order: the archive sorts by day, and reconstructed pasts (negative days) are numbered when recorded.
-        events = sorted(self.manager.archive(scenario_id).query(before=state.historySeq, limit=None), key=lambda e: e.seq)
-        return state, events, name
+        if events is None:
+            events = self.manager.archive(scenario_id).query(before=state.historySeq, limit=None)
+        return state, sorted(events, key=lambda e: e.seq), name
 
     def compare(self, a: dict[str, str | None], b: dict[str, str | None]) -> dict[str, Any]:
         state_a, events_a, name_a = self._ref(a)

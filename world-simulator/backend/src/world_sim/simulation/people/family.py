@@ -115,7 +115,8 @@ def _fertile(person: Person, month: "Month") -> bool:
     return low <= age_years(person, month.day, cfg) <= high
 
 
-def births(people: dict[str, Person], s: SettlementState, m: "Month", cast: Cast, room: int, households: list[NpcHousehold], *, resident_ids: list[str] | None = None) -> int:
+def births(people: dict[str, Person], s: SettlementState, m: "Month", cast: Cast, room: int,
+           households: list[NpcHousehold], *, resident_ids: list[str] | None = None) -> int:
     """Named children of named couples, within the town's births this month and the budget's allowance; returns how many.
     `households` is the month's working list, so a couple married earlier this month is found. A child comes at least
     `pregnancyMonths` after the marriage and after the mother's previous child."""
