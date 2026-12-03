@@ -363,10 +363,12 @@ export class WorldChunkWorkerClient {
 
   onMessage(event, workerIndex = 0) {
     if (event.data?.type === 'settlement-plan-cache') {
-      this.settlementCacheStatuses.set(workerIndex, event.data.status); return;
+      if (event.data.revision === this.configurationRevision) this.settlementCacheStatuses.set(workerIndex, event.data.status);
+      return;
     }
     if (event.data?.type === 'settlement-plan-generated') {
-      PerfCounters.inc('settlementWorkerPlansGenerated'); return;
+      if (event.data.revision === this.configurationRevision) PerfCounters.inc('settlementWorkerPlansGenerated');
+      return;
     }
     const { id, page, error } = event.data ?? {};
     const pending = this.pending.get(id);

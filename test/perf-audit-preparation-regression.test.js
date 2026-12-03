@@ -72,7 +72,7 @@ test('resource accounting identifies water fields even when referenced by scene 
       { waterFieldTexture: texture }] },
   };
   const report = trackedWorldResources(editor);
-  assert.equal(report.accountingVersion, 3);
+  assert.equal(report.accountingVersion, 4);
   assert.equal(report.waterTextureBytes, 24);
   assert.deepEqual(report.waterFields, { field: 16, flow: 8, appearance: 0, obstacle: 0 });
   assert.equal(report.instanceBytes, 64);
@@ -92,4 +92,38 @@ test('voxel accounting includes compute-only storage without double-counting sce
   const report = trackedWorldResources(editor);
   assert.deepEqual(report.voxel, { slots: 1, storageBytes: 96, additionalBytes: 32 });
   assert.equal(report.total, 96 + report.sceneryPatchPoolBytes);
+});
+
+test('resource accounting deduplicates backing storage and separates renderer totals', () => {
+  const buffer = new ArrayBuffer(64);
+  const geometry = { attributes: { position: { array: new Float32Array(buffer, 0, 8) },
+    normal: { array: new Float32Array(buffer, 32, 8) } } };
+  const texture = { isTexture: true, image: { data: new Uint8Array(buffer) } };
+  const editor = {
+    terrainView: { scene: { traverse: visit => visit({ geometry, material: { map: texture } }) },
+      worldStore: { generator: {} }, renderer: { info: { memory: { total: 1000 },
+        memoryMap: new Map([[texture, 128]]) } } },
+    stylizedSurface: {},
+  };
+  const report = trackedWorldResources(editor);
+  assert.equal(report.geometryBytes, 64);
+  assert.equal(report.textureBytes, 0);
+  assert.equal(report.rendererAccounting.totalBytes, 1000);
+  assert.equal(report.rendererAccounting.accountedTextureBytes, 128);
+  assert.equal(report.rendererAccounting.unknownGeometries, 1);
+  assert.equal(report.total, 64 + report.sceneryPatchPoolBytes);
+});
+
+test('far terrain staging and origin cache are included outside scene geometry', () => {
+  const positions = new Float32Array(12);
+  const editor = {
+    terrainView: { scene: { traverse: visit => visit({ geometry: { attributes: { position: { array: positions } } } }) },
+      worldStore: { generator: {} }, macroFarTerrain: { pendingPositions: positions,
+        pendingHeights: new Float32Array(4), sampleCache: { byteLength: 52 } } },
+    stylizedSurface: {},
+  };
+  const report = trackedWorldResources(editor);
+  assert.equal(report.farTerrainCacheBytes, 52);
+  assert.equal(report.farTerrainStagingBytes, 16);
+  assert.equal(report.total, 116 + report.sceneryPatchPoolBytes);
 });

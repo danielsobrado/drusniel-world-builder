@@ -210,3 +210,37 @@ test('the backdrop is active before its first budgeted update', () => {
   assert.equal(view.isActive(), true);
   assert.equal(view.generator, generator);
 });
+
+test('map replacement hides the obsolete backdrop and invalidates exact samples', () => {
+  const origin = { current: { x: 0, z: 0 } };
+  const view = createHarness(origin, { current: null });
+  delete view.ensureGenerator;
+  const source = { kind: AZGAAR_MACRO_SOURCE_KIND, version: 2 };
+  const old = view.generator;
+  view.baseTerrainRef = source;
+  view.worldStore = { baseTerrain: source, generator: {} };
+  view.colorCache = new Map();
+  let cleared = 0;
+  view.sampleCache = { clear() { cleared++; } };
+  view.mesh.visible = true;
+  view.builtOriginX = 0;
+  view.builtOriginZ = 0;
+  assert.equal(view.getPreparationStatus().ready, false);
+  assert.notEqual(view.ensureGenerator(), old);
+  assert.equal(view.mesh.visible, false);
+  assert.equal(view.builtOriginX, null);
+  assert.equal(cleared, 1);
+});
+
+test('switching to procedural terrain schedules retirement of the old Azgaar backdrop', () => {
+  const view = createHarness({ current: { x: 0, z: 0 } }, { current: null });
+  delete view.ensureGenerator;
+  view.baseTerrainRef = { kind: AZGAAR_MACRO_SOURCE_KIND, version: 2 };
+  view.worldStore = { baseTerrain: null, generator: {} };
+  view.colorCache = new Map();
+  view.mesh.visible = true;
+  assert.equal(view.getPreparationStatus().ready, false);
+  view.update();
+  assert.equal(view.mesh.visible, false);
+  assert.equal(view.getPreparationStatus().ready, true);
+});

@@ -16,6 +16,7 @@ export class SettlementPlanPortClient {
   connect(port, revision) {
     this.disconnect(); this.port = port; this.revision = revision;
     port.onmessage = ({ data }) => {
+      if (this.port !== port) return;
       const request = this.pending.get(data.id);
       if (!request) return;
       this.pending.delete(data.id);
@@ -23,7 +24,9 @@ export class SettlementPlanPortClient {
       else if (data.revision !== revision) request.reject(unavailable('Stale settlement plan response.'));
       else request.resolve(data);
     };
-    port.onmessageerror = () => this.disconnect('Settlement plan response could not be deserialized.');
+    port.onmessageerror = () => {
+      if (this.port === port) this.disconnect('Settlement plan response could not be deserialized.');
+    };
   }
 
   async prepare(generator, metadata, id) {
@@ -62,6 +65,7 @@ export class SettlementPlanPortAuthority {
     if (revision !== this.revision) { port.close(); return; }
     this.ports.add(port);
     port.onmessage = ({ data }) => {
+      if (!this.ports.has(port) || revision !== this.revision) return;
       try {
         if (data.revision !== this.revision) throw unavailable('Stale settlement plan request.');
         const generator = this.getGenerator(data.generator), field = generator.ensureSettlementField();

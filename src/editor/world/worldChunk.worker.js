@@ -12,9 +12,16 @@ let baseTerrain = null;
 let worldGenerator = null;
 let generatorMetadata = null;
 let waterPreparation = null;
+let configurationRevision = 0;
+
+function assertCurrent(revision) {
+  if (revision !== configurationRevision) {
+    throw Object.assign(new Error('World worker configuration superseded.'), { code: 'world_configuration_superseded' });
+  }
+}
 const planClient = new SettlementPlanPortClient();
 const planAuthority = new SettlementPlanPortAuthority(ensureGenerator,
-  () => self.postMessage({ type: 'settlement-plan-generated' }));
+  () => self.postMessage({ type: 'settlement-plan-generated', revision: configurationRevision }));
 
 function ensureGenerator(metadata) {
   if (!worldGenerator || JSON.stringify(generatorMetadata) !== JSON.stringify(metadata)) {
@@ -25,7 +32,7 @@ function ensureGenerator(metadata) {
   return worldGenerator;
 }
 
-async function preparePlans(generator, request) {
+async function preparePlans(generator, request, revision) {
   if (!request.sharedSettlementPlans) return;
   const field = generator.ensureSettlementField?.();
   if (!field) return;
@@ -39,14 +46,16 @@ async function preparePlans(generator, request) {
   request.settlementPins = new Set(entries.map(({ entry }) => entry.settlement.id));
   field.planCache.pin(request, request.settlementPins);
   for (const { entry } of entries) {
+    assertCurrent(revision);
     if (entry.plan === undefined) await planClient.prepare(generator, request.generator, entry.settlement.id);
   }
 }
 
-async function generatePage(generator, request) {
+async function generatePage(generator, request, revision) {
   try {
-    await preparePlans(generator, request);
+    await preparePlans(generator, request, revision);
     for (;;) {
+      assertCurrent(revision);
       try {
         return request.placementSamplingConfig ? generatePreparedPlacementChunk(request, generator)
           : generateBaseWorldChunk({ ...request, worldGenerator: generator });
@@ -65,8 +74,9 @@ async function generatePage(generator, request) {
 
 self.addEventListener('message', async (event) => {
   if (event.data?.type === 'configure') {
+    configurationRevision = event.data.revision;
     planClient.disconnect();
-    planAuthority.reset(event.data.revision);
+    planAuthority.reset(configurationRevision);
     baseTerrain = event.data.baseTerrain ?? null;
     waterPreparation = event.data.waterPreparation ?? null;
     if (waterPreparation && generatorMetadata && baseTerrain) installPreparedWaterTerrain(baseTerrain, generatorMetadata, waterPreparation);
@@ -85,9 +95,11 @@ self.addEventListener('message', async (event) => {
     planClient.disconnect('Settlement plan authority is unavailable.'); return;
   }
   const { id, request } = event.data ?? {};
+  const revision = configurationRevision;
   try {
     if (request.materialBakeRequest) {
       const page = await bakeTerrainMaterialPage(request.materialBakeRequest);
+      assertCurrent(revision);
       self.postMessage({ id, page }, Object.values(page.value.channels).map(channel => channel.buffer));
       return;
     }
@@ -100,7 +112,7 @@ self.addEventListener('message', async (event) => {
     if (request.settlementPlanId !== null && request.settlementPlanId !== undefined) {
       const missing = generator.ensureSettlementField()?.findById(request.settlementPlanId)?.plan === undefined;
       const page = generateSettlementPlan(generator, request.settlementPlanId);
-      if (missing) self.postMessage({ type: 'settlement-plan-generated' });
+      if (missing) self.postMessage({ type: 'settlement-plan-generated', revision });
       self.postMessage({ id, page }, [page.skyline.positions.buffer, page.skyline.colors.buffer,
         page.skyline.normals.buffer, page.skyline.indices.buffer]);
       return;
@@ -109,7 +121,8 @@ self.addEventListener('message', async (event) => {
       self.postMessage({ id, page: generateSettlementRegistry(generator) });
       return;
     }
-    const page = await generatePage(generator, request);
+    const page = await generatePage(generator, request, revision);
+    assertCurrent(revision);
     if (page.canonicalHeights) {
       self.postMessage({ id, page }, [page.tiles.buffer, page.canonicalHeights.buffer,
         ...Object.values(page.fields).map(field => field.distances.buffer),
@@ -155,7 +168,9 @@ self.addEventListener('message', async (event) => {
         code: error?.code, retryable: error?.retryable === true },
     });
   } finally {
-    if (worldGenerator?.settlementField?.planCache) self.postMessage({ type: 'settlement-plan-cache',
-      status: worldGenerator.settlementField.planCache.getStatus() });
+    if (revision === configurationRevision && worldGenerator?.settlementField?.planCache) {
+      self.postMessage({ type: 'settlement-plan-cache', revision,
+        status: worldGenerator.settlementField.planCache.getStatus() });
+    }
   }
 });

@@ -2,14 +2,19 @@ import { instancePatchPagePool } from '../../stylized/lod/InstancePatchPagePool.
 
 /** Bounded, on-demand accounting. This is tracked resources, not driver GPU memory. */
 export function trackedWorldResources(editor) {
-  const geometries = new Set(), arrays = new Set(), textures = new Set();
+  const geometries = new Set(), arrays = new Set(), textures = new Set(), buffers = new Set();
   let geometryBytes = 0, textureBytes = 0, instanceBytes = 0;
   let waterTextureBytes = 0;
   const waterSlots = editor.stylizedSurface.waterSlots ?? [];
   const waterFields = { field: 0, flow: 0, appearance: 0, obstacle: 0 };
   const countArray = array => {
     if (!array || arrays.has(array)) return 0;
-    arrays.add(array); return array.byteLength ?? 0;
+    arrays.add(array);
+    const buffer = array.buffer;
+    if (!buffer) return array.byteLength ?? 0;
+    if (buffers.has(buffer)) return 0;
+    buffers.add(buffer);
+    return buffer.byteLength;
   };
   for (const slot of waterSlots) for (const [kind, texture] of [
     ['field', slot.waterFieldTexture], ['flow', slot.waterFlowTexture],
@@ -37,8 +42,9 @@ export function trackedWorldResources(editor) {
         if (!value?.isTexture || textures.has(value)) continue;
         textures.add(value);
         textureBytes += value.mipmaps?.length
-          ? value.mipmaps.reduce((sum,mip) => sum + (mip.data?.byteLength ?? 0),0)
-          : value.image?.data?.byteLength ?? (value.image?.width ?? 0)*(value.image?.height ?? 0)*4;
+          ? value.mipmaps.reduce((sum,mip) => sum + countArray(mip.data),0)
+          : value.image?.data ? countArray(value.image.data)
+            : (value.image?.width ?? 0)*(value.image?.height ?? 0)*4;
       }
     }
   });
@@ -56,6 +62,11 @@ export function trackedWorldResources(editor) {
       voxel.additionalBytes += countArray(attribute.array);
     }
   }
+  const farTerrain = editor.terrainView.macroFarTerrain;
+  const farTerrainCacheBytes = farTerrain?.sampleCache?.byteLength ?? 0;
+  const farTerrainStagingBytes = ['pendingPositions', 'pendingColors', 'pendingSnow', 'pendingIce',
+    'pendingNormals', 'pendingHeights', 'pendingTileIds', 'pendingForest', 'radii', 'normalEdges']
+    .reduce((bytes, name) => bytes + countArray(farTerrain?.[name]), 0);
   const sceneryPatchPoolBytes = instancePatchPagePool.retainedBytes;
   const placementBytes = editor.stylizedSurface.preparedPlacement?.arrayBytes ?? 0;
   const interactionBytes = [editor.stylizedSurface.meadowGrass?.interaction,editor.stylizedSurface.meadowGrass?.spellGround]
@@ -68,9 +79,24 @@ export function trackedWorldResources(editor) {
   for (const [entry] of editor.terrainView.worldStore.generator.settlementField?.planCache?.entries ?? []) {
     for (const name of ['positions', 'normals', 'colors', 'indices']) settlementSkylineBytes += countArray(entry.skyline?.[name]);
   }
-  return { label:'tracked resource bytes', accountingVersion: 3, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
-    counts: { geometries: geometries.size, textures: textures.size, arrays: arrays.size }, waterSlots: waterSlots.length, placementBytes, interactionBytes,
-    settlements, settlementSkylineBytes, voxel, sceneryPatchPoolBytes,
-    total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes+voxel.additionalBytes+sceneryPatchPoolBytes,
-    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','water field texture arrays','prepared placement arrays','interaction pixels, scroll scratch and float press buffers','voxel storage arrays','retained scenery patch pages'] };
+  const info = editor.terrainView.renderer?.info;
+  const rendererAccountedBytes = Number.isFinite(info?.memory?.total) ? info.memory.total : null;
+  let accountedTextureBytes = 0, accountedGeometryBytes = 0, unknownTextures = 0, unknownGeometries = 0;
+  for (const texture of textures) {
+    const bytes = info?.memoryMap?.get?.(texture);
+    if (Number.isFinite(bytes) && bytes >= 0) accountedTextureBytes += bytes;
+    else unknownTextures++;
+  }
+  for (const geometry of geometries) {
+    const bytes = info?.memoryMap?.get?.(geometry);
+    if (Number.isFinite(bytes) && bytes >= 0) accountedGeometryBytes += bytes;
+    else unknownGeometries++;
+  }
+  const rendererAccounting = { totalBytes: rendererAccountedBytes, accountedTextureBytes,
+    accountedGeometryBytes, unknownTextures, unknownGeometries };
+  return { label:'tracked resource bytes', accountingVersion: 4, rendererAccounting, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
+    counts: { geometries: geometries.size, textures: textures.size, arrays: arrays.size, buffers: buffers.size }, waterSlots: waterSlots.length, placementBytes, interactionBytes,
+    settlements, settlementSkylineBytes, voxel, sceneryPatchPoolBytes, farTerrainCacheBytes, farTerrainStagingBytes,
+    total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes+voxel.additionalBytes+sceneryPatchPoolBytes+farTerrainCacheBytes+farTerrainStagingBytes,
+    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','water field texture arrays','prepared placement arrays','interaction pixels, scroll scratch and float press buffers','voxel storage arrays','retained scenery patch pages','far terrain staging and origin cache'] };
 }

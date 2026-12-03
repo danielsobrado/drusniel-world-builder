@@ -15,6 +15,7 @@ import {
 import { isAzgaarMacroWorldSource } from '../import/AzgaarMacroWorldSource.js';
 import { createFarAlpineSurface } from './FarAlpineSurface.js';
 import { writeFarTerrainNormal } from './FarTerrainNormal.js';
+import { FarTerrainSampleCache } from './FarTerrainSampleCache.js';
 import { settlementPreparationFor } from './settlements/SettlementPreparation.js';
 import { stormSnowCoverUniform } from '../weather/storm/stormGroundUniforms.js';
 
@@ -113,6 +114,7 @@ export class MacroFarTerrainView {
 
     this.radii = this.buildRadii();
     const vertexCount = this.radialResolution * this.angularResolution;
+    this.sampleCache = new FarTerrainSampleCache(vertexCount);
     this.positions = new Float32Array(vertexCount * 3);
     this.colors = new Float32Array(vertexCount * 3);
     // Back buffers are retained between rebuilds to avoid an allocation burst on
@@ -258,20 +260,20 @@ export class MacroFarTerrainView {
 
   ensureGenerator() {
     const baseTerrain = this.worldStore?.baseTerrain ?? null;
-    if (baseTerrain === this.baseTerrainRef) {
-      return this.generator;
-    }
+    const generator = isAzgaarMacroWorldSource(baseTerrain) ? this.worldStore.generator : null;
+    if (baseTerrain === this.baseTerrainRef && this.generator === generator) return generator;
     this.baseTerrainRef = baseTerrain;
+    if (this.mesh) this.mesh.visible = false;
+    this.sampleCache?.clear();
+    this.sampleStepKey = null;
     this.preparation.plans.release(this);
     this.generator = null;
     this.colorCache.clear();
     this.builtOriginX = null;
     this.builtOriginZ = null;
     this.job = null;
-    if (isAzgaarMacroWorldSource(baseTerrain)) {
-      this.generator = this.worldStore.generator;
-    }
-    return this.generator;
+    this.generator = generator;
+    return generator;
   }
 
   colorForTile(tileId) {
@@ -300,6 +302,7 @@ export class MacroFarTerrainView {
 
   startJob(originX, originZ, field = this.forestFieldProvider?.() ?? null) {
     this.preparation.plans.release(this); this.sampleStepKey = null;
+    this.sampleCache?.select(originX, originZ, this.worldStore.tileSize);
     this.job = {
       originX,
       originZ,
@@ -324,7 +327,9 @@ export class MacroFarTerrainView {
       const offset = index * 3;
       const cellX = Math.floor((this.pendingPositions[offset] + job.originX) / tileSize);
       const cellZ = Math.floor(-(this.pendingPositions[offset + 2] + job.originZ) / tileSize);
-      const { height, tileId } = this.generator.sampleMacroColumn(cellX, cellZ);
+      const { height, tileId } = this.sampleCache
+        ? this.sampleCache.sample(index, cellX, cellZ, this.generator)
+        : this.generator.sampleMacroColumn(cellX, cellZ);
       job.heights[index] = height;
       job.tileIds[index] = tileId;
       // The canopy lifts it in the shading pass, once the ring slopes are known.
@@ -503,12 +508,20 @@ export class MacroFarTerrainView {
   }
 
   getPreparationStatus() {
-    if (!this.enabled || !isAzgaarMacroWorldSource(this.worldStore?.baseTerrain)) return { ready: true };
+    if (!this.enabled) return { ready: true };
+    if (!isAzgaarMacroWorldSource(this.worldStore?.baseTerrain)) {
+      return { ready: !this.generator && !this.job };
+    }
     const origin = this.floatingOrigin.getState();
     const signature = this.forestFieldProvider?.()?.signature ?? null;
+    if (this.baseTerrainRef !== this.worldStore.baseTerrain || this.generator !== this.worldStore.generator) {
+      return { ready: false, samplingRing: null, shadingRing: null };
+    }
     return { ready: !this.job && this.builtOriginX === origin.x && this.builtOriginZ === origin.z
         && this.builtForestSignature === signature,
-      samplingRing: this.job?.sampleRing ?? null, shadingRing: this.job?.shadeRing ?? null };
+      samplingRing: this.job?.sampleRing ?? null, shadingRing: this.job?.shadeRing ?? null,
+      sampleCache: this.sampleCache ? { hits: this.sampleCache.hits, misses: this.sampleCache.misses,
+        bytes: this.sampleCache.byteLength } : null };
   }
 
   update(shouldYield = null) {
@@ -547,6 +560,8 @@ export class MacroFarTerrainView {
     this.unsubscribeOrigin = null;
     this.preparation.plans.release(this);
     this.scene.remove(this.mesh);
+    this.sampleCache = null;
+    this.job = null;
     this.geometry.dispose();
     this.material.dispose();
   }

@@ -306,3 +306,18 @@ test('main-thread fallback does not generate work superseded by reconfiguration'
     if (originalWorker !== undefined) globalThis.Worker = originalWorker;
   }
 });
+
+test('late settlement telemetry cannot contaminate a new worker configuration', () => {
+  const restoreWorker = installFakeWorker();
+  const client = createClient({ workerCount: 1 });
+  try {
+    const worker = FakeWorker.instances[0];
+    worker.emit('message', { data: { type: 'settlement-plan-cache', revision: 0, status: { plans: 3 } } });
+    assert.equal(client.settlementCacheStatuses.get(0).plans, 3);
+    client.setBaseTerrain(null);
+    worker.emit('message', { data: { type: 'settlement-plan-cache', revision: 0, status: { plans: 9 } } });
+    assert.equal(client.settlementCacheStatuses.size, 0);
+    worker.emit('message', { data: { type: 'settlement-plan-cache', revision: 1, status: { plans: 1 } } });
+    assert.equal(client.settlementCacheStatuses.get(0).plans, 1);
+  } finally { client.dispose(); restoreWorker(); }
+});
