@@ -45,7 +45,7 @@ export class ConstructionBuildQueue {
     while (this.heap.length > 0) {
       const queued = this.popHeap();
       const current = this.jobs.get(queued.key);
-      if (!current || current.version !== queued.version) continue;
+      if (!current || current.serial !== queued.serial || current.version !== queued.version) continue;
       this.jobs.delete(queued.key);
       this.compact();
       return current.job;

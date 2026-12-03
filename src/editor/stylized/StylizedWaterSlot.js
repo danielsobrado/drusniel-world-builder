@@ -1,4 +1,5 @@
 import { ALL_WATER_FEATURES, waterFeatureProfile } from './WaterFeatureProfile.js';
+import { planWaterFieldUpload, applyWaterFieldUpload } from './WaterFieldPublication.js';
 import { WATER_SLOT_OPTIONS } from './SharedWaterMaterials.js';
 import { TERRAIN_SLOT_KEY } from '../materials/TerrainSlotBindings.js';
 import * as THREE from 'three/webgpu';
@@ -194,7 +195,7 @@ export class StylizedWaterSlot {
     return this.refractiveMaterial;
   }
 
-  uploadField(page) {
+  validateField(page) {
     if (page.waterFieldWidth !== this.fieldSize || page.waterFieldHeight !== this.fieldSize
         || page.waterFieldPixels?.length !== this.waterFieldPixels.length
         || page.waterFlowWidth !== this.fieldSize || page.waterFlowHeight !== this.fieldSize
@@ -202,12 +203,12 @@ export class StylizedWaterSlot {
         || page.waterAppearancePixels?.length !== this.waterAppearancePixels.length) {
       throw new Error('Terrain page water fields do not match their render slot.');
     }
-    this.waterFieldPixels.set(page.waterFieldPixels);
-    this.waterFlowPixels.set(page.waterFlowPixels);
-    this.waterAppearancePixels.set(page.waterAppearancePixels);
-    this.waterFieldTexture.needsUpdate = true;
-    this.waterFlowTexture.needsUpdate = true;
-    this.waterAppearanceTexture.needsUpdate = true;
+  }
+
+  uploadField(page, plan = null) {
+    this.validateField(page);
+    plan ??= planWaterFieldUpload(this, page);
+    applyWaterFieldUpload(this, page, plan);
     this.surfaceOrigin.value = page.waterFieldSurfaceOrigin ?? 0;
     this.uploadedPage = page;
     this.uploadedFieldRevision = page.waterFieldRevision ?? 0;
@@ -216,7 +217,7 @@ export class StylizedWaterSlot {
     this.hasWaterCoverage = waterFieldHasCoverage(this.waterFieldPixels);
     this.hasRiverWater = this.waterAppearancePixels.some((value, index) => index % 4 === 0 && value === 3);
     this.hasOceanWater = this.waterAppearancePixels.some((value, index) => index % 4 === 0 && value === WATER_KIND_OCEAN);
-    const uploadedBytes = page.waterFieldPixels.byteLength + page.waterFlowPixels.byteLength + page.waterAppearancePixels.byteLength;
+    const uploadedBytes = plan.bytes;
     PerfCounters.inc(PERF_COUNTER_WATER_UPLOAD_BYTES, uploadedBytes);
     PerfCounters.inc('textureBytesUploaded', uploadedBytes);
     if (this.hasWaterCoverage) {
@@ -281,8 +282,9 @@ export class StylizedWaterSlot {
         PerfCounters.inc('waterDryUploadsSkipped');
         return;
       }
-      const bytes = this.waterFieldPixels.byteLength + this.waterFlowPixels.byteLength + this.waterAppearancePixels.byteLength;
-      if (publicationBudget && !publicationBudget.canPublish(bytes)) {
+      this.validateField(page);
+      const plan = planWaterFieldUpload(this, page);
+      if (publicationBudget && !publicationBudget.canPublish(plan.bytes)) {
         // A reused terrain slot must not show the previous chunk's water.
         if (this.uploadedPage !== page) {
           this.mesh.visible = false;
@@ -294,7 +296,7 @@ export class StylizedWaterSlot {
         PerfCounters.inc('waterPublicationDeferred');
         return;
       }
-      this.uploadField(page);
+      this.uploadField(page, plan);
       if (this.sharedMaterials && (this.features !== features || this.material === this.sharedMaterials.placeholder)) {
         this.terrainView.drawPreparation?.cancel?.(this.mesh);
         this.features = features;

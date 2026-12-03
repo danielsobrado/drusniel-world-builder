@@ -40,3 +40,24 @@ test('construction build queue keeps FIFO order for equal priorities', () => {
   assert.equal(queue.shift().module.id, 'first');
   assert.equal(queue.shift().module.id, 'second');
 });
+
+test('requeued modules cannot inherit the priority of removed heap entries', () => {
+  const queue = new ConstructionBuildQueue();
+  queue.upsert(job('reused', 1));
+  queue.removeModule('wall', 'reused');
+  queue.upsert(job('reused', 100));
+  queue.upsert(job('visible', 5));
+  assert.equal(queue.shift().module.id, 'visible');
+  assert.equal(queue.shift().module.id, 'reused');
+  assert.equal(queue.length, 0);
+});
+
+test('removing a construction invalidates its prior queue entries', () => {
+  const queue = new ConstructionBuildQueue();
+  queue.upsert(job('old', 1));
+  queue.removeConstruction('wall');
+  queue.upsert(job('old', 5));
+  queue.upsert({ ...job('other', 2), constructionId: 'bridge' });
+  assert.equal(queue.shift().module.id, 'other');
+  assert.equal(queue.shift().module.id, 'old');
+});
