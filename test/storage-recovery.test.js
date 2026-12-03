@@ -15,7 +15,20 @@ test('a denied IndexedDB getter still permits local browser saves', async t => {
   assert.deepEqual(await loadFromBrowser(KEY), document('local'));
   assert.deepEqual(await listBrowserDocuments('world:'), [{ key: KEY, document: document('local') }]);
   await assert.rejects(deleteFromBrowser(KEY), /Unable to delete/);
-  assert.equal(localStorage.getItem(KEY), null);
+  assert.deepEqual(await loadFromBrowser(KEY), document('local'));
+});
+
+test('a failed delete preserves the newest fallback save', async t => {
+  const { faults } = installBrowserStorage(t);
+  await saveToBrowser(KEY, document('old'));
+  faults.write = true;
+  await saveToBrowser(KEY, document('latest'));
+
+  await assert.rejects(deleteFromBrowser(KEY), /Unable to delete/);
+  faults.write = false;
+  assert.deepEqual(await loadFromBrowser(KEY), document('latest'));
+  await deleteFromBrowser(KEY);
+  assert.equal(await loadFromBrowser(KEY), null);
 });
 
 test('browser writes capture their input before waiting for IndexedDB', async t => {

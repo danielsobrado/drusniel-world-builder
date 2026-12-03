@@ -424,6 +424,7 @@ export class TerrainAwareEditorController extends EditorController {
       return this.worldStore.chunkWorker.request(0, 0, { priority: -1e9,
         sourcePreparation: { source, metadata } }).then(result => {
         if (generation !== this.loadGeneration || this.hoverSamplingDisposed || this.worldStore.disposed) throw new Error('World load was superseded.');
+        options.assertCurrent?.();
         installPreparedWaterTerrain(source, metadata, result);
         try { return this.loadPreparedDocument({ ...document, world: { ...document.world, baseTerrain: source } }, options); }
         finally { releasePreparedWaterTerrain(source); }

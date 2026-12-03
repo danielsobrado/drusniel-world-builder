@@ -65,15 +65,30 @@ test('scene settings activation stages the complete world before reloading', asy
     saveBrowserDocument: async (key, document) => stored.set(key, document),
   });
 
-  const staged = stored.get(SCENE_SETTINGS_RELOAD_WORLD_KEY);
+  const key = session.getItem(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY);
+  const staged = stored.get(key);
   assert.equal(staged.world.seed, 42);
   assert.equal(staged.visualConfig.sceneSettings.assets[0].id, 'custom-oak');
   assert.equal(originalWorld.visualConfig.sceneSettings.assets.length, 0);
-  assert.equal(
-    session.getItem(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY),
-    SCENE_SETTINGS_RELOAD_WORLD_KEY,
-  );
+  assert.ok(key.startsWith(`${SCENE_SETTINGS_RELOAD_WORLD_KEY}:`));
   assert.match(assigned[0], /settings=session/);
+});
+
+test('each tab restores its own staged world from shared browser storage', async () => {
+  const stored = new Map();
+  const tabs = [createSession(), createSession()];
+  const locationValue = { href: 'https://example.test/editor', search: '?settings=session', assign() {} };
+  await Promise.all(tabs.map((session, seed) => activateSceneSettings(customSettings(), {
+    locationValue,
+    session,
+    worldDocument: { world: { seed } },
+    saveBrowserDocument: async (key, document) => stored.set(key, document),
+  })));
+
+  for (const [seed, session] of tabs.entries()) {
+    const boot = await loadBootSceneSettings({ locationValue, session });
+    assert.equal(stored.get(boot.pendingWorldKey).world.seed, seed);
+  }
 });
 
 test('boot settings expose the pending world handoff key', async () => {

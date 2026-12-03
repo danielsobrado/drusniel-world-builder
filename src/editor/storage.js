@@ -236,29 +236,19 @@ export async function deleteFromBrowser(storageKey) {
 }
 
 async function deleteBrowserSnapshot(storageKey) {
-  let indexedDbError = null;
   try {
     if (typeof indexedDB !== 'undefined') {
       await withStore('readwrite', (store) => store.delete(storageKey));
     }
   } catch (error) {
-    indexedDbError = error;
-    console.warn('IndexedDB delete failed; attempting localStorage cleanup.', error);
+    // The fallback may be the newest copy. Keep it if the delete cannot finish.
+    throw storageFailure('Unable to delete the browser document.', error, null);
   }
 
-  let localStorageError = null;
   try {
     localStorage.removeItem(storageKey);
   } catch (error) {
-    localStorageError = error;
-  }
-
-  if (indexedDbError || localStorageError) {
-    throw storageFailure(
-      'Unable to delete the browser document.',
-      indexedDbError,
-      localStorageError,
-    );
+    throw storageFailure('Unable to delete the browser document.', null, error);
   }
 }
 

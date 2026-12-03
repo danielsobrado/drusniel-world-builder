@@ -55,8 +55,9 @@ test('failed session staging removes the temporary world document', async () => 
     /Unable to stage these settings for reload/,
   );
 
-  assert.deepEqual(saved, [SCENE_SETTINGS_RELOAD_WORLD_KEY]);
-  assert.deepEqual(deleted, [SCENE_SETTINGS_RELOAD_WORLD_KEY]);
+  assert.equal(saved.length, 1);
+  assert.ok(saved[0].startsWith(`${SCENE_SETTINGS_RELOAD_WORLD_KEY}:`));
+  assert.deepEqual(deleted, saved);
 });
 
 test('failed partial session staging removes keys written by the attempt', async () => {

@@ -276,3 +276,20 @@ test('importing a bare map keeps the look that was live before the import', asyn
   assert.equal(state.godRays.screenIntensity, 1.4);
   assert.equal(state.runtime.mapSource.label, 'save.json');
 });
+
+test('an older URL import cannot replace a newer map when its response arrives last', async (t) => {
+  const { state } = runtimeWithLook({}, { world: {} });
+  const loaded = [];
+  state.runtime.controller.loadDocument = (document) => { loaded.push(document.world.seed); };
+  const response = Promise.withResolvers();
+  t.mock.method(globalThis, 'fetch', () => response.promise);
+
+  const slow = state.runtime.loadMapUrl('https://example.test/slow.json', 'Slow');
+  const superseded = assert.rejects(slow, /World load was superseded/);
+  await state.runtime.loadEmbeddedMap({ world: { seed: 2 } }, 'Newer');
+  response.resolve(new Response(JSON.stringify({ world: { seed: 1 } })));
+
+  await superseded;
+  assert.deepEqual(loaded, [2]);
+  assert.equal(state.runtime.mapSource.label, 'Newer');
+});

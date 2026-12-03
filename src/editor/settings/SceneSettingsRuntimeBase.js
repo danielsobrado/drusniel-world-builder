@@ -17,6 +17,7 @@ import {
   toMapReference,
 } from './SceneSettings.js';
 import { resolveRenderEnhancements } from '../../config/RenderEnhancements.js';
+import { randomId } from '../../randomId.js';
 
 export const SCENE_SETTINGS_BROWSER_PREFIX = 'simcity-dnd:scene-setting:';
 export const LOCAL_ASSET_BROWSER_PREFIX = 'simcity-dnd:local-glb:';
@@ -124,16 +125,24 @@ export async function activateSceneSettings(document, {
   saveBrowserDocument = saveToBrowser,
   deleteBrowserDocument = deleteFromBrowser,
   sourceUrl = locationValue?.href,
+  assertCurrent,
 } = {}) {
   const normalized = normalizeSceneSettings(document);
   if (!locationValue || !session) {
     throw new Error('Scene settings activation requires browser location and session storage.');
   }
-  if (worldDocument) {
+  const worldKey = worldDocument ? `${SCENE_SETTINGS_RELOAD_WORLD_KEY}:${randomId()}` : null;
+  if (worldKey) {
     await saveBrowserDocument(
-      SCENE_SETTINGS_RELOAD_WORLD_KEY,
+      worldKey,
       stageWorldSettings(worldDocument, normalized),
     );
+  }
+  try {
+    assertCurrent?.();
+  } catch (error) {
+    if (worldKey) await cleanupStagedWorld(deleteBrowserDocument, worldKey);
+    throw error;
   }
 
   const stagedSessionKeys = [];
@@ -142,10 +151,10 @@ export async function activateSceneSettings(document, {
     stagedSessionKeys.push(SCENE_SETTINGS_SESSION_KEY);
     session.setItem(SCENE_SETTINGS_SOURCE_URL_SESSION_KEY, sourceUrl ?? locationValue.href);
     stagedSessionKeys.push(SCENE_SETTINGS_SOURCE_URL_SESSION_KEY);
-    if (worldDocument) {
+    if (worldKey) {
       session.setItem(
         SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY,
-        SCENE_SETTINGS_RELOAD_WORLD_KEY,
+        worldKey,
       );
       stagedSessionKeys.push(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY);
     } else {
@@ -153,8 +162,8 @@ export async function activateSceneSettings(document, {
     }
   } catch (error) {
     cleanupStagedSession(session, stagedSessionKeys);
-    if (worldDocument) {
-      await cleanupStagedWorld(deleteBrowserDocument, SCENE_SETTINGS_RELOAD_WORLD_KEY);
+    if (worldKey) {
+      await cleanupStagedWorld(deleteBrowserDocument, worldKey);
     }
     throw new Error(
       normalized.map?.document
@@ -170,8 +179,8 @@ export async function activateSceneSettings(document, {
     locationValue.assign(next.href);
   } catch (error) {
     cleanupStagedSession(session, stagedSessionKeys);
-    if (worldDocument) {
-      await cleanupStagedWorld(deleteBrowserDocument, SCENE_SETTINGS_RELOAD_WORLD_KEY);
+    if (worldKey) {
+      await cleanupStagedWorld(deleteBrowserDocument, worldKey);
     }
     throw new Error(`Unable to reload with the staged scene settings: ${error.message}`);
   }
@@ -307,9 +316,12 @@ export class SceneSettingsRuntime {
     if (!isLoadableMap(map)) {
       throw new Error('These settings only record a map label, so there is no map to load.');
     }
+    const request = this.mapLoadRequest = {};
+    const assertCurrent = () => {
+      if (this.mapLoadRequest !== request) throw new Error('World load was superseded.');
+    };
     let worldDocument;
     let resolvedMap;
-    const visualSettings = this.capture();
     if (map.kind === 'url') {
       const url = resolveSettingsReference(map.url, baseUrl);
       const prefetched = this.prefetchedMap?.url === url ? this.prefetchedMap : null;
@@ -331,6 +343,8 @@ export class SceneSettingsRuntime {
       });
       resolvedMap = map;
     }
+    assertCurrent();
+    const visualSettings = this.capture();
     const savedSettings = worldDocument?.visualConfig?.sceneSettings
       ? normalizeSceneSettings(worldDocument.visualConfig.sceneSettings)
       : null;
@@ -340,13 +354,16 @@ export class SceneSettingsRuntime {
       await this.activate(savedSettings, {
         worldDocument,
         sourceUrl: map.kind === 'url' ? resolvedMap.url : baseUrl,
+        assertCurrent,
       });
       return worldDocument;
     }
     await this.controller.loadDocument(worldDocument, {
       preserveInventory: true,
       loadReason: 'WORLD_IMPORTED',
+      assertCurrent,
     });
+    assertCurrent();
     // A world save carries its own look and `loadDocument` has already applied
     // it — putting the pre-import capture back on top would discard it. Only a
     // bare map (an Azgaar export, a terrain-only document) needs the look that
@@ -413,11 +430,14 @@ export class SceneSettingsRuntime {
   async activate(document, {
     worldDocument = null,
     sourceUrl = globalThis.location?.href,
+    assertCurrent,
   } = {}) {
     await invokeRuntimeCallback(this.onSceneReload, 'reload', document);
+    assertCurrent?.();
     return activateSceneSettings(document, {
       worldDocument,
       sourceUrl,
+      assertCurrent,
       session: this.session,
       deleteBrowserDocument: this.deleteBrowserDocument,
     });
