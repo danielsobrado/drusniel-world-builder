@@ -133,7 +133,7 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [] } = {}
 
 /** Apply bounded roof and upper-wall choices without changing seeded ground-floor openings. */
 function applySettlementArchitecture(grammar, architecture) {
-  if (!architecture) return grammar;
+  if (!architecture?.roofForm) return grammar;
   const result = { ...grammar };
   switch (architecture.roofForm) {
     case 'hip':
