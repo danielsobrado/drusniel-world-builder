@@ -42,6 +42,9 @@ export class WaterReflectionController {
     this.canonicalProbe = { x: 0, z: 0 };
     this.pendingProbe = { x: 0, z: 0 };
     this.hasCanonicalProbe = false;
+    this.captureGeneration = 0;
+    this.publishedGeneration = null;
+    this.planarAttemptGeneration = null;
     this.face = 0;
     this.nextCapture = 0;
     this.lastPlanar = -Infinity;
@@ -98,14 +101,40 @@ export class WaterReflectionController {
     return { cubeValid: this.valid.value, planarValid: this.planarValid.value,
       cubeAgeMs: Number.isFinite(this.lastCube) ? now - this.lastCube : null,
       planarAgeMs: Number.isFinite(this.lastPlanar) ? now - this.lastPlanar : null,
-      facePending: this.face, canonicalProbe: { ...this.canonicalProbe },
+      facePending: this.face, canonicalProbe: { ...this.canonicalProbe }, probeY: this.probeY ?? null,
+      captureGeneration: this.captureGeneration, publishedGeneration: this.publishedGeneration,
+      planarAttemptGeneration: this.planarAttemptGeneration,
       poolTargets: this.targets.length + (this.planarTarget ? 1 : 0),
       captureFrameStride: this.captureSchedule.stride, captureBudgetEstimateMs: this.captureBudgetMs,
       lastCaptureCpuMs: this.lastCaptureCpuMs,
       roughnessFiltering: this.config.roughnessFiltering !== false };
   }
 
+  getPreparationStatus(camera, surface) {
+    const origin = this.view.floatingOrigin.getState();
+    const x = camera.position.x + origin.x, z = camera.position.z + origin.z;
+    const radius = this.config.reachMeters + this.view.chunkWorldSize;
+    const required = !this.disposed && !isLandStreamingSuspended() && (this.residencyReady
+      ? this.residency.hasNearby(x, z, radius)
+      : surface.waterSlots.some(slot => {
+        const d = slot.terrainSlot.descriptor;
+        return slot.hasWaterCoverage && d && (d.centerWorldX - x) ** 2 + (d.centerWorldZ - z) ** 2 < radius ** 2;
+      }));
+    const horizontalError = this.hasCanonicalProbe ? Math.hypot(x - this.canonicalProbe.x, z - this.canonicalProbe.z) : null;
+    const verticalError = this.hasCanonicalProbe ? Math.abs(camera.position.y - this.probeY) : null;
+    const cubeReady = Boolean(this.valid.value && this.hasCanonicalProbe
+      && this.publishedGeneration === this.captureGeneration
+      && horizontalError <= this.config.reachMeters * 0.5 && verticalError <= this.config.reachMeters * 0.2);
+    const planarReady = !this.planarTarget || this.planarAttemptGeneration === this.captureGeneration;
+    return { required, ready: !required || (cubeReady && planarReady), cubeReady, planarReady,
+      generation: this.captureGeneration, publishedGeneration: this.publishedGeneration, horizontalError, verticalError };
+  }
+
   invalidate() {
+    this.captureGeneration = (this.captureGeneration ?? 0) + 1;
+    this.publishedGeneration = null;
+    this.planarAttemptGeneration = null;
+    this.lastCube = -Infinity;
     this.valid.value = 0;
     this.planarValid.value = 0;
     this.face = 0;
@@ -258,6 +287,7 @@ export class WaterReflectionController {
       this.withReflectionTerrainMaterial(() => withReflectionCapture(this.view.renderer, this.view.scene, hidden, () => {
         if (this.planarPending) {
           this.capturePlanar(camera, wet, origin, now, surface);
+          this.planarAttemptGeneration = this.captureGeneration;
           this.planarPending = false;
           this.nextCapture = now + this.config.intervalMs;
           return;
@@ -295,6 +325,7 @@ export class WaterReflectionController {
           this.canonicalProbe.x = this.pendingProbe.x;
           this.canonicalProbe.z = this.pendingProbe.z;
           this.hasCanonicalProbe = true;
+          this.publishedGeneration = this.captureGeneration;
           this.probeY = this.pendingProbeY;
           this.valid.value = 1;
           this.origin.value.set(this.canonicalProbe.x - origin.x, this.probeY, this.canonicalProbe.z - origin.z);
