@@ -13,6 +13,6 @@ export { TOWN_GROUND } from '../../../../render/materials/townGrade.js';
  * @param {string} slot its material family
  * @param {{ plastered?: boolean }} [options] whether the `mortar` family is a rendered wall
  */
-export function gradeSettlementMaterial(material, slot, { plastered = true } = {}) {
-  gradeTownMaterial(material, slot, { plastered, seed: attribute('instanceDither', 'vec3').y, bakedAoNode: attribute('bakedAo', 'float') });
+export function gradeSettlementMaterial(material, slot, { plastered = true, bakedAo = false } = {}) {
+  gradeTownMaterial(material, slot, { plastered, seed: attribute('instanceDither', 'vec3').y, bakedAoNode: bakedAo ? attribute('bakedAo', 'float') : null });
 }
