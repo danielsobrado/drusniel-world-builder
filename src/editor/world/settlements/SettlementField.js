@@ -1,12 +1,10 @@
 import { rectContains } from './SettlementGeometry.js';
-import { indexPlan } from './SettlementPlanIndex.js';
+import { gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
 import { planSettlement } from './SettlementPlanner.js';
 import { settlementProfile } from './SettlementProfile.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { SettlementPlanCache } from './SettlementPlanCache.js';
 
-/** Metres over which a flattened pad blends back into the natural ground. */
-const PAD_BLEND = 3;
 /** Ground kept clear (painted as street) round every footprint, in metres. */
 const FOOTPRINT_CLEAR = 0.8;
 /** The square is kept clear this far past its rim, up to the house fronts round it. */
@@ -22,11 +20,6 @@ const COARSE_LAND_RINGS = 3;
 const FINE_LAND_SHIFT_METRES = 320;
 const LAND_RING_METRES = 22;
 const LAND_SHARE = 0.75;
-
-function smoothstep(value) {
-  const t = Math.max(0, Math.min(1, value));
-  return t * t * (3 - 2 * t);
-}
 
 /** Bearings, in plan space, at which the routes leave a circle round the burg. */
 export function routeBearings(routes, center, radiusCells) {
@@ -209,6 +202,7 @@ export class SettlementField {
       settlement,
       worldSeed: this.worldSeed,
       architectureGrammar: this.architectureGrammar,
+      tileSize: this.tileSize,
       routeBearings: routeBearings(this.routes, settlement, settlementProfile(settlement).radius * 1.15 / this.tileSize),
       sampleHeight: (x, z) => this.sampleGround(...toCell(x, z)),
       isBuildable: (x, z) => this.isBuildable(...toCell(x, z)),
@@ -254,21 +248,7 @@ export class SettlementField {
     for (const entry of this.candidates(cellX, cellZ)) {
       const { index } = this.ensurePlan(entry);
       const [x, z] = this.local(entry, cellX, cellZ);
-      let weight = 0;
-      let pad = 0;
-      for (const item of index.grid.near(x, z, 0)) {
-        if (item.street) continue;
-        const dx = x - item.box.x;
-        const dz = z - item.box.z;
-        const outsideX = Math.max(0, Math.abs(dx * item.box.ax[0] + dz * item.box.ax[1]) - item.box.halfWidth);
-        const outsideZ = Math.max(0, Math.abs(dx * item.box.az[0] + dz * item.box.az[1]) - item.box.halfDepth);
-        const amount = smoothstep(1 - Math.hypot(outsideX, outsideZ) / PAD_BLEND);
-        if (amount > weight) {
-          weight = amount;
-          pad = item.pad;
-        }
-      }
-      if (weight > 0) result = result + (pad - result) * weight;
+      result = gradeSettlementIndex(index, x, z, result);
     }
     return result;
   }
