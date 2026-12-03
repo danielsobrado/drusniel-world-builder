@@ -2,8 +2,6 @@
 export const DISTRICT_LOD = Object.freeze({
   cellMetres: 96,
   minBuildings: 96,
-  nearMetres: 360,
-  farMetres: 440,
 });
 
 export function districtKey(x, z) {
@@ -21,17 +19,18 @@ export function partitionDistricts(buildings) {
 }
 
 /** Distance to the actual proxy bounds, not the district centre. */
-export function districtWantsProxy(sphere, centre, focus, previous = false) {
+export function districtWantsProxy(sphere, centre, focus, previous, settings) {
   const [x, , z] = sphere.center;
   const distance = Math.max(0, Math.hypot(centre.x + x - focus.x, centre.z + z - focus.z) - sphere.radius);
-  return distance >= (previous ? DISTRICT_LOD.nearMetres : DISTRICT_LOD.farMetres);
+  return distance >= (previous ? settings.nearMetres : settings.farMetres);
 }
 
-export function updateDistrictTargets(site, town, focus) {
+export function updateDistrictTargets(site, town, focus, settings) {
+  site.districtEnabled = Boolean(settings?.enabled && town?.districts?.length);
   const previous = site.districtTargets ?? new Set();
   const next = new Set();
-  for (const district of town?.districts ?? []) {
-    if (districtWantsProxy(district.sphere, town.centre, focus, previous.has(district.key))) next.add(district.key);
+  for (const district of site.districtEnabled ? town.districts : []) {
+    if (districtWantsProxy(district.sphere, town.centre, focus, previous.has(district.key), settings)) next.add(district.key);
   }
   const changed = previous.size !== next.size || [...next].some((key) => !previous.has(key));
   site.districtTargets = next;
