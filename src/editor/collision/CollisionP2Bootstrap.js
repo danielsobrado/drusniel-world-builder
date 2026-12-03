@@ -218,7 +218,9 @@ function attach({
 if (qaMode) publish('waiting');
 const unsubscribe = subscribeCollisionComposition(attach);
 
-window.addEventListener('pagehide', () => {
+function onPageHide(event) {
+  if (event.persisted) return;
+  window.removeEventListener('pagehide', onPageHide);
   disposed = true;
   unsubscribe();
   if (frameId !== null) cancelAnimationFrame(frameId);
@@ -229,4 +231,5 @@ window.addEventListener('pagehide', () => {
   runtime = null;
   player = null;
   collisionObjectSource = null;
-}, { once: true });
+}
+window.addEventListener('pagehide', onPageHide);
