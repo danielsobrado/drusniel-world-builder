@@ -18,7 +18,7 @@ test('clips crossing polylines, merges overlap and never measures across unprepa
 });
 const settings = { sampleStepMeters: 1, maxRoadGrade: 0.14, maxWadeDepthMeters: 0.4,
   maxRiverRiseMeters: 0.2, maxSettlementShiftMeters: 250, maxSamples: 100 };
-function generator({ steep = false, missing = false } = {}) {
+function generator({ steep = false, missing = false, dryRiver = false } = {}) {
   return {
     source: { physical: { widthMeters: 20 }, bounds: { minCellX: 0, minCellZ: 0, widthCells: 20, heightCells: 20 },
       atlas: { width: 20, height: 20 }, settlements: [{ id: 1, cellX: 2, cellZ: 2 }],
@@ -26,7 +26,7 @@ function generator({ steep = false, missing = false } = {}) {
     regionalMorphology: { regions: [{ originX: 0, originZ: 0, maxX: 10, maxZ: 10 }] },
     ensureSettlementField: () => ({ findById: () => missing ? null : { settlement: { cellX: 2, cellZ: 2 } } }),
     ensureTrailGrading: () => ({ routes: [{ index: 0, points: [{ x: 0, z: 0 }, { x: 10, z: 0 }] }] }),
-    sampleWater: (x, z) => ({ kind: z === 5 ? 3 : 0, bodyId: z === 5 ? 1028 : 0,
+    sampleWater: (x, z) => ({ kind: z === 5 && !dryRiver ? 3 : 0, bodyId: z === 5 && !dryRiver ? 1028 : 0,
       depth: z === 5 ? 1 : 0, bedHeight: steep && z === 0 ? x : 0, surfaceHeight: steep ? x : 20 - x }),
   };
 }
@@ -41,4 +41,12 @@ test('audits final water and ground samples and refuses a false clean result whe
   assert.ok(bad.roads.steepIntervals > 0 && bad.rivers.uphillIntervals > 0);
   const partial = auditMorphologyPlayability(generator(), { ...settings, maxSamples: 1 });
   assert.equal(partial.verdict, 'INCOMPLETE');
+});
+
+
+test('dry river channels cannot receive a passing sampled verdict', () => {
+  const result = auditMorphologyPlayability(generator({ dryRiver: true }), settings);
+  assert.equal(result.verdict, 'FAIL');
+  assert.ok(result.rivers.drySamples > 0);
+  assert.ok(result.issues.some((issue) => issue.kind === 'river-dry'));
 });

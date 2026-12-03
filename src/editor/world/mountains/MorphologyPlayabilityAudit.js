@@ -1,5 +1,5 @@
 import { scanCoveredPolyline } from './MorphologyAuditSampling.js';
-import { WATER_KIND_RIVER } from '../../water/WaterConstants.js';
+import { WATER_KIND_NONE, WATER_KIND_RIVER } from '../../water/WaterConstants.js';
 
 function checkSettings(settings) {
   for (const name of ['sampleStepMeters', 'maxRoadGrade', 'maxWadeDepthMeters',
@@ -88,7 +88,7 @@ export function auditMorphologyPlayability(generator, settings) {
     roads.sampledMeters += result.sampledMeters;
   }
   const rivers = { imported: source.rivers?.length ?? 0, covered: 0, samples: 0, sampledMeters: 0,
-    nonRiverSamples: 0, uphillIntervals: 0, maxRiseMeters: 0 };
+    nonRiverSamples: 0, drySamples: 0, uphillIntervals: 0, maxRiseMeters: 0 };
   for (const river of source.rivers ?? []) {
     if (budget.exhausted) break;
     const result = scanCoveredPolyline(river.points.map(toCell), rectangles, {
@@ -97,6 +97,10 @@ export function auditMorphologyPlayability(generator, settings) {
         const { x, z, value } = current;
         if (value.kind !== WATER_KIND_RIVER) {
           rivers.nonRiverSamples += 1;
+          if (value.kind === WATER_KIND_NONE) {
+            rivers.drySamples += 1;
+            issue('river-dry', river.id, x, z, value.depth);
+          }
           // A mouth or lake junction may legitimately belong to another water body.
           return;
         }

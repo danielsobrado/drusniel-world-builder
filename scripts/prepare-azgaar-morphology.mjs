@@ -2,6 +2,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
 import { applyWorldScaleConfig } from '../src/config/WorldScaleConfig.js';
 import { importAzgaarFullJson } from '../src/editor/import/AzgaarJsonImporter.js';
+import { decodeGuidanceField } from '../src/editor/import/AzgaarMacroWorldSource.js';
+import { selectMountainRegions } from '../src/editor/world/mountains/SelectMountainRegions.js';
 import { applyWaterDomainConfig } from '../src/editor/water/WaterConfig.js';
 import { resolveMountainProfiles } from '../src/editor/world/mountains/MountainProfiles.js';
 import { prepareAzgaarMorphology } from '../src/editor/world/mountains/PrepareAzgaarMorphology.js';
@@ -13,7 +15,7 @@ async function readYaml(path) {
 async function main() {
   const [input, output, ...args] = process.argv.slice(2);
   if (!input || !output || !args.length) {
-    throw new Error('Usage: node scripts/prepare-azgaar-morphology.mjs <Azgaar.json> <new-world.json> --region=0,0 [--region=1,0] [--settlement=42]');
+    throw new Error('Usage: node scripts/prepare-azgaar-morphology.mjs <Azgaar.json> <new-world.json> --auto | --region=0,0 [--region=1,0] [--settlement=42]');
   }
   const config = await readYaml('../editor.config.yaml');
   applyWorldScaleConfig(config, await readYaml('../config/world-scale.yaml'));
@@ -24,7 +26,12 @@ async function main() {
   const source = document.world.baseTerrain;
   const regionSize = profileCatalog.regionDefaults.regionSizeMeters;
   const metersPerCell = source.physical.widthMeters / source.bounds.widthCells;
-  const regionIndices = args.map((arg) => {
+  if (args.includes('--auto') && args.length !== 1) {
+    throw new Error('--auto cannot be combined with explicit region selection.');
+  }
+  const regionIndices = args[0] === '--auto'
+    ? selectMountainRegions(source, decodeGuidanceField(source, 'elevation'), profileCatalog.regionDefaults)
+    : args.map((arg) => {
     if (arg.startsWith('--region=')) {
       const value = arg.slice('--region='.length);
       if (!/^-?\d+,-?\d+$/.test(value)) throw new Error(`Invalid region: ${arg}.`);
@@ -39,6 +46,7 @@ async function main() {
     }
     throw new Error(`Unknown option: ${arg}.`);
   });
+  if (!regionIndices.length) throw new Error('No qualifying mountain regions were found.');
   const prepared = await prepareAzgaarMorphology(document, {
     profileCatalog, worldScale: config.worldScale, regionIndices,
     onRegion: ({ x, z, completed, total }) => console.info(`Baked region ${x},${z} (${completed}/${total})`),

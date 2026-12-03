@@ -139,3 +139,14 @@ npm run qa:mountain:playability -- tmp/astalor-mountains.json tmp/mountain-playa
 The audit measures final sampled road grades, deep-water crossings, settlement identity and displacement, and uphill water-surface segments. It clips route and river segments against the union of prepared tiles and never compares across uncovered gaps. Its deterministic sample budget, wading and gradient limits are configured in `config/mountain-playability-qa.yaml`. A failure or incomplete report returns a nonzero exit status in strict mode. River samples owned by lakes or other water bodies are reported separately, since mouth transitions can be legitimate. This is a diagnostic of sampled terrain, not a pathfinding, bridge, or character-controller proof. Existing source-map issues are not automatically modified.
 
 TODO: run the real Astalor audit, compare with the unprepared baseline, verify actual traversal and bridges, and perform hardware and visual acceptance before enabling automatic mountain preparation by default.
+
+### Repeatable local acceptance commands
+
+```sh
+node scripts/prepare-azgaar-morphology.mjs "maps/Astalor Full 2026-07-23-20-37.json" tmp/astalor-mountains.json --auto
+npm run qa:mountain:playability -- tmp/astalor-mountains.json tmp/mountain-playability-report.json --strict
+# With the Vite dev server running:
+npm run qa:mountain:cache -- --url http://localhost:5173
+```
+
+The browser runner uses a disposable Chromium context, actual IndexedDB and Web Crypto, reload, LRU eviction and corrupted-entry rejection. Dry river samples now fail the playability diagnostic instead of being silently counted as non-river water transitions. These commands are local acceptance tools, not evidence of successful Astalor or browser execution.
