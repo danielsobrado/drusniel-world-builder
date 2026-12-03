@@ -56,6 +56,12 @@ export function validateStrictComparison(entry, baseShot, { baselineReport, burg
     mismatches.push(`configHash ${curTel.configHash} !== ${baseTel.configHash}`);
   }
 
+  if (typeof curTel.architectureGrammarHash !== 'string' || typeof baseTel.architectureGrammarHash !== 'string') {
+    mismatches.push('missing architectureGrammarHash metadata');
+  } else if (curTel.architectureGrammarHash !== baseTel.architectureGrammarHash) {
+    mismatches.push('architectureGrammarHash mismatch');
+  }
+
   // Full camera transform check: x, y, z, yaw, pitch, fov, mode.
   const curCam = curTel.resolvedCamera;
   const baseCam = baseTel.resolvedCamera;
