@@ -92,8 +92,9 @@ export class WorldVisualQa {
     const e=this.editor, terrain=e.terrainView.getStreamingStatus(), scenery=e.stylizedSurface.getPreparationStatus();
     const collision=e.playerController.getStatus().collision.ready;
     const construction=!(PerfCounters.get('constructionQueueDepth')>0);
-    return {ready:terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction,
-      terrain,scenery,collision,construction};
+    const reflections=e.stylizedSurface.reflections?.getPreparationStatus(e.viewModeController.camera,e.stylizedSurface)??{ready:true,required:false};
+    return {ready:terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
+      terrain,scenery,collision,construction,reflections};
   }
   setCaptureUi(hidden) {
     if(this.editor.hudVisibility) return this.editor.hudVisibility.setCapture(hidden);
