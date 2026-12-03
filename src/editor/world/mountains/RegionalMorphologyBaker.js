@@ -273,7 +273,9 @@ export function bakeRegionalMorphology({
         }
       }
 
-      // Stage 3: Preserve prescribed major river channels as downhill valley troughs & sinks.
+      // Stage 3: Resolve overlaps without depending on river input order.
+      let channelBed = Infinity;
+      let valleyHeight = h;
       for (let rIdx = 0; rIdx < rivers.length; rIdx += 1) {
         const river = rivers[rIdx];
         const beds = riverBeds[rIdx];
@@ -286,16 +288,22 @@ export function bakeRegionalMorphology({
             ? beds[nearest.segment] * (1 - nearest.t) + beds[nearest.segment + 1] * nearest.t
             : (beds[0] ?? Math.max(2, base * 0.35));
           const w = 1 - smoothstep(channelRadius * 0.5, valleyRadius, d);
-          h = h * (1 - w * 0.88) + bed * (w * 0.88);
+          valleyHeight = Math.min(valleyHeight, h * (1 - w * 0.88) + bed * (w * 0.88));
           if (d <= channelRadius) {
             riverMask[idx] = 2;
-            h = bed;
-            pinnedMask[idx] = 1;
-            pinnedHeight[idx] = h;
+            channelBed = Math.min(channelBed, bed);
           } else if (riverMask[idx] === 0) {
             riverMask[idx] = 1;
           }
         }
+      }
+
+      if (Number.isFinite(channelBed)) {
+        h = channelBed;
+        pinnedMask[idx] = 1;
+        pinnedHeight[idx] = h;
+      } else {
+        h = valleyHeight;
       }
 
       if (settlementBlend > 0 && riverMask[idx] !== 2) {
@@ -314,6 +322,7 @@ export function bakeRegionalMorphology({
   applyStreamPowerErosion(elevation, width, height, spacingMeters, profile, {
     iterations: fluvialIterations,
     riverMask,
+    pinnedMask,
     upliftMask,
   });
 
@@ -324,6 +333,7 @@ export function bakeRegionalMorphology({
     strength: profile.thermalStrength,
     iterations: thermalIterations,
     riverMask,
+    pinnedMask,
   });
 
   // Re-assert hard Layer 1 pins (coast/lakes, settlement pads, river beds) so

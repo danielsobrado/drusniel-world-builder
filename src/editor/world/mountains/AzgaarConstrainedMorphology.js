@@ -5,6 +5,7 @@ import {
 } from './MountainProfiles.js';
 import { bakeRegionalMorphology } from './RegionalMorphologyBaker.js';
 import { buildMountainRidgeSkeleton } from './MountainRidgeSkeleton.js';
+import { solveCanonicalRiverBeds } from './CanonicalRiverBeds.js';
 
 /**
  * Layer 1 (Canonical Azgaar Geography) -> Layer 2 (Deterministic Mountain Morphology).
@@ -18,7 +19,7 @@ import { buildMountainRidgeSkeleton } from './MountainRidgeSkeleton.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 3;
+export const MORPHOLOGY_GENERATOR_VERSION = 4;
 
 function fnv1aUpdate(hash, byte) {
   let h = hash ^ (byte & 0xff);
@@ -221,15 +222,13 @@ export function bakeConstrainedAzgaarRegion({
 
   // River constraints from Azgaar polylines.
   const metersPerAtlasPx = source.physical.widthMeters / source.atlas.width;
-  const rivers = [];
-  for (const river of source.rivers ?? []) {
-    const worldPts = river.points.map(atlasToWorld);
-    if (!polylineIntersectsBounds(worldPts, minX, minZ, maxX, maxZ)) continue;
-    rivers.push({
-      points: worldPts,
-      widthMeters: Math.max(40, Math.min(280, (river.widthAtlas ?? 0.25) * metersPerAtlasPx)),
-    });
-  }
+  const globalRivers = solveCanonicalRiverBeds((source.rivers ?? []).map((river) => ({
+    id: river.id,
+    points: river.points.map(atlasToWorld),
+    widthMeters: Math.max(40, Math.min(280, (river.widthAtlas ?? 0.25) * metersPerAtlasPx)),
+  })), sampleBaseElevation);
+  const rivers = globalRivers.filter((river) =>
+    polylineIntersectsBounds(river.points, minX, minZ, maxX, maxZ));
 
   // Settlement buildable-pad constraints from Azgaar burgs.
   const settlements = [];

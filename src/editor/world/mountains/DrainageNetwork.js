@@ -91,6 +91,7 @@ export function applyStreamPowerErosion(
   {
     iterations = 8,
     riverMask = null,
+    pinnedMask = null,
     upliftMask = null,
   } = {},
 ) {
@@ -117,7 +118,7 @@ export function applyStreamPowerErosion(
     for (let i = 0; i < length; i += 1) {
       const target = receiver[i];
       if (target < 0) continue;
-      if (riverMask && riverMask[i] === 2) continue;
+      if (riverMask?.[i] === 2 || pinnedMask?.[i]) continue;
 
       const h = heights[i];
       const targetH = heights[target];
@@ -148,7 +149,7 @@ export function applyStreamPowerErosion(
           const floorH = next[idx];
           for (let k = 0; k < 8; k += 1) {
             const nIdx = idx + DZ[k] * width + DX[k];
-            if (riverMask?.[nIdx] === 2) continue;
+            if (riverMask?.[nIdx] === 2 || pinnedMask?.[nIdx]) continue;
             if (next[nIdx] > floorH) {
               next[nIdx] -= (next[nIdx] - floorH) * uGain;
             }
@@ -179,12 +180,14 @@ export function applyThermalErosion(
     strength = 0.4,
     iterations = 10,
     riverMask = null,
+    pinnedMask = null,
   } = {},
 ) {
   const length = width * height;
   const maxStep = talusSlope * spacingMeters;
   const delta = new Float32Array(length);
-  const transferRate = clamp(strength * 0.45, 0.05, 0.45);
+  const transferRate = clamp(strength * 0.45, 0, 0.45);
+  if (transferRate === 0 || iterations === 0) return;
 
   for (let iter = 0; iter < iterations; iter += 1) {
     delta.fill(0);
@@ -192,12 +195,13 @@ export function applyThermalErosion(
       const row = z * width;
       for (let x = 1; x < width - 1; x += 1) {
         const idx = row + x;
-        if (riverMask && riverMask[idx] === 2) continue;
+        if (riverMask?.[idx] === 2 || pinnedMask?.[idx]) continue;
         const h = heights[idx];
         let maxExcess = 0;
         let sumExcess = 0;
         for (let k = 0; k < 8; k += 1) {
           const nIdx = idx + DZ[k] * width + DX[k];
+          if (riverMask?.[nIdx] === 2 || pinnedMask?.[nIdx]) continue;
           const excess = (h - heights[nIdx]) - maxStep * DIST_FACTOR[k];
           if (excess > 0) {
             if (excess > maxExcess) maxExcess = excess;
@@ -209,6 +213,7 @@ export function applyThermalErosion(
         delta[idx] -= moved;
         for (let k = 0; k < 8; k += 1) {
           const nIdx = idx + DZ[k] * width + DX[k];
+          if (riverMask?.[nIdx] === 2 || pinnedMask?.[nIdx]) continue;
           const excess = (h - heights[nIdx]) - maxStep * DIST_FACTOR[k];
           if (excess > 0) {
             const deposit = moved * (excess / sumExcess);
