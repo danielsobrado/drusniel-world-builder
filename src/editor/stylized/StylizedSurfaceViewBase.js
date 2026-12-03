@@ -68,6 +68,8 @@ import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
 import { StylizedSkyView } from './StylizedSkyView.js';
 import { StylizedTreeView } from './StylizedTreeView.js';
+import { AuthoredTreeLodView } from './forest/AuthoredTreeLodView.js';
+import { acquireTreeVariant } from './loadOptionalTreeVariants.js';
 import { StylizedWaterSlot } from './StylizedWaterSlot.js';
 import { StylizedVariantResidency } from './StylizedVariantResidency.js';
 import { installVariants } from './VariantInstallation.js';
@@ -194,8 +196,10 @@ export class StylizedSurfaceView {
     this.coastalRockImpact = this.rockView && config.water?.coast?.rockImpact?.enabled
       ? new CoastalRockImpact({ terrainView, rockView: this.rockView, config })
       : null;
+    const TreeView = config.assets?.treeVariants?.some(definition => definition.authoredLods)
+      ? AuthoredTreeLodView : StylizedTreeView;
     this.treeView = this.enabled
-      ? new StylizedTreeView({
+      ? new TreeView({
         terrainView,
         objectMap,
         config,
@@ -646,9 +650,7 @@ export class StylizedSurfaceView {
       }
       const treeVariants = this.config.trees.enabled
         ? await Promise.all(
-          (this.config.assets.treeVariants ?? []).map(async (definition) => {
-            return { definition, scene: await this.acquireTreeSource(definition.scene) };
-          }),
+          (this.config.assets.treeVariants ?? []).map(definition => acquireTreeVariant(definition, scene => this.acquireTreeSource(scene))),
         )
         : [];
       await Promise.all([
