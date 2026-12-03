@@ -11,6 +11,7 @@ import {
 import { chromium } from 'playwright';
 import { bakeFoliageMips } from './lib/bake-foliage-mips.mjs';
 import { requireKtx2Encoder } from './lib/ktx2-encoder.mjs';
+import { publishTreeAtlases } from './lib/publish-tree-atlases.mjs';
 import { treeImpostorSourceInputs } from './lib/tree-impostor-source-inputs.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import {
@@ -290,7 +291,7 @@ function decodeDataUrl(dataUrl) {
   return Buffer.from(match[1], 'base64');
 }
 
-async function writeAssets(bundle) {
+async function writeAssets(bundle, directory, sourceInputs) {
   if (bundle.version !== TREE_IMPOSTOR_MANIFEST_VERSION) {
     throw new Error(`Impostor bundle version ${bundle.version} is unsupported.`);
   }
@@ -301,15 +302,13 @@ async function writeAssets(bundle) {
     throw new Error('Impostor bundle contains no tree prototypes.');
   }
 
-  await removeDirectoryWithRetry(OUTPUT_DIRECTORY);
-  await mkdir(OUTPUT_DIRECTORY, { recursive: true });
   const prototypes = [];
   for (const source of bundle.prototypes) {
     const stem = `prototype-${source.prototypeIndex}`;
     const albedoFilename = `${stem}-albedo.png`;
     const normalFilename = `${stem}-normal.png`;
-    await writeFile(join(OUTPUT_DIRECTORY, albedoFilename), decodeDataUrl(source.albedoDataUrl));
-    await writeFile(join(OUTPUT_DIRECTORY, normalFilename), decodeDataUrl(source.normalDataUrl));
+    await writeFile(join(directory, albedoFilename), decodeDataUrl(source.albedoDataUrl));
+    await writeFile(join(directory, normalFilename), decodeDataUrl(source.normalDataUrl));
     prototypes.push({
       prototypeIndex: source.prototypeIndex,
       columns: source.columns,
@@ -335,19 +334,29 @@ async function writeAssets(bundle) {
     version: TREE_IMPOSTOR_MANIFEST_VERSION,
     generatedAt: bundle.generatedAt,
     sourceSignature: bundle.sourceSignature,
-    sourceInputs: await treeImpostorSourceInputs(),
+    sourceInputs,
     prototypes,
   });
   await writeFile(
-    join(OUTPUT_DIRECTORY, 'manifest.json'),
+    join(directory, 'manifest.json'),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
-  await bakeFoliageMips(OUTPUT_DIRECTORY);
+  await bakeFoliageMips(directory);
   const encoder = optionValue('--encoder');
   execFileSync(process.execPath, [
-    'scripts/encode-impostor-ktx2.mjs',
+    'scripts/encode-impostor-ktx2.mjs', '--directory', directory,
     ...(encoder ? ['--encoder', encoder] : []),
   ], { stdio: 'inherit' });
+}
+
+async function publishBundle(bundlePath, sourceInputs) {
+  const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
+  await publishTreeAtlases(OUTPUT_DIRECTORY, async (directory, publicRoot) => {
+    await writeAssets(bundle, directory, sourceInputs);
+    execFileSync(process.execPath, ['scripts/validate-impostors.mjs', '--required', '--public-root', publicRoot],
+      { stdio: 'inherit' });
+  });
+  log(`Wrote ${bundle.prototypes.length} tree impostor atlases to ${OUTPUT_DIRECTORY}.`);
 }
 
 async function collectPageSnapshot(cdp, diagnostics) {
@@ -436,6 +445,7 @@ async function bakeWithPlaywright(url, downloadDirectory, diagnostics) {
 
 async function main() {
   requireKtx2Encoder(optionValue('--encoder') ?? process.env.TOKTX ?? 'toktx');
+  const sourceInputs = await treeImpostorSourceInputs();
   const diagnostics = [];
   const installedBrowser = findBrowser();
   const temporaryRoot = await mkdtemp(join(tmpdir(), 'simcity-dnd-impostor-'));
@@ -473,15 +483,7 @@ async function main() {
     url.searchParams.set('download', '1');
     if (externalUrl) {
       const bundlePath = await bakeWithPlaywright(url, downloadDirectory, diagnostics);
-      const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
-      await writeAssets(bundle);
-      const validation = execFileSync(
-        process.execPath,
-        ['scripts/validate-impostors.mjs', '--required'],
-        { encoding: 'utf8', stdio: 'pipe' },
-      );
-      process.stdout.write(validation);
-      log(`Wrote ${bundle.prototypes.length} tree impostor atlases to ${OUTPUT_DIRECTORY}.`);
+      await publishBundle(bundlePath, sourceInputs);
       return;
     }
     const browserArguments = [
@@ -547,15 +549,7 @@ async function main() {
     }
 
     const bundlePath = join(downloadDirectory, DOWNLOAD_NAME);
-    const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
-    await writeAssets(bundle);
-    const validation = execFileSync(
-      process.execPath,
-      ['scripts/validate-impostors.mjs', '--required'],
-      { encoding: 'utf8', stdio: 'pipe' },
-    );
-    process.stdout.write(validation);
-    log(`Wrote ${bundle.prototypes.length} tree impostor atlases to ${OUTPUT_DIRECTORY}.`);
+    await publishBundle(bundlePath, sourceInputs);
   } catch (error) {
     appendDiagnostic(diagnostics, error.stack ?? error.message ?? error);
     if (diagnostics.length > 0) {

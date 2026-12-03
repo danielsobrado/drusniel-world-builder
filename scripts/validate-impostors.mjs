@@ -13,7 +13,9 @@ import { TREE_NORMAL_MASK_FLOOR_BYTE } from '../src/editor/stylized/impostor/Tre
 import { validateTreeNormalPixels } from './lib/tree-impostor-normal-validation.mjs';
 
 const CONFIG_PATH = resolve('editor.config.yaml');
-const MANIFEST_PATH = resolve('public/assets/impostors/trees/manifest.json');
+const rootOption = process.argv.indexOf('--public-root');
+const publicRoot = rootOption < 0 ? 'public' : process.argv[rootOption + 1];
+const MANIFEST_PATH = resolve(publicRoot, 'assets/impostors/trees/manifest.json');
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const REQUIRED = process.argv.includes('--required');
 const VISIBLE_ALPHA = 127;
@@ -28,7 +30,7 @@ async function exists(path) {
 }
 
 function publicPath(path) {
-  return resolve('public', path.slice(1));
+  return resolve(publicRoot, path.slice(1));
 }
 
 function pngSize(buffer, label) {
