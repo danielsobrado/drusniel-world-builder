@@ -4,6 +4,7 @@ import { STONE_PALETTES } from '../../../workshop/ProceduralWorkshopMaterials.js
 import { projectedUvAt } from '../../../workshop/WorkshopProjectedUv.js';
 import { WALL_STAIR } from '../SettlementTrim.js';
 import { gradeSettlementMaterial } from './SettlementGrade.js';
+import { buildAwningParts, buildShopSignParts } from './SettlementTrimDetails.js';
 
 const WOOD = [0.2, 0.12, 0.07];
 const IRON = [0.07, 0.07, 0.08];
@@ -12,8 +13,6 @@ const IRON = [0.07, 0.07, 0.08];
  * earth pigments gone chalky in the weather, never a primary — the boards also
  * wear the town's timber grain under them.
  */
-const SIGN_BOARDS = [[0.36, 0.11, 0.07], [0.1, 0.13, 0.17], [0.36, 0.28, 0.11], [0.12, 0.18, 0.1]];
-const AWNING_CLOTH = [[0.36, 0.12, 0.09], [0.12, 0.15, 0.2], [0.4, 0.33, 0.17]];
 const CLOTH_STRIPE = [0.62, 0.58, 0.48];
 /** Indexed by config/settlement-gates.yaml; from RAGGED_BANNER on the cloth is torn. */
 const BANNER_CLOTH = [[0.3, 0.06, 0.05], [0.06, 0.09, 0.2], [0.07, 0.14, 0.08], [0.32, 0.22, 0.05], [0.16, 0.13, 0.05], [0.12, 0.12, 0.13]];
@@ -105,29 +104,6 @@ class TrimBuilder {
     geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
     return geometry;
   }
-}
-
-/** Local +z is the front: a sign hangs out over the street from the wall at z = 0. */
-function shopSign(builder, variant) {
-  builder.box(0, 3.25, 0.5, 0.06, 0.06, 1, IRON);
-  builder.box(0, 3.0, 0.5, 0.05, 0.5, 0.05, IRON);
-  builder.box(0, 2.72, 0.62, 0.07, 0.5, 0.72, SIGN_BOARDS[variant % SIGN_BOARDS.length]);
-  builder.box(0, 2.72, 0.62, 0.09, 0.56, 0.06, WOOD);
-}
-
-function awning(builder, variant) {
-  const cloth = AWNING_CLOTH[variant % AWNING_CLOTH.length];
-  const stripes = 6;
-  const width = 3;
-  for (let stripe = 0; stripe < stripes; stripe += 1) {
-    const x0 = -width / 2 + width * stripe / stripes;
-    const x1 = x0 + width / stripes;
-    const color = stripe % 2 ? CLOTH_STRIPE : cloth;
-    builder.quad([x0, 2.2, 1.3], [x1, 2.2, 1.3], [x1, 2.75, 0.02], [x0, 2.75, 0.02], color);
-    // The hanging valance along the front edge.
-    builder.quad([x0, 1.98, 1.3], [x1, 1.98, 1.3], [x1, 2.2, 1.3], [x0, 2.2, 1.3], color.map((channel) => channel * 0.85));
-  }
-  for (const x of [-width / 2 + 0.05, width / 2 - 0.05]) builder.box(x, 1.1, 1.26, 0.07, 2.2, 0.07, WOOD);
 }
 
 /**
@@ -300,7 +276,7 @@ function wallSpout(builder, variant, stone) {
   builder.quad([-0.1, 0.8, 0.015], [0.1, 0.8, 0.015], [0.3, 4.6, 0.015], [-0.3, 4.6, 0.015], [0.03, 0.04, 0.03]);
 }
 
-const BUILDERS = Object.freeze({ shopSign, awning, ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout });
+const BUILDERS = Object.freeze({ ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout });
 
 /** How far an animal ambles from where it was put, how fast, and how high its step lifts it. */
 const GAIT = Object.freeze({ sheep: [1.6, 0.11, 0.03], hen: [0.9, 0.5, 0.05] });
@@ -320,17 +296,51 @@ function amble([range, pace, lift]) {
   ));
 }
 
+function createTrimPart(builder, role, surfaces, { doubleSide = false } = {}) {
+  if (!builder || builder.positions.length === 0) return null;
+  const masonry = role === 'stone';
+  const wooden = role === 'wood';
+  const iron = role === 'iron';
+  const cloth = role === 'cloth';
+  const set = masonry ? surfaces?.stone ?? null : wooden ? surfaces?.timber ?? null : null;
+  const material = new THREE.MeshStandardNodeMaterial({
+    color: '#ffffff',
+    map: set?.color ?? null,
+    normalMap: set?.normal ?? null,
+    roughnessMap: set?.arm ?? null,
+    vertexColors: !cloth,
+    roughness: iron ? 0.42 : set ? 1 : 0.9,
+    metalness: iron ? 0.78 : 0,
+    side: doubleSide || cloth ? THREE.DoubleSide : THREE.FrontSide,
+  });
+  material.userData.workshopSlot = masonry ? 'stone' : iron ? 'metal' : 'wood';
+  if (masonry) gradeSettlementMaterial(material, 'stone', { plastered: false });
+  else if (wooden) gradeSettlementMaterial(material, 'wood', { plastered: false });
+  if (cloth) material.colorNode = canvasColour();
+  const uvDensity = masonry ? 0.58 : set ? 1.1 : cloth ? 1 : 0;
+  return { geometry: builder.geometry({ uvDensity }), material, matrix: new THREE.Matrix4() };
+}
+
 /**
- * One pooled piece of trim as a part the instanced renderers can draw. Colour
- * is per vertex; the wall stair wears the town's stone surface set (it is the
- * wall's own stone) and wooden trim its timber set, the vertex colour tinting it.
+ * One pooled piece of trim as parts the instanced renderers can draw. Colour
+ * is per vertex; masonry wears the town's stone set, wooden trim its timber
+ * set, forged iron is metallic, and canvas wears the weathered cloth shader.
  *
- * @param {{ kind: string, variant: number, style: { style: string }, surfaces?: { stone?: object } }} entry
+ * @param {{ kind: string, variant: number, style: { style: string }, surfaces?: { stone?: object, timber?: object } }} entry
  */
 export function createSettlementTrimParts(entry) {
+  const stone = (STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite).base.map((channel) => channel / 255);
+  if (entry.kind === 'shopSign' || entry.kind === 'awning') {
+    const createBuilder = () => new TrimBuilder();
+    const buckets = entry.kind === 'shopSign'
+      ? buildShopSignParts(createBuilder, entry.variant)
+      : buildAwningParts(createBuilder, entry.variant, stone);
+    return Object.entries(buckets)
+      .map(([role, builder]) => createTrimPart(builder, role, entry.surfaces))
+      .filter(Boolean);
+  }
   const builder = new TrimBuilder();
   const masonry = MASONRY.has(entry.kind);
-  const stone = (STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite).base.map((channel) => channel / 255);
   if (entry.kind === 'wallStair') wallStair(builder, stone);
   else BUILDERS[entry.kind](builder, entry.variant, stone);
   const wooden = WOODEN.has(entry.kind);

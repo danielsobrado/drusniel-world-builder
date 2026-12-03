@@ -61,23 +61,56 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
       }
     }
   }
+  // Stepped corbelled stone necking band under the coping slab.
   kit.stone({
-    width: width + 0.18,
+    width: width + 0.1,
+    height: 0.13,
+    depth: depth + 0.1,
+    position: [x, y1 - 0.06, z],
+    batter: 0.08,
+  }, { category: 'coping', heightRatio: 0.94 });
+  kit.stone({
+    width: width + 0.22,
     height: 0.15,
-    depth: depth + 0.18,
+    depth: depth + 0.22,
     position: [x, y1 + 0.075, z],
     batter: 0.12,
   }, { category: 'coping', heightRatio: 1 });
   for (let index = 0; index < pots; index += 1) {
     const offset = pots === 1 ? 0 : (index / (pots - 1) - 0.5) * width * 0.5;
+    const px = x + offset;
     kit.add('stone', kit.shade(cylinder({
       radius: 0.1,
-      radiusTop: 0.085,
-      radiusBottom: 0.11,
-      height: 0.42,
-      position: [x + offset, y1 + 0.35, z],
+      radiusTop: 0.09,
+      radiusBottom: 0.12,
+      height: 0.44,
+      position: [px, y1 + 0.36, z],
       sides: 10,
     }), 'stone', 1));
+    // Flared clay/stone chimney pot collar rim.
+    kit.add('stone', kit.shade(cylinder({
+      radius: 0.12,
+      radiusTop: 0.125,
+      radiusBottom: 0.105,
+      height: 0.07,
+      position: [px, y1 + 0.57, z],
+      sides: 10,
+    }), 'stone', 1));
+    // Forged iron rain/spark hood on the primary flue pot.
+    if (index === 0) {
+      for (const [sx, sz] of [[-0.08, -0.08], [0.08, -0.08], [0.08, 0.08], [-0.08, 0.08]]) {
+        kit.add('metal', beamBetween([px + sx, y1 + 0.58, z + sz], [px + sx * 1.1, y1 + 0.72, z + sz * 1.1], 0.016));
+      }
+      kit.add('metal', cylinder({
+        radius: 0.001,
+        radiusTop: 0.015,
+        radiusBottom: 0.19,
+        height: 0.11,
+        position: [px, y1 + 0.77, z],
+        sides: 4,
+        rotation: [0, Math.PI / 4, 0],
+      }));
+    }
   }
 }
 
@@ -131,24 +164,63 @@ export function buildStairs(kit, from, to, { width = 1.1, steps = 8, material = 
   }
 }
 
-/** A board hung from an iron bracket projecting off a facade. */
+/** A Skyrim-style framed signboard hung from an ornate forged-iron scroll bracket. */
 export function buildHangingSign(kit, facade, u, y, { out = 1.0 } = {}) {
-  kit.add('metal', facadeBeam(facade, [u, y, 0], [u, y, out], 0.05, { proud: 0.05 }));
-  kit.add('metal', facadeBeam(facade, [u, y - 0.45, 0], [u, y, out * 0.6], 0.035, { proud: 0.035 }));
-  const boardCentre = facadePoint(facade, u, y - 0.42, out * 0.6);
-  for (const offset of [-0.22, 0.22]) {
-    const hook = facadePoint(facade, u, y, out * 0.6 + offset);
-    kit.add('metal', beamBetween(hook, [hook[0], y - 0.12, hook[2]], 0.02));
+  // Wall mounting plate & horizontal cantilever bar with finial tip.
+  kit.add('metal', facadeBeam(facade, [u, y - 0.52, 0.01], [u, y + 0.12, 0.01], 0.085, { proud: 0.03 }));
+  kit.add('metal', facadeBeam(facade, [u, y, 0], [u, y, out + 0.12], 0.048, { proud: 0.048 }));
+  // Curved forged-iron diagonal scroll brace.
+  kit.add('metal', facadeBeam(facade, [u, y - 0.48, 0.02], [u, y - 0.2, out * 0.28], 0.032, { proud: 0.032 }));
+  kit.add('metal', facadeBeam(facade, [u, y - 0.2, out * 0.28], [u, y, out * 0.64], 0.032, { proud: 0.032 }));
+  const cz = out * 0.58;
+  const boardCentre = facadePoint(facade, u, y - 0.44, cz);
+  for (const offset of [-0.24, 0.24]) {
+    const hook = facadePoint(facade, u, y, cz + offset);
+    kit.add('metal', beamBetween(hook, [hook[0], y - 0.16, hook[2]], 0.022));
   }
+  // Recessed signboard panel + heavy timber perimeter frame + iron corner straps.
   kit.add('wood', beveledBox({
-    width: 0.06,
+    width: 0.055,
     height: 0.56,
-    depth: 0.7,
+    depth: 0.72,
     position: boardCentre,
     rotation: [0, facade.yaw, 0],
     detail: 1,
-    bevelRatio: 0.2,
+    bevelRatio: 0.14,
   }));
+  for (const dy of [-0.26, 0.26]) {
+    kit.add('wood', beveledBox({
+      width: 0.088,
+      height: 0.068,
+      depth: 0.76,
+      position: facadePoint(facade, u, y - 0.44 + dy, cz),
+      rotation: [0, facade.yaw, 0],
+      detail: 1,
+      bevelRatio: 0.18,
+    }));
+  }
+  for (const dz of [-0.34, 0.34]) {
+    kit.add('wood', beveledBox({
+      width: 0.088,
+      height: 0.58,
+      depth: 0.068,
+      position: facadePoint(facade, u, y - 0.44, cz + dz),
+      rotation: [0, facade.yaw, 0],
+      detail: 1,
+      bevelRatio: 0.18,
+    }));
+    for (const dy of [-0.26, 0.26]) {
+      kit.add('metal', beveledBox({
+        width: 0.102,
+        height: 0.085,
+        depth: 0.11,
+        position: facadePoint(facade, u, y - 0.44 + dy, cz + dz * 0.92),
+        rotation: [0, facade.yaw, 0],
+        detail: 1,
+        bevelRatio: 0.15,
+      }));
+    }
+  }
 }
 
 /** An open lean-to on posts against a facade, roofed with boards. */

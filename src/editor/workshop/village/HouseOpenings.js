@@ -203,31 +203,44 @@ function stoneDressings(kit, facade, frame, thickness, { sill, door = false }) {
 }
 
 function shutterPair(facade, frame, d) {
-  const shutters = [];
+  const pieces = [];
   const width = frame.width / 2;
   const height = frame.springY - frame.bottom;
   for (const side of [-1, 1]) {
     const u = frame.u + side * (frame.width / 2 + FRAME + width / 2 + 0.02);
-    shutters.push(beveledBox({
+    pieces.push(['wood', beveledBox({
       width,
       height,
-      depth: 0.04,
+      depth: 0.045,
       position: facadePoint(facade, u, frame.bottom + height / 2, d),
       rotation: [0, facade.yaw, 0],
       detail: 1,
       bevelRatio: 0.1,
-    }));
+    })]);
     for (const ledge of [0.2, 0.8]) {
-      shutters.push(facadeBeam(
+      const y = frame.bottom + height * ledge;
+      pieces.push(['wood', facadeBeam(
         facade,
-        [u - width / 2 + 0.03, frame.bottom + height * ledge, d + 0.02],
-        [u + width / 2 - 0.03, frame.bottom + height * ledge, d + 0.02],
-        0.07,
-        { proud: 0.03 },
-      ));
+        [u - width / 2 + 0.03, y, d + 0.02],
+        [u + width / 2 - 0.03, y, d + 0.02],
+        0.075,
+        { proud: 0.032 },
+      )]);
+      // Forged iron shutter strap hinge.
+      const hingeU = u - side * (width / 2 - 0.02);
+      const tipU = u + side * (width * 0.15);
+      pieces.push(['metal', facadeBeam(facade, [hingeU, y, d + 0.038], [tipU, y, d + 0.038], 0.038, { proud: 0.018 })]);
     }
+    // Diagonal timber Z-brace between ledges.
+    pieces.push(['wood', facadeBeam(
+      facade,
+      [u - side * (width / 2 - 0.05), frame.bottom + height * 0.23, d + 0.02],
+      [u + side * (width / 2 - 0.05), frame.bottom + height * 0.77, d + 0.02],
+      0.06,
+      { proud: 0.026 },
+    )]);
   }
-  return shutters;
+  return pieces;
 }
 
 /** Window-box blossoms as linear colour: geranium, rose, cream and violet, weathered rather than bright. */
@@ -317,7 +330,7 @@ export function buildWindow(kit, facade, opening, {
       detail: 1,
     })]);
     if (shutters && !frame.arched) {
-      for (const shutter of shutterPair(facade, frame, 0.05)) pieces.push(['wood', shutter]);
+      pieces.push(...shutterPair(facade, frame, 0.05));
     }
   }
   if (flowers && !opening.door) pieces.push(...flowerBox(kit, facade, frame, wall === 'stone' ? 0.02 : 0.05));
@@ -353,24 +366,64 @@ export function buildDoor(kit, facade, opening, { wall = 'plaster', thickness = 
       }))]);
     }
   }
-  for (const ratio of open ? [] : [0.2, 0.72]) {
-    const y = frame.bottom + (frame.springY - frame.bottom) * ratio;
-    pieces.push(['metal', facadeBeam(
-      facade,
-      [frame.u - frame.width / 2 + 0.04, y, d + 0.04],
-      [frame.u + frame.width * 0.2, y, d + 0.04],
-      0.06,
-      { proud: 0.02 },
-    )]);
-  }
   if (!open) {
+    // Heavy horizontal timber cross-battens across the planked leaf.
+    for (const ratio of [0.16, 0.82]) {
+      const y = frame.bottom + (frame.springY - frame.bottom) * ratio;
+      pieces.push(['wood', facadeBeam(
+        facade,
+        [frame.u - frame.width / 2 + 0.04, y, d + 0.032],
+        [frame.u + frame.width / 2 - 0.04, y, d + 0.032],
+        0.11,
+        { proud: 0.028 },
+      )]);
+    }
+    // Forged iron strap hinges with flared tips and raised rivets.
+    for (const ratio of [0.22, 0.78]) {
+      const y = frame.bottom + (frame.springY - frame.bottom) * ratio;
+      const u0 = frame.u - frame.width / 2 + 0.03;
+      const u1 = frame.u + frame.width * 0.24;
+      pieces.push(['metal', facadeBeam(facade, [u0, y, d + 0.046], [u1, y, d + 0.046], 0.058, { proud: 0.022 })]);
+      pieces.push(['metal', beveledBox({
+        width: 0.08,
+        height: 0.095,
+        depth: 0.026,
+        position: facadePoint(facade, u1, y, d + 0.048),
+        rotation: [0, facade.yaw, 0],
+        detail: 1,
+        bevelRatio: 0.2,
+      })]);
+      for (const t of [0.2, 0.55, 0.85]) {
+        pieces.push(['metal', beveledBox({
+          width: 0.026,
+          height: 0.026,
+          depth: 0.022,
+          position: facadePoint(facade, u0 + (u1 - u0) * t, y, d + 0.058),
+          rotation: [0, facade.yaw, 0],
+          detail: 1,
+        })]);
+      }
+    }
+    // Forged iron diamond escutcheon plate & ring pull handle.
+    const handleU = frame.u + frame.width * 0.32;
+    const handleY = frame.bottom + 1.02;
     pieces.push(['metal', beveledBox({
-      width: 0.06,
-      height: 0.14,
-      depth: 0.05,
-      position: facadePoint(facade, frame.u + frame.width * 0.32, frame.bottom + 1.0, d + 0.05),
+      width: 0.085,
+      height: 0.16,
+      depth: 0.03,
+      position: facadePoint(facade, handleU, handleY, d + 0.045),
       rotation: [0, facade.yaw, 0],
       detail: 1,
+      bevelRatio: 0.18,
+    })]);
+    pieces.push(['metal', beveledBox({
+      width: 0.09,
+      height: 0.09,
+      depth: 0.024,
+      position: facadePoint(facade, handleU, handleY - 0.07, d + 0.068),
+      rotation: [0, facade.yaw, Math.PI / 4],
+      detail: 1,
+      bevelRatio: 0.2,
     })]);
   }
   if (wall === 'stone') {

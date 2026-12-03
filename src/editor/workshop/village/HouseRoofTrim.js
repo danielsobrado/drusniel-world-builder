@@ -68,7 +68,7 @@ function vergeTrim(kit, face, deck) {
   }
 }
 
-/** Ridge and side purlins: log ends out of the gable, under the verge. */
+/** Ridge and side purlins: log ends out of the gable, under the verge, with knee-corbels. */
 function purlinEnds(kit, surface, end, deck) {
   for (const c of [0, -0.5, 0.5]) {
     const r = Math.abs(c) * surface.wallRatio;
@@ -78,7 +78,47 @@ function purlinEnds(kit, surface, end, deck) {
     const wall = surface.toWorld(end * (surface.halfSpan - 0.15), y, across);
     const tip = surface.toWorld(end * (surface.halfLength - 0.06 - kit.random() * 0.05), y, across);
     kit.add('wood', beamBetween(wall, tip, size, { depth: size }));
+    // Carved diagonal knee-corbel bracing the overhanging purlin back into the gable wall.
+    const corbelFoot = surface.toWorld(end * (surface.halfSpan - 0.06), y - 0.44, across);
+    const corbelHead = surface.toWorld(end * (surface.halfLength - 0.14), y - 0.06, across);
+    kit.add('wood', beamBetween(corbelFoot, corbelHead, size * 0.56, { depth: size * 0.62 }));
   }
+}
+
+/**
+ * Skyrim / Nordic crossed bargeboard apex horns & carved ridge finial post
+ * projecting above each gabled roof peak.
+ */
+function gableApexHorns(kit, surface, end, deck) {
+  const along = end * (surface.halfLength - 0.05);
+  const ridgeY = surface.height(0, end * surface.halfSpan) - deck - 0.04;
+  const sampleR = 0.28;
+  const slopeY = surface.height(sampleR, end * surface.halfSpan) - deck - 0.04;
+  const halfRun = sampleR * surface.eaves * 0.5;
+  const dy = ridgeY - slopeY;
+  const slopeLen = Math.hypot(halfRun, dy) || 1;
+  const ux = halfRun / slopeLen;
+  const uy = dy / slopeLen;
+  const hornReach = 0.52;
+  const baseDrop = 0.34;
+
+  // Crossed timber horns continuing each bargeboard slope past the apex.
+  for (const side of [-1, 1]) {
+    const from = surface.toWorld(along, ridgeY - uy * baseDrop, -side * ux * baseDrop);
+    const to = surface.toWorld(along, ridgeY + uy * hornReach, side * ux * hornReach);
+    kit.add('wood', beamBetween(from, to, 0.095, { depth: 0.15 }));
+    // Carved upward-swept dragon-prow tip notch at the end of each horn.
+    const tipEnd = surface.toWorld(along, ridgeY + uy * hornReach + 0.16, side * (ux * hornReach + 0.08));
+    kit.add('wood', beamBetween(to, tipEnd, 0.075, { depth: 0.11 }));
+  }
+  // Carved timber king-post pendant dropping below the apex crossing.
+  const apexTop = surface.toWorld(along, ridgeY + 0.16, 0);
+  const apexDrop = surface.toWorld(along, ridgeY - 0.58, 0);
+  kit.add('wood', beamBetween(apexDrop, apexTop, 0.11, { depth: 0.11 }));
+  // Forged iron tie-band clamping the crossed bargeboard junction.
+  const bandLow = surface.toWorld(along, ridgeY - 0.08, 0);
+  const bandHigh = surface.toWorld(along, ridgeY + 0.08, 0);
+  kit.add('metal', beamBetween(bandLow, bandHigh, 0.145, { depth: 0.145 }));
 }
 
 /**
@@ -96,6 +136,9 @@ export function addRoofTrim(kit, surface, faces, { gabled, gableEnds, deck }) {
   }
   if (!gabled) return;
   for (const [key, end] of [['start', -1], ['end', 1]]) {
-    if (gableEnds[key]) purlinEnds(kit, surface, end, deck);
+    if (gableEnds[key]) {
+      purlinEnds(kit, surface, end, deck);
+      gableApexHorns(kit, surface, end, deck);
+    }
   }
 }

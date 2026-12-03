@@ -88,24 +88,70 @@ export function crate(kit, { x = 0, y = 0, z = 0, size = 0.6, height = size, yaw
 }
 
 /**
- * A four-sided hanging lantern whose top ring sits at `top`. The glazing is the
- * emissive `glow` family, so a street reads lit at dusk without a light per
- * placement.
+ * A tapered four-sided Nordic wrought-iron hanging lantern whose suspension
+ * ring sits at `top`: vented pagoda hood with spire finial, flared corner
+ * ribs, leaded X-mullion glazing bars over recessed amber glass, and a turned
+ * acorn drip-finial underneath.
  */
-export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.26, height = 0.4 }) {
-  const half = size / 2;
-  const bodyTop = top - 0.08;
+export function lantern(kit, { x = 0, top = 1, z = 0, size = 0.28, height = 0.44 }) {
+  const topHalf = size * 0.56;
+  const botHalf = size * 0.38;
+  const bodyTop = top - 0.14;
   const bodyBottom = bodyTop - height;
-  kit.add('metal', ring({ inner: 0.025, outer: 0.045, height: 0.02, position: [x, top - 0.03, z], rotation: [Math.PI / 2, 0, 0], sides: 10 }));
-  kit.add('metal', cylinder({ radius: 0.001, radiusTop: 0.03, radiusBottom: half * 1.45, height: 0.1, position: [x, bodyTop + 0.02, z], sides: 4, rotation: [0, Math.PI / 4, 0] }));
-  kit.add('glow', beveledBox({ width: size * 0.84, height: height * 0.86, depth: size * 0.84, position: [x, (bodyTop + bodyBottom) / 2, z], detail: 1, bevelRatio: 0.05 }));
-  for (const [cx, cz] of [[-half, -half], [half, -half], [half, half], [-half, half]]) {
-    kit.add('metal', beamBetween([x + cx, bodyBottom, z + cz], [x + cx, bodyTop, z + cz], 0.025));
+
+  // Forged suspension ring + vented chimney cap & stepped bell hood.
+  kit.add('metal', ring({ inner: 0.022, outer: 0.042, height: 0.018, position: [x, top - 0.025, z], rotation: [Math.PI / 2, 0, 0], sides: 12 }));
+  kit.add('metal', lathe([
+    [0.001, 0.14],
+    [0.014, 0.12],
+    [0.036, 0.095],
+    [0.026, 0.08],
+    [0.065, 0.055],
+    [topHalf * 1.18, 0.015],
+    [topHalf * 1.38, 0],
+    [topHalf * 1.05, -0.012],
+  ], { sides: 4, position: [x, bodyTop, z], rotation: [0, Math.PI / 4, 0] }));
+  // Molded upper and lower iron cage collars.
+  kit.add('metal', beveledBox({ width: topHalf * 2.16, height: 0.028, depth: topHalf * 2.16, position: [x, bodyTop - 0.01, z], detail: 1, bevelRatio: 0.15 }));
+  kit.add('metal', beveledBox({ width: botHalf * 2.22, height: 0.03, depth: botHalf * 2.22, position: [x, bodyBottom + 0.005, z], detail: 1, bevelRatio: 0.15 }));
+
+  // Recessed tapered amber-glow glazing core (slightly inset behind the iron mullions).
+  kit.add('glow', cylinder({
+    radius: topHalf,
+    radiusTop: topHalf * 1.12,
+    radiusBottom: botHalf * 1.1,
+    height: height * 0.88,
+    position: [x, (bodyTop + bodyBottom) / 2, z],
+    sides: 4,
+    rotation: [0, Math.PI / 4, 0],
+  }));
+
+  // 4 tapered forged iron corner ribs + delicate X-mullion glazing bars on every face.
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+  for (let i = 0; i < 4; i += 1) {
+    const [sx, sz] = corners[i];
+    const [nx, nz] = corners[(i + 1) % 4];
+    const b0 = [x + sx * botHalf, bodyBottom, z + sz * botHalf];
+    const t0 = [x + sx * topHalf, bodyTop, z + sz * topHalf];
+    const b1 = [x + nx * botHalf, bodyBottom, z + nz * botHalf];
+    const t1 = [x + nx * topHalf, bodyTop, z + nz * topHalf];
+    kit.add('metal', beamBetween(b0, t0, 0.022));
+    // Subtle corner hood spur curl at the eave.
+    kit.add('metal', beamBetween(t0, [x + sx * (topHalf + 0.045), bodyTop + 0.032, z + sz * (topHalf + 0.045)], 0.016));
+    // Delicate leaded cross-mullions across each glazed face.
+    kit.add('metal', beamBetween(b0, t1, 0.012));
+    kit.add('metal', beamBetween(b1, t0, 0.012));
   }
-  for (const level of [bodyBottom, bodyTop - 0.01]) {
-    kit.add('metal', beveledBox({ width: size + 0.03, height: 0.03, depth: size + 0.03, position: [x, level, z], detail: 1, bevelRatio: 0.1 }));
-  }
-  kit.add('metal', cylinder({ radius: half * 0.7, radiusTop: half * 0.9, radiusBottom: half * 0.4, height: 0.05, position: [x, bodyBottom - 0.035, z], sides: 4, rotation: [0, Math.PI / 4, 0] }));
+
+  // Turned drip-base and acorn drop finial underneath.
+  kit.add('metal', lathe([
+    [botHalf * 1.1, 0],
+    [botHalf * 0.72, -0.04],
+    [0.032, -0.065],
+    [0.042, -0.095],
+    [0.018, -0.13],
+    [0.001, -0.145],
+  ], { sides: 8, position: [x, bodyBottom, z] }));
 }
 
 /** A spoked cart wheel standing in the YZ plane, centred at (x, radius, z). */

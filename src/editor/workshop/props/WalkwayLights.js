@@ -3,12 +3,18 @@ import { beamBetween } from '../village/HouseFacade.js';
 import { clamp } from '../village/HouseDesign.js';
 import { lantern, ring } from './PropParts.js';
 
-/** A knee-high path light: a dressed stone foot, a short post and a lantern on top. */
+/** A knee-high Nordic path light: stepped stone footing, banded timber post, iron cradle and tapered lantern. */
 export function buildWalkLantern(kit) {
-  kit.stone({ width: 0.34, height: 0.22, depth: 0.34, position: [0, 0.06, 0] }, { category: 'ashlar', heightRatio: 0.1 });
-  kit.add('wood', beamBetween([0, 0.15, 0], [0, 0.72, 0], 0.11));
-  kit.add('metal', beveledBox({ width: 0.2, height: 0.03, depth: 0.2, position: [0, 0.73, 0], detail: 1 }));
-  lantern(kit, { x: 0, top: 1.12, z: 0, size: 0.18, height: 0.28 });
+  kit.stone({ width: 0.4, height: 0.16, depth: 0.4, position: [0, 0.04, 0] }, { category: 'ashlar', heightRatio: 0.06 });
+  kit.stone({ width: 0.28, height: 0.12, depth: 0.28, position: [0, 0.18, 0] }, { category: 'coping', heightRatio: 0.14 });
+  kit.add('metal', beveledBox({ width: 0.16, height: 0.045, depth: 0.16, position: [0, 0.26, 0], detail: 1, bevelRatio: 0.15 }));
+  kit.add('wood', beamBetween([0, 0.24, 0], [0, 0.72, 0], 0.12));
+  kit.add('metal', beveledBox({ width: 0.15, height: 0.038, depth: 0.15, position: [0, 0.68, 0], detail: 1, bevelRatio: 0.15 }));
+  kit.add('metal', beveledBox({ width: 0.24, height: 0.035, depth: 0.24, position: [0, 0.74, 0], detail: 1, bevelRatio: 0.18 }));
+  for (const [sx, sz] of [[-0.08, -0.08], [0.08, -0.08], [0.08, 0.08], [-0.08, 0.08]]) {
+    kit.add('metal', beamBetween([sx * 0.7, 0.62, sz * 0.7], [sx * 1.25, 0.74, sz * 1.25], 0.018));
+  }
+  lantern(kit, { x: 0, top: 1.24, z: 0, size: 0.21, height: 0.32 });
 }
 
 /**

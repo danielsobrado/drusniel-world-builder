@@ -22,7 +22,18 @@ const WRAP = 0.3;
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
 const INWARD_ORDER = Object.freeze([0, 3, 2, 0, 2, 1]);
 
-export const INTERIOR_MATERIALS = Object.freeze(['wood', 'plaster', 'stone', 'plain', 'glow', 'sky', 'exterior']);
+export const INTERIOR_MATERIALS = Object.freeze([
+  'wood',
+  'plaster',
+  'stone',
+  'plain',
+  'glow',
+  'sky',
+  'exterior',
+  'exteriorWood',
+  'exteriorIron',
+  'exteriorStone',
+]);
 
 export class InteriorBuilder {
   constructor(options = {}) {

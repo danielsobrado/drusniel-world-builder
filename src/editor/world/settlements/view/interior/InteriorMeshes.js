@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { attribute, mix, positionWorld, sin, texture, time, uv, vec3 } from 'three/tsl';
 import { settlementDusk } from '../SettlementDusk.js';
+import { gradeSettlementMaterial } from '../SettlementGrade.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.06, 0.055, 0.07);
@@ -49,11 +50,36 @@ function skyMaterial() {
   return material;
 }
 
+function exteriorTexturedMaterial(set, slot) {
+  const material = new THREE.MeshStandardNodeMaterial({
+    color: '#ffffff',
+    map: set?.color ?? null,
+    normalMap: set?.normal ?? null,
+    roughnessMap: set?.arm ?? null,
+    vertexColors: true,
+    roughness: set ? 1 : 0.9,
+    metalness: 0,
+  });
+  material.userData.workshopSlot = slot;
+  gradeSettlementMaterial(material, slot, { plastered: false });
+  return material;
+}
+
 function materialFor(key, surfaces) {
   if (key === 'glow') return glowMaterial();
   if (key === 'sky') return skyMaterial();
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
+  if (key === 'exteriorWood') return exteriorTexturedMaterial(surfaces?.timber ?? null, 'wood');
+  if (key === 'exteriorStone') return exteriorTexturedMaterial(surfaces?.stone ?? null, 'stone');
+  if (key === 'exteriorIron') {
+    return new THREE.MeshStandardNodeMaterial({
+      color: '#ffffff',
+      vertexColors: true,
+      roughness: 0.42,
+      metalness: 0.78,
+    });
+  }
   return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null);
 }
 
@@ -89,8 +115,8 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map()) {
     mesh.userData.interiorKey = key;
     // Static local identity; the site's paving root follows the floating origin.
     mesh.matrixAutoUpdate = false;
-    mesh.receiveShadow = key === 'exterior';
-    mesh.castShadow = false;
+    mesh.receiveShadow = key.startsWith('exterior');
+    mesh.castShadow = key === 'exteriorWood' || key === 'exteriorIron';
     // Whole-scene warmup excludes these; the site's explicit publication prepares
     // each bounded batch before revealing the complete town.
     mesh.userData.skipWarmup = true;

@@ -191,7 +191,7 @@ export class SettlementSite {
     yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
     this.paving.add(...this.stagedMeshes);
     // Rooms are seen only through their openings; the street's doorways always draw.
-    this.interiorMeshes = this.stagedMeshes.filter(mesh => mesh.userData.interiorKey && mesh.userData.interiorKey !== 'exterior');
+    this.interiorMeshes = this.stagedMeshes.filter(mesh => mesh.userData.interiorKey && !mesh.userData.interiorKey.startsWith('exterior'));
     this.surfaceResidencyMeshes = this.stagedMeshes;
     this.stagedMeshes = null;
     this.interiorArrays = null;

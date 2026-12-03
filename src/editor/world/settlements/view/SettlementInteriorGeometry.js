@@ -2,6 +2,7 @@ import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
 import { planRoom } from './interior/RoomPlan.js';
+import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
 
 /**
@@ -38,9 +39,6 @@ const BEAM = [0.3, 0.19, 0.12];
 const DAUB = [0.64, 0.53, 0.38];
 const BASE_STONE = [0.36, 0.34, 0.31];
 const HEARTH_FLAGS = [0.3, 0.29, 0.27];
-/** The doorway seen from the street: the room beyond, in shadow. */
-const DARK = [0.035, 0.028, 0.022];
-const EXTERIOR_TIMBER = [0.16, 0.1, 0.06];
 /** Doorway and windows seen from the room: the bright street outside, ground below the sky, and leaded glass. */
 const STREET = [0.4, 0.36, 0.28];
 const SKY = [0.5, 0.62, 0.85];
@@ -205,21 +203,9 @@ function addHouse(b, building, shell) {
   }
   for (const piece of plan.pieces) drawPiece(b, piece, floor, height);
 
-  // From the street, in the sun like the rest of the house: the shadowed
-  // opening over the wall the shell still draws there, just proud of its
-  // outermost stone, its frame, and the leaf standing open beside it.
-  b.use('exterior');
-  const proud = front + 0.1;
-  b.wall(doorLeft, proud, doorRight, proud, floor, doorTop, [0, 1], DARK);
-  const post = 0.12;
-  b.wall(doorLeft - post, proud + 0.02, doorLeft, proud + 0.02, building.pad, doorTop + post, [0, 1], EXTERIOR_TIMBER);
-  b.wall(doorRight, proud + 0.02, doorRight + post, proud + 0.02, building.pad, doorTop + post, [0, 1], EXTERIOR_TIMBER);
-  b.wall(doorLeft, proud + 0.02, doorRight, proud + 0.02, doorTop, doorTop + post, [0, 1], EXTERIOR_TIMBER);
-  const leaf = doorRight - doorLeft;
-  const hinge = doorRight + post;
-  const boards = shade(EXTERIOR_TIMBER, 1.25);
-  b.wall(hinge + 0.03, proud, hinge + 0.03, proud + leaf * 0.92, floor, doorTop, [1, 0], boards);
-  b.wall(hinge - 0.03, proud, hinge - 0.03, proud + leaf * 0.92, floor, doorTop, [-1, 0], boards);
+  // From the street, in the sun like the rest of the house: shadowed doorway
+  // void, stone threshold, corbelled timber portal frame and planked open leaf.
+  buildExteriorDoorway(b, building, shell, floor, doorTop);
 }
 
 /**
