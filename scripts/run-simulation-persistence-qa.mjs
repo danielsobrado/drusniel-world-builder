@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { removeDirectoryWithRetry, terminateChildProcess } from './lib/processLifecycle.mjs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { chromium } from 'playwright';
@@ -114,7 +115,7 @@ try {
       checks: ['browser-restart', 'default-persistent-adapter', 'exact-state-and-snapshot-checksum',
         'interrupted-save-preserves-manifest', 'namespace-isolation', 'overlapping-transactions',
         'aborted-commit-and-retry', 'archive-order', 'bounded-reason-log', 'corrupt-load-isolation',
-        'unavailable-indexeddb-is-explicit'] };
+        'unavailable-indexeddb-is-explicit', 'payload-captured-before-asynchronous-write'] };
   }, saved);
   assert.deepEqual(errors, []);
   const report = { kind: 'simulation-indexeddb-qa', sourceSha, passed: true, browserRestarted: true,
@@ -123,5 +124,7 @@ try {
   await mkdir(path.dirname(output), { recursive: true }); await writeFile(output, `${JSON.stringify(report, null, 2)}\n`);
   console.log(JSON.stringify(report, null, 2));
 } finally {
-  await context?.close(); server.kill('SIGTERM'); await rm(profile, { recursive: true, force: true });
+  await context?.close();
+  await terminateChildProcess(server);
+  await removeDirectoryWithRetry(profile);
 }
