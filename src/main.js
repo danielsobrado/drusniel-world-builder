@@ -2295,8 +2295,11 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
     window.removeEventListener('pagehide', onPageHide); resources.dispose();
     if (window.__editor?.terrainView === terrainView) delete window.__editor;
   };
-  const onPageHide = () => { recovery.dispose(); dispose(); };
-  window.addEventListener('pagehide', onPageHide, { once: true });
+  const onPageHide = (event) => {
+    if (event.persisted) return;
+    recovery.dispose(); dispose();
+  };
+  window.addEventListener('pagehide', onPageHide);
   const runtime = { dispose, capture: () => captureEditorRecoveryState({ controller, editorCamera, playerController,
     viewModeController, proceduralWorkshop, floatingOrigin, exploration }) };
   if (config.exploration.recovery.enabled) terrainView.renderer.onDeviceLost = info => {
