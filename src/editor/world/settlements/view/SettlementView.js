@@ -11,7 +11,8 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
-import { settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount, settlementCoverageStale } from './SettlementSelection.js';
+import { placementDistrictKey, updateDistrictTargets } from './SettlementDistrictLod.js';
+import { settlementDistrictDrawn, settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount, settlementCoverageStale } from './SettlementSelection.js';
 
 export const SETTLEMENT_VIEW = Object.freeze({
   /** Settlements whose edge is within this many metres of the camera are drawn. */
@@ -82,7 +83,8 @@ export class SettlementView {
       getDrawPreparation: () => terrainView.drawPreparation });
     this.skyline = new SettlementSkyline({ scene: terrainView.scene,
       getDrawPreparation: () => terrainView.drawPreparation,
-      isDrawn: id => settlementSiteDrawn(this, this.sites.get(id)) });
+      isDrawn: id => settlementSiteDrawn(this, this.sites.get(id)),
+      isDistrictDrawn: (id, key) => settlementDistrictDrawn(this, this.sites.get(id), key) });
     this.library = new SettlementSurfaceLibrary({ renderer: terrainView.renderer, baseUrl });
     this.sites = new Map();
     this.preparation = settlementPreparationFor(terrainView.worldStore);
@@ -208,7 +210,7 @@ export class SettlementView {
     const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
     for (let i = 0; i < buildingCount; i += 1) {
       const placement = site.placements[i];
-      if (!placement || seen.has(placement.key)) continue;
+      if (!placement || seen.has(placement.key) || site.districtTargets?.has(placementDistrictKey(site, placement))) continue;
       seen.add(placement.key);
       source.kind = placement.kind;
       source.variant = placement.variant;
@@ -348,6 +350,14 @@ export class SettlementView {
     setTimedFadeTime(timestamp);
     this.pool.reveal(SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
     this.advanceWork(shouldYield);
+    let districtChanged = false;
+    for (const site of this.sites.values()) {
+      if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus)) districtChanged = true;
+    }
+    if (districtChanged) {
+      this.cancelSelection();
+      this.skyline.update(focus, origin);
+    }
     for (const site of this.sites.values()) {
       // Textures arrive between frames; the first frame that has them re-selects.
       if (site.surfaces && !site.dressed) {
