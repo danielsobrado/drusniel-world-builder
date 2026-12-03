@@ -79,7 +79,8 @@ export function resolveArchitectureGrammarConfig(source) {
     });
   }
   const resolvedTrades = {};
-  for (const [key, value] of Object.entries(trades)) {
+  for (const key of Object.keys(trades).sort()) {
+    const value = trades[key];
     const tr = assertObject(value, `trades.${key}`);
     resolvedTrades[key] = Object.freeze({
       foundationStyle: tr.foundationStyle == null ? null : assertChoice(tr.foundationStyle, FOUNDATION_STYLES, `trades.${key}.foundationStyle`),
