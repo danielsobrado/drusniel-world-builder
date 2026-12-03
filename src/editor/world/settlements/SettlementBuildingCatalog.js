@@ -100,7 +100,7 @@ const AUTHORED_TRADE_KINDS = new Set(['smithy', 'bakery', 'shop', 'tavern', 'war
 /** Only geometry-relevant choices participate in the pooled prototype identity. */
 export function generatedHouseArchitecture(kind, variantIndex, grammar) {
   if (!grammar) return null;
-  if (AUTHORED_TRADE_KINDS.has(kind)) return { entranceTreatment: grammar.entranceTreatment };
+  if (AUTHORED_TRADE_KINDS.has(kind)) return { entranceTreatment: grammar.entranceTreatment, chimneyStyle: grammar.chimneyStyle };
   if (buildingEntry(kind, variantIndex).variant !== 'generated') return null;
   return {
     roofForm: grammar.roofForm,
@@ -111,7 +111,7 @@ export function generatedHouseArchitecture(kind, variantIndex, grammar) {
 
 export function architecturePoolSuffix(architecture) {
   if (!architecture) return '';
-  if (architecture.entranceTreatment) return `|trade:${architecture.entranceTreatment}`;
+  if (architecture.entranceTreatment) return `|trade:${architecture.entranceTreatment}:${architecture.chimneyStyle ?? 'authored'}`;
   return `|arch:${architecture.roofForm}:${architecture.wallLayering}:${architecture.chimneyStyle}`;
 }
 
