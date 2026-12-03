@@ -118,6 +118,7 @@ const report = {
   scenes: selectedScenes,
   conditions: selectedConditions,
   diagnosticModes,
+  diagnosticScene: args['diagnostic-scene'],
   expectedShotCount,
   compareAgainst: args.compare ?? null,
   qualityAcceptanceNote: 'pixelDelta is change-detection telemetry only; visual quality acceptance requires screenshot inspection + telemetry/invariant gates.',
@@ -232,7 +233,7 @@ try {
   });
   const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: 1 });
   monitor = createBrowserErrorMonitor(page);
-  await page.goto(`${args.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
+  await page.goto(`${args.url}/?qaVisual=1&gpuTimings=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
   report.startupMs = Date.now() - startupStart;
   report.adapter = await page.evaluate(async () => {
@@ -253,7 +254,9 @@ try {
     throw new Error('Hardware WebGPU required for settlement visual lab.');
   }
 
+  const worldLoadStart = Date.now();
   await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
+  report.worldLoadMs = Date.now() - worldLoadStart;
   report.foundationStatus = await page.evaluate((id) => window.__worldVisualQa.settlementLabFoundationStatus(id), burgId);
   const resolvedPoses = cameraMode === 'locked'
     ? lockedCameraPoses
