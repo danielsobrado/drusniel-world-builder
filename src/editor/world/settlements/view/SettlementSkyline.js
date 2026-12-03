@@ -41,10 +41,11 @@ function paintedMassing(base) {
 
 /** Worker-prepared massing; installation and shader preparation are deferred. */
 export class SettlementSkyline {
-  constructor({ scene, getDrawPreparation = () => null, isDrawn = null, isDistrictDrawn = null }) {
+  constructor({ scene, getDrawPreparation = () => null, isDrawn = null, isDistrictDrawn = null, districtEnabled = false }) {
     this.root = new THREE.Group(); this.root.name = 'settlement-skylines'; scene.add(this.root);
     this.isDrawn = isDrawn;
     this.isDistrictDrawn = isDistrictDrawn;
+    this.districtEnabled = districtEnabled;
     this.getDrawPreparation = getDrawPreparation;
     this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
       side: THREE.DoubleSide, flatShading: true });
@@ -125,7 +126,7 @@ export class SettlementSkyline {
   *install(id, arrays, centre) {
     let town = null, published = false;
     try {
-      if (arrays.districts?.length) {
+      if (this.districtEnabled && arrays.districts?.length) {
         const mesh = new THREE.Group();
         mesh.name = `settlement-skyline-${id}`;
         town = { id, mesh, centre, districts: [] };
