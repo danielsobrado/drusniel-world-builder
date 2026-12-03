@@ -53,10 +53,13 @@ function normalizeHouseArchitecture(input) {
     if (!['awning-front', 'covered-porch', 'flush-door', 'stone-steps'].includes(source.entranceTreatment)) {
       throw new Error(`Unsupported house architecture entranceTreatment: ${source.entranceTreatment}`);
     }
-    if (source.roofForm !== undefined || source.wallLayering !== undefined || source.chimneyStyle !== undefined) {
+    if (source.roofForm !== undefined || source.wallLayering !== undefined) {
       throw new Error('Trade entrance and generated house grammar must use separate recipes.');
     }
-    return Object.freeze({ entranceTreatment: source.entranceTreatment });
+    if (source.chimneyStyle !== undefined && !['forge-flue', 'double-hearth', 'stone-stack', 'none'].includes(source.chimneyStyle)) {
+      throw new Error(`Unsupported trade chimney style: ${source.chimneyStyle}`);
+    }
+    return Object.freeze({ entranceTreatment: source.entranceTreatment, ...(source.chimneyStyle === undefined ? {} : { chimneyStyle: source.chimneyStyle }) });
   }
   const allowed = {
     roofForm: ['gable', 'shed', 'dormer-gable', 'hip', 'steep-gable'],
