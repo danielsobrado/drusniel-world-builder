@@ -364,7 +364,19 @@ it has the same GPU (RTX 4080).
 - **Open:** both arms freeze for seconds right after the first frame — see
   [startup shader optimization](startup-shader-optimization-2026-12-02.md).
 
-### 14. Crown gradient: tuned calibration with impostor rebake — pending
+### 14. Crown gradient: tuned calibration with impostor rebake — blocked
+
+- **Ran 2026-12-03** (user: PC free), HEAD `b969389a`. The bake rendered all 40
+  prototypes, then its own validation failed: `prototype-0-normal.png alpha is not a
+  foliage-only mask (74448/68333 visible pixels)`. Albedo coverage is identical to HEAD
+  (68,333 px at alpha >= 128); the normal mask grew from 68,333 to 77,292 px at full
+  alpha. That is the dilated normal mask from `e3d788b7` (another session, landed
+  04:17, five minutes before the bake), which the validator's foliage-mask rule
+  rejects. Any rebake fails until the baker and `validate-impostors.mjs` agree, so the
+  published atlases and the calibration were restored to HEAD; nothing was committed.
+- **To finish:** once the dilation and the validator agree, rerun exactly as below. The
+  atlases at HEAD are also stale (`2236d080` changed a bake input), so that rebake is
+  owed regardless.
 
 - Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 1. Crowns get a
   stronger cool-base to warm-top tone (`crownHeightGrade`, new, baseline 1 = old look) and
