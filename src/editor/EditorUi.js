@@ -1402,14 +1402,21 @@ export class EditorUi {
   resolveAzgaarImportOptions(summary) {
     const defaultWidthKm = summary.physicalWidthMeters / 1000;
     const defaultHeightKm = summary.physicalHeightMeters / 1000;
+    const compressionLine = summary.geographicCompression && summary.geographicCompression < 0.999
+      ? `Source scale: ${(summary.sourceWidthMeters / 1000).toLocaleString()} km `
+        + `(1:${Math.round(1 / summary.geographicCompression)} compression → `
+        + `${defaultWidthKm.toLocaleString()} × ${defaultHeightKm.toLocaleString()} km`
+        + `${summary.cellKilometers ? `, ~${summary.cellKilometers.toFixed(1)} km/cell` : ''})\n`
+      : `Source scale: ${defaultWidthKm.toLocaleString()} × `
+        + `${defaultHeightKm.toLocaleString()} km\n`;
     const rawWidth = window.prompt(
       `Azgaar macro atlas: ${summary.atlasWidth} × ${summary.atlasHeight}\n`
-        + `Source scale: ${defaultWidthKm.toLocaleString()} × `
-        + `${defaultHeightKm.toLocaleString()} km\n`
+        + compressionLine
         + `Biomes: ${summary.standardBiomeCount} standard`
         + `${summary.customBiomeCount ? ` + ${summary.customBiomeCount} custom` : ''}\n`
         + `Estimated raw atlas memory: `
-        + `${(summary.estimatedRawBytes / 1024 / 1024).toFixed(1)} MiB\n\n`
+        + `${(summary.estimatedRawBytes / 1024 / 1024).toFixed(1)} MiB\n`
+        + 'Note: saved per-cell editor edits do not survive a change in world width.\n\n'
         + 'Playable world width in kilometers:',
       String(defaultWidthKm),
     );

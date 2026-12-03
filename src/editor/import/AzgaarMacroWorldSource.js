@@ -6,6 +6,11 @@ import { decodeMacroField, encodeMacroField } from './MacroAtlasCodec.js';
 import { createLakeCellOverrides, createLakeData } from './AzgaarLakes.js';
 import { resolveMountainRidges } from '../world/MountainRidges.js';
 import { resolveTrailGrading } from '../world/TrailGrading.js';
+import {
+  AZGAAR_LAND_HEIGHT,
+  DEFAULT_AZGAAR_HEIGHT_EXPONENT,
+  relaxMacroElevationSlopes,
+} from '../world/AzgaarElevation.js';
 import { createRouteData } from './AzgaarRoutes.js';
 import { createSettlementData } from '../world/settlements/SettlementData.js';
 
@@ -136,7 +141,25 @@ function resolveAtlasDimensions(document, config) {
   return atlas;
 }
 
-function resolvePhysicalDimensions(document, options = {}) {
+function computeSourceCellKilometers(document, sourceWidthMeters) {
+  const sourceWidth = Number(document.info?.width);
+  if (!(sourceWidth > 0) || !(sourceWidthMeters > 0)) return null;
+  const sourceKmPerPx = (sourceWidthMeters / METERS_PER_KILOMETER) / sourceWidth;
+  let landAreaPx2 = 0;
+  let landCount = 0;
+  for (const cell of document.pack?.cells ?? []) {
+    if (Number(cell?.h ?? 0) >= AZGAAR_LAND_HEIGHT && Number.isFinite(cell?.area) && cell.area > 0) {
+      landAreaPx2 += cell.area;
+      landCount += 1;
+    }
+  }
+  if (landCount > 0 && landAreaPx2 > 0) {
+    return Math.sqrt((landAreaPx2 * sourceKmPerPx * sourceKmPerPx) / landCount);
+  }
+  return null;
+}
+
+function resolvePhysicalDimensions(document, config, options = {}) {
   const sourceWidth = Number(document.info.width);
   const sourceHeight = Number(document.info.height);
   const distanceScale = Number(document.settings?.distanceScale ?? 1);
@@ -145,14 +168,27 @@ function resolvePhysicalDimensions(document, options = {}) {
   }
   const distanceUnit = String(document.settings?.distanceUnit ?? 'km');
   const unitMeters = UNIT_METERS[distanceUnit] ?? 1000;
-  const defaultWidthMeters = sourceWidth * distanceScale * unitMeters;
+  const sourceWidthMeters = sourceWidth * distanceScale * unitMeters;
+  const sourceHeightMeters = sourceWidthMeters * sourceHeight / sourceWidth;
+  const sourceCellKm = computeSourceCellKilometers(document, sourceWidthMeters);
+  const targetCellKm = Number(config?.worldScale?.geography?.targetCellKm);
+  const defaultCompression = Number.isFinite(targetCellKm) && targetCellKm > 0
+      && Number.isFinite(sourceCellKm) && sourceCellKm > targetCellKm
+    ? targetCellKm / sourceCellKm
+    : 1;
+  const defaultWidthMeters = sourceWidthMeters * defaultCompression;
   const physicalWidthMeters = Number(options.physicalWidthMeters ?? defaultWidthMeters);
   if (!Number.isFinite(physicalWidthMeters) || physicalWidthMeters <= 0) {
     throw new Error('Azgaar physical width override must be positive.');
   }
+  const geographicCompression = physicalWidthMeters / sourceWidthMeters;
   return {
     widthMeters: physicalWidthMeters,
     heightMeters: physicalWidthMeters * sourceHeight / sourceWidth,
+    sourceWidthMeters,
+    sourceHeightMeters,
+    geographicCompression,
+    cellKilometers: sourceCellKm ? sourceCellKm * geographicCompression : null,
     distanceScale,
     distanceUnit,
     usedCustomUnitFallback: !(distanceUnit in UNIT_METERS),
@@ -406,7 +442,7 @@ function terrainGuidanceDetail(config) {
 
 export function buildAzgaarImportSummary(document, config, options = {}) {
   const atlas = resolveAtlasDimensions(document, config);
-  const physical = resolvePhysicalDimensions(document, options);
+  const physical = resolvePhysicalDimensions(document, config, options);
   const biomeDefinitions = createAzgaarBiomeDefinitions(
     getAzgaarBiomeMetadata(document),
     observedBiomeIds(document),
@@ -417,6 +453,10 @@ export function buildAzgaarImportSummary(document, config, options = {}) {
     atlasHeight: atlas.height,
     physicalWidthMeters: Math.round(physical.widthMeters),
     physicalHeightMeters: Math.round(physical.heightMeters),
+    sourceWidthMeters: Math.round(physical.sourceWidthMeters),
+    sourceHeightMeters: Math.round(physical.sourceHeightMeters),
+    geographicCompression: physical.geographicCompression,
+    cellKilometers: physical.cellKilometers,
     distanceScale: physical.distanceScale,
     distanceUnit: physical.distanceUnit,
     usedCustomUnitFallback: physical.usedCustomUnitFallback,
@@ -481,6 +521,20 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
     }
   }
 
+  const elevationScale = resolvePositive(config.worldScale?.elevation?.scale, 0);
+  const heightExponent = resolvePositive(
+    document.settings?.heightExponent,
+    DEFAULT_AZGAAR_HEIGHT_EXPONENT,
+  );
+  if (elevationScale > 0) {
+    relaxMacroElevationSlopes(raw.elevation, summary.atlasWidth, summary.atlasHeight, {
+      metersPerAtlasPixel: summary.physicalWidthMeters / summary.atlasWidth,
+      heightExponent,
+      elevationScale,
+      maxMacroSlope: resolvePositive(config.worldScale?.elevation?.maxMacroSlope, 0.75),
+    });
+  }
+
   const guidanceConfig = config.import.azgaarGuidance;
   const biomeDefinitions = createAzgaarBiomeDefinitions(
     getAzgaarBiomeMetadata(document),
@@ -499,12 +553,31 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
     width: summary.atlasWidth,
     height: summary.atlasHeight,
     physicalWidthMeters: summary.physicalWidthMeters,
+    geographicCompression: summary.geographicCompression,
     biomes: biomeDefinitions,
     config: guidanceConfig,
   });
   const widthCells = Math.max(1, Math.round(summary.physicalWidthMeters / config.map.tileSize));
   const heightCells = Math.max(1, Math.round(summary.physicalHeightMeters / config.map.tileSize));
   const transitionKm = Number(config.import?.azgaarOceanTransitionKilometers ?? 50);
+  const terrainHeightModel = elevationScale > 0
+    ? { elevationScale, heightExponent }
+    : {
+      verticalExaggeration: resolvePositive(config.import?.azgaarVerticalExaggeration, 1),
+      reliefExponent: resolvePositive(config.import?.azgaarReliefExponent, 1),
+    };
+  const baseRidges = resolveMountainRidges(config.import?.azgaarRidges);
+  const ridges = baseRidges && elevationScale > 0 && summary.cellKilometers
+    ? {
+      ...baseRidges,
+      macroWavelengthCells: baseRidges.macroWavelengthCells > 0
+        ? baseRidges.macroWavelengthCells
+        : Math.round(clamp(summary.cellKilometers * 1000 * 0.55 / config.map.tileSize, 512, 1600)),
+      macroHeightMeters: baseRidges.macroHeightMeters > 0
+        ? baseRidges.macroHeightMeters
+        : Math.round(baseRidges.heightMeters * 0.45),
+    }
+    : baseRidges;
   return {
     kind: MACRO_SOURCE_KIND,
     version: MACRO_SOURCE_VERSION,
@@ -522,6 +595,9 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
     physical: {
       widthMeters: summary.physicalWidthMeters,
       heightMeters: summary.physicalHeightMeters,
+      sourceWidthMeters: summary.sourceWidthMeters,
+      geographicCompression: summary.geographicCompression,
+      ...(summary.cellKilometers ? { cellKilometers: summary.cellKilometers } : {}),
       distanceScale: summary.distanceScale,
       distanceUnit: summary.distanceUnit,
     },
@@ -533,15 +609,14 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
     },
     oceanTransitionCells: Math.max(
       1,
-      Math.round(transitionKm * 1000 / config.map.tileSize),
+      Math.round(transitionKm * summary.geographicCompression * 1000 / config.map.tileSize),
     ),
     terrain: {
       minHeight: config.terrain.minHeight,
       maxHeight: config.terrain.maxHeight,
       seaLevel: config.world.seaLevel,
-      verticalExaggeration: resolvePositive(config.import?.azgaarVerticalExaggeration, 1),
-      reliefExponent: resolvePositive(config.import?.azgaarReliefExponent, 1),
-      ridges: resolveMountainRidges(config.import?.azgaarRidges),
+      ...terrainHeightModel,
+      ridges,
       trails: resolveTrailGrading(config.import?.azgaarTrails),
       guidanceDetail: terrainGuidanceDetail(guidanceConfig),
       canyonBiomes: canyonBiomeSourceIds(biomeDefinitions, config.import?.azgaarRegionalBiomes),

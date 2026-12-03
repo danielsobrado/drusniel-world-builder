@@ -27,6 +27,10 @@ export const DEFAULT_TRAIL_GRADING = Object.freeze({
   /** Bank run at the path's edge, plus bankSlope metres per metre of cut or fill. */
   shoulderMeters: 3,
   bankSlope: 1.4,
+  /** Deeper saddle cut allowed through high mountain passes; 0 uses maxCutMeters everywhere. */
+  passMaxCutMeters: 0,
+  /** Elevation in metres above which mountain-pass saddle cutting ramps in. */
+  passElevationStartMeters: 250,
 });
 
 /** Catmull-Rom subdivisions per source segment: Azgaar's points are kilometres apart. */
@@ -71,8 +75,10 @@ export function resolveTrailGrading(source) {
 export function validateTrailGrading(grading, path) {
   const positive = ['roadWidthMeters', 'trailWidthMeters', 'maxGrade', 'stepMeters', 'arcMeters'];
   const nonNegative = ['maxCutMeters', 'maxFillMeters', 'shoulderMeters', 'bankSlope'];
+  const optionalNonNegative = ['passMaxCutMeters', 'passElevationStartMeters'];
   if (!grading || positive.some((key) => !(Number.isFinite(grading[key]) && grading[key] > 0))
       || nonNegative.some((key) => !(Number.isFinite(grading[key]) && grading[key] >= 0))
+      || optionalNonNegative.some((key) => grading[key] !== undefined && !(Number.isFinite(grading[key]) && grading[key] >= 0))
       || grading.arcMeters < grading.stepMeters * 2) {
     throw new Error(`${path} needs positive widths, grade, step and arc (arc ≥ two steps) and non-negative cut, fill and banks.`);
   }
@@ -93,7 +99,7 @@ export class TrailGrading {
     this.cellsPerBucket = source.bounds.widthCells / source.atlas.width * BUCKET_ATLAS_PIXELS;
     this.bounds = source.bounds;
     this.maxShoulderMeters = grading.shoulderMeters
-      + Math.max(grading.maxCutMeters, grading.maxFillMeters) * grading.bankSlope;
+      + Math.max(grading.maxCutMeters, grading.maxFillMeters, grading.passMaxCutMeters ?? 0) * grading.bankSlope;
     // A route whose points all coincide has no length to grade along (its arcs
     // would have zero spacing and trace NaN heights), so it is left out.
     this.routes = (source.routes ?? []).map((route, index) => this.createRoute(source, route, index))
@@ -233,7 +239,10 @@ export class TrailGrading {
     // the grade it needs, spread evenly, rather than one jump beside a pin.
     const needed = Math.abs(ground[count - 1] - ground[0]) / Math.max(end - start, 1e-6);
     const rise = Math.max(maxGrade, needed * 1.02) * spacing;
-    for (let pass = 0; pass < 2; pass += 1) {
+    const passMaxCut = Math.max(maxCutMeters, this.grading.passMaxCutMeters ?? 0);
+    const passStart = this.grading.passElevationStartMeters ?? 250;
+    const passes = passMaxCut > maxCutMeters ? 4 : 2;
+    for (let pass = 0; pass < passes; pass += 1) {
       for (let i = 1; i < count - 1; i += 1) {
         profile[i] = Math.max(profile[i - 1] - rise, Math.min(profile[i - 1] + rise, profile[i]));
       }
@@ -241,11 +250,16 @@ export class TrailGrading {
         profile[i] = Math.max(profile[i + 1] - rise, Math.min(profile[i + 1] + rise, profile[i]));
       }
     }
-    // Soften kinks, then hold the cut and fill limits.
+    // Soften kinks, then hold the cut and fill limits (with deeper saddle cuts
+    // allowed through high mountain passes so compressed ranges remain walkable).
     const smoothed = Float64Array.from(profile);
     for (let i = 1; i < count - 1; i += 1) {
       smoothed[i] = (profile[i - 1] + 2 * profile[i] + profile[i + 1]) / 4;
-      smoothed[i] = Math.max(ground[i] - maxCutMeters, Math.min(ground[i] + maxFillMeters, smoothed[i]));
+      const passWeight = passMaxCut > maxCutMeters
+        ? smoothstep(passStart, passStart + 400, ground[i])
+        : 0;
+      const cutLimit = maxCutMeters + (passMaxCut - maxCutMeters) * passWeight;
+      smoothed[i] = Math.max(ground[i] - cutLimit, Math.min(ground[i] + maxFillMeters, smoothed[i]));
     }
     return { start, spacing, heights: smoothed };
   }

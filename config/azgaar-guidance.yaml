@@ -1,3 +1,4 @@
+# Map-semantic distances in Azgaar km (scaled by geographic compression g at import).
 coastInfluenceKilometers: 150
 riverInfluenceKilometers: 50
 ruggednessSampleKilometers: 8

@@ -2,6 +2,12 @@ import {
   decodeGuidanceField,
   hasGuidanceField,
 } from '../import/AzgaarMacroWorldSource.js';
+import {
+  AZGAAR_LAND_HEIGHT as LAND_HEIGHT,
+  convertAzgaarHeight as convertHeight,
+  landReliefFraction,
+  usesAzgaarElevationCurve,
+} from './AzgaarElevation.js';
 import { WorldGuidanceField } from './WorldGuidanceField.js';
 import { ridgeFineHeight, ridgeHeight, validateMountainRidges } from './MountainRidges.js';
 import { landformRelief } from './TerrainLandforms.js';
@@ -21,7 +27,6 @@ import { WORLD_MAX_SAFE_CELL_COORDINATE } from './worldConstants.js';
 const WATER_TILE_ID = 0;
 /** Graded routes draw as the editor's Road tile, whose path shading already exists. */
 const PATH_TILE_ID = TILE_BY_KEY.get('road').id;
-const LAND_HEIGHT = 20;
 const MOUNTAIN_RUGGEDNESS = 0.25;
 /** Raw heights over which landforms rise from a coast: much of a map's lowland sits this close. */
 const LANDFORM_COAST_RAW = 2.5;
@@ -63,20 +68,6 @@ function pointSegmentDistance(px, py, ax, ay, bx, by) {
   if (lengthSquared === 0) return Math.hypot(px - ax, py - ay);
   const amount = clamp(((px - ax) * dx + (py - ay) * dy) / lengthSquared, 0, 1);
   return Math.hypot(px - (ax + dx * amount), py - (ay + dy * amount));
-}
-
-function landReliefFraction(rawHeight, terrain) {
-  const normalized = clamp((rawHeight - LAND_HEIGHT) / (100 - LAND_HEIGHT), 0, 1);
-  const exponent = terrain.reliefExponent ?? 1;
-  return exponent === 1 ? normalized : normalized ** exponent;
-}
-
-function convertHeight(rawHeight, terrain) {
-  if (rawHeight < LAND_HEIGHT) {
-    return terrain.minHeight * clamp((LAND_HEIGHT - rawHeight) / LAND_HEIGHT, 0, 1) * 0.35;
-  }
-  const exaggeration = terrain.verticalExaggeration ?? 1;
-  return landReliefFraction(rawHeight, terrain) * terrain.maxHeight * 0.85 * exaggeration;
 }
 
 function createRiverIndex(rivers, width, height) {
@@ -176,7 +167,7 @@ function validateTerrainMetadata(terrain, oceanTransitionCells) {
       || terrain.maxHeight <= terrain.minHeight) {
     throw new Error('Azgaar macro source has invalid terrain height metadata.');
   }
-  for (const name of ['verticalExaggeration', 'reliefExponent']) {
+  for (const name of ['verticalExaggeration', 'reliefExponent', 'elevationScale', 'heightExponent']) {
     if (terrain[name] !== undefined
         && (!Number.isFinite(terrain[name]) || terrain[name] <= 0)) {
       throw new Error(`Azgaar macro source terrain ${name} must be positive.`);
@@ -602,9 +593,10 @@ export class AzgaarMacroWorldGenerator {
     }
     if (rawHeight < LAND_HEIGHT) return base;
     const coastFade = clamp((rawHeight - LAND_HEIGHT) / 10, 0, 1);
-    const exaggeration = this.source.terrain.verticalExaggeration ?? 1;
     const elevationFraction = landReliefFraction(rawHeight, this.source.terrain);
-    const ruggedness = 1 + (exaggeration - 1) * elevationFraction * MOUNTAIN_RUGGEDNESS;
+    const ruggedness = usesAzgaarElevationCurve(this.source.terrain)
+      ? 1 + elevationFraction * 10
+      : 1 + ((this.source.terrain.verticalExaggeration ?? 1) - 1) * elevationFraction * MOUNTAIN_RUGGEDNESS;
     const detail = (
       valueNoise(vertexX / 96, vertexZ / 96, this.seed + 1709) * 1.4
       + valueNoise(vertexX / 24, vertexZ / 24, this.seed + 1877) * 0.35
@@ -628,7 +620,9 @@ export class AzgaarMacroWorldGenerator {
       ? climateSurfaceRelief(vertexX, vertexZ, this.seed, { sand, snow, mountain: elevationFraction }) * coastFade
       : 0;
     // The far backdrop skips landforms: it sits heightBias under them, past their reach.
+    const valley = this.valleyCarve(vertexX, vertexZ, base, coastFade);
     return base
+      - valley
       + detail * coastFade * ruggedness * this.morphologyScale(vertexX, vertexZ)
       + landformRelief(vertexX, vertexZ, this.seed) * clamp((rawHeight - LAND_HEIGHT) / LANDFORM_COAST_RAW, 0, 1)
       + surfaceRelief
@@ -638,18 +632,46 @@ export class AzgaarMacroWorldGenerator {
   }
 
   /**
+   * Drainage-consistent valley incision along Azgaar river corridors, active on
+   * Phase 2 worlds that use the Azgaar elevation curve. Keeps rivers incised at
+   * the base of flanking slopes without pushing land below sea level.
+   */
+  valleyCarve(vertexX, vertexZ, baseHeight, coastFade) {
+    if (!this.hasMorphologyGuidance || !usesAzgaarElevationCurve(this.source.terrain)
+        || !(baseHeight > 1) || !(coastFade > 0)) {
+      return 0;
+    }
+    const valleyness = clamp(
+      this.ensureGuidance().sampleContinuous('valleyness', vertexX - 0.5, vertexZ - 0.5) ?? 0,
+      0,
+      1,
+    );
+    if (valleyness <= 0.01) return 0;
+    const depth = valleyness * valleyness * Math.min(baseHeight * 0.18, 95) * coastFade;
+    return Math.min(depth, Math.max(0, baseHeight - 0.5));
+  }
+
+  /**
    * Ridged crests on high ground, for worlds imported with ridges
-   * (`import.azgaarRidges`). Mountainness guidance, where a world has it,
-   * sharpens true ranges and softens high plateaus.
+   * (`import.azgaarRidges`). Mountainness and ruggedness sharpen prominent
+   * ranges while valleyness suppresses synthetic crests inside river valleys.
    */
   ridgeRelief(vertexX, vertexZ, elevationFraction, relief = ridgeHeight) {
     const ridges = this.source.terrain.ridges;
     if (!ridges) return 0;
     let scale = 1;
-    if (this.hasMorphologyGuidance && elevationFraction > ridges.startRelief) {
-      const mountainness = this.ensureGuidance()
-        .sampleContinuous('mountainness', vertexX - 0.5, vertexZ - 0.5) ?? 0.5;
-      scale = 0.6 + clamp(mountainness, 0, 1) * 0.6;
+    if (this.hasMorphologyGuidance && elevationFraction > ridges.startRelief * 0.5) {
+      const guidance = this.ensureGuidance();
+      const gx = vertexX - 0.5;
+      const gz = vertexZ - 0.5;
+      const mountainness = clamp(guidance.sampleContinuous('mountainness', gx, gz) ?? 0.5, 0, 1);
+      if (usesAzgaarElevationCurve(this.source.terrain)) {
+        const ruggedness = clamp(guidance.sampleContinuous('ruggedness', gx, gz) ?? 0.5, 0, 1);
+        const valleyness = clamp(guidance.sampleContinuous('valleyness', gx, gz) ?? 0, 0, 1);
+        scale = (0.45 + mountainness * 0.45 + ruggedness * 0.35) * (1 - valleyness * 0.75);
+      } else {
+        scale = 0.6 + mountainness * 0.6;
+      }
     }
     return relief(vertexX, vertexZ, this.seed, elevationFraction, ridges, scale);
   }
@@ -663,11 +685,13 @@ export class AzgaarMacroWorldGenerator {
       );
       height = lerp(height, this.source.terrain.minHeight * 0.35, amount);
     } else if (rawHeight >= LAND_HEIGHT) {
-      // The far backdrop carries the same crests, so ranges keep their shape
-      // where near terrain hands over to it.
+      // The far backdrop carries the same crests and valley carving, so ranges
+      // keep their shape where near terrain hands over to it.
+      const coastFade = clamp((rawHeight - LAND_HEIGHT) / 10, 0, 1);
       const canyon = this.canyonWeight(cellX, cellZ);
       const alpine = this.alpineWeight(cellX, cellZ);
-      height += this.ridgeRelief(cellX, cellZ, landReliefFraction(rawHeight, this.source.terrain)) * (1 - canyon) * (1 - alpine)
+      height += -this.valleyCarve(cellX, cellZ, height, coastFade)
+        + this.ridgeRelief(cellX, cellZ, landReliefFraction(rawHeight, this.source.terrain)) * (1 - canyon) * (1 - alpine)
         + this.alpineRelief(cellX, cellZ, alpine)
         + (canyon > 0 ? canyonRelief(cellX, cellZ, this.seed, false) * canyon : 0);
     }

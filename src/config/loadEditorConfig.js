@@ -14,6 +14,7 @@ import waterConfigSource from '../../config/water-domain.yaml?compiled';
 import waterVisualConfigSource from '../../config/water-visual.yaml?compiled';
 import weatherEffectsConfigSource from '../../config/weather-effects.yaml?compiled';
 import environmentalFieldsConfigSource from '../../config/environmental-fields.yaml?compiled';
+import worldScaleConfigSource from '../../config/world-scale.yaml?compiled';
 import wscContactConfigSource from '../../config/wsc-contact.yaml?compiled';
 import { resolveWeatherEffects } from '../editor/weather/WeatherEffectsConfig.js';
 import { resolveEnvironmentalFieldConfig } from '../editor/world/EnvironmentalFieldConfig.js';
@@ -43,6 +44,7 @@ import {
   validateWaterContentConfig,
 } from '../editor/water/WaterVisualConfig.js';
 import { validateEditorConfig } from './validateEditorConfig.js';
+import { applyWorldScaleConfig } from './WorldScaleConfig.js';
 import { validateFarTerrainConfig } from './validateFarTerrainConfig.js';
 import { validateImportConfig } from './validateImportConfig.js';
 import { validateStylizedLodConfig } from './validateStylizedLodConfig.js';
@@ -67,6 +69,7 @@ function applyRuntimeOverrides(config) {
 
 export function loadEditorConfig() {
   const config = structuredClone(configSource);
+  applyWorldScaleConfig(config, structuredClone(worldScaleConfigSource));
   config.simulation ??= {};
   config.simulation.cultureCatalog = resolveCultureCatalog(structuredClone(culturesConfigSource));
   config.stylizedSurface.enhancements = resolveRenderEnhancements(structuredClone(enhancementsSource), runtimeSearch(),

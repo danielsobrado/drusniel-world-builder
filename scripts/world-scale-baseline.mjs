@@ -6,13 +6,20 @@
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
+import { convertAzgaarHeight } from '../src/editor/world/AzgaarElevation.js';
 
 const UNIT_KM = { km: 1, m: 0.001, mi: 1.609344 };
 const LAND = 20;
 
-export function convertHeight(raw, { maxHeight, minHeight, exaggeration, exponent }) {
-  if (raw < LAND) return minHeight * Math.min(1, (LAND - raw) / LAND) * 0.35;
-  return (Math.min(1, (raw - LAND) / (100 - LAND)) ** exponent) * maxHeight * 0.85 * exaggeration;
+export function convertHeight(raw, terrain) {
+  return convertAzgaarHeight(raw, {
+    maxHeight: terrain.maxHeight,
+    minHeight: terrain.minHeight,
+    verticalExaggeration: terrain.exaggeration ?? terrain.verticalExaggeration,
+    reliefExponent: terrain.exponent ?? terrain.reliefExponent,
+    elevationScale: terrain.elevationScale,
+    heightExponent: terrain.heightExponent,
+  });
 }
 
 const pct = (sorted, p) => sorted[Math.min(sorted.length - 1, Math.floor(p * sorted.length))];
@@ -21,14 +28,6 @@ export function baseline(doc, config, widthKmOverride) {
   const { width, height } = doc.info;
   const unit = UNIT_KM[doc.settings?.distanceUnit ?? 'km'] ?? 1;
   const sourceWidthKm = width * Number(doc.settings?.distanceScale ?? 1) * unit;
-  const widthKm = widthKmOverride ?? sourceWidthKm;
-  const kmPerPx = widthKm / width;
-  const terrain = {
-    maxHeight: config.terrain.maxHeight,
-    minHeight: config.terrain.minHeight,
-    exaggeration: config.import.azgaarVerticalExaggeration ?? 1,
-    exponent: config.import.azgaarReliefExponent ?? 1,
-  };
   const cells = doc.pack.cells;
   const h = cells.h ?? cells.map((c) => c.h);
   const biome = cells.biome ?? cells.map((c) => c.biome);
@@ -37,11 +36,34 @@ export function baseline(doc, config, widthKmOverride) {
   const neighbours = cells.c ?? cells.map((c) => c.c);
   const land = [];
   for (let i = 0; i < h.length; i += 1) if (h[i] >= LAND) land.push(i);
+  const sourceKmPerPx = sourceWidthKm / width;
+  const sourceLandKm2 = land.reduce((s, i) => s + area[i], 0) * sourceKmPerPx * sourceKmPerPx;
+  const sourceCellKm = Math.sqrt(sourceLandKm2 / land.length);
+  const targetCellKm = Number(config.worldScale?.geography?.targetCellKm);
+  const defaultCompression = Number.isFinite(targetCellKm) && targetCellKm > 0 && sourceCellKm > targetCellKm
+    ? targetCellKm / sourceCellKm
+    : 1;
+  const widthKm = widthKmOverride ?? (sourceWidthKm * defaultCompression);
+  const kmPerPx = widthKm / width;
+  const exponentAzgaar = Number(doc.settings?.heightExponent ?? 2);
+  const elevationScale = Number(config.worldScale?.elevation?.scale);
+  const terrain = Number.isFinite(elevationScale) && elevationScale > 0
+    ? {
+      maxHeight: config.terrain.maxHeight,
+      minHeight: config.terrain.minHeight,
+      elevationScale,
+      heightExponent: exponentAzgaar,
+    }
+    : {
+      maxHeight: config.terrain.maxHeight,
+      minHeight: config.terrain.minHeight,
+      exaggeration: config.import.azgaarVerticalExaggeration ?? 1,
+      exponent: config.import.azgaarReliefExponent ?? 1,
+    };
   const landKm2 = land.reduce((s, i) => s + area[i], 0) * kmPerPx * kmPerPx;
   const cellKm = Math.sqrt(landKm2 / land.length);
   const metres = land.map((i) => convertHeight(h[i], terrain)).sort((a, b) => a - b);
   // Azgaar's own model (src/model/units.ts heightToMeters): (h - 18) ** exponent metres.
-  const exponentAzgaar = Number(doc.settings?.heightExponent ?? 2);
   const azgaarMetres = land.map((i) => (h[i] - 18) ** exponentAzgaar).sort((a, b) => a - b);
   // Steepest slope to a neighbour, as rise over cell-centre distance.
   const slopes = land.map((i) => Math.max(0, ...neighbours[i].map((j) => {
@@ -83,6 +105,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [file, flag, value] = process.argv.slice(2);
   if (!file) { console.error('usage: world-scale-baseline.mjs <azgaar.json> [--width-km N]'); process.exit(2); }
   const config = parse(readFileSync('editor.config.yaml', 'utf8'));
+  config.worldScale = parse(readFileSync('config/world-scale.yaml', 'utf8'));
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   console.log(JSON.stringify(baseline(doc, config, flag === '--width-km' ? Number(value) : undefined), null, 2));
 }

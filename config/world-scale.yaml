@@ -1,0 +1,28 @@
+schemaVersion: 1
+
+geography:
+  # Game km per Azgaar km is derived at import so one value fits every map:
+  # the mean Azgaar land cell becomes this wide in the game (≈ 1:32 for Astalor,
+  # turning its 16,608 km continent into ≈ 519 km).
+  targetCellKm: 2.8
+
+elevation:
+  # Azgaar's own height model, ((h - 18) ** map.heightExponent - 2 ** map.heightExponent)
+  # metres, multiplied by scale. At 0.45, Astalor's highest peaks reach ≈ 3,024 m.
+  scale: 0.45
+  # Maximum macro terrain slope (rise / run) allowed on the imported atlas after
+  # geographic compression and elevation scaling (thermal relaxation pass).
+  maxMacroSlope: 0.75
+
+movement: # m/s, real physical metres
+  walk: 1.6
+  run: 5.0
+  sprint: 7.0
+  horse:
+    trot: 4
+    canter: 9
+    gallop: 14
+
+ecology: # real physical metres
+  variationMeters: 1500
+  ecotoneMeters: [60, 250]

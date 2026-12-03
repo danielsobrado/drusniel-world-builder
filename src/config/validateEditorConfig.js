@@ -7,6 +7,7 @@ import {
 } from '../render/postprocessing/PostProcessingSettings.js';
 import { assertCharacterConfig } from './validateCharacterConfig.js';
 import { validateForestFloorDensities } from '../editor/stylized/forest/ForestFloor.js';
+import { resolveWorldScaleConfig } from './WorldScaleConfig.js';
 
 const REQUIRED_POSITIVE_PATHS = Object.freeze([
   Object.freeze(['map', 'tileSize']),
@@ -22,8 +23,6 @@ const REQUIRED_POSITIVE_PATHS = Object.freeze([
   Object.freeze(['world', 'heightScale']),
   Object.freeze(['camera', 'viewSize']),
   Object.freeze(['player', 'fovDegrees']),
-  Object.freeze(['player', 'walkSpeed']),
-  Object.freeze(['player', 'runMultiplier']),
   Object.freeze(['player', 'jumpSpeed']),
   Object.freeze(['player', 'gravity']),
   Object.freeze(['player', 'eyeHeight']),
@@ -1078,6 +1077,17 @@ export function validateEditorConfig(config) {
     }
   }
 
+  if (config.worldScale !== undefined) {
+    resolveWorldScaleConfig(config.worldScale);
+  }
+  if (config.player.walkSpeed !== undefined
+      && (!Number.isFinite(config.player.walkSpeed) || config.player.walkSpeed <= 0)) {
+    throw new Error('Invalid editor configuration: player.walkSpeed must be positive.');
+  }
+  if (config.player.runMultiplier !== undefined
+      && (!Number.isFinite(config.player.runMultiplier) || config.player.runMultiplier <= 0)) {
+    throw new Error('Invalid editor configuration: player.runMultiplier must be positive.');
+  }
   if (config.import.azgaarVerticalExaggeration !== undefined
       && (!Number.isFinite(config.import.azgaarVerticalExaggeration)
         || config.import.azgaarVerticalExaggeration <= 0)) {

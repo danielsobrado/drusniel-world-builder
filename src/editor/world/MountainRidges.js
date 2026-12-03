@@ -74,6 +74,10 @@ export const DEFAULT_MOUNTAIN_RIDGES = Object.freeze({
   gullyMeters: 0,
   /** Height of the broken faces on near ground, metres. 0 turns them off. */
   fineMeters: 0,
+  /** Optional cell-scaled mid-band ridge octave wavelength (cells). 0 turns it off. */
+  macroWavelengthCells: 0,
+  /** Mid-band ridge amplitude, metres. 0 turns it off. */
+  macroHeightMeters: 0,
 });
 
 function smoothstep(edge0, edge1, value) {
@@ -195,6 +199,28 @@ export function erosionGullyHeight(x, z, seed, reliefFraction, ridges, scale = 1
   return -(gully - 0.18) * depth * flankBelt * slopeMask * scale;
 }
 
+const MACRO_RIDGE_SEED = 9413;
+const MACRO_WARP_SEED_X = 9521;
+const MACRO_WARP_SEED_Z = 9619;
+
+/**
+ * Mid-band ridged octave scaled to the Azgaar cell size (~1–2 km wavelength),
+ * bridging the gap between macro Voronoi cells and the primary 768 m ridge octave.
+ */
+export function midbandRidgeHeight(x, z, seed, reliefFraction, ridges, scale = 1) {
+  const wavelength = ridges.macroWavelengthCells ?? 0;
+  const heightMeters = ridges.macroHeightMeters ?? 0;
+  if (wavelength <= 0 || heightMeters <= 0 || scale <= 0) return 0;
+  const strength = smoothstep(ridges.startRelief * 0.6, ridges.fullRelief, reliefFraction) * scale;
+  if (strength <= 0) return 0;
+  const warpScale = wavelength * 0.45;
+  const warpReach = wavelength * 0.14;
+  const wx = x + valueNoise(x / warpScale, z / warpScale, seed + MACRO_WARP_SEED_X) * warpReach;
+  const wz = z + valueNoise(x / warpScale, z / warpScale, seed + MACRO_WARP_SEED_Z) * warpReach;
+  const folded = 1 - Math.abs(valueNoise(wx / wavelength, wz / wavelength, seed + MACRO_RIDGE_SEED));
+  return (folded * folded - 0.35) * heightMeters * strength;
+}
+
 /**
  * Metres of mountain relief at a vertex, centred so the mean ground stays where
  * Azgaar put it: crests rise, gullies sink, couloirs cut the flanks and notches
@@ -216,6 +242,9 @@ export function ridgeHeight(x, z, seed, reliefFraction, ridges, scale = 1) {
     const notchMeters = ridges.notchMeters ?? 0;
     if (notchMeters > 0) relief += notchRelief(x, z, seed, ridge) * notchMeters;
     total += relief * strength;
+  }
+  if ((ridges.macroWavelengthCells ?? 0) > 0 && (ridges.macroHeightMeters ?? 0) > 0) {
+    total += midbandRidgeHeight(x, z, seed, reliefFraction, ridges, scale);
   }
   if ((ridges.foothillMeters ?? 0) > 0) {
     total += foothillHeight(x, z, seed, reliefFraction, ridges, scale);
@@ -256,7 +285,15 @@ export function validateMountainRidges(ridges, path) {
       || ridges.fullRelief <= ridges.startRelief) {
     throw new Error(`${path} needs heightMeters ≥ 0 and startRelief < fullRelief.`);
   }
-  for (const name of ['couloirMeters', 'notchMeters', 'foothillMeters', 'gullyMeters']) {
+  for (const name of [
+    'couloirMeters',
+    'notchMeters',
+    'foothillMeters',
+    'gullyMeters',
+    'fineMeters',
+    'macroWavelengthCells',
+    'macroHeightMeters',
+  ]) {
     const value = ridges[name];
     // Absent on a world imported before couloirs and crest notches existed: a
     // missing depth leaves that term off, so those worlds are unchanged. A

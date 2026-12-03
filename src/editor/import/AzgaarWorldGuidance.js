@@ -146,7 +146,7 @@ function biomeForestAffinity(biomes) {
   return result;
 }
 
-function resolveTuning(config, metersPerAtlasPixel) {
+function resolveTuning(config, metersPerAtlasPixel, geographicCompression = 1) {
   const temperatureMin = requireFinite(config, 'temperatureNormalizationMinC');
   const temperatureMax = requireFinite(config, 'temperatureNormalizationMaxC');
   const mountainReliefStart = requireFinite(config, 'mountainReliefStart');
@@ -157,17 +157,20 @@ function resolveTuning(config, metersPerAtlasPixel) {
   if (mountainReliefEnd <= mountainReliefStart) {
     throw new Error('Azgaar guidance mountain relief range is invalid.');
   }
+  const compression = Number.isFinite(geographicCompression) && geographicCompression > 0
+    ? geographicCompression
+    : 1;
   return Object.freeze({
     coastInfluencePixels: pixelRadius(
-      requirePositive(config, 'coastInfluenceKilometers'),
+      requirePositive(config, 'coastInfluenceKilometers') * compression,
       metersPerAtlasPixel,
     ),
     riverInfluencePixels: pixelRadius(
-      requirePositive(config, 'riverInfluenceKilometers'),
+      requirePositive(config, 'riverInfluenceKilometers') * compression,
       metersPerAtlasPixel,
     ),
     ruggednessOffset: pixelRadius(
-      requirePositive(config, 'ruggednessSampleKilometers'),
+      requirePositive(config, 'ruggednessSampleKilometers') * compression,
       metersPerAtlasPixel,
     ),
     ruggednessElevationDelta: requirePositive(config, 'ruggednessElevationDelta'),
@@ -209,6 +212,7 @@ export function deriveAzgaarWorldGuidance({
   width,
   height,
   physicalWidthMeters,
+  geographicCompression = 1,
   biomes,
   config,
 }) {
@@ -216,7 +220,7 @@ export function deriveAzgaarWorldGuidance({
     throw new Error('Azgaar guidance requires a positive physical world width.');
   }
   const metersPerAtlasPixel = physicalWidthMeters / width;
-  const tuning = resolveTuning(config, metersPerAtlasPixel);
+  const tuning = resolveTuning(config, metersPerAtlasPixel, geographicCompression);
   const coastDistance = createCoastDistances(raw.elevation, width, height);
   const riverDistance = createRiverDistances(raw.riverId, rivers, width, height);
   const length = width * height;
