@@ -36,6 +36,7 @@ export function settlementPreparationStatus(view) {
   return { ready: registry + plans + selection + sites + surfaces + installation + variants + compilation + reveal === 0 && skyline.ready
     && errors.length === 0 && (view.sites.size === 0 || (!view.dirty && !view.fading)),
   enabled: true, registry, skyline, plans, selection, sites, surfaces, installation, variants, compilation, reveal,
+  prototypeQueue: pool.getQueueStatus?.() ?? null,
   houseLod, districtProxyTargets: [...view.sites.values()].reduce((sum, site) => sum + (site.districtTargets?.size ?? 0), 0),
   requestedBuildings, requestedProps, visibleBuildings: view.visibleBuildings ?? 0,
   visibleProps: view.visibleProps ?? 0, residentSites: view.sites.size, errors: errors.slice(0, 16) };
