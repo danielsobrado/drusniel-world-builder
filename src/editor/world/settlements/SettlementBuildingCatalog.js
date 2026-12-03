@@ -95,9 +95,13 @@ export function finishIndexFor(kind, variantIndex) {
   return (hash >>> 0) % 3;
 }
 
-/** Bounded geometry choices for the seeded house generator; keep authored trade variants intact. */
+const AUTHORED_TRADE_KINDS = new Set(['smithy', 'bakery', 'shop', 'tavern', 'warehouse']);
+
+/** Only geometry-relevant choices participate in the pooled prototype identity. */
 export function generatedHouseArchitecture(kind, variantIndex, grammar) {
-  if (!grammar || buildingEntry(kind, variantIndex).variant !== 'generated') return null;
+  if (!grammar) return null;
+  if (AUTHORED_TRADE_KINDS.has(kind)) return { entranceTreatment: grammar.entranceTreatment };
+  if (buildingEntry(kind, variantIndex).variant !== 'generated') return null;
   return {
     roofForm: grammar.roofForm,
     wallLayering: grammar.wallLayering,
@@ -106,7 +110,9 @@ export function generatedHouseArchitecture(kind, variantIndex, grammar) {
 }
 
 export function architecturePoolSuffix(architecture) {
-  return architecture ? `|arch:${architecture.roofForm}:${architecture.wallLayering}:${architecture.chimneyStyle}` : '';
+  if (!architecture) return '';
+  if (architecture.entranceTreatment) return `|trade:${architecture.entranceTreatment}`;
+  return `|arch:${architecture.roofForm}:${architecture.wallLayering}:${architecture.chimneyStyle}`;
 }
 
 /** Stable identity of one pooled mesh: its style, kind and variant. */
@@ -156,6 +162,6 @@ export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIn
     detail,
     seed: (seed >>> 0) & 0x7fffffff,
     ...(openDoor && door ? { openDoorId: door.id } : {}),
-    ...(architecture && entry.variant === 'generated' ? { houseArchitecture: architecture } : {}),
+    ...(architecture && entry.archetype === 'house' ? { houseArchitecture: architecture } : {}),
   };
 }
