@@ -59,9 +59,13 @@ export class SettlementSkyline {
     this.origin = { x: 0, z: 0 }; this.focus = { x: 0, z: 0 };
   }
 
-  refresh(field, focus, tileSize, getPlan = entry => entry.plan) {
-    const near = field ? field.entriesNear(focus.x / tileSize, -focus.z / tileSize,
-      SETTLEMENT_SKYLINE.radius / tileSize).slice(0, SETTLEMENT_SKYLINE.maxTowns) : [];
+  refresh(field, focus, tileSize, getPlan = entry => entry.plan, pinnedIds = null) {
+    const candidates = field ? field.entriesNear(focus.x / tileSize, -focus.z / tileSize,
+      SETTLEMENT_SKYLINE.radius / tileSize) : [];
+    const near = this.districtEnabled && pinnedIds
+      ? [...candidates.filter(({ entry }) => pinnedIds.has(entry.settlement.id)),
+        ...candidates.filter(({ entry }) => !pinnedIds.has(entry.settlement.id))].slice(0, SETTLEMENT_SKYLINE.maxTowns)
+      : candidates.slice(0, SETTLEMENT_SKYLINE.maxTowns);
     this.expected = new Map(near.map(({ entry }) => [entry.settlement.id, entry]));
     for (const [id, town] of this.towns) if (!this.expected.has(id)) {
       this.disposeTown(town);
@@ -105,7 +109,9 @@ export class SettlementSkyline {
         const Type = range.vertexCount <= 65536 ? Uint16Array : Uint32Array;
         indices = new Type(range.indexCount);
         for (let i = 0; i < indices.length; i += 1) {
-          indices[i] = arrays.indices[range.indexStart + i] - range.vertexStart;
+          const index = arrays.indices[range.indexStart + i] - range.vertexStart;
+          if (index < 0 || index >= range.vertexCount) throw new Error(`Invalid skyline district index: ${range.key}`);
+          indices[i] = index;
           if (i % 4096 === 4095) yield;
         }
       }
