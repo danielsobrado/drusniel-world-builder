@@ -3,6 +3,7 @@ import { InstanceAnchor } from '../../../stylized/lod/InstanceAnchor.js';
 import { publishSettlementRows } from './SettlementRowPublication.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { encodeFade, fadeEndsAt, fadeValue, retargetFade } from '../../../stylized/lod/timedFade.js';
+import { DISTRICT_LOD, placementDistrictKey } from './SettlementDistrictLod.js';
 import { placementGridFor } from './SettlementPlacementGrid.js';
 
 const SLICE = 32;
@@ -42,8 +43,7 @@ export function settlementKeyCount(site, key) {
 }
 
 /** A paved site is not a replacement for its still-loading building silhouettes. */
-export function settlementSiteDrawn(view, site) {
-  const coverage = site?.buildingCoverage;
+function coverageDrawn(view, site, coverage) {
   if (!site?.surfaces || site.job || !site.pavingReady || !coverage?.complete
       || (view.cameraMatrix && cameraDrifted(coverage.camera, view.cameraMatrix, Boolean(view.selectionJob)))) return false;
   for (const [key, bands] of coverage.required) {
@@ -56,6 +56,15 @@ export function settlementSiteDrawn(view, site) {
     }
   }
   return true;
+}
+
+export function settlementSiteDrawn(view, site) {
+  return coverageDrawn(view, site, site?.buildingCoverage);
+}
+
+export function settlementDistrictDrawn(view, site, key) {
+  if (site?.districtTargets?.has(key)) return false;
+  return coverageDrawn(view, site, site?.districtCoverage?.get(key));
 }
 
 /** Bounded classification and row publication. Unvisited placements keep their
@@ -90,6 +99,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
         || Math.hypot(focus.x - site.lastFullFocus.x, focus.z - site.lastFullFocus.z) >= farRefreshMetres;
       if (!siteFullPass) allFullPass = false;
       const coverage = siteFullPass ? { camera, complete: Boolean(site.placements) && !site.job, required: new Map() } : null;
+      const districtCoverage = siteFullPass && site.plan.buildings.length >= DISTRICT_LOD.minBuildings ? new Map() : null;
       const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
       const grid = placementGridFor(site);
       const ordered = grid ? grid.orderedCells(focus.x, focus.z) : [];
@@ -106,11 +116,18 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           const index = indices[ci];
           const placement = placements[index];
           const id = placement.objectId ??= `${site.id}:${index}`, distance = Math.hypot(placement.x - focus.x, placement.z - focus.z);
-          const range = placement.small ? settings.smallRange : settings.farRange;
+          const district = districtCoverage || site.districtTargets?.size ? placementDistrictKey(site, placement) : null;
+          const proxy = district !== null && site.districtTargets?.has(district);
+          const range = proxy ? 0 : placement.small ? settings.smallRange : settings.farRange;
+          let localCoverage = null;
+          if (districtCoverage && index < site.plan.buildings.length) {
+            if (!districtCoverage.has(district)) districtCoverage.set(district, { camera, complete: Boolean(site.placements) && !site.job && !proxy, required: new Map() });
+            localCoverage = districtCoverage.get(district);
+          }
           const inView = !view.culls || view.inView(placement);
           const needsCoverage = index < site.plan.buildings.length && distance < range && inView;
           let entry = null;
-          if (distance <= range + 20 || placement.shown > 0) {
+          if ((!proxy && distance <= range + 20) || placement.shown > 0) {
             source.kind = placement.kind; source.variant = placement.variant;
             source.architecture = placement.architecture;
             entry = view.pool.request(placement.key, source, distance, settlementKeyCount(site, placement.key));
@@ -167,10 +184,11 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
             if (nearFade >= 2 || farFade >= 2) cellHasTimedFade = true;
             const drawn = nearFade > 0 || farFade > 0;
             if (drawn) {
-              if (coverage && needsCoverage) {
-                if (!coverage.required.has(placement.key)) coverage.required.set(placement.key, new Set());
-                if (nearFade > 0) coverage.required.get(placement.key).add('near');
-                if (farFade > 0) coverage.required.get(placement.key).add('far');
+              if (needsCoverage) for (const target of [coverage, localCoverage]) {
+                if (!target) continue;
+                if (!target.required.has(placement.key)) target.required.set(placement.key, new Set());
+                if (nearFade > 0) target.required.get(placement.key).add('near');
+                if (farFade > 0) target.required.get(placement.key).add('far');
               }
               shown++; if (index < site.plan.buildings.length) buildings++; else props++;
             }
@@ -192,7 +210,10 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
               sent.nearMatrix = placement.near?.matrix; sent.farMatrix = placement.far?.matrix;
             }
           } else if (placement.sent) placement.sent.rows = null;
-          if (coverage && needsCoverage && (entry?.state !== 'ready' || placement.shown < 1)) coverage.complete = false;
+          if (needsCoverage && (entry?.state !== 'ready' || placement.shown < 1)) {
+            if (coverage) coverage.complete = false;
+            if (localCoverage) localCoverage.complete = false;
+          }
           PerfCounters.inc('settlementPlacementsEvaluated');
           if (++units % SLICE === 0) { yield* flush(); yield; }
         }
@@ -201,6 +222,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
       yield* flush();
       if (siteFullPass) {
         site.buildingCoverage = coverage;
+        site.districtCoverage = districtCoverage;
         site.lastFullFocus = { x: focus.x, z: focus.z };
       }
     }
