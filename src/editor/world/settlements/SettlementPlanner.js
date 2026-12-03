@@ -1,6 +1,7 @@
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planDecor } from './SettlementDecor.js';
+import { entranceAdjustedPad } from './SettlementEntranceGrade.js';
 import { planDefences } from './SettlementDefences.js';
 import { gateProfileFor, planGateApproaches } from './SettlementGateApproach.js';
 import { rect, rectCorners } from './SettlementGeometry.js';
@@ -17,7 +18,7 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 23;
+export const SETTLEMENT_PLAN_VERSION = 24;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
@@ -47,7 +48,7 @@ const RNG_TAGS = Object.freeze({
  * space too.
  *
  * Every building carries `pad`, the level its footprint is flattened to: the
- * ground at its centre. The terrain grades to it and the renderer stands the
+ * ground at its centre, adjusted within a bounded entrance tolerance. The terrain grades to it and the renderer stands the
  * building on it, so the two cannot disagree.
  */
 export function planSettlement({
@@ -81,14 +82,17 @@ export function planSettlement({
   const grammarRandom = stream(RNG_TAGS.grammar);
   // Resolve pads, doors, windows, and semantic architectural grammar BEFORE decor/trim
   // so doorway/entry-step access corridors and maintenance-driven overgrowth use real metadata.
-  const withPad = (item) => ({
-    ...item,
-    pad: sampleHeight(item.x, item.z),
-    door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
-    // Cut into the room behind the door and lit by the sun through them.
-    windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
-    grammar: resolveBuildingGrammar(item, profile, grammarRandom, architectureGrammar),
-  });
+  const withPad = (item) => {
+    const building = {
+      ...item,
+      pad: sampleHeight(item.x, item.z),
+      door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
+      // Cut into the room behind the door and lit by the sun through them.
+      windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
+      grammar: resolveBuildingGrammar(item, profile, grammarRandom, architectureGrammar),
+    };
+    return { ...building, pad: entranceAdjustedPad(building, sampleHeight) };
+  };
   const resolvedBuildings = buildings.map(withPad);
   const resolvedFarms = farms.map(withPad);
   const resolvedDefences = defences.map(withPad);
