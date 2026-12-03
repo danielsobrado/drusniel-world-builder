@@ -492,10 +492,13 @@ async function captureCheckpoint(page, report, name) {
     () => requestAnimationFrame(resolve),
   )));
   const screenshotPath = path.join(outputDirectory, `${report.run}-${name}.png`);
-  const buffer = await page.locator('[data-role="workshop-overlay"]').screenshot({
+  const clip = await page.locator('[data-role="workshop-overlay"]').boundingBox();
+  assert.ok(clip?.width > 0 && clip?.height > 0, `${name} workshop overlay is missing.`);
+  const buffer = await page.screenshot({
+    clip,
     path: screenshotPath,
     animations: 'disabled',
-    timeout: 30_000,
+    timeout: timeoutMs,
   });
   assert.equal(buffer.subarray(1, 4).toString('ascii'), 'PNG', `${name} must be a PNG screenshot.`);
   const width = buffer.readUInt32BE(16);
