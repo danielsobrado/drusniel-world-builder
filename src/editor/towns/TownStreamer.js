@@ -87,12 +87,12 @@ export class TownStreamer {
     // Advance GPU-clocked whole-town cross-fades and keep split-ring focus uniforms live every frame.
     for (const town of this.towns.values()) {
       town.mesh.advanceLodTransition?.(nowMs);
-      if (town.split) {
+      if (town.split && (this.lod.splitFadeBand ?? 0) > 0) {
         town.mesh.setLodFocus?.(
           focus.x - town.layout.anchor.x,
           focus.z - town.layout.anchor.z,
           this.lod.splitRadius,
-          this.lod.splitFadeBand ?? 0,
+          this.lod.splitFadeBand,
         );
       }
     }

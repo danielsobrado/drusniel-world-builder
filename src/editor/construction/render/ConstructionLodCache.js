@@ -1,3 +1,5 @@
+import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
+
 /** Detached masonry only. Growth stays with the live module so LOD changes can
  * retain the exact same ivy; materials are owned by the construction, not this cache. */
 export class ConstructionLodCache {
@@ -33,7 +35,7 @@ export class ConstructionLodCache {
     const entry = this.entries.get(key);
     if (!entry) return;
     this.entries.delete(key); this.bytes -= entry.bytes;
-    for (const geometry of new Set(entry.product.meshes.map(mesh => mesh.geometry))) geometry.dispose();
+    for (const mesh of entry.product.meshes) disposeRenderableObject(mesh);
   }
 
   invalidate(constructionId, moduleId = null) {

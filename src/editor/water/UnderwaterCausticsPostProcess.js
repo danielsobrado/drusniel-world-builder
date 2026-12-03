@@ -15,6 +15,7 @@ import {
   step,
   time,
   uniform,
+  vec2,
   vec4,
 } from 'three/tsl';
 import {
@@ -48,6 +49,7 @@ function buildProjectedCaustics({
   surfaceHeight,
   blend,
   color,
+  originOffset = vec2(0, 0),
   config,
 }) {
   return Fn(() => {
@@ -72,7 +74,7 @@ function buildProjectedCaustics({
       config.maxDistance,
       distance,
     ));
-    const point = worldPosition.xz.mul(config.scale);
+    const point = worldPosition.xz.add(originOffset).mul(config.scale);
     const phase = time.mul(config.speed);
     const waveA = sin(point.x.add(point.y.mul(0.73)).add(phase));
     const waveB = sin(point.x.mul(-0.62).add(point.y.mul(1.31)).sub(phase.mul(1.37)));
@@ -117,6 +119,7 @@ export class UnderwaterCausticsPostProcess {
     this.cameraMatrixWorld = uniform(new THREE.Matrix4());
     this.cameraProjectionMatrixInverse = uniform(new THREE.Matrix4());
     this.cameraPosition = uniform(new THREE.Vector3());
+    this.causticOriginOffset = uniform(new THREE.Vector2());
     this.scenePass = null;
     this.pipeline = null;
     this.sceneCpuMs = 0;
@@ -189,6 +192,7 @@ export class UnderwaterCausticsPostProcess {
         blend: this.blend,
         waterline: this.waterline,
         color: this.color,
+        originOffset: this.causticOriginOffset,
         config: {
           ...this.config,
           intensity: this.config.intensity * this.qualityStrength,
@@ -206,6 +210,16 @@ export class UnderwaterCausticsPostProcess {
     this.cameraMatrixWorld.value.copy(camera.matrixWorld);
     this.cameraProjectionMatrixInverse.value.copy(camera.projectionMatrixInverse);
     camera.getWorldPosition(this.cameraPosition.value);
+    const origin = this.floatingOrigin?.getState?.();
+    if (origin && this.config.scale > 0) {
+      const period = (Math.PI * 2) / this.config.scale;
+      this.causticOriginOffset.value.set(
+        ((origin.x % period) + period) % period,
+        ((origin.z % period) + period) % period,
+      );
+    } else {
+      this.causticOriginOffset.value.set(0, 0);
+    }
     this.opticsState?.updateCamera(camera, this.surfaceHeight.value);
     if (this.fftCaustics) this.updateFftCaustics();
   }

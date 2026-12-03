@@ -135,7 +135,9 @@ export class RippleField {
     this.queue = [];
     this.forward = this.supported ? waveStep(rippleFieldTexture, scratchTexture, true) : null;
     this.back = this.supported ? waveStep(scratchTexture, rippleFieldTexture, false) : null;
-    this.quiet = Infinity;
+    // Start active so any residual heights left in the shared StorageTextures from a prior
+    // session decay cleanly to zero rather than remaining frozen until the next splash.
+    this.quiet = this.supported ? 0 : Infinity;
   }
 
   /**

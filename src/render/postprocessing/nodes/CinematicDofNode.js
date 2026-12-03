@@ -123,7 +123,7 @@ export class CinematicDofNode {
     });
 
     const linearDepthAt = (uv) => {
-      const rawDepth = depthNode.sample(uv).r;
+      const rawDepth = depthNode.sample(uv).level(0).r;
       const perspectiveDepth = perspectiveDepthToViewZ(
         rawDepth,
         this.cameraNear,
@@ -176,7 +176,7 @@ export class CinematicDofNode {
             .mul(step(0, sampleUv.y))
             .mul(step(sampleUv.y, 1));
           const weight = reachesCentre.mul(inBounds);
-          colourSum.addAssign(this.sourceTarget.sample(sampleUv).rgb.mul(weight));
+          colourSum.addAssign(this.sourceTarget.sample(sampleUv).level(0).rgb.mul(weight));
           weightSum.addAssign(weight);
         }
         outputColour.assign(colourSum.div(weightSum));

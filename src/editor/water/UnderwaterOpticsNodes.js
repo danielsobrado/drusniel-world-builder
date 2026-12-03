@@ -1,6 +1,6 @@
 import {
   Fn, If, atan, dot, exp, float, getViewPosition, max, mix, normalize,
-  oneMinus, perspectiveDepthToViewZ, reflect, screenUV, sin, smoothstep, time, vec2, vec3, vec4,
+  oneMinus, perspectiveDepthToViewZ, reflect, screenUV, select, sin, smoothstep, time, vec2, vec3, vec4,
 } from 'three/tsl';
 import { godsEndCausticLattice, godsEndSurfaceRipple } from './GodsEndWaterPatterns.js';
 import { seaDirectionalScatter } from '../stylized/SeaOpticsShading.js';
@@ -97,12 +97,14 @@ export function createUnderwaterOpticsNodes({ beauty, depthTexture, cameraMatrix
         .mul(exp(state.seaAbsorption.mul(pointDepth.mul(-0.5)
           .div(state.sunDirection.y.max(0.15)))));
       const seen = surface.select(underside, bed);
-      const angle = atan(dot(ray, state.beamV), dot(ray, state.beamU));
+      const bx = dot(ray, state.beamU);
+      const by = dot(ray, state.beamV);
+      const angle = atan(by, select(bx.abs().add(by.abs()).lessThan(1e-6), float(1), bx));
       const fan = sin(angle.mul(29).add(sin(angle.mul(7).add(clock.mul(0.35))).mul(2.2)).add(clock.mul(0.15)))
         .mul(0.5).add(0.5)
         .mul(sin(angle.mul(13).sub(clock.mul(0.22)).add(1.7)).mul(0.5).add(0.5));
       const beams = fan.pow(3).mul(mix(float(0.3), float(1), smoothstep(-0.3, 1, alongSun)))
-        .mul(smoothstep(0, 0.02, alongSun.oneMinus())).mul(mix(transmittance.g, seaTransmission.g, state.oceanWeight).oneMinus()).mul(state.sun);
+        .mul(smoothstep(0, 0.02, oneMinus(alongSun.abs()))).mul(mix(transmittance.g, seaTransmission.g, state.oceanWeight).oneMinus()).mul(state.sun);
       const inlandWater = mix(murk, seen, transmittance)
         .add(murk.mul(beams).mul(settings.shaftStrength));
       // A single water-column extinction applies to submerged geometry.

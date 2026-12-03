@@ -289,6 +289,7 @@ export class PostProcessingController {
         }
         if (created) this.diagnostics.graphBuilt(signature);
       });
+      if (this.disposed) return false;
 
       if (isPostProcessingEnabled(this.settings)) this.ensureGraph(camera);
       else this.resources.deactivateGraph();

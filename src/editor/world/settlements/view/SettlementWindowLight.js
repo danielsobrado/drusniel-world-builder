@@ -116,7 +116,7 @@ export function windowLightNode({ table, room, position, normal }) {
       const distance = dot(centre.sub(position), outward).div(max(facing, 1e-3));
       const hit = position.add(sun.mul(distance));
       const along = dot(hit.sub(centre), vec3(frame.w.negate(), 0, frame.z));
-      const soft = distance.mul(PENUMBRA_PER_METRE).add(0.01);
+      const soft = max(distance, 0).mul(PENUMBRA_PER_METRE).add(0.01);
       const opening = smoothstep(extent.x.add(soft), extent.x.sub(soft), abs(along))
         .mul(smoothstep(extent.y.sub(soft), extent.y.add(soft), hit.y))
         .mul(smoothstep(extent.z.add(soft), extent.z.sub(soft), hit.y));

@@ -129,8 +129,12 @@ export class OceanFftRuntime {
       return false;
     }
     const firstRun = this.state === S.READY;
+    let scopePushed = false;
     try {
-      if (firstRun) this.device.pushErrorScope?.('validation');
+      if (firstRun && typeof this.device.pushErrorScope === 'function') {
+        this.device.pushErrorScope('validation');
+        scopePushed = true;
+      }
       this.dispatch(tick);
       this.applied = key;
       if (!firstRun) {
@@ -138,6 +142,7 @@ export class OceanFftRuntime {
         return true;
       }
       const generation = this.configGeneration;
+      scopePushed = false;
       this.warming = Promise.resolve(this.device.popErrorScope?.()).then((error) => {
         if (generation !== this.configGeneration || this.state !== S.READY) return;
         this.warming = null;
@@ -150,6 +155,7 @@ export class OceanFftRuntime {
       });
       return true;
     } catch (error) {
+      if (scopePushed) Promise.resolve(this.device?.popErrorScope?.()).catch(() => {});
       this.fail(`dispatch failed: ${error.message}`, error);
       return false;
     }

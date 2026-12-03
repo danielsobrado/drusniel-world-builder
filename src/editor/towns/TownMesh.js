@@ -78,8 +78,10 @@ export class TownMesh {
       if (!near) continue;
       const far = simplerFar(near, assets.farModules.get(module));
       const interior = assets.isInterior(module);
+      const nearMeshes = [near.opaque, ...near.glass].filter(Boolean).map(geometry => ({ geometry }));
+      const farMeshes = far ? [far.opaque, ...far.glass].filter(Boolean).map(geometry => ({ geometry })) : [];
       const isDecoration = Boolean(this.decorationSettings
-        && townDecorationMetadata(module, { count: values.length / 4, nearMeshes: [], farMeshes: [], interior }, assets.kit));
+        && townDecorationMetadata(module, { count: values.length / 4, nearMeshes, farMeshes, interior }, assets.kit));
       const crossFades = Boolean(far && !interior && !isDecoration);
       const instances = new TownModuleInstances({
         module,
@@ -161,11 +163,12 @@ export class TownMesh {
   setLodFocus(localX, localZ, splitRadius = TOWN_LOD_DEFAULTS.splitRadius, fadeBand = TOWN_LOD_DEFAULTS.splitFadeBand) {
     const inner = Math.max(0, splitRadius - fadeBand);
     const outer = splitRadius + fadeBand;
+    const active = fadeBand > 0 && outer > inner;
     for (const kit of [this.nearKit, this.farKit]) {
       const data = kit?.userData?.townKit;
       if (!data) continue;
       data.lodFocus.value.set(localX, localZ, inner, outer);
-      if (this.lod === TOWN_LOD_SPLIT) data.lodFade.value.y = 1;
+      if (this.lod === TOWN_LOD_SPLIT) data.lodFade.value.y = active ? 1 : 0;
     }
   }
 

@@ -163,12 +163,17 @@ export class GpuOcclusion {
 
     const instanceVersion = object.instanceMatrix?.version ?? 0;
     const boundsVersion = object.geometry.userData?.boundsVersion ?? 0;
+    const padding = object.userData.occlusionPadding ?? 0;
+    if (!object.isInstancedMesh && !object.geometry.boundingBox) object.geometry.computeBoundingBox();
+    const localBounds = object.isInstancedMesh ? null : object.geometry.boundingBox;
     const cached = this.boundsCache.get(object);
     if (cached
       && cached.geometry === object.geometry
       && cached.count === (object.count ?? 1)
       && cached.instanceVersion === instanceVersion
       && cached.boundsVersion === boundsVersion
+      && cached.padding === padding
+      && (!localBounds || (cached.localBox && cached.localBox.equals(localBounds)))
       && cached.matrixWorld.equals(object.matrixWorld)) {
       return this.box.copy(cached.box);
     }
@@ -177,16 +182,17 @@ export class GpuOcclusion {
       object.computeBoundingBox();
       this.box.copy(object.boundingBox);
     } else {
-      if (!object.geometry.boundingBox) object.geometry.computeBoundingBox();
-      this.box.copy(object.geometry.boundingBox);
+      this.box.copy(localBounds);
     }
-    this.box.expandByScalar(object.userData.occlusionPadding ?? 0);
+    this.box.expandByScalar(padding);
     this.box.applyMatrix4(object.matrixWorld).expandByScalar(this.settings.boundsPadding);
     this.boundsCache.set(object, {
       geometry: object.geometry,
       count: object.count ?? 1,
       instanceVersion,
       boundsVersion,
+      padding,
+      localBox: localBounds ? localBounds.clone() : null,
       matrixWorld: object.matrixWorld.clone(),
       box: this.box.clone(),
     });

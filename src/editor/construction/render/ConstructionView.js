@@ -30,6 +30,7 @@ import {
 } from './ConstructionRuinDebug.js';
 import { sampleRuinEnvelopeHeight } from '../masonry/RuinEnvelope.js';
 import { refreshConstructionGrowth } from './ConstructionGrowthResidency.js';
+import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
 
 const HANDLE_RADIUS = 0.16;
 const TANGENT_HANDLE_RADIUS = 0.09;
@@ -325,12 +326,16 @@ export class ConstructionView {
       disposeRuinDebugMeshes(entry.ruinDebugMeshes);
       entry.ruinDebugMeshes = [];
     }
-    if (entry.shellMesh) entry.shellMesh.geometry.dispose();
+    if (this.previewedMaterialId === constructionId) {
+      this.previewedMaterialId = null;
+      this.releasePreviewMaterials();
+    }
+    if (entry.shellMesh) disposeRenderableObject(entry.shellMesh);
     for (const module of entry.modules.values()) {
       updateModuleStats(this.stats, module.stats, null);
       this.disposeResidentBuild(module);
-      for (const mesh of module.meshes ?? []) mesh.geometry.dispose();
-      module.shellMesh?.geometry.dispose();
+      for (const mesh of module.meshes ?? []) disposeRenderableObject(mesh);
+      if (module.shellMesh) disposeRenderableObject(module.shellMesh);
     }
     releaseConstructionMaterials(entry.materials);
     this.root.remove(entry.group);
@@ -1613,6 +1618,15 @@ export class ConstructionView {
    * palette petal previews instantly. Passing `null` restores the committed
    * material.
    */
+  releasePreviewMaterials() {
+    if (!this.previewMaterials) return;
+    releaseConstructionMaterials(this.previewMaterials);
+    this.previewMaterials = null;
+  }
+
+  /**
+   * Preview a stone material preset on a construction without mutating store state.
+   */
   setMaterialPreview(constructionId, presetId) {
     // Restore any wall that still carries a hover preview before applying the
     // next one (or clearing). Closing the palette passes null ids; without this
@@ -1624,11 +1638,13 @@ export class ConstructionView {
     if (!constructionId || !presetId) {
       if (constructionId) this.restoreMaterialAssignment(constructionId);
       this.previewedMaterialId = null;
+      this.releasePreviewMaterials();
       return;
     }
     const entry = this.entries.get(constructionId);
     if (!entry) {
       this.previewedMaterialId = null;
+      this.releasePreviewMaterials();
       return;
     }
     this.previewedMaterialId = constructionId;
@@ -1639,22 +1655,28 @@ export class ConstructionView {
         materials: { ...entry.record.style.materials, stone: presetId },
       },
     });
+    const previousPreview = this.previewMaterials;
+    this.previewMaterials = materials;
     for (const resident of entry.modules.values()) {
       for (const mesh of resident.meshes) {
-        // Palette hover only previews the stone slot; mortar stays put.
-        if (mesh.userData.constructionMaterialSlot === CONSTRUCTION_MATERIAL_SLOT.MORTAR) {
-          mesh.material = materials.mortar;
-          continue;
-        }
-        mesh.material = materials.stone;
+        const slot = mesh.userData.constructionMaterialSlot;
+        // Palette hover only previews stone/mortar; leave growth (ivy/moss) untouched.
+        if (slot === CONSTRUCTION_MATERIAL_SLOT.GROWTH) continue;
+        mesh.material = slot === CONSTRUCTION_MATERIAL_SLOT.MORTAR
+          ? materials.mortar
+          : materials.stone;
       }
     }
+    if (previousPreview) releaseConstructionMaterials(previousPreview);
   }
 
   restoreMaterialAssignment(constructionId) {
     const entry = this.entries.get(constructionId);
-    if (!entry?.materials) return;
-    this.applySelectionMaterial(constructionId, entry);
+    if (entry?.materials) this.applySelectionMaterial(constructionId, entry);
+    if (this.previewedMaterialId === constructionId) {
+      this.previewedMaterialId = null;
+      this.releasePreviewMaterials();
+    }
   }
 
   pickHandle(clientX, clientY, camera) {
@@ -1677,6 +1699,10 @@ export class ConstructionView {
     this.unsubscribe?.();
     this.moduleBuilder.shutdown();
     this.finishPreviewDraft();
+    this.selectedId = null;
+    this.selectedAnchorId = null;
+    this.rebuildHandles();
+    this.releasePreviewMaterials();
     for (const id of [...this.entries.keys()]) this.removeRecord(id);
     this.lodCache.clear();
     this.scene.remove(this.root);

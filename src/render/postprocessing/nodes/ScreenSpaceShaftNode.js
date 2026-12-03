@@ -140,6 +140,7 @@ export class ScreenSpaceShaftNode {
     adaptiveSamples = false,
   }) {
     this.settings = settings;
+    this.sunDirectionSource = sunDirection ?? null;
     this.sunDirection = (sunDirection ?? new THREE.Vector3(0, 0.25, -1))
       .clone()
       .normalize();
@@ -204,8 +205,18 @@ export class ScreenSpaceShaftNode {
 
   updateUniforms(frameState, settings = this.settings, atmosphere = null) {
     this.settings = settings;
+    if (this.sunDirectionSource && this.sunDirectionSource.lengthSq() > 1e-8) {
+      this.sunDirection.copy(this.sunDirectionSource).normalize();
+    }
     if (this.activeSamples) this.activeSamples.value = atmosphere ? reducedSampleCount(this.authoredSamples, atmosphere.shaftSampleFactor, atmosphere.shaftMinimumSamples) : this.authoredSamples;
     const projected = this.projectSun(frameState.camera);
+    if (projected.forward <= 0 || !Number.isFinite(projected.u) || !Number.isFinite(projected.v)) {
+      this.sunUv.value.set(0.5, 0.5);
+      this.intensity.value = 0;
+      this.reach.value = settings.reach ?? 0.82;
+      this.decay.value = settings.decay ?? 0.955;
+      return;
+    }
     this.sunUv.value.set(projected.u, projected.v);
 
     const outsideU = Math.max(0, -projected.u, projected.u - 1);
