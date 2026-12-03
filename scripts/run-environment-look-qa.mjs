@@ -96,7 +96,8 @@ try {
         pose = { ...pose, ...resolvedCanopies.get(key) };
       }
       result.pose = pose;
-      result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000 });
+      // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
+      result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
