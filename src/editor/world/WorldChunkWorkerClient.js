@@ -18,6 +18,12 @@ function disposedError() {
   return new Error('World chunk worker was disposed.');
 }
 
+function supersededWorkerError() {
+  const error = new Error('World chunk request superseded by worker configuration.');
+  error.cancelled = true;
+  return error;
+}
+
 function retryableWorkerError(message) {
   const error = new Error(message);
   error.retryable = true;
@@ -154,9 +160,11 @@ export class WorldChunkWorkerClient {
       error.streamingUnavailable = true;
       return Promise.reject(error);
     }
+    const revision = this.configurationRevision;
     return Promise.resolve()
       .then(() => {
         if (this.disposed) throw disposedError();
+        if (revision !== this.configurationRevision) throw supersededWorkerError();
         if (request.materialBakeRequest) return bakeTerrainMaterialPage(request.materialBakeRequest);
         if (request.sourcePreparation) return createWorldGenerator(request.sourcePreparation.metadata,
           request.sourcePreparation.source).prepareWaterTerrain();
@@ -170,6 +178,7 @@ export class WorldChunkWorkerClient {
       })
       .then((page) => {
         if (this.disposed) throw disposedError();
+        if (revision !== this.configurationRevision) throw supersededWorkerError();
         return page;
       });
   }
@@ -181,6 +190,7 @@ export class WorldChunkWorkerClient {
     this.waterPreparation = preparedWaterTerrain(baseTerrain, this.generator);
     this.worldGenerator = null;
     this.configurationRevision++;
+    for (const key of this.queuedByKey.keys()) this.cancelQueued(key);
     this.settlementWorker?.setBaseTerrain(baseTerrain);
     for (let index = 0; index < this.workers.length; index += 1) {
       const worker = this.workers[index];
@@ -335,6 +345,7 @@ export class WorldChunkWorkerClient {
         reject: job.reject,
         workerIndex,
         requestedAt: job.requestedAt,
+        configurationRevision: this.configurationRevision,
         dispatchedAt: performance.now(),
       });
       const worker = this.workers[workerIndex];
@@ -359,13 +370,15 @@ export class WorldChunkWorkerClient {
     }
     const { id, page, error } = event.data ?? {};
     const pending = this.pending.get(id);
-    if (!pending) {
+    if (!pending || pending.workerIndex !== workerIndex) {
       return;
     }
     this.pending.delete(id);
     this.inFlight[pending.workerIndex] = Math.max(0, this.inFlight[pending.workerIndex] - 1);
     this.workerRestartCounts[pending.workerIndex] = 0;
-    if (error) {
+    if (pending.configurationRevision !== this.configurationRevision) {
+      pending.reject(supersededWorkerError());
+    } else if (error) {
       pending.reject(Object.assign(new Error(typeof error === 'string' ? error : error.message),
         typeof error === 'object' ? { code: error.code, retryable: error.retryable === true } : {}));
     } else if (!page || typeof page !== 'object') {

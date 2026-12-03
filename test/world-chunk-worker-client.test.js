@@ -267,3 +267,42 @@ test('a fully disabled worker pool pauses streaming without main-thread generati
     restoreWorker();
   }
 });
+
+test('reconfiguration drops queued work and rejects late results from the previous world', async () => {
+  const restoreWorker = installFakeWorker();
+  const client = createClient({ workerCount: 1 });
+  try {
+    const old = client.request(0, 0);
+    const queued = client.request(1, 0);
+    const oldRejected = assert.rejects(old, error => error.cancelled === true);
+    const queuedRejected = assert.rejects(queued, error => error.cancelled === true);
+    client.setBaseTerrain(null);
+    await queuedRejected;
+    const next = client.request(2, 0);
+    assert.equal(client.queue.length, 1);
+    const worker = FakeWorker.instances[0];
+    worker.emit('message', { data: { id: 1, page: { chunkX: 0 } } });
+    await oldRejected;
+    assert.equal(worker.messages.at(-1).id, 3);
+    worker.emit('message', { data: { id: 3, page: { chunkX: 2 } } });
+    assert.equal((await next).chunkX, 2);
+  } finally {
+    client.dispose();
+    restoreWorker();
+  }
+});
+
+test('main-thread fallback does not generate work superseded by reconfiguration', async () => {
+  const originalWorker = globalThis.Worker;
+  delete globalThis.Worker;
+  const client = createClient({ workerCount: 1, chunkSize: 2 });
+  try {
+    const old = client.request(0, 0);
+    client.setBaseTerrain(null);
+    await assert.rejects(old, error => error.cancelled === true);
+    assert.equal(client.worldGenerator, null);
+  } finally {
+    client.dispose();
+    if (originalWorker !== undefined) globalThis.Worker = originalWorker;
+  }
+});

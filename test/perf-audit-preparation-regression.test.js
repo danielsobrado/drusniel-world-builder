@@ -79,3 +79,17 @@ test('resource accounting identifies water fields even when referenced by scene 
   assert.equal(report.textureBytes, 0);
   assert.equal(report.total, 88);
 });
+
+test('voxel accounting includes compute-only storage without double-counting scene attributes', () => {
+  const positions = { array: new Float32Array(16) };
+  const density = { array: new Float32Array(8) };
+  const editor = {
+    terrainView: { scene: { traverse: visit => visit({ geometry: { attributes: { position: positions } } }) },
+      worldStore: { generator: {} } },
+    stylizedSurface: {},
+    voxelPrototype: { slots: [{ chunk: { positionBuffer: positions, densityBuffer: density } }] },
+  };
+  const report = trackedWorldResources(editor);
+  assert.deepEqual(report.voxel, { slots: 1, storageBytes: 96, additionalBytes: 32 });
+  assert.equal(report.total, 96 + report.sceneryPatchPoolBytes);
+});

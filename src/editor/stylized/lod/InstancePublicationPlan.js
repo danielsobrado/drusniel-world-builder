@@ -3,7 +3,7 @@ import { ITERATOR_PENDING } from '../ResumableIterator.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { waitForInitialInstanceDraws } from './InstanceLodHandoff.js';
 
-const PATCH_PAGE_ROWS = 64;
+import { instancePatchPagePool } from './InstancePatchPagePool.js';
 
 /** CPU-only dirty rows. Live attributes and draw counts remain untouched until commit. */
 export class InstancePublicationPlan {
@@ -20,8 +20,8 @@ export class InstancePublicationPlan {
     if (!patch) this.patches.set(attribute, patch = []);
     const { itemSize } = attribute;
     let page = patch.at(-1);
-    if (!page || page.count === PATCH_PAGE_ROWS) {
-      page = { count: 0, rows: new Uint32Array(PATCH_PAGE_ROWS), values: new Float32Array(PATCH_PAGE_ROWS * itemSize) };
+    if (!page || page.count === page.rows.length) {
+      page = instancePatchPagePool.acquire(itemSize);
       patch.push(page);
     }
     const offset = page.count * itemSize;
@@ -78,6 +78,9 @@ export class InstancePublicationPlan {
       bytes += queued;
     }
     for (const finalize of this.finalizers) finalize();
+    for (const [attribute, pages] of this.patches) {
+      for (const page of pages) instancePatchPagePool.release(attribute.itemSize, page);
+    }
     this.patches.clear();
     this.spans.clear();
     this.finalizers.length = 0;

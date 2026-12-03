@@ -1,3 +1,5 @@
+import { instancePatchPagePool } from '../../stylized/lod/InstancePatchPagePool.js';
+
 /** Bounded, on-demand accounting. This is tracked resources, not driver GPU memory. */
 export function trackedWorldResources(editor) {
   const geometries = new Set(), arrays = new Set(), textures = new Set();
@@ -40,6 +42,21 @@ export function trackedWorldResources(editor) {
       }
     }
   });
+  const voxel = { slots: editor.voxelPrototype?.slots?.length ?? 0, storageBytes: 0, additionalBytes: 0 };
+  const voxelAttributes = new Set();
+  for (const slot of editor.voxelPrototype?.slots ?? []) {
+    const chunk = slot.chunk;
+    if (!chunk) continue;
+    for (const attribute of [chunk.densityBuffer, chunk.smoothedDensityBuffer, chunk.classificationBuffer,
+      chunk.positionBuffer, chunk.normalBuffer, chunk.drawBuffer, chunk.stampShapeBuffer,
+      chunk.stampControlBuffer, ...(chunk.lookupAttributes ?? [])]) {
+      if (!attribute || voxelAttributes.has(attribute)) continue;
+      voxelAttributes.add(attribute);
+      voxel.storageBytes += attribute.array?.byteLength ?? 0;
+      voxel.additionalBytes += countArray(attribute.array);
+    }
+  }
+  const sceneryPatchPoolBytes = instancePatchPagePool.retainedBytes;
   const placementBytes = editor.stylizedSurface.preparedPlacement?.arrayBytes ?? 0;
   const interactionBytes = [editor.stylizedSurface.meadowGrass?.interaction,editor.stylizedSurface.meadowGrass?.spellGround]
     .reduce((bytes,map)=>bytes+[map?.pixels,map?.scratch,map?.press,map?.pressScratch].reduce((n,array)=>n+countArray(array),0),0);
@@ -53,7 +70,7 @@ export function trackedWorldResources(editor) {
   }
   return { label:'tracked resource bytes', accountingVersion: 2, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
     counts: { geometries: geometries.size, textures: textures.size, arrays: arrays.size }, waterSlots: waterSlots.length, placementBytes, interactionBytes,
-    settlements, settlementSkylineBytes,
-    total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes,
-    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','water field texture arrays','prepared placement arrays','interaction pixels, scroll scratch and float press buffers'] };
+    settlements, settlementSkylineBytes, voxel, sceneryPatchPoolBytes,
+    total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes+voxel.additionalBytes+sceneryPatchPoolBytes,
+    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','water field texture arrays','prepared placement arrays','interaction pixels, scroll scratch and float press buffers','voxel storage arrays','retained scenery patch pages'] };
 }
