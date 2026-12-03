@@ -1,3 +1,4 @@
+import { GpuVisualSampleWindow } from './GpuVisualSampleWindow.js';
 import { VegetationGraphExperiment, validateVegetationGraphMode } from './VegetationGraphExperiment.js';
 import { VegetationFrameCapture } from './VegetationFrameCapture.js';
 import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRenderState } from './VegetationLabRenderState.js';
@@ -28,7 +29,7 @@ const QA_MOON_DAY = 7.4;
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
 export class WorldVisualQa {
-  constructor(editor) { this.editor=editor; this.disposed=false;this.weatherSimulationSeconds=0;this.motionSchemaVersion=WORLD_VISUAL_MOTION_SCHEMA_VERSION;this.layers=new WorldVisualLayerControls(editor);this.visualDiagnostics=new WorldVisualDiagnostics(editor); }
+  constructor(editor, { gpuProfiler = null } = {}) { this.editor=editor; this.gpuProfiler=gpuProfiler; this.disposed=false;this.weatherSimulationSeconds=0;this.motionSchemaVersion=WORLD_VISUAL_MOTION_SCHEMA_VERSION;this.layers=new WorldVisualLayerControls(editor);this.visualDiagnostics=new WorldVisualDiagnostics(editor); }
   async loadWorld(name) {
     if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
     const {importAzgaarFullJson}=await import('../../import/AzgaarJsonImporter.js');
@@ -101,11 +102,13 @@ export class WorldVisualQa {
     const callsBefore=info?.render?.calls??null;
     const trianglesBefore=info?.render?.triangles??null;
     const deltas=[];
+    const gpuWindow = new GpuVisualSampleWindow(this.gpuProfiler);
     let last=performance.now();
     for(let i=0;i<frames&&!this.disposed;i+=1) {
       await frame();
       const now=performance.now();
       deltas.push(now-last);
+      gpuWindow.observe();
       last=now;
     }
     const sorted=[...deltas].sort((a,b)=>a-b);
@@ -119,7 +122,6 @@ export class WorldVisualQa {
     const trianglesPerFrame=deltas.length&&Number.isFinite(trianglesBefore)&&Number.isFinite(stats?.triangles)
       ?Math.max(0,Math.round((stats.triangles-trianglesBefore)/deltas.length)):null;
     const resources=trackedWorldResources(this.editor);
-    const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
     const compileStats=this.editor.assetStartupTelemetry?.getSnapshot?.()??null;
     const cam=this.editor.viewModeController?.camera;
     const origin=this.editor.terrainView?.floatingOrigin;
@@ -133,7 +135,7 @@ export class WorldVisualQa {
       maxFrameMs,
       hitchCount,
       fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
-      gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
+      ...gpuWindow.summary(),
       shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
       worldSeed:this.editor.terrainView?.worldStore?.generator?.seed??this.editor.config?.world?.seed??null,
       configHash:getSettlementVisualQualityHash(),
@@ -172,6 +174,7 @@ export class WorldVisualQa {
   async measureTraversal({durationSeconds=6,minRequiredDistance=12}={}) {
     const start=performance.now();
     const deltas=[];
+    const gpuWindow = new GpuVisualSampleWindow(this.gpuProfiler);
     let last=start;
     const origin=this.editor.terrainView.floatingOrigin;
     const posOf=()=>{
@@ -188,6 +191,7 @@ export class WorldVisualQa {
         await frame();
         const now=performance.now();
         deltas.push(now-last);
+        gpuWindow.observe();
         last=now;
       }
     } finally {
@@ -200,7 +204,6 @@ export class WorldVisualQa {
     const pct=(p)=>sorted.length?Number(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))].toFixed(2)):null;
     const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
     const resources=trackedWorldResources(this.editor);
-    const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
     return {
       durationSeconds,
       frames:deltas.length,
@@ -218,7 +221,7 @@ export class WorldVisualQa {
       longFrameCount:deltas.filter(dt=>dt>50).length,
       shaderCompileDeltaMs:Number(Math.max(0,compileAfter-compileBefore).toFixed(2)),
       fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
-      gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
+      ...gpuWindow.summary(),
       memoryTotalTrackedBytes:resources.total,
     };
   }
