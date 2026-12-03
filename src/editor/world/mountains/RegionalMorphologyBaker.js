@@ -52,6 +52,50 @@ function polylineDistance(px, pz, points) {
   return best;
 }
 
+function enforceDownhillRiverBed(river, sampleBaseElevation) {
+  const points = river.points ?? [];
+  if (points.length === 0) return [];
+  const beds = new Float64Array(points.length);
+  for (let i = 0; i < points.length; i += 1) {
+    const explicit = Array.isArray(river.bedElevations) ? river.bedElevations[i] : undefined;
+    const raw = Number.isFinite(explicit)
+      ? explicit
+      : (Number.isFinite(river.bedElevation)
+        ? river.bedElevation
+        : (sampleBaseElevation ? sampleBaseElevation(points[i][0], points[i][1]) : 0));
+    beds[i] = Math.max(0, raw);
+  }
+  // Guarantee monotonically non-increasing bed elevation from source to mouth
+  // so major Azgaar rivers never flow uphill.
+  for (let i = 1; i < beds.length; i += 1) {
+    if (beds[i] > beds[i - 1]) beds[i] = beds[i - 1];
+  }
+  return beds;
+}
+
+function nearestPolylinePoint(px, pz, points) {
+  let bestDist = Infinity;
+  let bestSeg = 0;
+  let bestT = 0;
+  for (let i = 1; i < points.length; i += 1) {
+    const ax = points[i - 1][0];
+    const az = points[i - 1][1];
+    const bx = points[i][0];
+    const bz = points[i][1];
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz;
+    const t = lenSq > 1e-9 ? clamp(((px - ax) * dx + (pz - az) * dz) / lenSq, 0, 1) : 0;
+    const d = Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+    if (d < bestDist) {
+      bestDist = d;
+      bestSeg = i - 1;
+      bestT = t;
+    }
+  }
+  return { distance: bestDist, segment: bestSeg, t: bestT };
+}
+
 /** Domain-warped ridged multifractal aligned to physical world metres. */
 function ridgedOctave(worldX, worldZ, wavelengthMeters, sharpness, seed) {
   const warpScale = wavelengthMeters * 0.55;
@@ -74,9 +118,11 @@ function ridgedOctave(worldX, worldZ, wavelengthMeters, sharpness, seed) {
  * @param {number} [options.seed=918273] deterministic generator seed
  * @param {(worldX: number, worldZ: number) => number} [options.sampleBaseElevation] optional macro base elevation
  * @param {(worldX: number, worldZ: number) => number} [options.sampleUpliftMask] optional 0..1 mountain region mask
- * @param {Array<{ points: Array<[number, number]>, widthMeters?: number, bedElevation?: number }>} [options.rivers]
+ * @param {Array<{ points: Array<[number, number]>, widthMeters?: number, bedElevation?: number, bedElevations?: number[] }>} [options.rivers]
  * @param {Array<{ points: Array<[number, number]>, halfWidthMeters?: number, saddleElevation?: number }>} [options.passes]
  * @param {Array<{ points: Array<[number, number]>, radiusMeters?: number, boostMeters?: number }>} [options.ridgeSpines]
+ * @param {Array<{ x: number, z: number, radiusMeters?: number, blendMeters?: number, elevation?: number }>} [options.settlements]
+ * @param {(worldX: number, worldZ: number) => boolean} [options.isWater] optional Layer 1 sea/lake mask (preserved untouched)
  * @param {number} [options.fluvialIterations=8]
  * @param {number} [options.thermalIterations=10]
  */
@@ -92,6 +138,8 @@ export function bakeRegionalMorphology({
   rivers = [],
   passes = [],
   ridgeSpines = [],
+  settlements = [],
+  isWater = null,
   fluvialIterations = 8,
   thermalIterations = 10,
 }) {
@@ -104,6 +152,18 @@ export function bakeRegionalMorphology({
   const elevation = new Float32Array(length);
   const upliftMask = new Float32Array(length);
   const riverMask = new Uint8Array(length);
+  const pinnedMask = new Uint8Array(length);
+  const pinnedHeight = new Float32Array(length);
+  const riverBeds = rivers.map((river) => enforceDownhillRiverBed(river, sampleBaseElevation));
+  const resolvedSettlements = settlements.map((s) => ({
+    x: s.x,
+    z: s.z,
+    radiusMeters: Math.max(spacingMeters, s.radiusMeters ?? 220),
+    blendMeters: Math.max(spacingMeters * 2, s.blendMeters ?? 420),
+    elevation: Number.isFinite(s.elevation)
+      ? s.elevation
+      : (sampleBaseElevation ? sampleBaseElevation(s.x, s.z) : 0),
+  }));
 
   const sharpness = profile.ridgeSharpness;
   const uplift = profile.upliftMeters;
@@ -126,7 +186,31 @@ export function bakeRegionalMorphology({
       const idx = row + x;
 
       const base = sampleBaseElevation ? sampleBaseElevation(worldX, worldZ) : 0;
-      const mask = sampleUpliftMask ? clamp(sampleUpliftMask(worldX, worldZ), 0, 1) : 1;
+      if (isWater && isWater(worldX, worldZ)) {
+        elevation[idx] = base;
+        upliftMask[idx] = 0;
+        riverMask[idx] = 2;
+        pinnedMask[idx] = 1;
+        pinnedHeight[idx] = base;
+        continue;
+      }
+      let mask = sampleUpliftMask ? clamp(sampleUpliftMask(worldX, worldZ), 0, 1) : 1;
+
+      // Settlement constraint: smoothly reduce roughness and preserve buildable pads.
+      let settlementBlend = 0;
+      let settlementTarget = base;
+      for (let sIdx = 0; sIdx < resolvedSettlements.length; sIdx += 1) {
+        const s = resolvedSettlements[sIdx];
+        const dist = Math.hypot(worldX - s.x, worldZ - s.z);
+        if (dist < s.radiusMeters + s.blendMeters) {
+          const w = 1 - smoothstep(s.radiusMeters, s.radiusMeters + s.blendMeters, dist);
+          if (w > settlementBlend) {
+            settlementBlend = w;
+            settlementTarget = s.elevation;
+          }
+        }
+      }
+      mask *= (1 - settlementBlend);
       upliftMask[idx] = mask;
 
       // Multi-scale hierarchy: massif (3-12 km) -> primary ridge (1-8 km) ->
@@ -184,21 +268,36 @@ export function bakeRegionalMorphology({
         }
       }
 
-      // Stage 3: Preserve prescribed major river channels as valley troughs & drainage sinks.
-      for (const river of rivers) {
-        const d = polylineDistance(worldX, worldZ, river.points);
+      // Stage 3: Preserve prescribed major river channels as downhill valley troughs & sinks.
+      for (let rIdx = 0; rIdx < rivers.length; rIdx += 1) {
+        const river = rivers[rIdx];
+        const beds = riverBeds[rIdx];
+        const nearest = nearestPolylinePoint(worldX, worldZ, river.points);
+        const d = nearest.distance;
         const valleyRadius = (river.widthMeters ?? 120) * 5.5;
         if (d < valleyRadius) {
           const channelRadius = Math.max(spacingMeters * 1.1, (river.widthMeters ?? 120) * 0.65);
-          const bed = river.bedElevation ?? Math.max(2, base * 0.35);
+          const bed = beds.length > 1
+            ? beds[nearest.segment] * (1 - nearest.t) + beds[nearest.segment + 1] * nearest.t
+            : (beds[0] ?? Math.max(2, base * 0.35));
           const w = 1 - smoothstep(channelRadius * 0.5, valleyRadius, d);
           h = h * (1 - w * 0.88) + bed * (w * 0.88);
           if (d <= channelRadius) {
             riverMask[idx] = 2;
             h = Math.min(h, bed);
+            pinnedMask[idx] = 1;
+            pinnedHeight[idx] = h;
           } else if (riverMask[idx] === 0) {
             riverMask[idx] = 1;
           }
+        }
+      }
+
+      if (settlementBlend > 0) {
+        h = h * (1 - settlementBlend) + settlementTarget * settlementBlend;
+        if (settlementBlend >= 0.99) {
+          pinnedMask[idx] = 1;
+          pinnedHeight[idx] = settlementTarget;
         }
       }
 
@@ -221,6 +320,12 @@ export function bakeRegionalMorphology({
     iterations: thermalIterations,
     riverMask,
   });
+
+  // Re-assert hard Layer 1 pins (coast/lakes, settlement pads, river beds) so
+  // erosion never floods a town, lifts a lake, or blocks a river channel.
+  for (let i = 0; i < length; i += 1) {
+    if (pinnedMask[i]) elevation[i] = pinnedHeight[i];
+  }
 
   // Stage 6: Derive normalized slope, curvature, drainage accumulation, and talus maps.
   const { slope, curvature } = computeSlopeAndCurvature(elevation, width, height, spacingMeters);

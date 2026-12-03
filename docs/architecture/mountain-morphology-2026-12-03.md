@@ -32,8 +32,31 @@ Azgaar map (elevation, rivers, biomes, climate)
 | `src/editor/world/AzgaarMacroWorldGenerator.js` | Unified `sampleSharedMacroHeight()` shared between `sampleTerrainHeight()` and `sampleMacroColumn()` so near and far silhouettes match |
 | `src/editor/world/mountains/AlpineRegionLabPreset.js` | 16 x 16 km experimental alpine region preset (interconnected peaks, main river valley, pass, fixed viewpoints) |
 | `scripts/mountain-lab-bake.mjs` | CLI harness to bake all 6 profiles, output metrics JSON, and render NW-lit PGM hillshades under `tmp/mountain-lab/` |
+| `src/editor/world/mountains/AzgaarConstrainedMorphology.js` | Extracts Layer 1 Azgaar constraints (coast/lakes, downhill rivers, settlement pads, road passes) and computes deterministic cache keys |
 
 ## 3. Phase status (M0–M11)
+
+Azgaar remains the canonical geographical source of truth; procedural morphology enriches imported geography within explicit constraints rather than replacing it:
+
+1. **Layer 1 — Canonical geography**: immutable Azgaar source map, coastlines, lakes, rivers, settlements, roads, biomes, and political regions.
+2. **Layer 2 — Deterministic morphology**: mountains, valleys, stream-power erosion, thermal talus, passes, and foothills (`AzgaarConstrainedMorphology.js` + `RegionalMorphologyBaker.js`).
+3. **Layer 3 — Procedural scenery**: trees, rocks, grass, cliffs, snow, and surface materials derived from Layers 1 & 2.
+4. **Layer 4 — Authored modifications**: player constructions, editor changes, walls, and custom terrain edits.
+
+### Geographical constraints enforced in Layer 2
+- **Settlements**: roughness is dampened and buildable pads are preserved around 100% of imported settlements (`settlements` pin + blend apron).
+- **Rivers**: major Azgaar river polylines are preserved as valleys with monotonically non-increasing (downhill) bed elevations.
+- **Coastlines & lakes**: water cells (`isWater`) receive zero uplift and stay pinned to canonical sea/lake levels.
+- **Roads & passes**: Azgaar routes lower mountain saddles along pass corridors for traversable gradients.
+- **Cache as optimization only**: `computeMorphologyCacheKey()` keys every baked tile by map content hash, world seed, scale configuration, morphology configuration, and `MORPHOLOGY_GENERATOR_VERSION`. Deleting the cache regenerates bit-identical terrain.
+
+### Automated acceptance suite
+Enforced by `test/azgaar-morphology-acceptance.test.js`:
+- Deterministic regeneration & cache deletion (`hashFloat32Field`)
+- Chunk load-order independence & zero chunk-boundary seams
+- 100% settlement identity & buildable-pad preservation
+- Downhill river drainage & road connectivity
+- Near (`sampleTerrainHeight`) / far (`sampleMacroColumn`) silhouette consistency
 
 | Phase | Deliverable | Status |
 | --- | --- | --- |
