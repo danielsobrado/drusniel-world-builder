@@ -8,6 +8,7 @@ import { ConstructionGeometryWorkerClient } from '../compile/ConstructionGeometr
 import { decodeConstructionGeometry } from '../compile/ConstructionGeometryCodec.js';
 import { createConstructionGroundPatch, advanceConstructionGroundPatch } from '../compile/ConstructionGroundPatch.js';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
+import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 
 const DEFAULT_PLACEMENTS_PER_SLICE = 8;
 
@@ -130,7 +131,9 @@ export class ConstructionModuleBuilder {
       return { done: true, built: null };
     }
     if (state.workerProduct) {
+      const startedAt = performance.now();
       const built = decodeConstructionGeometry(state.workerProduct, state.materials);
+      PerfCounters.inc('constructionGeometryDecodeMs', performance.now() - startedAt);
       if (state.retainedGrowth) {
         state.retainedGrowth.castShadow = state.lodBand !== 'coarse';
         attachConstructionGrowth(built, state.retainedGrowth);
@@ -150,6 +153,7 @@ export class ConstructionModuleBuilder {
       growthOnly: state.growthOnly, groundPatch: state.groundPatch,
     }).then(product => {
       if (!state.cancelled) state.workerProduct = product;
+      else PerfCounters.inc('constructionGeometryDiscarded');
     }, error => { if (!state.cancelled) state.workerError = error; });
     return { done: false, built: null };
   }

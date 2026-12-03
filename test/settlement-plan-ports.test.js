@@ -62,3 +62,24 @@ test('renderer leases deduplicate requests and releasing one cannot cancel anoth
   first.plans.release(towns); assert.equal(cancelled, 0);
   second.plans.release(view); assert.equal(cancelled, 1);
 });
+
+test('events from a retired settlement port cannot disconnect its replacement', () => {
+  const client = new SettlementPlanPortClient();
+  const old = { close() {}, postMessage() {} }, replacement = { close() {}, postMessage() {} };
+  client.connect(old, 1);
+  client.connect(replacement, 2);
+  old.onmessageerror();
+  assert.equal(client.port, replacement);
+  client.disconnect();
+});
+
+test('retired authority ports cannot generate plans in a replacement world', () => {
+  let calls = 0;
+  const authority = new SettlementPlanPortAuthority(() => { calls++; return generator(); });
+  const old = { close() {}, postMessage() {} };
+  authority.reset(1);
+  authority.connect(old, 1);
+  authority.reset(2);
+  old.onmessage({ data: { id: 1, revision: 2, generator: {}, settlementId: 18 } });
+  assert.equal(calls, 0);
+});

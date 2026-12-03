@@ -88,6 +88,8 @@
     "qa:construction:rounded": "node scripts/run-construction-rounded-stone-qa.mjs",
     "qa:construction:appearance": "node scripts/run-construction-appearance-qa.mjs",
     "qa:construction:editing": "node scripts/run-construction-editing-qa.mjs",
+    "qa:construction:perf": "node scripts/run-construction-perf-acceptance.mjs",
+    "qa:world:persistence": "node scripts/run-world-persistence-browser-qa.mjs",
     "verify": "npm run lint && npm run check:natural-ui && npm run validate:assets:production && npm test && npm run build",
     "extract:grass-profiles": "node scripts/extract-grass-blade-profiles.mjs",
     "bake:resident-lods": "node scripts/bake-resident-lods.mjs",
