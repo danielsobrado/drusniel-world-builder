@@ -1,11 +1,24 @@
 /** Bounded, on-demand accounting. This is tracked resources, not driver GPU memory. */
 export function trackedWorldResources(editor) {
   const geometries = new Set(), arrays = new Set(), textures = new Set();
-  let geometryBytes = 0, textureBytes = 0;
+  let geometryBytes = 0, textureBytes = 0, instanceBytes = 0;
+  let waterTextureBytes = 0;
+  const waterSlots = editor.stylizedSurface.waterSlots ?? [];
+  const waterFields = { field: 0, flow: 0, appearance: 0, obstacle: 0 };
   const countArray = array => {
     if (!array || arrays.has(array)) return 0;
     arrays.add(array); return array.byteLength ?? 0;
   };
+  for (const slot of waterSlots) for (const [kind, texture] of [
+    ['field', slot.waterFieldTexture], ['flow', slot.waterFlowTexture],
+    ['appearance', slot.waterAppearanceTexture], ['obstacle', slot.waterObstacleTexture],
+  ]) {
+    if (!texture || textures.has(texture)) continue;
+    textures.add(texture);
+    const bytes = countArray(texture.image?.data);
+    waterTextureBytes += bytes;
+    waterFields[kind] += bytes;
+  }
   editor.terrainView.scene.traverse(object => {
     const geometry = object.geometry;
     if (geometry && !geometries.has(geometry)) {
@@ -13,7 +26,9 @@ export function trackedWorldResources(editor) {
       geometryBytes += countArray(geometry.index?.array);
       for (const attribute of Object.values(geometry.attributes)) geometryBytes += countArray(attribute.array ?? attribute.data?.array);
     }
-    geometryBytes += countArray(object.instanceMatrix?.array) + countArray(object.instanceColor?.array);
+    const bytes = countArray(object.instanceMatrix?.array) + countArray(object.instanceColor?.array);
+    instanceBytes += bytes;
+    geometryBytes += bytes;
     for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
       if (!material) continue;
       for (const value of [...Object.values(material), ...(material.resourceTextures ?? [])]) {
@@ -26,12 +41,6 @@ export function trackedWorldResources(editor) {
     }
   });
   const placementBytes = editor.stylizedSurface.preparedPlacement?.arrayBytes ?? 0;
-  let waterTextureBytes = 0;
-  const waterSlots = editor.stylizedSurface.waterSlots ?? [];
-  for (const slot of waterSlots) for (const texture of [slot.waterFieldTexture, slot.waterFlowTexture, slot.waterAppearanceTexture, slot.waterObstacleTexture]) {
-    if (!texture || textures.has(texture)) continue;
-    textures.add(texture); waterTextureBytes += countArray(texture.image?.data);
-  }
   const interactionBytes = [editor.stylizedSurface.meadowGrass?.interaction,editor.stylizedSurface.meadowGrass?.spellGround]
     .reduce((bytes,map)=>bytes+[map?.pixels,map?.scratch,map?.press,map?.pressScratch].reduce((n,array)=>n+countArray(array),0),0);
   const workers = editor.terrainView.worldStore.chunkWorker;
@@ -42,8 +51,9 @@ export function trackedWorldResources(editor) {
   for (const [entry] of editor.terrainView.worldStore.generator.settlementField?.planCache?.entries ?? []) {
     for (const name of ['positions', 'normals', 'colors', 'indices']) settlementSkylineBytes += countArray(entry.skyline?.[name]);
   }
-  return { label:'tracked resource bytes', geometryBytes, textureBytes, waterTextureBytes, waterSlots: waterSlots.length, placementBytes, interactionBytes,
+  return { label:'tracked resource bytes', accountingVersion: 2, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
+    counts: { geometries: geometries.size, textures: textures.size, arrays: arrays.size }, waterSlots: waterSlots.length, placementBytes, interactionBytes,
     settlements, settlementSkylineBytes,
     total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes,
-    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','prepared placement arrays','interaction pixels, scroll scratch and float press buffers'] };
+    included:['scene geometry attributes','instance matrices/colors','material texture sources/mips','water field texture arrays','prepared placement arrays','interaction pixels, scroll scratch and float press buffers'] };
 }
