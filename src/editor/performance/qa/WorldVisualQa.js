@@ -97,8 +97,10 @@ export class WorldVisualQa {
       last=now;
     }
     const sorted=[...deltas].sort((a,b)=>a-b);
+    const pct=(p)=>sorted.length?Number(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))].toFixed(2)):null;
     const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
-    const p95FrameMs=sorted.length?sorted[Math.min(sorted.length-1,Math.floor(sorted.length*0.95))]:null;
+    const maxFrameMs=sorted.length?Number(sorted.at(-1).toFixed(2)):null;
+    const hitchCount=deltas.filter(dt=>dt>33.33).length;
     const stats=this.renderStats();
     const callsPerFrame=deltas.length&&Number.isFinite(callsBefore)&&Number.isFinite(stats?.calls)
       ?Math.max(0,Math.round((stats.calls-callsBefore)/deltas.length)):null;
@@ -110,10 +112,20 @@ export class WorldVisualQa {
     return {
       frames:deltas.length,
       avgFrameMs:avgFrameMs!==null?Number(avgFrameMs.toFixed(2)):null,
-      p95FrameMs:p95FrameMs!==null?Number(p95FrameMs.toFixed(2)):null,
+      p50FrameMs:pct(0.5),
+      p95FrameMs:pct(0.95),
+      p99FrameMs:pct(0.99),
+      maxFrameMs,
+      hitchCount,
       fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
       gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
       shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
+      worldSeed:this.editor.terrainView?.worldStore?.generator?.seed??this.editor.config?.world?.seed??null,
+      qualityProfile:{
+        postPreset:this.editor.terrainView?.postProcessing?.settings?.preset??null,
+        renderPath:this.editor.terrainView?.activeRenderPath??'unknown',
+        contactOcclusion:this.editor.terrainView?.godRays?.getSettings?.().contactOcclusionEnabled??false,
+      },
       render:stats?{...stats,calls:callsPerFrame??stats.calls,triangles:trianglesPerFrame??stats.triangles}:null,
       memory:{
         geometryBytes:resources.geometryBytes,
@@ -124,6 +136,42 @@ export class WorldVisualQa {
         geometries:resources.counts?.geometries??null,
         textures:resources.counts?.textures??null,
       },
+    };
+  }
+  async measureTraversal({durationSeconds=6}={}) {
+    const start=performance.now();
+    const deltas=[];
+    let last=start;
+    this.editor.playerController.setHarnessActive(true);
+    this.editor.playerController.setHarnessKeys(['KeyW']);
+    try {
+      while(performance.now()-start<durationSeconds*1000&&!this.disposed) {
+        await frame();
+        const now=performance.now();
+        deltas.push(now-last);
+        last=now;
+      }
+    } finally {
+      this.editor.playerController.setHarnessKeys([]);
+    }
+    const sorted=[...deltas].sort((a,b)=>a-b);
+    const pct=(p)=>sorted.length?Number(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))].toFixed(2)):null;
+    const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
+    const resources=trackedWorldResources(this.editor);
+    const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
+    return {
+      durationSeconds,
+      frames:deltas.length,
+      avgFrameMs:avgFrameMs!==null?Number(avgFrameMs.toFixed(2)):null,
+      p50FrameMs:pct(0.5),
+      p95FrameMs:pct(0.95),
+      p99FrameMs:pct(0.99),
+      maxFrameMs:sorted.length?Number(sorted.at(-1).toFixed(2)):null,
+      hitchCount:deltas.filter(dt=>dt>33.33).length,
+      shaderStalls:deltas.filter(dt=>dt>50).length,
+      fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
+      gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
+      memoryTotalTrackedBytes:resources.total,
     };
   }
   async syntheticIdentity() {

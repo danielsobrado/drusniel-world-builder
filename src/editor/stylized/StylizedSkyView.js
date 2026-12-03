@@ -30,11 +30,13 @@ import { sceneExposure } from '../../render/sceneExposure.js';
 import { resolveSunHazeConfig, sunHazeColor, SunHazeFog } from './sky/sunHaze.js';
 import { lightningFlash, litCloudColorNode, resolveCloudLightingConfig } from './sky/cloudLighting.js';
 import { writeLookGrade } from './sky/lookGrade.js';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../config/SettlementVisualQualityConfig.js';
 
 /** How far past the cloud threshold the noise must climb for a cloud's body to be fully in its own shade. */
 const CLOUD_BODY_DEPTH = 0.32;
 /** The deepest a cloud's own shadow takes it from its lit colour toward its core colour. */
-const CLOUD_SELF_SHADOW = 0.76;
+const CLOUD_SELF_SHADOW = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudSelfShadow;
+const CLOUD_BODY_DETAIL_SHARE = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudBodyDetailShare;
 /** How much of a scene exposure change the sky follows (a little, so the eye still adapts). */
 const SKY_EXPOSURE_FOLLOW = 0.25;
 /** How strongly the moon lights clouds and haze, as a share of the sun. */
@@ -83,8 +85,8 @@ function cloudCoverageNode({
   // Self-shadow driven primarily by smooth macro cloud mass `low` (only a small
   // share of edge detail) so cumulus bellies shade smoothly without tracing
   // high-frequency edge ripples as crumpled noise.
-  const bodyField = low.add(detail.mul(look.cloudDetail).mul(0.28))
-    .div(look.cloudDetail.mul(0.0525).add(0.75));
+  const bodyField = low.add(detail.mul(look.cloudDetail).mul(CLOUD_BODY_DETAIL_SHARE))
+    .div(look.cloudDetail.mul(0.1875 * CLOUD_BODY_DETAIL_SHARE).add(0.75));
   const body = smoothstep(
     look.cloudDensity.add(look.cloudSharpness),
     look.cloudDensity.add(look.cloudSharpness).add(CLOUD_BODY_DEPTH),

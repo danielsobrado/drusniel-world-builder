@@ -6,6 +6,7 @@ import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/
 import { PAVING_BOUNCE, PAVING_FILL, buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
 import { sampleWetnessField, wetnessFieldEnabled } from '../../../weather/wetness/wetnessField.js';
 import { TOWN_GROUND, townEarthNode } from '../../../../render/materials/townGroundContact.js';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /** Paving wears a hint of the town's own stone over the photographed surface. */
 const STONE_TINT = Object.freeze({
@@ -35,7 +36,7 @@ export function createShadeMaterial() {
     polygonOffsetFactor: -5,
     polygonOffsetUnits: -10,
   });
-  material.opacityNode = attribute('pavingEdge', 'float').oneMinus().pow(2.2).mul(0.5);
+  material.opacityNode = attribute('pavingEdge', 'float').oneMinus().pow(2.2).mul(SETTLEMENT_VISUAL_QUALITY.lighting.groundShadeOpacity);
   material.name = 'settlement-ground-shade';
   return material;
 }
@@ -56,7 +57,10 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     map: set.color,
     normalMap: set.normal,
     // Crisp cobble/flagstone relief for raking sunlight; earth stays softer.
-    normalScale: new THREE.Vector2(layer === 'earth' ? 1.0 : 1.38, layer === 'earth' ? 1.0 : 1.38),
+    normalScale: new THREE.Vector2(
+      layer === 'earth' ? 1.0 : SETTLEMENT_VISUAL_QUALITY.materials.pavingNormalScale,
+      layer === 'earth' ? 1.0 : SETTLEMENT_VISUAL_QUALITY.materials.pavingNormalScale,
+    ),
     // Packed AO / roughness / metalness: three reads AO from red, roughness from green.
     roughnessMap: set.arm,
     aoMap: set.arm,
@@ -99,7 +103,7 @@ export function createPavingMaterial(layer, set, stoneStyle) {
  * to ambient light only, so under sun a joint between setts was as bright as
  * the stones and a square read as one flat sheet.
  */
-const JOINT_SHADE = 0.52;
+const JOINT_SHADE = SETTLEMENT_VISUAL_QUALITY.materials.pavingJointShade;
 /** The second sample's frame: turned, rescaled and shifted against the first, so their repeats never align. */
 const ALT_TURN = 1.13;
 const ALT_SCALE = 0.83;

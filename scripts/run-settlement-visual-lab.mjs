@@ -24,6 +24,9 @@ const { values: args } = parseArgs({
     url: { type: 'string', default: 'http://localhost:5174' },
     out: { type: 'string', default: `docs/qa/settlement-visual-lab/${new Date().toISOString().slice(0, 10)}` },
     burg: { type: 'string', default: '18' },
+    viewport: { type: 'string', default: '2560x1440' },
+    'camera-mode': { type: 'string', default: 'plan' },
+    'locked-cameras': { type: 'string' },
     scenes: { type: 'string' },
     golden: { type: 'boolean', default: false },
     conditions: { type: 'string' },
@@ -32,13 +35,24 @@ const { values: args } = parseArgs({
     'full-diagnostics': { type: 'boolean', default: false },
     'diagnostic-scene': { type: 'string', default: 'main-street' },
     compare: { type: 'string' },
-    frames: { type: 'string', default: '20' },
+    'strict-compare': { type: 'boolean', default: false },
+    'strict-clean': { type: 'boolean', default: false },
+    traversal: { type: 'boolean', default: false },
+    'traversal-seconds': { type: 'string', default: '6' },
+    frames: { type: 'string', default: '24' },
   },
 });
 
 const burgId = Number(args.burg);
 if (!Number.isInteger(burgId) || burgId < 1) throw new Error(`Invalid --burg id: ${args.burg}`);
-const telemetryFrames = Math.max(4, Math.min(120, Number(args.frames) || 20));
+const [vpW, vpH] = args.viewport.split('x').map(Number);
+if (!Number.isInteger(vpW) || !Number.isInteger(vpH) || vpW < 640 || vpH < 360) {
+  throw new Error(`Invalid --viewport (expected WxH): ${args.viewport}`);
+}
+const cameraMode = args['camera-mode'];
+if (!['plan', 'locked'].includes(cameraMode)) throw new Error(`Invalid --camera-mode: ${cameraMode}`);
+const telemetryFrames = Math.max(4, Math.min(120, Number(args.frames) || 24));
+const traversalSeconds = Math.max(2, Math.min(30, Number(args['traversal-seconds']) || 6));
 
 const selectedScenes = args.scenes
   ? args.scenes.split(',').map((s) => s.trim()).filter(Boolean)
@@ -62,6 +76,16 @@ const baselineDir = args.compare ? path.dirname(path.resolve(root, args.compare)
 const baselineReport = args.compare
   ? JSON.parse(await readFile(path.resolve(root, args.compare), 'utf8'))
   : null;
+const strictCompare = Boolean(args['strict-compare'] || (args.compare && cameraMode === 'locked'));
+const lockedCameraPoses = args['locked-cameras']
+  ? JSON.parse(await readFile(path.resolve(root, args['locked-cameras']), 'utf8'))
+  : (cameraMode === 'locked' ? baselineReport?.resolvedPoses ?? null : null);
+if (cameraMode === 'locked' && !lockedCameraPoses) {
+  throw new Error('--camera-mode locked requires --locked-cameras <file> or --compare <baseline-report.json>.');
+}
+
+const expectedShotCount = selectedScenes.length * selectedConditions.length
+  + (selectedScenes.includes(args['diagnostic-scene']) ? diagnosticModes.length : 0);
 
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
@@ -69,14 +93,18 @@ await mkdir(path.join(root, 'tmp'), { recursive: true });
 
 const report = {
   kind: 'settlement-visual-lab',
-  version: 1,
+  version: 2,
   startedAt: new Date().toISOString(),
   burgId,
-  viewport: { width: 1600, height: 900 },
+  cameraMode,
+  strictCompare,
+  viewport: { width: vpW, height: vpH },
   scenes: selectedScenes,
   conditions: selectedConditions,
   diagnosticModes,
+  expectedShotCount,
   compareAgainst: args.compare ?? null,
+  qualityAcceptanceNote: 'pixelDelta is change-detection telemetry only; visual quality acceptance requires screenshot inspection + telemetry/invariant gates.',
   shots: [],
 };
 
@@ -88,6 +116,33 @@ const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${
 async function loadRawImage(pngPath) {
   const { data, info } = await sharp(pngPath).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
   return { data, width: info.width, height: info.height, channels: info.channels };
+}
+
+function validateBaselineContract(entry, baseShot) {
+  const mismatches = [];
+  if (baselineReport.burgId !== burgId) mismatches.push(`burgId ${burgId} !== ${baselineReport.burgId}`);
+  if (baselineReport.viewport?.width !== vpW || baselineReport.viewport?.height !== vpH) {
+    mismatches.push(`viewport ${vpW}x${vpH} !== ${baselineReport.viewport?.width}x${baselineReport.viewport?.height}`);
+  }
+  if (baseShot.condition !== entry.condition) mismatches.push(`condition ${entry.condition} !== ${baseShot.condition}`);
+  if (Number.isFinite(baseShot.telemetry?.worldSeed) && Number.isFinite(entry.telemetry?.worldSeed)
+    && baseShot.telemetry.worldSeed !== entry.telemetry.worldSeed) {
+    mismatches.push(`worldSeed ${entry.telemetry.worldSeed} !== ${baseShot.telemetry.worldSeed}`);
+  }
+  if (baseShot.pose && entry.pose) {
+    const dx = Math.abs((entry.pose.x ?? 0) - (baseShot.pose.x ?? 0));
+    const dz = Math.abs((entry.pose.z ?? 0) - (baseShot.pose.z ?? 0));
+    const dyaw = Math.abs((entry.pose.yaw ?? 0) - (baseShot.pose.yaw ?? 0));
+    if (dx > 0.05 || dz > 0.05 || dyaw > 0.01) {
+      mismatches.push(`camera pose drifted (dx=${dx.toFixed(2)}, dz=${dz.toFixed(2)}, dyaw=${dyaw.toFixed(3)})`);
+    }
+  }
+  const baseProf = baseShot.telemetry?.qualityProfile;
+  const curProf = entry.telemetry?.qualityProfile;
+  if (baseProf && curProf && (baseProf.postPreset !== curProf.postPreset || baseProf.contactOcclusion !== curProf.contactOcclusion)) {
+    mismatches.push(`qualityProfile mismatch (${JSON.stringify(curProf)} !== ${JSON.stringify(baseProf)})`);
+  }
+  return mismatches;
 }
 
 async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
@@ -110,27 +165,44 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
     const raw = await loadRawImage(png);
     images.set(name, raw);
     entry.metrics = lookMetrics(raw.data, raw.width, raw.height);
+    entry.passed = true;
+
     if (baselineDir && baselineReport) {
       const baseShot = baselineReport.shots?.find((s) => s.name === name);
-      if (baseShot) {
+      if (!baseShot) {
+        entry.comparison = { missingBaselineShot: true };
+        if (strictCompare) {
+          entry.passed = false;
+          entry.failure = `Strict compare failed: baseline report missing shot ${name}`;
+        }
+      } else {
+        const contractMismatches = validateBaselineContract(entry, baseShot);
         try {
           const baseRaw = await loadRawImage(path.join(baselineDir, `${name}.png`));
           const diff = compareRenderedImages(baseRaw, raw);
           entry.comparison = {
-            meanColorError: diff.meanColorError,
+            pixelDelta: { meanChannelDelta: diff.meanColorError },
             deltaAvgFrameMs: Number.isFinite(entry.telemetry?.avgFrameMs) && Number.isFinite(baseShot.telemetry?.avgFrameMs)
               ? Number((entry.telemetry.avgFrameMs - baseShot.telemetry.avgFrameMs).toFixed(2))
               : null,
-            deltaCalls: Number.isFinite(entry.telemetry?.render?.calls) && Number.isFinite(baseShot.telemetry?.render?.calls)
+            deltaCallsPerFrame: Number.isFinite(entry.telemetry?.render?.calls) && Number.isFinite(baseShot.telemetry?.render?.calls)
               ? entry.telemetry.render.calls - baseShot.telemetry.render.calls
               : null,
+            contractMismatches,
           };
+          if (strictCompare && contractMismatches.length > 0) {
+            entry.passed = false;
+            entry.failure = `Strict compare contract mismatch: ${contractMismatches.join('; ')}`;
+          }
         } catch {
-          entry.comparison = { missingBaselineImage: true };
+          entry.comparison = { missingBaselineImage: true, contractMismatches };
+          if (strictCompare) {
+            entry.passed = false;
+            entry.failure = `Strict compare failed: missing baseline image ${name}.png`;
+          }
         }
       }
     }
-    entry.passed = true;
   } catch (error) {
     entry.failure = error.stack ?? String(error);
     entry.passed = false;
@@ -139,7 +211,15 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
 }
 
 try {
-  report.source = await captureVisualSource(args.url, root);
+  const source = await captureVisualSource(args.url, root);
+  report.source = source;
+  report.commitSha = source.sourceSha ?? null;
+  report.dirtyWorkingTree = (source.dirtyFiles?.length ?? 0) > 0;
+  if (args['strict-clean'] && report.dirtyWorkingTree) {
+    throw new Error(`Strict clean mode rejected dirty working tree: ${source.dirtyFiles.join(', ')}`);
+  }
+
+  const startupStart = Date.now();
   browser = await chromium.launch({
     headless: false,
     args: [
@@ -155,6 +235,7 @@ try {
   monitor = createBrowserErrorMonitor(page);
   await page.goto(`${args.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+  report.startupMs = Date.now() - startupStart;
   report.adapter = await page.evaluate(async () => {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });
     return {
@@ -174,12 +255,15 @@ try {
   }
 
   await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
-  const resolvedPoses = await page.evaluate((id) => window.__worldVisualQa.settlementLabPoses(id), burgId);
+  const resolvedPoses = cameraMode === 'locked'
+    ? lockedCameraPoses
+    : await page.evaluate((id) => window.__worldVisualQa.settlementLabPoses(id), burgId);
   report.resolvedPoses = resolvedPoses;
   await save();
 
   for (const sceneId of selectedScenes) {
     const pose = resolvedPoses[sceneId];
+    if (!pose) throw new Error(`Missing pose for scene ${sceneId} in ${cameraMode} mode.`);
     for (const condId of selectedConditions) {
       const condition = SETTLEMENT_LAB_CONDITIONS[condId];
       await page.evaluate(() => window.__worldVisualQa.setDiagnosticMode('D00'));
@@ -196,6 +280,17 @@ try {
         await page.evaluate(() => window.__worldVisualQa.setDiagnosticMode('D00'));
       }
     }
+  }
+
+  if (args.traversal) {
+    const startPose = resolvedPoses['main-street'] ?? resolvedPoses[selectedScenes[0]];
+    await page.evaluate(() => window.__worldVisualQa.setDiagnosticMode('D00'));
+    await page.evaluate((shot) => window.__worldVisualQa.setLighting(shot), SETTLEMENT_LAB_CONDITIONS.midday);
+    await prepareVisualPose(page, startPose, { minimumMs: 4000, timeoutMs: 300000 });
+    report.traversal = await page.evaluate(
+      (seconds) => window.__worldVisualQa.measureTraversal({ durationSeconds: seconds }),
+      traversalSeconds,
+    );
   }
 
   const tiles = [];
@@ -220,7 +315,18 @@ try {
   report.errors = monitor?.snapshot() ?? { count: 0, errors: [] };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
-  report.passed = !report.failure && report.errors.count === 0 && report.shots.every((s) => s.passed);
+  const capturedDiagModes = new Set(report.shots.filter((s) => s.passed).map((s) => s.mode));
+  const diagnosticsComplete = diagnosticModes.every((m) => capturedDiagModes.has(m));
+  report.coverage = {
+    expectedShotCount,
+    capturedShotCount: report.shots.filter((s) => s.passed).length,
+    diagnosticsComplete,
+  };
+  report.passed = !report.failure
+    && report.errors.count === 0
+    && report.coverage.capturedShotCount === expectedShotCount
+    && diagnosticsComplete
+    && report.shots.every((s) => s.passed);
   await save();
   if (!report.passed) process.exitCode = 1;
 }

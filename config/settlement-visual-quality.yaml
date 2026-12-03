@@ -1,0 +1,47 @@
+# Artist-tunable settlement visual quality profile (validated by SettlementVisualQualityConfig.js).
+schemaVersion: 1
+
+lighting:
+  # Urban directional shadow intensity (blended in inside towns; forests keep editor.config.yaml base).
+  urbanShadowIntensity: 0.82
+  # Minimum base shadow intensity required before urban boost applies (preserves soft overcast/night).
+  urbanShadowMinBase: 0.25
+  buildingFill: 0.68
+  buildingBounce: 0.72
+  pavingFill: 0.46
+  pavingBounce: 0.32
+  groundShadeOpacity: 0.50
+
+materials:
+  jointDarkening: 0.74
+  pavingJointShade: 0.52
+  pavingNormalScale: 1.38
+  relief:
+    stone: 1.42
+    wood: 1.28
+    mortar: 1.12
+    roof: 1.32
+  roughness:
+    stone: 0.94
+    mortar: 1.00
+    wood: 0.74
+    roof: 0.68
+  archAo:
+    underEaveStrength: 0.36
+    wallFootStrength: 0.24
+    wallFootHeightMeters: 0.55
+
+roads:
+  crownCenterLift: 0.022
+  crownGutterDip: -0.022
+  crownGutterShade: 0.88
+  junctionFadeStations: 2
+
+atmosphere:
+  cloudDetailCells: 4
+  cloudDetailSwing: 0.14
+  cloudSelfShadow: 0.76
+  cloudBodyDetailShare: 0.28
+  dayStreetHazeOpacity: 0.011
+  duskStreetHazeOpacity: 0.055
+  streetHazeSpacingMeters: 24

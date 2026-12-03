@@ -76,7 +76,7 @@ export function weatherTownLayers(colour, { place, up, height = null, family, cr
   const drips = smoothstep(0.32, 0.62, wall(NOISE.grit, 0.9, 0.035)).mul(smoothstep(-0.1, 0.3, patch))
     .mul(vertical).mul(family.streaks).mul(0.27);
   // Hairline cracks in stone and render, thinning out where the surface is sound.
-  const crackLine = smoothstep(0.3, 0.1, triplanarNoise(NOISE.cracks, place.mul(0.42), blend));
+  const crackLine = float(1).sub(smoothstep(0.1, 0.3, triplanarNoise(NOISE.cracks, place.mul(0.42), blend)));
   const cracks = crackLine.mul(smoothstep(-0.2, 0.25, patch)).mul(vertical.mul(0.6).add(0.4))
     .mul(family.cracks ?? 0).mul(0.5);
   // Uneven limewash and coat: blotches a metre across and a finer cloud within

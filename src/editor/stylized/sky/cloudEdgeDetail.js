@@ -1,11 +1,12 @@
 import { int, mix, smoothstep, texture, vec2 } from 'three/tsl';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../../config/SettlementVisualQualityConfig.js';
 import { acquireWorldNoise } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 
 /** Cloud-noise cells one repeat of the texture spans; divides the 512-cell cloud wrap. */
-const DETAIL_CELLS = 4;
+const DETAIL_CELLS = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudDetailCells;
 /** Swing of the edge detail; kept restrained so cumulus edges stay soft rather than crumpled. */
-const DETAIL_SWING = 0.14;
+const DETAIL_SWING = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudDetailSwing;
 const DETAIL_MEAN = 0.09375;
 
 /**

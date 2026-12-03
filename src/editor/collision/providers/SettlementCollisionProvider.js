@@ -3,6 +3,7 @@ import { buildingEntry } from '../../world/settlements/SettlementBuildingCatalog
 import { SETTLEMENT_PLAN_VERSION } from '../../world/settlements/SettlementPlanner.js';
 import { isStoneKind } from '../../world/settlements/SettlementStones.js';
 import { WALL_STAIR } from '../../world/settlements/SettlementTrim.js';
+import { planBuildingFoundations } from '../../world/settlements/view/SettlementFoundationGeometry.js';
 import { HOUSE_SHELL, houseShell, roomSolids } from '../../world/settlements/view/SettlementInteriorGeometry.js';
 import { planToWorld } from '../../world/settlements/view/SettlementPlacements.js';
 import { createCollisionSourceId } from '../CollisionIds.js';
@@ -168,6 +169,22 @@ export class SettlementCollisionProvider {
         solids.push({ id: `r${index}.${piece}`, ...world, y: building.pad, yaw: building.yaw, width: x1 - x0, depth: z1 - z0, height });
       });
     });
+    const heightAt = (planX, planZ) => field.sampleGround(settlement.cellX + planX / tileSize, settlement.cellZ + planZ / tileSize);
+    const { steps: foundationSteps } = planBuildingFoundations(plan, heightAt);
+    for (const step of foundationSteps) {
+      const world = planToWorld(settlement, tileSize, step.planX, step.planZ);
+      const height = Math.max(0.15, step.topY - step.bottomY);
+      solids.push({
+        id: `fs${step.buildingIndex}.${step.stepIndex}`,
+        ...world,
+        y: step.bottomY,
+        yaw: step.yaw,
+        width: step.width,
+        depth: step.depth,
+        height,
+        walkable: true,
+      });
+    }
     plan.props.forEach((prop, index) => {
       if (prop.kind === 'wallStair') {
         // One box a tread, each solid to the ground, each a little higher: a

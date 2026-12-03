@@ -142,13 +142,14 @@ function foundationWeeds({ buildings, random }, props) {
   }
 }
 
-/** Every piece of trim of one settlement, as props. */
+/** Every piece of trim of one settlement, as props, using independent streams when provided. */
 export function planTrim(context) {
   const props = [];
-  shopFronts(context, props);
-  ivy(context, props);
-  wallStairs(context, props);
-  livestock(context, props);
-  foundationWeeds(context, props);
+  const streams = context.streams ?? {};
+  shopFronts({ ...context, random: streams.shop ?? context.random }, props);
+  ivy({ ...context, random: streams.ivy ?? context.random }, props);
+  wallStairs({ ...context, random: streams.stair ?? context.random }, props);
+  livestock({ ...context, random: streams.livestock ?? context.random }, props);
+  foundationWeeds({ ...context, random: streams.weeds ?? context.random }, props);
   return props;
 }

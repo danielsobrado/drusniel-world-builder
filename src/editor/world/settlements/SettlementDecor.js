@@ -305,39 +305,47 @@ function regionalOverlayProps({ profile, occupancy, streets, squareRadius, props
 /**
  * Context-aware street-front vignettes by building trade: tavern benches and
  * casks, smithy work carts/barrels, and residential stoop benches/barrels so
- * streets feel inhabited rather than bare corridors. Placed last so existing
- * random streams stay stable.
+ * streets feel inhabited rather than bare corridors. Strictly avoids road
+ * corridors (`ignoreStreets: false`) and building doorway/entry-step zones.
  */
 function streetVignettes({ buildings, occupancy, props, random }) {
   for (const building of buildings) {
     if (!building.front) continue;
     const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
     const across = [front[1], -front[0]];
+    const doorLocalX = Number.isFinite(building.door?.x) ? building.door.x : 0;
+    const clearsDoorAndSteps = (alongOffset) => Math.abs(alongOffset - doorLocalX) >= 1.65;
     const side = random() < 0.5 ? -1 : 1;
-    const along = Math.min(2.6, Math.max(1.2, building.width / 2 - 1.2)) * side;
+    const along = Math.min(2.6, Math.max(1.75, building.width / 2 - 1.0)) * side;
     const out = building.depth / 2 + 0.85;
-    const x = building.x + front[0] * out + across[0] * along;
-    const z = building.z + front[1] * out + across[1] * along;
+    const trySide = (propKind, variant, alongOffset, outDist, yaw) => {
+      if (!clearsDoorAndSteps(alongOffset)) return false;
+      const px = building.x + front[0] * outDist + across[0] * alongOffset;
+      const pz = building.z + front[1] * outDist + across[1] * alongOffset;
+      const [width, depth] = buildingEntry(propKind, variant).footprint;
+      const box = rect(px, pz, width, depth, yaw);
+      // Strict street clearance: never obstruct roadway or pedestrian corridor.
+      if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false })) return false;
+      occupancy.claim(box, { soft: true });
+      props.push({ kind: propKind, variant, x: px, z: pz, yaw });
+      return true;
+    };
     if (building.kind === 'tavern') {
-      placeProp(occupancy, props, 'bench', 0, x, z, building.yaw, { ignoreStreets: true });
-      const bx = building.x + front[0] * out - across[0] * along;
-      const bz = building.z + front[1] * out - across[1] * along;
-      placeProp(occupancy, props, 'barrels', Math.floor(random() * 2), bx, bz, building.yaw + 0.2, { ignoreStreets: true });
+      trySide('bench', 0, along, out, building.yaw);
+      trySide('barrels', Math.floor(random() * 2), -along, out, building.yaw + 0.2);
     } else if (building.kind === 'smithy' || building.kind === 'warehouse') {
-      placeProp(occupancy, props, 'barrels', Math.floor(random() * 2), x, z, building.yaw + (random() - 0.5) * 0.4, { ignoreStreets: true });
+      trySide('barrels', Math.floor(random() * 2), along, out, building.yaw + (random() - 0.5) * 0.4);
       if (random() < 0.45) {
-        const cx = building.x + front[0] * (out + 1.1) - across[0] * along;
-        const cz = building.z + front[1] * (out + 1.1) - across[1] * along;
-        placeProp(occupancy, props, 'cart', 0, cx, cz, building.yaw + Math.PI / 2 + (random() - 0.5) * 0.3, { ignoreStreets: true });
+        trySide('cart', 0, -along, out + 1.1, building.yaw + Math.PI / 2 + (random() - 0.5) * 0.3);
       }
     } else if ((building.kind === 'house' || building.kind === 'townhouse') && random() < 0.36) {
       const kind = random() < 0.55 ? 'bench' : 'barrels';
-      placeProp(occupancy, props, kind, kind === 'barrels' ? Math.floor(random() * 2) : 0, x, z, building.yaw, { ignoreStreets: true });
+      trySide(kind, kind === 'barrels' ? Math.floor(random() * 2) : 0, along, out, building.yaw);
     }
   }
 }
 
-export function planDecor({ profile, signature = null, occupancy, streets, squareRadius, squares = [], buildings, fields, random }) {
+export function planDecor({ profile, signature = null, occupancy, streets, squareRadius, squares = [], buildings, fields, random, vignetteRandom = random }) {
   const props = [];
   const walks = [];
   for (const square of squares) squareFurniture({ profile, signature, occupancy, square, props, random });
@@ -349,6 +357,6 @@ export function planDecor({ profile, signature = null, occupancy, streets, squar
   roadMarkers({ profile, occupancy, streets, props, random });
   fieldFences({ fields, props });
   regionalOverlayProps({ profile, occupancy, streets, squareRadius, props, random });
-  streetVignettes({ buildings, occupancy, props, random });
+  streetVignettes({ buildings, occupancy, props, random: vignetteRandom });
   return { props, walks };
 }

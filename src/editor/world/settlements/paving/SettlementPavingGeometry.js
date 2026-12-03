@@ -1,4 +1,5 @@
 import { typedArrayJob } from '../SettlementArrayJobs.js';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
 /**
  * Paving draped over a settlement's ground: a ribbon along every street and
  * walk, and a disc for the market square.
@@ -21,7 +22,12 @@ const APPROACH_RIBBON_WIDTH = 1.15;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
 /** Cross-sectional road crown and shallow kerb gutters for paved cobble/flagstone streets. */
-const CROWN = Object.freeze({ centerLift: 0.022, gutterDip: -0.022, gutterShade: 0.88 });
+const CROWN = Object.freeze({
+  centerLift: SETTLEMENT_VISUAL_QUALITY.roads.crownCenterLift,
+  gutterDip: SETTLEMENT_VISUAL_QUALITY.roads.crownGutterDip,
+  gutterShade: SETTLEMENT_VISUAL_QUALITY.roads.crownGutterShade,
+  junctionFadeStations: SETTLEMENT_VISUAL_QUALITY.roads.junctionFadeStations,
+});
 /** Wheel tracks on a country road: metres from the crown, half a track's width, and how deep and dark. */
 const RUT = Object.freeze({ gauge: 0.8, half: 0.28, depth: 0.012, shade: 0.72 });
 /**
@@ -142,13 +148,19 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
     const nz = (ax - bx) / length;
     const swell = half * (1 + (drift(x, z, 14) - 0.5) * 0.16);
     const cap = !closed && ((index === 0 && fadeStart) || (index === last && fadeEnd));
-    const crowned = !rutted && !cap && (buffer.kind === 'cobble' || buffer.kind === 'flagstone');
+    // Smoothly taper road crown to zero at street endpoints/junctions so paved
+    // ribbons meet squares and crossing streets without a height step or seam.
+    const endDist = closed ? CROWN.junctionFadeStations : Math.min(index, last - index);
+    const crownFactor = !rutted && !cap && (buffer.kind === 'cobble' || buffer.kind === 'flagstone')
+      ? Math.max(0, Math.min(1, endDist / CROWN.junctionFadeStations))
+      : 0;
     const station = ([offset, edge]) => {
       const absOff = Math.abs(offset);
-      const crownLift = crowned
-        ? (absOff < 0.01 ? CROWN.centerLift : (absOff < 0.9 ? CROWN.gutterDip : 0))
-        : 0;
-      const stationTone = crowned && absOff > 0.01 && absOff < 0.9 ? tone * CROWN.gutterShade : tone;
+      const rawLift = absOff < 0.01 ? CROWN.centerLift : (absOff < 0.9 ? CROWN.gutterDip : 0);
+      const crownLift = crownFactor * rawLift;
+      const stationTone = crownFactor > 0 && absOff > 0.01 && absOff < 0.9
+        ? tone * (1 - (1 - CROWN.gutterShade) * crownFactor)
+        : tone;
       const sample = crownLift !== 0 ? (px, pz) => heightAt(px, pz) + crownLift : heightAt;
       return buffer.vertex(x + nx * offset * swell, z + nz * offset * swell, cap ? 1 : edge, sample, stationTone);
     };

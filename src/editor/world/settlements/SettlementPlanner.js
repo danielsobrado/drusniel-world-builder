@@ -13,9 +13,22 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 19;
+export const SETTLEMENT_PLAN_VERSION = 20;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
+/** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
+const RNG_TAGS = Object.freeze({
+  decor: 0xdec0,
+  vignettes: 0x716e,
+  stones: 0x570e,
+  outcrops: 0x0c7,
+  trimShop: 0x7211,
+  trimIvy: 0x1770,
+  trimStair: 0x57a1,
+  trimLivestock: 0x117e,
+  trimWeeds: 0xfeed,
+  gates: 0x6a7e,
+});
 
 /**
  * Plan one settlement: streets, market square, landmark and house plots,
@@ -52,6 +65,7 @@ export function planSettlement({
   const buildings = [...halls, ...planBuildings({ profile, signature, occupancy, streets, bearings, quayBearing, random })];
   const defences = planDefences({ profile, occupancy, streets, random });
   const { farms, fields } = planFarms({ profile, signature, occupancy, streets, random });
+  const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const { props, walks } = planDecor({
     profile,
     signature,
@@ -61,14 +75,33 @@ export function planSettlement({
     squares,
     buildings: [...buildings, ...farms],
     fields,
-    random,
+    random: stream(RNG_TAGS.decor),
+    vignetteRandom: stream(RNG_TAGS.vignettes),
   });
-  // Last, so adding or retuning loose stone never reshuffles the town itself.
-  const outcropRandom = planRandom(hashInts(worldSeed, settlement.id, 0x0c7));
-  const stones = planStones({ profile, occupancy, buildings: [...buildings, ...farms], fields, random, outcropRandom });
-  const trim = planTrim({ profile, occupancy, buildings: [...buildings, ...farms, ...defences], fields, random });
-  // After everything else and on its own stream, for the same reason.
-  const gateSeed = planRandom(hashInts(worldSeed, settlement.id, 0x6a7e));
+  // Independent streams per secondary layer so retuning never reshuffles buildings or sibling layers.
+  const stones = planStones({
+    profile,
+    occupancy,
+    buildings: [...buildings, ...farms],
+    fields,
+    random: stream(RNG_TAGS.stones),
+    outcropRandom: stream(RNG_TAGS.outcrops),
+  });
+  const trim = planTrim({
+    profile,
+    occupancy,
+    buildings: [...buildings, ...farms, ...defences],
+    fields,
+    random: stream(RNG_TAGS.trimShop),
+    streams: {
+      shop: stream(RNG_TAGS.trimShop),
+      ivy: stream(RNG_TAGS.trimIvy),
+      stair: stream(RNG_TAGS.trimStair),
+      livestock: stream(RNG_TAGS.trimLivestock),
+      weeds: stream(RNG_TAGS.trimWeeds),
+    },
+  });
+  const gateSeed = stream(RNG_TAGS.gates);
   const gateProfile = gateProfileFor(profile);
   const gateways = planGateApproaches({ streets, defences, occupancy, gateProfile, random: gateSeed });
   const wallDressing = planWallDressing({ defences, wall: gateProfile.wall, occupancy, random: gateSeed });

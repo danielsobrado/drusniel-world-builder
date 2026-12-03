@@ -4,20 +4,24 @@ import { typedArrayJob } from '../SettlementArrayJobs.js';
  * Slope-adaptive stone retaining plinths and entry steps for buildings whose
  * levelled `pad` sits above the surrounding terrain grade.
  *
- * Pure geometry in settlement-local space (`x = planX, z = -planZ, y = absolute`).
- * Batched into one static mesh per settlement so sloped streets show grounded
- * coursed masonry foundations rather than exposed triangular dirt embankments.
+ * Pure data + geometry in settlement-local space (`x = planX, z = -planZ, y = absolute`).
+ * Both `settlementFoundationJob` (rendering) and `SettlementCollisionProvider`
+ * (walkable step collision) consume `planBuildingFoundations` so visuals,
+ * collision, and traversal stay strictly consistent.
  */
 
-const PLINTH_INSET = 0.48;
-const MIN_SLOPE_DROP = 0.16;
-const FOOTING_BURY = 0.85;
-const CAP_OVERHANG = 0.08;
-const CAP_HEIGHT = 0.14;
-const STEP_RISE = 0.18;
-const STEP_RUN = 0.34;
-const STEP_WIDTH = 1.85;
-const MAX_STEPS = 7;
+export const FOUNDATION_SPEC = Object.freeze({
+  plinthInset: 0.48,
+  minHalfExtent: 1.2,
+  minSlopeDrop: 0.16,
+  footingBury: 0.85,
+  capOverhang: 0.08,
+  capHeight: 0.14,
+  stepRise: 0.18,
+  stepRun: 0.40,
+  stepWidth: 1.85,
+  maxSteps: 7,
+});
 
 const STONE_BASE = [0.76, 0.74, 0.71];
 const STONE_DARK = [0.56, 0.54, 0.52];
@@ -118,85 +122,143 @@ function samplePerimeterMin(building, halfW, halfD, heightAt) {
 }
 
 /**
+ * Pure deterministic foundation + entry-step plan shared by rendering,
+ * collision, and decoration-clearance checks.
+ */
+export function planBuildingFoundations(plan, heightAt) {
+  const plinths = [];
+  const steps = [];
+  const buildings = plan?.buildings ?? [];
+  for (let index = 0; index < buildings.length; index += 1) {
+    const building = buildings[index];
+    if (!building.front || SKIP_KINDS.has(building.kind) || !Number.isFinite(building.pad)) continue;
+    const rawHalfW = (building.width ?? 0) * 0.5;
+    const rawHalfD = (building.depth ?? 0) * 0.5;
+    if (!(rawHalfW > 0.8 && rawHalfD > 0.8)) continue;
+    const inset = Math.min(FOUNDATION_SPEC.plinthInset, Math.max(0.1, Math.min(rawHalfW, rawHalfD) - FOUNDATION_SPEC.minHalfExtent));
+    const halfW = Math.max(FOUNDATION_SPEC.minHalfExtent, rawHalfW - inset);
+    const halfD = Math.max(FOUNDATION_SPEC.minHalfExtent, rawHalfD - inset);
+    const minGround = samplePerimeterMin(building, halfW, halfD, heightAt);
+    const drop = building.pad - minGround;
+    if (!Number.isFinite(drop) || drop < FOUNDATION_SPEC.minSlopeDrop) continue;
+
+    const topY = building.pad + 0.05;
+    const bottomY = minGround - FOUNDATION_SPEC.footingBury;
+    plinths.push({
+      buildingIndex: index,
+      x: building.x,
+      z: building.z,
+      yaw: building.yaw,
+      halfW,
+      halfD,
+      bottomY,
+      topY,
+      minGround,
+    });
+
+    const sin = Math.sin(building.yaw);
+    const cos = Math.cos(building.yaw);
+    const stepHalfW = Math.max(0.55, Math.min(halfW - 0.15, FOUNDATION_SPEC.stepWidth * 0.5));
+    const rawDoorX = Number.isFinite(building.door?.x) ? building.door.x : 0;
+    const maxDoorShift = Math.max(0, halfW - stepHalfW - 0.1);
+    const doorOffsetX = Math.max(-maxDoorShift, Math.min(maxDoorShift, rawDoorX));
+    const frontProbeX = building.x + cos * doorOffsetX + sin * (halfD + 1.1);
+    const frontProbeZ = building.z - sin * doorOffsetX + cos * (halfD + 1.1);
+    const frontGround = heightAt(frontProbeX, frontProbeZ);
+    const frontDrop = building.pad - frontGround;
+    if (Number.isFinite(frontDrop) && frontDrop > 0.18) {
+      const count = Math.min(FOUNDATION_SPEC.maxSteps, Math.max(1, Math.ceil(frontDrop / FOUNDATION_SPEC.stepRise)));
+      for (let s = 0; s < count; s += 1) {
+        const stepTop = topY - (s + 1) * (frontDrop / (count + 0.35));
+        const z0 = halfD + s * FOUNDATION_SPEC.stepRun;
+        const z1 = z0 + FOUNDATION_SPEC.stepRun;
+        const localZ = (z0 + z1) * 0.5;
+        const stepPlanX = building.x + cos * doorOffsetX + sin * localZ;
+        const stepPlanZ = building.z - sin * doorOffsetX + cos * localZ;
+        const localGround = heightAt(stepPlanX, stepPlanZ);
+        const stepBottom = Math.min(stepTop - 0.35, (Number.isFinite(localGround) ? localGround : minGround) - 0.45);
+        steps.push({
+          buildingIndex: index,
+          stepIndex: s,
+          x: building.x,
+          z: building.z,
+          planX: stepPlanX,
+          planZ: stepPlanZ,
+          yaw: building.yaw,
+          localX: doorOffsetX,
+          localZ,
+          lx0: doorOffsetX - stepHalfW,
+          lx1: doorOffsetX + stepHalfW,
+          lz0: z0,
+          lz1: z1 + 0.04,
+          width: stepHalfW * 2,
+          depth: FOUNDATION_SPEC.stepRun,
+          bottomY: stepBottom,
+          topY: stepTop,
+          minGround: Number.isFinite(localGround) ? localGround : minGround,
+        });
+      }
+    }
+  }
+  return { plinths, steps };
+}
+
+/**
  * Builds slope-adaptive retaining stone plinths and entry steps for all
  * qualifying buildings in a settlement plan.
  */
 export function* settlementFoundationJob(plan, heightAt) {
   const buffer = new FoundationBuffer();
-  const buildings = plan?.buildings ?? [];
-  for (let index = 0; index < buildings.length; index += 1) {
-    const building = buildings[index];
-    if (!building.front || SKIP_KINDS.has(building.kind) || !Number.isFinite(building.pad)) continue;
-    const halfW = Math.max(1.5, building.width / 2 - PLINTH_INSET);
-    const halfD = Math.max(1.5, building.depth / 2 - PLINTH_INSET);
-    const minGround = samplePerimeterMin(building, halfW, halfD, heightAt);
-    const drop = building.pad - minGround;
-    if (!Number.isFinite(drop) || drop < MIN_SLOPE_DROP) continue;
-
-    const topY = building.pad + 0.05;
-    const bottomY = minGround - FOOTING_BURY;
-    // Main retaining plinth body (darker at buried foot for natural ground-contact AO).
+  const { plinths, steps } = planBuildingFoundations(plan, heightAt);
+  for (let index = 0; index < plinths.length; index += 1) {
+    const p = plinths[index];
     buffer.orientedBox(
-      building.x,
-      building.z,
-      building.yaw,
-      -halfW,
-      halfW,
-      -halfD,
-      halfD,
-      bottomY,
-      topY - CAP_HEIGHT,
+      p.x,
+      p.z,
+      p.yaw,
+      -p.halfW,
+      p.halfW,
+      -p.halfD,
+      p.halfD,
+      p.bottomY,
+      p.topY - FOUNDATION_SPEC.capHeight,
       STONE_DARK,
       STONE_BASE,
-      minGround,
+      p.minGround,
     );
-    // Projecting bevelled coping ledge at pad level.
     buffer.orientedBox(
-      building.x,
-      building.z,
-      building.yaw,
-      -halfW - CAP_OVERHANG,
-      halfW + CAP_OVERHANG,
-      -halfD - CAP_OVERHANG,
-      halfD + CAP_OVERHANG,
-      topY - CAP_HEIGHT,
-      topY,
+      p.x,
+      p.z,
+      p.yaw,
+      -p.halfW - FOUNDATION_SPEC.capOverhang,
+      p.halfW + FOUNDATION_SPEC.capOverhang,
+      -p.halfD - FOUNDATION_SPEC.capOverhang,
+      p.halfD + FOUNDATION_SPEC.capOverhang,
+      p.topY - FOUNDATION_SPEC.capHeight,
+      p.topY,
       STONE_BASE,
       CAP_STONE,
-      minGround,
+      p.minGround,
     );
-
-    // Entry steps when the front doorway threshold sits above the street-side grade.
-    const sin = Math.sin(building.yaw);
-    const cos = Math.cos(building.yaw);
-    const doorOffsetX = Number.isFinite(building.door?.x) ? building.door.x : 0;
-    const frontProbeX = building.x + cos * doorOffsetX + sin * (halfD + 1.1);
-    const frontProbeZ = building.z - sin * doorOffsetX + cos * (halfD + 1.1);
-    const frontDrop = building.pad - heightAt(frontProbeX, frontProbeZ);
-    if (Number.isFinite(frontDrop) && frontDrop > 0.18) {
-      const steps = Math.min(MAX_STEPS, Math.max(1, Math.ceil(frontDrop / STEP_RISE)));
-      const stepHalfW = Math.min(halfW - 0.25, STEP_WIDTH * 0.5);
-      for (let s = 0; s < steps; s += 1) {
-        const stepTop = topY - (s + 1) * (frontDrop / (steps + 0.35));
-        const z0 = halfD + s * STEP_RUN;
-        const z1 = z0 + STEP_RUN + 0.04;
-        buffer.orientedBox(
-          building.x,
-          building.z,
-          building.yaw,
-          doorOffsetX - stepHalfW,
-          doorOffsetX + stepHalfW,
-          z0,
-          z1,
-          Math.min(stepTop - 0.35, bottomY * 0.25 + stepTop * 0.75),
-          stepTop,
-          STONE_DARK,
-          CAP_STONE,
-          minGround,
-        );
-      }
-    }
     if (index % 12 === 11) yield;
+  }
+  for (let index = 0; index < steps.length; index += 1) {
+    const s = steps[index];
+    buffer.orientedBox(
+      s.x,
+      s.z,
+      s.yaw,
+      s.lx0,
+      s.lx1,
+      s.lz0,
+      s.lz1,
+      s.bottomY,
+      s.topY,
+      STONE_DARK,
+      CAP_STONE,
+      s.minGround,
+    );
+    if (index % 24 === 23) yield;
   }
   return yield* buffer.arraysJob();
 }

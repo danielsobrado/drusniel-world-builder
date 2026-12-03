@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /**
  * The light a town's ground throws back onto its walls.
@@ -15,7 +16,8 @@ import * as THREE from 'three/webgpu';
  */
 export const TOWN_BOUNCE = Object.freeze(new THREE.Color('#7d6d58'));
 /** Target sun-shadow intensity inside a town; keeps forest canopy floors at their softer country base. */
-export const TOWN_SHADOW_INTENSITY = 0.82;
+export const TOWN_SHADOW_INTENSITY = SETTLEMENT_VISUAL_QUALITY.lighting.urbanShadowIntensity;
+const TOWN_SHADOW_MIN_BASE = SETTLEMENT_VISUAL_QUALITY.lighting.urbanShadowMinBase;
 /** How much of the town's ground replaces the look's, at the heart of a town. */
 const STRENGTH = 0.85;
 const luminance = (colour) => colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
@@ -85,7 +87,10 @@ export class SettlementGroundBounce {
         this.baseShadowIntensity = current;
       }
       const urbanShare = weight / STRENGTH;
-      const targetShadow = Math.max(this.baseShadowIntensity, TOWN_SHADOW_INTENSITY);
+      // Only boost directional shadow contrast when direct sun shadows are active (not overcast/night).
+      const targetShadow = this.baseShadowIntensity >= TOWN_SHADOW_MIN_BASE
+        ? Math.max(this.baseShadowIntensity, TOWN_SHADOW_INTENSITY)
+        : this.baseShadowIntensity;
       const next = this.baseShadowIntensity + (targetShadow - this.baseShadowIntensity) * urbanShare;
       this.writtenShadowIntensity = next;
       directional.shadow.intensity = next;

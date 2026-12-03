@@ -3,6 +3,7 @@ import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisu
 import { splitFoliageCalibration } from './foliageCalibrationParameters.js';
 import { foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
 import * as THREE from 'three/webgpu';
+import { SETTLEMENT_VISUAL_QUALITY } from '../../../config/SettlementVisualQualityConfig.js';
 import {
   cameraViewMatrix,
   clamp,
@@ -66,11 +67,11 @@ const UNDERSTORY_FILL = 0.88;
 const UNDERSTORY_BOUNCE = 1.65;
 const BLOSSOM_FILL = 1.15;
 const BLOSSOM_BOUNCE = 1.4;
-const BUILDING_FILL = 0.68;
+const BUILDING_FILL = SETTLEMENT_VISUAL_QUALITY.lighting.buildingFill;
 /** Settlement paving's fill and bounce (`SettlementPavingMaterial`): the ground a town building stands on. */
-export const PAVING_FILL = 0.46;
-export const PAVING_BOUNCE = 0.32;
-const BUILDING_BOUNCE = 0.72;
+export const PAVING_FILL = SETTLEMENT_VISUAL_QUALITY.lighting.pavingFill;
+export const PAVING_BOUNCE = SETTLEMENT_VISUAL_QUALITY.lighting.pavingBounce;
+const BUILDING_BOUNCE = SETTLEMENT_VISUAL_QUALITY.lighting.buildingBounce;
 /**
  * Shared canopy-floor sky fill consumed identically by shaded forest terrain
  * (`terrainMaterial.js`), near grass blades (`meadowBladeMaterial.js`), and
