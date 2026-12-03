@@ -75,6 +75,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
     streetHazeSpacingMeters: 24,
   }),
   districtLod: Object.freeze({ enabled: false, nearMetres: 360, farMetres: 440 }),
+  prototypes: Object.freeze({ maxOutstandingBuilds: 4, maxPendingMeshMiB: 64, prewarmRadiusMetres: 240, prewarmScanBatch: 64, prewarmRequests: 12 }),
   postProcessing: Object.freeze({
     contactOcclusion: Object.freeze({
       enabled: true,
@@ -103,6 +104,7 @@ export function resolveSettlementVisualQualityConfig(source) {
   if (typeof districtLod.enabled !== 'boolean') throw new Error('Invalid settlement visual quality config: districtLod.enabled must be boolean.');
   const nearMetres = assertRange(districtLod.nearMetres, 250, 1500, 'districtLod.nearMetres');
   const farMetres = assertRange(districtLod.farMetres, nearMetres + 40, 2000, 'districtLod.farMetres');
+  const prototypes = assertObject(root.prototypes ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.prototypes, 'prototypes');
   const postProcessing = root.postProcessing ? assertObject(root.postProcessing, 'postProcessing') : DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing;
   const contactOcclusion = assertObject(postProcessing.contactOcclusion ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing.contactOcclusion, 'postProcessing.contactOcclusion');
 
@@ -156,6 +158,13 @@ export function resolveSettlementVisualQualityConfig(source) {
       streetHazeSpacingMeters: assertRange(atmosphere.streetHazeSpacingMeters, 8, 64, 'atmosphere.streetHazeSpacingMeters'),
     }),
     districtLod: Object.freeze({ enabled: districtLod.enabled, nearMetres, farMetres }),
+    prototypes: Object.freeze({
+      maxOutstandingBuilds: Math.round(assertRange(prototypes.maxOutstandingBuilds, 2, 8, 'prototypes.maxOutstandingBuilds')),
+      maxPendingMeshMiB: assertRange(prototypes.maxPendingMeshMiB, 8, 256, 'prototypes.maxPendingMeshMiB'),
+      prewarmRadiusMetres: assertRange(prototypes.prewarmRadiusMetres, 84, 1500, 'prototypes.prewarmRadiusMetres'),
+      prewarmScanBatch: Math.round(assertRange(prototypes.prewarmScanBatch, 16, 256, 'prototypes.prewarmScanBatch')),
+      prewarmRequests: Math.round(assertRange(prototypes.prewarmRequests, 1, 64, 'prototypes.prewarmRequests')),
+    }),
     postProcessing: Object.freeze({
       contactOcclusion: Object.freeze({
         enabled: Boolean(contactOcclusion.enabled),
