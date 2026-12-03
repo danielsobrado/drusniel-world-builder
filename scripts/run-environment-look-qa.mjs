@@ -25,6 +25,18 @@ for (const pose of fixture.poses.filter(pose => pose.canopy)) {
   poses.set(`${pose.id}-air`, { ...pose, id: `${pose.id}-air`, mode: 'fly', heightAboveGround: 45, pitch: -0.45, fov: 60 });
 }
 const nameOf = shot => `${shot.pose}-${shot.weather}-${shot.hour}`;
+/** In the page: a burg's main street, `along` (0..1) of the way from the centre to its end, facing the centre. */
+function resolveBurgPose({ burgId, along = 0.35 }) {
+  const store = window.__editor.terrainView.worldStore;
+  const field = store.generator.ensureSettlementField();
+  const entry = field.entries.find(item => Number(item.settlement.id) === burgId);
+  if (!entry) throw new Error(`Burg ${burgId} is absent from the loaded world.`);
+  const street = field.ensurePlan(entry).plan.streets.find(item => item.kind === 'main' && !item.avenue);
+  if (!street?.points.length) throw new Error(`Burg ${burgId} has no main street.`);
+  const [ex, ez] = [...street.points].sort((a, b) => Math.hypot(...b) - Math.hypot(...a))[0];
+  const cx = entry.settlement.cellX * store.tileSize, cz = -entry.settlement.cellZ * store.tileSize;
+  return { x: cx + ex * along, z: cz - ez * along, yaw: Math.atan2(ex, -ez) };
+}
 const requested = args.only?.split(',');
 const selected = new Set(requested ?? (args['material-lab'] ? [] : fixture.shots.map(nameOf)));
 for (const name of selected) if (!fixture.shots.some(shot => nameOf(shot) === name)) throw new Error(`Unknown shot: ${name}`);
@@ -69,6 +81,9 @@ try {
     try {
       let pose = { ...result.requestedPose };
       if (pose.world !== world) { await page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world); world = pose.world; }
+      // A town pose names its burg: world-scale changes move towns, and fixed coordinates
+      // then land in the sea. Stand on its main street, `along` of the way out, facing in.
+      if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(resolveBurgPose, pose) };
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       if (pose.canopy) {
         const key = pose.id.replace(/-air$/, '');

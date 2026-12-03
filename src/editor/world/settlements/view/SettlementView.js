@@ -248,7 +248,10 @@ export class SettlementView {
         const started = performance.now();
         if (site.installPaving(gate)) this.dirty = true;
         PerfCounters.inc('settlementInstallationCpuMs', performance.now() - started);
-        return;
+        // Paving that stopped only to wait for its shaders leaves the slice to the
+        // buildings: holding them back here left a town flat for ~25 s (2026-12-03).
+        if (yieldNow()) return;
+        break;
       }
     }
     if (this.pool.advance()) this.dirty = true;

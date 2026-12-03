@@ -17,7 +17,7 @@
     { "id": "tundra", "world": "astalor", "x": 151523, "z": -49043, "yaw": 0.6, "pitch": -0.12, "mode": "player", "heightAboveGround": 1.7 },
     { "id": "glacier", "world": "astalor", "x": -282505, "z": -389567, "yaw": 1.2, "pitch": -0.25, "mode": "fly", "heightAboveGround": 25 },
     { "id": "snow-eye", "world": "astalor", "x": -3291493, "z": -210747, "yaw": 2, "pitch": 0.05, "mode": "player", "heightAboveGround": 1.7 },
-    { "id": "town", "world": "astalor", "x": -6724492, "z": -347232, "yaw": 1.32, "pitch": 0.14, "mode": "player", "heightAboveGround": 1.7 }
+    { "id": "town", "world": "astalor", "burgId": 18, "x": -6724492, "z": -347232, "yaw": 1.32, "pitch": 0.14, "mode": "player", "heightAboveGround": 1.7 }
   ],
   "shots": [
     { "pose": "forest", "weather": "off", "hour": 12 },
