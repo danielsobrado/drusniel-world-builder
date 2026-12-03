@@ -427,6 +427,20 @@ it has the same GPU (RTX 4080).
 - Partial run 2026-12-03 (in-app pane, not the harness): change arm settings read back
   live; closed-stand A/B luma above. Stopped when the window was covered.
 
+### 16. Settlement material pooling and opening metadata — queued
+
+- Compare `1659f4e1` on port 5196 against `ba74c5bd` on port 5197. The fix
+  gives buildings their town's material sets and aligns saved opening metadata
+  with the workshop generator.
+- Serve each SHA with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+  Verify both server SHAs, a foreground hardware WebGPU browser, and the
+  queue's shared preconditions before running.
+- Run on each server with its own output name:
+  `npm run qa:perf -- --headed --url http://localhost:<port> --qa settlement-approach --warmup 40 --duration 12 --settle --revisit --turn-on-revisit --gpuTimings 1 --out tmp/bug-audit-settlement-<sha>.json`.
+- Compare settled coverage, visible instances, browser errors, frame p95, and
+  prototype preparation. The CPU tests also exercise two towns with the same
+  timber tint and different plaster, plus the door and collision alignment.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
