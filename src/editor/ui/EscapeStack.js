@@ -31,9 +31,9 @@ export class EscapeStack {
     this.nextToken = 1;
     this.disposed = false;
     this.onKeyDown = (event) => this.handleKeyDown(event);
-    this.onPageHide = () => this.dispose();
+    this.onPageHide = (event) => { if (!event.persisted) this.dispose(); };
     this.target?.addEventListener?.('keydown', this.onKeyDown, true);
-    this.target?.addEventListener?.('pagehide', this.onPageHide, { once: true });
+    this.target?.addEventListener?.('pagehide', this.onPageHide);
   }
 
   /**
@@ -61,6 +61,11 @@ export class EscapeStack {
     // Escape inside a text field belongs to the field.
     const tag = event.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (event.repeat) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     for (const entry of [...this.handlers]) {
       let consumed = false;
       try {
