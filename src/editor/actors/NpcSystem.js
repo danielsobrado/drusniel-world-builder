@@ -19,16 +19,22 @@ export class NpcSystem {
   }
   setManifest(manifest) {
     this.desired = new Map(manifest.map(record => [record.id, record]));
-    for (const [id, entry] of this.entries) if (!this.desired.has(id)) this.remove(id, entry);
+    for (const [id, entry] of this.entries) {
+      if (this.desired.get(id)?.kind !== entry.record.kind) this.remove(id, entry);
+    }
     for (const record of manifest) {
       if (this.entries.has(record.id) || this.pending.has(record.id) || this.failed.has(record.id)) continue;
       // At most two model preparations join the queue in a frame.
       if (this.pending.size >= 2) break;
+      const current = () => !this.disposed && this.pending.get(record.id) === task
+        && this.desired.get(record.id)?.kind === record.kind;
       const task = this.assets.load(record.kind).then(template => {
-        if (!this.disposed && this.desired.has(record.id)) this.spawn(this.desired.get(record.id), template);
+        if (current()) this.spawn(this.desired.get(record.id), template);
       }).catch(error => {
-        if (!this.disposed) { this.failed.add(record.id); console.warn('Resident unavailable.', error); }
-      }).finally(() => this.pending.delete(record.id));
+        if (current()) { this.failed.add(record.id); console.warn('Resident unavailable.', error); }
+      }).finally(() => {
+        if (this.pending.get(record.id) === task) this.pending.delete(record.id);
+      });
       this.pending.set(record.id, task);
     }
   }
@@ -124,7 +130,7 @@ export class NpcSystem {
     PerfCounters.set('residentNpcCount', this.entries.size);
   }
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
-  clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); }
+  clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); }
   remove(id, entry) {
     entry.mixer.stopAllAction(); entry.mixer.uncacheRoot(entry.model);
     entry.model.traverse(object => { if (object.isSkinnedMesh) object.skeleton.dispose(); });

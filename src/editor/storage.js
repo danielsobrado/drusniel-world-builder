@@ -1,4 +1,6 @@
 import { AzgaarImportWorkerClient } from './import/AzgaarImportWorkerClient.js';
+import { KeyedStorageOperations } from './KeyedStorageOperations.js';
+import { prepareWorldExport, worldExportBlob } from './WorldExport.js';
 import { isAzgaarFullJson } from './import/AzgaarJsonImporter.js';
 import { buildAzgaarImportSummary } from './import/AzgaarMacroWorldSource.js';
 import {
@@ -11,6 +13,7 @@ import {
 const DATABASE_NAME = 'simcity-dnd-worlds';
 const DATABASE_VERSION = 1;
 const STORE_NAME = 'worlds';
+const browserMutations = new KeyedStorageOperations();
 
 function storageFailure(message, primaryError, fallbackError) {
   const error = typeof AggregateError === 'function'
@@ -158,8 +161,12 @@ function mergeDocumentLists(primary, local) {
 }
 
 export async function saveToBrowser(storageKey, document) {
-  let indexedDbError = null;
   const snapshot = structuredClone(document);
+  return browserMutations.run(storageKey, () => saveBrowserSnapshot(storageKey, snapshot));
+}
+
+async function saveBrowserSnapshot(storageKey, snapshot) {
+  let indexedDbError = null;
   try {
     if (typeof indexedDB !== 'undefined') {
       let previousLocal = null;
@@ -225,6 +232,10 @@ export async function loadFromBrowser(storageKey) {
 }
 
 export async function deleteFromBrowser(storageKey) {
+  return browserMutations.run(storageKey, () => deleteBrowserSnapshot(storageKey));
+}
+
+async function deleteBrowserSnapshot(storageKey) {
   let indexedDbError = null;
   try {
     if (typeof indexedDB !== 'undefined') {
@@ -294,8 +305,7 @@ export async function loadJsonFromUrl(url, { fetchImpl = null } = {}) {
   return parseDocument(await response.text());
 }
 
-export function exportJson(documentValue, fileName) {
-  const blob = new Blob([JSON.stringify(documentValue)], { type: 'application/json' });
+function downloadJsonBlob(blob, fileName) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
@@ -304,8 +314,13 @@ export function exportJson(documentValue, fileName) {
   URL.revokeObjectURL(url);
 }
 
-export function exportMap(worldDocument) {
-  exportJson(worldDocument, `simcity-dnd-world-${Date.now()}.json`);
+export function exportJson(documentValue, fileName) {
+  downloadJsonBlob(worldExportBlob(documentValue), fileName);
+}
+
+export async function exportMap(worldDocument) {
+  const fileName = `simcity-dnd-world-${Date.now()}.json`;
+  downloadJsonBlob(await prepareWorldExport(worldDocument), fileName);
 }
 
 export async function importJson(file) {

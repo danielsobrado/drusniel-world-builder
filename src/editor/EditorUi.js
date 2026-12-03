@@ -1686,7 +1686,7 @@ export class EditorUi {
           break;
         }
         case 'export':
-          exportMap(this.controller.toDocument());
+          await exportMap(this.controller.toDocument());
           this.showToast('Sparse world exported as JSON.');
           break;
         case 'import': this.fileInput.click(); break;

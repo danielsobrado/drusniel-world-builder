@@ -14,6 +14,7 @@ import {
 } from 'three/tsl';
 import { isAzgaarMacroWorldSource } from '../import/AzgaarMacroWorldSource.js';
 import { createFarAlpineSurface } from './FarAlpineSurface.js';
+import { writeFarTerrainNormal } from './FarTerrainNormal.js';
 import { settlementPreparationFor } from './settlements/SettlementPreparation.js';
 import { stormSnowCoverUniform } from '../weather/storm/stormGroundUniforms.js';
 
@@ -363,28 +364,9 @@ export class MacroFarTerrainView {
    * vertices drift apart into a checkerboard.
    */
   writeNormal(job, ring, spoke, index) {
-    const spokes = this.angularResolution;
-    const offset = index * 3;
-    const px = this.pendingPositions[offset], py = job.heights[index], pz = this.pendingPositions[offset + 2];
-    const edge = (r, sp) => {
-      const i = r * spokes + (sp + spokes) % spokes;
-      return [this.pendingPositions[i * 3] - px, job.heights[i] - py, this.pendingPositions[i * 3 + 2] - pz];
-    };
-    const around = [
-      edge(ring, spoke + 1), edge(Math.min(ring + 1, this.radialResolution - 1), spoke),
-      edge(ring, spoke - 1), edge(Math.max(ring - 1, 0), spoke),
-    ];
-    let nx = 0, ny = 0, nz = 0;
-    for (let i = 0; i < 4; i += 1) {
-      const [ax, ay, az] = around[i], [bx, by, bz] = around[(i + 1) % 4];
-      const fx = ay * bz - az * by, fy = az * bx - ax * bz, fz = ax * by - ay * bx;
-      const flip = fy < 0 ? -1 : 1;
-      nx += fx * flip; ny += fy * flip; nz += fz * flip;
-    }
-    const length = Math.hypot(nx, ny, nz) || 1;
-    this.pendingNormals[offset] = nx / length;
-    this.pendingNormals[offset + 1] = ny / length;
-    this.pendingNormals[offset + 2] = nz / length;
+    this.normalEdges ??= new Float64Array(12);
+    writeFarTerrainNormal(this.pendingPositions, job.heights, this.pendingNormals,
+      this.radialResolution, this.angularResolution, ring, spoke, index, this.normalEdges);
   }
 
   slopeAt(job, ring, spoke) {
