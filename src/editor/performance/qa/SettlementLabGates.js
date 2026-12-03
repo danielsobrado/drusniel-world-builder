@@ -13,6 +13,8 @@ export const DEFAULT_PERFORMANCE_BUDGETS = Object.freeze({
   maxP99Ms: 25.0,
   maxStartupMs: 20000,
   minTraversalMeters: 12,
+  maxGpuFrameMs: 12,
+  maxGpuMemoryBytes: 12 * 1024 ** 3,
 });
 
 function close(a, b, tol) {
@@ -109,18 +111,20 @@ export function validateStrictComparison(entry, baseShot, { baselineReport, burg
  * comparison budgets.
  */
 export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE_BUDGETS) {
-  const sourceUnchanged = !report.sourceAfterCapture
+  const release = report.releaseAcceptance === true;
+  const sourceUnchanged = (!release && !report.sourceAfterCapture)
     || (report.source?.sourceSha === report.sourceAfterCapture?.sourceSha
       && JSON.stringify(report.source?.dirtyFiles ?? []) === JSON.stringify(report.sourceAfterCapture?.dirtyFiles ?? []));
 
   const expectedShotCount = report.expectedShotCount ?? 0;
-  const capturedShotCount = (report.shots ?? []).filter((s) => s.captured !== false && !s.captureFailure).length;
-  const capturedDiagModes = new Set((report.shots ?? []).filter((s) => !s.captureFailure).map((s) => s.mode));
+  const capturedShotCount = (report.shots ?? []).filter((s) => s.captured === true && !s.captureFailure).length;
+  const capturedDiagModes = new Set((report.shots ?? []).filter((s) => s.captured === true && !s.captureFailure).map((s) => s.mode));
   const diagnosticsComplete = (report.diagnosticModes ?? []).every((m) => capturedDiagModes.has(m));
 
   const capturePassed = !report.failure
     && (report.errors?.count ?? 0) === 0
     && sourceUnchanged
+    && expectedShotCount > 0
     && capturedShotCount === expectedShotCount
     && diagnosticsComplete;
 
@@ -128,6 +132,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     || (report.shots ?? []).every((s) => !s.comparisonFailed);
 
   const traversalFailures = [];
+  if (release && !report.traversal) traversalFailures.push('missing required traversal');
   if (report.traversal) {
     const minDist = report.traversal.minRequiredDistance ?? budgets.minTraversalMeters;
     if (!Number.isFinite(report.traversal.distanceTravelled) || report.traversal.distanceTravelled < minDist) {
@@ -138,6 +143,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
   const correctnessPassed = capturePassed && traversalFailures.length === 0;
 
   const performanceFailures = [];
+  if (!Number.isFinite(report.startupMs)) performanceFailures.push('missing startupMs');
   if (Number.isFinite(report.startupMs) && report.startupMs > budgets.maxStartupMs) {
     performanceFailures.push(`startupMs ${report.startupMs} > ${budgets.maxStartupMs}`);
   }
@@ -147,26 +153,40 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
       performanceFailures.push(`${shot.name}: missing telemetry`);
       continue;
     }
+    for (const key of ['fps', 'p95FrameMs', 'p99FrameMs']) {
+      if (!Number.isFinite(t[key])) performanceFailures.push(`${shot.name}: missing ${key}`);
+    }
+    if (release) {
+      if (!Number.isFinite(t.gpuFrameMs) || t.gpuFrameMs > budgets.maxGpuFrameMs) performanceFailures.push(`${shot.name}: missing or excessive GPU frame time`);
+      const bytes = t.memory?.rendererTotalBytes;
+      if (!Number.isFinite(bytes) || bytes > budgets.maxGpuMemoryBytes) performanceFailures.push(`${shot.name}: missing or excessive renderer memory`);
+    }
     if (Number.isFinite(t.fps) && t.fps < budgets.minFps) performanceFailures.push(`${shot.name}: fps ${t.fps} < ${budgets.minFps}`);
     if (Number.isFinite(t.p95FrameMs) && t.p95FrameMs > budgets.maxP95Ms) performanceFailures.push(`${shot.name}: p95 ${t.p95FrameMs} > ${budgets.maxP95Ms}`);
     if (Number.isFinite(t.p99FrameMs) && t.p99FrameMs > budgets.maxP99Ms) performanceFailures.push(`${shot.name}: p99 ${t.p99FrameMs} > ${budgets.maxP99Ms}`);
   }
   if (report.traversal) {
     const tr = report.traversal;
+    for (const key of ['fps', 'p95FrameMs', 'p99FrameMs']) {
+      if (!Number.isFinite(tr[key])) performanceFailures.push(`traversal: missing ${key}`);
+    }
+    if (release && (!Number.isFinite(tr.gpuFrameMs) || tr.gpuFrameMs > budgets.maxGpuFrameMs)) performanceFailures.push('traversal: missing or excessive GPU frame time');
     if (Number.isFinite(tr.fps) && tr.fps < budgets.minFps) performanceFailures.push(`traversal: fps ${tr.fps} < ${budgets.minFps}`);
     if (Number.isFinite(tr.p95FrameMs) && tr.p95FrameMs > budgets.maxP95Ms) performanceFailures.push(`traversal: p95 ${tr.p95FrameMs} > ${budgets.maxP95Ms}`);
     if (Number.isFinite(tr.p99FrameMs) && tr.p99FrameMs > budgets.maxP99Ms) performanceFailures.push(`traversal: p99 ${tr.p99FrameMs} > ${budgets.maxP99Ms}`);
   }
   const performancePassed = performanceFailures.length === 0;
 
-  const acceptancePassed = capturePassed && comparisonPassed && correctnessPassed && performancePassed;
+  const visualReviewPassed = report.visualReviewPassed === true ? true : null;
+  const acceptancePassed = capturePassed && comparisonPassed && correctnessPassed && performancePassed
+    && (!release || visualReviewPassed === true);
 
   return {
     capturePassed,
     comparisonPassed,
     correctnessPassed,
     performancePassed,
-    visualReviewPassed: null,
+    visualReviewPassed,
     acceptancePassed,
     sourceUnchanged,
     traversalFailures,
