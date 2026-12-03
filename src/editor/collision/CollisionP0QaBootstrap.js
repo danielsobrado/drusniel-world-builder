@@ -50,9 +50,12 @@ if (enabled && import.meta.env.DEV) {
 
   window.__collisionP0Qa = Object.freeze({ status: 'waiting' });
   requestAnimationFrame(() => void attach());
-  window.addEventListener('pagehide', () => {
+  function onPageHide(event) {
+    if (event.persisted) return;
+    window.removeEventListener('pagehide', onPageHide);
     stopped = true;
     fixture?.dispose();
     fixture = null;
-  }, { once: true });
+  }
+  window.addEventListener('pagehide', onPageHide);
 }
