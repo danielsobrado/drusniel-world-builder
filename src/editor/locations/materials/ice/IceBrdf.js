@@ -1,5 +1,5 @@
 import {
-  clamp, cos, dot, exp, float, max, mix, normalize, pow, sin, smoothstep, vec3,
+  clamp, cos, dot, exp, float, length, max, mix, normalize, pow, sin, smoothstep, vec3,
 } from 'three/tsl';
 import { viewDirection } from '../LocationShading.js';
 
@@ -34,7 +34,8 @@ export function schlickFresnel(cosTheta, f0 = ICE_F0) {
 export function ggxSpecular(normal, toLight, roughness, f0 = ICE_F0) {
   const ndl = clamp(dot(normal, toLight), 0, 1);
   const ndv = max(dot(normal, viewDirection), 1e-3);
-  const halfVec = normalize(toLight.add(viewDirection));
+  const halfRaw = toLight.add(viewDirection);
+  const halfVec = halfRaw.div(max(length(halfRaw), 1e-5));
   const ndh = clamp(dot(normal, halfVec), 0, 1);
   const vdh = clamp(dot(viewDirection, halfVec), 0, 1);
 

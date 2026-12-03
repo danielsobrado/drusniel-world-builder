@@ -279,6 +279,7 @@ export class GpuOcclusion {
     for (const [object, proxy] of this.proxies) {
       if (proxy.visible || inScene(object, scene)) continue;
       this.scene.remove(proxy);
+      proxy.dispatchEvent({ type: 'dispose' });
       this.proxies.delete(object);
     }
     this.stats.candidates = entries.length;
@@ -471,8 +472,10 @@ export class GpuOcclusion {
 
   async #readStats(triangles, prepareMs) {
     this.reading = true;
+    let mapped = false;
     try {
       await this.readback.mapAsync(GPUMapMode.READ);
+      mapped = true;
       if (this.disposed) return;
       const data = new Uint32Array(this.readback.getMappedRange());
       let culledDraws = 0;
@@ -492,7 +495,7 @@ export class GpuOcclusion {
     } catch (error) {
       if (!this.disposed) logger.warn('Occlusion statistics readback unavailable.', error);
     } finally {
-      if (!this.disposed) this.readback.unmap();
+      if (mapped && !this.disposed) this.readback.unmap();
       this.reading = false;
     }
   }
@@ -537,6 +540,7 @@ export class GpuOcclusion {
       for (const record of records.values()) this.renderer.backend.destroyAttribute(record.indirect);
     }
     this.records.clear();
+    for (const proxy of this.proxies.values()) proxy.dispatchEvent({ type: 'dispose' });
     this.proxies.clear();
     this.scene.clear();
     for (const material of this.materials.values()) material.dispose();

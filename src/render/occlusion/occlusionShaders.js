@@ -47,8 +47,9 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
   // includes too much sky beside long, shallow grass tiles to reject them.
   let level = min(u32(max(0.0, ceil(log2(max(1.0, span))) - 3.0)), textureNumLevels(pyramid) - 1u);
   let scale = exp2(f32(level));
-  let first = vec2i(floor(item.rect.xy / scale));
-  let last = vec2i(floor(item.rect.zw / scale));
+  let mipLimit = vec2i(textureDimensions(pyramid, i32(level))) - 1;
+  let first = clamp(vec2i(floor(item.rect.xy / scale)), vec2i(0), mipLimit);
+  let last = clamp(vec2i(floor(item.rect.zw / scale)), vec2i(0), mipLimit);
   var farthest = 0.0;
   for (var y = first.y; y <= last.y; y++) {
     for (var x = first.x; x <= last.x; x++) {

@@ -23,11 +23,12 @@ export function iceSparkle({
 }) {
   if (!packMap || strength <= 0) return float(0);
 
-  const halfVec = normalize(lightDir.add(viewDirection));
+  const halfRaw = lightDir.add(viewDirection);
+  const halfVec = halfRaw.div(max(length(halfRaw), 1e-5));
   const facing = clamp(dot(normal, halfVec), 0, 1);
   // Anti-alias against pixel footprint so crystals never crawl into noisy static.
   const footprint = length(fwidth(point));
-  const aaFade = smoothstep(0.085, 0.012, footprint).mul(near);
+  const aaFade = smoothstep(0.012, 0.085, footprint).oneMinus().mul(near);
 
   // View-shifted triplanar-like projection onto the two dominant axes avoids UV seams.
   const shift = viewDirection.mul(0.24).add(halfVec.mul(0.18));

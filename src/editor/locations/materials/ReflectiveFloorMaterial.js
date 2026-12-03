@@ -72,7 +72,8 @@ export function createReflectiveFloor({
     const radius = max(slot.params.y, 0.9);
     const fade = clamp(float(1).sub(pow(dist.div(range), 2)), 0, 1);
     const atten = fade.mul(fade).div(float(1).add(pow(dist.div(radius.mul(1.8)), 2)));
-    const halfVec = normalize(dir.add(toEye));
+    const halfRaw = dir.add(toEye);
+    const halfVec = halfRaw.div(max(length(halfRaw), 1e-5));
     const tightSpec = pow(clamp(dot(slabNormal, halfVec), 0, 1), 46).mul(1.35);
     const broadSpec = pow(clamp(dot(slabNormal, halfVec), 0, 1), 10).mul(0.28);
     fireGlint = fireGlint.add(slot.color.mul(atten).mul(tightSpec.add(broadSpec)));

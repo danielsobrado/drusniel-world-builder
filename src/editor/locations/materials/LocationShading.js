@@ -77,7 +77,8 @@ function highlight(normal, toLight, roughness) {
   const alpha = max(roughness, 0.06);
   const alpha2 = alpha.mul(alpha);
   const shininess = float(2).div(alpha2.mul(alpha2)).sub(2).clamp(2, 900);
-  const half = normalize(toLight.add(viewDirection));
+  const halfRaw = toLight.add(viewDirection);
+  const half = halfRaw.div(max(length(halfRaw), 1e-5));
   return pow(clamp(dot(normal, half), 0, 1), shininess).mul(shininess.add(8).mul(0.04));
 }
 
