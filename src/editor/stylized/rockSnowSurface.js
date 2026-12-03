@@ -49,8 +49,8 @@ const STONE_TINT = '#a4b0be';
 /** Subtle mineral hue shifts (iron-rich dark slate vs pale quartz/feldspar bands). */
 const MINERAL_COOL = '#8693a3';
 const MINERAL_WARM = '#b0aaa0';
-const STONE_GAIN = 2.35;
-const FALLBACK_STONE = '#5c646e';
+const STONE_GAIN = 2.75;
+const FALLBACK_STONE = '#6e7782';
 /** Wind-packed frost rime tint caught only on upward-facing fractured strata micro-ledges. */
 const RIME_COLOR = '#dfe9f4';
 const NORMAL_STRENGTH = 1.15;
@@ -297,7 +297,7 @@ export function coldStoneSurface({
   const ledgeLip = smoothstep(0.48, 0.84, perturbedWorld.y);
   const seamShelf = crevice.mul(smoothstep(0.15, 0.65, perturbedWorld.y)).mul(0.55);
   const rimeBreakup = smoothstep(0.22, 0.78, macroNoise.b);
-  const rimeMask = ledgeLip.add(seamShelf).clamp(0, 1).mul(rimeBreakup).mul(rimeAmount).clamp(0, 0.44);
+  const rimeMask = ledgeLip.add(seamShelf).clamp(0, 1).mul(rimeBreakup).mul(rimeAmount).clamp(0, 0.56);
   const finalAlbedo = mix(stoneAlbedo, color(RIME_COLOR), rimeMask);
 
   // Natural mountain rock stays matte (0.82..0.97) — zero oily/polished marble glare.

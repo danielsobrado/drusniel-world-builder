@@ -74,8 +74,8 @@ export const DEFAULT_BLOWN_STREAKS = Object.freeze({
     width: 0.18,
     patch: 28,
     reach: 85,
-    maxOpacity: 0.26,
-    color: '#dce6ea',
+    maxOpacity: 0.18,
+    color: '#f2f7fc',
   }),
   sand: Object.freeze({
     // Dry sand is harder ground and lofts less of itself for the same wind.

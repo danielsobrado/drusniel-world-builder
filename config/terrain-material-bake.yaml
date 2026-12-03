@@ -91,11 +91,11 @@ families:
   # cracks, and wet river/sea banks retain grass tufts. Far LOD stays soft.
   transitions:
     enabled: true
-    strength: 0.85
-    contrast: 0.32
-    width: 0.18
-    fadeStartDistance: 35
-    fadeEndDistance: 140
+    strength: 0.88
+    contrast: 0.44
+    width: 0.13
+    fadeStartDistance: 75
+    fadeEndDistance: 195
   genomes:
     enabled: true
     regionScaleMeters: 720

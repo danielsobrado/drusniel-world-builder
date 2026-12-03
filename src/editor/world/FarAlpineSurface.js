@@ -17,8 +17,8 @@ const PERIOD_METERS = 4096;
 const ROCK_TINT = '#8f9cae';
 /** Bands of harder and softer rock, tilted a little with the broad noise. */
 const STRATA_METERS = 34;
-const STRATA_DEPTH = 0.22;
-const NORMAL_STRENGTH = 1.1;
+const STRATA_DEPTH = 0.28;
+const NORMAL_STRENGTH = 1.35;
 /** Facing-up over which a face goes from bare rock to holding snow. */
 const HOLD_START = 0.56;
 const HOLD_FULL = 0.72;
@@ -73,8 +73,11 @@ export function createFarAlpineSurface({ vertexColor, snowCover, snowColor, iceC
   const hold = smoothstep(HOLD_START, HOLD_FULL,
     up.y.add(broad.mul(HOLD_BREAKUP)).add(float(0.3).sub(cracks).mul(HOLD_CRACKS)));
   const snow = snowCover.mul(hold).toVar();
-  // Below the snow the vertex colour keeps the biome; steep ground takes the rock.
-  const bare = smoothstep(0.72, 0.92, up.y).oneMinus();
+  // Below the snow the vertex colour keeps the biome; steep faces and coarse
+  // alpine mountain flanks take triplanar rock strata instead of flat clay.
+  const slopeRock = smoothstep(0.80, 0.965, up.y).oneMinus();
+  const alpineRock = snowCover.smoothstep(0.12, 0.55).mul(smoothstep(0.985, 0.88, up.y));
+  const bare = slopeRock.max(alpineRock.mul(0.88));
   const ground = mix(vertexColor.mul(broad.mul(0.4).add(1)), rock, bare);
   const offset = triplanar(maps.normal, CRAG_METERS).mul(2).sub(1).mul(NORMAL_STRENGTH).mul(snow.oneMinus());
   const lit = normalize(up.add(vec3(offset.x, 0, offset.y)));

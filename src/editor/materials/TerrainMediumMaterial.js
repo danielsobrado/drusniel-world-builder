@@ -3,9 +3,13 @@ import {
   faceDirection,
   float,
   mix,
+  mx_noise_float,
   normalViewGeometry,
+  oneMinus,
   positionLocal,
+  positionWorld,
   select,
+  smoothstep,
   uv,
   vec3,
 } from 'three/tsl';
@@ -15,6 +19,7 @@ import { createTerrainMacroNormal } from './TerrainMaterialSurfaceGradientNodes.
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
 import { groundFillLight } from '../stylized/forest/foliageLight.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
+import { snowLightUniforms } from '../stylized/sky/skyLight.js';
 import { applyCloudShadow } from '../stylized/CloudShadow.js';
 import { applyJungleMist } from '../stylized/ambient/jungleMistOutput.js';
 import { createValleyFogNodes } from '../stylized/mist/ValleyFogShading.js';
@@ -71,6 +76,17 @@ export function createTerrainMediumMaterial({
     snowCover = select(ready, materialWeights.a, float(0));
     wetness = select(ready, wetnessShoreline.r, float(0));
     baseRoughness = mix(float(0.88), float(0.58), wetness.mul(0.7));
+
+    // Zero-sampler world-space micro-breakup on bare mid-ground slopes so hills
+    // don't drop off into smooth clay, plus cool snow lighting to match near chunks.
+    const breakup = mx_noise_float(positionWorld.xz.mul(0.085))
+      .add(mx_noise_float(positionWorld.xz.mul(0.31)).mul(0.45));
+    const bareSlope = oneMinus(snowCover);
+    baseColor = baseColor.mul(float(1).add(breakup.mul(0.11).mul(bareSlope)));
+    const snowTone = snowLightUniforms.brightness.mul(
+      mix(vec3(1), snowLightUniforms.shadeTint, snowLightUniforms.shade.mul(0.55)),
+    );
+    baseColor = mix(baseColor, baseColor.mul(snowTone), smoothstep(0.15, 0.85, snowCover));
   }
 
   const authored = environmentSurface('soil', baseColor, baseRoughness, {

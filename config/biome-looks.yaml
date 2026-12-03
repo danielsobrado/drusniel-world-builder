@@ -174,6 +174,9 @@ biomeLooks:
     10:
       name: tundra
       canopy: '#8a9a62'
+      # Cold frost-heaved peat and grey-brown scree: without a soil entry, bare
+      # slopes between drifts showed Azgaar's warm chocolate-brown map colour.
+      soil: '#635d54'
       # Cold grey stone with a little lichen, so the boulders sit with the blue-grey
       # crags beside them; a neutral tint and 0.35 moss read as olive-brown rocks.
       rock: { tint: '#c2ccd6', tone: 1, moss: 0.12 }

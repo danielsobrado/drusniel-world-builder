@@ -209,7 +209,7 @@ export class MacroFarTerrainView {
     );
     const haze = clamp(
       distanceHaze
-        .mul(oneMinus(heightRelief.mul(aerial.heightFalloff ?? 0.55)))
+        .mul(oneMinus(heightRelief.mul(Math.min(aerial.heightFalloff ?? 0.55, 0.42))))
         .mul(aerial.strength),
       0,
       1,

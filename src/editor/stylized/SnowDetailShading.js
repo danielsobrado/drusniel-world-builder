@@ -138,14 +138,14 @@ export function createSnowDetailNodes({
           const h2 = step2.r.mul(0.74).add(step2.g.mul(0.26));
           const occ = max(h1.sub(hLocal).sub(rise.mul(0.055)), h2.sub(hLocal).sub(rise.mul(0.15))).clamp(0, 1);
           const shadowReach = smoothstep(45, 115, camDist).oneMinus();
-          selfShadow = float(1).sub(occ.mul(0.68).mul(shadowReach));
+          selfShadow = float(1).sub(occ.mul(0.44).mul(shadowReach));
         }
         // Spherical-grain crevice cavity at mid scale (14 * 1/8 = 1.75 repeats/m, exact integer multiple for seamless chunk edges).
         const grainMidUv = point.sub(offset).mul(14);
         const grainSample = repeatMipTextureLoad(packMaps.grain, grainMidUv, dx.mul(14), dy.mul(14));
-        const grainCav = mix(float(1), grainSample.b, smoothstep(0.02, 0.34, footprint).oneMinus().mul(0.45));
-        const pillowAO = mix(float(0.76), float(1.0), smoothstep(0.14, 0.82, hNow));
-        const cavity = grainCav.mul(pillowAO).mul(selfShadow).clamp(0.50, 1.0);
+        const grainCav = mix(float(1), grainSample.b, smoothstep(0.02, 0.34, footprint).oneMinus().mul(0.36));
+        const pillowAO = mix(float(0.86), float(1.0), smoothstep(0.14, 0.82, hNow));
+        const cavity = grainCav.mul(pillowAO).mul(selfShadow).clamp(0.68, 1.0);
         out.assign(vec4(offset.x, offset.y, cavity, smoothstep(0.40, 0.84, hNow)));
       }
     });
@@ -182,13 +182,13 @@ export function createSnowDetailNodes({
       // Sample Snow007C at 2x frequency with gentle pigment mix so it adds fine texture without 8 m blurry smears.
       const detailUv = pomPoint.mul(2);
       const pigment = repeatMipTextureLoad(maps.color, detailUv, dx.mul(2), dy.mul(2)).rgb
-        .div(vec3(0.629, 0.737, 0.849)).clamp(0.86, 1.14);
+        .div(vec3(0.629, 0.737, 0.849)).clamp(0.91, 1.09);
       const packed = repeatMipTextureLoad(maps.packed, detailUv, dx.mul(2), dy.mul(2));
-      const hollow = packed.b.sub(0.274).mul(2.1).add(1).clamp(0.45, 1.15);
+      const hollow = packed.b.sub(0.274).mul(1.4).add(1).clamp(0.78, 1.12);
       const cavityStrength = stormSnowFallUniform.mul(settings.cavityStrength * STORM_CAVITY_GAIN).add(settings.cavityStrength);
       const cavity = mix(float(1), packed.r.div(0.944).mul(hollow),
-        state.detailScale.mul(cavityStrength).mul(planar).mul(broadFade));
-      const tint = mix(vec3(1), vec3(0.50, 0.71, 1), cavity.oneMinus().max(0).mul(0.88));
+        state.detailScale.mul(cavityStrength).mul(planar).mul(broadFade)).clamp(0.80, 1.08);
+      const tint = mix(vec3(1), vec3(0.64, 0.80, 1), cavity.oneMinus().max(0).mul(0.78));
       // Warm sunlit crest brilliance vs cool blue icy wind-scoured glaze vs soft powdery hollows.
       const crestWarmth = mix(vec3(0.965, 0.985, 1.02), vec3(1.035, 1.015, 0.98), pomState.w);
       const stateTint = mix(crestWarmth, vec3(0.86, 0.93, 1.02), icyCrust.mul(0.65));

@@ -15,8 +15,8 @@ const COOL_SKY = [0.92, 0.99, 1.08];
  * the presets' zenith is so saturated that even a full one left glacier air a
  * mid summer blue.
  */
-const WINTER_ZENITH = Object.freeze({ color: '#8fb7e6', lift: 2.3, amount: 0.85 });
-const WINTER_HORIZON = Object.freeze({ color: '#d4e4f1', lift: 1.25, amount: 0.7 });
+const WINTER_ZENITH = Object.freeze({ color: '#93b0cb', lift: 2.15, amount: 0.88 });
+const WINTER_HORIZON = Object.freeze({ color: '#d4e0eb', lift: 1.25, amount: 0.78 });
 const COOL_FOG = [0.95, 1.0, 1.06];
 const WARM_SUN = [1.04, 1.0, 0.94];
 /** How far the horizon and fog pale toward their own luminance. */
