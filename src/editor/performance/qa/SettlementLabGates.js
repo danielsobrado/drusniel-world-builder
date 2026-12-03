@@ -1,3 +1,5 @@
+import { releaseCoverageFailures } from './SettlementLabCoverage.js';
+
 /**
  * Pure strict-comparison contract validator and independent acceptance gate
  * evaluator for the Golden Street Visual Quality Laboratory.
@@ -121,8 +123,10 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
   const sourceUnchanged = (!release && !report.sourceAfterCapture)
     || (typeof report.source?.sourceSha === 'string' && report.source.sourceSha.length > 0
       && report.source.sourceSha === report.sourceAfterCapture?.sourceSha
+      && (report.source.sourceSnapshot?.sha256 ?? null) === (report.sourceAfterCapture?.sourceSnapshot?.sha256 ?? null)
       && JSON.stringify(report.source?.dirtyFiles ?? []) === JSON.stringify(report.sourceAfterCapture?.dirtyFiles ?? []));
 
+  const coverageFailures = release ? releaseCoverageFailures(report) : [];
   const expectedShotCount = report.expectedShotCount ?? 0;
   const capturedShotCount = (report.shots ?? []).filter((s) => s.captured === true && !s.captureFailure).length;
   const capturedDiagModes = new Set((report.shots ?? []).filter((s) => s.captured === true && !s.captureFailure).map((s) => s.mode));
@@ -134,10 +138,11 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     && (!release || (report.source?.dirtyFiles?.length === 0 && report.sourceAfterCapture?.dirtyFiles?.length === 0))
     && expectedShotCount > 0
     && capturedShotCount === expectedShotCount
-    && diagnosticsComplete;
+    && diagnosticsComplete
+    && coverageFailures.length === 0;
 
   const comparisonPassed = !report.compareAgainst
-    || (report.shots ?? []).every((s) => !s.comparisonFailed);
+    || ((!release || report.strictCompare === true) && (report.shots ?? []).every((s) => !s.comparisonFailed));
 
   const traversalFailures = [];
   if (release && !report.traversal) traversalFailures.push('missing required traversal');
@@ -169,6 +174,8 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
       if (!Number.isFinite(t[key])) performanceFailures.push(`${shot.name}: missing ${key}`);
     }
     if (release) {
+      if (!Number.isInteger(t.frames) || t.frames < 120) performanceFailures.push(`${shot.name}: insufficient CPU frame samples`);
+      if (!Number.isInteger(t.gpuSampleCount) || t.gpuSampleCount < 4) performanceFailures.push(`${shot.name}: insufficient GPU timestamp samples`);
       if (!Number.isFinite(t.gpuFrameMs) || t.gpuFrameMs > budgets.maxGpuFrameMs) performanceFailures.push(`${shot.name}: missing or excessive GPU frame time`);
       const bytes = t.memory?.rendererTotalBytes;
       if (!Number.isFinite(bytes) || bytes > budgets.maxGpuMemoryBytes) performanceFailures.push(`${shot.name}: missing or excessive renderer memory`);
@@ -182,6 +189,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     for (const key of ['fps', 'p95FrameMs', 'p99FrameMs']) {
       if (!Number.isFinite(tr[key])) performanceFailures.push(`traversal: missing ${key}`);
     }
+    if (release && (!Number.isInteger(tr.gpuSampleCount) || tr.gpuSampleCount < 4 || tr.durationSeconds < 30 || !Number.isFinite(tr.durationSeconds))) performanceFailures.push('traversal: insufficient duration or GPU samples');
     if (release && (!Number.isFinite(tr.gpuFrameMs) || tr.gpuFrameMs > budgets.maxGpuFrameMs)) performanceFailures.push('traversal: missing or excessive GPU frame time');
     if (Number.isFinite(tr.fps) && tr.fps < budgets.minFps) performanceFailures.push(`traversal: fps ${tr.fps} < ${budgets.minFps}`);
     if (Number.isFinite(tr.p95FrameMs) && tr.p95FrameMs > budgets.maxP95Ms) performanceFailures.push(`traversal: p95 ${tr.p95FrameMs} > ${budgets.maxP95Ms}`);
@@ -204,6 +212,7 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
     visualReviewPassed,
     acceptancePassed,
     sourceUnchanged,
+    coverageFailures,
     traversalFailures,
     foundationFailures,
     performanceFailures,
