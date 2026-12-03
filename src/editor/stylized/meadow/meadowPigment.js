@@ -94,11 +94,7 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   root = root.mul(tuftValue);
   tip = tip.mul(tuftValue);
   if (marks && uniforms.spellGround) ({ root, tip } = applyGrassMarks(uniforms.spellGround, blade.base, root, tip));
-  // A storm's snow settles on the blades as it does on the ground and crowns (SnowCover):
-  // tips whiten first, roots keep a little green.
   const stormCover = stormSnowCoverAtCanonical(blade.canonical);
-  root = mix(root, canopySnowColor.mul(0.8), stormCover.mul(0.6));
-  tip = mix(tip, canopySnowColor, stormCover.mul(0.9));
   // Apply palette brightness + shared terrain world-noise reflectance harmony
   // BEFORE WSC surface anchoring so wsc.albedo is never double-scaled and far
   // cards outside the 128 m WSC window stay matched with zero border ring.
@@ -121,10 +117,16 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   const wscTipTarget = wsc.albedo.mul(ENV_TIP_LIFT).clamp(0, 1);
   root = mix(root, wsc.albedo, envShare).mul(contactAo);
   tip = mix(tip, wscTipTarget, envShare.mul(ENV_TIP_RATIO)).mul(mix(float(1), contactAo, float(0.5)));
+  // A storm's snow settles on the blades as it does on the ground and crowns (SnowCover):
+  // tips whiten first, roots keep a little green. After the terrain coupling, whose
+  // albedo has no snow and pulled a blizzard's meadow back to green (core-taiga-snow-12).
+  root = mix(root, canopySnowColor.mul(0.8), stormCover.mul(0.6));
+  tip = mix(tip, canopySnowColor, stormCover.mul(0.9));
 
   // Pack resolved WSC terrain albedo + validity into one vec4 varying; eco canopy +
   // effective vegetation coverage into one compact vec2 varying.
-  const footSurface = vec4(wsc.albedo, wsc.validity).toVarying('meadowFootSoil');
+  // The foot fades into the ground the terrain draws, snow coat included.
+  const footSurface = vec4(mix(wsc.albedo, canopySnowColor.mul(0.8), stormCover), wsc.validity).toVarying('meadowFootSoil');
   const wscEco = vec2(wsc.canopy, wsc.vegetationCoverage).toVarying('meadowWscEco');
   // Occupancy rides in the root varying's fourth lane: no extra vertex output.
   const rootData = vec4(root, occupancy).toVarying('meadowRootPigment');

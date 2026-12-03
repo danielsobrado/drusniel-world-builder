@@ -25,7 +25,8 @@ function smokeMaterial(puffs) {
   material.scaleNode = mix(float(0.7), float(3.4), life);
   const disc = smoothstep(0.5, 0.12, uv().sub(0.5).length());
   material.opacityNode = disc.mul(smoothstep(0, 0.12, life)).mul(smoothstep(1, 0.35, life)).mul(0.26);
-  material.colorNode = mix(vec3(0.62, 0.6, 0.58), vec3(0.86, 0.86, 0.88), life);
+  // Sprites are unlit: at night daylight-grey puffs glowed as white discs over the roofs.
+  material.colorNode = mix(vec3(0.62, 0.6, 0.58), vec3(0.86, 0.86, 0.88), life).mul(mix(float(1), float(0.16), settlementDusk));
   material.name = 'settlement-smoke';
   return material;
 }
@@ -106,7 +107,8 @@ export function createSettlementHaze(plan, heightAt) {
   material.scaleNode = float(HAZE.size).mul(bank.w.mul(0.5).add(0.75));
   const disc = smoothstep(0.5, 0.05, uv().sub(0.5).length());
   material.opacityNode = disc.mul(settlementDusk.mul(0.07).add(0.035));
-  material.colorNode = mix(vec3(0.86, 0.84, 0.78), vec3(0.95, 0.72, 0.5), settlementDusk);
+  // Fire-lit at dusk, then only as bright as the lamps: banks stacked down a street summed to a white wall.
+  material.colorNode = mix(vec3(0.86, 0.84, 0.78), vec3(0.95, 0.72, 0.5), settlementDusk).mul(mix(float(1), float(0.35), settlementDusk.mul(settlementDusk)));
   material.name = 'settlement-haze';
   const sprite = new THREE.Sprite(material);
   sprite.count = banks.length;
