@@ -14,8 +14,8 @@ export function planRandom(seed) {
   };
 }
 
-/** Street widths by rank in the hierarchy: a town's grand avenues, its avenues, then main road to footpath. */
-export const STREET_WIDTH = Object.freeze({ market: 12, grand: 11, avenue: 9, main: 5.5, ring: 4.5, lane: 3.2, walk: 1.6 });
+/** Street widths by rank in the hierarchy: a town's grand avenues, its avenues, then main road to alley/footpath. */
+export const STREET_WIDTH = Object.freeze({ market: 12, grand: 11, avenue: 9, main: 5.5, ring: 4.5, lane: 3.2, alley: 2.4, walk: 1.6 });
 /** An avenue runs out to this share of the town's radius; beyond, it is a road again, through the gate. */
 const AVENUE_REACH = 0.92;
 /** A market street's wide stretch runs out to this share of the radius. */

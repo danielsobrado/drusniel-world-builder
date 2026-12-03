@@ -71,7 +71,8 @@ function shopFronts({ buildings, random }, props) {
 
 function ivy({ buildings, random }, props) {
   for (const building of buildings) {
-    if (!IVY_KINDS.has(building.kind) || random() > 0.42) continue;
+    const ivyChance = Math.min(0.85, 0.42 * (building.grammar?.ivyMultiplier ?? 1));
+    if (!IVY_KINDS.has(building.kind) || random() > ivyChance) continue;
     const side = random() < 0.5 ? -1 : 1;
     const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
     const across = [front[1], -front[0]];
@@ -131,7 +132,9 @@ function livestock({ buildings, fields, random }, props) {
 function foundationWeeds({ buildings, random }, props) {
   for (const building of buildings) {
     if (!building.front || MASONRY_KINDS.has(building.kind)) continue;
-    const cornerCount = random() < 0.65 ? 2 : 1;
+    const weedMul = building.grammar?.weedMultiplier ?? 1;
+    if (random() > Math.min(1, 0.85 * weedMul)) continue;
+    const cornerCount = random() < Math.min(0.95, 0.65 * weedMul) ? 2 : 1;
     for (let index = 0; index < cornerCount; index += 1) {
       const side = index === 0 ? -1 : 1;
       const along = side * (building.width / 2 - WALL_INSET - 0.25 + (random() - 0.5) * 0.6);

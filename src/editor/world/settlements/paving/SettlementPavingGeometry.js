@@ -101,7 +101,7 @@ function surfaceFor(streetKind, rank, avenue = false) {
   // An avenue is laid in flags, so the town's spine reads from its setts.
   if (avenue) return 'flagstone';
   if (streetKind === 'walk') return rank >= 2 ? 'flagstone' : 'earth';
-  if (streetKind === 'lane') return rank >= 2 ? 'cobble' : 'earth';
+  if (streetKind === 'lane' || streetKind === 'alley') return rank >= 2 ? 'cobble' : 'earth';
   return 'cobble';
 }
 

@@ -45,3 +45,12 @@ atmosphere:
   dayStreetHazeOpacity: 0.011
   duskStreetHazeOpacity: 0.055
   streetHazeSpacingMeters: 24
+
+postProcessing:
+  contactOcclusion:
+    enabled: true
+    resolutionScale: 0.5
+    samples: 8
+    radius: 0.5
+    thickness: 1.0
+    intensity: 0.65

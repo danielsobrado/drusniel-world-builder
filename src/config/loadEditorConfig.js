@@ -18,7 +18,9 @@ import environmentalFieldsConfigSource from '../../config/environmental-fields.y
 import worldScaleConfigSource from '../../config/world-scale.yaml?compiled';
 import wscContactConfigSource from '../../config/wsc-contact.yaml?compiled';
 import settlementVisualQualitySource from '../../config/settlement-visual-quality.yaml?compiled';
+import settlementArchitectureGrammarSource from '../../config/settlement-architecture-grammar.yaml?compiled';
 import { registerSettlementVisualQualityConfig } from './SettlementVisualQualityConfig.js';
+import { registerArchitectureGrammarConfig } from '../editor/world/settlements/SettlementArchitectureGrammar.js';
 import { resolveWeatherEffects } from '../editor/weather/WeatherEffectsConfig.js';
 import { resolveEnvironmentalFieldConfig } from '../editor/world/EnvironmentalFieldConfig.js';
 import {
@@ -115,6 +117,10 @@ export function loadEditorConfig() {
   const settlementVisual = registerSettlementVisualQualityConfig(structuredClone(settlementVisualQualitySource));
   config.settlementVisualQuality = settlementVisual.config;
   config.settlementVisualQualityHash = settlementVisual.hash;
+  if (config.stylizedSurface?.sky?.godRays?.volumetric?.contactOcclusion) {
+    Object.assign(config.stylizedSurface.sky.godRays.volumetric.contactOcclusion, settlementVisual.config.postProcessing.contactOcclusion);
+  }
+  config.settlementArchitectureGrammar = registerArchitectureGrammarConfig(structuredClone(settlementArchitectureGrammarSource));
   config.stylizedSurface.ambientEffects = resolveAmbientEffectsConfig(
     structuredClone(ambientEffectsConfigSource)?.ambientEffects,
   );

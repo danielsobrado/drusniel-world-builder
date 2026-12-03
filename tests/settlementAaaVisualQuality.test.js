@@ -38,6 +38,16 @@ import {
   evaluateSettlementLabGates,
   validateStrictComparison,
 } from '../src/editor/performance/qa/SettlementLabGates.js';
+import {
+  DEFAULT_ARCHITECTURE_GRAMMAR,
+  resolveArchitectureGrammarConfig,
+  resolveBuildingGrammar,
+} from '../src/editor/world/settlements/SettlementArchitectureGrammar.js';
+import {
+  contourRefineLanes,
+  planPedestrianAlleys,
+} from '../src/editor/world/settlements/SettlementMorphology.js';
+import { bakeArchitecturalVertexAo } from '../src/editor/world/settlements/view/SettlementMeshData.js';
 
 function assertOutwardBoxWinding(arrays, center, triStart, triCount) {
   const a = new THREE.Vector3();
@@ -299,12 +309,13 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 20, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 20);
+test('Determinism, version 21, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 21);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   assert.deepEqual(planA, planB);
+  assert.ok(planA.buildings.every((b) => b.grammar && typeof b.grammar.wealthTier === 'string'));
 
   for (const rel of ['../src/render/materials/townGrade.js', '../src/render/materials/townWeathering.js']) {
     const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
@@ -323,4 +334,43 @@ test('Determinism, version 20, no reversed smoothstep, and weedTuft geometry', (
     parts[0].geometry.dispose();
     parts[0].material.dispose();
   }
+});
+
+test('Backlog P2: YAML architectural grammar, contour-refined lanes, pedestrian alleys, and baked cavity AO', () => {
+  const grammarDoc = yaml.load(readFileSync(new URL('../config/settlement-architecture-grammar.yaml', import.meta.url), 'utf8'));
+  assert.deepEqual(resolveArchitectureGrammarConfig(grammarDoc), DEFAULT_ARCHITECTURE_GRAMMAR);
+
+  const smithyGrammar = resolveBuildingGrammar({ kind: 'smithy', x: 10, z: 10 }, { rank: 2, radius: 100 }, () => 0.4);
+  const nobleGrammar = resolveBuildingGrammar({ kind: 'chapel', x: 0, z: 0 }, { rank: 3, radius: 120 }, () => 0.4);
+  assert.equal(smithyGrammar.chimneyStyle, 'forge-flue');
+  assert.equal(nobleGrammar.wealthTier, 'noble');
+  assert.ok(nobleGrammar.maintenance > smithyGrammar.maintenance);
+
+  // Contour refinement bends sloped secondary lanes while keeping canonical main roads & endpoints untouched.
+  const mainRoad = { kind: 'main', width: 5.5, points: [[0, 0], [15, 0], [30, 0]] };
+  const slopedLane = { kind: 'lane', width: 3.2, points: [[0, 10], [15, 10], [30, 10]] };
+  const refined = contourRefineLanes([mainRoad, slopedLane], (x, z) => x * 0.25 + z * 0.1, () => true);
+  assert.deepEqual(refined[0].points, mainRoad.points, 'canonical Azgaar main road must stay untouched');
+  assert.deepEqual(refined[1].points[0], slopedLane.points[0], 'lane start endpoint must stay fixed');
+  assert.deepEqual(refined[1].points[2], slopedLane.points[2], 'lane end endpoint must stay fixed');
+  assert.notDeepEqual(refined[1].points[1], slopedLane.points[1], 'sloped lane interior waypoint must contour-deflect');
+
+  // Pedestrian alleys generated for rank >= 2 towns clear of squares.
+  const alleys = planPedestrianAlleys({
+    streets: [{ kind: 'ring', width: 4.5, points: [[25, 0], [25, 25], [0, 25]] }],
+    squares: [{ x: 0, z: 0, radius: 14 }],
+    profile: { rank: 2, radius: 80 },
+    isBuildable: () => true,
+    random: () => 0.4,
+  });
+  assert.ok(alleys.length >= 1 && alleys[0].kind === 'alley' && alleys[0].width === 2.4);
+
+  // Worker-baked architectural cavity/eave/foot AO produces bounded [0.42..1.0] attributes.
+  const box = new THREE.BoxGeometry(6, 4, 6);
+  box.translate(0, 2, 0);
+  const ao = bakeArchitecturalVertexAo(box);
+  assert.ok(ao instanceof Float32Array && ao.length === box.attributes.position.count);
+  assert.ok(ao.every((v) => v >= 0.42 && v <= 1.0));
+  assert.ok(Math.min(...ao) < 0.85, 'baked AO must darken underside/foot vertices');
+  box.dispose();
 });

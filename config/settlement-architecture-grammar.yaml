@@ -1,0 +1,86 @@
+# Deterministic semantic architectural grammar for settlements.
+# Keyed by district/wealth tier and building trade; consumed by SettlementPlanner,
+# SettlementFoundationGeometry, and SettlementTrim without mesh-to-component inference.
+schemaVersion: 1
+
+wealthTiers:
+  poor:
+    maintenance: 0.32
+    ivyMultiplier: 1.45
+    weedMultiplier: 1.5
+    foundationStyle: flush
+    wallLayering: timber
+    roofForms: [gable, shed]
+  common:
+    maintenance: 0.58
+    ivyMultiplier: 1.0
+    weedMultiplier: 1.0
+    foundationStyle: stone-plinth
+    wallLayering: stone-base-timber
+    roofForms: [gable, dormer-gable]
+  prosperous:
+    maintenance: 0.80
+    ivyMultiplier: 0.65
+    weedMultiplier: 0.55
+    foundationStyle: terraced-cellar
+    wallLayering: plaster-timber
+    roofForms: [dormer-gable, hip, steep-gable]
+  noble:
+    maintenance: 0.92
+    ivyMultiplier: 0.45
+    weedMultiplier: 0.30
+    foundationStyle: terraced-cellar
+    wallLayering: stone
+    roofForms: [steep-gable, hip]
+
+trades:
+  smithy:
+    foundationStyle: stone-plinth
+    entranceTreatment: awning-front
+    chimneyStyle: forge-flue
+    maintenanceBias: -0.15
+  tavern:
+    foundationStyle: terraced-cellar
+    entranceTreatment: covered-porch
+    chimneyStyle: double-hearth
+    maintenanceBias: 0.05
+  shop:
+    foundationStyle: stone-plinth
+    entranceTreatment: awning-front
+    chimneyStyle: stone-stack
+    maintenanceBias: 0.08
+  bakery:
+    foundationStyle: stone-plinth
+    entranceTreatment: awning-front
+    chimneyStyle: double-hearth
+    maintenanceBias: 0.02
+  warehouse:
+    foundationStyle: stone-plinth
+    entranceTreatment: flush-door
+    chimneyStyle: none
+    maintenanceBias: -0.10
+  chapel:
+    foundationStyle: terraced-cellar
+    entranceTreatment: stone-steps
+    chimneyStyle: none
+    maintenanceBias: 0.20
+  townhouse:
+    foundationStyle: terraced-cellar
+    entranceTreatment: stone-steps
+    chimneyStyle: stone-stack
+    maintenanceBias: 0.12
+  house:
+    foundationStyle: stone-plinth
+    entranceTreatment: flush-door
+    chimneyStyle: stone-stack
+    maintenanceBias: 0.0
+  farmhouse:
+    foundationStyle: flush
+    entranceTreatment: flush-door
+    chimneyStyle: stone-stack
+    maintenanceBias: -0.08
+  barn:
+    foundationStyle: flush
+    entranceTreatment: flush-door
+    chimneyStyle: none
+    maintenanceBias: -0.18

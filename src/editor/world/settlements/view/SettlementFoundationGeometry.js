@@ -319,7 +319,8 @@ export function* planBuildingFoundationsJob(plan, heightAt) {
     const halfD = Math.max(FOUNDATION_SPEC.minHalfExtent, rawHalfD - inset);
     const minGround = samplePerimeterMin(building, halfW, halfD, heightAt);
     const drop = building.pad - minGround;
-    if (!Number.isFinite(drop) || drop < FOUNDATION_SPEC.minSlopeDrop) continue;
+    const minDrop = building.grammar?.foundationStyle === 'terraced-cellar' ? 0.10 : FOUNDATION_SPEC.minSlopeDrop;
+    if (!Number.isFinite(drop) || drop < minDrop) continue;
 
     const topY = building.pad;
     const bottomY = minGround - FOUNDATION_SPEC.footingBury;

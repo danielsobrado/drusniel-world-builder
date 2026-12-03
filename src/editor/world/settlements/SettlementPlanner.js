@@ -1,9 +1,11 @@
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
+import { resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planDecor } from './SettlementDecor.js';
 import { planDefences } from './SettlementDefences.js';
 import { gateProfileFor, planGateApproaches } from './SettlementGateApproach.js';
 import { rect } from './SettlementGeometry.js';
 import { marketHalls, placeSquares } from './SettlementMarkets.js';
+import { contourRefineLanes, planPedestrianAlleys } from './SettlementMorphology.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
 import { planBuildings, planFarms } from './SettlementPlots.js';
 import { hashInts, settlementProfile } from './SettlementProfile.js';
@@ -13,11 +15,13 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 20;
+export const SETTLEMENT_PLAN_VERSION = 21;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
 const RNG_TAGS = Object.freeze({
+  morphology: 0x402f,
+  grammar: 0x92a4,
   decor: 0xdec0,
   vignettes: 0x716e,
   stones: 0x570e,
@@ -55,9 +59,13 @@ export function planSettlement({
   const profile = settlementProfile(settlement, geography ? { geography } : {});
   const random = planRandom(hashInts(worldSeed, settlement.id, SETTLEMENT_LAYOUT_EPOCH));
   const signature = settlementSignature(settlement, profile, worldSeed, routeBearings.length);
-  const { streets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings, random, isBuildable });
+  const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings, random, isBuildable });
+  const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const maxPadFall = profile.hasRegionalIdentity && profile.identity?.activeOverlays?.includes('mountain-pass') ? 5.2 : undefined;
-  const squares = placeSquares({ profile, signature, streets, squareRadius, quayBearing, isBuildable });
+  const squares = placeSquares({ profile, signature, streets: rawStreets, squareRadius, quayBearing, isBuildable });
+  const contouredStreets = contourRefineLanes(rawStreets, sampleHeight, isBuildable);
+  const alleys = planPedestrianAlleys({ streets: contouredStreets, squares, profile, isBuildable, random: stream(RNG_TAGS.morphology) });
+  const streets = [...contouredStreets, ...alleys];
   const occupancy = new SettlementOccupancy({ streets, squares, isBuildable, sampleHeight, maxPadFall });
   // A market hall stands in its square, where nothing else may: claimed before any plot is.
   const halls = marketHalls(squares);
@@ -66,20 +74,21 @@ export function planSettlement({
   const defences = planDefences({ profile, occupancy, streets, random });
   const { farms, fields } = planFarms({ profile, signature, occupancy, streets, random });
   const styleKey = profile.style.key;
-  // Resolve pads, doors and windows BEFORE decor/trim so doorway and entry-step
-  // access corridors use actual door coordinates rather than assuming door x = 0.
+  const grammarRandom = stream(RNG_TAGS.grammar);
+  // Resolve pads, doors, windows, and semantic architectural grammar BEFORE decor/trim
+  // so doorway/entry-step access corridors and maintenance-driven overgrowth use real metadata.
   const withPad = (item) => ({
     ...item,
     pad: sampleHeight(item.x, item.z),
     door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
     // Cut into the room behind the door and lit by the sun through them.
     windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
+    grammar: resolveBuildingGrammar(item, profile, grammarRandom),
   });
   const resolvedBuildings = buildings.map(withPad);
   const resolvedFarms = farms.map(withPad);
   const resolvedDefences = defences.map(withPad);
 
-  const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const { props, walks } = planDecor({
     profile,
     signature,

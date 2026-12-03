@@ -73,6 +73,16 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
     duskStreetHazeOpacity: 0.055,
     streetHazeSpacingMeters: 24,
   }),
+  postProcessing: Object.freeze({
+    contactOcclusion: Object.freeze({
+      enabled: true,
+      resolutionScale: 0.5,
+      samples: 8,
+      radius: 0.5,
+      thickness: 1.0,
+      intensity: 0.65,
+    }),
+  }),
 });
 
 export function resolveSettlementVisualQualityConfig(source) {
@@ -87,6 +97,8 @@ export function resolveSettlementVisualQualityConfig(source) {
   const archAo = assertObject(materials.archAo, 'materials.archAo');
   const roads = assertObject(root.roads, 'roads');
   const atmosphere = assertObject(root.atmosphere, 'atmosphere');
+  const postProcessing = root.postProcessing ? assertObject(root.postProcessing, 'postProcessing') : DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing;
+  const contactOcclusion = assertObject(postProcessing.contactOcclusion ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.postProcessing.contactOcclusion, 'postProcessing.contactOcclusion');
 
   return Object.freeze({
     schemaVersion: 1,
@@ -135,6 +147,16 @@ export function resolveSettlementVisualQualityConfig(source) {
       dayStreetHazeOpacity: assertRange(atmosphere.dayStreetHazeOpacity, 0, 0.1, 'atmosphere.dayStreetHazeOpacity'),
       duskStreetHazeOpacity: assertRange(atmosphere.duskStreetHazeOpacity, 0, 0.2, 'atmosphere.duskStreetHazeOpacity'),
       streetHazeSpacingMeters: assertRange(atmosphere.streetHazeSpacingMeters, 8, 64, 'atmosphere.streetHazeSpacingMeters'),
+    }),
+    postProcessing: Object.freeze({
+      contactOcclusion: Object.freeze({
+        enabled: Boolean(contactOcclusion.enabled),
+        resolutionScale: assertRange(contactOcclusion.resolutionScale, 0.25, 1, 'postProcessing.contactOcclusion.resolutionScale'),
+        samples: Math.round(assertRange(contactOcclusion.samples, 2, 16, 'postProcessing.contactOcclusion.samples')),
+        radius: assertRange(contactOcclusion.radius, 0.1, 2, 'postProcessing.contactOcclusion.radius'),
+        thickness: assertRange(contactOcclusion.thickness, 0.1, 4, 'postProcessing.contactOcclusion.thickness'),
+        intensity: assertRange(contactOcclusion.intensity, 0, 1, 'postProcessing.contactOcclusion.intensity'),
+      }),
     }),
   });
 }
