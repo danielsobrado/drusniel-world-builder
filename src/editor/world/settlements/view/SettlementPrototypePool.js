@@ -193,7 +193,7 @@ export class SettlementPrototypePool {
     entry.ownedMaterials = unshared;
     lightSettlementMaterials(fresh);
     for (const [slot, material] of Object.entries(fresh)) {
-      gradeSettlementMaterial(material, slot, { plastered });
+      gradeSettlementMaterial(material, slot, { plastered, bakedAo: true });
       snowSettlementMaterial(material, slot);
     }
     // A masonry far shell keeps its own slots: its UVs are laid out for the mortar
