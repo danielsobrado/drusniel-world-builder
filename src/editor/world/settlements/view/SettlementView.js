@@ -1,3 +1,4 @@
+import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 import { Frustum, Group, Matrix4, Sphere } from 'three/webgpu';
 import { ITERATOR_PENDING } from '../../../stylized/ResumableIterator.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
@@ -81,7 +82,8 @@ export class SettlementView {
     terrainView.scene.add(this.root, this.pavingRoot);
     this.pool = new SettlementPrototypePool({ root: this.root, renderer: terrainView.renderer,
       getDrawPreparation: () => terrainView.drawPreparation });
-    this.skyline = new SettlementSkyline({ scene: terrainView.scene,
+    this.districtLod = getSettlementVisualQualityConfig().districtLod;
+    this.skyline = new SettlementSkyline({ scene: terrainView.scene, districtEnabled: this.districtLod.enabled,
       getDrawPreparation: () => terrainView.drawPreparation,
       isDrawn: id => settlementSiteDrawn(this, this.sites.get(id)),
       isDistrictDrawn: (id, key) => settlementDistrictDrawn(this, this.sites.get(id), key) });
@@ -352,7 +354,7 @@ export class SettlementView {
     this.advanceWork(shouldYield);
     let districtChanged = false;
     for (const site of this.sites.values()) {
-      if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus)) districtChanged = true;
+      if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus, this.districtLod)) districtChanged = true;
     }
     if (districtChanged) {
       this.cancelSelection();
