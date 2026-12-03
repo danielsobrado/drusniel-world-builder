@@ -14,6 +14,10 @@ The GLB validator verifies content hashes, root hierarchy, material contracts, t
 
 The generator writes a content-addressed candidate manifest and GLBs under tmp/ez-tree-candidates. Rerunning validates existing bytes if the output matches. A failed run does not publish a partial candidate library. This is an isolated first-stage implementation, not production asset replacement.
 
+## Isolated preview
+
+Run npm run dev, open /tools/ez-tree-preview/ and select the generated candidate directory. Inspect each prototype and LOD with orbit controls, sun direction and ambient fill. GLB checksums are verified before loading. This uses WebGL for isolated diagnostics, not the production WebGPU/TSL renderer.
+
 ## Remaining gates
 
 1. Execute the generator, confirm repeatability across processes, validate GLBs, inspect texture/UV coverage and tune budgets. Add pine/needle and other species with appropriate atlases.
