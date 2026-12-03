@@ -1,3 +1,4 @@
+import { districtKey } from './SettlementDistrictLod.js';
 import { architecturePoolSuffix, generatedHouseArchitecture, poolKey } from '../SettlementBuildingCatalog.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
 import { drainJob } from '../SettlementArrayJobs.js';
@@ -45,6 +46,7 @@ export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
       kind: item.kind,
       variant: item.variant,
       architecture,
+      districtKey: districtKey(item.x, item.z),
       small,
       x: world.x,
       y,
