@@ -30,6 +30,7 @@ materials:
     underEaveStrength: 0.36
     wallFootStrength: 0.24
     wallFootHeightMeters: 0.55
+    cavityStrength: 0.22
 
 roads:
   crownCenterLift: 0.022
