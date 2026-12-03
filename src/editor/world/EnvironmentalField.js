@@ -443,7 +443,11 @@ export function buildChunkEnvironmentalField({
         ? smoothstep(0.02, 0.38, sampleBilinear(snowPriors.wide, haloSize, wx, wz))
           * (1 - smoothstep(0.45, 0.85, baseSnow))
         : 0;
-      const tempCold = smoothstep(-0.18, -0.58, temperature) * 0.55;
+      // Cold alone is not snow country: a high temperate valley read cold and grew snow
+      // along its river in a biome with no snow row (qa:look core-*-air, 2026-12-03).
+      // Temperature outliers stay where a snow biome is within the wide prior.
+      const snowCountry = snowPriors ? smoothstep(0, 0.08, sampleBilinear(snowPriors.wide, haloSize, wx, wz)) : 0;
+      const tempCold = smoothstep(-0.18, -0.58, temperature) * 0.55 * snowCountry;
       const outlierBoost = ecotone.snowOutlierStrength
         * Math.max(neighborCold, tempCold)
         * smoothstep(0.32, 0.68, outlierNoise + coldHollow * 0.38);
