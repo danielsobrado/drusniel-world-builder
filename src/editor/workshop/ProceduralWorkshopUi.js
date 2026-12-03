@@ -155,9 +155,9 @@ export class ProceduralWorkshopUi {
               </div>
               <div data-role="workshop-surface-editor"></div>
               <div class="workshop-field-grid">
-                <label data-workshop-field="width">Width (m)<input name="width" type="number" min="2" max="16" step="0.5" value="8" /></label>
-                <label data-workshop-field="depth"><span data-workshop-label="depth">Depth factor</span><input name="depth" type="number" min="1" max="12" step="0.5" value="2.5" /></label>
-                <label data-workshop-field="height"><span data-workshop-label="height">Wall height (m)</span><input name="height" type="number" min="2" max="14" step="0.5" value="5.5" /></label>
+                <label data-workshop-field="width">Width (m)<input name="width" type="number" min="2" max="16" step="any" value="8" /></label>
+                <label data-workshop-field="depth"><span data-workshop-label="depth">Depth factor</span><input name="depth" type="number" min="1" max="12" step="any" value="2.5" /></label>
+                <label data-workshop-field="height"><span data-workshop-label="height">Wall height (m)</span><input name="height" type="number" min="2" max="14" step="any" value="5.5" /></label>
                 <label>Detail
                   <select name="detail">
                     <option value="1">Draft</option>

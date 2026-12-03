@@ -14,12 +14,12 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import net from 'node:net';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from 'playwright';
-import { terminateChildProcess } from './lib/processLifecycle.mjs';
+import { removeDirectoryWithRetry, terminateChildProcess } from './lib/processLifecycle.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outputDirectory = path.join(root, 'tmp', 'workshop-qa');
@@ -61,11 +61,11 @@ async function preflightPort(preferredPort = 0) {
   });
 }
 
-function startServer() {
+function startServer(buildDirectory) {
   const viteEntry = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
   return spawn(
     process.execPath,
-    [viteEntry, 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    [viteEntry, 'preview', '--outDir', buildDirectory, '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
     {
       cwd: root,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -74,9 +74,9 @@ function startServer() {
   );
 }
 
-async function buildProductionBundle() {
+async function buildWorkshopQaBundle(buildDirectory) {
   const viteEntry = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
-  const build = spawn(process.execPath, [viteEntry, 'build'], {
+  const build = spawn(process.execPath, [viteEntry, 'build', '--mode', 'qa', '--outDir', buildDirectory], {
     cwd: root,
     stdio: ['ignore', 'pipe', 'pipe'],
     windowsHide: true,
@@ -92,27 +92,32 @@ async function buildProductionBundle() {
     build.once('error', reject);
     build.once('exit', resolve);
   });
-  if (code !== 0) throw new Error(`Workshop QA production build failed:\n${output}`);
+  if (code !== 0) throw new Error(`Workshop QA build failed:\n${output}`);
   return output;
 }
 
 async function waitForServer(server) {
   const deadline = Date.now() + timeoutMs;
   let lastError = null;
+  const fixtureUrl = `${baseUrl}/workshop-qa.html`;
   while (Date.now() < deadline) {
     if (server.exitCode !== null) {
       throw new Error(`Workshop QA Vite server exited with code ${server.exitCode}.`);
     }
     try {
-      const response = await fetch(baseUrl);
-      if (response.ok) return;
+      const response = await fetch(fixtureUrl);
+      if (response.ok) {
+        assert.match(await response.text(), /<title>Workshop QA<\/title>/, 'The workshop fixture is missing from the QA build.');
+        return;
+      }
       lastError = new Error(`Vite returned HTTP ${response.status}.`);
     } catch (error) {
+      if (error.code === 'ERR_ASSERTION') throw error;
       lastError = error;
     }
     await delay(100);
   }
-  throw new Error(`Timed out waiting for ${baseUrl}: ${lastError?.message ?? 'unknown error'}`);
+  throw new Error(`Timed out waiting for ${fixtureUrl}: ${lastError?.message ?? 'unknown error'}`);
 }
 
 function attachmentEntries(document) {
@@ -691,18 +696,20 @@ async function runPlanarScenario(page, report) {
   );
 
   await page.locator('input[name="label"]').fill('Automated Workshop QA Wall');
-  await page.locator('[data-role="workshop-form"]').evaluate((form) => form.requestSubmit());
-  await page.waitForFunction(() => (
+  const invalidFields = await page.locator('[data-role="workshop-form"]').evaluate((form) => {
+    const errors = [...form.elements].filter((field) => field.validity?.valid === false)
+      .map((field) => `${field.name}: ${field.validationMessage}`);
+    if (errors.length === 0) form.requestSubmit();
+    return errors;
+  });
+  assert.deepEqual(invalidFields, [], 'The generated workshop recipe must pass form validation.');
+  const baked = await page.evaluate(() => (
     window.__editor.proceduralWorkshop.manager.store.list()
-      .some((record) => record.label === 'Automated Workshop QA Wall')
+      .find((record) => record.label === 'Automated Workshop QA Wall') ?? null
   ));
-  const bakedAttachments = await page.evaluate(() => (
-    window.__editor.proceduralWorkshop.manager.store.list()
-      .find((record) => record.label === 'Automated Workshop QA Wall')
-      ?.recipe?.openingAttachments
-  ));
+  assert.ok(baked, `Workshop bake failed: ${(await workshopState(page)).status}`);
   assert.deepEqual(
-    attachmentEntries(bakedAttachments),
+    attachmentEntries(baked.recipe.openingAttachments),
     attachmentEntries(beforeRegenerate.attachments),
     'Baked asset must preserve the canonical wall-attachment document.',
   );
@@ -1349,6 +1356,7 @@ function classifyFailure(error) {
 }
 
 await mkdir(outputDirectory, { recursive: true });
+const buildDirectory = await mkdtemp(path.join(outputDirectory, 'build-'));
 let buildOutput = '';
 const suiteReport = {
   startedAt: new Date().toISOString(),
@@ -1363,8 +1371,8 @@ try {
     !performanceMode || hasFlag('headed'),
     'Workshop performance QA must run headed on a hardware WebGPU adapter.',
   );
-  console.log('Workshop QA · building immutable production bundle');
-  buildOutput = await buildProductionBundle();
+  console.log('Workshop QA · building the browser fixture');
+  buildOutput = await buildWorkshopQaBundle(buildDirectory);
   for (let run = 1; run <= runCount; run += 1) {
     let server = null;
     let serverOutput = '';
@@ -1373,7 +1381,7 @@ try {
       port = await preflightPort(requestedPort ?? 0);
       baseUrl = `http://127.0.0.1:${port}`;
       console.log(`Workshop QA · run ${run}/${runCount} · isolated port ${port}`);
-      server = startServer();
+      server = startServer(buildDirectory);
       server.stdout.on('data', (chunk) => {
         serverOutput += chunk.toString();
       });
@@ -1434,5 +1442,6 @@ try {
     path.join(outputDirectory, 'report.json'),
     `${JSON.stringify(suiteReport, null, 2)}\n`,
   );
+  await removeDirectoryWithRetry(buildDirectory);
 }
 if (terminalError) throw terminalError;
