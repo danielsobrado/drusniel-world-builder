@@ -58,10 +58,12 @@ snowField:
   windowMetres: 512
   resolution: 128
   flatGain: 1.15
-  leeGain: 0.6
+  # A blizzard whitens the windward side too: at 0.6 lee and 0.7 drift contrast a
+  # windward slope built ~0.16 of the flat cover and stood green (core-taiga-snow-12).
+  leeGain: 0.35
   hollowGain: 0.35
   steepLoss: 0.6
-  driftContrast: 0.7
+  driftContrast: 0.45
   driftAlongMetres: 70
   driftAcrossMetres: 18
   driftSpeed: 0.25

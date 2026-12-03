@@ -1,4 +1,4 @@
-import { oneMinus, positionWorld } from 'three/tsl';
+import { float, oneMinus, positionWorld } from 'three/tsl';
 
 import { surfaceWetnessUniform } from '../weather/surfaceWetness.js';
 import { sampleWetnessField, wetnessFieldEnabled } from '../weather/wetness/wetnessField.js';
@@ -35,11 +35,16 @@ export function createRainWetnessShading({ snow, canopy, config }) {
     field,
     /** 0..1 open to the rain: not snowed over, not under a canopy. */
     exposure,
-    /** @param {Node} [puddle] 0..1 standing water, which darkens a little further */
-    apply(color, roughness, puddle = null) {
+    /**
+     * @param {Node} [puddle] 0..1 standing water, which darkens a little further
+     * @param {Node} [alreadyWet] 0..1 ground another layer has already darkened as wet
+     *   (swash sand, bog mud): rain does not darken it again (look bible rule 9)
+     */
+    apply(color, roughness, puddle = null, alreadyWet = null) {
       // The shared wet coat (WetCoat.js), as on towns, bark, deadwood and rocks.
       return wetCoat({ color, roughness }, {
-        amount: wet, darkening: config.darkening, roughness: config.wetRoughness,
+        amount: alreadyWet ? wet.mul(float(1).sub(alreadyWet.clamp(0, 1))) : wet,
+        darkening: config.darkening, roughness: config.wetRoughness,
         soak: puddle ? puddle.mul(PUDDLE_DARKENING) : null,
       });
     },

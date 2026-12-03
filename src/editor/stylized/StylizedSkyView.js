@@ -4,6 +4,7 @@ import { CascadedSunShadows } from '../../render/shadows/CascadedSunShadows.js';
 import {
   clamp,
   dot,
+  float,
   max,
   mix,
   normalize,
@@ -34,6 +35,8 @@ import { getSettlementVisualQualityConfig } from '../../config/SettlementVisualQ
 
 /** How far past the cloud threshold the noise must climb for a cloud's body to be fully in its own shade. */
 const CLOUD_BODY_DEPTH = 0.32;
+/** Self-shadow depth a full overcast deck takes everywhere: its cores in shade, evenly. */
+const DECK_BODY = 0.6;
 /** How much of a scene exposure change the sky follows (a little, so the eye still adapts). */
 const SKY_EXPOSURE_FOLLOW = 0.25;
 /** How strongly the moon lights clouds and haze, as a share of the sun. */
@@ -91,10 +94,13 @@ function cloudCoverageNode({
     bodyField,
   );
   // A full deck sits wholly past the threshold, so its self-shadow traced the edge
-  // noise as crumpled relief over rain and storm skies (town-rain-12, 2026-12-03):
-  // the shade fades toward the overcast lid (SkyLook OVERCAST_CLOUD_DENSITY, -0.25).
-  const deckShade = mix(0.25, 1, smoothstep(-0.25, 0.15, look.cloudDensity));
-  return { coverage, shape: cloudShape, shadow: body.mul(cloudSelfShadow).mul(deckShade), body, noise: cloudNoise };
+  // noise as crumpled relief over rain and storm skies (town-rain-12, 2026-12-03).
+  // Toward the overcast lid (SkyLook OVERCAST_CLOUD_DENSITY, -0.25) the deck takes an
+  // even core depth instead: fading the shade out removed the storm's dark bases too,
+  // and a near-white rain sky drew the ground under it black (coast-storm-12).
+  const deck = smoothstep(-0.25, 0.15, look.cloudDensity).oneMinus();
+  const shade = mix(body, float(DECK_BODY), deck);
+  return { coverage, shape: cloudShape, shadow: shade.mul(cloudSelfShadow), body, noise: cloudNoise };
 }
 
 /**

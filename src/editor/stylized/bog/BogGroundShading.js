@@ -4,9 +4,13 @@ import { getRuntimeWaterDomainConfig } from '../../water/WaterConfig.js';
 
 const color = hex => { const c = new Color(hex); return vec3(c.r, c.g, c.b); };
 
-/** Peat the bog's ground leans toward, and the darker mud at the waterline. */
-const PEAT = '#2b2c1d';
-const MUD = '#191a12';
+/**
+ * Peat the bog's ground leans toward, and the darker mud at the waterline. Peat is
+ * the wetland's own soil (biome-looks 12, look bible rules 2-3): at #2b2c1d it painted
+ * near-black over every bog floor and a lifted soil never showed (2026-12-03).
+ */
+const PEAT = '#424a30';
+const MUD = '#2a2e1f';
 /** How far the ground goes to peat; the ground's own pattern keeps the rest. */
 const PEAT_MIX = 0.62;
 const WET_ROUGHNESS = 0.42;

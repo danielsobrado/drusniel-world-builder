@@ -37,8 +37,10 @@ const SNOW_FOG = '#dde4ec';
  */
 // Rain leaves ~15 % of clear-noon light (sun ×0.1, sky fill ×1.1). At 1.8 the frame
 // fell to a third of its dry value; at 2.6 rain read as bright as a dry day and broke
-// the qa:look rule that rain stays at most 0.8 of dry (wetland-rain-12, 1.07).
-const RAIN_EXPOSURE = 1.9;
+// the qa:look rule that rain stays at most 0.8 of dry (wetland-rain-12, 1.07). 2.1
+// (2026-12-03): at 1.9 storm ground read near black under a bright deck (coast-storm-12,
+// wetland rain at 0.66 of dry); the gate now holds rain between 0.6 and 0.8 of dry.
+const RAIN_EXPOSURE = 2.1;
 /** A night storm opens this share as far as a daylight one: dark, but not crushed to one level. */
 const NIGHT_RAIN_OPENING = 0.4;
 /** Night scale of the storm fog colours, linear (≈ ×0.35 in sRGB): a storm at night stays dark. */

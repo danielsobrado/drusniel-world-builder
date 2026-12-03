@@ -617,10 +617,13 @@ export function createTerrainMaterial({
       shoreSurface.roughness ?? float(stylizedConfig.materialBake.render.fallbackRoughness),
       contactMatte.mul(0.94),
     );
+    // Wet sand and bog mud are already as dark as wet gets: rain does not darken them twice.
+    const alreadyWet = swash ? max(swash.wet, waterContext?.damp ?? float(0)) : (waterContext?.damp ?? null);
     const wetSurface = rainWetness.apply(
       shoreSurface.color,
       contactRoughness,
       puddles?.mask,
+      alreadyWet,
     );
     const surface = puddles ? { ...wetSurface, roughness: puddles.apply(wetSurface.roughness) } : wetSurface;
     const footprints = createFootprintShading({
