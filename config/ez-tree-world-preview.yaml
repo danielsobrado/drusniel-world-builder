@@ -1,0 +1,14 @@
+version: 1
+# One-for-one substitution of existing authored variants in the isolated QA server.
+# Keep pool order and ecological settings. Prototype count and placement still need QA.
+trees:
+  - {scene: /assets/trees/meadow/tree7.glb, candidate: woodland-oak-35729}
+  - {scene: /assets/trees/meadow/tree8.glb, candidate: woodland-oak-35730}
+  - {scene: /assets/trees/meadow/tree9.glb, candidate: woodland-oak-35731}
+  - {scene: /assets/trees/meadow/tree1.glb, candidate: woodland-aspen-201}
+  - {scene: /assets/trees/meadow/tree2.glb, candidate: woodland-aspen-202}
+  - {scene: /assets/trees/meadow/tree3.glb, candidate: woodland-aspen-203}
+bushes:
+  - {scene: /assets/bushes/stylized_bush.glb, candidate: woodland-shrub-45590}
+  - {scene: /assets/bushes/small_bush.glb, candidate: woodland-shrub-45591}
+  - {scene: /assets/bushes/bush2.glb, candidate: woodland-shrub-45592}

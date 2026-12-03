@@ -16,7 +16,11 @@ The generator writes a content-addressed candidate manifest and GLBs under tmp/e
 
 ## Isolated preview
 
-Run npm run dev, open /tools/ez-tree-preview/ and select the generated candidate directory. Inspect each prototype and LOD with orbit controls, sun direction and ambient fill. GLB checksums are verified before loading. This uses WebGL for isolated diagnostics, not the production WebGPU/TSL renderer.
+Run npm run qa:ez-tree:preview, open http://127.0.0.1:5182/tools/ez-tree-preview/ and select the generated candidate directory. Inspect each prototype and LOD with orbit controls, sun direction and ambient fill. GLB checksums are verified before loading. This uses WebGL for isolated diagnostics, not the production WebGPU/TSL renderer.
+
+## In-world exploratory comparison
+
+Set EZ_TREE_CANDIDATES to the validated content-addressed directory. Run npm run qa:ez-tree:world (port 5183) and npm run qa:ez-tree:control (port 5184). Both disable impostors to avoid reusing stale baked representations. Candidate server replaces selected authored assets one-for-one using config/ez-tree-world-preview.yaml; all production files stay untouched. EZ_TREE_DETAIL may select lod0, lod1 or lod2 for the entire candidate run, not per-instance runtime LOD. Inspect /__ezTreeCandidate for effective mode and content hashes. Do not treat these captures as release evidence: the overlay is not represented in the existing frozen-source identity and prototype counts/placements may differ. Use the same saved world and exact camera poses, and verify actual target identities and positions.
 
 ## Remaining gates
 
