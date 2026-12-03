@@ -16,7 +16,20 @@ export function settlementPreparationStatus(view) {
     requestedProps += site.plan.props?.length ?? 0;
     if (site.surfaceError) errors.push(String(site.surfaceError.message ?? site.surfaceError));
   }
-  for (const entry of pool.entries.values()) if (entry.failed) errors.push(String(entry.failed.message ?? entry.failed));
+  const houseLod = { accepted: 0, rejected: 0, nearTriangles: 0, farTriangles: 0, rejectionReasons: {} };
+  for (const entry of pool.entries.values()) {
+    if (entry.failed) errors.push(String(entry.failed.message ?? entry.failed));
+    if (!entry.houseLod) continue;
+    const lod = entry.houseLod;
+    if (lod.accepted) {
+      houseLod.accepted += 1;
+      houseLod.nearTriangles += lod.nearTriangles;
+      houseLod.farTriangles += lod.farTriangles;
+    } else {
+      houseLod.rejected += 1;
+      houseLod.rejectionReasons[lod.reason] = (houseLod.rejectionReasons[lod.reason] ?? 0) + 1;
+    }
+  }
   const variants = pool.pending;
   const compilation = pool.uncompiled.length + pool.compiling + (pool.publications?.pending.size ?? 0);
   const reveal = pool.unrevealed.length;
