@@ -148,6 +148,19 @@ export class MacroFarTerrainView {
     if (this.enabled) {
       this.scene.add(this.mesh);
     }
+    this.unsubscribeOrigin = typeof this.floatingOrigin?.subscribe === 'function'
+      ? this.floatingOrigin.subscribe(() => this.syncOrigin())
+      : null;
+  }
+
+  syncOrigin(origin = this.floatingOrigin?.getState?.()) {
+    if (!origin) return;
+    if (this.builtOriginX !== null && this.builtOriginZ !== null) {
+      this.mesh?.position?.set(this.builtOriginX - origin.x, 0, this.builtOriginZ - origin.z);
+    } else {
+      this.mesh?.position?.set(0, 0, 0);
+    }
+    this.alpine?.setOrigin(origin);
   }
 
   /**
@@ -477,7 +490,6 @@ export class MacroFarTerrainView {
     this.ice.set(this.pendingIce);
     this.normals.set(this.pendingNormals);
     this.biomes.set(job.tileIds);
-    this.alpine?.setOrigin(this.floatingOrigin.getState());
     this.geometry.getAttribute('position').needsUpdate = true;
     this.geometry.getAttribute('color').needsUpdate = true;
     this.geometry.getAttribute('snowCover').needsUpdate = true;
@@ -489,6 +501,7 @@ export class MacroFarTerrainView {
     this.builtOriginX = job.originX;
     this.builtOriginZ = job.originZ;
     this.builtForestSignature = job.forestSignature;
+    this.syncOrigin();
     this.mesh.visible = true;
     this.job = null;
     return true;
@@ -525,6 +538,7 @@ export class MacroFarTerrainView {
     }
 
     const origin = this.floatingOrigin.getState();
+    this.syncOrigin(origin);
     const field = this.forestFieldProvider?.() ?? null;
     const forestSignature = field?.signature ?? null;
     if (this.job) {
@@ -547,6 +561,8 @@ export class MacroFarTerrainView {
   }
 
   dispose() {
+    this.unsubscribeOrigin?.();
+    this.unsubscribeOrigin = null;
     this.preparation.plans.release(this);
     this.scene.remove(this.mesh);
     this.geometry.dispose();

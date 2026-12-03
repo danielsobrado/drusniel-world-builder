@@ -305,7 +305,7 @@ export async function bakeTerrainMaterialPage({
       const envMoist = envOffset >= 0 ? padded.envField[envOffset + ENV_CHANNELS.MOISTURE] / 255 : null;
       const envGeo = envOffset >= 0 ? padded.envField[envOffset + ENV_CHANNELS.GEOLOGY] / 255 : null;
       const slopeRock = smoothstep(classification.rockSlopeStart, classification.rockSlopeFull, slope) * land;
-      const talusConcavity = envOffset >= 0 ? smoothstep(-0.002, -0.025, curvatures[index]) : 0;
+      const talusConcavity = envOffset >= 0 ? smoothstep(0.002, 0.025, curvatures[index]) : 0;
       const talusSlope = smoothstep(classification.rockSlopeStart * 0.45, classification.rockSlopeFull * 0.85, slope);
       const talusRock = talusConcavity * talusSlope * land * 0.65;
       const rock = Math.max(slopeRock, talusRock);
@@ -371,7 +371,7 @@ export async function bakeTerrainMaterialPage({
       macroTint[index * 4] = Math.round(clamp01(macroRed * 0.5) * 255);
       macroTint[index * 4 + 1] = Math.round(clamp01(macroGreen * 0.5) * 255);
       macroTint[index * 4 + 2] = Math.round(clamp01(macroBlue * 0.5) * 255);
-      macroTint[index * 4 + 3] = padded.aridEcotone ? padded.aridEcotone[sourceIndex] : 255;
+      macroTint[index * 4 + 3] = padded.aridEcotone ? padded.aridEcotone[sourceIndex] : 128;
 
       const heightShade = clamp(
         1 + height * macro.heightShadeScale,

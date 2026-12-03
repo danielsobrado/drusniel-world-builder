@@ -162,11 +162,13 @@ export class GpuOcclusion {
         && object.userData.occlusionPadding === undefined)) return null;
 
     const instanceVersion = object.instanceMatrix?.version ?? 0;
+    const boundsVersion = object.geometry.userData?.boundsVersion ?? 0;
     const cached = this.boundsCache.get(object);
     if (cached
       && cached.geometry === object.geometry
       && cached.count === (object.count ?? 1)
       && cached.instanceVersion === instanceVersion
+      && cached.boundsVersion === boundsVersion
       && cached.matrixWorld.equals(object.matrixWorld)) {
       return this.box.copy(cached.box);
     }
@@ -184,6 +186,7 @@ export class GpuOcclusion {
       geometry: object.geometry,
       count: object.count ?? 1,
       instanceVersion,
+      boundsVersion,
       matrixWorld: object.matrixWorld.clone(),
       box: this.box.clone(),
     });

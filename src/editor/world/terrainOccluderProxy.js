@@ -24,7 +24,7 @@ import * as THREE from 'three/webgpu';
  */
 export function createTerrainOccluderGeometry({ heights, chunkSize, tileSize, step = 4, sink = 0.5 }) {
   const stride = Math.max(1, Math.min(chunkSize, Math.round(step)));
-  const samples = Math.floor(chunkSize / stride) + 1;
+  const samples = Math.ceil(chunkSize / stride) + 1;
   const vertexSize = chunkSize + 1;
   const half = chunkSize / 2;
   const positions = new Float32Array(samples * samples * 3);
@@ -46,7 +46,7 @@ export function createTerrainOccluderGeometry({ heights, chunkSize, tileSize, st
       const b = a + 1;
       const c = a + samples;
       const d = c + 1;
-      indices.push(a, c, b, b, c, d);
+      indices.push(a, b, c, b, d, c);
     }
   }
   const geometry = new THREE.BufferGeometry();

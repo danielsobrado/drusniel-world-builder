@@ -870,7 +870,11 @@ export class InfiniteTerrainView {
     slot.lastUsed = this.clock;
     slot.loading = true;
     slot.retryAt = null;
-    if (!retainVisible) slot.mesh.visible = false;
+    if (!retainVisible) {
+      this.drawPreparation?.cancel?.(slot.mesh);
+      slot.desiredMaterial = null;
+      slot.mesh.visible = false;
+    }
     this.positionSlot(slot);
 
     const requestPriority = this.focusChunk
@@ -1183,6 +1187,7 @@ export class InfiniteTerrainView {
   }
 
   uploadPage(slot, page) {
+    slot.token += 1;
     page.renderPixelsDirty = true;
     this.commitPage(slot, page);
   }
@@ -1408,6 +1413,10 @@ export class InfiniteTerrainView {
     this.unsubscribeWorld?.();
     this.preview.geometry.dispose();
     this.preview.material.dispose();
+    for (const slot of this.slots) {
+      this.drawPreparation?.cancel?.(slot.mesh);
+      slot.desiredMaterial = null;
+    }
     if (this.sharedTerrainMaterial) this.sharedTerrainMaterial.dispose();
     else new Set(this.slots.map(slot => slot.material)).forEach(material => material.dispose());
     this.coastalSwash?.dispose();

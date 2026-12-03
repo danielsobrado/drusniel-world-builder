@@ -145,13 +145,31 @@ export class TerrainMaterialBakeGpuBridge {
     for (const slot of this.terrainView.slots) {
       activeSlotIndexes.add(slot.slotIndex);
       const state = this.stateFor(slot);
-      const needsUpload = slot.materialBake?.descriptor?.key
-        && state.key !== slot.materialBake.descriptor.key;
-      if (needsUpload && (uploads >= maxUploads || shouldYield?.())) continue;
-      if (needsUpload && publicationBudget) {
+      const pageKey = slot.materialBake?.descriptor?.key ?? null;
+      const canUpload = Boolean(
+        pageKey
+        && slot.descriptor
+        && slot.mesh.visible
+        && state.failedKey !== pageKey,
+      );
+      const needsUpload = canUpload && state.key !== pageKey;
+      let throttled = false;
+      if (needsUpload && (uploads >= maxUploads || shouldYield?.())) {
+        throttled = true;
+      } else if (needsUpload && publicationBudget) {
         const channels = slot.materialBake?.channels ?? {};
         const bytes = Object.values(channels).reduce((sum, channel) => sum + (channel?.byteLength ?? 0), 0);
-        if (!publicationBudget.canPublish(bytes)) continue;
+        if (!publicationBudget.canPublish(bytes)) throttled = true;
+      }
+      if (throttled) {
+        if (state.key !== null) {
+          this.advancePublication(slot, state, now);
+          readySlots += 1;
+          if (state.stale) staleSlots += 1;
+          const gpuState = getTerrainMaterialBakeGpuState(slot.mesh);
+          if (gpuState && gpuState.blend.value < 1) transitioningSlots += 1;
+        }
+        continue;
       }
       if (needsUpload) uploads++;
       if (this.updateSlot(slot, state, now)) {

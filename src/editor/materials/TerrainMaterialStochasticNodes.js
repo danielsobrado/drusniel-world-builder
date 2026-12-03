@@ -3,6 +3,8 @@ import {
   If,
   abs,
   clamp,
+  dFdx,
+  dFdy,
   dot,
   float,
   floor,
@@ -67,7 +69,7 @@ function rotateQuarterTurns(uvNode, hashNode) {
   );
 }
 
-function sampleVariant(atlas, baseUv, vertex, familyIndex, variantsPerFamily, scaleJitter) {
+function sampleVariant(atlas, baseUv, baseGrad, vertex, familyIndex, variantsPerFamily, scaleJitter) {
   const variantHash = hash2(vertex, HASH_VECTOR_A);
   const transformHash = hash2(vertex, HASH_VECTOR_B, 13.7);
   const mirrorHash = hash2(vertex, HASH_VECTOR_A, 29.3);
@@ -76,20 +78,30 @@ function sampleVariant(atlas, baseUv, vertex, familyIndex, variantsPerFamily, sc
   const scaleHash = hash2(vertex, HASH_VECTOR_B, 71.3);
   const variant = floor(variantHash.mul(variantsPerFamily));
   const layer = familyIndex.mul(variantsPerFamily).add(variant);
-  const scale = mix(float(1 - scaleJitter), float(1 + scaleJitter), scaleHash);
+  const scale = mix(float(1 - scaleJitter), float(1 + scaleJitter), scaleHash).toVar();
+  const mirror = mirrorHash.greaterThan(0.5);
   let sampleUv = baseUv.mul(scale).add(vec2(shiftX, shiftY)).toVar();
   sampleUv = rotateQuarterTurns(sampleUv, transformHash).toVar();
   sampleUv = select(
-    mirrorHash.greaterThan(0.5),
+    mirror,
     vec2(sampleUv.x.negate(), sampleUv.y),
     sampleUv,
   );
+  if (baseGrad) {
+    const transformGrad = (grad) => {
+      const rotated = rotateQuarterTurns(grad.mul(scale).toVar(), transformHash).toVar();
+      return select(mirror, vec2(rotated.x.negate(), rotated.y), rotated);
+    };
+    return texture(atlas, sampleUv).grad(transformGrad(baseGrad[0]), transformGrad(baseGrad[1])).depth(layer).rgb;
+  }
   return texture(atlas, sampleUv).depth(layer).rgb;
 }
 
 function stochasticTriSample({
   atlas,
   planarMeters,
+  baseUv,
+  baseGrad,
   mesoScaleMeters,
   variantCellMeters,
   familyIndex,
@@ -97,7 +109,7 @@ function stochasticTriSample({
   scaleJitter,
   contrastPreservation,
 }) {
-  const baseUv = planarMeters.div(mesoScaleMeters);
+  const resolvedBaseUv = baseUv ?? planarMeters.div(mesoScaleMeters);
   const grid = planarMeters.div(variantCellMeters);
   const skewed = vec2(
     grid.x.add(grid.y.mul(TRIANGLE_SKEW)),
@@ -115,13 +127,13 @@ function stochasticTriSample({
   const weight2 = select(upper, oneMinus(local.x), local.y);
 
   const blended = sampleVariant(
-    atlas, baseUv, vertex0, familyIndex, variantsPerFamily, scaleJitter,
+    atlas, resolvedBaseUv, baseGrad, vertex0, familyIndex, variantsPerFamily, scaleJitter,
   ).mul(weight0)
     .add(sampleVariant(
-      atlas, baseUv, vertex1, familyIndex, variantsPerFamily, scaleJitter,
+      atlas, resolvedBaseUv, baseGrad, vertex1, familyIndex, variantsPerFamily, scaleJitter,
     ).mul(weight1))
     .add(sampleVariant(
-      atlas, baseUv, vertex2, familyIndex, variantsPerFamily, scaleJitter,
+      atlas, resolvedBaseUv, baseGrad, vertex2, familyIndex, variantsPerFamily, scaleJitter,
     ).mul(weight2));
   const weightLength = max(
     sqrt(weight0.mul(weight0).add(weight1.mul(weight1)).add(weight2.mul(weight2))),
@@ -138,15 +150,17 @@ function stochasticTriSample({
 function stochasticSingleSample({
   atlas,
   planarMeters,
+  baseUv,
+  baseGrad,
   mesoScaleMeters,
   variantCellMeters,
   familyIndex,
   variantsPerFamily,
   scaleJitter,
 }) {
-  const baseUv = planarMeters.div(mesoScaleMeters);
+  const resolvedBaseUv = baseUv ?? planarMeters.div(mesoScaleMeters);
   const cell = floor(planarMeters.div(variantCellMeters));
-  return sampleVariant(atlas, baseUv, cell, familyIndex, variantsPerFamily, scaleJitter);
+  return sampleVariant(atlas, resolvedBaseUv, baseGrad, cell, familyIndex, variantsPerFamily, scaleJitter);
 }
 
 function topTwoFamilies(weights) {
@@ -182,6 +196,9 @@ function topTwoFamilies(weights) {
 function projectedDetail({
   atlas,
   planarMeters,
+  baseUv,
+  baseGrad,
+  micro,
   familyIndex,
   families,
   microVisibility,
@@ -190,6 +207,8 @@ function projectedDetail({
   const sampleOptions = {
     atlas,
     planarMeters,
+    baseUv,
+    baseGrad,
     mesoScaleMeters: families.mesoScaleMeters,
     variantCellMeters: families.variantCellMeters,
     familyIndex,
@@ -201,14 +220,14 @@ function projectedDetail({
     ? stochasticSingleSample(sampleOptions)
     : stochasticTriSample(sampleOptions);
   const meso = sample.sub(0.5).mul(families.mesoStrength * 2);
-  const micro = createTerrainOrientedMicroDetail({
+  const resolvedMicro = micro ?? createTerrainOrientedMicroDetail({
     planarMeters,
     scaleMeters: families.microScaleMeters,
     strength: families.microStrength,
     visibility: microVisibility,
   });
   return clamp(
-    vec3(1).add(meso).add(vec3(micro)),
+    vec3(1).add(meso).add(vec3(resolvedMicro)),
     vec3(MIN_DETAIL_MULTIPLIER),
     vec3(MAX_DETAIL_MULTIPLIER),
   );
@@ -252,16 +271,41 @@ export function createTerrainMaterialFamilyMultiplier({
       families.microFadeEndDistance,
       cameraDistance,
     ));
+    // Precompute screen-space derivatives and fwidth-based micro detail in
+    // uniform control flow so regional If(...) branches remain WGSL-valid.
+    const topBaseUv = worldXZ.div(families.mesoScaleMeters).toVar('terrainTopBaseUv');
+    const topGrad = regionalBranches
+      ? [dFdx(topBaseUv).toVar('terrainTopGradX'), dFdy(topBaseUv).toVar('terrainTopGradY')]
+      : null;
+    const topMicro = createTerrainOrientedMicroDetail({
+      planarMeters: worldXZ,
+      scaleMeters: families.microScaleMeters,
+      strength: families.microStrength,
+      visibility: microVisibility,
+    }).toVar('terrainTopMicro');
     const topPrimary = projectedDetail({
       atlas,
       planarMeters: worldXZ,
+      baseUv: topBaseUv,
+      baseGrad: topGrad,
+      micro: topMicro,
       familyIndex: pair.primaryIndex,
       families,
       microVisibility,
     });
     const topDetail = topPrimary.toVar('terrainTopDetail');
     const addTopSecondary = () => {
-      const secondary = projectedDetail({ atlas, planarMeters: worldXZ, familyIndex: pair.secondaryIndex, families, microVisibility, secondary: true });
+      const secondary = projectedDetail({
+        atlas,
+        planarMeters: worldXZ,
+        baseUv: topBaseUv,
+        baseGrad: topGrad,
+        micro: topMicro,
+        familyIndex: pair.secondaryIndex,
+        families,
+        microVisibility,
+        secondary: true,
+      });
       topDetail.assign(mix(topDetail, secondary, blend));
     };
     if (regionalBranches) If(blend.greaterThan(0), addTopSecondary);
@@ -272,13 +316,42 @@ export function createTerrainMaterialFamilyMultiplier({
       abs(farNormal.r).greaterThan(abs(farNormal.g)),
       vec2(worldXZ.y, vertical),
       vec2(worldXZ.x, vertical),
-    );
+    ).toVar('terrainSidePlanar');
+    const sideBaseUv = sidePlanar.div(families.mesoScaleMeters).toVar('terrainSideBaseUv');
+    const sideGrad = regionalBranches
+      ? [dFdx(sideBaseUv).toVar('terrainSideGradX'), dFdy(sideBaseUv).toVar('terrainSideGradY')]
+      : null;
+    const sideMicro = createTerrainOrientedMicroDetail({
+      planarMeters: sidePlanar,
+      scaleMeters: families.microScaleMeters,
+      strength: families.microStrength,
+      visibility: microVisibility,
+    }).toVar('terrainSideMicro');
     const slope = terrainShape.r;
     const sideVar = vec3(topVar).toVar('terrainSideDetail');
     const addSide = () => {
-      sideVar.assign(projectedDetail({ atlas, planarMeters: sidePlanar, familyIndex: pair.primaryIndex, families, microVisibility }));
+      sideVar.assign(projectedDetail({
+        atlas,
+        planarMeters: sidePlanar,
+        baseUv: sideBaseUv,
+        baseGrad: sideGrad,
+        micro: sideMicro,
+        familyIndex: pair.primaryIndex,
+        families,
+        microVisibility,
+      }));
       const addSecondary = () => {
-        const secondary = projectedDetail({ atlas, planarMeters: sidePlanar, familyIndex: pair.secondaryIndex, families, microVisibility, secondary: true });
+        const secondary = projectedDetail({
+          atlas,
+          planarMeters: sidePlanar,
+          baseUv: sideBaseUv,
+          baseGrad: sideGrad,
+          micro: sideMicro,
+          familyIndex: pair.secondaryIndex,
+          families,
+          microVisibility,
+          secondary: true,
+        });
         sideVar.assign(mix(sideVar, secondary, blend));
       };
       if (regionalBranches) If(blend.greaterThan(0), addSecondary);

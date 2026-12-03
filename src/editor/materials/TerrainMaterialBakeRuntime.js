@@ -282,13 +282,13 @@ export class TerrainMaterialBakeRuntime {
   waitForFresh(slot, state, descriptor, generation) {
     void this.cache.whenResident(descriptor)
       .then((resident) => {
-        if (resident
-            && !this.disposed
-            && generation === state.generation
-            && slot.descriptor?.key === state.chunkKey) {
-          state.pendingKey = null;
-          state.retryAt = 0;
+        if (this.disposed
+            || generation !== state.generation
+            || slot.descriptor?.key !== state.chunkKey) {
+          return;
         }
+        state.pendingKey = null;
+        state.retryAt = resident ? 0 : clockNow() + this.config.build.retryDelayMs;
       })
       .catch((error) => {
         if (!this.disposed && generation === state.generation) {

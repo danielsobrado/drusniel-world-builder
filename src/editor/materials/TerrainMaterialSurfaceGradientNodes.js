@@ -50,5 +50,5 @@ export function createTerrainSurfaceNormal({ encodedNormal, detailHeight, detail
       .add(detailHeight.dFdy().mul(r2))
       .mul(detailStrength),
   );
-  return abs(determinant).mul(surfaceNormal).sub(gradient).normalize();
+  return abs(determinant).max(1e-8).mul(surfaceNormal).sub(gradient).normalize();
 }

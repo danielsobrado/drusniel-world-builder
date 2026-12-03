@@ -141,7 +141,8 @@ export function createSandOpticalResponse({
   const footprint = length(fwidth(localMeters)).toVar('sandGlintFootprint');
   const normal = normalize(worldNormal).toVar();
   const view = normalize(cameraPosition.sub(positionWorld));
-  const halfVector = normalize(view.add(sun));
+  const halfRaw = view.add(sun);
+  const halfVector = halfRaw.div(length(halfRaw).max(1e-5));
   const ndv = clamp(dot(normal, view), 0, 1);
   const facingSun = clamp(dot(normal, sun), 0, 1);
   const lightGate = smoothstep(0.05, 0.3, facingSun);

@@ -52,4 +52,6 @@ export function fitSlotBoundsToRange(geometry, minimum, maximum, chunkWorldSize,
   geometry.boundingBox.max.set(half, half, maximum + pad);
   geometry.boundingSphere ??= new THREE.Sphere();
   geometry.boundingBox.getBoundingSphere(geometry.boundingSphere);
+  geometry.userData ??= {};
+  geometry.userData.boundsVersion = (geometry.userData.boundsVersion ?? 0) + 1;
 }
