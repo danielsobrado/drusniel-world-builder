@@ -112,6 +112,7 @@ export function* settlementSelectionJob(view, focus, timestamp, settings, budget
           let entry = null;
           if (distance <= range + 20 || placement.shown > 0) {
             source.kind = placement.kind; source.variant = placement.variant;
+            source.architecture = placement.architecture;
             entry = view.pool.request(placement.key, source, distance, settlementKeyCount(site, placement.key));
           }
           if (entry?.state === 'ready') {
