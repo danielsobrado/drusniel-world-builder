@@ -339,6 +339,7 @@ test('Determinism, version 21, no reversed smoothstep, and weedTuft geometry', (
 test('Backlog P2: YAML architectural grammar, contour-refined lanes, pedestrian alleys, and baked cavity AO', () => {
   const grammarDoc = yaml.load(readFileSync(new URL('../config/settlement-architecture-grammar.yaml', import.meta.url), 'utf8'));
   assert.deepEqual(resolveArchitectureGrammarConfig(grammarDoc), DEFAULT_ARCHITECTURE_GRAMMAR);
+  assert.throws(() => resolveArchitectureGrammarConfig({ ...grammarDoc, wealthTiers: { ...grammarDoc.wealthTiers, poor: { ...grammarDoc.wealthTiers.poor, roofForms: ['unsupported-roof'] } } }));
 
   const smithyGrammar = resolveBuildingGrammar({ kind: 'smithy', x: 10, z: 10 }, { rank: 2, radius: 100 }, () => 0.4);
   const nobleGrammar = resolveBuildingGrammar({ kind: 'chapel', x: 0, z: 0 }, { rank: 3, radius: 120 }, () => 0.4);
@@ -353,7 +354,7 @@ test('Backlog P2: YAML architectural grammar, contour-refined lanes, pedestrian 
   assert.deepEqual(refined[0].points, mainRoad.points, 'canonical Azgaar main road must stay untouched');
   assert.deepEqual(refined[1].points[0], slopedLane.points[0], 'lane start endpoint must stay fixed');
   assert.deepEqual(refined[1].points[2], slopedLane.points[2], 'lane end endpoint must stay fixed');
-  assert.notDeepEqual(refined[1].points[1], slopedLane.points[1], 'sloped lane interior waypoint must contour-deflect');
+  assert.deepEqual(refined[1].points, slopedLane.points, 'reject deflection that worsens maximum road grade');
 
   // Pedestrian alleys generated for rank >= 2 towns clear of squares.
   const alleys = planPedestrianAlleys({
