@@ -1,3 +1,4 @@
+import { getArchitectureGrammarConfig } from './settlements/SettlementArchitectureGrammar.js';
 import { withSettlementData } from './settlements/SettlementData.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { hasForestEdits, normalizeForestEditDocument } from '../forest/ForestEditDocument.js';
@@ -245,6 +246,9 @@ export class InfiniteWorldStore {
 
   setBaseTerrain(baseTerrain) {
     const cloned = clonePreparedWaterSource(baseTerrain);
+    if (cloned?.settlements?.length && !cloned.settlementArchitectureGrammar) {
+      cloned.settlementArchitectureGrammar = structuredClone(getArchitectureGrammarConfig());
+    }
     this.generator = createWorldGenerator(this.generator.toMetadata(), cloned);
     this.baseTerrain = cloned;
     this.cache.clear();
