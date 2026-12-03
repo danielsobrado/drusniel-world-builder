@@ -17,6 +17,10 @@ import {
   SETTLEMENT_LAB_DIAGNOSTIC_MODES,
   SETTLEMENT_LAB_SCENE_IDS,
 } from '../src/editor/performance/qa/SettlementVisualLabPoses.js';
+import {
+  evaluateSettlementLabGates,
+  validateStrictComparison,
+} from '../src/editor/performance/qa/SettlementLabGates.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({
@@ -118,35 +122,8 @@ async function loadRawImage(pngPath) {
   return { data, width: info.width, height: info.height, channels: info.channels };
 }
 
-function validateBaselineContract(entry, baseShot) {
-  const mismatches = [];
-  if (baselineReport.burgId !== burgId) mismatches.push(`burgId ${burgId} !== ${baselineReport.burgId}`);
-  if (baselineReport.viewport?.width !== vpW || baselineReport.viewport?.height !== vpH) {
-    mismatches.push(`viewport ${vpW}x${vpH} !== ${baselineReport.viewport?.width}x${baselineReport.viewport?.height}`);
-  }
-  if (baseShot.condition !== entry.condition) mismatches.push(`condition ${entry.condition} !== ${baseShot.condition}`);
-  if (Number.isFinite(baseShot.telemetry?.worldSeed) && Number.isFinite(entry.telemetry?.worldSeed)
-    && baseShot.telemetry.worldSeed !== entry.telemetry.worldSeed) {
-    mismatches.push(`worldSeed ${entry.telemetry.worldSeed} !== ${baseShot.telemetry.worldSeed}`);
-  }
-  if (baseShot.pose && entry.pose) {
-    const dx = Math.abs((entry.pose.x ?? 0) - (baseShot.pose.x ?? 0));
-    const dz = Math.abs((entry.pose.z ?? 0) - (baseShot.pose.z ?? 0));
-    const dyaw = Math.abs((entry.pose.yaw ?? 0) - (baseShot.pose.yaw ?? 0));
-    if (dx > 0.05 || dz > 0.05 || dyaw > 0.01) {
-      mismatches.push(`camera pose drifted (dx=${dx.toFixed(2)}, dz=${dz.toFixed(2)}, dyaw=${dyaw.toFixed(3)})`);
-    }
-  }
-  const baseProf = baseShot.telemetry?.qualityProfile;
-  const curProf = entry.telemetry?.qualityProfile;
-  if (baseProf && curProf && (baseProf.postPreset !== curProf.postPreset || baseProf.contactOcclusion !== curProf.contactOcclusion)) {
-    mismatches.push(`qualityProfile mismatch (${JSON.stringify(curProf)} !== ${JSON.stringify(baseProf)})`);
-  }
-  return mismatches;
-}
-
 async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
-  const entry = { name, scene: pose.id, condition: condition.id, mode, pose };
+  const entry = { name, scene: pose.id, condition: condition.id, mode, pose, captured: false };
   report.shots.push(entry);
   console.log(`Capture ${name}`);
   try {
@@ -165,6 +142,7 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
     const raw = await loadRawImage(png);
     images.set(name, raw);
     entry.metrics = lookMetrics(raw.data, raw.width, raw.height);
+    entry.captured = true;
     entry.passed = true;
 
     if (baselineDir && baselineReport) {
@@ -172,11 +150,16 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
       if (!baseShot) {
         entry.comparison = { missingBaselineShot: true };
         if (strictCompare) {
+          entry.comparisonFailed = true;
           entry.passed = false;
           entry.failure = `Strict compare failed: baseline report missing shot ${name}`;
         }
       } else {
-        const contractMismatches = validateBaselineContract(entry, baseShot);
+        const contractMismatches = validateStrictComparison(entry, baseShot, {
+          baselineReport,
+          burgId,
+          viewport: report.viewport,
+        });
         try {
           const baseRaw = await loadRawImage(path.join(baselineDir, `${name}.png`));
           const diff = compareRenderedImages(baseRaw, raw);
@@ -191,12 +174,14 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
             contractMismatches,
           };
           if (strictCompare && contractMismatches.length > 0) {
+            entry.comparisonFailed = true;
             entry.passed = false;
             entry.failure = `Strict compare contract mismatch: ${contractMismatches.join('; ')}`;
           }
         } catch {
           entry.comparison = { missingBaselineImage: true, contractMismatches };
           if (strictCompare) {
+            entry.comparisonFailed = true;
             entry.passed = false;
             entry.failure = `Strict compare failed: missing baseline image ${name}.png`;
           }
@@ -204,7 +189,8 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
       }
     }
   } catch (error) {
-    entry.failure = error.stack ?? String(error);
+    entry.captureFailure = error.stack ?? String(error);
+    entry.failure = entry.captureFailure;
     entry.passed = false;
   }
   await save();
@@ -315,18 +301,15 @@ try {
   report.errors = monitor?.snapshot() ?? { count: 0, errors: [] };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
-  const capturedDiagModes = new Set(report.shots.filter((s) => s.passed).map((s) => s.mode));
-  const diagnosticsComplete = diagnosticModes.every((m) => capturedDiagModes.has(m));
+  report.gates = evaluateSettlementLabGates(report);
   report.coverage = {
     expectedShotCount,
-    capturedShotCount: report.shots.filter((s) => s.passed).length,
-    diagnosticsComplete,
+    capturedShotCount: report.shots.filter((s) => s.captured).length,
+    diagnosticsComplete: diagnosticModes.every((m) => report.shots.some((s) => s.captured && s.mode === m)),
   };
-  report.passed = !report.failure
-    && report.errors.count === 0
-    && report.coverage.capturedShotCount === expectedShotCount
-    && diagnosticsComplete
-    && report.shots.every((s) => s.passed);
+  report.passed = report.gates.acceptancePassed;
   await save();
-  if (!report.passed) process.exitCode = 1;
+  if (!report.gates.capturePassed || !report.gates.comparisonPassed || !report.gates.correctnessPassed) {
+    process.exitCode = 1;
+  }
 }

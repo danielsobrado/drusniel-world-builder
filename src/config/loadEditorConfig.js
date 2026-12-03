@@ -17,6 +17,8 @@ import weatherEffectsConfigSource from '../../config/weather-effects.yaml?compil
 import environmentalFieldsConfigSource from '../../config/environmental-fields.yaml?compiled';
 import worldScaleConfigSource from '../../config/world-scale.yaml?compiled';
 import wscContactConfigSource from '../../config/wsc-contact.yaml?compiled';
+import settlementVisualQualitySource from '../../config/settlement-visual-quality.yaml?compiled';
+import { registerSettlementVisualQualityConfig } from './SettlementVisualQualityConfig.js';
 import { resolveWeatherEffects } from '../editor/weather/WeatherEffectsConfig.js';
 import { resolveEnvironmentalFieldConfig } from '../editor/world/EnvironmentalFieldConfig.js';
 import {
@@ -110,6 +112,9 @@ export function loadEditorConfig() {
     contact: resolveWorldSurfaceContactConfig(structuredClone(wscContactConfigSource)),
   });
   registerWorldSurfaceContactConfig(config.stylizedSurface.worldSurfaceContact.contact);
+  const settlementVisual = registerSettlementVisualQualityConfig(structuredClone(settlementVisualQualitySource));
+  config.settlementVisualQuality = settlementVisual.config;
+  config.settlementVisualQualityHash = settlementVisual.hash;
   config.stylizedSurface.ambientEffects = resolveAmbientEffectsConfig(
     structuredClone(ambientEffectsConfigSource)?.ambientEffects,
   );

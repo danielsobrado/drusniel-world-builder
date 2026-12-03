@@ -3,10 +3,10 @@ import { attribute, color, dot, float, fract, mix, positionWorld, sin, smoothste
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
 import { treadPaving } from '../../../../render/materials/townWeathering.js';
 import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/townWetness.js';
-import { PAVING_BOUNCE, PAVING_FILL, buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
+import { pavingBounceGain, pavingFillGain, buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
 import { sampleWetnessField, wetnessFieldEnabled } from '../../../weather/wetness/wetnessField.js';
 import { TOWN_GROUND, townEarthNode } from '../../../../render/materials/townGroundContact.js';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /** Paving wears a hint of the town's own stone over the photographed surface. */
 const STONE_TINT = Object.freeze({
@@ -36,7 +36,7 @@ export function createShadeMaterial() {
     polygonOffsetFactor: -5,
     polygonOffsetUnits: -10,
   });
-  material.opacityNode = attribute('pavingEdge', 'float').oneMinus().pow(2.2).mul(SETTLEMENT_VISUAL_QUALITY.lighting.groundShadeOpacity);
+  material.opacityNode = attribute('pavingEdge', 'float').oneMinus().pow(2.2).mul(getSettlementVisualQualityConfig().lighting.groundShadeOpacity);
   material.name = 'settlement-ground-shade';
   return material;
 }
@@ -58,8 +58,8 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     normalMap: set.normal,
     // Crisp cobble/flagstone relief for raking sunlight; earth stays softer.
     normalScale: new THREE.Vector2(
-      layer === 'earth' ? 1.0 : SETTLEMENT_VISUAL_QUALITY.materials.pavingNormalScale,
-      layer === 'earth' ? 1.0 : SETTLEMENT_VISUAL_QUALITY.materials.pavingNormalScale,
+      layer === 'earth' ? 1.0 : getSettlementVisualQualityConfig().materials.pavingNormalScale,
+      layer === 'earth' ? 1.0 : getSettlementVisualQualityConfig().materials.pavingNormalScale,
     ),
     // Packed AO / roughness / metalness: three reads AO from red, roughness from green.
     roughnessMap: set.arm,
@@ -93,7 +93,7 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   const wet = wetTownSurface(untiledColour(set.color, set.arm, tint), texture(set.arm, uv()).g, float(1), family);
   material.colorNode = wet.color;
   material.roughnessNode = wet.roughness;
-  material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: PAVING_FILL, bounce: PAVING_BOUNCE });
+  material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });
   material.name = `settlement-paving-${layer}-${set.name}`;
   return material;
 }
@@ -103,7 +103,9 @@ export function createPavingMaterial(layer, set, stoneStyle) {
  * to ambient light only, so under sun a joint between setts was as bright as
  * the stones and a square read as one flat sheet.
  */
-const JOINT_SHADE = SETTLEMENT_VISUAL_QUALITY.materials.pavingJointShade;
+function jointShadeAmount() {
+  return getSettlementVisualQualityConfig().materials.pavingJointShade;
+}
 /** The second sample's frame: turned, rescaled and shifted against the first, so their repeats never align. */
 const ALT_TURN = 1.13;
 const ALT_SCALE = 0.83;
@@ -124,7 +126,7 @@ function untiledColour(map, arm, tint) {
   const turned = vec2(laid.x.mul(cos).sub(laid.y.mul(sin_)), laid.x.mul(sin_).add(laid.y.mul(cos))).mul(ALT_SCALE).add(vec2(0.37, 0.71));
   const blend = smoothstep(-0.28, 0.28, planarNoise(NOISE.patch, laid.mul(0.31).add(0.5)));
   const drift = planarNoise(NOISE.broad, laid.mul(0.11).add(3.7)).mul(0.16).add(1);
-  const joints = mix(float(JOINT_SHADE), float(1), smoothstep(0.25, 0.85, texture(arm, laid).r));
+  const joints = mix(float(jointShadeAmount()), float(1), smoothstep(0.25, 0.85, texture(arm, laid).r));
   const surface = mix(texture(map, laid).rgb, texture(map, turned).rgb, blend).mul(tint).mul(drift).mul(joints);
   return treadPaving(surface, laid);
 }

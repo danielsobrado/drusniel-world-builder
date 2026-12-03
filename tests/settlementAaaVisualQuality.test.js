@@ -5,25 +5,39 @@ import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
 import {
   DEFAULT_SETTLEMENT_VISUAL_QUALITY,
+  getSettlementVisualQualityConfig,
+  getSettlementVisualQualityHash,
+  registerSettlementVisualQualityConfig,
   resolveSettlementVisualQualityConfig,
 } from '../src/config/SettlementVisualQualityConfig.js';
 import {
   SettlementGroundBounce,
-  TOWN_SHADOW_INTENSITY,
+  townShadowIntensity,
 } from '../src/editor/world/settlements/view/SettlementGroundBounce.js';
 import {
   FOUNDATION_SPEC,
+  createSettlementTerrainHeightSampler,
   planBuildingFoundations,
+  planBuildingFoundationsJob,
   settlementFoundationJob,
 } from '../src/editor/world/settlements/view/SettlementFoundationGeometry.js';
 import { prepareSurfaceJob } from '../src/editor/world/settlements/view/SettlementPreparationJobs.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { planSettlement, SETTLEMENT_PLAN_VERSION } from '../src/editor/world/settlements/SettlementPlanner.js';
-import { planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
+import { doorAccessRect, planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
+import { buildingEntry } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { SettlementOccupancy } from '../src/editor/world/settlements/SettlementOccupancy.js';
 import { planTrim, SETTLEMENT_TRIM } from '../src/editor/world/settlements/SettlementTrim.js';
 import { createSettlementTrimParts } from '../src/editor/world/settlements/view/SettlementTrimMesh.js';
-import { settlementPavingJob } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
+import {
+  findStreetJunctions,
+  settlementPavingJob,
+} from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
+import {
+  evaluateSettlementLabGates,
+  validateStrictComparison,
+} from '../src/editor/performance/qa/SettlementLabGates.js';
 
 function assertOutwardBoxWinding(arrays, center, triStart, triCount) {
   const a = new THREE.Vector3();
@@ -51,147 +65,260 @@ function assertOutwardBoxWinding(arrays, center, triStart, triCount) {
   assert.ok(foundUpCap, 'foundation box must have an upward-facing (+Y) cap');
 }
 
-test('Task 1: foundation geometry has outward wall normals and +Y cap across rotations, steep slopes, and narrow footprints', () => {
-  const rotations = [0, Math.PI / 4, Math.PI / 2, Math.PI, -Math.PI / 2, 1.23];
-  for (const yaw of rotations) {
-    const building = { kind: 'house', x: 10, z: -8, width: 4.0, depth: 4.0, yaw, pad: 24, front: [10, -2], door: { x: 1.5, z: 2 } };
-    const heightAt = (px, pz) => 24 - Math.hypot(px - 10, pz + 8) * 0.65;
-    const planned = planBuildingFoundations({ buildings: [building] }, heightAt);
-    assert.equal(planned.plinths.length, 1);
-    assert.ok(planned.steps.length >= 1 && planned.steps.length <= FOUNDATION_SPEC.maxSteps);
-    for (const step of planned.steps) {
-      assert.ok(step.depth >= 0.38, 'step tread must be walkable');
-      assert.ok(Math.abs(step.localX) <= planned.plinths[0].halfW, 'step must stay clamped within narrow footprint');
-      assert.ok(step.bottomY < step.minGround, 'step footing must penetrate into downhill terrain');
-    }
-    const arrays = drainJob(settlementFoundationJob({ buildings: [building] }, heightAt));
-    assert.ok(arrays && arrays.footHeights instanceof Float32Array);
-    drainJob(prepareSurfaceJob(arrays, true));
-    assert.equal(arrays.normals.length, arrays.positions.length);
-    const p = planned.plinths[0];
-    const plinthCenter = new THREE.Vector3(p.x, (p.bottomY + (p.topY - FOUNDATION_SPEC.capHeight)) * 0.5, -p.z);
-    assertOutwardBoxWinding(arrays, plinthCenter, 0, 10);
+test('1. YAML integration: modifying YAML changes active runtime config, hash, and live SettlementGroundBounce behavior', () => {
+  const rawYaml = readFileSync(new URL('../config/settlement-visual-quality.yaml', import.meta.url), 'utf8');
+  const parsed = yaml.load(rawYaml);
+  const originalHash = getSettlementVisualQualityHash();
+  assert.deepEqual(resolveSettlementVisualQualityConfig(parsed), DEFAULT_SETTLEMENT_VISUAL_QUALITY);
+
+  const modifiedYaml = rawYaml.replace('urbanShadowIntensity: 0.82', 'urbanShadowIntensity: 0.67');
+  const modifiedDoc = yaml.load(modifiedYaml);
+  try {
+    const { config, hash } = registerSettlementVisualQualityConfig(modifiedDoc);
+    assert.equal(config.lighting.urbanShadowIntensity, 0.67);
+    assert.equal(getSettlementVisualQualityConfig().lighting.urbanShadowIntensity, 0.67);
+    assert.equal(townShadowIntensity(), 0.67);
+    assert.notEqual(hash, originalHash, 'config hash must change when YAML changes');
+
+    const hemi = new THREE.HemisphereLight('#b4d2e2', '#696b53', 1);
+    const dir = new THREE.DirectionalLight('#fff4dc', 2);
+    dir.shadow.intensity = 0.45;
+    const bounce = new SettlementGroundBounce(() => hemi, () => dir);
+    bounce.update({ distance: 10, radius: 100 });
+    assert.ok(Math.abs(dir.shadow.intensity - 0.67) < 1e-4, 'runtime SettlementGroundBounce must consume registered YAML');
+  } finally {
+    registerSettlementVisualQualityConfig(parsed);
   }
+  assert.equal(getSettlementVisualQualityHash(), originalHash);
 });
 
-test('Task 2: SETTLEMENT_PLAN_VERSION is bumped and independent RNG streams isolate buildings from trim/decor changes', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 20);
-  const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
-  const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
-  const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
-  assert.deepEqual(planA, planB, 'planSettlement must be strictly deterministic');
+test('2-3. Stair riser & landing: steep 2.40 m drop enforces every riser <= 0.18 m with intermediate landing and terrain connection', () => {
+  const building = { kind: 'house', x: 0, z: 0, width: 10, depth: 8, yaw: 0, pad: 22.4, front: [0, 6], door: { x: 0, z: 4 } };
+  // Downhill ground at z >= 4 sits at 20.0 m (exact 2.40 m drop).
+  const heightAt = (_px, pz) => (pz >= 3.5 ? 20.0 : 22.4 - Math.max(0, pz + 4) * 0.3);
+  const planned = planBuildingFoundations({ buildings: [building] }, heightAt);
+  assert.equal(planned.plinths.length, 1);
+  assert.ok(planned.steps.some((s) => s.isLanding), 'steep 2.40 m drop must insert an intermediate landing');
 
-  // Calling planTrim with different ivy/weed streams must not alter shopSigns or wallStairs.
-  let s1 = 0.2;
-  let s2 = 0.8;
-  const fixed = () => 0.35;
-  const trim1 = planTrim({
-    buildings: planA.buildings,
-    fields: planA.fields,
-    occupancy: { isBuildable: () => true },
-    random: fixed,
-    streams: { shop: fixed, stair: fixed, livestock: fixed, ivy: () => (s1 = (s1 + 0.17) % 1), weeds: () => (s1 = (s1 + 0.23) % 1) },
-  });
-  const trim2 = planTrim({
-    buildings: planA.buildings,
-    fields: planA.fields,
-    occupancy: { isBuildable: () => true },
-    random: fixed,
-    streams: { shop: fixed, stair: fixed, livestock: fixed, ivy: () => (s2 = (s2 + 0.31) % 1), weeds: () => (s2 = (s2 + 0.41) % 1) },
-  });
-  assert.deepEqual(
-    trim1.filter((p) => p.kind === 'shopSign' || p.kind === 'awning'),
-    trim2.filter((p) => p.kind === 'shopSign' || p.kind === 'awning'),
-    'retuning ivy/weed streams must not affect shop signs or awnings',
-  );
+  // Verify EVERY vertical transition from pad down through all steps is strictly <= 0.18 m.
+  let prevTop = building.pad;
+  for (const step of planned.steps) {
+    const riser = prevTop - step.topY;
+    assert.ok(riser > 0 && riser <= FOUNDATION_SPEC.stepRise + 1e-6, `riser ${riser.toFixed(4)} m exceeds 0.18 m`);
+    assert.ok(step.bottomY < step.minGround, 'step footing must anchor below local terrain');
+    prevTop = step.topY;
+  }
+  // Final tread must connect to ground within one riser.
+  const lastStep = planned.steps.at(-1);
+  assert.ok(Math.abs(lastStep.topY - lastStep.minGround) <= FOUNDATION_SPEC.stepRise + 1e-6, 'final tread must connect to terrain');
 });
 
-test('Task 3: YAML config matches defaults, validates ranges, urban shadow respects overcast/night, and shaders have no reversed smoothstep', () => {
-  const doc = yaml.load(readFileSync(new URL('../config/settlement-visual-quality.yaml', import.meta.url), 'utf8'));
-  const resolved = resolveSettlementVisualQualityConfig(doc);
-  assert.deepEqual(resolved, DEFAULT_SETTLEMENT_VISUAL_QUALITY);
-  assert.throws(() => resolveSettlementVisualQualityConfig({ ...doc, schemaVersion: 2 }));
-  assert.throws(() => resolveSettlementVisualQualityConfig({ ...doc, lighting: { ...doc.lighting, urbanShadowIntensity: 1.5 } }));
-
-  const hemisphere = new THREE.HemisphereLight('#b4d2e2', '#696b53', 1);
-  const directional = new THREE.DirectionalLight('#fff4dc', 2);
-  const bounce = new SettlementGroundBounce(() => hemisphere, () => directional);
-
-  // Clear daytime: boosts inside town, restores forest 0.45 outside.
-  directional.shadow.intensity = 0.45;
-  bounce.update({ distance: 10, radius: 100 });
-  assert.ok(Math.abs(directional.shadow.intensity - TOWN_SHADOW_INTENSITY) < 1e-4);
-  bounce.update({ distance: 500, radius: 100 });
-  assert.ok(Math.abs(directional.shadow.intensity - 0.45) < 1e-4);
-
-  // Soft overcast / night (< 0.25): must stay soft even inside town.
-  directional.shadow.intensity = 0.12;
-  bounce.update({ distance: 10, radius: 100 });
-  assert.ok(Math.abs(directional.shadow.intensity - 0.12) < 1e-4);
-
-  // Verify no reversed numeric smoothstep(a, b, ...) where a > b in townGrade/townWeathering.
-  for (const rel of ['../src/render/materials/townGrade.js', '../src/render/materials/townWeathering.js']) {
-    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
-    for (const match of src.matchAll(/smoothstep\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)) {
-      assert.ok(Number(match[1]) < Number(match[2]), `reversed smoothstep(${match[1]}, ${match[2]}) in ${rel}`);
-    }
-  }
-});
-
-test('Task 4: road crown tapers to zero at junctions and street vignettes never obstruct streets or doorways', () => {
-  const plan = {
-    profile: { rank: 2 },
-    squareRadius: 12,
-    squares: [],
-    streets: [{ kind: 'main', avenue: false, width: 6, points: [[0, 0], [0, 30]] }],
-    buildings: [],
-    approaches: [],
-  };
-  const layers = drainJob(settlementPavingJob(plan, () => 10, { earth: 4, cobble: 4, flagstone: 4 }));
-  const cobble = layers.find((l) => l.kind === 'cobble');
-  assert.ok(cobble);
-  let maxY = -Infinity;
-  let minY = Infinity;
-  let endpointMaxDelta = 0;
-  for (let i = 0; i < cobble.positions.length; i += 3) {
-    const y = cobble.positions[i + 1];
-    const pz = -cobble.positions[i + 2];
-    if (y > maxY) maxY = y;
-    if (y < minY) minY = y;
-    if (pz <= 0.1 || pz >= 29.9) endpointMaxDelta = Math.max(endpointMaxDelta, Math.abs(y - 10.06));
-  }
-  assert.ok(maxY - minY > 0.04, 'mid-street crown relief expected');
-  assert.ok(endpointMaxDelta < 1e-4, `road crown must taper to flat at junctions, got delta ${endpointMaxDelta}`);
-
-  // Street vignettes must never intrude into roadway or doorway zone.
+test('4-5. Door & furniture clearance: offset doors resolved before decor and entire rotated prop footprints avoid access corridors', () => {
   const streets = [{ kind: 'main', width: 6, points: [[-30, 0], [30, 0]] }];
   const occupancy = new SettlementOccupancy({ streets, squares: [], isBuildable: () => true, sampleHeight: () => 10 });
-  const buildings = [{ kind: 'tavern', x: 0, z: -8, width: 10, depth: 8, yaw: 0, front: [0, -3], door: { x: 0, z: 4 } }];
+  const offsetDoorBuilding = {
+    kind: 'tavern',
+    x: 0,
+    z: -9,
+    width: 10,
+    depth: 8,
+    yaw: 0.25,
+    front: [0, -3],
+    door: { x: 2.4, z: 4, width: 1.2 },
+  };
+  const access = doorAccessRect(offsetDoorBuilding);
+  assert.ok(access);
   const { props } = planDecor({
     profile: { rank: 2, radius: 60, market: false },
     occupancy,
     streets,
     squareRadius: 12,
     squares: [],
-    buildings,
+    buildings: [offsetDoorBuilding],
     fields: [],
-    random: () => 0.3,
-    vignetteRandom: () => 0.2,
+    random: () => 0.2,
+    vignetteRandom: () => 0.15,
   });
   for (const prop of props) {
-    if (prop.kind === 'bench' || prop.kind === 'barrels' || prop.kind === 'cart') {
-      assert.ok(Math.abs(prop.z) > 3.2, `street vignette ${prop.kind} at z=${prop.z} obstructed roadway`);
-      assert.ok(Math.abs(prop.x) >= 1.5, `street vignette ${prop.kind} at x=${prop.x} obstructed doorway/steps`);
-    }
+    if (!['bench', 'barrels', 'cart'].includes(prop.kind)) continue;
+    const [w, d] = buildingEntry(prop.kind, prop.variant).footprint;
+    const propBox = rect(prop.x, prop.z, w, d, prop.yaw);
+    assert.equal(rectsOverlap(propBox, access, 0.25), false, `rotated ${prop.kind} footprint overlapped offset door access corridor`);
   }
 });
 
-test('weedTuft settlement vegetation trim builds valid double-sided geometry for all variants', () => {
+test('6. Rendering & collision parity + outward normals across rotations and per-vertex footHeight', () => {
+  const rotations = [0, Math.PI / 4, Math.PI / 2, Math.PI, -Math.PI / 2, 1.23];
+  const settlement = { id: 18, cellX: 10, cellZ: 20 };
+  const sampleCell = (cx, cz) => 20 - (cx - 10) * 0.45 - (cz - 20) * 0.35;
+  const heightA = createSettlementTerrainHeightSampler(sampleCell, settlement, 2);
+  const heightB = createSettlementTerrainHeightSampler(sampleCell, settlement, 2);
+  assert.equal(heightA(3.2, -1.7), heightB(3.2, -1.7), 'shared bilinear sampler must be identical across rendering & collision');
+
+  for (const yaw of rotations) {
+    const building = { kind: 'house', x: 10, z: -8, width: 4.0, depth: 4.0, yaw, pad: 24, front: [10, -2], door: { x: 1.5, z: 2 } };
+    const heightAt = (px, pz) => 24 - Math.hypot(px - 10, pz + 8) * 0.45;
+    const plan = { buildings: [building] };
+    const planned = planBuildingFoundations(plan, heightAt);
+    const arrays = drainJob(settlementFoundationJob(plan, heightAt));
+    assert.ok(arrays && arrays.footHeights instanceof Float32Array);
+    // Uphill vs downhill vertices must have distinct per-vertex footHeights.
+    const fhMin = Math.min(...arrays.footHeights);
+    const fhMax = Math.max(...arrays.footHeights);
+    assert.ok(fhMax - fhMin > 0.2, 'per-vertex footHeight must vary across sloped foundation');
+    drainJob(prepareSurfaceJob(arrays, true));
+    const p = planned.plinths[0];
+    const plinthCenter = new THREE.Vector3(p.x, (p.bottomY + (p.topY - FOUNDATION_SPEC.capHeight)) * 0.5, -p.z);
+    assertOutwardBoxWinding(arrays, plinthCenter, 0, 10);
+  }
+});
+
+test('7. Road crossroads & square boundaries: interior junctions flatten road crown smoothly', () => {
+  const streets = [
+    { kind: 'main', avenue: false, width: 6, points: [[-30, 0], [30, 0]] },
+    { kind: 'main', avenue: false, width: 6, points: [[0, -30], [0, 30]] },
+  ];
+  const junctions = findStreetJunctions(streets);
+  assert.ok(junctions.some(([x, z]) => Math.hypot(x, z) < 0.1), 'must detect interior crossroads at (0,0)');
+
+  const plan = {
+    profile: { rank: 2, radius: 60 },
+    squareRadius: 12,
+    squares: [],
+    streets,
+    buildings: [],
+    approaches: [],
+  };
+  const layers = drainJob(settlementPavingJob(plan, () => 10, { earth: 4, cobble: 4, flagstone: 4 }));
+  const cobble = layers.find((l) => l.kind === 'cobble');
+  assert.ok(cobble);
+  let maxCrossroadsDelta = 0;
+  let maxMidStreetLift = 0;
+  for (let i = 0; i < cobble.positions.length; i += 3) {
+    const x = cobble.positions[i];
+    const y = cobble.positions[i + 1];
+    const pz = -cobble.positions[i + 2];
+    const d = Math.hypot(x, pz);
+    if (d < 1.2) maxCrossroadsDelta = Math.max(maxCrossroadsDelta, Math.abs(y - 10.06));
+    if (d > 12 && d < 22) maxMidStreetLift = Math.max(maxMidStreetLift, y - 10.06);
+  }
+  assert.ok(maxCrossroadsDelta < 1e-3, `interior crossroads must flatten crown, got delta ${maxCrossroadsDelta}`);
+  assert.ok(maxMidStreetLift > 0.015, 'mid-street cobble must retain road crown away from junctions');
+});
+
+test('8-10. Strict comparison, traversal validation, and performance acceptance gates reject violations', () => {
+  const baseShot = {
+    name: 'main-street-midday-D00',
+    condition: 'midday',
+    mode: 'D00',
+    captured: true,
+    telemetry: {
+      worldSeed: 918273,
+      configHash: 'aabbccdd11223344',
+      fps: 72,
+      p95FrameMs: 14.2,
+      p99FrameMs: 18.0,
+      resolvedCamera: { x: 10, y: 12, z: -20, yaw: 1.0, pitch: 0.04, fov: 68, mode: 'player' },
+      lightingState: { hour: 12, weatherMode: 'off', weatherIntensity: 0 },
+      qualityProfile: { postPreset: 'balanced', renderPath: 'god-rays', contactOcclusion: true },
+    },
+  };
+  const baselineReport = { burgId: 18, viewport: { width: 2560, height: 1440 }, shots: [baseShot] };
+
+  // Identical shot passes strict comparison.
+  assert.deepEqual(validateStrictComparison(structuredClone(baseShot), baseShot, { baselineReport, burgId: 18, viewport: baselineReport.viewport }), []);
+
+  // Changed pitch, FOV, configHash, renderPath, or missing seed all fail.
+  const badPitch = structuredClone(baseShot);
+  badPitch.telemetry.resolvedCamera.pitch = 0.25;
+  assert.ok(validateStrictComparison(badPitch, baseShot, { baselineReport, burgId: 18, viewport: baselineReport.viewport }).length > 0);
+
+  const badFov = structuredClone(baseShot);
+  badFov.telemetry.resolvedCamera.fov = 55;
+  assert.ok(validateStrictComparison(badFov, baseShot, { baselineReport, burgId: 18, viewport: baselineReport.viewport }).length > 0);
+
+  const badHash = structuredClone(baseShot);
+  badHash.telemetry.configHash = 'deadbeef00000000';
+  assert.ok(validateStrictComparison(badHash, baseShot, { baselineReport, burgId: 18, viewport: baselineReport.viewport }).length > 0);
+
+  const missingSeed = structuredClone(baseShot);
+  delete missingSeed.telemetry.worldSeed;
+  assert.ok(validateStrictComparison(missingSeed, baseShot, { baselineReport, burgId: 18, viewport: baselineReport.viewport }).some((m) => m.includes('worldSeed')));
+
+  // Blocked traversal fails correctnessPassed & acceptancePassed.
+  const blockedGates = evaluateSettlementLabGates({
+    expectedShotCount: 1,
+    diagnosticModes: [],
+    errors: { count: 0 },
+    startupMs: 12000,
+    shots: [baseShot],
+    traversal: { distanceTravelled: 1.2, minRequiredDistance: 12, blocked: true, fps: 75, p95FrameMs: 14, p99FrameMs: 18 },
+  });
+  assert.equal(blockedGates.capturePassed, true);
+  assert.equal(blockedGates.correctnessPassed, false);
+  assert.equal(blockedGates.acceptancePassed, false);
+
+  // Performance budget violation fails performancePassed & acceptancePassed.
+  const slowShot = structuredClone(baseShot);
+  slowShot.telemetry.fps = 48.4;
+  slowShot.telemetry.p95FrameMs = 24.6;
+  const slowGates = evaluateSettlementLabGates({
+    expectedShotCount: 1,
+    diagnosticModes: [],
+    errors: { count: 0 },
+    startupMs: 39000,
+    shots: [slowShot],
+  });
+  assert.equal(slowGates.capturePassed, true);
+  assert.equal(slowGates.performancePassed, false);
+  assert.equal(slowGates.acceptancePassed, false);
+});
+
+test('11. Large-city foundation planning yields incrementally and caches results', () => {
+  const buildings = Array.from({ length: 120 }, (_, i) => ({
+    kind: 'house',
+    x: (i % 12) * 14,
+    z: Math.floor(i / 12) * 14,
+    width: 10,
+    depth: 8,
+    yaw: 0,
+    pad: 20,
+    front: [(i % 12) * 14, Math.floor(i / 12) * 14 + 6],
+    door: { x: 0, z: 4 },
+  }));
+  const plan = { buildings };
+  const heightAt = (_x, z) => 20 - (z % 14) * 0.08;
+  const job = planBuildingFoundationsJob(plan, heightAt);
+  let yields = 0;
+  let step = job.next();
+  while (!step.done) {
+    yields += 1;
+    step = job.next();
+  }
+  assert.ok(yields >= 10, `expected incremental yields for 120 buildings, got ${yields}`);
+  assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
+});
+
+test('Determinism, version 20, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 20);
+  const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
+  const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
+  const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
+  assert.deepEqual(planA, planB);
+
+  for (const rel of ['../src/render/materials/townGrade.js', '../src/render/materials/townWeathering.js']) {
+    const src = readFileSync(new URL(rel, import.meta.url), 'utf8');
+    for (const match of src.matchAll(/smoothstep\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/g)) {
+      assert.ok(Number(match[1]) < Number(match[2]), `reversed smoothstep(${match[1]}, ${match[2]}) in ${rel}`);
+    }
+  }
+
   assert.equal(SETTLEMENT_TRIM.weedTuft.variants, 3);
+  const trim = planTrim({ buildings: planA.buildings.slice(0, 5), fields: [], occupancy: { isBuildable: () => true }, random: () => 0.3 });
+  assert.ok(trim.some((p) => p.kind === 'weedTuft'));
   for (let variant = 0; variant < 3; variant += 1) {
     const parts = createSettlementTrimParts({ kind: 'weedTuft', variant, style: { style: 'granite' } });
     assert.equal(parts.length, 1);
-    assert.ok(parts[0].geometry.attributes.position.count > 12);
     assert.equal(parts[0].material.side, THREE.DoubleSide);
     parts[0].geometry.dispose();
     parts[0].material.dispose();

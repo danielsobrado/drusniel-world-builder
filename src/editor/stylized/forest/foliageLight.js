@@ -3,7 +3,7 @@ import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisu
 import { splitFoliageCalibration } from './foliageCalibrationParameters.js';
 import { foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
 import * as THREE from 'three/webgpu';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../../config/SettlementVisualQualityConfig.js';
 import {
   cameraViewMatrix,
   clamp,
@@ -67,11 +67,11 @@ const UNDERSTORY_FILL = 0.88;
 const UNDERSTORY_BOUNCE = 1.65;
 const BLOSSOM_FILL = 1.15;
 const BLOSSOM_BOUNCE = 1.4;
-const BUILDING_FILL = SETTLEMENT_VISUAL_QUALITY.lighting.buildingFill;
-/** Settlement paving's fill and bounce (`SettlementPavingMaterial`): the ground a town building stands on. */
-export const PAVING_FILL = SETTLEMENT_VISUAL_QUALITY.lighting.pavingFill;
-export const PAVING_BOUNCE = SETTLEMENT_VISUAL_QUALITY.lighting.pavingBounce;
-const BUILDING_BOUNCE = SETTLEMENT_VISUAL_QUALITY.lighting.buildingBounce;
+/** Settlement paving's fill and bounce (`SettlementPavingMaterial`): read dynamically from the active YAML profile. */
+export function pavingFillGain() { return getSettlementVisualQualityConfig().lighting.pavingFill; }
+export function pavingBounceGain() { return getSettlementVisualQualityConfig().lighting.pavingBounce; }
+export const PAVING_FILL = getSettlementVisualQualityConfig().lighting.pavingFill;
+export const PAVING_BOUNCE = getSettlementVisualQualityConfig().lighting.pavingBounce;
 /**
  * Shared canopy-floor sky fill consumed identically by shaded forest terrain
  * (`terrainMaterial.js`), near grass blades (`meadowBladeMaterial.js`), and
@@ -381,11 +381,16 @@ export function understoryShadeEmission(plant, { blossom = false, airRim = null,
  */
 /** The light paving takes where it lies flat (no bounce faces down onto it): the ground light at a town wall's foot. */
 export function pavingGroundFill(albedo) {
-  return foliageSkyFill(albedo, PAVING_FILL).add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
+  return foliageSkyFill(albedo, pavingFillGain()).add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
 }
 
 /** `ambient: false` keeps the plain hemisphere, for far stand-ins outside any WSC window. */
-export function buildingShadeEmission(surface, { fill = BUILDING_FILL, bounce = BUILDING_BOUNCE, snowCover = null, ambient = true } = {}) {
+export function buildingShadeEmission(surface, {
+  fill = getSettlementVisualQualityConfig().lighting.buildingFill,
+  bounce = getSettlementVisualQualityConfig().lighting.buildingBounce,
+  snowCover = null,
+  ambient = true,
+} = {}) {
   const facing = normalWorld.y.negate().mul(0.5).add(0.5);
   const fillGain = snowCover ? mix(float(fill), float(0.45), snowCover.clamp(0, 1)) : float(fill);
   const bounceGain = snowCover ? mix(float(bounce), float(0.55), snowCover.clamp(0, 1)) : float(bounce);

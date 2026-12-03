@@ -5,7 +5,7 @@ import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
-import { settlementFoundationJob } from './SettlementFoundationGeometry.js';
+import { createSettlementTerrainHeightSampler, settlementFoundationJob } from './SettlementFoundationGeometry.js';
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
 import { settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
@@ -41,27 +41,7 @@ function townSnow(generator, settlement, snowGroundByTile) {
  * the mesh does not have, and paving would dip under it on every slope.
  */
 function terrainHeightSampler(generator, settlement, tileSize) {
-  const cache = new Map();
-  const vertex = (x, z) => {
-    const key = x * 73856093 + z * 19349663;
-    let height = cache.get(key);
-    if (height === undefined) {
-      height = generator.sampleHeight(x, z);
-      cache.set(key, height);
-    }
-    return height;
-  };
-  return (planX, planZ) => {
-    const cellX = settlement.cellX + planX / tileSize;
-    const cellZ = settlement.cellZ + planZ / tileSize;
-    const x0 = Math.floor(cellX);
-    const z0 = Math.floor(cellZ);
-    const tx = cellX - x0;
-    const tz = cellZ - z0;
-    const north = vertex(x0, z0) + (vertex(x0 + 1, z0) - vertex(x0, z0)) * tx;
-    const south = vertex(x0, z0 + 1) + (vertex(x0 + 1, z0 + 1) - vertex(x0, z0 + 1)) * tx;
-    return north + (south - north) * tz;
-  };
+  return createSettlementTerrainHeightSampler((x, z) => generator.sampleHeight(x, z), settlement, tileSize);
 }
 
 function pavingMesh(arrays, material) {

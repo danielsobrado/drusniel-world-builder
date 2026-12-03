@@ -17,9 +17,13 @@ import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
+import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+
+/** First-quarter moon: half lit and high through the evening, the same for every capture. */
+const QA_MOON_DAY = 7.4;
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
 export class WorldVisualQa {
@@ -109,6 +113,9 @@ export class WorldVisualQa {
     const resources=trackedWorldResources(this.editor);
     const gpuPass=this.editor.terrainView?.gpuProfiler?.getLatestSummary?.()??null;
     const compileStats=this.editor.assetStartupTelemetry?.getSnapshot?.()??null;
+    const cam=this.editor.viewModeController?.camera;
+    const origin=this.editor.terrainView?.floatingOrigin;
+    const canonical=cam&&origin?origin.toCanonical(cam.position.x,cam.position.z):{x:null,z:null};
     return {
       frames:deltas.length,
       avgFrameMs:avgFrameMs!==null?Number(avgFrameMs.toFixed(2)):null,
@@ -121,6 +128,21 @@ export class WorldVisualQa {
       gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
       shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
       worldSeed:this.editor.terrainView?.worldStore?.generator?.seed??this.editor.config?.world?.seed??null,
+      configHash:getSettlementVisualQualityHash(),
+      resolvedCamera:{
+        x:canonical.x,
+        y:cam?.position?.y??null,
+        z:canonical.z,
+        yaw:this.editor.playerController?.yaw??null,
+        pitch:this.editor.playerController?.pitch??null,
+        fov:cam?.fov??null,
+        mode:this.editor.viewModeController?.mode??'player',
+      },
+      lightingState:{
+        hour:this.editor.dayNightCycle?.hour??null,
+        weatherMode:this.editor.weatherSettings?.weatherMode??'off',
+        weatherIntensity:this.editor.weatherSettings?.weatherIntensity??0,
+      },
       qualityProfile:{
         postPreset:this.editor.terrainView?.postProcessing?.settings?.preset??null,
         renderPath:this.editor.terrainView?.activeRenderPath??'unknown',
@@ -138,10 +160,18 @@ export class WorldVisualQa {
       },
     };
   }
-  async measureTraversal({durationSeconds=6}={}) {
+  async measureTraversal({durationSeconds=6,minRequiredDistance=12}={}) {
     const start=performance.now();
     const deltas=[];
     let last=start;
+    const origin=this.editor.terrainView.floatingOrigin;
+    const posOf=()=>{
+      const s=this.editor.playerController.state;
+      const c=origin.toCanonical(s.x,s.z);
+      return {x:Number(c.x.toFixed(2)),y:Number(s.y.toFixed(2)),z:Number(c.z.toFixed(2))};
+    };
+    const startPosition=posOf();
+    const compileBefore=this.editor.assetStartupTelemetry?.getSnapshot?.()?.shaderCompileMs??0;
     this.editor.playerController.setHarnessActive(true);
     this.editor.playerController.setHarnessKeys(['KeyW']);
     try {
@@ -154,6 +184,9 @@ export class WorldVisualQa {
     } finally {
       this.editor.playerController.setHarnessKeys([]);
     }
+    const endPosition=posOf();
+    const distanceTravelled=Number(Math.hypot(endPosition.x-startPosition.x,endPosition.z-startPosition.z).toFixed(2));
+    const compileAfter=this.editor.assetStartupTelemetry?.getSnapshot?.()?.shaderCompileMs??0;
     const sorted=[...deltas].sort((a,b)=>a-b);
     const pct=(p)=>sorted.length?Number(sorted[Math.min(sorted.length-1,Math.floor(sorted.length*p))].toFixed(2)):null;
     const avgFrameMs=deltas.length?deltas.reduce((s,v)=>s+v,0)/deltas.length:null;
@@ -162,13 +195,19 @@ export class WorldVisualQa {
     return {
       durationSeconds,
       frames:deltas.length,
+      startPosition,
+      endPosition,
+      distanceTravelled,
+      minRequiredDistance,
+      blocked:distanceTravelled<minRequiredDistance,
       avgFrameMs:avgFrameMs!==null?Number(avgFrameMs.toFixed(2)):null,
       p50FrameMs:pct(0.5),
       p95FrameMs:pct(0.95),
       p99FrameMs:pct(0.99),
       maxFrameMs:sorted.length?Number(sorted.at(-1).toFixed(2)):null,
       hitchCount:deltas.filter(dt=>dt>33.33).length,
-      shaderStalls:deltas.filter(dt=>dt>50).length,
+      longFrameCount:deltas.filter(dt=>dt>50).length,
+      shaderCompileDeltaMs:Number(Math.max(0,compileAfter-compileBefore).toFixed(2)),
       fps:avgFrameMs&&avgFrameMs>0?Number((1000/avgFrameMs).toFixed(1)):null,
       gpuFrameMs:Number.isFinite(gpuPass?.totalMs)?Number(gpuPass.totalMs.toFixed(2)):null,
       memoryTotalTrackedBytes:resources.total,
@@ -247,9 +286,11 @@ export class WorldVisualQa {
     }
     throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs })}`);
   }
-  async setLighting({preset=null,hour=12,weather='off',weatherIntensity=1}={}) {
+  async setLighting({preset=null,hour=12,day=QA_MOON_DAY,weather='off',weatherIntensity=1}={}) {
     const e=this.editor;
-    e.dayNightCycle?.setPaused(true);e.dayNightCycle?.setHour(hour);
+    // The day fixes the moon's phase and rise: the clock ran during load, so night shots
+    // swung between moonless and moonlit (forest-off-21: 22 vs 46, same commit).
+    e.dayNightCycle?.setPaused(true);e.dayNightCycle?.setDayCount(day);e.dayNightCycle?.setHour(hour);
     // Without a named preset the sky takes the hour's blend; a paused clock never writes it.
     if(preset)e.skyLooks?.setPreset(preset);else e.skyLooks?.setTimeBlend(presetWeights(hour));
     e.weatherSettings.weatherMode=weather;e.weatherSettings.weatherIntensity=weather==='off'?0:weatherIntensity;

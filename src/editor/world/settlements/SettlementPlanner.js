@@ -65,6 +65,20 @@ export function planSettlement({
   const buildings = [...halls, ...planBuildings({ profile, signature, occupancy, streets, bearings, quayBearing, random })];
   const defences = planDefences({ profile, occupancy, streets, random });
   const { farms, fields } = planFarms({ profile, signature, occupancy, streets, random });
+  const styleKey = profile.style.key;
+  // Resolve pads, doors and windows BEFORE decor/trim so doorway and entry-step
+  // access corridors use actual door coordinates rather than assuming door x = 0.
+  const withPad = (item) => ({
+    ...item,
+    pad: sampleHeight(item.x, item.z),
+    door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
+    // Cut into the room behind the door and lit by the sun through them.
+    windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
+  });
+  const resolvedBuildings = buildings.map(withPad);
+  const resolvedFarms = farms.map(withPad);
+  const resolvedDefences = defences.map(withPad);
+
   const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const { props, walks } = planDecor({
     profile,
@@ -73,7 +87,7 @@ export function planSettlement({
     streets,
     squareRadius,
     squares,
-    buildings: [...buildings, ...farms],
+    buildings: [...resolvedBuildings, ...resolvedFarms],
     fields,
     random: stream(RNG_TAGS.decor),
     vignetteRandom: stream(RNG_TAGS.vignettes),
@@ -82,7 +96,7 @@ export function planSettlement({
   const stones = planStones({
     profile,
     occupancy,
-    buildings: [...buildings, ...farms],
+    buildings: [...resolvedBuildings, ...resolvedFarms],
     fields,
     random: stream(RNG_TAGS.stones),
     outcropRandom: stream(RNG_TAGS.outcrops),
@@ -90,7 +104,7 @@ export function planSettlement({
   const trim = planTrim({
     profile,
     occupancy,
-    buildings: [...buildings, ...farms, ...defences],
+    buildings: [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences],
     fields,
     random: stream(RNG_TAGS.trimShop),
     streams: {
@@ -103,17 +117,8 @@ export function planSettlement({
   });
   const gateSeed = stream(RNG_TAGS.gates);
   const gateProfile = gateProfileFor(profile);
-  const gateways = planGateApproaches({ streets, defences, occupancy, gateProfile, random: gateSeed });
-  const wallDressing = planWallDressing({ defences, wall: gateProfile.wall, occupancy, random: gateSeed });
-  const styleKey = profile.style.key;
-  // A building the plan fronts on a street gets the door its pooled mesh has (SettlementDoors.generated).
-  const withPad = (item) => ({
-    ...item,
-    pad: sampleHeight(item.x, item.z),
-    door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
-    // Cut into the room behind the door and lit by the sun through them.
-    windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
-  });
+  const gateways = planGateApproaches({ streets, defences: resolvedDefences, occupancy, gateProfile, random: gateSeed });
+  const wallDressing = planWallDressing({ defences: resolvedDefences, wall: gateProfile.wall, occupancy, random: gateSeed });
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
     id: settlement.id,
@@ -126,7 +131,7 @@ export function planSettlement({
     // Every square, primary (at the origin, squareRadius) first: { x, z, radius, kind, name }.
     squares,
     streets: [...streets, ...walks],
-    buildings: [...buildings, ...farms, ...defences].map(withPad),
+    buildings: [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences],
     props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing],
     // Worn ground in front of each gate: { points, halfWidths }, gate first.
     approaches: gateways.approaches,

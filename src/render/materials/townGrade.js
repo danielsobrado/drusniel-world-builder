@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { clamp, dot, float, materialAO, materialColor, materialNormal, materialRoughness, mix, normalWorld, positionGeometry, smoothstep, vec3, vertexColor } from 'three/tsl';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../config/SettlementVisualQualityConfig.js';
 
 import { WEATHER_FAMILIES, weatherTownLayers } from './townWeathering.js';
 import { blendCoat } from './surfaceLayers/PbrCoatBlend.js';
@@ -38,13 +38,7 @@ const FAMILY_GRADE = Object.freeze({
  * read darker than the faces they part already, from baked crevice occlusion:
  * much below this and the joints outdraw the stone, near black from any distance.
  */
-const JOINT_DARKENING = SETTLEMENT_VISUAL_QUALITY.materials.jointDarkening;
 const WEATHER_OF_SLOT = Object.freeze({ stone: 'stone', wood: 'timber', roof: 'roof' });
-/**
- * Per-family roughness multipliers so stone, chalky plaster, oiled/weathered
- * timber, and slate/clay roof tiles respond distinctly to raking sunlight.
- */
-const FAMILY_ROUGHNESS = SETTLEMENT_VISUAL_QUALITY.materials.roughness;
 /**
  * A little of the medieval kit's daylight in each family — warm grey stone,
  * cream render, brown timber — at its own brightness, lifted by `gain`. `keep`
@@ -62,11 +56,6 @@ const KIT_HUE = Object.freeze({
 });
 const LUMA = [0.3, 0.55, 0.15];
 const FORGED_IRON = new THREE.Color('#464039');
-/**
- * Crisp surface relief so masonry, timber and roof planes catch raking sunlight
- * and separate stone courses, wood grain and roof shingles cleanly.
- */
-const RELIEF = SETTLEMENT_VISUAL_QUALITY.materials.relief;
 
 function kitHued(albedo, { hue, keep, gain }) {
   const scale = 1 / (hue[0] * LUMA[0] + hue[1] * LUMA[1] + hue[2] * LUMA[2]);
@@ -105,15 +94,16 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     }
     return;
   }
+  const { jointDarkening, relief, roughness: familyRoughness, archAo: archAoConfig } = getSettlementVisualQualityConfig().materials;
   // A masonry finish dressed in the town's rubble set is a stone wall, graded as stone;
   // without one, its `mortar` family is the joint mortar behind the blocks.
   const rubble = slot === 'mortar' && !plastered && Boolean(material.map);
   const role = rubble ? 'stone' : slot;
-  if (material.normalMap && RELIEF[role]) material.normalScale.multiplyScalar(RELIEF[role]);
+  if (material.normalMap && relief[role]) material.normalScale.multiplyScalar(relief[role]);
   const joints = slot === 'mortar' && !plastered && !rubble;
   const familyKey = slot === 'mortar' && !rubble ? (plastered ? 'plaster' : 'mortar') : WEATHER_OF_SLOT[role];
   const family = WEATHER_FAMILIES[familyKey];
-  const tone = joints ? grade.map((channel) => channel * JOINT_DARKENING) : grade;
+  const tone = joints ? grade.map((channel) => channel * jointDarkening) : grade;
   const spread = seed.mul(SEED_SPREAD);
   // Three multiplies vertex colours in after the colour node, which would put the
   // per-stone palette back after it was graded: take it in here instead.
@@ -130,7 +120,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     family,
   });
   // Moss under the wet film: rain darkens and glosses it with the stone it grows on.
-  const roughnessMul = FAMILY_ROUGHNESS[role] ?? 1;
+  const roughnessMul = familyRoughness[role] ?? 1;
   let baseRoughness = clamp((material.roughnessNode ?? materialRoughness).mul(roughnessMul), 0.22, 1);
   const baseNormal = material.normalNode ?? materialNormal;
   let footColor = weathered.color;
@@ -154,7 +144,7 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   // Deterministic local architectural occlusion applied strictly to indirect/ambient
   // lighting (`aoNode` and `buildingShadeEmission`), never baking into physical albedo
   // or double-darkening. Strictly ordered smoothstep edges (`edge0 < edge1`).
-  const { underEaveStrength, wallFootStrength, wallFootHeightMeters } = SETTLEMENT_VISUAL_QUALITY.materials.archAo;
+  const { underEaveStrength, wallFootStrength, wallFootHeightMeters } = archAoConfig;
   const underEave = float(1).sub(smoothstep(-0.75, -0.1, normalWorld.y)).mul(underEaveStrength);
   const wallFootAo = slot === 'roof'
     ? float(0)

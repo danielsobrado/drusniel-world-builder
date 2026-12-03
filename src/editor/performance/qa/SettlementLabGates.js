@@ -1,0 +1,175 @@
+/**
+ * Pure strict-comparison contract validator and independent acceptance gate
+ * evaluator for the Golden Street Visual Quality Laboratory.
+ *
+ * Shared by `scripts/run-settlement-visual-lab.mjs` and unit tests so every
+ * acceptance loophole (missing metadata, pitch/FOV/YAML drift, blocked
+ * traversal, performance budget violations) is verified deterministically.
+ */
+
+export const DEFAULT_PERFORMANCE_BUDGETS = Object.freeze({
+  minFps: 60,
+  maxP95Ms: 16.7,
+  maxP99Ms: 25.0,
+  maxStartupMs: 20000,
+  minTraversalMeters: 12,
+});
+
+function close(a, b, tol) {
+  return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tol;
+}
+
+/**
+ * Validates that a candidate capture strictly matches a baseline capture across
+ * world seed, YAML config hash, full camera transform (x/y/z/yaw/pitch/fov/mode),
+ * complete quality profile (including renderPath), viewport, and effective lighting.
+ * Missing metadata is rejected rather than silently skipped.
+ */
+export function validateStrictComparison(entry, baseShot, { baselineReport, burgId, viewport }) {
+  const mismatches = [];
+  if (!baselineReport || !baseShot) {
+    return ['missing baseline report or shot'];
+  }
+  if (baselineReport.burgId !== burgId) mismatches.push(`burgId ${burgId} !== ${baselineReport.burgId}`);
+  if (baselineReport.viewport?.width !== viewport.width || baselineReport.viewport?.height !== viewport.height) {
+    mismatches.push(`viewport ${viewport.width}x${viewport.height} !== ${baselineReport.viewport?.width}x${baselineReport.viewport?.height}`);
+  }
+
+  const curTel = entry?.telemetry;
+  const baseTel = baseShot?.telemetry;
+  if (!curTel || !baseTel) {
+    mismatches.push('missing telemetry block');
+    return mismatches;
+  }
+
+  if (!Number.isFinite(curTel.worldSeed) || !Number.isFinite(baseTel.worldSeed)) {
+    mismatches.push('missing worldSeed metadata');
+  } else if (curTel.worldSeed !== baseTel.worldSeed) {
+    mismatches.push(`worldSeed ${curTel.worldSeed} !== ${baseTel.worldSeed}`);
+  }
+
+  if (typeof curTel.configHash !== 'string' || typeof baseTel.configHash !== 'string') {
+    mismatches.push('missing YAML configHash metadata');
+  } else if (curTel.configHash !== baseTel.configHash) {
+    mismatches.push(`configHash ${curTel.configHash} !== ${baseTel.configHash}`);
+  }
+
+  // Full camera transform check: x, y, z, yaw, pitch, fov, mode.
+  const curCam = curTel.resolvedCamera;
+  const baseCam = baseTel.resolvedCamera;
+  if (!curCam || !baseCam) {
+    mismatches.push('missing resolvedCamera metadata');
+  } else {
+    if (!close(curCam.x, baseCam.x, 0.05) || !close(curCam.z, baseCam.z, 0.05) || !close(curCam.y, baseCam.y, 0.1)) {
+      mismatches.push(`camera position mismatch (${curCam.x},${curCam.y},${curCam.z} !== ${baseCam.x},${baseCam.y},${baseCam.z})`);
+    }
+    if (!close(curCam.yaw, baseCam.yaw, 0.01) || !close(curCam.pitch, baseCam.pitch, 0.01)) {
+      mismatches.push(`camera orientation mismatch (yaw/pitch)`);
+    }
+    if (!close(curCam.fov, baseCam.fov, 0.05)) {
+      mismatches.push(`camera fov ${curCam.fov} !== ${baseCam.fov}`);
+    }
+    if (curCam.mode !== baseCam.mode) {
+      mismatches.push(`camera mode ${curCam.mode} !== ${baseCam.mode}`);
+    }
+  }
+
+  // Complete quality profile including renderPath.
+  const curProf = curTel.qualityProfile;
+  const baseProf = baseTel.qualityProfile;
+  if (!curProf || !baseProf) {
+    mismatches.push('missing qualityProfile metadata');
+  } else {
+    if (curProf.postPreset !== baseProf.postPreset
+      || curProf.renderPath !== baseProf.renderPath
+      || curProf.contactOcclusion !== baseProf.contactOcclusion) {
+      mismatches.push(`qualityProfile mismatch (${JSON.stringify(curProf)} !== ${JSON.stringify(baseProf)})`);
+    }
+  }
+
+  // Complete effective lighting & weather state.
+  const curLight = curTel.lightingState;
+  const baseLight = baseTel.lightingState;
+  if (!curLight || !baseLight) {
+    mismatches.push('missing lightingState metadata');
+  } else if (
+    !close(curLight.hour, baseLight.hour, 0.05)
+    || curLight.weatherMode !== baseLight.weatherMode
+    || !close(curLight.weatherIntensity, baseLight.weatherIntensity, 0.05)
+  ) {
+    mismatches.push(`lightingState mismatch (${JSON.stringify(curLight)} !== ${JSON.stringify(baseLight)})`);
+  }
+
+  return mismatches;
+}
+
+/**
+ * Splits benchmark evaluation into explicit independent gates so a capture
+ * cannot claim acceptance while violating performance, traversal, or strict
+ * comparison budgets.
+ */
+export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE_BUDGETS) {
+  const sourceUnchanged = !report.sourceAfterCapture
+    || (report.source?.sourceSha === report.sourceAfterCapture?.sourceSha
+      && JSON.stringify(report.source?.dirtyFiles ?? []) === JSON.stringify(report.sourceAfterCapture?.dirtyFiles ?? []));
+
+  const expectedShotCount = report.expectedShotCount ?? 0;
+  const capturedShotCount = (report.shots ?? []).filter((s) => s.captured !== false && !s.captureFailure).length;
+  const capturedDiagModes = new Set((report.shots ?? []).filter((s) => !s.captureFailure).map((s) => s.mode));
+  const diagnosticsComplete = (report.diagnosticModes ?? []).every((m) => capturedDiagModes.has(m));
+
+  const capturePassed = !report.failure
+    && (report.errors?.count ?? 0) === 0
+    && sourceUnchanged
+    && capturedShotCount === expectedShotCount
+    && diagnosticsComplete;
+
+  const comparisonPassed = !report.compareAgainst
+    || (report.shots ?? []).every((s) => !s.comparisonFailed);
+
+  const traversalFailures = [];
+  if (report.traversal) {
+    const minDist = report.traversal.minRequiredDistance ?? budgets.minTraversalMeters;
+    if (!Number.isFinite(report.traversal.distanceTravelled) || report.traversal.distanceTravelled < minDist) {
+      traversalFailures.push(`traversal distance ${report.traversal.distanceTravelled} m < ${minDist} m`);
+    }
+    if (report.traversal.blocked) traversalFailures.push('traversal blocked');
+  }
+  const correctnessPassed = capturePassed && traversalFailures.length === 0;
+
+  const performanceFailures = [];
+  if (Number.isFinite(report.startupMs) && report.startupMs > budgets.maxStartupMs) {
+    performanceFailures.push(`startupMs ${report.startupMs} > ${budgets.maxStartupMs}`);
+  }
+  for (const shot of (report.shots ?? []).filter((s) => s.mode === 'D00')) {
+    const t = shot.telemetry;
+    if (!t) {
+      performanceFailures.push(`${shot.name}: missing telemetry`);
+      continue;
+    }
+    if (Number.isFinite(t.fps) && t.fps < budgets.minFps) performanceFailures.push(`${shot.name}: fps ${t.fps} < ${budgets.minFps}`);
+    if (Number.isFinite(t.p95FrameMs) && t.p95FrameMs > budgets.maxP95Ms) performanceFailures.push(`${shot.name}: p95 ${t.p95FrameMs} > ${budgets.maxP95Ms}`);
+    if (Number.isFinite(t.p99FrameMs) && t.p99FrameMs > budgets.maxP99Ms) performanceFailures.push(`${shot.name}: p99 ${t.p99FrameMs} > ${budgets.maxP99Ms}`);
+  }
+  if (report.traversal) {
+    const tr = report.traversal;
+    if (Number.isFinite(tr.fps) && tr.fps < budgets.minFps) performanceFailures.push(`traversal: fps ${tr.fps} < ${budgets.minFps}`);
+    if (Number.isFinite(tr.p95FrameMs) && tr.p95FrameMs > budgets.maxP95Ms) performanceFailures.push(`traversal: p95 ${tr.p95FrameMs} > ${budgets.maxP95Ms}`);
+    if (Number.isFinite(tr.p99FrameMs) && tr.p99FrameMs > budgets.maxP99Ms) performanceFailures.push(`traversal: p99 ${tr.p99FrameMs} > ${budgets.maxP99Ms}`);
+  }
+  const performancePassed = performanceFailures.length === 0;
+
+  const acceptancePassed = capturePassed && comparisonPassed && correctnessPassed && performancePassed;
+
+  return {
+    capturePassed,
+    comparisonPassed,
+    correctnessPassed,
+    performancePassed,
+    visualReviewPassed: null,
+    acceptancePassed,
+    sourceUnchanged,
+    traversalFailures,
+    performanceFailures,
+  };
+}

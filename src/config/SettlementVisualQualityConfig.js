@@ -1,6 +1,11 @@
 /**
  * Validated artist-tunable settlement visual quality profile
  * (`config/settlement-visual-quality.yaml`).
+ *
+ * Loaded from compiled YAML in `loadEditorConfig.js` and registered via
+ * `registerSettlementVisualQualityConfig`. Consumers read the active profile
+ * dynamically through `getSettlementVisualQualityConfig()` so YAML edits
+ * immediately drive runtime lighting, materials, roads, and atmosphere.
  */
 
 function assertObject(value, path) {
@@ -15,6 +20,19 @@ function assertRange(value, min, max, path) {
     throw new Error(`Invalid settlement visual quality config: ${path} must be in [${min}, ${max}], got ${value}.`);
   }
   return value;
+}
+
+/** Deterministic 64-bit hex fingerprint (dual 32-bit FNV-1a) of a resolved config object. */
+export function computeSettlementVisualQualityHash(resolved) {
+  const text = JSON.stringify(resolved);
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < text.length; i += 1) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i), 0x85ebca6b) >>> 0;
+  }
+  return `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
 }
 
 export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
@@ -57,7 +75,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
   }),
 });
 
-export function resolveSettlementVisualQualityConfig(source = DEFAULT_SETTLEMENT_VISUAL_QUALITY) {
+export function resolveSettlementVisualQualityConfig(source) {
   const root = assertObject(source, 'settlementVisualQuality');
   if (root.schemaVersion !== 1) {
     throw new Error('Invalid settlement visual quality config: schemaVersion must be 1.');
@@ -121,4 +139,22 @@ export function resolveSettlementVisualQualityConfig(source = DEFAULT_SETTLEMENT
   });
 }
 
-export const SETTLEMENT_VISUAL_QUALITY = resolveSettlementVisualQualityConfig(DEFAULT_SETTLEMENT_VISUAL_QUALITY);
+let activeConfig = resolveSettlementVisualQualityConfig(DEFAULT_SETTLEMENT_VISUAL_QUALITY);
+let activeHash = computeSettlementVisualQualityHash(activeConfig);
+
+/** Registers the validated profile loaded from `config/settlement-visual-quality.yaml`. */
+export function registerSettlementVisualQualityConfig(source) {
+  activeConfig = resolveSettlementVisualQualityConfig(source);
+  activeHash = computeSettlementVisualQualityHash(activeConfig);
+  return { config: activeConfig, hash: activeHash };
+}
+
+/** Returns the active settlement visual quality profile. */
+export function getSettlementVisualQualityConfig() {
+  return activeConfig;
+}
+
+/** Returns the deterministic hex content hash of the active YAML profile. */
+export function getSettlementVisualQualityHash() {
+  return activeHash;
+}

@@ -1,5 +1,5 @@
 import { buildingEntry } from './SettlementBuildingCatalog.js';
-import { rect } from './SettlementGeometry.js';
+import { rect, rectsOverlap } from './SettlementGeometry.js';
 import { marketHallReach } from './SettlementMarkets.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
@@ -303,27 +303,45 @@ function regionalOverlayProps({ profile, occupancy, streets, squareRadius, props
 }
 
 /**
+ * Oriented access corridor polygon covering a building's actual doorway and
+ * exterior entry-stair zone. Used to reject any rotated prop footprint that
+ * would obstruct entrance traversal.
+ */
+export function doorAccessRect(building) {
+  if (!building?.front) return null;
+  const sin = Math.sin(building.yaw);
+  const cos = Math.cos(building.yaw);
+  const doorLocalX = Number.isFinite(building.door?.x) ? building.door.x : 0;
+  const clearWidth = Math.max(2.2, (building.door?.width ?? 1.0) + 1.2);
+  const corridorDepth = 3.2;
+  const localZ = building.depth / 2 + corridorDepth / 2;
+  const cx = building.x + cos * doorLocalX + sin * localZ;
+  const cz = building.z - sin * doorLocalX + cos * localZ;
+  return rect(cx, cz, clearWidth, corridorDepth, building.yaw);
+}
+
+/**
  * Context-aware street-front vignettes by building trade: tavern benches and
  * casks, smithy work carts/barrels, and residential stoop benches/barrels so
  * streets feel inhabited rather than bare corridors. Strictly avoids road
- * corridors (`ignoreStreets: false`) and building doorway/entry-step zones.
+ * corridors (`ignoreStreets: false`) and tests the entire rotated prop
+ * footprint against resolved doorway/entry-stair access polygons.
  */
 function streetVignettes({ buildings, occupancy, props, random }) {
+  const accessBoxes = buildings.map(doorAccessRect).filter(Boolean);
   for (const building of buildings) {
     if (!building.front) continue;
-    const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
-    const across = [front[1], -front[0]];
-    const doorLocalX = Number.isFinite(building.door?.x) ? building.door.x : 0;
-    const clearsDoorAndSteps = (alongOffset) => Math.abs(alongOffset - doorLocalX) >= 1.65;
+    const sin = Math.sin(building.yaw);
+    const cos = Math.cos(building.yaw);
     const side = random() < 0.5 ? -1 : 1;
-    const along = Math.min(2.6, Math.max(1.75, building.width / 2 - 1.0)) * side;
+    const along = Math.min(2.8, Math.max(1.75, building.width / 2 - 0.95)) * side;
     const out = building.depth / 2 + 0.85;
     const trySide = (propKind, variant, alongOffset, outDist, yaw) => {
-      if (!clearsDoorAndSteps(alongOffset)) return false;
-      const px = building.x + front[0] * outDist + across[0] * alongOffset;
-      const pz = building.z + front[1] * outDist + across[1] * alongOffset;
+      const px = building.x + cos * alongOffset + sin * outDist;
+      const pz = building.z - sin * alongOffset + cos * outDist;
       const [width, depth] = buildingEntry(propKind, variant).footprint;
       const box = rect(px, pz, width, depth, yaw);
+      if (accessBoxes.some((access) => rectsOverlap(box, access, 0.3))) return false;
       // Strict street clearance: never obstruct roadway or pedestrian corridor.
       if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false })) return false;
       occupancy.claim(box, { soft: true });

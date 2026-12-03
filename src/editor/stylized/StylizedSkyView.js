@@ -30,13 +30,10 @@ import { sceneExposure } from '../../render/sceneExposure.js';
 import { resolveSunHazeConfig, sunHazeColor, SunHazeFog } from './sky/sunHaze.js';
 import { lightningFlash, litCloudColorNode, resolveCloudLightingConfig } from './sky/cloudLighting.js';
 import { writeLookGrade } from './sky/lookGrade.js';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../config/SettlementVisualQualityConfig.js';
 
 /** How far past the cloud threshold the noise must climb for a cloud's body to be fully in its own shade. */
 const CLOUD_BODY_DEPTH = 0.32;
-/** The deepest a cloud's own shadow takes it from its lit colour toward its core colour. */
-const CLOUD_SELF_SHADOW = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudSelfShadow;
-const CLOUD_BODY_DETAIL_SHARE = SETTLEMENT_VISUAL_QUALITY.atmosphere.cloudBodyDetailShare;
 /** How much of a scene exposure change the sky follows (a little, so the eye still adapts). */
 const SKY_EXPOSURE_FOLLOW = 0.25;
 /** How strongly the moon lights clouds and haze, as a share of the sun. */
@@ -85,8 +82,9 @@ function cloudCoverageNode({
   // Self-shadow driven primarily by smooth macro cloud mass `low` (only a small
   // share of edge detail) so cumulus bellies shade smoothly without tracing
   // high-frequency edge ripples as crumpled noise.
-  const bodyField = low.add(detail.mul(look.cloudDetail).mul(CLOUD_BODY_DETAIL_SHARE))
-    .div(look.cloudDetail.mul(0.1875 * CLOUD_BODY_DETAIL_SHARE).add(0.75));
+  const { cloudSelfShadow, cloudBodyDetailShare } = getSettlementVisualQualityConfig().atmosphere;
+  const bodyField = low.add(detail.mul(look.cloudDetail).mul(cloudBodyDetailShare))
+    .div(look.cloudDetail.mul(0.1875 * cloudBodyDetailShare).add(0.75));
   const body = smoothstep(
     look.cloudDensity.add(look.cloudSharpness),
     look.cloudDensity.add(look.cloudSharpness).add(CLOUD_BODY_DEPTH),
@@ -96,7 +94,7 @@ function cloudCoverageNode({
   // noise as crumpled relief over rain and storm skies (town-rain-12, 2026-12-03):
   // the shade fades toward the overcast lid (SkyLook OVERCAST_CLOUD_DENSITY, -0.25).
   const deckShade = mix(0.25, 1, smoothstep(-0.25, 0.15, look.cloudDensity));
-  return { coverage, shape: cloudShape, shadow: body.mul(CLOUD_SELF_SHADOW).mul(deckShade), body, noise: cloudNoise };
+  return { coverage, shape: cloudShape, shadow: body.mul(cloudSelfShadow).mul(deckShade), body, noise: cloudNoise };
 }
 
 /**

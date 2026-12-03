@@ -1,5 +1,5 @@
 import { typedArrayJob } from '../SettlementArrayJobs.js';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 /**
  * Paving draped over a settlement's ground: a ribbon along every street and
  * walk, and a disc for the market square.
@@ -21,13 +21,69 @@ const BORDER = 0.55;
 const APPROACH_RIBBON_WIDTH = 1.15;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
-/** Cross-sectional road crown and shallow kerb gutters for paved cobble/flagstone streets. */
-const CROWN = Object.freeze({
-  centerLift: SETTLEMENT_VISUAL_QUALITY.roads.crownCenterLift,
-  gutterDip: SETTLEMENT_VISUAL_QUALITY.roads.crownGutterDip,
-  gutterShade: SETTLEMENT_VISUAL_QUALITY.roads.crownGutterShade,
-  junctionFadeStations: SETTLEMENT_VISUAL_QUALITY.roads.junctionFadeStations,
-});
+/** Radius around an interior street junction or square rim over which road crown fades to flat. */
+const JUNCTION_INNER_RADIUS = 1.6;
+const JUNCTION_FADE_SPAN = 4.0;
+
+function segmentIntersection(a, b, c, d) {
+  const rX = b[0] - a[0];
+  const rZ = b[1] - a[1];
+  const sX = d[0] - c[0];
+  const sZ = d[1] - c[1];
+  const denom = rX * sZ - rZ * sX;
+  if (Math.abs(denom) < 1e-6) return null;
+  const qpX = c[0] - a[0];
+  const qpZ = c[1] - a[1];
+  const t = (qpX * sZ - qpZ * sX) / denom;
+  const u = (qpX * rZ - qpZ * rX) / denom;
+  if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+    return [a[0] + t * rX, a[1] + t * rZ];
+  }
+  return null;
+}
+
+/**
+ * Derives interior street intersections (crossroads, T-junctions, ring-spoke
+ * crossings) from the street graph so crowns flatten smoothly across junctions.
+ */
+export function findStreetJunctions(streets) {
+  const paved = (streets ?? []).filter((s) => s.kind !== 'walk' && (s.points?.length ?? 0) >= 2);
+  const junctions = [];
+  for (let i = 0; i < paved.length; i += 1) {
+    const ptsA = paved[i].points;
+    for (let j = i + 1; j < paved.length; j += 1) {
+      const ptsB = paved[j].points;
+      for (let sa = 1; sa < ptsA.length; sa += 1) {
+        for (let sb = 1; sb < ptsB.length; sb += 1) {
+          const hit = segmentIntersection(ptsA[sa - 1], ptsA[sa], ptsB[sb - 1], ptsB[sb]);
+          if (hit) junctions.push(hit);
+        }
+      }
+      // Also catch T-junctions where a vertex ends near another street's vertex.
+      for (const pa of [ptsA[0], ptsA.at(-1)]) {
+        for (const pb of ptsB) {
+          if (Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) < 2.2) junctions.push(pa);
+        }
+      }
+    }
+  }
+  return junctions;
+}
+
+function junctionCrownScale(x, z, junctions, squares) {
+  let minGap = Infinity;
+  for (const [jx, jz] of junctions) {
+    const d = Math.hypot(x - jx, z - jz);
+    if (d < minGap) minGap = d;
+  }
+  for (const sq of squares) {
+    const dCenter = Math.hypot(x - sq.x, z - sq.z);
+    const rimGap = Math.max(0, dCenter - sq.radius);
+    if (rimGap < minGap) minGap = rimGap;
+  }
+  if (!Number.isFinite(minGap)) return 1;
+  return Math.max(0, Math.min(1, (minGap - JUNCTION_INNER_RADIUS) / JUNCTION_FADE_SPAN));
+}
 /** Wheel tracks on a country road: metres from the crown, half a track's width, and how deep and dark. */
 const RUT = Object.freeze({ gauge: 0.8, half: 0.28, depth: 0.012, shade: 0.72 });
 /**
@@ -134,7 +190,8 @@ class SurfaceBuffer {
   }
 }
 
-function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rutted = false }, heightAt) {
+function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rutted = false, junctions = [], squares = [] }, heightAt) {
+  const crownConfig = getSettlementVisualQualityConfig().roads;
   let previous = null;
   const last = path.length - 1;
   for (let index = 0; index <= last; index += 1) {
@@ -148,18 +205,20 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
     const nz = (ax - bx) / length;
     const swell = half * (1 + (drift(x, z, 14) - 0.5) * 0.16);
     const cap = !closed && ((index === 0 && fadeStart) || (index === last && fadeEnd));
-    // Smoothly taper road crown to zero at street endpoints/junctions so paved
-    // ribbons meet squares and crossing streets without a height step or seam.
-    const endDist = closed ? CROWN.junctionFadeStations : Math.min(index, last - index);
+    // Smoothly taper road crown to zero at street endpoints, interior street
+    // junctions (crossroads / T-junctions / ring-spoke crossings), and square rims.
+    const endDist = closed ? crownConfig.junctionFadeStations : Math.min(index, last - index);
+    const endpointFactor = Math.max(0, Math.min(1, endDist / crownConfig.junctionFadeStations));
+    const juncFactor = junctionCrownScale(x, z, junctions, squares);
     const crownFactor = !rutted && !cap && (buffer.kind === 'cobble' || buffer.kind === 'flagstone')
-      ? Math.max(0, Math.min(1, endDist / CROWN.junctionFadeStations))
+      ? Math.min(endpointFactor, juncFactor)
       : 0;
     const station = ([offset, edge]) => {
       const absOff = Math.abs(offset);
-      const rawLift = absOff < 0.01 ? CROWN.centerLift : (absOff < 0.9 ? CROWN.gutterDip : 0);
+      const rawLift = absOff < 0.01 ? crownConfig.crownCenterLift : (absOff < 0.9 ? crownConfig.crownGutterDip : 0);
       const crownLift = crownFactor * rawLift;
       const stationTone = crownFactor > 0 && absOff > 0.01 && absOff < 0.9
-        ? tone * (1 - (1 - CROWN.gutterShade) * crownFactor)
+        ? tone * (1 - (1 - crownConfig.crownGutterShade) * crownFactor)
         : tone;
       const sample = crownLift !== 0 ? (px, pz) => heightAt(px, pz) + crownLift : heightAt;
       return buffer.vertex(x + nx * offset * swell, z + nz * offset * swell, cap ? 1 : edge, sample, stationTone);
@@ -341,6 +400,8 @@ function splitAtRadius(points, radius) {
  */
 export function* settlementPavingJob(plan, heightAt, tileMetres) {
   const { rank, radius } = plan.profile;
+  const junctions = findStreetJunctions(plan.streets);
+  const squares = plan.squares ?? [];
   const buffers = new Map(PAVING_LAYERS.map((kind) => [kind, new SurfaceBuffer(kind, tileMetres[kind])]));
   for (const street of plan.streets) {
     const closed = street.points.length > 3
@@ -359,6 +420,8 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
         fadeEnd: !(piece === 0 && pieces[1]),
         tone: street.kind === 'walk' ? 0.94 : 1,
         rutted: street.kind === 'main' && kind === 'earth' && rank > 0,
+        junctions,
+        squares,
       }, heightAt);
     }
     yield;

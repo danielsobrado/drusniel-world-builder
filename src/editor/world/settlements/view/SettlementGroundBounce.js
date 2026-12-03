@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
+import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /**
  * The light a town's ground throws back onto its walls.
@@ -15,9 +15,10 @@ import { SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQu
  * holding a colour it did not write.
  */
 export const TOWN_BOUNCE = Object.freeze(new THREE.Color('#7d6d58'));
-/** Target sun-shadow intensity inside a town; keeps forest canopy floors at their softer country base. */
-export const TOWN_SHADOW_INTENSITY = SETTLEMENT_VISUAL_QUALITY.lighting.urbanShadowIntensity;
-const TOWN_SHADOW_MIN_BASE = SETTLEMENT_VISUAL_QUALITY.lighting.urbanShadowMinBase;
+/** Target sun-shadow intensity inside a town; reads the active YAML profile dynamically. */
+export function townShadowIntensity() {
+  return getSettlementVisualQualityConfig().lighting.urbanShadowIntensity;
+}
 /** How much of the town's ground replaces the look's, at the heart of a town. */
 const STRENGTH = 0.85;
 const luminance = (colour) => colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
@@ -87,9 +88,10 @@ export class SettlementGroundBounce {
         this.baseShadowIntensity = current;
       }
       const urbanShare = weight / STRENGTH;
+      const { urbanShadowIntensity, urbanShadowMinBase } = getSettlementVisualQualityConfig().lighting;
       // Only boost directional shadow contrast when direct sun shadows are active (not overcast/night).
-      const targetShadow = this.baseShadowIntensity >= TOWN_SHADOW_MIN_BASE
-        ? Math.max(this.baseShadowIntensity, TOWN_SHADOW_INTENSITY)
+      const targetShadow = this.baseShadowIntensity >= urbanShadowMinBase
+        ? Math.max(this.baseShadowIntensity, urbanShadowIntensity)
         : this.baseShadowIntensity;
       const next = this.baseShadowIntensity + (targetShadow - this.baseShadowIntensity) * urbanShare;
       this.writtenShadowIntensity = next;

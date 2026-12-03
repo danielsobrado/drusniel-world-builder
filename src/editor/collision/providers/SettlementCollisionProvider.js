@@ -3,7 +3,7 @@ import { buildingEntry } from '../../world/settlements/SettlementBuildingCatalog
 import { SETTLEMENT_PLAN_VERSION } from '../../world/settlements/SettlementPlanner.js';
 import { isStoneKind } from '../../world/settlements/SettlementStones.js';
 import { WALL_STAIR } from '../../world/settlements/SettlementTrim.js';
-import { planBuildingFoundations } from '../../world/settlements/view/SettlementFoundationGeometry.js';
+import { createSettlementTerrainHeightSampler, planBuildingFoundations } from '../../world/settlements/view/SettlementFoundationGeometry.js';
 import { HOUSE_SHELL, houseShell, roomSolids } from '../../world/settlements/view/SettlementInteriorGeometry.js';
 import { planToWorld } from '../../world/settlements/view/SettlementPlacements.js';
 import { createCollisionSourceId } from '../CollisionIds.js';
@@ -169,8 +169,23 @@ export class SettlementCollisionProvider {
         solids.push({ id: `r${index}.${piece}`, ...world, y: building.pad, yaw: building.yaw, width: x1 - x0, depth: z1 - z0, height });
       });
     });
-    const heightAt = (planX, planZ) => field.sampleGround(settlement.cellX + planX / tileSize, settlement.cellZ + planZ / tileSize);
-    const { steps: foundationSteps } = planBuildingFoundations(plan, heightAt);
+    // Share the exact bilinear terrain sampler and cached foundation specification
+    // used by SettlementSite so rendered plinths/stairs and colliders match identically.
+    const heightAt = createSettlementTerrainHeightSampler((x, z) => field.sampleGround(x, z), settlement, tileSize);
+    const { plinths: foundationPlinths, steps: foundationSteps } = planBuildingFoundations(plan, heightAt);
+    for (const plinth of foundationPlinths) {
+      const world = planToWorld(settlement, tileSize, plinth.x, plinth.z);
+      const height = Math.max(0.15, plinth.topY - plinth.bottomY);
+      solids.push({
+        id: `fp${plinth.buildingIndex}`,
+        ...world,
+        y: plinth.bottomY,
+        yaw: plinth.yaw,
+        width: plinth.width,
+        depth: plinth.depth,
+        height,
+      });
+    }
     for (const step of foundationSteps) {
       const world = planToWorld(settlement, tileSize, step.planX, step.planZ);
       const height = Math.max(0.15, step.topY - step.bottomY);
