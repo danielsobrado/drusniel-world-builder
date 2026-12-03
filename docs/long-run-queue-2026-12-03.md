@@ -364,7 +364,13 @@ it has the same GPU (RTX 4080).
 - **Open:** both arms freeze for seconds right after the first frame — see
   [startup shader optimization](startup-shader-optimization-2026-12-02.md).
 
-### 14. Crown gradient: tuned calibration with impostor rebake — blocked
+### 14. Crown gradient: tuned calibration with impostor rebake — done
+
+- **Done 2026-12-03** in `7668314e`: once `2890febb` reconciled the validator with the
+  dilated normal mask, the rebake passed (`tree-impostor-v10-74b06c53`). LOD gallery on a
+  frozen snapshot: 335/335, proxy/near ratios unchanged or closer to 1. Raw files in
+  `tmp/crowns/lodF`, before/after in `tmp/crowns/crowns-before-after.jpg`. The first
+  attempt, below, is kept for the record.
 
 - **Ran 2026-12-03** (user: PC free), HEAD `b969389a`. The bake rendered all 40
   prototypes, then its own validation failed: `prototype-0-normal.png alpha is not a
