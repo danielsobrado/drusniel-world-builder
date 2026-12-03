@@ -80,7 +80,7 @@ export function groundTownFoundation(surface, {
   const packed = Fn(() => {
     // Hoisted: a world position first emitted inside the branch would leave other users of it unset above it.
     const world = positionWorld.toVar('townFootWorld');
-    const out = vec4(...TOWN_GROUND, fallback).toVar('townFootGround');
+    const out = vec4(...TOWN_GROUND, fallback).toVar();
     const sample = () => {
       const wsc = sampleWorldSurfaceContextAt(world.xz, { includeEco: false });
       const validity = wsc.validity.clamp(0, 1);

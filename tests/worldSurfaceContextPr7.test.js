@@ -5,7 +5,7 @@ import { gradeTownMaterial } from '../src/render/materials/townGrade.js';
 import { TOWN_GROUND, townSoil } from '../src/render/materials/townGroundContact.js';
 import { createPavingMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
 import { settlementPavingJob } from '../src/editor/world/settlements/paving/SettlementPavingGeometry.js';
-import { buildShader } from '../test/helpers/buildShader.js';
+import { buildShader, shaderTestRenderer } from '../test/helpers/buildShader.js';
 
 const luma = c => c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
 
@@ -24,10 +24,10 @@ test('PR 7 soil from terrain albedo: halfway to the town ground in value, earth 
   assert.ok(luma(townSoil([0.55, 0.45, 0.3])) > luma(townSoil([0.12, 0.2, 0.06])));
 });
 
-function vertexBranch(material) {
+function vertexBranch(material, renderer) {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), material, 1);
   mesh.geometry.setAttribute('instanceDither', new THREE.InstancedBufferAttribute(new Float32Array(3), 3));
-  return buildShader(mesh).vertexShader;
+  return buildShader(mesh, renderer).vertexShader;
 }
 
 test('PR 7 town walls read the WSC only for vertices near their ground line; roofs never', () => {
@@ -41,6 +41,14 @@ test('PR 7 town walls read the WSC only for vertices near their ground line; roo
   const roof = new THREE.MeshStandardNodeMaterial();
   gradeTownMaterial(roof, 'roof');
   assert.doesNotMatch(vertexBranch(roof), /townFootGround/);
+});
+
+test('WebGL town walls declare the ground varying only once', () => {
+  const wall = new THREE.MeshStandardNodeMaterial();
+  gradeTownMaterial(wall, 'stone');
+  const shader = vertexBranch(wall, shaderTestRenderer({ forceWebGL: true }));
+  assert.match(shader, /\bout vec4 townFootGround;/);
+  assert.equal([...shader.matchAll(/\bvec4 townFootGround;/g)].length, 1);
 });
 
 test('PR 7 earth paving takes the terrain soil; stone paving keeps its tint', () => {
