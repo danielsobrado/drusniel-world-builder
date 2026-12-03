@@ -128,6 +128,13 @@ function gableApexHorns(kit, surface, end, deck) {
  * @param {{ gabled: boolean, gableEnds: object, deck: number }} options
  */
 export function addRoofTrim(kit, surface, faces, { gabled, gableEnds, deck }) {
+  if (surface.shed) {
+    const face = faces[0];
+    eavesTrim(kit, face, surface, deck);
+    eavesTrim(kit, { ...face, point: (s, r) => face.point(s, 1 - r), outward: face.outward.map((value) => -value) }, surface, deck);
+    vergeTrim(kit, face, deck);
+    return;
+  }
   for (const face of faces) {
     if (face.kind === 'side') {
       eavesTrim(kit, face, surface, deck);
