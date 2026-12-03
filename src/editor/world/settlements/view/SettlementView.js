@@ -12,6 +12,7 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
+import { settlementResidencyFilter } from './SettlementPrototypeBudget.js';
 import { advanceSettlementPrewarm } from './SettlementPrewarm.js';
 import { updateDistrictTargets } from './SettlementDistrictLod.js';
 import { settlementDistrictDrawn, settlementSelectionJob, placeSettlementRows, settlementSiteDrawn, settlementKeyCount, settlementCoverageStale } from './SettlementSelection.js';
@@ -183,9 +184,8 @@ export class SettlementView {
     }
     if (!left) return;
     this.cancelSelection();
-    // Meshes are pooled per dressing and style; keep the ones a town in view still wears.
-    const prefixes = [...this.sites.values()].map((site) => site.poolPrefix);
-    this.pool.prune((key) => prefixes.some((prefix) => key.startsWith(prefix)));
+    // Retire variants no surviving site references, including shared-dressing variants.
+    this.pool.prune(settlementResidencyFilter(this.sites.values()));
     this.dirty = true;
   }
 
