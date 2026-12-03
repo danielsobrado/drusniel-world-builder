@@ -35,10 +35,14 @@ export function updateDistrictTargets(site, town, focus) {
   }
   const changed = previous.size !== next.size || [...next].some((key) => !previous.has(key));
   site.districtTargets = next;
-  if (changed) site.districtCoverage = null;
+  if (changed && site.districtCoverage) {
+    for (const key of new Set([...previous, ...next])) {
+      if (previous.has(key) !== next.has(key)) site.districtCoverage.delete(key);
+    }
+  }
   return changed;
 }
 
 export function placementDistrictKey(site, placement) {
-  return districtKey(placement.x - site.centre.x, site.centre.z - placement.z);
+  return placement.districtKey ?? districtKey(placement.x - site.centre.x, site.centre.z - placement.z);
 }
