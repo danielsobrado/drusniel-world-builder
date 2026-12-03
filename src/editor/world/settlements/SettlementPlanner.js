@@ -126,6 +126,7 @@ export function planSettlement({
     fields,
     random: stream(RNG_TAGS.decor),
     vignetteRandom: stream(RNG_TAGS.vignettes),
+    foundationPlan,
   });
   // Independent streams per secondary layer so retuning never reshuffles buildings or sibling layers.
   const stones = planStones({
