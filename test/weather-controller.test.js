@@ -118,9 +118,14 @@ test('weather controller applies VFX material policy and restores visibility aft
   assert.equal(scene.getObjectByName('weather-rain').visible, true);
 
   let compileCalls = 0;
+  const bound = { name: 'pass-target' };
   const renderer = {
+    target: bound,
+    getRenderTarget() { return this.target; },
+    setRenderTarget(target) { this.target = target; },
     compileAsync(root, activeCamera) {
       compileCalls += 1;
+      assert.ok(this.target === null, 'weather compiles against the canvas, not a bound pass target');
       assert.equal(root, scene);
       assert.equal(activeCamera, camera);
       assert.equal(scene.getObjectByName('weather-shader-warmup-probe'), undefined);
@@ -131,6 +136,7 @@ test('weather controller applies VFX material policy and restores visibility aft
 
   assert.equal(await controller.precompile(renderer, camera), true);
   assert.equal(compileCalls, 1);
+  assert.ok(renderer.target === bound, 'the bound target is restored');
   assert.equal(scene.getObjectByName('weather-rain').visible, true);
   assert.ok(groups.filter((group) => group.name !== 'weather-rain').every((group) => !group.visible));
   assert.equal(scene.getObjectByName('weather-shader-warmup-probe'), undefined);

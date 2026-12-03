@@ -300,7 +300,16 @@ export function createWeatherController(deps) {
 
     try {
       for (const system of systems) system.group.visible = true;
-      const compilation = compile.call(renderer, deps.scene, camera);
+      // Against the canvas, not whatever target is bound: a target whose depth texture
+      // is not built yet gave the bolt a depth state with no format (storm-bolt, 2026-12-03).
+      const bound = renderer.getRenderTarget?.() ?? null;
+      if (bound) renderer.setRenderTarget(null);
+      let compilation;
+      try {
+        compilation = compile.call(renderer, deps.scene, camera);
+      } finally {
+        if (bound) renderer.setRenderTarget(bound);
+      }
       restoreVisibility();
       await compilation;
       return true;
