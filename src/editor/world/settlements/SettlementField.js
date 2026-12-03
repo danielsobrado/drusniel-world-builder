@@ -58,11 +58,11 @@ export function routeBearings(routes, center, radiusCells) {
  */
 export class SettlementField {
   /** Immutable registry data stays shared; only nearby entries get mutable plan state. */
-  static fromRegistry(registry, { sampleGround, isBuildable }) {
+  static fromRegistry(registry, { sampleGround, isBuildable, architectureGrammar }) {
     const field = Object.create(SettlementField.prototype);
     Object.assign(field, { tileSize: registry.tileSize, worldSeed: registry.worldSeed,
       routes: registry.routes, landSearchStepCells: registry.landSearchStepCells,
-      bucketCells: registry.bucketCells, registry, resolvedEntries: new Map(), sampleGround, isBuildable,
+      bucketCells: registry.bucketCells, registry, resolvedEntries: new Map(), sampleGround, isBuildable, architectureGrammar,
       planCache: new SettlementPlanCache() });
     const buckets = new Map();
     field.buckets = { get: key => {
@@ -90,9 +90,10 @@ export class SettlementField {
     return index === undefined ? null : this.entryAt(index);
   }
 
-  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, landSearchStepCells = 0 }) {
+  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, architectureGrammar, landSearchStepCells = 0 }) {
     this.tileSize = tileSize;
     this.worldSeed = worldSeed;
+    this.architectureGrammar = architectureGrammar;
     this.routes = routes;
     this.sampleGround = sampleGround;
     this.isBuildable = isBuildable;
@@ -207,6 +208,7 @@ export class SettlementField {
     entry.plan = planSettlement({
       settlement,
       worldSeed: this.worldSeed,
+      architectureGrammar: this.architectureGrammar,
       routeBearings: routeBearings(this.routes, settlement, settlementProfile(settlement).radius * 1.15 / this.tileSize),
       sampleHeight: (x, z) => this.sampleGround(...toCell(x, z)),
       isBuildable: (x, z) => this.isBuildable(...toCell(x, z)),
