@@ -139,8 +139,8 @@ class NaturalObjectThumbnails {
     this.paletteObserver.observe(this.palette, { childList: true, subtree: true });
     this.panelObserver = new MutationObserver(() => this.onPanelVisibility());
     this.panelObserver.observe(this.panel, { attributes: true, attributeFilter: ['hidden'] });
-    this.pagehideHandler = () => this.dispose();
-    globalThis.addEventListener?.('pagehide', this.pagehideHandler, { once: true });
+    this.pagehideHandler = (event) => { if (!event.persisted) this.dispose(); };
+    globalThis.addEventListener?.('pagehide', this.pagehideHandler);
     this.observeCards();
     this.onPanelVisibility();
   }
