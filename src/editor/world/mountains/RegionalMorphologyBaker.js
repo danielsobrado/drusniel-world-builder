@@ -1,4 +1,5 @@
 import { valueNoise } from '../valueNoise2d.js';
+import { BakedPolylineIndex, nearestBakedSegment } from './BakedPolylineIndex.js';
 import {
   applyStreamPowerErosion,
   computeDrainageNetwork,
@@ -28,31 +29,6 @@ function smoothstep(edge0, edge1, value) {
   return t * t * (3 - 2 * t);
 }
 
-function pointSegmentDistance(px, pz, ax, az, bx, bz) {
-  const dx = bx - ax;
-  const dz = bz - az;
-  const lenSq = dx * dx + dz * dz;
-  if (lenSq <= 1e-9) return Math.hypot(px - ax, pz - az);
-  const t = clamp(((px - ax) * dx + (pz - az) * dz) / lenSq, 0, 1);
-  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
-}
-
-function polylineDistance(px, pz, points) {
-  let best = Infinity;
-  for (let i = 1; i < points.length; i += 1) {
-    const d = pointSegmentDistance(
-      px,
-      pz,
-      points[i - 1][0],
-      points[i - 1][1],
-      points[i][0],
-      points[i][1],
-    );
-    if (d < best) best = d;
-  }
-  return best;
-}
-
 function enforceDownhillRiverBed(river, sampleBaseElevation) {
   const points = river.points ?? [];
   if (points.length === 0) return [];
@@ -72,29 +48,6 @@ function enforceDownhillRiverBed(river, sampleBaseElevation) {
     if (beds[i] > beds[i - 1]) beds[i] = beds[i - 1];
   }
   return beds;
-}
-
-function nearestPolylinePoint(px, pz, points) {
-  let bestDist = Infinity;
-  let bestSeg = 0;
-  let bestT = 0;
-  for (let i = 1; i < points.length; i += 1) {
-    const ax = points[i - 1][0];
-    const az = points[i - 1][1];
-    const bx = points[i][0];
-    const bz = points[i][1];
-    const dx = bx - ax;
-    const dz = bz - az;
-    const lenSq = dx * dx + dz * dz;
-    const t = lenSq > 1e-9 ? clamp(((px - ax) * dx + (pz - az) * dz) / lenSq, 0, 1) : 0;
-    const d = Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
-    if (d < bestDist) {
-      bestDist = d;
-      bestSeg = i - 1;
-      bestT = t;
-    }
-  }
-  return { distance: bestDist, segment: bestSeg, t: bestT };
 }
 
 /** Domain-warped ridged multifractal aligned to physical world metres. */
@@ -152,6 +105,12 @@ export function bakeRegionalMorphology({
   const width = gridSize;
   const height = gridSize;
   const length = width * height;
+  const gridBounds = { originX, originZ, maxX: originX + (width - 1) * spacingMeters,
+    maxZ: originZ + (height - 1) * spacingMeters, spacingMeters };
+  const riverIndex = new BakedPolylineIndex(rivers, (river) => (river.widthMeters ?? 120) * 5.5, gridBounds);
+  const passIndex = new BakedPolylineIndex(passes, (pass) => pass.halfWidthMeters ?? 750, gridBounds);
+  const spineIndex = new BakedPolylineIndex(ridgeSpines, (spine) => spine.radiusMeters ?? 2800, gridBounds);
+  const nearestScratch = { distance: Infinity, segment: 0, t: 0 };
 
   const elevation = new Float32Array(length);
   const upliftMask = new Float32Array(length);
@@ -254,8 +213,9 @@ export function bakeRegionalMorphology({
       }
 
       // Optional explicit tectonic ridge spines (e.g. interconnected alpine crests in Mountain Lab).
-      for (const spine of ridgeSpines) {
-        const d = polylineDistance(worldX, worldZ, spine.points);
+      for (const candidate of spineIndex.candidates(worldX, worldZ)) {
+        const spine = ridgeSpines[candidate.index];
+        const d = nearestBakedSegment(worldX, worldZ, candidate, nearestScratch).distance;
         const radius = spine.radiusMeters ?? 2800;
         if (d < radius) {
           const w = 1 - smoothstep(0, radius, d);
@@ -265,8 +225,9 @@ export function bakeRegionalMorphology({
       }
 
       // Optional mountain pass saddle corridors.
-      for (const pass of passes) {
-        const d = polylineDistance(worldX, worldZ, pass.points);
+      for (const candidate of passIndex.candidates(worldX, worldZ)) {
+        const pass = passes[candidate.index];
+        const d = nearestBakedSegment(worldX, worldZ, candidate, nearestScratch).distance;
         const halfW = pass.halfWidthMeters ?? 750;
         if (d < halfW) {
           const w = 1 - smoothstep(0, halfW, d);
@@ -280,10 +241,10 @@ export function bakeRegionalMorphology({
       // Stage 3: Resolve overlaps without depending on river input order.
       let channelBed = Infinity;
       let valleyHeight = h;
-      for (let rIdx = 0; rIdx < rivers.length; rIdx += 1) {
-        const river = rivers[rIdx];
-        const beds = riverBeds[rIdx];
-        const nearest = nearestPolylinePoint(worldX, worldZ, river.points);
+      for (const candidate of riverIndex.candidates(worldX, worldZ)) {
+        const river = rivers[candidate.index];
+        const beds = riverBeds[candidate.index];
+        const nearest = nearestBakedSegment(worldX, worldZ, candidate, nearestScratch);
         const d = nearest.distance;
         const valleyRadius = (river.widthMeters ?? 120) * 5.5;
         if (d < valleyRadius) {

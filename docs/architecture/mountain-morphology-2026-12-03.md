@@ -164,3 +164,7 @@ This is globally consistent coarse hydrological guidance, not exact fine-grid di
 ### Regional indexing and versioned edge blending
 
 The runtime sampler now builds a sparse world-coordinate index lazily from canonically sorted tile bounds. Terrain queries examine only nearby candidates; additions invalidate the index. No decoded field or geometry is copied into the index. Legacy saves retain their original minimum-distance blending. New prepared saves record `blendMode: separable-v1`: independent smooth X/Z weights prevent excessive terrain contribution along an exterior edge where adjacent tiles overlap and produce a partition of unity at four-way junctions. Settlement registry identity includes the new mode. This is a runtime lookup improvement, not asynchronous on-demand tile streaming.
+
+### Offline constraint sampling cost
+
+Regional baking now builds bounded spatial buckets for river, road/pass and explicit ridge-spine segments. Each elevation sample evaluates only local candidate segments. Buckets preserve feature and segment order, nearest-point tie behaviour and the original influence radius, with a brute-force fallback when the index reference budget is exceeded. This is intended to reduce baking work without changing elevations or cache identities. Synthetic tests compare candidate results to full scans and verify long polyline locality. Full Astalor timing and bit-exact bake comparison still require local acceptance.
