@@ -1,3 +1,5 @@
+import { DEFAULT_SETTLEMENT_VISUAL_QUALITY } from '../../../../config/SettlementVisualQualityConfig.js';
+import { canDispatchPrototype, packedMeshBytes, takeNearestBuilt } from './SettlementPrototypeBudget.js';
 import * as THREE from 'three/webgpu';
 import { materialColor } from 'three/tsl';
 import { createInstancedRenderers, disposeInstancedRenderers } from '../../../stylized/lod/StylizedLodRuntime.js';
@@ -48,8 +50,9 @@ function geometryFrom(packed) {
  * exists, the complete near mesh remains visible at all distances.
  */
 export class SettlementPrototypePool {
-  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true }) {
+  constructor({ root, renderer, worker = new SettlementMeshWorkerClient(), getDrawPreparation = () => null, drawGroups = true, budget = DEFAULT_SETTLEMENT_VISUAL_QUALITY.prototypes }) {
     this.root = root;
+    this.budget = budget;
     this.renderer = renderer;
     this.canon = new SettlementMaterialCanon();
     this.groups = new SettlementDrawGroups({ root, renderer, enabled: drawGroups, getPreparation: getDrawPreparation });
@@ -96,6 +99,12 @@ export class SettlementPrototypePool {
     return entry?.state === 'ready' ? entry : null;
   }
 
+  getQueueStatus() {
+    return { queued: this.queue.length, inFlight: this.worker.inFlight, built: this.built.length,
+      pendingMeshBytes: this.built.reduce((sum, item) => sum + item.bytes, 0),
+      maxOutstandingBuilds: this.budget.maxOutstandingBuilds, maxPendingMeshBytes: this.budget.maxPendingMeshMiB * 1024 ** 2 };
+  }
+
   /** Variants asked for and not yet drawable. */
   get pending() {
     return this.queue.length + this.worker.inFlight + this.built.length;
@@ -127,12 +136,18 @@ export class SettlementPrototypePool {
 
   /** Hands the worker the nearest variants it is not already generating. */
   dispatch() {
-    while (this.worker.available && this.worker.inFlight < WORKER_REQUESTS) {
+    while (this.worker.available && this.worker.inFlight < WORKER_REQUESTS
+      && canDispatchPrototype(this.worker.inFlight, this.built, this.budget)) {
       const entry = this.take((candidate) => !isCraftedKind(candidate.kind));
       if (!entry) return;
       entry.state = 'building';
       this.worker.build(entry.style, entry.kind, entry.variant, entry.architecture).then(
-        (data) => { if (this.isLive(entry)) this.built.push({ entry, data }); },
+        (data) => {
+          if (!this.isLive(entry)) return;
+          const bytes = packedMeshBytes(data);
+          this.built.push({ entry, data, bytes });
+          PerfCounters.inc('settlementPrototypeTransferBytes', bytes);
+        },
         (error) => {
           // A worker that died takes nothing with it: the variant is generated here instead.
           if (!this.isLive(entry)) return;
@@ -154,7 +169,7 @@ export class SettlementPrototypePool {
    */
   advance() {
     this.dispatch();
-    const finished = this.built.shift();
+    const finished = takeNearestBuilt(this.built);
     if (finished) return this.complete(finished.entry, () => this.install(finished.entry, finished.data));
     const entry = this.take((candidate) => isCraftedKind(candidate.kind) || !this.worker.available);
     if (!entry) return false;
@@ -251,6 +266,7 @@ export class SettlementPrototypePool {
       partsByPrototype: [parts.map((part) => ({ ...part, instanceBiomeLook: true,
         instanceMaterial: grouped ? this.instanceMaterial(entry, part.material) : undefined }))],
       capacity,
+      reuseVertexArrays: true,
       name,
       castShadow,
       timedFade: true,
