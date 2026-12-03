@@ -84,6 +84,12 @@ try {
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
       // then land in the sea. Stand on its main street, `along` of the way out, facing in.
       if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(resolveBurgPose, pose) };
+      // Likewise a biome pose: the first gentle, dry interior cell of its tile, facing open ground.
+      if (pose.findTileId !== undefined) {
+        const found = await page.evaluate(id => window.__worldVisualQa.findBiomeSurfacePose(id), pose.findTileId);
+        if (!found) throw new Error(`No ${pose.findTileId} surface in ${pose.world}`);
+        pose = { ...pose, x: found.x, z: found.z, yaw: found.groundYaw };
+      }
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       if (pose.canopy) {
         const key = pose.id.replace(/-air$/, '');
