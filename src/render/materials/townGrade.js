@@ -144,14 +144,13 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   // Deterministic local architectural occlusion applied strictly to indirect/ambient
   // lighting (`aoNode` and `buildingShadeEmission`), never baking into physical albedo
   // or double-darkening. Strictly ordered smoothstep edges (`edge0 < edge1`).
-  const { underEaveStrength, wallFootStrength, wallFootHeightMeters } = archAoConfig;
+  const { underEaveStrength, wallFootStrength, wallFootHeightMeters, cavityStrength } = archAoConfig;
   const underEave = float(1).sub(smoothstep(-0.75, -0.1, normalWorld.y)).mul(underEaveStrength);
   const wallFootAo = slot === 'roof'
     ? float(0)
     : float(1).sub(smoothstep(0, wallFootHeightMeters, heightNode)).mul(wallFootStrength);
-  const archAo = bakedAoNode === null
-    ? clamp(float(1).sub(underEave).mul(float(1).sub(wallFootAo)), 0.35, 1)
-    : clamp(bakedAoNode, 0.42, 1);
+  const cavity = bakedAoNode === null ? float(1) : mix(float(1), clamp(bakedAoNode, 0, 1), cavityStrength);
+  const archAo = clamp(float(1).sub(underEave).mul(float(1).sub(wallFootAo)).mul(cavity), 0.35, 1);
   material.colorNode = mossed.color;
   const wet = wetTownSurface(material.colorNode, mossed.roughness, normalWorld.y, TOWN_WET_FAMILIES[familyKey]);
   material.colorNode = wet.color;
