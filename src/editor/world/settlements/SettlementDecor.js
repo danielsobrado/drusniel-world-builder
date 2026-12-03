@@ -89,15 +89,15 @@ function avenuePlanters({ signature, occupancy, streets, props }) {
 }
 
 /** A short paved walk from each house door to its street, and a planter by some doors. */
-function doorWalks({ signature, buildings, occupancy, props, walks, random }) {
+function doorWalks({ signature, buildings, occupancy, props, walks, random, access }) {
   const planters = hasTrait(signature, 'flower-town') ? 0.75 : 0.4;
-  for (const building of buildings) {
+  for (const [index, building] of buildings.entries()) {
     if (!building.front) continue;
     const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
     const door = doorPlanPosition(building);
-    const [sx, sz] = building.front;
-    if (Math.hypot(sx - door[0], sz - door[1]) > 0.8) {
-      walks.push({ kind: 'walk', width: STREET_WIDTH.walk, points: [door, [sx, sz]] });
+    const route = access.get(index);
+    if (route && Math.hypot(route[1][0] - route[0][0], route[1][1] - route[0][1]) > 0.8) {
+      walks.push({ kind: 'walk', width: STREET_WIDTH.walk, points: route });
     }
     if (random() < planters) {
       const across = [front[1], -front[0]];
@@ -315,6 +315,28 @@ export function doorPlanPosition(building) {
   return [building.x + cos * x + sin * z, building.z - sin * x + cos * z];
 }
 
+export function accessCorridorRect(from, to, width) {
+  const dx = to[0] - from[0];
+  const dz = to[1] - from[1];
+  const length = Math.hypot(dx, dz);
+  if (length < 1e-6) return null;
+  return rect((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, width, length, Math.atan2(dx, dz));
+}
+
+export function settlementEntranceRoutes(buildings, foundationPlan) {
+  const exits = new Map();
+  for (const step of foundationPlan?.steps ?? []) {
+    if (step.exit) exits.set(step.buildingIndex, step.exit);
+  }
+  const unresolved = new Set(foundationPlan?.unresolvedEntrances ?? []);
+  const routes = new Map();
+  for (const [index, building] of buildings.entries()) {
+    if (!building.front || unresolved.has(index)) continue;
+    routes.set(index, [exits.get(index) ?? doorPlanPosition(building), building.front]);
+  }
+  return routes;
+}
+
 export function doorAccessRect(building) {
   if (!building?.front) return null;
   const sin = Math.sin(building.yaw);
@@ -369,18 +391,22 @@ function streetVignettes({ buildings, occupancy, props, random }) {
   }
 }
 
-export function planDecor({ profile, signature = null, occupancy, streets, squareRadius, squares = [], buildings, fields, random, vignetteRandom = random }) {
+export function planDecor({ profile, signature = null, occupancy, streets, squareRadius, squares = [], buildings, fields, random, vignetteRandom = random, foundationPlan = null }) {
   const props = [];
   const walks = [];
-  for (const building of buildings) {
-    const access = doorAccessRect(building);
-    if (access) occupancy.reserveAccess(access);
+  const access = settlementEntranceRoutes(buildings, foundationPlan);
+  for (const [index, building] of buildings.entries()) {
+    const entrance = doorAccessRect(building);
+    if (entrance) occupancy.reserveAccess(entrance);
+    const route = access.get(index);
+    const corridor = route && accessCorridorRect(...route, Math.max(2.2, STREET_WIDTH.walk));
+    if (corridor) occupancy.reserveAccess(corridor);
   }
   for (const square of squares) squareFurniture({ profile, signature, occupancy, square, props, random });
   marketStreetStalls({ occupancy, streets, props });
   streetLanterns({ profile, signature, occupancy, streets, props, random });
   avenuePlanters({ signature, occupancy, streets, props });
-  doorWalks({ signature, buildings, occupancy, props, walks, random });
+  doorWalks({ signature, buildings, occupancy, props, walks, random, access });
   tradeGoods({ buildings, occupancy, props, random });
   roadMarkers({ profile, occupancy, streets, props, random });
   fieldFences({ fields, props });
