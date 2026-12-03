@@ -282,7 +282,10 @@ export class InventoryStore {
       stackLimit,
     });
 
-    let targetIndex = to?.kind === 'bag' ? to.index : -1;
+    if (to != null && (to.kind !== 'bag' || !this.readLocation(this.state, to).ok)) {
+      return failResult('invalid_location', 'Split destination must be a valid bag slot.');
+    }
+    let targetIndex = to == null ? -1 : to.index;
     if (targetIndex < 0) {
       targetIndex = next.bagSlots.findIndex((slot) => slot == null);
     }
@@ -486,7 +489,7 @@ export class InventoryStore {
   }
 
   setGold(amount) {
-    if (!Number.isInteger(amount) || amount < 0) {
+    if (!Number.isSafeInteger(amount) || amount < 0) {
       return failResult('invalid_gold', 'Gold must be a non-negative integer.');
     }
     const next = cloneInventoryState(this.state);
@@ -496,14 +499,14 @@ export class InventoryStore {
   }
 
   addGold(amount) {
-    if (!Number.isInteger(amount) || amount < 1) {
+    if (!Number.isSafeInteger(amount) || amount < 1) {
       return failResult('invalid_gold', 'Gold amount must be an integer >= 1.');
     }
     return this.setGold(this.state.currency.gold + amount);
   }
 
   removeGold(amount) {
-    if (!Number.isInteger(amount) || amount < 1) {
+    if (!Number.isSafeInteger(amount) || amount < 1) {
       return failResult('invalid_gold', 'Gold amount must be an integer >= 1.');
     }
     if (this.state.currency.gold < amount) {
@@ -537,6 +540,9 @@ export class InventoryStore {
     if (!fromRef.ok) return fromRef;
     if (!fromRef.entry) return failResult('empty_slot', 'Slot is empty.');
     const qty = quantity ?? (kind === 'use' ? 1 : fromRef.entry.quantity);
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > fromRef.entry.quantity) {
+      return failResult('invalid_quantity', 'Operation quantity is invalid.');
+    }
     return okResult({
       token: {
         operationId: createOperationId(this),
