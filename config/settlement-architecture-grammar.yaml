@@ -1,6 +1,6 @@
 # Deterministic semantic architectural grammar for settlements.
 # Keyed by district/wealth tier and building trade; consumed by SettlementPlanner,
-# SettlementFoundationGeometry, and SettlementTrim without mesh-to-component inference.
+# SettlementFoundationGeometry, SettlementTrim and the workshop house generator.
 schemaVersion: 1
 
 wealthTiers:
