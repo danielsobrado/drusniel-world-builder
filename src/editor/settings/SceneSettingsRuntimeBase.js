@@ -70,12 +70,13 @@ async function cleanupStagedWorld(deleteBrowserDocument, key) {
   }
 }
 
-function cleanupStagedSession(session, keys) {
-  for (const key of keys) {
+function restoreStagedSession(session, changes) {
+  for (const [key, previous] of changes.reverse()) {
     try {
-      session.removeItem(key);
+      if (previous === null) session.removeItem(key);
+      else session.setItem(key, previous);
     } catch (error) {
-      console.warn(`Unable to clean staged scene-settings session key "${key}".`, error);
+      console.warn(`Unable to restore scene-settings session key "${key}".`, error);
     }
   }
 }
@@ -145,23 +146,19 @@ export async function activateSceneSettings(document, {
     throw error;
   }
 
-  const stagedSessionKeys = [];
+  const sessionChanges = [];
+  const stage = (key, value) => {
+    const previous = session.getItem(key);
+    if (value === null) session.removeItem(key);
+    else session.setItem(key, value);
+    sessionChanges.push([key, previous]);
+  };
   try {
-    session.setItem(SCENE_SETTINGS_SESSION_KEY, JSON.stringify(normalized));
-    stagedSessionKeys.push(SCENE_SETTINGS_SESSION_KEY);
-    session.setItem(SCENE_SETTINGS_SOURCE_URL_SESSION_KEY, sourceUrl ?? locationValue.href);
-    stagedSessionKeys.push(SCENE_SETTINGS_SOURCE_URL_SESSION_KEY);
-    if (worldKey) {
-      session.setItem(
-        SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY,
-        worldKey,
-      );
-      stagedSessionKeys.push(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY);
-    } else {
-      session.removeItem(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY);
-    }
+    stage(SCENE_SETTINGS_SESSION_KEY, JSON.stringify(normalized));
+    stage(SCENE_SETTINGS_SOURCE_URL_SESSION_KEY, sourceUrl ?? locationValue.href);
+    stage(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY, worldKey);
   } catch (error) {
-    cleanupStagedSession(session, stagedSessionKeys);
+    restoreStagedSession(session, sessionChanges);
     if (worldKey) {
       await cleanupStagedWorld(deleteBrowserDocument, worldKey);
     }
@@ -178,7 +175,7 @@ export async function activateSceneSettings(document, {
   try {
     locationValue.assign(next.href);
   } catch (error) {
-    cleanupStagedSession(session, stagedSessionKeys);
+    restoreStagedSession(session, sessionChanges);
     if (worldKey) {
       await cleanupStagedWorld(deleteBrowserDocument, worldKey);
     }

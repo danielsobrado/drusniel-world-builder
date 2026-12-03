@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Matrix4, Quaternion, Vector3 } from 'three/webgpu';
+import { Frustum, Matrix4, PerspectiveCamera, Quaternion, Vector3 } from 'three/webgpu';
 import { settlementSiteDrawn } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SettlementView } from '../src/editor/world/settlements/view/SettlementView.js';
 
@@ -41,4 +41,39 @@ test('a walk keeps a finished pass valid; a real turn voids it', () => {
   assert.equal(settlementSiteDrawn(view, site), false, 'turning to a new street voids it');
   view.cameraMatrix = camera(120, 0);
   assert.equal(settlementSiteDrawn(view, site), false, 'walking on through the town voids it');
+});
+
+test('a starved slice installs a finished prototype when earlier work uses the entire slice', (t) => {
+  let clock = 0;
+  t.mock.method(performance, 'now', () => clock);
+  let installed = 0;
+  const view = {
+    starved: 0,
+    dirty: false,
+    plans: { advance() { clock += 3; } },
+    skyline: { advance() {} },
+    sites: new Map([[1, { pavingReady: true }]]),
+    pool: { dispatch() {}, advance() { installed += 1; return true; } },
+  };
+  const starving = () => true;
+  SettlementView.prototype.advanceWork.call(view, starving);
+  assert.equal(installed, 0);
+  SettlementView.prototype.advanceWork.call(view, starving);
+  assert.equal(installed, 1);
+  assert.equal(view.dirty, true);
+});
+
+test('settlement selection refreshes after a projection change at a fixed camera pose', () => {
+  const camera = new PerspectiveCamera(50, 1, 0.1, 1000);
+  const view = { frustum: new Frustum(), viewProjection: new Matrix4(), culledWith: new Matrix4(), culledProjection: new Matrix4() };
+  const aim = value => SettlementView.prototype.aim.call(view, value);
+  assert.equal(aim(camera), true);
+  assert.equal(aim(camera), false);
+  camera.aspect = 2;
+  camera.updateProjectionMatrix();
+  assert.equal(aim(camera), true);
+  assert.equal(aim(camera), false);
+  assert.equal(aim(null), true);
+  assert.equal(view.cameraMatrix, null);
+  assert.equal(aim(camera), true);
 });

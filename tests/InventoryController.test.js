@@ -67,6 +67,27 @@ test('cancels drag on close', () => {
   controller.dispose();
 });
 
+test('loading another inventory clears interactions tied to its old slots', () => {
+  const { controller, store } = createController();
+  const from = bagLocation(0);
+  controller.beginDrag(from);
+  controller.openContextMenu(from);
+  controller.setTooltip(from);
+  controller.hoverLocation(from);
+
+  const replacement = store.toDocument();
+  [replacement.bagSlots[0], replacement.bagSlots[1]] = [replacement.bagSlots[1], replacement.bagSlots[0]];
+  store.replaceDocument(replacement);
+
+  const state = controller.getViewState();
+  for (const key of ['drag', 'contextMenu', 'tooltip', 'selectedLocation', 'hoveredLocation']) {
+    assert.equal(state[key], null, key);
+  }
+  assert.equal(controller.dropOn(bagLocation(5)).code, 'no_drag');
+  assert.deepEqual(store.toDocument(), replacement);
+  controller.dispose();
+});
+
 test('switches weapon sets', () => {
   const { controller, store } = createController();
   assert.equal(controller.switchWeaponSet(2).ok, true);

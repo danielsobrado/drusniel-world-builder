@@ -113,6 +113,7 @@ export class SettlementView {
     this.frustum = new Frustum();
     this.viewProjection = new Matrix4();
     this.culledWith = new Matrix4().makeScale(0, 0, 0);
+    this.culledProjection = new Matrix4();
     /** The camera this frame, which a finished pass's coverage is checked against (SettlementSelection). */
     this.cameraMatrix = null;
     this.sphere = new Sphere();
@@ -249,7 +250,7 @@ export class SettlementView {
         break;
       }
     }
-    if (!yieldNow() && this.pool.advance()) this.dirty = true;
+    if ((starving || !yieldNow()) && this.pool.advance()) this.dirty = true;
   }
 
   /**
@@ -282,8 +283,12 @@ export class SettlementView {
    * since the last cull that the visible set must be chosen again.
    */
   aim(camera) {
+    const wasCulling = this.culls;
     this.culls = Boolean(camera);
-    if (!camera) return false;
+    if (!camera) {
+      this.cameraMatrix = null;
+      return Boolean(wasCulling);
+    }
     this.viewProjection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     this.frustum.setFromProjectionMatrix(this.viewProjection, camera.coordinateSystem, camera.reversedDepth);
     (this.cameraMatrix ??= new Matrix4()).copy(camera.matrixWorld);
@@ -293,8 +298,10 @@ export class SettlementView {
     for (let index = 0; index < 12; index += 1) change = Math.max(change, Math.abs(now[index] - then[index]));
     // Position is in metres, rotation in unit vectors: weigh a metre like a degree or so.
     for (let index = 12; index < 15; index += 1) change = Math.max(change, Math.abs(now[index] - then[index]) * 0.02);
-    if (change <= SETTLEMENT_VIEW.cullTolerance) return false;
+    if (wasCulling && change <= SETTLEMENT_VIEW.cullTolerance
+        && this.culledProjection.equals(camera.projectionMatrix)) return false;
     this.culledWith.copy(camera.matrixWorld);
+    this.culledProjection.copy(camera.projectionMatrix);
     return true;
   }
 

@@ -37,7 +37,10 @@ export class InventoryController {
       })
       : null;
 
-    this.unsubscribeStore = this.store.subscribe(() => this.emit());
+    this.unsubscribeStore = this.store.subscribe(({ kind }) => {
+      if (kind === 'replace') this.clearSlotInteractions();
+      this.emit();
+    });
   }
 
   get isOpen() {
@@ -111,15 +114,19 @@ export class InventoryController {
   handleOverlayClose() {
     this._closing = true;
     try {
-      this.cancelDrag();
-      this.contextMenu = null;
-      this.tooltip = null;
-      this.selectedLocation = null;
-      this.hoveredLocation = null;
+      this.clearSlotInteractions();
       this.emit();
     } finally {
       this._closing = false;
     }
+  }
+
+  clearSlotInteractions() {
+    this.drag = null;
+    this.contextMenu = null;
+    this.tooltip = null;
+    this.selectedLocation = null;
+    this.hoveredLocation = null;
   }
 
   /** @returns {boolean} true when a local interaction was cancelled. */

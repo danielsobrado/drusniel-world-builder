@@ -91,6 +91,29 @@ test('each tab restores its own staged world from shared browser storage', async
   }
 });
 
+test('a failed scene-settings reload preserves the previous handoff', async () => {
+  const session = createSession();
+  const stored = new Map();
+  const locationValue = { href: 'https://example.test/editor?settings=session', search: '?settings=session', assign() {} };
+  const options = {
+    locationValue,
+    session,
+    worldDocument: { world: { seed: 42 } },
+    saveBrowserDocument: async (key, value) => stored.set(key, value),
+    deleteBrowserDocument: async key => stored.delete(key),
+  };
+  await activateSceneSettings(customSettings(), options);
+  const before = new Map(session.values);
+  const previousWorldKey = session.getItem(SCENE_SETTINGS_RELOAD_WORLD_SESSION_KEY);
+  locationValue.assign = () => { throw new Error('navigation failed'); };
+  const nextSettings = createSceneSettingsDocument({ name: 'Another world' });
+  await assert.rejects(activateSceneSettings(nextSettings, options), /navigation failed/);
+  assert.deepEqual(session.values, before);
+  assert.deepEqual([...stored.keys()], [previousWorldKey]);
+  await assert.rejects(activateSceneSettings(nextSettings, { ...options, worldDocument: null }), /navigation failed/);
+  assert.deepEqual(session.values, before);
+});
+
 test('boot settings expose the pending world handoff key', async () => {
   const session = createSession();
   const settings = customSettings();
