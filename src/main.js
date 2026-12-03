@@ -687,6 +687,7 @@ const kitTowns = kitTownsEnabled();
     viewModeController, shiftWorld: shiftWorldForOrigin,
     refreshObjects: () => objectView.syncResidency(true),
     notifyCut: () => {
+      stylizedSurface.reflections?.invalidate();
       stylizedSurface.meadowGrass?.clearTransientInteraction();
       postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.CAMERA_TELEPORT);
     },
@@ -716,6 +717,7 @@ const kitTowns = kitTownsEnabled();
       if (!cameraCutCoordinator.active && (pose.x !== previous.x || pose.z !== previous.z)) {
         const canonical = terrainView.floatingOrigin.toCanonical(pose.x, pose.z);
         terrainView.cutToCanonical(canonical, performance.now());
+        stylizedSurface.reflections?.invalidate();
       }
       postProcessingController.invalidate(
         POST_PROCESSING_RESET_REASONS.CAMERA_TELEPORT,
