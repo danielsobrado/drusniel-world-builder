@@ -130,18 +130,6 @@ function assertAzgaarDocument(document) {
   assertRivers(document, packedCellIds);
 }
 
-function normalizeBiomeSource(document) {
-  if (Array.isArray(document.pack?.biomes)
-      && document.pack.biomes.length === 0
-      && document.biomesData !== undefined) {
-    return {
-      ...document,
-      pack: { ...document.pack, biomes: undefined },
-    };
-  }
-  return document;
-}
-
 function chunkAxisFits(minCell, maxCell, chunkSize) {
   const firstChunkOrigin = Math.floor(minCell / chunkSize) * chunkSize;
   const lastChunkOrigin = Math.floor(maxCell / chunkSize) * chunkSize;
@@ -232,7 +220,7 @@ function waterDomainMetadata(config) {
 export function importAzgaarFullJson(document, config, options = {}) {
   assertAzgaarDocument(document);
   const sourceDocument = applyRegionalBiomes(
-    normalizeBiomeSource(document),
+    document,
     config.import?.azgaarRegionalBiomes,
   );
   const chunkSize = config.world.chunkSize;

@@ -1,6 +1,6 @@
 import { canyonBiomeSourceIds } from './AzgaarRegionalBiomes.js';
 import { azgaarYToAtlas } from './azgaarAtlasY.js';
-import { createAzgaarBiomeDefinitions } from '../AzgaarBiomeCatalog.js';
+import { createAzgaarBiomeDefinitions, getAzgaarBiomeMetadata } from '../AzgaarBiomeCatalog.js';
 import { deriveAzgaarWorldGuidance } from './AzgaarWorldGuidance.js';
 import { decodeMacroField, encodeMacroField } from './MacroAtlasCodec.js';
 import { createLakeCellOverrides, createLakeData } from './AzgaarLakes.js';
@@ -78,10 +78,6 @@ function clamp(value, minimum, maximum) {
 function resolvePositive(value, fallback) {
   const numeric = Number(value);
   return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
-}
-
-function sourceBiomeMetadata(document) {
-  return Array.isArray(document.pack?.biomes) ? document.pack.biomes : document.biomesData;
 }
 
 function observedBiomeIds(document) {
@@ -412,7 +408,7 @@ export function buildAzgaarImportSummary(document, config, options = {}) {
   const atlas = resolveAtlasDimensions(document, config);
   const physical = resolvePhysicalDimensions(document, options);
   const biomeDefinitions = createAzgaarBiomeDefinitions(
-    sourceBiomeMetadata(document),
+    getAzgaarBiomeMetadata(document),
     observedBiomeIds(document),
     config.import?.azgaarGuidance,
   );
@@ -487,7 +483,7 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
 
   const guidanceConfig = config.import.azgaarGuidance;
   const biomeDefinitions = createAzgaarBiomeDefinitions(
-    sourceBiomeMetadata(document),
+    getAzgaarBiomeMetadata(document),
     sourceBiomeIds,
     guidanceConfig,
   );

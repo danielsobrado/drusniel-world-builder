@@ -2,6 +2,11 @@ const CUSTOM_TILE_ID_START = 32;
 const CUSTOM_TILE_ID_END = 254;
 const MAX_SOURCE_BIOME_ID = 255;
 
+export function getAzgaarBiomeMetadata(document) {
+  const packed = document.pack?.biomes;
+  return Array.isArray(packed) && (packed.length > 0 || document.biomesData == null) ? packed : document.biomesData;
+}
+
 const STANDARD_DEFINITIONS = [
   ['Marine', '#466eab', '🌊', 'water', false, false],
   ['Hot desert', '#fbe79f', '🏜️', 'desert', false, false],
@@ -62,7 +67,7 @@ function createDefinition({
   return Object.freeze({
     sourceId,
     tileId,
-    key: standard ? `azgaar_${keyForName(name)}` : `azgaar_custom_${sourceId}`,
+    key: standard ? `azgaar_${keyForName(STANDARD_DEFINITIONS[sourceId][0])}` : `azgaar_custom_${sourceId}`,
     name,
     color,
     icon,

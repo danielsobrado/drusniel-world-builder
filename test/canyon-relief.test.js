@@ -24,7 +24,7 @@ const BADLANDS = Object.freeze({
 function createDocument() {
   return {
     biomesData: { name: AZGAAR_STANDARD_BIOMES.map((biome) => biome.name), color: [] },
-    grid: { cells: [{ prec: 10 }, { prec: 40 }, { prec: 5 }, { prec: 5 }] },
+    grid: { cells: [{ i: 0, prec: 10 }, { i: 1, prec: 40 }, { i: 2, prec: 5 }, { i: 3, prec: 5 }] },
     pack: {
       states: [{ i: 0, name: 'Neutrals' }, { i: 1, name: 'Ironpeak' }, { i: 2, name: 'Elsewhere' }],
       cells: [
@@ -62,6 +62,22 @@ test('a map without the state, or with no matching cells, is returned as it was'
   assert.equal(applyRegionalBiomes(document, undefined), document);
   assert.throws(() => validateRegionalBiomes([{ ...BADLANDS, relief: 'hills' }]), /relief/);
   assert.throws(() => validateRegionalBiomes([{ ...BADLANDS, color: 'grey' }]), /color/);
+});
+
+test('regional biomes follow grid ids and preserve unnamed or sparse source biomes', () => {
+  const document = createDocument();
+  document.grid.cells.reverse();
+  document.pack.cells[3].biome = 13;
+  document.biomesData.color[14] = '#ffeeaa';
+  const result = applyRegionalBiomes(document, [BADLANDS]);
+  assert.deepEqual(result.pack.cells.map(cell => cell.biome), [15, 9, 11, 13]);
+  assert.equal(result.biomesData.color[14], '#ffeeaa');
+
+  document.pack.biomes = [{ i: 255, name: 'High source ID' }];
+  const packed = applyRegionalBiomes(document, [BADLANDS]);
+  const region = packed.pack.biomes.at(-1);
+  assert.equal(region.i, 14);
+  assert.equal(packed.pack.cells[0].biome, region.i);
 });
 
 test('canyon relief stands in flat terraces broken by cliffs', () => {

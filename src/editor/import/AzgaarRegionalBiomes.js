@@ -1,3 +1,5 @@
+import { getAzgaarBiomeMetadata } from '../AzgaarBiomeCatalog.js';
+
 /**
  * Regional biomes carved out of an Azgaar map at import: cells of the named
  * states that wear one of `fromBiomes` and get at most `maxPrecipitation` are
@@ -30,7 +32,8 @@ export function validateRegionalBiomes(regions, path = 'import.azgaarRegionalBio
         || region.fromBiomes.some((id) => !Number.isInteger(id) || id < 0 || id > 255)) {
       fail(`${at}.fromBiomes`, 'must list Azgaar biome ids');
     }
-    if (region.maxPrecipitation !== undefined && !(region.maxPrecipitation >= 0)) {
+    if (region.maxPrecipitation !== undefined
+        && (!Number.isFinite(region.maxPrecipitation) || region.maxPrecipitation < 0)) {
       fail(`${at}.maxPrecipitation`, 'must be a number ≥ 0');
     }
     if (region.relief !== undefined && !RELIEFS.includes(region.relief)) {
@@ -41,13 +44,13 @@ export function validateRegionalBiomes(regions, path = 'import.azgaarRegionalBio
 }
 
 function appendBiome(document, sourceId, region) {
-  if (Array.isArray(document.pack?.biomes)) {
+  const data = getAzgaarBiomeMetadata(document) ?? {};
+  if (Array.isArray(data)) {
     return {
       biomesData: document.biomesData,
-      pack: { ...document.pack, biomes: [...document.pack.biomes, { i: sourceId, name: region.name, color: region.color }] },
+      pack: { ...document.pack, biomes: [...data, { i: sourceId, name: region.name, color: region.color }] },
     };
   }
-  const data = document.biomesData ?? {};
   const withEntry = (key, value) => {
     const list = Array.isArray(data[key]) ? [...data[key]] : [];
     list[sourceId] = value;
@@ -68,15 +71,31 @@ function appendBiome(document, sourceId, region) {
 }
 
 function nextSourceId(document) {
-  const ids = Array.isArray(document.pack?.biomes)
-    ? document.pack.biomes.map((biome) => biome.i)
-    : [(document.biomesData?.name?.length ?? 13) - 1];
-  return Math.max(12, ...ids.filter(Number.isInteger)) + 1;
+  const metadata = getAzgaarBiomeMetadata(document);
+  const used = new Set();
+  if (Array.isArray(metadata)) {
+    for (const biome of metadata) used.add(biome.i);
+  } else {
+    for (const values of Object.values(metadata ?? {})) {
+      if (Array.isArray(values)) values.forEach((value, id) => { if (value != null) used.add(id); });
+    }
+  }
+  for (const cell of document.pack.cells) used.add(Number(cell.biome));
+  let firstFree;
+  let highest = 12;
+  for (let id = 13; id <= 255; id++) {
+    if (used.has(id)) highest = id;
+    else firstFree ??= id;
+  }
+  if (highest < 255) return highest + 1;
+  if (firstFree !== undefined) return firstFree;
+  throw new Error('No unsigned-byte source ID is available for the regional biome.');
 }
 
 /** The document with each region's cells moved to its own biome; unchanged when none match. */
 export function applyRegionalBiomes(document, regions) {
   let result = document;
+  let precipitation;
   for (const region of validateRegionalBiomes(regions)) {
     const states = new Set((result.pack?.states ?? [])
       .filter((state) => state && region.states.includes(state.name))
@@ -84,16 +103,15 @@ export function applyRegionalBiomes(document, regions) {
     if (!states.size) continue;
     const from = new Set(region.fromBiomes);
     const maxPrecipitation = region.maxPrecipitation ?? Infinity;
-    const sourceId = nextSourceId(result);
-    const grid = result.grid?.cells ?? [];
-    let moved = 0;
+    precipitation ??= new Map(result.grid.cells.map((cell) => [cell.i, cell.prec]));
+    let sourceId;
     const cells = (result.pack?.cells ?? []).map((cell) => {
       if (!states.has(cell?.state) || !from.has(cell.biome)
-          || !((grid[cell.g]?.prec ?? 0) <= maxPrecipitation)) return cell;
-      moved += 1;
+          || !((precipitation.get(cell.g) ?? 0) <= maxPrecipitation)) return cell;
+      sourceId ??= nextSourceId(result);
       return { ...cell, biome: sourceId };
     });
-    if (!moved) continue;
+    if (sourceId === undefined) continue;
     const { biomesData, pack } = appendBiome(result, sourceId, region);
     result = { ...result, biomesData, pack: { ...pack, cells } };
   }

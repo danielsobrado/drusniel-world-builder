@@ -1380,27 +1380,28 @@ export class EditorUi {
   }
 
   syncImportedBiomeTiles(document) {
-    const importedTiles = (document.world?.baseTerrain?.biomes ?? []).map((biome) => ({
-      id: biome.tileId,
-      key: biome.key,
-      label: biome.name,
-      shortcut: '',
-      color: biome.color,
-      icon: biome.icon,
-      terrainClass: biome.terrainClass,
-    }));
-    const importedById = new Map(importedTiles.map((tile) => [tile.id, tile]));
-    this.tileCatalog = [
-      ...this.baseTileCatalog.map((tile) => importedById.get(tile.id) ?? tile),
-      ...importedTiles.filter((tile) => !this.baseTileCatalog.some(({ id }) => id === tile.id)),
-    ];
+    const tiles = new Map(this.baseTileCatalog.map(tile => [tile.id, tile]));
+    for (const biome of document.world?.baseTerrain?.biomes ?? []) {
+      const base = tiles.get(biome.tileId);
+      tiles.set(biome.tileId, {
+        ...base,
+        id: biome.tileId,
+        key: biome.key,
+        label: biome.name,
+        shortcut: base?.shortcut ?? '',
+        color: biome.color,
+        icon: biome.icon,
+        terrainClass: biome.terrainClass,
+      });
+    }
+    this.tileCatalog = [...tiles.values()];
     this.renderTileButtons();
     this.renderBiomeAssetSelector();
   }
 
   resolveAzgaarImportOptions(summary) {
-    const defaultWidthKm = Math.round(summary.physicalWidthMeters / 1000);
-    const defaultHeightKm = Math.round(summary.physicalHeightMeters / 1000);
+    const defaultWidthKm = summary.physicalWidthMeters / 1000;
+    const defaultHeightKm = summary.physicalHeightMeters / 1000;
     const rawWidth = window.prompt(
       `Azgaar macro atlas: ${summary.atlasWidth} × ${summary.atlasHeight}\n`
         + `Source scale: ${defaultWidthKm.toLocaleString()} × `

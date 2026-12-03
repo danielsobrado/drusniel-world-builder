@@ -4,6 +4,7 @@ import test from 'node:test';
 import yaml from 'js-yaml';
 
 import { importAzgaarFullJson } from '../src/editor/import/AzgaarJsonImporter.js';
+import { buildAzgaarImportSummary } from '../src/editor/import/AzgaarMacroWorldSource.js';
 import { WORLD_MAX_SAFE_CELL_COORDINATE } from '../src/editor/world/worldConstants.js';
 
 const guidanceConfig = yaml.load(readFileSync(
@@ -58,7 +59,10 @@ function createDocument() {
 }
 
 test('hybrid exports fall back to legacy biome metadata when pack.biomes is empty', () => {
-  const converted = importAzgaarFullJson(createDocument(), createConfig());
+  const source = createDocument();
+  source.biomesData.name[14] = 'Unpopulated island';
+  const converted = importAzgaarFullJson(source, createConfig());
+  assert.equal(buildAzgaarImportSummary(source, createConfig()).customBiomeCount, 2);
   const custom = converted.world.baseTerrain.biomes.find((biome) => biome.sourceId === 13);
 
   assert.equal(custom.name, 'Legacy crystal forest');

@@ -81,6 +81,13 @@ test('preserves exported standard colors and allocates deterministic custom biom
   );
 });
 
+test('renaming standard biomes changes labels and preserves their distinct keys', () => {
+  const biomes = createAzgaarBiomeDefinitions({ name: ['水', '砂'] });
+  assert.equal(biomes[0].name, '水');
+  assert.equal(biomes[1].name, '砂');
+  assert.deepEqual(biomes.map(biome => biome.key), AZGAAR_STANDARD_BIOMES.map(biome => biome.key));
+});
+
 test('infers custom biome terrain semantics from configured names and relief icons', () => {
   const definitions = createAzgaarBiomeDefinitions({
     name: [...STANDARD_NAMES, 'Ancient forest', 'Crystal barrens'],
