@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { createProceduralObjectLodParts } from '../../../workshop/ProceduralAssetManager.js';
 import { createProceduralWorkshopComponentParts } from '../../../workshop/ProceduralWorkshopComponentParts.js';
 import { createArchitecturalOcclusionField } from './ArchitecturalOcclusionField.js';
-import { evaluateHouseLod, needsHouseLod } from './SettlementHouseLod.js';
+import { evaluateHouseLod, needsHouseLod, packedTriangleCount } from './SettlementHouseLod.js';
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 
 /**
@@ -82,14 +82,19 @@ export function buildSettlementMeshData(style, kind, variant, architecture = nul
     bakePackedParts(near, transfer);
     let far = null;
     if (recipe.archetype === 'house' && needsHouseLod(near)) {
-      houseCoarse = createProceduralWorkshopComponentParts({ ...recipe, detail: 1 });
-      const candidateTransfer = new Set();
-      const candidate = houseCoarse.map((part) => pack(part, candidateTransfer));
-      houseLod = evaluateHouseLod(near, candidate);
-      if (houseLod.accepted) {
-        far = candidate;
-        for (const buffer of candidateTransfer) transfer.add(buffer);
-        bakePackedParts(far, transfer);
+      try {
+        houseCoarse = createProceduralWorkshopComponentParts({ ...recipe, detail: 1 });
+        const candidateTransfer = new Set();
+        const candidate = houseCoarse.map((part) => pack(part, candidateTransfer));
+        houseLod = evaluateHouseLod(near, candidate);
+        if (houseLod.accepted) {
+          bakePackedParts(candidate, candidateTransfer);
+          far = candidate;
+          for (const buffer of candidateTransfer) transfer.add(buffer);
+        }
+      } catch (error) {
+        houseLod = { accepted: false, reason: 'generation-failed', nearTriangles: packedTriangleCount(near), farTriangles: 0 };
+        console.warn(`Settlement house LOD generation failed for ${kind}:${variant}; retaining full geometry.`, error);
       }
     } else if (recipe.archetype !== 'house' && recipe.archetype !== 'prop') {
       lod = createProceduralObjectLodParts({ recipe }, nearParts, {});
