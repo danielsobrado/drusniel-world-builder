@@ -47,6 +47,12 @@ atmosphere:
   duskStreetHazeOpacity: 0.055
   streetHazeSpacingMeters: 24
 
+districtLod:
+  # Opt in for native A/B validation before enabling by default.
+  enabled: false
+  nearMetres: 360
+  farMetres: 440
+
 postProcessing:
   contactOcclusion:
     enabled: true
