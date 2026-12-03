@@ -80,7 +80,7 @@ test('published district meshes rebase, hide independently and release every geo
     isDistrictDrawn: (_id, key) => drawn.has(key) });
   t.after(() => skyline.dispose());
   const job = skyline.install(7, arrays, { x: 1000, z: -1000 });
-  for (const _ of job) { /* drain the installation */ }
+  while (!job.next().done) { /* drain the installation */ }
   const town = skyline.towns.get(7);
   assert.equal(town.districts.length, arrays.districts.length);
   const [first, second] = town.districts;
