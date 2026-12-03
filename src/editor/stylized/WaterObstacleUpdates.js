@@ -5,17 +5,29 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Consume already resident rock manifests. Never requests more residency. */
 export class WaterObstacleUpdates {
   constructor(surface) { this.surface = surface; this.jobs = new Map(); this.active = null; }
+  eligible(slot) {
+    return Boolean(slot.mesh.visible && slot.hasWaterCoverage && slot.hasRiverWater
+      && slot.terrainSlot.descriptor && slot.isWithinRefractionRange());
+  }
+  cancel(slot) {
+    this.jobs.delete(slot);
+    if (this.active?.slot === slot) this.active = null;
+  }
   schedule() {
     const surface = this.surface, view = surface.rockView, store = view?.manifestStore;
-    if (!store || surface.config.water.qualityTier === 'low' || surface.config.water.riverSurface?.obstacles === false) return;
+    if (!store || surface.config.water.qualityTier === 'low' || surface.config.water.riverSurface?.obstacles === false) {
+      this.jobs.clear(); this.active = null;
+      PerfCounters.set('waterObstaclePending', 0);
+      return;
+    }
     if (this.generator !== surface.terrainView.worldStore.generator) {
       this.generator = surface.terrainView.worldStore.generator; this.jobs.clear(); this.active = null;
       for (const slot of surface.waterSlots) slot.obstacleDescriptor = null;
     }
     for (const slot of surface.waterSlots) {
-      if (!slot.mesh.visible || !slot.hasWaterCoverage || !slot.hasRiverWater || !slot.isWithinRefractionRange()) { this.jobs.delete(slot); continue; }
+      if (!this.eligible(slot)) { this.cancel(slot); continue; }
       const descriptor = slot.terrainSlot.descriptor;
-      if (slot.obstacleDescriptor === descriptor && slot.obstacleVersion === store.version) continue;
+      if (slot.obstacleDescriptor === descriptor && slot.obstacleVersion === store.version) { this.cancel(slot); continue; }
       const pending = this.jobs.get(slot) ?? (this.active?.slot === slot ? this.active : null);
       if (pending && pending.descriptor === descriptor && pending.version === store.version) continue;
       const entries = [];
@@ -26,6 +38,7 @@ export class WaterObstacleUpdates {
       if (changed) {
         this.jobs.set(slot, { slot, descriptor, entries, version: store.version });
       } else {
+        this.cancel(slot);
         slot.obstacleVersion = store.version;
       }
     }
@@ -39,15 +52,15 @@ export class WaterObstacleUpdates {
         if (!next) break;
         this.jobs.delete(next.slot);
         const { slot, descriptor, entries } = next;
-        if (slot.terrainSlot.descriptor !== descriptor) continue;
-        this.scratch ??= new Uint8Array(slot.waterObstaclePixels.length);
+        if (slot.terrainSlot.descriptor !== descriptor || !this.eligible(slot)) continue;
+        if (this.scratch?.length !== slot.waterObstaclePixels.length) this.scratch = new Uint8Array(slot.waterObstaclePixels.length);
         this.active = { ...next, iterator: bakeWaterObstacleField({ pixels: this.scratch, size: slot.fieldSize,
           centerX: descriptor.centerWorldX, centerZ: descriptor.centerWorldZ, meters: surface.terrainView.chunkWorldSize,
           rocks: entries.flatMap(entry => entry ?? []), waterAt: (x, z) => staticWaterAt(surface.terrainView, x, z),
           rockHeight: rock => (view.prototypeHeights[rock.prototypeIndex] ?? 1) * rock.scale }) };
       }
       const job = this.active;
-      if (job.slot.terrainSlot.descriptor !== job.descriptor || !job.slot.mesh.visible) { this.active = null; continue; }
+      if (job.slot.terrainSlot.descriptor !== job.descriptor || !this.eligible(job.slot)) { this.active = null; continue; }
       if (this.jobs.has(job.slot)) { this.active = null; continue; }
       job.done ||= job.iterator.next().done;
       if (job.done) {
