@@ -43,7 +43,7 @@ const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse']);
 export function createSettlementTerrainHeightSampler(sampleCellHeight, settlement, tileSize) {
   const cache = new Map();
   const vertex = (x, z) => {
-    const key = x * 73856093 + z * 19349663;
+    const key = `${x},${z}`;
     let height = cache.get(key);
     if (height === undefined) {
       height = sampleCellHeight(x, z);
@@ -200,7 +200,11 @@ function planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt
   const { stepRise, stepRun, maxStraightSteps, landingDepth } = FOUNDATION_SPEC;
   const frontGround = heightAt(...toPlan(doorX, startZ + stepRun * 3));
   if (!Number.isFinite(frontGround)) return false;
-  if (building.pad - frontGround <= stepRise) return true;
+  if (Math.abs(building.pad - frontGround) <= stepRise) {
+    const probes = [0, 1, 2].map((i) => heightAt(...toPlan(doorX, startZ + stepRun * i)));
+    if (probes.every(Number.isFinite) && probes.every((h) => Math.abs(building.pad - h) <= stepRise)) return true;
+  }
+  if (frontGround > building.pad + stepRise) return false;
 
   const tryFlight = (count, turn) => {
     const upper = turn === 0 ? count : Math.min(4, Math.floor(count / 2));
@@ -281,7 +285,15 @@ export function* planBuildingFoundationsJob(plan, heightAt, { plinthHeightAt = h
     const minGround = samplePerimeterMin(building, halfW, halfD, plinthHeightAt);
     const drop = building.pad - minGround;
     const minDrop = building.grammar?.foundationStyle === 'terraced-cellar' ? 0.10 : FOUNDATION_SPEC.minSlopeDrop;
-    if (!Number.isFinite(drop) || drop < minDrop) continue;
+    if (!Number.isFinite(drop)) {
+      if (building.door) unresolvedEntrances.push(index);
+      continue;
+    }
+    if (drop < minDrop) {
+      if (building.door && !planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt, steps, canPlace, reserve })) unresolvedEntrances.push(index);
+      if (index % 8 === 7) yield;
+      continue;
+    }
 
     const topY = building.pad;
     const bottomY = minGround - FOUNDATION_SPEC.footingBury;
