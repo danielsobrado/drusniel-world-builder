@@ -85,7 +85,7 @@ export class WorldVisualQa {
     const entry=field.entries.find(item=>Number(item.settlement.id)===Number(burgId));
     if(!entry)throw new Error(`Settlement lab burg ${burgId} is absent from the loaded world.`);
     const {plan}=field.ensurePlan(entry);
-    return {unresolvedEntrances:plan.foundationPlan?.unresolvedEntrances ?? null};
+    return {unresolvedEntrances:plan.foundationPlan?.unresolvedEntrances ?? null, unresolvedAccessRoutes:plan.unresolvedAccessRoutes ?? null};
   }
   settlementLabPoses(burgId=18) {
     const store=this.editor.terrainView.worldStore;
