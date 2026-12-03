@@ -3,6 +3,18 @@ import { buildWallCourses, stackCourses } from '../ProceduralWorkshopMasonry.js'
 import { createRandom, mixSeed } from '../ProceduralRandom.js';
 import { beamBetween, boxFacades, facadeBeam, facadePoint } from './HouseFacade.js';
 
+/** Keep authored masonry stacks intact; vary the visible crown only. */
+export function tradeChimneyPots(architecture, authoredPots) {
+  if (!architecture?.entranceTreatment) return authoredPots;
+  switch (architecture.chimneyStyle) {
+    case 'forge-flue': return authoredPots === 0 ? 0 : 1;
+    case 'double-hearth': return 2;
+    case 'stone-stack': return 1;
+    case 'none': return 0;
+    default: return authoredPots;
+  }
+}
+
 /**
  * A coursed stone chimney stack with chunky corner quoin boulders, a stepped
  * necking band, a coping slab and clay pots.
@@ -76,6 +88,7 @@ export function buildChimney(kit, { x, z, width = 0.9, depth = 0.9, y0, y1, pots
     position: [x, y1 + 0.075, z],
     batter: 0.12,
   }, { category: 'coping', heightRatio: 1 });
+  pots = tradeChimneyPots(kit.recipe.houseArchitecture, pots);
   for (let index = 0; index < pots; index += 1) {
     const offset = pots === 1 ? 0 : (index / (pots - 1) - 0.5) * width * 0.5;
     const px = x + offset;
