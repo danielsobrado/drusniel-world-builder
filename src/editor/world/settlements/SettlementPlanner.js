@@ -1,5 +1,5 @@
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
-import { resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
+import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planDecor } from './SettlementDecor.js';
 import { planDefences } from './SettlementDefences.js';
 import { gateProfileFor, planGateApproaches } from './SettlementGateApproach.js';
@@ -15,7 +15,7 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 21;
+export const SETTLEMENT_PLAN_VERSION = 22;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
@@ -55,6 +55,7 @@ export function planSettlement({
   sampleHeight = () => 12,
   isBuildable = () => true,
   geography = undefined,
+  architectureGrammar = getArchitectureGrammarConfig(),
 }) {
   const profile = settlementProfile(settlement, geography ? { geography } : {});
   const random = planRandom(hashInts(worldSeed, settlement.id, SETTLEMENT_LAYOUT_EPOCH));
@@ -83,7 +84,7 @@ export function planSettlement({
     door: item.front ? buildingDoor(styleKey, item.kind, item.variant) : null,
     // Cut into the room behind the door and lit by the sun through them.
     windows: item.front ? buildingWindows(styleKey, item.kind, item.variant) : [],
-    grammar: resolveBuildingGrammar(item, profile, grammarRandom),
+    grammar: resolveBuildingGrammar(item, profile, grammarRandom, architectureGrammar),
   });
   const resolvedBuildings = buildings.map(withPad);
   const resolvedFarms = farms.map(withPad);
