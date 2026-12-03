@@ -129,6 +129,13 @@ export class FrameProfiler {
   summarize() {
     const measured = this.frames.filter((frame) => frame.dt > 0);
     const dts = measured.map((frame) => frame.dt).sort((a, b) => a - b);
+    const lowFps = fraction => {
+      if (!dts.length) return null;
+      const count = Math.max(1, Math.ceil(dts.length * fraction));
+      let total = 0;
+      for (let index = dts.length - count; index < dts.length; index++) total += dts[index];
+      return count * 1000 / total;
+    };
     const hitches = measured.filter((frame) => frame.hitch);
     const durationMs = measured.reduce((sum, frame) => sum + frame.dt, 0);
     const phaseNames = new Set();
@@ -161,6 +168,8 @@ export class FrameProfiler {
       durationMs,
       durationBasis: 'sum-of-retained-positive-frame-deltas',
       avgFps: durationMs > 0 ? (measured.length * 1000) / durationMs : null,
+      fps1Low: lowFps(0.01),
+      fps01Low: lowFps(0.001),
       dt: {
         minMs: dts[0] ?? null,
         p50Ms: percentile(dts, 0.5),
