@@ -79,6 +79,13 @@ export class WorldVisualQa {
     return info?{calls:info.render?.calls??null,triangles:info.render?.triangles??null,
       geometries:info.memory?.geometries??null,textures:info.memory?.textures??null}:null;
   }
+  settlementLabFoundationStatus(burgId=18) {
+    const field=this.editor.terrainView.worldStore.generator.ensureSettlementField();
+    const entry=field.entries.find(item=>Number(item.settlement.id)===Number(burgId));
+    if(!entry)throw new Error(`Settlement lab burg ${burgId} is absent from the loaded world.`);
+    const {plan}=field.ensurePlan(entry);
+    return {unresolvedEntrances:plan.foundationPlan?.unresolvedEntrances ?? null};
+  }
   settlementLabPoses(burgId=18) {
     const store=this.editor.terrainView.worldStore;
     const field=store.generator.ensureSettlementField();
