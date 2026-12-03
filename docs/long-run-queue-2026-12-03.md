@@ -441,6 +441,18 @@ it has the same GPU (RTX 4080).
   prototype preparation. The CPU tests also exercise two towns with the same
   timber tint and different plaster, plus the door and collision alignment.
 
+### 17. Settlement preparation and gate placement — queued
+
+- Serve the baseline `7c4b31d6` and candidate `63a9bacf` on ports 5196 and 5197
+  using `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`. Check the
+  frozen SHAs, matching assets, and the shared hardware and focus preconditions.
+- Run each build with `npm run qa:perf -- --headed --url http://localhost:<port>
+  --qa settlement-approach --warmup 40 --duration 12 --settle --revisit
+  --turn-on-revisit --gpuTimings 1 --out tmp/settlement-preparation-<sha>.json`.
+- Compare settlement preparation and coverage at the initial approach and on
+  revisit, frame p95, and the collision and scenery recovery gates. Record
+  browser errors, focus loss, or settling timeouts for either build.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
