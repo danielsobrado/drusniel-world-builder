@@ -79,8 +79,8 @@ function pack(part, transfer) {
  *   `far` is set only for masonry, whose far tier is a second generation pass;
  *   a house's far tier is a subset of its near parts and is chosen at install.
  */
-export function buildSettlementMeshData(style, kind, variant) {
-  const recipe = buildingRecipe(style, kind, variant);
+export function buildSettlementMeshData(style, kind, variant, architecture = null) {
+  const recipe = buildingRecipe(style, kind, variant, { architecture });
   const nearParts = createProceduralWorkshopComponentParts(recipe);
   const transfer = new Set();
   let lod = null;
