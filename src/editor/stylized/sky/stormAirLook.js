@@ -16,9 +16,11 @@ import { stormLadder } from './SkyLook.js';
  * Metres seen at 5 % contrast per level (clear, light, moderate, heavy, storm), near
  * real rain (light > 4 km, a downpour a few hundred metres). A 150 m storm left ~57 %
  * fog at 80 m and greyed a woodland view flat; 400 m keeps ~11 % there, so the near
- * trees read and only the far valley goes.
+ * trees read and only the far valley goes. 600 m (2026-12-03): at 400 a town street
+ * half-vanished by 150 m and read as a fog wall (town-rain-12); the rain itself carries
+ * the weather, the air only takes the distance.
  */
-const RAIN_VISIBILITY = Object.freeze([Infinity, 4000, 1500, 700, 400]);
+const RAIN_VISIBILITY = Object.freeze([Infinity, 5000, 2000, 1000, 600]);
 /**
  * A blizzard keeps its near field: FogExp2 at 140 m leaves ~20 % fog at 40 m and
  * ~60 % at 80 m, so footing and rocks read and only the distance goes; the flakes

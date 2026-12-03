@@ -52,9 +52,9 @@ test('cloud 0.55 closes over half of the way to the lid (was squared)', () => {
 test('storm fog meets the visibility targets and never thins a look', () => {
   const visibility = (s, share) => 1.73 / stormFogDensity(s, share);
   assert.equal(stormFogDensity(0), 0);
-  assert.ok(Math.abs(visibility(0.25, 0) - 4000) < 1e-6);
-  assert.ok(Math.abs(visibility(0.75, 0) - 700) < 1e-6);
-  assert.ok(Math.abs(visibility(1, 0) - 400) < 1e-6);
+  assert.ok(Math.abs(visibility(0.25, 0) - 5000) < 1e-6);
+  assert.ok(Math.abs(visibility(0.75, 0) - 1000) < 1e-6);
+  assert.ok(Math.abs(visibility(1, 0) - 600) < 1e-6);
   assert.ok(Math.abs(visibility(1, 1) - 140) < 1e-6);
   const hazy = { ...day, fogDensityScale: 3 };
   assert.equal(stormAirLook(hazy, { storm: 0.25, snowShare: 0 }, 0.0015).fogDensityScale, 3, 'light rain keeps a hazier look');
