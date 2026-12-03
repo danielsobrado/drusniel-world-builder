@@ -212,7 +212,7 @@ export class SettlementView {
     const source = { style: site.plan.profile.style, kind: '', variant: 0, surfaces: site.surfaces };
     for (let i = 0; i < buildingCount; i += 1) {
       const placement = site.placements[i];
-      if (!placement || seen.has(placement.key) || site.districtTargets?.has(placementDistrictKey(site, placement))) continue;
+      if (!placement || seen.has(placement.key) || (site.districtTargets?.size && site.districtTargets.has(placementDistrictKey(site, placement)))) continue;
       seen.add(placement.key);
       source.kind = placement.kind;
       source.variant = placement.variant;
@@ -338,7 +338,7 @@ export class SettlementView {
       this.prefetchAhead(focus, ahead, field);
       this.skyline.refresh(field, focus, view.worldStore.tileSize, entry => this.plans.get(entry,
         Math.hypot(entry.settlement.cellX * view.worldStore.tileSize - focus.x,
-          -entry.settlement.cellZ * view.worldStore.tileSize - focus.z), this));
+          -entry.settlement.cellZ * view.worldStore.tileSize - focus.z), this), new Set(this.sites.keys()));
       this.plans.end();
     }
     const moved = Math.hypot(focus.x - this.selected.x, focus.z - this.selected.z) > SETTLEMENT_VIEW.reselectMetres;
