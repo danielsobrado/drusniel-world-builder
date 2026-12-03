@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vegetation candidate preview</title><link rel="stylesheet" href="./preview.css"></head>
+<body><header><h1>Vegetation candidate preview</h1><p>Isolated asset inspection, not in-world acceptance.</p></header><main><aside>
+<label>Candidate directory<input id="files" type="file" webkitdirectory multiple></label>
+<label>Prototype<select id="prototype" disabled></select></label>
+<label>Detail level<select id="lod" disabled><option>lod0</option><option>lod1</option><option>lod2</option></select></label>
+<label>Sun azimuth<input id="azimuth" type="range" min="0" max="360" value="45"></label>
+<label>Sun elevation<input id="elevation" type="range" min="5" max="85" value="45"></label>
+<label>Ambient fill<input id="ambient" type="range" min="0" max="2" step="0.05" value="0.75"></label>
+<button id="reset" type="button">Frame prototype</button><pre id="status" role="status">Select a generated candidate directory.</pre>
+</aside><section id="viewport" aria-label="3D preview"></section></main><script type="module" src="./preview.js"></script></body></html>

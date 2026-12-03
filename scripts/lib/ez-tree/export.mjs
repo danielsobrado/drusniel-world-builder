@@ -21,10 +21,12 @@ export async function exportLod(recipe, lod) {
   const buffer = doc.createBuffer();
   const scene = doc.createScene(recipe.id);
   doc.getRoot().setDefaultScene(scene);
+  const root = doc.createNode(recipe.id);
+  scene.addChild(root);
   const bark = doc.createMaterial('EZ bark').setMetallicFactor(0).setRoughnessFactor(0.9).setBaseColorTexture(await texture(doc, recipe.bark));
   const leaf = doc.createMaterial('EZ leaves').setMetallicFactor(0).setRoughnessFactor(0.85)
     .setAlphaMode('MASK').setAlphaCutoff(0.5).setDoubleSided(true).setBaseColorTexture(await texture(doc, recipe.leaf));
-  addGeometry(doc, buffer, scene, 'branches', lod.branches, bark);
-  addGeometry(doc, buffer, scene, 'leaves', lod.leaves, leaf);
+  addGeometry(doc, buffer, root, 'branches', lod.branches, bark);
+  addGeometry(doc, buffer, root, 'leaves', lod.leaves, leaf);
   return new NodeIO().writeBinary(doc);
 }
