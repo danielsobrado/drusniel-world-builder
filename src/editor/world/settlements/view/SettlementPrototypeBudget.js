@@ -21,3 +21,15 @@ export function takeNearestBuilt(built) {
   }
   return built.splice(best, 1)[0];
 }
+
+/** Retain exact referenced keys; unfinished sites conservatively retain their dressing. */
+export function settlementResidencyFilter(sites) {
+  const exact = new Set();
+  const prefixes = [];
+  for (const site of sites) {
+    if (site.placements && site.keyCounts) {
+      for (const key of site.keyCounts.keys()) exact.add(key);
+    } else if (site.poolPrefix) prefixes.push(site.poolPrefix);
+  }
+  return key => exact.has(key) || prefixes.some(prefix => key.startsWith(prefix));
+}
