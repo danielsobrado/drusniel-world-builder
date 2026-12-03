@@ -49,6 +49,15 @@ const VALID_TOWER_SIDES = new Set(['left', 'right', 'none']);
 
 function normalizeHouseArchitecture(input) {
   const source = requireObject(input, 'House architecture');
+  if (source.entranceTreatment !== undefined) {
+    if (!['awning-front', 'covered-porch', 'flush-door', 'stone-steps'].includes(source.entranceTreatment)) {
+      throw new Error(`Unsupported house architecture entranceTreatment: ${source.entranceTreatment}`);
+    }
+    if (source.roofForm !== undefined || source.wallLayering !== undefined || source.chimneyStyle !== undefined) {
+      throw new Error('Trade entrance and generated house grammar must use separate recipes.');
+    }
+    return Object.freeze({ entranceTreatment: source.entranceTreatment });
+  }
   const allowed = {
     roofForm: ['gable', 'shed', 'dormer-gable', 'hip', 'steep-gable'],
     wallLayering: ['timber', 'stone-base-timber', 'plaster-timber', 'stone'],
