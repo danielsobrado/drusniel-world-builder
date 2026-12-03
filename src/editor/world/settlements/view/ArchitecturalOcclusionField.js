@@ -1,5 +1,6 @@
 const CELL_SIZE = 0.25;
 const MAX_CELLS = 65536;
+const SAMPLE_BUDGET = 80000;
 const RAY_STEPS = [2, 3, 4];
 const STRUCTURAL_SLOTS = new Set(['stone', 'mortar', 'wood', 'roof']);
 
@@ -31,17 +32,21 @@ const DIRECTIONS = Array.from({ length: 6 }, (_, index) => {
 export function createArchitecturalOcclusionField(parts) {
   const cells = new Set();
   const add = (x, y, z) => cells.add(cellKey(Math.floor(x / CELL_SIZE), Math.floor(y / CELL_SIZE), Math.floor(z / CELL_SIZE)));
-  for (const part of parts) {
-    if (!STRUCTURAL_SLOTS.has(part.slot)) continue;
+  const structural = parts.filter((part) => STRUCTURAL_SLOTS.has(part.slot));
+  const vertexCount = structural.reduce((sum, part) => sum + (part.attributes.position?.array.length ?? 0) / 3, 0);
+  const triangleCount = structural.reduce((sum, part) => sum + (part.index?.length ?? (part.attributes.position?.array.length ?? 0) / 3) / 3, 0);
+  const vertexStride = Math.max(1, Math.ceil(vertexCount / SAMPLE_BUDGET));
+  const triangleStride = Math.max(1, Math.ceil(triangleCount / SAMPLE_BUDGET));
+  for (const part of structural) {
     const positions = part.attributes.position?.array;
     if (!positions) continue;
-    for (let i = 0; i < positions.length; i += 3) {
+    for (let i = 0; i < positions.length; i += 3 * vertexStride) {
       add(positions[i], positions[i + 1], positions[i + 2]);
       if (cells.size > MAX_CELLS) return null;
     }
     const index = part.index;
     const count = index?.length ?? positions.length / 3;
-    for (let i = 0; i + 2 < count; i += 3) {
+    for (let i = 0; i + 2 < count; i += 3 * triangleStride) {
       const a = (index ? index[i] : i) * 3;
       const b = (index ? index[i + 1] : i + 1) * 3;
       const c = (index ? index[i + 2] : i + 2) * 3;
