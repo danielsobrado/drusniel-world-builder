@@ -1,5 +1,5 @@
 import { polylineDistance, rect } from './SettlementGeometry.js';
-import { findPedestrianRoute, PEDESTRIAN_POLICY, reservePedestrianRoute } from './SettlementPedestrianRoutes.js';
+import { findPedestrianRoute, pedestrianSegmentValid, PEDESTRIAN_POLICY, reservePedestrianRoute } from './SettlementPedestrianRoutes.js';
 
 const MAX_LINK_DISTANCE = 24;
 const MAX_COURTYARDS = 4;
@@ -46,6 +46,7 @@ export function planPedestrianSpaces({ streets, occupancy, heightAt, profile }) 
   if (profile.rank < 2) return { links, courtyards };
   for (const alley of streets) {
     if (alley.kind !== 'alley' || alley.points.length < 2) continue;
+    if (!alley.points.slice(1).every((point, i) => pedestrianSegmentValid(alley.points[i], point, { occupancy, heightAt, width: alley.width }))) continue;
     const end = alley.points.at(-1), start = alley.points[0];
     const candidates = [];
     for (const segment of occupancy.segmentsNear(...end, MAX_LINK_DISTANCE)) {
