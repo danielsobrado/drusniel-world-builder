@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Group, InstancedMesh, MeshBasicNodeMaterial } from 'three/webgpu';
+import { packedMeshBytes, settlementResidencyFilter } from '../src/editor/world/settlements/view/SettlementPrototypeBudget.js';
+import { advanceSettlementPrewarm } from '../src/editor/world/settlements/view/SettlementPrewarm.js';
 import { SettlementPrototypePool } from '../src/editor/world/settlements/view/SettlementPrototypePool.js';
 
 const source = { style: 'test', kind: 'house', variant: 0, surfaces: null };
@@ -85,4 +87,77 @@ test('a variant tier starts sized for every placement that draws it, so an appro
     entry.near = tier;
     assert.ok(pool.tier(entry, 'near', 37) === tier, 'no growth for the counted placements');
   } finally { pool.dispose(); }
+});
+
+test('completed worker meshes apply backpressure until installed and prefer nearest result', async () => {
+  const completions = [];
+  const worker = { available: true, inFlight: 0, dispose() {},
+    build() {
+      this.inFlight++;
+      return new Promise(resolve => completions.push(data => { this.inFlight--; resolve(data); }));
+    },
+  };
+  const pool = new SettlementPrototypePool({ root: new Group(), worker });
+  try {
+    for (let i = 0; i < 12; i++) pool.request('house-' + i, source, i);
+    const data = { near: [{ attributes: { position: { array: new Float32Array(12) } } }], far: null };
+    pool.dispatch();
+    for (const done of completions.splice(0)) done(data);
+    await Promise.resolve();
+    pool.dispatch();
+    for (const done of completions.splice(0)) done(data);
+    await Promise.resolve();
+    pool.dispatch();
+    assert.equal(completions.length, 0);
+    assert.equal(pool.getQueueStatus().built, 4);
+    assert.equal(pool.getQueueStatus().pendingMeshBytes, 4 * 48);
+    pool.built.reverse();
+    let installed;
+    pool.complete = entry => { installed = entry.key; return true; };
+    assert.equal(pool.advance(), true);
+    assert.equal(installed, 'house-0');
+    pool.dispatch();
+    assert.equal(completions.length, 1);
+    pool.prune(() => false);
+    completions.pop()(data);
+    await Promise.resolve();
+    assert.equal(pool.built.length, 0);
+  } finally { pool.dispose(); }
+});
+
+test('packed prototype bytes count shared array backing stores only once', () => {
+  const array = new Float32Array(12);
+  const part = { attributes: { position: { array }, normal: { array: array.subarray(3) } } };
+  assert.equal(packedMeshBytes({ near: [part], far: [part] }), array.byteLength);
+});
+
+test('prototype residency retains exact keys after same-dressing town eviction', () => {
+  const keep = settlementResidencyFilter([
+    { poolPrefix: 'stone|', placements: [], keyCounts: new Map([['stone|house-a', 2]]) },
+    { poolPrefix: 'wood|' },
+  ]);
+  assert.equal(keep('stone|house-a'), true);
+  assert.equal(keep('stone|house-b'), false);
+  assert.equal(keep('wood|house-b'), true);
+  assert.equal(keep('other|house-a'), false);
+});
+
+test('prewarm scans bounded slices and retains only nearby distinct variants', () => {
+  const placements = [
+    { key: 'a', x: 100, z: 0 }, { key: 'b', x: 50, z: 0 },
+    { key: 'a', x: 5, z: 0 }, { key: 'c', x: 10, z: 0 },
+    { key: 'd', x: 500, z: 0 }, { key: 'e', x: 1, z: 0, districtKey: 'proxy' },
+  ];
+  const site = { surfaces: {}, placements, districtTargets: new Set(['proxy']),
+    centre: { x: 0, z: 0 } };
+  const settings = { prewarmScanBatch: 2, prewarmRequests: 2, prewarmRadiusMetres: 240 };
+  const requested = [];
+  const advance = () => advanceSettlementPrewarm(site, { x: 0, z: 0 }, settings, (p, distance) => requested.push([p.key, distance]));
+  assert.equal(advance(), false);
+  assert.equal(site.prewarmState.cursor, 2);
+  assert.equal(advance(), false);
+  assert.ok(site.prewarmState.candidates.size <= 2);
+  assert.equal(advance(), true);
+  assert.deepEqual(requested, [['a', 5], ['c', 10]]);
+  assert.equal(advance(), false);
 });

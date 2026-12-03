@@ -99,6 +99,7 @@ export class SettlementView {
     this.generator = null;
     this.origin = { x: 0, z: 0 };
     this.nextRefresh = 0;
+    this.residencyNeedsRecheck = false;
     this.lastTimestamp = null;
     this.predictor = new ApproachPredictor({ lookaheadSeconds: 8, maxLookaheadMetres: 140 });
     this.predictedFocus = null;
@@ -136,6 +137,7 @@ export class SettlementView {
     this.pool.clear();
     this.rows.clear();
     this.rowPlacementState = null;
+    this.residencyNeedsRecheck = false;
     this.predictor.reset();
     this.predictedFocus = null;
     this.nextRefresh = 0;
@@ -187,6 +189,7 @@ export class SettlementView {
     this.cancelSelection();
     // Retire variants no surviving site references, including shared-dressing variants.
     this.pool.prune(settlementResidencyFilter(this.sites.values()));
+    this.residencyNeedsRecheck = [...this.sites.values()].some(site => !site.placements);
     this.dirty = true;
   }
 
@@ -352,6 +355,11 @@ export class SettlementView {
     setTimedFadeTime(timestamp);
     this.pool.reveal(SETTLEMENT_VIEW.revealsPerFrame, camera, view.scene);
     this.advanceWork(shouldYield);
+    if (this.residencyNeedsRecheck && [...this.sites.values()].every(site => site.placements)) {
+      this.cancelSelection();
+      this.pool.prune(settlementResidencyFilter(this.sites.values()));
+      this.residencyNeedsRecheck = false;
+    }
     let districtChanged = false;
     for (const site of this.sites.values()) {
       if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus, this.districtLod)) districtChanged = true;

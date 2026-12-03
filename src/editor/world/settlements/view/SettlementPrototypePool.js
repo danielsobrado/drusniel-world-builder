@@ -129,6 +129,7 @@ export class SettlementPrototypePool {
       this.queueSortDirty = false;
     }
     for (let index = this.queue.length - 1; index >= 0; index -= 1) {
+      if (!this.isLive(this.queue[index])) { this.queue.splice(index, 1); continue; }
       if (accept(this.queue[index])) return this.queue.splice(index, 1)[0];
     }
     return null;
@@ -407,6 +408,7 @@ export class SettlementPrototypePool {
   }
 
   release(entry) {
+    if (!this.isLive(entry)) return;
     for (const tier of [entry.near, entry.far]) if (tier) this.publications.release(tier);
     entry.near = null;
     entry.far = null;
