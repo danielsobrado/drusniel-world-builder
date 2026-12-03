@@ -95,6 +95,20 @@ export function finishIndexFor(kind, variantIndex) {
   return (hash >>> 0) % 3;
 }
 
+/** Bounded geometry choices for the seeded house generator; keep authored trade variants intact. */
+export function generatedHouseArchitecture(kind, variantIndex, grammar) {
+  if (!grammar || buildingEntry(kind, variantIndex).variant !== 'generated') return null;
+  return {
+    roofForm: grammar.roofForm,
+    wallLayering: grammar.wallLayering,
+    chimneyStyle: grammar.chimneyStyle,
+  };
+}
+
+export function architecturePoolSuffix(architecture) {
+  return architecture ? `|arch:${architecture.roofForm}:${architecture.wallLayering}:${architecture.chimneyStyle}` : '';
+}
+
 /** Stable identity of one pooled mesh: its style, kind and variant. */
 export function poolKey(styleKey, kind, variantIndex) {
   return `${styleKey}|${kind}|${variantIndex % SETTLEMENT_BUILDINGS[kind].length}`;
@@ -111,7 +125,7 @@ export function poolKey(styleKey, kind, variantIndex) {
  * (SettlementInteriorGeometry). Shrinking the door with a component transform,
  * as this used to, shrank the opening too and filled the doorway with stone.
  */
-export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIndex = finishIndexFor(kind, variantIndex), openDoor = true } = {}) {
+export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIndex = finishIndexFor(kind, variantIndex), openDoor = true, architecture = null } = {}) {
   const { footprint: _footprint, ...entry } = buildingEntry(kind, variantIndex);
   let seed = 2166136261;
   for (const character of poolKey(style.key, kind, variantIndex)) {
@@ -142,5 +156,6 @@ export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIn
     detail,
     seed: (seed >>> 0) & 0x7fffffff,
     ...(openDoor && door ? { openDoorId: door.id } : {}),
+    ...(architecture && entry.variant === 'generated' ? { houseArchitecture: architecture } : {}),
   };
 }
