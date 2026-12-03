@@ -3,9 +3,11 @@ import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './Settleme
 import { planDecor } from './SettlementDecor.js';
 import { planDefences } from './SettlementDefences.js';
 import { gateProfileFor, planGateApproaches } from './SettlementGateApproach.js';
-import { rect } from './SettlementGeometry.js';
+import { rect, rectCorners } from './SettlementGeometry.js';
 import { marketHalls, placeSquares } from './SettlementMarkets.js';
 import { contourRefineLanes, planPedestrianAlleys } from './SettlementMorphology.js';
+import { createSettlementTerrainHeightSampler, planBuildingFoundations } from './view/SettlementFoundationGeometry.js';
+import { gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
 import { planBuildings, planFarms } from './SettlementPlots.js';
 import { hashInts, settlementProfile } from './SettlementProfile.js';
@@ -56,6 +58,7 @@ export function planSettlement({
   isBuildable = () => true,
   geography = undefined,
   architectureGrammar = getArchitectureGrammarConfig(),
+  tileSize = 0,
 }) {
   const profile = settlementProfile(settlement, geography ? { geography } : {});
   const random = planRandom(hashInts(worldSeed, settlement.id, SETTLEMENT_LAYOUT_EPOCH));
@@ -89,6 +92,24 @@ export function planSettlement({
   const resolvedBuildings = buildings.map(withPad);
   const resolvedFarms = farms.map(withPad);
   const resolvedDefences = defences.map(withPad);
+  const allBuildings = [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences];
+  const padIndex = indexPlan({ buildings: allBuildings, streets: [] });
+  const gradedHeight = (x, z) => gradeSettlementIndex(padIndex, x, z, sampleHeight(x, z));
+  const heightAt = tileSize > 0 ? createSettlementTerrainHeightSampler((x, z) => gradedHeight((x - settlement.cellX) * tileSize, (z - settlement.cellZ) * tileSize), settlement, tileSize) : gradedHeight;
+  const rawHeightAt = tileSize > 0 ? createSettlementTerrainHeightSampler((x, z) => sampleHeight((x - settlement.cellX) * tileSize, (z - settlement.cellZ) * tileSize), settlement, tileSize) : sampleHeight;
+  const stairBox = (step) => rect(step.planX, step.planZ, step.width, step.depth, step.yaw);
+  const foundationPlan = planBuildingFoundations({ buildings: allBuildings }, heightAt, {
+    plinthHeightAt: rawHeightAt,
+    canPlace: (building, steps) => {
+      const ignoreFootprint = rect(building.x, building.z, building.width, building.depth, building.yaw);
+      return steps.every((step) => {
+        const box = stairBox(step);
+        return rectCorners(box).every(([x, z]) => isBuildable(x, z))
+          && occupancy.fits(box, { clearance: 0.05, streetClearance: 0.1, ground: false, ignoreFootprint });
+      });
+    },
+    reserve: (steps) => { for (const step of steps) occupancy.claim(stairBox(step)); },
+  });
 
   const { props, walks } = planDecor({
     profile,
@@ -141,7 +162,8 @@ export function planSettlement({
     // Every square, primary (at the origin, squareRadius) first: { x, z, radius, kind, name }.
     squares,
     streets: [...streets, ...walks],
-    buildings: [...resolvedBuildings, ...resolvedFarms, ...resolvedDefences],
+    buildings: allBuildings,
+    foundationPlan,
     props: [...props, ...stones, ...trim, ...gateways.props, ...wallDressing],
     // Worn ground in front of each gate: { points, halfWidths }, gate first.
     approaches: gateways.approaches,
