@@ -150,7 +150,7 @@ function applySettlementArchitecture(grammar, architecture) {
       result.pitchScale = Math.max(grammar.pitchScale, 1.15);
       break;
     case 'shed':
-      // TODO: add a true asymmetric mono-pitch roof to the workshop roof surface.
+      result.shed = true;
       result.hip = 0;
       result.dormers = 0;
       result.pitchScale = Math.min(grammar.pitchScale, 0.65);
@@ -212,7 +212,8 @@ export function generatedHouseDesign(recipe) {
           sweep: grammar.sweep,
           sag: grammar.sag,
           hip: grammar.hip,
-        }, { gableFrame: top.wall === 'plaster' });
+          shed: grammar.shed ?? false,
+        }, { gableFrame: top.wall === 'plaster', ...(grammar.shed && top.wall === 'boards' ? { gableEnds: { start: 'boards', end: 'boards' } } : {}) });
         if (grammar.ridgeAlongX) {
           const reach = (roofBox.x1 - roofBox.x0) / 2 - 1.2;
           const positions = grammar.dormers === 2 ? [-reach * 0.5, reach * 0.5] : grammar.dormers === 1 ? [0] : [];
