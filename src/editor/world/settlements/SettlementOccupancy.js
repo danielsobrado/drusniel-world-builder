@@ -92,17 +92,17 @@ export class SettlementOccupancy {
   }
 
   /** Why `box` cannot be placed, or null when it can. */
-  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null } = {}) {
+  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null, ignoreFootprints = [], ignoreSquares = false, ignoreAccess = false } = {}) {
     // Nothing may reach into a square: its nearest edge must clear the rim.
     const reach = Math.min(box.halfWidth, box.halfDepth);
-    if (this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
+    if (!ignoreSquares && this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
     for (const other of this.grid.near(box.x, box.z, box.radius + clearance + 4)) {
-      if (ignoreFootprint && other.box.x === ignoreFootprint.x && other.box.z === ignoreFootprint.z
-        && other.box.halfWidth === ignoreFootprint.halfWidth && other.box.halfDepth === ignoreFootprint.halfDepth
-        && other.box.yaw === ignoreFootprint.yaw) continue;
+      if ([ignoreFootprint, ...ignoreFootprints].some(ignored => ignored && other.box.x === ignored.x && other.box.z === ignored.z
+        && other.box.halfWidth === ignored.halfWidth && other.box.halfDepth === ignored.halfDepth
+        && other.box.yaw === ignored.yaw)) continue;
       if (rectsOverlap(box, other.box, other.soft ? 0.2 : clearance)) return 'occupied';
     }
-    for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
+    if (!ignoreAccess) for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
       if (rectsOverlap(box, access, Math.max(0.3, clearance))) return 'access';
     }
     if (!ignoreStreets) {
@@ -113,7 +113,7 @@ export class SettlementOccupancy {
     const samples = [...rectCorners(box), [box.x, box.z]];
     if (!samples.every(([x, z]) => this.isBuildable(x, z))) return 'water';
     const heights = samples.map(([x, z]) => this.sampleHeight(x, z));
-    if (Math.max(...heights) - Math.min(...heights) > this.maxPadFall) return 'slope';
+    if (!heights.every(Number.isFinite) || Math.max(...heights) - Math.min(...heights) > this.maxPadFall) return 'slope';
     return null;
   }
 
