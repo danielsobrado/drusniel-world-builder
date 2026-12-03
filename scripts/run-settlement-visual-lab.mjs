@@ -1,3 +1,4 @@
+import { captureFingerprint, sha256 } from './lib/settlement-lab-review.mjs';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -77,6 +78,11 @@ const diagnosticModes = args.diagnostics
   ? args.diagnostics.split(',').map((s) => s.trim()).filter(Boolean)
   : (args['full-diagnostics'] ? SETTLEMENT_LAB_DIAGNOSTIC_MODES.filter((m) => m !== 'D00') : []);
 
+for (const values of [selectedScenes, selectedConditions, diagnosticModes]) {
+  if (new Set(values).size !== values.length) throw new Error('Duplicate scene, condition or diagnostic.');
+}
+const fullDiagnostics = SETTLEMENT_LAB_DIAGNOSTIC_MODES.filter((m) => m !== 'D00');
+if (diagnosticModes.some((m) => !fullDiagnostics.includes(m))) throw new Error('Unknown diagnostic mode.');
 const baselineDir = args.compare ? path.dirname(path.resolve(root, args.compare)) : null;
 const baselineReport = args.compare
   ? JSON.parse(await readFile(path.resolve(root, args.compare), 'utf8'))
@@ -89,8 +95,8 @@ if (cameraMode === 'locked' && !lockedCameraPoses) {
   throw new Error('--camera-mode locked requires --locked-cameras <file> or --compare <baseline-report.json>.');
 }
 
-if (args['release-acceptance'] && (vpW !== 2560 || vpH !== 1440 || !args.traversal || !args['all-conditions'] || !args['full-diagnostics'] || selectedScenes.length !== SETTLEMENT_LAB_SCENE_IDS.length || selectedConditions.length !== Object.keys(SETTLEMENT_LAB_CONDITIONS).length)) {
-  throw new Error('Release acceptance requires 1440p, all scenes/conditions, full diagnostics and traversal.');
+if (args['release-acceptance'] && (vpW !== 2560 || vpH !== 1440 || !args.traversal || !args['all-conditions'] || !args['full-diagnostics'] || telemetryFrames !== 120 || traversalSeconds !== 30 || diagnosticModes.length !== fullDiagnostics.length || !selectedScenes.includes(args['diagnostic-scene']) || selectedScenes.length !== SETTLEMENT_LAB_SCENE_IDS.length || selectedConditions.length !== Object.keys(SETTLEMENT_LAB_CONDITIONS).length)) {
+  throw new Error('Release acceptance requires 1440p, all scenes/conditions, full diagnostics, 120 telemetry frames and 30 seconds of traversal.');
 }
 if (!selectedScenes.length || !selectedConditions.length) throw new Error('Select at least one scene and condition.');
 const expectedShotCount = selectedScenes.length * selectedConditions.length
@@ -144,6 +150,7 @@ async function captureShot(page, { name, pose, condition, mode = 'D00' }) {
     entry.telemetry = await page.evaluate((frames) => window.__worldVisualQa.measureFrameTelemetry({ frames }), telemetryFrames);
     const png = path.join(out, `${name}.png`);
     await captureWorldCanvas(page, png);
+    entry.imageSha256 = sha256(await readFile(png));
     await sharp(png).resize(960, 540).jpeg({ quality: 84 }).toFile(path.join(out, `${name}.jpg`));
     const raw = await loadRawImage(png);
     images.set(name, raw);
@@ -247,6 +254,7 @@ try {
   }
 
   await page.evaluate(() => window.__worldVisualQa.loadWorld('astalor'));
+  report.foundationStatus = await page.evaluate((id) => window.__worldVisualQa.settlementLabFoundationStatus(id), burgId);
   const resolvedPoses = cameraMode === 'locked'
     ? lockedCameraPoses
     : await page.evaluate((id) => window.__worldVisualQa.settlementLabPoses(id), burgId);
@@ -307,6 +315,7 @@ try {
   report.errors = monitor?.snapshot() ?? { count: 0, errors: [] };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
+  report.captureFingerprint = captureFingerprint(report);
   report.gates = evaluateSettlementLabGates(report);
   report.coverage = {
     expectedShotCount,
