@@ -18,7 +18,7 @@ function fail(code, message) {
 }
 
 function assertNonNegativeInteger(value, label) {
-  if (!Number.isInteger(value) || value < 0) {
+  if (!Number.isSafeInteger(value) || value < 0) {
     fail('invalid_document', `${label} must be a non-negative integer.`);
   }
 }
