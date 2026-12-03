@@ -1952,6 +1952,7 @@ const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?
 
     if (import.meta.env.DEV) window.__worldVisualQa?.beforeMovement(frameTimestamp);
     viewModeController.update(frameTimestamp);
+    cameraCutCoordinator.recoverIfReady();
     ui.setMinimapHeading(viewModeController.getHeading());
     viewModeUi.update();
     if (profiling) perfQa.mark('player');
