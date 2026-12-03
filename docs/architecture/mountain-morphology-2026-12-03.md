@@ -150,3 +150,7 @@ npm run qa:mountain:cache -- --url http://localhost:5173
 ```
 
 The browser runner uses a disposable Chromium context, actual IndexedDB and Web Crypto, reload, LRU eviction and corrupted-entry rejection. Dry river samples now fail the playability diagnostic instead of being silently counted as non-river water transitions. These commands are local acceptance tools, not evidence of successful Astalor or browser execution.
+
+### Real-map browser import acceptance
+
+With Vite running, execute `npm run qa:mountain:import -- --url http://localhost:5173`. The runner loads the frozen Astalor Full JSON by default (override via `--map`), imports an unprepared baseline, imports prepared mountains twice through the actual module worker, compares canonical geography and encoded tiles, checks compact terrain-worker-source parity, then saves and reloads the prepared document through browser persistence. It records preparation timings but does not impose a hardware budget or assert that the repeat used a cache hit. The resulting report is written to `tmp/mountain-import-browser-qa.json`. TODO: execute on the target browser and resolve any failing real-map assertions. Rendering screenshots, character traversal, full-continent hydrology and runtime streaming are separate acceptance gates.

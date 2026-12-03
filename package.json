@@ -107,6 +107,7 @@
     "qa:recovery": "node scripts/run-renderer-recovery-qa.mjs",
     "qa:mountain:playability": "node scripts/audit-mountain-playability.mjs",
     "qa:mountain:cache": "node scripts/run-mountain-cache-browser-qa.mjs",
+    "qa:mountain:import": "node scripts/run-mountain-import-browser-qa.mjs",
     "qa:world:visual": "node scripts/run-world-visual-qa.mjs",
     "qa:look": "node scripts/run-environment-look-qa.mjs",
     "qa:biome-surface": "node scripts/run-biome-surface-qa.mjs",
