@@ -8,6 +8,7 @@ const TRADE_VARIANTS = new Set(['smithy', 'bakery', 'shop', 'tavern', 'deck-tave
 
 export function tradeEntranceProfile(treatment, doorWidth, head, wallTop, span) {
   if (!['awning-front', 'covered-porch', 'flush-door'].includes(treatment)) return null;
+  if (![doorWidth, head, wallTop, span].every(Number.isFinite) || doorWidth <= 0 || span <= 0) return null;
   const halfWidth = Math.min(doorWidth / 2 + 0.25, span / 2 - 0.12);
   const clearance = wallTop - head;
   if (!Number.isFinite(halfWidth) || halfWidth <= doorWidth / 2 || clearance < 0.18) return null;
@@ -43,7 +44,7 @@ export function buildTradeEntrance(kit, house, resolved, facades) {
   const base = boundsOf(kit.sets);
   if (base.isEmpty()) return false;
   const available = base.max.z - facade.origin[1] - 0.04;
-  const reach = Math.min(profile.reach, available);
+  const reach = Math.min(profile.reach, available - 0.08);
   if (reach < 0.10) return false;
   const pending = Object.fromEntries(Object.keys(kit.sets).map(slot => [slot, []]));
   const detail = new HouseKit(kit.recipe, pending);
