@@ -79,6 +79,7 @@ export class SettlementOccupancy {
     this.sampleHeight = sampleHeight;
     this.maxPadFall = maxPadFall;
     this.grid = new PlanGrid(16);
+    this.accessGrid = new PlanGrid(16);
     this.streetGrid = indexStreets(streets);
     /** Widest street's half-width: how far past a box a street centreline may still reach into it. */
     this.maxHalfStreet = streets.reduce((widest, street) => Math.max(widest, street.width / 2), 0);
@@ -101,6 +102,9 @@ export class SettlementOccupancy {
         && other.box.yaw === ignoreFootprint.yaw) continue;
       if (rectsOverlap(box, other.box, other.soft ? 0.2 : clearance)) return 'occupied';
     }
+    for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
+      if (rectsOverlap(box, access, Math.max(0.3, clearance))) return 'access';
+    }
     if (!ignoreStreets) {
       const near = this.segmentsNear(box.x, box.z, box.radius + (streetClearance + this.maxHalfStreet) * Math.SQRT2);
       if (rectHitsStreets(box, near, streetClearance)) return 'street';
@@ -115,6 +119,10 @@ export class SettlementOccupancy {
 
   fits(box, options) {
     return this.conflict(box, options) === null;
+  }
+
+  reserveAccess(box) {
+    this.accessGrid.insert(box, box.x, box.z, box.radius + 0.3);
   }
 
   claim(box, { soft = false } = {}) {
