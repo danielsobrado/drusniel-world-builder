@@ -1,5 +1,5 @@
 import { buildingEntry } from './SettlementBuildingCatalog.js';
-import { rect, rectsOverlap } from './SettlementGeometry.js';
+import { PlanGrid, rect, rectsOverlap } from './SettlementGeometry.js';
 import { marketHallReach } from './SettlementMarkets.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
@@ -328,7 +328,11 @@ export function doorAccessRect(building) {
  * footprint against resolved doorway/entry-stair access polygons.
  */
 function streetVignettes({ buildings, occupancy, props, random }) {
-  const accessBoxes = buildings.map(doorAccessRect).filter(Boolean);
+  const accessGrid = new PlanGrid();
+  for (const building of buildings) {
+    const access = doorAccessRect(building);
+    if (access) accessGrid.insert(access, access.x, access.z, access.radius + 0.3);
+  }
   for (const building of buildings) {
     if (!building.front) continue;
     const sin = Math.sin(building.yaw);
@@ -341,7 +345,7 @@ function streetVignettes({ buildings, occupancy, props, random }) {
       const pz = building.z - sin * alongOffset + cos * outDist;
       const [width, depth] = buildingEntry(propKind, variant).footprint;
       const box = rect(px, pz, width, depth, yaw);
-      if (accessBoxes.some((access) => rectsOverlap(box, access, 0.3))) return false;
+      if ([...accessGrid.near(box.x, box.z, box.radius + 0.3)].some((access) => rectsOverlap(box, access, 0.3))) return false;
       // Strict street clearance: never obstruct roadway or pedestrian corridor.
       if (!occupancy.fits(box, { clearance: 0.45, streetClearance: 0.55, ignoreStreets: false })) return false;
       occupancy.claim(box, { soft: true });
