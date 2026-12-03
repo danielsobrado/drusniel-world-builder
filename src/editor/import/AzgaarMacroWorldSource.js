@@ -625,6 +625,7 @@ export function createAzgaarMacroWorldSource(document, config, options = {}) {
     rivers,
     lakes: createLakeData(document, summary.atlasWidth, summary.atlasHeight),
     routes: createRouteData(document, summary.atlasWidth, summary.atlasHeight),
+    ...(config.settlementArchitectureGrammar ? { settlementArchitectureGrammar: structuredClone(config.settlementArchitectureGrammar) } : {}),
     settlements: createSettlementData(document, {
       minCellX: -Math.floor(widthCells / 2),
       minCellZ: -Math.floor(heightCells / 2),
