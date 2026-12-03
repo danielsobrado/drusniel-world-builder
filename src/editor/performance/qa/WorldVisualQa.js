@@ -131,12 +131,20 @@ export class WorldVisualQa {
   }
   async settle({minimumMs=16000,timeoutMs=120000}={}) {
     const start=performance.now();let readyFrames=0,last;
+    const firstReadyMs={};
     while(performance.now()-start<timeoutMs && !this.disposed) {
       await frame(); last=this.readiness();
-      readyFrames=performance.now()-start>=minimumMs && last.ready?readyFrames+1:0;
-      if(readyFrames>=60) return {waitedMs:performance.now()-start,readyFrames,...last};
+      const elapsed=performance.now()-start;
+      const dependencies={terrain:last.terrain.loading===0 && last.terrain.pendingCommits===0,
+        farTerrain:last.scenery.farTerrain?.ready??true, scenery:last.scenery.ready,
+        collision:last.collision, construction:last.construction, reflection:last.reflections.ready};
+      for(const [name,ready] of Object.entries(dependencies)) {
+        if(ready && firstReadyMs[name]===undefined) firstReadyMs[name]=elapsed;
+      }
+      readyFrames=elapsed>=minimumMs && last.ready?readyFrames+1:0;
+      if(readyFrames>=60) return {waitedMs:elapsed,readyFrames,firstReadyMs,...last};
     }
-    throw new Error(`Visual scenery did not settle: ${JSON.stringify(last)}`);
+    throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs })}`);
   }
   async setLighting({preset=null,hour=12,weather='off',weatherIntensity=1}={}) {
     const e=this.editor;
