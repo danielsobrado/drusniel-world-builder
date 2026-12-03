@@ -133,9 +133,13 @@ export class IcebergView {
   }
 
   dispose() {
+    const drawPreparation = this.getDrawPreparation?.();
     this.root.removeFromParent();
     for (const geometry of new Set(this.meshes.map(mesh => mesh.geometry))) geometry.dispose();
-    for (const mesh of this.meshes) mesh.dispose();
+    for (const mesh of this.meshes) {
+      drawPreparation?.cancel?.(mesh);
+      mesh.dispose();
+    }
     this.meshes[0]?.material.dispose();
   }
 }

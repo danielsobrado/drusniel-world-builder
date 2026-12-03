@@ -43,7 +43,7 @@ function effectLights(uniforms, worldPosition, normal, transmit) {
     const distance = max(length(toLight), 0.001);
     const falloff = clamp(float(1).sub(distance.div(position.w)), 0, 1);
     // Fire inside a cloud lights it from within: thin smoke passes it through.
-    const facing = clamp(dot(normal, normalize(toLight)).mul(0.5).add(0.5), 0, 1);
+    const facing = clamp(dot(normal, toLight.div(distance)).mul(0.5).add(0.5), 0, 1);
     light = light.add(colour.xyz.mul(falloff.mul(falloff).mul(mix(facing, 1, transmit))));
   }
   return light;

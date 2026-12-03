@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import {
-  abs, atan, attribute, cameraPosition, color, float, fract, mix, normalMap, positionLocal, positionWorld, sin,
+  abs, atan, attribute, cameraPosition, color, float, fract, mix, normalMap, positionLocal, positionWorld, select, sin,
   smoothstep, sqrt, texture, uv, vec2, vec3,
 } from 'three/tsl';
 
@@ -89,7 +89,7 @@ export function createSerpentEyeMaterial({ iris: [irisInner, irisOuter] = ['#f2b
   const material = new THREE.MeshPhysicalNodeMaterial({ name: 'Jungle serpent eye' });
   const p = positionLocal.normalize();
   const radial = vec2(p.x, p.y).length();
-  const angle = atan(p.y, p.x);
+  const angle = atan(p.y, select(abs(p.x).add(abs(p.y)).lessThan(1e-5), float(1e-5), p.x));
   const streaks = sin(angle.mul(38)).mul(0.5).add(0.5).mul(sin(angle.mul(11).add(radial.mul(9))).mul(0.5).add(0.5));
   const iris = mix(color(irisInner), color(irisOuter), smoothstep(0.2, 0.75, radial))
     .mul(streaks.mul(0.25).add(0.8));

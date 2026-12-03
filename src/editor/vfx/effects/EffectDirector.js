@@ -26,6 +26,27 @@ export function createEffectDirector(services) {
       events.splice(index, 0, { time, run });
       effect.until = Math.max(effect.until, time);
     };
+    const shiftPoint = (point) => (
+      point && (effect.shiftX || effect.shiftZ)
+        ? { ...point, x: point.x - effect.shiftX, z: point.z - effect.shiftZ }
+        : point
+    );
+    const shiftSpec = (spec) => {
+      if (!spec) return spec;
+      const next = { ...spec };
+      if (next.position && (effect.shiftX || effect.shiftZ)) {
+        next.position = shiftPoint(next.position);
+      }
+      if (typeof next.x === 'number' && typeof next.z === 'number' && (effect.shiftX || effect.shiftZ)) {
+        next.x -= effect.shiftX;
+        next.z -= effect.shiftZ;
+      }
+      if (typeof next.follow === 'function') {
+        const origFollow = next.follow;
+        next.follow = () => shiftPoint(origFollow());
+      }
+      return next;
+    };
     const fx = {
       /** Seconds since the effect started. */
       get time() {
@@ -66,7 +87,9 @@ export function createEffectDirector(services) {
           const { vx, vy, vz } = params;
           params.reset();
           params.vx = vx; params.vy = vy; params.vz = vz;
-          applyOverrides(params, overrides, index, simulator.random);
+          applyOverrides(params, overrides, index, simulator.random, effect);
+          params.x -= effect.shiftX;
+          params.z -= effect.shiftZ;
           simulator.emit(typeIndex, params);
         }
         return fx;
@@ -88,17 +111,17 @@ export function createEffectDirector(services) {
         return fx;
       },
       light(spec) {
-        return services.lights.acquire(spec);
+        return services.lights.acquire(shiftSpec(spec));
       },
       decal(spec) {
-        return services.decals.spawn(spec);
+        return services.decals.spawn(shiftSpec(spec));
       },
       /** A floating mass of water (WaterBlobLayer); null where nothing draws one. */
       waterBlob(spec) {
-        return services.blobs?.spawn(spec) ?? null;
+        return services.blobs?.spawn(shiftSpec(spec)) ?? null;
       },
       shake(amount, origin, radius) {
-        services.shake.add(amount, origin, services.getListener(), radius);
+        services.shake.add(amount, shiftPoint(origin), services.getListener(), radius);
       },
       /**
        * Presses the grass down over [start, end): `discAt(t)` returns
@@ -111,7 +134,7 @@ export function createEffectDirector(services) {
         fx.during(start, end, throttled(interval, (t) => {
           const disc = discAt(t);
           if (disc && disc.radius > 0 && disc.strength > 0) {
-            services.pressGround(disc.x, disc.z, disc.radius, disc.strength, disc.inner ?? 0.6);
+            services.pressGround(disc.x - effect.shiftX, disc.z - effect.shiftZ, disc.radius, disc.strength, disc.inner ?? 0.6);
           }
         }));
         return fx;
@@ -128,20 +151,31 @@ export function createEffectDirector(services) {
         fx.during(start, end, throttled(interval, (t) => {
           const disc = discAt(t);
           if (disc && disc.radius > 0 && disc.strength > 0) {
-            services.markGround(disc.x, disc.z, disc.radius, mark, disc.strength, disc.inner ?? 0.5);
+            services.markGround(disc.x - effect.shiftX, disc.z - effect.shiftZ, disc.radius, mark, disc.strength, disc.inner ?? 0.5);
           }
         }));
         return fx;
       },
       sound(name, origin, options) {
-        services.sound?.play(name, origin, options);
+        services.sound?.play(name, shiftPoint(origin), options);
       },
       /** Starts another recipe at `time`, e.g. impacts spawned by a projectile. */
       spawn(recipeId, context, time = fx.time) {
-        schedule(time, () => services.play(recipeId, context));
+        schedule(time, () => {
+          if (!context || !(effect.shiftX || effect.shiftZ)) {
+            services.play(recipeId, context);
+            return;
+          }
+          const shifted = { ...context };
+          if (shifted.origin) shifted.origin = shiftPoint(shifted.origin);
+          if (shifted.target) shifted.target = shiftPoint(shifted.target);
+          services.play(recipeId, shifted);
+        });
         return fx;
       },
-      groundHeight: services.groundHeight,
+      groundHeight(x, z) {
+        return services.groundHeight(x - effect.shiftX, z - effect.shiftZ);
+      },
       /** The camera's position this frame (the audio listener), for view-dependent placement. */
       get camera() {
         return services.getListener();
@@ -155,7 +189,7 @@ export function createEffectDirector(services) {
   };
 
   const play = (recipe, context) => {
-    const effect = { start: clock, events: [], ticks: [], until: 0, origin: context };
+    const effect = { start: clock, events: [], ticks: [], until: 0, origin: context, shiftX: 0, shiftZ: 0 };
     const fx = createFx(effect);
     recipe(fx, context);
     effects.add(effect);
@@ -178,9 +212,17 @@ export function createEffectDirector(services) {
     }
   };
 
+  const shiftOrigin = (shiftX, shiftZ) => {
+    for (const effect of effects) {
+      effect.shiftX += shiftX;
+      effect.shiftZ += shiftZ;
+    }
+  };
+
   return {
     play,
     update,
+    shiftOrigin,
     get activeCount() {
       return effects.size;
     },
@@ -202,7 +244,7 @@ function throttled(interval, run) {
   };
 }
 
-function applyOverrides(params, overrides, index, random) {
+function applyOverrides(params, overrides, index, random, effect = null) {
   for (const key in overrides) {
     let value = overrides[key];
     if (typeof value === 'function') value = value(index, params, random);
@@ -215,7 +257,9 @@ function applyOverrides(params, overrides, index, random) {
         params.axisX = value.x; params.axisY = value.y; params.axisZ = value.z;
         break;
       case 'anchor':
-        params.anchorX = value.x; params.anchorY = value.y; params.anchorZ = value.z;
+        params.anchorX = value.x - (effect?.shiftX ?? 0);
+        params.anchorY = value.y;
+        params.anchorZ = value.z - (effect?.shiftZ ?? 0);
         break;
       case 'velocityScale':
         params.vx *= value; params.vy *= value; params.vz *= value;

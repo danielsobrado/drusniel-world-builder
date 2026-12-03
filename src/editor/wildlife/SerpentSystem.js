@@ -74,7 +74,15 @@ export class SerpentSystem {
     PerfCounters.set('residentSerpentCount', this.entries.size);
   }
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
-  remove(id, entry) { entry.serpent.dispose(); entry.skin.release(); this.entries.delete(id); }
+  remove(id, entry) {
+    const drawPreparation = this.terrainView?.drawPreparation;
+    if (drawPreparation?.cancel) {
+      entry.serpent.root?.traverse?.((obj) => { if (obj.isMesh) drawPreparation.cancel(obj); });
+    }
+    entry.serpent.dispose();
+    entry.skin.release();
+    this.entries.delete(id);
+  }
   clear() { for (const [id, entry] of this.entries) this.remove(id, entry); }
   dispose() { this.clear(); this.skins?.dispose(); }
 }

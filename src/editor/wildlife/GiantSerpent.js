@@ -622,7 +622,7 @@ export class GiantSerpent {
     const distance = camera.position.distanceTo(this.sphere.copy(sphere).applyMatrix4(this.root.matrixWorld).center) - sphere.radius;
     if (distance > this.settings.maxDistance) return { visible: false, distance };
     this.projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-    this.frustum.setFromProjectionMatrix(this.projection, camera.coordinateSystem);
+    this.frustum.setFromProjectionMatrix(this.projection, camera.coordinateSystem, camera.reversedDepth);
     // Padded so a body just off screen still casts its shadow into view.
     this.sphere.copy(sphere).applyMatrix4(this.root.matrixWorld);
     this.sphere.radius += 8 * this.size;

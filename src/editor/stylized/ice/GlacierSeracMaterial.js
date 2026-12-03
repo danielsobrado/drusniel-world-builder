@@ -1,7 +1,7 @@
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import {
-  attribute, cameraPosition, clamp, color, cross, dFdx, dFdy, dot, exp, float, max, mix, mx_noise_float,
+  attribute, cameraPosition, clamp, color, cross, dFdx, dFdy, dot, exp, float, length, max, mix, mx_noise_float,
   normalWorld, normalize, positionGeometry, positionWorld, reflect, refract, select, smoothstep, texture,
   varying, vec3,
 } from 'three/tsl';
@@ -48,7 +48,9 @@ export function createGlacierSeracMaterial({ sunDirection = null } = {}) {
     : vec3(0.35, 0.72, 0.45).normalize();
 
   // Flat-facet geometric normal from world derivatives: hard facet edges are what read as ice!
-  const rawN = normalize(cross(dFdx(world), dFdy(world)));
+  const facetCross = cross(dFdx(world), dFdy(world));
+  const facetLen = length(facetCross);
+  const rawN = select(facetLen.greaterThan(1e-6), facetCross.div(max(facetLen, float(1e-6))), normalize(normalWorld));
   const N = select(dot(rawN, view).lessThan(0), rawN.negate(), rawN).toVar();
   const ndv = clamp(dot(N, view), 0.01, 1);
   const ndl = dot(N, sun);
@@ -105,7 +107,8 @@ export function createGlacierSeracMaterial({ sunDirection = null } = {}) {
   // Sharp Fresnel mirror reflection + crisp sun facet glint.
   const fresnel = float(ICE_F0).add(float(1 - ICE_F0).mul(ndv.oneMinus().pow(5)));
   col = mix(col, analyticEnvColor(mirror), fresnel.mul(frost.mul(0.8).oneMinus()).mul(0.85));
-  const halfDir = normalize(view.add(sun));
+  const halfRaw = view.add(sun);
+  const halfDir = halfRaw.div(max(length(halfRaw), float(1e-5)));
   const spec = clamp(dot(N, halfDir), 0, 1).pow(mix(float(160), float(24), frost)).mul(max(ndl, float(0)).smoothstep(0, 0.15));
   col = col.add(skyLightUniforms.sunColor.mul(spec).mul(frost.mul(0.8).oneMinus()).mul(1.65));
 

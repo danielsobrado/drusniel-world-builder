@@ -284,6 +284,10 @@ export class StylizedGroundDetailView {
         );
         this.prototypeStrandRules.push(null);
         this.prototypeShoreRules.push(null);
+        this.prototypeMinCanopy.push(Number.isFinite(definition.minCanopy) ? definition.minCanopy : 0);
+        this.prototypeMinShoreClearance.push(
+          Number.isFinite(definition.minShoreClearance) ? definition.minShoreClearance : 0,
+        );
         this.prototypeBiomeRules.push({
           tileIds: definition.tileIds ?? null,
           // The tile the part materials' ramp is built for (cloneDetailMaterial below).
@@ -475,6 +479,8 @@ export class StylizedGroundDetailView {
       if (sync(barkScans)) upgraded = true;
     }
     if (upgraded && this.prototypes.length > 0 && this.terrainView?.renderer) {
+      cancelStagedViewRebuild(this);
+      this.visibility?.dispose();
       disposeInstancedRenderers(this.root, this.meshes);
       this.meshes = [];
       const capacity = Math.min(SCATTER_START_CAPACITY, this.maxInstances());

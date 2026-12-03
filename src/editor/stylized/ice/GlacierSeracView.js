@@ -179,8 +179,10 @@ export class GlacierSeracView {
   }
 
   dispose() {
+    const drawPreparation = this.terrainView?.drawPreparation;
     this.root.removeFromParent();
     for (const mesh of this.meshes) {
+      drawPreparation?.cancel?.(mesh);
       mesh.geometry.dispose();
       mesh.dispose();
     }

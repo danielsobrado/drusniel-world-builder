@@ -252,14 +252,17 @@ export class AlpineRockView {
   }
 
   dispose() {
+    const drawPreparation = this.terrainView?.drawPreparation;
     this.root.removeFromParent();
     for (const mesh of this.meshes) {
+      drawPreparation?.cancel?.(mesh);
       mesh.geometry.dispose();
       mesh.dispose();
     }
     this.meshes[0]?.material.dispose();
     for (const cap of this.snowCapMeshes) {
       if (!cap) continue;
+      drawPreparation?.cancel?.(cap);
       cap.geometry.dispose();
       cap.dispose();
     }

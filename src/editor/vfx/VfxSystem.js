@@ -180,6 +180,7 @@ export function createVfxSystem(deps) {
       simulator.clear();
     },
     shiftOrigin(shiftX, shiftZ) {
+      director.shiftOrigin(shiftX, shiftZ);
       simulator.shiftOrigin(shiftX, shiftZ);
       decals.shiftOrigin(shiftX, shiftZ);
       blobs.shiftOrigin(shiftX, shiftZ);
@@ -207,6 +208,9 @@ export function createVfxSystem(deps) {
         console.warn('[vfx] Particle pipeline precompile failed; first cast may hitch.', error);
         return false;
       } finally {
+        particleProxy.dispatchEvent({ type: 'dispose' });
+        decalProxy.dispatchEvent({ type: 'dispose' });
+        blobProxy.dispatchEvent({ type: 'dispose' });
         restoreParticles();
         restoreDecals();
         restoreBlobs();

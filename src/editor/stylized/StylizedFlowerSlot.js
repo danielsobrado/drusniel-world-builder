@@ -163,6 +163,7 @@ export class StylizedFlowerSlot {
   }
 
   dispose() {
+    this.terrainView?.drawPreparation?.cancel?.(this.mesh);
     this.terrainView.scene.remove(this.mesh);
     this.geometry.dispose();
     this.material.dispose();
