@@ -14,6 +14,8 @@ import * as THREE from 'three/webgpu';
  * holding a colour it did not write.
  */
 export const TOWN_BOUNCE = Object.freeze(new THREE.Color('#7d6d58'));
+/** Target sun-shadow intensity inside a town; keeps forest canopy floors at their softer country base. */
+export const TOWN_SHADOW_INTENSITY = 0.82;
 /** How much of the town's ground replaces the look's, at the heart of a town. */
 const STRENGTH = 0.85;
 const luminance = (colour) => colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
@@ -37,29 +39,56 @@ export function townBounceWeight(town) {
 }
 
 export class SettlementGroundBounce {
-  /** @param {() => ?THREE.HemisphereLight} getLight */
-  constructor(getLight) {
+  /**
+   * @param {() => ?THREE.HemisphereLight} getLight
+   * @param {() => ?THREE.DirectionalLight} [getDirectional]
+   */
+  constructor(getLight, getDirectional = () => null) {
     this.getLight = getLight;
+    this.getDirectional = getDirectional;
     this.base = new THREE.Color();
     this.written = new THREE.Color();
     this.target = new THREE.Color();
     this.light = null;
+    this.directional = null;
+    this.baseShadowIntensity = null;
+    this.writtenShadowIntensity = null;
   }
 
   /** @param {?{ distance: number, radius: number }} town */
   update(town) {
+    const weight = townBounceWeight(town);
     const light = this.getLight();
-    if (!light) return;
-    const ground = light.groundColor;
-    if (light !== this.light || !ground.equals(this.written)) {
-      this.light = light;
-      this.base.copy(ground);
+    if (light) {
+      const ground = light.groundColor;
+      if (light !== this.light || !ground.equals(this.written)) {
+        this.light = light;
+        this.base.copy(ground);
+      }
+      // The town changes the bounce's hue, not how much light there is: at the
+      // look's own level, or a night street glows brown under a moon.
+      const level = Math.min(1, luminance(this.base) / DAY_GROUND_LUMINANCE);
+      this.target.copy(TOWN_BOUNCE).multiplyScalar(level);
+      this.written.copy(this.base).lerp(this.target, weight);
+      ground.copy(this.written);
     }
-    // The town changes the bounce's hue, not how much light there is: at the
-    // look's own level, or a night street glows brown under a moon.
-    const level = Math.min(1, luminance(this.base) / DAY_GROUND_LUMINANCE);
-    this.target.copy(TOWN_BOUNCE).multiplyScalar(level);
-    this.written.copy(this.base).lerp(this.target, townBounceWeight(town));
-    ground.copy(this.written);
+
+    const directional = this.getDirectional();
+    if (directional?.shadow && Number.isFinite(directional.shadow.intensity)) {
+      const current = directional.shadow.intensity;
+      if (
+        directional !== this.directional
+        || this.writtenShadowIntensity === null
+        || Math.abs(current - this.writtenShadowIntensity) > 1e-4
+      ) {
+        this.directional = directional;
+        this.baseShadowIntensity = current;
+      }
+      const urbanShare = weight / STRENGTH;
+      const targetShadow = Math.max(this.baseShadowIntensity, TOWN_SHADOW_INTENSITY);
+      const next = this.baseShadowIntensity + (targetShadow - this.baseShadowIntensity) * urbanShare;
+      this.writtenShadowIntensity = next;
+      directional.shadow.intensity = next;
+    }
   }
 }

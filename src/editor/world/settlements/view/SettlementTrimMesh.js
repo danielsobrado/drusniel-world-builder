@@ -405,7 +405,34 @@ function wallSpout(builder, variant, stone) {
   builder.quad([-0.1, 0.8, 0.015], [0.1, 0.8, 0.015], [0.3, 4.6, 0.015], [-0.3, 4.6, 0.015], [0.03, 0.04, 0.03]);
 }
 
-const BUILDERS = Object.freeze({ ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout });
+/** Low crossed blades of wild grass and dock herbs tucked into wall-foot seams. */
+function weedTuft(builder, variant) {
+  const random = seeded(variant + 91);
+  const blades = 10 + variant * 3;
+  for (let index = 0; index < blades; index += 1) {
+    const angle = (index / blades) * Math.PI * 2 + (random() - 0.5) * 0.45;
+    const radius = 0.04 + random() * 0.24;
+    const bx = Math.cos(angle) * radius;
+    const bz = Math.sin(angle) * radius;
+    const height = 0.16 + random() * 0.26;
+    const halfW = 0.035 + random() * 0.025;
+    const lean = 0.08 + random() * 0.14;
+    const nx = -Math.sin(angle) * halfW;
+    const nz = Math.cos(angle) * halfW;
+    const tx = bx + Math.cos(angle) * lean;
+    const tz = bz + Math.sin(angle) * lean;
+    const leafCol = LEAF[index % LEAF.length];
+    builder.quad(
+      [bx - nx, -0.02, bz - nz],
+      [bx + nx, -0.02, bz + nz],
+      [tx + nx * 0.18, height, tz + nz * 0.18],
+      [tx - nx * 0.18, height, tz - nz * 0.18],
+      leafCol,
+    );
+  }
+}
+
+const BUILDERS = Object.freeze({ ivyPatch, sheep, hen, gateBanner, spearRack, hitchPost, wallButtress, wallShoring, wallRepair, wallSpout, weedTuft });
 
 /** How far an animal ambles from where it was put, how fast, and how high its step lifts it. */
 const GAIT = Object.freeze({ sheep: [1.6, 0.11, 0.03], hen: [0.9, 0.5, 0.05] });
@@ -488,7 +515,7 @@ export function createSettlementTrimParts(entry) {
     roughness: set ? 1 : 0.9,
     metalness: 0,
     // Cloth and leaves are single sheets, seen from both sides.
-    side: ['awning', 'ivyPatch', 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
+    side: ['awning', 'ivyPatch', 'weedTuft', 'gateBanner', 'spearRack', 'wallShoring'].includes(entry.kind) ? THREE.DoubleSide : THREE.FrontSide,
   });
   if (GAIT[entry.kind]) material.positionNode = amble(GAIT[entry.kind]);
   material.userData.workshopSlot = masonry ? 'stone' : 'wood';

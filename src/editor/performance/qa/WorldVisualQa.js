@@ -81,8 +81,7 @@ export class WorldVisualQa {
     if(!entry)throw new Error(`Settlement lab burg ${burgId} is absent from the loaded world.`);
     const {plan}=field.ensurePlan(entry);
     const tileSize=store.tileSize??this.editor.config.map.tileSize;
-    const originX=entry.settlement.cellX*tileSize, originZ=-entry.settlement.cellZ*tileSize;
-    const sampleHeight=(px,pz)=>store.generator.sampleHeightMeters(originX+px,originZ-pz);
+    const sampleHeight=(px,pz)=>store.generator.sampleHeight(entry.settlement.cellX+px/tileSize,entry.settlement.cellZ+pz/tileSize);
     return resolveSettlementLabPoses({settlement:entry.settlement,plan,tileSize,sampleHeight});
   }
   async measureFrameTelemetry({frames=20}={}) {

@@ -805,8 +805,12 @@ const kitTowns = kitTownsEnabled();
   resources.own(settlementView);
   terrainView.settlementView = settlementView;
   const settlementAmbience = new SettlementAmbience(audioBus);
-// Inside a town, the sky light's ground bounce is its setts and earth, not meadow green.
-const settlementGroundBounce = new SettlementGroundBounce(() => stylizedSurface?.skyView?.hemisphere ?? null);
+// Inside a town, the sky light's ground bounce is its setts and earth, not meadow green,
+// and sun shadows deepen for architectural contrast without darkening forest canopy floors.
+const settlementGroundBounce = new SettlementGroundBounce(
+  () => stylizedSurface?.skyView?.hemisphere ?? null,
+  () => stylizedSurface?.skyView?.directional ?? null,
+);
   resources.own(settlementAmbience);
   if (stylizedSurface.reflections) stylizedSurface.reflections.revisionProvider = () => constructionSpatialIndex.revision;
   if (stylizedSurface.farShadowAdmission) stylizedSurface.shadowRevisionProvider = () => constructionSpatialIndex.revision;

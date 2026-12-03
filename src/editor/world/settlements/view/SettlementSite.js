@@ -4,6 +4,8 @@ import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
+import { settlementFoundationJob } from './SettlementFoundationGeometry.js';
+import { gradeSettlementMaterial } from './SettlementGrade.js';
 import { settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
@@ -150,11 +152,14 @@ export class SettlementSite {
     // Rooms wear the town's own timber, plaster and stone: built once those are in.
     this.interiorArrays = yield* settlementInteriorJob(this.plan);
     yield;
+    this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
+    yield;
     const tileMetres = Object.fromEntries(Object.entries(LAYER_ROLE)
       .map(([layer, role]) => [layer, SETTLEMENT_SURFACE_SETS[this.dressing[role]].tileMetres]));
     this.pavingArrays = yield* settlementPavingJob(this.plan, heightAt, tileMetres);
     for (const arrays of this.pavingArrays) yield* prepareSurfaceJob(arrays, true);
     for (const arrays of this.interiorArrays ?? []) yield* prepareSurfaceJob(arrays);
+    if (this.foundationArrays) yield* prepareSurfaceJob(this.foundationArrays);
   }
 
   /** Runs preparation until `shouldYield`. Returns true once paving geometry exists. */
@@ -188,6 +193,36 @@ export class SettlementSite {
       this.stagedMeshes.push(...createInteriorMeshes([arrays], this.surfaces, interiorMaterials));
       yield;
     }
+    if (this.foundationArrays) {
+      const stoneSet = this.surfaces?.stone ?? null;
+      const material = new THREE.MeshStandardNodeMaterial({
+        color: '#ffffff',
+        map: stoneSet?.color ?? null,
+        normalMap: stoneSet?.normal ?? null,
+        roughnessMap: stoneSet?.arm ?? null,
+        aoMap: stoneSet?.arm ?? null,
+        aoMapIntensity: 1,
+        vertexColors: true,
+        roughness: 1,
+        metalness: 0,
+      });
+      material.userData.workshopSlot = 'stone';
+      gradeSettlementMaterial(material, 'stone', { plastered: false });
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(this.foundationArrays.positions, 3));
+      geometry.setAttribute('uv', new THREE.BufferAttribute(this.foundationArrays.uvs, 2));
+      geometry.setAttribute('color', new THREE.BufferAttribute(this.foundationArrays.colors, 3));
+      geometry.setIndex(new THREE.BufferAttribute(this.foundationArrays.indices, 1));
+      geometry.setAttribute('normal', new THREE.BufferAttribute(this.foundationArrays.normals, 3));
+      geometry.boundingSphere = this.foundationArrays.boundingSphere;
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.name = `settlement-foundations-${this.id}`;
+      mesh.userData.skipWarmup = true;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      this.stagedMeshes.push(mesh);
+      yield;
+    }
     yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
     this.paving.add(...this.stagedMeshes);
     // Rooms are seen only through their openings; the street's doorways always draw.
@@ -195,6 +230,7 @@ export class SettlementSite {
     this.surfaceResidencyMeshes = this.stagedMeshes;
     this.stagedMeshes = null;
     this.interiorArrays = null;
+    this.foundationArrays = null;
     this.pavingArrays = null;
     this.pavingReady = true;
   }
@@ -240,6 +276,7 @@ export class SettlementSite {
     for (const material of materials) material.dispose();
     this.stagedMeshes = null;
     this.interiorArrays = null;
+    this.foundationArrays = null;
     this.pavingArrays = null;
     this.surfaceResidencyMeshes = [];
     this.paving.clear();

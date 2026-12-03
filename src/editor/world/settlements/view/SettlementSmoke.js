@@ -67,7 +67,7 @@ export function createSettlementSmoke(plan) {
 }
 
 /** Metres between haze banks along a street, and how high they hang. */
-const HAZE = Object.freeze({ spacing: 14, height: 2.2, size: 13 });
+const HAZE = Object.freeze({ spacing: 24, height: 2.2, size: 13 });
 
 /**
  * Haze down the streets and over the square: big, faint, slow discs of dust
@@ -106,7 +106,7 @@ export function createSettlementHaze(plan, heightAt) {
   material.positionNode = bank.xyz.add(vec3(drift.mul(1.6), drift.mul(0.25), drift.mul(0.9)));
   material.scaleNode = float(HAZE.size).mul(bank.w.mul(0.5).add(0.75));
   const disc = smoothstep(0.5, 0.05, uv().sub(0.5).length());
-  material.opacityNode = disc.mul(settlementDusk.mul(0.07).add(0.035));
+  material.opacityNode = disc.mul(settlementDusk.mul(0.055).add(0.011));
   // Fire-lit at dusk, then only as bright as the lamps: banks stacked down a street summed to a white wall.
   material.colorNode = mix(vec3(0.86, 0.84, 0.78), vec3(0.95, 0.72, 0.5), settlementDusk).mul(mix(float(1), float(0.35), settlementDusk.mul(settlementDusk)));
   material.name = 'settlement-haze';

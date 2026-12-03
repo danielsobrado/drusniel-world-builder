@@ -71,10 +71,10 @@ export function weatherTownLayers(colour, { place, up, height = null, family, cr
     return tap(place.z).mul(blend.x).add(tap(place.x).mul(blend.z)).div(blend.x.add(blend.z).max(1e-3));
   };
   const vertical = float(1).sub(up.abs()).clamp(0, 1);
-  const streak = smoothstep(0.05, 0.55, wall(NOISE.fbm, 2.4, 0.16)).mul(vertical).mul(family.streaks).mul(0.14);
+  const streak = smoothstep(0.05, 0.55, wall(NOISE.fbm, 2.4, 0.16)).mul(vertical).mul(family.streaks).mul(0.19);
   // Drips: thin dark lines a hand apart, broken along their fall, where rain runs off a ledge.
   const drips = smoothstep(0.32, 0.62, wall(NOISE.grit, 0.9, 0.035)).mul(smoothstep(-0.1, 0.3, patch))
-    .mul(vertical).mul(family.streaks).mul(0.22);
+    .mul(vertical).mul(family.streaks).mul(0.27);
   // Hairline cracks in stone and render, thinning out where the surface is sound.
   const crackLine = smoothstep(0.3, 0.1, triplanarNoise(NOISE.cracks, place.mul(0.42), blend));
   const cracks = crackLine.mul(smoothstep(-0.2, 0.25, patch)).mul(vertical.mul(0.6).add(0.4))

@@ -20,6 +20,8 @@ const BORDER = 0.55;
 const APPROACH_RIBBON_WIDTH = 1.15;
 /** Cross-section stations, as a fraction of the half-width, and their `edge`. */
 const STATIONS = Object.freeze([[-1, 1], [-0.62, 0.18], [0, 0], [0.62, 0.18], [1, 1]]);
+/** Cross-sectional road crown and shallow kerb gutters for paved cobble/flagstone streets. */
+const CROWN = Object.freeze({ centerLift: 0.065, gutterDip: -0.018, gutterShade: 0.88 });
 /** Wheel tracks on a country road: metres from the crown, half a track's width, and how deep and dark. */
 const RUT = Object.freeze({ gauge: 0.8, half: 0.28, depth: 0.012, shade: 0.72 });
 /**
@@ -140,7 +142,16 @@ function* addRibbon(buffer, path, width, { closed, fadeStart, fadeEnd, tone, rut
     const nz = (ax - bx) / length;
     const swell = half * (1 + (drift(x, z, 14) - 0.5) * 0.16);
     const cap = !closed && ((index === 0 && fadeStart) || (index === last && fadeEnd));
-    const station = ([offset, edge]) => buffer.vertex(x + nx * offset * swell, z + nz * offset * swell, cap ? 1 : edge, heightAt, tone);
+    const crowned = !rutted && !cap && (buffer.kind === 'cobble' || buffer.kind === 'flagstone');
+    const station = ([offset, edge]) => {
+      const absOff = Math.abs(offset);
+      const crownLift = crowned
+        ? (absOff < 0.01 ? CROWN.centerLift : (absOff < 0.9 ? CROWN.gutterDip : 0))
+        : 0;
+      const stationTone = crowned && absOff > 0.01 && absOff < 0.9 ? tone * CROWN.gutterShade : tone;
+      const sample = crownLift !== 0 ? (px, pz) => heightAt(px, pz) + crownLift : heightAt;
+      return buffer.vertex(x + nx * offset * swell, z + nz * offset * swell, cap ? 1 : edge, sample, stationTone);
+    };
     const flank = (at) => buffer.vertex(x + nx * at, z + nz * at, 0, heightAt, tone);
     // Tracks come and go along the road, and run out where it ends.
     const worn = rutted && !cap ? Math.max(0, Math.min(1, (drift(x, z, 17) - 0.25) * 3)) * Math.min(1, 2 - 2 * index / last) : 0;

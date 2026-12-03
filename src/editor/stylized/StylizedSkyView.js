@@ -34,7 +34,7 @@ import { writeLookGrade } from './sky/lookGrade.js';
 /** How far past the cloud threshold the noise must climb for a cloud's body to be fully in its own shade. */
 const CLOUD_BODY_DEPTH = 0.32;
 /** The deepest a cloud's own shadow takes it from its lit colour toward its core colour. */
-const CLOUD_SELF_SHADOW = 0.85;
+const CLOUD_SELF_SHADOW = 0.76;
 /** How much of a scene exposure change the sky follows (a little, so the eye still adapts). */
 const SKY_EXPOSURE_FOLLOW = 0.25;
 /** How strongly the moon lights clouds and haze, as a share of the sun. */
@@ -80,14 +80,15 @@ function cloudCoverageNode({
     direction.y,
   ));
   const coverage = cloudShape.mul(cloudFloor).mul(cloudCeiling);
-  // Self-shadow from the same noise sample: where the field climbs well past the
-  // threshold the cloud is thick and its body is in its own shade; its thin
-  // edges stay lit. A second noise sample toward the sun looked the same and
-  // cost 0.4 ms a frame, the sky being full screen.
+  // Self-shadow driven primarily by smooth macro cloud mass `low` (only a small
+  // share of edge detail) so cumulus bellies shade smoothly without tracing
+  // high-frequency edge ripples as crumpled noise.
+  const bodyField = low.add(detail.mul(look.cloudDetail).mul(0.28))
+    .div(look.cloudDetail.mul(0.0525).add(0.75));
   const body = smoothstep(
     look.cloudDensity.add(look.cloudSharpness),
     look.cloudDensity.add(look.cloudSharpness).add(CLOUD_BODY_DEPTH),
-    cloudNoise,
+    bodyField,
   );
   // A full deck sits wholly past the threshold, so its self-shadow traced the edge
   // noise as crumpled relief over rain and storm skies (town-rain-12, 2026-12-03):

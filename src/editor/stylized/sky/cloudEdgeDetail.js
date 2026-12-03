@@ -3,9 +3,9 @@ import { acquireWorldNoise } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 
 /** Cloud-noise cells one repeat of the texture spans; divides the 512-cell cloud wrap. */
-const DETAIL_CELLS = 2;
-/** Swing of the edge detail; the two procedural octaves it replaces summed to 0.1875. */
-const DETAIL_SWING = 0.26;
+const DETAIL_CELLS = 4;
+/** Swing of the edge detail; kept restrained so cumulus edges stay soft rather than crumpled. */
+const DETAIL_SWING = 0.14;
 const DETAIL_MEAN = 0.09375;
 
 /**

@@ -66,11 +66,11 @@ const UNDERSTORY_FILL = 0.88;
 const UNDERSTORY_BOUNCE = 1.65;
 const BLOSSOM_FILL = 1.15;
 const BLOSSOM_BOUNCE = 1.4;
-const BUILDING_FILL = 2.2;
+const BUILDING_FILL = 0.68;
 /** Settlement paving's fill and bounce (`SettlementPavingMaterial`): the ground a town building stands on. */
-export const PAVING_FILL = 1.35;
-export const PAVING_BOUNCE = 0.8;
-const BUILDING_BOUNCE = 2.6;
+export const PAVING_FILL = 0.46;
+export const PAVING_BOUNCE = 0.32;
+const BUILDING_BOUNCE = 0.72;
 /**
  * Shared canopy-floor sky fill consumed identically by shaded forest terrain
  * (`terrainMaterial.js`), near grass blades (`meadowBladeMaterial.js`), and

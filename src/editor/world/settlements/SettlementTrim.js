@@ -22,6 +22,8 @@ export const SETTLEMENT_TRIM = Object.freeze({
   wallShoring: Object.freeze({ variants: 2 }),
   wallRepair: Object.freeze({ variants: 3 }),
   wallSpout: Object.freeze({ variants: 1 }),
+  // Wall-foot and foundation-corner wild herbs/grass tufts (settlement vegetation).
+  weedTuft: Object.freeze({ variants: 3 }),
 });
 
 /** The wall-walk stair: a straight flight inside the wall, as the mesh and the collider both build it. */
@@ -69,7 +71,7 @@ function shopFronts({ buildings, random }, props) {
 
 function ivy({ buildings, random }, props) {
   for (const building of buildings) {
-    if (!IVY_KINDS.has(building.kind) || random() > 0.3) continue;
+    if (!IVY_KINDS.has(building.kind) || random() > 0.42) continue;
     const side = random() < 0.5 ? -1 : 1;
     const front = [Math.sin(building.yaw), Math.cos(building.yaw)];
     const across = [front[1], -front[0]];
@@ -125,6 +127,21 @@ function livestock({ buildings, fields, random }, props) {
   }
 }
 
+/** Low wild grass and herb tufts tucked against building corners and foundation seams. */
+function foundationWeeds({ buildings, random }, props) {
+  for (const building of buildings) {
+    if (!building.front || MASONRY_KINDS.has(building.kind)) continue;
+    const cornerCount = random() < 0.65 ? 2 : 1;
+    for (let index = 0; index < cornerCount; index += 1) {
+      const side = index === 0 ? -1 : 1;
+      const along = side * (building.width / 2 - WALL_INSET - 0.25 + (random() - 0.5) * 0.6);
+      const out = 0.25 + random() * 0.45;
+      const [x, z] = onFront(building, along, out);
+      props.push(trimPiece('weedTuft', x, z, random() * Math.PI * 2, random));
+    }
+  }
+}
+
 /** Every piece of trim of one settlement, as props. */
 export function planTrim(context) {
   const props = [];
@@ -132,5 +149,6 @@ export function planTrim(context) {
   ivy(context, props);
   wallStairs(context, props);
   livestock(context, props);
+  foundationWeeds(context, props);
   return props;
 }

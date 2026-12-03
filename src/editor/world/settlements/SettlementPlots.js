@@ -164,9 +164,9 @@ function frontageAnchors(streets, random, { spacing = 3, maxDistance }) {
  * on the street; the outskirts stand apart in their own yards.
  */
 const ZONE_DENSITY = Object.freeze({
-  core: Object.freeze({ clearance: 0.3, setback: [0.3, 0.6] }),
-  mid: Object.freeze({ clearance: 0.8, setback: [0.7, 1.6] }),
-  edge: Object.freeze({ clearance: 1.6, setback: [1.5, 3] }),
+  core: Object.freeze({ clearance: 0.3, setback: [0.25, 1.15] }),
+  mid: Object.freeze({ clearance: 0.8, setback: [0.65, 2.25] }),
+  edge: Object.freeze({ clearance: 1.6, setback: [1.4, 3.4] }),
 });
 
 function tryPlace(occupancy, anchor, kind, variant, setback, clearance) {

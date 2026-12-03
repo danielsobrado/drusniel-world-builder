@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { dot, float, materialColor, materialNormal, materialRoughness, mix, normalWorld, positionGeometry, vec3, vertexColor } from 'three/tsl';
+import { clamp, dot, float, materialColor, materialNormal, materialRoughness, mix, normalWorld, positionGeometry, smoothstep, vec3, vertexColor } from 'three/tsl';
 
 import { WEATHER_FAMILIES, weatherTownLayers } from './townWeathering.js';
 import { blendCoat } from './surfaceLayers/PbrCoatBlend.js';
@@ -37,8 +37,13 @@ const FAMILY_GRADE = Object.freeze({
  * read darker than the faces they part already, from baked crevice occlusion:
  * much below this and the joints outdraw the stone, near black from any distance.
  */
-const JOINT_DARKENING = 0.92;
+const JOINT_DARKENING = 0.74;
 const WEATHER_OF_SLOT = Object.freeze({ stone: 'stone', wood: 'timber', roof: 'roof' });
+/**
+ * Per-family roughness multipliers so stone, chalky plaster, oiled/weathered
+ * timber, and slate/clay roof tiles respond distinctly to raking sunlight.
+ */
+const FAMILY_ROUGHNESS = Object.freeze({ stone: 0.94, mortar: 1.0, wood: 0.74, roof: 0.68 });
 /**
  * A little of the medieval kit's daylight in each family — warm grey stone,
  * cream render, brown timber — at its own brightness, lifted by `gain`. `keep`
@@ -57,10 +62,10 @@ const KIT_HUE = Object.freeze({
 const LUMA = [0.3, 0.55, 0.15];
 const FORGED_IRON = new THREE.Color('#464039');
 /**
- * Restrained surface relief so masonry, timber and roof planes read with the same
- * clean bevelled faceting as the stylized rock pack rather than noisy photo-grit.
+ * Crisp surface relief so masonry, timber and roof planes catch raking sunlight
+ * and separate stone courses, wood grain and roof shingles cleanly.
  */
-const RELIEF = Object.freeze({ stone: 1.05, wood: 1.0, mortar: 0.95, roof: 1.0 });
+const RELIEF = Object.freeze({ stone: 1.42, wood: 1.28, mortar: 1.12, roof: 1.32 });
 
 function kitHued(albedo, { hue, keep, gain }) {
   const scale = 1 / (hue[0] * LUMA[0] + hue[1] * LUMA[1] + hue[2] * LUMA[2]);
@@ -124,7 +129,8 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     family,
   });
   // Moss under the wet film: rain darkens and glosses it with the stone it grows on.
-  let baseRoughness = material.roughnessNode ?? materialRoughness;
+  const roughnessMul = FAMILY_ROUGHNESS[role] ?? 1;
+  let baseRoughness = clamp((material.roughnessNode ?? materialRoughness).mul(roughnessMul), 0.22, 1);
   const baseNormal = material.normalNode ?? materialNormal;
   let footColor = weathered.color;
   let footing = null;
@@ -144,11 +150,16 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
     normal: mossLayer.normal(baseNormal),
   }, weathered.moss.mask);
   publishCoatCoverage(material, { moss: weathered.moss.mask });
-  material.colorNode = mossed.color;
+  // Deterministic local architectural occlusion: darkens eave/lintel undersides and
+  // the foundation contact seam without adding a screen-space pass.
+  const underEave = smoothstep(-0.1, -0.75, normalWorld.y).mul(0.38);
+  const wallFootAo = slot === 'roof' ? float(0) : float(1).sub(smoothstep(0, 0.55, positionGeometry.y)).mul(0.24);
+  const archAo = float(1).sub(underEave).mul(float(1).sub(wallFootAo));
+  material.colorNode = mossed.color.mul(archAo);
   const wet = wetTownSurface(material.colorNode, mossed.roughness, normalWorld.y, TOWN_WET_FAMILIES[familyKey]);
   material.colorNode = wet.color;
   material.roughnessNode = wet.roughness;
-  const ownShade = buildingShadeEmission(material.colorNode);
+  const ownShade = buildingShadeEmission(material.colorNode).mul(archAo);
   const shadeEmission = footing ? footing.groundLight(ownShade, material.colorNode) : ownShade;
   material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(shadeEmission) : shadeEmission;
   if (material.normalMap && !material.normalNode) {
