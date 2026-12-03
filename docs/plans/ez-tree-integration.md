@@ -22,6 +22,10 @@ Run npm run qa:ez-tree:preview, open http://127.0.0.1:5182/tools/ez-tree-preview
 
 Set EZ_TREE_CANDIDATES to the validated content-addressed directory. Run npm run qa:ez-tree:world (port 5183) and npm run qa:ez-tree:control (port 5184). Both disable impostors to avoid reusing stale baked representations. Candidate server replaces selected authored assets one-for-one using config/ez-tree-world-preview.yaml; all production files stay untouched. EZ_TREE_DETAIL may select lod0, lod1 or lod2 for the entire candidate run, not per-instance runtime LOD. Inspect /__ezTreeCandidate for effective mode and content hashes. Do not treat these captures as release evidence: the overlay is not represented in the existing frozen-source identity and prototype counts/placements may differ. Use the same saved world and exact camera poses, and verify actual target identities and positions.
 
+## Four-way experiment
+
+With both servers running, execute npm run qa:ez-tree:ab -- --site <fixed site ID> --out tmp/ez-tree-ab-noon --hour 12. The runner uses the current vegetation visual lab twice and compares A (original geometry/current lighting), B (generated/current), C (original/experimental lighting), and D (generated/experimental). The experimental values in config/qa/ez-tree-ab.yaml are hypotheses, not an approved look. It hashes screenshots and records overlay provenance, rejects changed source/pose/adapter, and flags mismatched camera, lighting or placement identities as inconclusive. It does not claim release acceptance, validate per-instance transforms or automatically score art quality.
+
 ## Remaining gates
 
 1. Execute the generator, confirm repeatability across processes, validate GLBs, inspect texture/UV coverage and tune budgets. Add pine/needle and other species with appropriate atlases.

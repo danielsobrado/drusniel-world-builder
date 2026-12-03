@@ -15,6 +15,7 @@
     "validate:ez-tree-candidates": "node scripts/validate-ez-tree-candidates.mjs",
     "qa:ez-tree:preview": "vite --config tools/ez-tree-preview/vite.config.js",
     "qa:ez-tree:world": "vite --config tools/ez-tree-preview/world.vite.config.js --mode ez-tree-candidate",
+    "qa:ez-tree:ab": "node scripts/run-ez-tree-ab.mjs",
     "qa:ez-tree:control": "vite --config tools/ez-tree-preview/world.vite.config.js --mode ez-tree-control",
     "generate:forest-assets": "node scripts/generate-forest-assets.mjs",
     "import:gods-end-assets": "node scripts/import-gods-end-assets.mjs",
