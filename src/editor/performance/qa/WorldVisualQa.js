@@ -17,6 +17,7 @@ import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
+import { getArchitectureGrammarHash } from '../../world/settlements/SettlementArchitectureGrammar.js';
 import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
@@ -129,6 +130,7 @@ export class WorldVisualQa {
       shaderCompileMs:Number.isFinite(compileStats?.shaderCompileMs)?Number(compileStats.shaderCompileMs.toFixed(1)):null,
       worldSeed:this.editor.terrainView?.worldStore?.generator?.seed??this.editor.config?.world?.seed??null,
       configHash:getSettlementVisualQualityHash(),
+      architectureGrammarHash:getArchitectureGrammarHash(this.editor.terrainView?.worldStore?.generator?.settlementArchitectureGrammar),
       resolvedCamera:{
         x:canonical.x,
         y:cam?.position?.y??null,
