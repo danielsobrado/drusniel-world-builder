@@ -53,6 +53,13 @@ districtLod:
   nearMetres: 360
   farMetres: 440
 
+prototypes:
+  maxOutstandingBuilds: 4
+  maxPendingMeshMiB: 64
+  prewarmRadiusMetres: 240
+  prewarmScanBatch: 64
+  prewarmRequests: 12
+
 postProcessing:
   contactOcclusion:
     enabled: true
