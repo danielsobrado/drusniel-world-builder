@@ -21,6 +21,19 @@ function assertRange(value, min, max, path) {
   return value;
 }
 
+const FOUNDATION_STYLES = ['flush', 'stone-plinth', 'terraced-cellar'];
+const WALL_LAYERINGS = ['timber', 'stone-base-timber', 'plaster-timber', 'stone'];
+const ROOF_FORMS = ['gable', 'shed', 'dormer-gable', 'hip', 'steep-gable'];
+const ENTRANCE_TREATMENTS = ['awning-front', 'covered-porch', 'flush-door', 'stone-steps'];
+const CHIMNEY_STYLES = ['forge-flue', 'double-hearth', 'stone-stack', 'none'];
+
+function assertChoice(value, choices, path) {
+  if (!choices.includes(value)) {
+    throw new Error(`Invalid architecture grammar config: ${path} must be one of ${choices.join(', ')}.`);
+  }
+  return value;
+}
+
 export const DEFAULT_ARCHITECTURE_GRAMMAR = Object.freeze({
   schemaVersion: 1,
   wealthTiers: Object.freeze({
@@ -60,21 +73,22 @@ export function resolveArchitectureGrammarConfig(source) {
       maintenance: assertRange(t.maintenance, 0, 1, `wealthTiers.${key}.maintenance`),
       ivyMultiplier: assertRange(t.ivyMultiplier, 0, 3, `wealthTiers.${key}.ivyMultiplier`),
       weedMultiplier: assertRange(t.weedMultiplier, 0, 3, `wealthTiers.${key}.weedMultiplier`),
-      foundationStyle: String(t.foundationStyle),
-      wallLayering: String(t.wallLayering),
-      roofForms: Object.freeze([...t.roofForms]),
+      foundationStyle: assertChoice(t.foundationStyle, FOUNDATION_STYLES, `wealthTiers.${key}.foundationStyle`),
+      wallLayering: assertChoice(t.wallLayering, WALL_LAYERINGS, `wealthTiers.${key}.wallLayering`),
+      roofForms: Object.freeze(t.roofForms.map((form) => assertChoice(form, ROOF_FORMS, `wealthTiers.${key}.roofForms`))),
     });
   }
   const resolvedTrades = {};
   for (const [key, value] of Object.entries(trades)) {
     const tr = assertObject(value, `trades.${key}`);
     resolvedTrades[key] = Object.freeze({
-      foundationStyle: String(tr.foundationStyle),
-      entranceTreatment: String(tr.entranceTreatment),
-      chimneyStyle: String(tr.chimneyStyle),
+      foundationStyle: tr.foundationStyle == null ? null : assertChoice(tr.foundationStyle, FOUNDATION_STYLES, `trades.${key}.foundationStyle`),
+      entranceTreatment: assertChoice(tr.entranceTreatment, ENTRANCE_TREATMENTS, `trades.${key}.entranceTreatment`),
+      chimneyStyle: assertChoice(tr.chimneyStyle, CHIMNEY_STYLES, `trades.${key}.chimneyStyle`),
       maintenanceBias: assertRange(tr.maintenanceBias, -0.5, 0.5, `trades.${key}.maintenanceBias`),
     });
   }
+  if (!resolvedTrades.house) throw new Error('Invalid architecture grammar config: trades.house is required.');
   return Object.freeze({
     schemaVersion: 1,
     wealthTiers: Object.freeze(resolvedTiers),
