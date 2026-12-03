@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "generatedAt": "2026-12-03T00:46:43.095Z",
+  "generatedAt": "2026-12-03T14:02:49.077Z",
   "sourceSignature": "tree-impostor-v10-74b06c53",
   "sourceInputs": {
     "version": 1,
@@ -56,7 +56,7 @@
       "src/editor/stylized/forest/BarkParallax.js": "3a6e431fd81be3cccf8a03cab8f6606cfbbd724c449f78619ee4e953e2cad333",
       "src/editor/stylized/forest/CanopyVisibility.js": "ea81992f7bd64f5fddbd42dce079efa35d86dbdb4ed614b067cf4242e70878b7",
       "src/editor/stylized/forest/CanopyVisibilityLabCache.js": "c62079ad1786e36e3e654078784ade1ecfcf3715db6e8a64c7ecab52d770dfa9",
-      "src/editor/stylized/forest/FoliageNodeMaterial.js": "3f25a7a1d7c007280e555c684c1c28a744c4ac6797de09475385e0e776d008f6",
+      "src/editor/stylized/forest/FoliageNodeMaterial.js": "852e74948d71e62b11cce82555575830a1d2aaffa29296728e8762bbf12edc0b",
       "src/editor/stylized/forest/FoliageVisualParameters.js": "bbd8f78688b569f5e2fdf230b7804d8d255eff4913da2e5da85d217076a654ed",
       "src/editor/stylized/forest/FoliageVisualUniforms.js": "d29ad2de93a57215b4f12e36142eed1f20f2de06a652a1fcd6229521e4bddd7a",
       "src/editor/stylized/forest/ForestSpeciesGeometry.js": "c4b25cb3685c670a31c2785b97c13c5ab4859903fa37f75f0ed78213e737f3e9",
@@ -72,7 +72,7 @@
       "src/editor/stylized/forest/crownEdge.js": "9440bbbcb0c42297e8055a4c71828103d3819915a90e953894732d7ddb2070c3",
       "src/editor/stylized/forest/crownProfile.js": "7b9fbf86af57dbe68290f3fd7247c22c8f9a7226c1b29e841e10f5f70a5be768",
       "src/editor/stylized/forest/foliageCalibration.js": "750a322f4833733f877e01aec068f068ded6b1446179c952d085b7125510bc4a",
-      "src/editor/stylized/forest/foliageCalibrationParameters.js": "b8bfaed5be960e71247958f2cf1d22fc0c39c870017abe825c2d8585f53e26fe",
+      "src/editor/stylized/forest/foliageCalibrationParameters.js": "8468da2aaee0cb48e3576e431d7321c93acb6d5545c714dda961453d3b41da3e",
       "src/editor/stylized/forest/speciesOpticalProfiles.js": "40b73b4d11fbc6d94691f9ef46f83ae3c7731962a7bebf7faa5a55751e00654b",
       "src/editor/stylized/forest/straightAlphaTexture.js": "c0b123331bee6febf927c657a40e89d0870f46b31ebe26fa20450f1de228cb22",
       "src/editor/stylized/forest/treeSurfaceSettings.js": "0bc0b8797215a9b295fff1f89d939980b8ff644f174ca1aa125b542ccf3d5ebb",

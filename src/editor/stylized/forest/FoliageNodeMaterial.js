@@ -1,4 +1,4 @@
-import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, positionLocal, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
+import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, normalViewGeometry, positionLocal, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
 import { foliageLight } from './foliageLight.js';
 import { foliageCalibration } from './foliageCalibration.js';
 
@@ -96,6 +96,18 @@ export function foliageMaterialClass(Base) {
           .add(normalGeometry.mul(0.00001)).normalize());
       }
       return super.setupPosition(builder);
+    }
+
+    /**
+     * A crown lit by its shape normal keeps that normal on both faces of a card. Three
+     * negates a double-sided normal on back faces; with the normal bent toward the
+     * crown's surface that pointed back-facing cards into the crown, away from the sun,
+     * so neighbouring cards alternated lit and dark: the crown's camouflage patches
+     * (2026-12-03, central meadow tree: sun off took patchiness from 24 to 6).
+     */
+    setupNormal(builder) {
+      if (this.foliageShapeNormalNode && !this.normalNode) return normalViewGeometry;
+      return super.setupNormal(builder);
     }
 
     setupLightingModel(builder) {

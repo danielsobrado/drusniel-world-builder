@@ -1,7 +1,7 @@
 import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
 import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
 import { splitFoliageCalibration } from './foliageCalibrationParameters.js';
-import { foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
+import { foliageCalibration, foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
 import * as THREE from 'three/webgpu';
 import { getSettlementVisualQualityConfig } from '../../../config/SettlementVisualQualityConfig.js';
 import {
@@ -45,12 +45,11 @@ const CROWN_AIR = 0.26;
 /** Thicker air pulls the ramp in by the root of its fog scale, up to this factor. */
 const MAX_AIR_REACH = 2.5;
 /**
- * Share of the sky fill a crown's and a trunk's shaded faces take. Crowns take the
- * understory's (UNDERSTORY_FILL), so trees and bushes stand in one light: at 0.48
+ * Share of the sky fill a trunk's shaded faces take. Crowns and understory share one
+ * leaf fill (calibration `leafSkyFill`), so trees and bushes stand in one light: at 0.48
  * shaded crowns got ~75% of a bush's light and read black at sunset (2026-12-01
  * sweep C2, docs/foliage-lighting-2026-12-01.md §5.1).
  */
-const CROWN_FILL = 0.88;
 const BARK_FILL = 1.05;
 /** Share of the ground's bounce light a downward/lower face takes; crowns match the understory's (C2). */
 const CROWN_BOUNCE = 1.65;
@@ -63,7 +62,6 @@ const ROCK_FILL = 3.5;
 const ROCK_BOUNCE = 4;
 // Understory now gets GPU puff normals + wrapped diffuse + rim glow, so keep
 // ambient sky fill restrained to stay right in the meadow's saturation & value.
-const UNDERSTORY_FILL = 0.88;
 const UNDERSTORY_BOUNCE = 1.65;
 const BLOSSOM_FILL = 1.15;
 const BLOSSOM_BOUNCE = 1.4;
@@ -160,7 +158,7 @@ export function syncFoliageLight(sky, fogColor = null) {
   foliageLight.airReach.value = airReach(sky?.fogDensityScale) * (visualOverride?.airReach ?? 1);
   foliageLight.fill.value = Math.min(Math.max(hemisphere?.intensity ?? 0, 0) * 0.35, 0.7) * (visualOverride?.sharedFill ?? 1);
   // Light intensity and colour are already included in the lighting model.
-  foliageLight.strength.value = sky?.directional ? 0.28 * (visualOverride?.transmission ?? 1) : 0;
+  foliageLight.strength.value = sky?.directional ? foliageCalibration.leafTransmission.value * (visualOverride?.transmission ?? 1) : 0;
   if (sky?.directional) foliageLight.sunDirection.value.copy(sky.directional.position)
     .sub(sky.directional.target.position).normalize();
 }
@@ -250,7 +248,7 @@ export function treeFoliageSurfaceEmission(crown, visibility = float(1), localGr
   const skyVis = mix(visual.crownSkyFloor.mul(0.28).clamp(0, 1), float(1), visibility);
   const coreTint = mix(vec3(1), vec3(0.86, 0.96, 1.02), visual.crownCoreTint);
   const coreTemp = mix(coreTint, vec3(1), visibility);
-  const skyTerm = foliageSkyFill(crown.mul(coreTemp), visual.crownFill.mul(CROWN_FILL)).mul(skyVis);
+  const skyTerm = foliageSkyFill(crown.mul(coreTemp), visual.crownFill.mul(foliageCalibration.leafSkyFill)).mul(skyVis);
   return skyTerm
     .add(crown.mul(ground).mul(foliageLight.fill).mul(underside).mul(visual.crownBounce.mul(CROWN_BOUNCE)).mul(mix(visual.crownBounceFloor.mul(0.35).clamp(0, 1), float(1), visibility)));
 }
@@ -362,7 +360,7 @@ export function rockShadeEmission(stone, { snowCover = null, ambient = true } = 
  * canopy. Dimming it as well left shrubs at a fifth of the floor's fill, black blots.
  */
 export function understoryShadeEmission(plant, { blossom = false, airRim = null, ambient = true } = {}) {
-  const fill = visual.understoryFill.mul(blossom ? BLOSSOM_FILL : UNDERSTORY_FILL);
+  const fill = visual.understoryFill.mul(blossom ? BLOSSOM_FILL : foliageCalibration.leafSkyFill);
   const bounce = visual.understoryBounce.mul(blossom ? BLOSSOM_BOUNCE : UNDERSTORY_BOUNCE);
   const facing = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1);
   const edge = airRim ?? float(0);

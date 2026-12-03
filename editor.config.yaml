@@ -2814,6 +2814,11 @@ stylizedSurface:
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).
       leafShadowTransmittance: 0.15
+      # Two-sided foliage (2026-12-03): once back-facing cards stopped flipping the
+      # crown normal, a crown's shaded face went flat dark green; light through the
+      # leaves and more sky fill (crowns and understory alike) make it glow soft green.
+      leafTransmission: 0.56
+      leafSkyFill: 1.32
     crownProfiles:
       broadleaf:
         shape: ellipsoid

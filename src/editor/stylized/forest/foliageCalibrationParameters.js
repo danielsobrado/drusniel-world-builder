@@ -20,6 +20,10 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
   interiorSunFloor: Object.freeze({ min: 0, max: 1, baseline: 0.56 }),
   /** Share of blocked sun a foliage receiver still gets through the leaves shading it. */
   leafShadowTransmittance: Object.freeze({ min: 0, max: 0.5, baseline: 0 }),
+  /** Shared gain on sun scattered through leaves (crowns, shrubs, understory): two-sided foliage. */
+  leafTransmission: Object.freeze({ min: 0, max: 1, baseline: 0.28 }),
+  /** Sky fill leaves take (crowns and understory alike, so they stand in one light); lifts shaded faces. */
+  leafSkyFill: Object.freeze({ min: 0, max: 2, baseline: 0.88 }),
 });
 
 export const FOLIAGE_CALIBRATION_KEYS = Object.freeze(Object.keys(FOLIAGE_CALIBRATION_RANGES));
