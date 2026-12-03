@@ -199,7 +199,7 @@ async function run() {
 
     await page.goto(baseUrl, { waitUntil: 'load', timeout: timeoutMs });
     console.log('Weather QA: waiting for world startup.');
-    await page.waitForSelector('[data-weather="mode"]', { timeout: timeoutMs });
+    await page.waitForSelector('[data-weather="mode"]', { state: 'attached', timeout: timeoutMs });
     await page.waitForSelector(viewportSelector, { state: 'attached', timeout: timeoutMs });
     console.log('Weather QA: viewport attached.');
     const hasWebGpu = await page.evaluate(() => Boolean(navigator.gpu));
