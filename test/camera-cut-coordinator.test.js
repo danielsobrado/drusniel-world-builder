@@ -53,3 +53,22 @@ test('a cold camera cut prepares its canonical plan before replacing the pose or
   assert.equal(poses, 1); assert.equal(residencies, 1);
   assert.equal(main.planCache.getStatus().pinned, 0);
 });
+
+test('collision timeout retains movement lock until recovery is ready', async () => {
+  let ready = false;
+  let time = 0;
+  const player = { resetInput() {}, setPose() {}, getStatus: () => ({ collision: { ready } }) };
+  const terrain = { floatingOrigin: new FloatingOrigin({ threshold: 100, snapSize: 64 }),
+    cutToCanonical() {}, updateFloatingOrigin: () => null };
+  const coordinator = new CameraCutCoordinator({ terrainView: terrain, playerController: player,
+    viewModeController: { setMode() {} }, now: () => time, timeoutMs: 10,
+    nextFrame: async () => { time += 10; } });
+  await assert.rejects(coordinator.cut({ x: 0, z: 0 }), /collision preparation timed out/);
+  assert.equal(coordinator.active, false);
+  assert.equal(player.cutBlocked, true);
+  coordinator.recoverIfReady();
+  assert.equal(player.cutBlocked, true);
+  ready = true;
+  coordinator.recoverIfReady();
+  assert.equal(player.cutBlocked, false);
+});
