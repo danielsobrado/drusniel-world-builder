@@ -200,7 +200,9 @@ export const SKY_PRESETS = Object.freeze({
     fogColor: '#263d52',
     cloudShadowStrength: 0.25,
     // The eye adapts to moonlight: opened, the grade's lift no longer has to stand in for it.
-    exposure: 1.8,
+    // 1.8 put the night forest at 0.59 of noon and 1.35 under the night floor (qa:look
+    // forest-off-21 holds night between 25 and 0.5 of day).
+    exposure: 1.6,
     night: true,
   }),
 });

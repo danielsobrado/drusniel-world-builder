@@ -3303,8 +3303,10 @@ stylizedSurface:
     shadowRadius: 2.4
     # Share of the sun a shadow removes. At 1 grass in crown shade drew near-black
     # over ground that stayed green; 0.7 keeps shaded blades green and the shade
-    # still clearly reads (2026-11-12 live A/B at the taiga pose).
-    shadowIntensity: 0.7
+    # still clearly reads (2026-11-12 live A/B at the taiga pose). 0.6 (2026-12-03): canopy
+    # floors in deciduous shade read near-black at 0.7; lifting them raised the look
+    # harness's under-canopy contrast rather than flattening it.
+    shadowIntensity: 0.6
     # Matched to the sky's horizon band so terrain fades into the sky instead of
     # meeting it at a visible colour seam.
     fogColor: '#91bfd9'
