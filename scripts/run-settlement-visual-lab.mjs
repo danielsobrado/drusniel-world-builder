@@ -87,7 +87,7 @@ const baselineDir = args.compare ? path.dirname(path.resolve(root, args.compare)
 const baselineReport = args.compare
   ? JSON.parse(await readFile(path.resolve(root, args.compare), 'utf8'))
   : null;
-const strictCompare = Boolean(args['strict-compare'] || (args.compare && cameraMode === 'locked'));
+const strictCompare = Boolean(args['strict-compare'] || (args.compare && (cameraMode === 'locked' || args['release-acceptance'])));
 const lockedCameraPoses = args['locked-cameras']
   ? JSON.parse(await readFile(path.resolve(root, args['locked-cameras']), 'utf8'))
   : (cameraMode === 'locked' ? baselineReport?.resolvedPoses ?? null : null);
