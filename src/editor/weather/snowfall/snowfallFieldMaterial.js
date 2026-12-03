@@ -77,7 +77,7 @@ export function createSnowfallMaterial(uniforms, settings = DEFAULT_WEATHER_EFFE
   const speed = across.length();
   const up = cameraWorldMatrix.element(1).xyz;
   const axis = select(speed.greaterThan(1e-3), across.div(speed.max(1e-3)), up);
-  const side = axis.cross(view).normalize();
+  const sideRaw = axis.cross(view); const sideLen = sideRaw.length(); const side = select(sideLen.greaterThan(1e-4), sideRaw.div(sideLen.max(1e-4)), cameraWorldMatrix.element(0).xyz);
   const length = size.max(speed.mul(uniforms.shutter).min(distance.mul(SNOWFLAKE_MAX_STREAK)));
   const scale = lens.mul(alive);
   const corner = positionGeometry.xy;

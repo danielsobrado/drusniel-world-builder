@@ -92,12 +92,12 @@ export class SnowFieldPass {
       melting: uniform(0),
       driftOrigin: uniform(new THREE.Vector2()),
       direction: uniform(new THREE.Vector2(1, 0)),
+      windowCenter: uniform(new THREE.Vector2()),
     };
     snowFieldUniforms.windowSize.value = config.windowMetres;
 
-    const { windowCenter } = snowFieldUniforms;
     const local = uv().sub(0.5).mul(config.windowMetres);
-    const render = windowCenter.add(local);
+    const render = this.uniforms.windowCenter.add(local);
     const height = (dx, dz) => this.ground.heightNode(render.x.add(dx), render.y.add(dz));
     const centre = height(0, 0);
     const east = height(texel, 0), west = height(-texel, 0), north = height(0, texel), south = height(0, -texel);
@@ -203,6 +203,7 @@ export class SnowFieldPass {
   }
 
   draw(renderer) {
+    this.uniforms.windowCenter.value.set(this.nextCenter.x - this.origin.x, this.nextCenter.z - this.origin.z);
     const previousTarget = renderer.getRenderTarget();
     const previousMrt = renderer.getMRT?.() ?? null;
     renderer.setMRT?.(null);
@@ -228,6 +229,9 @@ export class SnowFieldPass {
   }
 
   dispose() {
+    this.sampling?.dispose();
+    this.sampling = null;
+    snowFieldUniforms.active.value = 0;
     this.ground.dispose();
     this.material.dispose();
   }
@@ -250,7 +254,7 @@ export function createSnowFieldPass({ config, sand = null, terrainView, sunDirec
   if (!config?.enabled && !sand?.enabled) return null;
   const { worldStore } = terrainView;
   const sampling = new SettlementSamplingPreparation(worldStore);
-  return new SnowFieldPass({
+  const pass = new SnowFieldPass({
     config,
     sand,
     sunDirection,
@@ -262,4 +266,6 @@ export function createSnowFieldPass({ config, sand = null, terrainView, sunDirec
     }, shouldYield),
     getRevision: () => `${worldStore.baseTerrainRevision}:${worldStore.revision}`,
   });
+  pass.sampling = sampling;
+  return pass;
 }

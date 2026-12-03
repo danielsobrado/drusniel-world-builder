@@ -63,8 +63,10 @@ class RainWeatherSystem {
     this.applySettings(this.settings);
   }
   applySettings(settings) {
+    const wasVisible = this.group.visible;
     this.settings = clampStormWeatherSettings(settings);
     this.group.visible = isWeatherVisible(this.settings);
+    if (!wasVisible && this.group.visible) this.placementCenter.set(NaN, NaN, NaN);
     applyStormWeatherToMaterials(this.settings, [this.rainMaterial, this.hardSplashMaterial, this.waterSplashMaterial]);
     // Splashes are placed at random, so any prefix of the buffer is an even subset.
     const level = Math.min(1, Math.max(0, this.settings.intensity));

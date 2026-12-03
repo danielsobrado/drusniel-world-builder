@@ -55,6 +55,7 @@ export class SkyLookController {
     this.skyView = skyView;
     this.onLook = onLook;
     this.preset = SKY_PRESETS[preset] ? preset : DEFAULT_SKY_PRESET;
+    this.blendKey = null;
     this.from = resolveSkyLook(skyView.config.sky, this.preset);
     this.to = this.from;
     this.progress = 1;

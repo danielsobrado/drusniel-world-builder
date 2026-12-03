@@ -24,6 +24,7 @@
  */
 
 import {
+  abs,
   clamp,
   color,
   cos,
@@ -37,6 +38,7 @@ import {
   normalize,
   oneMinus,
   pow,
+  select,
   sin,
   smoothstep,
   step,
@@ -253,7 +255,8 @@ export function createMoonDiscNode({
   const alignment = dot(direction, moonDirection);
   const disc = smoothstep(Math.cos(size + softness), Math.cos(size), alignment);
   // A right axis across the disc, so the terminator runs up it like a phase.
-  const right = normalize(cross(vec3(0, 1, 0), moonDirection));
+  const up = select(abs(moonDirection.y).lessThan(0.99), vec3(0, 1, 0), vec3(1, 0, 0));
+  const right = normalize(cross(up, moonDirection));
   const relative = direction.sub(moonDirection.mul(alignment));
   const phaseX = dot(relative, right).div(relative.length().max(1e-4));
   const terminator = float(1).sub(illumination.clamp(0, 1).mul(2));

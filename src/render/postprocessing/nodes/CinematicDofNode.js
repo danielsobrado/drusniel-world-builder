@@ -143,9 +143,10 @@ export class CinematicDofNode {
         this.farFullMeters,
         depth,
       );
+      const focus = this.focusDistance.max(1e-3);
       const nearCoC = smoothstep(
-        this.focusDistance.mul(this.nearFullRatio),
-        this.focusDistance.mul(this.nearStartRatio),
+        focus.mul(this.nearFullRatio),
+        focus.mul(this.nearStartRatio),
         depth,
       ).oneMinus();
       return farCoC.sub(nearCoC);
@@ -196,7 +197,7 @@ export class CinematicDofNode {
       settings.farStartMeters,
       settings.farFullMeters,
     );
-    this.focusDistance.value = frameState.focusDistance;
+    this.focusDistance.value = Math.max(1e-3, Number.isFinite(frameState.focusDistance) ? frameState.focusDistance : 1e-3);
     this.maxCoCPixels.value = settings.maxCoCPixels;
     this.nearStartRatio.value = nearStartRatio;
     this.nearFullRatio.value = nearFullRatio;

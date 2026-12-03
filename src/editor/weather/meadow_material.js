@@ -186,7 +186,7 @@ void main() {
   float inside = step(0.0, rawUv.x) * step(rawUv.x, 1.0) * step(0.0, rawUv.y) * step(rawUv.y, 1.0) * uSunVisibilityValid;
   float sampledVisibility = smoothstep(uVisibilityStart, max(uVisibilityStart + 0.001, uVisibilityEnd), texture2D(uSunVisibilityAtlas, clamp(rawUv, 0.0, 1.0)).r);
   float visibility = mix(${MEADOW_MIN_ATLAS_VISIBILITY}, sampledVisibility, inside);
-  vec3 toCamera = normalize(uCameraPosition - vWorldPosition);
+  vec3 toCameraRaw = uCameraPosition - vWorldPosition; vec3 toCamera = toCameraRaw / max(length(toCameraRaw), 1e-4);
   float forwardScatter = mix(${MEADOW_MIN_FORWARD_SCATTER}, 1.0, pow(max(dot(toCamera, -normalize(uSunDirection)), 0.0), max(1.0, uForwardScatterPower)));
   float localMist = mix(uMistFloor, 1.0, clamp(uLocalMist, 0.0, 1.0));
   vec2 q = vUv * 2.0 - 1.0; float core = 1.0 - smoothstep(0.08, 0.58, length(q));
@@ -359,7 +359,8 @@ function createMeadowNodeMaterial() {
     const inside = step(0, rawUv.x).mul(step(rawUv.x, 1)).mul(step(0, rawUv.y)).mul(step(rawUv.y, 1)).mul(uAtlasValid);
     const sampledVisibility = smoothstep(uVisibilityStart, max(uVisibilityStart.add(1e-3), uVisibilityEnd), texture(atlas.texture, atlasUv).r);
     const visibility = mix(MEADOW_MIN_ATLAS_VISIBILITY, sampledVisibility, inside);
-    const toCamera = normalize(uCameraPosition.sub(worldCenter));
+    const toCameraRaw = uCameraPosition.sub(worldCenter);
+    const toCamera = toCameraRaw.div(max(length(toCameraRaw), 1e-4));
     const forwardScatter = mix(
       MEADOW_MIN_FORWARD_SCATTER,
       1,
