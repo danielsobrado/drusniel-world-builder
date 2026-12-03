@@ -25,7 +25,7 @@ export function createSceneryConsumers(surface) {
     pending: () => {
       const queue = surface[`${layer}BuildQueue`];
       const view = surface[`${layer}View`];
-      if (queue.size && !view?.[property]) sync(layer, [view], property);
+      if (queue?.size && !view?.[property]) sync(layer, [view], property);
       return Boolean(view?.[property]);
     },
     run: () => {
@@ -69,7 +69,7 @@ export function createSceneryConsumers(surface) {
     rock: viewConsumer('rock'), tree: viewConsumer('tree', 'pendingLodRebuild'), bush: viewConsumer('bush'),
     detail: { pending: () => {
       const pending = surface.detailViews.some(view => view.pendingRebuild);
-      if (!pending && surface.detailBuildQueue.size) sync('detail', surface.detailViews);
+      if (!pending && surface.detailBuildQueue?.size) sync('detail', surface.detailViews);
       return pending;
     }, run: () => {
       sync('detail', surface.detailViews);
