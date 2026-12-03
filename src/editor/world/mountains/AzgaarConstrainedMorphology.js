@@ -17,19 +17,11 @@ import { bakeRegionalMorphology } from './RegionalMorphologyBaker.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 1;
+export const MORPHOLOGY_GENERATOR_VERSION = 2;
 
 function fnv1aUpdate(hash, byte) {
   let h = hash ^ (byte & 0xff);
   return Math.imul(h, 0x01000193) >>> 0;
-}
-
-function fnv1aString(str, seed = 0x811c9dc5) {
-  let h = seed >>> 0;
-  for (let i = 0; i < str.length; i += 1) {
-    h = fnv1aUpdate(h, str.charCodeAt(i));
-  }
-  return h;
 }
 
 function fnv1aBytes(bytes, seed = 0x811c9dc5) {
@@ -58,46 +50,57 @@ export function computeMorphologyCacheKey({
   mountainProfiles = null,
   generatorVersion = MORPHOLOGY_GENERATOR_VERSION,
   regionBounds = null,
+  fluvialIterations = 6,
+  thermalIterations = 8,
 }) {
-  let h = 0x811c9dc5;
-  h = fnv1aString(JSON.stringify({
+  const payload = JSON.stringify({
     generatorVersion,
     seed,
-    mapId: source?.source?.mapId ?? null,
-    mapSeed: source?.source?.seed ?? null,
-    atlas: source?.atlas ? [source.atlas.width, source.atlas.height] : null,
-    physical: source?.physical
-      ? [
-        source.physical.widthMeters,
-        source.physical.heightMeters,
-        source.physical.geographicCompression ?? 1,
-      ]
-      : null,
-    terrain: source?.terrain
-      ? [
-        source.terrain.elevationScale ?? null,
-        source.terrain.heightExponent ?? null,
-        source.terrain.verticalExaggeration ?? null,
-      ]
-      : null,
+    source: source ? {
+      kind: source.kind,
+      version: source.version,
+      source: source.source,
+      atlas: source.atlas,
+      physical: source.physical,
+      bounds: source.bounds,
+      terrain: source.terrain,
+      terrainGuidance: source.terrainGuidance,
+      biomes: source.biomes,
+      rivers: source.rivers,
+      lakes: source.lakes,
+      routes: source.routes,
+      settlements: source.settlements,
+    } : null,
     worldScale,
     mountainProfiles,
     regionBounds,
-  }), h);
+    fluvialIterations,
+    thermalIterations,
+  }, (_key, value) => value && typeof value === 'object' && !Array.isArray(value)
+    ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]))
+    : value);
 
-  // Include encoded elevation & biome atlas payloads so any map content edit invalidates the cache.
-  const elevData = source?.atlas?.fields?.elevation?.data ?? source?.atlas?.heightData?.data;
-  const biomeData = source?.atlas?.fields?.biomeId?.data ?? source?.atlas?.biomeData?.data;
-  if (typeof elevData === 'string') h = fnv1aString(elevData, h);
-  if (typeof biomeData === 'string') h = fnv1aString(biomeData, h);
-
-  return `morph-v${generatorVersion}-${h.toString(16).padStart(8, '0')}`;
+  // Two independent 32-bit accumulators retain full UTF-16 code units.
+  let a = 0x811c9dc5;
+  let b = 0x9e3779b9;
+  for (let i = 0; i < payload.length; i += 1) {
+    const unit = payload.charCodeAt(i);
+    a = Math.imul(a ^ unit, 0x01000193);
+    b = Math.imul(b ^ unit, 0x85ebca6b);
+  }
+  const digest = [a, b].map((h) => (h >>> 0).toString(16).padStart(8, '0')).join('');
+  return `morph-v${generatorVersion}-${digest}`;
 }
 
 function polylineIntersectsBounds(points, minX, minZ, maxX, maxZ) {
   for (let i = 0; i < points.length; i += 1) {
     const [x, z] = points[i];
     if (x >= minX && x <= maxX && z >= minZ && z <= maxZ) return true;
+    if (i === 0) continue;
+    const [previousX, previousZ] = points[i - 1];
+    // Conservative segment bounds: long crossing segments must not be discarded.
+    if (Math.max(previousX, x) >= minX && Math.min(previousX, x) <= maxX
+        && Math.max(previousZ, z) >= minZ && Math.min(previousZ, z) <= maxZ) return true;
   }
   return false;
 }
@@ -112,8 +115,8 @@ export function bakeConstrainedAzgaarRegion({
   profileCatalog,
   originX,
   originZ,
-  sizeMeters = 16384,
-  spacingMeters = 32,
+  sizeMeters = profileCatalog.regionDefaults?.regionSizeMeters ?? 16384,
+  spacingMeters = profileCatalog.regionDefaults?.sampleSpacingMeters ?? 32,
   worldScale = null,
   generatorVersion = MORPHOLOGY_GENERATOR_VERSION,
   fluvialIterations = 6,
@@ -133,15 +136,17 @@ export function bakeConstrainedAzgaarRegion({
     return convertAzgaarHeight(raw, source.terrain);
   };
 
+  const guidance = generator.ensureGuidance();
+  const lakeIds = new Set((source.lakes ?? []).map((lake) => lake.id));
   const isWater = (worldX, worldZ) => {
     const [cx, cz] = worldToCell(worldX, worldZ);
     if (!generator.isInside(cx, cz)) return true;
-    return generator.sampleRawHeight(cx, cz) < AZGAAR_LAND_HEIGHT;
+    return generator.sampleRawHeight(cx, cz) < AZGAAR_LAND_HEIGHT
+      || lakeIds.has(guidance.sampleNearest('featureId', cx - 0.5, cz - 0.5));
   };
 
   // Uplift mask: strictly driven by Azgaar elevation and mountainness guidance
   // so lowlands/coasts stay flat and mountains stay where Azgaar placed them.
-  const guidance = generator.hasMorphologyGuidance ? generator.ensureGuidance() : null;
   const sampleUpliftMask = (worldX, worldZ) => {
     const [cx, cz] = worldToCell(worldX, worldZ);
     const raw = generator.sampleRawHeight(cx, cz);
@@ -162,15 +167,15 @@ export function bakeConstrainedAzgaarRegion({
       const wz = originZ + ((iz + 0.5) / sampleCount) * sizeMeters;
       const [cx, cz] = worldToCell(wx, wz);
       const raw = generator.sampleRawHeight(cx, cz);
-      if (raw < AZGAAR_LAND_HEIGHT) continue;
-      const biomeId = generator.sampleBiome(Math.floor(cx), Math.floor(cz)) ?? 4;
-      const ruggedness = guidance ? (guidance.sampleContinuous('ruggedness', cx, cz) ?? 0.5) : 0.5;
-      const tempNorm = guidance ? (guidance.sampleContinuous('temperature', cx, cz) ?? 0.5) : 0.5;
-      const precNorm = guidance ? (guidance.sampleContinuous('precipitation', cx, cz) ?? 0.5) : 0.5;
+      if (!generator.isInside(cx, cz) || raw < AZGAAR_LAND_HEIGHT || isWater(wx, wz)) continue;
+      const biomeId = guidance.sampleNearest('biomeId', cx - 0.5, cz - 0.5) ?? 4;
+      const ruggedness = guidance.sampleContinuous('ruggedness', cx - 0.5, cz - 0.5) ?? 0.5;
+      const temperatureC = guidance.sampleContinuous('temperature', cx - 0.5, cz - 0.5) ?? 5;
+      const precipitation = guidance.sampleContinuous('precipitation', cx - 0.5, cz - 0.5) ?? 45;
       const w = classifyMountainProfileWeights({
         biomeId,
-        temperatureC: -40 + tempNorm * 60,
-        precipitation: precNorm * 100,
+        temperatureC,
+        precipitation,
         elevationFraction: landReliefFraction(raw, source.terrain),
         ruggedness,
       });
@@ -186,7 +191,7 @@ export function bakeConstrainedAzgaarRegion({
     upliftMeters: profile.upliftMeters * 0.35,
   };
 
-  const margin = 1024;
+  const margin = 1540;
   const minX = originX - margin;
   const minZ = originZ - margin;
   const maxX = originX + sizeMeters + margin;
@@ -241,6 +246,8 @@ export function bakeConstrainedAzgaarRegion({
     mountainProfiles: profileCatalog,
     generatorVersion,
     regionBounds,
+    fluvialIterations,
+    thermalIterations,
   });
 
   const baked = bakeRegionalMorphology({

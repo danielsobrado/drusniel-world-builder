@@ -214,3 +214,27 @@ test('RegionalMorphologyField unifies near (sampleTerrainHeight) and far (sample
   assert.ok(Math.abs(farHeight - centerSample.elevation) < 1e-3);
   assert.ok(Math.abs(nearHeight - farHeight) < 25);
 });
+
+
+test('overlapping morphology tiles blend continuously and independently of insertion order', () => {
+  const tile = (originX, elevation) => ({
+    originX, originZ: 0, width: 9, height: 9, spacingMeters: 64,
+    elevation: new Float32Array(81).fill(elevation),
+  });
+  const left = tile(0, 100);
+  const right = tile(256, 200);
+  const options = { edgeBlendMeters: 128 };
+  const forward = new RegionalMorphologyField([left, right], options);
+  const reverse = new RegionalMorphologyField([right, left], options);
+  for (let x = 256; x <= 512; x += 4) {
+    const a = forward.sample(x, 256);
+    const b = reverse.sample(x, 256);
+    assert.deepEqual(a, b);
+    assert.equal(a.weight, 1);
+  }
+  assert.equal(forward.sample(256, 256).elevation, 100);
+  assert.equal(forward.sample(384, 256).elevation, 150);
+  assert.equal(forward.sample(512, 256).elevation, 200);
+  const scratch = forward.sample(384, 256);
+  assert.equal(forward.sample(-1, -1, scratch).elevation, 0);
+});

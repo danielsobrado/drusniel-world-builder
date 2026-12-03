@@ -2,7 +2,7 @@
  * Runtime regional mountain morphology cache & bilinear sampler (M7 & M8).
  *
  * Wraps one or more baked `RegionalMorphologyData` tiles (e.g. 16 x 16 km @ 32 m)
- * and provides zero-allocation, seam-free interpolation for both near terrain
+ * and provides allocation-free overlap blending for both near terrain
  * (`sampleTerrainHeight`) and distant horizon terrain (`sampleMacroColumn`), as
  * well as downstream vegetation/material queries (`slope`, `curvature`,
  * `drainage`, `talus`).
@@ -41,24 +41,35 @@ export class RegionalMorphologyField {
   }
 
   addRegion(region) {
-    if (!region || !region.elevation || !(region.width > 1) || !(region.height > 1)
-        || !(region.spacingMeters > 0)) {
+    if (!region || !Number.isSafeInteger(region.width) || !Number.isSafeInteger(region.height)
+        || region.width < 2 || region.height < 2
+        || !Number.isFinite(region.originX) || !Number.isFinite(region.originZ)
+        || !Number.isFinite(region.spacingMeters) || region.spacingMeters <= 0
+        || region.elevation?.length !== region.width * region.height
+        || ['slope', 'curvature', 'drainage', 'talus'].some((name) =>
+          region[name] && region[name].length !== region.width * region.height)) {
       throw new Error('RegionalMorphologyField requires valid baked morphology tile data.');
     }
     const maxX = region.originX + (region.width - 1) * region.spacingMeters;
     const maxZ = region.originZ + (region.height - 1) * region.spacingMeters;
-    this.regions.push({
-      ...region,
-      maxX,
-      maxZ,
-    });
+    const sameBounds = (entry) => entry.originX === region.originX
+      && entry.originZ === region.originZ && entry.maxX === maxX && entry.maxZ === maxZ
+      && entry.spacingMeters === region.spacingMeters;
+    const existing = this.regions.find(sameBounds);
+    if (existing) {
+      if (region.cacheKey && existing.cacheKey === region.cacheKey) return;
+      throw new Error('Conflicting regional morphology tile at the same bounds.');
+    }
+    this.regions.push({ ...region, maxX, maxZ });
+    this.regions.sort((a, b) => a.originX - b.originX || a.originZ - b.originZ
+      || a.maxX - b.maxX || a.maxZ - b.maxZ || a.spacingMeters - b.spacingMeters);
   }
 
   hasRegions() {
     return this.regions.length > 0;
   }
 
-  /** Finds the first region covering `(worldX, worldZ)` in metres, or null. */
+  /** Finds the first canonically ordered region covering a position, or null. */
   regionAt(worldX, worldZ) {
     for (let i = 0; i < this.regions.length; i += 1) {
       const region = this.regions[i];
@@ -83,13 +94,44 @@ export class RegionalMorphologyField {
     drainage: 0,
     talus: 0,
   }) {
-    const region = this.regionAt(worldX, worldZ);
-    if (!region) {
-      out.valid = false;
-      out.weight = 0;
-      return out;
+    out.valid = false;
+    out.weight = 0;
+    out.elevation = 0;
+    out.slope = 0;
+    out.curvature = 0;
+    out.drainage = 0;
+    out.talus = 0;
+    let total = 0;
+    let edgeRegion = null;
+
+    for (const region of this.regions) {
+      if (worldX < region.originX || worldX > region.maxX
+          || worldZ < region.originZ || worldZ > region.maxZ) continue;
+      out.valid = true;
+      edgeRegion ??= region;
+      const edgeDist = Math.min(worldX - region.originX, region.maxX - worldX,
+        worldZ - region.originZ, region.maxZ - worldZ);
+      const weight = this.edgeBlendMeters > 0
+        ? smoothstep(0, this.edgeBlendMeters, edgeDist) : 1;
+      if (weight <= 0) continue;
+      this.accumulate(region, worldX, worldZ, weight, out);
+      total += weight;
     }
 
+    if (total > 0) {
+      out.elevation /= total;
+      out.slope /= total;
+      out.curvature /= total;
+      out.drainage /= total;
+      out.talus /= total;
+      out.weight = Math.min(1, total);
+    } else if (edgeRegion) {
+      this.accumulate(edgeRegion, worldX, worldZ, 1, out);
+    }
+    return out;
+  }
+
+  accumulate(region, worldX, worldZ, weight, out) {
     const gx = clamp((worldX - region.originX) / region.spacingMeters, 0, region.width - 1);
     const gz = clamp((worldZ - region.originZ) / region.spacingMeters, 0, region.height - 1);
     const x0 = Math.floor(gx);
@@ -98,25 +140,10 @@ export class RegionalMorphologyField {
     const z1 = Math.min(region.height - 1, z0 + 1);
     const fx = gx - x0;
     const fz = gz - z0;
-
-    let weight = 1;
-    if (this.edgeBlendMeters > 0) {
-      const edgeDist = Math.min(
-        worldX - region.originX,
-        region.maxX - worldX,
-        worldZ - region.originZ,
-        region.maxZ - worldZ,
-      );
-      weight = smoothstep(0, this.edgeBlendMeters, edgeDist);
-    }
-
-    out.valid = true;
-    out.weight = weight;
-    out.elevation = bilinear(region.elevation, region.width, x0, z0, x1, z1, fx, fz);
-    out.slope = region.slope ? bilinear(region.slope, region.width, x0, z0, x1, z1, fx, fz) : 0;
-    out.curvature = region.curvature ? bilinear(region.curvature, region.width, x0, z0, x1, z1, fx, fz) : 0;
-    out.drainage = region.drainage ? bilinear(region.drainage, region.width, x0, z0, x1, z1, fx, fz) : 0;
-    out.talus = region.talus ? bilinear(region.talus, region.width, x0, z0, x1, z1, fx, fz) : 0;
-    return out;
+    out.elevation += weight * bilinear(region.elevation, region.width, x0, z0, x1, z1, fx, fz);
+    if (region.slope) out.slope += weight * bilinear(region.slope, region.width, x0, z0, x1, z1, fx, fz);
+    if (region.curvature) out.curvature += weight * bilinear(region.curvature, region.width, x0, z0, x1, z1, fx, fz);
+    if (region.drainage) out.drainage += weight * bilinear(region.drainage, region.width, x0, z0, x1, z1, fx, fz);
+    if (region.talus) out.talus += weight * bilinear(region.talus, region.width, x0, z0, x1, z1, fx, fz);
   }
 }

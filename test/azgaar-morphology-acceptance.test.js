@@ -284,3 +284,45 @@ test('Acceptance 4, 5, 6 & 7: settlements preserved, rivers drain downhill, road
     );
   }
 });
+
+
+test('morphology cache covers geometry, climate, settings and canonical key order', () => {
+  const { config, source } = createTestSetup();
+  const input = {
+    source, seed: config.world.seed, worldScale: config.worldScale,
+    mountainProfiles: shippedProfiles,
+    regionBounds: { originX: 0, originZ: 0, sizeMeters: 1024, spacingMeters: 32 },
+  };
+  const baseline = computeMorphologyCacheKey(input);
+  assert.equal(baseline, computeMorphologyCacheKey({ ...input,
+    regionBounds: { spacingMeters: 32, sizeMeters: 1024, originZ: 0, originX: 0 },
+  }));
+  for (const property of ['rivers', 'routes', 'settlements', 'lakes']) {
+    const changed = structuredClone(source);
+    changed[property] = [...(changed[property] ?? []), { id: 999, points: [[1, 2], [3, 4]] }];
+    assert.notEqual(computeMorphologyCacheKey({ ...input, source: changed }), baseline, property);
+  }
+  const changedClimate = structuredClone(source);
+  changedClimate.atlas.fields.temperature.data += 'A';
+  assert.notEqual(computeMorphologyCacheKey({ ...input, source: changedClimate }), baseline);
+  assert.notEqual(computeMorphologyCacheKey({ ...input, fluvialIterations: 7 }), baseline);
+  assert.notEqual(computeMorphologyCacheKey({ ...input, thermalIterations: 9 }), baseline);
+});
+
+test('long crossing river and route segments are included even with endpoints outside the region', () => {
+  const { config, source } = createTestSetup();
+  const midZ = source.atlas.height / 2;
+  const crossing = [[0, midZ], [source.atlas.width, midZ]];
+  const generator = new AzgaarMacroWorldGenerator({
+    ...source,
+    rivers: [{ ...source.rivers[0], points: crossing }],
+    routes: [{ ...source.routes[0], points: crossing }],
+  }, config.world.seed);
+  const baked = bakeConstrainedAzgaarRegion({
+    generator, profileCatalog: shippedProfiles,
+    originX: -512, originZ: -512, sizeMeters: 1024, spacingMeters: 64,
+    fluvialIterations: 0, thermalIterations: 0,
+  });
+  assert.equal(baked.constrainedRiverCount, 1);
+  assert.equal(baked.constrainedRouteCount, 1);
+});

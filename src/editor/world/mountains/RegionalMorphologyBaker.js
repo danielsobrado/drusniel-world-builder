@@ -1,6 +1,7 @@
 import { valueNoise } from '../valueNoise2d.js';
 import {
   applyStreamPowerErosion,
+  computeDrainageNetwork,
   applyThermalErosion,
   computeSlopeAndCurvature,
 } from './DrainageNetwork.js';
@@ -284,7 +285,7 @@ export function bakeRegionalMorphology({
           h = h * (1 - w * 0.88) + bed * (w * 0.88);
           if (d <= channelRadius) {
             riverMask[idx] = 2;
-            h = Math.min(h, bed);
+            h = bed;
             pinnedMask[idx] = 1;
             pinnedHeight[idx] = h;
           } else if (riverMask[idx] === 0) {
@@ -293,7 +294,7 @@ export function bakeRegionalMorphology({
         }
       }
 
-      if (settlementBlend > 0) {
+      if (settlementBlend > 0 && riverMask[idx] !== 2) {
         h = h * (1 - settlementBlend) + settlementTarget * settlementBlend;
         if (settlementBlend >= 0.99) {
           pinnedMask[idx] = 1;
@@ -306,7 +307,7 @@ export function bakeRegionalMorphology({
   }
 
   // Stage 4: Stream-power fluvial erosion (carves connected valleys & tributaries).
-  const drainageResult = applyStreamPowerErosion(elevation, width, height, spacingMeters, profile, {
+  applyStreamPowerErosion(elevation, width, height, spacingMeters, profile, {
     iterations: fluvialIterations,
     riverMask,
     upliftMask,
@@ -329,6 +330,7 @@ export function bakeRegionalMorphology({
 
   // Stage 6: Derive normalized slope, curvature, drainage accumulation, and talus maps.
   const { slope, curvature } = computeSlopeAndCurvature(elevation, width, height, spacingMeters);
+  const drainageResult = computeDrainageNetwork(elevation, width, height, spacingMeters, riverMask);
   const drainage = new Float32Array(length);
   const talus = new Float32Array(length);
   const maxLogArea = Math.log1p(width * height * 0.08);

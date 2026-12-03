@@ -148,6 +148,7 @@ export function applyStreamPowerErosion(
           const floorH = next[idx];
           for (let k = 0; k < 8; k += 1) {
             const nIdx = idx + DZ[k] * width + DX[k];
+            if (riverMask?.[nIdx] === 2) continue;
             if (next[nIdx] > floorH) {
               next[nIdx] -= (next[nIdx] - floorH) * uGain;
             }
