@@ -91,11 +91,14 @@ export class SettlementOccupancy {
   }
 
   /** Why `box` cannot be placed, or null when it can. */
-  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true } = {}) {
+  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null } = {}) {
     // Nothing may reach into a square: its nearest edge must clear the rim.
     const reach = Math.min(box.halfWidth, box.halfDepth);
     if (this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
     for (const other of this.grid.near(box.x, box.z, box.radius + clearance + 4)) {
+      if (ignoreFootprint && other.box.x === ignoreFootprint.x && other.box.z === ignoreFootprint.z
+        && other.box.halfWidth === ignoreFootprint.halfWidth && other.box.halfDepth === ignoreFootprint.halfDepth
+        && other.box.yaw === ignoreFootprint.yaw) continue;
       if (rectsOverlap(box, other.box, other.soft ? 0.2 : clearance)) return 'occupied';
     }
     if (!ignoreStreets) {
