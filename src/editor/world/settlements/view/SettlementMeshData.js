@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { createProceduralObjectLodParts } from '../../../workshop/ProceduralAssetManager.js';
 import { createProceduralWorkshopComponentParts } from '../../../workshop/ProceduralWorkshopComponentParts.js';
 import { createArchitecturalOcclusionField } from './ArchitecturalOcclusionField.js';
+import { evaluateHouseLod, needsHouseLod } from './SettlementHouseLod.js';
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 
 /**
@@ -67,27 +68,38 @@ function pack(part, transfer) {
  * @param {string} kind
  * @param {number} variant
  * @returns {{ data: { archetype: string, near: object[], far: ?object[] }, transfer: ArrayBuffer[] }}
- *   `far` is set only for masonry, whose far tier is a second generation pass;
- *   a house's far tier is a subset of its near parts and is chosen at install.
+ *   `far` is a validated reduced-detail tier, or null when reduction is unsafe.
  */
 export function buildSettlementMeshData(style, kind, variant, architecture = null) {
   const recipe = buildingRecipe(style, kind, variant, { architecture });
   const nearParts = createProceduralWorkshopComponentParts(recipe);
   const transfer = new Set();
   let lod = null;
+  let houseCoarse = [];
+  let houseLod = null;
   try {
     const near = nearParts.map((part) => pack(part, transfer));
     bakePackedParts(near, transfer);
     let far = null;
-    if (recipe.archetype !== 'house' && recipe.archetype !== 'prop') {
+    if (recipe.archetype === 'house' && needsHouseLod(near)) {
+      houseCoarse = createProceduralWorkshopComponentParts({ ...recipe, detail: 1 });
+      const candidateTransfer = new Set();
+      const candidate = houseCoarse.map((part) => pack(part, candidateTransfer));
+      houseLod = evaluateHouseLod(near, candidate);
+      if (houseLod.accepted) {
+        far = candidate;
+        for (const buffer of candidateTransfer) transfer.add(buffer);
+        bakePackedParts(far, transfer);
+      }
+    } else if (recipe.archetype !== 'house' && recipe.archetype !== 'prop') {
       lod = createProceduralObjectLodParts({ recipe }, nearParts, {});
       if (lod) {
         far = lod.shell.map((part) => pack(part, transfer));
         bakePackedParts(far, transfer);
       }
     }
-    return { data: { archetype: recipe.archetype, near, far }, transfer: [...transfer] };
+    return { data: { archetype: recipe.archetype, near, far, houseLod }, transfer: [...transfer] };
   } finally {
-    for (const part of new Set([...nearParts, ...(lod?.coarse ?? []), ...(lod?.shell ?? [])])) part.geometry.dispose();
+    for (const part of new Set([...nearParts, ...houseCoarse, ...(lod?.coarse ?? []), ...(lod?.shell ?? [])])) part.geometry.dispose();
   }
 }
