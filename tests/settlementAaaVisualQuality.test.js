@@ -451,6 +451,9 @@ test('Release gate rejects unresolved entrances even after visual approval', () 
   assert.equal(gates.acceptancePassed, false);
   report.foundationStatus.unresolvedEntrances = [];
   assert.equal(evaluateSettlementLabGates(report).acceptancePassed, true);
+  report.foundationStatus.unresolvedAccessRoutes = [1];
+  assert.equal(evaluateSettlementLabGates(report).correctnessPassed, false);
+  report.foundationStatus.unresolvedAccessRoutes = [];
   report.shots[1] = report.shots[0];
   assert.equal(evaluateSettlementLabGates(report).capturePassed, false);
 });
