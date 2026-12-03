@@ -34,3 +34,16 @@ test('invalid mapping and missing detail fail closed', () => {
   assert.throws(() => applyWorldOverlay(original, mapping, manifest, {candidate: true, detail: 'lod2'}));
   assert.throws(() => applyWorldOverlay(original, {...mapping, trees: [...mapping.trees, ...mapping.trees]}, manifest, {candidate: true}));
 });
+
+test('adaptive mode routes every tree level and gives the control the same proxy radius', () => {
+  const input = structuredClone(original);
+  input.stylizedSurface.lod.tree = {meshRadius: 1, proxyRadius: 1, impostorRadius: 5};
+  const all = structuredClone(manifest);
+  all.records[0].outputs.push({id: 'lod1'}, {id: 'lod2'});
+  const candidate = applyWorldOverlay(input, mapping, all, {candidate: true, detail: 'adaptive'});
+  const control = applyWorldOverlay(input, mapping, null, {candidate: false, detail: 'adaptive'});
+  assert.equal(candidate.routes.size, 4);
+  assert.equal(candidate.config.stylizedSurface.lod.tree.proxyRadius, 2);
+  assert.deepEqual(candidate.config.stylizedSurface.lod, control.config.stylizedSurface.lod);
+  assert.deepEqual(Object.keys(candidate.config.stylizedSurface.assets.treeVariants[0].authoredLods), ['proxy', 'fallback']);
+});

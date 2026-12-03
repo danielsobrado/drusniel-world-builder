@@ -200,7 +200,7 @@ export function selectTreePhysicalRepresentation({
 export function* iterateTreeLod(options) {
   const fallbackGrowth = new InstancePoolGrowth(options.fallbackImpostorRenderers, options.fallbackGrowthOptions);
   try {
-    return yield* assembleTreeLod({ ...options, fallbackGrowth });
+    return yield* assembleTreeLod({ ...options, fallbackGrowth, authoredLodIndices: options.fallbackGrowthOptions?.authoredLodIndices });
   } finally {
     // A cancelled or failed rebuild must not leave its larger meshes behind.
     fallbackGrowth.cancel();
@@ -220,6 +220,7 @@ function* assembleTreeLod({
   proxyRenderers,
   fallbackImpostorRenderers,
   fallbackGrowth,
+  authoredLodIndices = null,
   clusterRenderers,
   understoryRenderers = [],
   resolveLeafTint = null,
@@ -323,7 +324,7 @@ function* assembleTreeLod({
               representation.fade,
               ditherDirection,
               leaf,
-              true,
+              !authoredLodIndices?.has(prototypeIndex),
             ));
           }
         }
@@ -368,7 +369,7 @@ function* assembleTreeLod({
               representation.fade,
               ditherDirection,
               leaf,
-              true,
+              !authoredLodIndices?.has(prototypeIndex),
             ));
           }
           continue;
@@ -379,7 +380,7 @@ function* assembleTreeLod({
           representation.fade,
           ditherDirection,
           leaf,
-          representation.band !== 'near',
+          representation.band !== 'near' && !authoredLodIndices?.has(prototypeIndex),
         );
         const target = representation.band === 'near' ? near : proxy;
         target[prototypeIndex].push(instance);

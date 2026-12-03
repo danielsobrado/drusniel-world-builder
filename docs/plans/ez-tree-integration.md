@@ -35,3 +35,7 @@ With both servers running, execute npm run qa:ez-tree:ab -- --site <fixed site I
 5. Run frozen A/B geometry and shading captures at identical poses and hours, vegetation LOD/lab/matrix QA, local startup and GPU traversal measurements. Do not promote candidates without visual and performance acceptance.
 
 No GitHub Actions. No hardware or visual acceptance claimed.
+
+## Adaptive tree LOD experiment
+
+Set EZ_TREE_DETAIL=adaptive for both control and candidate servers. The intended candidate path imports LOD0, LOD1 and LOD2 through the existing authored material and root pipeline. The near pool uses LOD0, proxy pool LOD1 and missing-impostor fallback pool LOD2 for substituted trees. All use the same placement index, near morphology and existing dither/handoff machinery. The control keeps its generic proxies. Both servers widen the proxy radius equally; bushes still use the existing bush proxy pipeline. Production configuration and the existing impostor bake source files remain unchanged. This is an experiment; inspect GPU triangle counts, root/pivot alignment, crown shading, silhouette stability, and shader warmup before any promotion. Reduced geometries may increase cost compared with generic proxies.
