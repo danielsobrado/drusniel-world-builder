@@ -44,7 +44,7 @@ function segmentValid(a, b, { occupancy, heightAt, width, ignoreFootprints = [] 
 export function findPedestrianRoute(from, to, { occupancy, heightAt, width = PEDESTRIAN_POLICY.width, firstIgnore = [] }) {
   const dx = to[0] - from[0], dz = to[1] - from[1];
   const distance = Math.hypot(dx, dz);
-  if (distance > PEDESTRIAN_POLICY.maxLength) return null;
+  if (!Number.isFinite(distance) || distance > PEDESTRIAN_POLICY.maxLength) return null;
   if (samePoint(from, to)) return [from, to];
   const choices = [[from, to]];
   for (const offset of PEDESTRIAN_POLICY.detourOffsets) {
@@ -72,14 +72,14 @@ export function reservePedestrianRoute(occupancy, points, width) {
 
 function doorPosition(building) {
   const sin = Math.sin(building.yaw), cos = Math.cos(building.yaw);
-  const x = building.door.x, z = building.door.z;
+  const x = building.door.x ?? 0, z = building.door.z ?? building.depth / 2;
   return [building.x + cos * x + sin * z, building.z - sin * x + cos * z];
 }
 
 export function planEntranceAccess({ buildings, foundationPlan, occupancy, heightAt }) {
   const terminal = new Map();
-  for (const step of foundationPlan.steps) if (step.exit) terminal.set(step.buildingIndex, step);
-  const blocked = new Set(foundationPlan.unresolvedEntrances);
+  for (const step of foundationPlan.steps ?? []) if (step.exit) terminal.set(step.buildingIndex, step);
+  const blocked = new Set(foundationPlan.unresolvedEntrances ?? []);
   const routes = new Map(), unresolved = [];
   for (const [index, building] of buildings.entries()) {
     if (!building.front || !building.door || blocked.has(index)) continue;
