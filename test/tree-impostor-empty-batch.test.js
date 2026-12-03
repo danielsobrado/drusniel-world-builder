@@ -188,6 +188,7 @@ test('impostor batches can share one compute submission', () => {
 test('empty GPU impostor batches leave render traversal and can become populated again', () => {
   const { batch, scene, camera, atlas, computes } = createFixture(GpuTreeImpostorBatch);
   try {
+    assert.equal(isTraversed(scene, batch.mesh), false, 'new empty GPU batch must start hidden');
     batch.setRecords([record]);
     batch.update(camera, { x: 0, z: 0 });
     assert.ok(isTraversed(scene, batch.mesh));
@@ -228,6 +229,7 @@ test('empty GPU impostor batches leave render traversal and can become populated
 test('CPU impostor batches leave render traversal when empty or entirely culled', () => {
   const { batch, scene, camera, atlas } = createFixture(CpuTreeImpostorBatch);
   try {
+    assert.equal(isTraversed(scene, batch.mesh), false, 'new empty CPU batch must start hidden');
     batch.setRecords([record]);
     assert.equal(batch.update(camera, { x: 0, z: 0 }), 1);
     assert.ok(isTraversed(scene, batch.mesh));

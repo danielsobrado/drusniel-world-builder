@@ -134,6 +134,7 @@ export class GpuTreeImpostorBatch {
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
+    mesh.visible = false;
     scene.add(mesh);
 
     this.geometry = geometry;

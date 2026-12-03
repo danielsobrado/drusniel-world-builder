@@ -850,8 +850,9 @@ export class StylizedTreeView {
           },
           release: atlas => disposeTreeImpostorAtlases([atlas]),
           remove: index => {
-            this.pendingImpostorPreparation?.delete(this.impostorBatches[index]?.batch?.mesh);
-            this.impostorBatches[index]?.dispose();
+            const batch = this.impostorBatches[index];
+            this.cancelImpostorPreparation(batch);
+            batch?.dispose();
             disposeTreeImpostorAtlases([this.impostorAtlases[index]]);
             this.impostorBatches[index] = null;
             this.impostorAtlases[index] = null;
@@ -935,6 +936,16 @@ export class StylizedTreeView {
 
   registerImpostorPreparation() {
     for (const batch of this.impostorBatches ?? []) this.prepareImpostorBatch(batch);
+  }
+
+  cancelImpostorPreparation(batch) {
+    if (!batch) return;
+    const preparation = this.terrainView?.drawPreparation;
+    for (const mesh of [batch.batch?.mesh, batch.auxiliary?.mesh]) {
+      if (!mesh) continue;
+      this.pendingImpostorPreparation?.delete(mesh);
+      preparation?.cancel?.(mesh);
+    }
   }
 
   syncPreparedImpostorBatches() {
@@ -1229,8 +1240,11 @@ export class StylizedTreeView {
     disposeInstancedRenderers(this.root, this.clusterRenderers);
     disposeInstancedRenderers(this.root, this.understoryRenderers);
     this.regionalImpostors?.dispose();
+    for (const batch of this.impostorBatches) {
+      this.cancelImpostorPreparation(batch);
+      batch?.dispose();
+    }
     this.pendingImpostorPreparation?.clear();
-    for (const batch of this.impostorBatches) batch?.dispose();
     disposeTreeImpostorAtlases(this.impostorAtlases);
     disposePrototypeParts(this.prototypes);
     disposePrototypeParts(this.proxyPrototypes);

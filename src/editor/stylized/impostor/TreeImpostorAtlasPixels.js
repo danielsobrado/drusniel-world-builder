@@ -51,7 +51,7 @@ export function createDilatedAtlasTile(
   sourceSize,
   tileSize,
   gutter,
-  { coveragePixels = pixels, alphaPixels = pixels } = {},
+  { coveragePixels = pixels, alphaPixels = pixels, dilateAlpha = false } = {},
 ) {
   const result = new Uint8ClampedArray(tileSize * tileSize * CHANNELS);
   const dilationRadius = Math.max(1, gutter);
@@ -83,9 +83,11 @@ export function createDilatedAtlasTile(
         result[targetOffset + 1] = pixels[colorOffset + 1];
         result[targetOffset + 2] = pixels[colorOffset + 2];
       }
-      result[targetOffset + ALPHA_OFFSET] = insideSource
+      result[targetOffset + ALPHA_OFFSET] = insideSource && coverage > 0
         ? alphaPixels[directOffset + ALPHA_OFFSET]
-        : 0;
+        : (dilateAlpha && colorOffset !== null
+          ? alphaPixels[colorOffset + ALPHA_OFFSET]
+          : (insideSource ? alphaPixels[directOffset + ALPHA_OFFSET] : 0));
     }
   }
   return result;

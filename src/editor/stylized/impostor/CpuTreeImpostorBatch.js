@@ -51,11 +51,13 @@ export class CpuTreeImpostorBatch {
     const built = createCpuTreeImpostorMaterial(atlas, ambientEffects);
     this.material = built.material;
     this.uniforms = built.uniforms;
-    this.mesh = new THREE.Mesh(this.geometry, this.material);
-    this.mesh.name = name;
-    this.mesh.frustumCulled = false;
-    this.mesh.castShadow = false;
-    this.mesh.receiveShadow = true;
+    const mesh = new THREE.Mesh(this.geometry, this.material);
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    mesh.visible = false;
+    this.mesh = mesh;
     scene.add(this.mesh);
     this.scene = scene;
     this.lastProjectionView = new THREE.Matrix4();

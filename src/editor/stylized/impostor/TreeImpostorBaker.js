@@ -323,7 +323,7 @@ export class TreeImpostorBaker {
           settings.tileSize,direction.column,impostorCanvasRow(direction.row,settings.rows));
         writeTile(normalContext,
           createDilatedAtlasTile(captured.normal,renderSize,settings.tileSize,gutter,
-            {coveragePixels:captured.albedo,alphaPixels:captured.normal}),
+            {coveragePixels:captured.albedo,alphaPixels:captured.normal,dilateAlpha:true}),
           settings.tileSize,direction.column,impostorCanvasRow(direction.row,settings.rows));
       }
     } finally {

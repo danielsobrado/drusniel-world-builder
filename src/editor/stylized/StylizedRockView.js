@@ -494,6 +494,7 @@ export class StylizedRockView {
       plan.signature
     }:${this.biomeAssetPalette?.revision ?? 0}:p${this.prototypeRevision}`;
     if (updateKey === this.lastUpdateKey && !this.pendingRebuild) return;
+    if (this.pendingRebuild?.updateKey === updateKey) return;
     this.pendingRebuild = {
       key: `rock-lod:${updateKey}`,
       updateKey,

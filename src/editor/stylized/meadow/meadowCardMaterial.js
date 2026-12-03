@@ -78,7 +78,9 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
       local.assign(vec3(HIDDEN));
     });
     If(card.strength.greaterThan(0), () => {
-      const toward = cameraPosition.xz.sub(card.base.xz).normalize();
+      const delta = cameraPosition.xz.sub(card.base.xz);
+      const dist = delta.length();
+      const toward = dist.greaterThan(1e-4).select(delta.div(dist), vec2(0, 1));
       // Clumps stand patchier than single blades (the donor's 0.5..1.25).
       const profile = meadowGrowthNodes(uniforms,card,true);
       cardPlant.assign(profile.plant.shape.greaterThan(3.5)

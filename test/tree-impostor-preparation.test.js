@@ -52,6 +52,16 @@ test('impostor batches go through draw preparation, also when they arrive before
   assert.equal(view.lastUpdateKey, null);
   assert.equal(view.pendingImpostorPreparation.has(early.batch.mesh), false);
   assert.equal(view.pendingImpostorPreparation.has(late.batch.mesh), true);
+
+  // Cancelling a retiring batch removes both primary and auxiliary meshes from draw preparation.
+  const cancelled = [];
+  view.terrainView.drawPreparation.cancel = (mesh) => {
+    cancelled.push(mesh.name);
+    pending.delete(mesh);
+  };
+  view.cancelImpostorPreparation(late);
+  assert.deepEqual(cancelled, ['late', 'late-aux']);
+  assert.equal(view.pendingImpostorPreparation.has(late.batch.mesh), false);
 });
 
 test('TreeLodAssembler keeps fallback proxies until an impostor batch leaves draw preparation', () => {
