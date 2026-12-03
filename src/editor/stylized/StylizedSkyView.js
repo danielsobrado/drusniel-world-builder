@@ -89,7 +89,11 @@ function cloudCoverageNode({
     look.cloudDensity.add(look.cloudSharpness).add(CLOUD_BODY_DEPTH),
     cloudNoise,
   );
-  return { coverage, shape: cloudShape, shadow: body.mul(CLOUD_SELF_SHADOW), body, noise: cloudNoise };
+  // A full deck sits wholly past the threshold, so its self-shadow traced the edge
+  // noise as crumpled relief over rain and storm skies (town-rain-12, 2026-12-03):
+  // the shade fades toward the overcast lid (SkyLook OVERCAST_CLOUD_DENSITY, -0.25).
+  const deckShade = mix(0.25, 1, smoothstep(-0.25, 0.15, look.cloudDensity));
+  return { coverage, shape: cloudShape, shadow: body.mul(CLOUD_SELF_SHADOW).mul(deckShade), body, noise: cloudNoise };
 }
 
 /**
