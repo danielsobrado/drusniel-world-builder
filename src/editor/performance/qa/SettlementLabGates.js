@@ -155,6 +155,9 @@ export function evaluateSettlementLabGates(report, budgets = DEFAULT_PERFORMANCE
   }
   const foundationFailures = [];
   const unresolved = report.foundationStatus?.unresolvedEntrances;
+  const unresolvedRoutes = report.foundationStatus?.unresolvedAccessRoutes;
+  if (release && !Array.isArray(unresolvedRoutes)) foundationFailures.push('missing pedestrian route evidence');
+  if (Array.isArray(unresolvedRoutes) && unresolvedRoutes.length) foundationFailures.push(`${unresolvedRoutes.length} unresolved pedestrian routes`);
   if (release && !Array.isArray(unresolved)) foundationFailures.push('missing foundation evidence');
   if (Array.isArray(unresolved) && unresolved.length) foundationFailures.push(`${unresolved.length} unresolved entrances`);
   const correctnessPassed = capturePassed && traversalFailures.length === 0 && foundationFailures.length === 0;
