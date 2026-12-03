@@ -230,11 +230,11 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
       && state.tileVersion === current.tileVersion && state.heightVersion === current.heightVersion;
   }
 
-  async requestWorkerPage(chunkX, chunkZ, priority, retriesRemaining = 1) {
+  async requestWorkerPage(chunkX, chunkZ, priority, retriesRemaining = 1, isCancelled = () => false) {
     const epoch = this.worldStateEpoch;
     const baseRevision = this.baseTerrainRevision;
     const assertCurrent = () => {
-      if (this.disposed || epoch !== this.worldStateEpoch || baseRevision !== this.baseTerrainRevision) {
+      if (isCancelled() || this.disposed || epoch !== this.worldStateEpoch || baseRevision !== this.baseTerrainRevision) {
         throw createCancelledRequestError('World chunk request superseded by a world change or store disposal.');
       }
     };
@@ -356,7 +356,7 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
         }
         if (!this.pageEditsMatch(page.editState, chunkX, chunkZ)) {
           page = null;
-          page = await this.requestWorkerPage(chunkX, chunkZ, priority);
+          page = await this.requestWorkerPage(chunkX, chunkZ, priority, 1, () => entry.settled);
           if (entry.settled) return;
           if (isStale()) {
             fail(createCancelledRequestError('World chunk request superseded by a world change.'));
@@ -383,7 +383,7 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
     Promise.resolve()
       .then(() => {
         if (entry.settled) return null;
-        return this.requestWorkerPage(chunkX, chunkZ, priority);
+        return this.requestWorkerPage(chunkX, chunkZ, priority, 1, () => entry.settled);
       })
       .then((page) => {
         if (entry.settled) return;

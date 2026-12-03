@@ -72,7 +72,7 @@ test('resource accounting identifies water fields even when referenced by scene 
       { waterFieldTexture: texture }] },
   };
   const report = trackedWorldResources(editor);
-  assert.equal(report.accountingVersion, 2);
+  assert.equal(report.accountingVersion, 3);
   assert.equal(report.waterTextureBytes, 24);
   assert.deepEqual(report.waterFields, { field: 16, flow: 8, appearance: 0, obstacle: 0 });
   assert.equal(report.instanceBytes, 64);

@@ -68,7 +68,7 @@ export function trackedWorldResources(editor) {
   for (const [entry] of editor.terrainView.worldStore.generator.settlementField?.planCache?.entries ?? []) {
     for (const name of ['positions', 'normals', 'colors', 'indices']) settlementSkylineBytes += countArray(entry.skyline?.[name]);
   }
-  return { label:'tracked resource bytes', accountingVersion: 2, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
+  return { label:'tracked resource bytes', accountingVersion: 3, geometryBytes, instanceBytes, textureBytes, waterTextureBytes, waterFields,
     counts: { geometries: geometries.size, textures: textures.size, arrays: arrays.size }, waterSlots: waterSlots.length, placementBytes, interactionBytes,
     settlements, settlementSkylineBytes, voxel, sceneryPatchPoolBytes,
     total:geometryBytes+textureBytes+waterTextureBytes+placementBytes+interactionBytes+settlementSkylineBytes+voxel.additionalBytes+sceneryPatchPoolBytes,

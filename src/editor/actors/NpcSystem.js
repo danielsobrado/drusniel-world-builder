@@ -18,7 +18,9 @@ export class NpcSystem {
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
   }
   setManifest(manifest) {
-    this.desired = new Map(manifest.map(record => [record.id, record]));
+    const next = new Map(manifest.map(record => [record.id, record]));
+    for (const id of this.failed) if (this.desired.get(id)?.kind !== next.get(id)?.kind) this.failed.delete(id);
+    this.desired = next;
     for (const [id, entry] of this.entries) {
       if (this.desired.get(id)?.kind !== entry.record.kind) this.remove(id, entry);
     }

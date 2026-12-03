@@ -357,3 +357,41 @@ test('failed content retrieval after worker completion releases retained terrain
     store.dispose();
   }
 });
+
+test('cancelled in-flight chunks cannot start a retry after a worker failure', async () => {
+  let rejectWorker, calls = 0;
+  const store = createStore({ chunkWorker: {
+    request() { calls++; return new Promise((_resolve, reject) => { rejectWorker = reject; }); },
+  } });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  try {
+    const request = store.requestChunk(0, 0);
+    await turn();
+    assert.equal(calls, 1);
+    store.cancelChunk(0, 0);
+    await assert.rejects(request, error => error.cancelled === true);
+    rejectWorker(retryableError('retired worker'));
+    await turn();
+    assert.equal(calls, 1);
+    assert.equal(store.pendingChunks.size, 0);
+  } finally { store.dispose(); }
+});
+
+test('an evicted chunk stops edit-coalescing before retrying a stale result', async () => {
+  let resolveWorker, calls = 0;
+  const store = createStore({ chunkWorker: {
+    request() { calls++; return new Promise(resolve => { resolveWorker = resolve; }); },
+  } });
+  const turn = () => new Promise(resolve => setImmediate(resolve));
+  try {
+    const request = store.requestChunk(0, 0);
+    await turn();
+    store.tileOverrides.set('0:0', 1);
+    store.cancelChunk(0, 0);
+    await assert.rejects(request, error => error.cancelled === true);
+    resolveWorker(createPage(0, 0));
+    await new Promise(resolve => setTimeout(resolve, 100));
+    assert.equal(calls, 1);
+    assert.equal(store.cache.size, 0);
+  } finally { store.dispose(); }
+});
