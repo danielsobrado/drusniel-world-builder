@@ -922,11 +922,10 @@ export class StylizedTreeView {
       initialUploadSlicing: this.config.enhancements?.initialInstanceUploadSlicing === true,
       auxiliaryViews: this.config.enhancements?.waterReflections?.enabled === true,
       sharedMaterials: {
-        getGpu: (templateBuffers) => getOrCreateShared('gpu', () => createSharedGpuTreeImpostorMaterial({
+        getGpu: ({ instanceIndex }) => getOrCreateShared('gpu', () => createSharedGpuTreeImpostorMaterial({
           templateAtlas: atlas,
-          templateBuffers,
           capacity,
-          instanceIndex: templateBuffers.instanceIndex,
+          instanceIndex,
           ambientEffects: this.config.ambientEffects,
         })),
         getCpu: () => getOrCreateShared('cpu', () => createSharedCpuTreeImpostorMaterial(
@@ -1272,7 +1271,7 @@ export class StylizedTreeView {
       batch?.dispose();
     }
     if (this.sharedImpostorMaterials) {
-      for (const entry of this.sharedImpostorMaterials.values()) entry.material?.dispose();
+      for (const entry of this.sharedImpostorMaterials.values()) entry.dispose?.();
       this.sharedImpostorMaterials.clear();
     }
     this.pendingImpostorPreparation?.clear();

@@ -22,6 +22,7 @@ import {
   IMPOSTOR_BATCH_KEY,
   buildImpostorBatchMaterialData,
   createGpuTreeImpostorMaterial,
+  createImpostorCameraUniforms,
 } from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
@@ -142,6 +143,7 @@ export class GpuTreeImpostorBatch {
       ambientEffects,
     });
     this.ownsMaterial = !sharedBuilt;
+    const cameraUniforms = sharedBuilt ? createImpostorCameraUniforms() : null;
     const mesh = new THREE.Mesh(geometry, built.material);
     mesh.name = name;
     mesh.userData[IMPOSTOR_BATCH_KEY] = buildImpostorBatchMaterialData(atlas, {
@@ -150,6 +152,7 @@ export class GpuTreeImpostorBatch {
       appearanceBuffer,
       visibleBuffer,
       originValue: originUniform.value,
+      ...(cameraUniforms ? { cameraUniforms } : null),
     });
     mesh.frustumCulled = false;
     mesh.castShadow = false;
@@ -159,7 +162,9 @@ export class GpuTreeImpostorBatch {
 
     this.geometry = geometry;
     this.material = built.material;
-    this.uniforms = built.uniforms;
+    this.uniforms = sharedBuilt
+      ? { ...cameraUniforms, windStrength: built.uniforms.windStrength }
+      : built.uniforms;
     this.mesh = mesh;
     this.transformBuffer = transformBuffer;
     this.parameterBuffer = parameterBuffer;

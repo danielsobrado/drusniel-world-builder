@@ -229,6 +229,8 @@ test('StylizedTreeView.createImpostorBatch shares GPU and CPU materials across p
     assert.equal(batchA.batch.material, batchB.batch.material);
     assert.equal(batchA.auxiliary.material, batchB.auxiliary.material);
     assert.notEqual(batchA.batch.material, batchA.auxiliary.material);
+    assert.notEqual(batchA.batch.uniforms.cameraRight, batchB.batch.uniforms.cameraRight);
+    assert.notEqual(batchA.auxiliary.uniforms.cameraRight, batchB.auxiliary.uniforms.cameraRight);
     assert.equal(batchA.batch.mesh.userData.treeImpostorBatch.atlasSize.x, 6);
     assert.equal(batchB.batch.mesh.userData.treeImpostorBatch.atlasSize.x, 9);
     assert.equal(batchA.batch.ownsMaterial, false);
@@ -236,7 +238,7 @@ test('StylizedTreeView.createImpostorBatch shares GPU and CPU materials across p
   } finally {
     batchA.dispose();
     batchB.dispose();
-    for (const entry of view.sharedImpostorMaterials.values()) entry.material.dispose();
+    for (const entry of view.sharedImpostorMaterials.values()) entry.dispose();
     atlasA.albedo.dispose();
     atlasA.normal.dispose();
     atlasB.albedo.dispose();

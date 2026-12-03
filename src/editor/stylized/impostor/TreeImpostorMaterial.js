@@ -54,7 +54,16 @@ import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
 const TWO_PI = Math.PI * 2;
 export const IMPOSTOR_BATCH_KEY = 'treeImpostorBatch';
 
-export function buildImpostorBatchMaterialData(atlas, gpuBuffers = null) {
+export function createImpostorCameraUniforms() {
+  return {
+    cameraRight: { value: new THREE.Vector3(1, 0, 0) },
+    cameraUp: { value: new THREE.Vector3(0, 1, 0) },
+    sphericalBlend: { value: 0 },
+    time: { value: 0 },
+  };
+}
+
+export function buildImpostorBatchMaterialData(atlas, extras = null) {
   const lowElevation = atlas.lowElevationDegrees * Math.PI / 180;
   const highElevation = atlas.highElevationDegrees * Math.PI / 180;
   const elevationSpan = Math.max(0.0001, highElevation - lowElevation);
@@ -66,7 +75,26 @@ export function buildImpostorBatchMaterialData(atlas, gpuBuffers = null) {
     atlasSize: new THREE.Vector4(atlas.width, atlas.height, atlas.centerY ?? 0, 0),
     atlasGrid: new THREE.Vector4(atlas.columns, atlas.rows, lowElevation, elevationSpan),
     atlasTile: new THREE.Vector2(tileScale, tileOffset),
-    ...(gpuBuffers ?? {}),
+    ...(extras ?? {}),
+  };
+}
+
+function createPlaceholderTexture(pixel, colorSpace) {
+  const texture = new THREE.DataTexture(new Uint8Array(pixel), 1, 1);
+  if (colorSpace) texture.colorSpace = colorSpace;
+  texture.needsUpdate = true;
+  return texture;
+}
+
+function createPlaceholderAtlas(templateAtlas) {
+  const albedo = createPlaceholderTexture([255, 255, 255, 255], templateAtlas.albedo?.colorSpace);
+  const normal = createPlaceholderTexture([128, 128, 255, 255], templateAtlas.normal?.colorSpace);
+  return {
+    atlas: { ...templateAtlas, albedo, normal },
+    dispose() {
+      albedo.dispose();
+      normal.dispose();
+    },
   };
 }
 
@@ -122,10 +150,20 @@ export function treeImpostorBarkEmission(color, foliageMask, worldNormal, atlas)
 }
 
 function createMaterial({ atlas, readTransform, readParameters, readAppearance, ambientEffects, perObject = false }) {
-  const cameraRight = uniform(new THREE.Vector3(1, 0, 0));
-  const cameraUp = uniform(new THREE.Vector3(0, 1, 0));
-  const sphericalBlend = uniform(0);
-  const time = uniform(0);
+  const defaultCameraRight = new THREE.Vector3(1, 0, 0);
+  const defaultCameraUp = new THREE.Vector3(0, 1, 0);
+  const cameraRight = perObject
+    ? uniform(defaultCameraRight.clone()).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.cameraUniforms?.cameraRight.value ?? defaultCameraRight)
+    : uniform(defaultCameraRight);
+  const cameraUp = perObject
+    ? uniform(defaultCameraUp.clone()).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.cameraUniforms?.cameraUp.value ?? defaultCameraUp)
+    : uniform(defaultCameraUp);
+  const sphericalBlend = perObject
+    ? uniform(0).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.cameraUniforms?.sphericalBlend.value ?? 0)
+    : uniform(0);
+  const time = perObject
+    ? uniform(0).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.cameraUniforms?.time.value ?? 0)
+    : uniform(0);
   const windStrength = frameUniform(0.03);
   const templateData = perObject ? buildImpostorBatchMaterialData(atlas) : null;
   const atlasSizeNode = perObject
@@ -313,35 +351,49 @@ export function createCpuTreeImpostorMaterial(atlas, ambientEffects = null) {
 }
 
 export function createSharedCpuTreeImpostorMaterial(templateAtlas, ambientEffects = null) {
-  return createMaterial({
-    atlas: templateAtlas,
+  const placeholder = createPlaceholderAtlas(templateAtlas);
+  const built = createMaterial({
+    atlas: placeholder.atlas,
     ambientEffects,
     perObject: true,
     readTransform: () => attribute('instanceTransform', 'vec4'),
     readParameters: () => attribute('instanceImpostorParams', 'vec4'),
     readAppearance: () => attribute('instanceImpostorAppearance', 'vec4'),
   });
+  return {
+    ...built,
+    dispose() {
+      built.material.dispose();
+      placeholder.dispose();
+    },
+  };
 }
 
 export function createSharedGpuTreeImpostorMaterial({
   templateAtlas,
-  templateBuffers,
   capacity,
   instanceIndex,
   ambientEffects = null,
 }) {
-  const perObjectStorage = (name, type) => storage(templateBuffers[name], type, capacity)
+  const placeholder = createPlaceholderAtlas(templateAtlas);
+  const placeholderBuffers = {
+    transformBuffer: new THREE.StorageBufferAttribute(new Float32Array(4), 4),
+    parameterBuffer: new THREE.StorageBufferAttribute(new Float32Array(4), 4),
+    appearanceBuffer: new THREE.StorageBufferAttribute(new Float32Array(4), 4),
+    visibleBuffer: new THREE.StorageBufferAttribute(new Uint32Array(1), 1),
+  };
+  const perObjectStorage = (name, type) => storage(placeholderBuffers[name], type, capacity)
     .toReadOnly()
-    .onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.[name] ?? templateBuffers[name]);
+    .onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.[name] ?? placeholderBuffers[name]);
   const transformRead = perObjectStorage('transformBuffer', 'vec4');
   const parameterRead = perObjectStorage('parameterBuffer', 'vec4');
   const appearanceRead = perObjectStorage('appearanceBuffer', 'vec4');
   const visibleRead = perObjectStorage('visibleBuffer', 'uint');
-  const fallbackOrigin = templateBuffers.originValue ?? new THREE.Vector3();
+  const fallbackOrigin = new THREE.Vector3();
   const originUniform = uniform(fallbackOrigin.clone())
     .onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.originValue ?? fallbackOrigin);
-  return createMaterial({
-    atlas: templateAtlas,
+  const built = createMaterial({
+    atlas: placeholder.atlas,
     ambientEffects,
     perObject: true,
     readTransform: () => {
@@ -351,6 +403,14 @@ export function createSharedGpuTreeImpostorMaterial({
     readParameters: () => parameterRead.element(visibleRead.element(uint(instanceIndex))),
     readAppearance: () => appearanceRead.element(visibleRead.element(uint(instanceIndex))),
   });
+  return {
+    ...built,
+    dispose() {
+      built.material.dispose();
+      placeholder.dispose();
+      for (const buffer of Object.values(placeholderBuffers)) buffer.dispose?.();
+    },
+  };
 }
 
 export function createGpuTreeImpostorMaterial({

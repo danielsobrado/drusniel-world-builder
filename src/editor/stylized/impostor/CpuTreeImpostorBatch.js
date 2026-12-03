@@ -5,6 +5,7 @@ import {
   IMPOSTOR_BATCH_KEY,
   buildImpostorBatchMaterialData,
   createCpuTreeImpostorMaterial,
+  createImpostorCameraUniforms,
 } from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
@@ -55,10 +56,13 @@ export class CpuTreeImpostorBatch {
     const built = sharedMaterial ?? createCpuTreeImpostorMaterial(atlas, ambientEffects);
     this.ownsMaterial = !sharedMaterial;
     this.material = built.material;
-    this.uniforms = built.uniforms;
+    const cameraUniforms = sharedMaterial ? createImpostorCameraUniforms() : null;
+    this.uniforms = sharedMaterial
+      ? { ...cameraUniforms, windStrength: built.uniforms.windStrength }
+      : built.uniforms;
     const mesh = new THREE.Mesh(this.geometry, this.material);
     mesh.name = name;
-    mesh.userData[IMPOSTOR_BATCH_KEY] = buildImpostorBatchMaterialData(atlas);
+    mesh.userData[IMPOSTOR_BATCH_KEY] = buildImpostorBatchMaterialData(atlas, cameraUniforms ? { cameraUniforms } : null);
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;

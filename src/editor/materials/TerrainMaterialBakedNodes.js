@@ -386,7 +386,7 @@ export function createTerrainMaterialBakedSurface({
   // Multiply/mix by a 0/1 factor instead of branching with select(bakeReady, weights, 0):
   // TSL emits select() as an if/else and would otherwise emit all 4-tap bilinear bake loads
   // inside the first if(bakeReady) block and then re-emit them a second time at top level.
-  const bakeReadyFactor = select(bakeReady, float(1), float(0));
+  const bakeReadyFactor = select(bakeReady, float(1), float(0)).toVar();
   return {
     color: withFreshSandColor(assembleBakedColor({
       nearDetailed,
