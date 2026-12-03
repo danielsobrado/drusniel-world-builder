@@ -9,7 +9,6 @@ import {
   validateTreeImpostorManifest,
   TREE_IMPOSTOR_MANIFEST_VERSION,
 } from '../src/editor/stylized/impostor/TreeImpostorManifest.js';
-import { TREE_NORMAL_MASK_FLOOR_BYTE } from '../src/editor/stylized/impostor/TreeImpostorNormalEncoding.js';
 import { validateTreeNormalPixels } from './lib/tree-impostor-normal-validation.mjs';
 
 const CONFIG_PATH = resolve('editor.config.yaml');
@@ -18,7 +17,6 @@ const publicRoot = rootOption < 0 ? 'public' : process.argv[rootOption + 1];
 const MANIFEST_PATH = resolve(publicRoot, 'assets/impostors/trees/manifest.json');
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const REQUIRED = process.argv.includes('--required');
-const VISIBLE_ALPHA = 127;
 
 async function exists(path) {
   try {
@@ -41,21 +39,6 @@ function pngSize(buffer, label) {
     width: buffer.readUInt32BE(16),
     height: buffer.readUInt32BE(20),
   };
-}
-
-async function alphaCoverage(buffer, label, cutoff = VISIBLE_ALPHA) {
-  const { data, info } = await sharp(buffer, { failOn: 'error' })
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  if (info.channels !== 4) {
-    throw new Error(`${label} could not be decoded as RGBA.`);
-  }
-  let visible = 0;
-  for (let offset = 3; offset < data.length; offset += info.channels) {
-    if (data[offset] > cutoff) visible += 1;
-  }
-  return visible;
 }
 
 async function runtimeBakeEnabled() {
@@ -119,19 +102,9 @@ async function main() {
       throw new Error(`Required compressed foliage atlas is missing for prototype ${prototype.prototypeIndex}.`);
     }
 
-    const albedoPixels = await alphaCoverage(buffers.albedo, `albedo atlas ${prototype.albedo}`);
-    const foliagePixels = await alphaCoverage(buffers.normal, `normal atlas ${prototype.normal}`, TREE_NORMAL_MASK_FLOOR_BYTE);
-    const decode = buffer => sharp(buffer).ensureAlpha().raw().toBuffer();
+    const decode = buffer => sharp(buffer, { failOn: 'error' }).toColourspace('srgb').ensureAlpha().raw().toBuffer();
     const pixels = await Promise.all([decode(buffers.albedo), decode(buffers.normal)]);
     validateTreeNormalPixels(...pixels, `normal atlas ${prototype.prototypeIndex}`);
-    if (albedoPixels === 0) {
-      throw new Error(`Albedo atlas ${prototype.albedo} contains no visible tree pixels.`);
-    }
-    if (foliagePixels === 0 || foliagePixels >= albedoPixels) {
-      throw new Error(
-        `Normal atlas ${prototype.normal} alpha is not a foliage-only mask (${foliagePixels}/${albedoPixels} visible pixels).`,
-      );
-    }
   }
 
   const mode = manifest.requiresRuntimeBake

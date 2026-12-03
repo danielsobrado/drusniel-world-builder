@@ -14,5 +14,9 @@ export function validateTreeNormalPixels(albedo, normal, label = 'Tree normal at
     if (normal[i + 3] > TREE_NORMAL_MASK_FLOOR_BYTE) foliage++;
     else trunk++;
   }
+  if (visible === 0) throw new Error(`${label}: no visible tree pixels.`);
+  if (foliage === 0 || trunk === 0) {
+    throw new Error(`${label}: expected both foliage and trunk in the visible tree mask (${foliage}/${visible} foliage pixels).`);
+  }
   return { visible, foliage, trunk };
 }
