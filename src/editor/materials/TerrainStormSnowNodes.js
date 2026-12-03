@@ -2,6 +2,7 @@ import { clamp, max, oneMinus, positionWorld, smoothstep, vec4 } from 'three/tsl
 
 import { snowFieldConfig } from '../weather/storm/snowField/snowFieldConfig.js';
 import { stormSnowCoverAt } from '../weather/storm/snowField/snowFieldState.js';
+import { stormSnowCoverUniform } from '../weather/storm/stormGroundUniforms.js';
 
 /**
  * The baked material weights with a storm's snow laid over them
@@ -28,7 +29,11 @@ export function withStormSnow(weights, samples, fieldSample = null) {
   const field = snowFieldConfig();
   let stormCover = stormSnowCoverAt(positionWorld.xz, fieldSample);
   if (field.enabled) stormCover = stormCover.mul(oneMinus(samples.canopyWater.r.mul(field.canopyShelter)));
-  const cover = smoothstep(lateness, lateness.add(0.4), stormCover).mul(upFacing).mul(open);
+  // Hollows-first creep follows the storm's progress; the field sets how deep it lies here.
+  // Thresholding the field itself left a windward slope (~0.5 built) bare at full storm,
+  // green under white crowns (core-taiga-snow-12, 2026-12-03).
+  const creep = smoothstep(lateness, lateness.add(0.4), stormSnowCoverUniform);
+  const cover = creep.mul(smoothstep(0.05, 0.55, stormCover)).mul(upFacing).mul(open);
   const snow = max(weights.a, cover);
   const rest = oneMinus(snow).div(max(oneMinus(weights.a), 1e-4));
   return vec4(weights.rgb.mul(rest), snow);

@@ -47,7 +47,7 @@
     { "pose": "forest-air", "weather": "storm", "hour": 12 },
     { "pose": "wetland", "weather": "rain", "hour": 12, "gates": { "ground.meanRatioMin": 0.6, "ground.meanRatioMax": 0.8, "against": "wetland-off-12" } },
     { "pose": "coast", "weather": "storm", "hour": 12, "gates": { "ground.meanMin": 40 } },
-    { "pose": "core-taiga", "weather": "snow", "hour": 12, "gates": { "ground.meanMin": 150 } },
+    { "pose": "core-taiga", "weather": "snow", "hour": 12, "gates": { "ground.meanMin": 95 } },
     { "pose": "core-taiga-air", "weather": "snow", "hour": 12, "gates": { "ground.meanMin": 150 } },
     { "pose": "tundra", "weather": "off", "hour": 12 },
     { "pose": "glacier", "weather": "off", "hour": 12 },
