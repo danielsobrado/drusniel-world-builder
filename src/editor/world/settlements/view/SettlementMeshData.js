@@ -1,3 +1,4 @@
+import { disposeModelParts } from '../../../assets/modelParts.js';
 import * as THREE from 'three/webgpu';
 import { createProceduralObjectLodParts } from '../../../workshop/ProceduralAssetManager.js';
 import { createProceduralWorkshopComponentParts } from '../../../workshop/ProceduralWorkshopComponentParts.js';
@@ -50,9 +51,11 @@ export function bakeArchitecturalVertexAo(geometry) {
   return ao;
 }
 
+const IDENTITY_MATRIX = new THREE.Matrix4();
+
 function pack(part, transfer) {
   // Bake the part's matrix in: instances are placed whole.
-  const geometry = part.geometry.clone().applyMatrix4(part.matrix);
+  const geometry = part.matrix?.equals(IDENTITY_MATRIX) ? part.geometry : part.geometry.clone().applyMatrix4(part.matrix ?? IDENTITY_MATRIX);
   const attributes = {};
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
     attributes[name] = { array: attribute.array, itemSize: attribute.itemSize, normalized: attribute.normalized };
@@ -60,6 +63,7 @@ function pack(part, transfer) {
   }
   const index = geometry.index?.array ?? null;
   if (index) transfer.add(index.buffer);
+  if (geometry !== part.geometry) geometry.dispose();
   return { slot: slotOf(part), attributes, index };
 }
 
@@ -105,6 +109,6 @@ export function buildSettlementMeshData(style, kind, variant, architecture = nul
     }
     return { data: { archetype: recipe.archetype, near, far, houseLod }, transfer: [...transfer] };
   } finally {
-    for (const part of new Set([...nearParts, ...houseCoarse, ...(lod?.coarse ?? []), ...(lod?.shell ?? [])])) part.geometry.dispose();
+    disposeModelParts([...nearParts, ...houseCoarse, ...(lod?.coarse ?? []), ...(lod?.shell ?? [])]);
   }
 }
