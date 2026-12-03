@@ -360,6 +360,7 @@ class NaturalObjectThumbnails {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    globalThis.removeEventListener?.('pagehide', this.pagehideHandler);
     this.paletteObserver.disconnect();
     this.panelObserver.disconnect();
     this.intersectionObserver?.disconnect();
