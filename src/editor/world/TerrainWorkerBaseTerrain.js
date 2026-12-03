@@ -73,6 +73,7 @@ export function createTerrainWorkerBaseTerrain(baseTerrain) {
     rivers: cloneValue(baseTerrain.rivers ?? []),
     lakes: cloneValue(baseTerrain.lakes ?? []),
     routes: cloneValue(baseTerrain.routes ?? []),
+    ...(baseTerrain.settlementArchitectureGrammar ? { settlementArchitectureGrammar: cloneValue(baseTerrain.settlementArchitectureGrammar) } : {}),
     ...(baseTerrain.settlements ? { settlements: cloneValue(baseTerrain.settlements) } : {}),
     ...(baseTerrain.settlementRegistry ? { settlementRegistry: cloneValue(baseTerrain.settlementRegistry) } : {}),
     ...(baseTerrain.regionalMorphology ? {
