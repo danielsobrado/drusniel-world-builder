@@ -25,7 +25,7 @@ import { prepareSurfaceJob } from '../src/editor/world/settlements/view/Settleme
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { planSettlement, SETTLEMENT_PLAN_VERSION } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { doorAccessRect, planDecor } from '../src/editor/world/settlements/SettlementDecor.js';
-import { buildingEntry } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { buildingEntry, buildingRecipe, generatedHouseArchitecture, architecturePoolSuffix } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { SettlementOccupancy } from '../src/editor/world/settlements/SettlementOccupancy.js';
 import { planTrim, SETTLEMENT_TRIM } from '../src/editor/world/settlements/SettlementTrim.js';
@@ -47,7 +47,9 @@ import {
   contourRefineLanes,
   planPedestrianAlleys,
 } from '../src/editor/world/settlements/SettlementMorphology.js';
-import { bakeArchitecturalVertexAo } from '../src/editor/world/settlements/view/SettlementMeshData.js';
+import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
+import { normalizeProceduralRecipe } from '../src/editor/workshop/ProceduralAssetStore.js';
+import { bakeArchitecturalVertexAo, buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
 
 function assertOutwardBoxWinding(arrays, center, triStart, triCount) {
   const a = new THREE.Vector3();
@@ -225,6 +227,7 @@ test('8-10. Strict comparison, traversal validation, and performance acceptance 
     telemetry: {
       worldSeed: 918273,
       configHash: 'aabbccdd11223344',
+      architectureGrammarHash: '12345678',
       fps: 72,
       p95FrameMs: 14.2,
       p99FrameMs: 18.0,
@@ -309,8 +312,8 @@ test('11. Large-city foundation planning yields incrementally and caches results
   assert.equal(planBuildingFoundations(plan, heightAt), step.value, 'subsequent call must return cached spec');
 });
 
-test('Determinism, version 21, no reversed smoothstep, and weedTuft geometry', () => {
-  assert.equal(SETTLEMENT_PLAN_VERSION, 21);
+test('Determinism, version 22, no reversed smoothstep, and weedTuft geometry', () => {
+  assert.equal(SETTLEMENT_PLAN_VERSION, 22);
   const settlement = { id: 18, name: 'Cyvazin', cellX: 100, cellZ: 200, population: 1200, capital: 0, port: 0, citadel: 0, walls: 1, plaza: 1, temple: 0, shanty: 0, culture: 1 };
   const planA = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
   const planB = planSettlement({ settlement, worldSeed: 918273, routeBearings: [0.3, 3.4], sampleHeight: () => 14, isBuildable: () => true });
@@ -374,4 +377,29 @@ test('Backlog P2: YAML architectural grammar, contour-refined lanes, pedestrian 
   assert.ok(ao.every((v) => v >= 0.42 && v <= 1.0));
   assert.ok(Math.min(...ao) < 0.85, 'baked AO must darken underside/foot vertices');
   box.dispose();
+});
+
+
+test('Generated-house architecture reaches the worker recipe and produces distinct roof geometry', () => {
+  const style = SETTLEMENT_STYLES[0];
+  const traits = { roofForm: 'gable', wallLayering: 'plaster-timber', chimneyStyle: 'stone-stack' };
+  const gable = generatedHouseArchitecture('house', 0, traits);
+  const hip = generatedHouseArchitecture('house', 0, { ...traits, roofForm: 'hip' });
+  assert.notEqual(architecturePoolSuffix(gable), architecturePoolSuffix(hip));
+  const recipe = normalizeProceduralRecipe(buildingRecipe(style, 'house', 0, { architecture: hip }));
+  assert.deepEqual(recipe.houseArchitecture, hip);
+  const a = buildSettlementMeshData(style, 'house', 0, gable).data.near.filter((part) => part.slot === 'roof');
+  const b = buildSettlementMeshData(style, 'house', 0, hip).data.near.filter((part) => part.slot === 'roof');
+  assert.ok(a.length && b.length);
+  assert.notDeepEqual(a.map((part) => part.attributes.position.array), b.map((part) => part.attributes.position.array));
+  assert.ok(a.every((part) => part.attributes.bakedAo?.array.length === part.attributes.position.array.length / 3));
+});
+
+test('Release gates reject absent required telemetry and review', () => {
+  const report = { releaseAcceptance: true, expectedShotCount: 1, errors: { count: 0 },
+    startupMs: 10000, shots: [{ name: 'main', mode: 'D00', captured: true, telemetry: { fps: 70 } }] };
+  const gates = evaluateSettlementLabGates(report);
+  assert.equal(gates.performancePassed, false);
+  assert.equal(gates.correctnessPassed, false);
+  assert.equal(gates.acceptancePassed, false);
 });
