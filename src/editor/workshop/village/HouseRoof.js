@@ -65,6 +65,13 @@ function rimGeometry(edge, outward) {
 function roofFaces(surface) {
   const faces = [];
   const { eaves, hipRun, ridgeHalf, halfLength } = surface;
+  if (surface.shed) {
+    return { faces: [{ kind: 'side', shed: true, span: () => 2 * halfLength,
+      point: (s, r) => surface.toWorld((2 * s - 1) * halfLength, surface.height(r), eaves * (1 - 2 * r)),
+      outward: [-surface.acrossAxis[0], 0, -surface.acrossAxis[1]],
+      alongOutward: [surface.alongAxis[0], 0, surface.alongAxis[1]],
+    }], gabled: false, halfLength };
+  }
   for (const side of [-1, 1]) {
     faces.push({
       kind: 'side',
@@ -110,7 +117,8 @@ function deckGeometries(face, rows, columns, gabled) {
     gridGeometry(bottom, columns, rows, [0, -1, 0]),
     rimGeometry(eaveEdge, face.outward),
   ];
-  if (gabled && face.kind === 'side') {
+  if (face.shed) result.push(rimGeometry(top.slice(0, columns + 1), face.outward.map((v) => -v)));
+  if ((gabled || face.shed) && face.kind === 'side') {
     for (const column of [0, columns]) {
       const edge = [];
       for (let row = 0; row <= rows; row += 1) edge.push(top[row * (columns + 1) + column]);
@@ -301,6 +309,28 @@ function gableTimbers(kit, surface, end) {
   }
 }
 
+/** Close the raised wall and the two triangular ends below a mono-pitch deck. */
+function shedInfill(kit, surface, material) {
+  const { halfSpan: a, halfDepth: c, wallTop, alongAxis, acrossAxis } = surface;
+  const slot = material === 'boards' ? 'wood' : 'mortar';
+  const addPanel = (from, to, outward) => {
+    const inset = 0.12;
+    const point = ([u, v], top, offset) => {
+      const world = surface.toWorld(u, top ? Math.max(wallTop, surface.height(surface.ridgeDistance(u, v)) - 0.03) : wallTop - 0.03, v);
+      return [world[0] - outward[0] * offset, world[1], world[2] - outward[2] * offset];
+    };
+    for (const offset of [0, inset]) {
+      const points = [point(from, false, offset), point(to, false, offset), point(from, true, offset), point(to, true, offset)];
+      const geometry = gridGeometry(points, 1, 1, outward.map((v) => offset ? -v : v));
+      kit.add(slot, material === 'boards' ? quarterTurnUv(geometry) : geometry);
+    }
+  };
+  addPanel([-a, c], [a, c], [acrossAxis[0], 0, acrossAxis[1]]);
+  for (const end of [-1, 1]) {
+    addPanel([end * a, -c], [end * a, c], [alongAxis[0] * end, 0, alongAxis[1] * end]);
+  }
+}
+
 /**
  * Build a pitched village roof and return its surface, so dormers and
  * chimneys can be fitted to it.
@@ -319,13 +349,17 @@ export function buildRoof(kit, spec, { gableEnds = { start: 'plaster', end: 'pla
     const columns = Math.max(2, Math.ceil(face.span(1) / 0.9));
     kit.addAll('roof', deckGeometries(face, rows, columns, gabled));
   }
-  ridgeCaps(kit, surface);
-  const slantLength = Math.hypot(surface.eaves, surface.rise * surface.eaves / surface.halfDepth);
+  if (!surface.shed) ridgeCaps(kit, surface);
+  const slantLength = surface.shed
+    ? Math.hypot(2 * surface.eaves, surface.rise * surface.eaves / surface.halfDepth)
+    : Math.hypot(surface.eaves, surface.rise * surface.eaves / surface.halfDepth);
   const useTiles = tiles ?? kit.recipe.detail >= 3;
   if (useTiles) addTiles(kit, faces, slantLength);
   else addBattens(kit, faces, slantLength);
   addRoofTrim(kit, surface, faces, { gabled, gableEnds, deck: DECK_THICKNESS });
-  if (gabled) {
+  if (surface.shed) {
+    shedInfill(kit, surface, kit.recipe.walls === 'logs' || gableEnds.start === 'boards' ? 'boards' : 'plaster');
+  } else if (gabled) {
     for (const [key, end] of [['start', -1], ['end', 1]]) {
       // A log-built town boards its gables: plaster over logs is a different house.
       const material = gableEnds[key] === 'plaster' && kit.recipe.walls === 'logs' ? 'boards' : gableEnds[key];
