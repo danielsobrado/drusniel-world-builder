@@ -212,6 +212,7 @@ export class SettlementView {
       seen.add(placement.key);
       source.kind = placement.kind;
       source.variant = placement.variant;
+      source.architecture = placement.architecture;
       const dist = Math.hypot(placement.x - focus.x, placement.z - focus.z);
       this.pool.request(placement.key, source, dist, settlementKeyCount(site, placement.key));
     }
