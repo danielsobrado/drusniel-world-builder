@@ -401,7 +401,7 @@ function splitAtRadius(points, radius) {
 export function* settlementPavingJob(plan, heightAt, tileMetres) {
   const { rank, radius } = plan.profile;
   const junctions = findStreetJunctions(plan.streets);
-  const squares = plan.squares ?? [];
+  const squares = [...(plan.squares ?? []), ...(plan.courtyards ?? [])];
   const buffers = new Map(PAVING_LAYERS.map((kind) => [kind, new SurfaceBuffer(kind, tileMetres[kind])]));
   for (const street of plan.streets) {
     const closed = street.points.length > 3
@@ -436,7 +436,7 @@ export function* settlementPavingJob(plan, heightAt, tileMetres) {
     yield* addRibbon(buffers.get('earth'), smoothPath(points), widthAt, { closed: false, fadeStart: false, fadeEnd: true, tone: 0.97, rutted: true }, heightAt);
     yield;
   }
-  for (const square of plan.squares ?? []) {
+  for (const square of squares) {
     // Out to the house fronts that wall the square (see `squareFrontage`).
     yield* addDisc(buffers.get(rank >= 1 ? 'flagstone' : 'earth'), square.radius + 2.2, heightAt, 1.03, square.x, square.z);
     yield;
