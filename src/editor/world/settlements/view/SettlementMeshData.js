@@ -55,7 +55,7 @@ const IDENTITY_MATRIX = new THREE.Matrix4();
 
 function pack(part, transfer) {
   // Bake the part's matrix in: instances are placed whole.
-  const geometry = part.matrix?.equals(IDENTITY_MATRIX) ? part.geometry : part.geometry.clone().applyMatrix4(part.matrix ?? IDENTITY_MATRIX);
+  const geometry = !part.matrix || part.matrix.equals(IDENTITY_MATRIX) ? part.geometry : part.geometry.clone().applyMatrix4(part.matrix);
   const attributes = {};
   for (const [name, attribute] of Object.entries(geometry.attributes)) {
     attributes[name] = { array: attribute.array, itemSize: attribute.itemSize, normalized: attribute.normalized };
