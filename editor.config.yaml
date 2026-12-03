@@ -2805,9 +2805,11 @@ stylizedSurface:
     # crownCoreGrade are baked into impostor atlases: change them with a rebake.
     foliageCalibration:
       canopyExposure: 3.2
-      canopyCurve: 0.82
-      canopyPigment: 0
-      crownHeightGrade: 1
+      # Crown gradient (2026-12-02 sweep v4): cool deep base to warm lit top, wider
+      # tonal spread and a little of each leaf's own hue.
+      canopyCurve: 1.1
+      canopyPigment: 0.25
+      crownHeightGrade: 2.5
       crownCoreGrade: 1
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).
