@@ -47,6 +47,21 @@ const VALID_WALL_BUILDS = new Set(['default', 'logs']);
 const VALID_SHAPES = new Set(['classic', 'stepped', 'tapered']);
 const VALID_TOWER_SIDES = new Set(['left', 'right', 'none']);
 
+function normalizeHouseArchitecture(input) {
+  const source = requireObject(input, 'House architecture');
+  const allowed = {
+    roofForm: ['gable', 'shed', 'dormer-gable', 'hip', 'steep-gable'],
+    wallLayering: ['timber', 'stone-base-timber', 'plaster-timber', 'stone'],
+    chimneyStyle: ['forge-flue', 'double-hearth', 'stone-stack', 'none'],
+  };
+  const result = {};
+  for (const [key, values] of Object.entries(allowed)) {
+    if (!values.includes(source[key])) throw new Error(`Unsupported house architecture ${key}: ${source[key]}`);
+    result[key] = source[key];
+  }
+  return Object.freeze(result);
+}
+
 function requireObject(value, field, { allowMissing = false } = {}) {
   if (value === undefined && allowMissing) return {};
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
@@ -171,6 +186,7 @@ export function normalizeProceduralRecipe(input = {}) {
   return Object.freeze({
     archetype,
     ...normalizeVariant(source, archetype),
+    ...(archetype === 'house' && source.houseArchitecture != null ? { houseArchitecture: normalizeHouseArchitecture(source.houseArchitecture) } : {}),
     style,
     topStyle,
     finish,
