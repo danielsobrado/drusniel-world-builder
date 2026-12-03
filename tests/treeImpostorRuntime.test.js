@@ -198,3 +198,48 @@ test('starts every versioned atlas texture request concurrently', async () => {
   const atlases = await loading;
   assert.equal(atlases.length, 2);
 });
+
+test('StylizedTreeView.createImpostorBatch shares GPU and CPU materials across prototypes', () => {
+  const scene = new THREE.Scene();
+  const renderer = { backend: { isWebGPUBackend: true } };
+  const makeAtlas = (prototypeIndex, width) => ({
+    prototypeIndex,
+    albedo: new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1),
+    normal: new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1),
+    columns: 16,
+    rows: 4,
+    tileSize: 64,
+    gutter: 2,
+    width,
+    height: 10,
+    centerY: 5,
+    lowElevationDegrees: -10,
+    highElevationDegrees: 60,
+  });
+  const view = {
+    terrainView: { renderer, scene, drawPreparation: null },
+    config: { ambientEffects: null, lod: { gpuCulling: { enabled: true } }, enhancements: { waterReflections: { enabled: true } }, sky: null },
+    prepareImpostorBatch() {},
+  };
+  const atlasA = makeAtlas(0, 6);
+  const atlasB = makeAtlas(1, 9);
+  const batchA = StylizedTreeView.prototype.createImpostorBatch.call(view, atlasA, 16);
+  const batchB = StylizedTreeView.prototype.createImpostorBatch.call(view, atlasB, 16);
+  try {
+    assert.equal(batchA.batch.material, batchB.batch.material);
+    assert.equal(batchA.auxiliary.material, batchB.auxiliary.material);
+    assert.notEqual(batchA.batch.material, batchA.auxiliary.material);
+    assert.equal(batchA.batch.mesh.userData.treeImpostorBatch.atlasSize.x, 6);
+    assert.equal(batchB.batch.mesh.userData.treeImpostorBatch.atlasSize.x, 9);
+    assert.equal(batchA.batch.ownsMaterial, false);
+    assert.equal(batchB.batch.ownsMaterial, false);
+  } finally {
+    batchA.dispose();
+    batchB.dispose();
+    for (const entry of view.sharedImpostorMaterials.values()) entry.material.dispose();
+    atlasA.albedo.dispose();
+    atlasA.normal.dispose();
+    atlasB.albedo.dispose();
+    atlasB.normal.dispose();
+  }
+});

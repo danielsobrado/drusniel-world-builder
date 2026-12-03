@@ -1,7 +1,11 @@
 import * as THREE from 'three/webgpu';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
-import { createCpuTreeImpostorMaterial } from './TreeImpostorMaterial.js';
+import {
+  IMPOSTOR_BATCH_KEY,
+  buildImpostorBatchMaterialData,
+  createCpuTreeImpostorMaterial,
+} from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
 const DEFAULT_APPEARANCE = Object.freeze([1, 1, 1, 1]);
@@ -43,16 +47,18 @@ function createGeometry(capacity) {
 }
 
 export class CpuTreeImpostorBatch {
-  constructor({ scene, atlas, capacity, name, ambientEffects = null }) {
+  constructor({ scene, atlas, capacity, name, ambientEffects = null, sharedMaterial = null }) {
     this.atlas = atlas;
     this.capacity = capacity;
     this.records = [];
     this.geometry = createGeometry(capacity);
-    const built = createCpuTreeImpostorMaterial(atlas, ambientEffects);
+    const built = sharedMaterial ?? createCpuTreeImpostorMaterial(atlas, ambientEffects);
+    this.ownsMaterial = !sharedMaterial;
     this.material = built.material;
     this.uniforms = built.uniforms;
     const mesh = new THREE.Mesh(this.geometry, this.material);
     mesh.name = name;
+    mesh.userData[IMPOSTOR_BATCH_KEY] = buildImpostorBatchMaterialData(atlas);
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
@@ -138,7 +144,7 @@ export class CpuTreeImpostorBatch {
   dispose() {
     this.scene.remove(this.mesh);
     this.geometry.dispose();
-    this.material.dispose();
+    if (this.ownsMaterial) this.material.dispose();
     this.records.length = 0;
   }
 }

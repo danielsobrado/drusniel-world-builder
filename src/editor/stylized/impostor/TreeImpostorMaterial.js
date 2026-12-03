@@ -3,6 +3,7 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { canopyPainterlyHarmony, crownLocalGroundBounce, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
+import { perObjectTexture } from '../../materials/TerrainSlotBindings.js';
 import * as THREE from 'three/webgpu';
 import {
   atan,
@@ -24,7 +25,9 @@ import {
   positionLocal,
   sin,
   step,
+  storage,
   texture,
+  uint,
   uniform,
   uv,
   varying,
@@ -49,6 +52,34 @@ import { wetSurfaceRoughness } from '../forest/TreeWetSurface.js';
 import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
 
 const TWO_PI = Math.PI * 2;
+export const IMPOSTOR_BATCH_KEY = 'treeImpostorBatch';
+
+export function buildImpostorBatchMaterialData(atlas, gpuBuffers = null) {
+  const lowElevation = atlas.lowElevationDegrees * Math.PI / 180;
+  const highElevation = atlas.highElevationDegrees * Math.PI / 180;
+  const elevationSpan = Math.max(0.0001, highElevation - lowElevation);
+  const gutter = Math.max(0, atlas.gutter ?? 0);
+  const tileScale = Math.max(0.001, (atlas.tileSize - gutter * 2) / atlas.tileSize);
+  const tileOffset = gutter / atlas.tileSize;
+  return {
+    atlas,
+    atlasSize: new THREE.Vector4(atlas.width, atlas.height, atlas.centerY ?? 0, 0),
+    atlasGrid: new THREE.Vector4(atlas.columns, atlas.rows, lowElevation, elevationSpan),
+    atlasTile: new THREE.Vector2(tileScale, tileOffset),
+    ...(gpuBuffers ?? {}),
+  };
+}
+
+export function impostorMaterialCacheKey(atlas, mode, capacity = 0) {
+  return JSON.stringify([
+    mode,
+    mode === 'gpu' ? capacity : 0,
+    Boolean(atlas.foliageLighting),
+    Boolean(atlas.barkLighting),
+    atlas.foliageSurface ?? null,
+    atlas.barkSurface ?? null,
+  ]);
+}
 
 /**
  * Coverage-weighted bilinear blend of four impostor atlas views.
@@ -90,12 +121,35 @@ export function treeImpostorBarkEmission(color, foliageMask, worldNormal, atlas)
   }).mul(foliageMask.oneMinus());
 }
 
-function createMaterial({ atlas, readTransform, readParameters, readAppearance, ambientEffects }) {
+function createMaterial({ atlas, readTransform, readParameters, readAppearance, ambientEffects, perObject = false }) {
   const cameraRight = uniform(new THREE.Vector3(1, 0, 0));
   const cameraUp = uniform(new THREE.Vector3(0, 1, 0));
   const sphericalBlend = uniform(0);
   const time = uniform(0);
   const windStrength = frameUniform(0.03);
+  const templateData = perObject ? buildImpostorBatchMaterialData(atlas) : null;
+  const atlasSizeNode = perObject
+    ? uniform(templateData.atlasSize.clone()).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlasSize ?? templateData.atlasSize)
+    : null;
+  const atlasGridNode = perObject
+    ? uniform(templateData.atlasGrid.clone()).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlasGrid ?? templateData.atlasGrid)
+    : null;
+  const atlasTileNode = perObject
+    ? uniform(templateData.atlasTile.clone()).onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlasTile ?? templateData.atlasTile)
+    : null;
+  const atlasWidth = perObject ? atlasSizeNode.x : atlas.width;
+  const atlasHeight = perObject ? atlasSizeNode.y : atlas.height;
+  const atlasCenterY = perObject ? atlasSizeNode.z : atlas.centerY;
+  const atlasColumns = perObject ? atlasGridNode.x : atlas.columns;
+  const atlasRows = perObject ? atlasGridNode.y : atlas.rows;
+  const atlasMaxRow = perObject ? max(float(0), atlasRows.sub(1)) : Math.max(0, atlas.rows - 1);
+  const lowElevation = perObject ? atlasGridNode.z : atlas.lowElevationDegrees * Math.PI / 180;
+  const elevationSpan = perObject
+    ? atlasGridNode.w
+    : Math.max(0.0001, (atlas.highElevationDegrees * Math.PI / 180) - (atlas.lowElevationDegrees * Math.PI / 180));
+  const gutter = Math.max(0, atlas.gutter ?? 0);
+  const tileScale = perObject ? atlasTileNode.x : Math.max(0.001, (atlas.tileSize - gutter * 2) / atlas.tileSize);
+  const tileOffset = perObject ? atlasTileNode.y : gutter / atlas.tileSize;
   const transform = readTransform();
   const parameters = readParameters();
   const appearance = readAppearance();
@@ -120,46 +174,46 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     .mul(field.envelope.clamp(0.35, 3.5))
     .mul(scale).mul(crownWeight);
   const worldPosition = transform.xyz
-    .add(right.mul(local.x.mul(atlas.width).mul(scale).mul(widthScale)))
-    .add(up.mul(local.y.mul(atlas.height).mul(scale)))
+    .add(right.mul(local.x.mul(atlasWidth).mul(scale).mul(widthScale)))
+    .add(up.mul(local.y.mul(atlasHeight).mul(scale)))
     // Keep the foot planted. Wind moves the crown in world axes; the old
     // screen-right offset slid the whole tree and turned whenever the camera did.
     .add(vec3(field.direction.x, 0, field.direction.y).mul(canopyOffset));
 
   const viewDelta = cameraPosition.sub(transform.xyz);
   const localAzimuth = mod(atan(viewDelta.x, viewDelta.z).sub(parameters.x).add(TWO_PI), TWO_PI);
-  const columnPosition = localAzimuth.div(TWO_PI).mul(atlas.columns);
-  const column0 = mod(floor(columnPosition), atlas.columns);
-  const column1 = mod(column0.add(1), atlas.columns);
+  const columnPosition = localAzimuth.div(TWO_PI).mul(atlasColumns);
+  const column0 = mod(floor(columnPosition), atlasColumns);
+  const column1 = mod(column0.add(1), atlasColumns);
   const columnBlend = fract(columnPosition);
   const elevation = atan(viewDelta.y, length(viewDelta.xz));
-  const lowElevation = atlas.lowElevationDegrees * Math.PI / 180;
-  const highElevation = atlas.highElevationDegrees * Math.PI / 180;
   const rowPosition = clamp(
-    elevation.sub(lowElevation).div(Math.max(0.0001, highElevation - lowElevation)),
+    elevation.sub(lowElevation).div(elevationSpan),
     0,
     1,
-  ).mul(Math.max(0, atlas.rows - 1));
+  ).mul(atlasMaxRow);
   const row0 = floor(rowPosition);
-  const row1 = min(row0.add(1), Math.max(0, atlas.rows - 1));
+  const row1 = min(row0.add(1), atlasMaxRow);
   const rowBlend = fract(rowPosition);
-  const gutter = Math.max(0, atlas.gutter ?? 0);
-  const tileScale = Math.max(0.001, (atlas.tileSize - gutter * 2) / atlas.tileSize);
-  const tileOffset = gutter / atlas.tileSize;
   const localUv = uv().mul(tileScale).add(tileOffset);
-  const sampleAtlas = (map, column, row) => texture(map, vec2(
-    localUv.x.add(column).div(atlas.columns),
-    localUv.y.add(row).div(atlas.rows),
-  ));
+  const sampleAtlas = (fieldName, column, row) => {
+    const sampleUv = vec2(
+      localUv.x.add(column).div(atlasColumns),
+      localUv.y.add(row).div(atlasRows),
+    );
+    return perObject
+      ? perObjectTexture(atlas[fieldName], sampleUv, (object) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlas?.[fieldName])
+      : texture(atlas[fieldName], sampleUv);
+  };
   const { albedo, normalSample } = blendImpostorViews(
-    sampleAtlas(atlas.albedo, column0, row0),
-    sampleAtlas(atlas.albedo, column1, row0),
-    sampleAtlas(atlas.albedo, column0, row1),
-    sampleAtlas(atlas.albedo, column1, row1),
-    sampleAtlas(atlas.normal, column0, row0),
-    sampleAtlas(atlas.normal, column1, row0),
-    sampleAtlas(atlas.normal, column0, row1),
-    sampleAtlas(atlas.normal, column1, row1),
+    sampleAtlas('albedo', column0, row0),
+    sampleAtlas('albedo', column1, row0),
+    sampleAtlas('albedo', column0, row1),
+    sampleAtlas('albedo', column1, row1),
+    sampleAtlas('normal', column0, row0),
+    sampleAtlas('normal', column1, row0),
+    sampleAtlas('normal', column0, row1),
+    sampleAtlas('normal', column1, row1),
     columnBlend,
     rowBlend,
   );
@@ -217,7 +271,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     cap,
   });
   if (atlas.barkLighting) {
-    const barkFill = treeImpostorBarkEmission(crown, foliageMask, worldNormal, atlas);
+    const barkFill = treeImpostorBarkEmission(crown, foliageMask, worldNormal, { height: atlasHeight, centerY: atlasCenterY });
     snowed.emissive = snowed.emissive ? snowed.emissive.add(barkFill) : barkFill;
   }
   if (atlas.foliageLighting) material.foliageTransmissionNode = foliageMask.mul(canopySnowTransmission(material.foliageTransmissionNode ?? float(0.8), cap));
@@ -255,6 +309,47 @@ export function createCpuTreeImpostorMaterial(atlas, ambientEffects = null) {
     readTransform: () => attribute('instanceTransform', 'vec4'),
     readParameters: () => attribute('instanceImpostorParams', 'vec4'),
     readAppearance: () => attribute('instanceImpostorAppearance', 'vec4'),
+  });
+}
+
+export function createSharedCpuTreeImpostorMaterial(templateAtlas, ambientEffects = null) {
+  return createMaterial({
+    atlas: templateAtlas,
+    ambientEffects,
+    perObject: true,
+    readTransform: () => attribute('instanceTransform', 'vec4'),
+    readParameters: () => attribute('instanceImpostorParams', 'vec4'),
+    readAppearance: () => attribute('instanceImpostorAppearance', 'vec4'),
+  });
+}
+
+export function createSharedGpuTreeImpostorMaterial({
+  templateAtlas,
+  templateBuffers,
+  capacity,
+  instanceIndex,
+  ambientEffects = null,
+}) {
+  const perObjectStorage = (name, type) => storage(templateBuffers[name], type, capacity)
+    .toReadOnly()
+    .onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.[name] ?? templateBuffers[name]);
+  const transformRead = perObjectStorage('transformBuffer', 'vec4');
+  const parameterRead = perObjectStorage('parameterBuffer', 'vec4');
+  const appearanceRead = perObjectStorage('appearanceBuffer', 'vec4');
+  const visibleRead = perObjectStorage('visibleBuffer', 'uint');
+  const fallbackOrigin = templateBuffers.originValue ?? new THREE.Vector3();
+  const originUniform = uniform(fallbackOrigin.clone())
+    .onObjectUpdate(({ object }) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.originValue ?? fallbackOrigin);
+  return createMaterial({
+    atlas: templateAtlas,
+    ambientEffects,
+    perObject: true,
+    readTransform: () => {
+      const transform = transformRead.element(visibleRead.element(uint(instanceIndex)));
+      return vec4(transform.xyz.sub(originUniform), transform.w);
+    },
+    readParameters: () => parameterRead.element(visibleRead.element(uint(instanceIndex))),
+    readAppearance: () => appearanceRead.element(visibleRead.element(uint(instanceIndex))),
   });
 }
 

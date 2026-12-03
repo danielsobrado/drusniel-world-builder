@@ -1,6 +1,11 @@
 import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { TreeSourceOwnership } from './forest/TreeSourceOwnership.js';
 import { RegionalImpostorResidency } from './impostor/RegionalImpostorResidency.js';
+import {
+  createSharedCpuTreeImpostorMaterial,
+  createSharedGpuTreeImpostorMaterial,
+  impostorMaterialCacheKey,
+} from './impostor/TreeImpostorMaterial.js';
 import { cachedLodPlan } from './lod/CachedLodPlan.js';
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
@@ -896,6 +901,17 @@ export class StylizedTreeView {
   }
 
   createImpostorBatch(atlas, capacity) {
+    this.sharedImpostorMaterials ??= new Map();
+    const getOrCreateShared = (mode, build) => {
+      const key = impostorMaterialCacheKey(atlas, mode, capacity);
+      let entry = this.sharedImpostorMaterials.get(key);
+      if (!entry) {
+        entry = build();
+        applyCloudShadow(entry.material, this.config.sky);
+        this.sharedImpostorMaterials.set(key, entry);
+      }
+      return entry;
+    };
     const batch = new TreeImpostorBatch({
       renderer: this.terrainView.renderer,
       scene: this.terrainView.scene,
@@ -905,9 +921,20 @@ export class StylizedTreeView {
       gpuCulling: this.config.lod?.gpuCulling?.enabled !== false,
       initialUploadSlicing: this.config.enhancements?.initialInstanceUploadSlicing === true,
       auxiliaryViews: this.config.enhancements?.waterReflections?.enabled === true,
+      sharedMaterials: {
+        getGpu: (templateBuffers) => getOrCreateShared('gpu', () => createSharedGpuTreeImpostorMaterial({
+          templateAtlas: atlas,
+          templateBuffers,
+          capacity,
+          instanceIndex: templateBuffers.instanceIndex,
+          ambientEffects: this.config.ambientEffects,
+        })),
+        getCpu: () => getOrCreateShared('cpu', () => createSharedCpuTreeImpostorMaterial(
+          atlas,
+          this.config.ambientEffects,
+        )),
+      },
     });
-    applyCloudShadow(batch.batch.material, this.config.sky);
-    if (batch.auxiliary) applyCloudShadow(batch.auxiliary.material, this.config.sky);
     this.prepareImpostorBatch(batch);
     return batch;
   }
@@ -1243,6 +1270,10 @@ export class StylizedTreeView {
     for (const batch of this.impostorBatches) {
       this.cancelImpostorPreparation(batch);
       batch?.dispose();
+    }
+    if (this.sharedImpostorMaterials) {
+      for (const entry of this.sharedImpostorMaterials.values()) entry.material?.dispose();
+      this.sharedImpostorMaterials.clear();
     }
     this.pendingImpostorPreparation?.clear();
     disposeTreeImpostorAtlases(this.impostorAtlases);

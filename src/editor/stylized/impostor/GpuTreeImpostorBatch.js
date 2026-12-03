@@ -18,7 +18,11 @@ import {
 import { markAttributeRangeUpdated, markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { completeIterator } from '../ResumableIterator.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
-import { createGpuTreeImpostorMaterial } from './TreeImpostorMaterial.js';
+import {
+  IMPOSTOR_BATCH_KEY,
+  buildImpostorBatchMaterialData,
+  createGpuTreeImpostorMaterial,
+} from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
 const WORKGROUP_SIZE = 64;
@@ -48,7 +52,7 @@ function createGeometry() {
 }
 
 export class GpuTreeImpostorBatch {
-  constructor({ renderer, scene, atlas, capacity, name, ambientEffects = null, initialUploadSlicing = false }) {
+  constructor({ renderer, scene, atlas, capacity, name, ambientEffects = null, initialUploadSlicing = false, getSharedMaterial = null }) {
     if (!renderer.backend?.isWebGPUBackend) {
       throw new Error('GPU impostor culling requires the WebGPU backend.');
     }
@@ -119,7 +123,15 @@ export class GpuTreeImpostorBatch {
     })().compute(capacity, [WORKGROUP_SIZE]).setName(`${name} frustum cull`);
 
     geometry.setIndirect(drawBuffer);
-    const built = createGpuTreeImpostorMaterial({
+    const sharedBuilt = getSharedMaterial?.({
+      transformBuffer,
+      parameterBuffer,
+      appearanceBuffer,
+      visibleBuffer,
+      originValue: originUniform.value,
+      instanceIndex,
+    }) ?? null;
+    const built = sharedBuilt ?? createGpuTreeImpostorMaterial({
       atlas,
       transformRead,
       parameterRead,
@@ -129,8 +141,16 @@ export class GpuTreeImpostorBatch {
       originUniform,
       ambientEffects,
     });
+    this.ownsMaterial = !sharedBuilt;
     const mesh = new THREE.Mesh(geometry, built.material);
     mesh.name = name;
+    mesh.userData[IMPOSTOR_BATCH_KEY] = buildImpostorBatchMaterialData(atlas, {
+      transformBuffer,
+      parameterBuffer,
+      appearanceBuffer,
+      visibleBuffer,
+      originValue: originUniform.value,
+    });
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
@@ -342,7 +362,7 @@ export class GpuTreeImpostorBatch {
     this.disposed = true;
     this.scene.remove(this.mesh);
     this.geometry.dispose();
-    this.material.dispose();
+    if (this.ownsMaterial) this.material.dispose();
     for (const resource of [
       this.transformBuffer,
       this.parameterBuffer,
