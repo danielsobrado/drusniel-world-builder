@@ -120,11 +120,19 @@ export function resolveMountainProfiles(source) {
   const coreSamples = regionSizeMeters / sampleSpacingMeters;
   const maxPreparedRegions = defaults.maxPreparedRegions ?? 8;
   const decodedRegionLimit = defaults.decodedRegionLimit ?? 4;
+  const prepareOnImport = defaults.prepareOnImport ?? false;
+  const automaticRegionCount = defaults.automaticRegionCount ?? Math.min(2, maxPreparedRegions);
+  const persistentCacheRegions = defaults.persistentCacheRegions ?? 16;
+  const minimumRawHeight = defaults.minimumRawHeight ?? 55;
   if (!Number.isSafeInteger(coreSamples) || coreSamples < 16
       || !Number.isSafeInteger(boundaryOverlapSamples) || boundaryOverlapSamples < 1
       || boundaryOverlapSamples * 2 >= coreSamples
       || !Number.isSafeInteger(maxPreparedRegions) || maxPreparedRegions < 1
-      || !Number.isSafeInteger(decodedRegionLimit) || decodedRegionLimit < 1) {
+      || !Number.isSafeInteger(decodedRegionLimit) || decodedRegionLimit < 1
+      || typeof prepareOnImport !== 'boolean'
+      || !Number.isSafeInteger(automaticRegionCount) || automaticRegionCount < 1 || automaticRegionCount > maxPreparedRegions
+      || !Number.isSafeInteger(persistentCacheRegions) || persistentCacheRegions < 1 || persistentCacheRegions > 64
+      || !Number.isFinite(minimumRawHeight) || minimumRawHeight < 20 || minimumRawHeight > 100) {
     throw new Error('Invalid mountain region size, overlap, or residency budget.');
   }
   if (!source.profiles || typeof source.profiles !== 'object') {
@@ -142,6 +150,10 @@ export function resolveMountainProfiles(source) {
       boundaryOverlapSamples,
       maxPreparedRegions,
       decodedRegionLimit,
+      prepareOnImport,
+      automaticRegionCount,
+      persistentCacheRegions,
+      minimumRawHeight,
     }),
     ridgeSkeleton: resolveRidgeSkeletonConfig(source.ridgeSkeleton),
     profiles: Object.freeze(profiles),

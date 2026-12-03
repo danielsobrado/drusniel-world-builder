@@ -1,11 +1,11 @@
 import { AzgaarMacroWorldGenerator } from '../AzgaarMacroWorldGenerator.js';
 import { serializeSettlementRegistry } from '../settlements/SettlementRegistry.js';
-import { bakeConstrainedAzgaarRegion, computeMorphologyWorldFingerprint } from './AzgaarConstrainedMorphology.js';
+import { bakeConstrainedAzgaarRegion, computeMorphologyCacheKey, computeMorphologyWorldFingerprint } from './AzgaarConstrainedMorphology.js';
 import { encodeRegionalMorphologyTile } from './RegionalMorphologyCodec.js';
 
 /** Prepare selected globally aligned regions before a new world is ever played. */
 export async function prepareAzgaarMorphology(document, {
-  profileCatalog, worldScale, regionIndices, onRegion = () => {},
+  profileCatalog, worldScale, regionIndices, cache = null, onRegion = () => {},
 }) {
   const source = document.world?.baseTerrain;
   const metadata = document.world?.generator;
@@ -49,13 +49,23 @@ export async function prepareAzgaarMorphology(document, {
         || z * size >= maxZ || (z + 1) * size <= minZ) {
       throw new Error(`Morphology region ${x},${z} is outside the imported map.`);
     }
-    const baked = bakeConstrainedAzgaarRegion({
-      generator, profileCatalog, worldScale, worldFingerprint: fingerprint,
+    const regionBounds = {
       originX: x * size - halo, originZ: z * size - halo,
       sizeMeters: size + 2 * halo, spacingMeters: spacing,
-    });
-    tiles.push(encodeRegionalMorphologyTile(baked));
-    onRegion({ x, z, completed: tiles.length, total: regions.length, cacheKey: baked.cacheKey });
+    };
+    const cacheKey = computeMorphologyCacheKey({ source, seed: metadata.seed,
+      worldScale, mountainProfiles: profileCatalog, worldFingerprint: fingerprint, regionBounds });
+    let tile = await cache?.read(cacheKey);
+    const cacheHit = Boolean(tile);
+    if (!tile) {
+      const baked = bakeConstrainedAzgaarRegion({
+        generator, profileCatalog, worldScale, worldFingerprint: fingerprint, ...regionBounds,
+      });
+      tile = encodeRegionalMorphologyTile(baked);
+      await cache?.write(tile);
+    }
+    tiles.push(tile);
+    onRegion({ x, z, completed: tiles.length, total: regions.length, cacheKey, cacheHit });
   }
   const preparedSource = {
     ...source,

@@ -1,6 +1,6 @@
-import { importAzgaarFullJson } from './AzgaarJsonImporter.js';
+import { prepareAzgaarImport } from './PrepareAzgaarImport.js';
 
-self.addEventListener('message', (event) => {
+self.addEventListener('message', async (event) => {
   const {
     id,
     document,
@@ -8,7 +8,7 @@ self.addEventListener('message', (event) => {
     options,
   } = event.data ?? {};
   try {
-    self.postMessage({ id, world: importAzgaarFullJson(document, config, options) });
+    self.postMessage({ id, world: await prepareAzgaarImport(document, config, options) });
   } catch (error) {
     self.postMessage({
       id,

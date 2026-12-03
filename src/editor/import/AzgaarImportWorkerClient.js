@@ -1,4 +1,5 @@
 import { importAzgaarFullJson } from './AzgaarJsonImporter.js';
+import { wantsMountainPreparation } from './PrepareAzgaarImport.js';
 
 function disposedError() {
   return new Error('Azgaar import worker was disposed.');
@@ -36,6 +37,9 @@ export class AzgaarImportWorkerClient {
       return Promise.reject(disposedError());
     }
     if (!this.worker) {
+      if (wantsMountainPreparation(config, options)) {
+        return Promise.reject(new Error('Mountain preparation requires the import worker; use the offline preparation command instead.'));
+      }
       return Promise.resolve()
         .then(() => {
           if (this.disposed) throw disposedError();
