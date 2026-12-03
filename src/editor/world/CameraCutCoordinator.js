@@ -10,6 +10,7 @@ export class CameraCutCoordinator {
     this.generation = 0;
     this.active = false;
     this.disposed = false;
+    this.recoveryPending = null;
   }
 
   async cut({ x, z, yaw = 0, pitch = 0, mode = 'player', heightAboveGround = 1.7 }) {
@@ -39,6 +40,7 @@ export class CameraCutCoordinator {
         if (generation !== this.generation || this.disposed || store.generator !== source) return { cancelled: true };
       }
       // No await until the new resident descriptors, origin and camera agree.
+      this.recoveryPending = 'retry';
       this.terrainView.cutToCanonical({ x, z }, startedAt);
       const origin = this.terrainView.floatingOrigin;
       const shift = this.terrainView.updateFloatingOrigin(origin.toRender(x, z));
@@ -47,8 +49,11 @@ export class CameraCutCoordinator {
       if (mode === 'fly') {
         const harness = player.harnessActive;
         player.harnessActive = false;
-        this.viewModeController.setMode('fly');
-        player.harnessActive = harness;
+        try {
+          this.viewModeController.setMode('fly');
+        } finally {
+          player.harnessActive = harness;
+        }
         const camera = this.viewModeController.freeFly.camera;
         camera.position.set(render.x, this.terrainView.getWorldHeight(render.x, render.z) + heightAboveGround, render.z);
         camera.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -61,24 +66,36 @@ export class CameraCutCoordinator {
       }
       this.refreshObjects();
       this.notifyCut();
+      this.recoveryPending = mode === 'player' ? 'collision' : null;
       while (mode === 'player' && !player.getStatus().collision.ready) {
         if (generation !== this.generation || this.disposed) return { cancelled: true };
         if (this.now() - startedAt >= this.timeoutMs) throw new Error('Camera cut collision preparation timed out.');
         await this.nextFrame();
       }
-      return generation === this.generation ? { cancelled: false, generation } : { cancelled: true };
+      if (generation !== this.generation || this.disposed) return { cancelled: true };
+      this.recoveryPending = null;
+      return { cancelled: false, generation };
     } finally {
       sampling?.dispose();
       if (generation === this.generation) {
         this.active = false;
-        player.cutBlocked = false;
+        player.cutBlocked = this.recoveryPending !== null;
       }
     }
+  }
+
+  recoverIfReady() {
+    if (this.disposed || this.active || this.recoveryPending !== 'collision') return;
+    if (!this.playerController.getStatus().collision.ready) return;
+    this.recoveryPending = null;
+    this.playerController.resetInput?.();
+    this.playerController.cutBlocked = false;
   }
 
   dispose() {
     this.disposed = true;
     this.generation += 1;
+    this.recoveryPending = null;
     this.active = false;
     this.playerController.cutBlocked = false;
   }
