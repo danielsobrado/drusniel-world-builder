@@ -42,7 +42,7 @@ export function* settlementPlanIndexJob(plan) {
       insertSegment(grid, points[index - 1], points[index], (halfWidths[index - 1] + halfWidths[index]) / 2);
     }
   }
-  return { grid, squares: plan.squares ?? [] };
+  return { grid, squares: [...(plan.squares ?? []), ...(plan.courtyards ?? [])] };
 }
 
 export function indexPlan(plan) {
