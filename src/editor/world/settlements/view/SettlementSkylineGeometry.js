@@ -1,3 +1,4 @@
+import { DISTRICT_LOD, partitionDistricts } from './SettlementDistrictLod.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 
 /**
@@ -37,7 +38,13 @@ export function settlementSkylineArrays(plan, colors) {
   /** A quad given counter-clockwise as seen from outside, as two triangles. */
   const quad = (a, b, c, d) => indices.push(a, b, c, a, c, d);
 
-  for (const building of plan.buildings) {
+  const districts = [];
+  const groups = plan.buildings.length >= DISTRICT_LOD.minBuildings
+    ? partitionDistricts(plan.buildings) : [[null, plan.buildings]];
+  for (const [key, buildings] of groups) {
+    const vertexStart = positions.length / 3;
+    const indexStart = indices.length;
+    for (const building of buildings) {
     const masonry = MASONRY[building.kind];
     const width = (masonry ? masonry[0] : building.width) * INSET;
     const depth = (masonry ? masonry[1] : building.depth) * INSET;
@@ -76,6 +83,9 @@ export function settlementSkylineArrays(plan, colors) {
     // The two gable ends, in the wall colour.
     indices.push(vertex(p0[0], eaves, p0[1], wall, 0.9), vertex(p3[0], eaves, p3[1], wall, 0.9), vertex(r0[0], ridgeHeight, r0[1], wall, 0.9));
     indices.push(vertex(p2[0], eaves, p2[1], wall, 0.9), vertex(p1[0], eaves, p1[1], wall, 0.9), vertex(r1[0], ridgeHeight, r1[1], wall, 0.9));
+    }
+    if (key !== null) districts.push({ key, vertexStart, vertexCount: positions.length / 3 - vertexStart,
+      indexStart, indexCount: indices.length - indexStart });
   }
-  return { positions: new Float32Array(positions), colors: new Float32Array(vertexColors), indices: new Uint32Array(indices) };
+  return { positions: new Float32Array(positions), colors: new Float32Array(vertexColors), indices: new Uint32Array(indices), districts };
 }
