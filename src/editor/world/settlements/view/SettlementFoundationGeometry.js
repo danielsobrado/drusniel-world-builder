@@ -239,6 +239,7 @@ function planBuildingStairs({ building, index, halfW, halfD, minGround, heightAt
       topY: building.pad - (i + 1) * riser, heightAt, fallbackGround: minGround,
     }));
     const last = candidate.at(-1);
+    last.exit = toPlan(endX, endZ);
     if (Math.abs(last.topY - last.minGround) > stepRise + 1e-9) return false;
     if (candidate.some((step) => step.minGround > step.topY + stepRise)) return false;
     if (canPlace && !canPlace(building, candidate)) return false;
