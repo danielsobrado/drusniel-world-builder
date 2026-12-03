@@ -111,6 +111,7 @@ export class SettlementSite {
     const position = new THREE.Vector3();
     const rotation = new THREE.Quaternion();
     const scale = new THREE.Vector3();
+    const keyCounts = new Map();
     for (const [index, placement] of placements.entries()) {
       const sunk = placement.scale === 1 ? 0 : placement.scale * STONE_SINK;
       position.set(placement.x, placement.y - sunk, placement.z);
@@ -122,8 +123,10 @@ export class SettlementSite {
       placement.far = { matrix, fade: 0, seed: placement.seed, ditherDirection: -1, colorVariation };
       placement.shown = 0;
       placement.key = `${this.buildingDressingKey}|${placement.key}`;
+      keyCounts.set(placement.key, (keyCounts.get(placement.key) ?? 0) + 1);
       if (index % 16 === 15) yield;
     }
+    this.keyCounts = keyCounts;
     this.placements = placements;
     this.smithies = placements.filter(placement => placement.kind === 'smithy');
     // Smoke needs only the plan; it rides with the paving, which shares its frame.
