@@ -192,7 +192,7 @@ function buildTrace({
       rayDistance.addAssign(baseStep.mul(exp2(float(mip))));
       const candidate = viewPosition.add(reflectionDirection.mul(rayDistance));
       const candidateUv = projectViewPosition(candidate, projectionMatrix);
-      If(uvCoverage(candidateUv).not().or(rayDistance.greaterThan(maxDistanceMeters)), () => {
+      If(candidate.z.greaterThanEqual(float(-1e-3)).or(uvCoverage(candidateUv).not()).or(rayDistance.greaterThan(maxDistanceMeters)), () => {
         active.assign(false);
         Break();
       });

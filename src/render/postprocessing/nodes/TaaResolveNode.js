@@ -135,12 +135,22 @@ function sampleCatmullRom5(textureNode, uvNode, resolutionNode) {
   const uv0 = texelPosition0.div(resolutionNode);
   const uv3 = texelPosition3.div(resolutionNode);
 
+  const wCenter = weight12.x.mul(weight12.y);
+  const wLeft = weight0.x.mul(weight12.y);
+  const wRight = weight3.x.mul(weight12.y);
+  const wBottom = weight12.x.mul(weight0.y);
+  const wTop = weight12.x.mul(weight3.y);
+  // The 5-tap Catmull-Rom drops the 4 corner taps (weight (1-w12.x)*(1-w12.y) up to +1.56%);
+  // normalize by the kept tap weight so temporal feedback stays energy-preserving.
+  const totalWeight = wCenter.add(wLeft).add(wRight).add(wBottom).add(wTop);
+
   return textureNode.sample(uv12)
-    .mul(weight12.x.mul(weight12.y))
-    .add(textureNode.sample(vec2(uv0.x, uv12.y)).mul(weight0.x.mul(weight12.y)))
-    .add(textureNode.sample(vec2(uv3.x, uv12.y)).mul(weight3.x.mul(weight12.y)))
-    .add(textureNode.sample(vec2(uv12.x, uv0.y)).mul(weight12.x.mul(weight0.y)))
-    .add(textureNode.sample(vec2(uv12.x, uv3.y)).mul(weight12.x.mul(weight3.y)));
+    .mul(wCenter)
+    .add(textureNode.sample(vec2(uv0.x, uv12.y)).mul(wLeft))
+    .add(textureNode.sample(vec2(uv3.x, uv12.y)).mul(wRight))
+    .add(textureNode.sample(vec2(uv12.x, uv0.y)).mul(wBottom))
+    .add(textureNode.sample(vec2(uv12.x, uv3.y)).mul(wTop))
+    .div(max(totalWeight, float(1e-5)));
 }
 
 function uvCoverage(uvNode) {
@@ -266,7 +276,9 @@ function buildResolve({
       .sub(previousDepth)
       .abs()
       .greaterThan(rejectionThreshold);
+    const previousClipValid = velocityIsValid.select(float(1), step(1e-6, previousClip.w));
     const accepted = uvCoverage(previousUv)
+      .mul(previousClipValid)
       .mul(float(1).sub(backgroundMismatch.min(1)))
       .mul(float(1).sub(depthRejected.select(1, 0)))
       .mul(float(1).sub(globalReactive))

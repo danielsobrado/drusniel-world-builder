@@ -44,3 +44,15 @@ test('both camera types clip at the water plane on both graphics backends', () =
     }
   }
 });
+
+test('planar camera stays finite when eye sits directly on the water plane', () => {
+  const source = new OrthographicCamera(-10, 10, 10, -10, 0.1, 100);
+  source.coordinateSystem = WebGPUCoordinateSystem;
+  source.updateProjectionMatrix();
+  source.position.set(0, 0, 0);
+  source.lookAt(0, 0, -10);
+  source.updateMatrixWorld();
+  const capture = preparePlanarCamera(source, 0);
+  assert.ok(capture.projectionMatrix.elements.every(Number.isFinite));
+  assert.ok(capture.projectionMatrixInverse.elements.every(Number.isFinite));
+});
