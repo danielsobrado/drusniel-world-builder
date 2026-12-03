@@ -403,3 +403,35 @@ test('Release gates reject absent required telemetry and review', () => {
   assert.equal(gates.correctnessPassed, false);
   assert.equal(gates.acceptancePassed, false);
 });
+
+test('Blocked stair flights are not emitted or reserved', () => {
+  const building = { kind: 'house', x: 0, z: 0, width: 10, depth: 8, yaw: 0, pad: 22.4, front: [0, 6], door: { x: 0, z: 4 } };
+  const heightAt = (_x, z) => z >= 3.5 ? 20 : 22.4 - Math.max(0, z + 4) * 0.3;
+  const plan = planBuildingFoundations({ buildings: [building] }, heightAt, {
+    canPlace: () => false,
+    reserve: () => assert.fail('blocked stairs must not be reserved'),
+  });
+  assert.equal(plan.steps.length, 0);
+  assert.deepEqual(plan.unresolvedEntrances, [0]);
+});
+
+test('Release gate rejects unresolved entrances even after visual approval', () => {
+  const report = {
+    releaseAcceptance: true,
+    source: { sourceSha: 'abc', dirtyFiles: [] },
+    sourceAfterCapture: { sourceSha: 'abc', dirtyFiles: [] },
+    expectedShotCount: 1,
+    startupMs: 10000,
+    errors: { count: 0 },
+    foundationStatus: { unresolvedEntrances: [0] },
+    shots: [{ name: 'main', mode: 'D00', captured: true, telemetry: { fps: 70, p95FrameMs: 15, p99FrameMs: 20, gpuFrameMs: 10, memory: { rendererTotalBytes: 1024 } } }],
+    traversal: { distanceTravelled: 20, fps: 70, p95FrameMs: 15, p99FrameMs: 20, gpuFrameMs: 10 },
+    captureFingerprint: 'example',
+    visualReview: { approved: true, reviewer: 'QA', fingerprint: 'example' },
+  };
+  const gates = evaluateSettlementLabGates(report);
+  assert.equal(gates.capturePassed, true);
+  assert.equal(gates.visualReviewPassed, true);
+  assert.equal(gates.correctnessPassed, false);
+  assert.equal(gates.acceptancePassed, false);
+});
