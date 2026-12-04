@@ -656,7 +656,7 @@ it has the same GPU (RTX 4080).
   15.55 / 15.9 ms against 15.5 / 16.1 without: within noise. Worst case recorded in
   `docs/perf-qa.md`: near crowns 16.1 layers in the rainforest, 10.0 in the wetland.
 
-### 24. Canopy leaf transmittance and sunflecks on terrain and meadow: perf A/B — chunk-cross pass, rainforest p95 rerun
+### 24. Canopy leaf transmittance and sunflecks on terrain and meadow: perf A/B — done, pass
 
 - Phase 1 of the rendering audit (one canopy owner per lighting term): terrain and meadow
   blades/cards get `applyCanopyGatedLeafShadowTransmittance` gated by their own forest-floor
@@ -676,6 +676,15 @@ it has the same GPU (RTX 4080).
   (`--pose core-rainforest`, once each): GPU mean 5.166 against 5.059 ms (+0.11 ms), frame p95
   28.0 / 28.0 ms, but GPU p95 7.64 (and 7.12 in the census run) against 5.55 — one control
   sample, so two more pairs are chained after the release matrix.
+- **Rainforest pairs, 2026-12-04** (`tmp/perf-canopy/`, A = `d2048ea3` ×5, B = `cb13d1d2` ×3,
+  C = `refs/qa/fleck-vertex` ×3, the fleck per vertex on cards and blades): **pass.** The GPU
+  p95 jumps (7.1–7.7 ms against 5.6–5.8) are not shader cost: about every 20th sampled frame
+  also renders a water reflection cube face (+3 ms), and with ~100 samples (`sampleEvery 8`)
+  p95 lands on one whenever 6 or more get sampled — 7 and 8 in the jumping runs, 3–5 in the
+  rest, either arm. The output pass, which holds every material, is the honest measure:
+  4.651 ms (A) against 4.712 (B, +0.06) and 4.756 (C). Per-vertex flecks saved nothing, so
+  the field stays per pixel. Compare GPU means or the output pass, not GPU p95, on poses with
+  water in reflection range.
 
 ### Owned elsewhere — not to be run from here
 

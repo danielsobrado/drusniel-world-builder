@@ -51,9 +51,12 @@ for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) 
 for (const shot of allShots) if (selected.has(nameOf(shot))) {
   for (const reference of [shot.gates?.against, shot.gates?.distinctFrom]) if (reference) selected.add(reference);
 }
-// The procedural world cannot be reloaded once Astalor replaces it: its shots go first (stable).
-const shots = allShots.filter(shot => selected.has(nameOf(shot)))
-  .sort((a, b) => (poses.get(a.pose)?.world !== 'procedural') - (poses.get(b.pose)?.world !== 'procedural'));
+// The procedural world cannot be reloaded once Astalor replaces it: its shots go first.
+// Within a world, clear air before weather: after a run of rain shots, a clear night air
+// view drew white haze that a fresh page did not (release matrix, 2026-12-04). Stable,
+// and relational gates only reference clear shots, so references still come first.
+const runOrder = shot => (poses.get(shot.pose)?.world !== 'procedural') * 2 + (shot.weather !== 'off');
+const shots = allShots.filter(shot => selected.has(nameOf(shot))).sort((a, b) => runOrder(a) - runOrder(b));
 const resolvedBiomes = new Map();
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
