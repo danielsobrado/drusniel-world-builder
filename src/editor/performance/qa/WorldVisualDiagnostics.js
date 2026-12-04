@@ -305,6 +305,9 @@ export class WorldVisualDiagnostics {
     if (modeId === 'D19') {
       const shadowMat = new THREE.MeshLambertNodeMaterial({ color: '#ffffff' });
       copyGeometryBindings(shadowMat, source);
+      // Thin double-sided cards (meadow blades) light by their bent normal: without it
+      // the sunward-facing back of a blade reads black and passes for a shadow.
+      if (source.normalNode) shadowMat.normalNode = source.normalNode;
       shadowMat.toneMapped = true;
       shadowMat.colorNode = vec3(1, 1, 1);
       if (source.receivedShadowNode) shadowMat.receivedShadowNode = source.receivedShadowNode;

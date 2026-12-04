@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
+import { vec3 } from 'three/tsl';
 import {
   WSC_DEFAULT_DIAGNOSTIC_MODE,
   WSC_DIAGNOSTIC_MODES,
@@ -218,4 +219,14 @@ test('baseline GroundContactField coordinate conversion, floating-origin shift, 
   assert.equal(soil[2], 0);
   field.dispose();
   assert.equal(groundContactUniforms.active.value, 0);
+});
+
+test('D19 shadow material lights a card by its own bent normal and receives its shadow hooks', () => {
+  const source = new THREE.MeshLambertNodeMaterial();
+  source.normalNode = vec3(0, 1, 0);
+  source.receivedShadowNode = () => null;
+  const shadow = WorldVisualDiagnostics.prototype.buildDiagnosticMaterial.call({}, 'D19', source, null, {});
+  assert.ok(shadow.normalNode === source.normalNode);
+  assert.ok(shadow.receivedShadowNode === source.receivedShadowNode);
+  shadow.dispose();
 });
