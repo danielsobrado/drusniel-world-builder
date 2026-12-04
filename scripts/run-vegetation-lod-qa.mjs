@@ -17,8 +17,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
+import { compareGallerySheets, perceptualFailures, PERCEPTUAL_BANDS } from './lib/vegetation-lod-perceptual.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+async function decodeRgba(png) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
 
 function readArg(name, fallback = null) {
   const index = process.argv.indexOf(`--${name}`);
@@ -403,7 +410,8 @@ try {
   });
 
   await page.evaluate(() => window.__editor.terrainView.renderer.setAnimationLoop(null));
-  report.gallery = { mode: 'isolated-offscreen', morphology: 'neutral', captures: [] };
+  report.gallery = { mode: 'isolated-offscreen', morphology: 'neutral', captures: [], perceptual: [] };
+  report.gallery.perceptualBands = PERCEPTUAL_BANDS;
   for (const [layer, prototypes, pageSize] of [
     ['bushes', report.bushPrototypes, 4], ['trees', report.treePrototypes, 4],
   ]) {
@@ -411,6 +419,7 @@ try {
       const last = Math.min(first + pageSize, prototypes.length);
       const suffix = `${String(first).padStart(2, '0')}-${String(last - 1).padStart(2, '0')}`;
       let nearSlots;
+      let nearPng;
       for (const representation of ['near', 'proxy']) {
         const name = `${layer === 'trees' ? 'tree' : 'bush'}-${representation}-${suffix}`;
         const result = await page.evaluate(async options => {
@@ -418,14 +427,30 @@ try {
           return captureVegetationGallery(window.__editor, options);
         }, { layer, representation, first, last, overdraw: layer === 'bushes' && hasFlag('overdraw') });
         const filePath = path.join(outputDirectory, `${name}.png`);
-        fs.writeFileSync(filePath, Buffer.from(result.png, 'base64'));
+        const png = Buffer.from(result.png, 'base64');
+        fs.writeFileSync(filePath, png);
         screenshots.push(relativeArtifact(filePath));
         report.gallery.captures.push({ name, slots: result.slots });
         for (const slot of result.slots) report.checks.push({
           id: `${name}-${slot.prototypeIndex}-pixel-coverage`, passed: slot.passed, ...slot,
         });
-        if (representation === 'near') nearSlots = result.slots;
-        else for (const [index, slot] of result.slots.entries()) {
+        if (representation === 'near') {
+          nearSlots = result.slots;
+          nearPng = png;
+        } else {
+          const near = await decodeRgba(nearPng);
+          const proxy = await decodeRgba(png);
+          const metrics = compareGallerySheets(near.data, proxy.data, proxy.width, proxy.height);
+          for (const [index, slot] of result.slots.entries()) {
+            const prototype = prototypes[slot.prototypeIndex];
+            const kind = layer === 'trees' ? 'tree' : prototype.proxyKind;
+            const failures = perceptualFailures(metrics[index], kind);
+            const entry = { layer, prototypeIndex: slot.prototypeIndex, kind, ...metrics[index], failures };
+            report.gallery.perceptual.push(entry);
+            report.checks.push({ id: `${name}-${slot.prototypeIndex}-perceptual`, passed: failures.length === 0, ...entry });
+          }
+        }
+        if (representation === 'proxy') for (const [index, slot] of result.slots.entries()) {
           if (layer !== 'bushes' || !prototypes[slot.prototypeIndex].winter) continue;
           const nearCoverage = nearSlots[index].coverage;
           report.checks.push({
