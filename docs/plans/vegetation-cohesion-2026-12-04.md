@@ -151,6 +151,21 @@ own value structure (litter, sun-fleck, A5), not more brightening. Open: D19 (sh
 reads brighter under canopy than in the open, so it may not isolate crown shadows; check
 before using it as a gate.
 
+## Audit phases 2–4 (2026-12-04)
+
+| Item | Outcome |
+| --- | --- |
+| 2.1 Foliage family profiles | One row per shrub family in `flora/shrubFamilyProfiles.js`: lobes, silhouette class (mound, open, cane, fern, low, stick), crown-normal and volume weights. Same values as the three tables it replaced (`912177ad`). |
+| 2.2 Leaf-card lobes | Lobes weighted by each card's alpha-kept share (`7e12e1dd`); queue item 21. |
+| 2.3 Winter stems | Proxy luma 0.93–0.98 of near (`fe5752ce`). |
+| 2.4 Gallery gates | Luma, area and IoU bands per proxy kind (`23db6bcb`). |
+| 3.1 Vegetation ramp | Optional `vegetationRamp` (shadow, body, sun) per biome row; body is the crown hue, shadow/sun the plants' stops; absent, identical (`e2051f02`). No `dry`/`wet` stops: nothing would read them yet. |
+| 3.2 Boundary determinism | Border candidates read the same tree-base cue from either manifest; the cached habitat field is query-order independent (`b025b5f1`). Rocks stay owner-chunk only by design (`StylizedGroundDetailView` shortcut). |
+| 3.3 Wet-bank field | No new channel: all three WSC textures are full. Bank wetness is already one field — the bake's `wetnessShoreline` darkens and roughens the terrain, flows into the WSC albedo and roughness every prop blends at its seam, and the placement `water` cue reads the water distance field from the same water cells. |
+| 3.4 One atmosphere | Impostors bake unlit (`colorNode` only), so no haze is baked in; near crowns, impostors, shrubs, terrain and meadow all take scene fog once plus the same `treeAir()` in-scatter once. Eyes check: the release matrix's near and air views. |
+| 4.1 Release matrix | `qa:look --matrix`: biomes 1–12 and 32 × dawn/noon/dusk/night × their weather, water edge, far canopy view (`e3017a7d`). Biome transition shot not added. |
+| 4.2 Overdraw census | `--vegetation-census` and worst-case poses (`d2048ea3`); queue item 23. |
+
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 
 | Piece | Commit | Check |

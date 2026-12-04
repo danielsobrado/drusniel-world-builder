@@ -343,6 +343,22 @@ The census measures the pose the run **ends** at (chunk-cross runs forward for
 `--duration`), recorded in `vegetationCensus.camera`. The fixture's `fov` is
 not applied; the player camera's own is reported.
 
+Worst-case reference (2026-12-04, `cb13d1d2`, RTX 4080, headed, 1280 × 720; queue item 23).
+Main-pass draws / shadow draws / alpha-tested screen layers per family:
+
+| Family | chunk-cross end | core-rainforest | core-wetland |
+| --- | --- | --- | --- |
+| trees/near | 16 / 24 / 0.03 | 16 / 29 / **16.1** | 12 / 12 / **10.0** |
+| bushes/near | 15 / 0 / 0.34 | 11 / 0 / 0.69 | 7 / 0 / 1.77 |
+| bushes/proxy | 16 / 0 / 0.08 | 16 / 0 / 0.08 | 8 / 0 / 0.10 |
+| meadow/cards | 2 / 0 / 4.05 | 2 / 0 / 0.65 | 2 / 0 / 1.30 |
+| groundDetail | 34 / 0 / 0.06 | 14 / 0 / 0.42 | 34 / 0 / 0.15 |
+| rocks/all | 13 / 13 / 0.31 | 12 / 12 / 0.02 | 12 / 12 / 0.06 |
+
+Near tree crowns own the overdraw where it is worst: 10–16 alpha-tested layers per pixel in
+the closed stands, against at most ~4 for meadow cards in the open. GPU frame mean there:
+rainforest 5.15 ms, wetland 5.78 ms (chunk-cross 3.56 ms).
+
 The runner records bounded scenery queue snapshots once per second during warmup,
 stopping before measured movement starts. `preparationQueuesDuringWarmup` helps
 identify settle blockers; `preparationQueuesAtStart` can already include work

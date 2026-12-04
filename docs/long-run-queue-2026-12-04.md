@@ -631,7 +631,7 @@ it has the same GPU (RTX 4080).
   Perf: `qa:perf` A/B chunk-cross `--gpuTiming`, same `--warmup`: frame p95 and the
   meadow pass time within noise (one extra varying per blade vertex).
 
-### 23. Vegetation overdraw census: fields and no-flag p95 — queued
+### 23. Vegetation overdraw census: fields and no-flag p95 — done
 
 - Needs the commit that adds `--vegetation-census` / `--pose` (not yet committed
   when queued); serve that SHA with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`
@@ -650,7 +650,12 @@ it has the same GPU (RTX 4080).
   meadow blades/cards, understory and ground-detail rows and a meadow-card estimate
   of about 2 viewport layers; shadow rows and tree/bush tiers were not observed there.
 
-### 24. Canopy leaf transmittance on terrain and meadow: perf A/B — queued
+- **Result 2026-12-04** (`cb13d1d2` on :5201, `tmp/perf-canopy/`): every family reports, with
+  shadow rows for near trees and rocks and `alphaTestedScreenLayers`. Frame p95 with the census
+  15.55 / 15.9 ms against 15.5 / 16.1 without: within noise. Worst case recorded in
+  `docs/perf-qa.md`: near crowns 16.1 layers in the rainforest, 10.0 in the wetland.
+
+### 24. Canopy leaf transmittance and sunflecks on terrain and meadow: perf A/B — chunk-cross pass, rainforest p95 rerun
 
 - Phase 1 of the rendering audit (one canopy owner per lighting term): terrain and meadow
   blades/cards get `applyCanopyGatedLeafShadowTransmittance` gated by their own forest-floor
@@ -662,6 +667,14 @@ it has the same GPU (RTX 4080).
 - Visual A/B already done 2026-12-04 (matched-site breakdown + `qa:look`, `tmp/canopy-owner/`):
   closed-stand floor D00 +6 %, D16 +10 %, D01/D17 unchanged; grassland and glacier identical;
   `groundContrast` at the deciduous stand 27.9 → 27.4, still short of 45.
+
+- **Result 2026-12-04**: A = `d2048ea3` (before the canopy change), B = `cb13d1d2` (canopy
+  transmittance + sunflecks), alternated B/A twice, `tmp/perf-canopy/`. Chunk-cross: GPU mean
+  3.596 / 3.577 ms against 3.563 / 3.562 (+0.02–0.03 ms, inside the +0.20 ms stage budget);
+  frame p95 15.5 / 16.1 against 16.1 / 15.7 ms; hitches 9 / 3 against 4 / 4. Rainforest
+  (`--pose core-rainforest`, once each): GPU mean 5.166 against 5.059 ms (+0.11 ms), frame p95
+  28.0 / 28.0 ms, but GPU p95 7.64 (and 7.12 in the census run) against 5.55 — one control
+  sample, so two more pairs are chained after the release matrix.
 
 ### Owned elsewhere — not to be run from here
 
