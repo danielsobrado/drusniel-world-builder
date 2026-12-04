@@ -537,7 +537,12 @@ it has the same GPU (RTX 4080).
   `tmp/cohesion-qa/lod-s18`, `lod-s15`): median cover 1.49 → 1.29 (1.8) → 1.11 (1.5), luma
   unchanged, but the lobes come apart into floating balls (bamboo, the first leafy shrub)
   already at 1.8. **Kept 2.2.** The extra cover comes from near-opaque lobe shells against
-  sparse leaf cards, not from lobe size: the lever is the proxy's cutout gap density. Habitat: taiga
+  sparse leaf cards, not from lobe size: the lever is the proxy's cutout gap density.
+  Then swept the proxy cutout (`PROXY_ALPHA_TEST_SCALE`, threshold against the near shrub's;
+  `refs/qa/proxy-alpha-{10,13,16}`, galleries `tmp/cohesion-qa/lod-a{10,13,16}`): median cover
+  1.49 (0.72) → 1.42 (1.0) → 1.36 (1.3) → 1.29 (1.6); luma 21/22 in band up to 1.3, 19/22 at
+  1.6. **Landed 1.3**: ragged leaf edges and more holes, outline kept. The atlas alpha is
+  nearly binary, so the cut cannot go much further; what is left is the shell itself. Habitat: taiga
   ridge now carries a fallen log where A had a mound; placement totals per layer not counted.
   Perf, chunk-cross `--warmup 40 --gpuTimings 1`, alternated B/A: B p95 15.5–16.4 ms, hitches
   4–7, GPU 3.36–3.37 ms, placement preparation 816–835 ms; A p95 15.8–16.3, hitches 6–9, GPU

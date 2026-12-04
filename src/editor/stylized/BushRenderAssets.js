@@ -263,6 +263,11 @@ export function fitGeometryToBounds(geometry, bounds) {
 }
 
 const PROXY_UV_RADIUS = 0.46;
+/**
+ * Proxy cutout threshold against the near shrub's: a lobe is a closed shell over sparse
+ * leaf cards, so it needs a stricter cut than the cards to let as much sky through.
+ */
+const PROXY_ALPHA_TEST_SCALE = 1.3;
 
 /**
  * Assigns undistorted per-triangle UVs inside `[0.04, 0.96]` on an icosahedron
@@ -415,7 +420,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   }
   if (texturedCutout) {
     material.opacityNode = proxyTexel.a;
-    material.alphaTest = Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * 0.72);
+    material.alphaTest = Math.min(0.9, Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * PROXY_ALPHA_TEST_SCALE));
     material.userData.proxyTexturedCutout = true;
   }
   material.transparent = false;

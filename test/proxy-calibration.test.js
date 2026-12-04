@@ -105,5 +105,6 @@ test('textured bush proxies reuse the near leaf atlas with cutout UVs and keep t
   assert.equal(proxy.material.userData.proxyTexturedCutout, true);
   assert.equal(proxy.material.side, THREE.DoubleSide);
   assert.ok(proxy.material.opacityNode, 'cutout alpha wired');
-  assert.ok(proxy.material.alphaTest >= 0.24 && proxy.material.alphaTest <= 0.35);
+  // A closed lobe shell cuts stricter than the sparse near cards, so it lets as much sky through.
+  assert.ok(proxy.material.alphaTest > 0.35 && proxy.material.alphaTest <= 0.9);
 });
