@@ -51,3 +51,7 @@ Ten recipes, 23 seeds: oak, aspen, ash, pine, spruce-like, savanna spreading, tr
 ## Adaptive bush LOD experiment
 
 Adaptive mode now bundles the validated shrub LOD0 and LOD1 meshes into a single locally served GLB with a shared atlas. The bush importer recognizes the explicit authoredBushLods flag, extracts one prototype, and aligns both meshes to the near mesh's ground pivot. The existing two-band bush renderer selects the matching proxy with its established dither and instancing path. LOD2 remains an offline candidate because the current bush renderer has no third resident mesh band. The original asset ID is retained in substitutions to preserve palette lookup. Inspect the relative transforms, vertex and fragment costs, and ground seating before production activation.
+
+## Reproducible asset QA
+
+Run npm run qa:ez-tree:assets (or add -- --offline after the first successful download). It runs the generator in two independent processes, compares their complete content-addressed results, validates all GLBs and verifies the manifest's texture hashes against current local source bytes and locked upstream needle texture. It is a CPU asset gate only. The isolated environment used to author this code cannot execute geometry generation, Khronos GLB validation or hardware rendering.

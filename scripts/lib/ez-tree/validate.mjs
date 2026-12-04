@@ -27,6 +27,13 @@ export async function validateCandidateDirectory(directory, config) {
     const entry = expected.get(record.id);
     if (!entry || seen.has(record.id) || record.seed !== entry.seed || record.species !== entry.recipe.species ||
         record.height !== entry.recipe.height || record.outputs?.length !== config.lods.length) throw new Error('Invalid prototype record.');
+    const expectedBark = sha256(await readFile(entry.recipe.bark));
+    const expectedLeaf = entry.recipe.leafTexture
+      ? config.upstreamTextures[entry.recipe.leafTexture].sha256
+      : sha256(await readFile(entry.recipe.leaf));
+    if (record.textureHashes?.bark !== expectedBark || record.textureHashes?.leaf !== expectedLeaf) {
+      throw new Error('Candidate source texture changed: ' + record.id);
+    }
     seen.add(record.id);
     let previous = Infinity;
     for (const [i, output] of record.outputs.entries()) {
@@ -51,7 +58,7 @@ export async function validateCandidateDirectory(directory, config) {
         names.add(material?.getName());
         if (!material?.getBaseColorTexture()?.getImage()?.length || !p.getIndices() ||
             !p.getAttribute('NORMAL') || !p.getAttribute('TEXCOORD_0')) throw new Error('Missing material or geometry attributes.');
-        if (['EZ leaves', 'EZ shrub'].includes(material.getName()) && (material.getAlphaMode() !== 'MASK' || !material.getDoubleSided())) {
+        if (['EZ leaves', 'EZ shrub'].includes(material.getName()) && (material.getAlphaMode() !== 'MASK' || !material.getDoubleSided() || Math.abs(material.getAlphaCutoff() - (entry.recipe.alphaCutoff ?? 0.5)) > 1e-5)) {
           throw new Error('Invalid leaf material.');
         }
         const position = p.getAttribute('POSITION').getArray();

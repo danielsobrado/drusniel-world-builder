@@ -52,6 +52,7 @@ try {
     }
   }
   console.log(`[ez-tree] ${records.length} prototypes: ${destination}`);
+  if (process.argv.includes('--result-json')) console.log('EZ_TREE_RESULT ' + JSON.stringify({directory: destination, manifestHash: sha(json), prototypes: records.length}));
 } finally {
   if (stage) await rm(stage, { recursive: true, force: true });
   await source.dispose();

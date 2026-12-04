@@ -13,6 +13,7 @@
     "check:natural-ui": "node tools/generate-editor-natural-ui.mjs --check",
     "generate:ez-tree-candidates": "node scripts/generate-ez-tree-candidates.mjs",
     "validate:ez-tree-candidates": "node scripts/validate-ez-tree-candidates.mjs",
+    "qa:ez-tree:assets": "node scripts/run-ez-tree-asset-qa.mjs",
     "qa:ez-tree:preview": "vite --config tools/ez-tree-preview/vite.config.js",
     "qa:ez-tree:world": "vite --config tools/ez-tree-preview/world.vite.config.js --mode ez-tree-candidate",
     "qa:ez-tree:ab": "node scripts/run-ez-tree-ab.mjs",
