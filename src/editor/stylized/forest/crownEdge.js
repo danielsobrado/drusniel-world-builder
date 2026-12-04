@@ -55,15 +55,7 @@ export function crownEdgeNodes(alpha, { cut, radius, height, centerXZ = null }) 
   };
 }
 
-/**
- * Softens alpha-cutout bush and understory cards on the GPU: fades edge-on cards
- * before they draw dark slivers and lifts the outer 1-2 fringe pixels toward air.
- */
-export function understoryEdgeNodes(alpha, { cut = 0.35, greenMask = float(1) } = {}) {
-  const rim = smoothstep(cut, cut + 0.5, alpha).oneMinus().mul(greenMask);
-  const grazingKeep = mix(float(1), smoothstep(0.07, 0.32, cardFacingView()), greenMask.mul(0.72));
-  return {
-    opacity: alpha.mul(grazingKeep),
-    airRim: rim.mul(0.14),
-  };
+/** Tint the cutout fringe while keeping the leaf silhouette stable as the camera moves. */
+export function understoryAirRim(alpha, { cut, greenMask }) {
+  return smoothstep(cut, cut + 0.5, alpha).oneMinus().mul(greenMask).mul(0.14);
 }

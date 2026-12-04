@@ -30,7 +30,8 @@ test('diffuse sky sees a low sun and a cloud lid in daylight, while night retain
   const horizon = luminance(skyAmbientColor(look));
   const zenith = luminance(new THREE.Color(look.highColor));
   assert.ok(horizon > zenith && horizon < luminance(new THREE.Color(look.lowColor)));
-  assert.ok(skyAmbientColor({ ...look, sunElevation: 42 }).equals(new THREE.Color(look.highColor)));
+  const noon = luminance(skyAmbientColor({ ...look, sunElevation: 42 }));
+  assert.ok(noon > zenith && noon < horizon);
   const covered = overcastSkyLook(look, 1);
   const onlySky = skyAmbientColor({ ...covered, overcastAmount: 0 });
   const underCloud = skyAmbientColor(covered);

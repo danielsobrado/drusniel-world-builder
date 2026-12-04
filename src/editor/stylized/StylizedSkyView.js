@@ -88,8 +88,9 @@ function cloudCoverageNode({
   const { cloudSelfShadow, cloudBodyDetailShare } = getSettlementVisualQualityConfig().atmosphere;
   const bodyField = low.add(detail.mul(look.cloudDetail).mul(cloudBodyDetailShare))
     .div(look.cloudDetail.mul(0.1875 * cloudBodyDetailShare).add(0.75));
+  // Shade the cloud mass while the outer wisps are still translucent.
   const body = smoothstep(
-    look.cloudDensity.add(look.cloudSharpness),
+    look.cloudDensity.add(look.cloudSharpness.mul(0.55)),
     look.cloudDensity.add(look.cloudSharpness).add(CLOUD_BODY_DEPTH),
     bodyField,
   );

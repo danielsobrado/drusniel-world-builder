@@ -63,7 +63,8 @@ test('understory bushes and proxies receive GPU puff normals, wrapped diffuse, a
     assert.ok(material.foliageShapeNormalNode && material.foliageNormalBlendNode, 'GPU puff normal wired');
     assert.ok(material.foliageWrapDiffuseNode && material.foliageRimGlowNode, 'wrap diffuse and rim glow wired');
   }
-  assert.ok(bush.opacityNode, 'cutout bush cards carry GPU grazing fade opacity');
+  assert.equal(bush.opacityNode.components, 'w', 'cutout coverage comes directly from the atlas alpha');
+  assert.equal(bush.opacityNode.node.value, map, 'camera angle must not erode frond coverage');
   assert.equal(proxy.flatShading, false, 'bush proxies shade smoothly as soft puffs');
 });
 

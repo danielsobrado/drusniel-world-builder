@@ -10,6 +10,7 @@ import {
   fog,
   length,
   max,
+  mix,
   oneMinus,
   positionWorld,
   pow,
@@ -135,7 +136,9 @@ export class SunHazeFog {
     // Distance to an orthographic camera (the editor's map view, ~250 m up) is not view depth;
     // fogging by it turned the whole editor view grey. projection[3][3] is 1 there, 0 in perspective.
     const perspective = oneMinus(cameraProjectionMatrix.element(3).w);
-    this.node = fog(color, max(densityFogFactor(this.density), aerial).mul(perspective));
+    // Aerial haze attenuates the light that already made it through the distance fog.
+    const extinction = mix(densityFogFactor(this.density), 1, aerial);
+    this.node = fog(color, extinction.mul(perspective));
     scene.fogNode = this.node;
   }
 

@@ -3019,11 +3019,11 @@ stylizedSurface:
       # Kept mid-value (never the old near-black), but green and warm rather than
       # grey: '#4c5141' read as mud across a closed forest's floor.
       groundCoreColor: '#4b5a3a'
-      groundStrength: 0.38
+      groundStrength: 0.44
       # Under canopy the meadow grows in islands (world/GrassPatchiness.js); the
       # ground between them takes this leaf-litter tone instead of meadow green.
       litterColor: '#6e5435'
-      litterStrength: 0.78
+      litterStrength: 0.64
     # Size classes (coherence plan, stage 8): 0.85-1.15 gave a wood of one height.
     minScale: 0.7
     maxScale: 1.35

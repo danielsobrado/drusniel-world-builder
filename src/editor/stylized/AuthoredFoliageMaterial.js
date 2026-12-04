@@ -9,7 +9,7 @@ import { understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
-import { understoryEdgeNodes } from './forest/crownEdge.js';
+import { understoryAirRim } from './forest/crownEdge.js';
 import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { meadowPatchOnPlant } from './understoryPatch.js';
@@ -188,22 +188,22 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
   const groundedColor = blossom
     ? color.mul(mix(float(0.82), float(1.0), baseRamp))
     : contact.color.mul(baseAo);
-  // Cutout shrub/understory cards get GPU edge-on grazing fade + soft horizon-air fringe.
-  const edge = softEdges && material.map && !blossom
-    ? understoryEdgeNodes(authoredTexture(material.map).a, {
+  const cutoutAlpha = softEdges && material.map && !blossom ? authoredTexture(material.map).a : null;
+  const airRim = cutoutAlpha
+    ? understoryAirRim(cutoutAlpha, {
       cut: Math.max(0.32, material.alphaTest ?? 0.35),
       greenMask: plantGreen,
     })
     : null;
-  material.colorNode = environmentSurface('understory', edge ? groundedColor.mul(edge.airRim.oneMinus()) : groundedColor).color;
-  if (edge) {
-    let opacity = edge.opacity;
+  material.colorNode = environmentSurface('understory', airRim ? groundedColor.mul(airRim.oneMinus()) : groundedColor).color;
+  if (cutoutAlpha) {
+    let opacity = cutoutAlpha;
     if (material.alphaMap) opacity = opacity.mul(authoredTexture(material.alphaMap).g);
     if (material.opacity < 1) opacity = opacity.mul(material.opacity);
     material.opacityNode = opacity;
   }
   const fillAttenuation = mix(float(UNDERSTORY_FOOT_FILL), float(1.0), baseRamp);
-  const ownFill = understoryShadeEmission(groundedColor, { blossom, airRim: edge?.airRim ?? null })
+  const ownFill = understoryShadeEmission(groundedColor, { blossom, airRim })
     .mul(fillAttenuation).mul(interior);
   const fill = contact ? contact.groundLight(ownFill, groundedColor) : ownFill;
   material.aoNode = (material.aoNode ?? materialAO).mul(interior);
