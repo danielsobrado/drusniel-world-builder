@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "generatedAt": "2026-12-03T14:02:49.077Z",
+  "generatedAt": "2026-12-04T01:41:25.363Z",
   "sourceSignature": "tree-impostor-v10-74b06c53",
   "sourceInputs": {
     "version": 1,
@@ -51,7 +51,7 @@
       "src/editor/stylized/StylizedPrototypeBake.js": "dd8d56e90551a7cd23d5677ce4e8d471ec67881e25e09b61d394659a51877c76",
       "src/editor/stylized/StylizedTreeMaterials.js": "8c33d4331bb803ba7c81163f0b258d36f60994cdd2ccca29a66f3cd63a1cf662",
       "src/editor/stylized/StylizedTreePrototypes.js": "f6d419b7ec207c1fda3d9060d8f6d69657b4953125f0b752afcb26ff978d9863",
-      "src/editor/stylized/StylizedTreeView.js": "fa6188b4a82f2e5508bae141b43a9166402b3581becb6b269dbdf0e5fd76b22f",
+      "src/editor/stylized/StylizedTreeView.js": "80296b7654a231a5ffea6fac2e2e92b4f53fa920b2a95c99e98f171a2ea36024",
       "src/editor/stylized/barkWeathering.js": "1bfeb4bc6b970f2da99bb7df4f398503665a4bef563c8f28eb377b2237429a0f",
       "src/editor/stylized/forest/BarkParallax.js": "3a6e431fd81be3cccf8a03cab8f6606cfbbd724c449f78619ee4e953e2cad333",
       "src/editor/stylized/forest/CanopyVisibility.js": "ea81992f7bd64f5fddbd42dce079efa35d86dbdb4ed614b067cf4242e70878b7",
