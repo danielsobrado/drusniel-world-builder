@@ -41,22 +41,23 @@ function hash(cell) {
  * @param {Node} options.exposure 0..1 open to the rain (not snowed, not under canopy)
  * @param {Node} options.water 0..1 open water or shoreline, which take no puddles
  * @param {Node} options.worldXZ wrapped world metres
+ * @param {Node} options.poolNoise 0..1 metre-scale variation in where water collects
  * @param {object} [options.field] the wetness field's sample (RainWetnessShading `field`);
  *   without it, puddles follow the global wetness as before the field existed
  */
-export function createPuddleShading({ shape, exposure, water, worldXZ, field = null }) {
+export function createPuddleShading({ shape, exposure, water, worldXZ, poolNoise, field = null }) {
   const mask = Fn(() => {
     const result = float(0).toVar();
     If((field ? field.puddleClock : surfaceWetnessUniform).greaterThan(PUDDLE_WETNESS), () => {
       const flat = oneMinus(smoothstep(0.08, 0.22, shape.r));
       const hollow = smoothstep(0.47, 0.56, clamp(shape.g.mul(8).add(0.5), 0, 1));
-      // The wetness field brings its own break-up (CC0 noise, coarse hollows, sun):
-      // its spread is how far this place's puddles have filled.
-      const broken = field ? float(1)
-        : worldXZ.x.mul(0.31).sin().mul(worldXZ.y.mul(0.27).add(worldXZ.x.mul(0.11)).sin()).mul(0.25).add(0.75);
-      const basin = flat.mul(hollow).mul(broken).mul(exposure).mul(oneMinus(water));
+      const basin = flat.mul(hollow).mul(exposure).mul(oneMinus(water));
       const spread = field ? field.puddle : smoothstep(PUDDLE_WETNESS, 0.9, surfaceWetnessUniform);
-      result.assign(smoothstep(oneMinus(spread), oneMinus(spread).add(0.12), basin));
+      // The field tells us how far the hollow has filled. Finer variation
+      // breaks long, shallow dips such as roadside gutters into separate pools.
+      const pockets = smoothstep(0.32, 0.63, poolNoise);
+      const fillEdge = oneMinus(spread).add(oneMinus(pockets).mul(0.3));
+      result.assign(smoothstep(fillEdge, fillEdge.add(0.18), basin).mul(pockets));
     });
     return result;
   })().toVar('puddle');

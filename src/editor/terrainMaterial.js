@@ -612,6 +612,7 @@ export function createTerrainMaterial({
     // Standing water on soaked flat hollows; a dry frame skips it with one compare.
     const puddles = bakedSurface.shape ? createPuddleShading({
       shape: bakedSurface.shape, exposure: rainWetness.exposure, water: bakedSurface.water, worldXZ, field: rainWetness.field,
+      poolNoise: meso?.g ?? stylizedFbm(worldXZ.mul(1.25)),
     }) : null;
     const contactRoughness = max(
       shoreSurface.roughness ?? float(stylizedConfig.materialBake.render.fallbackRoughness),
