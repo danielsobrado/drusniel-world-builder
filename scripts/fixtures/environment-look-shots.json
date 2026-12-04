@@ -57,7 +57,7 @@
     { "pose": "core-wetland-air", "weather": "off", "hour": 12 },
     { "pose": "forest", "weather": "off", "hour": 7 },
     { "pose": "forest", "weather": "off", "hour": 18.6, "gates": { "full.meanRatioMax": 0.85, "against": "forest-off-12" } },
-    { "pose": "forest", "weather": "off", "hour": 21, "gates": { "full.meanRatioMax": 0.56, "against": "forest-off-12" } },
+    { "pose": "forest", "weather": "off", "hour": 21, "gates": { "full.meanMin": 15, "full.meanRatioMax": 0.56, "against": "forest-off-12" } },
     { "pose": "grassland", "weather": "off", "hour": 7 },
     { "pose": "core-rainforest", "weather": "off", "hour": 18.6 },
     { "pose": "forest", "weather": "storm", "hour": 12 },
