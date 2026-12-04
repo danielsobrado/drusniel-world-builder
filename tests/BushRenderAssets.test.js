@@ -11,6 +11,7 @@ import {
 import { groundGeometry } from '../src/editor/stylized/StylizedPrototypeBake.js';
 import { createSourceOpacityNode } from '../src/editor/stylized/lod/StylizedDitheredMaterial.js';
 import { StylizedBushView } from '../src/editor/stylized/StylizedBushView.js';
+import { buildShader } from '../test/helpers/buildShader.js';
 
 function triangleCount(geometry) {
   return geometry.getIndex()
@@ -139,6 +140,21 @@ test('bush LODs share the authored crown nodes, including the unshaded small-shr
     source.dispose();
     geometry.dispose();
   }
+});
+
+test('small textured proxies reuse their atlas lookup for skyward normal blending', () => {
+  const map = new THREE.DataTexture(new Uint8Array([40, 120, 60, 255]), 1, 1);
+  const source = new THREE.MeshStandardMaterial({ map, alphaTest: 0.35 });
+  const geometry = groundGeometry(new THREE.BoxGeometry(1, 0.12, 1));
+  const bounds = { min: geometry.boundingBox.min.toArray(), max: geometry.boundingBox.max.toArray() };
+  const material = cloneBushMaterial(source, { config: {}, bounds, height: 0.12 });
+  const proxy = createBushProxyPrototype({ geometry, material, height: 0.12, prototypeId: 'small' }, { config: {} });
+  proxy.geometry.setAttribute('instancePlantRoot', new THREE.InstancedBufferAttribute(new Float32Array(3), 3));
+  const mesh = new THREE.InstancedMesh(proxy.geometry, proxy.material, 1);
+  const { fragmentShader } = buildShader(mesh);
+  assert.equal((fragmentShader.match(/\btextureLoad\(/g) ?? []).length, 1);
+  mesh.dispose();
+  for (const asset of [map, source, geometry, material, proxy.geometry, proxy.material]) asset.dispose();
 });
 
 test('winter profiles survive installation and eviction leaves remaining prototype indices usable', () => {

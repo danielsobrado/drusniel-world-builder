@@ -393,7 +393,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   material.transparent = false;
   material.depthWrite = true;
   applyPlantMotion(material, { wind: config?.wind, height, profile: motion, groundConform: true, contactProfile: 'bushProxy' });
-  if (config) applySkywardNormal(material);
+  if (config) applySkywardNormal(material, proxyTexel?.rgb);
   applyCloudShadow(material, config?.sky);
   applyJungleMist(material, config?.ambientEffects);
   return assignBushFoliageMaterialData(material);

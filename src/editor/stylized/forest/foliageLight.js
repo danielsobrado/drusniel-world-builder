@@ -196,7 +196,7 @@ export function foliageSkyFill(color, amount) {
  * blend on woody stems and bark so internal shrub branches hold 3D shading contrast.
  * Call after applyPlantMotion, which may replace `normalNode`.
  */
-export function applySkywardNormal(material) {
+export function applySkywardNormal(material, atlasSample = null) {
   const authored = material.normalNode ?? normalViewGeometry.mul(faceDirection);
   // Materials with 3D GPU puff normals already carry smooth volumetric shading;
   // double-bending them straight up aims every sunlit shrub into the noon sun.
@@ -205,9 +205,9 @@ export function applySkywardNormal(material) {
     return material;
   }
   const up = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz;
-  const sample = material.map
+  const sample = atlasSample ?? (material.map
     ? authoredTexture(material.map).rgb
-    : material.colorNode ?? null;
+    : material.colorNode ?? null);
   const skywardBlend = sample
     ? mix(
       float(SKYWARD_WOODY_NORMAL),
