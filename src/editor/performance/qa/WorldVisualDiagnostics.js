@@ -147,6 +147,10 @@ export class WorldVisualDiagnostics {
     }
     this.materialCache.clear();
 
+    if (this.savedLightState?.sky) {
+      this.savedLightState.sky.setLightingIsolation();
+      this.savedLightState = null;
+    }
     if (this.savedLightState) {
       const { directional, hemisphere, scene, directionalIntensity, hemisphereIntensity, envIntensity } = this.savedLightState;
       if (directional) directional.intensity = directionalIntensity;
@@ -262,6 +266,14 @@ export class WorldVisualDiagnostics {
     const scene = this.editor?.terrainView?.scene;
     const directional = sky?.directional ?? null;
     const hemisphere = sky?.hemisphere ?? null;
+    // The sky view rewrites its lights every frame (lightning flash) and on each look:
+    // isolate through its scales, or a zeroed hemisphere comes back on the next frame.
+    if (sky?.setLightingIsolation) {
+      this.savedLightState = { sky };
+      if (modeId === 'D16' || modeId === 'D19') sky.setLightingIsolation({ ambient: 0, environment: 0 });
+      else if (modeId === 'D17') sky.setLightingIsolation({ sun: 0 });
+      return;
+    }
     this.savedLightState = {
       directional,
       hemisphere,

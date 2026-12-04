@@ -285,6 +285,8 @@ export class StylizedSkyView {
     // material holding the uniform follows.
     this.sunDirection = frameUniform(this.sunDirectionValue);
     this.look = resolveSkyLook(config.sky);
+    /** QA lighting isolation (D16/D17/D19): scales every light write honours, so a per-frame flash or a look change cannot undo them. */
+    this.isolation = { sun: 1, ambient: 1, environment: 1 };
     this.configuredLook = resolveSkyLook(config.sky, 'configured');
     this.lookUniforms = createSkyLookUniforms(this.look);
     // Night bodies. `night` follows the active look, so choosing a moonlit preset
@@ -392,6 +394,14 @@ export class StylizedSkyView {
     this.environment = applySceneEnvironment(terrainView.scene, config.sky.environment);
   }
 
+  /** Scale the sun, the hemisphere and the HDR environment for a lighting diagnostic; no argument restores all three. */
+  setLightingIsolation({ sun = 1, ambient = 1, environment = 1 } = {}) {
+    this.isolation = { sun, ambient, environment };
+    this.setLightningFlash(lightningFlash.value);
+    this.directional.intensity = this.look.directionalIntensity * sun;
+    this.environment.setLightScale(environmentLightScale(this.look, this.configuredLook) * environment);
+  }
+
   /**
    * A lightning flash, 0..1, from LightningScheduler: lights the cloud deck and
    * lifts the hemisphere ambient for the frame — uniform writes, no new light.
@@ -399,7 +409,7 @@ export class StylizedSkyView {
    */
   setLightningFlash(flash) {
     lightningFlash.value = flash;
-    this.hemisphere.intensity = this.look.ambientIntensity * (1 + 2.5 * flash);
+    this.hemisphere.intensity = this.look.ambientIntensity * (1 + 2.5 * flash) * this.isolation.ambient;
   }
 
   setCloudShadowStrength(strength) {
@@ -453,16 +463,16 @@ export class StylizedSkyView {
     );
     skyAmbientColor(look, this.hemisphere.color);
     this.hemisphere.groundColor.set(look.groundLightColor);
-    this.hemisphere.intensity = look.ambientIntensity;
+    this.hemisphere.intensity = look.ambientIntensity * this.isolation.ambient;
     this.directional.color.set(look.directionalColor);
-    this.directional.intensity = look.directionalIntensity;
+    this.directional.intensity = look.directionalIntensity * this.isolation.sun;
     this.directional.shadow.radius = look.shadowRadius;
     this.terrainView.scene.fog?.color.set(look.fogColor);
     this.fogDensityScale = look.fogDensityScale;
     this.setFogDensity();
     this.setCloudShadowStrength(look.cloudShadowStrength);
     updateSkyLight(look, this.configuredLook);
-    this.environment.setLightScale(environmentLightScale(look, this.configuredLook));
+    this.environment.setLightScale(environmentLightScale(look, this.configuredLook) * this.isolation.environment);
     updateSnowLight(look);
     // Snow country stops the exposure down (sceneExposure). While the post
     // graph owns the output it reads the scale itself and the renderer stays
