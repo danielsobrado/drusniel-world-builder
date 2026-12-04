@@ -686,6 +686,20 @@ it has the same GPU (RTX 4080).
   the field stays per pixel. Compare GPU means or the output pass, not GPU p95, on poses with
   water in reflection range.
 
+### 25. Biome release matrix (`qa:look --matrix`) — done, 130/131
+
+- Command: `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --matrix --out tmp/release/look-final`
+  on a frozen server (`serve-world-visual-snapshot.mjs 0d430e04 5202`); about 2 h headed.
+- **Result 2026-12-05**: 131 shots, every `find: biome` pose lands on its own biome (1–12, 13
+  town, 32 Stonehold), 130 pass. The one failure is old: `forest-off-21` mean 22.3 against the
+  default floor of 25 (23.1 on `b51d7480` too) — a closed-canopy night; it passes its own
+  relational gate, and the default `meanMin` arguably should not apply to it. Contact sheet
+  `tmp/release/look-final/contact-sheet.jpg`.
+- Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
+  return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
+  air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear
+  shots before weather; the night view is clean since).
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

@@ -79,7 +79,7 @@ hour, night, rain) against a frozen snapshot of the commit before it.
 
 ## Forest floor shade chain (static audit, 2026-12-04)
 
-Item 15 of the [long-run queue](../long-run-queue-2026-12-04.md) has not run, so which of
+Item 15 of the [long-run queue](../long-run-queue-2026-12-05.md) has not run, so which of
 albedo (D01), direct light (D16) or indirect light (D17) owns the darkness under a closed
 canopy is still unmeasured, and nothing below has been tuned. This is the chain as the code
 at `6c2d6ca5` stacks it, for a closed stand (`forestFloor` = 1, canopy = 1) and a trunk
