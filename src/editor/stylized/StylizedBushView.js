@@ -24,6 +24,7 @@ import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
 import { drawnRepresentations, ScatterInstanceRows, SCATTER_START_CAPACITY } from './lod/ScatterInstanceRows.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
 import { ScatterClusterField } from './forest/ScatterClusterField.js';
+import { iterateAuthoredBushLods } from './forest/AuthoredBushLods.js';
 import { forestFloorDensity, understoryClusterDensity } from './forest/ForestFloor.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
 import { createPathClearanceField } from './TreeManifestStore.js';
@@ -286,10 +287,13 @@ export class StylizedBushView {
           prototypeId: winter.id,
           assetId: winter.id,
           scenePath: winter.id,
-          proxyProfile: winter.proxyProfile,
+          proxyGeometry: winter.proxyGeometry,
+          proxyMaterial: winter.proxyMaterial,
         });
         yield winter.geometry;
         yield winter.material;
+        yield winter.proxyGeometry;
+        yield winter.proxyMaterial;
       }
       registerPrototypeIndices(
         this.prototypeIndicesByAsset,

@@ -9,31 +9,29 @@ import { rasterizeUvTriangle, buildMaterialUvCoverageMask } from '../scripts/lib
 
 const luma = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
-test('winter shrub prototypes record vertex-color ramps and their proxies match near luminance instead of green palette', () => {
+test('winter proxies preserve dormant vertex colors within the shrub triangle budget', () => {
   const config = yaml.load(readFileSync(new URL('../editor.config.yaml', import.meta.url), 'utf8')).stylizedSurface;
   const prototypes = buildWinterVegetationPrototypes(config);
   assert.equal(prototypes.length, 4);
 
   for (const proto of prototypes) {
-    const ramp = proto.material.userData.proxyDirectRamp;
-    assert.ok(ramp, `${proto.id} publishes proxyDirectRamp`);
-    assert.equal(ramp.base.length, 3);
-    assert.equal(ramp.tip.length, 3);
-
     const proxy = createBushProxyPrototype(proto, {
       config,
       tileId: proto.paletteTileId,
       biomeLook: true,
     });
+    assert.equal(proxy.geometry, proto.proxyGeometry);
     assert.ok(proxy.material.isMeshLambertNodeMaterial);
-    assert.equal(proxy.material.foliageWrapDiffuseNode.value, ramp.wrap);
-
-    // Sample proxy base/tip color ramp directly: mid-height luminance should stay close
-    // to the winter vertex-color mean (~0.11–0.16), far below palette 10's bright green (~0.23).
-    const avgLuma = (luma(ramp.base) + luma(ramp.tip)) * 0.5;
-    assert.ok(avgLuma > 0.09 && avgLuma < 0.18, `${proto.id} ramp luma ${avgLuma} stays dormant`);
-    // Dormant winter shrubs are neutral/brown/straw (red >= green), never bright green.
-    assert.ok(ramp.tip[0] >= ramp.tip[1], `${proto.id} tip stays dormant (${ramp.tip})`);
+    assert.equal(proxy.material.name, proto.material.name);
+    assert.equal(proxy.material.map, null);
+    assert.ok(proxy.geometry.index.count / 3 <= BUSH_PROXY_TRIANGLES);
+    const colors = proxy.geometry.getAttribute('color').array;
+    assert.ok(luma(colors) < 0.18, `${proto.id} root stays dormant`);
+    assert.ok(colors.every((value, i) => i % 3 !== 0 || value >= colors[i + 1]));
+    proxy.geometry.dispose();
+    proxy.material.dispose();
+    proto.geometry.dispose();
+    proto.material.dispose();
   }
 });
 

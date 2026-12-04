@@ -14,6 +14,7 @@ import {
 } from 'three/tsl';
 import { OrganicMeshBuilder, createSeededRng } from './floraMeshPrimitives.js';
 import { groundGeometry } from '../StylizedPrototypeBake.js';
+import { fitGeometryToBounds } from '../BushRenderAssets.js';
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { applySkywardNormal, understoryShadeEmission } from '../forest/foliageLight.js';
@@ -38,15 +39,26 @@ export const WINTER_VEGETATION_TILE_IDS = Object.freeze([10, 11]);
 /** Selection weight over summer bush GLBs in tundra & glacier (~88% dormant winter flora). */
 export const WINTER_VEGETATION_WEIGHT = 8;
 
-function finalizeWinterGeometry(builder) {
+function finalizeWinterGeometry(builder, options) {
   // Suppress OrganicMeshBuilder's automatic brown soil root-collar disc so bare
   // winter stems emerge cleanly from the snowpack without a dark base polygon.
   builder.hasRootCollar = true;
-  const geom = builder.build();
+  const geom = builder.build(options);
   // Strip unused UVs to keep instanced pipelines comfortably within WebGPU's 8-buffer limit.
   geom.deleteAttribute('uv');
   groundGeometry(geom);
   return geom;
+}
+
+function usesProxyCane(index, count) {
+  return Math.floor(index * 5 / count) !== Math.floor((index - 1) * 5 / count);
+}
+
+function addProxyCane(builder, points, colorBase, colorTip) {
+  const middle = points[Math.floor(points.length / 2)];
+  builder.addTube([points[0], middle, points.at(-1)], [0.019, 0.011, 0.003], 3, {
+    colorBase, colorTip, capEnd: false,
+  });
 }
 
 /**
@@ -97,6 +109,7 @@ function addWinterTwigForks(b, parentPts, {
   snowTop,
   rng,
   snowChance = 0.45,
+  proxy = null,
 }) {
   const forkIndices = [2, 3, 4];
   for (let f = 0; f < forkIndices.length; f += 1) {
@@ -118,6 +131,11 @@ function addWinterTwigForks(b, parentPts, {
         steps: 4,
       });
       b.addTube(subPts, [0.0085, 0.0062, 0.0044, 0.0028, 0.0016], 4, { colorBase: barkColor, colorTip: twigColor });
+      if (proxy && f === 1 && side === -1) {
+        proxy.addTube([anchor, subPts.at(-1)], [0.009, 0.0025], 3, {
+          colorBase: barkColor, colorTip: twigColor, capEnd: false,
+        });
+      }
 
       // Third-order fine winter shoots near tips.
       const tipAnchor = subPts[2];
@@ -169,7 +187,7 @@ function addWinterTwigForks(b, parentPts, {
  * dense multi-tier winter twigs, sparse dried russet winter buds, and tiny snow
  * tufts caught in branch forks.
  */
-function createWinterDwarfBirch() {
+function createWinterDwarfBirch(proxy) {
   const b = new OrganicMeshBuilder();
   const rng = createSeededRng(7101);
   const barkDark = C('#3a271c');
@@ -196,6 +214,8 @@ function createWinterDwarfBirch() {
       steps: 6,
     });
     b.addTube(pts, [0.017, 0.013, 0.010, 0.0075, 0.0052, 0.0032, 0.0018], 5, { colorBase: barkDark, colorTip: twigTip });
+    const proxyCane = usesProxyCane(i, canes);
+    if (proxyCane) addProxyCane(proxy, pts, barkDark, twigTip);
     addWinterTwigForks(b, pts, {
       baseAzimuth: a,
       barkColor: barkMid,
@@ -205,6 +225,7 @@ function createWinterDwarfBirch() {
       snowTop,
       rng,
       snowChance: 0.42,
+      proxy: proxyCane ? proxy : null,
     });
   }
   return finalizeWinterGeometry(b);
@@ -215,7 +236,7 @@ function createWinterDwarfBirch() {
  * Sprawling prostrate willow canes bowing outward close to the snowpack,
  * with silver-brown dormant twigs and delicate lodged snow pockets between stems.
  */
-function createWinterBuriedWillow() {
+function createWinterBuriedWillow(proxy) {
   const b = new OrganicMeshBuilder();
   const rng = createSeededRng(7202);
   const bark = C('#433126');
@@ -241,6 +262,8 @@ function createWinterBuriedWillow() {
       steps: 6,
     });
     b.addTube(pts, [0.015, 0.011, 0.0085, 0.0062, 0.0042, 0.0026, 0.0015], 5, { colorBase: bark, colorTip: twig });
+    const proxyCane = usesProxyCane(i, canes);
+    if (proxyCane) addProxyCane(proxy, pts, bark, twig);
     addWinterTwigForks(b, pts, {
       baseAzimuth: a,
       barkColor: bark,
@@ -250,6 +273,7 @@ function createWinterBuriedWillow() {
       snowTop,
       rng,
       snowChance: 0.50,
+      proxy: proxyCane ? proxy : null,
     });
   }
   return finalizeWinterGeometry(b);
@@ -260,7 +284,7 @@ function createWinterBuriedWillow() {
  * Clustered brittle ochre/straw winter grass blades and wind-bent seed stalks
  * poking directly out of the snowfield — zero chunky base blob.
  */
-function createWinterDryGrassTuft() {
+function createWinterDryGrassTuft(proxy) {
   const b = new OrganicMeshBuilder();
   const rng = createSeededRng(7303);
   const stalkBase = C('#55432c');
@@ -282,7 +306,7 @@ function createWinterDryGrassTuft() {
       const h = (0.20 + rng() * 0.22) * (c === 0 ? 1.05 : 0.82);
       const ox = cx + Math.cos(a) * r0;
       const oz = cz + Math.sin(a) * r0;
-      b.addSculptedLeaf({
+      const blade = {
         origin: [ox, 0, oz],
         yaw: a,
         pitch: 0.30 + rng() * 0.42,
@@ -292,7 +316,11 @@ function createWinterDryGrassTuft() {
         segments: 4,
         colorBase: stalkBase,
         colorTip: i % 3 === 0 ? strawTip : strawMid,
-      });
+      };
+      b.addSculptedLeaf(blade);
+      if (Math.floor(i * 3 / blades) !== Math.floor((i - 1) * 3 / blades)) {
+        proxy.addSculptedLeaf({ ...blade, width: blade.width * 1.35, segments: 2 });
+      }
       if (i % 4 === 0) {
         const stalkPts = curvedBranchPoints({
           origin: [ox, 0, oz],
@@ -316,7 +344,7 @@ function createWinterDryGrassTuft() {
  * Low gnarled woody heather clump with russet-mahogany winter shoots and tiny
  * frost-packed snow pockets tucked into the upper twig forks.
  */
-function createWinterFrostedScrub() {
+function createWinterFrostedScrub(proxy) {
   const b = new OrganicMeshBuilder();
   const rng = createSeededRng(7404);
   const darkWood = C('#3b281f');
@@ -342,6 +370,8 @@ function createWinterFrostedScrub() {
       steps: 5,
     });
     b.addTube(pts, [0.014, 0.011, 0.008, 0.0055, 0.0032, 0.0016], 4, { colorBase: darkWood, colorTip: russet });
+    const proxyCane = usesProxyCane(i, canes);
+    if (proxyCane) addProxyCane(proxy, pts, darkWood, russet);
     addWinterTwigForks(b, pts, {
       baseAzimuth: a,
       barkColor: russet,
@@ -351,6 +381,7 @@ function createWinterFrostedScrub() {
       snowTop,
       rng,
       snowChance: 0.36,
+      proxy: proxyCane ? proxy : null,
     });
   }
   return finalizeWinterGeometry(b);
@@ -432,45 +463,19 @@ export function createWinterVegetationMaterial(config, {
 }
 
 const WINTER_SPECS = Object.freeze([
-  Object.freeze({ id: 'winter-dwarf-birch', motion: 'woody-shrub', proxyProfile: 'lowMound', scale: 1.15, create: createWinterDwarfBirch }),
-  Object.freeze({ id: 'winter-buried-willow', motion: 'woody-shrub', proxyProfile: 'lowMound', scale: 1.10, create: createWinterBuriedWillow }),
-  Object.freeze({ id: 'winter-dry-grass-tuft', motion: 'grass-tuft', proxyProfile: 'lowMound', scale: 1.12, create: createWinterDryGrassTuft }),
-  Object.freeze({ id: 'winter-frosted-scrub', motion: 'woody-shrub', proxyProfile: 'lowMound', scale: 1.08, create: createWinterFrostedScrub }),
+  Object.freeze({ id: 'winter-dwarf-birch', motion: 'woody-shrub', scale: 1.15, create: createWinterDwarfBirch }),
+  Object.freeze({ id: 'winter-buried-willow', motion: 'woody-shrub', scale: 1.10, create: createWinterBuriedWillow }),
+  Object.freeze({ id: 'winter-dry-grass-tuft', motion: 'grass-tuft', scale: 1.12, create: createWinterDryGrassTuft }),
+  Object.freeze({ id: 'winter-frosted-scrub', motion: 'woody-shrub', scale: 1.08, create: createWinterFrostedScrub }),
 ]);
-
-function measureVertexColorRamp(geometry) {
-  const pos = geometry.getAttribute('position');
-  const col = geometry.getAttribute('color');
-  if (!pos?.count || !col?.count) return null;
-  geometry.computeBoundingBox();
-  const midY = (geometry.boundingBox.min.y + geometry.boundingBox.max.y) * 0.5;
-  const lo = [0, 0, 0, 0];
-  const hi = [0, 0, 0, 0];
-  for (let i = 0; i < col.count; i += 1) {
-    const bucket = pos.getY(i) < midY ? lo : hi;
-    bucket[0] += col.getX(i);
-    bucket[1] += col.getY(i);
-    bucket[2] += col.getZ(i);
-    bucket[3] += 1;
-  }
-  const totalCount = Math.max(1, lo[3] + hi[3]);
-  const mean = [(lo[0] + hi[0]) / totalCount, (lo[1] + hi[1]) / totalCount, (lo[2] + hi[2]) / totalCount];
-  const avg = (bucket) => (bucket[3] > 0 ? [bucket[0] / bucket[3], bucket[1] / bucket[3], bucket[2] / bucket[3]] : mean);
-  return Object.freeze({
-    base: Object.freeze(avg(lo)),
-    tip: Object.freeze(avg(hi)),
-    transmission: 0.06,
-    wrap: 0.18,
-    rim: 0.05,
-  });
-}
 
 /**
  * Builds the 4 dormant winter shrub & dry winter grass prototypes for `StylizedBushView`.
  */
 export function buildWinterVegetationPrototypes(config) {
   return WINTER_SPECS.map((spec) => {
-    const geometry = spec.create();
+    const proxy = new OrganicMeshBuilder();
+    const geometry = spec.create(proxy);
     geometry.scale(spec.scale, spec.scale, spec.scale);
     groundGeometry(geometry);
     const bounds = {
@@ -479,14 +484,19 @@ export function buildWinterVegetationPrototypes(config) {
     };
     const height = Math.max(0.1, bounds.max[1] - bounds.min[1]);
     const material = createWinterVegetationMaterial(config, { height, bounds, motion: spec.motion });
-    material.userData.proxyDirectRamp = measureVertexColorRamp(geometry);
+    const proxyGeometry = finalizeWinterGeometry(proxy, { minTriangles: 0 });
+    fitGeometryToBounds(proxyGeometry, geometry.boundingBox);
+    proxyGeometry.computeBoundingBox();
+    proxyGeometry.computeBoundingSphere();
+    proxyGeometry.userData.proxyKind = 'winter-stems';
     return {
       id: spec.id,
       geometry,
       material,
       height,
       motion: spec.motion,
-      proxyProfile: spec.proxyProfile,
+      proxyGeometry,
+      proxyMaterial: createWinterVegetationMaterial(config, { height, bounds, motion: spec.motion }),
       tileIds: WINTER_VEGETATION_TILE_IDS,
       paletteTileId: 10,
       weight: WINTER_VEGETATION_WEIGHT,

@@ -146,6 +146,8 @@ test('Phase 7: dormant winter vegetation prototypes omit UVs, publish snow cover
     assert.ok(proto.geometry.getAttribute('color'), `${proto.id} carries bark/straw/snow vertex colours`);
     assert.equal(proto.geometry.getAttribute('uv'), undefined, `${proto.id} strips UVs to stay within WebGPU buffer limit`);
     assert.ok(coatCoverageOf(proto.material).snow, `${proto.id} publishes snow coverage for D23`);
+    proto.proxyGeometry.dispose();
+    proto.proxyMaterial.dispose();
     proto.geometry.dispose();
     proto.material.dispose();
   }

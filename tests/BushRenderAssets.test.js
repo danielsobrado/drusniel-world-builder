@@ -167,7 +167,7 @@ test('small textured proxies reuse their atlas lookup for skyward normal blendin
   for (const asset of [map, source, geometry, material, proxy.geometry, proxy.material]) asset.dispose();
 });
 
-test('winter profiles survive installation and eviction leaves remaining prototype indices usable', () => {
+test('winter stem proxies survive installation and eviction leaves remaining prototype indices usable', () => {
   const terrainView = { scene: new THREE.Scene(), worldStore: {}, getCanonicalHeight: () => 0 };
   const config = { bushes: { enabled: true, residentRadius: 1, perChunk: 1 }, trees: {} };
   const view = new StylizedBushView({ terrainView, config });
@@ -178,8 +178,9 @@ test('winter profiles survive installation and eviction leaves remaining prototy
   for (const index of winterIndices) {
     const near = view.prototypes[index];
     const proxy = view.proxyPrototypes[index];
-    assert.equal(near.proxyProfile, 'lowMound');
-    assert.equal(proxy.geometry.userData.proxyProfile, near.proxyProfile);
+    assert.equal(proxy.geometry, near.proxyGeometry);
+    assert.equal(proxy.geometry.userData.proxyKind, 'winter-stems');
+    assert.ok(triangleCount(proxy.geometry) <= BUSH_PROXY_TRIANGLES);
     assert.equal(Boolean(proxy.material.foliageNormalBlendNode), false);
   }
   const rolls = [0.1, 0.5, 0.9];

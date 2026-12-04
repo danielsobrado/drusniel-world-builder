@@ -308,9 +308,10 @@ try {
         { sourceTriangles, proxyTriangles },
       );
       const proxyKind = bushView.proxyPrototypes[prototypeIndex].geometry.userData.proxyKind;
+      const winter = prototype.assetId?.startsWith('winter-');
       check(
-        `bush-${prototypeIndex}-proxy-is-volumetric`,
-        proxyKind === 'clustered-low-poly-canopy',
+        `bush-${prototypeIndex}-proxy-geometry-kind`,
+        proxyKind === (winter ? 'winter-stems' : 'clustered-low-poly-canopy'),
         { proxyKind },
       );
       return {
@@ -320,6 +321,7 @@ try {
         sourceTriangles,
         proxyTriangles,
         proxyKind,
+        winter,
         boundsDelta,
       };
     });
@@ -408,6 +410,7 @@ try {
     for (let first = 0; first < prototypes.length; first += pageSize) {
       const last = Math.min(first + pageSize, prototypes.length);
       const suffix = `${String(first).padStart(2, '0')}-${String(last - 1).padStart(2, '0')}`;
+      let nearSlots;
       for (const representation of ['near', 'proxy']) {
         const name = `${layer === 'trees' ? 'tree' : 'bush'}-${representation}-${suffix}`;
         const result = await page.evaluate(async options => {
@@ -421,6 +424,17 @@ try {
         for (const slot of result.slots) report.checks.push({
           id: `${name}-${slot.prototypeIndex}-pixel-coverage`, passed: slot.passed, ...slot,
         });
+        if (representation === 'near') nearSlots = result.slots;
+        else for (const [index, slot] of result.slots.entries()) {
+          if (layer !== 'bushes' || !prototypes[slot.prototypeIndex].winter) continue;
+          const nearCoverage = nearSlots[index].coverage;
+          report.checks.push({
+            id: `${name}-${slot.prototypeIndex}-winter-gaps`,
+            passed: slot.coverage <= nearCoverage * 1.5,
+            nearCoverage,
+            proxyCoverage: slot.coverage,
+          });
+        }
         for (const { prototypeIndex, overdraw } of result.slots) {
           if (!overdraw) continue;
           report.checks.push({
