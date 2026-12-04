@@ -1,7 +1,7 @@
 /**
  * Fits a shrub proxy's five ellipsoid lobes to where the near shrub's leaf cards are:
  * area-weighted k-means on triangle centroids, each lobe sized by its cluster's spread.
- * Output tuples match BUSH_PROXY_PROFILES ([x, y, z, sx, sy, sz, rx, ry, rz]) in a space
+ * Output tuples match the shrub family lobes (flora/shrubFamilyProfiles.js) ([x, y, z, sx, sy, sz, rx, ry, rz]) in a space
  * centred on the shrub's bounds and divided by its largest extent; the runtime fits the
  * merged lobes to the shrub's bounds, as it does for the hand-made profiles.
  */
