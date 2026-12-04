@@ -1,9 +1,22 @@
-import { float, mix, smoothstep } from 'three/tsl';
+import { float, floor, mix, positionWorld, smoothstep } from 'three/tsl';
+import { NOISE_WRAP_METRES, stylizedFbm2 } from '../StylizedNoiseNodes.js';
 import { foliageCalibration } from './foliageCalibration.js';
 
 /** Canopy coverage thresholds over which understory leaf shadow transmittance ramps in. */
 export const UNDERSTORY_SHADOW_CANOPY_MIN = 0.05;
 export const UNDERSTORY_SHADOW_CANOPY_MAX = 0.35;
+/** Transmittance inside a sunfleck: a crown gap lets most of the sun through. */
+const SUN_FLECK_TRANSMITTANCE = 0.9;
+
+/**
+ * Sparse sunflecks (0..1) over world XZ in metres: irregular crown gaps 0.3-0.8 m wide
+ * over about a tenth of the floor, from the house value-noise fbm (wrapped so far-out
+ * worlds keep float precision). Analytic, so the floor and every receiver on it agree.
+ */
+export function sunFleckField(xz) {
+  const wrapped = xz.sub(floor(xz.div(NOISE_WRAP_METRES).add(0.5)).mul(NOISE_WRAP_METRES));
+  return smoothstep(0.69, 0.75, stylizedFbm2(wrapped.mul(1.6)));
+}
 
 /**
  * Canopy-gated leaf shadow transmittance for understory receivers.
@@ -17,9 +30,12 @@ export const UNDERSTORY_SHADOW_CANOPY_MAX = 0.35;
  * A receiver with its own canopy map over all of it (terrain, meadow) passes
  * `{ canopy }` alone: that canopy is always valid.
  *
+ * Under canopy, `leafSunFleck` spreads τ into sunflecks (crown gaps) over a world
+ * field, so a closed floor is dappled rather than one flat shadow.
+ *
  * Zero extra shadow passes, textures, or shader variants.
  */
-export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null) {
+export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null, fleck = null) {
   if (material.userData.leafShadowTransmittance) return material;
   const previous = material.receivedShadowNode;
   const tau = foliageCalibration.leafShadowTransmittance;
@@ -34,7 +50,8 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
     const gate = groundContact.validity
       ? mix(float(1), underCanopy, groundContact.validity.clamp(0, 1))
       : underCanopy;
-    effectiveTau = tau.mul(gate);
+    const gap = (fleck ?? sunFleckField(positionWorld.xz)).mul(foliageCalibration.leafSunFleck);
+    effectiveTau = mix(tau, float(SUN_FLECK_TRANSMITTANCE), gap).mul(gate);
   }
   const soften = (shadow) => float(1).sub(float(1).sub(shadow).mul(effectiveTau.oneMinus()));
   material.receivedShadowNode = (shadow) => (previous ? previous(soften(shadow)) : soften(shadow));

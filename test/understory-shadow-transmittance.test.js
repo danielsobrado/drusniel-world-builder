@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
-import { uniform } from 'three/tsl';
+import { float, uniform } from 'three/tsl';
 import {
   applyCanopyGatedLeafShadowTransmittance,
 } from '../src/editor/stylized/forest/understoryShadowTransmittance.js';
@@ -17,7 +17,7 @@ test('canopy-gated leaf shadow transmittance suppresses building-shadow glow whi
     const uValidity = uniform(1);
     const uShadow = uniform(0);
     const material = new THREE.MeshLambertNodeMaterial();
-    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy, validity: uValidity });
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy, validity: uValidity }, float(0));
     assert.equal(material.userData.leafShadowTransmittance, true);
     assert.equal(material.userData.leafShadowCanopyGated, true);
 
@@ -65,7 +65,7 @@ test('a floor with its own canopy map gates leaf transmittance by that canopy al
     const uCanopy = uniform(0);
     const uShadow = uniform(0);
     const material = new THREE.MeshLambertNodeMaterial();
-    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy });
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy }, float(0));
     assert.equal(material.userData.leafShadowCanopyGated, true);
     const out = material.receivedShadowNode(uShadow);
     const at = (shadow, canopy) => evaluateShaderNode(out, { values: new Map([[uShadow, shadow], [uCanopy, canopy]]) });
@@ -75,6 +75,24 @@ test('a floor with its own canopy map gates leaf transmittance by that canopy al
     // Half shadow under the canopy: 1 − (1 − 0.5)(1 − 0.15).
     assert.ok(Math.abs(at(0.5, 1) - (1 - 0.5 * 0.85)) < 1e-6);
     assert.ok(Math.abs(at(1, 1) - 1) < 1e-6);
+  } finally {
+    setFoliageCalibrationOverride(null);
+  }
+});
+
+test('sunflecks dapple a closed floor: a gap lets most of the sun through, none in the open', () => {
+  setFoliageCalibrationOverride({ leafShadowTransmittance: 0.15, leafSunFleck: 1 });
+  try {
+    const uCanopy = uniform(1);
+    const uShadow = uniform(0);
+    const uFleck = uniform(0);
+    const material = new THREE.MeshLambertNodeMaterial();
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy }, uFleck);
+    const out = material.receivedShadowNode(uShadow);
+    const at = (fleck, canopy) => evaluateShaderNode(out, { values: new Map([[uShadow, 0], [uCanopy, canopy], [uFleck, fleck]]) });
+    assert.ok(Math.abs(at(1, 1) - 0.9) < 1e-6, 'a gap lets most of the sun through');
+    assert.ok(Math.abs(at(0, 1) - 0.15) < 1e-6, 'elsewhere the leaves keep τ');
+    assert.ok(Math.abs(at(1, 0)) < 1e-6, 'no flecks without canopy');
   } finally {
     setFoliageCalibrationOverride(null);
   }
