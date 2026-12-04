@@ -634,6 +634,19 @@ it has the same GPU (RTX 4080).
   meadow blades/cards, understory and ground-detail rows and a meadow-card estimate
   of about 2 viewport layers; shadow rows and tree/bush tiers were not observed there.
 
+### 24. Canopy leaf transmittance on terrain and meadow: perf A/B — queued
+
+- Phase 1 of the rendering audit (one canopy owner per lighting term): terrain and meadow
+  blades/cards get `applyCanopyGatedLeafShadowTransmittance` gated by their own forest-floor
+  canopy; ground detail drops `CANOPY_SHADE`; shrub foot shade drops its canopy factor.
+- Serve the commit and its parent (`node scripts/serve-world-visual-snapshot.mjs <sha> <port>`),
+  alternate B/A twice: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --out tmp/canopy-owner-perf-<arm>-<n>.json`.
+- Check: frame `summary.dt.p95` and terrain/meadow pass times within run-to-run noise (one
+  extra canopy-gated mix in each receivedShadow hook).
+- Visual A/B already done 2026-12-04 (matched-site breakdown + `qa:look`, `tmp/canopy-owner/`):
+  closed-stand floor D00 +6 %, D16 +10 %, D01/D17 unchanged; grassland and glacier identical;
+  `groundContrast` at the deciduous stand 27.9 → 27.4, still short of 45.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

@@ -25,14 +25,16 @@ const WET_LEAF_ROUGHNESS = 0.34;
 export const UNDERSTORY_FOOT_FILL = 0.7;
 
 /**
- * Foot darkening and canopy shade for a plant, as the grass takes them
- * (meadowPigment's groundAo): deep only where the ground field says the floor
- * is occluded, so an isolated shrub on open ground does not stand in a black
- * pool. A fixed 0.60 floor times the contact term made every base read as a hole.
+ * Foot darkening for a plant, as the grass takes it (meadowPigment's groundAo):
+ * deep only where the ground field says the floor is occluded, so an isolated
+ * shrub on open ground does not stand in a black pool. A fixed 0.60 floor times
+ * the contact term made every base read as a hole. Canopy is not a pigment: the
+ * shadow map, leaf transmittance and the ground-light cap own a plant's shade
+ * under the crowns (vegetation cohesion, "one canopy owner per term").
  */
 export function understoryFootShade(baseRamp, groundContact) {
   const foot = float(0.86).sub(groundContact.contact.mul(0.26));
-  return mix(foot, float(1), baseRamp).mul(float(1).sub(groundContact.canopy.mul(0.14)));
+  return mix(foot, float(1), baseRamp);
 }
 
 /**

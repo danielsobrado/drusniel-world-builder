@@ -29,7 +29,6 @@ import { applyPlantMotion } from './PlantMotionNodes.js';
 import { applyUnderstoryPalette, cloneAuthoredNodeMaterial } from './AuthoredFoliageMaterial.js';
 import { applySkywardNormal } from './forest/foliageLight.js';
 import { assignBushFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
-import { canopyShade } from './forest/ForestFloor.js';
 import { placementTileId } from '../biomes/BiomeLooks.js';
 import { understoryLookAt } from '../biomes/understoryRampLooks.js';
 import { createOceanDistanceField } from '../water/OceanDistanceField.js';
@@ -239,11 +238,11 @@ export class StylizedGroundDetailView {
 
   placementAppearance(placement) {
     const range = Math.max(0, Number(this.layerConfig.colorVariation) || 0);
-    const foliage = this.prototypes[placement.prototypeIndex]?.[0]?.instanceBiomeLook;
+    // No canopy factor here: it scaled every lighting term of logs and stones, direct sun
+    // included, on top of the shadow map that already carries the crowns.
     return {
       seed: placement.priority,
-      colorVariation: (1 - range * 0.5 + placement.priority * range)
-        * (foliage ? 1 : canopyShade(this.forestFieldProvider?.(), placement.x, placement.z)),
+      colorVariation: 1 - range * 0.5 + placement.priority * range,
       surfaceData: placement.surfaceData,
       biomeLook: understoryLookAt(this.config, this.prototypeBiomeRules[placement.prototypeIndex]?.paletteTileId,
         placementTileId(this.terrainView, placement)),

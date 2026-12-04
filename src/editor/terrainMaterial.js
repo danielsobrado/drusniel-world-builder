@@ -77,6 +77,7 @@ import { createMeadowGroundShading } from './stylized/meadow/MeadowGroundShading
 import { applyMeadowGroundDetail } from './stylized/meadow/meadowGroundDetail.js';
 import { periodicFbm2 } from './stylized/PeriodicNoiseNodes.js';
 import { applyCloudShadow } from './stylized/CloudShadow.js';
+import { applyCanopyGatedLeafShadowTransmittance } from './stylized/forest/understoryShadowTransmittance.js';
 import { groundAirEmission, groundFillLight } from './stylized/forest/foliageLight.js';
 import { forestFloorUv } from './stylized/forestFloorTexture.js';
 import { spellLightIrradiance, spellWorldEnabled } from './vfx/render/SpellWorldLight.js';
@@ -801,6 +802,10 @@ export function createTerrainMaterial({
       ? gpuSnowDeformVertexDisplacement({ terrainUv, chunkWorldSize, chunkCenter })
       : float(0);
     material.positionNode = positionLocal.add(vec3(0, 0, terrainHeight.add(snowDeformDz)));
+    // The crowns' shadow on the floor lets the same share of sun through their leaves as
+    // it does on the shrubs beneath them; gated by the floor's own canopy, so a rock's or
+    // a house's shadow on open ground stays whole.
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: forestFloor });
     applyCloudShadow(material, stylizedConfig.sky);
     markOpaqueShadowColor(material, 'terrain');
     return assignTerrainMaterialData(material);

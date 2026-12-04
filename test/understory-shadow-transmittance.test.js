@@ -58,3 +58,24 @@ test('authored understory and bush near/proxy materials enable canopy-gated shad
     assert.equal(material.userData.leafShadowCanopyGated, true);
   }
 });
+
+test('a floor with its own canopy map gates leaf transmittance by that canopy alone', () => {
+  setFoliageCalibrationOverride({ leafShadowTransmittance: 0.15 });
+  try {
+    const uCanopy = uniform(0);
+    const uShadow = uniform(0);
+    const material = new THREE.MeshLambertNodeMaterial();
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy });
+    assert.equal(material.userData.leafShadowCanopyGated, true);
+    const out = material.receivedShadowNode(uShadow);
+    const at = (shadow, canopy) => evaluateShaderNode(out, { values: new Map([[uShadow, shadow], [uCanopy, canopy]]) });
+    // A house's shadow on open ground stays whole; a crown's lets 15 % of the sun through.
+    assert.ok(Math.abs(at(0, 0)) < 1e-6);
+    assert.ok(Math.abs(at(0, 1) - 0.15) < 1e-6);
+    // Half shadow under the canopy: 1 − (1 − 0.5)(1 − 0.15).
+    assert.ok(Math.abs(at(0.5, 1) - (1 - 0.5 * 0.85)) < 1e-6);
+    assert.ok(Math.abs(at(1, 1) - 1) < 1e-6);
+  } finally {
+    setFoliageCalibrationOverride(null);
+  }
+});

@@ -14,6 +14,8 @@ export const UNDERSTORY_SHADOW_CANOPY_MAX = 0.35;
  * building's shadow), effective transmittance drops to 0 so bushes sit in the
  * building's shadow alongside the grass instead of glowing. Outside the WSC
  * window (`wsc.validity === 0`), falls back cleanly to full transmittance.
+ * A receiver with its own canopy map over all of it (terrain, meadow) passes
+ * `{ canopy }` alone: that canopy is always valid.
  *
  * Zero extra shadow passes, textures, or shader variants.
  */
@@ -22,14 +24,16 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
   const previous = material.receivedShadowNode;
   const tau = foliageCalibration.leafShadowTransmittance;
   let effectiveTau = tau;
-  const hasGate = Boolean(groundContact?.canopy && groundContact?.validity);
+  const hasGate = Boolean(groundContact?.canopy);
   if (hasGate) {
     const underCanopy = smoothstep(
       UNDERSTORY_SHADOW_CANOPY_MIN,
       UNDERSTORY_SHADOW_CANOPY_MAX,
       groundContact.canopy,
     );
-    const gate = mix(float(1), underCanopy, groundContact.validity.clamp(0, 1));
+    const gate = groundContact.validity
+      ? mix(float(1), underCanopy, groundContact.validity.clamp(0, 1))
+      : underCanopy;
     effectiveTau = tau.mul(gate);
   }
   const soften = (shadow) => float(1).sub(float(1).sub(shadow).mul(effectiveTau.oneMinus()));

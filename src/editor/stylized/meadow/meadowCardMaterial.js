@@ -28,6 +28,7 @@ import {
 import { assignGrassMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
+import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
@@ -157,6 +158,8 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
 
   applyHandoff(material, { base: card.base, fadeIn: uniforms.cardFadeIn, fadeOut: uniforms.farFade });
   applyPublicationFade(material, { instance: card, time: uniforms.time });
+  // Under the crowns the grass takes the floor's leaf-filtered sun (terrainMaterial.js).
+  applyCanopyGatedLeafShadowTransmittance(material, { canopy });
   applyCloudShadow(material, config.sky);
   applyJungleMist(material, config.ambientEffects);
   return assignGrassMaterialData(material);

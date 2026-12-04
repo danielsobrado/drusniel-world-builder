@@ -130,6 +130,27 @@ every receiver (I2's term, terrain included; I1 then becomes the floor's share o
 shade from D1 alone, A5 kept as the floor, V1 and V2's canopy factor removed, and
 `groundContrast` ≥ 45 checked at the closed-stand pose.
 
+**Phase 1 landed 2026-12-04 (audit plan, one canopy owner per term).** Albedo no longer carries
+canopy: V1 (`CANOPY_SHADE`) and V2's canopy factor are removed. Sun under canopy is owned by
+D1 plus leaf transmittance τ (`leafShadowTransmittance`), now applied to the terrain and the
+meadow too, gated by the floor's own forest-floor canopy, so a closed floor's shadow is
+`1 − (1 − s)(1 − τ)` like the props on it. Rocks keep I2 with G1, whose cap is a min, not a
+second product; no new `canopyLightContext` module was needed. Matched-site breakdown
+(frozen clock, HEAD `53e473dc` vs candidate):
+
+| Pose | D00 | D01 | D16 | D17 | D19 |
+| --- | --- | --- | --- | --- | --- |
+| core-deciduous | 42.9 → 45.6 | 85.4 → 85.4 | 29.9 → 32.9 | 18.8 → 18.9 | 158.9 → 167.6 |
+| grassland | 109.1 → 109.1 | 117.8 → 117.8 | 98.3 → 98.3 | 21.3 → 21.3 | 137.0 → 137.0 |
+| core-taiga | 52.6 → 53.0 | 86.3 → 86.5 | 32.7 → 33.4 | 25.3 → 25.3 | 163.3 → 169.2 |
+| core-rainforest | 58.2 → 60.8 | 96.9 → 96.9 | 41.8 → 44.7 | 23.5 → 23.5 | 141.4 → 149.3 |
+
+The terms moved only where they should, but `groundContrast` at the closed stand stays 27
+(target ≥ 45): the floor is now consistent, not yet readable. Contrast needs the floor's
+own value structure (litter, sun-fleck, A5), not more brightening. Open: D19 (shadow only)
+reads brighter under canopy than in the open, so it may not isolate crown shadows; check
+before using it as a gate.
+
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 
 | Piece | Commit | Check |
