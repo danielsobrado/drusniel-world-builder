@@ -97,3 +97,27 @@ test('sunflecks dapple a closed floor: a gap lets most of the sun through, none 
     setFoliageCalibrationOverride(null);
   }
 });
+
+test('a closed crown shades deeper than the global intensity between flecks, nowhere else', () => {
+  setFoliageCalibrationOverride({ leafShadowTransmittance: 0.15, leafSunFleck: 1, leafShadeDepth: 2 });
+  try {
+    const [uShadow, uCanopy, uValidity, uFleck] = [uniform(0), uniform(0), uniform(1), uniform(0)];
+    const material = new THREE.MeshLambertNodeMaterial();
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy, validity: uValidity }, uFleck);
+    const out = material.receivedShadowNode(uShadow);
+    const at = (shadow, canopy, validity, fleck) => evaluateShaderNode(out, {
+      values: new Map([[uShadow, shadow], [uCanopy, canopy], [uValidity, validity], [uFleck, fleck]]),
+    });
+    // A cast shadow of 0.55 (intensity 0.45) under closed canopy: occlusion doubled, then τ.
+    assert.ok(Math.abs(at(0.55, 1, 1, 0) - (1 - 0.9 * 0.85)) < 1e-6);
+    // In a fleck the crown gap lets the sun through: no extra depth.
+    assert.ok(Math.abs(at(0.55, 1, 1, 1) - (1 - 0.45 * 0.1)) < 1e-6);
+    // Open ground (a wall's shadow) and outside the WSC window keep the cast depth.
+    assert.ok(Math.abs(at(0.55, 0, 1, 0) - 0.55) < 1e-6);
+    assert.ok(Math.abs(at(0.55, 0, 0, 0) - (1 - 0.45 * 0.85)) < 1e-6);
+    // Full sun stays full sun.
+    assert.ok(Math.abs(at(1, 1, 1, 0) - 1) < 1e-6);
+  } finally {
+    setFoliageCalibrationOverride(null);
+  }
+});

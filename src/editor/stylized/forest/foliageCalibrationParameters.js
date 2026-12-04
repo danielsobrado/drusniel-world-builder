@@ -24,6 +24,12 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
   leafShadowTransmittance: Object.freeze({ min: 0, max: 0.5, baseline: 0 }),
   /** Under canopy, share of crown gaps that let the sun through as sunflecks (0 = flat τ). */
   leafSunFleck: Object.freeze({ min: 0, max: 1, baseline: 0 }),
+  /** Sunfleck frequency in cycles per metre: lower draws wider crown-gap patches. */
+  leafSunFleckScale: Object.freeze({ min: 0.2, max: 4, baseline: 1.6 }),
+  /** Sunfleck cutoff on the gap noise (0..1): lower lets more of the floor into flecks; 0.69 is about a tenth. */
+  leafSunFleckThreshold: Object.freeze({ min: 0.4, max: 0.9, baseline: 0.69 }),
+  /** Under canopy and outside a fleck, the crown shadow's depth over the global shadow intensity (1 = as cast). */
+  leafShadeDepth: Object.freeze({ min: 1, max: 2.2, baseline: 1 }),
   /** Shared gain on sun scattered through leaves (crowns, shrubs, understory): two-sided foliage. */
   leafTransmission: Object.freeze({ min: 0, max: 1, baseline: 0.28 }),
   /** Sky fill leaves take (crowns and understory alike, so they stand in one light); lifts shaded faces. */

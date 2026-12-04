@@ -2831,6 +2831,13 @@ stylizedSurface:
       leafShadowTransmittance: 0.15
       # Crown gaps under a closed canopy reach the floor as sunflecks (2026-12-04).
       leafSunFleck: 1
+      # Wide crown-gap patches over about a third of a closed floor, and the crowns' own
+      # shade deeper between them than a wall's (global shadowIntensity): the closed
+      # deciduous stand reaches the look bible's lit-to-shade 45 with its shaded mean
+      # still above 35 (2026-12-05 matched-site sweep, queue item 26).
+      leafSunFleckScale: 0.9
+      leafSunFleckThreshold: 0.5
+      leafShadeDepth: 2.2
       # Two-sided foliage (2026-12-03): once back-facing cards stopped flipping the
       # crown normal, a crown's shaded face went flat dark green; light through the
       # leaves and more sky fill (crowns and understory alike) make it glow soft green.
@@ -3020,11 +3027,12 @@ stylizedSurface:
       # top of it — this keeps the floor shaded but still readable.
       # Kept mid-value (never the old near-black), but green and warm rather than
       # grey: '#4c5141' read as mud across a closed forest's floor.
-      groundCoreColor: '#4b5a3a'
+      groundCoreColor: '#5a6b44'
       groundStrength: 0.44
       # Under canopy the meadow grows in islands (world/GrassPatchiness.js); the
       # ground between them takes this leaf-litter tone instead of meadow green.
-      litterColor: '#6e5435'
+      # Dry broadleaf litter, lighter than the old '#6e5435': a sunfleck on it reads as sun.
+      litterColor: '#8a6a42'
       litterStrength: 0.64
     # Size classes (coherence plan, stage 8): 0.85-1.15 gave a wood of one height.
     minScale: 0.7

@@ -384,7 +384,7 @@ it has the same GPU (RTX 4080).
   atlases at HEAD are also stale (`2236d080` changed a bake input), so that rebake is
   owed regardless.
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 1. Crowns get a
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md) phase 1. Crowns get a
   stronger cool-base to warm-top tone (`crownHeightGrade`, new, baseline 1 = old look) and
   more tonal spread. Chosen in a live lab sweep at B15/C01 and B02/C01 (tmp/crowns/sweep2,
   variant v4). These are baked keys, so they ship only with a rebake. The atlases at
@@ -409,7 +409,7 @@ it has the same GPU (RTX 4080).
   both arms. Not checked: lone-tree brown disc, `forestFloorTextureUploads`. Next: phase 3's
   single visibility term (plan, "Forest floor shade chain").
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 3 and the
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md) phase 3 and the
   2026-12-03 screenshots (near-black floor under broadleaf canopy, muddy conifer hill,
   shrubs as stick vases in the meadow). Changes: `9b461129` (contact-shade duff 0.7,
   darkening 0.2, `shadeFloor` 0.55, bark sky occlusion 0.55, crowns add `crownCover` 0.5
@@ -501,7 +501,7 @@ it has the same GPU (RTX 4080).
   near/proxy luma ratio for leafy shrubs 0.92–1.15. No shot framed a boulder with its
   skirt up close, so checks (3) and (4) are still open.
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 2 for
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md) phase 2 for
   shrubs and P1 natural grouping. `0ae84da3` gives shrubs and tall ground plants the
   crowns' cool-base/warm-top tone and cool interior (`shrubVolumeGrade` 1, weights per
   silhouette in `SHRUB_VOLUME_WEIGHTS`), on near bushes and proxies alike, and makes
@@ -548,7 +548,7 @@ it has the same GPU (RTX 4080).
   4–7, GPU 3.36–3.37 ms, placement preparation 816–835 ms; A p95 15.8–16.3, hitches 6–9, GPU
   3.36, preparation 830–843. Within noise: **pass**.
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) P1 understory LOD
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md) P1 understory LOD
   fidelity. Shrub proxies keep their 100 triangles (5 icosahedron lobes) but the lobes are
   now fitted offline to each GLB's leaf cards (`scripts/generate-bush-proxy-lobes.mjs` →
   `src/editor/stylized/lod/bushProxyLobes.js`) instead of the hand-made per-silhouette
@@ -602,7 +602,7 @@ it has the same GPU (RTX 4080).
   framed a forest boulder close; bark moss not distinguishable at these poses. Open: close
   poses for boulder tops and trunk moss.
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) step 4: props take on
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md) step 4: props take on
   the floor they stand on from the World Surface Context fields they already sample.
 - Rocks (the commit that adds `src/editor/stylized/rockForestFloor.js`): under a closed
   canopy a boulder's own moss mask grows up to `rocks.weathering.mossUnderCanopy` (0.6)
@@ -694,11 +694,37 @@ it has the same GPU (RTX 4080).
   town, 32 Stonehold), 130 pass. The one failure is old: `forest-off-21` mean 22.3 against the
   default floor of 25 (23.1 on `b51d7480` too) — a closed-canopy night; it passes its own
   relational gate, and the default `meanMin` arguably should not apply to it. Contact sheet
-  `tmp/release/look-final/contact-sheet.jpg`.
+  `tmp/release/look-final/contact-sheet.jpg`. **Resolved 2026-12-05:** the plans for this shot
+  ask a moonlit wood to stay genuinely dark (ponlai PR C–G), checked by its ratio to noon; it
+  now takes its own not-black floor, `full.meanMin` 15, in the fixture. 131/131 on that rule.
 - Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
   return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
   air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear
   shots before weather; the night view is clean since).
+
+### 26. Closed-canopy dapple: sweep, look and perf A/B — done, pass
+
+- `run-shade-breakdown-qa.mjs --calibration NAME={json}` swept `leafSunFleckScale`,
+  `leafSunFleckThreshold` and `leafShadeDepth` on one served build at `core-deciduous`
+  (`tmp/shade-sweep*`). Narrow flecks (1.6/m) blur out of the 480×270 frame; deeper shade alone
+  lowers p05 and p95 together; coverage plus depth plus lighter litter is what opens the range.
+- **Result 2026-12-05**, F = `refs/qa/dapple` (scale 0.9, threshold 0.5, depth 2.2, litter
+  `#8a6a42`, floor `#5a6b44`) against A = `cfb52f5d`, `tmp/dapple/`:
+  | Pose | `groundContrast` (qa:look) | ground mean |
+  |---|---|---|
+  | core-deciduous | 28.6 → 48.3 (48.0 rerun) | 47.9 → 42.7 |
+  | core-rainforest | 50.0 → 66.0 | 64.8 → 61.3 |
+  | core-temperate-rainforest | 47.4 → 62.8 | 53.6 → 54.9 |
+  | core-taiga | 44.7 → 47.6 | 56.3 → 58.3 |
+  | grassland, wetland, glacier | unchanged | unchanged |
+  Every closed forest now meets the look bible's 45 with its shaded floor above 35. Nights and
+  dusk unchanged (moon shadows take the same depth, too faint to move). Perf, chunk-cross at
+  `core-deciduous` alternated F/A twice: GPU 4.713 / 4.783 against 4.770 / 4.746 ms, output
+  pass 4.348 / 4.289 against 4.320 / 4.334 — identical. One storm-bolt pipeline console error
+  on the first F run did not repeat (no storm shot in the list; async compile race).
+- Eyes: the deciduous floor reads as strong sun-dapple with green shade; at about a third sun
+  it is lighter than a dense summer stand would be. If that reads too open, raise
+  `leafSunFleckThreshold` toward 0.55 (contrast about 42).
 
 ### Owned elsewhere — not to be run from here
 

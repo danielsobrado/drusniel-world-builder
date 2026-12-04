@@ -13,9 +13,10 @@ const SUN_FLECK_TRANSMITTANCE = 0.9;
  * over about a tenth of the floor, from the house value-noise fbm (wrapped so far-out
  * worlds keep float precision). Analytic, so the floor and every receiver on it agree.
  */
-export function sunFleckField(xz) {
+export function sunFleckField(xz, scale = foliageCalibration.leafSunFleckScale) {
   const wrapped = xz.sub(floor(xz.div(NOISE_WRAP_METRES).add(0.5)).mul(NOISE_WRAP_METRES));
-  return smoothstep(0.69, 0.75, stylizedFbm2(wrapped.mul(1.6)));
+  const cutoff = foliageCalibration.leafSunFleckThreshold;
+  return smoothstep(cutoff, cutoff.add(0.06), stylizedFbm2(wrapped.mul(scale)));
 }
 
 /**
@@ -40,6 +41,7 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
   const previous = material.receivedShadowNode;
   const tau = foliageCalibration.leafShadowTransmittance;
   let effectiveTau = tau;
+  let depth = float(1);
   const hasGate = Boolean(groundContact?.canopy);
   if (hasGate) {
     const underCanopy = smoothstep(
@@ -52,8 +54,13 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
       : underCanopy;
     const gap = (fleck ?? sunFleckField(positionWorld.xz)).mul(foliageCalibration.leafSunFleck);
     effectiveTau = mix(tau, float(SUN_FLECK_TRANSMITTANCE), gap).mul(gate);
+    // A closed crown shades deeper than the global shadow intensity allows for a wall or a
+    // rock: between flecks the occlusion grows by `leafShadeDepth`, so flecks read as sun.
+    // Only where the canopy is known: outside the WSC window the gate assumes forest, depth does not.
+    const known = groundContact.validity ? underCanopy.mul(groundContact.validity.clamp(0, 1)) : underCanopy;
+    depth = mix(float(1), foliageCalibration.leafShadeDepth, known.mul(gap.oneMinus()));
   }
-  const soften = (shadow) => float(1).sub(float(1).sub(shadow).mul(effectiveTau.oneMinus()));
+  const soften = (shadow) => float(1).sub(float(1).sub(shadow).mul(depth).min(1).mul(effectiveTau.oneMinus()));
   material.receivedShadowNode = (shadow) => (previous ? previous(soften(shadow)) : soften(shadow));
   material.userData.leafShadowTransmittance = true;
   material.userData.leafShadowCanopyGated = hasGate;

@@ -31,7 +31,7 @@ saturation and hue of a region's mean colour.
    shade what is under them.
 8. **Vegetation shares one light model.** Grass, ground plants, shrubs and crowns
    take the same sky fill, wrap and transmission, so the same albedo in the same
-   light reads the same on every layer ([vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md)).
+   light reads the same on every layer ([vegetation cohesion](plans/vegetation-cohesion-2026-12-05.md)).
 9. **Shade has a floor.** Shade comes from the sun's shadow and one canopy term,
    applied once. Shaded vegetation stays in its hue family and readable; stacked
    darkenings that send a forest floor or a shrub to black break this rule.

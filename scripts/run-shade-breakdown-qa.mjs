@@ -8,6 +8,7 @@
  * Usage:
  *   node scripts/run-shade-breakdown-qa.mjs --arm B=http://localhost:5196 --arm A=http://localhost:5197
  *     [--poses core-deciduous,grassland] [--modes D00,D01,D16,D17,D19] [--hour 12] [--out tmp/shade-breakdown]
+ *     [--calibration B={"leafShadeDepth":1.6}]
  */
 import { chromium } from 'playwright';
 import sharp from 'sharp';
@@ -25,6 +26,7 @@ import { waitForPerfRunLock } from './perf-run-lock.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   arm: { type: 'string', multiple: true },
+  calibration: { type: 'string', multiple: true },
   poses: { type: 'string', default: 'core-deciduous,grassland,core-taiga,core-rainforest' },
   modes: { type: 'string', default: 'D00,D01,D16,D17,D19' },
   hour: { type: 'string', default: '12' },
@@ -36,6 +38,12 @@ const arms = (args.arm ?? []).map((value) => {
   return { name, url: url.replace(/\/$/, '') };
 });
 if (!arms.length) throw new Error('Give at least one --arm NAME=URL.');
+// `--calibration NAME={"leafShadeDepth":1.6}`: that arm runs with these foliage calibration
+// values over its configured ones, so several arms can sweep one served build.
+const calibrations = new Map((args.calibration ?? []).map((value) => {
+  const at = value.indexOf('=');
+  return [value.slice(0, at), JSON.parse(value.slice(at + 1))];
+}));
 const modes = args.modes.split(',');
 const shot = { weather: 'off', hour: Number(args.hour) };
 const CAPTURE_CLOCK_SECONDS = 600;
@@ -69,6 +77,13 @@ try {
       page.setDefaultTimeout(300000);
       await page.goto(`${arm.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
       await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+      if (calibrations.has(arm.name)) {
+        entry.calibration = await page.evaluate(async (values) => {
+          const { foliageCalibrationState, setFoliageCalibrationOverride } = await import('/src/editor/stylized/forest/foliageCalibration.js');
+          setFoliageCalibrationOverride({ ...foliageCalibrationState().configured, ...values });
+          return foliageCalibrationState().active;
+        }, calibrations.get(arm.name));
+      }
       entry.config = await page.evaluate(() => {
         const s = window.__editor.config.stylizedSurface ?? {};
         return { shadowIntensity: s.sky?.shadowIntensity, groundAir: s.sky?.groundAir,

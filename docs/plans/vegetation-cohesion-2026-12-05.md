@@ -145,8 +145,8 @@ second product; no new `canopyLightContext` module was needed. Matched-site brea
 | core-taiga | 52.6 → 53.0 | 86.3 → 86.5 | 32.7 → 33.4 | 25.3 → 25.3 | 163.3 → 169.2 |
 | core-rainforest | 58.2 → 60.8 | 96.9 → 96.9 | 41.8 → 44.7 | 23.5 → 23.5 | 141.4 → 149.3 |
 
-The terms moved only where they should, but `groundContrast` at the closed stand stays 27
-(target ≥ 45): the floor is now consistent, not yet readable. Contrast needs the floor's
+The terms moved only where they should, but `groundContrast` at the closed stand stayed 27
+(target ≥ 45): the floor was consistent, not yet readable — met on 2026-12-05 by item 1c below. Contrast needs the floor's
 own value structure (litter, sun-fleck, A5), not more brightening. Open: D19 (shadow only)
 reads brighter under canopy than in the open, so it may not isolate crown shadows; check
 before using it as a gate.
@@ -158,7 +158,8 @@ before using it as a gate.
 | 2.1 Foliage family profiles | One row per shrub family in `flora/shrubFamilyProfiles.js`: lobes, silhouette class (mound, open, cane, fern, low, stick), crown-normal and volume weights. Same values as the three tables it replaced (`912177ad`). |
 | 2.2 Leaf-card lobes | Lobes weighted by each card's alpha-kept share (`7e12e1dd`); queue item 21. |
 | 2.2b Proxy placement | Fitted lobes placed unstretched in the shrub's own space; four open plants' lobe radii trimmed from the gallery: bush proxies 16 → 22/26 (`0d430e04`). Palm shrub, ocotillo and meadow scan fail on shape only. |
-| 1b Sunflecks | Crown gaps reach a closed floor as fbm dapple (`leafSunFleck`, `cb13d1d2`): stand ground contrast 27.3 → 28.4, rainforest 46.8 → 50.1. 45 at the deciduous stand is out of reach by light alone (shadow intensity caps fleck/shade near 1.7×). |
+| 1b Sunflecks | Crown gaps reach a closed floor as fbm dapple (`leafSunFleck`, `cb13d1d2`): stand ground contrast 27.3 → 28.4, rainforest 46.8 → 50.1. Narrow flecks blurred out and the global shadow intensity capped fleck/shade near 1.5×. |
+| 1c Closed-canopy dapple | Wide flecks over about a third of the floor (`leafSunFleckScale` 0.9, `leafSunFleckThreshold` 0.5), crown shade between them deeper than a wall's (`leafShadeDepth` 2.2, only where the canopy is known), lighter broadleaf litter: deciduous stand `groundContrast` 28.6 → 48.3 with the shaded ground mean 42.7 (≥ 35); rainforest 50 → 66, temperate rainforest 47 → 63, taiga 45 → 48; grassland, wetland, glacier unchanged; perf identical. Queue item 26. **Gate met.** |
 | 2.3 Winter stems | Proxy luma 0.93–0.98 of near (`fe5752ce`). |
 | 2.4 Gallery gates | Luma, area and IoU bands per proxy kind (`23db6bcb`). |
 | 3.1 Vegetation ramp | Optional `vegetationRamp` (shadow, body, sun) per biome row; body is the crown hue, shadow/sun the plants' stops; absent, identical (`e2051f02`). No `dry`/`wet` stops: nothing would read them yet. |
