@@ -101,35 +101,35 @@ def shrub_specs():
         # --- Core Temperate / Meadow / Hedgerow ---
         {
             'name': 'stylized_bush', 'mat_name': 'stylized_bush', 'seed': 501,
-            'atlas': dict(bark_id='japanese_zelkova_bark', leaf_source='shrub_04', leaf_count=26, leaf_scale=1.08, width_ratio=1.05, roughness=0.72),
-            'build': lambda m: build_coppice_shrub('stylized_bush', m, 501, height=1.22, radius=0.92, cane_count=7, spray_len=0.60, spray_w=0.48),
+            'atlas': dict(sprigs=True, bark_id='japanese_zelkova_bark', leaf_source='shrub_04', leaf_count=26, leaf_scale=1.08, width_ratio=1.05, roughness=0.72),
+            'build': lambda m: build_coppice_shrub('stylized_bush', m, 501, height=1.22, radius=0.92, cane_count=7, spray_len=0.60, spray_w=0.48, sprigs=True),
             'cam': (2.6, 0.55),
         },
         {
             'name': 'small_bush', 'mat_name': 'bush_leaf', 'seed': 502,
-            'atlas': dict(bark_id='japanese_zelkova_bark', leaf_source='mixed', leaf_count=28, leaf_scale=0.92, width_ratio=1.0, roughness=0.74),
-            'build': lambda m: build_coppice_shrub('small_bush', m, 502, height=0.68, radius=0.68, cane_count=6, cane_radius=0.018, spray_len=0.44, spray_w=0.38, droop=0.18),
+            'atlas': dict(sprigs=True, bark_id='japanese_zelkova_bark', leaf_source='mixed', leaf_count=28, leaf_scale=0.92, width_ratio=1.0, roughness=0.74),
+            'build': lambda m: build_coppice_shrub('small_bush', m, 502, height=0.68, radius=0.68, cane_count=6, cane_radius=0.018, spray_len=0.44, spray_w=0.38, droop=0.18, sprigs=True),
             'cam': (1.9, 0.32),
         },
         {
             'name': 'bush2', 'mat_name': 'Leaves', 'seed': 503,
-            'atlas': dict(bark_id='bark_brown_02', leaf_source='island', leaf_count=26, leaf_scale=1.05, width_ratio=0.92, roughness=0.70),
-            'build': lambda m: build_coppice_shrub('bush2', m, 503, height=1.85, radius=1.18, cane_count=8, cane_radius=0.032, spray_len=0.72, spray_w=0.58, droop=0.12),
+            'atlas': dict(sprigs=True, bark_id='bark_brown_02', leaf_source='island', leaf_count=26, leaf_scale=1.05, width_ratio=0.92, roughness=0.70),
+            'build': lambda m: build_coppice_shrub('bush2', m, 503, height=1.85, radius=1.18, cane_count=8, cane_radius=0.032, spray_len=0.72, spray_w=0.58, droop=0.12, sprigs=True),
             'cam': (3.5, 0.85),
         },
         {
             'name': 'bush', 'mat_name': 'vetka_kusta', 'seed': 504,
-            'atlas': dict(bark_id='japanese_zelkova_bark', leaf_source='island', leaf_count=24, leaf_scale=1.0, width_ratio=0.95, roughness=0.70),
-            'build': lambda m: build_sapling_shrub('bush', m, 504, height=1.78, radius=0.82, conifer=False),
+            'atlas': dict(sprigs=True, bark_id='japanese_zelkova_bark', leaf_source='island', leaf_count=24, leaf_scale=1.0, width_ratio=0.95, roughness=0.70),
+            'build': lambda m: build_sapling_shrub('bush', m, 504, height=1.78, radius=0.82, conifer=False, sprigs=True),
             'cam': (3.2, 0.88),
         },
         {
             'name': 'bush-meadow-gorse-01', 'mat_name': 'BushMeadowGorse', 'seed': 505,
             'atlas': dict(
-                bark_id='bark_brown_02', leaf_source='jacaranda', leaf_count=24, leaf_scale=0.96, width_ratio=0.78,
+                sprigs=True, bark_id='bark_brown_02', leaf_source='jacaranda', leaf_count=24, leaf_scale=0.96, width_ratio=0.78,
                 blossoms=((0.95, 0.78, 0.14), 0.048, 12, 5), roughness=0.74,
             ),
-            'build': lambda m: build_coppice_shrub('bush-meadow-gorse-01', m, 505, height=1.08, radius=0.88, cane_count=7, cane_radius=0.022, spray_len=0.56, spray_w=0.44, droop=0.10),
+            'build': lambda m: build_coppice_shrub('bush-meadow-gorse-01', m, 505, height=1.08, radius=0.88, cane_count=7, cane_radius=0.022, spray_len=0.56, spray_w=0.44, droop=0.10, sprigs=True),
             'cam': (2.5, 0.50),
         },
         {
@@ -160,36 +160,36 @@ def shrub_specs():
         {
             'name': 'bush-boreal-bilberry-01', 'mat_name': 'BushBorealBilberry', 'seed': 509,
             'atlas': dict(
-                bark_id='knotted_pine_bark', leaf_source='shrub_04', leaf_count=30, leaf_scale=0.82, width_ratio=1.05,
+                sprigs=True, bark_id='knotted_pine_bark', leaf_source='shrub_04', leaf_count=30, leaf_scale=0.82, width_ratio=1.05,
                 blossoms=((0.24, 0.24, 0.42), 0.030, 12, 1), roughness=0.72,
             ),
-            'build': lambda m: build_coppice_shrub('bush-boreal-bilberry-01', m, 509, height=0.58, radius=0.64, cane_count=6, cane_radius=0.015, spray_len=0.40, spray_w=0.36, droop=0.18),
+            'build': lambda m: build_coppice_shrub('bush-boreal-bilberry-01', m, 509, height=0.58, radius=0.64, cane_count=6, cane_radius=0.015, spray_len=0.40, spray_w=0.36, droop=0.18, sprigs=True),
             'cam': (1.8, 0.28),
         },
         # --- Wetland / Swamp / Riverbank ---
         {
             'name': 'bush-swamp-buttonbush-01', 'mat_name': 'BushSwampButtonbush', 'seed': 510,
             'atlas': dict(
-                bark_id='bark_brown_02', leaf_source='shrub_04', leaf_count=26, leaf_scale=1.06, width_ratio=1.02,
+                sprigs=True, bark_id='bark_brown_02', leaf_source='shrub_04', leaf_count=26, leaf_scale=1.06, width_ratio=1.02,
                 blossoms=((0.94, 0.90, 0.72), 0.046, 9, 1), roughness=0.66,
             ),
-            'build': lambda m: build_coppice_shrub('bush-swamp-buttonbush-01', m, 510, height=1.38, radius=0.98, cane_count=7, cane_radius=0.026, spray_len=0.62, spray_w=0.50, droop=0.15),
+            'build': lambda m: build_coppice_shrub('bush-swamp-buttonbush-01', m, 510, height=1.38, radius=0.98, cane_count=7, cane_radius=0.026, spray_len=0.62, spray_w=0.50, droop=0.15, sprigs=True),
             'cam': (2.8, 0.65),
         },
         {
             'name': 'bush-wetland-willow-01', 'mat_name': 'BushWetlandWillow', 'seed': 511,
-            'atlas': dict(bark_id='bark_brown_02', leaf_source='shrub_04', leaf_count=28, leaf_scale=1.10, width_ratio=0.72, roughness=0.68),
-            'build': lambda m: build_coppice_shrub('bush-wetland-willow-01', m, 511, height=1.68, radius=1.12, cane_count=8, cane_radius=0.026, spray_len=0.68, spray_w=0.48, droop=0.32),
+            'atlas': dict(sprigs=True, bark_id='bark_brown_02', leaf_source='shrub_04', leaf_count=28, leaf_scale=1.10, width_ratio=0.72, roughness=0.68),
+            'build': lambda m: build_coppice_shrub('bush-wetland-willow-01', m, 511, height=1.68, radius=1.12, cane_count=8, cane_radius=0.026, spray_len=0.68, spray_w=0.48, droop=0.32, sprigs=True),
             'cam': (3.2, 0.75),
         },
         # --- Tropical Rainforest & Seasonal Forest ---
         {
             'name': 'bush-tropical-hibiscus-01', 'mat_name': 'BushTropicalHibiscus', 'seed': 512,
             'atlas': dict(
-                bark_id='bark_brown_02', leaf_source='island', leaf_count=26, leaf_scale=1.12, width_ratio=1.06,
+                sprigs=True, bark_id='bark_brown_02', leaf_source='island', leaf_count=26, leaf_scale=1.12, width_ratio=1.06,
                 blossoms=((0.88, 0.20, 0.22), 0.060, 8, 5), roughness=0.60,
             ),
-            'build': lambda m: build_coppice_shrub('bush-tropical-hibiscus-01', m, 512, height=1.42, radius=1.02, cane_count=7, cane_radius=0.026, spray_len=0.64, spray_w=0.54, droop=0.12),
+            'build': lambda m: build_coppice_shrub('bush-tropical-hibiscus-01', m, 512, height=1.42, radius=1.02, cane_count=7, cane_radius=0.026, spray_len=0.64, spray_w=0.54, droop=0.12, sprigs=True),
             'cam': (2.9, 0.68),
         },
         {
@@ -220,10 +220,10 @@ def shrub_specs():
         {
             'name': 'bush-arid-rooibos-01', 'mat_name': 'BushAridRooibos', 'seed': 516,
             'atlas': dict(
-                bark_id='knotted_pine_bark', leaf_source='scrub_mixed', leaf_count=32, leaf_scale=0.86, width_ratio=0.82,
+                sprigs=True, bark_id='knotted_pine_bark', leaf_source='scrub_mixed', leaf_count=32, leaf_scale=0.86, width_ratio=0.82,
                 leaf_tint=(1.04, 0.96, 0.80), roughness=0.78,
             ),
-            'build': lambda m: build_coppice_shrub('bush-arid-rooibos-01', m, 516, height=0.96, radius=0.84, cane_count=6, cane_radius=0.020, spray_len=0.50, spray_w=0.40, droop=0.14),
+            'build': lambda m: build_coppice_shrub('bush-arid-rooibos-01', m, 516, height=0.96, radius=0.84, cane_count=6, cane_radius=0.020, spray_len=0.50, spray_w=0.40, droop=0.14, sprigs=True),
             'cam': (2.3, 0.45),
         },
         {
@@ -238,10 +238,10 @@ def shrub_specs():
         {
             'name': 'bush-steppe-sagebrush-01', 'mat_name': 'BushSteppeSagebrush', 'seed': 518,
             'atlas': dict(
-                bark_id='knotted_pine_bark', leaf_source='scrub_mixed', leaf_count=32, leaf_scale=0.86, width_ratio=0.88,
+                sprigs=True, bark_id='knotted_pine_bark', leaf_source='scrub_mixed', leaf_count=32, leaf_scale=0.86, width_ratio=0.88,
                 leaf_tint=(0.92, 0.98, 0.94), roughness=0.80, target_luma=0.44,
             ),
-            'build': lambda m: build_coppice_shrub('bush-steppe-sagebrush-01', m, 518, height=0.86, radius=0.88, cane_count=6, cane_radius=0.026, spray_len=0.48, spray_w=0.44, droop=0.08),
+            'build': lambda m: build_coppice_shrub('bush-steppe-sagebrush-01', m, 518, height=0.86, radius=0.88, cane_count=6, cane_radius=0.026, spray_len=0.48, spray_w=0.44, droop=0.08, sprigs=True),
             'cam': (2.3, 0.42),
         },
         # --- Additional Distinct Biome Variants built from Poly Haven shrub_04 & didelta_spinosa leaf scans ---
@@ -257,10 +257,10 @@ def shrub_specs():
         {
             'name': 'bush-arid-didelta-01', 'mat_name': 'BushAridDidelta', 'seed': 520,
             'atlas': dict(
-                bark_id='knotted_pine_bark', leaf_source='didelta', leaf_count=28, leaf_scale=0.96, width_ratio=1.08,
+                sprigs=True, bark_id='knotted_pine_bark', leaf_source='didelta', leaf_count=28, leaf_scale=0.96, width_ratio=1.08,
                 blossoms=((0.96, 0.84, 0.16), 0.062, 10, 8), roughness=0.74,
             ),
-            'build': lambda m: build_coppice_shrub('bush-arid-didelta-01', m, 520, height=0.92, radius=0.94, cane_count=6, cane_radius=0.022, spray_len=0.48, spray_w=0.44, droop=0.10, asymmetry=0.24),
+            'build': lambda m: build_coppice_shrub('bush-arid-didelta-01', m, 520, height=0.92, radius=0.94, cane_count=6, cane_radius=0.022, spray_len=0.48, spray_w=0.44, droop=0.10, asymmetry=0.24, sprigs=True),
             'cam': (2.4, 0.44),
         },
     ]

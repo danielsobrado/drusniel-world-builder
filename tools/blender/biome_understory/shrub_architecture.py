@@ -319,8 +319,12 @@ def build_coppice_shrub(
     return finalize_shrub_mesh(name, bm, mat)
 
 
-def build_sapling_shrub(name, mat, seed, height=1.75, radius=0.78, conifer=False):
-    """Slender multi-tier young sapling (broadleaf or whorled boreal conifer) with real crown volume."""
+def build_sapling_shrub(name, mat, seed, height=1.75, radius=0.78, conifer=False, sprigs=False):
+    """Slender multi-tier young sapling (broadleaf or whorled boreal conifer) with real crown volume.
+
+    `sprigs` (with a sprig atlas): bough tips and the leader break into small twig cards.
+    """
+    inner, outer = ('inner', 'outer') if sprigs else ('full', 'full')
     rng = random.Random(seed)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new('UVMap')
@@ -353,11 +357,11 @@ def build_sapling_shrub(name, mat, seed, height=1.75, radius=0.78, conifer=False
 
             sl = (0.46 if conifer else 0.52) * (1.12 - 0.35 * h_frac)
             sw = (0.36 if conifer else 0.44) * (1.12 - 0.35 * h_frac)
-            add_volumetric_cluster(bm, uv, p_mid, (p_end - p_start).normalized(), sl * 0.85, sw * 0.85, rng, cards=2, droop=0.16 if conifer else 0.10)
-            add_volumetric_cluster(bm, uv, p_end, (p_end - p_mid + Vector((0, 0, 0.10))).normalized(), sl, sw, rng, cards=3 if t_idx < 3 else 2, droop=0.14 if conifer else 0.10)
+            add_volumetric_cluster(bm, uv, p_mid, (p_end - p_start).normalized(), sl * 0.85, sw * 0.85, rng, cards=2, droop=0.16 if conifer else 0.10, detail=inner)
+            add_volumetric_cluster(bm, uv, p_end, (p_end - p_mid + Vector((0, 0, 0.10))).normalized(), sl, sw, rng, cards=3 if t_idx < 3 else 2, droop=0.14 if conifer else 0.10, detail=outer)
 
     # Apical crown leader foliage
-    add_volumetric_cluster(bm, uv, trunk_pts[-1], Vector((0.0, 0.0, 1.0)), 0.42, 0.34, rng, cards=4, spread=0.52, droop=0.06)
+    add_volumetric_cluster(bm, uv, trunk_pts[-1], Vector((0.0, 0.0, 1.0)), 0.42, 0.34, rng, cards=4, spread=0.52, droop=0.06, detail=outer)
     return finalize_shrub_mesh(name, bm, mat)
 
 
