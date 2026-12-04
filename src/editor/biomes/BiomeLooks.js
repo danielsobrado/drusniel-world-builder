@@ -34,6 +34,8 @@ const LOOK_COLUMNS = Object.freeze({
 });
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
+/** Stops of a biome's optional vegetation ramp, darkest to lightest. */
+export const VEGETATION_RAMP_STOPS = Object.freeze(['shadow', 'body', 'sun']);
 const PATH = 'biomeLooks';
 
 function fail(path, message) {
@@ -65,6 +67,13 @@ function packLook(row, path, { w, range }) {
   return [(tint >> 16 & 255) / 255 * tone, (tint >> 8 & 255) / 255 * tone, (tint & 255) / 255 * tone, last];
 }
 
+/** `{ shadow, body, sun }`, every stop a colour: a partial ramp would mix two sources. */
+function vegetationRamp(row, path) {
+  if (!isRecord(row)) fail(path, 'must be an object');
+  for (const key of Object.keys(row)) if (!VEGETATION_RAMP_STOPS.includes(key)) fail(`${path}.${key}`, `is not one of ${VEGETATION_RAMP_STOPS.join(', ')}`);
+  return Object.freeze(Object.fromEntries(VEGETATION_RAMP_STOPS.map((stop) => [stop, hex(row[stop], `${path}.${stop}`)])));
+}
+
 function unit(value, path) {
   if (value === undefined) return 0;
   if (!Number.isFinite(value) || value < 0 || value > 1) fail(path, 'must be within [0, 1]');
@@ -89,6 +98,7 @@ function tileId(key, path) {
  *   snowColor: string, frostColor: string,
  *   names: Readonly<Record<number, string>>,
  *   canopy: Readonly<Record<number, string>>,
+ *   vegetationRamp: Readonly<Record<number, Readonly<{ shadow: string, body: string, sun: string }>>>,
  *   soil: Readonly<Record<number, string>>,
  *   snow: Readonly<Record<string, Float32Array>>,
  *   arid: Readonly<Record<string, readonly number[]>>,
@@ -106,6 +116,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
   const frostColor = hex(source.snow?.frost, `${PATH}.snow.frost`);
   const names = {};
   const canopy = {};
+  const vegetationRamps = {};
   const soil = {};
   const arid = Object.fromEntries(BIOME_ARID_KINDS.map((kind) => [kind, []]));
   const crags = new Uint8Array(256);
@@ -127,7 +138,10 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     if (!isRecord(row)) fail(path, 'must be an object');
     surfaceRows.push([id, row, path]);
     if (row.name !== undefined) names[id] = String(row.name);
+    if (row.vegetationRamp !== undefined) vegetationRamps[id] = vegetationRamp(row.vegetationRamp, `${path}.vegetationRamp`);
+    // The ramp's body is the crown hue unless the row names its own.
     if (row.canopy !== undefined) canopy[id] = hex(row.canopy, `${path}.canopy`);
+    else if (vegetationRamps[id]) canopy[id] = vegetationRamps[id].body;
     if (row.soil !== undefined) soil[id] = hex(row.soil, `${path}.soil`);
     if (row.arid !== undefined) {
       if (!BIOME_ARID_KINDS.includes(row.arid)) fail(`${path}.arid`, `is not one of ${BIOME_ARID_KINDS.join(', ')}`);
@@ -157,6 +171,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     frostColor,
     names: Object.freeze(names),
     canopy: Object.freeze(canopy),
+    vegetationRamp: Object.freeze(vegetationRamps),
     soil: Object.freeze(soil),
     snow: Object.freeze(snow),
     arid: Object.freeze(Object.fromEntries(Object.entries(arid).map(([kind, ids]) => [kind, Object.freeze(ids)]))),

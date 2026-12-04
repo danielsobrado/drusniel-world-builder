@@ -196,3 +196,25 @@ test('understory looks pack tint and tone beside a saturation, per biome', () =>
   // w = saturation + 4 * snow steps.
   assert.ok(biomeLook(LOOKS, 'understory', COLD_DESERT)[3] % 4 < 1, 'the shipped cold desert greys its shrubs');
 });
+
+test('a biome vegetation ramp is optional, complete when given, and names the plant stops', async () => {
+  const { resolveFoliagePalette } = await import('../src/editor/stylized/forest/foliagePalette.js');
+  const base = { snow: { color: '#ffffff', frost: '#eeeeee' }, byTileId: { 6: { canopy: '#3f6b2e' } } };
+  const plain = resolveBiomeLooks(base);
+  assert.deepEqual(plain.vegetationRamp, {});
+  const ramp = { shadow: '#1d3a22', body: '#4a7a35', sun: '#b8c96a' };
+  const withRamp = resolveBiomeLooks({ ...base, byTileId: { 6: { canopy: '#3f6b2e' }, 8: { vegetationRamp: ramp } } });
+  assert.deepEqual(withRamp.vegetationRamp[8], ramp);
+  assert.equal(withRamp.canopy[8], ramp.body, 'the body stop is the crown hue');
+  assert.equal(withRamp.canopy[6], '#3f6b2e');
+  assert.throws(() => resolveBiomeLooks({ ...base, byTileId: { 8: { vegetationRamp: { shadow: '#000000', body: '#111111' } } } }), /vegetationRamp\.sun/);
+  assert.throws(() => resolveBiomeLooks({ ...base, byTileId: { 8: { vegetationRamp: { ...ramp, dry: '#ffffff' } } } }), /vegetationRamp\.dry/);
+
+  // Absent, the plants' palette is what it was; present, it leans to the ramp's stops.
+  const unchanged = resolveFoliagePalette({ biomeLooks: plain }, 6);
+  const before = resolveFoliagePalette({ biomeLooks: resolveBiomeLooks(base) }, 6);
+  assert.deepEqual(unchanged.base.toArray(), before.base.toArray());
+  const sunlit = resolveFoliagePalette({ biomeLooks: withRamp }, 8).tip;
+  const canopyLed = resolveFoliagePalette({ biomeLooks: { ...withRamp, vegetationRamp: {} } }, 8).tip;
+  assert.ok(sunlit.r > canopyLed.r, 'the sun stop, not the darker body, sets the tip lean');
+});

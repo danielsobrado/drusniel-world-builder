@@ -33,10 +33,12 @@ export function resolveFoliagePalette(config = {}, tileId = null) {
   // tinted toward), so soil, grass, shrub and crown run as one ramp per biome; the one
   // world-wide canopy grade gave every wood's shrubs the same tips (2026-12-04).
   const biomeCanopy = tileId !== null ? config.biomeLooks?.canopy?.[tileId] : null;
-  const shadowColor = biomeCanopy
+  // A biome's own vegetation ramp (biome-looks `vegetationRamp`) names the stops outright.
+  const ramp = tileId !== null ? config.biomeLooks?.vegetationRamp?.[tileId] : null;
+  const shadowColor = ramp ? new THREE.Color(ramp.shadow) : biomeCanopy
     ? new THREE.Color(biomeCanopy).multiplyScalar(BIOME_CANOPY_SHADE)
     : new THREE.Color(canopy?.shadow ?? config.trees?.leafBottom ?? '#286746');
-  const lightColor = new THREE.Color(biomeCanopy ?? canopy?.light ?? config.trees?.leafTop ?? '#8cb75a');
+  const lightColor = new THREE.Color(ramp?.sun ?? biomeCanopy ?? canopy?.light ?? config.trees?.leafTop ?? '#8cb75a');
   // Open country keeps its own ground's pigment; only woods lean to the canopy's.
   // Each biome's own understory look (biome-looks `understory`) does the rest.
   if (tileId !== null && OPEN_DRY_BIOMES.has(tileId)) {

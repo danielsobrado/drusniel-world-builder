@@ -37,6 +37,11 @@
 #                 keystones of the scatter's own stones scaled 4.5-8.5x, 10-22
 #                 stones in all over 10-26 m (stylized/rockFormations.js), so big
 #                 rock areas share the boulders' look, biome tint and collision.
+#   vegetationRamp  optional `shadow`, `body`, `sun` colours: one ramp the biome's
+#                 plants share. `body` is the crown hue (unless `canopy` is set);
+#                 `shadow`/`sun` are the stops shrubs, proxies and ground plants lean
+#                 to (forest/foliagePalette.js). The meadow keeps its grass palette
+#                 and the terrain its `soil`. Absent: the canopy-derived ramp.
 #   understory    shrubs, bushes and ground plants (stylized/AuthoredFoliageMaterial.js),
 #                 per instance by the biome they stand in: greyed by `saturation`
 #                 (0 grey .. 1 as graded .. 1.5), then `tint` x `tone` multiplies them.
