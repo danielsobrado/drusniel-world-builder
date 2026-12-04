@@ -1793,16 +1793,19 @@ stylizedSurface:
         # and these lean it drier, lusher or colder in the same dark-root/pale-tip
         # style. Unlisted biomes (grassland, deciduous, tropical seasonal — the
         # spawn) wear the default pair. One uniform-array entry per distinct pair.
+        # Woods whose crowns sit far from their grass in hue lean toward them (one ramp
+        # per biome, 2026-12-04): tips 30 % and roots 15 % toward biome-looks `canopy`, in
+        # linear light. Taiga's tip went h95 -> h103 under h134 spruce.
         byTileId:
           # lush 0: the green patch and hollow tints turned the tawny root olive.
           3: { base: '#755b35', tip: '#d1b77f', lush: 0 }   # savanna: sun-bleached straw
           5: { base: '#4d6839', tip: '#9ab477' }   # open woodland: shared forest pigment
           6: { base: '#4d6839', tip: '#9ab477' }
-          7: { base: '#3d6635', tip: '#86aa60' }   # humid broadleaf floor
-          8: { base: '#3d5f3c', tip: '#829b68' }   # cool mossy floor
+          7: { base: '#3d6d35', tip: '#76a356' }   # humid broadleaf floor
+          8: { base: '#40683d', tip: '#75985f' }   # cool mossy floor
           10: { base: '#666746', tip: '#a3a07a' }  # sparse tundra
-          9: { base: '#3b6141', tip: '#788e68' }   # taiga: cool sage
-          12: { base: '#3d5737', tip: '#849652' }  # wetland: sedge with readable olive tips in shade
+          9: { base: '#3e6544', tip: '#6d8863' }   # taiga: cool sage
+          12: { base: '#3d5737', tip: '#75864a' }  # wetland: sedge with readable olive tips in shade
       # grass-test's final visual-refinement layer, converted at 2.8 units/m.
       # Keep stand density and streaming distances: depth comes from pigment.
       appearance:
