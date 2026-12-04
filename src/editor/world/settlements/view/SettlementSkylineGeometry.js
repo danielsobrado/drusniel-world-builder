@@ -1,4 +1,5 @@
 import { DISTRICT_LOD, partitionDistricts } from './SettlementDistrictLod.js';
+import { emitSkylineFortification } from './SettlementSkylineFortifications.js';
 import { emitSkylineHouse } from './SettlementSkylineHouse.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 
@@ -46,6 +47,7 @@ export function settlementSkylineArrays(plan, colors) {
     const vertexStart = positions.length / 3;
     const indexStart = indices.length;
     for (const building of buildings) {
+      if (building.grammar && emitSkylineFortification(building, colors, vertex, indices)) continue;
       if (building.grammar && plan.profile?.style && emitSkylineHouse(building, plan.profile.style, colors, vertex, indices)) continue;
       const masonry = MASONRY[building.kind];
       const width = (masonry ? masonry[0] : building.width) * INSET;
