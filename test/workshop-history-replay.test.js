@@ -44,6 +44,28 @@ test('history undo and redo round-trip semantic content exactly', () => {
   history.dispose();
 });
 
+test('history follows commit order when an earlier listener dispatches an edit', () => {
+  const bus = new WorkshopCommandBus(createDocument());
+  bus.subscribe(({ document, metadata }) => {
+    if (metadata.commandType === 'entity.set-properties' && document.revision === 1) {
+      bus.dispatch({ type: 'entity.set-properties', id: 'roof', properties: { pitch: 45 } });
+    }
+  });
+  const history = new WorkshopHistory(bus);
+  bus.dispatch({ type: 'entity.set-properties', id: 'root', properties: { width: 12 } });
+
+  history.undo();
+  assert.equal(bus.document.getEntity('root').properties.width, 12);
+  assert.equal(bus.document.getEntity('roof').properties.pitch, 38);
+  history.undo();
+  assert.deepEqual(semanticSnapshot(bus.document), semanticSnapshot(createDocument()));
+  history.redo();
+  history.redo();
+  assert.equal(bus.document.getEntity('root').properties.width, 12);
+  assert.equal(bus.document.getEntity('roof').properties.pitch, 45);
+  history.dispose();
+});
+
 test('new committed edit clears redo branch', () => {
   const bus = new WorkshopCommandBus(createDocument());
   const history = new WorkshopHistory(bus);
@@ -52,6 +74,21 @@ test('new committed edit clears redo branch', () => {
   assert.equal(history.canRedo, true);
 
   bus.dispatch({ type: 'entity.set-properties', id: 'roof', properties: { pitch: 45 } });
+  assert.equal(history.canRedo, false);
+  history.dispose();
+});
+
+test('an edit triggered by undo clears the redo branch', () => {
+  const bus = new WorkshopCommandBus(createDocument());
+  const history = new WorkshopHistory(bus);
+  bus.subscribe(({ metadata }) => {
+    if (metadata.historyAction === 'undo') {
+      bus.dispatch({ type: 'entity.set-properties', id: 'roof', properties: { pitch: 45 } });
+    }
+  });
+  bus.dispatch({ type: 'entity.set-properties', id: 'root', properties: { width: 9 } });
+  history.undo();
+  assert.equal(bus.document.getEntity('roof').properties.pitch, 45);
   assert.equal(history.canRedo, false);
   history.dispose();
 });

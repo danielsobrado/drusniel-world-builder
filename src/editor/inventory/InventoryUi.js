@@ -343,6 +343,7 @@ export class InventoryUi {
 
   renderDetails(state) {
     const location = state.selectedLocation;
+    if (this.pendingDrop && !this.canConfirmDrop(location)) this.clearPendingDrop();
     const entry = location ? this.controller.readEntry(location) : null;
     const definition = entry ? this.catalog?.get(entry.itemKey) ?? null : null;
 
@@ -351,7 +352,6 @@ export class InventoryUi {
       this.detailsName.removeAttribute('data-rarity');
       this.detailsMeta.textContent = '';
       this.setActions([]);
-      this.pendingDrop = null;
       return;
     }
 
@@ -371,7 +371,7 @@ export class InventoryUi {
     if (definition.category === 'consumable') actions.push(['use', 'Use']);
     if (!equipped && definition.stackLimit > 1 && entry.quantity > 1) actions.push(['split', 'Split']);
     if (!equipped) {
-      const dropping = this.pendingDrop != null && sameLocation(this.pendingDrop.location, location);
+      const dropping = this.canConfirmDrop(location);
       actions.push(['drop', dropping ? 'Confirm drop' : 'Drop…', dropping]);
     }
 
@@ -427,7 +427,8 @@ export class InventoryUi {
       return;
     }
     const definition = this.catalog?.get(state.contextMenu.itemKey) ?? null;
-    this.contextMenu.show(state.contextMenu.location, definition, state.contextMenu.screen);
+    const { location, screen } = state.contextMenu;
+    this.contextMenu.show(location, definition, screen, this.canConfirmDrop(location));
   }
 
   // ---------------------------------------------------------------- actions
@@ -487,19 +488,29 @@ export class InventoryUi {
 
   /** Dropping is destructive, so it takes two clicks: stage, then confirm. */
   dropItem(location) {
-    if (this.pendingDrop && sameLocation(this.pendingDrop.location, location)) {
-      const { token, quantity } = this.pendingDrop;
+    if (this.canConfirmDrop(location)) {
+      const token = this.pendingDrop;
       this.pendingDrop = null;
-      return this.store.confirmDrop(token, quantity);
+      return this.store.confirmDrop(token);
     }
 
-    const entry = this.controller.readEntry(location);
-    if (!entry) return { ok: false, code: 'empty_slot', message: 'Slot is empty.' };
+    this.clearPendingDrop();
     const staged = this.store.dropItem(location);
     if (!staged.ok) return staged;
-    this.pendingDrop = { location, token: staged.token, quantity: entry.quantity };
+    this.pendingDrop = staged.token;
     this.controller.emit();
     return { ok: true };
+  }
+
+  canConfirmDrop(location) {
+    return this.pendingDrop != null
+      && this.pendingDrop.inventoryRevision === this.store.revision
+      && sameLocation(this.pendingDrop.location, location);
+  }
+
+  clearPendingDrop() {
+    if (this.pendingDrop) this.store.cancelOperation(this.pendingDrop);
+    this.pendingDrop = null;
   }
 
   reportResult(result, location) {
@@ -520,7 +531,7 @@ export class InventoryUi {
   }
 
   handleClosed() {
-    this.pendingDrop = null;
+    this.clearPendingDrop();
     this.tooltip.hide();
     this.contextMenu.hide();
     // Hand focus back to the viewport so the player can move again without clicking first.
@@ -566,6 +577,7 @@ export class InventoryUi {
   }
 
   dispose() {
+    this.clearPendingDrop();
     this.unsubscribe?.();
     this.controller.setKeyNavigationHandler(null);
     this.overlay.removeEventListener('click', this.handleOverlayClick);

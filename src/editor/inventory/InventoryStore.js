@@ -378,7 +378,7 @@ export class InventoryStore {
     const token = Object.freeze({
       operationId: createOperationId(this),
       kind: 'use',
-      location: structuredClone(from),
+      location: Object.freeze(structuredClone(from)),
       itemKey: fromRef.entry.itemKey,
       instanceId: fromRef.entry.instanceId ?? null,
       quantity: 1,
@@ -407,7 +407,7 @@ export class InventoryStore {
     const token = Object.freeze({
       operationId: createOperationId(this),
       kind: 'drop',
-      location: structuredClone(from),
+      location: Object.freeze(structuredClone(from)),
       itemKey: fromRef.entry.itemKey,
       instanceId: fromRef.entry.instanceId ?? null,
       quantity: dropQuantity,
@@ -423,6 +423,12 @@ export class InventoryStore {
       entry: cloneInventoryEntry(fromRef.entry),
       state: this.getState(),
     });
+  }
+
+  cancelOperation(token) {
+    if (this.pendingOperations.get(token.operationId) === token) {
+      this.pendingOperations.delete(token.operationId);
+    }
   }
 
   /** Confirm a previously staged drop by removing the matching entry. */
@@ -560,6 +566,7 @@ export class InventoryStore {
     const before = this.toDocument();
     this.state = next;
     this.revision += 1;
+    this.pendingOperations.clear();
     if (emit) {
       this.emit({ kind, before, after: this.toDocument() });
     }

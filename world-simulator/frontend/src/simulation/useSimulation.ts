@@ -44,21 +44,25 @@ export function useSimulation(): Simulation {
   const [activeId, setActiveId] = useState<string | null>(readActive);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiRequestError | null>(null);
+  const [refreshError, setRefreshError] = useState<ApiRequestError | null>(null);
 
   const refreshId = useRef(0);
   const refresh = useCallback(async () => {
     const id = ++refreshId.current;
     try {
       const { data } = await getJson<ScenarioStatus[]>('/api/scenarios');
-      if (id === refreshId.current) setScenarios(data);
+      if (id === refreshId.current) {
+        setScenarios(data);
+        setRefreshError(null);
+      }
     } catch (e) {
-      if (id === refreshId.current) setError(e instanceof ApiRequestError ? e : new ApiRequestError(0, 'network_error', String(e)));
+      if (id === refreshId.current) setRefreshError(e instanceof ApiRequestError ? e : new ApiRequestError(0, 'network_error', String(e)));
     }
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
   const active = scenarios.find((s) => s.id === activeId) ?? scenarios[0] ?? null;
-  const running = Boolean(active?.running);
+  const running = scenarios.some(scenario => scenario.running);
   useEffect(() => {
     if (!running) return undefined;
     let cancelled = false;
@@ -99,7 +103,7 @@ export function useSimulation(): Simulation {
     active,
     version: active ? `${active.id}:${active.eventSeq}:${active.date.day}:${active.checksum}` : '',
     busy,
-    error: error ?? configResult.error,
+    error: error ?? refreshError ?? configResult.error,
     select,
     step: async (unit) => { if (active) await act(`${base}/step`, { unit }); },
     run: async (speed) => { if (active) await act(`${base}/run`, { speed }); },
@@ -114,6 +118,7 @@ export function useSimulation(): Simulation {
     intervene: async (body) => (active ? act<HistoryEventView[]>(`${base}/interventions`, body) : null),
     retry: () => {
       setError(null);
+      setRefreshError(null);
       if (configResult.error) configResult.reload();
       void refresh();
     },

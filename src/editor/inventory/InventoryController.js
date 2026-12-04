@@ -224,7 +224,7 @@ export class InventoryController {
     if (this.drag) {
       return this.dropOn(location);
     }
-    if (this.selectedLocation && !locationsEqual(this.selectedLocation, location)) {
+    if (!locationsEqual(this.selectedLocation, location) && this.readEntry(this.selectedLocation)) {
       const result = this.store.moveItem(this.selectedLocation, location);
       if (result.ok) {
         this.selectedLocation = location;

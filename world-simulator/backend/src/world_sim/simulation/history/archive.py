@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS causes (seq INTEGER, cause TEXT);
 CREATE INDEX IF NOT EXISTS causes_cause ON causes (cause, seq);
 """
 CAUSES_VERSION = 1      # PRAGMA user_version once the causes table is filled for an archive made before it
+LINK_TABLES = ("participants", "entities", "causes")
 
 
 class HistoryArchive:
@@ -47,10 +48,22 @@ class HistoryArchive:
     def append(self, events: list[HistoryEvent], *, replace_history: bool = False) -> None:
         if not events and not replace_history:
             return
+        by_seq = {event.seq: event for event in events}
+        events = list(by_seq.values())
         with closing(self._db()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
             if replace_history:
-                for table in ("events", "participants", "entities", "causes"):
+                for table in ("events", *LINK_TABLES):
                     db.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed table names
+            else:
+                last_seq = db.execute("SELECT MAX(seq) FROM events").fetchone()[0]
+                if last_seq is not None:
+                    replaced = [seq for seq in by_seq if seq <= last_seq]
+                    for start in range(0, len(replaced), 500):
+                        batch = replaced[start:start + 500]
+                        slots = ",".join("?" * len(batch))
+                        for table in LINK_TABLES:
+                            db.execute(f"DELETE FROM {table} WHERE seq IN ({slots})", batch)  # noqa: S608
             db.executemany("INSERT OR REPLACE INTO events VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                            [(e.seq, e.id, e.day, e.kind, e.category, e.importance, e.source, e.settlementId, e.model_dump_json())
                             for e in events])
@@ -64,7 +77,7 @@ class HistoryArchive:
     def cut(self, seq: int) -> None:
         """Forgets every event numbered `seq` or later."""
         with closing(self._db()) as db, db:
-            for table in ("events", "participants", "entities", "causes"):
+            for table in ("events", *LINK_TABLES):
                 db.execute(f"DELETE FROM {table} WHERE seq >= ?", (seq,))  # noqa: S608 - fixed table names
 
     def _read_limit(self) -> int:
@@ -94,11 +107,11 @@ class HistoryArchive:
         """Later events that name this one as a cause."""
         with closing(self._db()) as db:
             rows = db.execute(
-                "SELECT e.body FROM causes c JOIN events e ON e.seq = c.seq "
+                "SELECT DISTINCT e.seq, e.body FROM causes c JOIN events e ON e.seq = c.seq "
                 "WHERE c.cause = ? AND e.seq < ? ORDER BY c.seq LIMIT ?",
                 (event.id, self._read_limit(), limit),
             ).fetchall()
-        return [HistoryEvent(**json.loads(r[0])) for r in rows]
+        return [HistoryEvent(**json.loads(r[1])) for r in rows]
 
     def query(self, *, person: str | None = None, entity: str | None = None, kinds: list[str] | None = None,
               categories: list[str] | None = None, sources: list[str] | None = None, min_importance: int = 1,
@@ -132,7 +145,8 @@ class HistoryArchive:
     def summary(self, person: str | None = None) -> dict[str, Any]:
         with closing(self._db()) as db:
             if person:
-                rows = db.execute("SELECT e.category, COUNT(*) FROM events e JOIN participants p ON p.seq = e.seq AND p.person = ? "
+                rows = db.execute("SELECT e.category, COUNT(DISTINCT e.seq) FROM events e "
+                                  "JOIN participants p ON p.seq = e.seq AND p.person = ? "
                                   "WHERE e.seq < ? GROUP BY e.category", (person, self._read_limit())).fetchall()
             else:
                 rows = db.execute("SELECT category, COUNT(*) FROM events WHERE seq < ? GROUP BY category", (self._read_limit(),)).fetchall()

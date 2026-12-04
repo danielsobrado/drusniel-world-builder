@@ -5,6 +5,8 @@ import dataclasses
 
 from world_sim.simulation.contracts import CreateScenario
 from world_sim.simulation.engine import advance, baseline_state
+from world_sim.simulation.history.archive import HistoryArchive
+from world_sim.simulation.history.contracts import HistoryEvent, Participant
 from world_sim.simulation.history.validation import check_events
 from world_sim.simulation.manager import ScenarioManager
 
@@ -50,6 +52,27 @@ def test_one_event_is_shared_by_everyone_involved(astalor):
     assert shared, "a raid or a birth links several people to the same event"
     for e in shared:
         assert len(e.participants) == len({(p.personId, p.role) for p in e.participants})
+
+
+def test_archive_counts_events_once_and_replaces_old_links(tmp_path):
+    archive = HistoryArchive(tmp_path / "history.sqlite")
+    cause = HistoryEvent(id="event:0", seq=0, day=0, datePrecision="day", kind="raid", category="trade",
+                         source="simulation", importance=3, visibility="public", summary="A raid occurred")
+    event = cause.model_copy(update={"id": "event:1", "seq": 1, "settlementId": "town:a", "causedBy": [cause.id],
+                                    "participants": [Participant(personId="a", role="merchant"),
+                                                     Participant(personId="a", role="witness")]})
+    archive.append([cause, event])
+    archive.append([event])
+    assert archive.summary("a") == {"trade": 1}
+    assert archive.consequences(cause) == [event]
+
+    updated = event.model_copy(update={"settlementId": "town:b", "causedBy": [],
+                                       "participants": [Participant(personId="b", role="merchant")]})
+    archive.append([updated])
+    assert archive.query(person="a") == []
+    assert archive.query(entity="town:a") == []
+    assert archive.consequences(cause) == []
+    assert archive.query(person="b", entity="town:b") == [updated]
 
 
 def test_the_permanent_timeline_outlives_the_recent_cache(astalor):

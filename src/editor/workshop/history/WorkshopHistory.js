@@ -71,11 +71,11 @@ export class WorkshopHistory {
   undo() {
     const entry = this.#past.pop();
     if (!entry) return null;
+    this.#future.push(entry);
     try {
-      const result = this.#bus.applyPatch(entry.inverse, { historyAction: 'undo' });
-      this.#future.push(entry);
-      return result;
+      return this.#bus.applyPatch(entry.inverse, { historyAction: 'undo' });
     } catch (error) {
+      this.#future.pop();
       this.#past.push(entry);
       throw error;
     }
@@ -84,11 +84,11 @@ export class WorkshopHistory {
   redo() {
     const entry = this.#future.pop();
     if (!entry) return null;
+    this.#past.push(entry);
     try {
-      const result = this.#bus.applyPatch(entry.forward, { historyAction: 'redo' });
-      this.#past.push(entry);
-      return result;
+      return this.#bus.applyPatch(entry.forward, { historyAction: 'redo' });
     } catch (error) {
+      this.#past.pop();
       this.#future.push(entry);
       throw error;
     }

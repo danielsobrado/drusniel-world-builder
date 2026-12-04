@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { InventoryStore } from '../src/editor/inventory/InventoryStore.js';
+import { InventoryUi } from '../src/editor/inventory/InventoryUi.js';
+import { InventoryController } from '../src/editor/inventory/InventoryController.js';
 import { EscapeStack } from '../src/editor/ui/EscapeStack.js';
 
 const bag = index => ({ kind: 'bag', index });
@@ -37,6 +39,41 @@ test('legacy drop confirmation rejects invalid quantities without mutation', () 
   }
   assert.equal(store.confirmDrop(bag(0), 2).ok, true);
   assert.equal(store.getState().bagSlots[0].quantity, 3);
+});
+
+test('a drop confirmation is cleared on close and refreshed after a stack changes', () => {
+  const store = inventory();
+  const location = bag(0);
+  const ui = Object.create(InventoryUi.prototype);
+  Object.assign(ui, {
+    store,
+    controller: { emit() {} },
+    previousFocus: {},
+    tooltip: { hide() {} },
+    contextMenu: { hide() {} },
+  });
+  assert.equal(ui.dropItem(location).ok, true);
+  const first = ui.pendingDrop;
+  assert.throws(() => { first.location.index = 1; }, TypeError);
+  ui.handleClosed();
+  assert.equal(store.confirmDrop(first).code, 'stale_operation');
+  assert.equal(ui.dropItem(location).ok, true);
+  store.addItem('ore', 1);
+  assert.equal(ui.dropItem(location).ok, true);
+  assert.equal(store.getState().bagSlots[0].quantity, 6);
+  assert.equal(ui.dropItem(location).ok, true);
+  assert.equal(store.getState().bagSlots[0], null);
+});
+
+test('tap selection can move on from an empty slot and pick up an item', () => {
+  const store = inventory();
+  const controller = new InventoryController({ store });
+  assert.equal(controller.activateLocation(bag(1)).ok, true);
+  assert.equal(controller.activateLocation(bag(0)).ok, true);
+  assert.deepEqual(controller.selectedLocation, bag(0));
+  assert.equal(controller.activateLocation(bag(1)).ok, true);
+  assert.equal(store.getState().bagSlots[1].quantity, 5);
+  controller.dispose();
 });
 
 test('currency mutations and document loading reject unsafe balances', () => {

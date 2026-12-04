@@ -33,8 +33,9 @@ export class InventoryContextMenu {
    * @param {object} location
    * @param {object | null} definition
    * @param {{ x: number, y: number } | null} screen panel-relative pointer position
+   * @param {boolean} confirmDrop whether a drop has already been staged for this slot
    */
-  show(location, definition, screen) {
+  show(location, definition, screen, confirmDrop = false) {
     this.location = location;
     const equipped = location.kind === 'equipment' || location.kind === 'weapon';
     const actions = [];
@@ -51,7 +52,7 @@ export class InventoryContextMenu {
       actions.push({ action: 'split', label: 'Split stack' });
     }
     if (!equipped) {
-      actions.push({ action: 'drop', label: 'Drop…', danger: true });
+      actions.push({ action: 'drop', label: confirmDrop ? 'Confirm drop' : 'Drop…', danger: true });
     }
 
     if (actions.length === 0) {

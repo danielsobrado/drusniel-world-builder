@@ -82,6 +82,7 @@ export class WorkshopCommandBus {
   #document;
   #handlers;
   #listeners = new Set();
+  #notifications = null;
 
   constructor(documentInput = {}, handlers = null) {
     this.#document = normalizeWorkshopDocument(documentInput);
@@ -154,7 +155,19 @@ export class WorkshopCommandBus {
       metadata: Object.freeze({ ...metadata }),
     });
     this.#document = result.document;
-    notifyWorkshopListeners(this.#listeners, event, 'Workshop command');
+    if (this.#notifications) {
+      this.#notifications.push(event);
+    } else {
+      // A listener can dispatch another edit. Every listener needs the same commit order.
+      this.#notifications = [event];
+      try {
+        for (const committed of this.#notifications) {
+          notifyWorkshopListeners(this.#listeners, committed, 'Workshop command');
+        }
+      } finally {
+        this.#notifications = null;
+      }
+    }
     return event;
   }
 

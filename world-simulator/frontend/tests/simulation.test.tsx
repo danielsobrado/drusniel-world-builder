@@ -80,11 +80,45 @@ describe('SimulationWorkspace', () => {
 });
 
 describe('useSimulation', () => {
+  it('keeps background scenario status current and clears recovered polling errors', async () => {
+    vi.useFakeTimers();
+    try {
+      let available = true;
+      let day = 0;
+      mockApi({
+        '/api/simulation': fakeSim().config,
+        '/api/scenarios': () => available
+          ? [status({ running: true, date: date(day) }), status({ id: 'paused' })]
+          : { status: 503, error: { code: 'unavailable', message: 'Try again soon' } },
+      });
+      const { result } = renderHook(() => useSimulation());
+      await act(async () => {});
+      act(() => result.current.select('paused'));
+      expect(result.current.active?.id).toBe('paused');
+      available = false;
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      expect(result.current.error?.code).toBe('unavailable');
+      available = true;
+      day = 1;
+      await act(() => vi.advanceTimersByTimeAsync(1000));
+      expect(result.current.scenarios[0].date.day).toBe(1);
+      expect(result.current.active?.date.day).toBe(0);
+      expect(result.current.error).toBeNull();
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+      localStorage.clear();
+    }
+  });
+
   it('reloads the scenario list when the user retries an initial load error', async () => {
     let available = false;
     mockApi({
       '/api/simulation': fakeSim().config,
       '/api/scenarios': () => available ? [status()] : { status: 503, error: { code: 'unavailable', message: 'Try again soon' } },
+      '/api/scenarios/baseline-pilot/summary': state,
+      '/api/scenarios/baseline-pilot/events': [],
+      '/api/scenarios/baseline-pilot/snapshots': [],
     });
     function Workspace() {
       return <SimulationWorkspace sim={useSimulation()} summary={null} onSelect={() => {}} />;
