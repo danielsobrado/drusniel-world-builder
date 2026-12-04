@@ -646,7 +646,7 @@ export function createStylizedWaterMaterial({
       color,
       reflections ? reflections.sample(river.reflected, river.sky.mul(skyLightUniforms.reflectionTint),
         oneMinus(smoothstep(0.05, 0.2, currentStrength)).mul(oneMinus(fall)),
-        waterRippleRefraction(river.normal, river.baseNormal).mul(0.014), river.roughness, stillLevel)
+        waterRippleRefraction(river.normal, river.baseNormal).mul(water.riverSurface.reflectionDistortion ?? 0.014), river.roughness, stillLevel)
         : river.sky.mul(skyLightUniforms.reflectionTint),
       river.fresnel.mul(oneMinus(fall.mul(0.85))).mul(reflectionVisibility).mul(inland),
     );

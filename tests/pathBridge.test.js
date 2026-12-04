@@ -204,3 +204,26 @@ test('PathBridgeView streams single-batch geometry and exposes walkable deckHeig
   assert.equal(view.mesh, null);
   assert.ok(!scene.children.includes(view.root));
 });
+
+test('bridge ends walk out of shallow banks until the abutment stands above the water line', () => {
+  const tileSize = 2;
+  const route = { length: 60, halfWidth: 1.9 };
+  const trails = {
+    nearbyRoutesInBounds() { return [route]; },
+    pointAt(_route, along) { return { x: along / tileSize, z: -14 / tileSize }; },
+  };
+  const strip = makeRiverStripSampler(16, 14, 1, 0, 5.0);
+  // The water mask ends at 5 m, but the bank stays below the surface out to 8.5 m.
+  const sampler = {
+    ...strip,
+    sampleHeight(x, z) {
+      const dist = Math.abs(x - 16);
+      return dist > 5 && dist < 8.5 ? 9.8 : strip.sampleHeight(x, z);
+    },
+  };
+  const [bridge] = bridgesInCell(0, 0, sampler, { trails });
+  assert.ok(bridge, 'Expected a bridge');
+  assert.ok(bridge.groundA > bridge.waterSurface && bridge.groundB > bridge.waterSurface,
+    `ends at ${bridge.groundA}/${bridge.groundB} under water ${bridge.waterSurface}`);
+  assert.ok(Math.abs(bridge.startX - 16) > 8.5 && Math.abs(bridge.endX - 16) > 8.5);
+});

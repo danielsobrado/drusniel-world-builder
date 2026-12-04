@@ -1,8 +1,9 @@
-import * as THREE from 'three/webgpu';
 import { bridgeDeckElevationAtT } from './pathBridgeField.js';
+import { BRIDGE_STONE, BRIDGE_WOOD, BridgeMeshBuilder } from './bridgeMeshBuilder.js';
 
 const STONE_BASE = [0.43, 0.41, 0.39];
-const STONE_CAP = [0.50, 0.48, 0.45];
+const STONE_CAP = [0.47, 0.45, 0.42];
+const MORTAR = [0.24, 0.23, 0.21];
 const TIMBER_STRINGER = [0.24, 0.17, 0.12];
 const TIMBER_POST = [0.30, 0.21, 0.15];
 const TIMBER_RAIL = [0.39, 0.29, 0.20];
@@ -14,105 +15,44 @@ function hash1(n) {
   return s - Math.floor(s);
 }
 
-function clamp01(v) {
-  return v < 0 ? 0 : (v > 1 ? 1 : v);
+function seedOf(bridge, salt) {
+  return bridge.midX * 0.37 + bridge.midZ * 0.73 + salt * 17.3;
 }
 
-class BridgeMeshBuilder {
-  constructor(anchorX = 0, anchorZ = 0) {
-    this.anchorX = anchorX;
-    this.anchorZ = anchorZ;
-    this.positions = [];
-    this.normals = [];
-    this.colors = [];
-    this.indices = [];
-  }
+function tinted(rgb, h, spread = 0.16) {
+  const k = 1 - spread * 0.5 + h * spread;
+  return [rgb[0] * k, rgb[1] * k * (0.99 + h * 0.02), rgb[2] * k * (1.01 - h * 0.03)];
+}
 
-  pushQuad(a, b, c, d, rgb, waterSurface) {
-    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
-    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
-    let nx = uy * vz - uz * vy;
-    let ny = uz * vx - ux * vz;
-    let nz = ux * vy - uy * vx;
-    const len = Math.hypot(nx, ny, nz) || 1;
-    nx /= len;
-    ny /= len;
-    nz /= len;
-
-    const shade = 0.88 + 0.12 * Math.max(0, ny);
-    const baseIndex = this.positions.length / 3;
-    const verts = [a, b, c, d];
-    for (const p of verts) {
-      this.positions.push(p[0], p[1], p[2]);
-      this.normals.push(nx, ny, nz);
-      const wet = Number.isFinite(waterSurface) && p[1] < waterSurface + 0.28
-        ? clamp01((waterSurface + 0.28 - p[1]) / 0.55)
-        : 0;
-      const damp = 1 - wet * 0.44;
-      this.colors.push(
-        rgb[0] * shade * damp * (1 - wet * 0.08),
-        rgb[1] * shade * damp * (1 + wet * 0.04),
-        rgb[2] * shade * damp * (1 - wet * 0.06),
-      );
+/**
+ * The end pier as dressed courses rather than one box: blocks of varied length,
+ * staggered course to course, a little proud of a recessed mortar core so the
+ * joints read as shadowed lines. `waterFace` is +1 when the face at `a1` looks
+ * over the water, -1 when the one at `a0` does.
+ */
+function addCoursedPier(builder, bridge, a0, a1, yBot, yTop, halfLat, waterFace, seed) {
+  const joint = 0.018;
+  builder.addBeamSegment(bridge, a0 + joint, yBot, yTop - joint, -(halfLat - joint), halfLat - joint,
+    a1 - joint, yBot, yTop - joint, -(halfLat - joint), halfLat - joint, MORTAR);
+  let y = yBot;
+  for (let course = 0; y < yTop - 0.05; course += 1) {
+    const hc = hash1(seed + course * 5.31);
+    const top = Math.min(yTop, y + 0.24 + hc * 0.14);
+    let lat = -halfLat - (course % 2) * 0.27;
+    for (let block = 0; lat < halfLat; block += 1) {
+      const hb = hash1(seed + course * 13.7 + block * 2.9);
+      const next = Math.min(halfLat, lat + 0.46 + hb * 0.42);
+      const from = Math.max(-halfLat, lat);
+      if (next - from > 0.08) {
+        const proud = (hb - 0.3) * 0.035;
+        const outA0 = waterFace < 0 ? a0 - proud : a0;
+        const outA1 = waterFace > 0 ? a1 + proud : a1;
+        builder.addBeamSegment(bridge, outA0, y, top - joint, from + joint, next - joint,
+          outA1, y, top - joint, from + joint, next - joint, tinted(STONE_BASE, hash1(hb * 91.7 + course), 0.22));
+      }
+      lat = next;
     }
-    this.indices.push(
-      baseIndex, baseIndex + 1, baseIndex + 2,
-      baseIndex, baseIndex + 2, baseIndex + 3,
-    );
-  }
-
-  /**
-   * Emits a right-handed hexahedron given 8 corners:
-   * `b00`=(u0,y0,w0), `b10`=(u1,y0,w0), `b11`=(u1,y0,w1), `b01`=(u0,y0,w1),
-   * and matching `t00, t10, t11, t01` at the top face.
-   */
-  pushHex(b00, b10, b11, b01, t00, t10, t11, t01, rgb, waterSurface) {
-    this.pushQuad(t00, t01, t11, t10, rgb, waterSurface); // +v top
-    this.pushQuad(b00, b10, b11, b01, rgb, waterSurface); // -v bottom
-    this.pushQuad(b10, t10, t11, b11, rgb, waterSurface); // +u front
-    this.pushQuad(b01, t01, t00, b00, rgb, waterSurface); // -u back
-    this.pushQuad(b01, b11, t11, t01, rgb, waterSurface); // +w right
-    this.pushQuad(b00, t00, t10, b10, rgb, waterSurface); // -w left
-  }
-
-  toWorld(bridge, along, y, lateral) {
-    return [
-      (bridge.startX - this.anchorX) + bridge.dirX * along + bridge.perpX * lateral,
-      y,
-      (bridge.startZ - this.anchorZ) + bridge.dirZ * along + bridge.perpZ * lateral,
-    ];
-  }
-
-  addBeamSegment(bridge, a0, y0Bot, y0Top, w0, w1, a1, y1Bot, y1Top, w2, w3, rgb) {
-    const b00 = this.toWorld(bridge, a0, y0Bot, w0);
-    const b10 = this.toWorld(bridge, a1, y1Bot, w2);
-    const b11 = this.toWorld(bridge, a1, y1Bot, w3);
-    const b01 = this.toWorld(bridge, a0, y0Bot, w1);
-    const t00 = this.toWorld(bridge, a0, y0Top, w0);
-    const t10 = this.toWorld(bridge, a1, y1Top, w2);
-    const t11 = this.toWorld(bridge, a1, y1Top, w3);
-    const t01 = this.toWorld(bridge, a0, y0Top, w1);
-    this.pushHex(b00, b10, b11, b01, t00, t10, t11, t01, rgb, bridge.waterSurface);
-  }
-
-  addBox(bridge, alongCenter, halfLen, yBot, yTop, latCenter, halfLat, rgb) {
-    this.addBeamSegment(
-      bridge,
-      alongCenter - halfLen, yBot, yTop, latCenter - halfLat, latCenter + halfLat,
-      alongCenter + halfLen, yBot, yTop, latCenter - halfLat, latCenter + halfLat,
-      rgb,
-    );
-  }
-
-  build() {
-    if (!this.indices.length) return null;
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
-    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(this.normals, 3));
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
-    geometry.setIndex(this.indices);
-    geometry.computeBoundingSphere();
-    return geometry;
+    y = top;
   }
 }
 
@@ -131,13 +71,7 @@ function addStoneAbutments(builder, bridge) {
     const deckOuter = bridgeDeckElevationAtT(bridge, tOuter);
     const footY = Math.min(end.baseY, bridge.bedY) - 1.1;
 
-    // Main stone pier block under end deck
-    builder.addBeamSegment(
-      bridge,
-      end.a0, footY, deckInner - 0.06, -(hw + 0.26), hw + 0.26,
-      end.a1, footY, deckInner - 0.06, -(hw + 0.26), hw + 0.26,
-      STONE_BASE,
-    );
+    addCoursedPier(builder, bridge, end.a0, end.a1, footY, deckInner - 0.06, hw + 0.26, idx === 0 ? 1 : -1, seedOf(bridge, idx));
 
     // Flared approach wingwalls framing the entry onto the deck
     for (const side of [-1, 1]) {
@@ -269,9 +203,9 @@ function addTrestlePiers(builder, bridge) {
     // Transverse pile cap
     builder.addBox(bridge, along, 0.14, capBot, capTop, 0, hw + 0.18, TIMBER_STRINGER);
 
-    // Driven vertical pilings
+    // Driven vertical pilings: round, barked trunks
     for (const lat of pileLats) {
-      builder.addBox(bridge, along, 0.11, footY, capTop, lat, 0.11, TIMBER_STRINGER);
+      builder.addLog(bridge, [along, footY, lat], [along, capTop, lat], 0.12, TIMBER_STRINGER, 9, 0.11);
     }
 
     // Diagonal sway X-bracing between outer pilings above waterline
@@ -280,18 +214,8 @@ function addTrestlePiers(builder, bridge) {
     if (braceHigh - braceLow > 0.35) {
       const leftW = pileLats[0];
       const rightW = pileLats[pileLats.length - 1];
-      builder.addBeamSegment(
-        bridge,
-        along - 0.035, braceLow, braceLow + 0.11, leftW - 0.05, leftW + 0.05,
-        along + 0.035, braceHigh - 0.11, braceHigh, rightW - 0.05, rightW + 0.05,
-        TIMBER_POST,
-      );
-      builder.addBeamSegment(
-        bridge,
-        along - 0.035, braceHigh - 0.11, braceHigh, leftW - 0.05, leftW + 0.05,
-        along + 0.035, braceLow, braceLow + 0.11, rightW - 0.05, rightW + 0.05,
-        TIMBER_POST,
-      );
+      builder.addLog(bridge, [along - 0.13, braceLow, leftW], [along - 0.13, braceHigh, rightW], 0.05, TIMBER_POST, 6);
+      builder.addLog(bridge, [along + 0.13, braceHigh, leftW], [along + 0.13, braceLow, rightW], 0.05, TIMBER_POST, 6);
     }
   }
 }
@@ -311,38 +235,19 @@ function addRailings(builder, bridge) {
   for (const side of [-1, 1]) {
     const lat = side * (hw + 0.04);
     for (const post of posts) {
-      const half = post.isEnd ? 0.075 : 0.06;
+      const radius = post.isEnd ? 0.085 : 0.068;
       const height = post.isEnd ? 1.02 : 0.90;
-      builder.addBox(bridge, post.along, half, post.y - 0.18, post.y + height, lat, half, TIMBER_POST);
-      builder.addBox(
-        bridge,
-        post.along,
-        half + 0.02,
-        post.y + height,
-        post.y + height + 0.045,
-        lat,
-        half + 0.02,
-        TIMBER_RAIL,
-      );
+      const top = post.y + height;
+      builder.addLog(bridge, [post.along, post.y - 0.18, lat], [post.along, top, lat], radius, TIMBER_POST, 8, radius * 0.94);
+      // Chamfered cap sheds the rain off the end grain
+      builder.addLog(bridge, [post.along, top, lat], [post.along, top + 0.06, lat], radius * 0.98, TIMBER_RAIL, 8, radius * 0.45);
     }
 
     for (let i = 0; i < posts.length - 1; i += 1) {
       const p0 = posts[i];
       const p1 = posts[i + 1];
-      // Top handrail
-      builder.addBeamSegment(
-        bridge,
-        p0.along, p0.y + 0.77, p0.y + 0.85, lat - 0.052, lat + 0.052,
-        p1.along, p1.y + 0.77, p1.y + 0.85, lat - 0.052, lat + 0.052,
-        TIMBER_RAIL,
-      );
-      // Mid knee-rail
-      builder.addBeamSegment(
-        bridge,
-        p0.along, p0.y + 0.40, p0.y + 0.46, lat - 0.038, lat + 0.038,
-        p1.along, p1.y + 0.40, p1.y + 0.46, lat - 0.038, lat + 0.038,
-        TIMBER_POST,
-      );
+      builder.addLog(bridge, [p0.along, p0.y + 0.81, lat], [p1.along, p1.y + 0.81, lat], 0.052, TIMBER_RAIL, 8);
+      builder.addLog(bridge, [p0.along, p0.y + 0.43, lat], [p1.along, p1.y + 0.43, lat], 0.036, TIMBER_POST, 6);
     }
   }
 }
@@ -353,20 +258,14 @@ export function buildPathBridgesGeometry(bridges, anchorX = 0, anchorZ = 0) {
   for (let i = 0; i < bridges.length; i += 1) {
     const bridge = bridges[i];
     const seed = bridge.midX * 0.37 + bridge.midZ * 0.73 + i * 11;
+    builder.waterSurface = bridge.waterSurface;
+    builder.bucket = BRIDGE_STONE;
     addStoneAbutments(builder, bridge);
+    builder.bucket = BRIDGE_WOOD;
     addArchedStringers(builder, bridge);
     addDeckPlanksAndCurbs(builder, bridge, seed);
     addTrestlePiers(builder, bridge);
     addRailings(builder, bridge);
   }
   return builder.build();
-}
-
-export function createPathBridgeMaterial() {
-  return new THREE.MeshStandardNodeMaterial({
-    name: 'path-bridge',
-    vertexColors: true,
-    roughness: 0.88,
-    metalness: 0.04,
-  });
 }

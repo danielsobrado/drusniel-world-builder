@@ -16,6 +16,10 @@ const MAX_TERRAIN_BANK_DELTA = 14;
 const CONTOUR_GRID_STEP_METERS = 3.5;
 const ROUTE_SCAN_STEP_METERS = 2.0;
 const TRACE_STEP_METERS = 1.2;
+const MAX_LANDING_EXTENSION_METERS = 6;
+// The stone pier and threshold reach this far in from each end (see pathBridgeGeometry).
+const ABUTMENT_INNER_METERS = 1.0;
+const LANDING_FREEBOARD_METERS = 0.12;
 
 function hasSurfaceWater(sample) {
   return Boolean(
@@ -75,6 +79,25 @@ export function bridgeDeckHeightAt(bridge, worldX, worldZ) {
   return bridgeDeckElevationAtT(bridge, along / bridge.length);
 }
 
+/**
+ * Metres past `bank` (walking away from the water along `dirSign * dir`) where an
+ * abutment can stand: dry from its inner face out, on ground above the water line.
+ * A bank whose water mask ends before the ground climbs out would otherwise set
+ * the stone pier and wingwalls in the pond.
+ */
+function dryLandingDistance(bank, dirX, dirZ, dirSign, waterSurface, sampler) {
+  for (let extra = ABUTMENT_METERS; extra <= ABUTMENT_METERS + MAX_LANDING_EXTENSION_METERS; extra += 0.5) {
+    const at = (d) => ({ x: bank.x + dirX * dirSign * d, z: bank.z + dirZ * dirSign * d });
+    const outer = at(extra);
+    const inner = at(Math.max(0.85, extra - ABUTMENT_INNER_METERS));
+    if (sampler.sampleWater(outer.x, outer.z) || sampler.sampleWater(inner.x, inner.z)) continue;
+    if (sampler.sampleHeight(outer.x, outer.z) < waterSurface + LANDING_FREEBOARD_METERS) continue;
+    if (sampler.sampleHeight(inner.x, inner.z) < waterSurface + LANDING_FREEBOARD_METERS * 0.5) continue;
+    return extra;
+  }
+  return null;
+}
+
 function finalizeCrossing({ bankA, bankB, kind, halfWidth, sampler }) {
   const dx = bankB.x - bankA.x;
   const dz = bankB.z - bankA.z;
@@ -84,23 +107,6 @@ function finalizeCrossing({ bankA, bankB, kind, halfWidth, sampler }) {
   }
   const dirX = dx / span;
   const dirZ = dz / span;
-  const startX = bankA.x - dirX * ABUTMENT_METERS;
-  const startZ = bankA.z - dirZ * ABUTMENT_METERS;
-  const endX = bankB.x + dirX * ABUTMENT_METERS;
-  const endZ = bankB.z + dirZ * ABUTMENT_METERS;
-  if (
-    sampler.sampleWater(startX, startZ)
-    || sampler.sampleWater(endX, endZ)
-    || sampler.sampleWater(bankA.x - dirX * 0.85, bankA.z - dirZ * 0.85)
-    || sampler.sampleWater(bankB.x + dirX * 0.85, bankB.z + dirZ * 0.85)
-  ) {
-    return null;
-  }
-
-  const groundA = sampler.sampleHeight(startX, startZ);
-  const groundB = sampler.sampleHeight(endX, endZ);
-  if (!Number.isFinite(groundA) || !Number.isFinite(groundB)) return null;
-  if (Math.abs(groundA - groundB) > MAX_TERRAIN_BANK_DELTA) return null;
 
   let wetCount = 0;
   let maxWaterSurface = -Infinity;
@@ -119,7 +125,20 @@ function finalizeCrossing({ bankA, bankB, kind, halfWidth, sampler }) {
   }
   if (wetCount < 2 || !Number.isFinite(maxWaterSurface)) return null;
 
-  const length = span + ABUTMENT_METERS * 2;
+  const landA = dryLandingDistance(bankA, dirX, dirZ, -1, maxWaterSurface, sampler);
+  const landB = dryLandingDistance(bankB, dirX, dirZ, 1, maxWaterSurface, sampler);
+  if (landA === null || landB === null) return null;
+  const startX = bankA.x - dirX * landA;
+  const startZ = bankA.z - dirZ * landA;
+  const endX = bankB.x + dirX * landB;
+  const endZ = bankB.z + dirZ * landB;
+
+  const groundA = sampler.sampleHeight(startX, startZ);
+  const groundB = sampler.sampleHeight(endX, endZ);
+  if (!Number.isFinite(groundA) || !Number.isFinite(groundB)) return null;
+  if (Math.abs(groundA - groundB) > MAX_TERRAIN_BANK_DELTA) return null;
+
+  const length = span + landA + landB;
   const deckA = Math.max(groundA + 0.04, maxWaterSurface + 0.06);
   const deckB = Math.max(groundB + 0.04, maxWaterSurface + 0.06);
   const baseMid = (deckA + deckB) * 0.5;
@@ -127,7 +146,7 @@ function finalizeCrossing({ bankA, bankB, kind, halfWidth, sampler }) {
   let archRise = Math.max(naturalArch, (maxWaterSurface + DECK_CLEARANCE_METERS) - baseMid);
 
   for (const s of samples) {
-    const t = (ABUTMENT_METERS + s.f * span) / length;
+    const t = (landA + s.f * span) / length;
     const parabolic = 4 * t * (1 - t);
     if (parabolic < 0.15) continue;
     const linear = deckA + (deckB - deckA) * t;
@@ -140,7 +159,7 @@ function finalizeCrossing({ bankA, bankB, kind, halfWidth, sampler }) {
     const bentCount = Math.min(4, Math.max(1, Math.floor((span - 2.5) / 6.0)));
     for (let i = 1; i <= bentCount; i += 1) {
       const f = i / (bentCount + 1);
-      const t = (ABUTMENT_METERS + f * span) / length;
+      const t = (landA + f * span) / length;
       const px = startX + dirX * (t * length);
       const pz = startZ + dirZ * (t * length);
       const water = sampler.sampleWater(px, pz);

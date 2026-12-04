@@ -9,10 +9,8 @@ import {
   bridgesInCell,
   createBridgeTerrainSampler,
 } from './pathBridgeField.js';
-import {
-  buildPathBridgesGeometry,
-  createPathBridgeMaterial,
-} from './pathBridgeGeometry.js';
+import { buildPathBridgesGeometry } from './pathBridgeGeometry.js';
+import { PathBridgeMaterials } from './pathBridgeMaterial.js';
 
 const MAX_CELL_CACHE = 512;
 
@@ -25,6 +23,7 @@ export class PathBridgeView {
     cellMeters = BRIDGE_CELL_METERS,
     reachCells = 8,
     cellsPerFrame = 6,
+    baseUrl = '/',
   }) {
     this.scene = scene ?? null;
     this.terrainView = terrainView ?? null;
@@ -35,7 +34,7 @@ export class PathBridgeView {
     this.root = new THREE.Group();
     this.root.name = 'path-bridges';
     this.scene?.add(this.root);
-    this.material = createPathBridgeMaterial();
+    this.materials = new PathBridgeMaterials({ baseUrl });
     this.mesh = null;
     this.anchor = new InstanceAnchor();
   }
@@ -109,7 +108,8 @@ export class PathBridgeView {
     const geometry = buildPathBridgesGeometry(bridges, this.anchor.x ?? 0, this.anchor.z ?? 0);
     if (!geometry) return;
 
-    const mesh = new THREE.Mesh(geometry, this.material);
+    this.materials.load();
+    const mesh = new THREE.Mesh(geometry, this.materials.list);
     mesh.name = 'path-bridges-batch';
     mesh.castShadow = true;
     mesh.receiveShadow = true;
@@ -133,7 +133,7 @@ export class PathBridgeView {
       PerfCounters.inc('pathBridgeMeshesDisposed');
       this.mesh = null;
     }
-    this.material.dispose();
+    this.materials.dispose();
     this.scene?.remove(this.root);
     this.cellCache.clear();
   }

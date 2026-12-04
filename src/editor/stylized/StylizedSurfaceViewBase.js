@@ -179,6 +179,7 @@ export class StylizedSurfaceView {
         scene: terrainView.scene,
         terrainView,
         naturalTrail: config.path?.naturalTrail ?? null,
+        baseUrl,
       })
       : null;
     terrainView.getBridgeDeckHeight = this.pathBridgeView
