@@ -28,6 +28,8 @@ const RAIN_VISIBILITY = Object.freeze([Infinity, 5000, 2000, 1000, 600]);
  */
 // 160 (2026-12-04): at 140 the glacier blizzard's near relief measured 29.9 contrast against 30.
 const SNOW_STORM_VISIBILITY = 160;
+/** How much thicker the storm's air is at the height of a squall. */
+const SQUALL_FOG = 0.7;
 /** FogExp2: visibility at 5 % contrast ≈ 1.73 / density. */
 const CONTRAST_DISTANCE = 1.73;
 const RAIN_FOG = '#4a535c';
@@ -75,13 +77,15 @@ export function stormWhiteout(storm, snowShare = 0) {
  * @param {{ storm: number, snowShare: number }} weather StormState frame values
  * @param {number} baseFogDensity the scene fog density a `fogDensityScale` of 1 means
  */
-export function stormAirLook(look, { storm = 0, snowShare = 0 } = {}, baseFogDensity = 0) {
+export function stormAirLook(look, { storm = 0, snowShare = 0, squall = 0 } = {}, baseFogDensity = 0) {
   const s = clamp01(storm);
   if (s === 0) return look;
   const share = clamp01(snowShare);
   const result = { ...look };
   if (baseFogDensity > 0) {
-    result.fogDensityScale = Math.max(look.fogDensityScale, stormFogDensity(s, share) / baseFogDensity);
+    // A squall closes the air in (StormState.squall): visibility pulses with the gusts.
+    const density = stormFogDensity(s, share) * (1 + SQUALL_FOG * clamp01(squall));
+    result.fogDensityScale = Math.max(look.fogDensityScale, density / baseFogDensity);
   }
   const nightness = clamp01(look.nightness ?? (look.night ? 1 : 0));
   const night = 1 - (1 - NIGHT_FOG) * nightness;

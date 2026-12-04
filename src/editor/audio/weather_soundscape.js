@@ -123,7 +123,9 @@ export class WeatherSoundscape {
       this.gustsLoading = true;
       for (const path of GUSTS) this.bank.load(path);
     }
-    if (enabled && !underwater && storm.wind > 0.35 && this.gusts.update(gust, dt)) this.playGust(gust, storm.wind);
+    // The storm's squalls (StormState) swell the wind as the world gusts do.
+    const blow = Math.max(gust, storm.squall ?? 0);
+    if (enabled && !underwater && storm.wind > 0.35 && this.gusts.update(blow, dt)) this.playGust(blow, storm.wind);
   }
 
   playGust(gust, wind) {

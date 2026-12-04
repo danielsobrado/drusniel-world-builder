@@ -57,10 +57,20 @@ class SandstormWeatherSystem {
     options.scene.add(this.group);
     this.applySettings(this.settings);
   }
+  /** The storm's squall multiplier (StormState): the dust surges and thins with the gusts. */
+  squall = 1;
   applySettings(settings) {
     this.settings = clampStormWeatherSettings(settings);
     this.group.visible = isWeatherVisible(this.settings);
-    applyStormWeatherToMaterials(this.settings, [this.sandMaterial, this.hazeMaterial]);
+    this.applyDust();
+  }
+  setSquall(factor) {
+    if (!(Math.abs(factor - this.squall) > 0.01)) return;
+    this.squall = factor;
+    this.applyDust();
+  }
+  applyDust() {
+    applyStormWeatherToMaterials({ ...this.settings, intensity: this.settings.intensity * this.squall }, [this.sandMaterial, this.hazeMaterial]);
   }
   /** The sandstorm channel the ground's sand follows (0 when it is not blowing). */
   get intensity() {

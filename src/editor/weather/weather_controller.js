@@ -363,6 +363,10 @@ export function createWeatherController(deps) {
     get storm() {
       return storm.frame;
     },
+    /** Captures hold a storm still: no squalls (StormState.squallFrozen). */
+    setSquallFrozen(frozen) {
+      storm.squallFrozen = Boolean(frozen);
+    },
     update(deltaSeconds, elapsedSeconds, cameraPosition, effectCenter, particles = null) {
       if (disposed) return;
       if (deps.getCamera) sandstormWeather.camera = deps.getCamera();
@@ -378,6 +382,7 @@ export function createWeatherController(deps) {
       windWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, particles);
       rainWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, effectCenter, particles);
       snowWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, deps.getOrigin?.(), particles);
+      sandstormWeather.setSquall(storm.frame.squallFactor);
       sandstormWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, particles);
       lightning.step(deltaSeconds, storm.frame.lightning);
       stormWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, lightning.bolt, lightning.boltFlash);

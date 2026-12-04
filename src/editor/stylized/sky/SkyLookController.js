@@ -62,7 +62,7 @@ export class SkyLookController {
     this.overcast = 0;
     this.overcastTarget = 0;
     /** StormState's eased storm and snow share; already eased, so taken as given. */
-    this.weather = { storm: 0, snowShare: 0 };
+    this.weather = { storm: 0, snowShare: 0, squall: 0 };
     this.snowCountry = 0;
     this.snowCountryTarget = 0;
     this.region = cloneRegion(NEUTRAL_SKY_REGION);
@@ -133,8 +133,10 @@ export class SkyLookController {
     this.setOvercast(frame?.cloud ?? 0);
     const storm = Math.max(0, Math.min(1, frame?.storm ?? 0));
     const snowShare = Math.max(0, Math.min(1, frame?.snowShare ?? 0));
-    if (storm === this.weather.storm && snowShare === this.weather.snowShare) return;
-    this.weather = { storm, snowShare };
+    // Quantized: a squall re-grades the air every frame otherwise.
+    const squall = Math.round(Math.max(0, Math.min(1, frame?.squall ?? 0)) * 50) / 50;
+    if (storm === this.weather.storm && snowShare === this.weather.snowShare && squall === this.weather.squall) return;
+    this.weather = { storm, snowShare, squall };
     this.dirty = true;
   }
 

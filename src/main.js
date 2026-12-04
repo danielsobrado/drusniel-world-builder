@@ -1091,7 +1091,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
   // How stormy the sea is: wind roughens it, the top of the storm fully.
   const seaStormForWeather = () => {
     const storm = stormFrame();
-    return Math.min(1, storm.wind * (0.5 + 0.5 * Math.min(1, Math.max(0, (storm.storm - 0.5) * 2))));
+    // The sustained wind, not its squalls: a sea builds over hours, and a gusting
+    // wind would keep the FFT spectrum re-transitioning every frame.
+    const wind = storm.wind / (storm.squallFactor || 1);
+    return Math.min(1, wind * (0.5 + 0.5 * Math.min(1, Math.max(0, (storm.storm - 0.5) * 2))));
   };
   const fallSites = createRiverFallSiteSource(() => worldStore.generator);
   const waterfallMist = new WaterfallMist({

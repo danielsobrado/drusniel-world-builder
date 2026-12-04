@@ -2,6 +2,7 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 // Adapted from drusniel-gods-end/src/weather/SnowfallSystem.js.
 import * as THREE from 'three/webgpu';
 import {
+  atan,
   attribute,
   cameraPosition,
   cameraWorldMatrix,
@@ -91,7 +92,11 @@ export function createSnowfallMaterial(uniforms, settings = DEFAULT_WEATHER_EFFE
   const sheet = mix(float(1), smoothstep(0.15, 0.85, band).mul(1.6), uniforms.sheets.element(layer));
   // A streak spreads the flake's light: thinner, not brighter.
   const thinning = size.div(length.max(1e-5)).sqrt().mul(sheet).toVarying('snowfallThinning');
-  const edge = corner.length().mul(2);
+  // A ragged, lopsided outline per flake: clumped snow is never a disc.
+  const angle = atan(corner.y, corner.x);
+  const lump = sin(angle.mul(3).add(seed.w.mul(TAU * 7))).mul(0.2)
+    .add(sin(angle.mul(5).add(seed.x.mul(TAU * 5))).mul(0.12)).add(1);
+  const edge = corner.length().mul(2).div(lump);
   const crisp = edge.oneMinus().clamp(0, 1).pow(1.4);
   const defocused = smoothstep(0, 0.65, edge.oneMinus());
   material.opacityNode = mix(crisp, defocused, appearance.y).mul(appearance.w).mul(thinning)

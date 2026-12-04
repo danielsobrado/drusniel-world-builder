@@ -25,6 +25,33 @@ const smoothstep = (edge0, edge1, x) => {
 };
 const finite = (value, fallback) => (Number.isFinite(Number(value)) ? Number(value) : fallback);
 
+/** Smooth 1D value noise in [0, 1]: a hash per integer, eased between them. */
+function valueNoise(t) {
+  const i = Math.floor(t), f = t - i;
+  const hash = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const u = f * f * (3 - 2 * f);
+  return hash(i) + (hash(i + 1) - hash(i)) * u;
+}
+
+/**
+ * How hard the storm is blowing right now, 0 lull … 1 squall: three octaves of
+ * noise for the gusting, and a slow layer that now and then swells into a real
+ * squall. Deterministic in storm time, so a replayed storm gusts the same way.
+ */
+export function squallAt(seconds) {
+  const gusting = valueNoise(seconds * 0.11) * 0.5 + valueNoise(seconds * 0.37 + 17) * 0.3 + valueNoise(seconds * 1.3 + 41) * 0.2;
+  const burst = smoothstep(0.62, 0.92, valueNoise(seconds * 0.045 + 93));
+  return clamp01(gusting * 0.75 + burst * 0.6);
+}
+
+/**
+ * Multiplier a squall puts on precipitation and wind, by how windy the storm is:
+ * a still drizzle barely varies; a blizzard runs from 0.7x in a lull to 1.6x.
+ */
+export function squallFactor(squall, wind) {
+  return 1 + smoothstep(0.35, 1, wind) * (squall * 0.9 - 0.3);
+}
+
 /**
  * What the UI's weather mode asks of the storm. `kind` forces rain or snow
  * (an explicit mode); `auto` leaves it to the climate. `cloud` and `wind` are
@@ -68,11 +95,15 @@ export class StormState {
   precip = 0;
   snowShare = 0;
   target = stormTargetForSettings(null);
+  /** Seconds of storm time: what the squall noise reads. */
+  time = 0;
+  /** Captures and QA hold the storm still: no squall, factor 1. */
+  squallFrozen = false;
   /** The frozen per-frame view every consumer reads. */
   frame = StormState.emptyFrame();
 
   static emptyFrame() {
-    return Object.freeze({ storm: 0, cloud: 0, wind: 0, precip: 0, rain: 0, snow: 0, lightning: 0, snowShare: 0, gain: 1 });
+    return Object.freeze({ storm: 0, cloud: 0, wind: 0, precip: 0, rain: 0, snow: 0, lightning: 0, snowShare: 0, gain: 1, squall: 0, squallFactor: 1 });
   }
 
   /** @param {ReturnType<typeof stormTargetForSettings>} target */
@@ -97,6 +128,7 @@ export class StormState {
 
   step(deltaSeconds) {
     const dt = Math.max(0, Math.min(1, finite(deltaSeconds, 0)));
+    if (dt > 0 && !this.squallFrozen) this.time += dt;
     if (dt > 0) {
       const rate = (this.target.storm - this.storm) / APPROACH_TAU;
       this.storm = clamp01(this.storm + Math.max(-FALL_RATE, Math.min(RISE_RATE, rate)) * dt);
@@ -128,18 +160,25 @@ export class StormState {
     const share = this.target.kind === 'snow' ? 1 : this.target.kind === 'rain' ? 0 : this.snowShare;
     const precip = this.precip < CHANNEL_EPSILON ? 0 : this.precip;
     const { gain } = this.target;
+    const wind = this.wind < CHANNEL_EPSILON ? 0 : this.wind;
+    // A windy storm comes in squalls: denser fall, harder wind, then a lull.
+    const gusting = this.squallFrozen ? 0 : squallAt(this.time) * smoothstep(0.35, 1, wind);
+    const factor = this.squallFrozen ? 1 : squallFactor(squallAt(this.time), wind);
     this.frame = Object.freeze({
       storm: this.storm,
       cloud: this.cloud < CHANNEL_EPSILON ? 0 : this.cloud,
-      wind: this.wind < CHANNEL_EPSILON ? 0 : this.wind,
+      wind: Math.min(1.3, wind * factor),
       precip,
-      rain: precip * (1 - share) * gain,
-      snow: precip * share * gain,
+      rain: precip * (1 - share) * gain * factor,
+      snow: precip * share * gain * factor,
       // Real thunderstorms only. Earlier than the plan's 0.78 so the UI's
       // default storm (intensity 0.7) keeps its lightning.
       lightning: this.target.thunder ? smoothstep(0.6, 0.9, this.storm) * (1 - share) : 0,
       snowShare: share,
       gain,
+      /** 0 lull … 1 squall, weighted by how windy the storm is: the sky and sound follow it. */
+      squall: gusting,
+      squallFactor: factor,
     });
   }
 }
