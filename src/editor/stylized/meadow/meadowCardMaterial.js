@@ -37,6 +37,7 @@ import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
+import { createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
 import { meadowWindFrontNodes } from './meadowWindNodes.js';
 
 /** The card atlas: three silhouettes side by side, each a 2 × 2 block of clumps. */
@@ -62,7 +63,7 @@ const HIDDEN = 1e9;
  */
 export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirection, atlas }) {
   // Match terrain and near blades' MeshStandardNodeMaterial lighting & IBL response (WSC PR 3).
-  const material = new THREE.MeshStandardNodeMaterial({
+  const material = createMeadowFoliageMaterial({
     metalness: 0,
     roughness: 0.9,
     side: THREE.DoubleSide,

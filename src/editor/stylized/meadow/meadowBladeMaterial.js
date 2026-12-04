@@ -24,6 +24,7 @@ import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
+import { createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
 export { meadowBladeWorldNormal } from './meadowBladeNormals.js';
 
 const BLADE_ROUGHNESS = 0.9;
@@ -46,7 +47,7 @@ export function createMeadowBladeMaterial({
   // Use MeshStandardNodeMaterial (matching terrainMaterial.js) so blades receive the
   // exact same `scene.environment` IBL sky fill under overcast clouds, rain, and canopy
   // shade instead of plunging dark relative to Standard terrain (WSC PR 3).
-  const material = new THREE.MeshStandardNodeMaterial({
+  const material = createMeadowFoliageMaterial({
     metalness: 0,
     roughness: BLADE_ROUGHNESS,
     side: THREE.DoubleSide,
