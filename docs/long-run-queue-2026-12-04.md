@@ -615,10 +615,31 @@ it has the same GPU (RTX 4080).
   Perf: `qa:perf` A/B chunk-cross `--gpuTiming`, same `--warmup`: frame p95 and the
   meadow pass time within noise (one extra varying per blade vertex).
 
+### 23. Vegetation overdraw census: fields and no-flag p95 — queued
+
+- Needs the commit that adds `--vegetation-census` / `--pose` (not yet committed
+  when queued); serve that SHA with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`
+  and check the shared preconditions.
+- On that server, same `--warmup`, alternating: without the flag
+  `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --out tmp/veg-census-off-<n>.json`,
+  then with `--vegetation-census --out tmp/veg-census-on-<n>.json`; two of each.
+  Then once each with `--pose core-rainforest` and `--pose core-wetland` plus
+  `--vegetation-census`.
+- Check: `vegetationCensus.families` has meadow, trees (near/proxy/impostor) and
+  bushes rows with non-zero main draws, shadow-pass rows for casters, and
+  `alphaTestedScreenLayers`; frame `summary.dt.p95` with and without the flag
+  within run-to-run noise (the census runs after measurement). Record the
+  rainforest/wetland totals as the worst-case reference in `docs/perf-qa.md`.
+- A hidden-pane smoke (2026-12-04, timer-driven frames, not timed) already showed
+  meadow blades/cards, understory and ground-detail rows and a meadow-card estimate
+  of about 2 viewport layers; shadow rows and tree/bush tiers were not observed there.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
-  run): the memory session investigates it.
+  run): root cause fixed in `18281ca0` (retired plain meshes never disposed); still open
+  there — the headed p95 A/B and two disposal sites. See
+  [movement memory retention](plans/memory-optimization/movement-memory-retention-plan-2026-12-02.md).
 - Rock-formation fix `6f7653bd`: not approved; its before/after evidence is only
   needed if the user approves it.
 

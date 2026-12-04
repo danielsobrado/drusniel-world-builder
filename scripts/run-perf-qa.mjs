@@ -8,6 +8,7 @@
  *   npm run qa:perf
  *   npm run qa:perf -- --qa chunk-cross --duration 12 --warmup 2
  *   npm run qa:perf -- --qa collision-p8 --out tmp/collision-p8.json
+ *   npm run qa:perf -- --pose core-rainforest --vegetation-census --gpuTimings 1
  */
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
@@ -15,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultPerfQaTimeoutMs } from './lib/perf-qa-timeout.mjs';
+import { resolvePerfPose } from './lib/perf-vegetation-census.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -53,10 +55,14 @@ const buildings = readArg('buildings');
 const density = readArg('density');
 const collisionDebug = readArg('collisionDebug');
 const constructionStyle = readArg('constructionStyle');
-const spawnX = readArg('x');
-const spawnZ = readArg('z');
-const yaw = readArg('yaw');
-const pitch = readArg('pitch');
+// `--pose core-rainforest|core-wetland|…`: a look-fixture pose; explicit --x/--z/--yaw/--pitch still win.
+const poseId = readArg('pose');
+const pose = poseId === null ? {} : resolvePerfPose(JSON.parse(
+  fs.readFileSync(path.join(root, 'scripts/fixtures/environment-look-shots.json'), 'utf8')), poseId);
+const spawnX = readArg('x', pose.x ?? null);
+const spawnZ = readArg('z', pose.z ?? null);
+const yaw = readArg('yaw', pose.yaw ?? null);
+const pitch = readArg('pitch', pose.pitch ?? null);
 const viewportWidth = positiveNumber('viewportWidth', 1280, { integer: true });
 const viewportHeight = positiveNumber('viewportHeight', 720, { integer: true });
 const deviceScaleFactor = positiveNumber('deviceScaleFactor', 1);
@@ -462,6 +468,15 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       const { treeImpostorIntegrity } = await import('/src/editor/stylized/impostor/TreeImpostorIntegrity.js');
       return treeImpostorIntegrity(window.__editor.stylizedSurface.treeView);
     });
+    // Diagnostic census after movement AND recovery: it wraps every draw, so never in frame timing.
+    if (${hasFlag('vegetation-census')}) {
+      const raw = await page.evaluate(async () => {
+        const { vegetationOverdrawCensus } = await import('/src/editor/performance/qa/VegetationOverdrawCensus.js');
+        return vegetationOverdrawCensus(window.__editor);
+      });
+      const { summarizeVegetationCensus } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/perf-vegetation-census.mjs')).href)});
+      report.vegetationCensus = { pose: ${JSON.stringify(poseId)}, ...summarizeVegetationCensus(raw) };
+    }
     // On-demand accounting after movement AND recovery; never in frame timing.
     if (${hasFlag('resources')}) report.capture.resourcesAfterRecovery = await page.evaluate(async () => {
       const { trackedWorldResources } = await import('/src/editor/performance/qa/WorldVisualResources.js');
@@ -500,6 +515,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       hitchCount: report.summary.hitchCount,
       dt: report.summary.dt,
       counters: report.counters,
+      vegetationCensus: report.vegetationCensus?.totals ?? null,
       collision: report.collision
         ? {
           enabled: report.collision.enabled,

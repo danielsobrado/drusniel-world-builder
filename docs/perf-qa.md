@@ -301,6 +301,48 @@ With `--drain-seconds`, both measurements receive separate recovery observations
 Their density-lag counterparts track lower-capacity publications. The cone
 prioritizes preparation and is not a renderer frustum-culling change.
 
+### Vegetation overdraw census (`--vegetation-census`)
+
+`--gpuTimings 1` lands almost all scene work in one `output` pass, so grass,
+shrub, crown and shadow costs are invisible there. `--vegetation-census` adds
+`vegetationCensus` to the report — diagnostic only, recorded after measured
+movement, recovery and any revisit, so the measured frames and their p95 are
+untouched (without the flag nothing runs). For 30 frames it wraps the renderer's
+per-draw hook (`src/editor/performance/qa/VegetationOverdrawCensus.js`) and
+reports, per `family/tier` — `meadow/blades|cards`, `groundDetail/<layer>`,
+`bushes/near|proxy`, `trees/near|proxy|impostor|canopy|understory`, `rocks/all`:
+
+- `main`, `shadow`, `other` — draws and instances per frame, by pass: the
+  player camera, orthographic or shadow-target passes, and everything else
+  (reflections, cube captures).
+- `alphaTested` — the main-pass material has `alphaTest`.
+- `alphaTestedScreenLayers` — for the last census frame, every in-frustum
+  alpha-tested instance's bounding sphere projected as a disc, clipped to the
+  viewport, summed and divided by the viewport's pixels. It is an **upper
+  bound** on alpha-tested fragment layers (cutouts, early depth rejection and
+  card orientation are ignored); compare it between poses and changes, not as
+  an absolute fragment count. `gpuCulledCandidates` marks GPU-culled tree
+  impostors, whose CPU-side candidates are counted rather than the GPU's
+  survivors; `unknownLayoutDraws` counts instanced draws whose positions the
+  census cannot read (none known today).
+- `totals` and `gpuPerFamily`. Per-family GPU time is **not** reported:
+  three r187 writes WebGPU timestamps only at render-pass boundaries
+  (`timestampWrites` on the pass descriptor), and the vegetation families draw
+  inside the one main pass, so timing them would mean splitting that pass —
+  a change of render order and load/store ops, i.e. a different renderer.
+
+`--pose <id>` starts from a pose in `scripts/fixtures/environment-look-shots.json`
+(converted to the harness's degrees; explicit `--x/--z/--yaw/--pitch` win). The
+dense worst cases are `core-rainforest` and `core-wetland`:
+
+```bash
+npm run qa:perf -- --headed --url <frozen server> --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --pose core-rainforest --vegetation-census
+```
+
+The census measures the pose the run **ends** at (chunk-cross runs forward for
+`--duration`), recorded in `vegetationCensus.camera`. The fixture's `fov` is
+not applied; the player camera's own is reported.
+
 The runner records bounded scenery queue snapshots once per second during warmup,
 stopping before measured movement starts. `preparationQueuesDuringWarmup` helps
 identify settle blockers; `preparationQueuesAtStart` can already include work
