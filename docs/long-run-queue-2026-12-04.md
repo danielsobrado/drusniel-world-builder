@@ -536,6 +536,22 @@ it has the same GPU (RTX 4080).
   arms within 1 %). Perf: `qa:perf` A/B chunk-cross, same `--warmup`, both arms:
   ground-detail manifest ms, hitch count and frame p95 within noise.
 
+### 22. Terrain/prop integration and distance softening: captures — queued
+
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) step 4: props take on
+  the floor they stand on from the World Surface Context fields they already sample.
+- Rocks (the commit that adds `src/editor/stylized/rockForestFloor.js`): under a closed
+  canopy a boulder's own moss mask grows up to `rocks.weathering.mossUnderCanopy` (0.6)
+  more, and bare tops take the floor's litter colour (`litterOnTops` 0.8) instead of dust;
+  open ground is unchanged. Arm A: an unreferenced commit with both keys at 0 in
+  `editor.config.yaml` (`stylizedSurface.rocks.weathering`).
+- Visual: the item 15 closed stand, core-rainforest and a taiga boulder field, noon; plus
+  the rocky grassland pose to confirm open boulders are unchanged. Check (1) forest
+  boulders carry more moss on their tops and shoulders, never a green film on vertical
+  faces; (2) bare tops under canopy read as litter brown, matching the floor; (3) desert
+  and steppe boulders (moss 0) unchanged.
+- Perf: none expected (no new samplers; the WSC sample moved earlier in the same shader).
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

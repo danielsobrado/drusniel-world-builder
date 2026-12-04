@@ -35,6 +35,7 @@ import { PREVAILING_WIND } from '../materials/SnowAccumulation.js';
 import { snowLightUniforms } from './sky/skyLight.js';
 import { mossCoat } from './surfaceCoatings/MossCoat.js';
 import { mossGrowth } from './surfaceCoatings/MossGrowthMask.js';
+import { canopyMossGain, topDepositGroundShare } from './rockForestFloor.js';
 import { snowCoat } from './surfaceCoatings/SnowCoat.js';
 import { surfaceCoatings } from './surfaceCoatings/SurfaceCoatingConfig.js';
 import { SNOW_GROUND_COLOR, snowDeposition } from './snowDeposition.js';
@@ -124,6 +125,10 @@ export const DEFAULT_ROCK_WEATHERING = Object.freeze({
   /** Green in the upper half of the splash band, where a tide mark grows. */
   algae: 0.45,
   algaeColor: ALGAE,
+  /** Extra moss potential under a closed canopy (rockForestFloor.js); the open is unchanged. */
+  mossUnderCanopy: 0.6,
+  /** How much a bare top under a canopy takes the floor's litter colour in place of dust. */
+  litterOnTops: 0.8,
   /** Ground duff carried up the stone's foot; 0 leaves the foot bare. */
   soil: 0.7,
   /** How far up it reaches, as a share of the stone's height above the ground line. */
@@ -138,7 +143,7 @@ export const DEFAULT_ROCK_WEATHERING = Object.freeze({
 export function resolveRockWeathering(configured) {
   if (configured?.enabled === false) return null;
   const settings = { ...DEFAULT_ROCK_WEATHERING, ...(configured ?? {}) };
-  for (const key of ['toning', 'moss', 'dust', 'waterline', 'algae', 'undersideShade', 'soil']) {
+  for (const key of ['toning', 'moss', 'dust', 'waterline', 'algae', 'undersideShade', 'soil', 'mossUnderCanopy', 'litterOnTops']) {
     const value = Number(settings[key]);
     if (!Number.isFinite(value) || value < 0 || value > 1) {
       throw new Error(`Invalid editor configuration: rocks.weathering.${key} must be within [0, 1].`);
@@ -231,9 +236,13 @@ export function applyRockWeathering(material, {
   const patchField = macroPatch.mul(0.64).add(edgeBreakup.mul(0.36)).add(creviceBias);
   // Orientation from the geometric normal: the authored normal map's bumps
   // would otherwise speckle the mat's edge. Taper smoothly off steeper faces.
+  // Generic WSC contact material blending (PR 4): tracks sloped terrain height,
+  // resolved linear terrain albedo, roughness, slope normal, and orthogonal contact AO.
+  const groundContact = (ground || look) ? sampleWorldSurfaceContextVarying(world.xz, 'rock') : null;
   const potential = normalWorldGeometry.y.smoothstep(0.42, 0.88)
     .mul(settings.moss)
-    .mul(look ? moss : float(1));
+    .mul(look ? moss : float(1))
+    .mul(groundContact ? canopyMossGain(groundContact, settings.mossUnderCanopy) : float(1));
   // Wide soft transition so moss feathers gradually into stone instead of cutting out a hard cap.
   const mossMask = mossGrowth({ field: patchField, potential, sparse: 0.84, dense: 0.46, edge: 0.17 });
 
@@ -288,16 +297,14 @@ export function applyRockWeathering(material, {
   let roughness = mossed.roughness;
   let normal = mossed.normal;
 
-  // Generic WSC contact material blending (PR 4): tracks sloped terrain height,
-  // resolved linear terrain albedo, roughness, slope normal, and orthogonal contact AO.
-  const groundContact = (ground || look) ? sampleWorldSurfaceContextVarying(world.xz, 'rock') : null;
-
   // Dust settles on the bare tops the moss has not claimed. It is blown off the
   // ground around the stone (PR 8): sand in a desert, grey grit on scree; where the
-  // ground is grassed it is the neutral dust, not green.
+  // ground is grassed it is the neutral dust, not green. Under a canopy it is the
+  // floor's fallen litter instead.
   const dustColor = groundContact
-    ? mix(color(DUST), groundContact.albedo, groundContact.validity
-      .mul(groundContact.vegetationCoverage.oneMinus()).mul(DUST_FROM_GROUND))
+    ? mix(color(DUST), groundContact.albedo, topDepositGroundShare(groundContact, {
+      dustFromGround: DUST_FROM_GROUND, litterOnTops: settings.litterOnTops,
+    }))
     : color(DUST);
   const dust = up.smoothstep(0.55, 0.95)
     .mul(mossCoatMask.oneMinus())
