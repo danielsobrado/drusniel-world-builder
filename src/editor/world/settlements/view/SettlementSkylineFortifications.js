@@ -22,6 +22,7 @@ export function emitSkylineFortification(building, colors, vertex, indices) {
       face([[x, bottom, z], [x, top, z], [xx, top, zz], [xx, bottom, zz]], 0.94);
     }
     face([...ring].reverse().map(([x, z]) => [x, top, z]), 1.02);
+    if (bottom > 0) face(ring.map(([x, z]) => [x, bottom, z]), 0.82);
   };
   const box = (x, z, w, d, bottom, top) => prism([
     [x-w/2,z-d/2], [x+w/2,z-d/2], [x+w/2,z+d/2], [x-w/2,z+d/2],
