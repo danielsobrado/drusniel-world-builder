@@ -76,3 +76,49 @@ from what the 2026-12-02 captures measured.
 
 Each phase lands with before/after captures at the same lab cameras (noon, golden
 hour, night, rain) against a frozen snapshot of the commit before it.
+
+## Forest floor shade chain (static audit, 2026-12-04)
+
+Item 15 of the [long-run queue](../long-run-queue-2026-12-04.md) has not run, so which of
+albedo (D01), direct light (D16) or indirect light (D17) owns the darkness under a closed
+canopy is still unmeasured, and nothing below has been tuned. This is the chain as the code
+at `6c2d6ca5` stacks it, for a closed stand (`forestFloor` = 1, canopy = 1) and a trunk
+patch (`contactShade` ≈ 0.6). Factors are multipliers on value; hue swaps are noted.
+
+| # | Term | Where | Closed canopy | Applies to |
+| --- | --- | --- | --- | --- |
+| A1 | Forest-floor tint toward `groundCoreColor` (mixed with the meadow root × 0.78) | `terrainMaterial.js`, `groundStrength` 0.38 | hue swap; linear luma of `#4b5a3a` ≈ 0.09 | terrain albedo |
+| A2 | Leaf litter toward `litterColor` | `terrainMaterial.js`, `litterStrength` 0.78 × texture B | hue swap; `#6e5435` ≈ 0.10 | terrain albedo |
+| A3 | Duff: `mix(dull · duffValue, earth, 0.5)` | `contactShade.js` `duffValue` 0.7, weight `smoothstep(0.02, 0.35, contact)` | ≈ × 0.75 at a trunk | terrain albedo |
+| A4 | Contact darkening | `contactDarken` 0.2, `smoothstep(0.1, 0.6, contact)` | × 0.80 at a trunk | terrain albedo |
+| A5 | **Floor**: `max(color, open · shadeFloor)` | `shadeFloor` 0.55 | bounds A1–A4 at ≥ 0.55 of the open ground | terrain albedo |
+| A6 | Height shade | `HEIGHT_SHADE_SCALE` | elevation only, not canopy | terrain albedo |
+| D1 | Sun shadow | `sky.shadowIntensity` 0.45 | direct × 0.55 in shadow, once | every lit surface |
+| I1 | Forest-floor sky fill **added** | `groundFillLight`, `FOREST_FLOOR_FILL` 0.62 × canopy | + albedo · sky · 0.62 | terrain, meadow blades, cards, object feet in the contact band |
+| I2 | Sky fill occlusion | `WorldSurfaceAmbient.js` `AMBIENT_CANOPY_OCCLUSION` 0.55, `AMBIENT_CONTACT_OCCLUSION` 0.35 | sky × 0.45, × 0.29 at a fully occluded foot | rocks, bark, shrubs (not terrain) |
+| I3 | Ground bounce under canopy | `BOUNCE_UNDER_CANOPY` 0.45 | bounce × 0.45 | same receivers as I2 |
+| V1 | Per-instance canopy shade | `ForestFloor.js` `CANOPY_SHADE` 0.28 | × 0.72 | non-foliage ground detail (logs, roots) |
+| V2 | Shrub foot shade | `understoryFootShade`: foot 0.86 − 0.26 · contact, × (1 − 0.14 · canopy) | × 0.52 at the foot, × 0.86 above it | shrubs, tall ground plants, bush proxies |
+| V3 | Crown interior | `crownInteriorFloor` | down to × 0.45 inside a 0.5 m+ shrub | shrubs, bush proxies |
+
+What the chain shows without a capture:
+
+- **Terrain albedo is already bounded.** A5 caps A1–A4 at 0.55 of the open ground; A3 and A4
+  alone would reach about 0.6, so trunk patches sit on the floor, and A1/A2 are hue swaps
+  of roughly equal value. Further albedo tuning moves the floor little, as the 2026-12-03
+  partial A/B found (< 3 %).
+- **Canopy is counted twice for objects and not at all for the terrain's sky.** The terrain
+  gets the scene sky unoccluded plus I1, while rocks, bark and shrubs on it lose 55 % of the
+  sky (I2), and V1/V2 take a further 0.72–0.86 for the same canopy. So a log or a shrub's
+  foot reads darker than the floor it lies on; phase 3's "one canopy visibility term" should
+  be I2 applied to every receiver, terrain included, with V1 and the canopy part of V2
+  removed rather than retuned.
+- **Direct light is the likeliest owner.** The `shadowIntensity` note records a 2026-12-03
+  ablation at the wetland pose: doubling the sky took the shaded floor from 26 to 30, no
+  shadow took it to 59. That points at D16, not D17, but it is one pose and not the A/B
+  item 15 specifies; confirm there before acting.
+
+Phase 3, once item 15 has numbers: one visibility `V = 1 − k · canopy` on the sky fill of
+every receiver (I2's term, terrain included; I1 then becomes the floor's share of it), sun
+shade from D1 alone, A5 kept as the floor, V1 and V2's canopy factor removed, and
+`groundContrast` ≥ 45 checked at the closed-stand pose.

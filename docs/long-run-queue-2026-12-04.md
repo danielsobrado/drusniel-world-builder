@@ -384,7 +384,7 @@ it has the same GPU (RTX 4080).
   atlases at HEAD are also stale (`2236d080` changed a bake input), so that rebake is
   owed regardless.
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 1. Crowns get a
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 1. Crowns get a
   stronger cool-base to warm-top tone (`crownHeightGrade`, new, baseline 1 = old look) and
   more tonal spread. Chosen in a live lab sweep at B15/C01 and B02/C01 (tmp/crowns/sweep2,
   variant v4). These are baked keys, so they ship only with a rebake. The atlases at
@@ -400,7 +400,7 @@ it has the same GPU (RTX 4080).
 
 ### 15. Forest floor shade budget, crown canopy and mounded shrubs: captures and A/B — queued
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 3 and the
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 3 and the
   2026-12-03 screenshots (near-black floor under broadleaf canopy, muddy conifer hill,
   shrubs as stick vases in the meadow). Changes: `9b461129` (contact-shade duff 0.7,
   darkening 0.2, `shadeFloor` 0.55, bark sky occlusion 0.55, crowns add `crownCover` 0.5
@@ -488,7 +488,7 @@ it has the same GPU (RTX 4080).
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — queued
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 2 for
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 2 for
   shrubs and P1 natural grouping. `0ae84da3` gives shrubs and tall ground plants the
   crowns' cool-base/warm-top tone and cool interior (`shrubVolumeGrade` 1, weights per
   silhouette in `SHRUB_VOLUME_WEIGHTS`), on near bushes and proxies alike, and makes
@@ -509,7 +509,7 @@ it has the same GPU (RTX 4080).
 
 ### 21. Understory LOD fidelity and ground-detail habitat: captures and perf A/B — queued
 
-- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) P1 understory LOD
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) P1 understory LOD
   fidelity. Shrub proxies keep their 100 triangles (5 icosahedron lobes) but the lobes are
   now fitted offline to each GLB's leaf cards (`scripts/generate-bush-proxy-lobes.mjs` →
   `src/editor/stylized/lod/bushProxyLobes.js`) instead of the hand-made per-silhouette
