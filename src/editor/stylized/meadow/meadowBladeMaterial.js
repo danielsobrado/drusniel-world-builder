@@ -18,6 +18,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
+import { leafSkyFillShare } from '../forest/foliageCalibration.js';
 import { groundFillLight } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
@@ -95,7 +96,7 @@ export function createMeadowBladeMaterial({
   const emissive = pigment.mul(bladeValue).mul(uniforms.sunColor)
     .mul(transmission).mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength)
     .mul(smoothstep(0.35, 1, height))
-    .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(mix(0.75, 1, rootShade)))
+    .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade)))
     .add(floorFill)
     .add(sheen);
   // A spell's light warming the meadow round it (one uniform light, no scene light).
