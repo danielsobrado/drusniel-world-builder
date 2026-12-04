@@ -68,11 +68,20 @@ export function createPuddleShading({ shape, exposure, water, worldXZ, field = n
       const p = worldXZ.div(RIPPLE_CELL);
       const cell = floor(p);
       const seed = hash(cell);
-      const offset = fract(p).sub(0.5).sub(vec2(seed, fract(seed.mul(7.13))).sub(0.5).mul(0.4));
-      const age = fract(time.mul(stormRainUniform.mul(1.2).add(0.4)).add(seed));
+      const timeline = time.mul(stormRainUniform.mul(1.2).add(0.4)).add(seed);
+      const impact = fract(seed.add(floor(timeline).mul(0.618034)));
+      const variation = fract(impact.mul(7.13));
+      const offset = fract(p).sub(0.5).sub(vec2(impact, variation).sub(0.5).mul(0.18));
+      const age = fract(timeline);
       const distance = length(offset);
-      const ring = smoothstep(0.06, 0, distance.sub(age.mul(0.45)).abs()).mul(oneMinus(age));
-      result.assign(offset.div(distance.max(1e-3)).mul(ring).mul(0.35));
+      const dir = offset.div(distance.max(1e-3));
+      const warp = dir.x.mul(dir.y).mul(impact.sub(0.5)).mul(0.5).add(1);
+      // Keep the widest crest inside its cell, including the centre offset and warp.
+      const radius = age.mul(mix(0.17, 0.30, impact));
+      const width = mix(0.025, 0.05, variation);
+      const ring = oneMinus(smoothstep(0, width, distance.mul(warp).sub(radius).abs()));
+      const life = smoothstep(0, 0.08, age).mul(oneMinus(age));
+      result.assign(dir.mul(ring).mul(life).mul(mix(0.14, 0.43, impact)));
     });
     return result;
   })();

@@ -82,22 +82,26 @@ function waterSplashFragment(age, params, color, opacity, intensity) {
     const dir = p.div(r.max(1e-4));
     const c2 = dir.x.mul(dir.x).sub(dir.y.mul(dir.y));
     const s2 = dir.x.mul(dir.y).mul(2);
-    const warp = c2.mul(varA.sub(0.5)).add(s2.mul(varB.sub(0.5))).mul(0.09);
+    const c3 = dir.x.mul(c2).sub(dir.y.mul(s2));
+    const s3 = dir.y.mul(c2).add(dir.x.mul(s2));
+    const arcNoise = c3.mul(varA.sub(0.5)).add(s3.mul(varB.sub(0.5)));
+    const warp = c2.mul(varB.sub(0.5)).add(s2.mul(varA.sub(0.5))).mul(0.09).add(arcNoise.mul(0.11));
     const rw = r.mul(float(1).add(warp));
 
     const rippleAge = clamp(age.sub(0.06).div(0.82), 0, 1);
     const maxRadius = mix(0.62, 0.94, varA);
     const rippleRadius = mix(0.09, maxRadius, smoothstep(0, 1, rippleAge));
-    const rippleWidth = mix(0.011, 0.028, rippleAge);
+    const rippleWidth = mix(0.011, 0.028, rippleAge).mul(mix(0.7, 1.3, varB));
     const rippleFade = smoothstep(0.05, 0.14, age).mul(float(1).sub(smoothstep(0.65, 0.98, age)));
     const primaryRing = float(1).sub(smoothstep(rippleWidth, rippleWidth.mul(2.1), abs(rw.sub(rippleRadius))));
     const innerRadius = rippleRadius.mul(mix(0.58, 0.72, varB));
     const innerRing = float(1).sub(smoothstep(rippleWidth.mul(0.85), rippleWidth.mul(1.9), abs(rw.sub(innerRadius))))
-      .mul(smoothstep(0.18, 0.34, age)).mul(0.55);
-    // Directional sky glint + subtle arc breakup along the ring.
+      .mul(smoothstep(0.18, 0.34, age)).mul(smoothstep(0.2, 0.75, varA)).mul(0.65);
+    // The seeded lobes vary which parts of each crest catch the light.
     const arcLight = mix(0.32, 1.0, smoothstep(-0.55, 0.85, dir.x.mul(0.58).add(dir.y.mul(0.81))))
-      .mul(mix(0.7, 1.0, c2.mul(0.5).add(0.5)));
-    const ripple = primaryRing.add(innerRing).mul(rippleFade).mul(arcLight);
+      .mul(mix(0.3, 1.15, smoothstep(-0.38, 0.38, arcNoise)));
+    const edgeFade = float(1).sub(smoothstep(0.88, 1, r));
+    const ripple = primaryRing.add(innerRing).mul(rippleFade).mul(arcLight).mul(edgeFade);
 
     const crownRadius = mix(0.04, mix(0.16, 0.26, varB), smoothstep(0, 0.18, age));
     const beads = smoothstep(0.15, 0.85, sin(dir.x.mul(5.2).add(dir.y.mul(4.7)).add(seed.mul(3.1))).mul(0.5).add(0.5));

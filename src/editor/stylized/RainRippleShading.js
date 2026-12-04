@@ -104,7 +104,8 @@ function organicAngularWarp(dir, hA, hB, hC, hD, warpAmp) {
   const w3a = hC.mul(2).sub(1).mul(0.55);
   const w3b = hD.mul(2).sub(1).mul(0.55);
   const warp = c2.mul(w2a).add(s2.mul(w2b)).add(c3.mul(w3a)).add(s3.mul(w3b));
-  const arcBreak = mix(float(0.62), float(1.0), c2.mul(w2b).add(s3.mul(w3a)).mul(0.5).add(0.5));
+  const arcNoise = c2.mul(w2b).add(s3.mul(w3a));
+  const arcBreak = mix(0.28, 1.15, smoothstep(-0.65, 0.65, arcNoise));
   return { scale: float(1).add(warp.mul(warpAmp)), arcBreak };
 }
 
@@ -143,7 +144,8 @@ function rippleLayer({ localMeters, originMeters, time, rain, cellMeters, salt, 
     const distance = length(toPixel);
     const dir = toPixel.div(max(distance, 1e-4));
 
-    const warpAmp = dropHash(7).mul(profile.warpMax);
+    const shapeSeed = dropHash(7);
+    const warpAmp = shapeSeed.mul(profile.warpMax);
     const { scale: radialScale, arcBreak } = organicAngularWarp(
       dir, dropHash(9), dropHash(10), dropHash(11), dropHash(12), warpAmp,
     );
@@ -151,7 +153,7 @@ function rippleLayer({ localMeters, originMeters, time, rain, cellMeters, salt, 
 
     // Fast initial burst decelerating as capillary energy spreads.
     const radius = reach.mul(oneMinus(age.oneMinus().mul(age.oneMinus())));
-    const ownWidth = baseWidth.mul(age.mul(0.75).add(1));
+    const ownWidth = baseWidth.mul(mix(0.65, 1.35, shapeSeed)).mul(age.mul(0.75).add(1));
     const outerWidth = max(ownWidth, footprint.mul(0.75));
     const tailCycles = mix(float(profile.tailMin), float(profile.tailMax), dropHash(13));
     const tailWidth = max(ownWidth.mul(tailCycles), footprint.mul(1.15));
@@ -189,7 +191,7 @@ function rippleLayer({ localMeters, originMeters, time, rain, cellMeters, salt, 
     ring = max(ring, max(ringValue, pinpoint));
 
     // Radial height derivative tilts the surface normal to shimmer reflections.
-    const radialSlope = envelope.mul(waveSlope).mul(life).mul(perMetre * profile.slopeGain);
+    const radialSlope = envelope.mul(waveSlope).mul(life).mul(arcBreak).mul(perMetre * profile.slopeGain);
     slope = slope.add(dir.mul(radialSlope));
   }
 

@@ -307,21 +307,25 @@ void main() {
   vec2 dir = vLocal / max(r, 1e-4);
   float c2 = dir.x * dir.x - dir.y * dir.y;
   float s2 = 2.0 * dir.x * dir.y;
-  float warp = (c2 * (varA - 0.5) + s2 * (varB - 0.5)) * 0.09;
+  float c3 = dir.x * c2 - dir.y * s2;
+  float s3 = dir.y * c2 + dir.x * s2;
+  float arcNoise = c3 * (varA - 0.5) + s3 * (varB - 0.5);
+  float warp = (c2 * (varB - 0.5) + s2 * (varA - 0.5)) * 0.09 + arcNoise * 0.11;
   float rw = r * (1.0 + warp);
 
   float rippleAge = clamp((vAge - 0.06) / 0.82, 0.0, 1.0);
   float maxRadius = mix(0.62, 0.94, varA);
   float rippleRadius = mix(0.09, maxRadius, smoothstep(0.0, 1.0, rippleAge));
-  float rippleWidth = mix(0.011, 0.028, rippleAge);
+  float rippleWidth = mix(0.011, 0.028, rippleAge) * mix(0.7, 1.3, varB);
   float rippleFade = smoothstep(0.05, 0.14, vAge) * (1.0 - smoothstep(0.65, 0.98, vAge));
   float primaryRing = 1.0 - smoothstep(rippleWidth, rippleWidth * 2.1, abs(rw - rippleRadius));
   float innerRadius = rippleRadius * mix(0.58, 0.72, varB);
   float innerRing = (1.0 - smoothstep(rippleWidth * 0.85, rippleWidth * 1.9, abs(rw - innerRadius)))
-    * smoothstep(0.18, 0.34, vAge) * 0.55;
+    * smoothstep(0.18, 0.34, vAge) * smoothstep(0.2, 0.75, varA) * 0.65;
   float arcLight = mix(0.32, 1.0, smoothstep(-0.55, 0.85, dir.x * 0.58 + dir.y * 0.81))
-    * mix(0.7, 1.0, c2 * 0.5 + 0.5);
-  float ripple = (primaryRing + innerRing) * rippleFade * arcLight;
+    * mix(0.3, 1.15, smoothstep(-0.38, 0.38, arcNoise));
+  float edgeFade = 1.0 - smoothstep(0.88, 1.0, r);
+  float ripple = (primaryRing + innerRing) * rippleFade * arcLight * edgeFade;
 
   float crownRadius = mix(0.04, mix(0.16, 0.26, varB), smoothstep(0.0, 0.18, vAge));
   float beads = smoothstep(0.15, 0.85, sin(dir.x * 5.2 + dir.y * 4.7 + vSeed * 3.1) * 0.5 + 0.5);
