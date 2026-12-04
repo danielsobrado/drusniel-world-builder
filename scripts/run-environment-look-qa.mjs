@@ -51,7 +51,9 @@ for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) 
 for (const shot of allShots) if (selected.has(nameOf(shot))) {
   for (const reference of [shot.gates?.against, shot.gates?.distinctFrom]) if (reference) selected.add(reference);
 }
-const shots = allShots.filter(shot => selected.has(nameOf(shot)));
+// The procedural world cannot be reloaded once Astalor replaces it: its shots go first (stable).
+const shots = allShots.filter(shot => selected.has(nameOf(shot)))
+  .sort((a, b) => (poses.get(a.pose)?.world !== 'procedural') - (poses.get(b.pose)?.world !== 'procedural'));
 const resolvedBiomes = new Map();
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });

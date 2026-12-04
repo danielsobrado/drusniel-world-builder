@@ -157,6 +157,8 @@ before using it as a gate.
 | --- | --- |
 | 2.1 Foliage family profiles | One row per shrub family in `flora/shrubFamilyProfiles.js`: lobes, silhouette class (mound, open, cane, fern, low, stick), crown-normal and volume weights. Same values as the three tables it replaced (`912177ad`). |
 | 2.2 Leaf-card lobes | Lobes weighted by each card's alpha-kept share (`7e12e1dd`); queue item 21. |
+| 2.2b Proxy placement | Fitted lobes placed unstretched in the shrub's own space; four open plants' lobe radii trimmed from the gallery: bush proxies 16 → 22/26 (`0d430e04`). Palm shrub, ocotillo and meadow scan fail on shape only. |
+| 1b Sunflecks | Crown gaps reach a closed floor as fbm dapple (`leafSunFleck`, `cb13d1d2`): stand ground contrast 27.3 → 28.4, rainforest 46.8 → 50.1. 45 at the deciduous stand is out of reach by light alone (shadow intensity caps fleck/shade near 1.7×). |
 | 2.3 Winter stems | Proxy luma 0.93–0.98 of near (`fe5752ce`). |
 | 2.4 Gallery gates | Luma, area and IoU bands per proxy kind (`23db6bcb`). |
 | 3.1 Vegetation ramp | Optional `vegetationRamp` (shadow, body, sun) per biome row; body is the crown hue, shadow/sun the plants' stops; absent, identical (`e2051f02`). No `dry`/`wet` stops: nothing would read them yet. |

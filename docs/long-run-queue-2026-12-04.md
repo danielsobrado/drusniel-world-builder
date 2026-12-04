@@ -589,7 +589,8 @@ it has the same GPU (RTX 4080).
   the generator trims their lobe radii by sqrt(1.3 / area): 22/26. Still failing, on shape
   rather than size: palm shrub (IoU 0.25), ocotillo canes (0.27), meadow scan clump
   (0.15, luma 1.11). Five ellipsoids cannot draw fronds or canes; a card proxy per
-  silhouette class would. `bush.glb`'s trim (0.92, area 1.53) is unverified: rerun the gallery.
+  silhouette class would. `bush.glb`'s trim (0.92) verified by the release gallery on
+  `0d430e04` (`tmp/release/lod`): area 1.53 → 1.34, IoU 0.37, luma 0.95 — passes; 22/26 holds.
 
 ### 22. Terrain/prop integration and distance softening: captures — perf pass, visuals partial
 
