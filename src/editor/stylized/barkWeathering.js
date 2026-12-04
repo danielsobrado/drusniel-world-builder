@@ -31,6 +31,7 @@ import { publishCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
 const TRUNK_SNOW_ROUGHNESS = 0.78;
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
+import { canopyMossGain } from './rockForestFloor.js';
 
 /**
  * Bark weathering — after grass-test's `barkWeathering`.
@@ -67,6 +68,8 @@ const DEFAULT_SOIL = '#6e5435';
 export const DEFAULT_BARK_WEATHERING = Object.freeze({
   enabled: true,
   moss: 0.7,
+  /** Extra moss, and that much further up the trunk, in a closed wood (WSC canopy); 0 in the open. */
+  mossUnderCanopy: 0.5,
   wet: 0.8,
   /** How much snow gathers on the upward faces, 0..1. */
   snow: 0.8,
@@ -92,7 +95,7 @@ export function resolveBarkWeathering(surface, { snow = null } = {}) {
   // Soil is the floor's own litter, so a trunk wears the ground it stands on. Moss
   // is the shared moss pigment (surfaceCoatings.moss.palette), as on stones and logs.
   settings.soilColor = surface?.trees?.forestFloor?.litterColor ?? DEFAULT_SOIL;
-  for (const key of ['moss', 'wet', 'snow', 'tint', 'base']) {
+  for (const key of ['moss', 'mossUnderCanopy', 'wet', 'snow', 'tint', 'base']) {
     const value = Number(settings[key]);
     if (!Number.isFinite(value) || value < 0 || value > 1) {
       throw new Error(`Invalid editor configuration: trees.weathering.${key} must be within [0, 1].`);
@@ -143,7 +146,10 @@ export function applyBarkWeathering(material, { settings }) {
   const facing = dot(normalWorld, vec3(SHADED_SIDE[0], SHADED_SIDE[1], SHADED_SIDE[2]))
     .max(0).mul(0.7)
     .add(smoothstep(0.55, 0.92, normalWorld.y).mul(0.45));
-  const low = smoothstep(0, MOSS_REACH, local.y).oneMinus().mul(0.6).add(0.4);
+  // Sampled before the moss: a closed wood keeps its trunks damp, so moss grows thicker and higher.
+  const wsc = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bark');
+  const woodMoss = canopyMossGain(wsc, settings.mossUnderCanopy);
+  const low = smoothstep(0, woodMoss.mul(MOSS_REACH), local.y).oneMinus().mul(0.6).add(0.4);
   // The snow band is an altitude, so it reads the world height — the instance
   // anchor shifts only x and z, so y is canonical metres. Against `local.y`,
   // the height up the trunk, the 700 m line was never reached and trunks
@@ -156,7 +162,7 @@ export function applyBarkWeathering(material, { settings }) {
   // Moss settles into the bark's grooves before it climbs its ridges.
   const groove = (material.treeBarkHeightNode ?? float(0.5)).clamp(0, 1).oneMinus();
   const moss = facing.mul(patches).mul(low).mul(snowLine.oneMinus())
-    .mul(settings.moss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1);
+    .mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1);
   const mossPalette = surfaceCoatings().moss.palette;
   const mossColor = mix(color(mossPalette.dark), color(mossPalette.light), fract(seed.mul(3.1)))
     .mul(dot(bark, vec3(0.3, 0.59, 0.11)).mul(1.2).add(0.6));
@@ -178,7 +184,6 @@ export function applyBarkWeathering(material, { settings }) {
 
   // True height above the sloped/sunk ground and generic WSC contact collar
   // (PR 4: replaces abrupt 15 cm trunk cutoff with YAML-profiled PBR coat blend).
-  const wsc = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bark');
   const prelimHeight = mix(local.y, positionWorld.y.sub(wsc.height), wsc.validity);
   const baseShade = smoothstep(0, settings.baseHeight, prelimHeight).oneMinus().mul(settings.base);
   const shaded = mix(mossy, mossy.mul(vec3(BASE_TINT[0], BASE_TINT[1], BASE_TINT[2])), baseShade);

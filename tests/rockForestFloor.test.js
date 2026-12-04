@@ -31,3 +31,9 @@ test('the forest-floor rock keys are configured within [0, 1]', () => {
   assert.equal(resolveRockWeathering({}).mossUnderCanopy, 0.6);
   assert.throws(() => resolveRockWeathering({ litterOnTops: 1.5 }), /litterOnTops/);
 });
+
+test('trunks share the canopy moss rule with their own key', async () => {
+  const { resolveBarkWeathering } = await import('../src/editor/stylized/barkWeathering.js');
+  assert.equal(resolveBarkWeathering({}).mossUnderCanopy, 0.5);
+  assert.throws(() => resolveBarkWeathering({ trees: { weathering: { mossUnderCanopy: 2 } } }), /mossUnderCanopy/);
+});

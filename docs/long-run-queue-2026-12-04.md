@@ -551,6 +551,11 @@ it has the same GPU (RTX 4080).
   faces; (2) bare tops under canopy read as litter brown, matching the floor; (3) desert
   and steppe boulders (moss 0) unchanged.
 - Perf: none expected (no new samplers; the WSC sample moved earlier in the same shader).
+- Trunks (the commit after): bark moss grows up to `trees.weathering.mossUnderCanopy`
+  (0.5) thicker and that much higher up the trunk in a closed wood. Arm A: the key at 0.
+  Check near trunks at the closed stand and core-taiga: moss on the shaded side reaching
+  higher than on a lone meadow tree, no moss above the snow line, and no change in the
+  impostors (the baker has no WSC sample, so no rebake).
 
 ### Owned elsewhere — not to be run from here
 
