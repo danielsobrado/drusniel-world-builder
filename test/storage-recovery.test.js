@@ -31,6 +31,22 @@ test('a failed delete preserves the newest fallback save', async t => {
   assert.equal(await loadFromBrowser(KEY), null);
 });
 
+test('a denied fallback cleanup leaves the current IndexedDB save loadable', async t => {
+  const { faults } = installBrowserStorage(t);
+  faults.open = true;
+  await saveToBrowser(KEY, document('stale fallback'));
+  faults.open = false;
+  faults.cleanup = true;
+  await saveToBrowser(KEY, document('current save'));
+
+  await assert.rejects(deleteFromBrowser(KEY), /Unable to delete/);
+  assert.deepEqual(await loadFromBrowser(KEY), document('current save'));
+
+  faults.cleanup = false;
+  await deleteFromBrowser(KEY);
+  assert.equal(await loadFromBrowser(KEY), null);
+});
+
 test('browser writes capture their input before waiting for IndexedDB', async t => {
   const { faults } = installBrowserStorage(t);
   for (const failedWrite of [false, true]) {

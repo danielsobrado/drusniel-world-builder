@@ -183,17 +183,21 @@ function marketStreetStalls({ occupancy, streets, props }) {
     if (!street.market) continue;
     const length = polylineLength(street.points);
     let side = 1;
-    for (let s = 5; s < length - 4; s += 8) {
+    for (let s = 5; s < length - 4;) {
       const variant = s % 16 < 8 ? 0 : 1;
-      for (const [along, across] of [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2]]) {
+      let placed = false;
+      for (const [along, across] of [[0, 0], [-2, 0], [2, 0], [0, -2], [0, 2], [0, -3.5], [0, 3.5]]) {
         const at = pointAlong(street.points, s + along);
         if (!at) continue;
         const x = at.x + Math.cos(at.along) * across;
         const z = at.z - Math.sin(at.along) * across;
-        if (placeProp(occupancy, props, 'stall', variant, x, z,
-          at.along + Math.PI / 2 * side, { ignoreStreets: true })) break;
+        placed = placeProp(occupancy, props, 'stall', variant, x, z,
+          at.along + Math.PI / 2 * side, { ignoreStreets: true });
+        if (placed) break;
       }
-      side = -side;
+      // Check the gap beyond a doorway before skipping a full stall spacing.
+      s += placed ? 8 : 2;
+      if (placed) side = -side;
     }
   }
 }

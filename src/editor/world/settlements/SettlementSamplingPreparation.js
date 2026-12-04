@@ -4,14 +4,13 @@ import { settlementPreparationFor } from './SettlementPreparation.js';
 export class SettlementSamplingPreparation {
   constructor(store) { this.store = store; this.entries = []; }
 
-  prepare(bounds, shouldYield = () => false) {
+  prepare(bounds, shouldYield) {
     const preparation = settlementPreparationFor(this.store);
     const field = preparation.field(this.store.generator);
     if (!field) return preparation.registry.pending === 0 && preparation.registry.errors.length === 0;
     const { minX, maxX, minZ, maxZ } = bounds;
     const key = `${minX}:${maxX}:${minZ}:${maxZ}`;
     if (field !== this.field || key !== this.key || this.epoch !== preparation.plans.epoch) {
-      this.preparation?.plans.release(this);
       this.field = field; this.key = key; this.preparation = preparation;
       this.epoch = preparation.plans.epoch;
       this.ready = false;
@@ -26,8 +25,9 @@ export class SettlementSamplingPreparation {
       if (!preparation.plans.get(entry, 0, this) || !entry.index) ready = false;
     }
     preparation.plans.end();
+    const maxUnits = shouldYield ? 16 : 2;
     let units = 0;
-    preparation.plans.advance(() => ++units > 2 || shouldYield());
+    preparation.plans.advance(() => ++units > maxUnits || shouldYield?.());
     this.ready = ready;
     return ready;
   }

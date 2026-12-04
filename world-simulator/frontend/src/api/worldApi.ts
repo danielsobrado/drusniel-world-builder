@@ -51,24 +51,37 @@ export interface ApiResult<T, M = undefined> {
   reload: () => void;
 }
 
+function resourcePath(path: string | null): string | null {
+  if (path === null) return null;
+  const [base, query] = path.split('?', 2);
+  const params = new URLSearchParams(query);
+  // The simulator version refreshes the same view as the clock advances.
+  params.delete('v');
+  return params.size ? `${base}?${params}` : base;
+}
+
 /** Loads `path` (null = idle); stale responses are aborted when the path changes. */
 export function useApi<T, M = undefined>(path: string | null): ApiResult<T, M> {
-  const [state, setState] = useState<{ body: Envelope<T, M> | null; error: ApiRequestError | null; loading: boolean }>(
-    { body: null, error: null, loading: Boolean(path) });
+  const resource = resourcePath(path);
+  const [state, setState] = useState<{ resource: string | null; body: Envelope<T, M> | null; error: ApiRequestError | null; loading: boolean }>(
+    { resource: null, body: null, error: null, loading: false });
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!path) { setState({ body: null, error: null, loading: false }); return undefined; }
+    if (!path) { setState({ resource: null, body: null, error: null, loading: false }); return undefined; }
     const controller = new AbortController();
-    setState((s) => ({ body: s.body, error: null, loading: true }));
+    setState((s) => ({ resource, body: s.resource === resource ? s.body : null, error: null, loading: true }));
     getJson<T, M>(path, controller.signal)
-      .then((body) => setState({ body, error: null, loading: false }))
+      .then((body) => {
+        if (!controller.signal.aborted) setState({ resource, body, error: null, loading: false });
+      })
       .catch((error: Error) => {
-        if (error.name === 'AbortError') return;
+        if (controller.signal.aborted) return;
         const apiError = error instanceof ApiRequestError ? error : new ApiRequestError(0, 'network_error', error.message);
-        setState({ body: null, error: apiError, loading: false });
+        setState({ resource, body: null, error: apiError, loading: false });
       });
     return () => controller.abort();
-  }, [path, attempt]);
+  }, [path, resource, attempt]);
   const reload = useCallback(() => setAttempt((n) => n + 1), []);
+  if (state.resource !== resource) return { data: null, meta: null, error: null, loading: Boolean(path), reload };
   return { data: state.body?.data ?? null, meta: state.body?.meta ?? null, error: state.error, loading: state.loading, reload };
 }

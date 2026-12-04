@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SettlementTable } from '../src/components/SettlementTable';
 import { BudgetComparison } from '../src/components/BudgetComparison';
 import { SettlementDetails } from '../src/components/SettlementDetails';
@@ -104,6 +104,25 @@ describe('SettlementDetails', () => {
     expect(alert.textContent).toContain('No settlement 99999');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(calls).toHaveLength(2));
+  });
+
+  it('hides the previous settlement while a new selection loads and ignores cancelled responses', async () => {
+    const responses = new Map<string, (response: Response) => void>();
+    vi.stubGlobal('fetch', (path: string) => new Promise<Response>((resolve) => responses.set(path, resolve)));
+    const respond = (id: string, data: typeof detail) =>
+      act(() => responses.get(`/api/world/settlements/${id}`)!(Response.json({ data })));
+    const { rerender } = render(<SettlementDetails id="first" />);
+    await respond('first', detail);
+    expect(screen.getByText('Vhaltha')).toBeTruthy();
+
+    rerender(<SettlementDetails id="second" />);
+    expect(screen.queryByText('Vhaltha')).toBeNull();
+    expect(screen.getByRole('status')).toBeTruthy();
+    rerender(<SettlementDetails id="third" />);
+    await respond('third', { ...detail, name: 'Third settlement' });
+    await respond('second', { ...detail, name: 'Cancelled settlement' });
+    expect(screen.getByText('Third settlement')).toBeTruthy();
+    expect(screen.queryByText('Cancelled settlement')).toBeNull();
   });
 });
 

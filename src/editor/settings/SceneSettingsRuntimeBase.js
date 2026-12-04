@@ -348,6 +348,16 @@ export class SceneSettingsRuntime {
     const graphChange = savedSettings?.environment.enhancements && JSON.stringify(savedSettings.environment.enhancements)
       !== JSON.stringify(resolveRenderEnhancements(this.config.stylizedSurface.enhancements));
     if (savedSettings?.assets.length > 0 || graphChange) {
+      // Boot restores the staged world in a new page, so it needs the live inventory in the handoff.
+      if (worldDocument.playerState?.inventory == null && this.controller.inventoryStore) {
+        worldDocument = {
+          ...worldDocument,
+          playerState: {
+            ...worldDocument.playerState,
+            inventory: this.controller.inventoryStore.toDocument(),
+          },
+        };
+      }
       await this.activate(savedSettings, {
         worldDocument,
         sourceUrl: map.kind === 'url' ? resolvedMap.url : baseUrl,

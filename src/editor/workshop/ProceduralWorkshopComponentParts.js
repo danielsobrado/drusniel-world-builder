@@ -472,6 +472,11 @@ function openingScore(entry, opening) {
 }
 
 function matchingOpening(entry, openings) {
+  const hint = entry.semanticHint;
+  if (hint) {
+    if (hint.kind !== 'door' && hint.kind !== 'window') return null;
+    return openings.find(({ id, kind }) => id === hint.id && kind === hint.kind) ?? null;
+  }
   if (!['stone', 'wood', 'metal', 'recess'].includes(entry.slot)) return null;
   let best = null;
   let bestScore = Number.POSITIVE_INFINITY;

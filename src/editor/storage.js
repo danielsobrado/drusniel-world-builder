@@ -237,18 +237,29 @@ export async function deleteFromBrowser(storageKey) {
 
 async function deleteBrowserSnapshot(storageKey) {
   try {
-    if (typeof indexedDB !== 'undefined') {
-      await withStore('readwrite', (store) => store.delete(storageKey));
+    const serialized = localStorage.getItem(storageKey);
+    if (typeof indexedDB === 'undefined') {
+      localStorage.removeItem(storageKey);
+      return;
     }
-  } catch (error) {
-    // The fallback may be the newest copy. Keep it if the delete cannot finish.
-    throw storageFailure('Unable to delete the browser document.', error, null);
-  }
 
-  try {
-    localStorage.removeItem(storageKey);
+    let fallback = null;
+    try {
+      fallback = serialized ? parseDocument(serialized) : null;
+    } catch {
+      // Invalid fallback data is never the active save.
+    }
+    const primary = fallback ? await withStore('readonly', (store) => store.get(storageKey)) : null;
+    const fallbackIsCurrent = fallback !== null && preferredBrowserRecord(primary, fallback) === fallback;
+    const removeOriginalFallback = () => {
+      if (localStorage.getItem(storageKey) === serialized) localStorage.removeItem(storageKey);
+    };
+    // Keep the current copy until its counterpart has been removed successfully.
+    if (!fallbackIsCurrent) removeOriginalFallback();
+    await withStore('readwrite', (store) => store.delete(storageKey));
+    if (fallbackIsCurrent) removeOriginalFallback();
   } catch (error) {
-    throw storageFailure('Unable to delete the browser document.', null, error);
+    throw storageFailure('Unable to delete the browser document.', error, null);
   }
 }
 

@@ -59,6 +59,23 @@ test('sampling source replacement cancels obsolete leases before adopting anothe
   sampler.dispose();
 });
 
+test('moving within a settlement preserves its in-flight sampling plan', () => {
+  const main = createField(() => assert.fail('main-thread planning'));
+  const requested = [], cancelled = [];
+  const store = { generator: { settlementField: main }, baseTerrainRevision: 1, chunkWorker: {
+    request: (_x, _z, options) => { requested.push(options.settlementPlanId); return new Promise(() => {}); },
+    cancelSettlementPlan: id => cancelled.push(id),
+  } };
+  const sampler = new SettlementSamplingPreparation(store);
+  assert.equal(sampler.prepare({ minX: 0, maxX: 1, minZ: 0, maxZ: 1 }), false);
+  assert.equal(sampler.prepare({ minX: 1, maxX: 2, minZ: 0, maxZ: 1 }), false);
+  assert.deepEqual(requested, [18]);
+  assert.deepEqual(cancelled, []);
+  assert.equal(sampler.prepare({ minX: 5000, maxX: 5001, minZ: 0, maxZ: 1 }), true);
+  assert.deepEqual(cancelled, [18]);
+  sampler.dispose();
+});
+
 test('cold collision defers rather than planning on the main thread, then publishes identical colliders', async () => {
   const main = createField(() => 20), canonical = createField(() => 20);
   const ensure = main.ensurePlan.bind(main);
