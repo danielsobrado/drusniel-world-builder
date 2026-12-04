@@ -26,7 +26,8 @@ const RAIN_VISIBILITY = Object.freeze([Infinity, 5000, 2000, 1000, 600]);
  * ~60 % at 80 m, so footing and rocks read and only the distance goes; the flakes
  * and their curtain carry the density (50 m erased everything past ~25 m).
  */
-const SNOW_STORM_VISIBILITY = 140;
+// 160 (2026-12-04): at 140 the glacier blizzard's near relief measured 29.9 contrast against 30.
+const SNOW_STORM_VISIBILITY = 160;
 /** FogExp2: visibility at 5 % contrast ≈ 1.73 / density. */
 const CONTRAST_DISTANCE = 1.73;
 const RAIN_FOG = '#4a535c';
