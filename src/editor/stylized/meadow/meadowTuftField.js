@@ -36,8 +36,12 @@ export const MEADOW_TUFT_FIELD = Object.freeze({
  */
 export const MEADOW_SHORT_FLOOR = 0.85;
 
-/** The patch noise's smoothstep into tall growth, broadened from 0.55..0.75. */
-export const MEADOW_TALL_RAMP = Object.freeze([0.4, 0.8]);
+/**
+ * The patch noise's smoothstep into tall growth, broadened from 0.55..0.75, then from
+ * 0.4..0.8: a grassland stand 3x its short sward rose over a few metres like a wall
+ * (2026-12-04 grassland capture).
+ */
+export const MEADOW_TALL_RAMP = Object.freeze([0.25, 0.9]);
 
 /**
  * Share of a stand's height swing a far card keeps around the mid height. Cards
