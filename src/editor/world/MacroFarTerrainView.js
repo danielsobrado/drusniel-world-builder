@@ -18,6 +18,7 @@ import { writeFarTerrainNormal } from './FarTerrainNormal.js';
 import { FarTerrainSampleCache } from './FarTerrainSampleCache.js';
 import { settlementPreparationFor } from './settlements/SettlementPreparation.js';
 import { stormSnowCoverUniform } from '../weather/storm/stormGroundUniforms.js';
+import { groundAirEmission } from '../stylized/forest/foliageLight.js';
 
 const DEFAULT_RADIUS_METERS = 10000;
 const DEFAULT_INNER_RADIUS_METERS = 256;
@@ -189,6 +190,8 @@ export class MacroFarTerrainView {
     }).color;
     material.colorNode = ground;
     material.normalNode = this.alpine.normal;
+    // The near terrain's air in-scatter at its full reach, so the seam between them does not step.
+    material.emissiveNode = groundAirEmission(config.stylizedSurface?.sky?.groundAir ?? 1);
     const aerial = config.stylizedSurface?.sky?.aerial;
     if (!aerial || !(aerial.strength > 0)) return material;
 

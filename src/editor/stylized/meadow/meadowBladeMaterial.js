@@ -18,7 +18,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
-import { groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
+import { groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
@@ -98,6 +98,7 @@ export function createMeadowBladeMaterial({
     .mul(smoothstep(0.35, 1, height))
     .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade)))
     .add(floorFill)
+    .add(groundAirEmission(config.sky?.groundAir ?? 1).toVarying('meadowBladeAir'))
     .add(sheen);
   // A spell's light warming the meadow round it (one uniform light, no scene light).
   // Evaluated per vertex: blades are thin, and the meadow's overdraw makes a

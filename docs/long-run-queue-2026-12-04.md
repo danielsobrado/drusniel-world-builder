@@ -556,6 +556,17 @@ it has the same GPU (RTX 4080).
   Check near trunks at the closed stand and core-taiga: moss on the shaded side reaching
   higher than on a lone meadow tree, no moss above the snow line, and no change in the
   impostors (the baker has no WSC sample, so no rebake).
+- Ground air (the commit that adds `groundAirEmission`): terrain, far terrain, meadow
+  blades and cards take the same untinted air in-scatter that crowns, bark, rocks and
+  shrubs already took (0 at 38 m, full at 260 m), so far props stop reading lighter than
+  their ground. Arm A: an unreferenced commit with `stylizedSurface.sky.groundAir: 0`.
+  Visual: the grassland and core-deciduous poses at noon, 17:00 and in rain, looking
+  across 100–600 m. Check (1) a boulder or shrub at 150 m against its ground: the luma
+  gap between them shrinks against arm A; (2) no brightness step at the near/far terrain
+  seam or where meadow cards hand off; (3) `qa:look` `horizon.sat` stays ≥ 0.15 and the
+  distance does not wash flat (if it does, lower `groundAir`, don't touch `sunHaze`).
+  Perf: `qa:perf` A/B chunk-cross `--gpuTiming`, same `--warmup`: frame p95 and the
+  meadow pass time within noise (one extra varying per blade vertex).
 
 ### Owned elsewhere — not to be run from here
 

@@ -320,6 +320,16 @@ export function treeFoliageEmission(crown, skyEdge = null, visibility = float(1)
     .add(treeFoliageAtmosphereEmission(skyEdge));
 }
 
+/**
+ * The same untinted air in-scatter the crowns, bark, rocks and shrubs take, for the ground
+ * they stand on (terrain, meadow blades and cards). Without it a prop 40-260 m out took
+ * the air and the floor under it did not, so far props read lighter than their ground
+ * (look bible rule 4: one haze per view). `share` is `stylizedSurface.sky.groundAir`.
+ */
+export function groundAirEmission(share = 1) {
+  return foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()).mul(share);
+}
+
 function treeAir() {
   return smoothstep(CROWN_AIR_START, CROWN_AIR_END, positionView.length().mul(foliageLight.airReach)).mul(CROWN_AIR);
 }
