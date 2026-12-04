@@ -467,6 +467,25 @@ it has the same GPU (RTX 4080).
   errors and settling timeouts. Discard captures that fail the focus or adapter
   checks.
 
+### 19. Mountain morphology v5: real-map import and visual acceptance — queued
+
+- Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
+  edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
+  SHA the user names. Gates automatic mountain preparation, which stays off
+  (`regionDefaults.prepareOnImport: false`) until this passes.
+- With `npm run dev` serving on 5173: `npm run qa:mountain:import -- --url
+  http://localhost:5173` and `npm run qa:mountain:cache -- --url
+  http://localhost:5173`. Check `tmp/mountain-import-browser-qa.json` passes,
+  and record the prepared-import timings (the first real Astalor bake time
+  for the indexed baker).
+- Screenshots: open `http://localhost:5173/?mountainMorphology=1` and `=0` on
+  the same Astalor import, and capture the same mountain views in each (pick
+  them with `tmp/lod-phase-0b/find-mountain-route.mjs` and
+  `mountain-compare.mjs`). Look for seams or uplift ridges along tile edges and
+  four-way junctions, and for rivers that climb or stop at a tile boundary.
+- Hardware: one `qa:perf` A/B, same route and `--warmup`, prepared vs
+  unprepared, for frame p95 and hitches at prepared-tile boundaries.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
