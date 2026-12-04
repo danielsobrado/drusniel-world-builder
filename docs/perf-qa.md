@@ -208,6 +208,9 @@ Report kind: `simcity-dnd-perf-qa` (version `2`).
 It exits non-zero on failed look gates, biome/canopy checks or browser errors;
 its captures are visual evidence, not performance measurements.
 
+The [rain visual locations](rain-visual-locations.md) note records the rainy
+town pose and the shaders responsible for impacts and roadside puddles.
+
 `--resources` on the movement runner or matrix records
 `capture.resourcesAfterRecovery` using the existing tracked-world accounting.
 It runs after measured movement and recovery. It counts scene geometry/instance
