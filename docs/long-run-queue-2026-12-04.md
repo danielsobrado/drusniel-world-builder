@@ -486,6 +486,27 @@ it has the same GPU (RTX 4080).
 - Hardware: one `qa:perf` A/B, same route and `--warmup`, prepared vs
   unprepared, for frame p95 and hitches at prepared-tile boundaries.
 
+### 20. Shrub crown tone and boulder skirts: captures and perf A/B — queued
+
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) phase 2 for
+  shrubs and P1 natural grouping. `0ae84da3` gives shrubs and tall ground plants the
+  crowns' cool-base/warm-top tone and cool interior (`shrubVolumeGrade` 1, weights per
+  silhouette in `SHRUB_VOLUME_WEIGHTS`), on near bushes and proxies alike, and makes
+  shrubs gather in a ring outside each boulder (`bushes.rockSkirt` 0.7). The skirt
+  changes bush manifests, so it is streaming-sensitive.
+- Server: `npm run dev` on `0ae84da3` or later; arm A as an unreferenced commit that
+  sets `shrubVolumeGrade: 0` and `rockSkirt: 0` in `editor.config.yaml` (the shade
+  also toggles live in the vegetation lab, no recompile).
+- Visual: the item 15 poses plus a rocky grassland and a taiga boulder field, noon and
+  17:00. Check (1) shrubs read cool at the base and inside, warmer on top, with no
+  darker foot than arm A (`qa:look` shrub luma within 3 %); (2) near/proxy luminance
+  ratio 0.90–1.10 in the LOD gallery (`run-vegetation-lod-qa.mjs`), no tone snap at
+  the swap; (3) boulders sit in small thickets, not lawn, and no bush stands inside a
+  rock; (4) skirts cut at a chunk border look acceptable (the evaluator reads only the
+  candidate's own chunk).
+- Perf: `qa:perf` A/B, same route and `--warmup`, both arms: bush manifest ms, hitch
+  count and frame p95 within noise; bush instance count rises only near boulders.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
