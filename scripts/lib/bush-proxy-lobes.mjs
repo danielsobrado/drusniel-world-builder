@@ -6,6 +6,8 @@
  * merged lobes to the shrub's bounds, as it does for the hand-made profiles.
  */
 export const LOBE_COUNT = 5;
+/** Barycentric samples per triangle for its visible-coverage estimate (centroid, corners' midpoints, inner thirds). */
+const COVERAGE_SAMPLES = [[1 / 3, 1 / 3], [0.5, 0], [0, 0.5], [0.5, 0.5], [2 / 3, 1 / 6], [1 / 6, 2 / 3], [1 / 6, 1 / 6]];
 const ITERATIONS = 40;
 /** A filled ball of radius r has a per-axis spread of r / sqrt(5); an icosahedron lobe sits a little inside r. */
 const SPREAD_TO_RADIUS = 2.2;
@@ -15,8 +17,13 @@ const MAX_RADIUS = 0.6;
 
 const round = (value) => Math.round(value * 1000) / 1000;
 
-/** triangles: flat [ax, ay, az, bx, by, bz, cx, cy, cz, ...] in the shrub's own space. */
-export function fitBushProxyLobes(triangles, count = LOBE_COUNT) {
+/**
+ * triangles: flat [ax, ay, az, bx, by, bz, cx, cy, cz, ...] in the shrub's own space.
+ * coverage: optional 0..1 per triangle, the share of it the leaf cutout keeps visible;
+ * a card that is mostly transparent atlas then pulls its lobe far less than its area.
+ * The bounds stay those of every triangle: the runtime fits the lobes to them.
+ */
+export function fitBushProxyLobes(triangles, count = LOBE_COUNT, coverage = null) {
   const triangleCount = Math.floor(triangles.length / 9);
   if (triangleCount < count) throw new Error(`Need at least ${count} triangles to fit proxy lobes.`);
   const min = [Infinity, Infinity, Infinity];
@@ -36,11 +43,12 @@ export function fitBushProxyLobes(triangles, count = LOBE_COUNT) {
     const u = [0, 1, 2].map((axis) => b[axis] - a[axis]);
     const v = [0, 1, 2].map((axis) => c[axis] - a[axis]);
     const area = Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2;
-    if (!(area > 0)) continue;
+    const weight = area * (coverage ? coverage[t] : 1);
+    if (!(weight > 0)) continue;
     points.push([0, 1, 2].map((axis) => (a[axis] + b[axis] + c[axis]) / 3));
-    weights.push(area);
+    weights.push(weight);
   }
-  if (points.length < count) throw new Error('Too few non-degenerate triangles to fit proxy lobes.');
+  if (points.length < count) throw new Error('Too few visible, non-degenerate triangles to fit proxy lobes.');
   const distance2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 + (p[2] - q[2]) ** 2;
   // Deterministic seeding: the point farthest from the weighted mean, then the heaviest far point.
   const total = weights.reduce((sum, w) => sum + w, 0);
@@ -77,4 +85,29 @@ export function fitBushProxyLobes(triangles, count = LOBE_COUNT) {
     const radius = spread.map((s) => Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, SPREAD_TO_RADIUS * Math.sqrt(w > 0 ? s / w : 0))));
     return [...q.map(round), ...radius.map(round), 0, 0, 0];
   }).sort((a, b) => a[1] - b[1] || a[0] - b[0] || a[2] - b[2]);
+}
+
+/**
+ * Share of each triangle the alpha cutout keeps, from its UVs over the atlas alpha:
+ * uvs flat [au, av, bu, bv, cu, cv, ...] per triangle (glTF space, v down), alpha a
+ * `{ data, width, height }` single-channel byte image, cutoff in 0..1. UVs wrap.
+ */
+export function triangleCoverage(uvs, alpha, cutoff) {
+  const count = Math.floor(uvs.length / 6);
+  const coverage = new Float32Array(count);
+  const threshold = cutoff * 255;
+  const wrap = (value) => value - Math.floor(value);
+  for (let t = 0; t < count; t += 1) {
+    const o = t * 6;
+    let kept = 0;
+    for (const [s, r] of COVERAGE_SAMPLES) {
+      const u = uvs[o] + (uvs[o + 2] - uvs[o]) * s + (uvs[o + 4] - uvs[o]) * r;
+      const v = uvs[o + 1] + (uvs[o + 3] - uvs[o + 1]) * s + (uvs[o + 5] - uvs[o + 1]) * r;
+      const x = Math.min(alpha.width - 1, Math.floor(wrap(u) * alpha.width));
+      const y = Math.min(alpha.height - 1, Math.floor(wrap(v) * alpha.height));
+      if (alpha.data[y * alpha.width + x] >= threshold) kept += 1;
+    }
+    coverage[t] = kept / COVERAGE_SAMPLES.length;
+  }
+  return coverage;
 }

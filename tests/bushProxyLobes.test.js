@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
-import { fitBushProxyLobes } from '../scripts/lib/bush-proxy-lobes.mjs';
+import { fitBushProxyLobes, triangleCoverage } from '../scripts/lib/bush-proxy-lobes.mjs';
 import { BUSH_PROXY_TRIANGLES, createBushProxyGeometry, fittedBushProxyLobes } from '../src/editor/stylized/BushRenderAssets.js';
 
 /** A small triangle at each of five well-separated cluster centres, several per cluster. */
@@ -45,4 +45,32 @@ test('a shrub with a fitted layout keeps the proxy triangle budget and its bound
   assert.ok(proxy.boundingBox.min.distanceTo(source.boundingBox.min) < 1e-4);
   assert.ok(proxy.boundingBox.max.distanceTo(source.boundingBox.max) < 1e-4);
   assert.equal(createBushProxyGeometry(source, { profile: 'tallCane' }).userData.proxyLobesFitted, false);
+});
+
+test('triangle coverage is the share of a card the alpha cutout keeps', () => {
+  // Left half of a 4x1 atlas is opaque.
+  const alpha = { data: Uint8Array.from([255, 255, 0, 0]), width: 4, height: 1 };
+  const left = [0, 0, 0.45, 0, 0, 1];
+  const right = [0.55, 0, 1, 0, 0.55, 1];
+  const [kept, cut] = triangleCoverage([...left, ...right], alpha, 0.45);
+  assert.equal(kept, 1);
+  assert.equal(cut, 0);
+  // UVs outside 0..1 wrap like a repeating sampler.
+  assert.equal(triangleCoverage(left.map((v, i) => (i % 2 === 0 ? v + 1 : v)), alpha, 0.45)[0], 1);
+});
+
+test('a transparent card does not pull a lobe toward it', () => {
+  const centres = [[-2, 0, 0], [2, 0, 0], [0, 2, 0], [0, -2, 1], [0, 0, -2]];
+  const triangles = clusteredTriangles(centres);
+  // A heavy far-off card that the cutout removes entirely.
+  const stray = [6, 6, 6, 9, 6, 6, 6, 9, 6];
+  const opaque = new Float32Array(triangles.length / 9).fill(1);
+  const weighted = fitBushProxyLobes([...triangles, ...stray], 5, [...opaque, 0]);
+  const unweighted = fitBushProxyLobes([...triangles, ...stray], 5);
+  assert.notDeepEqual(weighted, unweighted, 'the stray card moves an unweighted lobe');
+  const axis = (a) => [...triangles, ...stray].filter((_, i) => i % 3 === a);
+  const mid = [0, 1, 2].map((a) => (Math.min(...axis(a)) + Math.max(...axis(a))) / 2);
+  const extent = Math.max(...[0, 1, 2].map((a) => Math.max(...axis(a)) - Math.min(...axis(a))));
+  const world = (lobe) => lobe.slice(0, 3).map((v, a) => v * extent + mid[a]);
+  assert.ok(weighted.every((lobe) => Math.hypot(...world(lobe).map((v, a) => v - [7, 7, 6][a])) > 3), 'no weighted lobe sits on the stray card');
 });

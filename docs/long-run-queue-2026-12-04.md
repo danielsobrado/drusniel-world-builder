@@ -575,6 +575,14 @@ it has the same GPU (RTX 4080).
   arms within 1 %). Perf: `qa:perf` A/B chunk-cross, same `--warmup`, both arms:
   ground-detail manifest ms, hitch count and frame p95 within noise.
 
+- **Leaf-card lobe fit, 2026-12-04** (`run-vegetation-lod-qa.mjs` perceptual gates, served
+  `53e473dc` vs the same with refitted lobes, `tmp/proxy-leaf-fit/`): lobes are now weighted
+  by each triangle's alpha-kept share of its source atlas, so stems and empty card corners no
+  longer pull them. Bush proxies pass 16/26 on both arms; palm shrub area 2.41 → 1.66× near,
+  luma 0.90 → 0.97, prototype 3 area 2.13 → 1.95; everything else within ±0.05. No lobe split
+  off its plant. Remaining failures are tall/cane shapes (area, IoU) and the winter stems
+  (fixed separately in `fe5752ce`, not on either arm).
+
 ### 22. Terrain/prop integration and distance softening: captures — perf pass, visuals partial
 
 - **Ran 2026-12-04** inside item 21's combined A/B (see there). Ground air: band and horizon
