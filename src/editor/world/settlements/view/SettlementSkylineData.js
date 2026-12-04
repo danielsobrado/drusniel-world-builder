@@ -12,6 +12,7 @@ export function skylineColors(style) {
   return {
     stone,
     roof,
+    wood: [0.27, 0.19, 0.13],
     walls: (building) => {
       const finish = style.finishes[finishIndexFor(building.kind, building.variant) % style.finishes.length];
       return finish === 'masonry'
