@@ -12,6 +12,7 @@ import { lookMetrics, checkGates } from './lib/look-metrics.mjs';
 import { compareRenderedImages } from './lib/rendered-image-metrics.mjs';
 import { captureVisualSource } from './lib/world-visual-source.mjs';
 import { captureMaterialLab } from './lib/material-lab-qa.mjs';
+import { stampShot } from './lib/world-visual-stamp.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -107,7 +108,7 @@ try {
       Object.assign(result, await page.evaluate(async ({ x, z }) => {
         const { stormSnowCoverUniform } = await import('/src/editor/weather/storm/stormGroundUniforms.js');
         const qa = window.__worldVisualQa, d = qa.diagnostics(), e = window.__editor, look = d.sky;
-        return { actualBiomeId: d.actualBiomeId, habitat: qa.habitatAt(x, z), cameraHeight: d.camera[1],
+        return { stamp: qa.stampLines(), actualBiomeId: d.actualBiomeId, habitat: qa.habitatAt(x, z), cameraHeight: d.camera[1],
           storm: e.weatherController?.storm, snowCover: e.snowCover?.value, stormSnowCoverUniform: stormSnowCoverUniform.value,
           sky: { fogColor: look?.fogColor, groundLightColor: look?.groundLightColor,
             mist: look?.mist, nightness: look?.nightness }, readiness: d.readiness, assetIntegrity: d.assetIntegrity };
@@ -117,10 +118,11 @@ try {
       if (pose.canopy && !(result.habitat?.patchCoverage >= 0.75)) result.failure = 'Resolved pose lost closed canopy';
       const png = path.join(out, `${name}.png`);
       await captureWorldCanvas(page, png);
-      await sharp(png).resize(960, 540).jpeg({ quality: 82 }).toFile(path.join(out, `${name}.jpg`));
-      const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+          const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
       images.set(name, { data, width: info.width, height: info.height, channels: info.channels });
       result.metrics = lookMetrics(data, info.width, info.height);
+      // Burnt in after the metrics, so gates never see it: the shot names its own pose.
+      await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
     } catch (error) { result.failure = error.stack; }
     await save();
   }

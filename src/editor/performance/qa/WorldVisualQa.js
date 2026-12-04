@@ -22,6 +22,7 @@ import { getArchitectureGrammarHash } from '../../world/settlements/SettlementAr
 import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
+import { formatWorldVisualStamp, worldVisualSource, worldVisualStamp, WorldVisualStampOverlay } from './WorldVisualStamp.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
 /** First-quarter moon: half lit and high through the evening, the same for every capture. */
@@ -29,7 +30,9 @@ const QA_MOON_DAY = 7.4;
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
 export class WorldVisualQa {
-  constructor(editor, { gpuProfiler = null } = {}) { this.editor=editor; this.gpuProfiler=gpuProfiler; this.disposed=false;this.weatherSimulationSeconds=0;this.motionSchemaVersion=WORLD_VISUAL_MOTION_SCHEMA_VERSION;this.layers=new WorldVisualLayerControls(editor);this.visualDiagnostics=new WorldVisualDiagnostics(editor); }
+  constructor(editor, { gpuProfiler = null } = {}) { this.editor=editor; this.gpuProfiler=gpuProfiler; this.disposed=false;this.weatherSimulationSeconds=0;this.motionSchemaVersion=WORLD_VISUAL_MOTION_SCHEMA_VERSION;this.layers=new WorldVisualLayerControls(editor);this.visualDiagnostics=new WorldVisualDiagnostics(editor);
+    this.world='procedural';this.source='working tree';worldVisualSource().then(source=>{this.source=source;});
+    this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>this.stampLines()); }
   async loadWorld(name) {
     if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
     const {importAzgaarFullJson}=await import('../../import/AzgaarJsonImporter.js');
@@ -37,10 +40,12 @@ export class WorldVisualQa {
     if(!response.ok)throw new Error('Cannot fetch the frozen imported map.');
     const document=importAzgaarFullJson(await response.json(),this.editor.config);
     await this.editor.controller.loadDocument(document);
+    this.world=name;
   }
   async loadSynthetic() {
     const {createVisualSyntheticDocument,selectVisualSyntheticRoute,VISUAL_SYNTHETIC}=await import('./WorldVisualSynthetic.js');
     await this.editor.controller.loadDocument(createVisualSyntheticDocument(this.editor.controller.toDocument()));
+    this.world='synthetic';
     const {centerX,centerZ}=VISUAL_SYNTHETIC;
     await this.cut({x:centerX-64,z:centerZ+40,yaw:0,pitch:-.08,mode:'player'});await this.settle();
     return {...VISUAL_SYNTHETIC,...selectVisualSyntheticRoute(this.editor)};
@@ -48,6 +53,7 @@ export class WorldVisualQa {
   async loadWscFixture() {
     const {createWscFixtureDocument,WSC_FIXTURE,WSC_FIXTURE_CAMERAS}=await import('./WorldVisualWscFixture.js');
     await this.editor.controller.loadDocument(createWscFixtureDocument(this.editor.controller.toDocument()));
+    this.world='wsc';
     await this.cut(WSC_FIXTURE_CAMERAS.quadJunction);
     await this.settle({minimumMs:8000});
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
@@ -303,6 +309,8 @@ export class WorldVisualQa {
     // The day fixes the moon's phase and rise: the clock ran during load, so night shots
     // swung between moonless and moonlit (forest-off-21: 22 vs 46, same commit).
     e.dayNightCycle?.setPaused(true);e.dayNightCycle?.setDayCount(day);e.dayNightCycle?.setHour(hour);
+    // Captures hold the storm still: squalls would change every shot (StormState.squallFrozen).
+    e.weatherController?.setSquallFrozen?.(true);
     // Without a named preset the sky takes the hour's blend; a paused clock never writes it.
     if(preset)e.skyLooks?.setPreset(preset);else e.skyLooks?.setTimeBlend(presetWeights(hour));
     e.weatherSettings.weatherMode=weather;e.weatherSettings.weatherIntensity=weather==='off'?0:weatherIntensity;
@@ -325,6 +333,23 @@ export class WorldVisualQa {
   setAvatarVisible(visible) {
     const view=this.editor.characterView;if(!view)return false;
     view.captureHidden=!visible;view.setVisible(visible);return true;
+  }
+  /** Where and when this view is: enough to come back to it with `goTo`. */
+  stamp() { return worldVisualStamp(this.editor,this.world); }
+  stampLines() { return formatWorldVisualStamp(this.stamp(),this.source); }
+  /** Back to a stamped view: its world, clock and weather, then the camera. */
+  async goTo({world='procedural',mode='player',x,z,heightAboveGround=1.7,yaw=0,pitch=0,fov,hour=12,day,weather='off',weatherIntensity=1}) {
+    if(world!==this.world) {
+      if(world==='astalor')await this.loadWorld(world);
+      else if(world==='synthetic')await this.loadSynthetic();
+      else if(world==='wsc')await this.loadWscFixture();
+      else throw new Error(`Reload the page to return to the ${world} world.`);
+    }
+    await this.setLighting({hour,day,weather,weatherIntensity});
+    await this.cut({mode,x,z,heightAboveGround:mode==='fly'?heightAboveGround:1.7,yaw,pitch,fov});
+    await this.settle({minimumMs:6000});
+    await this.settleLighting();
+    return this.stamp();
   }
   look({yaw,pitch}) { this.editor.playerController.setPose({yaw,pitch}); return this.diagnostics(); }
   neighborhood() { return worldVisualNeighborhood(this.editor); }
@@ -462,5 +487,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);}
+  dispose() {this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);this.stampOverlay?.dispose();}
 }
