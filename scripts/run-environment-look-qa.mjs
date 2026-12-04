@@ -25,6 +25,7 @@ const poses = new Map(fixture.poses.map(pose => [pose.id, pose]));
 for (const pose of fixture.poses.filter(pose => pose.canopy)) {
   poses.set(`${pose.id}-air`, { ...pose, id: `${pose.id}-air`, mode: 'fly', heightAboveGround: 45, pitch: -0.45, fov: 60 });
 }
+const CAPTURE_CLOCK_SECONDS = 600;
 const nameOf = shot => `${shot.pose}-${shot.weather}-${shot.hour}`;
 /** In the page: a burg's main street, `along` (0..1) of the way from the centre to its end, facing the centre. */
 function resolveBurgPose({ burgId, along = 0.35 }) {
@@ -104,6 +105,9 @@ try {
       await page.evaluate(() => window.__worldVisualQa.settleLighting());
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
+      // Clouds, wind, sway and water on one frozen clock: an A/B across servers then differs
+      // only by its change, not by a drifting cloud shadow (±5 % floor luma, 2026-12-04).
+      await page.evaluate(seconds => window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
       await page.waitForTimeout(1500);
       Object.assign(result, await page.evaluate(async ({ x, z }) => {
         const { stormSnowCoverUniform } = await import('/src/editor/weather/storm/stormGroundUniforms.js');
@@ -118,6 +122,7 @@ try {
       if (pose.canopy && !(result.habitat?.patchCoverage >= 0.75)) result.failure = 'Resolved pose lost closed canopy';
       const png = path.join(out, `${name}.png`);
       await captureWorldCanvas(page, png);
+      await page.evaluate(() => window.__worldVisualQa.setVegetationLabTime(null));
           const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
       images.set(name, { data, width: info.width, height: info.height, channels: info.channels });
       result.metrics = lookMetrics(data, info.width, info.height);
