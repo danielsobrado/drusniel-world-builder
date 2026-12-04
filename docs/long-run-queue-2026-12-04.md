@@ -507,6 +507,24 @@ it has the same GPU (RTX 4080).
 - Perf: `qa:perf` A/B, same route and `--warmup`, both arms: bush manifest ms, hitch
   count and frame p95 within noise; bush instance count rises only near boulders.
 
+### 21. Understory LOD fidelity and ground-detail habitat: captures and perf A/B — queued
+
+- Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-02.md) P1 understory LOD
+  fidelity. Shrub proxies keep their 100 triangles (5 icosahedron lobes) but the lobes are
+  now fitted offline to each GLB's leaf cards (`scripts/generate-bush-proxy-lobes.mjs` →
+  `src/editor/stylized/lod/bushProxyLobes.js`) instead of the hand-made per-silhouette
+  layout; cutout, graded colour and interior shade are unchanged.
+- Server: `npm run dev` on the commit that adds `bushProxyLobes.js`; arm A as an
+  unreferenced commit that empties `FITTED_BUSH_PROXY_LOBES` (`{}`), which falls back to
+  the hand-made profiles.
+- Visual: `node scripts/run-vegetation-lod-qa.mjs` on both arms at the item 15 poses, noon
+  and 17:00. Check (1) near/proxy luminance ratio 0.90–1.10 per shrub; (2) at the swap
+  distance the proxy silhouette matches the near shrub's (bamboo and ocotillo narrow at
+  the base, savanna thorn open in the centre) with no outline or brightness snap; (3) the
+  proxy shows atlas gaps, not a solid blob. If a lobe looks undersized, raise
+  `SPREAD_TO_RADIUS` in `scripts/lib/bush-proxy-lobes.mjs` and regenerate.
+- Perf: none needed for the proxy change (same triangles, draws and materials).
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

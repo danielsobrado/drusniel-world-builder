@@ -33,6 +33,7 @@ import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShad
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
+import { FITTED_BUSH_PROXY_LOBES } from './lod/bushProxyLobes.js';
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 
@@ -152,6 +153,12 @@ export function resolveBushProxyProfile(identifier = '') {
     return 'lowMound';
   }
   return 'default';
+}
+
+/** The lobes fitted offline to this shrub mesh's leaf cards, or null for a hand-made profile. */
+export function fittedBushProxyLobes(scenePath, meshIndex = 0) {
+  const file = String(scenePath ?? '').split(/[\\/]/).pop();
+  return FITTED_BUSH_PROXY_LOBES[`${file}#${meshIndex}`] ?? null;
 }
 
 function usesCutout(material) {
@@ -281,13 +288,14 @@ function assignProxyLobeUvs(geometry, lobeIndex) {
   return geometry;
 }
 
-export function createBushProxyGeometry(sourceGeometry, { profile = 'default' } = {}) {
+export function createBushProxyGeometry(sourceGeometry, { profile = 'default', lobes = null } = {}) {
   if (!sourceGeometry?.isBufferGeometry) {
     throw new Error('Bush proxy generation requires buffer geometry.');
   }
   const profileName = BUSH_PROXY_PROFILES[profile] ? profile : 'default';
   const proxyBounds = expandedProxyBounds(sourceGeometry);
-  const lobes = BUSH_PROXY_PROFILES[profileName].map(([x, y, z, width, height, depth, rx, ry, rz], lobeIndex) => {
+  const layout = lobes?.length === BUSH_PROXY_PROFILES.default.length ? lobes : BUSH_PROXY_PROFILES[profileName];
+  const parts = layout.map(([x, y, z, width, height, depth, rx, ry, rz], lobeIndex) => {
     const geometry = assignProxyLobeUvs(new THREE.IcosahedronGeometry(1, 0), lobeIndex);
     // Unit-sphere normals keep the lobe smooth where foliage normal blending is weak or absent.
     geometry.getAttribute('normal').array.set(geometry.getAttribute('position').array);
@@ -298,13 +306,14 @@ export function createBushProxyGeometry(sourceGeometry, { profile = 'default' } 
     geometry.translate(x, y, z);
     return geometry;
   });
-  const geometry = mergeGeometries(lobes, false);
-  lobes.forEach((lobe) => lobe.dispose());
+  const geometry = mergeGeometries(parts, false);
+  parts.forEach((lobe) => lobe.dispose());
   fitGeometryToBounds(geometry, proxyBounds);
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.proxyKind = 'clustered-low-poly-canopy';
   geometry.userData.proxyProfile = profileName;
+  geometry.userData.proxyLobesFitted = layout === lobes;
   return geometry;
 }
 
@@ -435,7 +444,7 @@ export function createBushProxyPrototype(prototype, options = {}) {
     options.assetId ?? prototype.assetId ?? prototype.scenePath ?? prototype.prototypeId,
   );
   return {
-    geometry: createBushProxyGeometry(prototype.geometry, { profile }),
+    geometry: createBushProxyGeometry(prototype.geometry, { profile, lobes: options.lobes ?? prototype.proxyLobes }),
     material: createBushProxyMaterial(prototype.material, {
       ...options,
       profile,

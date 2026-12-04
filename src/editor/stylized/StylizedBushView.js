@@ -37,6 +37,7 @@ import {
   BUSH_CAST_SHADOW,
   cloneBushMaterial,
   createBushProxyPrototype,
+  fittedBushProxyLobes,
   resolveBushProxyProfile,
 } from './BushRenderAssets.js';
 import {
@@ -204,8 +205,9 @@ export class StylizedBushView {
       if (variants.length === 0) {
         throw new Error(`Bush variant ${definition.scene} produced no prototypes.`);
       }
-      extracted.push(...variants.map(part => ({
+      extracted.push(...variants.map((part, meshIndex) => ({
         ...part,
+        meshIndex,
         motion: definition.motion,
         assetId: definition.id ?? definition.scene,
         scenePath: definition.scene,
@@ -230,7 +232,7 @@ export class StylizedBushView {
       );
     }
     const newPrototypes = [];
-    for (const [index, { geometry, source, motion, assetId, scenePath }] of extracted.entries()) {
+    for (const [index, { geometry, source, motion, assetId, scenePath, meshIndex }] of extracted.entries()) {
       const sourceMaterial = materialList(source)[0];
       if (!sourceMaterial) {
         geometry.dispose();
@@ -257,6 +259,7 @@ export class StylizedBushView {
         assetId,
         scenePath,
         proxyProfile,
+        proxyLobes: fittedBushProxyLobes(scenePath, meshIndex),
       };
       newPrototypes.push(prototype);
       yield prototype.material;
