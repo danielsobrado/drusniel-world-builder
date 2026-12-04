@@ -533,7 +533,11 @@ it has the same GPU (RTX 4080).
   0.92–1.15) vs. hand-made 21/28 (0.87–1.19); the six misses are stick and winter shrubs,
   identical on both arms. **Finding:** fitted proxies cover more screen than the near shrub
   (median 1.39× on both arms, but e.g. shrub 13 3.4× vs 2.2×, 16 2.0× vs 1.2×), so they read
-  heavier at the swap — lower `SPREAD_TO_RADIUS` (2.2) and rerun the gallery. Habitat: taiga
+  heavier at the swap. Swept the same day (`refs/qa/proxy-spread-18`, `-15`, galleries in
+  `tmp/cohesion-qa/lod-s18`, `lod-s15`): median cover 1.49 → 1.29 (1.8) → 1.11 (1.5), luma
+  unchanged, but the lobes come apart into floating balls (bamboo, the first leafy shrub)
+  already at 1.8. **Kept 2.2.** The extra cover comes from near-opaque lobe shells against
+  sparse leaf cards, not from lobe size: the lever is the proxy's cutout gap density. Habitat: taiga
   ridge now carries a fallen log where A had a mound; placement totals per layer not counted.
   Perf, chunk-cross `--warmup 40 --gpuTimings 1`, alternated B/A: B p95 15.5–16.4 ms, hitches
   4–7, GPU 3.36–3.37 ms, placement preparation 816–835 ms; A p95 15.8–16.3, hitches 6–9, GPU
