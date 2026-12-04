@@ -4,8 +4,8 @@ import { resolveGeneratedHouseGrammar } from '../../../workshop/village/Generate
 const INSET = 0.92;
 const RAD = Math.PI / 180;
 const AUTHORED = Object.freeze({
-  cottage: { axis: 'x', maxHeight: 6 },
-  townhouse: { axis: 'x', maxHeight: 12 },
+  cottage: { axis: 'x', maxHeight: 8 },
+  townhouse: { axis: 'x', maxHeight: 14, minPitch: 45, pitchScale: 1.15 },
   rowhouse: { axis: 'z', minPitch: 50, pitchScale: 1.2 },
   shop: { axis: 'x', maxHeight: 8 },
   tavern: { axis: 'x', maxHeight: 7, minPitch: 50, pitchScale: 1.25 },
@@ -15,8 +15,8 @@ const AUTHORED = Object.freeze({
   warehouse: { axis: 'z', maxHeight: 12, minPitch: 45 },
   chapel: { axis: 'z', maxHeight: 8, minPitch: 50, pitchScale: 1.2 },
   'market-hall': { axis: 'x' },
-  farmhouse: { axis: 'x' },
-  barn: { axis: 'z' },
+  farmhouse: { axis: 'x', maxHeight: 4.2, minPitch: 48, pitchScale: 1.2 },
+  barn: { axis: 'z', maxHeight: 6, minPitch: 42 },
 });
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -37,7 +37,7 @@ export function skylineHouseProfile(building, style) {
   const along = axis === 'x' ? width : depth;
   const rise = across / 2 * Math.tan(pitch * RAD);
   const hipRun = form === 'hip' ? Math.min(along / 2, across / 2 * generated.hip) : 0;
-  const chimney = generated ? generated.chimney !== 'none' : ['shop', 'tavern', 'deck-tavern', 'smithy', 'bakery', 'rowhouse', 'townhouse', 'cottage'].includes(recipe.variant);
+  const chimney = generated ? generated.chimney !== 'none' : ['shop', 'tavern', 'deck-tavern', 'smithy', 'bakery', 'rowhouse', 'townhouse', 'cottage', 'farmhouse'].includes(recipe.variant);
   return { axis, form, width, depth, wallHeight, rise, hipRun, chimney,
     bellcote: recipe.variant === 'chapel', timberUpper: generated?.upperWall === 'boards' && generated.storeys > 1,
     groundHeight: generated?.groundHeight ?? wallHeight };
