@@ -99,6 +99,8 @@ try {
       // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
       result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
+      // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
+      await page.evaluate(() => window.__worldVisualQa.settleLighting());
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
       await page.waitForTimeout(1500);

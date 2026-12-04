@@ -5335,13 +5335,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "127f98916511fe5bd4cc48bfa2581ae10e6b714c03a850bf47560899b8795e57",
-      "sourceSha256": "8ce6258c5e4417ea98e32a3572ddb61ad417d4c8485b8577ec801e53701e22ff",
-      "outputSha256": "ac5bbbec6bec7aa528879dafe9484f02a568ae301e882990ee9e6ac85997431f",
-      "sourceBytes": 467264,
-      "outputBytes": 643048,
-      "gzipBytes": 619293,
-      "brotliBytes": 617853,
+      "cacheKey": "36bfd7a6f5c686c12083b465d2af65f4679ad1cb84aae8ced35d4c3ef633fc1b",
+      "sourceSha256": "339168f71bb5857d1d073146d2dc1bfc6f9345cdda9c3b012936e90f226cd681",
+      "outputSha256": "ef50d9a0fd7172e37393226c94971855f307b852c3c4cd291a85c927378de08b",
+      "sourceBytes": 467172,
+      "outputBytes": 643208,
+      "gzipBytes": 619502,
+      "brotliBytes": 618085,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -5360,17 +5360,17 @@
         },
         "sceneBounds": {
           "min": [
-            -7.92778098040435,
+            -7.212153892865899,
             -3.1975871506421925,
-            887.977233007985
+            888.1661508631951
           ],
           "max": [
-            26.560753804627893,
+            27.115908549456435,
             44.8479190588987,
-            925.0014532559926
+            926.6225249736435
           ]
         },
-        "bufferBytes": 464428,
+        "bufferBytes": 464432,
         "logicalAccessorBytes": 255452,
         "logicalVertexBytes": 227360,
         "logicalIndexBytes": 28092,
@@ -5407,17 +5407,17 @@
         },
         "sceneBounds": {
           "min": [
-            -7.927795646165508,
+            -7.211974317473379,
             -3.197585004758621,
-            887.9773155566828
+            888.165887132228
           ],
           "max": [
-            26.561094605796875,
+            27.115551234004627,
             44.84765515034375,
-            925.0011326492141
+            926.6222849889641
           ]
         },
-        "bufferBytes": 809492,
+        "bufferBytes": 809628,
         "logicalAccessorBytes": 163087,
         "logicalVertexBytes": 134995,
         "logicalIndexBytes": 28092,
@@ -5473,10 +5473,10 @@
           "triangleCount": 4682
         },
         "data": {
-          "json": 3602,
-          "binary": 639300,
+          "json": 3628,
+          "binary": 639436,
           "buffers": {
-            "vertex": 72169,
+            "vertex": 72304,
             "index": 4826,
             "animation": 0,
             "transform": 0,
@@ -5511,13 +5511,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "13759c00d9e8da7fb87c2ed15c8c9d86178969faf27fb9bee7c96b74c98fdfb0",
-      "sourceSha256": "18c0b0cc0fae3f460eaa1ee3bf51cfb118a5fe436a251e1fb982dd059f654ed5",
-      "outputSha256": "e73a5436e2c60e984b2468d3e3e5a6e8a5d4896e50b48b25575d55ac73815232",
-      "sourceBytes": 490712,
+      "cacheKey": "f6529ffdd3135f3bde3ccad1bbe8eaa8a0666982af0693b30d136b2e42809fbb",
+      "sourceSha256": "cc0581928ec5dd85578379b85a5f5692dc85a711f23ae9f51fb6be5fb93809fd",
+      "outputSha256": "b2085e6bb6e3c9f8d0e7e2538ea743f3a01da56c620b574be4557eaddbe4e132",
+      "sourceBytes": 490628,
       "outputBytes": 656068,
       "gzipBytes": 629621,
-      "brotliBytes": 628121,
+      "brotliBytes": 628166,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -5536,17 +5536,17 @@
         },
         "sceneBounds": {
           "min": [
-            -12.155731970587567,
+            -12.924868067986154,
             -3.2323777336295834,
-            922.4440558478846
+            922.5088406857412
           ],
           "max": [
-            28.097258764569233,
+            26.543664544357398,
             49.70716422820442,
-            967.5525322153153
+            968.33654058411
           ]
         },
-        "bufferBytes": 487888,
+        "bufferBytes": 487896,
         "logicalAccessorBytes": 255452,
         "logicalVertexBytes": 227360,
         "logicalIndexBytes": 28092,
@@ -5583,17 +5583,17 @@
         },
         "sceneBounds": {
           "min": [
-            -12.155259933515625,
+            -12.924914692808033,
             -3.23237643757093,
-            922.4437927007009
+            922.5091407573236
           ],
           "max": [
-            28.097060252933034,
+            26.54322897349219,
             49.70645921183594,
-            967.5526134787634
+            968.3367899989119
           ]
         },
-        "bufferBytes": 822500,
+        "bufferBytes": 822472,
         "logicalAccessorBytes": 163087,
         "logicalVertexBytes": 134995,
         "logicalIndexBytes": 28092,
@@ -5649,10 +5649,10 @@
           "triangleCount": 4682
         },
         "data": {
-          "json": 3615,
-          "binary": 652308,
+          "json": 3641,
+          "binary": 652280,
           "buffers": {
-            "vertex": 72338,
+            "vertex": 72310,
             "index": 4858,
             "animation": 0,
             "transform": 0,
@@ -5687,13 +5687,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "4cd4f937b3bd29807bcfd68afeaf4f31a800cf5e0c9045bd4d9bd701f2fa237f",
-      "sourceSha256": "30388f2731da22fcfd3e5e506423083d3af6495eb1c10bb7117cff6a9164c41d",
-      "outputSha256": "222fb6a0b2574712b9dd6d76df5051a62be9ca10073bde0c67baeb003bc86a13",
-      "sourceBytes": 464408,
-      "outputBytes": 643072,
-      "gzipBytes": 619475,
-      "brotliBytes": 617942,
+      "cacheKey": "0215dbf4c46369d6f84856e429ff21199a45fc790651efde8ef500d0da3d7978",
+      "sourceSha256": "884984908288055941970795f4a0d2ceb0731ebc9c7ac518903fa02cf234cd98",
+      "outputSha256": "f3cb1370be20e0b8603fbc9d209c35929701d5488c39c8e64c1864798bd8beec",
+      "sourceBytes": 464328,
+      "outputBytes": 643248,
+      "gzipBytes": 619616,
+      "brotliBytes": 618111,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -5712,21 +5712,21 @@
         },
         "sceneBounds": {
           "min": [
-            -15.722455578338668,
+            -17.721369073406095,
             -3.3577445405853013,
-            967.203465416128
+            965.4940669161942
           ],
           "max": [
-            32.202231059209225,
+            33.564270377851244,
             61.60706331968868,
-            1018.3817244305556
+            1017.6905200133206
           ]
         },
-        "bufferBytes": 461584,
+        "bufferBytes": 461592,
         "logicalAccessorBytes": 255534,
         "logicalVertexBytes": 227424,
         "logicalIndexBytes": 28110,
-        "geometryBufferBytes": 255534,
+        "geometryBufferBytes": 255536,
         "imageBufferBytes": 206043,
         "nodeNames": [
           "Mesh_0.005",
@@ -5759,17 +5759,17 @@
         },
         "sceneBounds": {
           "min": [
-            -15.722403681937498,
+            -17.721448146625,
             -3.357745121417552,
-            967.2033636413834
+            965.4940541508583
           ],
           "max": [
-            32.20278954811666,
+            33.564164132929164,
             61.60801713451667,
-            1018.3814324058042
+            1017.6906233368834
           ]
         },
-        "bufferBytes": 809564,
+        "bufferBytes": 809716,
         "logicalAccessorBytes": 163143,
         "logicalVertexBytes": 135033,
         "logicalIndexBytes": 28110,
@@ -5825,10 +5825,10 @@
           "triangleCount": 4685
         },
         "data": {
-          "json": 3615,
-          "binary": 639312,
+          "json": 3640,
+          "binary": 639464,
           "buffers": {
-            "vertex": 71800,
+            "vertex": 71952,
             "index": 4852,
             "animation": 0,
             "transform": 0,
@@ -5863,13 +5863,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "d4db57810c6074b5e4213c6713247056add808d6c868f8c40278440df4de836d",
-      "sourceSha256": "56ad8637826d4afa7c119b10ddf4a86c476ea2a36c4a451e548f2735d83bb963",
-      "outputSha256": "e6e08faf7bfd91f49d7e3f029180c00197775f185d2e7cb8dab3ed5a9a2ccdce",
-      "sourceBytes": 464712,
-      "outputBytes": 648340,
-      "gzipBytes": 624887,
-      "brotliBytes": 623648,
+      "cacheKey": "5c1a2046809979165fb6ca109acd70bd270497fe134d627b66a54dd4ac770a87",
+      "sourceSha256": "d250f263a869c6b7d3fab01c8971ab6f405654536be6e3cabb6a2d1440e2b684",
+      "outputSha256": "5c42321a50634c6fa0d3cbc90a3a4a7e8bcc56deb04d16e8101a150bba6df159",
+      "sourceBytes": 464632,
+      "outputBytes": 648328,
+      "gzipBytes": 624852,
+      "brotliBytes": 623603,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -5888,21 +5888,21 @@
         },
         "sceneBounds": {
           "min": [
-            -7.80544007053345,
+            -7.74215226558357,
             -3.0818935127742044,
-            697.1281790247316
+            699.1624276695983
           ],
           "max": [
-            10.52138806633809,
+            11.152539011050237,
             32.27154223952607,
-            717.478408102728
+            718.5208885519519
           ]
         },
-        "bufferBytes": 461880,
+        "bufferBytes": 461888,
         "logicalAccessorBytes": 251454,
         "logicalVertexBytes": 224448,
         "logicalIndexBytes": 27006,
-        "geometryBufferBytes": 251454,
+        "geometryBufferBytes": 251456,
         "imageBufferBytes": 210421,
         "nodeNames": [
           "Branches_LOD0",
@@ -5935,17 +5935,17 @@
         },
         "sceneBounds": {
           "min": [
-            -7.805294478976679,
+            -7.742158946617071,
             -3.0818931000566447,
-            697.1281148289763
+            699.16252392357
           ],
           "max": [
-            10.52150245775746,
+            11.15247735438258,
             32.27164624947656,
-            717.4782911654371
+            718.5207879917425
           ]
         },
-        "bufferBytes": 811880,
+        "bufferBytes": 811840,
         "logicalAccessorBytes": 160272,
         "logicalVertexBytes": 133266,
         "logicalIndexBytes": 27006,
@@ -6001,10 +6001,10 @@
           "triangleCount": 4501
         },
         "data": {
-          "json": 3604,
-          "binary": 644592,
+          "json": 3630,
+          "binary": 644552,
           "buffers": {
-            "vertex": 72226,
+            "vertex": 72185,
             "index": 4658,
             "animation": 0,
             "transform": 0,
@@ -6039,13 +6039,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "7eaf14ee4f22ee2848ca47c19cf575ba9132f31867f28d90a7353c9b1b146929",
-      "sourceSha256": "7a31c9929c4e87f2e964737d74adce1b928725ca61343040ed79a6b18d953131",
-      "outputSha256": "e16c982a5312854d0b8d0f9e4fad32bc5551408dbd4b72df3ff56a87ab57f7cd",
-      "sourceBytes": 426044,
-      "outputBytes": 639044,
-      "gzipBytes": 618847,
-      "brotliBytes": 617584,
+      "cacheKey": "a6506e2eb6c4db616af779d30a8b2278084b5240905cd60629912dbbffbe7cc4",
+      "sourceSha256": "dc42a83526f084dd9018dcf8b3a31ea9237a49e27714f56624bbea1e947c4f2d",
+      "outputSha256": "b4aec35003a933136ea1898584cc16cf285be66e4c57b0d302527e52a7065a23",
+      "sourceBytes": 425960,
+      "outputBytes": 636928,
+      "gzipBytes": 616919,
+      "brotliBytes": 615670,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -6064,21 +6064,21 @@
         },
         "sceneBounds": {
           "min": [
-            -3.532006099721457,
+            -3.451689047474929,
             -2.9195223551538803,
-            726.8538143045967
+            725.2794453120937
           ],
           "max": [
-            3.313619499894685,
+            3.8695359425328206,
             14.111912551584282,
-            734.3044889258715
+            733.0422879394166
           ]
         },
-        "bufferBytes": 423200,
+        "bufferBytes": 423208,
         "logicalAccessorBytes": 189314,
         "logicalVertexBytes": 167648,
         "logicalIndexBytes": 21666,
-        "geometryBufferBytes": 189314,
+        "geometryBufferBytes": 189316,
         "imageBufferBytes": 233884,
         "nodeNames": [
           "Branches_LOD0.001",
@@ -6111,17 +6111,17 @@
         },
         "sceneBounds": {
           "min": [
-            -3.5319795273929864,
+            -3.4516830940194145,
             -2.9195188223549717,
-            726.8538430714613
+            725.2793293981248
           ],
           "max": [
-            3.3136149224060167,
+            3.869477335761369,
             14.111775160585937,
-            734.3045328105602
+            733.0422961098649
           ]
         },
-        "bufferBytes": 761736,
+        "bufferBytes": 759592,
         "logicalAccessorBytes": 121207,
         "logicalVertexBytes": 99541,
         "logicalIndexBytes": 21666,
@@ -6177,10 +6177,10 @@
           "triangleCount": 3611
         },
         "data": {
-          "json": 3612,
-          "binary": 635288,
+          "json": 3638,
+          "binary": 633144,
           "buffers": {
-            "vertex": 51039,
+            "vertex": 48893,
             "index": 3738,
             "animation": 0,
             "transform": 0,
@@ -6215,13 +6215,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "3b541a678d70c7bb91339ccbdf3371e5c31624bc9895cdc063983d651b15d412",
-      "sourceSha256": "dec0fc87817e5a7b20318444a6ad6d6117ea76962d797e1caa6297260acee704",
-      "outputSha256": "3c8199f3aa92340d7be72cd84daf56b1e5621cf5a6646ba5eeb2cc91c1cbe6fd",
-      "sourceBytes": 414468,
-      "outputBytes": 630280,
-      "gzipBytes": 611607,
-      "brotliBytes": 610435,
+      "cacheKey": "0e48285981bac6c3082f663e0b04e603da8745468c1930ccfeda732ef07b51b1",
+      "sourceSha256": "73cc2a1847d2b7f8f490a2210f8e85ce1d985c18195afac6009c94b76c7a77d3",
+      "outputSha256": "6cef8ebaf721a4c06c704471183f6e63c6f34565d54893eba25f2f3fa103f491",
+      "sourceBytes": 414380,
+      "outputBytes": 629212,
+      "gzipBytes": 610506,
+      "brotliBytes": 609409,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -6240,17 +6240,17 @@
         },
         "sceneBounds": {
           "min": [
-            -13.996419134987661,
+            -14.209013876214385,
             -3.0418709178027292,
-            742.5328442134648
+            742.1971143929179
           ],
           "max": [
-            13.259157544711854,
+            13.104938546720916,
             28.480870063988277,
-            771.9739876701906
+            772.0431067147285
           ]
         },
-        "bufferBytes": 411628,
+        "bufferBytes": 411632,
         "logicalAccessorBytes": 204132,
         "logicalVertexBytes": 181152,
         "logicalIndexBytes": 22980,
@@ -6287,17 +6287,17 @@
         },
         "sceneBounds": {
           "min": [
-            -13.996441495730288,
+            -14.208686230159229,
             -3.0418757288901466,
-            742.5328808577842
+            742.1973561957158
           ],
           "max": [
-            13.259002781894713,
+            13.104797087872404,
             28.480691344034227,
-            771.9738951613775
+            772.0429488880171
           ]
         },
-        "bufferBytes": 762712,
+        "bufferBytes": 761616,
         "logicalAccessorBytes": 130539,
         "logicalVertexBytes": 107559,
         "logicalIndexBytes": 22980,
@@ -6353,10 +6353,10 @@
           "triangleCount": 3830
         },
         "data": {
-          "json": 3623,
-          "binary": 626512,
+          "json": 3650,
+          "binary": 625416,
           "buffers": {
-            "vertex": 54499,
+            "vertex": 53400,
             "index": 3955,
             "animation": 0,
             "transform": 0,
@@ -6391,13 +6391,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "271dad96c2d2c2b95247aaeac7afe970c1ce6179574d8115c1978060e886b31a",
-      "sourceSha256": "6e551ea1e197341983829f1001494f288f2d38401bc832e90a659fa3633bcc27",
-      "outputSha256": "0317fbffa22f886eeb7b21fdf60a28fe2be14bb3c1634d135ff8ba27df790066",
-      "sourceBytes": 483808,
-      "outputBytes": 663492,
-      "gzipBytes": 637911,
-      "brotliBytes": 636525,
+      "cacheKey": "5012119a483a6ef0a569407ce8085ebc8a5f8aa53ff62963d4479ad6ea7ade9b",
+      "sourceSha256": "ce80d9430131552e4cf0b22e24a4cd34de01d12d36e9bce771b879250c02aeef",
+      "outputSha256": "ff77ca0eee6b5b9b02d280bda381e7582da989a0a85e4fcbf8f315214ffc3f75",
+      "sourceBytes": 483728,
+      "outputBytes": 662452,
+      "gzipBytes": 636879,
+      "brotliBytes": 635396,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -6416,17 +6416,17 @@
         },
         "sceneBounds": {
           "min": [
-            -20.356805986800282,
+            -17.55962285179794,
             -3.1758315387102485,
-            775.5922052448125
+            775.7808706398473
           ],
           "max": [
-            11.474012732855044,
+            12.762487458973737,
             41.88768219357098,
-            806.873009306642
+            806.7010235634275
           ]
         },
-        "bufferBytes": 480980,
+        "bufferBytes": 480984,
         "logicalAccessorBytes": 250720,
         "logicalVertexBytes": 223168,
         "logicalIndexBytes": 27552,
@@ -6463,17 +6463,17 @@
         },
         "sceneBounds": {
           "min": [
-            -20.356641222037,
+            -17.559867962676,
             -3.1758250386634845,
-            775.5921580183126
+            775.780906766618
           ],
           "max": [
-            11.474012745507004,
+            12.7623387724745,
             41.886705822176005,
-            806.8730233465255
+            806.701246525375
           ]
         },
-        "bufferBytes": 826760,
+        "bufferBytes": 825692,
         "logicalAccessorBytes": 160058,
         "logicalVertexBytes": 132506,
         "logicalIndexBytes": 27552,
@@ -6529,10 +6529,10 @@
           "triangleCount": 4592
         },
         "data": {
-          "json": 3620,
-          "binary": 659728,
+          "json": 3645,
+          "binary": 658660,
           "buffers": {
-            "vertex": 70149,
+            "vertex": 69084,
             "index": 4809,
             "animation": 0,
             "transform": 0,
@@ -6567,13 +6567,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "c3c0ba1115c1a4ca799d39959fad6c31bdada17a0ce014b4892a799d86a33005",
-      "sourceSha256": "bc4fafb38ce911897231f399c65df377fe5ca5008c3f8fdbf4f31198b1bcd3b5",
-      "outputSha256": "b9f38d93914a4568affb01ea4c20d19da5293796f468e58c1866b25d5156c455",
-      "sourceBytes": 479548,
-      "outputBytes": 658592,
-      "gzipBytes": 634744,
-      "brotliBytes": 633317,
+      "cacheKey": "49e8ff8d6f6221f55892f6d796128cc2bad6464c57aa72c9e592d4ed5b043d8b",
+      "sourceSha256": "25a9edc32d6fe7d5d4d0727ec192ba9b564452cf2fc1764a7bf710d3e01f0736",
+      "outputSha256": "6816eb821411c2a633491c4a6965b6f11aad729ccf50548a0b6c185a59d84634",
+      "sourceBytes": 479464,
+      "outputBytes": 658824,
+      "gzipBytes": 635021,
+      "brotliBytes": 633568,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -6592,17 +6592,17 @@
         },
         "sceneBounds": {
           "min": [
-            -20.16179625952975,
+            -19.19757564429591,
             -3.446993920029623,
-            813.5912468430233
+            814.243023542342
           ],
           "max": [
-            10.800326645633163,
+            11.517161585892495,
             40.903245603515415,
-            848.1306710880368
+            849.3664935471468
           ]
         },
-        "bufferBytes": 476644,
+        "bufferBytes": 476648,
         "logicalAccessorBytes": 255676,
         "logicalVertexBytes": 227584,
         "logicalIndexBytes": 28092,
@@ -6639,17 +6639,17 @@
         },
         "sceneBounds": {
           "min": [
-            -20.16205560820254,
+            -19.1974790022542,
             -3.447000479018885,
-            813.5909028017494
+            814.2429751503918
           ],
           "max": [
-            10.799964874344926,
+            11.517159918688677,
             40.902541915281255,
-            848.1304410389363
+            849.3660801316322
           ]
         },
-        "bufferBytes": 825100,
+        "bufferBytes": 825304,
         "logicalAccessorBytes": 163220,
         "logicalVertexBytes": 135128,
         "logicalIndexBytes": 28092,
@@ -6705,10 +6705,10 @@
           "triangleCount": 4682
         },
         "data": {
-          "json": 3680,
-          "binary": 654768,
+          "json": 3706,
+          "binary": 654972,
           "buffers": {
-            "vertex": 72695,
+            "vertex": 72899,
             "index": 4844,
             "animation": 0,
             "transform": 0,
@@ -6743,13 +6743,13 @@
         "-tu",
         "color,normal"
       ],
-      "cacheKey": "846f45989471b12e1fe8ee96ac17b902ac0361e743fd646f0f9e5db34444ccc0",
-      "sourceSha256": "c28b2ec87d087a09ca83cbbfadd8db0f89c359c6ee766e95c55fd0d67b75ed5f",
-      "outputSha256": "8c8fc3471bed2935217c9e384d9f7f8e95b9a7488a31fdf3c34d4d51eaa21128",
-      "sourceBytes": 488576,
-      "outputBytes": 666664,
-      "gzipBytes": 641927,
-      "brotliBytes": 640674,
+      "cacheKey": "a7668abe1bedcf8c184c2515932fe12463e3139a2d4112a7b7a9ff28b42126ba",
+      "sourceSha256": "5fa42d60bcfda4cb0c75faa3b1296517be9b345898b3aca5da34199f1bd80e9e",
+      "outputSha256": "7e8a51510bc9a6647a79711bda6552ff76dcb1906681f109629d4d0ab4c884ac",
+      "sourceBytes": 488496,
+      "outputBytes": 666640,
+      "gzipBytes": 641959,
+      "brotliBytes": 640677,
       "sourceStats": {
         "scenes": 1,
         "nodes": 3,
@@ -6768,17 +6768,17 @@
         },
         "sceneBounds": {
           "min": [
-            -16.591357567976047,
+            -17.692868555683162,
             -3.175986152456346,
-            846.1412494847646
+            844.1455094752209
           ],
           "max": [
-            15.731569119310734,
+            15.176885898199544,
             42.81624694562561,
-            882.0412952139823
+            881.984794603688
           ]
         },
-        "bufferBytes": 485744,
+        "bufferBytes": 485752,
         "logicalAccessorBytes": 255484,
         "logicalVertexBytes": 227392,
         "logicalIndexBytes": 28092,
@@ -6815,17 +6815,17 @@
         },
         "sceneBounds": {
           "min": [
-            -16.59136177582169,
+            -17.693121628531852,
             -3.175981027826306,
-            846.1410329582408
+            844.145338857201
           ],
           "max": [
-            15.731908331667583,
+            15.17675800020742,
             42.81630819117463,
-            882.0414637217672
+            881.9845253757328
           ]
         },
-        "bufferBytes": 833108,
+        "bufferBytes": 833060,
         "logicalAccessorBytes": 163106,
         "logicalVertexBytes": 135014,
         "logicalIndexBytes": 28092,
@@ -6881,10 +6881,10 @@
           "triangleCount": 4682
         },
         "data": {
-          "json": 3621,
-          "binary": 662896,
+          "json": 3647,
+          "binary": 662848,
           "buffers": {
-            "vertex": 73277,
+            "vertex": 73230,
             "index": 4850,
             "animation": 0,
             "transform": 0,
@@ -22931,15 +22931,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 196164832,
-    "outputBytes": 49332420,
-    "gzipBytes": 45993701,
-    "brotliBytes": 45844037,
+    "sourceBytes": 196164080,
+    "outputBytes": 49328728,
+    "gzipBytes": 45990264,
+    "brotliBytes": 45840623,
     "logicalSourceVertexBytes": 49243240,
     "logicalOutputVertexBytes": 23737489,
     "logicalSourceIndexBytes": 7206096,
     "logicalOutputIndexBytes": 6980712,
-    "savedBytes": 146832412,
-    "reductionRatio": 0.748515
+    "savedBytes": 146835352,
+    "reductionRatio": 0.748533
   }
 }
