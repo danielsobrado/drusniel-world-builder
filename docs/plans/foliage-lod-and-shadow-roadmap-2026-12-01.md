@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-01  
 **Baseline:** `eb6437b2` on `main` (C2 foliage lighting retained as production baseline)  
-**Related docs:** [foliage-lighting-2026-12-01.md](../foliage-lighting-2026-12-01.md), [long-run-queue-2026-12-03.md](../long-run-queue-2026-12-03.md), [perf-qa.md](../perf-qa.md), [lod-transitions/](lod-transitions/)
+**Related docs:** [foliage-lighting-2026-12-01.md](../foliage-lighting-2026-12-01.md), [long-run queue](../long-run-queue-2026-12-04.md), [perf-qa.md](../perf-qa.md), [lod-transitions/](lod-transitions/)
 
 ---
 
@@ -31,7 +31,7 @@ An audit of [editor.config.yaml](../../editor.config.yaml) (`lod.tree` / `lod.bu
 
 ## 2. Phase 0 — Verification Gate (Finish Open Evidence First)
 
-Before committing to shader or asset-pipeline changes, close the two queued QA items in [long-run-queue-2026-12-03.md](../long-run-queue-2026-12-03.md) (requires user go-ahead when the PC is free for headed GPU runs):
+Before committing to shader or asset-pipeline changes, close the two queued QA items in the [long-run queue](../long-run-queue-2026-12-04.md) (requires user go-ahead when the PC is free for headed GPU runs):
 
 1. **Complete Queue Item 11 (Moving-camera LOD comparison, noon & sunset):**
    - Serve frozen `7fba7fe8` on port `5251`, resume `tmp/item11/motion-B` against `tmp/item11/poses.json`, and run `compare-world-visual-tree-scenes.mjs` against `tmp/item11/motion-A`.

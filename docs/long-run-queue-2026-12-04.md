@@ -453,6 +453,20 @@ it has the same GPU (RTX 4080).
   revisit, frame p95, and the collision and scenery recovery gates. Record
   browser errors, focus loss, or settling timeouts for either build.
 
+### 18. Settlement readiness and street-market fixes — queued
+
+- Serve baseline `2e31a0f7` on port 5196 and candidate `31dd9b8d` on port
+  5197 with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+  Verify both server SHAs, matching assets, and the shared hardware and focus
+  preconditions.
+- For each build run `npm run qa:perf -- --headed --url http://localhost:<port>
+  --qa settlement-approach --warmup 40 --duration 12 --settle --revisit
+  --turn-on-revisit --gpuTimings 1 --out tmp/settlement-readiness-<sha>.json`.
+- Compare plan requests and readiness on approach and revisit, collision and
+  scenery recovery, and frame p95 at the same boundaries. Check for browser
+  errors and settling timeouts. Discard captures that fail the focus or adapter
+  checks.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
