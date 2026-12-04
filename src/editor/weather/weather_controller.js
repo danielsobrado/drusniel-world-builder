@@ -138,6 +138,25 @@ function applyWeatherMaterialPolicy(systems) {
   }
 }
 
+/** Frames the drawing buffer must keep one size before the weather precompile starts. */
+const WARMUP_STEADY_FRAMES = 30;
+const warmupBufferSize = new THREE.Vector2();
+
+/**
+ * Counts frames at one drawing-buffer size. `compileAsync` works through its queue over
+ * later ticks on a snapshot of the frame-buffer target; a resize meanwhile reallocates
+ * that target's depth texture, and the bolt's pipeline got a depth state with no format
+ * (QA startup sizes the viewport, 2026-12-05). A renderer without a size reads as steady.
+ */
+export function stepWarmupSettle(state, renderer) {
+  const size = renderer?.getDrawingBufferSize?.(warmupBufferSize);
+  if (!size) return true;
+  const key = `${size.x}x${size.y}`;
+  state.frames = key === state.key ? state.frames + 1 : 0;
+  state.key = key;
+  return state.frames >= WARMUP_STEADY_FRAMES;
+}
+
 function installWarmupProbe(scene, precompile) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0], 3));
@@ -166,8 +185,9 @@ function installWarmupProbe(scene, precompile) {
     material.dispose();
   };
 
+  const settle = { key: null, frames: 0 };
   probe.onBeforeRender = (renderer, _scene, camera) => {
-    if (queued || disposed) return;
+    if (queued || disposed || !stepWarmupSettle(settle, renderer)) return;
     queued = true;
     probe.onBeforeRender = () => {};
     queueMicrotask(() => {

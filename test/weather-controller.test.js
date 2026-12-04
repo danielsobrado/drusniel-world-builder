@@ -145,3 +145,16 @@ test('weather controller applies VFX material policy and restores visibility aft
   controller.dispose();
   assert.ok(WEATHER_GROUPS.every((name) => scene.getObjectByName(name) === undefined));
 });
+
+test('the weather warmup waits for the drawing buffer to keep one size', async () => {
+  const { stepWarmupSettle } = await import('../src/editor/weather/weather_controller.js');
+  let size = [800, 600];
+  const renderer = { getDrawingBufferSize: (target) => target.set(...size) };
+  const state = { key: null, frames: 0 };
+  const steadyAfter = () => { let n = 0; while (!stepWarmupSettle(state, renderer)) n += 1; return n; };
+  assert.equal(steadyAfter(), 30);
+  size = [1600, 900];
+  assert.equal(stepWarmupSettle(state, renderer), false, 'a resize restarts the count');
+  assert.equal(steadyAfter(), 29);
+  assert.equal(stepWarmupSettle({ key: null, frames: 0 }, {}), true, 'no size reads as steady');
+});
