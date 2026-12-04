@@ -1804,7 +1804,7 @@ stylizedSurface:
           7: { base: '#3d6d35', tip: '#76a356' }   # humid broadleaf floor
           8: { base: '#40683d', tip: '#75985f' }   # cool mossy floor
           10: { base: '#666746', tip: '#a3a07a' }  # sparse tundra
-          9: { base: '#3e6544', tip: '#6d8863' }   # taiga: cool sage
+          9: { base: '#3e6544', tip: '#668560' }   # taiga: cool sage, tip 45 % toward the spruce (ramp contract)
           12: { base: '#3d5737', tip: '#75864a' }  # wetland: sedge with readable olive tips in shade
       # grass-test's final visual-refinement layer, converted at 2.8 units/m.
       # Keep stand density and streaming distances: depth comes from pigment.
