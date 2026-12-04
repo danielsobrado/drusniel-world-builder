@@ -14,7 +14,7 @@ import {
 } from 'three/tsl';
 import { OrganicMeshBuilder, createSeededRng } from './floraMeshPrimitives.js';
 import { groundGeometry } from '../StylizedPrototypeBake.js';
-import { fitGeometryToBounds } from '../BushRenderAssets.js';
+import { BUSH_PROXY_TRIANGLES, fitGeometryToBounds } from '../BushRenderAssets.js';
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { applySkywardNormal, understoryShadeEmission } from '../forest/foliageLight.js';
@@ -54,11 +54,70 @@ function usesProxyCane(index, count) {
   return Math.floor(index * 5 / count) !== Math.floor((index - 1) * 5 / count);
 }
 
+/**
+ * The proxy keeps a third of the near canes, so each is drawn wider to hold the
+ * near shrub's stem coverage at distance; triangle count does not depend on radius.
+ */
+export const PROXY_CANE_RADII = Object.freeze([0.026, 0.026, 0.01]);
+
+/**
+ * Share of the way the proxy cane's foot moves from bark toward its tip colour:
+ * the near cane's dark foot is mostly hidden behind its lighter twigs, the proxy's is not.
+ */
+export const PROXY_CANE_FOOT_LIFT = 0.4;
+
 function addProxyCane(builder, points, colorBase, colorTip) {
   const middle = points[Math.floor(points.length / 2)];
-  builder.addTube([points[0], middle, points.at(-1)], [0.019, 0.011, 0.003], 3, {
-    colorBase, colorTip, capEnd: false,
+  builder.addTube([points[0], middle, points.at(-1)], PROXY_CANE_RADII, 3, {
+    colorBase: colorBase.clone().lerp(colorTip, PROXY_CANE_FOOT_LIFT), colorTip, capEnd: false,
   });
+}
+
+/** One flat sliver from `from` to `to`, `halfWidth` wide at its base. */
+function addProxySliver(builder, from, to, halfWidth, colorBase, colorTip) {
+  const dx = to[0] - from[0];
+  const dz = to[2] - from[2];
+  const len = Math.hypot(dx, dz) || 1;
+  const sx = -dz / len * halfWidth;
+  const sz = dx / len * halfWidth;
+  builder.tri(
+    builder.vertex(from[0] - sx, from[1], from[2] - sz, colorBase),
+    builder.vertex(from[0] + sx, from[1], from[2] + sz, colorBase),
+    builder.vertex(...to, colorTip),
+  );
+}
+
+/** Proxy tufts stand in for the near tufts on the canes the proxy drops as well. */
+const PROXY_SNOW_SCALE = 1.8;
+const PROXY_SNOW_TUFT_TRIANGLES = 3;
+
+/**
+ * A lodged snow tuft as a three-sided mound with a low peak: near tufts are seen
+ * by their flat tops, and the material shades steep faces toward `shadeTint`. One
+ * flat triangle used to shrink to a grey sliver and lose the tufts' brightness.
+ */
+function addProxySnowTuft(builder, { center, radiusX, radiusY, radiusZ, colorBase, colorTop }) {
+  const [x, y, z] = center;
+  const peak = builder.vertex(x, y + radiusY * 0.6, z, colorTop);
+  const rimColor = colorBase.clone().lerp(colorTop, 0.75);
+  const rim = [0, 1, 2].map((k) => {
+    const a = k * Math.PI * 2 / 3;
+    return builder.vertex(x + Math.cos(a) * radiusX * PROXY_SNOW_SCALE, y, z + Math.sin(a) * radiusZ * PROXY_SNOW_SCALE, rimColor);
+  });
+  // Counter-clockwise from above, so the baked normals face the sky.
+  for (let k = 0; k < 3; k += 1) builder.tri(rim[(k + 1) % 3], rim[k], peak);
+}
+
+/**
+ * Spends what the stems left of the proxy triangle budget on snow tufts, picked
+ * evenly across the near shrub's tufts so they stay spread over the whole crown.
+ * Returns how many were drawn.
+ */
+export function addProxySnowTufts(builder, tufts, budget = BUSH_PROXY_TRIANGLES) {
+  const free = Math.floor((budget - builder.indices.length / 3) / PROXY_SNOW_TUFT_TRIANGLES);
+  const count = Math.max(0, Math.min(tufts.length, free));
+  for (let k = 0; k < count; k += 1) addProxySnowTuft(builder, tufts[Math.floor(k * tufts.length / count)]);
+  return count;
 }
 
 /**
@@ -110,11 +169,10 @@ function addWinterTwigForks(b, parentPts, {
   rng,
   snowChance = 0.45,
   proxy = null,
+  proxySnowTufts = null,
 }) {
   const forkIndices = [2, 3, 4];
-  const proxyAnchor = parentPts[Math.floor(parentPts.length / 2)];
-  let proxyForkTip;
-  let proxyHasSnow = false;
+  let proxyHasLeaf = false;
   for (let f = 0; f < forkIndices.length; f += 1) {
     const idx = Math.min(parentPts.length - 2, forkIndices[f]);
     const anchor = parentPts[idx];
@@ -134,12 +192,8 @@ function addWinterTwigForks(b, parentPts, {
         steps: 4,
       });
       b.addTube(subPts, [0.0085, 0.0062, 0.0044, 0.0028, 0.0016], 4, { colorBase: barkColor, colorTip: twigColor });
-      if (proxy && f === 1 && side === -1) {
-        proxyForkTip = subPts.at(-1);
-        proxy.addTube([proxyAnchor, proxyForkTip], [0.009, 0.0025], 3, {
-          colorBase: barkColor, colorTip: twigColor, capEnd: false,
-        });
-      }
+      // The two lower fork tiers carry most of the near twig coverage; one sliver each.
+      if (proxy && f <= 1) addProxySliver(proxy, anchor, subPts.at(-1), 0.026, barkColor, twigColor);
 
       // Third-order fine winter shoots near tips.
       const tipAnchor = subPts[2];
@@ -150,20 +204,11 @@ function addWinterTwigForks(b, parentPts, {
         tipAnchor[2] + Math.sin(fineA) * (0.065 + rng() * 0.045),
       ];
       b.addTube([tipAnchor, fineTip], [0.0036, 0.0014], 4, { colorBase: twigColor, colorTip: twigColor });
-      if (proxyForkTip && f === 2 && side === 1) {
-        const [x, y, z] = proxyForkTip;
-        proxy.tri(
-          proxy.vertex(x - 0.004, y, z, twigColor),
-          proxy.vertex(x + 0.004, y, z, twigColor),
-          proxy.vertex(...fineTip, twigColor),
-        );
-      }
 
       // Sparse tiny withered russet winter leaves/buds clinging to dormant twigs.
       if (witheredLeafColor && rng() < 0.55) {
-        const leafOrigin = subPts[3];
-        b.addSculptedLeaf({
-          origin: leafOrigin,
+        const leaf = {
+          origin: subPts[3],
           yaw: fa + (rng() - 0.5) * 0.8,
           pitch: 0.15 + rng() * 0.35,
           length: 0.042 + rng() * 0.022,
@@ -172,7 +217,15 @@ function addWinterTwigForks(b, parentPts, {
           segments: 3,
           colorBase: barkColor,
           colorTip: witheredLeafColor,
-        });
+        };
+        b.addSculptedLeaf(leaf);
+        if (proxy && !proxyHasLeaf) {
+          proxyHasLeaf = true;
+          const [x, y, z] = leaf.origin;
+          const reach = leaf.length * 2.2;
+          const tip = [x + Math.cos(leaf.yaw) * reach, y + reach * 0.35, z + Math.sin(leaf.yaw) * reach];
+          addProxySliver(proxy, leaf.origin, tip, leaf.width * 2, witheredLeafColor, witheredLeafColor);
+        }
       }
     }
 
@@ -190,15 +243,7 @@ function addWinterTwigForks(b, parentPts, {
         colorTop: snowTop,
       };
       b.addBlob(snow);
-      if (proxy && !proxyHasSnow) {
-        proxyHasSnow = true;
-        const [x, y, z] = proxyAnchor;
-        proxy.tri(
-          proxy.vertex(x - snow.radiusX, y, z, snowShadow),
-          proxy.vertex(x, y + snow.radiusY, z - snow.radiusZ, snowTop),
-          proxy.vertex(x + snow.radiusX, y, z + snow.radiusZ, snowShadow),
-        );
-      }
+      proxySnowTufts?.push({ ...snow, colorBase: snowShadow, colorTop: snowTop });
     }
   }
 }
@@ -248,6 +293,7 @@ function createWinterDwarfBirch(proxy) {
       rng,
       snowChance: 0.42,
       proxy: proxyCane ? proxy : null,
+      proxySnowTufts: proxy.snowTufts,
     });
   }
   return finalizeWinterGeometry(b);
@@ -296,6 +342,7 @@ function createWinterBuriedWillow(proxy) {
       rng,
       snowChance: 0.50,
       proxy: proxyCane ? proxy : null,
+      proxySnowTufts: proxy.snowTufts,
     });
   }
   return finalizeWinterGeometry(b);
@@ -409,6 +456,7 @@ function createWinterFrostedScrub(proxy) {
       rng,
       snowChance: 0.36,
       proxy: proxyCane ? proxy : null,
+      proxySnowTufts: proxy.snowTufts,
     });
   }
   return finalizeWinterGeometry(b);
@@ -501,8 +549,9 @@ const WINTER_SPECS = Object.freeze([
  */
 export function buildWinterVegetationPrototypes(config) {
   return WINTER_SPECS.map((spec) => {
-    const proxy = new OrganicMeshBuilder();
+    const proxy = Object.assign(new OrganicMeshBuilder(), { snowTufts: [] });
     const geometry = spec.create(proxy);
+    addProxySnowTufts(proxy, proxy.snowTufts);
     geometry.scale(spec.scale, spec.scale, spec.scale);
     groundGeometry(geometry);
     const bounds = {

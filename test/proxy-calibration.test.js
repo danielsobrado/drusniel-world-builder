@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
-import { buildWinterVegetationPrototypes } from '../src/editor/stylized/flora/winterVegetationPrototypes.js';
+import { addProxySnowTufts, buildWinterVegetationPrototypes } from '../src/editor/stylized/flora/winterVegetationPrototypes.js';
+import { OrganicMeshBuilder } from '../src/editor/stylized/flora/floraMeshPrimitives.js';
 import { BUSH_PROXY_TRIANGLES, createBushProxyPrototype } from '../src/editor/stylized/BushRenderAssets.js';
 import { rasterizeUvTriangle, buildMaterialUvCoverageMask } from '../scripts/lib/uv-atlas-coverage.mjs';
 
@@ -34,6 +35,30 @@ test('winter proxies preserve dormant vertex colors within the shrub triangle bu
     proto.geometry.dispose();
     proto.material.dispose();
   }
+});
+
+test('winter proxy snow tufts fill only the triangle budget left by the stems, facing the sky', () => {
+  const tuft = (x) => ({
+    center: [x, 0.3, 0], radiusX: 0.04, radiusY: 0.02, radiusZ: 0.04,
+    colorBase: new THREE.Color('#c7d6e8'), colorTop: new THREE.Color('#ebf2f9'),
+  });
+  const builder = new OrganicMeshBuilder();
+  builder.indices.push(...new Array(3 * 92).fill(0));
+  const tufts = [0, 1, 2, 3, 4].map(tuft);
+  assert.equal(addProxySnowTufts(builder, tufts, 100), 2, 'two 3-triangle tufts fit in 8 free triangles');
+  assert.equal(builder.indices.length / 3, 98);
+  // Picked evenly across the near tufts, not the first two.
+  assert.deepEqual([builder.positions[0], builder.positions[12]].map(Math.round), [0, 2]);
+  assert.equal(addProxySnowTufts(builder, tufts, 100), 0, 'a full budget draws none');
+
+  const lone = new OrganicMeshBuilder();
+  addProxySnowTufts(lone, [tuft(0)], 100);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(lone.positions, 3));
+  geometry.setIndex(lone.indices);
+  geometry.computeVertexNormals();
+  const normals = geometry.getAttribute('normal');
+  for (let i = 0; i < normals.count; i += 1) assert.ok(normals.getY(i) > 0.5, 'snow is lit as a top, not an underside');
 });
 
 test('rasterizeUvTriangle marks only covered UV texels and handles wrap-around', () => {
