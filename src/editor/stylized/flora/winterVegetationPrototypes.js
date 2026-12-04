@@ -112,6 +112,9 @@ function addWinterTwigForks(b, parentPts, {
   proxy = null,
 }) {
   const forkIndices = [2, 3, 4];
+  const proxyAnchor = parentPts[Math.floor(parentPts.length / 2)];
+  let proxyForkTip;
+  let proxyHasSnow = false;
   for (let f = 0; f < forkIndices.length; f += 1) {
     const idx = Math.min(parentPts.length - 2, forkIndices[f]);
     const anchor = parentPts[idx];
@@ -132,7 +135,8 @@ function addWinterTwigForks(b, parentPts, {
       });
       b.addTube(subPts, [0.0085, 0.0062, 0.0044, 0.0028, 0.0016], 4, { colorBase: barkColor, colorTip: twigColor });
       if (proxy && f === 1 && side === -1) {
-        proxy.addTube([anchor, subPts.at(-1)], [0.009, 0.0025], 3, {
+        proxyForkTip = subPts.at(-1);
+        proxy.addTube([proxyAnchor, proxyForkTip], [0.009, 0.0025], 3, {
           colorBase: barkColor, colorTip: twigColor, capEnd: false,
         });
       }
@@ -146,6 +150,14 @@ function addWinterTwigForks(b, parentPts, {
         tipAnchor[2] + Math.sin(fineA) * (0.065 + rng() * 0.045),
       ];
       b.addTube([tipAnchor, fineTip], [0.0036, 0.0014], 4, { colorBase: twigColor, colorTip: twigColor });
+      if (proxyForkTip && f === 2 && side === 1) {
+        const [x, y, z] = proxyForkTip;
+        proxy.tri(
+          proxy.vertex(x - 0.004, y, z, twigColor),
+          proxy.vertex(x + 0.004, y, z, twigColor),
+          proxy.vertex(...fineTip, twigColor),
+        );
+      }
 
       // Sparse tiny withered russet winter leaves/buds clinging to dormant twigs.
       if (witheredLeafColor && rng() < 0.55) {
@@ -166,7 +178,7 @@ function addWinterTwigForks(b, parentPts, {
 
     // Small, delicate snow tuft lodged directly in the woody fork crotch (no ground blob!).
     if (f <= 1 && rng() < snowChance) {
-      b.addBlob({
+      const snow = {
         center: [anchor[0], anchor[1] + 0.016, anchor[2]],
         radiusX: 0.038 + rng() * 0.024,
         radiusY: 0.022 + rng() * 0.012,
@@ -176,7 +188,17 @@ function addWinterTwigForks(b, parentPts, {
         ribAmp: 0.14,
         colorBase: snowShadow,
         colorTop: snowTop,
-      });
+      };
+      b.addBlob(snow);
+      if (proxy && !proxyHasSnow) {
+        proxyHasSnow = true;
+        const [x, y, z] = proxyAnchor;
+        proxy.tri(
+          proxy.vertex(x - snow.radiusX, y, z, snowShadow),
+          proxy.vertex(x, y + snow.radiusY, z - snow.radiusZ, snowTop),
+          proxy.vertex(x + snow.radiusX, y, z + snow.radiusZ, snowShadow),
+        );
+      }
     }
   }
 }
@@ -318,7 +340,7 @@ function createWinterDryGrassTuft(proxy) {
         colorTip: i % 3 === 0 ? strawTip : strawMid,
       };
       b.addSculptedLeaf(blade);
-      if (Math.floor(i * 3 / blades) !== Math.floor((i - 1) * 3 / blades)) {
+      if (Math.floor(i * 2 / blades) !== Math.floor((i - 1) * 2 / blades)) {
         proxy.addSculptedLeaf({ ...blade, width: blade.width * 1.35, segments: 2 });
       }
       if (i % 4 === 0) {
@@ -333,6 +355,11 @@ function createWinterDryGrassTuft(proxy) {
           steps: 4,
         });
         b.addTube(stalkPts, [0.005, 0.0038, 0.0028, 0.002, 0.0012], 4, { colorBase: stalkBase, colorTip: strawTip });
+        if (i === 0 && c < 3) {
+          proxy.addTube([stalkPts[0], stalkPts[2], stalkPts.at(-1)], [0.006, 0.004, 0.002], 3, {
+            colorBase: stalkBase, colorTip: strawTip, capEnd: false,
+          });
+        }
       }
     }
   }

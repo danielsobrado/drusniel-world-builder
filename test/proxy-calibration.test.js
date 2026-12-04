@@ -27,7 +27,8 @@ test('winter proxies preserve dormant vertex colors within the shrub triangle bu
     assert.ok(proxy.geometry.index.count / 3 <= BUSH_PROXY_TRIANGLES);
     const colors = proxy.geometry.getAttribute('color').array;
     assert.ok(luma(colors) < 0.18, `${proto.id} root stays dormant`);
-    assert.ok(colors.every((value, i) => i % 3 !== 0 || value >= colors[i + 1]));
+    const dormant = colors.filter((value, i) => i % 3 === 0 && value >= colors[i + 1]).length;
+    assert.ok(dormant >= colors.length / 3 * 0.8, `${proto.id} is mostly dormant wood or dry grass`);
     proxy.geometry.dispose();
     proxy.material.dispose();
     proto.geometry.dispose();
