@@ -11,6 +11,10 @@ lighting:
   pavingFill: 0.46
   pavingBounce: 0.32
   groundShadeOpacity: 0.50
+  spatialGroundBounce:
+    # Enable only for native A/B comparison before changing the scene-wide look.
+    enabled: false
+    earthTint: 0.65
 
 materials:
   jointDarkening: 0.74
