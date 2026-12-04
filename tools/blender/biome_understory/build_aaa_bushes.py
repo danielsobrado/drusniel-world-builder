@@ -136,9 +136,9 @@ def shrub_specs():
             'name': 'bush-forest-rhododendron-01', 'mat_name': 'BushForestRhododendron', 'seed': 506,
             'atlas': dict(
                 bark_id='bark_brown_02', leaf_source='island', leaf_count=26, leaf_scale=1.18, width_ratio=1.08,
-                leaf_tint=(0.82, 0.94, 0.86), blossoms=((0.86, 0.56, 0.74), 0.052, 5, 5), roughness=0.58, target_luma=0.38,
+                leaf_tint=(0.82, 0.94, 0.86), blossoms=((0.86, 0.56, 0.74), 0.052, 5, 5), roughness=0.58, target_luma=0.38, sprigs=True,
             ),
-            'build': lambda m: build_coppice_shrub('bush-forest-rhododendron-01', m, 506, height=1.32, radius=1.04, cane_count=7, cane_radius=0.028, spray_len=0.64, spray_w=0.54, droop=0.16),
+            'build': lambda m: build_coppice_shrub('bush-forest-rhododendron-01', m, 506, height=1.32, radius=1.04, cane_count=7, cane_radius=0.028, spray_len=0.64, spray_w=0.54, droop=0.16, sprigs=True),
             'cam': (2.8, 0.62),
         },
         # --- Boreal / Taiga / Tundra ---
@@ -249,9 +249,9 @@ def shrub_specs():
             'name': 'bush-woodland-shrub-04', 'mat_name': 'BushWoodlandShrub04', 'seed': 519,
             'atlas': dict(
                 bark_id='japanese_zelkova_bark', leaf_source='shrub_04', leaf_count=30, leaf_scale=0.96, width_ratio=1.08,
-                leaf_tint=(0.94, 1.02, 0.90), roughness=0.72,
+                leaf_tint=(0.94, 1.02, 0.90), roughness=0.72, sprigs=True,
             ),
-            'build': lambda m: build_coppice_shrub('bush-woodland-shrub-04', m, 519, height=1.02, radius=1.08, cane_count=8, cane_radius=0.022, spray_len=0.54, spray_w=0.48, droop=0.22, asymmetry=0.28),
+            'build': lambda m: build_coppice_shrub('bush-woodland-shrub-04', m, 519, height=1.02, radius=1.08, cane_count=8, cane_radius=0.022, spray_len=0.54, spray_w=0.48, droop=0.22, asymmetry=0.28, sprigs=True),
             'cam': (2.7, 0.48),
         },
         {

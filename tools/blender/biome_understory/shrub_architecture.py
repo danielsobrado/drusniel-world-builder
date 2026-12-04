@@ -16,6 +16,13 @@ from mathutils import Vector
 SPRAY_A_U = (0.255, 0.615)
 SPRAY_B_U = (0.635, 0.985)
 BARK_U = (0.015, 0.215)
+# Spray B's area as 2x2 sprig cells (u, v), matching shrub_atlases.SPRIG_BOXES (v is flipped).
+SPRIG_CELLS = (
+    ((0.635, 0.805), (0.51, 0.965)), ((0.815, 0.985), (0.51, 0.965)),
+    ((0.635, 0.805), (0.025, 0.485)), ((0.815, 0.985), (0.025, 0.485)),
+)
+# An outer sprig cluster: twice the cards at this share of a spray card's size.
+SPRIG_SCALE = 0.55
 
 
 def _catmull_rom(points, radii, subdiv=2):
@@ -163,8 +170,16 @@ def add_volumetric_cluster(
     inset_frac=0.18,
     rows=3,
     cols=2,
+    detail='full',
 ):
-    """Interlocking 3D cluster of curved spray cards that holds fullness from every view angle."""
+    """Interlocking 3D cluster of curved spray cards that holds fullness from every view angle.
+
+    `detail`: 'full' alternates sprays A and B; 'inner' keeps the large A spray (hidden,
+    efficient); 'outer' builds the silhouette from twice the cards at SPRIG_SCALE, each
+    one twig of a few leaves, so a near shrub never shows a half-metre leaf plate.
+    """
+    if detail == 'outer':
+        cards, length, width, rows, cols = cards * 2, length * SPRIG_SCALE, width * SPRIG_SCALE, 2, 2
     fwd = direction.normalized() if direction.length_squared > 1e-8 else Vector((0.0, 0.0, 1.0))
     ref = Vector((0.0, 0.0, 1.0)) if abs(fwd.z) < 0.90 else Vector((1.0, 0.0, 0.0))
     right = fwd.cross(ref).normalized()
@@ -172,7 +187,9 @@ def add_volumetric_cluster(
 
     base = anchor - fwd * (length * inset_frac)
     for k in range(cards):
-        u_rng = SPRAY_A_U if (k % 2 == 0) else SPRAY_B_U
+        u_rng, v_rng = (SPRAY_A_U if (k % 2 == 0 or detail == 'inner') else SPRAY_B_U), (0.02, 0.98)
+        if detail == 'outer':
+            u_rng, v_rng = SPRIG_CELLS[rng.randrange(len(SPRIG_CELLS))]
         az = (k / max(1, cards)) * math.tau + rng.uniform(-0.45, 0.45)
         radial = right * math.cos(az) + up * math.sin(az)
         dir_k = (fwd * rng.uniform(0.75, 1.05) + radial * (spread * rng.uniform(0.55, 1.15)) + Vector((0, 0, rng.uniform(-0.14, 0.28)))).normalized()
@@ -185,6 +202,7 @@ def add_volumetric_cluster(
             length * scale_k,
             width * scale_k,
             u_range=u_rng,
+            v_range=v_rng,
             roll=roll_k,
             arch=arch * rng.uniform(0.75, 1.25),
             droop=droop * rng.uniform(0.75, 1.25),
@@ -244,8 +262,14 @@ def build_coppice_shrub(
     low_skirt=True,
     droop=0.14,
     asymmetry=0.22,
+    sprigs=False,
 ):
-    """Full-bodied multi-stemmed woodland/hedgerow shrub with 3-tier volumetric foliage."""
+    """Full-bodied multi-stemmed woodland/hedgerow shrub with 3-tier volumetric foliage.
+
+    `sprigs` (with a sprig atlas): the silhouette clusters break into small twig cards
+    and everything inside keeps the large spray.
+    """
+    inner, outer = ('inner', 'outer') if sprigs else ('full', 'full')
     rng = random.Random(seed)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new('UVMap')
@@ -279,19 +303,19 @@ def build_coppice_shrub(
             # bare stems show under the crown.
             low_pt = p0.lerp(p1, 0.34)
             low_dir = (out * 0.92 + side * (sgn * 0.24) + Vector((0, 0, 0.12))).normalized()
-            add_volumetric_cluster(bm, uv, low_pt, low_dir, spray_len * 0.9, spray_w * 0.92, rng, cards=cards_per_node, droop=droop * 1.3)
+            add_volumetric_cluster(bm, uv, low_pt, low_dir, spray_len * 0.9, spray_w * 0.92, rng, cards=cards_per_node, droop=droop * 1.3, detail=inner)
 
         # Tier 2: Mid-canopy lush volume around fork
-        add_volumetric_cluster(bm, uv, f_end, (f_end - p1 + Vector((0, 0, 0.18))).normalized(), spray_len * 0.94, spray_w * 0.96, rng, cards=cards_per_node, droop=droop)
-        add_volumetric_cluster(bm, uv, p1.lerp(p2, 0.45), (p2 - p1 + side * (-sgn * 0.35)).normalized(), spray_len * 0.88, spray_w * 0.92, rng, cards=max(2, cards_per_node - 1), droop=droop)
+        add_volumetric_cluster(bm, uv, f_end, (f_end - p1 + Vector((0, 0, 0.18))).normalized(), spray_len * 0.94, spray_w * 0.96, rng, cards=cards_per_node, droop=droop, detail=outer)
+        add_volumetric_cluster(bm, uv, p1.lerp(p2, 0.45), (p2 - p1 + side * (-sgn * 0.35)).normalized(), spray_len * 0.88, spray_w * 0.92, rng, cards=max(2, cards_per_node - 1), droop=droop, detail=inner)
 
         # Tier 3: Irregular outer apical shoot
-        add_volumetric_cluster(bm, uv, p2, (p2 - p1 + Vector((0, 0, 0.22))).normalized(), spray_len * 1.02, spray_w * 0.94, rng, cards=cards_per_node, droop=droop)
+        add_volumetric_cluster(bm, uv, p2, (p2 - p1 + Vector((0, 0, 0.22))).normalized(), spray_len * 1.02, spray_w * 0.94, rng, cards=cards_per_node, droop=droop, detail=outer)
 
     # Central crown core cluster so aerial views see lush interior depth, not a hollow ring.
-    add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.55)), Vector((0.08, -0.06, 1.0)).normalized(), spray_len * 0.95, spray_w * 1.0, rng, cards=4, spread=0.85, droop=droop)
+    add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.55)), Vector((0.08, -0.06, 1.0)).normalized(), spray_len * 0.95, spray_w * 1.0, rng, cards=4, spread=0.85, droop=droop, detail=inner)
     # Lower core: fills the hollow between the canes that read as a stick cage.
-    add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.24)), Vector((-0.1, 0.12, 1.0)).normalized(), spray_len * 0.85, spray_w * 0.95, rng, cards=4, spread=1.1, droop=droop * 1.4)
+    add_volumetric_cluster(bm, uv, Vector((0, 0, height * 0.24)), Vector((-0.1, 0.12, 1.0)).normalized(), spray_len * 0.85, spray_w * 0.95, rng, cards=4, spread=1.1, droop=droop * 1.4, detail=inner)
     return finalize_shrub_mesh(name, bm, mat)
 
 

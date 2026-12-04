@@ -348,6 +348,42 @@ def _compose_leafy_spray(
             _stamp_blossom(canvas_rgb, canvas_a, canvas_n, bx, by, w * radius_frac * rng.uniform(0.8, 1.25), col, petals=petals)
 
 
+def _compose_sprig(canvas_rgb, canvas_a, canvas_n, box, crops, rng, twig_rgb, count=6, leaf_scale=1.0, width_ratio=1.0, tints=None):
+    """One twig with a handful of alternate leaves inside pixel box (x0, y0, x1, y1).
+
+    A sprig cell is half a spray cell's height and maps to a card about half a spray
+    card's size, so leaves take 0.34 of the cell height (a spray's 0.22 at ~1.6x the
+    scale): about the same leaf size in the world, but only 5-8 leaves on one card, so near
+    shrubs break into independent twigs instead of half-metre plates.
+    """
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    base = ((x0 + x1) * 0.5 + rng.uniform(-0.05, 0.05) * w, y1 - h * 0.03)
+    tip = ((x0 + x1) * 0.5 + rng.uniform(-0.16, 0.16) * w, y0 + h * 0.10)
+    _draw_twig(canvas_rgb, canvas_a, canvas_n, base, tip, w * 0.022, w * 0.008, twig_rgb)
+    dx, dy = tip[0] - base[0], tip[1] - base[1]
+    stem = math.atan2(dx, -dy)
+    for k in range(count):
+        t = 0.18 + 0.82 * (k / max(1, count - 1))
+        px, py = base[0] + dx * t, base[1] + dy * t
+        side = -1.0 if k % 2 == 0 else 1.0
+        # Narrow angles: a sprig cell is a third as wide as tall, and a leaf past its edge is cut straight.
+        ang = stem + (math.radians(rng.uniform(15.0, 38.0)) * side if k < count - 1 else rng.uniform(-0.12, 0.12))
+        length = h * 0.34 * leaf_scale * rng.uniform(0.82, 1.08) * (1.0 - 0.25 * t)
+        crop = crops[rng.randrange(len(crops))]
+        aspect = crop['alpha'].shape[1] / max(1, crop['alpha'].shape[0])
+        tint = tints[rng.randrange(len(tints))] if tints else (1.0, 1.0, 1.0)
+        _stamp_crop(canvas_rgb, canvas_a, canvas_n, crop, (px, py), (math.sin(ang) * length, -math.cos(ang) * length),
+                    length * aspect * width_ratio, tint=tint)
+
+
+# Spray B's area split 2x2 into sprig cells (pixel fractions), for shrubs built with sprigs.
+SPRIG_BOXES = (
+    (0.63, 0.03, 0.81, 0.50), (0.81, 0.03, 0.99, 0.50),
+    (0.63, 0.51, 0.81, 0.98), (0.81, 0.51, 0.99, 0.98),
+)
+
+
 def _compose_conifer_spray(canvas_rgb, canvas_a, canvas_n, box, crops, rng, twig_rgb, berries=None):
     """Compose a dense layered conifer needle spray from real Poly Haven fir/pine branch scans."""
     x0, y0, x1, y1 = box
@@ -442,6 +478,7 @@ def build_scanned_shrub_material(
     leaf_count=24,
     leaf_tint=(1.0, 1.0, 1.0),
     target_luma=0.41,
+    sprigs=False,
 ):
     """Build a 1024x1024 PBR scanned bark+foliage cutout material (1 draw call, metallic=0)."""
     rng = np.random.default_rng(seed)
@@ -494,11 +531,19 @@ def build_scanned_shrub_material(
             canvas_rgb, canvas_a, canvas_n, box_a, crops, py_rng, twig_rgb,
             count=leaf_count, leaf_scale=leaf_scale, width_ratio=width_ratio, blossoms=blossoms, tints=tints,
         )
-        _compose_leafy_spray(
-            canvas_rgb, canvas_a, canvas_n, box_b, crops, py_rng, twig_rgb,
-            count=max(12, int(leaf_count * 0.85)), leaf_scale=leaf_scale * 0.94, width_ratio=width_ratio,
-            blossoms=blossoms, tints=tints,
-        )
+        if sprigs:
+            for fx0, fy0, fx1, fy1 in SPRIG_BOXES:
+                _compose_sprig(
+                    canvas_rgb, canvas_a, canvas_n, (int(size * fx0), int(size * fy0), int(size * fx1), int(size * fy1)),
+                    crops, py_rng, twig_rgb, count=max(5, min(8, round(leaf_count * 0.26))),
+                    leaf_scale=leaf_scale, width_ratio=width_ratio, tints=tints,
+                )
+        else:
+            _compose_leafy_spray(
+                canvas_rgb, canvas_a, canvas_n, box_b, crops, py_rng, twig_rgb,
+                count=max(12, int(leaf_count * 0.85)), leaf_scale=leaf_scale * 0.94, width_ratio=width_ratio,
+                blossoms=blossoms, tints=tints,
+            )
 
     # Normalize foliage region luma so the runtime understory ramp gets full light/dark dynamic range.
     foliage_mask = (np.arange(size)[None, :] >= bark_w) & (canvas_a > 0.5)
@@ -510,7 +555,10 @@ def build_scanned_shrub_material(
             canvas_rgb[:, bark_w:] = np.power(np.clip(canvas_rgb[:, bark_w:], 0.0, 1.0), gamma)
 
     # Clear strict border on spray cells so UVs never clip opaque pixels at tile borders.
-    for x0, y0, x1, y1 in (box_a, box_b):
+    cells = [box_a, box_b]
+    if sprigs and style == 'leafy':
+        cells = [box_a] + [(int(size * a), int(size * b), int(size * c), int(size * d)) for a, b, c, d in SPRIG_BOXES]
+    for x0, y0, x1, y1 in cells:
         canvas_a[y0:y1, x0:x0 + 3] = 0.0
         canvas_a[y0:y1, x1 - 3:x1] = 0.0
         canvas_a[y0:y0 + 3, x0:x1] = 0.0
