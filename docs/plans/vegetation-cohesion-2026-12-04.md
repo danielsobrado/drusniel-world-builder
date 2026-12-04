@@ -118,12 +118,19 @@ What the chain shows without a capture:
   shadow took it to 59. That points at D16, not D17, but it is one pose and not the A/B
   item 15 specifies; confirm there before acting.
 
-Phase 3, once item 15 has numbers: one visibility `V = 1 − k · canopy` on the sky fill of
+**Measured 2026-12-04 (queue item 15, `74061f83`, noon):** floor luma, bottom 30 % of the
+frame, closed deciduous stand against open grassland — final 43 vs 103–108, albedo (D01)
+86 vs 118 (× 0.72), direct (D16) 36–39 vs 101–106 (× 0.36), indirect (D17) 19 vs 21
+(× 0.88). Direct light owns the darkness; albedo is a lesser share and the sky fill barely
+drops under canopy, confirming both findings above. `groundContrast` there is 24–27 against
+the ≥ 45 target, with or without the 2026-12-04 pieces.
+
+Phase 3, now that item 15 has numbers: one visibility `V = 1 − k · canopy` on the sky fill of
 every receiver (I2's term, terrain included; I1 then becomes the floor's share of it), sun
 shade from D1 alone, A5 kept as the floor, V1 and V2's canopy factor removed, and
 `groundContrast` ≥ 45 checked at the closed-stand pose.
 
-## Landed 2026-12-04 (captures queued, not yet run)
+## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 
 | Piece | Commit | Check |
 | --- | --- | --- |

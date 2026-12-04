@@ -398,7 +398,16 @@ it has the same GPU (RTX 4080).
   --out artifacts/qa/foliage-lighting/lod-transitions/F`), crowns near vs proxy vs impostor
   in one tone; then the crown sweep at noon and 17:00 (`tmp/crowns/sweep.mjs`).
 
-### 15. Forest floor shade budget, crown canopy and mounded shrubs: captures and A/B — queued
+### 15. Forest floor shade budget, crown canopy and mounded shrubs: captures and A/B — measured, tuning open
+
+- **Ran 2026-12-04** on `74061f83` (with item 21's servers). Arm A as written was dropped: the
+  five files have moved too far since `9b461129` to revert alone. The question it served —
+  which term owns the darkness — was answered by D00/D01/D16/D17 at the resolved closed
+  deciduous stand vs. grassland, noon (floor = bottom 30 % luma): final 43 vs 103–108, albedo
+  86 vs 118, direct 36–39 vs 101–106, indirect 19 vs 21. **Direct light owns it** (× 0.36),
+  albedo × 0.72, sky fill × 0.88. `groundContrast` 24–27 at the stand: **fails ≥ 45**, on
+  both arms. Not checked: lone-tree brown disc, `forestFloorTextureUploads`. Next: phase 3's
+  single visibility term (plan, "Forest floor shade chain").
 
 - Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 3 and the
   2026-12-03 screenshots (near-black floor under broadleaf canopy, muddy conifer hill,
@@ -486,7 +495,11 @@ it has the same GPU (RTX 4080).
 - Hardware: one `qa:perf` A/B, same route and `--warmup`, prepared vs
   unprepared, for frame p95 and hitches at prepared-tile boundaries.
 
-### 20. Shrub crown tone and boulder skirts: captures and perf A/B — queued
+### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
+
+- **Ran 2026-12-04** inside item 21's combined A/B (see there). Perf passes. Shrub tone:
+  near/proxy luma ratio for leafy shrubs 0.92–1.15. No shot framed a boulder with its
+  skirt up close, so checks (3) and (4) are still open.
 
 - Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) phase 2 for
   shrubs and P1 natural grouping. `0ae84da3` gives shrubs and tall ground plants the
@@ -507,7 +520,24 @@ it has the same GPU (RTX 4080).
 - Perf: `qa:perf` A/B, same route and `--warmup`, both arms: bush manifest ms, hitch
   count and frame p95 within noise; bush instance count rises only near boulders.
 
-### 21. Understory LOD fidelity and ground-detail habitat: captures and perf A/B — queued
+### 21. Understory LOD fidelity and ground-detail habitat: captures and perf A/B — done, one finding
+
+- **Ran 2026-12-04** (user: PC free) with items 15, 20 and 22, frozen servers: candidate
+  `74061f83` on 5196, control `refs/qa/cohesion-armA` (`8d73f407`) on 5197 — every
+  2026-12-04 cohesion piece off at once (affinity rows reverted, `rockSkirt`,
+  `shrubVolumeGrade`, rock `mossUnderCanopy`/`litterOnTops`, `groundAir` at 0, fitted
+  lobes `{}`; bark moss through its JS default, since any `trees.*` YAML key changes the
+  impostor signature and the first control lost its atlases). Evidence in `tmp/cohesion-qa/`:
+  `look-{A,B}` (9 poses), `shade-{A,B}`, `lod-{A,B}`, `perf-{B1..B4,A1,A2}.json`.
+  Proxy luma (proxy/near, non-background pixels): fitted 22/28 in 0.90–1.10 (leafy shrubs
+  0.92–1.15) vs. hand-made 21/28 (0.87–1.19); the six misses are stick and winter shrubs,
+  identical on both arms. **Finding:** fitted proxies cover more screen than the near shrub
+  (median 1.39× on both arms, but e.g. shrub 13 3.4× vs 2.2×, 16 2.0× vs 1.2×), so they read
+  heavier at the swap — lower `SPREAD_TO_RADIUS` (2.2) and rerun the gallery. Habitat: taiga
+  ridge now carries a fallen log where A had a mound; placement totals per layer not counted.
+  Perf, chunk-cross `--warmup 40 --gpuTimings 1`, alternated B/A: B p95 15.5–16.4 ms, hitches
+  4–7, GPU 3.36–3.37 ms, placement preparation 816–835 ms; A p95 15.8–16.3, hitches 6–9, GPU
+  3.36, preparation 830–843. Within noise: **pass**.
 
 - Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) P1 understory LOD
   fidelity. Shrub proxies keep their 100 triangles (5 icosahedron lobes) but the lobes are
@@ -536,7 +566,15 @@ it has the same GPU (RTX 4080).
   arms within 1 %). Perf: `qa:perf` A/B chunk-cross, same `--warmup`, both arms:
   ground-detail manifest ms, hitch count and frame p95 within noise.
 
-### 22. Terrain/prop integration and distance softening: captures — queued
+### 22. Terrain/prop integration and distance softening: captures — perf pass, visuals partial
+
+- **Ran 2026-12-04** inside item 21's combined A/B (see there). Ground air: band and horizon
+  luma move ≤ 2 % except noise, `horizon.sat` unchanged or up (grassland 0.151→0.152, so no
+  wash-out); no seam seen. Shot-to-shot noise from drifting cloud shadow and grass sway is
+  about ±5 % ground luma (grassland direct light moved the opposite way between arms), so
+  the 150 m prop/ground gap is below what these frames resolve. Rocks and trunks: no shot
+  framed a forest boulder close; bark moss not distinguishable at these poses. Open: close
+  poses for boulder tops and trunk moss.
 
 - Why: [vegetation cohesion](plans/vegetation-cohesion-2026-12-04.md) step 4: props take on
   the floor they stand on from the World Surface Context fields they already sample.
