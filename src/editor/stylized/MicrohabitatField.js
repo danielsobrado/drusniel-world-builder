@@ -1,4 +1,6 @@
-export const MICROHABITAT_CHANNELS = Object.freeze(['log', 'treeBase', 'water', 'shade', 'gap']);
+export const MICROHABITAT_CHANNELS = Object.freeze([
+  'log', 'treeBase', 'water', 'shade', 'gap', 'rock', 'slope', 'elevation', 'moisture',
+]);
 
 const DEFAULT_WATER_REACH_METERS = 16;
 const LOG_REACH_METERS = 1.7;
@@ -71,15 +73,17 @@ function maxLogProximity(x, z, logSpines) {
 
 /**
  * Computes deterministic world-space microhabitat cues `[0..1]` at `(x, z)` from
- * canopy coverage, water distance, nearby tree bases, and fallen-log spines.
+ * canopy coverage, water distance, nearby tree bases, fallen-log spines, boulders
+ * (`rocks`, blocker placements; pass only the candidate's own chunk's so cached
+ * candidates agree), terrain slope, elevation in the biome's band and climate moisture.
  * Pass `out` to avoid allocations inside per-candidate scatter loops.
  */
 export function sampleMicrohabitat(
   x,
   z,
-  { habitat = null, treeBases = null, logSpines = null, waterReach = DEFAULT_WATER_REACH_METERS, out = null } = {},
+  { habitat = null, treeBases = null, logSpines = null, rocks = null, waterReach = DEFAULT_WATER_REACH_METERS, out = null } = {},
 ) {
-  const target = out ?? { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
+  const target = out ?? {};
   const coverage = clamp01(Number(habitat?.patchCoverage) || 0);
   const edge = clamp01(Number(habitat?.patchEdge) || 0);
   const waterDist = habitat?.waterDistance;
@@ -91,6 +95,12 @@ export function sampleMicrohabitat(
     : 0;
   target.treeBase = maxTreeBaseProximity(x, z, treeBases);
   target.log = maxLogProximity(x, z, logSpines);
+  target.rock = rockSkirtProximity(x, z, rocks);
+  // Rise over run: 0.2 (11 deg) is still a lawn, 0.9 (42 deg) a bank litter slides off.
+  target.slope = smoothstep(0.2, 0.9, Number(habitat?.slope) || 0);
+  target.elevation = clamp01(Number(habitat?.elevationRank) || 0);
+  // A dry climate is still damp beside water.
+  target.moisture = Math.max(target.water, clamp01(Number(habitat?.moisture) || 0));
   return target;
 }
 

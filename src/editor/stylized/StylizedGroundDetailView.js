@@ -578,7 +578,20 @@ export class StylizedGroundDetailView {
   }
 
   manifestOptions(chunkX, chunkZ, forestField, { obstacles, nurseLogs, treeBases }) {
-    const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
+    const microScratch = {};
+    // Only the owner chunk's boulders, so a halo candidate picks the same species in every manifest
+    // that evaluates it. shortcut: a boulder near a chunk border steers flora on its own side only;
+    // upgrade with a halo-1 snapshot once rock manifests are prepared one chunk past this window.
+    const ownRocks = new Map();
+    const rocksOwnedBy = (ownerX, ownerZ) => {
+      if (!this.rockBlockersProvider || ownerX === undefined) return null;
+      const key = `${ownerX}:${ownerZ}`;
+      if (!ownRocks.has(key)) {
+        const snapshot = this.rockBlockersProvider(ownerX, ownerZ, 0);
+        ownRocks.set(key, (Array.isArray(snapshot) ? snapshot : snapshot?.placements) ?? null);
+      }
+      return ownRocks.get(key);
+    };
     const options = {
       kind: this.layerName,
       chunkX,
@@ -590,11 +603,13 @@ export class StylizedGroundDetailView {
       tileAt: (cellX, cellZ) => this.terrainView.tileMap.get(cellX, cellZ),
       heightAt: (x, z) => this.terrainView.getCanonicalHeight(x, z),
       prototypeCount: this.prototypes.length,
-      prototypeIndexForRoll: (roll, tileId, x, z) => {
+      prototypeIndexForRoll: (roll, tileId, x, z, ownerX, ownerZ) => {
         const needsHabitat = this.prototypeIndexForRoll.usesCanopy || this.prototypeIndexForRoll.usesMicrohabitat;
         const habitat = needsHabitat ? (forestField?.sample(x, z) ?? null) : null;
         const microhabitat = this.prototypeIndexForRoll.usesMicrohabitat
-          ? sampleMicrohabitat(x, z, { habitat, treeBases, logSpines: nurseLogs, out: microScratch })
+          ? sampleMicrohabitat(x, z, {
+            habitat, treeBases, logSpines: nurseLogs, rocks: rocksOwnedBy(ownerX, ownerZ), out: microScratch,
+          })
           : null;
         const automaticIndex = this.prototypeIndexForRoll(
           roll,

@@ -222,7 +222,7 @@ function createCandidate({
   const z = center.z + (scatterRandom01(chunkX, chunkZ, index, randomChannelOffset + 3) - 0.5) * tileSize;
   const prototypeRoll = scatterRandom01(chunkX, chunkZ, index, randomChannelOffset + 4);
   const prototypeIndex = prototypeIndexForRoll
-    ? prototypeIndexForRoll(prototypeRoll, tileId, x, z)
+    ? prototypeIndexForRoll(prototypeRoll, tileId, x, z, chunkX, chunkZ)
     : Math.floor(prototypeRoll * prototypeCount) % prototypeCount;
   if (!Number.isInteger(prototypeIndex)
       || prototypeIndex < 0

@@ -236,7 +236,7 @@ export class StylizedSurfaceView {
     }:${this.rockView?.prototypeRevision ?? 0}:${this.rockView?.biomeAssetPalette?.revision ?? 0}`;
     const detailObstacleProviders = {
       treePlacementsProvider: (chunkX, chunkZ) => this.treeView?.manifestStore?.peek(chunkX, chunkZ) ?? null,
-      rockBlockersProvider: (chunkX, chunkZ) => this.rockView?.manifestStore?.blockerSnapshotForChunk?.(chunkX, chunkZ, 1) ?? null,
+      rockBlockersProvider: (chunkX, chunkZ, halo = 1) => this.rockView?.manifestStore?.blockerSnapshotForChunk?.(chunkX, chunkZ, halo) ?? null,
       obstacleVersionProvider: treeAndRockVersion,
     };
     const understoryDebrisProviders = {

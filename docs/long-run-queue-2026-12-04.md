@@ -524,6 +524,17 @@ it has the same GPU (RTX 4080).
   proxy shows atlas gaps, not a solid blob. If a lobe looks undersized, raise
   `SPREAD_TO_RADIUS` in `scripts/lib/bush-proxy-lobes.mjs` and regenerate.
 - Perf: none needed for the proxy change (same triangles, draws and materials).
+- Ground detail habitat (the commit that adds the `rock`, `slope`, `elevation` and
+  `moisture` microhabitat channels): ferns, moss, herbs, litter and fallen branches now
+  pick species by boulder proximity (own chunk's rocks only), slope, elevation in the
+  biome's band and climate moisture, from `affinity` rows in `editor.config.yaml`. Only
+  the species choice changes; density gates and `perChunk` are untouched. Arm A: an
+  unreferenced commit that reverts the `affinity` rows only. Visual, same poses plus a
+  rocky taiga slope: moss mounds and berry moss ring boulders, litter thins on steep
+  banks and gathers on flats, logs and branches lie on flats; count placements per
+  layer per chunk at each pose (`groundDetail` and `forestDebris` totals equal across
+  arms within 1 %). Perf: `qa:perf` A/B chunk-cross, same `--warmup`, both arms:
+  ground-detail manifest ms, hitch count and frame p95 within noise.
 
 ### Owned elsewhere — not to be run from here
 

@@ -291,6 +291,7 @@ export class ForestHabitatField {
       : Number.POSITIVE_INFINITY;
     let treelineShift = 0;
     let envSuitability = 1;
+    let moisture = null;
     if (this.environmentConfig?.enabled && !terrain) {
       const env = sampleEnvironmentalPoint({
         x,
@@ -304,6 +305,7 @@ export class ForestHabitatField {
         environmentConfig: this.environmentConfig,
       });
       treelineShift = (env.solar - 0.5) * 130;
+      moisture = env.moisture;
       const thermalPenalty = smoothstep(0.05, 0.35, Math.max(0, -0.55 - env.temperature));
       envSuitability = clamp01(0.42 + 0.55 * env.fertility + 0.25 * env.moisture) * (1 - thermalPenalty);
     }
@@ -356,6 +358,10 @@ export class ForestHabitatField {
       patchEdge,
       patchDistance: patch.patchDistance,
       elevation,
+      // Where this spot sits in its biome's band, 0 low to 1 at the treeline: ground flora's upland cue.
+      elevationRank: clamp01((elevation - profile.elevationMin)
+        / Math.max(1, profile.elevationMax + treelineShift - profile.elevationMin)),
+      moisture,
       slope,
       elevationWeight: elevationFactor,
       slopeWeight: slopeFactor,
