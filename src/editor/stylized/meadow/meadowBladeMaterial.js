@@ -18,8 +18,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
-import { leafSkyFillShare } from '../forest/foliageCalibration.js';
-import { groundFillLight } from '../forest/foliageLight.js';
+import { groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';

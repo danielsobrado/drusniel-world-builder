@@ -28,8 +28,7 @@ import {
 import { assignGrassMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
-import { leafSkyFillShare } from '../forest/foliageCalibration.js';
-import { groundFillLight } from '../forest/foliageLight.js';
+import { groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';

@@ -17,13 +17,6 @@ export const foliageCalibration = Object.freeze(Object.fromEntries(
   FOLIAGE_CALIBRATION_KEYS.map(key => [key, uniform(BASELINE_FOLIAGE_CALIBRATION[key])]),
 ));
 
-/**
- * The configured leaf sky fill as a share of its baseline, for layers that carry their
- * own fill term (the meadow's blades and cards): one knob lifts grass, shrubs and crowns
- * together (look bible rule 8). At 1.32 crowns and shrubs took 1.5x and grass none.
- */
-export const leafSkyFillShare = foliageCalibration.leafSkyFill.div(BASELINE_FOLIAGE_CALIBRATION.leafSkyFill);
-
 let configured = BASELINE_FOLIAGE_CALIBRATION;
 let labOverride = null;
 

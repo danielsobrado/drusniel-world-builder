@@ -1,6 +1,6 @@
 import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
 import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
-import { splitFoliageCalibration } from './foliageCalibrationParameters.js';
+import { BASELINE_FOLIAGE_CALIBRATION, splitFoliageCalibration } from './foliageCalibrationParameters.js';
 import { foliageCalibration, foliageCalibrationState, setFoliageCalibrationOverride } from './foliageCalibration.js';
 import * as THREE from 'three/webgpu';
 import { getSettlementVisualQualityConfig } from '../../../config/SettlementVisualQualityConfig.js';
@@ -110,6 +110,15 @@ export const foliageLight = Object.freeze({
   /** Distance multiplier on the in-scatter ramp: humid regions haze their near trees. */
   airReach: uniform(1),
 });
+
+/**
+ * The configured leaf sky fill as a share of its baseline, for layers that carry their
+ * own fill term (the meadow's blades and cards, bark): one knob lifts grass, shrubs,
+ * crowns and trunks together (look bible rule 8). At 1.32 crowns and shrubs took 1.5x
+ * and grass and bark none. Kept out of foliageCalibration.js, whose source is part of
+ * the impostor bake signature: this changes no baked pixel.
+ */
+export const leafSkyFillShare = foliageCalibration.leafSkyFill.div(BASELINE_FOLIAGE_CALIBRATION.leafSkyFill);
 
 let visualOverride = null;
 
