@@ -89,7 +89,7 @@ export function createSeaSurfNodes({
     foamPattern,
     height: mix(near, swell.height, offshore),
     offshore,
-    foam: eroded.coverage.mul(resolved),
+    foam: mix(eroded.coverage, eroded.thickness, 0.5).mul(resolved),
     foamThickness: eroded.thickness.mul(resolved),
     subsurfaceFoam: max(roll, trail).mul(zone).mul(resolved).mul(0.42),
   };
@@ -190,12 +190,12 @@ function createDirectionalSurfNodes({
     laceHeight: foamPattern.laceHeight,
     frothDetail: foamPattern.frothDetail,
     uvFootprint: foamPattern.uvFootprint,
-    edgeMin: 0.095,
-    edgeMax: 0.25,
+    edgeMin: 0.12,
+    edgeMax: 0.29,
     bodyFloor: 0.58,
     bodyStrength: 0.24,
   });
-  const foam = eroded.coverage.mul(resolved);
+  const foam = mix(eroded.coverage, eroded.thickness, 0.5).mul(resolved);
   const foamThickness = eroded.thickness.mul(resolved);
   // Soft suspended micro-bubble cloud beneath breaking rollers adds volumetric depth.
   const subsurfaceFoam = smoothstep(0.08, 0.72, surfDensity).mul(resolved).mul(0.42);

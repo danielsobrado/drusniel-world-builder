@@ -222,33 +222,26 @@ export function createSeaSurfaceNodes({
         .mul(gale).mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(0.7);
       return max(crestCap, streaks);
     },
-    /**
-     * The standing foam line where the sea meets the beach: a laced band over
-     * the first metre or two from the shore, wider and denser in a storm. The
-     * swash front only draws a thin moving wire; this is what reads from afar.
-     * Measured in metres, not depth, and organically warped so the 2 m water
-     * field grid never prints a sawtooth contour along diagonal beaches.
-     */
+    /** Residual lace fades across the first few metres of water between waves. */
     shoreLine(shoreDistance) {
       const warpedShore = foamPattern
         ? max(shoreDistance.add(foamPattern.organicWarp.mul(0.45)), 0)
         : shoreDistance;
-      // Starts just past the waterline fade (0.2 m), so the sheet does not thin it away.
-      const band = smoothstep(0.05, 0.16, waterDepth)
-        .mul(oneMinus(smoothstep(0.42, storm.mul(1.9).add(1.75), warpedShore)));
-      // Keep peak storm density below solid saturation so cellular lace breathes through.
-      const density = band.mul(storm.mul(0.22).add(0.54)).mul(seaMask).mul(shelter).clamp(0, 0.76);
+      const band = smoothstep(0.02, 0.34, waterDepth)
+        .mul(oneMinus(smoothstep(0, storm.mul(1.9).add(2.1), warpedShore)));
+      const density = band.mul(storm.mul(0.20).add(0.58)).mul(seaMask).mul(shelter);
       if (foamPattern) {
+        // The lace threshold controls gaps. The envelope also has to fade the surviving threads.
         return erodeFoamLace({
           density,
           laceHeight: foamPattern.laceHeight,
           frothDetail: foamPattern.frothDetail,
           uvFootprint: foamPattern.uvFootprint,
-          edgeMin: 0.095,
-          edgeMax: 0.25,
+          edgeMin: 0.13,
+          edgeMax: 0.30,
           bodyFloor: 0.62,
           bodyStrength: 0.20,
-        }).coverage;
+        }).coverage.mul(band).mul(storm.mul(0.20).add(0.56));
       }
       return density.mul(smoothstep(0.45, 0.75, foamNoise));
     },

@@ -223,12 +223,12 @@ export function createCoastSwashNodes({
     laceHeight: foamPattern.laceHeight,
     frothDetail: foamPattern.frothDetail,
     uvFootprint: foamPattern.uvFootprint,
-    edgeMin: 0.095,
-    edgeMax: 0.24,
+    edgeMin: 0.13,
+    edgeMax: 0.29,
     bodyFloor: 0.60,
     bodyStrength: 0.22,
   });
-  const foam = eroded.coverage;
+  const foam = mix(eroded.coverage, eroded.thickness, 0.6);
   const foamThickness = eroded.thickness;
   const filmTint = colorNode(config.filmTint);
   const foamColor = colorNode(config.foamColor);
@@ -246,8 +246,8 @@ export function createCoastSwashNodes({
       const lipContact = smoothstep(0.08, 0.55, rawFoamDensity).mul(oneMinus(foamThickness.mul(0.65)))
         .mul(groundHandoff).mul(0.14);
       result = result.mul(oneMinus(lipContact));
-      const frothyTone = mix(foamColor.mul(0.91), foamColor.mul(1.03),
-        clamp(foamThickness.mul(0.65).add(foamPattern.frothDetail.mul(0.35)), 0, 1));
+      const frothyTone = mix(foamColor.mul(vec3(0.68, 0.79, 0.83)), foamColor,
+        clamp(foamThickness.mul(0.75).add(foamPattern.frothDetail.mul(0.25)), 0, 1));
       result = mix(result, frothyTone, groundFoam);
       let resultRoughness = mix(roughness, float(config.wetRoughness), wet);
       resultRoughness = mix(resultRoughness, float(config.filmRoughness), film);

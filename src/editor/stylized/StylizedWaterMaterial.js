@@ -710,6 +710,12 @@ export function createStylizedWaterMaterial({
     }
     // Physically motivated directional + sky shading and frothy micro-relief on sea foam.
     let seaFoamColor = colorNode(water.coast?.foamColor ?? '#f4fafc');
+    if (sea) {
+      // Thin bubble films pick up the water's color. Dense crests retain the authored tint.
+      color = color.toVar('unfoamedWaterColor');
+      const thinFoam = mix(seaFoamColor.mul(0.74), color, 0.32);
+      seaFoamColor = mix(thinFoam, seaFoamColor, smoothstep(0.16, 0.78, foamAmount));
+    }
     if (sea && sunDirection) {
       const sunDir = normalize(sunDirection);
       const sunFacing = dot(sea.normal, sunDir).mul(0.45).add(0.55).clamp(0.25, 1);
