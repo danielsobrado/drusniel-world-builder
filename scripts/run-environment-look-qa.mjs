@@ -13,14 +13,19 @@ import { compareRenderedImages } from './lib/rendered-image-metrics.mjs';
 import { captureVisualSource } from './lib/world-visual-source.mjs';
 import { captureMaterialLab } from './lib/material-lab-qa.mjs';
 import { stampShot } from './lib/world-visual-stamp.mjs';
+import { expandReleaseMatrix } from './lib/look-release-matrix.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5174' },
   out: { type: 'string', default: `docs/qa/environment-look/${new Date().toISOString().slice(0, 10)}` },
   only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
+  // The biome release matrix (fixture `matrix`): every biome x hour x its weather, on top of the shots.
+  matrix: { type: 'boolean', default: false },
 } });
 const fixture = JSON.parse(await readFile(new URL('./fixtures/environment-look-shots.json', import.meta.url), 'utf8'));
+const matrixShots = expandReleaseMatrix(fixture.matrix, fixture.shots);
+const allShots = [...fixture.shots, ...matrixShots];
 const poses = new Map(fixture.poses.map(pose => [pose.id, pose]));
 for (const pose of fixture.poses.filter(pose => pose.canopy)) {
   poses.set(`${pose.id}-air`, { ...pose, id: `${pose.id}-air`, mode: 'fly', heightAboveGround: 45, pitch: -0.45, fov: 60 });
@@ -40,13 +45,14 @@ function resolveBurgPose({ burgId, along = 0.35 }) {
   return { x: cx + ex * along, z: cz - ez * along, yaw: Math.atan2(ex, -ez) };
 }
 const requested = args.only?.split(',');
-const selected = new Set(requested ?? (args['material-lab'] ? [] : fixture.shots.map(nameOf)));
-for (const name of selected) if (!fixture.shots.some(shot => nameOf(shot) === name)) throw new Error(`Unknown shot: ${name}`);
+const selected = new Set(requested ?? (args['material-lab'] ? [] : (args.matrix ? allShots : fixture.shots).map(nameOf)));
+for (const name of selected) if (!allShots.some(shot => nameOf(shot) === name)) throw new Error(`Unknown shot: ${name}`);
 // A selected relational gate always gets its reference, even in a partial run.
-for (const shot of fixture.shots) if (selected.has(nameOf(shot))) {
+for (const shot of allShots) if (selected.has(nameOf(shot))) {
   for (const reference of [shot.gates?.against, shot.gates?.distinctFrom]) if (reference) selected.add(reference);
 }
-const shots = fixture.shots.filter(shot => selected.has(nameOf(shot)));
+const shots = allShots.filter(shot => selected.has(nameOf(shot)));
+const resolvedBiomes = new Map();
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
 await mkdir(path.join(root, 'tmp'), { recursive: true });
@@ -86,6 +92,15 @@ try {
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
       // then land in the sea. Stand on its main street, `along` of the way out, facing in.
       if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(resolveBurgPose, pose) };
+      // A matrix biome without hand-picked coordinates: the canonical inland pose of its tile.
+      if (pose.find === 'biome') {
+        if (!resolvedBiomes.has(pose.id)) {
+          const found = await page.evaluate(tileId => window.__worldVisualQa.findBiomeSurfacePose(tileId), pose.tileId);
+          if (!found) throw new Error(`no ${pose.tileId} biome found in ${pose.world}`);
+          resolvedBiomes.set(pose.id, { x: found.x, z: found.z, yaw: found.groundYaw });
+        }
+        pose = { ...pose, ...resolvedBiomes.get(pose.id) };
+      }
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       if (pose.canopy) {
         const key = pose.id.replace(/-air$/, '');
@@ -133,7 +148,7 @@ try {
   }
   for (const result of report.shots) {
     const shot = shots.find(shot => nameOf(shot) === result.name), gates = { ...fixture.gates, ...shot.gates };
-    result.gates = checkGates(result.metrics, gates, report.shots.find(other => other.name === gates.against)?.metrics);
+    result.gates = shot.gate === false ? [] : checkGates(result.metrics, gates, report.shots.find(other => other.name === gates.against)?.metrics);
     if (gates.distinctFrom) {
       const reference = images.get(gates.distinctFrom), actual = images.get(result.name);
       const value = reference && actual ? compareRenderedImages(reference, actual).meanColorError : null;
