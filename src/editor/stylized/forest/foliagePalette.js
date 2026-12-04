@@ -9,6 +9,8 @@ const OPEN_DRY_BIOMES = new Set([0, 1, 2, 3, 10, 11, 32]);
 const MEADOW_BIOMES = new Set([4, 14]);
 /** Linear blue kept by the understory ramp, to sit in the rendered grass's hue (2026-11-24). */
 const SWARD_BLUE = 0.68;
+/** Linear share of a biome's canopy colour its shaded crown interior keeps. */
+const BIOME_CANOPY_SHADE = 0.5;
 /**
  * Sun-bleached dust and dry earth are each plant's own colour lifted toward pale,
  * as on the town's walls (townWeathering): the rocks' style, not their colour.
@@ -27,23 +29,29 @@ export function resolveFoliagePalette(config = {}, tileId = null) {
   const canopy = resolveCanopyGrade(config.trees?.canopyGrade);
   const base = new THREE.Color(grass?.base ?? config.color?.bottom ?? '#50852b');
   const tip = new THREE.Color(grass?.tip ?? config.color?.top ?? '#a6bf65');
-  const shadowColor = new THREE.Color(canopy?.shadow ?? config.trees?.leafBottom ?? '#286746');
-  const lightColor = new THREE.Color(canopy?.light ?? config.trees?.leafTop ?? '#8cb75a');
+  // Plants nod to their own biome's crowns (biome-looks `canopy`, the colour crowns are
+  // tinted toward), so soil, grass, shrub and crown run as one ramp per biome; the one
+  // world-wide canopy grade gave every wood's shrubs the same tips (2026-12-04).
+  const biomeCanopy = tileId !== null ? config.biomeLooks?.canopy?.[tileId] : null;
+  const shadowColor = biomeCanopy
+    ? new THREE.Color(biomeCanopy).multiplyScalar(BIOME_CANOPY_SHADE)
+    : new THREE.Color(canopy?.shadow ?? config.trees?.leafBottom ?? '#286746');
+  const lightColor = new THREE.Color(biomeCanopy ?? canopy?.light ?? config.trees?.leafTop ?? '#8cb75a');
   // Open country keeps its own ground's pigment; only woods lean to the canopy's.
   // Each biome's own understory look (biome-looks `understory`) does the rest.
   if (tileId !== null && OPEN_DRY_BIOMES.has(tileId)) {
     base.lerp(shadowColor, 0.06);
     tip.lerp(lightColor, 0.12);
-  // The canopy grade is one pair for the whole world, so a strong lean gave
-  // every wood's plants the same tips whatever its grass: a wetland's read
-  // #91a956 over sedge tipped #6b7a3c. Plants stay in their own ground's hue
-  // family and only nod to the crowns (was 0.18/0.36 and 0.3/0.55).
+  // With one world-wide canopy grade a strong lean gave every wood's plants the
+  // same tips (a wetland's read #91a956 over sedge tipped #6b7a3c), so it was cut to
+  // 0.07/0.15. The lean now goes to the biome's own crowns, so woods take the
+  // stronger lean back: shrubs sit between their grass and their canopy.
   } else if (tileId !== null && MEADOW_BIOMES.has(tileId)) {
-    base.lerp(shadowColor, 0.1);
-    tip.lerp(lightColor, 0.2);
+    base.lerp(shadowColor, biomeCanopy ? 0.15 : 0.1);
+    tip.lerp(lightColor, biomeCanopy ? 0.3 : 0.2);
   } else {
-    base.lerp(shadowColor, 0.07);
-    tip.lerp(lightColor, 0.15);
+    base.lerp(shadowColor, biomeCanopy ? 0.18 : 0.07);
+    tip.lerp(lightColor, biomeCanopy ? 0.36 : 0.15);
   }
   // The grass renders warmer than its configured pigment (ground style, stand tones,
   // warm transmission): measured at noon, plants read blue/green 0.6 to the sward's
