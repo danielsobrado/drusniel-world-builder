@@ -13,7 +13,7 @@ const THICKET_SEED = 0x74686963;
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { materialList } from '../assets/assetUrl.js';
 import { instanceCapacity } from './scatterMath.js';
-import { createStableChunkManifestBuilder, placementSignature } from './StableScatterManifest.js';
+import { CANDIDATE_PENDING, createStableChunkManifestBuilder, placementSignature } from './StableScatterManifest.js';
 import {
   buildChunkLodPlan,
   iterateInstancedRenderers,
@@ -31,7 +31,7 @@ import { iterateAuthoredMeshPrototypes, releaseAuthoredCollisionProxy } from './
 import { registerPrototypeIndices } from './BiomeAssetPalette.js';
 import { createBiomePrototypeSelector } from './BiomePrototypeSelector.js';
 import { placementTileId } from '../biomes/BiomeLooks.js';
-import { sampleMicrohabitat } from './MicrohabitatField.js';
+import { rockSkirtProximity, sampleMicrohabitat } from './MicrohabitatField.js';
 import {
   BUSH_CAST_SHADOW,
   cloneBushMaterial,
@@ -398,8 +398,17 @@ export class StylizedBushView {
    * local density, so raising density reveals new bushes without moving existing
    * ones.
    */
-  createCandidateEvaluator(forestField = this.forestFieldProvider?.(), habitatAt = (x, z) => forestField?.sample(x, z)) {
+  createCandidateEvaluator(forestField = this.forestFieldProvider?.(), habitatAt = (x, z) => forestField?.sample(x, z), rockSource = null) {
     const bushes = this.config.bushes;
+    const rockSkirt = bushes.rockSkirt ?? 0;
+    // shortcut: only the candidate's own chunk's boulders, so the cached candidate is the same whichever
+    // manifest evaluates it; a boulder near a chunk border gets a skirt on its own side only. Upgrade
+    // with a halo-1 snapshot once rock manifests are prepared one chunk past the bush window.
+    const rocksAt = rockSkirt > 0 && rockSource
+      ? (chunkX, chunkZ) => (rockSource.blockerSnapshotForChunk
+        ? rockSource.blockerSnapshotForChunk(chunkX, chunkZ, 0)?.placements
+        : rockSource.getBlockersForChunk?.(chunkX, chunkZ, 0)) ?? null
+      : null;
     const forestFloorConfig = this.config.trees.forestFloor ?? {};
     const edgeAffinity = Number.isFinite(bushes.edgeAffinity) ? bushes.edgeAffinity : 0.45;
     const blocksPath = this.pathClearance?.exclusion();
@@ -419,19 +428,23 @@ export class StylizedBushView {
       const edge = habitat?.patchEdge ?? 0;
       const waterDist = habitat?.waterDistance ?? Infinity;
       const bankBoost = Number.isFinite(waterDist) && waterDist < 14 ? 1 - waterDist / 14 : 0;
+      // The manifest's own halo already holds these chunks, so a miss only means "not yet".
+      const rocks = rocksAt?.(candidate.ownerChunkX, candidate.ownerChunkZ);
+      if (rocksAt && !rocks) return CANDIDATE_PENDING;
+      const rockBoost = rocks ? rockSkirtProximity(candidate.x, candidate.z, rocks) * rockSkirt : 0;
       const clusterDensity = Math.max(understoryClusterDensity(
         cluster.density * regionalScrub,
         habitat,
         bushes.understoryDensity,
       // Squared: the ring is some 100 m wide, and a linear belt spread shrubs
       // across the whole meadow beside a wood instead of banding its edge.
-      ), (bushes.edgeBelt ?? 0) * edge * edge, bankBoost * 0.88);
+      ), (bushes.edgeBelt ?? 0) * edge * edge, bankBoost * 0.88, rockBoost);
       if (clusterDensity <= 0) return null;
       const canopy = habitat
         ? forestFloorDensity(habitat, 'bush', forestFloorConfig)
         : 1;
       // Fringes are the densest band: cluster edge and forest edge both add.
-      const fringe = 1 + edgeAffinity * Math.max(cluster.edge, habitat?.patchEdge ?? 0, bankBoost);
+      const fringe = 1 + edgeAffinity * Math.max(cluster.edge, habitat?.patchEdge ?? 0, bankBoost, rockBoost);
       // How thick a biome's undergrowth runs: a rainforest floor is a thicket,
       // a taiga's is thin, a savanna's is scattered scrub.
       const biome = bushes.densityByTile?.[candidate.tileId] ?? 1;
@@ -490,7 +503,7 @@ export class StylizedBushView {
     };
   }
 
-  manifestForChunk(chunkX, chunkZ, blockers, shouldYield = null) {
+  manifestForChunk(chunkX, chunkZ, blockers, shouldYield = null, rockSource = null) {
     const forestField = this.forestFieldProvider?.();
     const context = [
       this.prototypeRevision,
@@ -509,8 +522,10 @@ export class StylizedBushView {
     if (prepared && !prepared.ensureChunk(chunkX, chunkZ, 2, 1)) return null;
     let state = this.pendingManifests.get(cacheKey);
     if (state?.key !== key) {
-      const options = this.manifestOptions(chunkX, chunkZ, blockers, forestField);
-      options.candidateCacheForChunk = this.candidateCacheFor(`${this.revisionTracker.revision}|${context}`, forestField);
+      const options = this.manifestOptions(chunkX, chunkZ, blockers, forestField, rockSource);
+      // Candidates read boulders (rock skirt), so a rock variant streaming in starts a new candidate set.
+      options.candidateCacheForChunk = this.candidateCacheFor(
+        `${this.revisionTracker.revision}|${context}|r${rockSource?.prototypeRevision ?? 0}`, forestField);
       state = { key, builder: createStableChunkManifestBuilder(options) };
       this.pendingManifests.set(cacheKey, state);
     }
@@ -524,7 +539,7 @@ export class StylizedBushView {
     return placements;
   }
 
-  manifestOptions(chunkX, chunkZ, blockers, forestField) {
+  manifestOptions(chunkX, chunkZ, blockers, forestField, rockSource = null) {
     const bushes = this.config.bushes;
     const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
     let habitatX, habitatZ, habitat;
@@ -575,7 +590,7 @@ export class StylizedBushView {
       blockers: blockers.placements,
       randomChannelOffset: BUSH_RANDOM_CHANNEL_OFFSET,
       priorityChannel: BUSH_PRIORITY_CHANNEL,
-      candidateEvaluator: this.createCandidateEvaluator(forestField, habitatAt),
+      candidateEvaluator: this.createCandidateEvaluator(forestField, habitatAt, rockSource),
     };
   }
 
@@ -686,7 +701,7 @@ export class StylizedBushView {
   tryManifest(chunkX, chunkZ, rockSource) {
     const blockers = this.blockersFor(chunkX, chunkZ, rockSource);
     const manifest = blockers
-      ? this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield)
+      ? this.manifestForChunk(chunkX, chunkZ, blockers, this.currentShouldYield, rockSource)
       : null;
     if (manifest === null) {
       const reason = blockers ? 'prepared-field' : 'rock-manifest';

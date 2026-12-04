@@ -44,7 +44,7 @@ const chromaSpread = outputs => {
 
 test('baseline calibration reproduces the pre-review shader constants', () => {
   assert.deepEqual(BASELINE_FOLIAGE_CALIBRATION, {
-    canopyExposure: 3.2, canopyCurve: 0.82, canopyPigment: 0, crownHeightGrade: 1, crownCoreGrade: 1,
+    canopyExposure: 3.2, canopyCurve: 0.82, canopyPigment: 0, crownHeightGrade: 1, crownCoreGrade: 1, shrubVolumeGrade: 0,
     interiorSunFloor: 0.56, leafShadowTransmittance: 0, leafTransmission: 0.28, leafSkyFill: 0.88,
   });
   for (const key of FOLIAGE_CALIBRATION_KEYS) assert.equal(foliageCalibration[key].value, BASELINE_FOLIAGE_CALIBRATION[key], key);
@@ -214,4 +214,25 @@ test('crowns and understory compile, and the shadow hook generates WGSL and GLSL
       buildShader(new THREE.Mesh(geometry, probe), shaderTestRenderer({ forceWebGL }));
     }
   }
+});
+
+test('shrubs take the crown tone as hue, bounded in value, and not at weight 0', async () => {
+  const { shadeUnderstoryVolume } = await import('../src/editor/stylized/forest/authoredCrownShade.js');
+  const leaf = [0.18, 0.32, 0.12];
+  const shade = (normalizedHeight, visibility, weight) => evaluate(shadeUnderstoryVolume(vec3(...leaf), {
+    normalizedHeight: float(normalizedHeight), visibility: float(visibility), weight,
+  }));
+  withCalibration({ crownHeightGrade: 2.5, shrubVolumeGrade: 1 }, () => {
+    const base = shade(0, 1, 0.8), top = shade(1, 1, 0.8), core = shade(0.5, 0, 0.8), open = shade(0.5, 1, 0.8);
+    // Cool base, warm top: red/blue rises with height.
+    assert.ok(top[0] / top[2] > base[0] / base[2] * 1.15);
+    // Value stays near the leaf's own: the light paths already darken base and interior.
+    for (const c of [base, top, core]) assert.ok(Math.abs(luma(c) / luma(leaf) - 1) < 0.12, String(c));
+    // The interior is cooler than the lit shell at the same height.
+    assert.ok(core[2] / core[0] > open[2] / open[0]);
+    assert.deepEqual(shade(0, 0, 0), leaf.map(v => evaluate(float(v))));
+  });
+  withCalibration({ shrubVolumeGrade: 0 }, () => {
+    shade(0, 0, 0.8).forEach((v, i) => assert.ok(Math.abs(v - leaf[i]) < 1e-6));
+  });
 });

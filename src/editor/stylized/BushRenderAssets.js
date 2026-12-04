@@ -32,6 +32,7 @@ import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { applyCloudShadow } from './CloudShadow.js';
+import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 
@@ -49,6 +50,21 @@ const CROWN_NORMAL_WEIGHTS = Object.freeze({
   lowMound: 0.75,
   tallCane: 0.55,
   broadleafCrown: 0.70,
+});
+/**
+ * Each silhouette's share of the crown tone (shadeUnderstoryVolume): broad, dense
+ * crowns have a cool core and a warm top; sparse thorn, cane and low mounds have
+ * little inside to shade. Not the crown's full swing: a shrub is not a tree.
+ */
+export const SHRUB_VOLUME_WEIGHTS = Object.freeze({
+  default: 0.6,
+  broadleafCrown: 0.8,
+  swampButtonbush: 0.7,
+  uprightSapling: 0.6,
+  borealJuniper: 0.55,
+  lowMound: 0.45,
+  savannaThorn: 0.35,
+  tallCane: 0.3,
 });
 const WHITE_THRESHOLD = 0.92;
 const WHITE_SPREAD = 0.05;
@@ -161,7 +177,9 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   }
   const cutout = usesCutout(material);
   if (config) {
-    applyUnderstoryPalette(material, config, tileId, 'auto', { biomeLook, bounds, softEdges: cutout });
+    applyUnderstoryPalette(material, config, tileId, 'auto', {
+      biomeLook, bounds, softEdges: cutout, volumeWeight: SHRUB_VOLUME_WEIGHTS[profile] ?? SHRUB_VOLUME_WEIGHTS.default,
+    });
     const weight = CROWN_NORMAL_WEIGHTS[profile];
     if (weight !== undefined && material.foliageNormalBlendNode) {
       material.foliageNormalBlendNode = material.foliageNormalBlendNode.mul(weight);
@@ -342,6 +360,17 @@ export function createBushProxyMaterial(sourceMaterial, {
           : (config ? meadowPatchOnPlant(ramp, config) : ramp);
         return biomeLook ? biomeUnderstoryColor(local) : local;
       })();
+  // The same crown interior shade as the near bush, so the LOD swap keeps its depth:
+  // in the light (AO, sun visibility, fill), not in the albedo.
+  const nearInterior = sourceMaterial?.foliageVisibilityNode;
+  // Both representations use prototype-space bounds, so the near crown nodes work on the fitted proxy.
+  const floor = directRamp ? 1 : crownInteriorFloor(height);
+  const interior = nearInterior ?? (bounds && floor < 1 ? crownInteriorVisibilityNode(bounds, floor) : float(1));
+  // The near bush's crown tone at the same height and visibility (leaves only, as there).
+  const volumeWeight = (SHRUB_VOLUME_WEIGHTS[profile] ?? SHRUB_VOLUME_WEIGHTS.default) * (1 - floor) / 0.55;
+  const volumeColor = bounds && !directRamp
+    ? mix(shadedColor, shadeUnderstoryVolume(shadedColor, { normalizedHeight: heightMix, visibility: interior, weight: volumeWeight }), proxyGreen ?? float(1))
+    : shadedColor;
   const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bushProxy');
   const localHeightM = positionGeometry.y.sub(float(minimumHeight));
   const worldHeightT = positionWorld.y.sub(groundContact.height).div(Math.max(0.35, height)).clamp(0, 1);
@@ -349,19 +378,13 @@ export function createBushProxyMaterial(sourceMaterial, {
   const baseRamp = smoothstep(0.0, directRamp ? 0.28 : 0.30, baseT);
   const baseAo = understoryFootShade(baseRamp, groundContact);
   const contact = applyWorldSurfaceContact({
-    surface: { color: shadedColor },
+    surface: { color: volumeColor },
     wsc: groundContact,
     profile: 'bushProxy',
     fallbackHeight: localHeightM,
     ...(proxyGreen ? { mask: mix(float(1), float(0.62), proxyGreen) } : {}),
     applyAo: false,
   });
-  // The same crown interior shade as the near bush, so the LOD swap keeps its depth:
-  // in the light (AO, sun visibility, fill), not in the albedo.
-  const nearInterior = sourceMaterial?.foliageVisibilityNode;
-  // Both representations use prototype-space bounds, so the near crown nodes work on the fitted proxy.
-  const floor = directRamp ? 1 : crownInteriorFloor(height);
-  const interior = nearInterior ?? (bounds && floor < 1 ? crownInteriorVisibilityNode(bounds, floor) : float(1));
   const groundedProxy = contact.color.mul(baseAo);
   material.colorNode = config && !directRamp ? environmentSurface('understory', groundedProxy).color : groundedProxy;
   material.emissiveNode = contact.groundLight(understoryShadeEmission(groundedProxy)

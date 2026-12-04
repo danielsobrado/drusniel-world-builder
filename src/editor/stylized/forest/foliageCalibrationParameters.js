@@ -16,6 +16,8 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
   crownHeightGrade: Object.freeze({ min: 0, max: 3, baseline: 1 }),
   /** Share of the cool interior albedo grade; the same visibility also drives AO and fill. */
   crownCoreGrade: Object.freeze({ min: 0, max: 1, baseline: 1 }),
+  /** Shrubs' share of the crown tone (cool interior and base, warm lit top), times each species' weight; 0 is the pre-2026-12-04 look. */
+  shrubVolumeGrade: Object.freeze({ min: 0, max: 2, baseline: 0 }),
   /** Direct sun a fully occluded foliage texel keeps (crowns and understory). */
   interiorSunFloor: Object.freeze({ min: 0, max: 1, baseline: 0.56 }),
   /** Share of blocked sun a foliage receiver still gets through the leaves shading it. */

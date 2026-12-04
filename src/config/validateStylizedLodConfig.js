@@ -268,6 +268,9 @@ function validateBushes(bushes) {
   if (bushes.understoryDensity !== undefined) {
     assertUnitInterval(bushes.understoryDensity, 'stylizedSurface.bushes.understoryDensity');
   }
+  if (bushes.rockSkirt !== undefined) {
+    assertUnitInterval(bushes.rockSkirt, 'stylizedSurface.bushes.rockSkirt');
+  }
   if (!Array.isArray(bushes.tileIds) || bushes.tileIds.length === 0) {
     throw new Error('Invalid editor configuration: stylizedSurface.bushes.tileIds must be a non-empty array.');
   }

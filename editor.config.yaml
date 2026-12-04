@@ -2433,6 +2433,9 @@ stylizedSurface:
     # Cluster density a wood's interior keeps at full canopy, wherever the cluster
     # field has no thicket: a closed forest has a shrub layer throughout.
     understoryDensity: 1.0
+    # Shrubs gather in the ring just outside each boulder, at this share of a
+    # thicket's density: a rock sits in its own small thicket (0 disables).
+    rockSkirt: 0.7
     clusterSupercellSize: 74
     clusterSampleSpacing: 5
     clusterDensity: 0.88
@@ -2814,6 +2817,8 @@ stylizedSurface:
       canopyPigment: 0.25
       crownHeightGrade: 2.5
       crownCoreGrade: 1
+      # Shrubs take the crown tone at their species' weight (2026-12-04, live).
+      shrubVolumeGrade: 1
       interiorSunFloor: 0.56
       # Leaves are not opaque occluders (2026-12-01 sweep C2).
       leafShadowTransmittance: 0.15

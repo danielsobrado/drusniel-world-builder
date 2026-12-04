@@ -94,6 +94,32 @@ export function sampleMicrohabitat(
   return target;
 }
 
+/** How far past a boulder's footprint its skirt of shelter reaches, in metres, at least. */
+const ROCK_SKIRT_REACH_METERS = 2.6;
+
+/**
+ * 0..1 nearness to the ring just outside a boulder: shrubs gather in a rock's
+ * lee and drip line, so a boulder sits in its own small thicket instead of a
+ * clean lawn. `rocks` are blocker placements `{ x, z, radius }`; the footprint
+ * itself stays blocked by the scatter's overlap test.
+ */
+export function rockSkirtProximity(x, z, rocks) {
+  if (!rocks || rocks.length === 0) return 0;
+  let best = 0;
+  for (let i = 0; i < rocks.length; i += 1) {
+    const rock = rocks[i];
+    const radius = rock.radius ?? 0;
+    const reach = radius + Math.max(ROCK_SKIRT_REACH_METERS, radius);
+    const dx = x - rock.x;
+    const dz = z - rock.z;
+    const distSq = dx * dx + dz * dz;
+    if (distSq >= reach * reach) continue;
+    const prox = 1 - smoothstep(radius, reach, Math.sqrt(distSq));
+    if (prox > best) best = prox;
+  }
+  return best;
+}
+
 /** Validates and normalizes an optional `affinity` rule block on a scatter variant. */
 export function normalizeAffinity(affinity) {
   if (affinity == null) return null;

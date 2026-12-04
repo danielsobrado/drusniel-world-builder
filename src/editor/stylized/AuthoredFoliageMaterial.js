@@ -10,6 +10,7 @@ import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { understoryEdgeNodes } from './forest/crownEdge.js';
+import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { meadowPatchOnPlant } from './understoryPatch.js';
 import { worldNoiseField } from './worldNoise.js';
@@ -50,6 +51,12 @@ export function seatPlantNormal(material, baseT, groundContact) {
   material.foliageGroundNormalNode = groundContact.normal;
   material.foliageGroundNormalWeightNode = smoothstep(0.0, 0.4, baseT).oneMinus().mul(0.8).mul(groundContact.inside);
 }
+
+/**
+ * Share of the crown tone (shadeUnderstoryVolume) a ground plant takes, before its
+ * height scales it: ferns and tall herbs have a little crown, not a shrub's.
+ */
+export const GROUND_PLANT_VOLUME_WEIGHT = 0.35;
 
 /** Clone authored channels into a node material before assigning foliage nodes. */
 export function cloneAuthoredNodeMaterial(source, { lit = false } = {}) {
@@ -134,6 +141,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
   biomeLook = false,
   bounds = null,
   softEdges = false,
+  volumeWeight = GROUND_PLANT_VOLUME_WEIGHT,
 } = {}) {
   const sample = authoredFoliageColor(material);
   const graded = gradePlantPart(sample, resolveFoliagePalette(config, tileId), role);
@@ -143,7 +151,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
     : (role === 'auto' ? authoredGreenMask(sample) : float(0));
   const patched = meadowPatchOnPlant(graded, config);
   const local = (role === 'leaf' || role === 'foliage') ? patched : mix(graded, patched, plantGreen);
-  const color = biomeLook ? biomeUnderstoryColor(local) : local;
+  const biomeColor = biomeLook ? biomeUnderstoryColor(local) : local;
   const blossom = role === 'petal' || role === 'center';
   // Pure-shader root/base AO and generic WSC contact collar (PR 4) so bushes
   // and ferns sit planted in the floor without double-counting AO.
@@ -161,6 +169,12 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
   // albedo too squared it, and shrubs on open ground read as black holes (2026-11-27).
   const interiorFloor = crownInteriorFloor(spanY);
   const interior = bounds && !blossom && interiorFloor < 1 ? crownInteriorVisibilityNode(bounds, interiorFloor) : float(1);
+  // A crown's puff normal points a mat's lower leaves at the ground, so it scales with the crown like the interior shade.
+  const crownShare = (1 - interiorFloor) / 0.55;
+  // Leaves only; the plant's crown share keeps mats and low herbs as authored.
+  const color = bounds && !blossom
+    ? mix(biomeColor, shadeUnderstoryVolume(biomeColor, { normalizedHeight: localHeightT, visibility: interior, weight: volumeWeight * crownShare }), plantGreen)
+    : biomeColor;
   const contact = !blossom
     ? applyWorldSurfaceContact({
       surface: { color },
@@ -202,8 +216,6 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), plantGreen);
     material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
     applyCanopyGatedLeafShadowTransmittance(material, groundContact);
-    // A crown's puff normal points a mat's lower leaves at the ground, so it scales with the crown like the interior shade.
-    const crownShare = (1 - interiorFloor) / 0.55;
     if (bounds && crownShare > 0) {
       // Vertex-safe puff normals: modest upward bias keeps sunlit shrub sides rich at noon.
       material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);
