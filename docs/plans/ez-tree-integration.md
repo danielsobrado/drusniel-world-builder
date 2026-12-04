@@ -47,3 +47,7 @@ Shrub exports merge the bark and leaves into one indexed mesh and one alpha-test
 ## Expanded candidate library
 
 Ten recipes, 23 seeds: oak, aspen, ash, pine, spruce-like, savanna spreading, tropical emergent, woodland shrub, upright shrub and alpine evergreen shrub. The latter climate-specific forms are morphology experiments, not botanically validated species. The pine needle atlas is the upstream MIT-licensed EZ-Tree demo texture, fetched from Git LFS by immutable revision and checked against its locked content SHA-256 and byte count. The upstream texture attribution is retained. Local cached textures are revalidated in offline mode. Additional species are gallery candidates only until approved mappings are created. The source patch also corrects the unrotated second crossed-card normal and the preflight recursion estimate counts deciduous terminal branches.
+
+## Adaptive bush LOD experiment
+
+Adaptive mode now bundles the validated shrub LOD0 and LOD1 meshes into a single locally served GLB with a shared atlas. The bush importer recognizes the explicit authoredBushLods flag, extracts one prototype, and aligns both meshes to the near mesh's ground pivot. The existing two-band bush renderer selects the matching proxy with its established dither and instancing path. LOD2 remains an offline candidate because the current bush renderer has no third resident mesh band. The original asset ID is retained in substitutions to preserve palette lookup. Inspect the relative transforms, vertex and fragment costs, and ground seating before production activation.

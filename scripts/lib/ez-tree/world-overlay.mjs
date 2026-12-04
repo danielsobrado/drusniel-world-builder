@@ -27,10 +27,16 @@ export function applyWorldOverlay(config, mapping, manifest, { candidate, detail
       if (indices.length !== 1 || !output || (kind === 'bushes') !== (record.species === 'shrub')) throw new Error('Missing or incompatible preview substitution: ' + item.scene);
       const index = indices[0];
       const old = variants[index];
-      const scene = `/assets/${kind}/ez-tree-candidate/${record.id}-${nearDetail}.glb`;
+      const bundle = kind === 'bushes' && detail === 'adaptive';
+      const scene = `/assets/${kind}/ez-tree-candidate/${record.id}-${bundle ? 'adaptive' : nearDetail}.glb`;
       if (routes.has(scene)) throw new Error('Duplicate preview asset URL.');
-      routes.set(scene, output);
-      const next = { ...old, scene, scale: 1 };
+      const next = { ...old, id: old.id ?? old.scene, scene, scale: 1 };
+      if (bundle) {
+        const proxy = record.outputs.find(o => o.id === 'lod1');
+        if (!proxy) throw new Error('Missing authored shrub proxy: ' + record.id);
+        routes.set(scene, {bundle: [output, proxy]});
+        next.authoredBushLods = true;
+      } else routes.set(scene, output);
       if (kind === 'trees') {
         delete next.prototypeGroups;
         next.trunkMaterial = 'EZ bark';

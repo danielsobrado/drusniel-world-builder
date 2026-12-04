@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 import base from '../../vite.config.js';
 import { loadConfig } from '../../scripts/lib/ez-tree/config.mjs';
 import { validateCandidateDirectory, sha256 } from '../../scripts/lib/ez-tree/validate.mjs';
+import { bundleShrubLods } from '../../scripts/lib/ez-tree/shrub-bundle.mjs';
 import { applyWorldOverlay } from '../../scripts/lib/ez-tree/world-overlay.mjs';
 
 export default defineConfig(async env => {
@@ -20,16 +21,22 @@ export default defineConfig(async env => {
   const manifest = candidate ? (await validateCandidateDirectory(directory, await loadConfig())).manifest : null;
   const overlay = applyWorldOverlay(source, mapping, manifest, { candidate, detail });
   const buffers = new Map();
-  for (const [url, output] of overlay.routes) {
+  async function verifiedOutput(output) {
     const bytes = await readFile(join(directory, output.file));
     if (sha256(bytes) !== output.sha256) throw new Error('Candidate changed after validation.');
+    return bytes;
+  }
+  for (const [url, output] of overlay.routes) {
+    const bytes = output.bundle
+      ? await bundleShrubLods(await Promise.all(output.bundle.map(verifiedOutput)))
+      : await verifiedOutput(output);
     buffers.set(url, bytes);
   }
   const evidence = {
     mode: candidate ? 'candidate' : 'control', detail, impostors: false,
     configSha256: sha256(JSON.stringify(overlay.config)), mappingSha256: sha256(JSON.stringify(mapping)),
     manifestSha256: candidate ? sha256(await readFile(join(directory, 'manifest.json'))) : null,
-    routes: Object.fromEntries([...overlay.routes].map(([url, output]) => [url, output.sha256])),
+    routes: Object.fromEntries([...buffers].map(([url, bytes]) => [url, sha256(bytes)])),
   };
   const config = typeof base === 'function' ? await base(env) : base;
   return {
