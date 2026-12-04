@@ -18,16 +18,16 @@ function townBounceHue(rgb, strength) {
 }
 
 /** Rebalances the existing ambient terms rather than adding a second light source. */
-export function townSurfaceAmbient(wsc, groundColor, settings, snow = float(0)) {
-  const warmth = float(settings.earthTint).mul(float(1).sub(snow.clamp(0, 1)));
+export function townSurfaceAmbient(wsc, groundColor, settings) {
+  const warmth = float(settings.earthTint);
   const fallback = townBounceHue(groundColor, warmth);
   if (!wsc) return { skyVisibility: float(1), groundBounce: fallback };
   const reflectance = townBounceHue(wsc.albedo, warmth);
   return worldSurfaceAmbient({ ...wsc, albedo: reflectance }, fallback);
 }
 
-export function townSurfaceAmbientCpu(wsc, groundColor, settings, snow = 0) {
-  const warmth = settings.earthTint * (1 - Math.max(0, Math.min(1, snow)));
+export function townSurfaceAmbientCpu(wsc, groundColor, settings) {
+  const warmth = settings.earthTint;
   const fallback = townBounceHueCpu(groundColor, warmth);
   if (!wsc) return { skyVisibility: 1, groundBounce: fallback };
   return worldSurfaceAmbientCpu({ ...wsc, albedo: townBounceHueCpu(wsc.albedo, warmth) }, fallback);
