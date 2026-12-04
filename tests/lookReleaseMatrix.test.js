@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { expandReleaseMatrix } from '../scripts/lib/look-release-matrix.mjs';
+import { expandReleaseMatrix, nightGatesFor } from '../scripts/lib/look-release-matrix.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../scripts/fixtures/environment-look-shots.json', import.meta.url), 'utf8'));
 
@@ -20,4 +20,12 @@ test('the release matrix covers every configured biome at every hour, gating onl
     if (weather) assert.ok(fixture.matrix.weather[weather], `weather class ${weather} exists`);
   }
   for (const pose of fixture.poses.filter((p) => p.find)) assert.equal(pose.find, 'biome');
+});
+
+test('night shots take the night floor; day shots keep the default', () => {
+  const night = { fromHour: 20, 'full.meanMin': 15 };
+  assert.deepEqual(nightGatesFor(night, { hour: 21 }), { 'full.meanMin': 15 });
+  assert.deepEqual(nightGatesFor(night, { hour: 18.6 }), {});
+  assert.deepEqual(nightGatesFor(undefined, { hour: 21 }), {});
+  assert.ok(fixture.nightGates['full.meanMin'] < fixture.gates['full.meanMin']);
 });

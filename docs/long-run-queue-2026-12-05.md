@@ -695,8 +695,21 @@ it has the same GPU (RTX 4080).
   default floor of 25 (23.1 on `b51d7480` too) — a closed-canopy night; it passes its own
   relational gate, and the default `meanMin` arguably should not apply to it. Contact sheet
   `tmp/release/look-final/contact-sheet.jpg`. **Resolved 2026-12-05:** the plans for this shot
-  ask a moonlit wood to stay genuinely dark (ponlai PR C–G), checked by its ratio to noon; it
-  now takes its own not-black floor, `full.meanMin` 15, in the fixture. 131/131 on that rule.
+  ask a moonlit wood to stay genuinely dark (ponlai PR C–G), checked by its ratio to noon.
+  Night captures were also not deterministic: the same build gave 20.8 and 35.7 for
+  `core-deciduous-off-21`, 22.3 and 39.2 for `forest-off-21`. `settleLighting` compared each
+  frame with the one before, so the slow day-night ease (under 0.001 a frame at high frame
+  rate) passed as settled and the shot caught dusk light — directional 1.76 instead of 0.79,
+  grey daylight fog (`scripts/run-lighting-settle-repro.mjs` reproduces it). It now measures drift from the
+  start of the steady window (`stepLightingSettle`, tested): six repeats at 21 h, all 20.5.
+  So 25 only ever passed on dusk light; a real night forest is 20–23, like every biome's
+  clear night (18–26). The default `full.meanMin` 25 is a daytime not-black check: the
+  fixture's `nightGates` (from 20 h, `full.meanMin` 15) replace it for night shots
+  (`nightGatesFor`, tested).
+- **Open harness finding:** at 18.6 h the same loop captured the noon look in 2 of 6 repeats
+  (directional 2.648, the dusk look not applied yet), on the fixed build too. Not gating
+  (`forest-off-18.6` is a ratio to noon, 0.59 either way). Repro: `node scripts/run-lighting-settle-repro.mjs
+  <url>`; check `skyLooks` and `dayNightCycle` state at capture before trusting dusk A/Bs.
 - Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
   return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
   air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear
@@ -721,7 +734,12 @@ it has the same GPU (RTX 4080).
   dusk unchanged (moon shadows take the same depth, too faint to move). Perf, chunk-cross at
   `core-deciduous` alternated F/A twice: GPU 4.713 / 4.783 against 4.770 / 4.746 ms, output
   pass 4.348 / 4.289 against 4.320 / 4.334 — identical. One storm-bolt pipeline console error
-  on the first F run did not repeat (no storm shot in the list; async compile race).
+  on the first F run, not in the rerun. Root cause, not this change: the weather warmup's
+  `compileAsync` works through its queue over later ticks on a snapshot of the renderer's
+  frame-buffer target; the QA page sizes its viewport at startup, the resize reallocates that
+  target's depth texture, and the bolt's pipeline is created with a depth state whose format is
+  gone. The warmup probe now waits for 30 frames at one drawing-buffer size
+  (`stepWarmupSettle`, tested). Gating fixture on that build: 38/38, no console errors.
 - Eyes: the deciduous floor reads as strong sun-dapple with green shade; at about a third sun
   it is lighter than a dense summer stand would be. If that reads too open, raise
   `leafSunFleckThreshold` toward 0.55 (contrast about 42).

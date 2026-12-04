@@ -20,3 +20,13 @@ export function expandReleaseMatrix(matrix, existingShots = []) {
   }
   return shots;
 }
+
+/**
+ * The fixture's default floor (25) is a daytime "not black" check. Every biome's clear night
+ * measured 18-26 (release matrix, 2026-12-05) and night shots are meant to stay dark, checked
+ * by their ratio to noon, so a shot from `fromHour` on takes the night gates instead.
+ */
+export function nightGatesFor(nightGates, shot) {
+  const { fromHour, ...gates } = nightGates ?? {};
+  return fromHour !== undefined && shot.hour >= fromHour ? gates : {};
+}

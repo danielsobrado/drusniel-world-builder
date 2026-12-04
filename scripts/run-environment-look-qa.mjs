@@ -13,7 +13,7 @@ import { compareRenderedImages } from './lib/rendered-image-metrics.mjs';
 import { captureVisualSource } from './lib/world-visual-source.mjs';
 import { captureMaterialLab } from './lib/material-lab-qa.mjs';
 import { stampShot } from './lib/world-visual-stamp.mjs';
-import { expandReleaseMatrix } from './lib/look-release-matrix.mjs';
+import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -152,7 +152,8 @@ try {
     await save();
   }
   for (const result of report.shots) {
-    const shot = shots.find(shot => nameOf(shot) === result.name), gates = { ...fixture.gates, ...shot.gates };
+    const shot = shots.find(shot => nameOf(shot) === result.name);
+    const gates = { ...fixture.gates, ...nightGatesFor(fixture.nightGates, shot), ...shot.gates };
     result.gates = shot.gate === false ? [] : checkGates(result.metrics, gates, report.shots.find(other => other.name === gates.against)?.metrics);
     if (gates.distinctFrom) {
       const reference = images.get(gates.distinctFrom), actual = images.get(result.name);

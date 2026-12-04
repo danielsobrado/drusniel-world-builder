@@ -5,7 +5,7 @@ import { refreshVegetationLabShadows, resetVegetationLabHistory, vegetationLabRe
 import { setVegetationVisualTime, vegetationVisualTimeOverride } from '../../stylized/VegetationVisualClock.js';
 import { WorldVisualMotion,WORLD_VISUAL_MOTION_SCHEMA_VERSION } from './WorldVisualMotion.js';
 import { QA_MOVEMENT_SPEEDS } from './qaMovementSpeeds.js';
-import { staticLightingComponents,staticLightingChange } from './WorldVisualLighting.js';
+import { staticLightingComponents,stepLightingSettle } from './WorldVisualLighting.js';
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
 import { PerfCounters } from './PerfCounters.js';
 import { presetWeights } from '../../stylized/sky/dayNightCycle.js';
@@ -477,10 +477,9 @@ export class WorldVisualQa {
     return {simulationSeconds:this.weatherSimulationSeconds-start,wetness:this.editor.surfaceWetness.value,wallMs:performance.now()-wall};
   }
   async settleLighting({timeoutMs=120000}={}) {
-    const start=performance.now();let previous=null,stableFrames=0,maximumChange=Infinity;
+    const start=performance.now(),settle={anchor:null,frames:0,drift:Infinity};let stableFrames=0,maximumChange=Infinity;
     while(performance.now()-start<timeoutMs&&!this.disposed) {
-      await frame();const current=staticLightingComponents(this.editor);maximumChange=staticLightingChange(previous,current);
-      stableFrames=maximumChange<.001?stableFrames+1:0;previous=current;
+      await frame();const current=staticLightingComponents(this.editor);stableFrames=stepLightingSettle(settle,current);maximumChange=settle.drift;
       // The offshore FFT spectrum is part of the look: finish its weather transition too.
       if(stableFrames>=60){this.editor.stylizedSurface?.oceanFft?.settleWeather();this.editor.snowField?.settle();this.editor.wetnessField?.settle();await frame();return {stableFrames,maximumChange,components:current,wallMs:performance.now()-start};}
     }
