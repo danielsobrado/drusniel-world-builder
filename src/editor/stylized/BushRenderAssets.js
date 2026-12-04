@@ -289,6 +289,8 @@ export function createBushProxyGeometry(sourceGeometry, { profile = 'default' } 
   const proxyBounds = expandedProxyBounds(sourceGeometry);
   const lobes = BUSH_PROXY_PROFILES[profileName].map(([x, y, z, width, height, depth, rx, ry, rz], lobeIndex) => {
     const geometry = assignProxyLobeUvs(new THREE.IcosahedronGeometry(1, 0), lobeIndex);
+    // Unit-sphere normals keep the lobe smooth where foliage normal blending is weak or absent.
+    geometry.getAttribute('normal').array.set(geometry.getAttribute('position').array);
     geometry.scale(width, height, depth);
     geometry.rotateX(rx);
     geometry.rotateY(ry);
@@ -299,7 +301,6 @@ export function createBushProxyGeometry(sourceGeometry, { profile = 'default' } 
   const geometry = mergeGeometries(lobes, false);
   lobes.forEach((lobe) => lobe.dispose());
   fitGeometryToBounds(geometry, proxyBounds);
-  geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.proxyKind = 'clustered-low-poly-canopy';

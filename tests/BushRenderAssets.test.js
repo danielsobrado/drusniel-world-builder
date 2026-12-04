@@ -115,6 +115,16 @@ test('bush proxies use fitted volumetric foliage clusters', () => {
   assert.equal(proxy.material.flatShading, false);
   assert.ok(proxy.material.foliageShapeNormalNode);
   assert.equal(BUSH_CAST_SHADOW, false);
+  const position = proxy.geometry.getAttribute('position');
+  const normal = proxy.geometry.getAttribute('normal');
+  const firstLobeNormals = new Map();
+  for (let vertex = 0; vertex < 60; vertex += 1) {
+    const key = new THREE.Vector3().fromBufferAttribute(position, vertex).toArray().join(',');
+    const direction = new THREE.Vector3().fromBufferAttribute(normal, vertex).toArray();
+    if (firstLobeNormals.has(key)) assert.deepEqual(direction, firstLobeNormals.get(key));
+    else firstLobeNormals.set(key, direction);
+  }
+  assert.equal(firstLobeNormals.size, 12);
 
   proxy.geometry.dispose();
   proxy.material.dispose();
