@@ -37,9 +37,10 @@ export async function validateCandidateDirectory(directory, config) {
       const report = await validator.validateBytes(new Uint8Array(bytes), { uri: output.file, maxIssues: 100 });
       if (report.issues.numErrors) throw new Error(`${output.file}: ${JSON.stringify(report.issues.messages)}`);
       const doc = await io.readBinary(bytes);
+      const shrub = entry.recipe.species === 'shrub';
       const nodes = doc.getRoot().getDefaultScene()?.listChildren() ?? [];
       const parts = nodes[0]?.listChildren() ?? [];
-      if (nodes.length !== 1 || nodes[0].getName() !== entry.recipe.id || parts.length !== 2) throw new Error('Missing shared prototype root.');
+      if (nodes.length !== 1 || nodes[0].getName() !== entry.recipe.id || parts.length !== (shrub ? 1 : 2)) throw new Error('Missing shared prototype root.');
       const names = new Set();
       let triangles = 0, low = Infinity, high = -Infinity;
       for (const part of parts) {
@@ -50,18 +51,19 @@ export async function validateCandidateDirectory(directory, config) {
         names.add(material?.getName());
         if (!material?.getBaseColorTexture()?.getImage()?.length || !p.getIndices() ||
             !p.getAttribute('NORMAL') || !p.getAttribute('TEXCOORD_0')) throw new Error('Missing material or geometry attributes.');
-        if (material.getName() === 'EZ leaves' && (material.getAlphaMode() !== 'MASK' || !material.getDoubleSided())) {
+        if (['EZ leaves', 'EZ shrub'].includes(material.getName()) && (material.getAlphaMode() !== 'MASK' || !material.getDoubleSided())) {
           throw new Error('Invalid leaf material.');
         }
         const position = p.getAttribute('POSITION').getArray();
         for (let j = 1; j < position.length; j += 3) {
           high = Math.max(high, position[j]);
-          if (material.getName() === 'EZ bark') low = Math.min(low, position[j]);
+          if (shrub || material.getName() === 'EZ bark') low = Math.min(low, position[j]);
         }
         triangles += p.getIndices().getCount() / 3;
       }
-      if (!names.has('EZ bark') || !names.has('EZ leaves') || triangles !== output.triangles ||
-          triangles > lod.maxTriangles || triangles >= previous || Math.abs(low) > 0.02 ||
+      const materialContract = shrub ? names.size === 1 && names.has('EZ shrub') : names.has('EZ bark') && names.has('EZ leaves');
+      if (!materialContract || triangles !== output.triangles ||
+          triangles > lod.maxTriangles || triangles >= previous || ((!shrub || i === 0) && Math.abs(low) > 0.02) ||
           (i === 0 && Math.abs(high - record.height) > 0.02)) throw new Error(`Geometry contract failed: ${output.file}`);
       previous = triangles;
       results.push({file: output.file, triangles, warnings: report.issues.numWarnings});

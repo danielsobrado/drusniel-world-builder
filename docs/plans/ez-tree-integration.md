@@ -39,3 +39,7 @@ No GitHub Actions. No hardware or visual acceptance claimed.
 ## Adaptive tree LOD experiment
 
 Set EZ_TREE_DETAIL=adaptive for both control and candidate servers. The intended candidate path imports LOD0, LOD1 and LOD2 through the existing authored material and root pipeline. The near pool uses LOD0, proxy pool LOD1 and missing-impostor fallback pool LOD2 for substituted trees. All use the same placement index, near morphology and existing dither/handoff machinery. The control keeps its generic proxies. Both servers widen the proxy radius equally; bushes still use the existing bush proxy pipeline. Production configuration and the existing impostor bake source files remain unchanged. This is an experiment; inspect GPU triangle counts, root/pivot alignment, crown shading, silhouette stability, and shader warmup before any promotion. Reduced geometries may increase cost compared with generic proxies.
+
+## Shrub asset contract
+
+Shrub exports merge the bark and leaves into one indexed mesh and one alpha-tested atlas with padded regions. The existing bush scatter loader treats each mesh as a separate prototype, so this is required to avoid disembodied crowns and stems. Bark uses a single UV tile; glTF export flips the upstream Three.js V coordinate. The shrub atlas is shared across seeds within a recipe. Verify card texture orientation, stem tint, atlas mip bleeding, and the tree/bush material response in local QA.
