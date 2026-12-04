@@ -122,3 +122,17 @@ Phase 3, once item 15 has numbers: one visibility `V = 1 − k · canopy` on the
 every receiver (I2's term, terrain included; I1 then becomes the floor's share of it), sun
 shade from D1 alone, A5 kept as the floor, V1 and V2's canopy factor removed, and
 `groundContrast` ≥ 45 checked at the closed-stand pose.
+
+## Landed 2026-12-04 (captures queued, not yet run)
+
+| Piece | Commit | Check |
+| --- | --- | --- |
+| Shrub proxies keep the near shrub's leaf layout: 5 lobes fitted offline per GLB, 100 triangles | `0c3af317` | queue item 21 |
+| Ground flora picks species by `rock`, `slope`, `elevation` and `moisture` microhabitat channels (config rows; density unchanged) | `6c2d6ca5` | queue item 21, `qa:perf` A/B |
+| Boulders: canopy grows their own moss further, bare tops take the floor's litter | `d5ddd86e` | queue item 22 |
+| Trunks: canopy grows bark moss thicker and higher | `237ab74b` | queue item 22 |
+| Terrain, far terrain and meadow take the props' air in-scatter (`sky.groundAir`) | `1ecd417b` | queue item 22, `qa:perf` A/B |
+
+Left for later: snow under canopy (the terrain's snow does not thin there either, so
+rocks and trunks must not alone), and grade/haze changes, which wait for the
+sun-haze and sky-ambient work in progress in those files.
