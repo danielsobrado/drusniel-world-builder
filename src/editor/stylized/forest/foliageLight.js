@@ -119,6 +119,12 @@ export const foliageLight = Object.freeze({
  * the impostor bake signature: this changes no baked pixel.
  */
 export const leafSkyFillShare = foliageCalibration.leafSkyFill.div(BASELINE_FOLIAGE_CALIBRATION.leafSkyFill);
+/**
+ * The shared leaf transmission for the meadow's own backlight term, as the square root of
+ * its share: blades are thin and backlit edge-on, and the full 2x washed morning and noon
+ * grass to straw (saturation 0.56 -> 0.51) while golden hour gained.
+ */
+export const leafTransmissionShare = foliageCalibration.leafTransmission.div(BASELINE_FOLIAGE_CALIBRATION.leafTransmission).sqrt();
 
 let visualOverride = null;
 

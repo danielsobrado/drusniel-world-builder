@@ -28,7 +28,7 @@ import {
 import { assignGrassMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
-import { groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
+import { groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
@@ -145,7 +145,7 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
     .mul(gust).mul(height.mul(height)).mul(grassGustSheenUniforms.weight);
   const floorFill = groundFillLight(albedo, canopy);
   const emissive = pigment.mul(uniforms.sunColor).mul(transmission)
-    .mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength).mul(0.85).mul(height)
+    .mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength).mul(leafTransmissionShare).mul(0.85).mul(height)
     .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare))
     .add(floorFill)
     .add(sheen);

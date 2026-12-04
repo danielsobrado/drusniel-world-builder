@@ -18,7 +18,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
-import { groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
+import { groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
@@ -93,7 +93,7 @@ export function createMeadowBladeMaterial({
     .mul(gust).mul(height.mul(height)).mul(grassGustSheenUniforms.weight);
   const floorFill = groundFillLight(albedo, canopy);
   const emissive = pigment.mul(bladeValue).mul(uniforms.sunColor)
-    .mul(transmission).mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength)
+    .mul(transmission).mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength).mul(leafTransmissionShare)
     .mul(smoothstep(0.35, 1, height))
     .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade)))
     .add(floorFill)
