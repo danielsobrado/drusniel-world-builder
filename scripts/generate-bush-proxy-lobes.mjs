@@ -24,6 +24,18 @@ const root = path.resolve(import.meta.dirname, '..');
 const OUTPUT = path.join(root, 'src/editor/stylized/lod/bushProxyLobes.js');
 const DIRECTORY = path.join(root, 'public/assets/bushes');
 const SOURCES = path.join(root, 'assets/runtime-sources/bushes');
+/**
+ * Lobe radius trim for open plants whose lobes, even fitted, cover far more than their
+ * sparse leaves: sqrt(1.3 / area) from the 2026-12-04 LOD gallery (proxy area over near,
+ * `run-vegetation-lod-qa.mjs` perceptual gates), so each lands mid-band. Rerun the
+ * gallery after changing an atlas or a mesh.
+ */
+const LOBE_RADIUS_TRIM = {
+  'bush-meadow-scan-01.glb': 0.7, // area 2.64
+  'bush-arid-ocotillo-01.glb': 0.89, // 1.64
+  'bush-tropical-pachira-01.glb': 0.9, // 1.62
+  'bush.glb': 0.92, // 1.53
+};
 
 function applyMatrix(m, x, y, z) {
   return [
@@ -84,7 +96,11 @@ for (const file of (await readdir(DIRECTORY)).filter((name) => name.endsWith('.g
   // The source carries the PNG atlas and float UVs; its meshes are the shipped ones before compression.
   const source = existsSync(path.join(SOURCES, file)) ? path.join(SOURCES, file) : path.join(DIRECTORY, file);
   const meshes = await meshTriangles(await io.read(source));
-  meshes.forEach(({ triangles, coverage }, index) => { table[`${file}#${index}`] = fitBushProxyLobes(triangles, undefined, coverage); });
+  const trim = LOBE_RADIUS_TRIM[file] ?? 1;
+  meshes.forEach(({ triangles, coverage }, index) => {
+    table[`${file}#${index}`] = fitBushProxyLobes(triangles, undefined, coverage)
+      .map((lobe) => lobe.map((value, i) => (i >= 3 && i < 6 ? Math.round(value * trim * 1000) / 1000 : value)));
+  });
 }
 const body = Object.entries(table)
   .map(([key, lobes]) => `  '${key}': [\n${lobes.map((lobe) => `    [${lobe.join(', ')}],`).join('\n')}\n  ],`)

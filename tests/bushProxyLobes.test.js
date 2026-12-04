@@ -32,18 +32,21 @@ test('fitted proxy lobes land on the shrub leaf clusters', () => {
   assert.deepEqual(fitBushProxyLobes(clusteredTriangles(centres)), lobes, 'deterministic');
 });
 
-test('a shrub with a fitted layout keeps the proxy triangle budget and its bounds', () => {
+test('a shrub with a fitted layout keeps the proxy triangle budget and stays inside its bounds', () => {
   const lobes = fittedBushProxyLobes('/assets/bushes/bamboo_bush.glb', 0);
   assert.ok(lobes, 'every shipped shrub has fitted lobes');
   assert.equal(fittedBushProxyLobes('assets\\bushes\\bamboo_bush.glb'), lobes);
   assert.equal(fittedBushProxyLobes('/assets/bushes/missing.glb'), null);
-  const source = new THREE.BoxGeometry(2, 3, 1.5).translate(0, 1.5, 0);
+  const source = new THREE.BoxGeometry(2.17, 2.52, 1.93).translate(0, 1.26, 0); // bamboo_bush bounds
   const proxy = createBushProxyGeometry(source, { profile: 'tallCane', lobes });
   assert.equal(proxy.userData.proxyLobesFitted, true);
   assert.equal(proxy.getAttribute('position').count / 3, BUSH_PROXY_TRIANGLES);
   source.computeBoundingBox();
-  assert.ok(proxy.boundingBox.min.distanceTo(source.boundingBox.min) < 1e-4);
-  assert.ok(proxy.boundingBox.max.distanceTo(source.boundingBox.max) < 1e-4);
+  // Placed in the shrub's own space, not stretched to its box: a sparse plant's lobes leave its gaps open.
+  const inside = source.boundingBox.clone().expandByScalar(0.05);
+  assert.ok(inside.containsBox(proxy.boundingBox));
+  const size = proxy.boundingBox.getSize(new THREE.Vector3());
+  assert.ok(size.y > 2.3 && size.x < 1.9 && size.z < 1.7, `cane lobes keep their tall, narrow layout: ${size.toArray()}`);
   assert.equal(createBushProxyGeometry(source, { profile: 'tallCane' }).userData.proxyLobesFitted, false);
 });
 

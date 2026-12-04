@@ -582,6 +582,14 @@ it has the same GPU (RTX 4080).
   luma 0.90 → 0.97, prototype 3 area 2.13 → 1.95; everything else within ±0.05. No lobe split
   off its plant. Remaining failures are tall/cane shapes (area, IoU) and the winter stems
   (fixed separately in `fe5752ce`, not on either arm).
+- **Unstretched and trimmed lobes, 2026-12-04** (same gallery, `tmp/proxy-leaf-fit/lod-unstretched`,
+  `lod-trim`): fitted lobes are placed in the shrub's own space instead of stretched to its
+  box, so open plants keep their gaps — bush proxies 16 → 21/26 (with `fe5752ce`'s winter stems),
+  every IoU up, most areas 0.8–1.1. Four open plants still covered 1.5–2.6× their near area;
+  the generator trims their lobe radii by sqrt(1.3 / area): 22/26. Still failing, on shape
+  rather than size: palm shrub (IoU 0.25), ocotillo canes (0.27), meadow scan clump
+  (0.15, luma 1.11). Five ellipsoids cannot draw fronds or canes; a card proxy per
+  silhouette class would. `bush.glb`'s trim (0.92, area 1.53) is unverified: rerun the gallery.
 
 ### 22. Terrain/prop integration and distance softening: captures — perf pass, visuals partial
 

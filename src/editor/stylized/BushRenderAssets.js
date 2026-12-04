@@ -207,7 +207,16 @@ export function createBushProxyGeometry(sourceGeometry, { profile = 'default', l
   });
   const geometry = mergeGeometries(parts, false);
   parts.forEach((lobe) => lobe.dispose());
-  fitGeometryToBounds(geometry, proxyBounds);
+  if (layout === lobes) {
+    // Fitted lobes are already in the shrub's space (centred on its bounds, over its largest
+    // extent): stretching their union to the box would fill an open fern's or cane's gaps.
+    const center = proxyBounds.getCenter(new THREE.Vector3());
+    const size = proxyBounds.getSize(new THREE.Vector3());
+    geometry.scale(...Array(3).fill(Math.max(size.x, size.y, size.z)));
+    geometry.translate(center.x, center.y, center.z);
+  } else {
+    fitGeometryToBounds(geometry, proxyBounds);
+  }
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();
   geometry.userData.proxyKind = 'clustered-low-poly-canopy';
