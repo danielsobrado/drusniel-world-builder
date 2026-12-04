@@ -412,11 +412,14 @@ export function buildingShadeEmission(surface, {
   // stands on (paving, soil, snow) colours the bounce.
   const settings = getSettlementVisualQualityConfig().lighting.spatialGroundBounce;
   let lighting;
-  if (settings.enabled) {
+  // Snow-coated kit surfaces already have their own fragment-stage response.
+  if (settings.enabled && snowCover === null) {
     const sample = ambient ? sampleWorldSurfaceContextAt(positionWorld.xz) : null;
-    const local = townSurfaceAmbient(sample, foliageLight.groundColor, settings, snowCover ?? float(0));
-    const packed = varying(vec4(local.groundBounce, local.skyVisibility), 'buildingAmbient');
-    lighting = { groundBounce: packed.xyz, skyVisibility: packed.w };
+    const local = townSurfaceAmbient(sample, foliageLight.groundColor, settings);
+    if (ambient) {
+      const packed = varying(vec4(local.groundBounce, local.skyVisibility), 'buildingAmbient');
+      lighting = { groundBounce: packed.xyz, skyVisibility: packed.w };
+    } else lighting = local;
   } else lighting = receiverAmbient(ambient, 'buildingAmbient');
   const { skyVisibility, groundBounce } = lighting;
   return foliageSkyFill(surface, fillGain).mul(skyVisibility)
