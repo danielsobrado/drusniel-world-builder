@@ -8,6 +8,7 @@ export function makeOptions(TreeOptions, preset, recipe, seed, limits) {
   o.copy(recipe.overrides ?? {});
   o.seed = seed;
   o.trellis.enabled = false;
+  if (recipe.species === 'shrub') o.bark.textureScale.x = 0.1;
   const b = o.branch;
   if (!integer(b.levels) || b.levels > 3 || !integer(o.leaves.count) || !positive(o.leaves.size)) throw new Error('Invalid growth parameters.');
   let branches = 1, generation = 1;
@@ -67,8 +68,8 @@ export function generatePrototype(Tree, options, recipe, config) {
       parts.branches.computeBoundingBox();
       parts.leaves.computeBoundingBox();
       if (scale === undefined) {
-        ground = parts.branches.boundingBox.min.y;
         const bounds = parts.branches.boundingBox.clone().union(parts.leaves.boundingBox);
+        ground = recipe.species === 'shrub' ? bounds.min.y : parts.branches.boundingBox.min.y;
         scale = recipe.height / (bounds.max.y - ground);
         if (!positive(scale)) throw new Error('Invalid prototype height.');
         center = parts.leaves.boundingBox.getCenter(new THREE.Vector3());
@@ -76,6 +77,8 @@ export function generatePrototype(Tree, options, recipe, config) {
       }
       blendNormals(parts.leaves, center, extent, recipe.normalBlend);
       for (const g of [parts.branches, parts.leaves]) {
+        const uv = g.getAttribute('uv');
+        for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
         g.translate(0, -ground, 0);
         g.scale(scale, scale, scale);
         g.computeBoundingBox();

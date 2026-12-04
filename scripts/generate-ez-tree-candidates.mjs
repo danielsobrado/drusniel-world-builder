@@ -5,6 +5,7 @@ import { loadConfig } from './lib/ez-tree/config.mjs';
 import { prepareSource } from './lib/ez-tree/source.mjs';
 import { makeOptions, generatePrototype, disposePrototype } from './lib/ez-tree/geometry.mjs';
 import { exportLod } from './lib/ez-tree/export.mjs';
+import { createShrubAtlas } from './lib/ez-tree/shrub-atlas.mjs';
 
 const config = await loadConfig();
 const source = await prepareSource(config, process.argv.includes('--offline'));
@@ -17,6 +18,7 @@ try {
   const records = [];
   for (const recipe of config.recipes) {
     const preset = JSON.parse(await readFile(join(source.directory, 'src/lib/presets', recipe.preset + '.json'), 'utf8'));
+    const shrub = recipe.species === 'shrub' ? {image: await createShrubAtlas(recipe, config.shrubAtlas), settings: config.shrubAtlas} : null;
     for (const seed of recipe.seeds) {
       const options = makeOptions(source.TreeOptions, preset, recipe, seed, config.limits);
       const lods = generatePrototype(source.Tree, options, recipe, config);
@@ -25,7 +27,7 @@ try {
         await mkdir(join(stage, id));
         const outputs = [];
         for (const lod of lods) {
-          const bytes = await exportLod(recipe, lod);
+          const bytes = await exportLod(recipe, lod, shrub);
           const file = `${id}/${lod.id}.glb`;
           await writeFile(join(stage, file), bytes);
           outputs.push({ id: lod.id, file, triangles: lod.triangles, bytes: bytes.length, sha256: sha(bytes) });

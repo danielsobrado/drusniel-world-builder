@@ -11,6 +11,7 @@ sourceFiles:
   src/lib/presets/oak_medium.json: c2ba9e5cd8cbeda38f54e0dead56169b21262413
   src/lib/presets/aspen_medium.json: eeb3497ce0b91382c096c5486984e65e57ff80fe
   src/lib/presets/bush_1.json: 9bb29d8f5f1e12f28d0554ff88b1d0716d886c90
+shrubAtlas: {tileSize: 512, gutter: 8}
 limits:
   variants: 16
   branches: 600

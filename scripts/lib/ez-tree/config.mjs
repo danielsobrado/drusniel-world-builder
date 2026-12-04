@@ -7,6 +7,9 @@ export function validateConfig(c) {
   if (c?.version !== 1 || !/^[a-f0-9]{40}$/.test(c.upstream) || !c.sourceFiles ||
       !Array.isArray(c.recipes) || !c.recipes.length || !Array.isArray(c.lods) || c.lods.length !== 3 ||
       !['variants', 'branches', 'leafCards', 'vertices'].every(k => int(c.limits?.[k]))) throw new Error('Invalid EZ-Tree configuration.');
+  const atlas = c.shrubAtlas;
+  if (!int(atlas?.tileSize) || atlas.tileSize < 128 || atlas.tileSize > 1024 || (atlas.tileSize & (atlas.tileSize - 1)) !== 0 ||
+      !int(atlas.gutter) || atlas.gutter < 4 || atlas.gutter > atlas.tileSize / 8) throw new Error('Invalid shrub atlas configuration.');
   const ids = new Set();
   let variants = 0;
   for (const r of c.recipes) {
