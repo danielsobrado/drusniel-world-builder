@@ -10,6 +10,7 @@ import {
 } from '../src/editor/stylized/path/pathBridgeField.js';
 import { buildPathBridgesGeometry } from '../src/editor/stylized/path/pathBridgeGeometry.js';
 import { PathBridgeView } from '../src/editor/stylized/path/PathBridgeView.js';
+import { PathBridgeMaterials } from '../src/editor/stylized/path/pathBridgeMaterial.js';
 import {
   naturalTrailFieldAt,
   naturalTrailGradientAt,
@@ -203,6 +204,46 @@ test('PathBridgeView streams single-batch geometry and exposes walkable deckHeig
   view.dispose();
   assert.equal(view.mesh, null);
   assert.ok(!scene.children.includes(view.root));
+});
+
+test('bridge maps that finish after disposal are released', async () => {
+  const resolveLoads = [];
+  const materials = new PathBridgeMaterials({ loader: {
+    loadAsync: () => new Promise(resolve => resolveLoads.push(resolve)),
+  } });
+  const loading = materials.load();
+  materials.dispose();
+  let disposed = 0;
+  for (const resolve of resolveLoads) {
+    const texture = new THREE.Texture();
+    texture.addEventListener('dispose', () => { disposed++; });
+    resolve(texture);
+  }
+  await loading;
+  assert.equal(disposed, resolveLoads.length);
+  assert.ok(materials.list.every(material => material.map === null));
+});
+
+test('bridge maps from an incomplete set are freed while the other set remains live', async t => {
+  t.mock.method(console, 'warn', () => {});
+  let loaded = 0;
+  let disposed = 0;
+  const materials = new PathBridgeMaterials({ loader: {
+    async loadAsync(url) {
+      if (url.includes('stone-rubble') && url.includes('normal')) throw new Error('Missing texture');
+      loaded++;
+      const texture = new THREE.Texture();
+      texture.addEventListener('dispose', () => { disposed++; });
+      return texture;
+    },
+  } });
+  await materials.load();
+  assert.equal(loaded, 5);
+  assert.equal(disposed, 2);
+  assert.ok(materials.list[0].map);
+  assert.equal(materials.list[1].map, null);
+  materials.dispose();
+  assert.equal(disposed, loaded);
 });
 
 test('bridge ends walk out of shallow banks until the abutment stands above the water line', () => {

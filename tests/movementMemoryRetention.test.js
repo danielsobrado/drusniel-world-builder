@@ -65,15 +65,18 @@ describe('Movement memory retention fixes and QA counters', () => {
       },
     };
     const view = new PathBridgeView({ scene, terrainView, sampler: () => ({ tileId: 1, height: 0 }) });
+    view.materials.load = () => Promise.resolve();
     const bridge = {
-      x: 10, z: 10, length: 12, width: 3, yaw: 0,
-      deckY: 2, bankY: 1.5, waterY: 0.5, archHeight: 0.4,
+      startX: 4, startZ: 10, midX: 10, midZ: 10, length: 12, halfWidth: 1.5,
+      dirX: 1, dirZ: 0, perpX: 0, perpZ: 1,
+      deckA: 2, deckB: 2, groundA: 1.5, groundB: 1.5, waterSurface: 0.5, bedY: 0, archRise: 0.4,
     };
 
     view.residency.cells.set('0:0', [bridge]);
     view.write();
     const firstMesh = view.mesh;
     assert.ok(firstMesh);
+    assert.ok(Number.isFinite(firstMesh.geometry.boundingSphere.radius));
     assert.equal(PerfCounters.get('pathBridgeMeshesCreated'), 1);
     assert.equal(PerfCounters.get('pathBridgeMeshesDisposed'), 0);
 
@@ -81,7 +84,7 @@ describe('Movement memory retention fixes and QA counters', () => {
     firstMesh.addEventListener('dispose', () => { firstMeshDisposed += 1; });
 
     // Trigger replacement
-    view.residency.cells.set('0:1', [{ ...bridge, x: 40, z: 10 }]);
+    view.residency.cells.set('0:1', [{ ...bridge, startX: 34, midX: 40 }]);
     view.write();
     const secondMesh = view.mesh;
     assert.ok(secondMesh && secondMesh !== firstMesh);

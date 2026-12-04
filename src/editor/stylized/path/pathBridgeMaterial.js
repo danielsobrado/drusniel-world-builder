@@ -35,24 +35,34 @@ export class PathBridgeMaterials {
   }
 
   load() {
-    this.loading ??= Promise.all(SURFACES.map((surface, index) => this.dress(surface, this.list[index])))
-      .catch((error) => console.warn('Bridge surfaces could not be loaded; keeping vertex colour.', error));
+    if (this.disposed) return Promise.resolve();
+    this.loading ??= Promise.allSettled(SURFACES.map((surface, index) => this.dress(surface, this.list[index])))
+      .then(results => {
+        const failure = results.find(result => result.status === 'rejected');
+        if (failure) console.warn('Bridge surfaces could not be loaded; keeping vertex colour.', failure.reason);
+      });
     return this.loading;
   }
 
   async dress(surface, material) {
     const files = surfaceSetFiles(surface.set);
-    const maps = Object.fromEntries(await Promise.all(Object.entries(files).map(async ([key, file]) => {
+    const maps = {};
+    const results = await Promise.allSettled(Object.entries(files).map(async ([key, file]) => {
       const map = await this.loader.loadAsync(this.root + file);
+      maps[key] = map;
       map.colorSpace = COLOR_SPACE[key];
       map.wrapS = THREE.RepeatWrapping;
       map.wrapT = THREE.RepeatWrapping;
       map.repeat.set(1 / surface.tileMetres, 1 / surface.tileMetres);
       map.anisotropy = 8;
-      return [key, map];
-    })));
+    }));
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure || this.disposed) {
+      Object.values(maps).forEach(map => map.dispose());
+      if (failure) throw failure.reason;
+      return;
+    }
     this.textures.push(...Object.values(maps));
-    if (this.disposed) return;
     material.map = maps.color;
     material.normalMap = maps.normal;
     material.normalScale.set(surface.normalScale, surface.normalScale);
@@ -67,8 +77,9 @@ export class PathBridgeMaterials {
   }
 
   dispose() {
+    if (this.disposed) return;
     this.disposed = true;
     this.list.forEach((material) => material.dispose());
-    this.textures.forEach((texture) => texture.dispose());
+    this.textures.splice(0).forEach((texture) => texture.dispose());
   }
 }
