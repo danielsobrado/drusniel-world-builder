@@ -1,13 +1,15 @@
 import { DISTRICT_LOD, partitionDistricts } from './SettlementDistrictLod.js';
+import { emitSkylineFortification } from './SettlementSkylineFortifications.js';
+import { emitSkylineHouse } from './SettlementSkylineHouse.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 
 /**
- * A whole settlement as massing: a box and a gable for every building.
+ * A whole settlement as inexpensive architecture-aware massing.
  *
  * Past a few hundred metres the instanced meshes are culled — a town of them is
  * millions of triangles — and until this existed a city simply was not there
- * from the next hill. Fourteen triangles a building is enough to read as roofs
- * and walls at that distance, and a town of them is one small static mesh or a set of spatial districts.
+ * from the next hill. Simple roof and landmark faces preserve the major silhouette
+ * in one static mesh or a set of spatial districts.
  *
  * Pure geometry in settlement-local space, like the paving: x is plan x, z is
  * minus plan z, y is absolute. No three.
@@ -45,6 +47,8 @@ export function settlementSkylineArrays(plan, colors) {
     const vertexStart = positions.length / 3;
     const indexStart = indices.length;
     for (const building of buildings) {
+      if (building.grammar && emitSkylineFortification(building, colors, vertex, indices)) continue;
+      if (building.grammar && plan.profile?.style && emitSkylineHouse(building, plan.profile.style, colors, vertex, indices)) continue;
       const masonry = MASONRY[building.kind];
       const width = (masonry ? masonry[0] : building.width) * INSET;
       const depth = (masonry ? masonry[1] : building.depth) * INSET;

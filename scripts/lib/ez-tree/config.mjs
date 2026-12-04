@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
+import { validateTextureLock } from './locked-textures.mjs';
 
 const validId = /^[a-z][a-z0-9-]*$/;
 const int = n => Number.isSafeInteger(n) && n > 0;
@@ -10,6 +11,11 @@ export function validateConfig(c) {
   const atlas = c.shrubAtlas;
   if (!int(atlas?.tileSize) || atlas.tileSize < 128 || atlas.tileSize > 1024 || (atlas.tileSize & (atlas.tileSize - 1)) !== 0 ||
       !int(atlas.gutter) || atlas.gutter < 4 || atlas.gutter > atlas.tileSize / 8) throw new Error('Invalid shrub atlas configuration.');
+  for (const [id, lock] of Object.entries(c.upstreamTextures ?? {})) {
+    if (!validId.test(id)) throw new Error('Invalid texture ID.');
+    validateTextureLock(lock);
+  }
+  const localTexture = p => typeof p === 'string' && /^public\/assets\/[\w./-]+\.(png|jpg|jpeg)$/.test(p) && !p.split('/').includes('..');
   const ids = new Set();
   let variants = 0;
   for (const r of c.recipes) {
@@ -18,7 +24,8 @@ export function validateConfig(c) {
         !Number.isFinite(r.height) || r.height <= 0 || !Number.isFinite(r.normalBlend) || r.normalBlend < 0 || r.normalBlend > 1 ||
         !Array.isArray(r.seeds) || !r.seeds.length || new Set(r.seeds).size !== r.seeds.length ||
         !r.seeds.every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff) ||
-        ![r.bark, r.leaf].every(p => typeof p === 'string' && /^public\/assets\/[\w./-]+\.(png|jpg|jpeg)$/.test(p) && !p.split('/').includes('..'))) throw new Error(`Invalid recipe: ${r.id}`);
+        !localTexture(r.bark) || (r.leafTexture === undefined ? !localTexture(r.leaf) : r.leaf !== undefined || !Object.hasOwn(c.upstreamTextures ?? {}, r.leafTexture)) ||
+        (r.alphaCutoff !== undefined && (!Number.isFinite(r.alphaCutoff) || r.alphaCutoff <= 0 || r.alphaCutoff >= 1))) throw new Error(`Invalid recipe: ${r.id}`);
     ids.add(r.id);
     variants += r.seeds.length;
   }

@@ -14,7 +14,7 @@ export async function prepareSource(config, cacheOnly = false) {
   const directory = await mkdtemp(join(parent, 'source-'));
   try {
     for (const [file, hash] of Object.entries(config.sourceFiles)) {
-      if (!/^(LICENSE|src\/lib\/[a-z0-9_./-]+\.(js|json))$/.test(file) ||
+      if (!/^(LICENSE|src\/app\/public\/textures\/LICENSE\.md|src\/lib\/[a-z0-9_./-]+\.(js|json))$/.test(file) ||
           file.split('/').includes('..') || !/^[a-f0-9]{40}$/.test(hash)) throw new Error('Invalid source lock.');
       const cached = join(cache, file);
       let bytes;
@@ -34,6 +34,9 @@ export async function prepareSource(config, cacheOnly = false) {
         if (file.endsWith('/tree.js')) {
           if (!content.includes('new Uint16Array(buffers.indices)')) throw new Error('Upstream index patch no longer applies.');
           content = content.replace('new Uint16Array(buffers.indices)', 'new (buffers.verts.length / 3 > 65536 ? Uint32Array : Uint16Array)(buffers.indices)');
+          const normal = 'new THREE.Vector3(0, 0, 1).applyEuler(orientation)';
+          if (!content.includes(normal)) throw new Error('Upstream crossed-card normal patch no longer applies.');
+          content = content.replace(normal, 'new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(0, rotation, 0)).applyEuler(orientation)');
         }
       }
       const target = join(directory, file);

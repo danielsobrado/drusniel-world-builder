@@ -28,7 +28,7 @@ export async function exportLod(recipe, lod, shrub = null) {
     if (!shrub?.image || !shrub.settings) throw new Error('Missing shrub atlas.');
     const atlas = doc.createTexture('EZ shrub atlas').setMimeType('image/png').setImage(shrub.image);
     const material = doc.createMaterial('EZ shrub').setMetallicFactor(0).setRoughnessFactor(0.85)
-      .setAlphaMode('MASK').setAlphaCutoff(0.5).setDoubleSided(true).setBaseColorTexture(atlas);
+      .setAlphaMode('MASK').setAlphaCutoff(recipe.alphaCutoff ?? 0.5).setDoubleSided(true).setBaseColorTexture(atlas);
     const geometry = mergeShrubGeometry(lod, shrub.settings);
     try {
       addGeometry(doc, buffer, root, 'shrub', geometry, material);
@@ -37,7 +37,7 @@ export async function exportLod(recipe, lod, shrub = null) {
   }
   const bark = doc.createMaterial('EZ bark').setMetallicFactor(0).setRoughnessFactor(0.9).setBaseColorTexture(await texture(doc, recipe.bark));
   const leaf = doc.createMaterial('EZ leaves').setMetallicFactor(0).setRoughnessFactor(0.85)
-    .setAlphaMode('MASK').setAlphaCutoff(0.5).setDoubleSided(true).setBaseColorTexture(await texture(doc, recipe.leaf));
+    .setAlphaMode('MASK').setAlphaCutoff(recipe.alphaCutoff ?? 0.5).setDoubleSided(true).setBaseColorTexture(await texture(doc, recipe.leaf));
   addGeometry(doc, buffer, root, 'branches', lod.branches, bark);
   addGeometry(doc, buffer, root, 'leaves', lod.leaves, leaf);
   return new NodeIO().writeBinary(doc);

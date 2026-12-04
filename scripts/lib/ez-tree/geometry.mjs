@@ -17,11 +17,11 @@ export function makeOptions(TreeOptions, preset, recipe, seed, limits) {
         !positive(b.length[i]) || !positive(b.radius[i])) throw new Error('Invalid branch dimensions.');
     if (i === b.levels) break;
     if (!integer(b.children[i])) throw new Error('Invalid child count.');
-    generation *= b.children[i];
+    generation *= b.children[i] + (o.type === 'deciduous' ? 1 : 0);
     branches += generation;
     if (branches > limits.branches) throw new Error('Branch budget exceeded.');
   }
-  if (generation * o.leaves.count * 2 > limits.leafCards) throw new Error('Leaf card budget exceeded.');
+  if (generation * (o.leaves.count + (o.type === 'deciduous' ? 1 : 0)) * 2 > limits.leafCards) throw new Error('Leaf card budget exceeded.');
   return o;
 }
 
