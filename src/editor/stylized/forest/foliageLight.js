@@ -31,6 +31,7 @@ import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS, WORLD_NOISE_METERS } from '../worldNoiseLayout.js';
 import { MEADOW_PATCH_METERS } from '../meadow/meadowColorNodes.js';
 import { sampleWorldSurfaceContextAt } from '../worldSurfaceContext/WorldSurfaceContextState.js';
+import { townSurfaceAmbient } from '../worldSurfaceContext/TownSurfaceAmbient.js';
 import { worldSurfaceAmbient } from '../worldSurfaceContext/WorldSurfaceAmbient.js';
 
 /** Share of foliage vs woody-stem normals bent to the sky when puff normals are absent. */
@@ -409,7 +410,15 @@ export function buildingShadeEmission(surface, {
   const bounceGain = snowCover ? mix(float(bounce), float(0.55), snowCover.clamp(0, 1)) : float(bounce);
   // Spatial ambient as on stones (PR 9): a wall under trees loses sky, and the ground it
   // stands on (paving, soil, snow) colours the bounce.
-  const { skyVisibility, groundBounce } = receiverAmbient(ambient, 'buildingAmbient');
+  const settings = getSettlementVisualQualityConfig().lighting.spatialGroundBounce;
+  let lighting;
+  if (settings.enabled) {
+    const sample = ambient ? sampleWorldSurfaceContextAt(positionWorld.xz) : null;
+    const local = townSurfaceAmbient(sample, foliageLight.groundColor, settings, snowCover ?? float(0));
+    const packed = varying(vec4(local.groundBounce, local.skyVisibility), 'buildingAmbient');
+    lighting = { groundBounce: packed.xyz, skyVisibility: packed.w };
+  } else lighting = receiverAmbient(ambient, 'buildingAmbient');
+  const { skyVisibility, groundBounce } = lighting;
   return foliageSkyFill(surface, fillGain).mul(skyVisibility)
     .add(surface.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounceGain))
     .add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
