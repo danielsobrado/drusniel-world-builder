@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { float, fract, instancedBufferAttribute, int, mix, sin, smoothstep, texture, time, uv, vec2, vec3 } from 'three/tsl';
+import { dot, float, fract, instancedBufferAttribute, int, mix, sin, smoothstep, texture, time, uv, vec2, vec3 } from 'three/tsl';
 import { acquireWorldNoise } from '../../../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../../../stylized/worldNoiseLayout.js';
+import { worldWindUniforms } from '../../../weather/wind/worldWindState.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 import { settlementDusk } from './SettlementDusk.js';
@@ -23,18 +24,31 @@ const RISE_METRES = 9;
  */
 function smokeMaterial(puffs) {
   const material = new THREE.SpriteNodeMaterial({ transparent: true, depthWrite: false });
-  const life = fract(time.mul(0.085).add(puffs.w));
-  const sway = sin(time.mul(0.6).add(puffs.w.mul(40))).mul(0.35);
-  material.positionNode = puffs.xyz.add(vec3(life.mul(2.6).add(sway.mul(life)), life.mul(RISE_METRES), life.mul(1.1)));
-  material.scaleNode = mix(float(0.6), float(3.8), life);
-  // The world-noise turbulence (the cloud edges' eroder) eats into each puff's rim, so it
-  // billows; a plain disc drew pale bubbles (2026-12-03). Each puff tears differently and
-  // its rim churns as it rises.
-  const tear = texture(acquireWorldNoise().texture, uv().mul(0.4).add(vec2(puffs.w.mul(7.13), life.mul(0.35))))
-    .depth(int(WORLD_NOISE_LAYERS.sky)).b;
+  // One seed a chimney, from where it stands: its own pace, lean, girth and noise. Hashed
+  // per vertex and handed down: hashed per fragment from interpolated metres it flickered.
+  const seed = fract(sin(dot(puffs.xz, vec2(12.9898, 78.233))).mul(43758.5453)).toVarying('smokeChimneySeed');
+  const life = fract(time.mul(mix(0.07, 0.1, seed)).add(puffs.w));
+  const rise = life.mul(RISE_METRES * 0.85).mul(mix(0.85, 1.2, seed));
+  // The prevailing wind bends the plume over as it climbs (quadratic in its life) and
+  // leans harder in a stronger wind; a slow sway across the wind keeps it alive.
+  const windDir = vec3(worldWindUniforms.prevailing.x, 0, worldWindUniforms.prevailing.y);
+  const windPush = worldWindUniforms.prevailingStrength.div(worldWindUniforms.referenceStrength).clamp(0.4, 3);
+  const lean = windDir.mul(life.mul(life).mul(mix(3.5, 6, seed)).mul(windPush));
+  const across = vec3(windDir.z.negate(), 0, windDir.x);
+  const sway = across.mul(sin(time.mul(0.45).add(seed.mul(40)).add(life.mul(4))).mul(0.5).mul(life));
+  material.positionNode = puffs.xyz.add(vec3(0, rise, 0)).add(lean).add(sway);
+  const girth = mix(0.8, 1.2, fract(seed.mul(7.31)));
+  const size = mix(float(0.6), float(3.8), life).mul(girth);
+  material.scaleNode = size;
+  // One noise field a plume, carried up with the smoke: each puff samples it where it
+  // sits in the column, so neighbours tear alike and the plume reads as one body,
+  // not separate discs (2026-12-03). The field turns over slowly as it climbs.
+  const plume = uv().sub(0.5).mul(size).add(vec2(0, puffs.w.mul(RISE_METRES))).mul(0.12)
+    .add(vec2(seed.mul(7.13), time.mul(0.012)));
+  const tear = texture(acquireWorldNoise().texture, plume).depth(int(WORLD_NOISE_LAYERS.sky)).b;
   const radius = uv().sub(0.5).length().mul(2);
-  const body = smoothstep(1, 0.3, radius.add(tear.sub(0.5).mul(0.9)));
-  material.opacityNode = body.mul(smoothstep(0, 0.12, life)).mul(smoothstep(1, 0.35, life)).mul(0.17);
+  const body = smoothstep(1, 0.3, radius.add(tear.sub(0.5).mul(1.1)));
+  material.opacityNode = body.mul(smoothstep(0, 0.12, life)).mul(smoothstep(1, 0.35, life)).mul(0.18);
   // Wood smoke: darker at the chimney, thinning paler as it rises, never steam-white.
   // Sprites are unlit: at night daylight-grey puffs glowed as white discs over the roofs.
   material.colorNode = mix(vec3(0.42, 0.41, 0.4), vec3(0.74, 0.75, 0.77), life).mul(mix(float(1), float(0.16), settlementDusk));
