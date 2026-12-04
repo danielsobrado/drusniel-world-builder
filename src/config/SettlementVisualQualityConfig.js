@@ -45,6 +45,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
     pavingFill: 0.46,
     pavingBounce: 0.32,
     groundShadeOpacity: 0.50,
+    spatialGroundBounce: Object.freeze({ enabled: false, earthTint: 0.65 }),
   }),
   materials: Object.freeze({
     jointDarkening: 0.74,
@@ -94,6 +95,8 @@ export function resolveSettlementVisualQualityConfig(source) {
     throw new Error('Invalid settlement visual quality config: schemaVersion must be 1.');
   }
   const lighting = assertObject(root.lighting, 'lighting');
+  const spatialGroundBounce = assertObject(lighting.spatialGroundBounce ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.lighting.spatialGroundBounce, 'lighting.spatialGroundBounce');
+  if (typeof spatialGroundBounce.enabled !== 'boolean') throw new Error('Invalid settlement visual quality config: lighting.spatialGroundBounce.enabled must be boolean.');
   const materials = assertObject(root.materials, 'materials');
   const relief = assertObject(materials.relief, 'materials.relief');
   const roughness = assertObject(materials.roughness, 'materials.roughness');
@@ -118,6 +121,8 @@ export function resolveSettlementVisualQualityConfig(source) {
       pavingFill: assertRange(lighting.pavingFill, 0, 3, 'lighting.pavingFill'),
       pavingBounce: assertRange(lighting.pavingBounce, 0, 3, 'lighting.pavingBounce'),
       groundShadeOpacity: assertRange(lighting.groundShadeOpacity, 0, 1, 'lighting.groundShadeOpacity'),
+      spatialGroundBounce: Object.freeze({ enabled: spatialGroundBounce.enabled,
+        earthTint: assertRange(spatialGroundBounce.earthTint, 0, 1, 'lighting.spatialGroundBounce.earthTint') }),
     }),
     materials: Object.freeze({
       jointDarkening: assertRange(materials.jointDarkening, 0.2, 1, 'materials.jointDarkening'),

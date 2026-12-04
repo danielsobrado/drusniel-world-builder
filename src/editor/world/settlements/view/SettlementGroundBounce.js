@@ -72,7 +72,8 @@ export class SettlementGroundBounce {
       // look's own level, or a night street glows brown under a moon.
       const level = Math.min(1, luminance(this.base) / DAY_GROUND_LUMINANCE);
       this.target.copy(TOWN_BOUNCE).multiplyScalar(level);
-      this.written.copy(this.base).lerp(this.target, weight);
+      const localBounce = getSettlementVisualQualityConfig().lighting.spatialGroundBounce.enabled;
+      this.written.copy(this.base).lerp(this.target, localBounce ? 0 : weight);
       ground.copy(this.written);
     }
 
