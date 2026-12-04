@@ -32,3 +32,16 @@ export function galleryCoverage(pixels, width, height) {
   return { coverage, heightRatio, widthRatio, clipped,
     passed: coverage >= MIN_COVERAGE_RATIO && Math.max(heightRatio, widthRatio) >= MIN_HEIGHT_RATIO && !clipped };
 }
+
+/** The red byte holds the number of fragments at each pixel before depth rejection. */
+export function galleryOverdraw(pixels) {
+  let coveredPixels = 0, fragments = 0, overlappingPixels = 0, saturatedPixels = 0;
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    const count = pixels[offset];
+    coveredPixels += Number(count > 0);
+    fragments += count;
+    overlappingPixels += Number(count > 1);
+    saturatedPixels += Number(count === 255);
+  }
+  return { coveredPixels, fragments, overlappingPixels, saturatedPixels };
+}

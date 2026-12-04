@@ -110,7 +110,7 @@ export class StylizedSurfaceView {
       ? new StylizedSceneAssetCache({ renderer: terrainView.renderer, baseUrl, requests: config.enhancements?.r187 })
       : null;
     this.treeSourceLeases = [];
-    this.installedVariantLeases = [];
+    this.installedVariantLeases = new Set();
     this.rockVariantPaths = [];
     this.bushVariantPaths = [];
     this.groundDetailVariantPaths = [];
@@ -688,7 +688,14 @@ export class StylizedSurfaceView {
         return loaded;
       },
       acquireLease: (scene, priority) => this.sceneAssets.acquireLease(scene, { priority }),
-      retainLease: (lease) => this.installedVariantLeases.push(lease),
+      retainLease: (lease) => this.installedVariantLeases.add(lease),
+      ...(id === 'bushes' ? {
+        evict: keys => view.evictVariants(keys),
+        releaseLease: lease => {
+          this.installedVariantLeases.delete(lease);
+          lease.release();
+        },
+      } : {}),
       apply: variants => installVariants(view, variants),
     });
     const streaming = config.streaming ?? {};
@@ -715,7 +722,8 @@ export class StylizedSurfaceView {
           this.bushView,
           config.assets.bushVariants,
           this.bushVariantPaths,
-          config.bushes?.residentRadius ?? 2,
+          Math.max(config.bushes?.residentRadius ?? 2, (config.lod?.bush?.proxyRadius ?? 2) + 1
+            - (streaming.variantPrefetchChunks ?? 4)),
         ),
         this.groundDetailView && layer(
           'groundDetails',
@@ -1399,7 +1407,7 @@ export class StylizedSurfaceView {
     for (const path of this.tropicalKitVariantPaths) this.sceneAssets?.release(path);
     this.tropicalKitVariantPaths.length = 0;
     for (const lease of this.installedVariantLeases) lease.release();
-    this.installedVariantLeases.length = 0;
+    this.installedVariantLeases.clear();
     this.sceneAssets?.dispose();
     this.sceneAssets = null;
     this.grassBuildQueue.clear();

@@ -11,6 +11,7 @@
  * Usage:
  *   npm run qa:vegetation:lod -- --url http://127.0.0.1:5173
  *   npm run qa:vegetation:lod -- --headed
+ *   npm run qa:vegetation:lod -- --headed --overdraw
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -412,7 +413,7 @@ try {
         const result = await page.evaluate(async options => {
           const { captureVegetationGallery } = await import('/scripts/fixtures/vegetation-gallery-scene.mjs');
           return captureVegetationGallery(window.__editor, options);
-        }, { layer, representation, first, last });
+        }, { layer, representation, first, last, overdraw: layer === 'bushes' && hasFlag('overdraw') });
         const filePath = path.join(outputDirectory, `${name}.png`);
         fs.writeFileSync(filePath, Buffer.from(result.png, 'base64'));
         screenshots.push(relativeArtifact(filePath));
@@ -420,6 +421,14 @@ try {
         for (const slot of result.slots) report.checks.push({
           id: `${name}-${slot.prototypeIndex}-pixel-coverage`, passed: slot.passed, ...slot,
         });
+        for (const { prototypeIndex, overdraw } of result.slots) {
+          if (!overdraw) continue;
+          report.checks.push({
+            id: `${name}-${prototypeIndex}-overdraw`,
+            passed: overdraw.cutout.coveredPixels > 0 && overdraw.cutout.fragments <= overdraw.rasterized.fragments,
+            ...overdraw,
+          });
+        }
       }
     }
   }

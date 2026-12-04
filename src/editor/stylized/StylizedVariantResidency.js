@@ -98,6 +98,8 @@ export class StylizedVariantResidency {
     this.inFlight = 0;
     this.inFlightIds = new Set();
     this.inFlightLeases = new Map();
+    this.evictableInstalls = new Map();
+    this.pendingEviction = new Set();
     this.lastScanAt = -Infinity;
     this.lastScanKey = null;
     this.scanJob = null;
@@ -214,25 +216,30 @@ export class StylizedVariantResidency {
         pinnedKeys: this.pinnedKeysForLayer(layer, eligible),
       });
       layer.requiredKeys = required;
+      if (this.evictableInstalls.has(layer)) this.pendingEviction.add(layer);
       if (nearTileIds) {
         layer.urgentKeys = requiredVariantKeys({ definitions: layer.definitions, tileIds: nearTileIds,
           pinnedKeys: this.pinnedKeysForLayer(layer, nearTileIds) });
       }
       for (const definition of layer.definitions ?? []) {
         const key = variantKey(definition);
-        if (!required.has(key)) continue;
         const id = StylizedVariantResidency.requestId(layer.id, key);
+        if (!required.has(key)) {
+          if (layer.evict) this.failed.delete(id);
+          continue;
+        }
         if (this.requested.has(id) || this.failed.has(id)) continue;
         this.requested.add(id);
         this.pendingLoads.push({ layer, definition, id, key });
       }
     }
-    if (this.manageRequests) this.updateRequestPriorities();
+    this.updateRequestPriorities();
     PerfCounters.set('stylizedVariantsPendingLoad', this.pendingLoads.length);
   }
 
   updateRequestPriorities() {
     const retain = (job) => {
+      if (!this.manageRequests && !job.layer.evict) return true;
       if (job.layer.requiredKeys.has(job.key)) return true;
       this.requested.delete(job.id);
       job.cancelled = true;
@@ -243,10 +250,29 @@ export class StylizedVariantResidency {
     this.pendingApplies = this.pendingApplies.filter(retain);
     if (this.activeApply && !retain(this.activeApply)) this.activeApply = null;
     for (const job of this.inFlightLeases.values()) {
-      if (!job.cancelled && retain(job) && job.layer.urgentKeys.has(job.key)) job.lease.promote('high');
+      if (!job.cancelled && retain(job) && job.layer.urgentKeys?.has(job.key)) job.lease.promote('high');
     }
+    if (!this.manageRequests) return;
     const urgent = job => Number(job.layer.urgentKeys.has(job.key));
     this.pendingLoads.sort((a, b) => urgent(b) - urgent(a));
+  }
+
+  evictOutsideWindow() {
+    for (const layer of this.pendingEviction) {
+      // An in-progress install has snapshotted the layer's prototype indices.
+      if (this.activeApply?.layer === layer) continue;
+      this.pendingEviction.delete(layer);
+      const installs = this.evictableInstalls.get(layer);
+      const keys = [...installs.keys()].filter(key => !layer.requiredKeys.has(key));
+      if (!keys.length) continue;
+      layer.evict(keys);
+      for (const key of keys) {
+        layer.releaseLease(installs.get(key));
+        installs.delete(key);
+        this.requested.delete(StylizedVariantResidency.requestId(layer.id, key));
+      }
+      PerfCounters.inc('stylizedVariantsEvicted', keys.length);
+    }
   }
 
   retireInstall(job) {
@@ -283,8 +309,8 @@ export class StylizedVariantResidency {
       };
       let ready;
       try {
-        if (this.manageRequests && job.layer.acquireLease) {
-          const priority = job.layer.urgentKeys.has(job.key) ? 'high' : 'low';
+        if ((this.manageRequests || job.layer.evict) && job.layer.acquireLease) {
+          const priority = job.layer.urgentKeys?.has(job.key) ? 'high' : 'low';
           job.lease = job.layer.acquireLease(job.definition.scene, priority);
           this.inFlightLeases.set(job.id, job);
         }
@@ -337,6 +363,11 @@ export class StylizedVariantResidency {
         // The surface now owns this lease until it has disposed those prototypes.
         if (job.lease) {
           job.layer.retainLease?.(job.lease);
+          if (job.layer.evict) {
+            const installs = this.evictableInstalls.get(job.layer) ?? new Map();
+            installs.set(job.key, job.lease);
+            this.evictableInstalls.set(job.layer, installs);
+          }
           job.lease = null;
         }
         if (Array.isArray(installed)) {
@@ -417,6 +448,7 @@ export class StylizedVariantResidency {
       }
     }
     if (this.manageRequests) this.pumpApplies(shouldYield);
+    this.evictOutsideWindow();
     this.pumpLoads();
     PerfCounters.set('stylizedVariantsPendingLoad', this.getPreparationStatus().pending);
   }
@@ -428,6 +460,8 @@ export class StylizedVariantResidency {
     for (const job of this.inFlightLeases.values()) this.retireInstall(job);
     for (const job of this.pendingApplies) this.retireInstall(job);
     this.inFlightLeases.clear();
+    this.evictableInstalls.clear();
+    this.pendingEviction.clear();
     this.inFlightIds.clear();
     if (this.activeApply) this.retireInstall(this.activeApply);
     this.activeApply = null;

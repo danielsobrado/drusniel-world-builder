@@ -71,6 +71,27 @@ test('bush manifests share candidates across their halos and redo them after an 
   assert.equal(calls, 252);
 });
 
+test('bush placement reuses habitat for species and density, including at sparse riverbanks', () => {
+  const { view } = makeView();
+  view.createCandidateEvaluator = StylizedBushView.prototype.createCandidateEvaluator;
+  view.config.trees = {};
+  view.config.bushes.densityByTile = { 6: 0.05 };
+  view.clusterField.sample = () => ({ density: 0.5, edge: 0.2 });
+  view.prototypeIndexForRoll = () => 0;
+  view.prototypeIndexForRoll.usesCanopy = true;
+  let samples = 0;
+  const field = { sample: () => {
+    samples++;
+    return { patchId: 'woods', patchCoverage: 0.9, patchEdge: 0.1, waterDistance: 1 };
+  } };
+  const options = view.manifestOptions(0, 0, { placements: [] }, field);
+  for (const x of [4, 8, 12]) {
+    assert.equal(options.prototypeIndexForRoll(0.5, 6, x, 2), 0);
+    assert.equal(options.candidateEvaluator({ x, z: 2, tileId: 6, priority: 0.25 }), null);
+  }
+  assert.equal(samples, 3);
+});
+
 test('a bush rebuild that outlasts the cross-fade publishes the newest LOD plan', () => {
   const focus = { chunkX: 1, chunkZ: 0 };
   const transitionStates = new Map();

@@ -10,6 +10,7 @@ import {
 } from '../src/editor/stylized/BushRenderAssets.js';
 import { groundGeometry } from '../src/editor/stylized/StylizedPrototypeBake.js';
 import { createSourceOpacityNode } from '../src/editor/stylized/lod/StylizedDitheredMaterial.js';
+import { StylizedBushView } from '../src/editor/stylized/StylizedBushView.js';
 
 function triangleCount(geometry) {
   return geometry.getIndex()
@@ -118,6 +119,62 @@ test('bush proxies use fitted volumetric foliage clusters', () => {
   proxy.material.dispose();
   geometry.dispose();
   material.dispose();
+});
+
+test('bush LODs share the authored crown nodes, including the unshaded small-shrub case', () => {
+  for (const height of [0.12, 0.38, 1.0]) {
+    const geometry = new THREE.BoxGeometry(1, height, 1);
+    groundGeometry(geometry);
+    const bounds = { min: geometry.boundingBox.min.toArray(), max: geometry.boundingBox.max.toArray() };
+    const source = new THREE.MeshStandardMaterial();
+    const material = cloneBushMaterial(source, { height, bounds, config: {}, profile: 'savannaThorn' });
+    const proxy = createBushProxyPrototype({ geometry, material, height, prototypeId: 'test', proxyProfile: 'savannaThorn' });
+    assert.equal(proxy.material.foliageVisibilityNode, material.foliageVisibilityNode);
+    assert.equal(proxy.material.foliageShapeNormalNode, material.foliageShapeNormalNode);
+    assert.equal(proxy.material.foliageNormalBlendNode, material.foliageNormalBlendNode);
+    assert.equal(Boolean(proxy.material.foliageNormalBlendNode), height > 0.15);
+    proxy.geometry.dispose();
+    proxy.material.dispose();
+    material.dispose();
+    source.dispose();
+    geometry.dispose();
+  }
+});
+
+test('winter profiles survive installation and eviction leaves remaining prototype indices usable', () => {
+  const terrainView = { scene: new THREE.Scene(), worldStore: {}, getCanonicalHeight: () => 0 };
+  const config = { bushes: { enabled: true, residentRadius: 1, perChunk: 1 }, trees: {} };
+  const view = new StylizedBushView({ terrainView, config });
+  const source = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+  view.appendVariants([{ scene: source, definition: { scene: 'warm-test.glb', tileIds: [6] } }]);
+  const winterIndices = view.prototypeIndicesByAsset.get('procedural-winter-vegetation');
+  assert.equal(winterIndices.length, 4);
+  for (const index of winterIndices) {
+    const near = view.prototypes[index];
+    const proxy = view.proxyPrototypes[index];
+    assert.equal(near.proxyProfile, 'lowMound');
+    assert.equal(proxy.geometry.userData.proxyProfile, near.proxyProfile);
+    assert.equal(Boolean(proxy.material.foliageNormalBlendNode), false);
+  }
+  const rolls = [0.1, 0.5, 0.9];
+  const chosen = () => rolls.map(roll => view.prototypes[view.prototypeIndexForRoll(roll, 10, 20, 30)].prototypeId);
+  const before = chosen();
+  const disposed = [];
+  for (const part of [view.prototypes[0], view.proxyPrototypes[0]]) {
+    part.geometry.addEventListener('dispose', () => disposed.push(part.geometry));
+    part.material.addEventListener('dispose', () => disposed.push(part.material));
+  }
+  view.evictVariants(['warm-test.glb']);
+  assert.equal(disposed.length, 4);
+  assert.deepEqual(view.prototypeIndicesByAsset.get('procedural-winter-vegetation'), [0, 1, 2, 3]);
+  assert.equal(view.root.children.length, 8);
+  assert.deepEqual(chosen(), before);
+  view.appendVariants([{ scene: source, definition: { scene: 'warm-test.glb', tileIds: [6] } }]);
+  assert.deepEqual(chosen(), before);
+  assert.deepEqual(view.prototypeIndicesByAsset.get('warm-test.glb'), [4]);
+  view.dispose();
+  source.geometry.dispose();
+  source.material.dispose();
 });
 
 test('savanna thorn, boreal juniper, and wetland buttonbush get distinct 100-triangle proxy silhouettes', () => {

@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
+import { vec4 } from 'three/tsl';
 import { tightlyPackRgbaReadback } from '../../src/editor/stylized/impostor/TreeImpostorAtlasPixels.js';
 import { worldWindUniforms } from '../../src/editor/weather/wind/worldWindState.js';
-import { galleryFrame, galleryCoverage } from './vegetation-gallery-layout.mjs';
+import { galleryFrame, galleryCoverage, galleryOverdraw } from './vegetation-gallery-layout.mjs';
 
 const TILE_SIZE = 512;
 
@@ -41,8 +42,40 @@ function configureInstance(mesh, matrix, seed) {
   mesh.frustumCulled = false;
 }
 
+async function measureOverdraw(renderer, scene, camera, parts, target) {
+  const original = parts.map(mesh => mesh.material);
+  const diagnostic = original.map(source => new THREE.MeshBasicNodeMaterial({
+    positionNode: source.positionNode,
+    opacityNode: source.opacityNode,
+    alphaTest: source.alphaTest,
+    maskNode: source.maskNode,
+    side: source.side,
+    outputNode: vec4(1 / 255, 0, 0, 1),
+    transparent: true,
+    forceSinglePass: true,
+    depthTest: false,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+  }));
+  try {
+    renderer.setRenderTarget(target);
+    for (const [index, mesh] of parts.entries()) mesh.material = diagnostic[index];
+    await renderer.render(scene, camera);
+    const read = async () => galleryOverdraw(tightlyPackRgbaReadback(
+      await renderer.readRenderTargetPixelsAsync(target, 0, 0, TILE_SIZE, TILE_SIZE), TILE_SIZE, TILE_SIZE));
+    const cutout = await read();
+    for (const material of diagnostic) material.alphaTest = 0;
+    await renderer.render(scene, camera);
+    return { cutout, rasterized: await read() };
+  } finally {
+    for (const [index, mesh] of parts.entries()) mesh.material = original[index];
+    diagnostic.forEach(material => material.dispose());
+  }
+}
+
 /** Terminal QA fixture: the world animation loop is stopped by the caller. */
-export async function captureVegetationGallery(editor, { layer, representation, first, last }) {
+export async function captureVegetationGallery(editor, { layer, representation, first, last, overdraw = false }) {
   const renderer = editor.terrainView.renderer;
   const view = layer === 'trees' ? editor.stylizedSurface.treeView : editor.stylizedSurface.bushView;
   const near = layer === 'trees' ? view.renderers : view.meshes;
@@ -56,6 +89,9 @@ export async function captureVegetationGallery(editor, { layer, representation, 
     format: THREE.RGBAFormat, type: THREE.UnsignedByteType, depthBuffer: true,
   });
   target.texture.colorSpace = THREE.SRGBColorSpace;
+  const overdrawTarget = overdraw ? new THREE.RenderTarget(TILE_SIZE, TILE_SIZE, {
+    format: THREE.RGBAFormat, type: THREE.UnsignedByteType, depthBuffer: false,
+  }) : null;
   const output = document.createElement('canvas');
   output.width = TILE_SIZE * (last - first);
   output.height = TILE_SIZE;
@@ -92,6 +128,7 @@ export async function captureVegetationGallery(editor, { layer, representation, 
       const matrix = new THREE.Matrix4();
       const parents = parts.map(mesh => mesh.parent);
       try {
+        renderer.setRenderTarget(target);
         for (const mesh of parts) {
           configureInstance(mesh, matrix, 0.37 + prototypeIndex * 0.013);
           scene.add(mesh);
@@ -100,7 +137,9 @@ export async function captureVegetationGallery(editor, { layer, representation, 
         await renderer.render(scene, camera);
         const pixels = tightlyPackRgbaReadback(await renderer.readRenderTargetPixelsAsync(
           target, 0, 0, TILE_SIZE, TILE_SIZE), TILE_SIZE, TILE_SIZE);
-        slots.push({ prototypeIndex, ...galleryCoverage(pixels, TILE_SIZE, TILE_SIZE) });
+        const slot = { prototypeIndex, ...galleryCoverage(pixels, TILE_SIZE, TILE_SIZE) };
+        if (overdrawTarget) slot.overdraw = await measureOverdraw(renderer, scene, camera, parts, overdrawTarget);
+        slots.push(slot);
         const data = new Uint8ClampedArray(pixels);
         ctx.putImageData(new ImageData(data, TILE_SIZE, TILE_SIZE), (prototypeIndex - first) * TILE_SIZE, 0);
       } finally {
@@ -122,5 +161,6 @@ export async function captureVegetationGallery(editor, { layer, representation, 
     renderer.setClearColor(previousColor, previousAlpha);
     renderer.autoClear = previousAutoClear;
     target.dispose();
+    overdrawTarget?.dispose();
   }
 }

@@ -13,12 +13,14 @@ import {
   vec3,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { assignBushFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import {
   applyUnderstoryPalette,
   authoredFoliageColor,
   biomeUnderstoryColor,
   cloneAuthoredNodeMaterial,
+  crownInteriorFloor,
   seatPlantNormal,
   UNDERSTORY_FOOT_FILL,
   understoryFootShade,
@@ -39,6 +41,15 @@ export const BUSH_PROXY_TRIANGLES = 100;
 const DEFAULT_PROXY_COLOR = '#6d8a58';
 const MIN_PROXY_EXTENT = 0.05;
 const PROXY_FIT_MARGIN = 2e-7;
+const CROWN_NORMAL_WEIGHTS = Object.freeze({
+  savannaThorn: 0.65,
+  borealJuniper: 0.85,
+  swampButtonbush: 0.75,
+  uprightSapling: 0.85,
+  lowMound: 0.75,
+  tallCane: 0.55,
+  broadleafCrown: 0.70,
+});
 const WHITE_THRESHOLD = 0.92;
 const WHITE_SPREAD = 0.05;
 // Irregular asymmetrical multi-cluster arrangement: [x, y, z, scaleX, scaleY, scaleZ, rotX, rotY, rotZ]
@@ -136,7 +147,7 @@ function usesCutout(material) {
   );
 }
 
-export function cloneBushMaterial(source, { config = null, height = 0, tileId = null, motion = 'woody-shrub', biomeLook = false, bounds = null, atlasColor = null } = {}) {
+export function cloneBushMaterial(source, { config = null, height = 0, tileId = null, motion = 'woody-shrub', biomeLook = false, bounds = null, atlasColor = null, profile = 'default' } = {}) {
   if (!source?.isMaterial) throw new Error('Bush prototypes require an authored material.');
   const material = cloneAuthoredNodeMaterial(source, { lit: true });
   // The texture's measured quartiles (treeAtlasColors.js) under the colour factor, as
@@ -148,10 +159,17 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   if (material.map?.colorSpace !== undefined) {
     material.map.colorSpace = THREE.SRGBColorSpace;
   }
-  material.colorNode = authoredFoliageColor(material);
   const cutout = usesCutout(material);
-  if (config) applyUnderstoryPalette(material, config, tileId, 'auto', { biomeLook, bounds, softEdges: cutout });
-  else material.emissiveNode = understoryShadeEmission(material.colorNode);
+  if (config) {
+    applyUnderstoryPalette(material, config, tileId, 'auto', { biomeLook, bounds, softEdges: cutout });
+    const weight = CROWN_NORMAL_WEIGHTS[profile];
+    if (weight !== undefined && material.foliageNormalBlendNode) {
+      material.foliageNormalBlendNode = material.foliageNormalBlendNode.mul(weight);
+    }
+  } else {
+    material.colorNode = authoredFoliageColor(material);
+    material.emissiveNode = understoryShadeEmission(material.colorNode);
+  }
   applyPlantMotion(material, { wind: config?.wind, height, profile: motion, groundConform: true });
   if (config) applySkywardNormal(material);
   material.side = THREE.DoubleSide;
@@ -280,6 +298,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   tileId = null,
   motion = 'woody-shrub',
   biomeLook = false,
+  profile = 'default',
 } = {}) {
   const value = proxyColor(sourceMaterial, color);
   const palette = config ? resolveFoliagePalette(config, tileId) : null;
@@ -305,17 +324,16 @@ export function createBushProxyMaterial(sourceMaterial, {
   // Sample the resident atlas directly in [0, 1] UV space (ignoring glTF's KHR_texture_transform
   // dequantization repeat on the near mesh, which would otherwise tile the leaf spray ~14x).
   const proxyTexel = texturedCutout ? texture(sourceMap, uv()) : null;
+  const proxySample = proxyTexel?.rgb.mul(vec3(material.color.r, material.color.g, material.color.b));
+  const proxyGreen = proxySample ? authoredGreenMask(proxySample) : null;
   const directRamp = sourceMaterial?.userData?.proxyDirectRamp;
   const bands = sourceMaterial?.userData?.proxyBands;
   const shadedColor = directRamp
     ? mix(vec3(...directRamp.base), vec3(...directRamp.tip), heightMix)
     : texturedCutout
       ? (() => {
-        const factor = material.color;
-        const sample = proxyTexel.rgb.mul(vec3(factor.r, factor.g, factor.b));
-        const green = authoredGreenMask(sample);
-        const graded = palette ? gradeUnderstory(sample, palette, green) : sample;
-        const local = config ? mix(graded, meadowPatchOnPlant(graded, config), green) : graded;
+        const graded = palette ? gradeUnderstory(proxySample, palette, proxyGreen) : proxySample;
+        const local = config ? mix(graded, meadowPatchOnPlant(graded, config), proxyGreen) : graded;
         return biomeLook ? biomeUnderstoryColor(local) : local;
       })()
       : (() => {
@@ -328,32 +346,44 @@ export function createBushProxyMaterial(sourceMaterial, {
   const localHeightM = positionGeometry.y.sub(float(minimumHeight));
   const worldHeightT = positionWorld.y.sub(groundContact.height).div(Math.max(0.35, height)).clamp(0, 1);
   const baseT = mix(heightMix, worldHeightT, groundContact.validity);
-  const baseRamp = smoothstep(0.0, 0.30, baseT);
+  const baseRamp = smoothstep(0.0, directRamp ? 0.28 : 0.30, baseT);
   const baseAo = understoryFootShade(baseRamp, groundContact);
   const contact = applyWorldSurfaceContact({
     surface: { color: shadedColor },
     wsc: groundContact,
     profile: 'bushProxy',
     fallbackHeight: localHeightM,
+    ...(proxyGreen ? { mask: mix(float(1), float(0.62), proxyGreen) } : {}),
     applyAo: false,
   });
   // The same crown interior shade as the near bush, so the LOD swap keeps its depth:
   // in the light (AO, sun visibility, fill), not in the albedo.
-  const interior = bounds ? crownInteriorVisibilityNode(bounds) : float(1);
+  const nearInterior = sourceMaterial?.foliageVisibilityNode;
+  // Both representations use prototype-space bounds, so the near crown nodes work on the fitted proxy.
+  const floor = directRamp ? 1 : crownInteriorFloor(height);
+  const interior = nearInterior ?? (bounds && floor < 1 ? crownInteriorVisibilityNode(bounds, floor) : float(1));
   const groundedProxy = contact.color.mul(baseAo);
-  material.colorNode = groundedProxy;
+  material.colorNode = config && !directRamp ? environmentSurface('understory', groundedProxy).color : groundedProxy;
   material.emissiveNode = contact.groundLight(understoryShadeEmission(groundedProxy)
     .mul(mix(float(UNDERSTORY_FOOT_FILL), float(1.0), baseRamp)).mul(interior), groundedProxy);
   material.aoNode = interior;
   material.foliageVisibilityNode = interior;
-  material.foliageTransmissionNode = float(directRamp?.transmission ?? 0.2).mul(mix(float(0.28), float(1.0), baseRamp));
-  material.foliageWrapDiffuseNode = float(directRamp?.wrap ?? 0.32);
-  material.foliageRimGlowNode = float(directRamp?.rim ?? 0.14).mul(baseRamp);
+  const leaf = proxyGreen ?? float(1);
+  material.foliageTransmissionNode = directRamp
+    ? float(directRamp.transmission)
+    : mix(float(0.02), float(0.22), leaf).mul(mix(float(0.28), float(1.0), baseRamp));
+  material.foliageWrapDiffuseNode = directRamp ? float(directRamp.wrap) : mix(float(0.08), float(0.32), leaf);
+  material.foliageRimGlowNode = (directRamp ? float(directRamp.rim) : leaf.mul(0.14)).mul(baseRamp);
   applyCanopyGatedLeafShadowTransmittance(material, groundContact);
   seatPlantNormal(material, baseT, groundContact);
-  if (bounds) {
+  if (nearInterior) {
+    material.foliageShapeNormalNode = sourceMaterial.foliageShapeNormalNode;
+    material.foliageNormalBlendNode = sourceMaterial.foliageNormalBlendNode;
+  } else if (bounds && floor < 1) {
     material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);
-    material.foliageNormalBlendNode = float(0.72);
+    const crownShare = (1 - floor) / 0.55;
+    material.foliageNormalBlendNode = mix(float(0.22), float(0.76), smoothstep(0.06, 0.38, heightMix))
+      .mul(crownShare * (CROWN_NORMAL_WEIGHTS[profile] ?? 1));
   }
   if (texturedCutout) {
     material.opacityNode = proxyTexel.a;
@@ -374,13 +404,14 @@ export function createBushProxyPrototype(prototype, options = {}) {
     throw new Error('Bush proxy generation requires a complete prototype.');
   }
   const bounds = expandedProxyBounds(prototype.geometry);
-  const profile = options.profile ?? resolveBushProxyProfile(
+  const profile = options.profile ?? prototype.proxyProfile ?? resolveBushProxyProfile(
     options.assetId ?? prototype.assetId ?? prototype.scenePath ?? prototype.prototypeId,
   );
   return {
     geometry: createBushProxyGeometry(prototype.geometry, { profile }),
     material: createBushProxyMaterial(prototype.material, {
       ...options,
+      profile,
       motion: prototype.material.userData.plantMotionProfile,
       minimumHeight: bounds.min.y,
       maximumHeight: bounds.max.y,

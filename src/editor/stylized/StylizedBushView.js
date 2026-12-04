@@ -24,10 +24,10 @@ import { InstancePoolGrowth } from './lod/InstancePoolGrowth.js';
 import { drawnRepresentations, ScatterInstanceRows, SCATTER_START_CAPACITY } from './lod/ScatterInstanceRows.js';
 import { InstanceAnchor } from './lod/InstanceAnchor.js';
 import { ScatterClusterField } from './forest/ScatterClusterField.js';
-import { canopyShade, forestFloorDensity, understoryClusterDensity } from './forest/ForestFloor.js';
+import { forestFloorDensity, understoryClusterDensity } from './forest/ForestFloor.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
 import { createPathClearanceField } from './TreeManifestStore.js';
-import { iterateAuthoredMeshPrototypes } from './StylizedPrototypeBake.js';
+import { iterateAuthoredMeshPrototypes, releaseAuthoredCollisionProxy } from './StylizedPrototypeBake.js';
 import { registerPrototypeIndices } from './BiomeAssetPalette.js';
 import { createBiomePrototypeSelector } from './BiomePrototypeSelector.js';
 import { placementTileId } from '../biomes/BiomeLooks.js';
@@ -36,6 +36,7 @@ import {
   BUSH_CAST_SHADOW,
   cloneBushMaterial,
   createBushProxyPrototype,
+  resolveBushProxyProfile,
 } from './BushRenderAssets.js';
 import {
   composeBushMatrix,
@@ -74,7 +75,7 @@ function bushMatrix(placement) {
 }
 
 /** Seed, brightness variation and the understory look of the biome the bush stands in. */
-function bushAppearance(placement, terrainView, config, rules, forestField) {
+function bushAppearance(placement, terrainView, config, rules) {
   const baseLook = understoryLookAt(
     config,
     rules[placement.prototypeIndex]?.paletteTileId,
@@ -82,17 +83,15 @@ function bushAppearance(placement, terrainView, config, rules, forestField) {
   );
   return {
     seed: placement.priority,
-    colorVariation: (0.84 + placement.priority * 0.32) * canopyShade(forestField, placement.x, placement.z),
+    colorVariation: 0.84 + placement.priority * 0.32,
     biomeLook: varyBushBiomeLook(baseLook, placement),
   };
 }
 
-function disposePrototypes(prototypes) {
-  for (const prototype of prototypes) {
-    prototype.geometry?.dispose();
-    prototype.material?.dispose();
-  }
-  prototypes.length = 0;
+function disposePrototype(prototype) {
+  releaseAuthoredCollisionProxy(prototype.geometry);
+  prototype.geometry.dispose();
+  prototype.material.dispose();
 }
 
 /**
@@ -148,10 +147,22 @@ export class StylizedBushView {
     this.root = new THREE.Group();
     // Instances are written relative to this, not in canonical metres (InstanceAnchor).
     this.instanceAnchor = new InstanceAnchor();
-    this.instanceRows = new ScatterInstanceRows('bush', bushMatrix,
-      (placement) => bushAppearance(placement, this.terrainView, this.config, this.prototypeBiomeRules, this.forestFieldProvider?.()));
+    this.instanceRows = this.createInstanceRows();
     this.root.name = 'stylized-bushes';
     terrainView.scene.add(this.root);
+  }
+
+  createInstanceRows() {
+    return new ScatterInstanceRows('bush', bushMatrix,
+      placement => bushAppearance(placement, this.terrainView, this.config, this.prototypeBiomeRules));
+  }
+
+  createPrototypeSelector() {
+    return this.prototypeBiomeRules.length ? createBiomePrototypeSelector({
+      rules: this.prototypeBiomeRules,
+      regionalCharacterField: this.regionalCharacterField,
+      communities: true,
+    }) : null;
   }
 
   /**
@@ -205,6 +216,7 @@ export class StylizedBushView {
           characterStrength: definition.characterStrength,
           canopy: definition.canopy,
           affinity: definition.affinity ?? null,
+          communityKey: `${definition.id ?? definition.scene}:${index}`,
         });
       }
       registerPrototypeIndices(
@@ -222,6 +234,7 @@ export class StylizedBushView {
         throw new Error(`Bush prototype ${source.name || index} has no material.`);
       }
       const rule = this.prototypeBiomeRules[firstNewPrototype + index];
+      const proxyProfile = resolveBushProxyProfile(assetId);
       const prototype = {
         geometry,
         material: cloneBushMaterial(sourceMaterial, {
@@ -232,13 +245,15 @@ export class StylizedBushView {
           tileId: rule?.paletteTileId ?? rule?.tileIds?.[0],
           biomeLook: true,
           atlasColor: treeAtlasColor(scenePath, sourceMaterial.name),
+          profile: proxyProfile,
         }),
         kind: 'bush',
         instanceBiomeLook: true,
         height: geometry.boundingBox.max.y - geometry.boundingBox.min.y,
-        prototypeId: `authored-bush-${firstNewPrototype + index}`,
+        prototypeId: `authored-bush-${rule.communityKey}`,
         assetId,
         scenePath,
+        proxyProfile,
       };
       newPrototypes.push(prototype);
       yield prototype.material;
@@ -258,6 +273,7 @@ export class StylizedBushView {
           characterStrength: undefined,
           canopy: undefined,
           affinity: null,
+          communityKey: winter.id,
         });
         newPrototypes.push({
           geometry: winter.geometry,
@@ -268,6 +284,7 @@ export class StylizedBushView {
           prototypeId: winter.id,
           assetId: winter.id,
           scenePath: winter.id,
+          proxyProfile: winter.proxyProfile,
         });
         yield winter.geometry;
         yield winter.material;
@@ -279,11 +296,7 @@ export class StylizedBushView {
         winterPrototypes.length,
       );
     }
-    this.prototypeIndexForRoll = createBiomePrototypeSelector({
-      rules: this.prototypeBiomeRules,
-      regionalCharacterField: this.regionalCharacterField,
-      communities: true,
-    });
+    this.prototypeIndexForRoll = this.createPrototypeSelector();
     const proxyColor = bushes.proxyColor ?? bushes.colorLarge;
     const newProxyPrototypes = [];
     for (const [index, prototype] of newPrototypes.entries()) {
@@ -320,6 +333,44 @@ export class StylizedBushView {
     this.prototypeRevision += 1;
   }
 
+  evictVariants(keys) {
+    const retired = new Set(keys.flatMap(key => this.prototypeIndicesByAsset.get(key) ?? []));
+    if (!retired.size) return;
+    cancelStagedViewRebuild(this);
+    this.pendingRebuild = null;
+    const remap = new Map();
+    let next = 0;
+    for (let index = 0; index < this.prototypes.length; index += 1) {
+      if (retired.has(index)) {
+        disposeInstancedRenderers(this.root, [this.meshes[index], this.proxyMeshes[index]]);
+        disposePrototype(this.prototypes[index]);
+        disposePrototype(this.proxyPrototypes[index]);
+      } else {
+        remap.set(index, next++);
+      }
+    }
+    const keep = (_value, index) => !retired.has(index);
+    this.prototypes = this.prototypes.filter(keep);
+    this.proxyPrototypes = this.proxyPrototypes.filter(keep);
+    this.meshes = this.meshes.filter(keep);
+    this.proxyMeshes = this.proxyMeshes.filter(keep);
+    this.prototypeBiomeRules = this.prototypeBiomeRules.filter(keep);
+    for (const [key, indices] of this.prototypeIndicesByAsset) {
+      if (indices.some(index => retired.has(index))) this.prototypeIndicesByAsset.delete(key);
+      else this.prototypeIndicesByAsset.set(key, indices.map(index => remap.get(index)));
+    }
+    this.prototypeHeight = this.prototypes.reduce((max, prototype) => Math.max(max, prototype.height), 0);
+    this.prototypeIndexForRoll = this.createPrototypeSelector();
+    this.prototypeRevision += 1;
+    // Old rows and manifests refer to pre-eviction indices.
+    this.instanceRows = this.createInstanceRows();
+    this.placements = [];
+    this.manifestCache.clear();
+    this.pendingManifests.clear();
+    this.candidateChunks?.clear();
+    this.manifestVersion += 1;
+  }
+
   /** The most instances one prototype could need. */
   maxInstances() {
     return instanceCapacity({
@@ -347,7 +398,7 @@ export class StylizedBushView {
    * local density, so raising density reveals new bushes without moving existing
    * ones.
    */
-  createCandidateEvaluator(forestField = this.forestFieldProvider?.()) {
+  createCandidateEvaluator(forestField = this.forestFieldProvider?.(), habitatAt = (x, z) => forestField?.sample(x, z)) {
     const bushes = this.config.bushes;
     const forestFloorConfig = this.config.trees.forestFloor ?? {};
     const edgeAffinity = Number.isFinite(bushes.edgeAffinity) ? bushes.edgeAffinity : 0.45;
@@ -355,7 +406,7 @@ export class StylizedBushView {
     return (candidate) => {
       if (blocksPath?.(candidate)) return null;
       const cluster = this.clusterField.sample(candidate.x, candidate.z);
-      const habitat = forestField?.sample(candidate.x, candidate.z) ?? null;
+      const habitat = habitatAt(candidate.x, candidate.z);
       const regionalScrub = this.regionalCharacterField?.sampleChannel(
         candidate.x,
         candidate.z,
@@ -392,7 +443,7 @@ export class StylizedBushView {
       const thicketCurve = snowGround >= 0.5
         ? 0.05 + 3.2 * thicket * thicket * thicket
         : 0.12 + 2.4 * thicket * thicket;
-      const density = Math.min(1, clusterDensity * canopy * fringe * biome * thicketCurve + bankBoost * 0.45);
+      const density = Math.min(1, (clusterDensity * fringe * thicketCurve + bankBoost * 0.45) * canopy * biome);
       if (candidate.priority >= density) return null;
       const scaled = candidate.scale * (1 + (bushes.edgeScale ?? 0) * edge);
       const seat = fitBushToGround(
@@ -476,6 +527,15 @@ export class StylizedBushView {
   manifestOptions(chunkX, chunkZ, blockers, forestField) {
     const bushes = this.config.bushes;
     const microScratch = { log: 0, treeBase: 0, water: 0, shade: 0, gap: 0 };
+    let habitatX, habitatZ, habitat;
+    const habitatAt = (x, z) => {
+      if (x !== habitatX || z !== habitatZ) {
+        habitatX = x;
+        habitatZ = z;
+        habitat = forestField?.sample(x, z) ?? null;
+      }
+      return habitat;
+    };
     return {
       kind: 'bush',
       chunkX,
@@ -489,7 +549,7 @@ export class StylizedBushView {
       prototypeCount: this.prototypes.length,
       prototypeIndexForRoll: (roll, tileId, x, z) => {
         const needsHabitat = this.prototypeIndexForRoll.usesCanopy || this.prototypeIndexForRoll.usesMicrohabitat;
-        const habitat = needsHabitat ? (forestField?.sample(x, z) ?? null) : null;
+        const habitat = needsHabitat ? habitatAt(x, z) : null;
         const microhabitat = this.prototypeIndexForRoll.usesMicrohabitat
           ? sampleMicrohabitat(x, z, { habitat, out: microScratch })
           : null;
@@ -515,7 +575,7 @@ export class StylizedBushView {
       blockers: blockers.placements,
       randomChannelOffset: BUSH_RANDOM_CHANNEL_OFFSET,
       priorityChannel: BUSH_PRIORITY_CHANNEL,
-      candidateEvaluator: this.createCandidateEvaluator(forestField),
+      candidateEvaluator: this.createCandidateEvaluator(forestField, habitatAt),
     };
   }
 
@@ -738,8 +798,10 @@ export class StylizedBushView {
     this.terrainView.scene.remove(this.root);
     disposeInstancedRenderers(this.root, this.meshes);
     disposeInstancedRenderers(this.root, this.proxyMeshes);
-    disposePrototypes(this.prototypes);
-    disposePrototypes(this.proxyPrototypes);
+    for (const prototypes of [this.prototypes, this.proxyPrototypes]) {
+      prototypes.forEach(disposePrototype);
+      prototypes.length = 0;
+    }
     this.prototypeIndicesByAsset.clear();
     this.placements.length = 0;
     this.manifestCache.clear();

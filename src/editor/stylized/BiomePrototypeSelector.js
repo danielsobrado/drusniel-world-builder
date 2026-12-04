@@ -24,6 +24,7 @@
  */
 
 import { valueNoise } from '../world/valueNoise2d.js';
+import { hashString } from '../../sim/util/seededRng.js';
 import { microhabitatAffinityWeight, normalizeAffinity } from './MicrohabitatField.js';
 
 export const CHARACTER_CHANNELS = Object.freeze(['meadow', 'forest', 'scrub', 'rocky']);
@@ -44,8 +45,11 @@ const COMMUNITY_SEED = 0x636f6d6d;
  * instead of every species salted evenly everywhere. 0.15 where it is scarce to
  * about 2 in its drifts.
  */
-function communityFactor(index, x, z) {
-  const presence = valueNoise(x / COMMUNITY_METERS + index * 37.13, z / COMMUNITY_METERS - index * 17.71, COMMUNITY_SEED) * 0.5 + 0.5;
+function communityFactor(index, x, z, keySeed) {
+  const noise = keySeed === undefined
+    ? valueNoise(x / COMMUNITY_METERS + index * 37.13, z / COMMUNITY_METERS - index * 17.71, COMMUNITY_SEED)
+    : valueNoise(x / COMMUNITY_METERS, z / COMMUNITY_METERS, keySeed);
+  const presence = noise * 0.5 + 0.5;
   return 0.15 + 1.9 * presence * presence;
 }
 
@@ -101,7 +105,19 @@ export function createBiomePrototypeSelector({ rules, regionalCharacterField = n
     throw new Error('A biome prototype selector needs at least one prototype rule.');
   }
   const normalized = rules.map((rule) => normalizeBiomePrototypeRule(rule));
-  const everyIndex = Int32Array.from(normalized, (_rule, index) => index);
+  const order = rules.map((_rule, index) => index);
+  // Streamed prototypes use asset identities so reloading them cannot reshuffle the roll or field.
+  if (rules.every(rule => rule.communityKey != null)) {
+    order.sort((a, b) => {
+      const first = rules[a].communityKey, second = rules[b].communityKey;
+      if (first === second) return 0;
+      return first < second ? -1 : 1;
+    });
+  }
+  const everyIndex = Int32Array.from(order);
+  const communitySeeds = communities
+    ? rules.map(rule => rule.communityKey == null ? undefined : hashString(rule.communityKey) ^ COMMUNITY_SEED)
+    : null;
   const hasCharacter = Boolean(regionalCharacterField)
     && normalized.some((rule) => rule.character !== null);
   const hasCanopy = normalized.some((rule) => rule.canopy !== 'any');
@@ -117,7 +133,7 @@ export function createBiomePrototypeSelector({ rules, regionalCharacterField = n
     const cached = eligibleByTile.get(tileId);
     if (cached) return cached;
     const indices = [];
-    for (let index = 0; index < normalized.length; index += 1) {
+    for (const index of everyIndex) {
       const { tileIds } = normalized[index];
       if (!tileIds || tileIds.has(tileId)) indices.push(index);
     }
@@ -149,7 +165,8 @@ export function createBiomePrototypeSelector({ rules, regionalCharacterField = n
           weight *= microhabitatAffinityWeight(rule.affinity, microhabitat);
         }
       }
-      weightScratch[slot] = communities ? weight * communityFactor(eligible[slot], x, z) : weight;
+      const index = eligible[slot];
+      weightScratch[slot] = communities ? weight * communityFactor(index, x, z, communitySeeds[index]) : weight;
       total += weightScratch[slot];
     }
     if (!(total > 0)) return eligible[Math.min(eligible.length - 1, Math.floor(target * eligible.length))];

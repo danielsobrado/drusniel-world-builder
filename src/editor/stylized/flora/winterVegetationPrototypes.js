@@ -378,7 +378,7 @@ export function createWinterVegetationMaterial(config, {
   const minC = vColor.r.min(vColor.g).min(vColor.b);
   const sat = maxC.sub(minC).div(maxC.max(1e-4));
   // Identify tiny lodged snow tufts vs bare woody bark / dry straw stalks by vertex colour.
-  const isSnowTuft = luma.smoothstep(0.55, 0.78).mul(sat.smoothstep(0.22, 0.08));
+  const isSnowTuft = luma.smoothstep(0.55, 0.78).mul(sat.smoothstep(0.08, 0.22).oneMinus());
 
   const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'understory');
   const spanY = bounds ? Math.max(0.1, bounds.max[1] - bounds.min[1]) : Math.max(0.2, height);
@@ -406,7 +406,7 @@ export function createWinterVegetationMaterial(config, {
   const tuftColor = contact.color.mul(snowShade).mul(snowLightUniforms.brightness.max(0.84))
     .add(vec3(0.84, 0.92, 1.0).mul(snowVelvet));
   // Subtle cool snow bounce onto dark undersides of bare winter branches.
-  const branchBounce = vec3(0.76, 0.86, 1.0).mul(n.y.smoothstep(0.5, -0.4)).mul(0.045);
+  const branchBounce = vec3(0.76, 0.86, 1.0).mul(n.y.smoothstep(-0.4, 0.5).oneMinus()).mul(0.045);
   const barkColor = contact.color.mul(baseAo).add(branchBounce);
 
   const finalColor = mix(barkColor, tuftColor, isSnowTuft);

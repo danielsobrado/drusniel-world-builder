@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { galleryFrame, galleryCoverage } from '../scripts/fixtures/vegetation-gallery-layout.mjs';
+import { galleryFrame, galleryCoverage, galleryOverdraw } from '../scripts/fixtures/vegetation-gallery-layout.mjs';
 
 test('union framing centers asymmetric geometry and reserves a margin', () => {
   const frame = galleryFrame([-1, -2, -3], [5, 8, 1]);
@@ -25,4 +25,11 @@ test('gallery coverage rejects blank, tiny and clipped captures', () => {
 test('truncated RGBA readback is rejected rather than counted as occupied', () => {
   assert.throws(() => galleryCoverage(new Uint8Array(3), 1, 1), RangeError);
   assert.throws(() => galleryCoverage(new Uint8Array(0), 0, 0), RangeError);
+});
+
+test('overdraw counts overlaps and flags saturated samples', () => {
+  const pixels = new Uint8Array([0, 0, 0, 0, 1, 0, 0, 255, 4, 0, 0, 255, 255, 0, 0, 255]);
+  assert.deepEqual(galleryOverdraw(pixels), {
+    coveredPixels: 3, fragments: 260, overlappingPixels: 2, saturatedPixels: 1,
+  });
 });

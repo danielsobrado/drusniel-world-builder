@@ -239,10 +239,11 @@ export class StylizedGroundDetailView {
 
   placementAppearance(placement) {
     const range = Math.max(0, Number(this.layerConfig.colorVariation) || 0);
+    const foliage = this.prototypes[placement.prototypeIndex]?.[0]?.instanceBiomeLook;
     return {
       seed: placement.priority,
       colorVariation: (1 - range * 0.5 + placement.priority * range)
-        * canopyShade(this.forestFieldProvider?.(), placement.x, placement.z),
+        * (foliage ? 1 : canopyShade(this.forestFieldProvider?.(), placement.x, placement.z)),
       surfaceData: placement.surfaceData,
       biomeLook: understoryLookAt(this.config, this.prototypeBiomeRules[placement.prototypeIndex]?.paletteTileId,
         placementTileId(this.terrainView, placement)),
