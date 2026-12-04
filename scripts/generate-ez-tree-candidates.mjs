@@ -5,6 +5,7 @@ import { loadConfig } from './lib/ez-tree/config.mjs';
 import { prepareSource } from './lib/ez-tree/source.mjs';
 import { makeOptions, generatePrototype, disposePrototype } from './lib/ez-tree/geometry.mjs';
 import { exportLod } from './lib/ez-tree/export.mjs';
+import { resolveLockedTexture } from './lib/ez-tree/locked-textures.mjs';
 import { createShrubAtlas } from './lib/ez-tree/shrub-atlas.mjs';
 
 const config = await loadConfig();
@@ -16,7 +17,9 @@ try {
   await mkdir(root, { recursive: true });
   stage = await mkdtemp(join(root, 'stage-'));
   const records = [];
-  for (const recipe of config.recipes) {
+  for (const configured of config.recipes) {
+    const recipe = configured.leafTexture ? {...configured, leaf: await resolveLockedTexture(config, configured.leafTexture, process.argv.includes('--offline'))} : configured;
+    const textureHashes = {bark: sha(await readFile(recipe.bark)), leaf: sha(await readFile(recipe.leaf))};
     const preset = JSON.parse(await readFile(join(source.directory, 'src/lib/presets', recipe.preset + '.json'), 'utf8'));
     const shrub = recipe.species === 'shrub' ? {image: await createShrubAtlas(recipe, config.shrubAtlas), settings: config.shrubAtlas} : null;
     for (const seed of recipe.seeds) {
@@ -32,7 +35,7 @@ try {
           await writeFile(join(stage, file), bytes);
           outputs.push({ id: lod.id, file, triangles: lod.triangles, bytes: bytes.length, sha256: sha(bytes) });
         }
-        records.push({ id, species: recipe.species, seed, height: recipe.height, outputs });
+        records.push({ id, species: recipe.species, seed, height: recipe.height, textureHashes, outputs });
         console.log(`[ez-tree] Generated ${id}`);
       } finally { disposePrototype(lods); }
     }
