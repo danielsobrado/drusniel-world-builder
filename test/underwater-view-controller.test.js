@@ -115,6 +115,22 @@ test('a dry teleport keeps the light and fog the sky wrote since the last frame'
   controller.dispose();
 });
 
+test('a new look written while under water is the surface the swimmer comes back up to', () => {
+  const { controller, scene, playerController } = createHarness({ fog: new THREE.FogExp2('#9ab4c0', 0.012) });
+  playerController.headSubmerged = true;
+  for (let i = 0; i < 4; i += 1) controller.update(i * 16);
+  controller.directional.intensity = 0.5;
+  scene.fog.color.set('#102030');
+  controller.update(64);
+  assert.ok(Math.abs(controller.directional.intensity - 0.5 * underwaterConfig.lightScale) < 1e-9, 'under water scales the new sun');
+  playerController.headSubmerged = false;
+  for (let i = 0; i < 4; i += 1) controller.update(1000 + i * 16);
+  assert.equal(controller.blend, 0);
+  assert.equal(controller.directional.intensity, 0.5);
+  assert.equal(scene.fog.color.getHexString(), '102030');
+  controller.dispose();
+});
+
 test('fog-less worlds restore null fog after a dive cycle', () => {
   const { controller, scene, playerController } = createHarness({ fog: null });
   assert.equal(controller.originalFogExists, false);

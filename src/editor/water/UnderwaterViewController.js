@@ -138,6 +138,19 @@ export class UnderwaterViewController {
     if (this.cloudMaskMesh) this.surfaceCloudVisible = this.cloudMaskMesh.visible;
   }
 
+  /** Under water, anything that rewrote the fog or lights since our last frame (the sky's look) is the new surface. */
+  adoptSurfaceWrites() {
+    const fog = this.scene.fog;
+    if (fog?.isFogExp2 && Math.abs(fog.density - this.appliedFogDensity) > 1e-6) this.surfaceFogDensity = fog.density;
+    if (fog?.isFogExp2 && !fog.color.equals(this.appliedFogColor)) this.surfaceFogColor.copy(fog.color);
+    if (this.hemisphere && this.hemisphere.intensity !== this.appliedHemisphereIntensity) {
+      this.surfaceHemisphereIntensity = this.hemisphere.intensity;
+    }
+    if (this.directional && this.directional.intensity !== this.appliedDirectionalIntensity) {
+      this.surfaceDirectionalIntensity = this.directional.intensity;
+    }
+  }
+
   applyEnvironment() {
     const opticalMedium = Boolean(this.causticsPostProcess?.opticsState);
     this.appliedBackground.copy(this.surfaceBackground).lerp(this.underwaterBackground, opticalMedium ? 0 : this.blend);
@@ -158,9 +171,11 @@ export class UnderwaterViewController {
     const lightBlend = mixNumber(1, opticalMedium ? 1 : this.config.lightScale, this.blend);
     if (this.hemisphere) {
       this.hemisphere.intensity = this.surfaceHemisphereIntensity * lightBlend;
+      this.appliedHemisphereIntensity = this.hemisphere.intensity;
     }
     if (this.directional) {
       this.directional.intensity = this.surfaceDirectionalIntensity * lightBlend;
+      this.appliedDirectionalIntensity = this.directional.intensity;
     }
     // The optical shader needs the world above for Snell's window, then applies
     // the water's absorption itself. Fog fallback hides the sky as before.
@@ -189,11 +204,7 @@ export class UnderwaterViewController {
       ? 0
       : Math.min(MAX_DELTA_SECONDS, Math.max(0, (current - this.lastTimestamp) / 1000));
     this.lastTimestamp = current;
-    if (this.blend > 0
-        && this.scene.fog?.isFogExp2
-        && Math.abs(this.scene.fog.density - this.appliedFogDensity) > 1e-6) {
-      this.surfaceFogDensity = this.scene.fog.density;
-    }
+    if (this.blend > 0) this.adoptSurfaceWrites();
     const status = this.playerController.getStatus();
     const submerged = status.enabled && status.headSubmerged;
     if (this.blend === 0) this.captureSurfaceEnvironment();
