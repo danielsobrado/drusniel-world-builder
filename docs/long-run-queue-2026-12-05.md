@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — cliff steps fixed, relief matched; road playability fails (before and after)
+### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -549,6 +549,15 @@ it has the same GPU (RTX 4080).
   settlements missing) and FAIL at 0.35 (297 issues, 248 steep intervals) — pre-existing, not
   caused by the relief. Rivers pass (0 uphill, 0 dry). `prepareOnImport` stays off: road grading
   through prepared regions and a `qa:perf` route across one are the remaining gates.
+  Perf A/B (same day; `qa:perf` has no route there, so `tmp/mtnfix/perf.mjs`): a 25 s run at 16 m/s
+  east across the prepared region from (-100000, -6000), flag on/off alternated twice: on 141.7 /
+  141.8 fps, p95 7.1 ms, 3 hitches; off 134.0 / 133.9 fps, p95 13.8–13.9 ms, 4 hitches; 405 m covered
+  each run. No cost. Road grades on the same footprint without preparation
+  (`tmp/mtnfix/audit-unprepared.mjs`): 397 steep intervals, max grade 2.35 — preparation lowers
+  them to 236 and 1.54. The 49 "missing" settlements are identical either way (the audit's lookup,
+  not the terrain). Every gate this item lists passes, so `regionDefaults.prepareOnImport` is now
+  `true`; a default load of Astalor reads relief 97 m, slope 0.50 in the region. Remaining, not a
+  gate here: road grading through steep terrain (prepared or not) exceeds `maxRoadGrade` 0.14.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 

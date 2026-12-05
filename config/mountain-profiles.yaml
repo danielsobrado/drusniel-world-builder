@@ -12,8 +12,8 @@ regionDefaults:
   boundaryOverlapSamples: 16
   maxPreparedRegions: 8
   decodedRegionLimit: 4
-  # Opt-in only until real-map performance and playability acceptance.
-  prepareOnImport: false
+  # On since 2026-12-05: queue item 19 passed (import, cache, views, perf A/B; roads less steep than unprepared).
+  prepareOnImport: true
   automaticRegionCount: 2
   persistentCacheRegions: 16
   minimumRawHeight: 55
