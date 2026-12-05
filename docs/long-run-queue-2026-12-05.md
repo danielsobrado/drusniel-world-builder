@@ -829,6 +829,32 @@ it has the same GPU (RTX 4080).
   noise of A; hitch counts compared at the same warmup (two more variants a style may
   add install work while a town fills in).
 
+### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — queued
+
+Arms on `434c808f`, frozen (only this change's files): A = `refs/qa/dapple-before`
+(`434c808f`), S = `refs/qa/dapple-shadow` (`eec2e8d6`: sun-projected shade-layer flecks,
+`leafShadowEdge` 0.3), U = `refs/qa/dapple-understory` (`0a173a26`: S plus `understory`
+look rows for biomes 5–8, not on `main`).
+
+- Preconditions: the usual list; no other `run-environment-look-qa` / `qa:perf` / breakdown
+  process; ports 5260–5262 free.
+- Serve: `node scripts/serve-world-visual-snapshot.mjs refs/qa/dapple-before 5260`, same for
+  `dapple-shadow` 5261 and `dapple-understory` 5262.
+- Cause check first (5 min): `?crownShadows=0` against on at `core-deciduous` noon, S arm,
+  eyes only: the flat blobs should go with crown shadows off.
+- Breakdown: `node scripts/run-shade-breakdown-qa.mjs --arm A=http://localhost:5260 --arm S=http://localhost:5261 --arm U=http://localhost:5262 --poses core-deciduous,grassland,core-rainforest,core-taiga --modes D00,D16,D19,D24 --out tmp/dapple2/breakdown`.
+  Also S with `--calibration S0={"leafShadowEdge":0}` to isolate the rim.
+- Look: `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --only core-deciduous-off-12,forest-off-12,core-rainforest-off-12,core-temperate-rainforest-off-12,grassland-off-12 --out tmp/dapple2/<arm>`, each arm.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --gpuTimings 1`, A/S alternated twice (U only changes look rows; run it once).
+- Check afterwards:
+  - S: crown shadow on a closed floor reads dappled, rims broken into leaves rather than
+    smooth arcs; `groundContrast` ≥ 45 at the closed stands; grassland D00 within 1 % of A;
+    foot/floor ratio not lower than A; 60 FPS floor holds.
+  - U: the `familyTone` line — shrub, shrubProxy and understory luma and saturation should
+    land nearer terrain and treeFoliage than in S; if they overshoot (shrubs darker than the
+    floor) back the tone toward 0.95. Land the rows (`config/biome-looks.yaml`) only if they
+    pass; record the numbers in `docs/plans/vegetation-cohesion-*.md`.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

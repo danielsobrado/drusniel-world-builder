@@ -21,7 +21,7 @@ test('the world noise exists at full size and neutral before its file arrives', 
   assert.equal(texture.image.depth, WORLD_NOISE_LAYER_NAMES.length);
   assert.equal(texture.image.width, WORLD_NOISE_SIZE);
   assert.ok(texture.image.data.every((byte) => byte === WORLD_NOISE_NEUTRAL));
-  assert.deepEqual(WORLD_NOISE_LAYERS, { macro: 0, meso: 1, micro: 2, water: 3, sky: 4 });
+  assert.deepEqual(WORLD_NOISE_LAYERS, { macro: 0, meso: 1, micro: 2, water: 3, sky: 4, shade: 5 });
   let called = false;
   const cancel = whenLoaded(() => { called = true; });
   assert.equal(typeof cancel, 'function');

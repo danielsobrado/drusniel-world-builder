@@ -312,7 +312,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   material.foliageTransmissionNode = mix(float(0.02), float(0.22), leaf).mul(mix(float(0.28), float(1.0), baseRamp));
   material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), leaf);
   material.foliageRimGlowNode = leaf.mul(0.14).mul(baseRamp);
-  applyCanopyGatedLeafShadowTransmittance(material, groundContact);
+  applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: localHeightM });
   seatPlantNormal(material, baseT, groundContact);
   if (nearInterior) {
     material.foliageShapeNormalNode = sourceMaterial.foliageShapeNormalNode;

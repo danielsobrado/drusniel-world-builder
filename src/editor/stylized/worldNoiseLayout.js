@@ -8,8 +8,9 @@
  *   micro  R grit, G clods and pits, B mud-plate cracks
  *   water  R foam lace, G caustic web, B soft field
  *   sky    R billow, G wisp, B erosion (also VFX)
+ *   shade  R crown-gap dapple, G and B leaf-scale breakup (understoryShadowTransmittance.js)
  */
-export const WORLD_NOISE_LAYER_NAMES = Object.freeze(['macro', 'meso', 'micro', 'water', 'sky']);
+export const WORLD_NOISE_LAYER_NAMES = Object.freeze(['macro', 'meso', 'micro', 'water', 'sky', 'shade']);
 export const WORLD_NOISE_LAYERS = Object.freeze(
   Object.fromEntries(WORLD_NOISE_LAYER_NAMES.map((name, index) => [name, index])),
 );

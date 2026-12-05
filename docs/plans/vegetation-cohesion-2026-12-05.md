@@ -169,6 +169,28 @@ before using it as a gate.
 | 4.1 Release matrix | `qa:look --matrix`: biomes 1–12 and 32 × dawn/noon/dusk/night × their weather, water edge, far canopy view (`e3017a7d`). Biome transition: `edge-deciduous-grassland`, a deciduous litter floor running into open grassland, × four hours, clear and rain, 8/8 pass on `9bcfd6e3`. |
 | 4.2 Overdraw census | `--vegetation-census` and worst-case poses (`d2048ea3`); queue item 23. Per family it reports draws, instances and alpha-tested screen layers; GPU time per family by ablation (`run-vegetation-family-cost.mjs`, queue item 28): trees 0.2–1.75 ms, bushes 0.5–0.8, grass 0.06–1.3, ground detail 0.8–1.2. |
 
+## Crown-shade dapple and leafy rims (2026-12-05)
+
+Midday forest captures showed crown shadows as flat, uniformly dark blobs with crisp
+round edges. From the code: near crowns cast into one 2048 px cascade over 120 m (about
+12 cm a texel), the thinned 25 cm crown cells blur under PCF into solid silhouettes, and
+on the receiving side the fbm flecks were analytic, on `positionWorld.xz` only.
+
+- **Flecks from the noise library, along the sun.** The world-noise texture gains a sixth
+  layer, `shade` (R `super-perlin-02` crown gaps, G `grainy-02` and B `perlin-03` leaf
+  breakup), packed by `scripts/pack-noise-textures.mjs`, loaded on idle like the other five;
+  the terrain reads it through its family atlas, no new sampler. `sunFleckField` samples R
+  instead of evaluating fbm (fbm stays for a material without the atlas), and every receiver
+  projects its position down the sun by its height over the floor (`sunProjectedXZ`), so a
+  shrub, a fern and the ground under them read the same crown gap.
+- **Leafy rims.** `leafShadowEdge` (metres, live 0.3) moves the crown shadow's lookup along
+  the receiver's surface by the G/B breakup (`receivedShadowPositionNode`): the inside and
+  outside read the same texel as before, only the rim breaks into leaf clusters. Same
+  canopy gate as the shade depth, so a house's or a rock's shadow on open ground is unchanged.
+- No new pass, light, tap or shadow budget. Tests: `test/understory-shadow-transmittance.test.js`
+  (no canopy → lookup unchanged; slope offset stays in the surface; sun projection; threshold).
+- Not yet measured: look and perf A/B are [queue item 31](../long-run-queue-2026-12-05.md).
+
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 
 | Piece | Commit | Check |

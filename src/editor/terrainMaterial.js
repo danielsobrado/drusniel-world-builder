@@ -805,7 +805,7 @@ export function createTerrainMaterial({
     // The crowns' shadow on the floor lets the same share of sun through their leaves as
     // it does on the shrubs beneath them; gated by the floor's own canopy, so a rock's or
     // a house's shadow on open ground stays whole.
-    applyCanopyGatedLeafShadowTransmittance(material, { canopy: forestFloor });
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: forestFloor }, null, { noise: atlasNoise(WORLD_NOISE_LAYERS.shade) });
     applyCloudShadow(material, stylizedConfig.sky);
     markOpaqueShadowColor(material, 'terrain');
     return assignTerrainMaterialData(material);

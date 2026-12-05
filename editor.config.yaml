@@ -2840,6 +2840,9 @@ stylizedSurface:
       leafSunFleckScale: 0.9
       leafSunFleckThreshold: 0.5
       leafShadeDepth: 2.2
+      # Crown shadow rims break into leaf clusters instead of PCF's smooth round edge
+      # (2026-12-05): the lookup wanders this many metres under a known canopy.
+      leafShadowEdge: 0.3
       # Two-sided foliage (2026-12-03): once back-facing cards stopped flipping the
       # crown normal, a crown's shaded face went flat dark green; light through the
       # leaves and more sky fill (crowns and understory alike) make it glow soft green.

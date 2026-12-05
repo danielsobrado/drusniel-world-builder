@@ -121,3 +121,49 @@ test('a closed crown shades deeper than the global intensity between flecks, now
     setFoliageCalibrationOverride(null);
   }
 });
+
+test('crown shadow rims wander by leaf noise only under a known canopy, along the surface', async () => {
+  const { positionWorld, normalWorld, vec3 } = await import('three/tsl');
+  const { foliageLight } = await import('../src/editor/stylized/forest/foliageLight.js');
+  setFoliageCalibrationOverride({ leafShadowTransmittance: 0.15, leafShadowEdge: 0.3 });
+  try {
+    const uCanopy = uniform(0);
+    const noise = () => vec3(0.5, 1, 0.5); // leaf breakup pushes +x only
+    const material = new THREE.MeshLambertNodeMaterial();
+    applyCanopyGatedLeafShadowTransmittance(material, { canopy: uCanopy }, float(0), { noise });
+    const at = (canopy, normal) => evaluateShaderNode(material.receivedShadowPositionNode, {
+      values: new Map([[uCanopy, canopy], [positionWorld, [10, 2, -4]], [normalWorld, normal], [foliageLight.sunDirection, [0, 1, 0]]]),
+    });
+    // Open ground (no canopy): the lookup is the pixel itself, so a house's shadow is untouched.
+    assert.deepEqual(at(0, [0, 1, 0]), [10, 2, -4]);
+    // Closed canopy on flat ground: 0.3 m along x.
+    const flat = at(1, [0, 1, 0]);
+    assert.ok(Math.abs(flat[0] - 10.3) < 1e-6 && flat[1] === 2 && flat[2] === -4, `${flat}`);
+    // On a slope the offset stays in the surface's plane: no self-shadowing.
+    const n = [Math.SQRT1_2, Math.SQRT1_2, 0];
+    const slope = at(1, n);
+    const offset = slope.map((v, i) => v - [10, 2, -4][i]);
+    assert.ok(Math.abs(offset.reduce((s, v, i) => s + v * n[i], 0)) < 1e-6);
+  } finally {
+    setFoliageCalibrationOverride(null);
+  }
+});
+
+test('flecks follow the sun down to the floor and threshold the shade layer', async () => {
+  const { positionWorld, vec3 } = await import('three/tsl');
+  const { foliageLight } = await import('../src/editor/stylized/forest/foliageLight.js');
+  const { sunFleckField, sunProjectedXZ } = await import('../src/editor/stylized/forest/understoryShadowTransmittance.js');
+  // A plant 2 m up under a 45° sun reads the gap 2 m sunward of its shadow on the floor.
+  const sun = [Math.SQRT1_2, Math.SQRT1_2, 0];
+  const xz = evaluateShaderNode(sunProjectedXZ(float(2)), { values: new Map([[positionWorld, [5, 1, 3]], [foliageLight.sunDirection, sun]]) });
+  assert.ok(Math.abs(xz[0] - 3) < 1e-6 && Math.abs(xz[1] - 3) < 1e-6, `${xz}`);
+  setFoliageCalibrationOverride({ leafSunFleckThreshold: 0.5 });
+  try {
+    const fleck = (r) => evaluateShaderNode(sunFleckField(positionWorld.xz, { noise: () => vec3(r, 0.5, 0.5) }),
+      { values: new Map([[positionWorld, [1, 0, 1]]]) });
+    assert.equal(fleck(0.9), 1);
+    assert.equal(fleck(0.2), 0);
+  } finally {
+    setFoliageCalibrationOverride(null);
+  }
+});

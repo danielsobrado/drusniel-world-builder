@@ -1,22 +1,58 @@
-import { float, floor, mix, positionWorld, smoothstep } from 'three/tsl';
+import { dot, float, floor, mix, normalWorld, positionWorld, smoothstep, vec3 } from 'three/tsl';
 import { NOISE_WRAP_METRES, stylizedFbm2 } from '../StylizedNoiseNodes.js';
+import { worldNoiseField } from '../worldNoise.js';
+import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import { foliageCalibration } from './foliageCalibration.js';
+import { foliageLight } from './foliageLight.js';
 
 /** Canopy coverage thresholds over which understory leaf shadow transmittance ramps in. */
 export const UNDERSTORY_SHADOW_CANOPY_MIN = 0.05;
 export const UNDERSTORY_SHADOW_CANOPY_MAX = 0.35;
 /** Transmittance inside a sunfleck: a crown gap lets most of the sun through. */
 const SUN_FLECK_TRANSMITTANCE = 0.9;
+/** Crown-gap blobs across one repeat of the shade layer's R (super-perlin-02), so `leafSunFleckScale` stays cycles per metre. */
+const DAPPLE_FEATURES = 6;
+/** Metres one repeat of the shade layer's leaf breakup (G, B) spans: leaf clusters of 20–30 cm. */
+const LEAF_EDGE_METRES = 3;
 
 /**
- * Sparse sunflecks (0..1) over world XZ in metres: irregular crown gaps 0.3-0.8 m wide
- * over about a tenth of the floor, from the house value-noise fbm (wrapped so far-out
- * worlds keep float precision). Analytic, so the floor and every receiver on it agree.
+ * World XZ where the sun ray through this pixel meets the floor: a receiver `height` metres
+ * above the floor reads the crown gap the floor beneath its shadow reads, so a shrub's
+ * flecks line up with the ground's and none of them move with the camera.
  */
-export function sunFleckField(xz, scale = foliageCalibration.leafSunFleckScale) {
-  const wrapped = xz.sub(floor(xz.div(NOISE_WRAP_METRES).add(0.5)).mul(NOISE_WRAP_METRES));
+export function sunProjectedXZ(height = null) {
+  if (!height) return positionWorld.xz;
+  const sun = foliageLight.sunDirection;
+  return positionWorld.xz.sub(sun.xz.div(sun.y.max(0.25)).mul(height));
+}
+
+function wrapXZ(xz) {
+  return xz.sub(floor(xz.div(NOISE_WRAP_METRES).add(0.5)).mul(NOISE_WRAP_METRES));
+}
+
+/**
+ * Sunflecks (0..1) over world XZ in metres: irregular crown gaps from the world-noise
+ * shade layer (CC0 super-perlin), one tap, or the house value-noise fbm where a material
+ * has no sampler for it (`noise` null). Thresholded so `leafSunFleckThreshold` sets the
+ * share of the floor in flecks.
+ */
+export function sunFleckField(xz, { noise = null, scale = foliageCalibration.leafSunFleckScale } = {}) {
+  const wrapped = wrapXZ(xz);
   const cutoff = foliageCalibration.leafSunFleckThreshold;
-  return smoothstep(cutoff, cutoff.add(0.06), stylizedFbm2(wrapped.mul(scale)));
+  const value = noise ? noise(wrapped.mul(scale.div(DAPPLE_FEATURES))).r : stylizedFbm2(wrapped.mul(scale));
+  return smoothstep(cutoff, cutoff.add(0.06), value);
+}
+
+/**
+ * The shadow lookup moved up to `leafShadowEdge` metres along the surface by leaf-scale
+ * noise, where `weight` (the known canopy) is: a crown shadow's edge breaks into leaf
+ * clusters instead of PCF's smooth round rim, while its inside and outside read the same
+ * texel as before. Kept in the receiver's tangent plane, so a slope does not shadow itself.
+ */
+export function leafEdgeShadowPosition(xz, noise, weight) {
+  const breakup = noise(wrapXZ(xz).div(LEAF_EDGE_METRES)).gb.sub(0.5).mul(2);
+  const offset = vec3(breakup.x, 0, breakup.y).mul(foliageCalibration.leafShadowEdge.mul(weight));
+  return positionWorld.add(offset.sub(normalWorld.mul(dot(offset, normalWorld))));
 }
 
 /**
@@ -32,11 +68,21 @@ export function sunFleckField(xz, scale = foliageCalibration.leafSunFleckScale) 
  * `{ canopy }` alone: that canopy is always valid.
  *
  * Under canopy, `leafSunFleck` spreads τ into sunflecks (crown gaps) over a world
- * field, so a closed floor is dappled rather than one flat shadow.
+ * field projected along the sun, so a closed floor and the plants on it are dappled
+ * alike rather than one flat shadow; `leafShadowEdge` breaks the crown shadow's rim
+ * into leaves. Both only where the canopy is known, so open ground is unchanged.
  *
- * Zero extra shadow passes, textures, or shader variants.
+ * Zero extra shadow passes or taps: one shared noise texture.
+ *
+ * @param {object} [options]
+ * @param {object} [options.height] receiver height over the floor (m), for the sun projection
+ * @param {Function|null} [options.noise] shade-layer sampler `(uv) => vec3`; null for none
+ *   (a material without a sampler to spare: fbm flecks, no leafy edge)
  */
-export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null, fleck = null) {
+export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null, fleck = null, {
+  height = null,
+  noise = worldNoiseField(WORLD_NOISE_LAYERS.shade),
+} = {}) {
   if (material.userData.leafShadowTransmittance) return material;
   const previous = material.receivedShadowNode;
   const tau = foliageCalibration.leafShadowTransmittance;
@@ -52,13 +98,15 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
     const gate = groundContact.validity
       ? mix(float(1), underCanopy, groundContact.validity.clamp(0, 1))
       : underCanopy;
-    const gap = (fleck ?? sunFleckField(positionWorld.xz)).mul(foliageCalibration.leafSunFleck);
+    const xz = sunProjectedXZ(height);
+    const gap = (fleck ?? sunFleckField(xz, { noise })).mul(foliageCalibration.leafSunFleck);
     effectiveTau = mix(tau, float(SUN_FLECK_TRANSMITTANCE), gap).mul(gate);
     // A closed crown shades deeper than the global shadow intensity allows for a wall or a
     // rock: between flecks the occlusion grows by `leafShadeDepth`, so flecks read as sun.
     // Only where the canopy is known: outside the WSC window the gate assumes forest, depth does not.
     const known = groundContact.validity ? underCanopy.mul(groundContact.validity.clamp(0, 1)) : underCanopy;
     depth = mix(float(1), foliageCalibration.leafShadeDepth, known.mul(gap.oneMinus()));
+    if (noise && !material.receivedShadowPositionNode) material.receivedShadowPositionNode = leafEdgeShadowPosition(xz, noise, known);
   }
   const soften = (shadow) => float(1).sub(float(1).sub(shadow).mul(depth).min(1).mul(effectiveTau.oneMinus()));
   material.receivedShadowNode = (shadow) => (previous ? previous(soften(shadow)) : soften(shadow));

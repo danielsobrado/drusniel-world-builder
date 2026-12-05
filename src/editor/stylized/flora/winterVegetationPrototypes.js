@@ -525,7 +525,7 @@ export function createWinterVegetationMaterial(config, {
   material.foliageTransmissionNode = mix(float(0.04), float(0.14), isSnowTuft);
   material.foliageWrapDiffuseNode = mix(float(0.14), float(0.36), isSnowTuft);
   material.foliageRimGlowNode = float(0.05).mul(baseRamp);
-  applyCanopyGatedLeafShadowTransmittance(material, groundContact);
+  applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: localHeightM });
   seatPlantNormal(material, baseT, groundContact);
 
   applyPlantMotion(material, { wind: config?.wind, height: spanY, profile: motion, groundConform: true });

@@ -45,7 +45,7 @@ const chromaSpread = outputs => {
 test('baseline calibration reproduces the pre-review shader constants', () => {
   assert.deepEqual(BASELINE_FOLIAGE_CALIBRATION, {
     canopyExposure: 3.2, canopyCurve: 0.82, canopyPigment: 0, crownHeightGrade: 1, crownCoreGrade: 1, shrubVolumeGrade: 0,
-    interiorSunFloor: 0.56, leafShadowTransmittance: 0, leafSunFleck: 0, leafSunFleckScale: 1.6, leafSunFleckThreshold: 0.69, leafShadeDepth: 1, leafTransmission: 0.28, leafSkyFill: 0.88,
+    interiorSunFloor: 0.56, leafShadowTransmittance: 0, leafSunFleck: 0, leafSunFleckScale: 1.6, leafSunFleckThreshold: 0.69, leafShadeDepth: 1, leafShadowEdge: 0, leafTransmission: 0.28, leafSkyFill: 0.88,
   });
   for (const key of FOLIAGE_CALIBRATION_KEYS) assert.equal(foliageCalibration[key].value, BASELINE_FOLIAGE_CALIBRATION[key], key);
 });

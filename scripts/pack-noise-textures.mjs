@@ -16,6 +16,7 @@ const LAYERS = {
   micro: ['grainy/grainy-09', 'craters/craters-05', 'cracks/cracks-09'],
   water: ['!vein/vein-13', '!voronoi/voronoi-10', 'perlin/perlin-05'],
   sky: ['voronoi/voronoi-04', 'super-perlin/super-perlin-10', 'turbulence/turbulence-01'],
+  shade: ['super-perlin/super-perlin-02', 'grainy/grainy-02', 'perlin/perlin-03'],
 };
 
 async function channel(spec) {

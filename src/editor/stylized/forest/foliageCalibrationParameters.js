@@ -30,6 +30,8 @@ export const FOLIAGE_CALIBRATION_RANGES = Object.freeze({
   leafSunFleckThreshold: Object.freeze({ min: 0.4, max: 0.9, baseline: 0.69 }),
   /** Under canopy and outside a fleck, the crown shadow's depth over the global shadow intensity (1 = as cast). */
   leafShadeDepth: Object.freeze({ min: 1, max: 2.2, baseline: 1 }),
+  /** Under canopy, metres the crown shadow's lookup wanders by leaf-scale noise: its rim breaks into leaves (0 = PCF's round edge). */
+  leafShadowEdge: Object.freeze({ min: 0, max: 0.6, baseline: 0 }),
   /** Shared gain on sun scattered through leaves (crowns, shrubs, understory): two-sided foliage. */
   leafTransmission: Object.freeze({ min: 0, max: 1, baseline: 0.28 }),
   /** Sky fill leaves take (crowns and understory alike, so they stand in one light); lifts shaded faces. */

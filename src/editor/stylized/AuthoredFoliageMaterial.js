@@ -217,7 +217,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
     seatPlantNormal(material, baseT, groundContact);
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), plantGreen);
     material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
-    applyCanopyGatedLeafShadowTransmittance(material, groundContact);
+    applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: localHeightM });
     if (bounds && crownShare > 0) {
       // Vertex-safe puff normals: modest upward bias keeps sunlit shrub sides rich at noon.
       material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);

@@ -131,7 +131,7 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
   if (!blossom) {
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.30), plantGreen);
     material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
-    applyCanopyGatedLeafShadowTransmittance(material, groundContact);
+    applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: contact.heightAbove });
   }
 
   applyPlantMotion(material, {
