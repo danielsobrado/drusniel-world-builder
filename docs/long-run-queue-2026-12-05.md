@@ -436,7 +436,7 @@ it has the same GPU (RTX 4080).
 - Partial run 2026-12-03 (in-app pane, not the harness): change arm settings read back
   live; closed-stand A/B luma above. Stopped when the window was covered.
 
-### 16. Settlement material pooling and opening metadata — queued
+### 16. Settlement material pooling and opening metadata — done, pass
 
 - Compare `1659f4e1` on port 5196 against `ba74c5bd` on port 5197. The fix
   gives buildings their town's material sets and aligns saved opening metadata
@@ -450,7 +450,12 @@ it has the same GPU (RTX 4080).
   prototype preparation. The CPU tests also exercise two towns with the same
   timber tint and different plaster, plus the door and collision alignment.
 
-### 17. Settlement preparation and gate placement — queued
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`). Approach: A `ba74c5bd` 72.7 fps, p95 26.9 ms, 9 hitches, GPU p50
+  10.09 ms; B `1659f4e1` 71.4 fps, p95 28.3 ms, 12 hitches, GPU p50 10.15 ms. Both settled (72.7 s /
+  70.1 s), towns ready at the end, collision gate passed (p95 0.1 ms), no browser errors. Revisit:
+  A 90.9 fps p95 14.8 ms, B 90.5 fps p95 14.7 ms, both settled in 0.7 s. Within noise. Pass.
+
+### 17. Settlement preparation and gate placement — done, pass
 
 - Serve the baseline `7c4b31d6` and candidate `63a9bacf` on ports 5196 and 5197
   using `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`. Check the
@@ -462,7 +467,13 @@ it has the same GPU (RTX 4080).
   revisit, frame p95, and the collision and scenery recovery gates. Record
   browser errors, focus loss, or settling timeouts for either build.
 
-### 18. Settlement readiness and street-market fixes — queued
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`). Approach: A `7c4b31d6` 49.4 fps, p95 45.1 ms, 85 hitches; B `63a9bacf`
+  49.4 fps, p95 46.2 ms, 88 hitches; GPU p50 13.3 ms each. Settled in 79.5 s / 79.1 s; revisit
+  69.6 fps p95 33.8 ms vs 69.6 fps p95 33.3 ms, both settled in 1.2 s. Collision gate passed, no
+  browser errors, no focus loss. Equal. Pass. (These older SHAs are much slower than `ba74c5bd`
+  above; that is the town's later optimisation, not a regression of either arm.)
+
+### 18. Settlement readiness and street-market fixes — done, pass
 
 - Serve baseline `2e31a0f7` on port 5196 and candidate `31dd9b8d` on port
   5197 with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
@@ -476,7 +487,12 @@ it has the same GPU (RTX 4080).
   errors and settling timeouts. Discard captures that fail the focus or adapter
   checks.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — queued
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`). Approach: A `2e31a0f7` 49.4 fps, p95 45.9 ms, 105 hitches; B `31dd9b8d`
+  48.4 fps, p95 46.8 ms, 102 hitches; GPU p50 13.2 ms each. Settled in 74.5 s / 76.4 s; revisit
+  72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
+  ready, no browser errors. Within noise. Pass.
+
+### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; views and perf open
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -494,6 +510,13 @@ it has the same GPU (RTX 4080).
   four-way junctions, and for rivers that climb or stop at a tile boundary.
 - Hardware: one `qa:perf` A/B, same route and `--warmup`, prepared vs
   unprepared, for frame p95 and hitches at prepared-tile boundaries.
+
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`), on the dev server at `bfa43aaa`+. `qa:mountain:import` passes (2 regions;
+  worker repeat and canonical geography, compact-source parity and saved-world reload parity all
+  true; no errors). `qa:mountain:cache` passes (initial writes, reload LRU and checksum). The script
+  does not print bake timings, so the first real Astalor bake time is still unrecorded. The
+  `?mountainMorphology=1/0` screenshot pairs and the prepared-vs-unprepared `qa:perf` A/B were not
+  run; `prepareOnImport` stays off.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
@@ -1012,7 +1035,7 @@ near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/befo
   A 4/5, B 4/6. All within run-to-run noise. Pass. Both refs deleted. The headed swimmer probe
   was not rerun; `seaState` reads the CPU twin, which the unit tests cover.
 
-### 35. Biome footstep loops: live walk and run across borders — queued
+### 35. Biome footstep loops: live walk and run across borders — state read back; listening open
 
 Looping walk and run footsteps per biome (`docs/footstep-loops-2026-12-05.md`). Unit tests
 cover the row lookup, the gait mix, loading on demand and the crossfade, and Chrome decodes
@@ -1030,7 +1053,13 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
   no click or gap each 3–4 s loop; no doubled steps once the loop sounds; standing still
   fades to silence within about half a second; crossing a border crossfades.
 
-### 36. Biome calls by day and night: live listen — queued
+- **2026-12-05 state readback** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`), `tmp/queue1205/audio.mjs` (no one listening). The `?qa=move`
+  desert route now moves: `ground` turns `sand` and `speed` reads 7.4–7.5 for walk. Two findings:
+  `speed=run` also reads 7.5, not about 16, so the route never reaches the run gait; and the player
+  stops (speed 0) 16–24 s into the 40 s route. Only two footstep files were fetched. Hearing the
+  loops, the gaps and the border crossfade still needs someone at the speakers.
+
+### 36. Biome calls by day and night: live listen — state read back; listening open
 
 Day and night wildlife one-shots per biome (`docs/biome-calls-2026-12-05.md`). Unit tests
 cover the rows, the weights by biome, hour and weather, and loading on first need; the takes
@@ -1043,6 +1072,11 @@ were trimmed and levelled offline but not heard in game.
 - Check afterwards: `__editor.worldSoundscape.callWeights` lists only that biome's calls for the
   period; calls sound distant and placed, roughly as loud as the older generic birds, none
   clipped at the start; no fetch of `audio/biome-calls/` before the first call; rain hushes them.
+
+- **2026-12-05 state readback** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`). In the hot desert by day `callWeights` listed `desert-lark` 1,
+  then `desert-lark` 0.84 and `hornbill` 0.50 as the route neared savanna (biome 3's day call), and
+  nothing else. No `audio/biome-calls/` fetch in 40 s. The night, wetland and forest stands and the
+  listening checks are still open.
 
 ### Owned elsewhere — not to be run from here
 
