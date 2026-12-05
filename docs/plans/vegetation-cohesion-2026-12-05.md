@@ -182,3 +182,36 @@ before using it as a gate.
 Left for later: snow under canopy (the terrain's snow does not thin there either, so
 rocks and trunks must not alone), and grade/haze changes, which wait for the
 sun-haze and sky-ambient work in progress in those files.
+
+## Silhouette and atmosphere comparison
+
+The walking camera uses the cinematic FXAA path. The foliage candidate uses the
+screen footprint of a cutout to soften its surviving fringe with the resolved air
+colour. It takes the material's actual cutoff and leaves the mask available for
+depth and shadow rendering. The mesh and impostor paths weight the fringe by
+canopy exposure and snow cover. Shrubs and ground plants limit it to foliage.
+The meadow cards and flower stems use a smaller share.
+
+- Compare frozen builds with `qa:look --matrix`. The matrix includes a verified
+  Marine tile and an upward view from the meadow into the crowns. The reports
+  include the active render path, wind, clock and settled sky state.
+- Use `--cutout-edge-air 0.18` to trial the fringe in the look runner. Capture
+  three control repeats and use `--supersample` for the matching 2× reference.
+  Review silhouette coverage against sky, shaded terrain and masonry before
+  comparing the full weather matrix.
+- Run `scripts/run-world-visual-motion-qa.mjs --manifest scripts/fixtures/foliage-biome-motion.json --only grassland-to-deciduous-first-person,taiga-to-tundra-first-person`.
+  The runner checks that the actual walk enters the target biome. Use the
+  existing vegetation LOD and tree motion suites for the representation changes.
+- Run the paired movement benchmarks in the performance guide before choosing a
+  production value for `stylizedSurface.foliageCutoutEdgeAir`. The current
+  value is 0. The derivative shader is built when the setting is enabled or when
+  the visual QA harness is active.
+
+The offline mip stage now filters RGB in premultiplied linear light and chooses
+the closest representable alpha coverage. The staged trial re-encoded all 40
+atlases and passed structural asset validation. On the four worst shipping
+atlases, decoded coverage at the coarsest KTX2 level went from 130–137% of level
+zero to 99–108%. Production validation found stale source hashes already present
+in two foliage files, so the trial stays under `tmp/foliage-cohesion/mip-trial`
+pending a full source bake. The headed visual and movement gates require
+the shared hardware QA slot.

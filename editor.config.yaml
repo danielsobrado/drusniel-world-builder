@@ -184,6 +184,8 @@ terrain:
   sculptStrength: 1.25
   smoothFactor: 0.45
 stylizedSurface:
+  # Enable after matched hardware captures pass across the biome matrix.
+  foliageCutoutEdgeAir: 0
   enabled: true
   # Gods' End's powder/compaction response. Appearance only: Azgaar terrain IDs
   # and the material bake still decide where snow lies.

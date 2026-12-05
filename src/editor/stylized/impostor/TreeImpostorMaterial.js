@@ -1,7 +1,7 @@
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
-import { canopyPainterlyHarmony, crownLocalGroundBounce, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
+import { canopyPainterlyHarmony, crownLocalGroundBounce, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
 import { perObjectTexture } from '../../materials/TerrainSlotBindings.js';
 import * as THREE from 'three/webgpu';
@@ -321,6 +321,11 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   if (barkSurface.enabled) material.roughnessNode = mix(
     wetSurfaceRoughness(float(barkSurface.roughness), barkWet, barkSurface), material.roughnessNode ?? float(0.9), foliageMask,
   );
+  if (foliageCutoutEdgeEnabled() && atlas.foliageLighting) {
+    const fringe = cutoutFringe(albedo.a, 0.5).mul(foliageMask).mul(surface.visibility).mul(cap.oneMinus());
+    snowed.color = snowed.color.mul(fringe.oneMinus());
+    snowed.emissive = snowed.emissive.add(foliageFringeLight(fringe, worldNormal.y.clamp(0, 1)));
+  }
   material.colorNode = environmentSurface('canopy', snowed.color).color;
   material.emissiveNode = snowed.emissive;
   material.normalNode = normalize(cameraViewMatrix.mul(vec4(worldNormal, 0)).xyz);

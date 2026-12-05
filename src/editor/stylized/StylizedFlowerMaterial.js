@@ -30,7 +30,7 @@ import { sampleWorldWindCanonical, windWaveCoordinates } from '../weather/wind/w
 import { createMeadowGroundShading } from './meadow/MeadowGroundShading.js';
 import { applyCloudShadow } from './CloudShadow.js';
 import { applyJungleMist } from './ambient/jungleMistOutput.js';
-import { applySkywardNormal, foliageSkyFill } from './forest/foliageLight.js';
+import { applySkywardNormal, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, foliageSkyFill } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { createFlowerPalette } from './FlowerPalette.js';
 import { sampleGroundContactAt } from './groundContact/GroundContactState.js';
@@ -173,11 +173,16 @@ export function createStylizedFlowerMaterial({
   const normal = mix(groundContact.normal, bladeNormal, smoothstep(0, 0.35, uv().y)).normalize();
   material.normalNode = cameraViewMatrix.mul(vec4(normal, 0)).xyz.toVarying('flowerBentNormal').normalize();
   applySkywardNormal(material);
-  material.colorNode = flowerColor;
-  material.emissiveNode = foliageSkyFill(flowerColor, .1).mul(mix(float(0.45), float(1), stemBaseAo));
   material.foliageTransmissionNode = float(.18);
   material.opacityNode = mask.mul(alive);
   material.alphaTest = 0.5;
+  material.colorNode = flowerColor;
+  material.emissiveNode = foliageSkyFill(flowerColor, .1).mul(mix(float(0.45), float(1), stemBaseAo));
+  if (foliageCutoutEdgeEnabled()) {
+    const fringe = cutoutFringe(mask, material.alphaTest).mul(isWhite).mul(0.35);
+    material.colorNode = flowerColor.mul(fringe.oneMinus());
+    material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
+  }
   material.transparent = false;
   applyCloudShadow(material, config.sky);
   applyJungleMist(material, config.ambientEffects);

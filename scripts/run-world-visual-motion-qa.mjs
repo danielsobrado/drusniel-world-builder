@@ -71,6 +71,15 @@ try {
    const checks=[...analysis.checks,...functional.checks,{id:'input released at completion',passed:inputReleased},
     {id:'recorded dimensions and actual output cadence verified',passed:metadata.width===1600&&metadata.height===900&&metadata.framesPerSecond>0,detail:metadata},
     {id:'contact frames align to actual simulation states',passed:contacts.every(f=>f.alignmentErrorMs<250),detail:contacts.map(f=>({marker:f.marker,errorMs:f.alignmentErrorMs}))}];
+   if (c.startPose.crossesIntoBiomeId !== undefined) {
+    const reached = await page.evaluate(({ positions, tileId }) => {
+     const store = window.__editor.terrainView.worldStore;
+     return positions.some(({ x, z }) => store.getTile(
+      Math.floor(x / store.tileSize), Math.floor(-z / store.tileSize),
+     ) === tileId);
+    }, { positions: motion.frames.map(frame => frame.position), tileId: c.startPose.crossesIntoBiomeId });
+    checks.push({id:'route enters the neighboring biome',passed:reached,detail:c.startPose.crossesIntoBiomeId});
+   }
    let eviction=null;
    if(synthetic) {
     const visits=[];

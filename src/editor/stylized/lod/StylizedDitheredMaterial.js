@@ -17,7 +17,7 @@ import {
   vec3,
 } from 'three/tsl';
 import { authoredTexture } from '../AuthoredTextureNode.js';
-import { canopyPainterlyHarmony } from '../forest/foliageLight.js';
+import { canopyPainterlyHarmony, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight } from '../forest/foliageLight.js';
 import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import { canonicalFromRender } from '../../weather/wind/worldWindState.js';
@@ -123,6 +123,7 @@ export function createDitheredMaterial(sourceMaterial, {
   const seed = dither.y;
   const colorVariation = dither.z;
   const sourceOpacity = createSourceOpacityNode(material);
+  const cut = sourceOpacity ? Math.max(0.001, sourceMaterial.alphaTest ?? 0.32) : 0.5;
   // `timedFade` rows may carry a fade clock instead of a value (timedFade.js).
   const fadeMask = step(
     orientedScreenDitherThreshold(seed, signedFade),
@@ -170,6 +171,16 @@ export function createDitheredMaterial(sourceMaterial, {
       applyTreeFoliageSnowSurface(material, cap);
       material.colorNode = snowed.color;
       material.emissiveNode = snowed.emissive;
+      if (foliageCutoutEdgeEnabled() && kind === 'leaf' && material.map && sourceOpacity) {
+        const alpha = authoredTexture(material.map).a;
+        const exposure = material.foliageVisibilityNode ?? float(1);
+        const skyShare = crownUpNode(crownBounds).clamp(0, 1);
+        const fringe = cutoutFringe(alpha, cut, sourceOpacity).mul(exposure).mul(cap.oneMinus())
+          .mul(skyShare.mul(0.5).add(0.5));
+        material.colorNode = material.colorNode.mul(fringe.oneMinus());
+        const air = foliageFringeLight(fringe, skyShare);
+        material.emissiveNode = material.emissiveNode?.add(air) ?? air;
+      }
     } else if (kind === 'trunk') {
       // The tree's canopy snow, carried in the trunk's morphology x.
       const trunkSnowAmount = withStormSnow(attribute('instanceMorphology', 'vec3').x);
@@ -206,9 +217,7 @@ export function createDitheredMaterial(sourceMaterial, {
     material.maskShadowNode = material.maskNode ? material.maskNode.and(casts) : casts;
     material.maskNode = material.maskNode ? material.maskNode.and(keep) : keep;
   }
-  material.alphaTest = sourceOpacity
-    ? Math.max(0.001, sourceMaterial.alphaTest ?? 0.32)
-    : 0.5;
+  material.alphaTest = cut;
   material.transparent = false;
   material.depthWrite = true;
   return material;

@@ -27,6 +27,7 @@ import {
 } from 'three/tsl';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 import { authoredTexture } from '../AuthoredTextureNode.js';
+import { authoredGreenMask } from './foliagePalette.js';
 import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS, WORLD_NOISE_METERS } from '../worldNoiseLayout.js';
 import { MEADOW_PATCH_METERS } from '../meadow/meadowColorNodes.js';
@@ -128,6 +129,43 @@ export const leafSkyFillShare = foliageCalibration.leafSkyFill.div(BASELINE_FOLI
 export const leafTransmissionShare = foliageCalibration.leafTransmission.div(BASELINE_FOLIAGE_CALIBRATION.leafTransmission).sqrt();
 
 let visualOverride = null;
+let configuredCutoutEdgeAir = 0;
+let cutoutEdgeEnabled = false;
+const cutoutEdgeAir = uniform(0);
+
+function validateCutoutEdgeAir(value) {
+  if (!Number.isFinite(value) || value < 0 || value > 0.25) {
+    throw new Error('Foliage cutout edge air must be between 0 and 0.25.');
+  }
+  return value;
+}
+
+export function configureFoliageCutoutEdgeAir(value = 0, lab = false) {
+  configuredCutoutEdgeAir = validateCutoutEdgeAir(value);
+  cutoutEdgeEnabled = lab || value > 0;
+  cutoutEdgeAir.value = configuredCutoutEdgeAir;
+}
+
+export function foliageCutoutEdgeEnabled() {
+  return cutoutEdgeEnabled;
+}
+
+/** Approximate the pixel footprint on the kept side of a stable alpha cutout. */
+export function cutoutFringe(alpha, cut, opacity = alpha) {
+  const width = alpha.fwidth().clamp(1e-4, 0.25);
+  return smoothstep(0, width, opacity.sub(cut)).oneMinus().mul(cutoutEdgeAir);
+}
+
+/** Shared cutout treatment for the authored mesh paths' foliage texels. */
+export function applyUnderstoryCutoutFringe(material, role = 'auto') {
+  if (!cutoutEdgeEnabled || !material.map || !material.opacityNode || !['auto', 'leaf', 'foliage'].includes(role)) return;
+  const sample = authoredTexture(material.map);
+  const leaves = role === 'auto' ? authoredGreenMask(sample.rgb) : float(1);
+  const fringe = cutoutFringe(sample.a, material.alphaTest, material.opacityNode)
+    .mul(leaves).mul(material.foliageVisibilityNode ?? float(1));
+  material.colorNode = material.colorNode.mul(fringe.oneMinus());
+  material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
+}
 
 /**
  * QA multipliers of existing uniforms, plus foliage calibration keys as absolute
@@ -136,9 +174,12 @@ let visualOverride = null;
  */
 export function setFoliageVisualOverride(values = null) {
   const { calibration, rest } = values === null ? { calibration: null, rest: null } : splitFoliageCalibration(values);
-  visualOverride = normalizeFoliageVisualOverride(rest);
+  const { cutoutEdgeAir: edge, ...overrides } = rest ?? {};
+  const weight = edge === undefined ? configuredCutoutEdgeAir : validateCutoutEdgeAir(edge);
+  visualOverride = normalizeFoliageVisualOverride(rest === null ? null : overrides);
   syncFoliageVisualUniforms(visualOverride);
   setFoliageCalibrationOverride(calibration);
+  cutoutEdgeAir.value = weight;
 }
 
 export function foliageVisualState() {
@@ -148,6 +189,7 @@ export function foliageVisualState() {
     transmission: foliageLight.strength.value,
     sharedFill: foliageLight.fill.value,
     airReach: foliageLight.airReach.value,
+    cutoutEdgeAir: cutoutEdgeAir.value,
     ...foliageVisualUniformValues(),
     calibration: calibration.active,
     calibrationConfigured: calibration.configured,
@@ -303,12 +345,15 @@ export function canopyPainterlyHarmony({
  */
 export function treeFoliageAtmosphereEmission(skyEdge = null) {
   const air = treeAir();
-  const edge = skyEdge ?? float(0);
-  // Blend rim atmosphere from horizon mist (sides/lower) to sky (upper crown) to avoid blue halos against hills.
-  const edgeColor = mix(foliageLight.airColor, foliageLight.skyColor, normalWorld.y.clamp(0, 1));
   const airShadeWeight = mix(float(1.1), float(0.85), normalWorld.y.mul(0.5).add(0.5).clamp(0, 1));
   return foliageLight.airColor.mul(foliageLight.fill).mul(air).mul(airShadeWeight)
-    .add(edgeColor.mul(foliageLight.fill).mul(edge));
+    .add(skyEdge ? foliageFringeLight(skyEdge, normalWorld.y.clamp(0, 1)) : vec3(0));
+}
+
+/** Live air colour for a cutout fringe, in the same light as the rest of the view. */
+export function foliageFringeLight(weight, skyShare = float(0)) {
+  return mix(foliageLight.airColor, foliageLight.skyColor, skyShare)
+    .mul(foliageLight.fill).mul(weight);
 }
 
 /**

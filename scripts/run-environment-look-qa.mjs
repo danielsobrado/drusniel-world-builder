@@ -20,9 +20,15 @@ const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5174' },
   out: { type: 'string', default: `docs/qa/environment-look/${new Date().toISOString().slice(0, 10)}` },
   only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
+  'cutout-edge-air': { type: 'string' },
+  supersample: { type: 'boolean', default: false },
   // The biome release matrix (fixture `matrix`): every biome x hour x its weather, on top of the shots.
   matrix: { type: 'boolean', default: false },
 } });
+const edgeAir = args['cutout-edge-air'] === undefined ? null : Number(args['cutout-edge-air']);
+if (edgeAir !== null && (!args['cutout-edge-air'].trim() || !Number.isFinite(edgeAir) || edgeAir < 0 || edgeAir > 0.25)) {
+  throw new Error('--cutout-edge-air must be between 0 and 0.25.');
+}
 const fixture = JSON.parse(await readFile(new URL('./fixtures/environment-look-shots.json', import.meta.url), 'utf8'));
 const matrixShots = expandReleaseMatrix(fixture.matrix, fixture.shots);
 const allShots = [...fixture.shots, ...matrixShots];
@@ -62,7 +68,7 @@ const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
 await mkdir(path.join(root, 'tmp'), { recursive: true });
 const report = { startedAt: new Date().toISOString(), viewport: { width: 1600, height: 900 },
-  noGates: args['no-gates'], shots: [] };
+  deviceScaleFactor: args.supersample ? 2 : 1, noGates: args['no-gates'], cutoutEdgeAir: edgeAir, shots: [] };
 const save = () => writeFile(path.join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
 const images = new Map(), resolvedCanopies = new Map();
 let browser, monitor, source;
@@ -74,7 +80,7 @@ try {
     '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default',
     '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ] });
-  const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
   monitor = createBrowserErrorMonitor(page);
   await page.goto(`${args.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
@@ -120,30 +126,40 @@ try {
       result.pose = pose;
       // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
       result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
+      if (edgeAir !== null) {
+        await page.evaluate(cutoutEdgeAir => window.__worldVisualQa.setVegetationLabParameters({ cutoutEdgeAir }), edgeAir);
+      }
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
-      await page.evaluate(() => window.__worldVisualQa.settleLighting());
+      const lighting = await page.evaluate(() => window.__worldVisualQa.settleLighting());
       if (shot.weather !== 'off') result.weatherWarmup = await page.evaluate(() => window.__worldVisualQa.warmWeather(8));
       await page.evaluate(() => { window.__worldVisualQa.setCaptureUi(true); window.__worldVisualQa.setAvatarVisible(false); });
       // Clouds, wind, sway and water on one frozen clock: an A/B across servers then differs
       // only by its change, not by a drifting cloud shadow (±5 % floor luma, 2026-12-04).
       await page.evaluate(seconds => window.__worldVisualQa.setVegetationLabTime(seconds), CAPTURE_CLOCK_SECONDS);
       await page.waitForTimeout(1500);
+      result.lightingSettle = lighting;
       Object.assign(result, await page.evaluate(async ({ x, z }) => {
         const { stormSnowCoverUniform } = await import('/src/editor/weather/storm/stormGroundUniforms.js');
         const qa = window.__worldVisualQa, d = qa.diagnostics(), e = window.__editor, look = d.sky;
         return { stamp: qa.stampLines(), actualBiomeId: d.actualBiomeId, habitat: qa.habitatAt(x, z), cameraHeight: d.camera[1],
           storm: e.weatherController?.storm, snowCover: e.snowCover?.value, stormSnowCoverUniform: stormSnowCoverUniform.value,
+          renderPath: d.renderPath, clock: d.clock, wind: d.wind,
           sky: { fogColor: look?.fogColor, groundLightColor: look?.groundLightColor,
-            mist: look?.mist, nightness: look?.nightness }, readiness: d.readiness, assetIntegrity: d.assetIntegrity };
+            mist: look?.mist, nightness: look?.nightness, preset: e.skyLooks?.preset,
+            blend: e.skyLooks?.blendKey, directionalIntensity: e.stylizedSurface.skyView.directional.intensity },
+          readiness: d.readiness, assetIntegrity: d.assetIntegrity };
       }, pose));
+      if (!Number.isFinite(result.clock?.hour) || Math.abs(result.clock.hour - shot.hour) > 0.01) {
+        throw new Error(`Expected capture hour ${shot.hour}, got ${result.clock?.hour}`);
+      }
       if (pose.tileId !== undefined && result.actualBiomeId !== pose.tileId) result.failure = `Expected biome ${pose.tileId}, got ${result.actualBiomeId}`;
       if (!result.assetIntegrity?.ready) result.failure = `Tree assets incomplete: ${JSON.stringify(result.assetIntegrity)}`;
       if (pose.canopy && !(result.habitat?.patchCoverage >= 0.75)) result.failure = 'Resolved pose lost closed canopy';
       const png = path.join(out, `${name}.png`);
       await captureWorldCanvas(page, png);
       await page.evaluate(() => window.__worldVisualQa.setVegetationLabTime(null));
-          const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+      const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
       images.set(name, { data, width: info.width, height: info.height, channels: info.channels });
       result.metrics = lookMetrics(data, info.width, info.height);
       // Burnt in after the metrics, so gates never see it: the shot names its own pose.

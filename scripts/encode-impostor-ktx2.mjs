@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import { foliageMipmaps } from '../src/editor/stylized/impostor/alphaCoverage.js';
+import { buildFoliageMips } from './lib/build-foliage-mips.mjs';
 import { ktx2MipChain, sharpenCutoutAlpha, FOLIAGE_KTX2_ALPHA_CUTOFF } from './lib/foliage-ktx2-mips.mjs';
 import { requireKtx2Encoder } from './lib/ktx2-encoder.mjs';
 
@@ -43,7 +43,7 @@ try {
     const filename = path.basename(prototype.albedo);
     const source = await readFile(path.join(directory, filename));
     const { data, info } = await sharp(source).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const levels = ktx2MipChain(foliageMipmaps(data, info.width, info.height, FOLIAGE_KTX2_ALPHA_CUTOFF));
+    const levels = ktx2MipChain(buildFoliageMips(data, info.width, info.height, FOLIAGE_KTX2_ALPHA_CUTOFF));
     const mipFiles = [];
     for (let index = 0; index < levels.length; index++) {
       const mip = sharpenCutoutAlpha(levels[index]);

@@ -27,7 +27,7 @@ import {
 } from './AuthoredFoliageMaterial.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
 import { authoredGreenMask, gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
-import { applySkywardNormal, understoryShadeEmission } from './forest/foliageLight.js';
+import { applySkywardNormal, applyUnderstoryCutoutFringe, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
 import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
@@ -94,6 +94,7 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   if (cutout) {
     material.alphaTest = Math.max(0.35, material.alphaTest ?? 0);
     material.transparent = false;
+    if (config) applyUnderstoryCutoutFringe(material);
   }
   material.depthWrite = true;
   material.needsUpdate = true;
@@ -324,6 +325,11 @@ export function createBushProxyMaterial(sourceMaterial, {
   if (texturedCutout) {
     material.opacityNode = proxyTexel.a;
     material.alphaTest = Math.min(0.9, Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * PROXY_ALPHA_TEST_SCALE));
+    if (foliageCutoutEdgeEnabled()) {
+      const fringe = cutoutFringe(proxyTexel.a, material.alphaTest).mul(proxyGreen).mul(interior);
+      material.colorNode = material.colorNode.mul(fringe.oneMinus());
+      material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
+    }
     material.userData.proxyTexturedCutout = true;
   }
   material.transparent = false;

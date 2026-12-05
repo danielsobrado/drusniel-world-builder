@@ -27,7 +27,7 @@ import { createBiomePrototypeSelector } from './BiomePrototypeSelector.js';
 import { createPathClearanceField } from './TreeManifestStore.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
 import { applyUnderstoryPalette, cloneAuthoredNodeMaterial } from './AuthoredFoliageMaterial.js';
-import { applySkywardNormal } from './forest/foliageLight.js';
+import { applySkywardNormal, applyUnderstoryCutoutFringe } from './forest/foliageLight.js';
 import { assignBushFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import { placementTileId } from '../biomes/BiomeLooks.js';
 import { understoryLookAt } from '../biomes/understoryRampLooks.js';
@@ -80,6 +80,7 @@ function cloneDetailMaterial(source, { wind = null, height = 0, bounds = null, m
   }
   if (cutout) {
     material.alphaTest = Math.max(0.32, material.alphaTest ?? 0);
+    if (foliageConfig) applyUnderstoryCutoutFringe(material, role);
     material.transparent = false;
     material.depthWrite = true;
     material.side = THREE.DoubleSide;

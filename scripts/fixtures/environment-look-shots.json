@@ -7,6 +7,8 @@
     { "id": "grassland", "world": "procedural", "x": -1869, "z": -4003, "yaw": 2.488, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68, "tileId": 4 },
     { "id": "wetland", "world": "procedural", "x": 11495, "z": 9197, "yaw": 1.879, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68, "tileId": 12 },
     { "id": "coast", "world": "procedural", "x": -2077, "z": 1731, "yaw": -1.571, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68 },
+    { "id": "marine-shore", "world": "procedural", "x": -2069, "z": 1731, "yaw": 1.571, "pitch": -0.12, "mode": "fly", "heightAboveGround": 3, "fov": 68, "tileId": 0 },
+    { "id": "canopy-sky", "world": "procedural", "x": 3135, "z": 7229, "yaw": 1.54, "pitch": 0.28, "mode": "player", "heightAboveGround": 1.7, "fov": 68, "tileId": 4 },
     { "id": "desert", "world": "procedural", "x": -5791, "z": -27, "yaw": 5.357, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68, "tileId": 1 },
     { "id": "legacy-rainforest", "world": "procedural", "x": -13937, "z": -14851, "yaw": 5.973, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68 },
     { "id": "legacy-taiga", "world": "procedural", "x": -2847, "z": -6683, "yaw": 0.305, "pitch": -0.08, "mode": "player", "heightAboveGround": 1.7, "fov": 68 },
@@ -34,7 +36,8 @@
       { "pose": "core-deciduous", "weather": "wet" }, { "pose": "core-rainforest", "weather": "wet" },
       { "pose": "core-temperate-rainforest", "weather": "wet" }, { "pose": "core-taiga", "weather": "cold" },
       { "pose": "tundra", "weather": "cold" }, { "pose": "glacier", "weather": "cold" }, { "pose": "core-wetland", "weather": "wet" },
-      { "pose": "stonehold", "weather": "cold" }, { "pose": "coast", "weather": "wet" }, { "pose": "core-deciduous-air" }
+      { "pose": "stonehold", "weather": "cold" }, { "pose": "coast", "weather": "wet" },
+      { "pose": "marine-shore", "weather": "wet" }, { "pose": "canopy-sky" }, { "pose": "core-deciduous-air" }
     ]
   },
   "shots": [

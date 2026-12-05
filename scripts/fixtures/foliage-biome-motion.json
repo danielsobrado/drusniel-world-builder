@@ -1,0 +1,26 @@
+{
+  "requestedPoses": [
+    {
+      "id": "grassland-to-deciduous",
+      "world": "procedural",
+      "mode": "player",
+      "x": 8781.79,
+      "z": 15488.21,
+      "yaw": 3.926991,
+      "pitch": 0.12,
+      "expectedBiomeId": 4,
+      "crossesIntoBiomeId": 6
+    },
+    {
+      "id": "taiga-to-tundra",
+      "world": "procedural",
+      "mode": "player",
+      "x": -7249,
+      "z": 10447,
+      "yaw": 5.235988,
+      "pitch": 0.03,
+      "expectedBiomeId": 9,
+      "crossesIntoBiomeId": 10
+    }
+  ]
+}

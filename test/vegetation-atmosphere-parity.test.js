@@ -6,6 +6,8 @@ import { applyJungleMist } from '../src/editor/stylized/ambient/jungleMistOutput
 import { createCpuTreeImpostorMaterial,createGpuTreeImpostorMaterial } from '../src/editor/stylized/impostor/TreeImpostorMaterial.js';
 import { jungleMistOpticalDepth,jungleMistFactor,resolveJungleMistConfig } from '../src/editor/stylized/ambient/JungleMist.js';
 import { cloneBushMaterial,createBushProxyMaterial } from '../src/editor/stylized/BushRenderAssets.js';
+import { configureFoliageCutoutEdgeAir, foliageVisualState, setFoliageVisualOverride } from '../src/editor/stylized/forest/foliageLight.js';
+import { buildShader, shaderTestRenderer } from './helpers/buildShader.js';
 const ambient={enabled:true,jungleMist:{}},settings=resolveJungleMistConfig(ambient);
 const atlas={width:3,height:5,columns:1,rows:1,tileSize:16,lowElevationDegrees:12,highElevationDegrees:58,
  albedo:new THREE.DataTexture(new Uint8Array(4),1,1),normal:new THREE.DataTexture(new Uint8Array(4),1,1)};
@@ -42,4 +44,31 @@ test('density is linear in region weight before exponentiation and bounded after
  }
  for(const key of ['density','weight','quality','reach'])for(const value of [NaN,Infinity,-1])
   assert.throws(()=>jungleMistOpticalDepth({start:1,end:1,reach:100,weight:1,[key]:value}));
+});
+
+test('the live cutout candidate compiles with the original alpha test', () => {
+ const source = new THREE.MeshStandardMaterial({ map: atlas.albedo, alphaTest: 0.47 });
+ const geometry = new THREE.PlaneGeometry(2, 2);
+ configureFoliageCutoutEdgeAir(0, true);
+ try {
+  setFoliageVisualOverride({ cutoutEdgeAir: 0.18 });
+  assert.equal(foliageVisualState().cutoutEdgeAir, 0.18);
+  assert.throws(() => setFoliageVisualOverride({ cutoutEdgeAir: 0.9 }), /between 0 and 0.25/);
+  assert.equal(foliageVisualState().cutoutEdgeAir, 0.18);
+  const bush = cloneBushMaterial(source, { config: {} });
+  const { material: crown } = createCpuTreeImpostorMaterial({ ...atlas, foliageLighting: true });
+  for (const material of [bush, crown]) {
+   for (const forceWebGL of [false, true]) {
+    buildShader(new THREE.InstancedMesh(geometry, material, 1), shaderTestRenderer({ forceWebGL }));
+   }
+   material.dispose();
+  }
+  assert.equal(bush.alphaTest, 0.47);
+  assert.equal(crown.alphaTest, 0.5);
+ } finally {
+  setFoliageVisualOverride();
+  configureFoliageCutoutEdgeAir();
+  source.dispose();
+  geometry.dispose();
+ }
 });

@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
 import sharp from 'sharp';
-import { foliageMipmaps } from '../../src/editor/stylized/impostor/alphaCoverage.js';
+import { buildFoliageMips } from './build-foliage-mips.mjs';
 
 export async function bakeFoliageMips(directory = path.resolve('public/assets/impostors/trees')) {
   const manifestPath = path.join(directory, 'manifest.json');
@@ -10,7 +10,7 @@ export async function bakeFoliageMips(directory = path.resolve('public/assets/im
   for (const prototype of manifest.prototypes) {
     const filename = path.basename(prototype.albedo);
     const { data, info } = await sharp(path.join(directory, filename)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    const levels = foliageMipmaps(data, info.width, info.height, 0.5);
+    const levels = buildFoliageMips(data, info.width, info.height, 0.5);
     const header = Buffer.alloc(16);
     header.writeUInt32LE(0x50494d46, 0);
     header.writeUInt32LE(info.width, 4); header.writeUInt32LE(info.height, 8); header.writeUInt32LE(levels.length, 12);

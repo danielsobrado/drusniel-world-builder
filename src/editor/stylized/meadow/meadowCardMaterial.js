@@ -29,7 +29,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
-import { groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
+import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
@@ -155,6 +155,11 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
   material.emissiveNode = spellWorldEnabled
     ? emissive.add(albedo.mul(spellLightIrradiance(positionWorld, vec3(0, 1, 0))))
     : emissive;
+  if (foliageCutoutEdgeEnabled()) {
+    const fringe = cutoutFringe(material.opacityNode, ALPHA_TEST).mul(0.35);
+    material.colorNode = albedo.mul(fringe.oneMinus());
+    material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
+  }
 
   applyHandoff(material, { base: card.base, fadeIn: uniforms.cardFadeIn, fadeOut: uniforms.farFade });
   applyPublicationFade(material, { instance: card, time: uniforms.time });
