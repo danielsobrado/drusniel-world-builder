@@ -860,7 +860,7 @@ it has the same GPU (RTX 4080).
   p95 16.20 ms, 6 hitches: no regression, within noise. A town perf A/B needs a
   procedural-world town pose.
 
-### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — queued
+### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — done, S passes, U not landed
 
 Arms on `434c808f`, frozen (only this change's files): A = `refs/qa/dapple-before`
 (`434c808f`), S = `refs/qa/dapple-shadow` (`eec2e8d6`: sun-projected shade-layer flecks,
@@ -886,6 +886,22 @@ look rows for biomes 5–8, not on `main`).
     floor) back the tone toward 0.95. Land the rows (`config/biome-looks.yaml`) only if they
     pass; record the numbers in `docs/plans/vegetation-cohesion-*.md`.
 
+- **2026-12-05 result** (runner `tmp/dapple2/run-item31.mjs`, finished and read from the
+  vegetation session after the owning session hit its usage limit). The cause check and the shade
+  breakdown exited 1 and were not rerun, so no foot/floor ratio this round.
+  | Shot | full A/S/U | ground A/S/U | groundContrast A/S/U |
+  |---|---|---|---|
+  | forest-off-12 | 95.5/95.4/95.3 | 107.8/108.0/107.9 | 112.5/114.2/114.1 |
+  | grassland-off-12 | 128.0/128.0/128.0 | 110.2/110.2/110.2 | 55.4/55.4/55.5 |
+  | core-deciduous-off-12 | 63.6/63.8/63.5 | 42.6/43.0/43.0 | 48.1/49.4/49.4 |
+  | core-rainforest-off-12 | 88.5/88.5/88.2 | 61.4/61.8/61.9 | 66.1/62.8/62.8 |
+  | core-temperate-rainforest-off-12 | 82.7/82.9/82.9 | 55.0/54.9/55.0 | 62.8/62.2/62.2 |
+  All shots pass on every arm; grassland is unchanged; closed stands stay ≥ 45. By eye S breaks
+  the flat crown-shade blobs into leafy rims with lit patches inside (deciduous and rainforest
+  clearing); U reads the same as S. Perf chunk-cross (each run exited 3: the window lost focus,
+  numbers kept but treat as indicative): GPU p50 A 3.48/3.43, S 3.39/3.40, U 3.40 ms; frame p95
+  A 21.0/18.2, S 17.3/15.8, U 17.0. **S (already on `main` as `5b2a309e`) passes; the U look rows
+  change nothing visible and are not landed.**
 ### 32. Impostor rebake, cutout edge air, depth of field and ring storm snow — done
 
 Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
