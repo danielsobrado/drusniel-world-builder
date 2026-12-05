@@ -20,9 +20,23 @@ import { buildCanonicalCatchmentField } from './CanonicalCatchmentField.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 5;
+export const MORPHOLOGY_GENERATOR_VERSION = 6;
 
 const catchmentFields = new WeakMap();
+
+const BASE_SMOOTHING_TEXELS = 3;
+const TENT_WEIGHTS = [1, 2, 3, 2, 1];
+
+/** 5 x 5 tent average of `sample` around (x, z), taps `step` metres apart. */
+export function smoothTent(sample, x, z, step) {
+  let sum = 0;
+  for (let j = 0; j < 5; j += 1) {
+    for (let i = 0; i < 5; i += 1) {
+      sum += sample(x + (i - 2) * step, z + (j - 2) * step) * TENT_WEIGHTS[i] * TENT_WEIGHTS[j];
+    }
+  }
+  return sum / 81;
+}
 
 function sharedCatchment(generator, config, sampleElevation, isWater) {
   if (!config || config.incisionGain === 0) return null;
@@ -176,11 +190,14 @@ export function bakeConstrainedAzgaarRegion({
   ];
   const worldToCell = (worldX, worldZ) => [worldX / metersPerCell, worldZ / metersPerCell];
 
-  const sampleBaseElevation = (worldX, worldZ) => {
+  const sampleRawElevation = (worldX, worldZ) => {
     const [cx, cz] = worldToCell(worldX, worldZ);
-    const raw = generator.sampleRawHeight(cx, cz);
-    return convertAzgaarHeight(raw, source.terrain);
+    return convertAzgaarHeight(generator.sampleRawHeight(cx, cz), source.terrain);
   };
+  // The elevation atlas is flat inside each Azgaar cell (2-3 km), so the modest
+  // uplift below left terraced plateaus with cliff steps; a ~3 km tent turns them into slopes.
+  const smoothingStep = BASE_SMOOTHING_TEXELS * (source.bounds.widthCells * metersPerCell) / source.atlas.width;
+  const sampleBaseElevation = (worldX, worldZ) => smoothTent(sampleRawElevation, worldX, worldZ, smoothingStep);
 
   const guidance = generator.ensureGuidance();
   const lakeIds = new Set((source.lakes ?? []).map((lake) => lake.id));

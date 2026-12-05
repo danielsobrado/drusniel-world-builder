@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; views fail (flat plateau, straight cliff steps)
+### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; cliff steps fixed; relief still softer than unprepared
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -529,6 +529,16 @@ it has the same GPU (RTX 4080).
   rolling ridges (`m0-2`). That fails the seams and uplift check, so `prepareOnImport` stays off.
   The perf A/B was not run: it is moot until the look passes, and `qa:perf` has no route through
   a prepared region.
+  Cause and fix (same day): the bake's base elevation (`sampleRawHeight`) is flat inside each Azgaar
+  cell (2–3 km; atlas texel 257 m), and the bake adds only 0.35× uplift, so the cells survived as
+  plateaus with 200–400 m steps (profile at cell z 4096: 745 m for 3 km, then 1000 m, 1360 m, 2040 m;
+  `tmp/mtnfix/profile.mjs`). The base is now a 5 × 5 tent average with taps 3 texels apart
+  (`smoothTent`, about ±1.5 km), and `MORPHOLOGY_GENERATOR_VERSION` is 6 so old bakes rebuild.
+  Import QA still passes (first bake 4.59 s, repeat 2.21 s). The rerun views show no straight steps
+  (`m1-3` slopes evenly; `m1-2` is a smooth incline), but the prepared region has less relief than
+  the unprepared ridges (`m0-2`, `m0-3`): the bake replaces the procedural ridge and alpine relief at
+  weight 1 and adds back only 0.35× uplift. Raising the bake's uplift is a look decision for this
+  feature's owner; `prepareOnImport` stays off until the prepared view is at least as rugged.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
