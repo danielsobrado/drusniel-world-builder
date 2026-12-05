@@ -18,7 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { compareGallerySheets, perceptualFailures, PERCEPTUAL_BANDS } from './lib/vegetation-lod-perceptual.mjs';
+import { compareGallerySheets, perceptualFailures, PERCEPTUAL_BANDS, treeProxyFallbackOnly } from './lib/vegetation-lod-perceptual.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -456,9 +456,12 @@ try {
             const prototype = prototypes[slot.prototypeIndex];
             const kind = layer === 'trees' ? 'tree' : prototype.proxyKind;
             const failures = perceptualFailures(metrics[index], kind);
-            const entry = { layer, prototypeIndex: slot.prototypeIndex, kind, ...metrics[index], failures };
+            // With the tree proxy band collapsed onto the mesh ring, trees go near -> impostor and the
+            // proxy is only the missing-atlas fallback: its bands are reported, not gated.
+            const advisory = layer === 'trees' && treeProxyFallbackOnly(report.config.treeLod);
+            const entry = { layer, prototypeIndex: slot.prototypeIndex, kind, ...metrics[index], failures, advisory };
             report.gallery.perceptual.push(entry);
-            report.checks.push({ id: `${name}-${slot.prototypeIndex}-perceptual`, passed: failures.length === 0, ...entry });
+            report.checks.push({ id: `${name}-${slot.prototypeIndex}-perceptual`, passed: advisory || failures.length === 0, ...entry });
           }
         }
         if (representation === 'proxy') for (const [index, slot] of result.slots.entries()) {

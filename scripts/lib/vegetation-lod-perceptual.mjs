@@ -81,3 +81,8 @@ export function perceptualFailures(metrics, kind) {
   if (!(metrics.iou >= band.iou)) failures.push('iou');
   return failures;
 }
+
+/** True when the tree proxy band is collapsed onto the mesh ring (`lod.tree.proxyRadius <= meshRadius`). */
+export function treeProxyFallbackOnly(treeLod = {}) {
+  return Number.isFinite(treeLod.proxyRadius) && Number.isFinite(treeLod.meshRadius) && treeLod.proxyRadius <= treeLod.meshRadius;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compareGallerySheets, perceptualFailures } from '../scripts/lib/vegetation-lod-perceptual.mjs';
+import { compareGallerySheets, perceptualFailures, treeProxyFallbackOnly } from '../scripts/lib/vegetation-lod-perceptual.mjs';
 
 const BG = [48, 56, 50];
 
@@ -49,4 +49,10 @@ test('background tolerance ignores antialiased fringe near the corner colour', (
 
 test('unknown proxy kinds are rejected rather than silently passed', () => {
   assert.throws(() => perceptualFailures({ lumaRatio: 1, areaRatio: 1, iou: 1 }, 'mystery'));
+});
+
+test('tree proxies are fallback-only while their band is collapsed onto the mesh ring', () => {
+  assert.equal(treeProxyFallbackOnly({ meshRadius: 1, proxyRadius: 1 }), true);
+  assert.equal(treeProxyFallbackOnly({ meshRadius: 1, proxyRadius: 3 }), false);
+  assert.equal(treeProxyFallbackOnly({}), false);
 });
