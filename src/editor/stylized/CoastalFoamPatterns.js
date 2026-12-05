@@ -103,6 +103,8 @@ export function sampleCoastalFoamPattern({
  * @param {number} [options.edgeMax=0.24] far-distance anti-aliased edge softness
  * @param {number} [options.bodyFloor=0.45] density where solid aerated body starts
  * @param {number} [options.bodyStrength=0.32] solid aerated under-body weight
+ * @param {number} [options.presenceStart=0.025] density where the first threads appear
+ * @param {number} [options.presenceEnd=0.14] density where the web is fully present
  * @returns {{ coverage: object, thickness: object }}
  */
 export function erodeFoamLace({
@@ -114,6 +116,8 @@ export function erodeFoamLace({
   edgeMax = 0.24,
   bodyFloor = 0.45,
   bodyStrength = 0.32,
+  presenceStart = 0.025,
+  presenceEnd = 0.14,
 }) {
   const d = clamp(density, 0, 1);
   const softness = clamp(uvFootprint.mul(1.1).add(edgeMin), edgeMin, edgeMax);
@@ -121,7 +125,7 @@ export function erodeFoamLace({
   // turning the entire patch into semi-transparent grey mist.
   const threshold = oneMinus(pow(max(d, 1e-4), 0.78)).mul(0.92).add(0.08);
   const web = smoothstep(threshold.sub(softness), threshold.add(softness), laceHeight);
-  const presence = smoothstep(0.025, 0.14, d);
+  const presence = smoothstep(presenceStart, presenceEnd, d);
   const body = smoothstep(bodyFloor, 0.96, d)
     .mul(mix(float(0.66), float(1.0), frothDetail))
     .mul(bodyStrength);

@@ -95,6 +95,7 @@ export function validateCoastConfig(config) {
   assertFiniteRange(config.filmRoughness, field('filmRoughness'), 0, 1);
   assertFiniteRange(config.filmTintStrength, field('filmTintStrength'), 0, 1);
   assertFiniteRange(config.foamStrength, field('foamStrength'), 0, 1);
+  if (config.thinWashFoam !== undefined) assertFiniteRange(config.thinWashFoam, field('thinWashFoam'), 0, 1);
   for (const name of ['filmTint', 'foamColor']) {
     if (typeof config[name] !== 'string' || !HEX_COLOR.test(config[name])) {
       throw new Error(`${field(name)} must be a six-digit hex colour.`);

@@ -169,6 +169,8 @@ export function createSeaSurfaceNodes({
   return {
     displacement: longSwell ? (surf?.displacement ?? height.mul(amplitude)).add(longSwell.height)
       : surf?.displacement ?? height.mul(amplitude),
+    // The local swell's crest height, where the far sea levels out (WaterHorizonRim).
+    crestLevel: amplitude,
     shelter,
     release: detail?.release,
     normal,
@@ -196,14 +198,18 @@ export function createSeaSurfaceNodes({
       // Past a gale the wind tears foam off breaking wave crests and stretches
       // wispy spume trails along the swell — never tiling a flat grid over troughs.
       const gale = smoothstep(0.35, 1, storm);
+      // Spume is torn off open-water crests: it begins where the surf zone ends, not inside it.
+      const surfFadeStart = config.surf?.fadeStart ?? 2.5, surfFadeEnd = config.surf?.fadeEnd ?? 7;
       if (foamPattern) {
         const crestWave = smoothstep(0.18, 0.88, height);
         const swellBreakup = patterns
           ? sin(patterns.wavePhase('surfAlong', localXZ).mul(0.85)).mul(0.25).add(0.75)
           : float(0.85);
         const streakDensity = gale.mul(crestWave).mul(swellBreakup)
-          .mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(0.52);
-        const capDensity = max(crestDensity.mul(0.78), streakDensity);
+          .mul(smoothstep(surfFadeStart, surfFadeEnd, waterDepth)).mul(seaMask).mul(0.52);
+        // Inside the surf zone the breakers own the foam; open-water caps fade in past it.
+        const capDensity = max(crestDensity.mul(0.78)
+          .mul(smoothstep(surfFadeStart * 0.5, surfFadeEnd, waterDepth)), streakDensity);
         // Feathery wind-whipped edges so distant offshore whitecaps never look like cutouts.
         const capFade = smoothstep(0.05, 0.45, capDensity);
         return erodeFoamLace({

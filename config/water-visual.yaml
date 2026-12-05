@@ -286,7 +286,12 @@ water:
     foamColor: '#f4fafc'
     # Density-driven lace erosion leaves open wet-sand windows at 0% while actual
     # frothy wave lips and bubble-web filaments reach natural sunlit brightness.
-    foamStrength: 0.85
+    # 0.85 read as an opaque white sheet over the storm wash (2026-12-05).
+    foamStrength: 0.72
+    # Share of the wash's foam density and opacity left at the top of the run-up,
+    # rising to full at the still waterline: the thin film breaks into streaks
+    # over wet sand instead of laying a white sheet up the beach.
+    thinWashFoam: 0.3
     # Rock contact events share sea.surf.diffraction exposure and crest timing.
     rockImpact:
       enabled: true

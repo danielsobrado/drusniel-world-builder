@@ -50,6 +50,8 @@ import {
 import { createSurfaceClassNodes } from './SurfaceMaskNodes.js';
 import { createWaterfallFoamNode } from './WaterfallShading.js';
 import { createSeaSurfaceNodes, seaWaterMask } from './SeaSurfaceShading.js';
+import { surfFoamEnvelopeNode } from './SeaSurfNodes.js';
+import { SWASH_FOAM_BREAKUP } from '../water/SeaSurfMath.js';
 import { createSeaOpticsNodes } from './SeaOpticsShading.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { createCoastSwashNodes, DEFAULT_COAST_SWASH } from './CoastSwashShading.js';
@@ -68,6 +70,7 @@ import { createFrozenWaterNodes } from './FrozenWaterNodes.js';
 import { rippleFieldSlope } from '../water/rippleFieldNode.js';
 import { sampleCoastalRockImpactState } from './CoastalRockImpactStateNodes.js';
 import { surfaceMaskTextureUv } from '../world/SurfaceMaskTexture.js';
+import { WATER_RIM_CREST_LEVEL, waterHorizonColor, waterRimFlattenWeight, waterRimWeight } from './WaterHorizonRim.js';
 
 const FRESNEL_POWER = 5;
 const LOW_SURFACE_RAMP_MIN = 0.2;
@@ -663,6 +666,8 @@ export function createStylizedWaterMaterial({
       diffraction: water.sea?.surf?.diffraction,
       waterNoise });
     const swashFoam = coast ? coast.foam.mul(water.coast?.foamStrength ?? DEFAULT_COAST_SWASH.foamStrength).mul(sea.mask)
+      .mul(surfFoamEnvelopeNode({ patterns: surfacePatterns, localXZ, time, shoreDistance, waterDepth, waterNoise,
+        breakup: SWASH_FOAM_BREAKUP }))
       : float(0);
     const shoreLace = sea.shoreLine(shoreDistance);
     const whitecap = max(max(sea.whitecap(), sea.surfFoam ?? float(0)), max(swashFoam, shoreLace)).mul(waterCoverage);
@@ -768,7 +773,10 @@ export function createStylizedWaterMaterial({
   // otherwise bobbed while its dry neighbour sat at water level, and the flat
   // triangle between them rose over the sand as a pale, straight-edged wedge.
   const swing = smoothstep(0.25, 1.2, waterDepth);
-  if (sea) surfaceHeight = surfaceHeight.add(sea.displacement.mul(swing).mul(open));
+  // The sea flattens toward the resident rim, so the sheet's last edge is a level line.
+  const rim = waterRimWeight();
+  if (sea) surfaceHeight = surfaceHeight.add(mix(sea.displacement, sea.crestLevel.mul(WATER_RIM_CREST_LEVEL),
+    waterRimFlattenWeight()).mul(swing).mul(open));
   if (inlandEnabled && water.riverSurface?.enabled && quality.flow) {
     const phases = LAKE_WAVES.map((_, i) => surfacePatterns.wavePhase(`lakeWave${i}`, localXZ));
     surfaceHeight = surfaceHeight.add(lakeWaveRise(phases, time)
@@ -806,6 +814,10 @@ export function createStylizedWaterMaterial({
       .mul(sea.mask).mul(waterCoverage).mul(reflectionVisibility).mul(open)
       .mul(oneMinus(clamp(foamAmount, 0, 1))));
   }
+  // Past the rim there is only sky: any water there takes the horizon haze, opaque.
+  // Not only the sea's: a chunk compiled without the ocean variant stood out as a dark slab.
+  lit = mix(lit, waterHorizonColor, rim);
+  alpha = mix(alpha, waterCoverage.mul(waterlineFade), rim);
   material.colorNode = lit;
   material.opacityNode = alpha;
   material.alphaTest = 0.02;

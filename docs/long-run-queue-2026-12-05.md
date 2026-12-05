@@ -902,6 +902,23 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   eight yaws each from the ground (48 views): no olive mid-distance pixel anywhere (green-over-blue
   share 0.0 % in the 30–55 % rows); the middle distance reads snow-white or grey in every view.
 
+### 33. Sea horizon rim and coastal foam: look and perf A/B — queued
+
+Arms (only this change's files, unreferenced commits): A = `refs/qa/horizon-foam-before`
+(`55ad8ee8`), B = `refs/qa/horizon-foam-after` (`7b00b00c`, the landed change). Probe
+captures already taken at the user's poses (`tmp/horizon-foam/probe-before`, `probe-after8`):
+eye-level storm horizon level with no dome row, beach wash thin and broken.
+
+- Preconditions: the usual list; no other `run-environment-look-qa` / `qa:perf` process;
+  ports 5230–5231 free.
+- Serve: `node scripts/serve-world-visual-snapshot.mjs refs/qa/horizon-foam-before 5230`, and
+  `horizon-foam-after` on 5231.
+- Look: `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --only coast-off-12,coast-storm-12,coast-seaward-storm-12 --out tmp/horizon-foam/look-<arm>`, each arm.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --gpuTimings 1`, A/B alternated twice.
+- Check afterwards: look gates pass on B; `coast-seaward-storm-12` shows the swash as a thin
+  transparent edge over wet sand; GPU p50 and frame p95 of B within run-to-run noise of A
+  (the change adds a few ALU ops and one noise tap to the water only). Then delete both refs.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

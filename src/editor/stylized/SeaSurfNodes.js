@@ -1,5 +1,5 @@
 import { clamp, exp, float, fract, max, min, mix, oneMinus, pow, sin, smoothstep, vec2 } from 'three/tsl';
-import { directionalCarriers } from '../water/SeaSurfMath.js';
+import { directionalCarriers, SURF_FOAM_BREAKUP } from '../water/SeaSurfMath.js';
 import { SEA_SWELL_COMPONENTS } from '../water/SeaSwell.js';
 import { periodicFbm2 } from './PeriodicNoiseNodes.js';
 import { createSeaRefractionPhaseNode } from './SeaRefractionNodes.js';
@@ -16,6 +16,21 @@ const FOAM_WARP_RATE = [0.093, 0.069];
 const FOAM_FINE_DRIFT = [-0.06, 0.045];
 /** Lattice cells per medium foam-lace tile (`surfLace` scale 0.19 => ~5.26 m medium, ~2.63 m fine). */
 const SURF_FOAM_LACE_CELLS = 1;
+/** Lattice cells per foam clump tile (~42 m); divides the 512-cell wrap, so it stays seamless. */
+const SURF_FOAM_CLUMP_CELLS = 8;
+const SURF_FOAM_CLUMP_DRIFT = [0.0021, -0.0013];
+
+/** TSL twin of `surfFoamEnvelope`: bands near shore, clumps farther out, gone with depth. */
+export function surfFoamEnvelopeNode({ patterns, localXZ, time, shoreDistance, waterDepth, waterNoise, breakup = SURF_FOAM_BREAKUP }) {
+  const b = breakup;
+  const depthFade = oneMinus(smoothstep(b.depthFadeStartMeters, b.depthFadeEndMeters, waterDepth));
+  if (!waterNoise) return depthFade;
+  const drift = vec2(time.mul(SURF_FOAM_CLUMP_DRIFT[0]).mod(64), time.mul(SURF_FOAM_CLUMP_DRIFT[1]).mod(64));
+  // The CC0 library's perlin channel (water noise B), one tap at a coarse scale.
+  const clump = waterNoise(patterns.latticePoint('surfLace', localXZ).div(SURF_FOAM_CLUMP_CELLS).add(drift)).b;
+  const threshold = mix(float(b.nearThreshold), float(b.farThreshold), clamp(shoreDistance.div(b.reachMeters), 0, 1));
+  return smoothstep(threshold.sub(b.softness), threshold.add(b.softness), clump).mul(depthFade);
+}
 
 export function createSeaFoamPattern(patterns, localXZ, time, waterNoise = null) {
   return sampleCoastalFoamPattern({
@@ -183,7 +198,8 @@ function createDirectionalSurfNodes({
   // Slight organic breakup on breaking roller density creates natural ragged
   // whitewater fronts that erode into stretching bubble-lace trails behind.
   const rollerOrganic = foamPattern.organicWarp.mul(0.16).add(0.92).clamp(0.72, 1.12);
-  const surfDensity = foamCrests.mul(breakingIntensity).mul(rollerOrganic)
+  const envelope = surfFoamEnvelopeNode({ patterns, localXZ, time, shoreDistance, waterDepth, waterNoise });
+  const surfDensity = foamCrests.mul(breakingIntensity).mul(rollerOrganic).mul(envelope)
     .mul(settings.strength).mul(oneMinus(blend)).mul(seaMask).mul(waterCoverage).clamp(0, 0.84);
   const eroded = erodeFoamLace({
     density: surfDensity,
@@ -194,6 +210,9 @@ function createDirectionalSurfNodes({
     edgeMax: 0.29,
     bodyFloor: 0.58,
     bodyStrength: 0.24,
+    // Thin trails vanish instead of netting the shelf with isolated white threads.
+    presenceStart: 0.16,
+    presenceEnd: 0.38,
   });
   const foam = mix(eroded.coverage, eroded.thickness, 0.5).mul(resolved);
   const foamThickness = eroded.thickness.mul(resolved);

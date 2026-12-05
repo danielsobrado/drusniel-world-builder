@@ -135,3 +135,32 @@ export function evaluateDirectionalSurfCpu(x, z, depth, shoreDistance, time, set
     breaking: intensity,
   };
 }
+
+/**
+ * Where surf foam survives. Close in, the broken water reads as continuous bands
+ * along each roller and the run-up; farther out it tears into clumps that a large
+ * noise field selects, and past the bar it thins out with depth. Without this the
+ * lace threshold alone drew one even net of threads over the whole storm shelf.
+ */
+export const SURF_FOAM_BREAKUP = Object.freeze({
+  reachMeters: 28, nearThreshold: 0.12, farThreshold: 0.68, softness: 0.16,
+  depthFadeStartMeters: 1.4, depthFadeEndMeters: 4.5,
+});
+
+/**
+ * The same envelope for the swash's foam on the water: the wash's lace belongs to
+ * the waterline it runs on. Over a shallow shelf the swash band (and its trailing
+ * lace) covered everything within a metre of sea level — an even net of flecks.
+ */
+export const SWASH_FOAM_BREAKUP = Object.freeze({
+  reachMeters: 9, nearThreshold: 0.1, farThreshold: 0.74, softness: 0.16,
+  depthFadeStartMeters: 0.3, depthFadeEndMeters: 1.1,
+});
+
+/** CPU mirror of the surf foam envelope (SeaSurfNodes), 0..1. `clump` is the 0..1 noise. */
+export function surfFoamEnvelope(shoreDistance, waterDepth, clump, b = SURF_FOAM_BREAKUP) {
+  const reach = Math.max(0, Math.min(1, shoreDistance / b.reachMeters));
+  const threshold = b.nearThreshold + (b.farThreshold - b.nearThreshold) * reach;
+  return surfSmoothstep(threshold - b.softness, threshold + b.softness, clump)
+    * (1 - surfSmoothstep(b.depthFadeStartMeters, b.depthFadeEndMeters, waterDepth));
+}

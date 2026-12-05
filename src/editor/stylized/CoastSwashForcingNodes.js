@@ -20,9 +20,9 @@ export function coastSwashForcingNodes({ localXZ, patternOrigins, height, clock,
       .mul(config.breakupStrength * config.frontBand);
     return excursion.mul(frontHeight).sub(config.breakDepth).add(breakup.mul(runupScale));
   };
-  const coverageAt = samplePhase => {
+  const coverageAt = (samplePhase, at = height) => {
     const front = frontAt(samplePhase);
-    return oneMinus(smoothstep(front.sub(config.frontBand), front.add(config.frontBand), height));
+    return oneMinus(smoothstep(front.sub(config.frontBand), front.add(config.frontBand), at));
   };
   const frontVelocity = sin(phase).mul(
     frontHeight.mul(TAU / (2 * config.period)),

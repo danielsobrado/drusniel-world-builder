@@ -161,7 +161,6 @@ export function createCoastSwashNodes({
   const { phase, front, frontVelocity, coverageAt } = coastSwashForcingNodes({
     localXZ, patternOrigins, height, clock, config, runupScale: shelter, phaseLag,
   });
-  const analyticFilm = coverageAt(phase).mul(band);
   const foamPattern = sampleCoastalFoamPattern({
     waterNoise,
     laceField,
@@ -169,6 +168,10 @@ export function createCoastSwashNodes({
     clock,
     cells: FOAM_LACE_CELLS,
   });
+  // The film's last centimetres dissolve through the lace instead of ending on one
+  // contour: on a gentle beach the front band drew a crisp bright edge up the sand.
+  const ditheredHeight = height.add(foamPattern.laceHeight.sub(0.5).mul(config.frontBand * 2));
+  const analyticFilm = coverageAt(phase, ditheredHeight).mul(band);
   // Organic micro-scalloping on the advancing wave lip breaks up geometric contours.
   const frontWarp = foamPattern.organicWarp.mul(0.055 * (config.breakupStrength ?? 0.8));
   const contact = shoreContactDistance(height.sub(front.add(frontWarp)), localXZ);
@@ -215,9 +218,13 @@ export function createCoastSwashNodes({
     ).mul(band).clamp(0, 0.84)
     : float(0);
   const beachClear = oneMinus(smoothstep(0.18, 0.55, grassMask));
+  // Less water under the wash, less foam: full at the still waterline, thinning to
+  // `thinWashFoam` at the top of the run-up, where it breaks into streaks over wet sand.
+  const washShare = mix(float(config.thinWashFoam ?? 1), float(1),
+    oneMinus(smoothstep(-0.1, config.runupHeight, height)));
   const rawFoamDensity = (persistent
     ? mix(analyticDensity.clamp(0, 0.84), persistentDensity, weight)
-    : analyticDensity.clamp(0, 0.84)).mul(beachClear);
+    : analyticDensity.clamp(0, 0.84)).mul(beachClear).mul(washShare);
   const eroded = erodeFoamLace({
     density: rawFoamDensity,
     laceHeight: foamPattern.laceHeight,
@@ -242,7 +249,7 @@ export function createCoastSwashNodes({
       let result = color.mul(mix(float(1), float(config.wetDarkening), wet));
       result = mix(result, result.mul(filmTint).mul(1.6), film.mul(config.filmTintStrength));
       // Subtle capillary darkening immediately under frothy foam rims gives physical thickness.
-      const groundFoam = foam.mul(config.foamStrength).mul(groundHandoff);
+      const groundFoam = foam.mul(config.foamStrength).mul(groundHandoff).mul(washShare);
       const lipContact = smoothstep(0.08, 0.55, rawFoamDensity).mul(oneMinus(foamThickness.mul(0.65)))
         .mul(groundHandoff).mul(0.14);
       result = result.mul(oneMinus(lipContact));
