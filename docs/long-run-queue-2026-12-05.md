@@ -834,7 +834,7 @@ it has the same GPU (RTX 4080).
   Default chunk-cross route: A GPU p50 3.42, p95 frame 16.5, 5 hitches; B 3.43, 16.3, 6.
   B is within run-to-run noise of A on both routes (well inside +0.20 ms). Pass.
 
-### 30. Town storey mix, balconies and outside stairs: captures, look and perf A/B — queued
+### 30. Town storey mix, balconies and outside stairs: captures, look and perf A/B — done (look pass; town-pose perf not runnable)
 
 - Change: settlement dwellings declare 1–3 storeys and the planner weighs each plot's
   variant by distance from the centre and plot area (`SettlementStoreys`); generated
@@ -852,6 +852,13 @@ it has the same GPU (RTX 4080).
   stonework and timber; look gates pass; GPU mean and frame p95 of B within run-to-run
   noise of A; hitch counts compared at the same warmup (two more variants a style may
   add install work while a town fills in).
+
+- Result 2026-12-05 (servers on HEAD 5e1b2253 fixtures): `qa:look` B passes all four town shots
+  (`tmp/town-massing/B/report.json`); A captured to `tmp/town-massing/A`. The `--pose town`
+  perf runs cannot run: that pose is outside the procedural world qa:perf drives. Free
+  chunk-cross, one run each: A frame mean 11.38 ms, p95 16.94 ms, 7 hitches; B 10.94 ms,
+  p95 16.20 ms, 6 hitches: no regression, within noise. A town perf A/B needs a
+  procedural-world town pose.
 
 ### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — queued
 
