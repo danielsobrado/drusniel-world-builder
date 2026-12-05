@@ -726,6 +726,9 @@ it has the same GPU (RTX 4080).
   rainforest, temperate rainforest, taiga), as in item 26. Nights on their night floor:
   `core-deciduous-off-21` 20.9, `forest-off-21` 22.4, `core-temperate-rainforest-off-21` 18.8;
   `forest-off-18.6` 56.5 (dusk sun applied).
+- Biome transition added to the matrix afterwards (`edge-deciduous-grassland`, deciduous →
+  grassland edge, four hours × clear and rain): 8/8 pass on `9bcfd6e3`, `tmp/release/edge`. The
+  underwater restore now also adopts a look written while diving (`9bcfd6e3`, tested).
 - Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
   return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
   air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear

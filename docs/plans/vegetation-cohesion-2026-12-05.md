@@ -166,7 +166,7 @@ before using it as a gate.
 | 3.2 Boundary determinism | Border candidates read the same tree-base cue from either manifest; the cached habitat field is query-order independent (`b025b5f1`). Rocks stay owner-chunk only by design (`StylizedGroundDetailView` shortcut). |
 | 3.3 Wet-bank field | No new channel: all three WSC textures are full. Bank wetness is already one field — the bake's `wetnessShoreline` darkens and roughens the terrain, flows into the WSC albedo and roughness every prop blends at its seam, and the placement `water` cue reads the water distance field from the same water cells. |
 | 3.4 One atmosphere | Impostors bake unlit (`colorNode` only), so no haze is baked in; near crowns, impostors, shrubs, terrain and meadow all take scene fog once plus the same `treeAir()` in-scatter once. Eyes check: the release matrix's near and air views. |
-| 4.1 Release matrix | `qa:look --matrix`: biomes 1–12 and 32 × dawn/noon/dusk/night × their weather, water edge, far canopy view (`e3017a7d`). Biome transition shot not added. |
+| 4.1 Release matrix | `qa:look --matrix`: biomes 1–12 and 32 × dawn/noon/dusk/night × their weather, water edge, far canopy view (`e3017a7d`). Biome transition: `edge-deciduous-grassland`, a deciduous litter floor running into open grassland, × four hours, clear and rain, 8/8 pass on `9bcfd6e3`. |
 | 4.2 Overdraw census | `--vegetation-census` and worst-case poses (`d2048ea3`); queue item 23. |
 
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
