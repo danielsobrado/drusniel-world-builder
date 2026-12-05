@@ -151,7 +151,16 @@ biomeLooks:
       soil: '#6b5d3e'
       formations: 0.12
       rock: { tint: '#cfc6b4', tone: 0.9 }
-    5: { name: tropical seasonal forest, footsteps: leaves, calls: { day: [parakeets], night: [gecko] }, canopy: '#699c3e', soil: '#694e31', rock: { tint: '#cdbfa6', tone: 0.9 } }
+    # Forest understory sits in the crowns' shade and air (2026-12-05, queue item 31): a touch
+    # darker and less saturated than its authored green, so shrubs and ferns stop reading pasted on.
+    5:
+      name: tropical seasonal forest
+      footsteps: leaves
+      calls: { day: [parakeets], night: [gecko] }
+      canopy: '#699c3e'
+      soil: '#694e31'
+      rock: { tint: '#cdbfa6', tone: 0.9 }
+      understory: { tint: '#e8ecdc', tone: 0.92, saturation: 0.85 }
     6:
       name: temperate deciduous forest
       footsteps: leaves
@@ -160,15 +169,24 @@ biomeLooks:
       soil: '#5a3f26'
       formations: 0.08
       rock: { tint: '#c4bfb2', tone: 0.86, moss: 0.8 }
+      understory: { tint: '#e8ecdc', tone: 0.9, saturation: 0.82 }
     # Canopy drip keeps rainforest pools stippled with rings.
-    7: { name: tropical rainforest, footsteps: damp-litter, calls: { day: [howler-monkey, toucan], night: [potoo, gecko] }, canopy: '#3f8f34', soil: '#54412c', rock: { moss: 1.4 }, ripples: { drops: 6, fade: 2.2 } }
+    7:
+      name: tropical rainforest
+      footsteps: damp-litter
+      calls: { day: [howler-monkey, toucan], night: [potoo, gecko] }
+      canopy: '#3f8f34'
+      soil: '#54412c'
+      rock: { moss: 1.4 }
+      understory: { tint: '#e2eadb', tone: 0.9, saturation: 0.82 }
+      ripples: { drops: 6, fade: 2.2 }
     8:
       name: temperate rainforest
       footsteps: damp-litter
       calls: { day: [wren, raven], night: [screech-owl] }
       canopy: '#4c9142'
       soil: '#3a4f2c'
-      understory: { tint: '#90c274', tone: 0.98, saturation: 1.05 }
+      understory: { tint: '#90c274', tone: 0.92, saturation: 0.88 }
       rock: { moss: 1.85 }
       ripples: { drops: 4, fade: 2.4 }
     # Boreal forest in its winter: peat and needle litter, snow only in the

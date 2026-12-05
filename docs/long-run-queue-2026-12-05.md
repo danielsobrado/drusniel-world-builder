@@ -860,7 +860,11 @@ it has the same GPU (RTX 4080).
   p95 16.20 ms, 6 hitches: no regression, within noise. A town perf A/B needs a
   procedural-world town pose.
 
-### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — done, S passes, U not landed
+- **Town route, 2026-12-05 evening** (run from the vegetation session, `tmp/final2/`):
+  `--pose town` cannot run (Astalor), so `--qa settlement-approach` (burg 18), A B A B:
+  GPU p50 A 2.50/2.68, B 2.57/2.68 ms; frame p95 A 44.5/44.3, B 43.7/44.5; hitches A 89/96,
+  B 101/89. Within noise. Pass.
+### 31. Crown-shade dapple, leafy shadow rims and forest understory tone: look and perf A/B — done, S and U pass, both landed
 
 Arms on `434c808f`, frozen (only this change's files): A = `refs/qa/dapple-before`
 (`434c808f`), S = `refs/qa/dapple-shadow` (`eec2e8d6`: sun-projected shade-layer flecks,
@@ -902,6 +906,18 @@ look rows for biomes 5–8, not on `main`).
   numbers kept but treat as indicative): GPU p50 A 3.48/3.43, S 3.39/3.40, U 3.40 ms; frame p95
   A 21.0/18.2, S 17.3/15.8, U 17.0. **S (already on `main` as `5b2a309e`) passes; the U look rows
   change nothing visible and are not landed.**
+- **Rerun, 2026-12-05 evening** (`tmp/final2/`, window kept its focus). Breakdown A/S/U at four
+  poses, `--modes D00,D24`: D00 S/A 0.99–1.00 (rainforest 0.95: the dapple), grassland 1.000.
+  Foot/floor A/S/U: deciduous 0.902/0.887/0.847, rainforest 0.822/0.833/0.799, grassland
+  0.707/0.706/0.706. Family tone at the closed deciduous stand (luma L, saturation S): terrain
+  L46 S0.33, treeFoliage L63 S0.46; understory A/S L67 S0.37 → U L62 S0.31, shrub L71 S0.37 →
+  L65 S0.31; rainforest understory L72 S0.41 → L67 S0.36. U moves understory and shrubs onto the
+  crowns' value and the floor's saturation without going darker than the floor — the item's
+  landing rule — so **the U rows landed** (`config/biome-looks.yaml`, biomes 5–8). Cost: the
+  foot/floor ratio drops 0.03–0.04 at the closed stands. Perf A/S alternated twice: GPU p50
+  A 3.43/3.49, S 3.43/3.42 ms; frame p95 A 17.4/16.8, S 16.3/17.5; hitches A 9/8, S 4/2. Pass.
+  The cause check (`?crownShadows=0`) was not rerun: its arm URL was malformed, and the S/A
+  captures already show the change.
 ### 32. Impostor rebake, cutout edge air, depth of field and ring storm snow — done
 
 Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
