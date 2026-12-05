@@ -919,7 +919,7 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   eight yaws each from the ground (48 views): no olive mid-distance pixel anywhere (green-over-blue
   share 0.0 % in the 30–55 % rows); the middle distance reads snow-white or grey in every view.
 
-### 33. Sea horizon rim and coastal foam: look and perf A/B — queued
+### 33. Sea horizon rim and coastal foam: look and perf A/B — done, pass
 
 Arms (only this change's files, unreferenced commits): A = `refs/qa/horizon-foam-before`
 (`55ad8ee8`), B = `refs/qa/horizon-foam-after` (`7b00b00c`, the landed change). Probe
@@ -935,6 +935,33 @@ eye-level storm horizon level with no dome row, beach wash thin and broken.
 - Check afterwards: look gates pass on B; `coast-seaward-storm-12` shows the swash as a thin
   transparent edge over wet sand; GPU p50 and frame p95 of B within run-to-run noise of A
   (the change adds a few ALU ops and one noise tap to the water only). Then delete both refs.
+
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; `tmp/item33/`).
+  Look B: 3/3 pass (`coast-off-12`, `coast-storm-12`, `coast-seaward-storm-12`); the A look run
+  lost the GPU lock six times and did not capture (the probe captures stand for it). Perf
+  chunk-cross alternated A B A B: GPU p50 A 3.419/3.419, B 3.423/3.444 ms; frame p95 A 16.4/15.7,
+  B 16.7/16.4; hitches A 6/4, B 4/5. Within run-to-run noise. Pass. Refs left for their session.
+### 34. Scattered, crest-aligned storm whitecaps: look and perf A/B — queued
+
+Offshore caps used to sit on every peak where the 42 m and 26 m swell components cross — a
+regular grid of round discs from the air. They are now gated to the dominant swell's crest line
+and scattered by one CC0 perlin tap on a 168 m tile (`whitecapGateNode`, `WHITECAP_BREAKUP`).
+Arms: A = `refs/qa/whitecap-before` (`d9f527d0`), B = `refs/qa/whitecap-after` (the landed
+change). Headless probe captures at the brief's pose: `tmp/whitecap/before`, `tmp/whitecap/after`
+(`air15`, `air60`).
+
+- Preconditions: the usual list; no other `run-environment-look-qa` / `qa:perf` process;
+  ports 5281–5282 free.
+- Serve: `node scripts/serve-world-visual-snapshot.mjs refs/qa/whitecap-before 5281`, and
+  `whitecap-after` on 5282.
+- Look: `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --only coast-off-12,coast-storm-12,coast-seaward-storm-12 --out tmp/whitecap/look-<arm>`,
+  each arm; plus the headed probe `node tmp/whitecap/probe.mjs http://localhost:<port> tmp/whitecap/headed-<arm> air15,air60`
+  after setting `headless: false` in it.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --gpuTimings 1`, A/B alternated twice.
+- Check afterwards: look gates pass on B; from the air the caps read as streaks along crests,
+  uneven in size and spacing, with no repeating rows; `coast-storm-12` still has whitecaps
+  (not wiped out by the gate); GPU p50 and frame p95 of B within run-to-run noise of A (one
+  extra texture tap on the water only). Then delete both refs.
 
 ### Owned elsewhere — not to be run from here
 
