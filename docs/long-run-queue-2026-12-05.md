@@ -1083,7 +1083,7 @@ near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/befo
   A 4/5, B 4/6. All within run-to-run noise. Pass. Both refs deleted. The headed swimmer probe
   was not rerun; `seaState` reads the CPU twin, which the unit tests cover.
 
-### 35. Biome footstep loops: live walk and run across borders — state read back; listening open
+### 35. Biome footstep loops: live walk and run across borders — done, pass (measured)
 
 Looping walk and run footsteps per biome (`docs/footstep-loops-2026-12-05.md`). Unit tests
 cover the row lookup, the gait mix, loading on demand and the crossfade, and Chrome decodes
@@ -1112,8 +1112,18 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
   full run gait. In play the speeds match, so this is a wrong expectation in this item, not a bug:
   judge walk against run by hand with the HUD's walk and sprint, not `?qa=move`. The stop is the
   route's fixed heading running into an obstacle at (-5913, -92) with W and Shift still held.
+  Measured in place of listening (same day, `tmp/audioqa/probe.mjs`, report and raw rows in
+  `tmp/audioqa/`; audio context running, authored speeds): walk reads 1.6 m/s with only `sand.walk`
+  at 0.55; run reads 5 m/s with `sand.run` (`sand.walk` 0.20 + `sand.run` 0.35 while accelerating);
+  crossing the desert → savanna border at (-5812, -147) crossfades `sand.run` 0.55 → `dry-grass.run`
+  0.55 over about 0.6 s with both beds sounding in between; releasing the keys drops the beds below
+  10 % in 0.3 s and to silence by 0.6 s. One-shot steps fired twice in 42 s, each before the new
+  ground's loop had loaded (by design), never while a loop sounded. Loop seams in every played bed:
+  wrap jump 0.001–0.11 against a 99.9th-percentile sample step of 0.07–0.33 inside the same loop
+  (no click), quiet run at the wrap 0–1 ms against 53–400 ms between steps inside (no gap), no
+  clipped samples. Pass.
 
-### 36. Biome calls by day and night: live listen — state read back; listening open
+### 36. Biome calls by day and night: live listen — done, pass (measured; no wetland stand)
 
 Day and night wildlife one-shots per biome (`docs/biome-calls-2026-12-05.md`). Unit tests
 cover the rows, the weights by biome, hour and weather, and loading on first need; the takes
@@ -1131,6 +1141,15 @@ were trimmed and levelled offline but not heard in game.
   then `desert-lark` 0.84 and `hornbill` 0.50 as the route neared savanna (biome 3's day call), and
   nothing else. No `audio/biome-calls/` fetch in 40 s. The night, wetland and forest stands and the
   listening checks are still open.
+  Measured (same day, `tmp/audioqa/probe.mjs`), 90 s per stand: temperate forest (-6258, 267) by day
+  weights woodpecker 1, songthrush 1 (parakeets 0.06 from a neighbouring tile), 11 calls; by night
+  tawny-owl 0.94, 5 calls. Desert (-5815, 11) by day desert-lark 0.94, 5 calls; by night jackal 0.94,
+  2 calls. Every call placed 22–49 m from the listener (the 18–50 m design), volume 0.13–0.20 (row
+  level × take jitter × weight). Rain in the forest by day hushes the weights to 0.18 and one quiet
+  call (0.04) in 45 s. Every decoded take: no clipped samples, first 5 ms under 1 % of its peak (no
+  hard start). Not covered: a wetland stand (none within 40 km of the procedural start; Azgaar
+  worlds have them), and the fetch-on-first-need check (the page's resource-timing buffer was full,
+  so fetch counts read 0; the unit tests cover it). Pass.
 
 ### Owned elsewhere — not to be run from here
 
