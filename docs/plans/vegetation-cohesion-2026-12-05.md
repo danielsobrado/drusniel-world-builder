@@ -5,6 +5,24 @@ in every biome, hour and weather. The [look bible](../look-bible-2026-12-02.md)
 already states the target; this plan is how the vegetation layers get there,
 from what the 2026-12-02 captures measured.
 
+## Closeout (2026-12-05)
+
+The holistic rendering audit (pinned at `f37178cc`) is complete: every phase landed and its
+timed check ran with the PC free, results in the [long-run queue](../long-run-queue-2026-12-05.md).
+
+| Phase | Landed | Check |
+|---|---|---|
+| 0 Trustworthy measurement | diagnostics hold their light, frozen cloud/wind clock, D-mode channels, `run-shade-breakdown-qa.mjs` | item 15 rerun |
+| 1 One canopy owner per term | canopy sky visibility shared by terrain and props; dapple `cb13d1d2`, closed-canopy flecks (1c) | `groundContrast` ≥ 45 at the closed stands |
+| 2 Understory profiles and proxies | family profiles, leaf-card lobes `7e12e1dd`, placement `0d430e04`, card proxies `775303ea`, winter stems `fe5752ce`, gallery gates `23db6bcb` | items 21, 27; LOD gallery 405/405 |
+| 3 Ramps and shared fields | `vegetationRamp` `e2051f02`, border determinism `b025b5f1`, wet bank (no new channel), one atmosphere incl. rings `d14e73fa` | items 22, 32 |
+| 4 QA matrix and overdraw | release matrix `e3017a7d`, census `d2048ea3`, per-family GPU cost `36a46990`, foot/floor gap | items 23, 28 |
+| Follow-ups from review | impostor rebake `55ad8ee8`; crown-shade rims `5b2a309e` and understory rows `11b80acd` | items 31, 32 |
+
+Measured end state at the closed deciduous stand: foot/floor 0.85, understory L62 S0.31 against
+crowns L63 and floor S0.33, chunk-cross GPU p50 3.42 ms. Not adopted after measurement: cutout
+edge air (no visible change at 0.18) and depth of field (invisible at its 130 m start).
+
 ## What the captures showed
 
 - **Each layer owns its colours and its light.** Grass blades, shrubs and crowns
