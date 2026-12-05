@@ -56,6 +56,9 @@
 #   footsteps     the ground a step sounds on (audio/footstep_surface.js
 #                 FOOTSTEP_GROUNDS): its walk and run loops and one-shot steps.
 #                 Snow cover, wading and the beach band override it. Unlisted: grass.
+#   calls         birds and other wildlife or ground noises heard round the
+#                 player by `day` and `night` (audio/biome_calls.js BIOME_CALLS),
+#                 one-shots at random intervals, hushed by rain, snow and gales.
 #   dunes         wind ripples on `arid: sand` ground: `wavelength` m (snapped
 #                 to the pattern lattice), `wind` degrees, relief `height`,
 #                 crest `sharpness` 0 (sine) .. 1 (steep lee face).
@@ -81,6 +84,7 @@ biomeLooks:
     1:
       name: hot desert
       footsteps: sand
+      calls: { day: [desert-lark], night: [jackal] }
       arid: sand
       # Sun-bleached, sand-scoured stone: no moss survives the erg.
       rock: { tint: '#e6cfa8', tone: 1.1, moss: 0 }
@@ -94,6 +98,7 @@ biomeLooks:
     2:
       name: cold desert
       footsteps: gravel
+      calls: { day: [hawk-cry], night: [wolf-howl] }
       # Grey-buff steppe gravel and dusty sage crowns: the map's ochre and the
       # species' summer green read as a hot desert (2026-11-05 review). Graded
       # crowns follow the canopy at ratio^0.3, so the target sits well past sage.
@@ -118,6 +123,7 @@ biomeLooks:
     3:
       name: savanna
       footsteps: dry-grass
+      calls: { day: [hornbill], night: [hyena] }
       canopy: '#aeae5a'
       soil: '#9b744b'
       rock: { tint: '#e0c9a6', tone: 0.9, moss: 0 }
@@ -140,23 +146,26 @@ biomeLooks:
     4:
       name: grassland
       footsteps: grass
+      calls: { day: [skylark], night: [nightjar] }
       canopy: '#7ea149'
       soil: '#6b5d3e'
       formations: 0.12
       rock: { tint: '#cfc6b4', tone: 0.9 }
-    5: { name: tropical seasonal forest, footsteps: leaves, canopy: '#699c3e', soil: '#694e31', rock: { tint: '#cdbfa6', tone: 0.9 } }
+    5: { name: tropical seasonal forest, footsteps: leaves, calls: { day: [parakeets], night: [gecko] }, canopy: '#699c3e', soil: '#694e31', rock: { tint: '#cdbfa6', tone: 0.9 } }
     6:
       name: temperate deciduous forest
       footsteps: leaves
+      calls: { day: [woodpecker, songthrush], night: [tawny-owl] }
       canopy: '#678f3c'
       soil: '#5a3f26'
       formations: 0.08
       rock: { tint: '#c4bfb2', tone: 0.86, moss: 0.8 }
     # Canopy drip keeps rainforest pools stippled with rings.
-    7: { name: tropical rainforest, footsteps: damp-litter, canopy: '#3f8f34', soil: '#54412c', rock: { moss: 1.4 }, ripples: { drops: 6, fade: 2.2 } }
+    7: { name: tropical rainforest, footsteps: damp-litter, calls: { day: [howler-monkey, toucan], night: [potoo, gecko] }, canopy: '#3f8f34', soil: '#54412c', rock: { moss: 1.4 }, ripples: { drops: 6, fade: 2.2 } }
     8:
       name: temperate rainforest
       footsteps: damp-litter
+      calls: { day: [wren, raven], night: [screech-owl] }
       canopy: '#4c9142'
       soil: '#3a4f2c'
       understory: { tint: '#90c274', tone: 0.98, saturation: 1.05 }
@@ -173,6 +182,7 @@ biomeLooks:
     9:
       name: taiga
       footsteps: needles
+      calls: { day: [woodpecker, raven], night: [wolf-howl, tawny-owl] }
       canopy: '#4a7a55'
       soil: '#54432d'
       formations: 0.2
@@ -189,6 +199,7 @@ biomeLooks:
     10:
       name: tundra
       footsteps: snow
+      calls: { day: [ptarmigan], night: [wolf-howl] }
       canopy: '#8a9a62'
       # Cold frost-heaved peat and grey-brown scree: without a soil entry, bare
       # slopes between drifts showed Azgaar's warm chocolate-brown map colour.
@@ -207,6 +218,7 @@ biomeLooks:
     11:
       name: glacier
       footsteps: ice
+      calls: { day: [ice-crack], night: [ice-crack] }
       # Bare glacier ice through the snow, as on a scanned Icelandic glacier:
       # weathered grey-white hummocks, blue in the hollows, grit streaks.
       glacier: 0.85
@@ -226,6 +238,7 @@ biomeLooks:
     12:
       name: wetland
       footsteps: mud
+      calls: { day: [reed-warbler, heron], night: [bittern] }
       canopy: '#3f5434'
       soil: '#424a30'
       rock: { moss: 1.5 }
@@ -239,6 +252,7 @@ biomeLooks:
     32:
       name: stonehold badlands
       footsteps: gravel
+      calls: { day: [rockfall, hawk-cry], night: [jackal, rockfall] }
       soil: '#b3a68c'
       arid: sand
       crags: true

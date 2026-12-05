@@ -26,6 +26,11 @@ function share(values, predicate) {
   return count / values.length;
 }
 
+/** Rain, a blizzard or a gale all send the wildlife to cover: 0 calm .. 1 silent. */
+export function wildlifeHush({ rain, snow = 0, wind }) {
+  return clamp01(Math.max(clamp01(rain), snow, wind - 0.5));
+}
+
 export const SILENT_WEIGHTS = Object.freeze({
   meadow: 0, alpine: 0, forest: 0, wetland: 0, jungleDay: 0, jungleNight: 0,
   surf: 0, stream: 0, lake: 0, nightCrickets: 0,
@@ -59,8 +64,7 @@ export function soundscapeWeights({
   const river = share(water, (kind) => kind === WATER_RIVER);
   const snow = clamp01(snowCountry);
   const rainAmount = clamp01(rain);
-  // Rain, a blizzard or a gale all send the wildlife to cover.
-  const hush = clamp01(Math.max(rainAmount, snowfall, wind - 0.5));
+  const hush = wildlifeHush({ rain, snow: snowfall, wind });
   const dry = 1 - hush;
   // Open ground and height both expose you to the wind; snow country has its own.
   const exposure = clamp01(open + clamp01((heightAboveSea - 300) / 900)) * (1 - snow);

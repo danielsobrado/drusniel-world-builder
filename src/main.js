@@ -1229,6 +1229,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
       && playerController.isHeadSubmerged(),
     getFallSites: fallSites,
     getCollisionWorld: () => playerController.collisionRuntime?.world ?? null,
+    getBiomeCalls: () => config.stylizedSurface.biomeLooks?.calls ?? null,
+    baseUrl: import.meta.env.BASE_URL,
     getGust: () => {
       const { position } = viewModeController.camera;
       return worldWind.sample(position.x, position.z).gust;

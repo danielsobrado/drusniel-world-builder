@@ -981,6 +981,20 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
   no click or gap each 3–4 s loop; no doubled steps once the loop sounds; standing still
   fades to silence within about half a second; crossing a border crossfades.
 
+### 36. Biome calls by day and night: live listen — queued
+
+Day and night wildlife one-shots per biome (`docs/biome-calls-2026-12-05.md`). Unit tests
+cover the rows, the weights by biome, hour and weather, and loading on first need; the takes
+were trimmed and levelled offline but not heard in game.
+
+- Preconditions: the usual list; speakers or headphones on; `npm run dev` serving at the
+  commit that landed this item or later.
+- Run: stand in a temperate forest, a wetland and a desert, about 2 minutes each by day and
+  again at night (time of day from the HUD); click once to start audio.
+- Check afterwards: `__editor.worldSoundscape.callWeights` lists only that biome's calls for the
+  period; calls sound distant and placed, roughly as loud as the older generic birds, none
+  clipped at the start; no fetch of `audio/biome-calls/` before the first call; rain hushes them.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

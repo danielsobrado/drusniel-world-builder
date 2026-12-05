@@ -9,6 +9,7 @@
  */
 import { resolveBiomeSurfaceLooks } from './BiomeSurfaceLooks.js';
 import { FOOTSTEP_GROUNDS } from '../audio/footstep_surface.js';
+import { BIOME_CALLS, BIOME_CALL_PERIODS } from '../audio/biome_calls.js';
 
 export const BIOME_SNOW_COLUMNS = Object.freeze(['ground', 'canopy', 'grass', 'air', 'fall']);
 /** Bare ground the terrain dresses as rippled sand or frost-broken mineral (AridSubstrateNodes.js). */
@@ -102,6 +103,7 @@ function tileId(key, path) {
  *   vegetationRamp: Readonly<Record<number, Readonly<{ shadow: string, body: string, sun: string }>>>,
  *   soil: Readonly<Record<number, string>>,
  *   footsteps: Readonly<Record<number, string>>,
+ *   calls: Readonly<{ day: Readonly<Record<number, readonly string[]>>, night: Readonly<Record<number, readonly string[]>> }>,
  *   snow: Readonly<Record<string, Float32Array>>,
  *   arid: Readonly<Record<string, readonly number[]>>,
  *   crags: Uint8Array,
@@ -121,6 +123,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
   const vegetationRamps = {};
   const soil = {};
   const footsteps = {};
+  const calls = { day: {}, night: {} };
   const arid = Object.fromEntries(BIOME_ARID_KINDS.map((kind) => [kind, []]));
   const crags = new Uint8Array(256);
   // Chance a rock-formation cell grows a tor (stylized/rockFormations.js).
@@ -149,6 +152,15 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     if (row.footsteps !== undefined) {
       if (!Object.hasOwn(FOOTSTEP_GROUNDS, row.footsteps)) fail(`${path}.footsteps`, `is not one of ${Object.keys(FOOTSTEP_GROUNDS).join(', ')}`);
       footsteps[id] = row.footsteps;
+    }
+    if (row.calls !== undefined) {
+      if (!isRecord(row.calls)) fail(`${path}.calls`, 'must be an object');
+      for (const [period, list] of Object.entries(row.calls)) {
+        if (!BIOME_CALL_PERIODS.includes(period)) fail(`${path}.calls.${period}`, `is not one of ${BIOME_CALL_PERIODS.join(', ')}`);
+        if (!Array.isArray(list)) fail(`${path}.calls.${period}`, 'must be a list');
+        for (const call of list) if (!Object.hasOwn(BIOME_CALLS, call)) fail(`${path}.calls.${period}`, `${call} is not one of ${Object.keys(BIOME_CALLS).join(', ')}`);
+        calls[period][id] = Object.freeze([...list]);
+      }
     }
     if (row.arid !== undefined) {
       if (!BIOME_ARID_KINDS.includes(row.arid)) fail(`${path}.arid`, `is not one of ${BIOME_ARID_KINDS.join(', ')}`);
@@ -181,6 +193,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     vegetationRamp: Object.freeze(vegetationRamps),
     soil: Object.freeze(soil),
     footsteps: Object.freeze(footsteps),
+    calls: Object.freeze({ day: Object.freeze(calls.day), night: Object.freeze(calls.night) }),
     snow: Object.freeze(snow),
     arid: Object.freeze(Object.fromEntries(Object.entries(arid).map(([kind, ids]) => [kind, Object.freeze(ids)]))),
     crags,

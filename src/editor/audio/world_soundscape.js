@@ -4,7 +4,8 @@ import { WATER_KIND_OCEAN } from '../water/WaterConstants.js';
 import { AmbientSoundscape } from './ambient_soundscape.js';
 import { WeatherSoundscape } from './weather_soundscape.js';
 import { roofedShare } from './settlement_shelter.js';
-import { seaBearing, soundscapeWeights } from './soundscape_weights.js';
+import { seaBearing, soundscapeWeights, wildlifeHush } from './soundscape_weights.js';
+import { BiomeCalls, biomeCallWeights } from './biome_calls.js';
 import { ringPoints, sampleTilesAround } from '../world/sampleTilesAround.js';
 
 /** Rings the ground around the listener is sampled on, in metres. */
@@ -39,12 +40,21 @@ export class WorldSoundscape {
    * @param {() => number} [options.getSnowCountry] 0..1
    * @param {() => boolean} options.isUnderwater
    * @param {() => { near: Function } | null} options.getFallSites
+   * @param {() => object | null} [options.getBiomeCalls] the biome rows' `calls` (BiomeLooks)
+   * @param {string} [options.baseUrl]
    */
   constructor({
     audioBus, getTile, getTileSize, getSeaLevel, getOrigin, getWeather,
     isNight, isUnderwater, getFallSites, getWaterKind = null, getSnowCountry = () => 0,
-    getCollisionWorld = () => null, getGust = () => 0,
+    getCollisionWorld = () => null, getGust = () => 0, getBiomeCalls = () => null, baseUrl = '/',
   }) {
+    this.getBiomeCalls = getBiomeCalls;
+    this.callWeights = {};
+    this.biomeCalls = new BiomeCalls({
+      getContext: () => audioBus.synthManager.ctx,
+      getDestination: () => this.soundscape.ensureBus(),
+      baseUrl,
+    });
     this.soundscape = new AmbientSoundscape({
       bank: audioBus.samples,
       getContext: () => audioBus.synthManager.ctx,
@@ -99,16 +109,21 @@ export class WorldSoundscape {
     this.seaPoints = waterPoints.filter((point, index) => water[index] === WATER_KIND_OCEAN && (point.dx || point.dz))
       .map(point => ({ x: point.x, z: point.z, y: this.getSeaLevel() }));
     this.sea = seaBearing(waterPoints, water);
+    const tiles = this.sampleTiles(x, z);
+    const night = Boolean(this.isNight());
     this.weights = soundscapeWeights({
-      tiles: this.sampleTiles(x, z),
+      tiles,
       water,
       snowCountry: this.getSnowCountry(),
       heightAboveSea: y - this.getSeaLevel(),
       rain: weather.rain,
       wind: weather.wind,
       snow: weather.snow ?? 0,
-      night: Boolean(this.isNight()),
+      night,
       underwater: this.underwater = this.isUnderwater(),
+    });
+    this.callWeights = biomeCallWeights({
+      tiles, callsByTile: this.getBiomeCalls(), night, hush: wildlifeHush(weather), underwater: this.underwater,
     });
     // Shelter only matters while something falls or blows.
     const collision = weather.rain > 0 || weather.snow > 0 || weather.wind > 0.5 ? this.getCollisionWorld() : null;
@@ -143,6 +158,8 @@ export class WorldSoundscape {
       seaPoints: this.seaPoints,
       enabled,
     });
+    const bus = this.soundscape.bus;
+    if (bus && dt > 0) this.biomeCalls.update(this.callWeights, Math.min(dt, 0.25), listener, bus, enabled);
     const storm = this.getWeather();
     this.weather.update(dt, {
       weights: this.weights,
@@ -161,6 +178,7 @@ export class WorldSoundscape {
   }
 
   dispose() {
+    this.biomeCalls.dispose();
     this.weather.dispose();
     this.soundscape.dispose();
   }

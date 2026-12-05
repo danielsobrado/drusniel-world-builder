@@ -43,7 +43,8 @@ to three things.
 | 8 | Understory look | `understory` in the look row | A style on top of the biome's own ramp (dusty, frost-dulled, greyed): `tint`, `tone`, `saturation`. Not for matching the grass; shared shrubs already take the local ramp. |
 | 9 | Weather and surface | `snow`, `water`, `ripples`, `prints`, `arid`, `dunes` in the look row | Optional; unlisted columns are neutral. |
 | 10 | Footsteps | `footsteps` in the look row | The ground its steps sound on, a key of `FOOTSTEP_GROUNDS` (`src/editor/audio/footstep_surface.js`). A new ground needs `<ground>-walk.mp3` and `<ground>-run.mp3` in `public/audio/footstep-loops/` — see [footstep loops](footstep-loops-2026-12-05.md). |
-| 11 | Sky | [sky-regions.md](sky-regions.md) | Only if the biome needs its own air. |
+| 11 | Calls | `calls.day` / `calls.night` in the look row | The wildlife heard round it by day and by night: names from `BIOME_CALLS`; see [biome calls](biome-calls-2026-12-05.md). |
+| 12 | Sky | [sky-regions.md](sky-regions.md) | Only if the biome needs its own air. |
 
 Then run `node --test tests/biomeContract.test.js` and `npm test`.
 
