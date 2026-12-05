@@ -810,7 +810,7 @@ it has the same GPU (RTX 4080).
   rainforest back 2 %. Feet stay 0.78–0.90 of the floor beside them, which is the contact
   occlusion the feet are meant to have, not a second canopy term.
 
-### 29. Town paving untiling and house wall bedding: perf A/B — queued
+### 29. Town paving untiling and house wall bedding: perf A/B — done, pass
 
 - Change: paving samples colour, normal and occlusion through two stochastic
   copies (`paving/pavingUntiling.js`; one normal tap more than before, one world-noise tap
@@ -823,6 +823,16 @@ it has the same GPU (RTX 4080).
   and once each without `--pose` (the default route).
 - Check: GPU mean and frame p95 of B within run-to-run noise of A (stage budget +0.20 ms);
   hitch counts compared at the same warmup.
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free";
+  `tmp/item29/`). `--pose town` cannot run: the town pose is in Astalor and `qa:perf` loads
+  the procedural world, so the town half used `--qa settlement-approach` (the same burg 18
+  main street), alternated A B A B:
+  | Arm | GPU mean (ms) | frame p95 (ms) | hitches |
+  |---|---|---|---|
+  | A1 / A2 | 2.48 / 2.60 | 43.6 / 43.7 | 95 / 112 |
+  | B1 / B2 | 2.47 / 2.34 | 43.3 / 43.8 | 92 / 100 |
+  Default chunk-cross route: A GPU p50 3.42, p95 frame 16.5, 5 hitches; B 3.43, 16.3, 6.
+  B is within run-to-run noise of A on both routes (well inside +0.20 ms). Pass.
 
 ### 30. Town storey mix, balconies and outside stairs: captures, look and perf A/B — queued
 
