@@ -941,15 +941,21 @@ eye-level storm horizon level with no dome row, beach wash thin and broken.
   lost the GPU lock six times and did not capture (the probe captures stand for it). Perf
   chunk-cross alternated A B A B: GPU p50 A 3.419/3.419, B 3.423/3.444 ms; frame p95 A 16.4/15.7,
   B 16.7/16.4; hitches A 6/4, B 4/5. Within run-to-run noise. Pass. Refs left for their session.
-### 34. Scattered, crest-aligned storm whitecaps: look and perf A/B — queued
+### 34. Irregular deep-sea swell and crest-aligned storm whitecaps: look and perf A/B — queued
 
 Offshore caps used to sit on every peak where the 42 m and 26 m swell components cross — a
 regular grid of round discs from the air. They are now gated to the dominant swell's crest line
 and scattered by one CC0 perlin tap on a 168 m tile (`whitecapGateNode`, `WHITECAP_BREAKUP`);
 the density ramp starts lower and saturates sooner so a cap runs along the crest, solid only near the peak.
+The swell itself no longer tiles: three slow modulator waves (`SEA_SWELL_MODULATORS`, 190/270/110 m)
+give each component its own wave-group envelope and bend its crests, so the crossing pattern
+changes across the sea and crest spacing varies ±15–30 %; the CPU twin (`sampleSeaSwellCpu`)
+evaluates the same modulation, and each water chunk carries three more phase origins.
 Arms: A = `refs/qa/whitecap-before` (`d9f527d0`), B = `refs/qa/whitecap-after` (the landed
-change). Captures at the brief's pose (Browser pane, frames pumped by hand):
-`tmp/whitecap/pane-before-air60.jpg`, `pane-after-air60.jpg`, `pane-after-air15.jpg`. The headless probe needs ~60 s, not 5 s, before the
+swell change, which includes the whitecap gate). Also check from the water: swimmers and the
+camera still ride the drawn surface (`seaState` uses the CPU twin). Captures at the brief's pose (Browser pane, frames pumped by hand):
+`tmp/whitecap/pane-before-air60.jpg`, `pane-after-air60.jpg`, `pane-after-air15.jpg` (gate only),
+`pane-swell-air60.jpg`, `pane-swell-air15.jpg` (gate and irregular swell). The headless probe needs ~60 s, not 5 s, before the
 near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/before`, `after`).
 
 - Preconditions: the usual list; no other `run-environment-look-qa` / `qa:perf` process;
@@ -963,7 +969,7 @@ near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/befo
 - Check afterwards: look gates pass on B; from the air the caps read as streaks along crests,
   uneven in size and spacing, with no repeating rows; `coast-storm-12` still has whitecaps
   (not wiped out by the gate); GPU p50 and frame p95 of B within run-to-run noise of A (one
-  extra texture tap on the water only). Then delete both refs.
+  extra texture tap and the swell modulation's few sines on the water only). Then delete both refs.
 
 ### 35. Biome footstep loops: live walk and run across borders — queued
 

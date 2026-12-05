@@ -15,7 +15,7 @@ import { WATER_FLOW_CHANNELS, waterFieldHasCoverage, waterFieldSurfaceRange } fr
 import { WATER_KIND_OCEAN } from '../water/WaterConstants.js';
 import { createSlotGeometry, fitSlotBoundsToRange } from '../world/TerrainSlotBounds.js';
 import { createStylizedWaterMaterial } from './StylizedWaterMaterial.js';
-import { SEA_SWELL_COMPONENTS, seaSwellPhaseOrigin } from '../water/SeaSwell.js';
+import { SEA_SWELL_PHASE_COUNT, seaSwellPhaseOrigin } from '../water/SeaSwell.js';
 import { waterfallPatternOrigin } from './WaterfallShading.js';
 import { createWaterPatternOrigins } from './WaterPatternOrigins.js';
 import { updateWaterVisualClock } from '../water/WaterVisualClock.js';
@@ -38,7 +38,7 @@ export class StylizedWaterSlot {
     this.time = uniform(0);
     this.surfaceOrigin = uniform(0);
     // Each swell component's phase at this chunk's centre, in double precision.
-    this.seaPhaseOrigin = SEA_SWELL_COMPONENTS.map(() => uniform(0));
+    this.seaPhaseOrigin = Array.from({ length: SEA_SWELL_PHASE_COUNT }, () => uniform(0));
     this.rippleOrigin = uniform(new THREE.Vector2());
     // This chunk's centre wrapped for the fall strands, in double precision.
     this.patternOrigin = uniform(new THREE.Vector2());
