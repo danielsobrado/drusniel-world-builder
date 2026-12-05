@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { footFloorGap } from '../scripts/lib/foot-floor-gap.mjs';
+import { familyTone, footFloorGap } from '../scripts/lib/foot-floor-gap.mjs';
 import { WSC_MATERIAL_FAMILIES } from '../src/editor/performance/qa/wscDiagnosticModes.js';
 
 test('the gap compares a prop just above its contact edge with the floor just below', () => {
@@ -15,4 +15,14 @@ test('the gap compares a prop just above its contact edge with the floor just be
   assert.equal(gap.edges, 1, 'one column has a shrub standing on terrain; water is no floor');
   assert.ok(Math.abs(gap.foot - 40) < 1e-6 && Math.abs(gap.floor - 80) < 1e-6);
   assert.ok(Math.abs(gap.ratio - 0.5) < 1e-6);
+});
+
+test('family tone averages luma and saturation per family mask', () => {
+  // Two pixels: a grey terrain pixel and a saturated shrub pixel.
+  const family = Uint8Array.from([46, 125, 50, 255, 196, 0]);
+  const final = Uint8Array.from([100, 100, 100, 50, 100, 0]);
+  const tone = familyTone(final, family, 2, 1, { minPixels: 1 });
+  assert.equal(tone.terrain.saturation, 0);
+  assert.ok(Math.abs(tone.terrain.luma - 100) < 1e-9);
+  assert.equal(tone.shrub.saturation, 1);
 });

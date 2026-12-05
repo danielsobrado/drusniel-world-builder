@@ -43,3 +43,28 @@ export function footFloorGap(finalRgb, familyRgb, width, height, { fromRow = 0 }
   if (!edges) return { edges: 0, foot: null, floor: null, ratio: null };
   return { edges, foot: foot / edges / BAND, floor: floor / edges / BAND, ratio: foot / floor };
 }
+
+/**
+ * Mean luma and HSV saturation of the final frame per D24 family, over rows from `fromRow`:
+ * whether shrubs and ground plants sit in the same value and colour as the floor and the
+ * trees around them. Families under `minPixels` are left out.
+ */
+export function familyTone(finalRgb, familyRgb, width, height, { fromRow = 0, minPixels = 400 } = {}) {
+  const sums = new Map();
+  for (let y = fromRow; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const offset = (y * width + x) * 3;
+      const id = classify(familyRgb, offset);
+      if (!id) continue;
+      const r = finalRgb[offset], g = finalRgb[offset + 1], b = finalRgb[offset + 2];
+      const max = Math.max(r, g, b);
+      const entry = sums.get(id) ?? { pixels: 0, luma: 0, saturation: 0 };
+      entry.pixels += 1;
+      entry.luma += luma(finalRgb, offset);
+      entry.saturation += max ? (max - Math.min(r, g, b)) / max : 0;
+      sums.set(id, entry);
+    }
+  }
+  return Object.fromEntries([...sums].filter(([, e]) => e.pixels >= minPixels)
+    .map(([id, e]) => [id, { pixels: e.pixels, luma: e.luma / e.pixels, saturation: e.saturation / e.pixels }]));
+}

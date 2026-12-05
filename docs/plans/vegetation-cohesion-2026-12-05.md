@@ -191,6 +191,27 @@ on the receiving side the fbm flecks were analytic, on `positionWorld.xz` only.
   (no canopy → lookup unchanged; slope offset stays in the surface; sun projection; threshold).
 - Not yet measured: look and perf A/B are [queue item 31](../long-run-queue-2026-12-05.md).
 
+## Understory tone in crown shade (2026-12-05, static trace)
+
+Shrubs, ferns and broadleaf plants read brighter, more saturated and more evenly lit than
+the floor and trees around them. Term by term under a closed canopy, against the floor:
+
+| Term | Understory | Floor | Same? |
+| --- | --- | --- | --- |
+| Sun (D1, τ, shade depth, flecks) | `applyCanopyGatedLeafShadowTransmittance`, WSC canopy | same, forest-floor canopy | yes; flecks now sun-projected for both |
+| Sky fill | own fill, capped by `groundLight` to `min(own, groundFill(albedo))` | `groundFillLight` I1 | yes (capped) |
+| Scene IBL | unoccluded | unoccluded | yes |
+| Air in-scatter | `treeAir()` once | `sky.groundAir` once | yes (3.4) |
+| Wrap, rim, transmission | on the shadowed sun only | none | proportional to sun, scale with shade |
+| **Albedo value and saturation** | authored green through the biome ramp; biomes 5–7 have **no** `understory` look row (saturation 1), 8 has 1.05 | litter, duff, shade floor A1–A5 | **no** |
+
+So the term that differs is albedo, the look rows: the forest biomes left the understory
+at full authored saturation. A candidate (`understory` rows for 5–8, tone 0.9–0.92,
+saturation 0.82–0.88) is frozen in `refs/qa/dapple-understory` and **not on `main`** until
+queue item 31 measures it; `run-shade-breakdown-qa.mjs` now prints each family's mean luma
+and saturation (`familyTone`, from the D24 mask) so the shrub, floor and crown values sit in
+one row.
+
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 
 | Piece | Commit | Check |

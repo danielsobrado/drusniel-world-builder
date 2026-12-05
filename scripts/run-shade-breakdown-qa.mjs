@@ -12,7 +12,7 @@
  */
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import { footFloorGap } from './lib/foot-floor-gap.mjs';
+import { familyTone, footFloorGap } from './lib/foot-floor-gap.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -118,6 +118,9 @@ try {
           const [final, family] = await Promise.all([raw('D00'), raw('D24')]);
           // Near ground only: below 40 % of the frame, where feet are large enough to read.
           result.footFloor = footFloorGap(final.data, family.data, final.info.width, final.info.height, { fromRow: Math.floor(final.info.height * 0.4) });
+          result.familyTone = familyTone(final.data, family.data, final.info.width, final.info.height);
+          console.log(arm.name, requested.id, 'tone', Object.entries(result.familyTone)
+            .map(([id, t]) => `${id} L${t.luma.toFixed(0)} S${t.saturation.toFixed(2)}`).join(' '));
         }
         await page.evaluate(() => { window.__worldVisualQa.setDiagnosticMode('D00'); window.__worldVisualQa.setVegetationLabTime(null); });
         entry.poses.push(result);
