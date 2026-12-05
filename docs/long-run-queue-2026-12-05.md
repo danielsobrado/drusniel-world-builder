@@ -963,6 +963,24 @@ change). Headless probe captures at the brief's pose: `tmp/whitecap/before`, `tm
   (not wiped out by the gate); GPU p50 and frame p95 of B within run-to-run noise of A (one
   extra texture tap on the water only). Then delete both refs.
 
+### 35. Biome footstep loops: live walk and run across borders — queued
+
+Looping walk and run footsteps per biome (`docs/footstep-loops-2026-12-05.md`). Unit tests
+cover the row lookup, the gait mix, loading on demand and the crossfade, and Chrome decodes
+the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026-12-05: in the
+`?qa=move` harness the player stayed at its spawn while collision loaded, at about 10 fps.
+
+- Preconditions: the usual list; speakers or headphones on; `npm run dev` serving at the
+  commit that landed this item or later.
+- Run: open `http://localhost:<port>/?qa=move&speed=walk&x=-5815&z=11&yaw=45&duration=40`
+  (hot desert), click once to start audio, then repeat with `speed=run`. Walk by hand over a
+  border (desert → grassland, grassland → forest, into tundra snow) with the HUD's walk and
+  sprint.
+- Check afterwards: `__editor.footstepLoops` shows `ground` following the biome and `speed`
+  near 9 (walk) or 16 (run); only the current ground's `<ground>.<gait>` beds carry gain;
+  no click or gap each 3–4 s loop; no doubled steps once the loop sounds; standing still
+  fades to silence within about half a second; crossing a border crossfades.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

@@ -108,7 +108,8 @@ import { createSpellSurfacePress } from './editor/spells/spellSurfacePress.js';
 import { createRiverFallSiteSource } from './editor/water/RiverFallSites.js';
 import { resolveWaterQualityFeatures } from './editor/water/WaterQuality.js';
 import { configureSea, updateSeaState } from './editor/water/seaState.js';
-import { classifyFootstepSurface } from './editor/audio/footstep_surface.js';
+import { classifyFootstepGround, FOOTSTEP_GROUNDS } from './editor/audio/footstep_surface.js';
+import { FootstepLoops } from './editor/audio/footstep_loops.js';
 import { snowAtPoint, snowBiomeCoverAt } from './editor/materials/SnowAccumulation.js';
 import { terrainBakeMacroSeed } from './editor/materials/TerrainBakeNoise.js';
 import {
@@ -1336,11 +1337,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
       worldX: canonicalX,
       worldZ: canonicalZ,
     }, bake.classification, terrainBakeMacroSeed(bake.macro.seedOffset, generator?.toMetadata?.().seed));
-    return classifyFootstepSurface({
+    return classifyFootstepGround({
       inWater: footstep.surface === 'water',
       tileId,
       heightAboveSea: footstep.y - (generator?.seaLevel ?? 0),
       snow,
+      groundByTile: config.stylizedSurface.biomeLooks?.footsteps,
     });
   };
   // The walking body in canonical metres, for the deep-snow wake; null when the
@@ -1361,6 +1363,25 @@ const settlementGroundBounce = new SettlementGroundBounce(
     snowWakeBodyScratch.inWater = footing.waterState !== PLAYER_WATER_DRY;
     return snowWakeBodyScratch;
   };
+  const footstepLoops = new FootstepLoops({
+    audioBus,
+    walkSpeed: config.player.walkSpeed,
+    runSpeed: config.player.walkSpeed * config.player.runMultiplier,
+    baseUrl: import.meta.env.BASE_URL,
+  });
+  resources.defer(() => footstepLoops.dispose());
+  const footstepFooting = { x: 0, z: 0, footY: 0, grounded: false, waterState: PLAYER_WATER_DRY };
+  const footstepOrigin = { x: 0, z: 0 };
+  const footstepBody = { x: 0, z: 0, grounded: false };
+  const footstepLoopBody = () => {
+    if (!characterView || viewModeController.mode !== PLAYER_MODE_WALK || viewModeController.paused) return null;
+    const footing = playerController.readFooting(footstepFooting);
+    const origin = terrainView.floatingOrigin.readState(footstepOrigin);
+    footstepBody.x = footing.x + origin.x;
+    footstepBody.z = footing.z + origin.z;
+    footstepBody.grounded = footing.grounded;
+    return footstepBody;
+  };
   const detachFootsteps = characterView?.onFootstep((footstep) => {
     footstepCount += 1;
     const origin = terrainView.floatingOrigin.getState();
@@ -1369,8 +1390,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
     if (footstep.surface !== 'water') {
       stampFootprint(canonicalX, canonicalZ, footstep.facing ?? 0);
     }
-    const surface = footstepSurface(footstep, canonicalX, canonicalZ);
+    const ground = footstepSurface(footstep, canonicalX, canonicalZ);
+    const surface = FOOTSTEP_GROUNDS[ground];
     if (surface === 'snow') snowPowder.kick(footstep);
+    footstepLoops.setGround(ground);
+    // The ground's walk/run loop carries the steps once it has loaded.
+    if (footstepLoops.covers(ground)) return;
     emitAudio(`player.footstep.${surface}`, {
       variant: (footstepCount % 3) + (footstep.foot === 'left' ? 0 : 0.5),
     });
@@ -1564,6 +1589,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       godsEndAssets,
       roadsideDetails,
       settlementView,
+      footstepLoops,
       towns: townRuntime,
       settlementAmbience,
       worldMapController,
@@ -2148,6 +2174,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     waterInteraction.update(surfaceSeconds, viewModeController.mode === PLAYER_MODE_WALK && !viewModeController.paused,
       { ...surfaceLook.ripples, drops: surfaceLook.ripples.drops + frameWeatherAudio.rain * 24 });
     worldSoundscape.update(frameTimestamp / 1000, viewModeController.camera);
+    footstepLoops.update(frameTimestamp / 1000, footstepLoopBody());
     const frameSeconds = frameTimestamp / 1000;
     const frameDelta = lastWetnessSeconds === null ? 0 : Math.min(1, frameSeconds - lastWetnessSeconds);
     lastWetnessSeconds = frameSeconds;

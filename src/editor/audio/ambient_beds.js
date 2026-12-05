@@ -16,9 +16,11 @@ export class BedSet extends Map {
    * @param {import('./sample_bank.js').SampleBank} bank
    * @param {Record<string, string>} paths bank path by bed name
    * @param {Record<string, number>} volumes full-weight gain by bed name
+   * @param {number} [fadeSeconds]
    */
-  constructor(bank, paths, volumes) {
+  constructor(bank, paths, volumes, fadeSeconds = FADE_SECONDS) {
     super();
+    this.fadeSeconds = fadeSeconds;
     this.bank = bank;
     this.paths = paths;
     this.volumes = volumes;
@@ -34,7 +36,7 @@ export class BedSet extends Map {
         if (!voice) continue;
         this.set(name, voice);
       }
-      fadeGain(voice.gain.gain, target, dt);
+      fadeGain(voice.gain.gain, target, dt, this.fadeSeconds);
     }
   }
 

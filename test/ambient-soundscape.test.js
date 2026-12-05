@@ -6,8 +6,10 @@ import { seaBearing, soundscapeWeights } from '../src/editor/audio/soundscape_we
 import { AmbientSoundscape, panToward } from '../src/editor/audio/ambient_soundscape.js';
 import { SampleBank } from '../src/editor/audio/sample_bank.js';
 
-test('footfalls take their sound from water, snow, biome and beach', () => {
-  const ground = { inWater: false, heightAboveSea: 40, snow: 0 };
+test('footfalls take their sound from water, snow, the biome row and beach', () => {
+  // The biome rows' `footsteps` column (config/biome-looks.yaml) as resolved.
+  const groundByTile = { 1: 'sand', 2: 'gravel', 4: 'grass', 6: 'leaves', 12: 'mud' };
+  const ground = { inWater: false, heightAboveSea: 40, snow: 0, groundByTile };
   assert.equal(classifyFootstepSurface({ ...ground, inWater: true, tileId: 12 }), 'water');
   assert.equal(classifyFootstepSurface({ ...ground, tileId: 6, snow: 0.8 }), 'snow');
   assert.equal(classifyFootstepSurface({ ...ground, tileId: 12 }), 'mud');

@@ -1,18 +1,32 @@
 /**
- * What a footfall lands on, for its sound. Terrain tiles are the Azgaar biome
- * ids (0 marine … 12 wetland); snow comes from the same accumulation the
- * terrain draws, beach sand from height just above the sea.
+ * What a footfall lands on, for its sound. A biome names its ground in the
+ * `footsteps` column of config/biome-looks.yaml; snow comes from the same
+ * accumulation the terrain draws, beach sand from height just above the sea.
  */
+
+/**
+ * Every ground a foot can land on, and the one-shot step it falls back to
+ * (`player.footstep.<surface>`) while its walk and run loops
+ * (public/audio/footstep-loops/<ground>-walk|run.mp3) are still loading.
+ */
+export const FOOTSTEP_GROUNDS = Object.freeze({
+  grass: 'grass',
+  'dry-grass': 'grass',
+  sand: 'sand',
+  gravel: 'gravel',
+  leaves: 'leaves',
+  'damp-litter': 'leaves',
+  needles: 'leaves',
+  snow: 'snow',
+  ice: 'snow',
+  mud: 'mud',
+  water: 'water',
+});
 
 export const FOOTSTEP_SURFACES = Object.freeze(['water', 'snow', 'mud', 'sand', 'gravel', 'leaves', 'grass']);
 
-const WETLAND = 12;
-const ROAD = 13;
-/** The editor's bare Stone tile (tileCatalog). */
-const STONE = 15;
-const HOT_DESERT = 1;
-const COLD_DESERT = 2;
-const FOREST_FLOOR = new Set([5, 6, 7, 8, 9]); // tropical, temperate, taiga
+/** The editor's road and bare Stone tiles (tileCatalog): paths, not biomes. */
+const PAVED_TILES = new Set([13, 15]);
 const BEACH_TOP = 1.8;
 
 /**
@@ -21,15 +35,19 @@ const BEACH_TOP = 1.8;
  * @param {number} footfall.tileId terrain tile under the foot
  * @param {number} footfall.heightAboveSea metres
  * @param {number} footfall.snow 0..1 snow cover
- * @returns {string} one of FOOTSTEP_SURFACES
+ * @param {Readonly<Record<number, string>>} [footfall.groundByTile] the biome rows' `footsteps`
+ * @returns {string} a key of FOOTSTEP_GROUNDS
  */
-export function classifyFootstepSurface({ inWater, tileId, heightAboveSea, snow }) {
+export function classifyFootstepGround({ inWater, tileId, heightAboveSea, snow, groundByTile = {} }) {
+  const ground = groundByTile[tileId];
   if (inWater) return 'water';
-  if (snow >= 0.5) return 'snow';
-  if (tileId === WETLAND) return 'mud';
-  if (tileId === HOT_DESERT) return 'sand';
-  if (heightAboveSea >= 0 && heightAboveSea < BEACH_TOP) return 'sand';
-  if (tileId === ROAD || tileId === STONE || tileId === COLD_DESERT) return 'gravel';
-  if (FOREST_FLOOR.has(tileId)) return 'leaves';
-  return 'grass';
+  if (snow >= 0.5) return ground === 'ice' ? 'ice' : 'snow';
+  if (ground !== 'mud' && heightAboveSea >= 0 && heightAboveSea < BEACH_TOP) return 'sand';
+  if (PAVED_TILES.has(tileId)) return 'gravel';
+  return ground ?? 'grass';
+}
+
+/** The one-shot surface (one of FOOTSTEP_SURFACES) for a footfall. */
+export function classifyFootstepSurface(footfall) {
+  return FOOTSTEP_GROUNDS[classifyFootstepGround(footfall)];
 }

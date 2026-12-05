@@ -8,6 +8,7 @@
  * lookup is an index, not a map read.
  */
 import { resolveBiomeSurfaceLooks } from './BiomeSurfaceLooks.js';
+import { FOOTSTEP_GROUNDS } from '../audio/footstep_surface.js';
 
 export const BIOME_SNOW_COLUMNS = Object.freeze(['ground', 'canopy', 'grass', 'air', 'fall']);
 /** Bare ground the terrain dresses as rippled sand or frost-broken mineral (AridSubstrateNodes.js). */
@@ -100,6 +101,7 @@ function tileId(key, path) {
  *   canopy: Readonly<Record<number, string>>,
  *   vegetationRamp: Readonly<Record<number, Readonly<{ shadow: string, body: string, sun: string }>>>,
  *   soil: Readonly<Record<number, string>>,
+ *   footsteps: Readonly<Record<number, string>>,
  *   snow: Readonly<Record<string, Float32Array>>,
  *   arid: Readonly<Record<string, readonly number[]>>,
  *   crags: Uint8Array,
@@ -118,6 +120,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
   const canopy = {};
   const vegetationRamps = {};
   const soil = {};
+  const footsteps = {};
   const arid = Object.fromEntries(BIOME_ARID_KINDS.map((kind) => [kind, []]));
   const crags = new Uint8Array(256);
   // Chance a rock-formation cell grows a tor (stylized/rockFormations.js).
@@ -143,6 +146,10 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     if (row.canopy !== undefined) canopy[id] = hex(row.canopy, `${path}.canopy`);
     else if (vegetationRamps[id]) canopy[id] = vegetationRamps[id].body;
     if (row.soil !== undefined) soil[id] = hex(row.soil, `${path}.soil`);
+    if (row.footsteps !== undefined) {
+      if (!Object.hasOwn(FOOTSTEP_GROUNDS, row.footsteps)) fail(`${path}.footsteps`, `is not one of ${Object.keys(FOOTSTEP_GROUNDS).join(', ')}`);
+      footsteps[id] = row.footsteps;
+    }
     if (row.arid !== undefined) {
       if (!BIOME_ARID_KINDS.includes(row.arid)) fail(`${path}.arid`, `is not one of ${BIOME_ARID_KINDS.join(', ')}`);
       arid[row.arid].push(id);
@@ -173,6 +180,7 @@ export function resolveBiomeLooks(source, { snow: withSnow = true } = {}) {
     canopy: Object.freeze(canopy),
     vegetationRamp: Object.freeze(vegetationRamps),
     soil: Object.freeze(soil),
+    footsteps: Object.freeze(footsteps),
     snow: Object.freeze(snow),
     arid: Object.freeze(Object.fromEntries(Object.entries(arid).map(([kind, ids]) => [kind, Object.freeze(ids)]))),
     crags,

@@ -35,6 +35,7 @@ for (const [key, look] of Object.entries(looks)) {
   test(`biome ${id} is fully dressed`, () => {
     need('name', typeof look.name === 'string', 'config/biome-looks.yaml `name`');
     need('rock', !!look.rock, 'config/biome-looks.yaml `rock` (tint, tone, moss)');
+    need('footsteps', typeof look.footsteps === 'string', 'config/biome-looks.yaml `footsteps`, the ground its walk and run loops sound on');
     need('floor', surface.groundDetails.tileIds.includes(id) && variantsOn(surface.assets.groundDetailVariants, id) > 0,
       'groundDetails.tileIds and at least one assets.groundDetailVariants entry');
     need('bushes', surface.bushes.tileIds.includes(id) && variantsOn(surface.assets.bushVariants, id) >= 3,

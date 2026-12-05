@@ -53,6 +53,9 @@
 #   prints        footprints and spell craters (stylized/deformation): the share
 #                 of bare `ground` taking them besides snow and beach, their
 #                 `lifetime` in seconds and the `tint` pressed ground takes.
+#   footsteps     the ground a step sounds on (audio/footstep_surface.js
+#                 FOOTSTEP_GROUNDS): its walk and run loops and one-shot steps.
+#                 Snow cover, wading and the beach band override it. Unlisted: grass.
 #   dunes         wind ripples on `arid: sand` ground: `wavelength` m (snapped
 #                 to the pattern lattice), `wind` degrees, relief `height`,
 #                 crest `sharpness` 0 (sine) .. 1 (steep lee face).
@@ -77,6 +80,7 @@ biomeLooks:
     # far and slow. Prints blow back in within half a minute.
     1:
       name: hot desert
+      footsteps: sand
       arid: sand
       # Sun-bleached, sand-scoured stone: no moss survives the erg.
       rock: { tint: '#e6cfa8', tone: 1.1, moss: 0 }
@@ -89,6 +93,7 @@ biomeLooks:
     # Cold steppe: bare ground with snow lying in the hollows.
     2:
       name: cold desert
+      footsteps: gravel
       # Grey-buff steppe gravel and dusty sage crowns: the map's ochre and the
       # species' summer green read as a hot desert (2026-11-05 review). Graded
       # crowns follow the canopy at ratio^0.3, so the target sits well past sage.
@@ -112,6 +117,7 @@ biomeLooks:
     # lagoon cyan as a tropical oasis and tone 1.1 stones near-white (2026-11-06 review).
     3:
       name: savanna
+      footsteps: dry-grass
       canopy: '#aeae5a'
       soil: '#9b744b'
       rock: { tint: '#e0c9a6', tone: 0.9, moss: 0 }
@@ -133,21 +139,24 @@ biomeLooks:
     # untinted, the donor pack read pale and pasted on.
     4:
       name: grassland
+      footsteps: grass
       canopy: '#7ea149'
       soil: '#6b5d3e'
       formations: 0.12
       rock: { tint: '#cfc6b4', tone: 0.9 }
-    5: { name: tropical seasonal forest, canopy: '#699c3e', soil: '#694e31', rock: { tint: '#cdbfa6', tone: 0.9 } }
+    5: { name: tropical seasonal forest, footsteps: leaves, canopy: '#699c3e', soil: '#694e31', rock: { tint: '#cdbfa6', tone: 0.9 } }
     6:
       name: temperate deciduous forest
+      footsteps: leaves
       canopy: '#678f3c'
       soil: '#5a3f26'
       formations: 0.08
       rock: { tint: '#c4bfb2', tone: 0.86, moss: 0.8 }
     # Canopy drip keeps rainforest pools stippled with rings.
-    7: { name: tropical rainforest, canopy: '#3f8f34', soil: '#54412c', rock: { moss: 1.4 }, ripples: { drops: 6, fade: 2.2 } }
+    7: { name: tropical rainforest, footsteps: damp-litter, canopy: '#3f8f34', soil: '#54412c', rock: { moss: 1.4 }, ripples: { drops: 6, fade: 2.2 } }
     8:
       name: temperate rainforest
+      footsteps: damp-litter
       canopy: '#4c9142'
       soil: '#3a4f2c'
       understory: { tint: '#90c274', tone: 0.98, saturation: 1.05 }
@@ -163,6 +172,7 @@ biomeLooks:
     # glacier next door still snow over it.
     9:
       name: taiga
+      footsteps: needles
       canopy: '#4a7a55'
       soil: '#54432d'
       formations: 0.2
@@ -178,6 +188,7 @@ biomeLooks:
     # the drift noise left a wash of grass and heather through most of the snow.
     10:
       name: tundra
+      footsteps: snow
       canopy: '#8a9a62'
       # Cold frost-heaved peat and grey-brown scree: without a soil entry, bare
       # slopes between drifts showed Azgaar's warm chocolate-brown map colour.
@@ -195,6 +206,7 @@ biomeLooks:
       prints: { lifetime: 240 }
     11:
       name: glacier
+      footsteps: ice
       # Bare glacier ice through the snow, as on a scanned Icelandic glacier:
       # weathered grey-white hummocks, blue in the hollows, grit streaks.
       glacier: 0.85
@@ -213,6 +225,7 @@ biomeLooks:
     # Sluggish bog water, always stippled by insects and gas; deep mud prints.
     12:
       name: wetland
+      footsteps: mud
       canopy: '#3f5434'
       soil: '#424a30'
       rock: { moss: 1.5 }
@@ -225,6 +238,7 @@ biomeLooks:
     # on the floors, frost in the hollows of a cold realm.
     32:
       name: stonehold badlands
+      footsteps: gravel
       soil: '#b3a68c'
       arid: sand
       crags: true

@@ -18,8 +18,10 @@ export class SampleBank {
    * @param {() => AudioNode | null} options.getDestination
    * @param {string} [options.baseUrl] site base, `import.meta.env.BASE_URL` in the app
    * @param {(url: string) => Promise<ArrayBuffer>} [options.fetchBytes]
+   * @param {string} [options.root] folder under public/ the paths are relative to
    */
-  constructor({ getContext, getDestination, baseUrl = '/', fetchBytes = null }) {
+  constructor({ getContext, getDestination, baseUrl = '/', fetchBytes = null, root = SAMPLE_BANK_ROOT }) {
+    this.root = root;
     this.getContext = getContext;
     this.getDestination = getDestination;
     this.baseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
@@ -35,7 +37,7 @@ export class SampleBank {
   }
 
   url(path) {
-    return `${this.baseUrl}${SAMPLE_BANK_ROOT}${path}`;
+    return `${this.baseUrl}${this.root}${path}`;
   }
 
   /** The decoded buffer, or null — and start loading it if it is not. */
