@@ -706,10 +706,26 @@ it has the same GPU (RTX 4080).
   clear night (18–26). The default `full.meanMin` 25 is a daytime not-black check: the
   fixture's `nightGates` (from 20 h, `full.meanMin` 15) replace it for night shots
   (`nightGatesFor`, tested).
-- **Open harness finding:** at 18.6 h the same loop captured the noon look in 2 of 6 repeats
-  (directional 2.648, the dusk look not applied yet), on the fixed build too. Not gating
-  (`forest-off-18.6` is a ratio to noon, 0.59 either way). Repro: `node scripts/run-lighting-settle-repro.mjs
-  <url>`; check `skyLooks` and `dayNightCycle` state at capture before trusting dusk A/Bs.
+- **Harness finding, fixed 2026-12-05 (`a8c6c874`):** at 18.6 h the same loop captured the
+  noon sun in 2 of 6 repeats on the settle-fixed build, and in some sessions in every repeat
+  at every hour. `skyLooks.current` and the sky view's own look were right (1.76, 0.79), but the
+  scene's directional light and fog stayed at noon. The writer was `UnderwaterViewController`:
+  the pose teleport calls `restoreSurfaceEnvironment()`, which wrote back the snapshot from the
+  previous frame. That is the old hour, when `setLighting` has just changed the look. A paused
+  clock never reapplies the look, so every later dry frame re-captured and re-wrote the stale
+  values. Dry, restore now refreshes the snapshot first (tested). Repro
+  (`scripts/run-lighting-settle-repro.mjs`, six cycles of 12 → 18.6 → 21 h): before, directional
+  2.648 at every hour and 21 h mean 41.8; after, 2.648 / 1.764 / 0.794 with matching fog in all
+  six cycles, means 64.9 / 47.0 / 20.5 every time. This also accounts for the 35–39 night
+  captures above. A look changed *while* underwater would still surface with the old values;
+  no QA path does that.
+- **Final-build run 2026-12-05** on `a8c6c874` (dapple, warmup, settle and underwater fixes;
+  `serve-world-visual-snapshot.mjs a8c6c874 5214`, `--out tmp/release/look-a8c6`): **143/143
+  pass, 0 console errors**, the three storm shots included (second clean storm run after
+  `stepWarmupSettle`). Closed-canopy `groundContrast` 48.1 / 66.0 / 62.8 / 47.8 (deciduous,
+  rainforest, temperate rainforest, taiga), as in item 26. Nights on their night floor:
+  `core-deciduous-off-21` 20.9, `forest-off-21` 22.4, `core-temperate-rainforest-off-21` 18.8;
+  `forest-off-18.6` 56.5 (dusk sun applied).
 - Two runner faults found on the way and fixed: once Astalor loads, the procedural world cannot
   return (72 shots failed to load; `fcecbd0f` runs procedural shots first), and a clear night
   air view after the rain shots drew white haze that a fresh page did not (`0a348ebc` runs clear
