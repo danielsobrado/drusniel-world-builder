@@ -216,7 +216,8 @@ test('a skyline is a few triangles a building, standing on its pad', () => {
   const colors = { stone: [0.5, 0.5, 0.5], roof: [0.2, 0.2, 0.25], walls: () => [0.8, 0.7, 0.5] };
   const { positions, colors: vertexColors, indices } = settlementSkylineArrays(cityPlan, colors);
   assert.equal(vertexColors.length, positions.length);
-  assert.ok(indices.length / 3 <= cityPlan.buildings.length * 14);
+  // Hip/shed roofs and crenellated walls (42f112e8, b93cc14d) put a walled city near 33 a building.
+  assert.ok(indices.length / 3 <= cityPlan.buildings.length * 36, `${indices.length / 3} for ${cityPlan.buildings.length} buildings`);
   assert.ok(indices.length / 3 >= cityPlan.buildings.length * 10);
   assert.ok(indices.every((index) => index < positions.length / 3));
   const pads = cityPlan.buildings.map(({ pad }) => pad);
