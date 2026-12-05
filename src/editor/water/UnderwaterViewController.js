@@ -232,6 +232,9 @@ export class UnderwaterViewController {
   }
 
   restoreSurfaceEnvironment() {
+    // Dry, the sky may have relit the scene since the last frame's snapshot (a teleport right after a new hour);
+    // restoring that stale snapshot would pin the old sun and fog, and every later frame would re-capture them.
+    if (this.blend === 0) this.captureSurfaceEnvironment();
     this.blend = 0;
     setUnderwaterBlend(0);
     this.causticsPostProcess?.update({ blend: 0 });

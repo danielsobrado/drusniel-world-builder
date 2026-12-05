@@ -16,6 +16,8 @@ const browser = await chromium.launch({ headless: false, args: ['--enable-unsafe
   '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
 page.setDefaultTimeout(300000);
+page.on('pageerror', (error) => console.error('pageerror', error.stack ?? error.message));
+page.on('console', (message) => { if (message.type() === 'error' || message.type() === 'warning') console.error(message.type(), message.text().slice(0, 300)); });
 await page.goto(`${url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
 await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
 const state = () => page.evaluate(async () => {
@@ -24,6 +26,13 @@ const state = () => page.evaluate(async () => {
   const c = (x) => x ? x.toArray().map((v) => +v.toFixed(4)) : null;
   const out = { exposure: r.toneMappingExposure, hemi: sky.hemisphere?.intensity, hemiColor: c(sky.hemisphere?.color), dir: sky.directional?.intensity,
     fogDensity: fog?.density, fogColor: c(fog?.color), envI: e.terrainView.scene.environmentIntensity };
+  const looks = e.skyLooks, cycle = e.dayNightCycle;
+  Object.assign(out, { blendKey: looks?.blendKey, preset: looks?.preset, progress: looks?.progress,
+    lookDir: looks?.current?.directionalIntensity, hour: cycle?.hour ?? cycle?.state?.hour, paused: cycle?.paused,
+    sunElevation: looks?.current?.sunElevation, sameSky: looks?.skyView === sky, skyLookDir: sky.look?.directionalIntensity,
+    isolation: JSON.stringify(sky.isolation), saved: !!window.__worldVisualQa?.visualDiagnostics?.savedLightState,
+    looksSkyDir: looks?.skyView?.directional?.intensity, sameLight: looks?.skyView?.directional === sky.directional,
+    sceneDirs: (() => { const a = []; e.terrainView.scene.traverse((o) => { if (o.isDirectionalLight) a.push(+o.intensity.toFixed(3) + (o === sky.directional ? '*' : '')); }); return a.join(','); })() });
   for (const [k, u] of Object.entries(foliageLight)) if (u && 'value' in u) out['fl.' + k] = typeof u.value === 'number' ? +u.value.toFixed(4) : c(u.value);
   return out;
 });

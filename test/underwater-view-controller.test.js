@@ -100,6 +100,21 @@ test('surface and optical warmups use distinct node frames so shadow variants ar
   controller.dispose();
 });
 
+test('a dry teleport keeps the light and fog the sky wrote since the last frame', () => {
+  const { controller, scene } = createHarness({ fog: new THREE.FogExp2('#9ab4c0', 0.012) });
+  controller.update(0);
+  controller.directional.intensity = 0.8;
+  scene.fog.color.set('#102030');
+  scene.fog.density = 0.004;
+  controller.restoreSurfaceEnvironment();
+  assert.equal(controller.directional.intensity, 0.8);
+  assert.equal(scene.fog.color.getHexString(), '102030');
+  assert.equal(scene.fog.density, 0.004);
+  controller.update(16);
+  assert.equal(controller.directional.intensity, 0.8, 'the next frame must not re-capture a stale snapshot');
+  controller.dispose();
+});
+
 test('fog-less worlds restore null fog after a dive cycle', () => {
   const { controller, scene, playerController } = createHarness({ fog: null });
   assert.equal(controller.originalFogExists, false);
