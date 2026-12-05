@@ -126,7 +126,14 @@ function drift(x, z, scale) {
   return top + (bottom - top) * sz;
 }
 
-/** A polyline resampled along a Catmull-Rom curve at roughly `STEP` metres. */
+/**
+ * A polyline resampled along a Catmull-Rom curve at roughly `STEP` metres.
+ *
+ * Each tangent is scaled by the segment's share of the chords either side of
+ * it, so evenly spaced points keep the uniform curve, but a short segment next
+ * to a long one (a door walk's 1.5 m stub before its turn) no longer overshoots
+ * into a loop tighter than the ribbon's half-width, which folded the paving.
+ */
 export function smoothPath(points, closed = false) {
   if (points.length < 3) {
     const [[ax, az], [bx, bz]] = points;
@@ -136,17 +143,26 @@ export function smoothPath(points, closed = false) {
   const at = (index) => (closed
     ? points[((index % (points.length - 1)) + points.length - 1) % (points.length - 1)]
     : points[Math.max(0, Math.min(points.length - 1, index))]);
+  const span = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+  // Uniform Catmull-Rom's (next - previous) / 2, rescaled for uneven chords; unchanged at a clamped end.
+  const tangentScale = (before, here, after) => (before > 0 && after > 0 ? 2 * here / (before + after) : 1);
   const result = [];
   for (let index = 0; index < points.length - 1; index += 1) {
     const [p0, p1, p2, p3] = [at(index - 1), at(index), at(index + 1), at(index + 2)];
-    const count = Math.max(1, Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / STEP));
+    const length = span(p1, p2);
+    const s1 = tangentScale(span(p0, p1), length, length);
+    const s2 = tangentScale(length, length, span(p2, p3));
+    const count = Math.max(1, Math.ceil(length / STEP));
     for (let step = 0; step < count; step += 1) {
       const t = step / count;
       const t2 = t * t;
       const t3 = t2 * t;
-      result.push([0, 1].map((axis) => 0.5 * (2 * p1[axis] + (p2[axis] - p0[axis]) * t
-        + (2 * p0[axis] - 5 * p1[axis] + 4 * p2[axis] - p3[axis]) * t2
-        + (3 * p1[axis] - p0[axis] - 3 * p2[axis] + p3[axis]) * t3)));
+      const h00 = 2 * t3 - 3 * t2 + 1;
+      const h10 = t3 - 2 * t2 + t;
+      const h01 = 3 * t2 - 2 * t3;
+      const h11 = t3 - t2;
+      result.push([0, 1].map((axis) => h00 * p1[axis] + h01 * p2[axis]
+        + h10 * s1 * (p2[axis] - p0[axis]) / 2 + h11 * s2 * (p3[axis] - p1[axis]) / 2));
     }
   }
   result.push([...points.at(-1)]);

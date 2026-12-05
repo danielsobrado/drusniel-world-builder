@@ -102,6 +102,19 @@ test('a smoothed path keeps its ends and steps finely', () => {
   }
 });
 
+test('a smoothed path stays wider in its bends than a walk is', () => {
+  // A door walk: a 1.6 m stub off the door, then a long leg to the street. Its ribbon
+  // reaches about 1.5 m either side; a bend tighter than that folds the paving over.
+  const path = smoothPath([[169.1, 357.03], [167.62, 357.74], [162.85, 363.38]]);
+  for (let index = 1; index < path.length - 1; index += 1) {
+    const [a, b, c] = [path[index - 1], path[index], path[index + 1]];
+    const twiceArea = Math.abs((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+    const radius = Math.hypot(b[0] - a[0], b[1] - a[1]) * Math.hypot(c[0] - b[0], c[1] - b[1])
+      * Math.hypot(a[0] - c[0], a[1] - c[1]) / (2 * twiceArea);
+    assert.ok(radius > 2.5, `a bend of radius ${radius.toFixed(2)} m`);
+  }
+});
+
 test('paving faces up, hugs the ground and frays only at its border', () => {
   const layers = drain(settlementPavingJob(plan(CITY), ground, TILE_METRES));
   assert.deepEqual(layers.map(({ kind }) => kind).sort(), [...PAVING_LAYERS, SHADE_LAYER].sort());
