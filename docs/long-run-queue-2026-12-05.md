@@ -973,7 +973,7 @@ eye-level storm horizon level with no dome row, beach wash thin and broken.
   lost the GPU lock six times and did not capture (the probe captures stand for it). Perf
   chunk-cross alternated A B A B: GPU p50 A 3.419/3.419, B 3.423/3.444 ms; frame p95 A 16.4/15.7,
   B 16.7/16.4; hitches A 6/4, B 4/5. Within run-to-run noise. Pass. Refs left for their session.
-### 34. Irregular deep-sea swell and crest-aligned storm whitecaps: look and perf A/B — queued
+### 34. Irregular deep-sea swell and crest-aligned storm whitecaps: look and perf A/B — done, pass
 
 Offshore caps used to sit on every peak where the 42 m and 26 m swell components cross — a
 regular grid of round discs from the air. They are now gated to the dominant swell's crest line
@@ -1002,6 +1002,15 @@ near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/befo
   uneven in size and spacing, with no repeating rows; `coast-storm-12` still has whitecaps
   (not wiped out by the gate); GPU p50 and frame p95 of B within run-to-run noise of A (one
   extra texture tap and the swell modulation's few sines on the water only). Then delete both refs.
+
+- **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; `tmp/item34/`).
+  Look: A 3/3 and B 3/3 pass; `coast-storm-12` still has shore whitecaps on B. From the air
+  (`pane-before-air60` vs `pane-swell-air60`) the regular rows of caps are gone: fewer caps, uneven
+  in size and spacing. They still read as separate flat patches rather than long streaks along a
+  crest, so a follow-up could stretch them along the crest. Perf chunk-cross alternated A B A B:
+  GPU p50 A 3.424/3.452 ms, B 3.437/3.466 ms; frame p95 A 17.0/17.0 ms, B 16.7/17.2 ms; hitches
+  A 4/5, B 4/6. All within run-to-run noise. Pass. Both refs deleted. The headed swimmer probe
+  was not rerun; `seaState` reads the CPU twin, which the unit tests cover.
 
 ### 35. Biome footstep loops: live walk and run across borders — queued
 
