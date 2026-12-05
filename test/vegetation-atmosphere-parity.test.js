@@ -49,6 +49,9 @@ test('density is linear in region weight before exponentiation and bounded after
 test('the live cutout candidate compiles with the original alpha test', () => {
  const source = new THREE.MeshStandardMaterial({ map: atlas.albedo, alphaTest: 0.47 });
  const geometry = new THREE.PlaneGeometry(2, 2);
+ for (const attribute of ['instanceTransform', 'instanceImpostorParams', 'instanceImpostorAppearance']) {
+  geometry.setAttribute(attribute, new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
+ }
  configureFoliageCutoutEdgeAir(0, true);
  try {
   setFoliageVisualOverride({ cutoutEdgeAir: 0.18 });
@@ -59,7 +62,8 @@ test('the live cutout candidate compiles with the original alpha test', () => {
   const { material: crown } = createCpuTreeImpostorMaterial({ ...atlas, foliageLighting: true });
   for (const material of [bush, crown]) {
    for (const forceWebGL of [false, true]) {
-    buildShader(new THREE.InstancedMesh(geometry, material, 1), shaderTestRenderer({ forceWebGL }));
+    const result = buildShader(new THREE.InstancedMesh(geometry, material, 1), shaderTestRenderer({ forceWebGL }));
+    assert.match(result.fragmentShader, /\bfwidth\(/);
    }
    material.dispose();
   }
