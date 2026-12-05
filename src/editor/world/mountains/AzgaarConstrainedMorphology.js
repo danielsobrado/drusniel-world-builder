@@ -20,11 +20,14 @@ import { buildCanonicalCatchmentField } from './CanonicalCatchmentField.js';
  *    morphology config, and generator version.
  */
 
-export const MORPHOLOGY_GENERATOR_VERSION = 6;
+export const MORPHOLOGY_GENERATOR_VERSION = 7;
 
 const catchmentFields = new WeakMap();
 
 const BASE_SMOOTHING_TEXELS = 3;
+// The bake replaces the procedural ridge and alpine relief at full weight; 1.4x profile uplift
+// matches its local relief (97 vs 100 m std, mean slope 0.50 vs 0.47 over Astalor's prepared region).
+const BAKE_UPLIFT_SCALE = 1.4;
 const TENT_WEIGHTS = [1, 2, 3, 2, 1];
 
 /** 5 x 5 tent average of `sample` around (x, z), taps `step` metres apart. */
@@ -248,10 +251,10 @@ export function bakeConstrainedAzgaarRegion({
     }
   }
   const profile = blendMountainProfiles(profileCatalog, weightAccum);
-  // Scale uplift modestly because Azgaar base elevation already carries the macro peak height.
+  // Azgaar base elevation carries the macro peak height; the uplift carries the local relief.
   const enrichmentProfile = {
     ...profile,
-    upliftMeters: profile.upliftMeters * 0.35,
+    upliftMeters: profile.upliftMeters * BAKE_UPLIFT_SCALE,
   };
 
   const margin = 1540;

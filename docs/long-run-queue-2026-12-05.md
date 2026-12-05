@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; cliff steps fixed; relief still softer than unprepared
+### 19. Mountain morphology v5: real-map import and visual acceptance — cliff steps fixed, relief matched; road playability fails (before and after)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -539,6 +539,16 @@ it has the same GPU (RTX 4080).
   the unprepared ridges (`m0-2`, `m0-3`): the bake replaces the procedural ridge and alpine relief at
   weight 1 and adds back only 0.35× uplift. Raising the bake's uplift is a look decision for this
   feature's owner; `prepareOnImport` stays off until the prepared view is at least as rugged.
+  Relief matched (same day, standing goal): local relief (std of height minus a ~2 km tent trend,
+  640 m grid over the prepared region, `tmp/mtnfix/relief.mjs`) was 47.6 m prepared against
+  100.3 m unprepared, mean slope 0.32 against 0.47. Bake uplift scale 0.35 → 0.8 gave 67 m / 0.39,
+  1.3 gave 92 m / 0.48, and 1.4 gave 97 m / 0.50, so `BAKE_UPLIFT_SCALE` is 1.4 and the generator
+  version is 7. The views (`m1-2`, `m1-3`) now carry ridged relief like `m0-*`, with no steps.
+  Road playability (`scripts/audit-mountain-playability.mjs` on an exported prepared world,
+  `tmp/mtnfix/export.mjs`): FAIL at 1.4 (285 issues, 236 steep road intervals, max grade 1.54, 49
+  settlements missing) and FAIL at 0.35 (297 issues, 248 steep intervals) — pre-existing, not
+  caused by the relief. Rivers pass (0 uphill, 0 dry). `prepareOnImport` stays off: road grading
+  through prepared regions and a `qa:perf` route across one are the remaining gates.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
