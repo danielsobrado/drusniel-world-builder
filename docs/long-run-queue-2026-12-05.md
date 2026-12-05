@@ -567,6 +567,9 @@ it has the same GPU (RTX 4080).
   (cut 30/fill 15: 235 steep intervals; cut 80/fill 40: 248, max 0.69). Holding 0.14 there needs
   switchbacks or bridges on the route geometry, a new road-layout feature rather than a tuning
   knob, and the 0.14 threshold itself is marked provisional in `config/mountain-playability-qa.yaml`.
+  Movement check: the player controller has no slope limit (`PlayerPhysics` reports
+  `slopeConstrained: false` and snaps to the ground), so these grades never block walking; 0.14 is
+  a road-realism target, and the threshold was left as is rather than raised to pass.
   Left for the road owner; not a gate of this item.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
