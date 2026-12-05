@@ -513,10 +513,14 @@ it has the same GPU (RTX 4080).
 
 - **2026-12-05 result** (run from the vegetation session on the user's "PC is free"; logs in `tmp/queue1205/`), on the dev server at `bfa43aaa`+. `qa:mountain:import` passes (2 regions;
   worker repeat and canonical geography, compact-source parity and saved-world reload parity all
-  true; no errors). `qa:mountain:cache` passes (initial writes, reload LRU and checksum). The script
-  does not print bake timings, so the first real Astalor bake time is still unrecorded. The
-  `?mountainMorphology=1/0` screenshot pairs and the prepared-vs-unprepared `qa:perf` A/B were not
-  run; `prepareOnImport` stays off.
+  true; no errors). `qa:mountain:cache` passes (initial writes, reload LRU and checksum). Import
+  timings from the report (`import.timingsMs`): plain 1.50 s, first prepared bake 4.11 s, repeat
+  2.21 s — the first real Astalor bake with the indexed baker. Screenshots: five views over the
+  prepared region (`tmp/queue1205/mtn.mjs`, `m1-*` vs `m0-*`) differ by under 1 luma on average,
+  because `WorldVisualQa.loadWorld` imports on the main thread through `importAzgaarFullJson`,
+  which never prepares morphology — the flag only reaches the worker import. The view pairs and
+  the prepared-vs-unprepared `qa:perf` A/B need a harness path that imports through
+  `AzgaarImportWorkerClient` with `prepareMountainMorphology`; until then `prepareOnImport` stays off.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
