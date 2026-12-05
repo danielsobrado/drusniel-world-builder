@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on
+### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (road grading through steep ground still over 0.14, prepared or not)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -1150,9 +1150,10 @@ were trimmed and levelled offline but not heard in game.
   hard start). Wetland, on Astalor at (0, 2048) (`tmp/audioqa/wetland.mjs`): by day reed-warbler 1
   and heron 1, 9 calls at 23–46 m; by night bittern 0.94, 3 calls at 33–48 m; rain hushes to 0.18
   with one quiet call (0.035). That run logged `[audio] Unknown event ID: ui.location.discovered`;
-  the cue now has a row (the success chime a fourth lower, 0.42 s). Not covered: the
-  fetch-on-first-need check (the page's resource-timing buffer was full,
-  so fetch counts read 0; the unit tests cover it). Pass.
+  the cue now has a row (the success chime a fourth lower, 0.42 s). Fetch on first need, from Playwright's
+  request events (`tmp/audioqa/fetch.mjs`): no `audio/biome-calls/` request before the first call
+  weight rose above 0.02 (7.27 s after load); that call's three takes and its neighbours' (9 files)
+  were fetched at 7.38 s and the first call played at 31.8 s. Pass.
 
 ### Owned elsewhere — not to be run from here
 
