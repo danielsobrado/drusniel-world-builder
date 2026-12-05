@@ -558,6 +558,16 @@ it has the same GPU (RTX 4080).
   not the terrain). Every gate this item lists passes, so `regionDefaults.prepareOnImport` is now
   `true`; a default load of Astalor reads relief 97 m, slope 0.50 in the region. Remaining, not a
   gate here: road grading through steep terrain (prepared or not) exceeds `maxRoadGrade` 0.14.
+  Road grading traced (same day, `tmp/mtnfix/grade-sweep.mjs`, `grade-why.mjs`): the one covered road
+  (route 92, 131 km) has 51 recorded steep intervals, 22 at grade 0.14–0.3 and 29 at 0.3–0.6. Most
+  of its 1 km arcs need only 0.01–0.2 between their pinned ends, yet their graded profile still
+  steps up to 4.8 m/m between 8 m samples: `TrailGrading.traceArc` holds the grade, then clamps the
+  profile back within `maxCutMeters`/`maxFillMeters` (and the 90 m pass cut) of the ground, so
+  across ravines and spurs the bed follows the rugged ground. Raising the limits barely helps
+  (cut 30/fill 15: 235 steep intervals; cut 80/fill 40: 248, max 0.69). Holding 0.14 there needs
+  switchbacks or bridges on the route geometry, a new road-layout feature rather than a tuning
+  knob, and the 0.14 threshold itself is marked provisional in `config/mountain-playability-qa.yaml`.
+  Left for the road owner; not a gate of this item.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
