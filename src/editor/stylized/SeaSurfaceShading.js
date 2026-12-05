@@ -1,5 +1,6 @@
 import { createSeaDetailNodes } from './SeaDetailShading.js';
-import { createSeaSurfNodes, createSeaFoamPattern } from './SeaSurfNodes.js';
+import { createSeaSurfNodes, createSeaFoamPattern, whitecapGateNode } from './SeaSurfNodes.js';
+import { WHITECAP_BREAKUP } from '../water/SeaSurfMath.js';
 import { createSeaShelterNode } from './SeaDiffractionNodes.js';
 import { resolveSeaSurf } from '../water/SeaSurf.js';
 import { erodeFoamLace } from './CoastalFoamPatterns.js';
@@ -194,7 +195,10 @@ export function createSeaSurfaceNodes({
       return shaded.mul(float(1).add(crest.mul(config.crestLift)));
     },
     whitecap() {
-      const crestDensity = smoothstep(threshold, 1, height).mul(strength);
+      // Crest-aligned, scattered caps; the low, quickly saturating ramp runs a cap along the crest past the swell's round peak.
+      const gate = whitecapGateNode({ patterns, localXZ, time, dominantPhase: swell.phases[0], waterNoise });
+      const crestDensity = smoothstep(threshold.sub(WHITECAP_BREAKUP.thresholdRelief), threshold.add(WHITECAP_BREAKUP.capRise), height)
+        .mul(strength).mul(gate);
       // Past a gale the wind tears foam off breaking wave crests and stretches
       // wispy spume trails along the swell — never tiling a flat grid over troughs.
       const gale = smoothstep(0.35, 1, storm);
@@ -206,9 +210,10 @@ export function createSeaSurfaceNodes({
           ? sin(patterns.wavePhase('surfAlong', localXZ).mul(0.85)).mul(0.25).add(0.75)
           : float(0.85);
         const streakDensity = gale.mul(crestWave).mul(swellBreakup)
-          .mul(smoothstep(surfFadeStart, surfFadeEnd, waterDepth)).mul(seaMask).mul(0.52);
+          .mul(smoothstep(surfFadeStart, surfFadeEnd, waterDepth)).mul(seaMask).mul(gate).mul(0.52);
         // Inside the surf zone the breakers own the foam; open-water caps fade in past it.
-        const capDensity = max(crestDensity.mul(0.78)
+        // Solid only toward the swell peak; the run along the crest stays lace.
+        const capDensity = max(crestDensity.mul(mix(float(0.48), float(0.82), smoothstep(threshold, 1, height)))
           .mul(smoothstep(surfFadeStart * 0.5, surfFadeEnd, waterDepth)), streakDensity);
         // Feathery wind-whipped edges so distant offshore whitecaps never look like cutouts.
         const capFade = smoothstep(0.05, 0.45, capDensity);
@@ -225,7 +230,7 @@ export function createSeaSurfaceNodes({
       }
       const crestCap = crestDensity.mul(breakup);
       const streaks = smoothstep(mix(float(0.78), float(0.5), gale), 0.95, foamNoise)
-        .mul(gale).mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(0.7);
+        .mul(gale).mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(gate).mul(0.7);
       return max(crestCap, streaks);
     },
     /** Residual lace fades across the first few metres of water between waves. */

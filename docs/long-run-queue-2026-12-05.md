@@ -945,10 +945,12 @@ eye-level storm horizon level with no dome row, beach wash thin and broken.
 
 Offshore caps used to sit on every peak where the 42 m and 26 m swell components cross — a
 regular grid of round discs from the air. They are now gated to the dominant swell's crest line
-and scattered by one CC0 perlin tap on a 168 m tile (`whitecapGateNode`, `WHITECAP_BREAKUP`).
+and scattered by one CC0 perlin tap on a 168 m tile (`whitecapGateNode`, `WHITECAP_BREAKUP`);
+the density ramp starts lower and saturates sooner so a cap runs along the crest, solid only near the peak.
 Arms: A = `refs/qa/whitecap-before` (`d9f527d0`), B = `refs/qa/whitecap-after` (the landed
-change). Headless probe captures at the brief's pose: `tmp/whitecap/before`, `tmp/whitecap/after`
-(`air15`, `air60`).
+change). Captures at the brief's pose (Browser pane, frames pumped by hand):
+`tmp/whitecap/pane-before-air60.jpg`, `pane-after-air60.jpg`, `pane-after-air15.jpg`. The headless probe needs ~60 s, not 5 s, before the
+near water chunks show; with 5 s both arms render a flat sea (`tmp/whitecap/before`, `after`).
 
 - Preconditions: the usual list; no other `run-environment-look-qa` / `qa:perf` process;
   ports 5281–5282 free.
@@ -956,7 +958,7 @@ change). Headless probe captures at the brief's pose: `tmp/whitecap/before`, `tm
   `whitecap-after` on 5282.
 - Look: `node scripts/run-environment-look-qa.mjs --url http://localhost:<port> --only coast-off-12,coast-storm-12,coast-seaward-storm-12 --out tmp/whitecap/look-<arm>`,
   each arm; plus the headed probe `node tmp/whitecap/probe.mjs http://localhost:<port> tmp/whitecap/headed-<arm> air15,air60`
-  after setting `headless: false` in it.
+  after setting `headless: false` and raising its 5 s air wait to 60 s.
 - Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --gpuTimings 1`, A/B alternated twice.
 - Check afterwards: look gates pass on B; from the air the caps read as streaks along crests,
   uneven in size and spacing, with no repeating rows; `coast-storm-12` still has whitecaps

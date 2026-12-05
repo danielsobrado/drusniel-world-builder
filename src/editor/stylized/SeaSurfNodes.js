@@ -1,5 +1,5 @@
 import { clamp, exp, float, fract, max, min, mix, oneMinus, pow, sin, smoothstep, vec2 } from 'three/tsl';
-import { directionalCarriers, SURF_FOAM_BREAKUP } from '../water/SeaSurfMath.js';
+import { directionalCarriers, SURF_FOAM_BREAKUP, WHITECAP_BREAKUP } from '../water/SeaSurfMath.js';
 import { SEA_SWELL_COMPONENTS } from '../water/SeaSwell.js';
 import { periodicFbm2 } from './PeriodicNoiseNodes.js';
 import { createSeaRefractionPhaseNode } from './SeaRefractionNodes.js';
@@ -30,6 +30,16 @@ export function surfFoamEnvelopeNode({ patterns, localXZ, time, shoreDistance, w
   const clump = waterNoise(patterns.latticePoint('surfLace', localXZ).div(SURF_FOAM_CLUMP_CELLS).add(drift)).b;
   const threshold = mix(float(b.nearThreshold), float(b.farThreshold), clamp(shoreDistance.div(b.reachMeters), 0, 1));
   return smoothstep(threshold.sub(b.softness), threshold.add(b.softness), clump).mul(depthFade);
+}
+
+/** TSL twin of `whitecapGate`; the scatter tap is the CC0 perlin (water noise B), or 1 without it. */
+export function whitecapGateNode({ patterns, localXZ, time, dominantPhase, waterNoise, breakup = WHITECAP_BREAKUP }) {
+  const b = breakup;
+  const crest = smoothstep(b.crestStart, b.crestEnd, sin(dominantPhase));
+  if (!waterNoise || !patterns) return crest;
+  const drift = vec2(time.mul(SURF_FOAM_CLUMP_DRIFT[1]).mod(64), time.mul(SURF_FOAM_CLUMP_DRIFT[0]).mod(64));
+  const scatter = waterNoise(patterns.latticePoint('surfLace', localXZ).div(b.scatterCells).add(drift)).b;
+  return crest.mul(smoothstep(b.scatterStart, b.scatterEnd, scatter));
 }
 
 export function createSeaFoamPattern(patterns, localXZ, time, waterNoise = null) {

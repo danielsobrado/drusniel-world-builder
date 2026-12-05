@@ -148,6 +148,22 @@ export const SURF_FOAM_BREAKUP = Object.freeze({
 });
 
 /**
+ * Which open-sea crests break. The swell's height peaks where its components cross,
+ * a lattice of round tops; gating them to the dominant swell's crest line stretches
+ * caps along it, and a perlin field on a 168 m tile (32 lace cells) picks which break.
+ */
+export const WHITECAP_BREAKUP = Object.freeze({
+  crestStart: 0.8, crestEnd: 0.99, scatterStart: 0.42, scatterEnd: 0.68, scatterCells: 32,
+  thresholdRelief: 0.35, capRise: 0.1,
+});
+
+/** CPU twin of `whitecapGateNode`: dominant-crest band × scatter, 0..1. */
+export function whitecapGate(dominantPhase, scatter, b = WHITECAP_BREAKUP) {
+  return surfSmoothstep(b.crestStart, b.crestEnd, Math.sin(dominantPhase))
+    * surfSmoothstep(b.scatterStart, b.scatterEnd, scatter);
+}
+
+/**
  * The same envelope for the swash's foam on the water: the wash's lace belongs to
  * the waterline it runs on. Over a shallow shelf the swash band (and its trailing
  * lace) covered everything within a metre of sea level — an even net of flecks.
