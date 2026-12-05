@@ -869,6 +869,36 @@ look rows for biomes 5–8, not on `main`).
     floor) back the tone toward 0.95. Land the rows (`config/biome-looks.yaml`) only if they
     pass; record the numbers in `docs/plans/vegetation-cohesion-*.md`.
 
+### 32. Impostor rebake, cutout edge air, depth of field and ring storm snow — done
+
+Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
+
+- **Impostor rebake** (arm `c450c018`, full `npm run bake:impostors -- --timeout 1800` over the
+  staged mip filter; `validate:impostors:required` 40/40). Look fixture 38/38 pass, vegetation
+  LOD 405/405, chunk-cross GPU p50 3.42–3.44 ms on both arms (A `8790efd8` 3.42/3.42,
+  B 3.43/3.44; fps 90–92 both). Landed as `55ad8ee8`. The only shot deltas against an earlier
+  capture (`forest-off-7`, `town-off-21`) came from meadow residency and night sky state, not the
+  atlases: the edge-air run on the same server matched the earlier capture.
+- **Cutout edge air 0.18** (`--cutout-edge-air 0.18`, same arm): no shot changed visibly; crown
+  edges read the same at noon. `foliageCutoutEdgeAir` stays 0, so no perf A/B was needed.
+- **Depth of field** (`refs/qa/dof-on` `b78f68c9` = ring snow + `depthOfField.enabled: true`
+  against `refs/qa/ring-snow` `7903dfe4`): over the 38-shot fixture the frame changed by noise
+  only (mean |Δluma| 0.7–2.5, sharpness by thirds of the frame equal to two decimals); at
+  `farStartMeters: 130` and 3.5 px it cannot hide a LOD swap, and starting it at 40–60 m would
+  soften the near-mid trees into a miniature look. Perf: fps 86.5 and 90.9 against 91.3–92.6
+  off, GPU p50 3.43–3.49 against 3.42. **Stays off.**
+- **Ring storm snow** (medium and far terrain take `stormSnowCoverAt` over their baked cover and
+  the same `groundAirEmission` as the near terrain and macro backdrop; `TerrainRingStormSnow.js`):
+  storm shots A `8790efd8` / B `7903dfe4` are within 1 luma (`glacier-snow-12` is a whiteout;
+  `core-taiga-snow-12` horizon 125 → 115); light-snow views (intensity 0.3/0.6 at glacier and
+  tundra) are within 1. The rings sit inside the 512 m snow-field window (terrain reaches
+  ~160 m), so their cover follows the field like the near terrain; clear weather with the cover
+  forced to 1 shows nothing because the field itself is empty. The brown faces in the forced
+  tundra view are the near terrain's >35° slope hold, by design. Perf: GPU p50 3.43 against 3.42
+  (one clean B run; a second ran at 4.8 ms with another session's capture on the GPU and was
+  discarded). Landed for consistency; the user's olive mid-distance band was not reproduced at a
+  fixture pose — capture their exact pose before more work.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

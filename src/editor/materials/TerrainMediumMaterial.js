@@ -17,7 +17,8 @@ import {
 import { slotTexture } from './TerrainSlotBindings.js';
 import { createTerrainMacroNormal } from './TerrainMaterialSurfaceGradientNodes.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
-import { groundFillLight } from '../stylized/forest/foliageLight.js';
+import { groundAirEmission, groundFillLight } from '../stylized/forest/foliageLight.js';
+import { withRingStormSnow } from './TerrainRingStormSnow.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { snowLightUniforms } from '../stylized/sky/skyLight.js';
 import { applyCloudShadow } from '../stylized/CloudShadow.js';
@@ -74,6 +75,9 @@ export function createTerrainMediumMaterial({
     const materialWeights = bakeGpuState.sampleTexture('materialWeights', bakeUv);
     const wetnessShoreline = bakeGpuState.sampleTexture('wetnessShoreline', bakeUv);
     snowCover = select(ready, materialWeights.a, float(0));
+    const storm = withRingStormSnow(baseColor, snowCover);
+    baseColor = storm.color;
+    snowCover = storm.snow;
     wetness = select(ready, wetnessShoreline.r, float(0));
     baseRoughness = mix(float(0.88), float(0.58), wetness.mul(0.7));
 
@@ -103,6 +107,9 @@ export function createTerrainMediumMaterial({
     const forestFloor = slotTexture('forestFloorTexture', forestFloorTexture, forestFloorUv(terrainUv)).r;
     material.emissiveNode = groundFillLight(finalColor, forestFloor);
   }
+  // The near terrain's and the macro backdrop's air in-scatter, so the ring between them does not step.
+  const air = groundAirEmission(stylizedConfig?.sky?.groundAir ?? 1);
+  material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(air) : air;
 
   const fog = surfaceEffects?.valleyFog
     ? createValleyFogNodes({

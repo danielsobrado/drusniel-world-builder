@@ -3,7 +3,8 @@ import { float, mix, positionLocal, uv, vec3 } from 'three/tsl';
 
 import { slotTexture } from './TerrainSlotBindings.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
-import { groundFillLight } from '../stylized/forest/foliageLight.js';
+import { groundAirEmission, groundFillLight } from '../stylized/forest/foliageLight.js';
+import { withRingStormSnow } from './TerrainRingStormSnow.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { applyCloudShadow } from '../stylized/CloudShadow.js';
 import { applyJungleMist } from '../stylized/ambient/jungleMistOutput.js';
@@ -12,8 +13,8 @@ import { markOpaqueShadowColor } from '../../render/shadows/OpaqueShadowColor.js
 /**
  * Lightweight far-distance terrain material (Chebyshev chunk distance >= 2).
  * Preserves exact heightfield geometry, baked macro color, forest canopy fill,
- * environment grading, cloud shadows, and jungle mist without compiling near-only
- * detail graphs (footprints, snow relief/deformation, puddles, micro-grain).
+ * environment grading, a storm's snow cover, ground air, cloud shadows, and jungle mist without
+ * compiling near-only detail graphs (footprints, snow relief/deformation, puddles, micro-grain).
  */
 export function createTerrainFarMaterial({
   tileTexture,
@@ -42,10 +43,11 @@ export function createTerrainFarMaterial({
     const farColor = bakeGpuState.sampleTexture('farColor', bakeUv).rgb;
     baseColor = mix(tileColor, farColor, bakeGpuState.blend ?? float(0));
   }
-  const authored = environmentSurface('soil', baseColor, float(0.88), {
+  const storm = withRingStormSnow(baseColor);
+  const authored = environmentSurface('soil', storm.color, float(0.88), {
     target: 'terrain',
     tile: tileSample.a.mul(255).round(),
-    snow: float(0),
+    snow: storm.snow,
     wetness: float(0),
   });
   const finalColor = authored.color.toVar();
@@ -55,6 +57,9 @@ export function createTerrainFarMaterial({
     const forestFloor = slotTexture('forestFloorTexture', forestFloorTexture, forestFloorUv(terrainUv)).r;
     material.emissiveNode = groundFillLight(finalColor, forestFloor);
   }
+  // The near terrain's and the macro backdrop's air in-scatter, so the ring between them does not step.
+  const air = groundAirEmission(stylizedConfig?.sky?.groundAir ?? 1);
+  material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(air) : air;
   applyJungleMist(material, surfaceEffects?.ambientEffects);
   const terrainHeight = slotTexture('heightTexture', heightTexture, terrainUv).r;
   material.positionNode = positionLocal.add(vec3(0, 0, terrainHeight));
