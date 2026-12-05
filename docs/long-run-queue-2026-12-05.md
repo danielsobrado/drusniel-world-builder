@@ -1123,7 +1123,7 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
   (no click), quiet run at the wrap 0–1 ms against 53–400 ms between steps inside (no gap), no
   clipped samples. Pass.
 
-### 36. Biome calls by day and night: live listen — done, pass (measured; no wetland stand)
+### 36. Biome calls by day and night: live listen — done, pass (measured)
 
 Day and night wildlife one-shots per biome (`docs/biome-calls-2026-12-05.md`). Unit tests
 cover the rows, the weights by biome, hour and weather, and loading on first need; the takes
@@ -1147,8 +1147,11 @@ were trimmed and levelled offline but not heard in game.
   2 calls. Every call placed 22–49 m from the listener (the 18–50 m design), volume 0.13–0.20 (row
   level × take jitter × weight). Rain in the forest by day hushes the weights to 0.18 and one quiet
   call (0.04) in 45 s. Every decoded take: no clipped samples, first 5 ms under 1 % of its peak (no
-  hard start). Not covered: a wetland stand (none within 40 km of the procedural start; Azgaar
-  worlds have them), and the fetch-on-first-need check (the page's resource-timing buffer was full,
+  hard start). Wetland, on Astalor at (0, 2048) (`tmp/audioqa/wetland.mjs`): by day reed-warbler 1
+  and heron 1, 9 calls at 23–46 m; by night bittern 0.94, 3 calls at 33–48 m; rain hushes to 0.18
+  with one quiet call (0.035). That run logged `[audio] Unknown event ID: ui.location.discovered`;
+  the cue now has a row (the success chime a fourth lower, 0.42 s). Not covered: the
+  fetch-on-first-need check (the page's resource-timing buffer was full,
   so fetch counts read 0; the unit tests cover it). Pass.
 
 ### Owned elsewhere — not to be run from here

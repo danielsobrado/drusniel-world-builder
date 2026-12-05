@@ -5,6 +5,7 @@ const ALL_AUDIO_EVENTS = [
   "ui.error",
   "ui.warning",
   "ui.success",
+  "ui.location.discovered",
   "ui.toggle.on",
   "ui.toggle.off",
   // Project
