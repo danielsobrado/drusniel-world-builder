@@ -898,6 +898,9 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   (one clean B run; a second ran at 4.8 ms with another session's capture on the GPU and was
   discarded). Landed for consistency; the user's olive mid-distance band was not reproduced at a
   fixture pose — capture their exact pose before more work.
+  Sweep on `d14e73fa` (`tmp/olive/sweep.mjs`): glacier, tundra and snow-eye at storm 0.6 and 1,
+  eight yaws each from the ground (48 views): no olive mid-distance pixel anywhere (green-over-blue
+  share 0.0 % in the 30–55 % rows); the middle distance reads snow-white or grey in every view.
 
 ### Owned elsewhere — not to be run from here
 
