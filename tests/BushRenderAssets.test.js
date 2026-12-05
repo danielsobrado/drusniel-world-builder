@@ -263,7 +263,7 @@ test('upright saplings, low mounds, tall canes, and broadleaf crowns resolve dis
     '/assets/bushes/bush-taiga-sapling-01.glb',
     '/assets/bushes/bush-boreal-bilberry-01.glb',
     '/assets/bushes/bamboo_bush.glb',
-    '/assets/bushes/bush-tropical-palm-shrub-01.glb',
+    '/assets/bushes/bush-forest-rhododendron-01.glb', // the palm shrub takes leaf cards (bushCardProxy)
   ]) {
     const proxy = createBushProxyPrototype({
       geometry,

@@ -34,6 +34,7 @@ import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeF
 import { applyCloudShadow } from './CloudShadow.js';
 import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
 import { FITTED_BUSH_PROXY_LOBES } from './lod/bushProxyLobes.js';
+import { createBushCardProxyGeometry, usesCardProxy } from './lod/bushCardProxy.js';
 import { resolveBushProxyProfile, shrubFamilyProfile } from './flora/shrubFamilyProfiles.js';
 
 export { resolveBushProxyProfile };
@@ -352,6 +353,15 @@ export function createBushProxyPrototype(prototype, options = {}) {
     instanceBiomeLook: false,
     height: prototype.height,
     prototypeId: `${prototype.prototypeId ?? prototype.id}-proxy`,
+  };
+  if (usesCardProxy(prototype.scenePath)) return {
+    geometry: createBushCardProxyGeometry(prototype.geometry, BUSH_PROXY_TRIANGLES),
+    material: prototype.material,
+    kind: 'bush-proxy',
+    instanceBiomeLook: Boolean(prototype.instanceBiomeLook),
+    height: prototype.height,
+    prototypeId: `${prototype.prototypeId}-proxy`,
+    proxyProfile: prototype.proxyProfile,
   };
   const bounds = expandedProxyBounds(prototype.geometry);
   const profile = options.profile ?? prototype.proxyProfile ?? resolveBushProxyProfile(

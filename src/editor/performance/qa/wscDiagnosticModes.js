@@ -136,7 +136,7 @@ export function classifySceneMesh(mesh, material) {
     return { family: 'treeFoliage', lod: 'treeNear' };
   }
   if (path.includes('bush') || path.includes('shrub')) {
-    const isProxy = mesh?.geometry?.userData?.proxyKind === 'clustered-low-poly-canopy' || path.includes('proxy');
+    const isProxy = ['clustered-low-poly-canopy', 'leaf-cards'].includes(mesh?.geometry?.userData?.proxyKind) || path.includes('proxy');
     return { family: isProxy ? 'shrubProxy' : 'shrub', lod: isProxy ? 'bushProxy' : 'bushNear' };
   }
   if (path.includes('flower')) {

@@ -18,6 +18,8 @@ export const PERCEPTUAL_BANDS = {
   luma: [0.9, 1.1],
   'clustered-low-poly-canopy': { area: [0.7, 1.5], iou: 0.4 },
   'winter-stems': { area: [0.6, 1.5], iou: 0.3 },
+  // A shrub's own largest leaf cards: fewer cards than near, never more cover.
+  'leaf-cards': { area: [0.5, 1.2], iou: 0.4 },
   tree: { area: [0.7, 1.5], iou: 0.45 },
 };
 

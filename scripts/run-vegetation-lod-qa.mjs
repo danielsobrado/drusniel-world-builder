@@ -304,10 +304,19 @@ try {
         maximumDelta(source.min, proxy.min),
         maximumDelta(source.max, proxy.max),
       );
+      // Fitted lobes sit unstretched in the shrub's own space (0d430e04), so they stay inside its
+      // box and keep its gaps instead of filling it; hand-laid lobes are fitted to the box exactly.
+      // Leaf-card proxies are a subset of the near cards, so the same inside-the-box rule holds.
+      const proxyData = bushView.proxyPrototypes[prototypeIndex].geometry.userData;
+      const fitted = Boolean(proxyData.proxyLobesFitted) || proxyData.proxyKind === 'leaf-cards';
+      const extent = Math.max(...source.size);
+      const overhang = Math.max(...source.min.map((value, axis) => value - proxy.min[axis]),
+        ...source.max.map((value, axis) => proxy.max[axis] - value)) / extent;
+      const axisCover = Math.min(...source.size.map((size, axis) => proxy.size[axis] / Math.max(size, 1e-6)));
       check(
         `bush-${prototypeIndex}-proxy-bounds`,
-        boundsDelta <= 1e-4,
-        { boundsDelta },
+        fitted ? overhang <= 0.02 && axisCover >= 0.6 : boundsDelta <= 1e-4,
+        { boundsDelta, fitted, overhang, axisCover },
       );
       check(
         `bush-${prototypeIndex}-proxy-simplifies`,
@@ -318,11 +327,13 @@ try {
       const winter = prototype.assetId?.startsWith('winter-');
       check(
         `bush-${prototypeIndex}-proxy-geometry-kind`,
-        proxyKind === (winter ? 'winter-stems' : 'clustered-low-poly-canopy'),
+        winter ? proxyKind === 'winter-stems' : ['clustered-low-poly-canopy', 'leaf-cards'].includes(proxyKind),
         { proxyKind },
       );
       return {
         prototypeIndex,
+        assetId: prototype.assetId,
+        proxyProfile: prototype.proxyProfile,
         source,
         proxy,
         sourceTriangles,

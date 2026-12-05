@@ -763,6 +763,26 @@ it has the same GPU (RTX 4080).
   it is lighter than a dense summer stand would be. If that reads too open, raise
   `leafSunFleckThreshold` toward 0.55 (contrast about 42).
 
+### 27. Leaf-card proxies for the shrubs lobes cannot draw — done, pass
+
+- Gallery (`run-vegetation-lod-qa.mjs`) on HEAD `6c5b9b14` failed the same 47 checks as on
+  `0d430e04`: every fitted shrub's `proxy-bounds` (the check still asked for an exact box after
+  `0d430e04` placed fitted lobes unstretched), four shrub silhouettes, tree proxy bands.
+- `bush.glb`, the palm shrub, ocotillo and the meadow scan now keep their own largest leaf cards
+  up to 75 % of the card area (222–1184 triangles instead of 100) in the near material
+  (`src/editor/stylized/lod/bushCardProxy.js`). Gallery on `refs/qa/bush-cards` (`tmp/release/lod-cards75`):
+  IoU 0.82 / 0.65 / 0.84 / 0.87 (was 0.37 / 0.25 / 0.27 / 0.15), luma 1.00 / 1.08 / 0.99 / 1.00;
+  a 100-triangle cap kept only 18–31 % of the area (`tmp/release/lod-cards`). All 26 bush proxies
+  pass, bounds included; 0 browser errors.
+- Perf, A = `6c5b9b14`, B = the card arm, alternated twice (`tmp/perf-cards/`): chunk-cross GPU
+  3.376 / 3.389 → 3.468 / 3.472 ms (+0.08), output 3.15 / 3.17 → 3.25 / 3.24, frame p95 15.5 / 15.9
+  → 16.3 / 16.3 ms (inside 16.7), hitches 2 / 4 both; rainforest GPU 4.940 / 4.912 → 4.975 / 4.918,
+  output 4.49 / 4.47 → 4.55 / 4.57, frame p95 26.9 / 28.5 → 26.4 / 27.3 ms. Inside the +0.20 ms
+  stage budget.
+- Not measured: the floor-to-shrub-foot luma gap. Phase 1 removed the canopy factor from the foot
+  shade, which narrows it by construction (tested in the shader suites), but the breakdown runner
+  has no prop-foot region.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
