@@ -810,6 +810,25 @@ it has the same GPU (RTX 4080).
   rainforest back 2 %. Feet stay 0.78–0.90 of the floor beside them, which is the contact
   occlusion the feet are meant to have, not a second canopy term.
 
+### 30. Town storey mix, balconies and outside stairs: captures, look and perf A/B — queued
+
+- Change: settlement dwellings declare 1–3 storeys and the planner weighs each plot's
+  variant by distance from the centre and plot area (`SettlementStoreys`); generated
+  houses may carry a first-floor balcony and an outside stair (`HouseOuterFeatures`);
+  two pooled variants added per style (a one-storey house, a two-storey townhouse).
+- Arms: A = `refs/qa/town-massing-before` (the commit's parent), B = `refs/qa/town-massing`
+  (A + only this change). Servers: `node scripts/serve-world-visual-snapshot.mjs <ref> 5250` / `5251`.
+- Preconditions: as for every timed item; no other `qa:perf` or look run (perf run lock free).
+- Captures, each arm: `npm run qa:look -- --url http://localhost:<port> --only town-off-12,town-off-21,town-rain-12,town-rain-19 --out tmp/town-massing/<A|B>`
+  (B's run is also the `qa:look` gate check: town shots must pass).
+- Perf, alternated A B A B:
+  `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --pose town`
+  and once each without `--pose`.
+- Check: B's town shots show mixed heights, some balconies and stairs, reading as
+  stonework and timber; look gates pass; GPU mean and frame p95 of B within run-to-run
+  noise of A; hitch counts compared at the same warmup (two more variants a style may
+  add install work while a town fills in).
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

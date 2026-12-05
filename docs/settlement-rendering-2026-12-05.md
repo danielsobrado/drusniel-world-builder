@@ -240,6 +240,20 @@ them. The signature travels with the plan as `plan.signature`.
 - **Look.** Each town favours two or three variants of each house kind (4× as
   often). A realm whose `roofPitch` is far from 40° gets a steep or low sibling
   of its culture style, and its `dressingPreference` dresses two towns in three.
+- **Height.** A street mixes one, two and three storeys. Every dwelling variant
+  in `SettlementBuildingCatalog` declares its `storeys`, and the planner weighs
+  each plot's pick by `SettlementStoreys`: a soft bell round a target that rises
+  toward the centre (three round the market, one at the edge) and with plot
+  area. It multiplies the town's favoured weights and draws from the plan's own
+  stream, so the same plot keeps the same building; the pool grows only by the
+  catalog's two added variants (a one-storey house, a two-storey townhouse).
+- **Balconies and outside stairs** are catalog features (`outerFeatures`) of
+  generated houses with an upper floor (`HouseOuterFeatures`): a timber balcony
+  on the first floor's own level with its door, braced joists, plank deck and
+  rail; and a flight up a side wall to a first-floor door on a landing — stone
+  where the ground floor is stone, timber with a rail otherwise. They are pooled
+  variants like any other, so every realm has them and costs no extra draws;
+  the footprint includes them.
 - **Traits** from a fixed table, 1 for a hamlet up to 4–6 for a metropolis
   (place-identity plan §27): grand-avenue, planted-avenue, fountain-square,
   market-hall, double-market, harbour-market, gate-market, flower-town,

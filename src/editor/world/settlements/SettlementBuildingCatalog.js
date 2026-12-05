@@ -15,22 +15,27 @@
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
 import { SETTLEMENT_WINDOWS } from './SettlementWindows.generated.js';
 
-const house = (variant, width, depth, height, footprint) => ({ archetype: 'house', variant, width, depth, height, footprint });
+const house = (variant, width, depth, height, footprint, extra = {}) => ({ archetype: 'house', variant, width, depth, height, footprint, ...extra });
+/** A dwelling's storey count (SettlementStoreys weighs it per plot) and its outside features (HouseOuterFeatures). */
+const dwelling = (storeys, features = []) => ({ storeys, ...(features.length ? { outerFeatures: features } : {}) });
 const prop = (variant, width = 2, height = 2, footprint = [1.4, 1.4]) => ({ archetype: 'prop', variant, width, depth: 1, height, footprint });
 const castle = (archetype, width, depth, height, footprint, extra = {}) => ({ archetype, width, depth, height, footprint, ...extra });
 
 export const SETTLEMENT_BUILDINGS = Object.freeze({
+  // Generated storeys follow the eave height (GeneratedHouseGrammar): under 4.6 m one, under 7.2 m two, else three.
   house: Object.freeze([
-    house('generated', 8, 6, 5.5, [9.2, 8]),
-    house('generated', 10, 7, 7.5, [11.2, 12]),
-    house('generated', 7, 5.5, 4.2, [8.8, 9.4]),
-    house('generated', 9, 6.5, 6.5, [10.4, 9.2]),
-    house('cottage', 9, 6, 5, [10.8, 11.4]),
+    house('generated', 8, 6, 5.5, [9.2, 8], dwelling(2)),
+    house('generated', 10, 7, 7.5, [11.7, 12], dwelling(3, ['balcony'])),
+    house('generated', 7, 5.5, 4.2, [8.8, 9.4], dwelling(1)),
+    house('generated', 9, 6.5, 6.5, [11.2, 11.5], dwelling(2, ['stair'])),
+    house('cottage', 9, 6, 5, [10.8, 11.4], dwelling(2)),
+    house('generated', 9, 6, 3.9, [10.7, 10.6], dwelling(1)),
   ]),
   townhouse: Object.freeze([
-    house('rowhouse', 5.5, 9, 9, [6.4, 11.4]),
-    house('townhouse', 11, 7, 10, [13, 10.4]),
-    house('generated', 9, 7, 9.5, [10.6, 9.2]),
+    house('rowhouse', 5.5, 9, 9, [6.4, 11.4], dwelling(3)),
+    house('townhouse', 11, 7, 10, [13, 10.4], dwelling(3)),
+    house('generated', 9, 7, 9.5, [10.6, 9.6], dwelling(3, ['balcony'])),
+    house('generated', 8.5, 7, 6.4, [10.8, 9.5], dwelling(2, ['balcony', 'stair'])),
   ]),
   shop: Object.freeze([house('shop', 9, 7, 6.5, [10.2, 9]), house('shop', 7, 6, 5.5, [8.2, 8])]),
   tavern: Object.freeze([house('tavern', 7.5, 6, 4, [9.6, 8.2]), house('deck-tavern', 9, 6.5, 8, [11.4, 11.2])]),

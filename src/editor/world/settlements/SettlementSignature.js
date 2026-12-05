@@ -16,6 +16,7 @@ import { SETTLEMENT_BUILDINGS } from './SettlementBuildingCatalog.js';
 import { marketKinds } from './SettlementMarkets.js';
 import { hashInts } from './SettlementProfile.js';
 import { planRandom } from './SettlementStreets.js';
+import { storeyWeight } from './SettlementStoreys.js';
 
 /**
  * Local traits: an id and who may have it. What each trait does lives with the
@@ -135,11 +136,18 @@ export function hasTrait(signature, id) {
   return Boolean(signature?.traits.includes(id));
 }
 
-/** A variant of `kind`, weighted toward the ones this town favours. */
-export function pickVariant(signature, kind, random) {
-  const count = SETTLEMENT_BUILDINGS[kind].length;
-  const weights = signature?.houseWeights[kind];
-  if (!weights) return Math.floor(random() * count);
+/**
+ * A variant of `kind`, weighted toward the ones this town favours and, given
+ * the plot's `distanceRatio` (distance from the centre over the town radius),
+ * toward the storey count that plot builds to (SettlementStoreys).
+ */
+export function pickVariant(signature, kind, random, plot = null) {
+  const variants = SETTLEMENT_BUILDINGS[kind];
+  const count = variants.length;
+  const favour = signature?.houseWeights[kind];
+  if (!favour && !plot) return Math.floor(random() * count);
+  const weights = variants.map((entry, index) => (favour?.[index] ?? 1)
+    * (plot ? storeyWeight(entry.storeys, plot.distanceRatio, entry.footprint[0] * entry.footprint[1]) : 1));
   const total = weights.reduce((sum, weight) => sum + weight, 0);
   let roll = random() * total;
   for (let index = 0; index < count; index += 1) {

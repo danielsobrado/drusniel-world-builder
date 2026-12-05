@@ -4,6 +4,7 @@ import { buildDormer } from '../HouseDormer.js';
 import { buildRoof } from '../HouseRoof.js';
 import { joists, storeyRoot } from '../HouseStoreys.js';
 import { design, OpeningNumbering, roofRise, sideLength } from '../HouseDesign.js';
+import { buildBalcony, buildOuterStair, sideCenterX, wantedFeatures, stairLayout } from '../HouseOuterFeatures.js';
 
 const SIDES = Object.freeze(['front', 'back', 'left', 'right']);
 
@@ -36,8 +37,8 @@ function storeyStack(grammar, footprint, idPrefix, labelPrefix) {
   return result;
 }
 
-/** Door centre within the widest clear stretch of the front, nudged by the seed. */
-function doorPosition(grammar, half, avoid) {
+/** The widest stretch of [-half + 1, half - 1] that no interval in `avoid` covers. */
+function widestClear(half, avoid) {
   const clear = [[-half + 1.0, half - 1.0]];
   for (const [a, b] of avoid) {
     const next = [];
@@ -50,21 +51,36 @@ function doorPosition(grammar, half, avoid) {
     }
     clear.splice(0, clear.length, ...next);
   }
-  const [start, end] = clear.sort((left, right) => (right[1] - right[0]) - (left[1] - left[0]))[0] ?? [0, 0];
+  return clear.sort((left, right) => (right[1] - right[0]) - (left[1] - left[0]))[0] ?? [0, 0];
+}
+
+/** Door centre within the widest clear stretch of the front, nudged by the seed. */
+function doorPosition(grammar, half, avoid) {
+  const [start, end] = widestClear(half, avoid);
   return (start + end) / 2 + grammar.doorAt * Math.max(0, end - start - 1.0);
 }
 
-function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [] } = {}) {
+/**
+ * `extra[index]` adds per-storey bands: `avoid` keeps windows off a side's
+ * facade-centred intervals, `bare` leaves a side without windows (a flight
+ * climbs it), `doors` are further doors (a balcony's, a stair's).
+ */
+function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [], doorX = null, extra = {} } = {}) {
   storeys.forEach((storey, index) => {
     const height = storey.box.y1 - storey.box.y0;
     const windowHeight = Math.min(1.1, height * 0.42);
     const bottom = index === 0 ? Math.min(0.95, height * 0.35) : height * 0.3;
+    const more = extra[index] ?? {};
+    for (const door of more.doors ?? []) {
+      numbering.door(storey, door.side, { centerX: door.centerX, bottom: 0.02, width: 0.9, height: Math.min(2.0, height - 0.25) });
+    }
     for (const side of SIDES) {
-      if (skip.includes(side)) continue;
+      if (skip.includes(side) || (more.bare ?? []).includes(side)) continue;
+      const bands = [...(side === 'front' ? avoid : []), ...(more.avoid?.[side] ?? [])];
       if (index === 0 && side === 'front') {
-        const doorX = doorPosition(grammar, sideLength(storey, side) / 2, avoid);
-        numbering.door(storey, side, { centerX: doorX, width: 1.0, height: Math.min(2.1, height - 0.2), arch: grammar.archedGround && storey.wall === 'stone' });
-        numbering.row(storey, side, { spacing: grammar.windowSpacing, bottom, width: grammar.windowWidth, height: windowHeight, arch: grammar.archedGround, avoid: [...avoid, [doorX - 0.9, doorX + 0.9]] });
+        const x = doorX ?? doorPosition(grammar, sideLength(storey, side) / 2, avoid);
+        numbering.door(storey, side, { centerX: x, width: 1.0, height: Math.min(2.1, height - 0.2), arch: grammar.archedGround && storey.wall === 'stone' });
+        numbering.row(storey, side, { spacing: grammar.windowSpacing, bottom, width: grammar.windowWidth, height: windowHeight, arch: grammar.archedGround, avoid: [...bands, [x - 0.9, x + 0.9]] });
         continue;
       }
       numbering.row(storey, side, {
@@ -73,12 +89,43 @@ function addOpenings(numbering, grammar, storeys, { avoid = [], skip = [] } = {}
         width: grammar.windowWidth,
         height: windowHeight,
         arch: index === 0 && grammar.archedGround && storey.wall === 'stone',
-        avoid: side === 'front' ? avoid : [],
+        avoid: bands,
       });
     }
   });
 }
 
+/** Where the balcony and the outside stair go, and the openings they bring. */
+function planOuterFeatures(recipe, grammar, storeys, wingBand) {
+  const wanted = wantedFeatures(recipe, grammar.storeys);
+  const ground = storeys[0];
+  const half = sideLength(ground, 'front') / 2;
+  const doorX = doorPosition(grammar, half, wingBand);
+  const extra = { 0: { avoid: {}, bare: [] }, 1: { avoid: {}, doors: [] } };
+  let balcony = null;
+  if (wanted.balcony) {
+    const [start, end] = widestClear(half, [...wingBand, [doorX - 1.0, doorX + 1.0]]);
+    const width = Math.min(2.6, end - start);
+    if (width >= 1.8) {
+      const centerX = (start + end) / 2;
+      balcony = { centerX, width };
+      extra[0].avoid.front = [[centerX - width / 2 - 0.2, centerX + width / 2 + 0.2]];
+      extra[1].avoid.front = [[centerX - 0.75, centerX + 0.75]];
+      extra[1].doors.push({ side: 'front', centerX });
+    }
+  }
+  let stair = null;
+  if (wanted.stair) {
+    // Clear of a gable chimney, and on the side away from the main door.
+    const side = grammar.chimney === 'gable' && grammar.ridgeAlongX ? 'left' : (doorX > 0 ? 'left' : 'right');
+    stair = stairLayout(ground, side);
+    const centerX = sideCenterX(storeys[1].box, side, stair.doorZ);
+    extra[0].bare.push(side);
+    extra[1].avoid[side] = [[centerX - 0.75, centerX + 0.75]];
+    extra[1].doors.push({ side, centerX });
+  }
+  return { doorX, balcony, stair, extra };
+}
 
 /** A seeded village or town house: every reroll is a different building. */
 export function generatedHouseDesign(recipe) {
@@ -97,7 +144,8 @@ export function generatedHouseDesign(recipe) {
       .map((storey) => ({ ...storey, skip: ['back'] }));
   }
   const wingBand = wing ? [[wing.x0 - 0.2, wing.x1 + 0.2]] : [];
-  addOpenings(numbering, grammar, storeys, { avoid: wingBand });
+  const outer = planOuterFeatures(recipe, grammar, storeys, wingBand);
+  addOpenings(numbering, grammar, storeys, { avoid: wingBand, doorX: outer.doorX, extra: outer.extra });
   if (wing) addOpenings(numbering, { ...grammar, doorAt: 0 }, wingStoreys, { skip: ['back'] });
 
   const top = storeys.at(-1);
@@ -105,6 +153,8 @@ export function generatedHouseDesign(recipe) {
     storeys: [...storeys, ...wingStoreys],
     openings: numbering.openings,
     build(kit, { facades }) {
+      if (outer.balcony) buildBalcony(kit, storeys[1], outer.balcony.centerX, outer.balcony.width);
+      if (outer.stair) buildOuterStair(kit, storeys[0], outer.stair);
       storeys.slice(0, -1).forEach((storey, index) => {
         if (!grammar.jetties[index]) return;
         kit.within(storeyRoot(storey), () => {

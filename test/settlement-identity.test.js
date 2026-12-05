@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildingRecipe } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { buildingRecipe, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { SETTLEMENT_STYLES, settlementProfile, styleFor } from '../src/editor/world/settlements/SettlementProfile.js';
 import { pickVariant, settlementSignature } from '../src/editor/world/settlements/SettlementSignature.js';
@@ -37,7 +37,7 @@ test('a town builds its favoured variants far more often than the rest', () => {
   const burg = town(4);
   const signature = settlementSignature(burg, settlementProfile(burg), 1);
   const random = planRandom(3);
-  const counts = [0, 0, 0, 0, 0];
+  const counts = new Array(SETTLEMENT_BUILDINGS.house.length).fill(0);
   for (let index = 0; index < 4000; index += 1) counts[pickVariant(signature, 'house', random)] += 1;
   const weights = signature.houseWeights.house;
   const favoured = counts.filter((_, index) => weights[index] > 1);

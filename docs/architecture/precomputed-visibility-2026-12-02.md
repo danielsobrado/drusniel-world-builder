@@ -30,7 +30,7 @@ PVS brief are therefore not implemented; see the checklist.
 | Scatter LOD | `buildChunkLodPlan` in `src/editor/stylized/lod/StylizedLodRuntime.js` | per-chunk band `near/proxy/impostor/culled`; instances repacked from the plan — **the integration point if PVS is ever adopted** |
 | Tree/rock/bush ranges | `editor.config.yaml` `stylizedSurface.lod` | tree mesh 1 chunk, impostor 5; rock mesh/proxy 3; bush 1/2 |
 | Meadow | `src/editor/stylized/meadow/` | one batch per band across all tiles — no per-cell drop possible |
-| Settlements | `SettlementView`, `docs/settlement-rendering-2026-12-02.md` | full tier inside 70 m, one draw per material per town |
+| Settlements | `SettlementView`, `docs/settlement-rendering-2026-12-05.md` | full tier inside 70 m, one draw per material per town |
 | Reflection participation | `src/render/visibility/RenderPassParticipation.js` | cube + planar captures share the instance sets the LOD plan builds |
 | Caves | `docs/location-portal-visibility-2026-11-27.md` | conservative portal graph for closed voxel sites already exists (opt-in) |
 

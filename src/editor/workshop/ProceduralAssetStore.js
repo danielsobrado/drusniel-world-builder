@@ -47,6 +47,16 @@ const VALID_WALL_BUILDS = new Set(['default', 'logs']);
 const VALID_SHAPES = new Set(['classic', 'stepped', 'tapered']);
 const VALID_TOWER_SIDES = new Set(['left', 'right', 'none']);
 
+const HOUSE_OUTER_FEATURES = new Set(['balcony', 'stair']);
+
+function normalizeOuterFeatures(input) {
+  if (!Array.isArray(input)) throw new Error('House outer features must be a list.');
+  for (const feature of input) {
+    if (!HOUSE_OUTER_FEATURES.has(feature)) throw new Error(`Unsupported house outer feature: ${feature}`);
+  }
+  return Object.freeze([...new Set(input)].sort());
+}
+
 function normalizeHouseArchitecture(input) {
   const source = requireObject(input, 'House architecture');
   if (source.entranceTreatment !== undefined) {
@@ -199,6 +209,7 @@ export function normalizeProceduralRecipe(input = {}) {
     archetype,
     ...normalizeVariant(source, archetype),
     ...(archetype === 'house' && source.houseArchitecture != null ? { houseArchitecture: normalizeHouseArchitecture(source.houseArchitecture) } : {}),
+    ...(archetype === 'house' && source.outerFeatures != null ? { outerFeatures: normalizeOuterFeatures(source.outerFeatures) } : {}),
     style,
     topStyle,
     finish,

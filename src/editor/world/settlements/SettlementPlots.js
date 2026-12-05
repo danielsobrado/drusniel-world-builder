@@ -291,10 +291,11 @@ export function planBuildings({ profile, signature = null, occupancy, streets, b
       ? (regionalDistrictMix[district.kind] ?? DISTRICT_MIX.craft)
       : (profile.rank >= 2 || regional ? regionalZoneMix[zone] : ZONE_MIX.edge);
     let chosenLandmark = landmarkIndex >= 0 ? queue[landmarkIndex] : null;
+    const plot = { distanceRatio: anchor.distance / profile.radius };
     let kind = chosenLandmark ? chosenLandmark.kind : weighted(random, mixTable);
     let variant = chosenLandmark?.variant !== undefined
       ? chosenLandmark.variant % SETTLEMENT_BUILDINGS[kind].length
-      : pickVariant(signature, kind, random);
+      : pickVariant(signature, kind, random, plot);
     // Hamlets and villages have no terraces: every house keeps a yard.
     const density = ZONE_DENSITY[profile.rank >= 2 ? zone : 'edge'];
     const setback = density.setback[0] + random() * density.setback[1];
@@ -302,7 +303,7 @@ export function planBuildings({ profile, signature = null, occupancy, streets, b
     if (!box && chosenLandmark) {
       chosenLandmark = null;
       kind = weighted(random, mixTable);
-      variant = pickVariant(signature, kind, random);
+      variant = pickVariant(signature, kind, random, plot);
       box = tryPlace(occupancy, anchor, kind, variant, setback, density.clearance);
     }
     if (!box) continue;
@@ -337,7 +338,7 @@ export function planFarms({ profile, signature = null, occupancy, streets, rando
   for (const anchor of anchors) {
     if (farms.length >= profile.farms * 2) break;
     const kind = farms.length % 2 === 0 ? 'farmhouse' : (random() < 0.6 ? 'barn' : 'house');
-    const variant = pickVariant(signature, kind, random);
+    const variant = pickVariant(signature, kind, random, { distanceRatio: anchor.distance / profile.radius });
     const box = tryPlace(occupancy, anchor, kind, variant, 3 + random() * 4);
     if (!box) continue;
     occupancy.claim(box);
