@@ -56,7 +56,7 @@ test('the live cutout candidate compiles with the original alpha test', () => {
  try {
   setFoliageVisualOverride({ cutoutEdgeAir: 0.18 });
   assert.equal(foliageVisualState().cutoutEdgeAir, 0.18);
-  assert.throws(() => setFoliageVisualOverride({ cutoutEdgeAir: 0.9 }), /between 0 and 0.25/);
+  assert.throws(() => setFoliageVisualOverride({ cutoutEdgeAir: 0.76 }), /between 0 and 0.75/);
   assert.equal(foliageVisualState().cutoutEdgeAir, 0.18);
   const bush = cloneBushMaterial(source, { config: {} });
   const { material: crown } = createCpuTreeImpostorMaterial({ ...atlas, foliageLighting: true });

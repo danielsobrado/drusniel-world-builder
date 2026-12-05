@@ -184,7 +184,7 @@ terrain:
   sculptStrength: 1.25
   smoothFactor: 0.45
 stylizedSurface:
-  # Enable after matched hardware captures pass across the biome matrix.
+  # Live foliage fringe intensity, from 0 to 0.75. QA sweep in config/qa/foliage-cutout-edge-sweep.yaml.
   foliageCutoutEdgeAir: 0
   enabled: true
   # Gods' End's powder/compaction response. Appearance only: Azgaar terrain IDs

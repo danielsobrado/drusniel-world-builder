@@ -238,10 +238,13 @@ The meadow cards and flower stems use a smaller share.
 - Compare frozen builds with `qa:look --matrix`. The matrix includes a verified
   Marine tile and an upward view from the meadow into the crowns. The reports
   include the active render path, wind, clock and settled sky state.
-- Use `--cutout-edge-air 0.18` to trial the fringe in the look runner. Capture
-  three control repeats and use `--supersample` for the matching 2× reference.
-  Review silhouette coverage against sky, shaded terrain and masonry before
-  comparing the full weather matrix.
+- The production intensity is `stylizedSurface.foliageCutoutEdgeAir` in
+  `editor.config.yaml`. The 0.18 trial was hard to see. Higher settings widen
+  the tinted fringe while keeping the alpha test.
+- Pass `--cutout-edge-sweep config/qa/foliage-cutout-edge-sweep.yaml` to
+  `qa:look` to compare the YAML intensities side by side at the same settled
+  pose. Use `--cutout-edge-air <value> --compare-cutout-edge-air` for a single
+  candidate and `--supersample` for the matching 2× reference.
 - Run `scripts/run-world-visual-motion-qa.mjs --manifest scripts/fixtures/foliage-biome-motion.json --only grassland-to-deciduous-first-person,taiga-to-tundra-first-person`.
   The runner checks that the actual walk enters the target biome. Use the
   existing vegetation LOD and tree motion suites for the representation changes.
@@ -254,7 +257,6 @@ The offline mip stage now filters RGB in premultiplied linear light and chooses
 the closest representable alpha coverage. The staged trial re-encoded all 40
 atlases and passed structural asset validation. On the four worst shipping
 atlases, decoded coverage at the coarsest KTX2 level went from 130–137% of level
-zero to 99–108%. Production validation found stale source hashes already present
-in two foliage files, so the trial stays under `tmp/foliage-cohesion/mip-trial`
-pending a full source bake. The headed visual and movement gates require
-the shared hardware QA slot.
+zero to 99–108%. A headed WebGPU source bake refreshed all 40 published atlases
+after the understory changes. The atlas provenance, PNGs and compressed mips
+pass required production validation.

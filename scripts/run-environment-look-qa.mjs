@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import yaml from 'js-yaml';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ import { captureVisualSource } from './lib/world-visual-source.mjs';
 import { captureMaterialLab } from './lib/material-lab-qa.mjs';
 import { stampShot } from './lib/world-visual-stamp.mjs';
 import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mjs';
+import { validateFoliageCutoutEdgeAir } from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -21,14 +23,29 @@ const { values: args } = parseArgs({ options: {
   out: { type: 'string', default: `docs/qa/environment-look/${new Date().toISOString().slice(0, 10)}` },
   only: { type: 'string' }, 'no-gates': { type: 'boolean', default: false }, 'material-lab': { type: 'boolean' },
   'cutout-edge-air': { type: 'string' },
+  'compare-cutout-edge-air': { type: 'boolean', default: false },
+  'cutout-edge-sweep': { type: 'string' },
   supersample: { type: 'boolean', default: false },
   // The biome release matrix (fixture `matrix`): every biome x hour x its weather, on top of the shots.
   matrix: { type: 'boolean', default: false },
 } });
 const edgeAir = args['cutout-edge-air'] === undefined ? null : Number(args['cutout-edge-air']);
-if (edgeAir !== null && (!args['cutout-edge-air'].trim() || !Number.isFinite(edgeAir) || edgeAir < 0 || edgeAir > 0.25)) {
-  throw new Error('--cutout-edge-air must be between 0 and 0.25.');
+if (edgeAir !== null) {
+  if (!args['cutout-edge-air'].trim()) throw new Error('Empty --cutout-edge-air.');
+  validateFoliageCutoutEdgeAir(edgeAir);
 }
+let sweep;
+if (args['cutout-edge-sweep']) {
+  if (edgeAir !== null || args['compare-cutout-edge-air']) throw new Error('Choose the YAML sweep or the one-value comparison.');
+  const { strengths } = yaml.load(await readFile(path.resolve(root, args['cutout-edge-sweep']), 'utf8')) ?? {};
+  if (!Array.isArray(strengths) || strengths.length < 2 || strengths[0] !== 0 || new Set(strengths).size !== strengths.length) {
+    throw new Error('The foliage intensity sweep needs 0 followed by distinct positive intensities.');
+  }
+  sweep = strengths.map(validateFoliageCutoutEdgeAir);
+}
+if (args['compare-cutout-edge-air'] && !(edgeAir > 0)) throw new Error('A paired capture needs a positive --cutout-edge-air value.');
+const variants = sweep?.slice(1) ?? (args['compare-cutout-edge-air'] ? [edgeAir] : []);
+const compareEdgeAir = variants.length > 0;
 const fixture = JSON.parse(await readFile(new URL('./fixtures/environment-look-shots.json', import.meta.url), 'utf8'));
 const matrixShots = expandReleaseMatrix(fixture.matrix, fixture.shots);
 const allShots = [...fixture.shots, ...matrixShots];
@@ -37,6 +54,7 @@ for (const pose of fixture.poses.filter(pose => pose.canopy)) {
   poses.set(`${pose.id}-air`, { ...pose, id: `${pose.id}-air`, mode: 'fly', heightAboveGround: 45, pitch: -0.45, fov: 60 });
 }
 const CAPTURE_CLOCK_SECONDS = 600;
+const REPEAT_EDGE_POSES = new Set(['canopy-sky-off-12', 'core-deciduous-off-12', 'core-taiga-off-12']);
 const nameOf = shot => `${shot.pose}-${shot.weather}-${shot.hour}`;
 /** In the page: a burg's main street, `along` (0..1) of the way from the centre to its end, facing the centre. */
 function resolveBurgPose({ burgId, along = 0.35 }) {
@@ -66,11 +84,29 @@ const shots = allShots.filter(shot => selected.has(nameOf(shot))).sort((a, b) =>
 const resolvedBiomes = new Map();
 const out = path.resolve(root, args.out);
 await mkdir(out, { recursive: true });
+const beforeDir = path.join(out, 'before');
+if (compareEdgeAir) await mkdir(beforeDir, { recursive: true });
+const variantDir = value => path.join(out, `edge-${value}`);
+if (sweep) await Promise.all(variants.map(value => mkdir(variantDir(value), { recursive: true })));
 await mkdir(path.join(root, 'tmp'), { recursive: true });
 const report = { startedAt: new Date().toISOString(), viewport: { width: 1600, height: 900 },
-  deviceScaleFactor: args.supersample ? 2 : 1, noGates: args['no-gates'], cutoutEdgeAir: edgeAir, shots: [] };
+  deviceScaleFactor: args.supersample ? 2 : 1, noGates: args['no-gates'], cutoutEdgeAir: edgeAir, compareEdgeAir,
+  ...(sweep ? { sweep, sweepFile: args['cutout-edge-sweep'] } : {}), shots: [] };
 const save = () => writeFile(path.join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`);
 const images = new Map(), resolvedCanopies = new Map();
+async function readLook(png) {
+  const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height, channels: info.channels };
+}
+async function setEdgeAir(page, value) {
+  await page.evaluate(async cutoutEdgeAir => {
+    const qa = window.__worldVisualQa;
+    if (qa.setVegetationLabParameters({ cutoutEdgeAir }).cutoutEdgeAir !== cutoutEdgeAir) {
+      throw new Error('Foliage edge setting failed to resolve.');
+    }
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  }, value);
+}
 let browser, monitor, source;
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 try {
@@ -126,8 +162,8 @@ try {
       result.pose = pose;
       // A world just loaded (Astalor) samples its far-terrain ring from cold: 120 s timed out (2026-12-03).
       result.preparation = await prepareVisualPose(page, pose, { minimumMs: 6000, timeoutMs: 300000 });
-      if (edgeAir !== null) {
-        await page.evaluate(cutoutEdgeAir => window.__worldVisualQa.setVegetationLabParameters({ cutoutEdgeAir }), edgeAir);
+      if (edgeAir !== null || compareEdgeAir) {
+        await setEdgeAir(page, compareEdgeAir ? 0 : edgeAir);
       }
       await page.evaluate(shot => window.__worldVisualQa.setLighting(shot), shot);
       // The sky eases between looks: unsettled, a night shot read 22 after noon and 44 after dusk.
@@ -157,39 +193,85 @@ try {
       if (!result.assetIntegrity?.ready) result.failure = `Tree assets incomplete: ${JSON.stringify(result.assetIntegrity)}`;
       if (pose.canopy && !(result.habitat?.patchCoverage >= 0.75)) result.failure = 'Resolved pose lost closed canopy';
       const png = path.join(out, `${name}.png`);
-      await captureWorldCanvas(page, png);
+      let before;
+      let actual;
+      if (compareEdgeAir) {
+        const beforePng = path.join(beforeDir, `${name}.png`);
+        await captureWorldCanvas(page, beforePng);
+        before = await readLook(beforePng);
+        result.beforeMetrics = lookMetrics(before.data, before.width, before.height);
+        if (REPEAT_EDGE_POSES.has(name)) {
+          result.baselineRepeats = [];
+          for (const repeat of [2, 3]) {
+            const repeatPng = path.join(beforeDir, `${name}-repeat-${repeat}.png`);
+            await captureWorldCanvas(page, repeatPng);
+            result.baselineRepeats.push(compareRenderedImages(before, await readLook(repeatPng), { minimumCoveredPixels: 1 }));
+          }
+        }
+        result.variants = [];
+        for (const value of variants) {
+          await setEdgeAir(page, value);
+          const image = sweep ? path.join(variantDir(value), `${name}.png`) : png;
+          await captureWorldCanvas(page, image);
+          actual = await readLook(image);
+          result.variants.push({
+            intensity: value, image: path.relative(out, image).split(path.sep).join('/'),
+            metrics: lookMetrics(actual.data, actual.width, actual.height),
+            comparison: compareRenderedImages(before, actual, { minimumCoveredPixels: 1 }),
+          });
+        }
+      } else {
+        await captureWorldCanvas(page, png);
+        actual = await readLook(png);
+      }
       await page.evaluate(() => window.__worldVisualQa.setVegetationLabTime(null));
-      const { data, info } = await sharp(png).removeAlpha().resize(480, 270, { fit: 'fill' }).raw().toBuffer({ resolveWithObject: true });
-      images.set(name, { data, width: info.width, height: info.height, channels: info.channels });
-      result.metrics = lookMetrics(data, info.width, info.height);
-      // Burnt in after the metrics, so gates never see it: the shot names its own pose.
-      await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
+      images.set(name, actual);
+      result.metrics = lookMetrics(actual.data, actual.width, actual.height);
+      if (before) result.comparison = result.variants.at(-1).comparison;
+      // Paired PNGs keep their original pixels for native-resolution comparison.
+      if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
     } catch (error) { result.failure = error.stack; }
     await save();
   }
   for (const result of report.shots) {
     const shot = shots.find(shot => nameOf(shot) === result.name);
     const gates = { ...fixture.gates, ...nightGatesFor(fixture.nightGates, shot), ...shot.gates };
-    result.gates = shot.gate === false ? [] : checkGates(result.metrics, gates, report.shots.find(other => other.name === gates.against)?.metrics);
+    const referenceShot = report.shots.find(other => other.name === gates.against);
+    result.gates = shot.gate === false ? [] : checkGates(result.metrics, gates, referenceShot?.metrics);
+    if (result.beforeMetrics) {
+      result.beforeGates = shot.gate === false ? [] : checkGates(result.beforeMetrics, gates, referenceShot?.beforeMetrics);
+    }
+    for (const variant of result.variants ?? []) {
+      const reference = referenceShot?.variants?.find(other => other.intensity === variant.intensity);
+      variant.gates = shot.gate === false ? [] : checkGates(variant.metrics, gates, reference?.metrics);
+    }
     if (gates.distinctFrom) {
       const reference = images.get(gates.distinctFrom), actual = images.get(result.name);
       const value = reference && actual ? compareRenderedImages(reference, actual).meanColorError : null;
       result.gates.push({ gate: 'meanColorErrorMin', against: gates.distinctFrom, value, limit: gates.meanColorErrorMin,
         passed: Number.isFinite(value) && value >= gates.meanColorErrorMin });
     }
-    result.passed = !result.failure && result.gates.every(gate => gate.passed);
+    result.passed = !result.failure && result.gates.every(gate => gate.passed)
+      && (result.variants ?? []).every(variant => variant.gates.every(gate => gate.passed));
     console.log(`${result.passed ? 'PASS' : 'FAIL'} ${result.name} ${result.failure ?? result.gates.filter(gate => !gate.passed).map(gate => `${gate.gate}=${gate.value} (limit ${gate.limit})`).join(', ')}`);
   }
-  const tiles = [];
+  const tiles = [], columns = sweep?.length ?? 4;
+  const span = compareEdgeAir ? Math.floor(columns / (variants.length + 1)) : columns;
   for (let i = 0; i < report.shots.length; i++) {
     const { name } = report.shots[i];
     if (!images.has(name)) continue;
-    const tile = await sharp(path.join(out, `${name}.png`)).resize(400, 225).toBuffer();
-    const left = (i % 4) * 400, top = Math.floor(i / 4) * 245;
-    const label = Buffer.from(`<svg width="400" height="20"><text x="5" y="15" fill="white" font-size="13">${name}</text></svg>`);
-    tiles.push({ input: label, left, top }, { input: tile, left, top: top + 20 });
+    const panels = compareEdgeAir
+      ? [{ file: path.join(beforeDir, `${name}.png`), label: `${name} · edge air 0` },
+        ...report.shots[i].variants.map(variant => ({ file: path.join(out, variant.image), label: `Edge air ${variant.intensity}` }))]
+      : [{ file: path.join(out, `${name}.png`), label: name }];
+    for (const [index, panel] of panels.entries()) {
+      const left = 400 * ((i % span) * panels.length + index), top = Math.floor(i / span) * 245;
+      const tile = await sharp(panel.file).resize(400, 225).toBuffer();
+      const label = Buffer.from(`<svg width="400" height="20"><text x="5" y="15" fill="white" font-size="13">${panel.label}</text></svg>`);
+      tiles.push({ input: label, left, top }, { input: tile, left, top: top + 20 });
+    }
   }
-  if (tiles.length) await sharp({ create: { width: 1600, height: Math.ceil(report.shots.length / 4) * 245, channels: 3, background: '#15191d' } })
+  if (tiles.length) await sharp({ create: { width: columns * 400, height: Math.ceil(report.shots.length / span) * 245, channels: 3, background: '#15191d' } })
     .composite(tiles).jpeg({ quality: 85 }).toFile(path.join(out, 'contact-sheet.jpg'));
   report.sourceAfterCapture = await captureVisualSource(args.url, root);
 } catch (error) { report.failure = error.stack; }

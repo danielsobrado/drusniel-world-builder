@@ -28,6 +28,7 @@ import {
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 import { authoredTexture } from '../AuthoredTextureNode.js';
 import { authoredGreenMask } from './foliagePalette.js';
+import { MAX_FOLIAGE_CUTOUT_EDGE_AIR, validateFoliageCutoutEdgeAir } from './foliageCutoutEdgeConfig.js';
 import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS, WORLD_NOISE_METERS } from '../worldNoiseLayout.js';
 import { MEADOW_PATCH_METERS } from '../meadow/meadowColorNodes.js';
@@ -133,15 +134,8 @@ let configuredCutoutEdgeAir = 0;
 let cutoutEdgeEnabled = false;
 const cutoutEdgeAir = uniform(0);
 
-function validateCutoutEdgeAir(value) {
-  if (!Number.isFinite(value) || value < 0 || value > 0.25) {
-    throw new Error('Foliage cutout edge air must be between 0 and 0.25.');
-  }
-  return value;
-}
-
 export function configureFoliageCutoutEdgeAir(value = 0, lab = false) {
-  configuredCutoutEdgeAir = validateCutoutEdgeAir(value);
+  configuredCutoutEdgeAir = validateFoliageCutoutEdgeAir(value);
   cutoutEdgeEnabled = lab || value > 0;
   cutoutEdgeAir.value = configuredCutoutEdgeAir;
 }
@@ -152,7 +146,11 @@ export function foliageCutoutEdgeEnabled() {
 
 /** Approximate the pixel footprint on the kept side of a stable alpha cutout. */
 export function cutoutFringe(alpha, cut, opacity = alpha) {
-  const width = alpha.fwidth().clamp(1e-4, 0.25);
+  // Keep the original trial at 0.18. Higher settings soften farther into the
+  // alpha fringe so the effect survives downscaled views.
+  const spread = cutoutEdgeAir.sub(0.18).div(MAX_FOLIAGE_CUTOUT_EDGE_AIR - 0.18).clamp(0, 1);
+  const width = alpha.fwidth().mul(spread.mul(1.5).add(1)).add(spread.mul(0.09))
+    .clamp(1e-4, spread.mul(0.15).add(0.25));
   return smoothstep(0, width, opacity.sub(cut)).oneMinus().mul(cutoutEdgeAir);
 }
 
@@ -175,7 +173,7 @@ export function applyUnderstoryCutoutFringe(material, role = 'auto') {
 export function setFoliageVisualOverride(values = null) {
   const { calibration, rest } = values === null ? { calibration: null, rest: null } : splitFoliageCalibration(values);
   const { cutoutEdgeAir: edge, ...overrides } = rest ?? {};
-  const weight = edge === undefined ? configuredCutoutEdgeAir : validateCutoutEdgeAir(edge);
+  const weight = edge === undefined ? configuredCutoutEdgeAir : validateFoliageCutoutEdgeAir(edge);
   visualOverride = normalizeFoliageVisualOverride(rest === null ? null : overrides);
   syncFoliageVisualUniforms(visualOverride);
   setFoliageCalibrationOverride(calibration);

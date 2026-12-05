@@ -5,6 +5,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {createServer} from 'vite';
 import viteConfig from '../vite.config.js';
 import {compileYamlModule} from './compiled-yaml-plugin.mjs';
+import {validateFoliageCutoutEdgeAir} from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
 
 // QA-only immutable source/atlas snapshot. Never changes the shared checkout.
 const root=process.cwd(),revision=execFileSync('git',['rev-parse',process.argv[2]??'HEAD'],{encoding:'utf8'}).trim();
@@ -31,6 +32,17 @@ for(let offset=0;offset+512<=archive.length;) {
 readArchive(revision,['src','config','scripts','editor.config.yaml','index.html','package.json','package-lock.json','assets/runtime-asset-manifest.json','public/assets/impostors/trees'],name=>!harnessRevision||!isFixture(name));
 if(harnessRevision)readArchive(harnessRevision,['scripts/fixtures'],isFixture);
 if(atlasRevision)readArchive(atlasRevision,['public/assets/impostors/trees'],name=>name.startsWith('public/assets/impostors/trees/'));
+const edgeOverride=process.env.DRUSNIEL_QA_FOLIAGE_EDGE_AIR;
+if(edgeOverride!==undefined) {
+ const value=Number(edgeOverride),filename='editor.config.yaml',key=normalize(filename);
+ if(!edgeOverride.trim())throw new Error('Empty foliage edge air override.');
+ validateFoliageCutoutEdgeAir(value);
+ const original=files.get(key).toString();
+ const field=/^  foliageCutoutEdgeAir: [\d.]+\r?$/gm;
+ if([...original.matchAll(field)].length!==1)throw new Error('Frozen config needs one foliageCutoutEdgeAir setting.');
+ const bytes=Buffer.from(original.replace(field,`  foliageCutoutEdgeAir: ${value}`));
+ files.set(key,bytes);fileHashes[filename]=createHash('sha256').update(bytes).digest('hex');
+}
 const scanDirectory='public/assets/textures/bark/scans';
 if(execFileSync('git',['ls-tree','-r','--name-only',revision,'--',scanDirectory],{encoding:'utf8'}).trim())readArchive(revision,[scanDirectory],()=>true);
 const runtimeAssets=JSON.parse(files.get(normalize('assets/runtime-asset-manifest.json')));
@@ -55,7 +67,8 @@ const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
   name,createHash('sha256').update(readFileSync(path.join(root,name))).digest('hex'),
  ]),
 ])).digest('hex');
-const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString()};
+const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString(),
+ ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}})};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
 const snapshot={name:'immutable-world-visual-snapshot',enforce:'pre',
  // Vite resolves imports on disk, so it cannot find a file that only the frozen revision has.
