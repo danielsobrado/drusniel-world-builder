@@ -1,4 +1,4 @@
-import { beveledQuadPrism } from './ProceduralWorkshopGeometry.js';
+import { beveledBox, beveledQuadPrism } from './ProceduralWorkshopGeometry.js';
 import { packCourse, stackCourses } from './ProceduralWorkshopCoursePacker.js';
 
 export { stackCourses };
@@ -141,6 +141,10 @@ function createCourseWave(seed, courseCount, amplitude = 0.022) {
  * coordinate: a course crossing one is packed as separate runs that stop at
  * its reveal, so the opening is a real, clean-edged void rather than a panel
  * over solid masonry.
+ *
+ * A wall with nothing behind it (a house's, unlike a tower's) passes `bedding`:
+ * a mortar bed is laid there behind each run, recessed into the joints, so a
+ * joint shows bedding rather than the dark inside of the building.
  */
 export function buildWallCourses(recipe, {
   width = recipe.width,
@@ -153,6 +157,7 @@ export function buildWallCourses(recipe, {
   yaw = 0,
   relief = null,
   rubble = recipe?.archetype === 'house',
+  bedding = null,
 } = {}) {
   const random = createRandom(mixSeed(recipe.seed, seedOffset));
   const geometries = [];
@@ -175,6 +180,7 @@ export function buildWallCourses(recipe, {
   // Joints of the course below, so this course can break bond against them
   // (04-…md §5) instead of faking a running bond by shrinking one stone.
   let previousJoints = [];
+  const runsByCourse = [];
 
   for (let courseIndex = 0; courseIndex < courses.length; courseIndex += 1) {
     const { y: courseCenterY, height: actualCourseHeight } = courses[courseIndex];
@@ -197,6 +203,7 @@ export function buildWallCourses(recipe, {
       for (const joint of run.joints) joints.push(joint + middle);
     }
     previousJoints = joints;
+    if (bedding) runsByCourse.push(courseRuns(width, courseCenterY, openings));
 
     if (stones.length > 512) {
       throw new Error('Workshop stone packing exceeded its safety budget.');
@@ -271,5 +278,38 @@ export function buildWallCourses(recipe, {
       }
     }
   }
+  if (bedding) bedding.push(...layBedding(courses, runsByCourse, { depth, centerX, centerZ, yaw }));
   return geometries;
+}
+
+/** How far the bed stands back from either face of the courses: the depth of a raked joint. */
+export const BED_RECESS = 0.035;
+
+/**
+ * Mortar behind the courses, one box per run, merged up the wall while the runs
+ * stay the same, so it stops where the stones stop at every opening.
+ */
+function layBedding(courses, runsByCourse, { depth, centerX, centerZ, yaw }) {
+  const beds = [];
+  const sameRuns = (a, b) => a.length === b.length && a.every(([s, e], i) => s === b[i][0] && e === b[i][1]);
+  for (let first = 0; first < courses.length;) {
+    let last = first;
+    while (last + 1 < courses.length && sameRuns(runsByCourse[last + 1], runsByCourse[first])) last += 1;
+    const bottom = courses[first].y - courses[first].height / 2;
+    const top = courses[last].y + courses[last].height / 2;
+    for (const [start, end] of runsByCourse[first]) {
+      const middle = (start + end) / 2;
+      beds.push(beveledBox({
+        width: end - start,
+        height: top - bottom,
+        depth: Math.max(0.02, depth - BED_RECESS * 2),
+        position: [centerX + Math.cos(yaw) * middle, (bottom + top) / 2, centerZ - Math.sin(yaw) * middle],
+        rotation: [0, yaw, 0],
+        detail: 1,
+        bevelRatio: 0.01,
+      }));
+    }
+    first = last + 1;
+  }
+  return beds;
 }

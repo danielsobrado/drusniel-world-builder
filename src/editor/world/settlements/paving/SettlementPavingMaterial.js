@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { attribute, color, dot, float, fract, mix, positionWorld, sin, smoothstep, step, texture, uv, vec2 } from 'three/tsl';
+import { attribute, color, dot, float, fract, mix, normalMap, positionWorld, sin, smoothstep, step, uv, vec2 } from 'three/tsl';
 import { NOISE, planarNoise } from '../../../locations/materials/locationNoise.js';
+import { untiledPavingSamples } from './pavingUntiling.js';
 import { treadPaving } from '../../../../render/materials/townWeathering.js';
 import { TOWN_WET_FAMILIES, wetTownSurface } from '../../../../render/materials/townWetness.js';
 import { pavingBounceGain, pavingFillGain, buildingShadeEmission } from '../../../stylized/forest/foliageLight.js';
@@ -80,7 +81,11 @@ export function createPavingMaterial(layer, set, stoneStyle) {
   // into the grass, and one layer into the next, without a seam.
   const cut = smoothstep(0.05, 1, attribute('pavingEdge', 'float'));
   const grain = fract(sin(dot(positionWorld.xz.mul(31), vec2(12.9898, 78.233))).mul(43758.5453));
-  material.opacityNode = step(cut, texture(set.arm, uv()).r.mul(0.38).add(grain.mul(0.58)).add(0.04));
+  // Colour, relief and occlusion all from one untiled pair of frames, or the relief alone still tiles.
+  const surface = untiledPavingSamples(set, uv());
+  material.opacityNode = step(cut, surface.arm.r.mul(0.38).add(grain.mul(0.58)).add(0.04));
+  material.normalNode = normalMap(surface.normal.rgb, vec2(material.normalScale));
+  material.aoNode = surface.arm.r;
   material.alphaTest = 0.5;
   // Paving lies flat open to the rain: stone's darkening and wet gloss, so a
   // street in the rain reads wet rather than only foggy.
@@ -90,7 +95,7 @@ export function createPavingMaterial(layer, set, stoneStyle) {
     : TOWN_WET_FAMILIES.stone;
   // Earth is the soil of the terrain it is laid on (WSC PR 7), TOWN_GROUND beyond the WSC window.
   const tint = layer === 'earth' ? townEarthNode('pavingEarth').mul(EARTH_LIFT) : color(material.color);
-  const wet = wetTownSurface(untiledColour(set.color, set.arm, tint), texture(set.arm, uv()).g, float(1), family);
+  const wet = wetTownSurface(pavingColour(surface, tint), surface.arm.g, float(1), family);
   material.colorNode = wet.color;
   material.roughnessNode = wet.roughness;
   material.emissiveNode = buildingShadeEmission(material.colorNode, { fill: pavingFillGain(), bounce: pavingBounceGain() });
@@ -106,27 +111,14 @@ export function createPavingMaterial(layer, set, stoneStyle) {
 function jointShadeAmount() {
   return getSettlementVisualQualityConfig().materials.pavingJointShade;
 }
-/** The second sample's frame: turned, rescaled and shifted against the first, so their repeats never align. */
-const ALT_TURN = 1.13;
-const ALT_SCALE = 0.83;
-
-
 /**
- * A photographed set repeats every tile, and across a square the repeat reads
- * as a grid. Two samples — the set as laid, and the set turned and rescaled —
- * are blended by noise a few tiles across, and a broad drift moves the tone, so
- * no two tiles of a street are alike. Trodden grime gathers in patches over
- * that. Joints darken from the laid sample's occlusion, so the stones read
- * in sun as well as shade. Normals stay on the laid sample: the repeat is seen
- * in colour, not in relief.
+ * The untiled set, toned. A broad drift moves the tone, and trodden grime gathers
+ * in patches over that. Joints darken from the occlusion, so the stones read in
+ * sun as well as shade.
  */
-function untiledColour(map, arm, tint) {
+function pavingColour(surface, tint) {
   const laid = uv();
-  const [cos, sin_] = [Math.cos(ALT_TURN), Math.sin(ALT_TURN)];
-  const turned = vec2(laid.x.mul(cos).sub(laid.y.mul(sin_)), laid.x.mul(sin_).add(laid.y.mul(cos))).mul(ALT_SCALE).add(vec2(0.37, 0.71));
-  const blend = smoothstep(-0.28, 0.28, planarNoise(NOISE.patch, laid.mul(0.31).add(0.5)));
   const drift = planarNoise(NOISE.broad, laid.mul(0.11).add(3.7)).mul(0.16).add(1);
-  const joints = mix(float(jointShadeAmount()), float(1), smoothstep(0.25, 0.85, texture(arm, laid).r));
-  const surface = mix(texture(map, laid).rgb, texture(map, turned).rgb, blend).mul(tint).mul(drift).mul(joints);
-  return treadPaving(surface, laid);
+  const joints = mix(float(jointShadeAmount()), float(1), smoothstep(0.25, 0.85, surface.arm.r));
+  return treadPaving(surface.color.rgb.mul(tint).mul(drift).mul(joints), laid);
 }

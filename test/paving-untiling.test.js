@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three/webgpu';
+import { UNTILE_FRAMES, untileFrameOffset } from '../src/editor/world/settlements/paving/pavingUntiling.js';
+import { createPavingMaterial } from '../src/editor/world/settlements/paving/SettlementPavingMaterial.js';
+
+const wrap = (v) => v - Math.floor(v);
+const torusDistance = (a, b) => Math.hypot(...a.map((v, i) => {
+  const d = Math.abs(wrap(v) - wrap(b[i]));
+  return Math.min(d, 1 - d);
+}));
+
+test('every untiling frame the index reaches lays the set at a distinct offset', () => {
+  const frames = [];
+  for (let i = -UNTILE_FRAMES; i <= UNTILE_FRAMES; i += 1) frames.push(untileFrameOffset(i));
+  let nearest = Infinity;
+  for (let a = 0; a < frames.length; a += 1) {
+    for (let b = a + 1; b < frames.length; b += 1) nearest = Math.min(nearest, torusDistance(frames[a], frames[b]));
+  }
+  // Two frames closer than a tenth of a tile would read as the same copy.
+  assert.ok(nearest > 0.1, `closest pair of frames is ${nearest.toFixed(3)} tiles apart`);
+});
+
+test('paving takes colour, relief and occlusion from the untiled frames', () => {
+  const set = { name: 'probe', color: new THREE.Texture(), normal: new THREE.Texture(), arm: new THREE.Texture() };
+  for (const layer of ['earth', 'cobble', 'flagstone']) {
+    const material = createPavingMaterial(layer, set, 'granite');
+    assert.ok(material.normalNode, `${layer} has no untiled normal`);
+    assert.ok(material.aoNode, `${layer} has no untiled occlusion`);
+    assert.ok(material.colorNode && material.opacityNode && material.roughnessNode);
+  }
+});

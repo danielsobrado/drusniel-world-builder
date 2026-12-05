@@ -810,6 +810,20 @@ it has the same GPU (RTX 4080).
   rainforest back 2 %. Feet stay 0.78–0.90 of the floor beside them, which is the contact
   occlusion the feet are meant to have, not a second canopy term.
 
+### 29. Town paving untiling and house wall bedding: perf A/B — queued
+
+- Change: paving samples colour, normal and occlusion through two stochastic
+  copies (`paving/pavingUntiling.js`; one normal tap more than before, one world-noise tap
+  fewer) and house stone storeys get a mortar bed behind their courses.
+- Arms: A = `refs/qa/town-surface-before` (`55ad8ee8`), B = `refs/qa/town-surface-fix`
+  (A + only this change). Servers: `node scripts/serve-world-visual-snapshot.mjs <ref> 5240` / `5241`.
+- Preconditions: as for every timed item; no other `qa:perf` or look run (perf run lock free).
+- Command, alternated A B A B:
+  `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --pose town`
+  and once each without `--pose` (the default route).
+- Check: GPU mean and frame p95 of B within run-to-run noise of A (stage budget +0.20 ms);
+  hitch counts compared at the same warmup.
+
 ### 30. Town storey mix, balconies and outside stairs: captures, look and perf A/B — queued
 
 - Change: settlement dwellings declare 1–3 storeys and the planner weighs each plot's

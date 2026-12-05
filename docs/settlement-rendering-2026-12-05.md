@@ -100,6 +100,15 @@ walks, earth on country lanes and in hamlets. Heights are the generator's vertex
 heights bilinearly blended — the surface the terrain mesh actually has. Layers
 overlap at every junction, so each rides its own lift and polygon offset.
 
+A photographed set repeats every 1.6–3.2 m, and down a long street the repeat
+read as stripes. `paving/pavingUntiling.js` lays it stochastically (Quilez's
+technique 3): a world-noise index picks, patch by patch, which offset copy of
+the set is laid — offsets on the R2 sequence, never turns, so the normal map
+stays valid — and neighbouring copies cross-fade on the setts' own relief.
+Colour, normals and occlusion all come from the same two copies; untiling the
+colour alone (the earlier two-sample blend) left the relief tiling, and the
+relief is what reads at a grazing angle.
+
 ## Dressings and textures
 
 `npm run fetch:settlement-textures` downloads eleven CC0 sets from Poly Haven
@@ -115,6 +124,12 @@ and baked objects are untouched. Plaster, stone and roof sets are stored neutral
 the wall finish and the per-stone and per-tile vertex colours tint them. (The
 workshop's synthesised stone and roof albedos repeat the palette, which
 multiplies it in twice and is why un-dressed masonry renders dark.)
+
+A house's stone storey is bedded: `buildWallCourses(…, { bedding })` lays a
+mortar box behind each course run, 3.5 cm back from either face and stopping
+where the stones stop at an opening. Towers, gatehouses and chimneys always had
+a core; house walls were stones alone, so every joint the jitter opened looked
+through the wall, as a dark crack or a line of daylight between courses.
 
 ### Procedural sets
 

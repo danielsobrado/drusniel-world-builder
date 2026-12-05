@@ -94,6 +94,7 @@ export function layStoneWall(kit, facade, { thickness, openings = [], ground = f
   const y0 = facade.y0 - baseShift;
   const span = wallSpan(facade, thickness);
   const centre = facadePoint(facade, (span.start + span.end) / 2, 0, -thickness / 2);
+  const bedding = [];
   const stones = buildWallCourses(kit.recipe, {
     width: span.end - span.start,
     depth: thickness,
@@ -103,8 +104,10 @@ export function layStoneWall(kit, facade, { thickness, openings = [], ground = f
     yaw: facade.yaw,
     openings: openingsForSpan(openings, facade, span, baseShift),
     seedOffset: kit.seedOffset(),
+    bedding,
   });
   for (const stone of stones) kit.add('stone', stone.translate(0, y0, 0));
+  for (const bed of bedding) kit.add('mortar', bed.translate(0, y0, 0));
 }
 
 /**
