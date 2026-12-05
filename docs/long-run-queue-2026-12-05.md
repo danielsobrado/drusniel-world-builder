@@ -977,6 +977,13 @@ Ran 2026-12-05 with the PC free (`tmp/rebake/`, `tmp/ringsnow/`).
   Sweep on `d14e73fa` (`tmp/olive/sweep.mjs`): glacier, tundra and snow-eye at storm 0.6 and 1,
   eight yaws each from the ground (48 views): no olive mid-distance pixel anywhere (green-over-blue
   share 0.0 % in the 30–55 % rows); the middle distance reads snow-white or grey in every view.
+  Lake shapes ("those shapes are not smooth"): all eight Astalor lakes from the shore at noon, four
+  yaws (`tmp/lakes/lakes.mjs`) — no jagged outline matched the user's shot. Lake 51 (Nargun) showed
+  a dark, vertically streaked band along its far shore; hiding scene children puts it on the
+  ordinary terrain chunks (`terrain-slot-40/44/48`), and the generator's profile there is a real
+  bank: from 2.2 m to 10 m over about 24 m (about 20°, level 3.46 m), which spans the band's ~45 px
+  from 14 m up. No mesh step or seam; why the bank face renders that dark and streaked was not
+  traced (`tmp/lake51/`). Both reports need the user's pose stamp before more work.
 
 ### 33. Sea horizon rim and coastal foam: look and perf A/B — done, pass
 
