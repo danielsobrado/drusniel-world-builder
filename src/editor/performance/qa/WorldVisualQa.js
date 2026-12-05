@@ -35,10 +35,11 @@ export class WorldVisualQa {
     this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>this.stampLines()); }
   async loadWorld(name) {
     if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
-    const {importAzgaarFullJson}=await import('../../import/AzgaarJsonImporter.js');
+    // Same preparation as the import worker, so ?mountainMorphology=1 reaches visual QA.
+    const {prepareAzgaarImport}=await import('../../import/PrepareAzgaarImport.js');
     const response=await fetch('/maps/Astalor%20Full%202026-07-23-20-37.json');
     if(!response.ok)throw new Error('Cannot fetch the frozen imported map.');
-    const document=importAzgaarFullJson(await response.json(),this.editor.config);
+    const document=await prepareAzgaarImport(await response.json(),this.editor.config);
     await this.editor.controller.loadDocument(document);
     this.world=name;
   }

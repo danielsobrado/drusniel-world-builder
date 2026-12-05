@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; views and perf open
+### 19. Mountain morphology v5: real-map import and visual acceptance — import and cache pass; views fail (flat plateau, straight cliff steps)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -521,6 +521,14 @@ it has the same GPU (RTX 4080).
   which never prepares morphology — the flag only reaches the worker import. The view pairs and
   the prepared-vs-unprepared `qa:perf` A/B need a harness path that imports through
   `AzgaarImportWorkerClient` with `prepareMountainMorphology`; until then `prepareOnImport` stays off.
+  Fixed the same day: `WorldVisualQa.loadWorld` now imports through `prepareAzgaarImport` (the
+  worker's own path; no change with the flag off). Rerun (`m1-*` vs `m0-*`, flag on reads
+  `sampleRegionalMorphology` valid at (-55424, 4096), off null): views differ by 3–25 luma. With
+  the flag on, the prepared region at (-106496, -8192) reads as a flat plain bounded by straight,
+  terraced cliff steps (`m1-2` left half, `m1-3` top right) where the unprepared terrain has
+  rolling ridges (`m0-2`). That fails the seams and uplift check, so `prepareOnImport` stays off.
+  The perf A/B was not run: it is moot until the look passes, and `qa:perf` has no route through
+  a prepared region.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
@@ -1069,6 +1077,12 @@ the files gapless (2.96 s / 3.96 s). The in-game walk could not be heard on 2026
   `speed=run` also reads 7.5, not about 16, so the route never reaches the run gait; and the player
   stops (speed 0) 16–24 s into the 40 s route. Only two footstep files were fetched. Hearing the
   loops, the gaps and the border crossfade still needs someone at the speakers.
+  Traced the same day (`tmp/queue1205/run-probe.mjs`): the player does run at 16.2 m/s. The loop
+  caps its measured speed at `runSpeed × 1.5`, and `FootstepLoops` takes the authored speeds
+  (walk 1.6, run 5 m/s), not the QA route's pinned 9/16, so any QA route reads 7.5 and plays the
+  full run gait. In play the speeds match, so this is a wrong expectation in this item, not a bug:
+  judge walk against run by hand with the HUD's walk and sprint, not `?qa=move`. The stop is the
+  route's fixed heading running into an obstacle at (-5913, -92) with W and Shift still held.
 
 ### 36. Biome calls by day and night: live listen — state read back; listening open
 
