@@ -167,7 +167,7 @@ before using it as a gate.
 | 3.3 Wet-bank field | No new channel: all three WSC textures are full. Bank wetness is already one field — the bake's `wetnessShoreline` darkens and roughens the terrain, flows into the WSC albedo and roughness every prop blends at its seam, and the placement `water` cue reads the water distance field from the same water cells. |
 | 3.4 One atmosphere | Impostors bake unlit (`colorNode` only), so no haze is baked in; near crowns, impostors, shrubs, terrain and meadow all take scene fog once plus the same `treeAir()` in-scatter once. Eyes check: the release matrix's near and air views. |
 | 4.1 Release matrix | `qa:look --matrix`: biomes 1–12 and 32 × dawn/noon/dusk/night × their weather, water edge, far canopy view (`e3017a7d`). Biome transition: `edge-deciduous-grassland`, a deciduous litter floor running into open grassland, × four hours, clear and rain, 8/8 pass on `9bcfd6e3`. |
-| 4.2 Overdraw census | `--vegetation-census` and worst-case poses (`d2048ea3`); queue item 23. Per family it reports draws, instances and alpha-tested screen layers; GPU time stays per pass, because WebGPU timestamp queries bracket passes, not draws. |
+| 4.2 Overdraw census | `--vegetation-census` and worst-case poses (`d2048ea3`); queue item 23. Per family it reports draws, instances and alpha-tested screen layers; GPU time per family by ablation (`run-vegetation-family-cost.mjs`, queue item 28): trees 0.2–1.75 ms, bushes 0.5–0.8, grass 0.06–1.3, ground detail 0.8–1.2. |
 
 ## Landed 2026-12-04 (checked the same day, queue items 21 and 22)
 

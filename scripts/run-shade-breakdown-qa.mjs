@@ -12,6 +12,7 @@
  */
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { footFloorGap } from './lib/foot-floor-gap.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -112,9 +113,16 @@ try {
           await captureWorldCanvas(page, file);
           result.floor[mode] = await floor(file);
         }
+        if (modes.includes('D00') && modes.includes('D24')) {
+          const raw = (mode) => sharp(path.join(out, `${arm.name}-${requested.id}-${mode}.png`)).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+          const [final, family] = await Promise.all([raw('D00'), raw('D24')]);
+          // Near ground only: below 40 % of the frame, where feet are large enough to read.
+          result.footFloor = footFloorGap(final.data, family.data, final.info.width, final.info.height, { fromRow: Math.floor(final.info.height * 0.4) });
+        }
         await page.evaluate(() => { window.__worldVisualQa.setDiagnosticMode('D00'); window.__worldVisualQa.setVegetationLabTime(null); });
         entry.poses.push(result);
-        console.log(arm.name, requested.id, Object.entries(result.floor).map(([m, s]) => `${m} ${s.mean.toFixed(1)}`).join(' '));
+        console.log(arm.name, requested.id, Object.entries(result.floor).map(([m, s]) => `${m} ${s.mean.toFixed(1)}`).join(' '),
+          result.footFloor ? `foot/floor ${result.footFloor.ratio?.toFixed(3)} (${result.footFloor.edges} edges)` : '');
         await save();
       }
     } finally { await browser.close(); }

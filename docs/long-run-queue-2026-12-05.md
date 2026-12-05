@@ -779,9 +779,36 @@ it has the same GPU (RTX 4080).
   → 16.3 / 16.3 ms (inside 16.7), hitches 2 / 4 both; rainforest GPU 4.940 / 4.912 → 4.975 / 4.918,
   output 4.49 / 4.47 → 4.55 / 4.57, frame p95 26.9 / 28.5 → 26.4 / 27.3 ms. Inside the +0.20 ms
   stage budget.
-- Not measured: the floor-to-shrub-foot luma gap. Phase 1 removed the canopy factor from the foot
-  shade, which narrows it by construction (tested in the shader suites), but the breakdown runner
-  has no prop-foot region.
+
+### 28. Per-family GPU cost and the foot/floor gap — done
+
+- **Per-family GPU cost** (`node scripts/run-vegetation-family-cost.mjs --url <server>`, HEAD
+  `775303ea`, `tmp/vegetation-family-cost.json`): timestamps bracket passes, not draws, so each
+  family is hidden in turn at a frozen look-fixture pose and its cost is the drop in the median
+  sampled GPU frame (shadow passes included), two rounds in alternating order, about 100 samples
+  each. Absent families read 0 ± 0.03 ms, the noise floor.
+  | Pose | all | trees | bushes | grass | ground detail | flowers | rocks | tropical |
+  |---|---|---|---|---|---|---|---|---|
+  | core-rainforest | 6.25 | 1.75 | 0.77 | 0.20 | 0.82 | 0.14 | 0.09 | 0.24 |
+  | core-wetland | 7.26 | 1.65 | 0.69 | 0.06 | 1.03 | 0.12 | 0.09 | 0.00 |
+  | core-deciduous | 6.08 | 0.87 | 0.50 | 0.72 | 1.20 | 0.06 | 0.20 | −0.01 |
+  | grassland | 5.58 | 0.19 | 0.48 | 1.31 | 0.95 | 0.08 | −0.03 | 0.02 |
+  Ground detail is the most even cost (0.8–1.2 ms everywhere); trees dominate only under closed
+  canopy, grass only in the open.
+- **Foot/floor gap** (`run-shade-breakdown-qa.mjs --modes D00,D24`: D24's family mask finds every
+  column where 4 px of shrub, understory, rock, log or bark sit on 4 px of terrain or grass in
+  the lower 60 % of the frame; ratio = final luma just above / just below; `tmp/foot-gap/`).
+  A = `d2048ea3` (before Phase 1), P1 = `1220e325`, HEAD = `775303ea`:
+  | Pose | A | P1 | HEAD |
+  |---|---|---|---|
+  | core-deciduous | 0.891 | 0.895 | 0.903 |
+  | core-rainforest | 0.770 | 0.780 | 0.781 |
+  | core-taiga | 0.813 | 1.196 (150 edges) | 0.894 |
+  | core-temperate-rainforest | 0.802 | 0.806 | 0.784 |
+  Phase 1 narrowed the gap at every pose with a full sample (the P1 taiga run found 150 contact
+  edges against 383–490 and is not counted); HEAD's deeper crown shade (item 26) takes the temperate
+  rainforest back 2 %. Feet stay 0.78–0.90 of the floor beside them, which is the contact
+  occlusion the feet are meant to have, not a second canopy term.
 
 ### Owned elsewhere — not to be run from here
 
