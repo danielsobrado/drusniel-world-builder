@@ -87,7 +87,7 @@ two-cascade rig.
 | 10 Memory | Exists: surface reclamation | The new slice adds no buffers |
 | 11 Fast visual harness | Exists (LOD 0B gallery, fixtures) | Add a cube-reflection pose pair when the slice is accepted |
 | 12 Instrumentation | Extended: reflection draw calls, triangles and CPU per capture kind | Shadow-pass CPU/draws still missing |
-| 13 Acceptance | Queued | [Long-run queue](../../long-run-queue-2026-12-05.md), item "Pass-specific rendering" |
+| 13 Acceptance | Queued | [Long-run queue](../../long-run-queue-2026-12-06.md), item "Pass-specific rendering" |
 
 ## 4. Implemented: reflection participation per detail layer
 
@@ -137,7 +137,7 @@ inside the main `render` call, so it needs a non-patching hook), and attribution
 
 ## 6. Hardware acceptance (queued, not run)
 
-Requires the PC to be free; see the [long-run queue](../../long-run-queue-2026-12-05.md).
+Requires the PC to be free; see the [long-run queue](../../long-run-queue-2026-12-06.md).
 
 - Arms on the same frozen SHA: A `?renderLayerIsolation=1` with both `reflection:`
   keys set to `all`, B the same flag with this commit's YAML. This isolates the

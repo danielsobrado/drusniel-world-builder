@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (road grading through steep ground still over 0.14, prepared or not)
+### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (road switchbacks cut steep intervals 236 → 64; 15 short ravine/spur crossings left)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -571,6 +571,26 @@ it has the same GPU (RTX 4080).
   `slopeConstrained: false` and snaps to the ground), so these grades never block walking; 0.14 is
   a road-realism target, and the threshold was left as is rather than raised to pass.
   Left for the road owner; not a gate of this item.
+  Switchbacks (2026-12-06, `TrailSwitchbacks.js`, called from `TrailGrading.createRoute`): each route
+  is cut into 256 m windows; where the ungraded ground climbs between a window's ends faster than
+  0.85 × `maxGrade`, the window zig-zags up to 48 m either side of its centre line (hairpins at least
+  24 m apart) with just enough legs to hold that grade. Settings `switchback*Meters` default in, also
+  for saved worlds; `switchbackCorridorMeters: 0` turns it off. Arc profiles now hold
+  0.95 × `maxGrade`, because a profile exactly at 0.14 read 0.14–0.15 when the audit sampled it off
+  the profile's own steps. Fresh export (`tmp/mtnfix/export.mjs` on the dev server, then
+  `scripts/audit-mountain-playability.mjs`): **64 steep intervals** (was 236), max grade 1.47, 1848
+  samples over 14.5 km (the zig-zags add 1.2 km); rivers still pass. The rest are all cut/fill
+  clamp spots: with cut and fill unlimited (150 m) only 1 interval stays over 0.14, at 0.14.
+  `tmp/mtnfix/clamp-spots.mjs` groups them into 15 short crossings of ravines and spurs on route 92,
+  8–186 m long, needing 5–14 m of fill (limit 4) or ~10 m of cut, and one at (-44826, -136) needing
+  25 m fill and 19 m cut over 157 m (the 1.47). Those are bridge or causeway spots, not climbs:
+  `maxFillMeters: 15` alone leaves 10 intervals (max 1.17), with `maxCutMeters: 20` 7. Raising the
+  fill limit builds 15 m embankments across gullies, a look decision for the road owner, so the
+  defaults stay; dry-ravine bridges (`pathBridgeField` bridges only water) would be the next step.
+  `maxRoadGrade` stays 0.14.
+  The 49 "missing" settlements were burgs `SettlementField.onLand` drops map-wide for want of dry
+  land nearby; the audit counted them although its scope is the prepared regions. It now counts a
+  dropped burg only inside a prepared region: Astalor's region holds no burgs (0 covered, 0 missing).
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 

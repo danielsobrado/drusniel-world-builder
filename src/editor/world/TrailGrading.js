@@ -1,4 +1,5 @@
 import { validateRouteMetadata } from '../import/AzgaarRoutes.js';
+import { addSwitchbacks } from './TrailSwitchbacks.js';
 
 /**
  * Walkable roads and trails over the exaggerated relief (after grass-test's
@@ -31,7 +32,18 @@ export const DEFAULT_TRAIL_GRADING = Object.freeze({
   passMaxCutMeters: 0,
   /** Elevation in metres above which mountain-pass saddle cutting ramps in. */
   passElevationStartMeters: 250,
+  /** Zig-zag half-width for switchbacks where the ground climbs too fast; 0 turns them off. */
+  switchbackCorridorMeters: 48,
+  /** Stretch whose end-to-end climb decides whether it needs switchbacks. */
+  switchbackWindowMeters: 256,
+  /** Closest spacing, along the route, between switchback hairpins. */
+  switchbackMinLegMeters: 24,
 });
+
+/** Switchbacks aim under maxGrade, leaving slack for arc pins and smoothing. */
+const SWITCHBACK_GRADE_SHARE = 0.85;
+/** Profiles hold a little under maxGrade, so sampling the road off the profile's own steps stays under it. */
+const PROFILE_GRADE_SHARE = 0.95;
 
 /** Catmull-Rom subdivisions per source segment: Azgaar's points are kilometres apart. */
 const SUBDIVISIONS = 8;
@@ -75,7 +87,8 @@ export function resolveTrailGrading(source) {
 export function validateTrailGrading(grading, path) {
   const positive = ['roadWidthMeters', 'trailWidthMeters', 'maxGrade', 'stepMeters', 'arcMeters'];
   const nonNegative = ['maxCutMeters', 'maxFillMeters', 'shoulderMeters', 'bankSlope'];
-  const optionalNonNegative = ['passMaxCutMeters', 'passElevationStartMeters'];
+  const optionalNonNegative = ['passMaxCutMeters', 'passElevationStartMeters',
+    'switchbackCorridorMeters', 'switchbackWindowMeters', 'switchbackMinLegMeters'];
   if (!grading || positive.some((key) => !(Number.isFinite(grading[key]) && grading[key] > 0))
       || nonNegative.some((key) => !(Number.isFinite(grading[key]) && grading[key] >= 0))
       || optionalNonNegative.some((key) => grading[key] !== undefined && !(Number.isFinite(grading[key]) && grading[key] >= 0))
@@ -94,12 +107,14 @@ export class TrailGrading {
   constructor({ source, sampleTerrainHeight, grading }) {
     validateRouteMetadata(source.routes);
     this.sampleTerrainHeight = sampleTerrainHeight;
-    this.grading = grading;
+    // Worlds saved before a setting existed take its default.
+    this.grading = { ...DEFAULT_TRAIL_GRADING, ...grading };
     this.metersPerCell = source.physical.widthMeters / source.bounds.widthCells;
     this.cellsPerBucket = source.bounds.widthCells / source.atlas.width * BUCKET_ATLAS_PIXELS;
     this.bounds = source.bounds;
     this.maxShoulderMeters = grading.shoulderMeters
       + Math.max(grading.maxCutMeters, grading.maxFillMeters, grading.passMaxCutMeters ?? 0) * grading.bankSlope;
+    this.switchbackGrade = this.grading.maxGrade * SWITCHBACK_GRADE_SHARE;
     // A route whose points all coincide has no length to grade along (its arcs
     // would have zero spacing and trace NaN heights), so it is left out.
     this.routes = (source.routes ?? []).map((route, index) => this.createRoute(source, route, index))
@@ -114,7 +129,7 @@ export class TrailGrading {
       x: source.bounds.minCellX + x / source.atlas.width * source.bounds.widthCells,
       z: source.bounds.minCellZ + y / source.atlas.height * source.bounds.heightCells,
     });
-    const points = smoothRoute(route.points.map(toCell));
+    const points = this.withSwitchbacks(smoothRoute(route.points.map(toCell)));
     const distances = new Float64Array(points.length);
     for (let i = 1; i < points.length; i += 1) {
       distances[i] = distances[i - 1]
@@ -122,6 +137,19 @@ export class TrailGrading {
     }
     const width = route.group === 'roads' ? this.grading.roadWidthMeters : this.grading.trailWidthMeters;
     return { index, points, distances, length: distances[points.length - 1], halfWidth: width / 2 };
+  }
+
+  withSwitchbacks(points) {
+    const { switchbackCorridorMeters, switchbackWindowMeters, switchbackMinLegMeters } = this.grading;
+    if (!(switchbackCorridorMeters > 0 && switchbackWindowMeters > 0 && switchbackMinLegMeters > 0)) return points;
+    return addSwitchbacks(points, {
+      metersPerCell: this.metersPerCell,
+      sampleHeight: this.sampleTerrainHeight,
+      targetGrade: this.switchbackGrade,
+      windowMeters: switchbackWindowMeters,
+      corridorMeters: switchbackCorridorMeters,
+      minLegMeters: switchbackMinLegMeters,
+    });
   }
 
   bucketKey(bucketX, bucketZ) {
@@ -238,7 +266,7 @@ export class TrailGrading {
     // Where the pinned ends climb more than maxGrade allows, the arc takes just
     // the grade it needs, spread evenly, rather than one jump beside a pin.
     const needed = Math.abs(ground[count - 1] - ground[0]) / Math.max(end - start, 1e-6);
-    const rise = Math.max(maxGrade, needed * 1.02) * spacing;
+    const rise = Math.max(maxGrade * PROFILE_GRADE_SHARE, needed * 1.02) * spacing;
     const passMaxCut = Math.max(maxCutMeters, this.grading.passMaxCutMeters ?? 0);
     const passStart = this.grading.passElevationStartMeters ?? 250;
     const passes = passMaxCut > maxCutMeters ? 4 : 2;

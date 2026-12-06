@@ -32,6 +32,9 @@ export function auditMorphologyPlayability(generator, settings) {
   const registry = generator.ensureSettlementField();
   for (const burg of source.settlements ?? []) {
     const resolved = registry?.findById(burg.id)?.settlement;
+    // SettlementField drops burgs with no dry land nearby anywhere on the map;
+    // only those inside the prepared regions are this audit's concern.
+    if (!resolved && !covered(burg.cellX, burg.cellZ)) continue;
     if (!resolved) {
       settlements.missing += 1;
       issue('missing-settlement', burg.id, burg.cellX, burg.cellZ, null);
