@@ -605,6 +605,12 @@ it has the same GPU (RTX 4080).
   samples on 13 bridge spans; rivers pass. All 5 are spur crossings at the cut limit (ground
   9.6–10 m above the bed at 200–294 m elevation, 18.6 m at 511 m where the pass cut ramps in):
   cuttings or tunnels, not bridges. `tmp/mtnfix/last-steep.mjs` lists them.
+  Bridge models (same day, `db7c689a`): the spans are drawn as timber trestles on stone abutments
+  by the existing `PathBridgeView` (same materials, one merged mesh, its cell residency); a dry span
+  becomes the water crossings' bridge record (`dryBridgeField.js`), bents every ~9 m stand on the
+  ravine floor, abutments on their own bank, at a third of the water bridges' piece density.
+  Route 92 carries 157 such spans along its length, ~140 vertices per metre of deck; the three
+  longest together (1.2 km) build in 33 ms. Screenshot and perf A/B wait in item 37.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
@@ -1201,6 +1207,22 @@ were trimmed and levelled offline but not heard in game.
   request events (`tmp/audioqa/fetch.mjs`): no `audio/biome-calls/` request before the first call
   weight rose above 0.02 (7.27 s after load); that call's three takes and its neighbours' (9 files)
   were fetched at 7.38 s and the first call played at 31.8 s. Pass.
+
+### 37. Ravine bridge models: screenshot and perf A/B — queued
+
+- B = `db7c689a` (dry ravine bridges drawn); A = `refs/qa/dry-bridges-off` (`799460b0`, B with
+  only the bridge files reverted). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (e.g. B on 5176, A on 5177).
+- Screenshot (B only): `node tmp/mtnfix/bridge-shot.mjs http://localhost:5176 tmp/mtnfix/bridge.png`.
+  Flies 110 m off the side of the 236 m span on route 92 in Astalor's prepared region (banks
+  (-116454, -3647) → (-116226, -3587), deck 394.6 → 352.4 m) and logs the bridge batch's vertex
+  count. Check: the deck meets the road at both banks, bents reach the ravine floor without
+  floating or sinking, it reads as built timber and coursed stone, the count is non-zero.
+- Perf A/B: `tmp/mtnfix/perf.mjs` pattern (25 s walk, alternated A/B/A/B) starting west of the
+  bridge at (-116700, -3700) walking east along the road, same `--warmup` both arms; takes
+  `waitForPerfRunLock`. Check: p95 and hitches within noise of A; a hitch at the moment the long
+  span enters residency is the rebuild (`PathBridgeView.write` rebuilds the whole batch).
+- Preconditions: the PC is free; no LM Studio model holding VRAM.
 
 ### Owned elsewhere — not to be run from here
 
