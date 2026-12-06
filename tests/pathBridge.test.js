@@ -106,7 +106,7 @@ test('bridgesInCell bridges TrailGrading routes over channels without duplicatin
   // Route runs along z = 14 from x = 0 to x = 60 in world coords -> cell coords (x/2, -z/2)
   const trails = {
     nearbyRoutesInBounds() {
-      return [route];
+      return [{ route, distance: 0, along: 0 }];
     },
     pointAt(_route, along) {
       return { x: along / tileSize, z: -14 / tileSize };
@@ -163,7 +163,7 @@ test('PathBridgeView streams single-batch geometry and exposes walkable deckHeig
       generator: {
         tileSize: 2,
         ensureTrailGrading: () => ({
-          nearbyRoutesInBounds: () => [route],
+          nearbyRoutesInBounds: () => [{ route, distance: 0, along: 0 }],
           pointAt: (_r, s) => ({ x: s / 2, z: -16 / 2 }),
         }),
       },
@@ -250,7 +250,7 @@ test('bridge ends walk out of shallow banks until the abutment stands above the 
   const tileSize = 2;
   const route = { length: 60, halfWidth: 1.9 };
   const trails = {
-    nearbyRoutesInBounds() { return [route]; },
+    nearbyRoutesInBounds() { return [{ route, distance: 0, along: 0 }]; },
     pointAt(_route, along) { return { x: along / tileSize, z: -14 / tileSize }; },
   };
   const strip = makeRiverStripSampler(16, 14, 1, 0, 5.0);

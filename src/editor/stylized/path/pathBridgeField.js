@@ -227,7 +227,7 @@ function findTrailRouteCrossings(minX, minZ, maxX, maxZ, sampler, trails) {
   if (!routes?.length) return [];
 
   const bridges = [];
-  for (const route of routes) {
+  for (const { route } of routes) {
     if (!route || !(route.length > MIN_WATER_SPAN_METERS)) continue;
     const sampleAt = (s) => {
       const clamped = Math.max(0, Math.min(route.length, s));
