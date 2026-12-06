@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (road switchbacks cut steep intervals 236 → 64; 15 short ravine/spur crossings left)
+### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (switchbacks and ravine bridges cut steep road intervals 236 → 5; 5 spur cuttings left)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -591,6 +591,20 @@ it has the same GPU (RTX 4080).
   The 49 "missing" settlements were burgs `SettlementField.onLand` drops map-wide for want of dry
   land nearby; the audit counted them although its scope is the prepared regions. It now counts a
   dropped burg only inside a prepared region: Astalor's region holds no burgs (0 covered, 0 missing).
+  Bridges (same day, `85e1f69c`; the user chose them over deeper fill; `TrailBridges.js`, called
+  from `TrailGrading.traceArc`): where an arc's grade-held profile runs more than `maxFillMeters`
+  above the ground, the road is carried on a straight deck between the two banks instead of being
+  clamped down into the ravine; banks walk outward until the deck holds the profile's grade. Each
+  traced arc keeps `deck` (NaN off a bridge) and `bridges` (bank sample pairs);
+  `TrailGrading.bridgeDeckAt` / `deckAt` answer the deck height, and the audit reads the deck where
+  one covers the road (`roads.bridgeSamples`). The ground under a span keeps the clamped bed, so
+  nothing changes on screen: **no bridge mesh yet** — `pathBridgeField` only builds short (≤ 48 m)
+  arched water crossings, and these dry spans run up to ~190 m, so drawing them is a renderer
+  follow-up that can read `bridges`/`deckAt`. Until then a player still walks the clamped bed
+  through the ravine. Fresh export and audit: **5 steep intervals** (was 64), max grade 0.18, 113
+  samples on 13 bridge spans; rivers pass. All 5 are spur crossings at the cut limit (ground
+  9.6–10 m above the bed at 200–294 m elevation, 18.6 m at 511 m where the pass cut ramps in):
+  cuttings or tunnels, not bridges. `tmp/mtnfix/last-steep.mjs` lists them.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
