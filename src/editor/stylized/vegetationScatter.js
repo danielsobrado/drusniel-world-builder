@@ -5,7 +5,7 @@ import {
   scatterRandom01,
 } from './scatterMath.js';
 import { clumpsPerCell } from './grassLodMath.js';
-import { flowerColony } from './FlowerColonies.js';
+import { flowerColony, flowerSpecies } from './FlowerColonies.js';
 
 const TWO_PI = Math.PI * 2;
 
@@ -152,8 +152,11 @@ export function buildFlowerScatter({
     parameters[parameterOffset + 1] = minSize
       + scatterRandom01(page.chunkX, page.chunkZ, index, 3) * (maxSize - minSize);
     parameters[parameterOffset + 2] = scatterRandom01(page.chunkX, page.chunkZ, index, 4);
-    parameters[parameterOffset + 3] = colony.variety
-      ?? (scatterRandom01(page.chunkX, page.chunkZ, index, 5) < 0.5 ? 0 : 1);
+    // A colony keeps its dominant species; a third of its flowers are mixed in.
+    const mixedIn = colony.variety === null || scatterRandom01(page.chunkX, page.chunkZ, index, 7) < 0.34;
+    parameters[parameterOffset + 3] = mixedIn
+      ? flowerSpecies(scatterRandom01(page.chunkX, page.chunkZ, index, 5))
+      : colony.variety;
     minimumHeight = Math.min(minimumHeight, height);
     maximumHeight = Math.max(maximumHeight, height);
     count += 1;

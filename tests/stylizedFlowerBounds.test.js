@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import {
-  createFlowerCrossGeometry,
+  createFlowerClumpGeometry,
   setFlowerGeometryBounds,
 } from '../src/editor/stylized/StylizedFlowerGeometry.js';
 import { StylizedFlowerSlot } from '../src/editor/stylized/StylizedFlowerSlot.js';
@@ -39,7 +39,7 @@ function scatterOf(heights) {
 // whose cached scatter matches the requested sample limit.
 function slotOver(scatter) {
   const slot = Object.create(StylizedFlowerSlot.prototype);
-  slot.geometry = createFlowerCrossGeometry(8);
+  slot.geometry = createFlowerClumpGeometry(8);
   slot.mesh = new THREE.Mesh(slot.geometry, new THREE.MeshBasicNodeMaterial());
   slot.mesh.visible = false;
   slot.chunkSize = 16;
@@ -58,17 +58,20 @@ function slotOver(scatter) {
   return slot;
 }
 
-test('flower cross geometry is two whole quads with finite positions', () => {
-  const geometry = createFlowerCrossGeometry(4);
+test('flower clump geometry is three flowers of whole quads with finite positions', () => {
+  const geometry = createFlowerClumpGeometry(4);
   const position = geometry.getAttribute('position');
-  assert.equal(position.count, 8, 'a fractional count makes three read past the array');
+  assert.equal(position.count, 36, 'three flowers: two side cards and a head each');
   assert.equal(geometry.getAttribute('uv').count, position.count);
   assert.ok(position.array.every(Number.isFinite));
   assert.ok(geometry.index.array.every((index) => index < position.count));
 
-  // The second quad stands in the ZY plane, crossing the first at right angles.
-  for (let vertex = 4; vertex < 8; vertex += 1) {
-    assert.equal(position.getX(vertex), 0);
+  // Every third quad is a head facing the sky; the clump stays inside unit size.
+  const normal = geometry.getAttribute('normal');
+  for (let vertex = 8; vertex < 36; vertex += 12) assert.ok(normal.getY(vertex) > 0.9);
+  for (let vertex = 0; vertex < 36; vertex += 1) {
+    assert.ok(Math.hypot(position.getX(vertex), position.getZ(vertex)) < 1);
+    assert.ok(position.getY(vertex) >= 0 && position.getY(vertex) <= 1);
   }
 
   geometry.computeBoundingSphere();
@@ -76,7 +79,7 @@ test('flower cross geometry is two whole quads with finite positions', () => {
 });
 
 test('flower bounds stay finite when the chunk scatters nothing', () => {
-  const geometry = createFlowerCrossGeometry(4);
+  const geometry = createFlowerClumpGeometry(4);
   const hasBounds = setFlowerGeometryBounds(geometry, {
     chunkWorldSize: CHUNK_WORLD_SIZE,
     minimumHeight: Number.POSITIVE_INFINITY,
@@ -89,7 +92,7 @@ test('flower bounds stay finite when the chunk scatters nothing', () => {
 });
 
 test('flower bounds cover the chunk and the tallest flower', () => {
-  const geometry = createFlowerCrossGeometry(4);
+  const geometry = createFlowerClumpGeometry(4);
   setFlowerGeometryBounds(geometry, {
     chunkWorldSize: CHUNK_WORLD_SIZE,
     minimumHeight: 2,

@@ -52,10 +52,8 @@ export function createStylizedFlowerMaterial({
 }) {
   const base = attribute('instanceBase', 'vec3');
   const parameters = attribute('instanceParams', 'vec4');
-  const flowerUv = vec2(
-    uv().x.mul(0.5).add(parameters.w.mul(0.5)),
-    uv().y,
-  );
+  // Four species columns side by side; parameters.w is the species.
+  const flowerUv = vec2(uv().x.add(parameters.w).mul(0.25), uv().y);
   const localUv = vec2(
     base.x.div(chunkWorldSize).add(0.5),
     float(0.5).sub(base.z.div(chunkWorldSize)),
@@ -65,7 +63,8 @@ export function createStylizedFlowerMaterial({
   const tile = tileTexture ? texture(tileTexture, localUv) : null;
   const ground = tile ? createMeadowGroundShading(config, tile, worldXZ) : null;
   const petals = tile ? createFlowerPalette(config, tile) : null;
-  const stem = ground?.root ?? colorNode(config.flowers.colorStem);
+  // Stems stand clear of the sward, so they take its mid-blade green, not the root.
+  const stem = ground ? mix(ground.root, ground.tip, 0.55) : colorNode(config.flowers.colorStem);
   const surfaceClass = createSurfaceClassNodes(surface);
   const naturalTrailConfig = config.path?.naturalTrail;
   const naturalTrail = naturalTrailConfig?.enabled
@@ -136,7 +135,7 @@ export function createStylizedFlowerMaterial({
 
   const mask = texture(textures.mask, flowerUv).r;
   const zones = texture(textures.zones, flowerUv).rgb;
-  const gradient = smoothstep(0, 0.7, texture(textures.gradient, flowerUv).r);
+  const shade = texture(textures.shade, flowerUv).r;
   const isRed = max(0, zones.r.sub(max(zones.g, zones.b)));
   const isGreen = max(0, zones.g.sub(max(zones.r, zones.b)));
   const isBlue = max(0, zones.b.sub(max(zones.r, zones.g)));
@@ -147,33 +146,31 @@ export function createStylizedFlowerMaterial({
     .add(petalColors[1].mul(isGreen))
     .add(petalColors[2].mul(isBlue))
     .add(stem.mul(isWhite));
-  const palette = mix(
-    stem,
-    weighted.div(max(total, 0.001)),
-    step(0.01, total),
-  );
+  const petal = step(0.01, total);
+  const palette = mix(stem, weighted.div(max(total, 0.001)), petal);
   const flowerGroundAo = float(1)
     .sub(groundContact.contact.mul(0.32))
     .sub(groundContact.canopy.mul(0.16))
     .clamp(0.48, 1)
     .toVarying('flowerGroundAo');
   const stemBaseAo = mix(float(0.62), float(1), smoothstep(0, 0.28, uv().y));
-  const flowerColor = mix(
-    stem,
-    palette,
-    gradient,
-  ).mul(config.flowers.brightness).mul(stemBaseAo).mul(flowerGroundAo);
+  const flowerColor = palette.mul(mix(float(0.3), float(1.1), shade))
+    .mul(config.flowers.brightness).mul(stemBaseAo).mul(flowerGroundAo);
 
   const material = new (foliageMaterialClass(THREE.MeshLambertNodeMaterial))({ side: THREE.DoubleSide });
   material.positionNode = finalPosition;
   const nx = cos(angle).mul(normalGeometry.x).sub(sin(angle).mul(normalGeometry.z));
   const nz = sin(angle).mul(normalGeometry.x).add(cos(angle).mul(normalGeometry.z));
   const slope = wind.add(vec2(bend, 0)).mul(2).div(localHeight.max(.05));
-  const bladeNormal = vec3(nx, nx.mul(slope.x).add(nz.mul(slope.y)).negate(), nz).normalize();
+  // A stem is a thin cylinder: however the wind bends its card, part of it faces the sky.
+  const bladeNormal = vec3(nx, normalGeometry.y.sub(nx.mul(slope.x).add(nz.mul(slope.y))).max(0.35), nz).normalize();
   const normal = mix(groundContact.normal, bladeNormal, smoothstep(0, 0.35, uv().y)).normalize();
   material.normalNode = cameraViewMatrix.mul(vec4(normal, 0)).xyz.toVarying('flowerBentNormal').normalize();
   applySkywardNormal(material);
-  material.foliageTransmissionNode = float(.18);
+  // Petals are thin: low sun wraps round and through them, so flat heads stay
+  // white instead of taking only the blue sky term.
+  material.foliageTransmissionNode = mix(float(.18), float(.45), petal);
+  material.foliageWrapDiffuseNode = petal.mul(0.6);
   material.opacityNode = mask.mul(alive);
   material.alphaTest = 0.5;
   material.colorNode = flowerColor;

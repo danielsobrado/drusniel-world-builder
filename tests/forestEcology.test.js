@@ -86,7 +86,7 @@ test('forest floor suppresses core meadow cover while retaining edges', () => {
   const scatter = filterScatterByForest({
     scatter: {
       base: Float32Array.of(0, 0, 0, 1, 0, 1),
-      parameters: Float32Array.of(1, 1, 0, 0.1, 1, 1, 0, 0.9),
+      parameters: Float32Array.of(1, 1, 0.1, 0, 1, 1, 0.9, 0),
       count: 2,
     },
     descriptor: { centerWorldX: 0, centerWorldZ: 0 },

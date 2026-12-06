@@ -144,7 +144,8 @@ export function filterScatterByForest({
     const sourceBase = index * 3;
     const sourceParameters = index * 4;
     const density = densityAt(scatter.base[sourceBase], scatter.base[sourceBase + 2]);
-    if (scatter.parameters[sourceParameters + 3] >= density) continue;
+    // Slot 2 is the scatter's uniform random; slot 3 is the flower species.
+    if (scatter.parameters[sourceParameters + 2] >= density) continue;
     const targetBase = count * 3;
     const targetParameters = count * 4;
     base.set(scatter.base.subarray(sourceBase, sourceBase + 3), targetBase);

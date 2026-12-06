@@ -647,10 +647,10 @@ function validateStylizedSurface(config) {
     ['stylizedSurface.assets.barkHeight', surface.assets?.barkHeight],
     ['stylizedSurface.assets.flowerA.mask', surface.assets?.flowerA?.mask],
     ['stylizedSurface.assets.flowerA.zones', surface.assets?.flowerA?.zones],
-    ['stylizedSurface.assets.flowerA.gradient', surface.assets?.flowerA?.gradient],
+    ['stylizedSurface.assets.flowerA.shade', surface.assets?.flowerA?.shade],
     ['stylizedSurface.assets.flowerB.mask', surface.assets?.flowerB?.mask],
     ['stylizedSurface.assets.flowerB.zones', surface.assets?.flowerB?.zones],
-    ['stylizedSurface.assets.flowerB.gradient', surface.assets?.flowerB?.gradient],
+    ['stylizedSurface.assets.flowerB.shade', surface.assets?.flowerB?.shade],
   ];
   for (const [fieldName, value] of assetFields) assertAssetString(value, fieldName);
 

@@ -1,22 +1,55 @@
 import * as THREE from 'three/webgpu';
 
-// Two unit quads crossed at right angles: one in the XY plane, one in the ZY
-// plane. Eight vertices, three floats each.
-const CROSS_POSITIONS = [
-  -0.5, 0, 0, 0.5, 0, 0, -0.5, 1, 0, 0.5, 1, 0,
-  0, 0, -0.5, 0, 0, 0.5, 0, 1, -0.5, 0, 1, 0.5,
+// One instance is a clump of three flowers of one species. Each flower is two
+// crossed side cards (stem, leaves, head profile) and its head seen from above,
+// laid flat at the top of the stem so the meadow reads as heads facing the sky.
+// UVs are species-column-local: cards u 0..0.5, heads u 0.5..1 / v 0.75..1
+// (scripts/generate-meadow-flower-atlas.py paints that layout).
+const CLUMP = [
+  { x: 0, z: 0, height: 1, yaw: 0.3, tilt: [0.12, -0.08] },
+  { x: 0.2, z: -0.09, height: 0.82, yaw: 1.4, tilt: [-0.18, 0.1] },
+  { x: -0.13, z: 0.18, height: 0.68, yaw: 2.3, tilt: [0.06, 0.2] },
 ];
-const CROSS_UVS = [
-  0, 0, 1, 0, 0, 1, 1, 1,
-  0, 0, 1, 0, 0, 1, 1, 1,
-];
-const CROSS_INDICES = [0, 1, 2, 2, 1, 3, 4, 5, 6, 6, 5, 7];
+const HEAD_HEIGHT = 0.945;
 
-export function createFlowerCrossGeometry(maxInstances) {
+function buildClump() {
+  const positions = [];
+  const uvs = [];
+  const indices = [];
+  const quad = (corners, uvCorners) => {
+    const start = positions.length / 3;
+    for (const corner of corners) positions.push(corner.x, corner.y, corner.z);
+    for (const uvCorner of uvCorners) uvs.push(...uvCorner);
+    indices.push(start, start + 1, start + 2, start + 2, start + 1, start + 3);
+  };
+  for (const flower of CLUMP) {
+    const half = flower.height / 8;
+    for (const yaw of [flower.yaw, flower.yaw + Math.PI / 2]) {
+      const dx = Math.cos(yaw) * half;
+      const dz = Math.sin(yaw) * half;
+      quad([
+        new THREE.Vector3(flower.x - dx, 0, flower.z - dz),
+        new THREE.Vector3(flower.x + dx, 0, flower.z + dz),
+        new THREE.Vector3(flower.x - dx, flower.height, flower.z - dz),
+        new THREE.Vector3(flower.x + dx, flower.height, flower.z + dz),
+      ], [[0, 0], [0.5, 0], [0, 1], [0.5, 1]]);
+    }
+    const rotation = new THREE.Euler(flower.tilt[0], flower.yaw, flower.tilt[1]);
+    const centre = new THREE.Vector3(flower.x, flower.height * HEAD_HEIGHT, flower.z);
+    // Counter-clockwise from above, so the head's normal points up.
+    quad([[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => new THREE.Vector3(x * half, 0, z * half)
+      .applyEuler(rotation).add(centre)), [[0.5, 0.75], [1, 0.75], [0.5, 1], [1, 1]]);
+  }
+  return { positions, uvs, indices };
+}
+
+const CLUMP_GEOMETRY = buildClump();
+
+export function createFlowerClumpGeometry(maxInstances) {
   const geometry = new THREE.InstancedBufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(CROSS_POSITIONS), 3));
-  geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(CROSS_UVS), 2));
-  geometry.setIndex(CROSS_INDICES);
+  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(CLUMP_GEOMETRY.positions), 3));
+  geometry.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(CLUMP_GEOMETRY.uvs), 2));
+  geometry.setIndex(CLUMP_GEOMETRY.indices);
   geometry.computeVertexNormals();
   geometry.setAttribute(
     'instanceBase',

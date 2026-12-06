@@ -61,12 +61,12 @@ export class StylizedFlowerView {
   }
 
   async loadSet(definition) {
-    const [mask, zones, gradient] = await Promise.all([
+    const [mask, zones, shade] = await Promise.all([
       this.loadTexture(definition.mask),
       this.loadTexture(definition.zones),
-      this.loadTexture(definition.gradient),
+      this.loadTexture(definition.shade),
     ]);
-    return { mask, zones, gradient };
+    return { mask, zones, shade };
   }
 
   async load() {
@@ -79,11 +79,11 @@ export class StylizedFlowerView {
     const atlas = {
       mask: combineTextures(variantA.mask, variantB.mask, THREE.NoColorSpace),
       zones: combineTextures(variantA.zones, variantB.zones, THREE.NoColorSpace),
-      gradient: combineTextures(variantA.gradient, variantB.gradient, THREE.NoColorSpace),
+      shade: combineTextures(variantA.shade, variantB.shade, THREE.NoColorSpace),
     };
     for (const texture of Object.values(variantA)) texture.dispose();
     for (const texture of Object.values(variantB)) texture.dispose();
-    this.textures.push(atlas.mask, atlas.zones, atlas.gradient);
+    this.textures.push(atlas.mask, atlas.zones, atlas.shade);
     this.slots = this.terrainView.slots.map((terrainSlot) => new StylizedFlowerSlot({
       terrainSlot,
       terrainView: this.terrainView,

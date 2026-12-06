@@ -1699,14 +1699,15 @@ stylizedSurface:
     # CC0 foliage alpha card. Its RGB is a hard mask and its alpha the antialiased
     # one, so only the alpha channel is read; colour comes from the species palette.
     foliageCard: /assets/textures/leaf/foliage_512a.png
+    # Painted by scripts/generate-meadow-flower-atlas.py: umbel + daisy, knapweed + buttercup.
     flowerA:
-      mask: /assets/textures/flower/flowers.png
-      zones: /assets/textures/flower/flowersRGB.png
-      gradient: /assets/textures/flower/flowersGradient.png
+      mask: /assets/textures/meadow-flowers/setA-mask.png
+      zones: /assets/textures/meadow-flowers/setA-zones.png
+      shade: /assets/textures/meadow-flowers/setA-shade.png
     flowerB:
-      mask: /assets/textures/flower3/flowers.png
-      zones: /assets/textures/flower3/flowersRGB.png
-      gradient: /assets/textures/flower3/flowersGradient.png
+      mask: /assets/textures/meadow-flowers/setB-mask.png
+      zones: /assets/textures/meadow-flowers/setB-zones.png
+      shade: /assets/textures/meadow-flowers/setB-shade.png
   preparedPlacementCache:
     # Worker-prepared terrain/ecology survives render-slot turnover. The entry cap
     # protects lookup locality; the byte cap bounds typed-array residency on long runs.
@@ -2772,29 +2773,31 @@ stylizedSurface:
   flowers:
     enabled: true
     residentRadius: 2
-    perChunk: 1440
+    perChunk: 5000
     outerRingDensity: 0.5
     tileIds: [3, 4, 5, 6, 8, 12, 14]
     colonies: { enabled: true, patchMeters: 26 }
-    minSize: 0.45
-    maxSize: 0.6
+    # Clump height: the tallest head of three; heads reach the tall grass tops.
+    minSize: 0.7
+    maxSize: 1.05
     dirtMax: 0.2
     windStrength: 0.15
     windLean: 0.25
     bendAmplitude: 0.2
     bendFrequency: 3.0
     brightness: 1.0
-    colorR: '#b084c7'
-    colorG: '#cbb36a'
-    colorB: '#9287ff'
+    # Palette roles follow the atlas zones: R accent (knapweed), G white petals
+    # (umbels, daisies), B yellow (buttercups, daisy hearts).
+    colorR: '#9a5cc4'
+    colorG: '#f2efe4'
+    colorB: '#f0c62e'
     colorStem: '#648029'
-    # Habitat palettes preserve distinct petal hues with restrained value/chroma.
     byTileId:
-      3: { colorR: '#b49780', colorG: '#b9a96e', colorB: '#9f89a4' }
-      5: { colorR: '#a7869d', colorG: '#baa77a', colorB: '#9685a8' }
-      6: { colorR: '#9d83ad', colorG: '#c1b283', colorB: '#8d91b8' }
-      8: { colorR: '#9b82a7', colorG: '#ada37f', colorB: '#818ba8' }
-      12: { colorR: '#ab8faa', colorG: '#c3b58f', colorB: '#919fbc' }
+      3: { colorR: '#c0703f', colorG: '#ece2c8', colorB: '#e8b030' }
+      5: { colorR: '#c2508c', colorG: '#f2ece0', colorB: '#eeb02c' }
+      6: { colorR: '#8a66c8', colorG: '#f0ede2', colorB: '#ecc63a' }
+      8: { colorR: '#7c6cc4', colorG: '#ebe9df', colorB: '#e2c64a' }
+      12: { colorR: '#b45ca4', colorG: '#efebdd', colorB: '#eccb3a' }
 
   # Contact shade: the soft dark patch where trunks and boulders meet the ground,
   # after grass-test's writeContactShade — ambient occlusion rather than shadow, so

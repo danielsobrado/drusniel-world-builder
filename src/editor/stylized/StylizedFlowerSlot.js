@@ -2,7 +2,7 @@ import { frameUniform } from '../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { markAttributeRangeUpdated } from './attributeUpload.js';
-import { createFlowerCrossGeometry, setFlowerGeometryBounds } from './StylizedFlowerGeometry.js';
+import { createFlowerClumpGeometry, setFlowerGeometryBounds } from './StylizedFlowerGeometry.js';
 import { createStylizedFlowerMaterial } from './StylizedFlowerMaterial.js';
 import { buildFlowerScatter } from './vegetationScatter.js';
 import { filterScatterByForest } from './forest/ForestFloor.js';
@@ -26,7 +26,7 @@ export class StylizedFlowerSlot {
     this.maxInstances = config.flowers.perChunk;
     this.chunkCenter = frameUniform(new THREE.Vector2());
     this.time = frameUniform(0);
-    this.geometry = createFlowerCrossGeometry(this.maxInstances);
+    this.geometry = createFlowerClumpGeometry(this.maxInstances);
     this.material = createStylizedFlowerMaterial({
       textures,
       surfaceMaskTexture: terrainSlot.surfaceMaskTexture,
