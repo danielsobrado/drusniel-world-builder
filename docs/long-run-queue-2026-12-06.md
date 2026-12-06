@@ -1224,6 +1224,18 @@ were trimmed and levelled offline but not heard in game.
   span enters residency is the rebuild (`PathBridgeView.write` rebuilds the whole batch).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
+### 38. Meadow flower clumps: perf A/B — queued
+
+- B = `28450b5b` (flower clumps: 18 triangles each, 5000 per chunk, was 4 and 1440);
+  A = `refs/qa/flowers-old` (`2b4193eb`, the parent tree). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (e.g. B on 5176, A on 5177).
+- Perf A/B: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross`,
+  alternated A/B/A/B at the same `--warmup`, plus a 25 s walk through the grassland colony at
+  (-2010, -3703) heading north. Check: GPU p50/p95 and fps against A; the 60 FPS floor holds.
+  If it does not, lower `stylizedSurface.flowers.perChunk` (2600 still reads) before touching
+  the clump.
+- Preconditions: the PC is free; no LM Studio model holding VRAM.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
