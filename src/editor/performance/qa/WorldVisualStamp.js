@@ -20,7 +20,9 @@ export function worldVisualStamp(editor, world = 'procedural') {
     world, mode: fly ? 'fly' : 'player',
     x: fixed(canonical.x, 1), z: fixed(canonical.z, 1),
     ...(fly ? { heightAboveGround: fixed(Math.max(0.1, camera.position.y - ground), 1) } : {}),
-    yaw: fixed(yaw, 3), pitch: fixed(pitch, 3), fov: Math.round(views.camera.fov),
+    yaw: fixed(yaw, 3), pitch: fixed(pitch, 3),
+    // The editor's orthographic camera has no fov: leave it to goTo's default.
+    ...(Number.isFinite(views.camera.fov) ? { fov: Math.round(views.camera.fov) } : {}),
     hour: fixed(round(editor.dayNightCycle?.hour ?? 12, 0.05), 2), day: fixed(editor.dayNightCycle?.dayCount ?? 0, 2),
     weather: weather.weatherMode ?? 'off', weatherIntensity: fixed(weather.weatherIntensity ?? 0, 2),
   };
@@ -29,7 +31,7 @@ export function worldVisualStamp(editor, world = 'procedural') {
 /** Two short lines: a human summary, then the exact `goTo` argument. */
 export function formatWorldVisualStamp(stamp, source = 'working tree') {
   const where = `${stamp.world} ${stamp.mode} x${stamp.x} z${stamp.z}${stamp.heightAboveGround ? ` +${stamp.heightAboveGround}m` : ''}`;
-  const view = `yaw ${stamp.yaw} pitch ${stamp.pitch} fov ${stamp.fov}`;
+  const view = `yaw ${stamp.yaw} pitch ${stamp.pitch} fov ${stamp.fov ?? '-'}`;
   const when = `${stamp.hour}h d${stamp.day} ${stamp.weather}${stamp.weather === 'off' ? '' : ` ${stamp.weatherIntensity}`}`;
   return [`${source} | ${where} | ${view} | ${when}`, `goTo(${JSON.stringify(stamp)})`];
 }

@@ -70,3 +70,11 @@ test('looks carry the configured ambient saturation and presets can override it'
   const halfway = mixSkyLooks(resolveSkyLook(sky), warm, 0.5);
   assert.ok(Math.abs(halfway.ambientSaturation - 0.625) < 1e-9);
 });
+
+test('a whiteout lights the world with its white air, not the grey cloud core', () => {
+  const look = { highColor: '#5a6a7a', lowColor: '#8a96a2', cloudCore: '#5c6066', overcastAmount: 1, fogColor: '#d7dee6' };
+  const deck = skyAmbientColor(look);
+  const whiteout = skyAmbientColor({ ...look, whiteout: 1 });
+  assert.ok(luminance(whiteout) > luminance(deck) * 2, 'blizzard snow is lit by the bright air');
+  assert.ok(whiteout.equals(new THREE.Color('#d7dee6')), 'a full whiteout takes the fog colour');
+});

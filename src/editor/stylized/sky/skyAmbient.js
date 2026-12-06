@@ -37,6 +37,10 @@ export function skyAmbientColor(look, target = new THREE.Color()) {
     const cover = THREE.MathUtils.clamp(look.overcastAmount, 0, 1);
     target.lerp(domeSample.set(look.cloudCore), 0.65 * daylight * cover);
   }
+  // A whiteout's dome is the white air itself (stormAirLook): lit by the grey cloud
+  // core instead, blizzard snow read charcoal under a white sky. The fog is already
+  // night-scaled, so this needs no daylight weight.
+  if (look.whiteout > 0 && look.fogColor) target.lerp(domeSample.set(look.fogColor), Math.min(1, look.whiteout));
   const saturation = Math.max(0, Math.min(1, look.ambientSaturation ?? 1));
   if (saturation === 1) return target;
   const luminance = target.r * 0.2126 + target.g * 0.7152 + target.b * 0.0722;
