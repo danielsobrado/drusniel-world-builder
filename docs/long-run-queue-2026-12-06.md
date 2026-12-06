@@ -1208,7 +1208,17 @@ were trimmed and levelled offline but not heard in game.
   weight rose above 0.02 (7.27 s after load); that call's three takes and its neighbours' (9 files)
   were fetched at 7.38 s and the first call played at 31.8 s. Pass.
 
-### 37. Ravine bridge models: screenshot and perf A/B — queued
+### 37. Ravine bridge models: screenshot and perf A/B — passed 2026-12-06
+
+- Result (2026-12-06, screens off, headed, `tmp/mtnfix/perf-ab.mjs` with vsync and the frame-rate
+  limit off; a first run capped at 60 fps with the displays asleep and hid any difference).
+  Screenshot `tmp/mtnfix/bridge.png` (B): the 236 m trestle spans the ravine, the deck meets the
+  road at both cliff tops and the bents stand on the floor and ledges; bridge batch 322 944
+  vertices. It reads as a thin timber trestle; the stone abutments are small at 110 m.
+  Perf, walk from (-116700, -3700) to about (-116308, -3609) onto the span, bridge batch
+  0 → 283 448 (A) and 23 128 → 322 944 (B): A 148.4 / 238.4 fps, p95 10.5 / 7.7 ms, 18 / 11
+  hitches (the first A run is warm-up); B 239.3 / 232.5 fps, p95 7.7 / 7.8 ms, 10 / 10 hitches.
+  Within noise. Pass.
 
 - B = `db7c689a` (dry ravine bridges drawn); A = `refs/qa/dry-bridges-off` (`799460b0`, B with
   only the bridge files reverted). Serve each with
@@ -1236,7 +1246,16 @@ were trimmed and levelled offline but not heard in game.
   the clump.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 39. Road water bridges on graded routes: perf A/B — queued
+### 39. Road water bridges on graded routes: perf A/B — run 2026-12-06, feature not exercised
+
+- Result (2026-12-06, same harness as item 37, walk from (-130200, -8260) toward (-128636, -7592)):
+  A 127.3 / 129.3 fps, p95 11.6 / 11.2 ms, 5 / 3 hitches; B 127.8 / 128.2 fps, p95 11.4 / 11.3 ms,
+  2 / 3 hitches. But it did not test the change: in both arms the player stopped after 74 m at
+  (-130132, -8232), at the river bank just short of the first offline-counted water bridge
+  (-130058, -8212), and the bridge batch was identical (53 352 → 57 720 vertices) in A and B. So
+  in the live game `87521896` builds no bridge there, although the offline count finds 18 on
+  route 92. Open: find why the live bridge cells miss the water crossing (river sampler or
+  water data not ready when the cell builds, residency, or a different route set), then rerun.
 
 - B = `87521896` (graded roads bridge water again: `findTrailRouteCrossings` unwraps
   `nearbyRoutesInBounds` entries); A = `refs/qa/road-water-bridges-off` (`a8aa5058`, B with only
