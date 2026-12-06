@@ -18,6 +18,8 @@ frameBudget:
 drawPreparation:
   enabled: true
   meshesPerFrame: 2
+  loadingMeshesPerFrame: 8   # after boot or a camera cut, until the draw queue drains (and in QA warmup)
+  loadingMaxSeconds: 60      # a load never stays boosted longer than this
 environmentPasses:
   enabled: true
   windIntervalMs: 13.8
@@ -62,6 +64,14 @@ mobile:
   lookSensitivity: 0.006
 recovery:
   enabled: true
+playerEntry:                 # entering player mode, teleports and save restores (docs/player-entry-2026-12-06.md)
+  enabled: true
+  settleFrames: 12           # consecutive frames under hitchFrameMs before release
+  hitchFrameMs: 50
+  lookSweepSteps: 4          # headings drawn behind the curtain so turning meets nothing unprepared
+  framesPerHeading: 3
+  stabilizeMaxMs: 8000       # everything ready but frames never settle: release and log it
+  timeoutMs: 60000           # then Keep waiting / Enter anyway / Back to editor, never a silent ready
 treeRoots:
   enabled: true
   rootHeight: 0.25

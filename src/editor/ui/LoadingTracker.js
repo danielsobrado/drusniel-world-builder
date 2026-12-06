@@ -48,14 +48,18 @@ export class LoadingSession {
    * @param {{key: string, subtitle?: string, tip?: string, color?: string, accent?: string} | null} [options.theme]
    *   a location's own backdrop (entering a mine, a hold) instead of the key art
    */
-  constructor(tracker, { title, steps = [], detail = '', presentation = 'cinematic', theme = null }) {
+  constructor(tracker, { title, steps = [], detail = '', presentation = 'cinematic', theme = null, instant = false }) {
     this.tracker = tracker;
     this.title = title;
     this.presentation = presentation;
+    /** Opaque from the first frame: a curtain over a world that must not be seen yet. */
+    this.instant = instant;
     this.theme = theme;
     this.steps = normalizeSteps(steps);
     this.detailText = detail;
     this.error = null;
+    /** Buttons on the card ({ id, label, run }): cancel, retry, a fallback. */
+    this.actions = [];
     this.closed = false;
     this.startedAt = tracker.clock();
     this.endedAt = null;
@@ -125,6 +129,19 @@ export class LoadingSession {
     return this;
   }
 
+  setActions(actions = []) {
+    this.actions = actions.map(({ id, label, run }) => ({ id, label, run }));
+    this.tracker.emit();
+    return this;
+  }
+
+  /** A retried load clears its failure; the next `start` re-activates a step. */
+  clearError() {
+    this.error = null;
+    this.tracker.emit();
+    return this;
+  }
+
   finish() {
     if (this.closed) return this;
     for (const step of this.steps) {
@@ -154,12 +171,14 @@ export class LoadingSession {
     return {
       title: this.title,
       presentation: this.presentation,
+      instant: this.instant,
       theme: this.theme,
       steps: this.steps.map((step) => ({ ...step, units: step.units ? { ...step.units } : null })),
       activeLabel: active?.label ?? '',
       detail: this.detailText,
       ratio: this.ratio,
       error: this.error,
+      actions: this.actions,
       closed: this.closed,
       elapsedMs: (this.endedAt ?? this.tracker.clock()) - this.startedAt,
     };

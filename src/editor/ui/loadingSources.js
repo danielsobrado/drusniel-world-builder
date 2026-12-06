@@ -48,57 +48,37 @@ export function bindAssetProgress(session, { telemetry = assetStartupTelemetry }
 }
 
 /**
- * Resolves once streamed chunks have settled, reporting progress meanwhile.
+ * Starts a gated player entry each time the view mode enters walk mode, and drops
+ * a pending one when it leaves.
  *
- * Walk mode is not an async call that can be awaited — the world fills in over
- * many frames as residency catches up with the new focus — so readiness has to be
- * observed. `settleFrames` requires the quiet state to hold rather than firing on
- * the first zero, because `loading` dips to 0 between waves as chunks are queued.
- *
- * `timeoutMs` is a floor on being wrong: if streaming never settles the overlay
- * must still go away, since it is reporting on the world the player is already
- * standing in.
+ * The transition rule is easy to get wrong in ways nothing else catches.
+ * `subscribe` also emits for pointer-lock and spawn-selection changes, which
+ * arrive while already in walk mode — keying on the current mode alone restarts
+ * the entry every time the mouse is grabbed. And the mode constant is `'player'`,
+ * not `'walk'`, so a hard-coded guess silently never fires at all.
  */
-/**
- * Opens a loading session each time the view mode enters walk mode, and closes it
- * once streaming settles.
- *
- * This lives here rather than inline in the boot sequence because the transition
- * rule is easy to get wrong in ways nothing else catches. `subscribe` also emits
- * for pointer-lock and spawn-selection changes, which arrive while already in walk
- * mode — keying on the current mode alone reopens the overlay every time the mouse
- * is grabbed. And the mode constant is `'player'`, not `'walk'`, so a hard-coded
- * guess silently never fires at all.
- */
-export function watchWalkModeEntry({
-  viewModeController,
-  loading,
-  walkMode,
-  getStatus,
-  onFrame,
-  settle = trackStreamingSettle,
-}) {
+export function watchPlayerEntry({ viewModeController, playerEntry, walkMode }) {
   let previousMode = null;
   return viewModeController.subscribe((state) => {
     const previous = previousMode;
     previousMode = state.mode;
     // `previous === null` is the immediate replay `subscribe` performs on
     // attachment; booting straight into walk mode is not an entry event.
-    if (state.mode !== walkMode || previous === walkMode || previous === null) return;
-    const session = loading.begin({
-      title: 'Entering player mode',
-      // The player is already in the world: a card over it, not a curtain.
-      presentation: 'compact',
-      steps: [
-        { id: 'spawn', label: 'Placing the camera' },
-        { id: 'stream', label: 'Streaming chunks around the spawn' },
-      ],
-    });
-    session.start('stream');
-    settle({ session, getStatus, onFrame }).then(() => session.finish());
+    if (previous === null || previous === state.mode) return;
+    if (state.mode === walkMode) playerEntry.begin('enter');
+    else playerEntry.abandon();
   });
 }
 
+/**
+ * Resolves once streamed chunks have settled, reporting progress meanwhile.
+ *
+ * `settleFrames` requires the quiet state to hold rather than firing on the
+ * first zero, because `loading` dips to 0 between waves as chunks are queued.
+ * `timeoutMs` is a floor on being wrong for the map-import notice, which reports
+ * on a world the editor is already showing. Player entry does not use this: it
+ * waits on `readWorldReadiness` instead (`PlayerEntryTransition`).
+ */
 export function trackStreamingSettle({
   session,
   getStatus,

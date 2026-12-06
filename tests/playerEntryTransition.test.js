@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { LoadingTracker } from '../src/editor/ui/LoadingTracker.js';
+import { ENTRY_STATES, PlayerEntryTransition } from '../src/editor/player/PlayerEntryTransition.js';
+
+const SETTINGS = { enabled: true, settleFrames: 3, hitchFrameMs: 50, lookSweepSteps: 4,
+  framesPerHeading: 2, stabilizeMaxMs: 1000, timeoutMs: 5000 };
+const READY = { ready: true, stages: { world: true, assets: true, gpu: true }, blockers: [], optional: [], errors: [],
+  terrain: { resident: 9, loading: 0, capacity: 9, pendingCommits: 0 }, collision: true };
+const notReady = (stage, blockers) => ({ ...READY, ready: false, stages: { ...READY.stages, [stage]: false }, blockers });
+
+function rig({ readiness = () => READY, settings = SETTINGS } = {}) {
+  let now = 0;
+  let frame = null;
+  const poses = [];
+  const player = {
+    harnessActive: false, groundOverride: null, entryBlocked: false, yaw: 1, pitch: 0.2,
+    getStatus: () => ({ position: { x: 0, y: 10, z: 0 } }),
+    resetInput() {},
+    setPose(pose) { poses.push(pose); Object.assign(this, pose); },
+  };
+  const loading = new LoadingTracker({ clock: () => now });
+  const warnings = [];
+  let cancelled = 0;
+  const entry = new PlayerEntryTransition({
+    playerController: player, loading, settings, readReadiness: () => readiness(),
+    onFrame: (fn) => { frame = fn; return () => { frame = null; }; },
+    onCancel: () => { cancelled += 1; }, now: () => now, log: { warn: (message) => warnings.push(message) },
+  });
+  return {
+    entry, player, loading, poses, warnings,
+    get cancelled() { return cancelled; },
+    step(frames = 1, ms = 16) { for (let i = 0; i < frames; i += 1) { now += ms; frame?.(); } },
+  };
+}
+
+test('an already prepared destination enters without a curtain', () => {
+  const r = rig();
+  assert.equal(r.entry.begin(), false);
+  assert.equal(r.entry.state, ENTRY_STATES.PLAYING);
+  assert.equal(r.loading.getState().open, false);
+  assert.equal(r.player.entryBlocked, false);
+});
+
+test('the player is held until every stage passes, then released after a look sweep and stable frames', () => {
+  let readiness = notReady('world', ['terrain:loading']);
+  const r = rig({ readiness: () => readiness });
+  assert.equal(r.entry.begin(), true);
+  assert.equal(r.player.entryBlocked, true);
+  assert.equal(r.loading.getState().presentation, 'cinematic');
+  assert.equal(r.loading.getState().instant, true, 'the curtain must not fade in over an unready world');
+  r.step(5);
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_WORLD);
+  readiness = notReady('gpu', ['gpu:draws']);
+  r.step();
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_GPU);
+  assert.equal(r.player.entryBlocked, true);
+  readiness = READY;
+  r.step(4 * SETTINGS.framesPerHeading);
+  assert.deepEqual(r.poses.map((pose) => pose.yaw.toFixed(3)),
+    [1, 1 + Math.PI / 2, 1 + Math.PI, 1 + 1.5 * Math.PI, 1].map((yaw) => yaw.toFixed(3)), 'four headings, then back');
+  assert.equal(r.player.yaw, 1);
+  assert.equal(r.player.pitch, 0.2);
+  assert.equal(r.player.entryBlocked, true, 'stable frames still owed');
+  r.step(SETTINGS.settleFrames + 1);
+  assert.equal(r.entry.state, ENTRY_STATES.PLAYING);
+  assert.equal(r.player.entryBlocked, false);
+  assert.equal(r.loading.getState().open, false);
+});
+
+test('a new streaming wave during stabilising sends the entry back a stage', () => {
+  let readiness = notReady('assets', ['scenery:tree']);
+  const r = rig({ readiness: () => readiness });
+  r.entry.begin();
+  readiness = READY;
+  r.step(3);
+  assert.equal(r.entry.state, ENTRY_STATES.STABILIZING);
+  readiness = notReady('assets', ['scenery:staged']);
+  r.step();
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_ASSETS);
+  assert.equal(r.player.entryBlocked, true);
+});
+
+test('hitches restart the settle count; a machine that never settles is released and flagged', () => {
+  let readiness = notReady('world', ['collision']);
+  const r = rig({ readiness: () => readiness });
+  r.entry.begin();
+  readiness = READY;
+  r.step(1 + 4 * SETTINGS.framesPerHeading);
+  r.step(2);
+  r.step(1, 80);
+  r.step(2);
+  assert.equal(r.player.entryBlocked, true, 'an 80 ms frame restarts the count');
+  r.step(20, 80);
+  assert.equal(r.entry.state, ENTRY_STATES.PLAYING);
+  assert.equal(r.entry.getState().unstable, true);
+  assert.match(r.warnings.join('\n'), /did not settle/);
+});
+
+test('a timeout is a failure with retry, enter-anyway and cancel, never a silent ready', () => {
+  const r = rig({ readiness: () => notReady('assets', ['scenery:variants']) });
+  r.entry.begin();
+  r.step();
+  r.step(1, SETTINGS.timeoutMs + 1);
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+  assert.equal(r.player.entryBlocked, true);
+  const state = r.loading.getState();
+  assert.match(state.error, /scenery:variants/);
+  assert.deepEqual(state.actions.map((action) => action.id), ['retry', 'enter', 'cancel']);
+  state.actions[0].run();
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_WORLD);
+  assert.equal(r.loading.getState().error, null);
+  r.step(1, SETTINGS.timeoutMs + 1);
+  r.loading.getState().actions.find((action) => action.id === 'enter').run();
+  assert.equal(r.player.entryBlocked, false);
+  assert.match(r.warnings.join('\n'), /unprepared world; still missing scenery:variants/);
+});
+
+test('cancel returns control to the caller; a superseding entry replaces the pending one', () => {
+  const r = rig({ readiness: () => notReady('world', ['terrain:loading']) });
+  r.entry.begin('enter');
+  r.entry.begin('teleport');
+  assert.equal(r.entry.getState().reason, 'teleport');
+  assert.equal(r.loading.getState().theme.subtitle, 'Travelling');
+  r.loading.getState().actions.find((action) => action.id === 'cancel').run();
+  assert.equal(r.cancelled, 1);
+  assert.equal(r.player.entryBlocked, false);
+  assert.equal(r.loading.getState().open, false);
+});
+
+test('harness runs and locations own their own readiness', () => {
+  const r = rig({ readiness: () => notReady('world', ['terrain:loading']) });
+  r.player.harnessActive = true;
+  assert.equal(r.entry.begin(), false);
+  r.player.harnessActive = false;
+  r.entry.begin();
+  r.player.groundOverride = {};
+  r.step();
+  assert.equal(r.player.entryBlocked, false);
+  assert.equal(r.entry.state, ENTRY_STATES.PLAYING);
+});
+
+test('an invalid spawn fails without offering to wait', () => {
+  const r = rig({ readiness: () => notReady('world', ['terrain:loading']) });
+  r.player.getStatus = () => ({ position: { x: Number.NaN, y: 0, z: 0 } });
+  r.entry.begin();
+  r.step();
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+  assert.deepEqual(r.loading.getState().actions.map((action) => action.id), ['enter', 'cancel']);
+});

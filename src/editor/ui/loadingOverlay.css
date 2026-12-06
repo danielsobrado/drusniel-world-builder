@@ -36,6 +36,10 @@
   display: none;
 }
 
+.loading-overlay[data-instant='true'] {
+  animation: none;
+}
+
 @keyframes loading-overlay-in {
   from { opacity: 0; }
 }
@@ -389,6 +393,31 @@
   font-size: 11px;
   line-height: 1.4;
   text-shadow: var(--text-shadow);
+}
+
+.loading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.loading-action {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.loading-action:hover,
+.loading-action:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  outline: none;
 }
 
 /* ── Location themes: a location's own backdrop in place of the key art ─────

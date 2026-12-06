@@ -56,6 +56,8 @@ export class PlayerController {
     /** `{ heightAt(x, z, footY), resolve(request) }` while inside an instanced location, else null. */
     this.groundOverride = null;
     this.uiBlocked = false;
+    /** Held by `PlayerEntryTransition` until the world around the spawn is ready. */
+    this.entryBlocked = false;
     this.keys = new Set();
     this.jumpQueued = false;
     this.lastTimestamp = null;
@@ -440,7 +442,7 @@ export class PlayerController {
     if (this.forward.lengthSq() > 0) this.forward.normalize();
     this.right.crossVectors(this.forward, this.up).normalize();
 
-    const acceptsMovement = !this.uiBlocked && !this.cutBlocked && (this.pointerLocked || this.harnessActive || this.mobile.enabled);
+    const acceptsMovement = !this.uiBlocked && !this.cutBlocked && !this.entryBlocked && (this.pointerLocked || this.harnessActive || this.mobile.enabled);
     const ascend = acceptsMovement && (this.keys.has('Space') || this.mobile.ascend) ? 1 : 0;
     const descend = acceptsMovement && (
       this.keys.has('ControlLeft')
@@ -619,7 +621,7 @@ export class PlayerController {
   }
 
   lookMobile(deltaYaw, deltaPitch) {
-    if (!this.mobile.enabled || !this.enabled || this.paused || this.uiBlocked) return;
+    if (!this.mobile.enabled || !this.enabled || this.paused || this.uiBlocked || this.entryBlocked) return;
     this.yaw -= deltaYaw; this.pitch -= deltaPitch; this.cameraFollow.manualLook(-deltaYaw);
     const limit = THREE.MathUtils.degToRad(this.config.maxPitchDegrees);
     this.pitch = THREE.MathUtils.clamp(this.pitch, -limit, limit);
@@ -627,7 +629,7 @@ export class PlayerController {
   }
 
   onMouseMove(event) {
-    if (!this.enabled || this.harnessActive || this.uiBlocked || !this.pointerLocked) return;
+    if (!this.enabled || this.harnessActive || this.uiBlocked || this.entryBlocked || !this.pointerLocked) return;
     this.yaw -= event.movementX * this.config.mouseSensitivity;
     this.pitch -= event.movementY * this.config.mouseSensitivity;
     const maxPitch = THREE.MathUtils.degToRad(this.config.maxPitchDegrees);

@@ -2,7 +2,7 @@ const DEFAULTS = {
   speedBoost: { enabled: true, speedMultiplier: 3, doubleTapWindowMs: 300 },
   freeFly: { enabled: true, moveSpeed: 24, fastMultiplier: 4, lookSensitivity: 0.003 },
   frameBudget: { enabled: true, targetFps: 144, reserveMs: 0.5, minimumMs: 0.25, maximumMs: 1.2, maxUploadBytes: 2097152 },
-  drawPreparation: { enabled: true, meshesPerFrame: 2 },
+  drawPreparation: { enabled: true, meshesPerFrame: 2, loadingMeshesPerFrame: 8, loadingMaxSeconds: 60 },
   environmentPasses: { enabled: true, windIntervalMs: 13.8, windMaxDeferralMs: 14,
     fieldMaxDeferralMs: 100, preparationSliceMs: 1, initialPassMs: 0.25 },
   residents: { enabled: true, radiusMeters: 220, maxResidents: 24, maxPerSettlement: 8,
@@ -16,6 +16,9 @@ const DEFAULTS = {
   mobile: { enabled: true, maxShortSide: 900, requireCoarsePointer: true,
     pixelRatioCap: 1, initialQuality: 'low', lookSensitivity: 0.006 },
   recovery: { enabled: true },
+  // PlayerEntryTransition: hold the player until the world around the spawn is ready.
+  playerEntry: { enabled: true, settleFrames: 12, hitchFrameMs: 50, lookSweepSteps: 4,
+    framesPerHeading: 3, stabilizeMaxMs: 8000, timeoutMs: 60000 },
   treeRoots: { enabled: true, rootHeight: 0.25, conformHeight: 3, maxSlope: 1.2,
     maxSink: 2, bury: 0.05, maxOverhang: 1 },
 };
@@ -40,7 +43,7 @@ export function resolveExplorationConfig(source = {}) {
     }
     result[section] = block;
   }
-  for (const [section, key] of [['frameBudget', 'maxUploadBytes'], ['drawPreparation', 'meshesPerFrame'], ['residents', 'maxResidents'],
+  for (const [section, key] of [['frameBudget', 'maxUploadBytes'], ['drawPreparation', 'meshesPerFrame'], ['drawPreparation', 'loadingMeshesPerFrame'], ['residents', 'maxResidents'],
     ['residents', 'maxPerSettlement'], ['serpents', 'maxResident']]) {
     if (!Number.isSafeInteger(result[section][key])) throw new Error(`exploration.${section}.${key} must be an integer.`);
   }

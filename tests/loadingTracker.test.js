@@ -7,7 +7,7 @@ import {
   bindAssetProgress,
   formatBytes,
   trackStreamingSettle,
-  watchWalkModeEntry,
+  watchPlayerEntry,
 } from '../src/editor/ui/loadingSources.js';
 import { PLAYER_MODE_EDIT, PLAYER_MODE_WALK } from '../src/editor/player/playerConstants.js';
 
@@ -225,56 +225,27 @@ test('streaming settle gives up rather than trapping the player', async () => {
   assert.equal(instance.getState().open, true);
 });
 
-test('walk-mode entry opens the overlay, and only on entry', () => {
+test('player entry starts on entering walk mode, and only on entry', () => {
   // The mode constant is 'player', not 'walk'. A hard-coded guess here silently
   // never fires, which looks exactly like the feature not being wired at all.
   const viewModeController = fakeViewMode();
-  const { instance } = tracker();
-  let settles = 0;
-  watchWalkModeEntry({
+  const calls = [];
+  watchPlayerEntry({
     viewModeController,
-    loading: instance,
     walkMode: PLAYER_MODE_WALK,
-    getStatus: () => ({ loading: 0, resident: 1, capacity: 1 }),
-    onFrame: () => () => {},
-    settle: () => { settles += 1; return new Promise(() => {}); },
+    playerEntry: { begin: (reason) => calls.push(`begin:${reason}`), abandon: () => calls.push('abandon') },
   });
-
-  assert.equal(instance.getState().open, false, 'attachment must not open it');
+  assert.deepEqual(calls, [], 'attachment must not start an entry');
   viewModeController.set(PLAYER_MODE_WALK);
-  assert.equal(instance.getState().open, true);
-  assert.equal(instance.getState().title, 'Entering player mode');
-  assert.equal(settles, 1);
-
+  assert.deepEqual(calls, ['begin:enter']);
   // Pointer lock and spawn selection re-emit while already in player mode. Keyed
-  // on the mode alone, grabbing the mouse would reopen the panel over the game.
+  // on the mode alone, grabbing the mouse would restart the entry over the game.
   viewModeController.touch();
   viewModeController.touch();
-  assert.equal(settles, 1, 'a re-emit inside player mode must not restart it');
-
+  assert.deepEqual(calls, ['begin:enter'], 'a re-emit inside player mode must not restart it');
   viewModeController.set(PLAYER_MODE_EDIT);
   viewModeController.set(PLAYER_MODE_WALK);
-  assert.equal(settles, 2, 'returning to player mode should track again');
-});
-
-test('walk-mode overlay closes once streaming settles', async () => {
-  const viewModeController = fakeViewMode();
-  const { instance } = tracker();
-  let resolveSettle;
-  watchWalkModeEntry({
-    viewModeController,
-    loading: instance,
-    walkMode: PLAYER_MODE_WALK,
-    getStatus: () => ({ loading: 0, resident: 1, capacity: 1 }),
-    onFrame: () => () => {},
-    settle: () => new Promise((resolve) => { resolveSettle = resolve; }),
-  });
-  viewModeController.set(PLAYER_MODE_WALK);
-  assert.equal(instance.getState().open, true);
-  resolveSettle();
-  await Promise.resolve();
-  await Promise.resolve();
-  assert.equal(instance.getState().open, false);
+  assert.deepEqual(calls, ['begin:enter', 'abandon', 'begin:enter']);
 });
 
 test('byte sizes read as a rough scale, not a precise count', () => {

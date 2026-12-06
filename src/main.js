@@ -24,7 +24,9 @@ import './editor/audio/index.js';
 import { LoadingOverlay } from './editor/ui/LoadingOverlay.js';
 import { LoadingTracker } from './editor/ui/LoadingTracker.js';
 import { ESCAPE_PRIORITY, EscapeStack } from './editor/ui/EscapeStack.js';
-import { assetFileName, bindAssetProgress, watchWalkModeEntry } from './editor/ui/loadingSources.js';
+import { assetFileName, bindAssetProgress, watchPlayerEntry } from './editor/ui/loadingSources.js';
+import { PlayerEntryTransition } from './editor/player/PlayerEntryTransition.js';
+import { readWorldReadiness } from './editor/world/WorldReadiness.js';
 import { EditorCamera } from './editor/EditorCamera.js';
 import { EditorUi } from './editor/EditorUi.js';
 import { NaturalEditorUi } from './editor/ui/NaturalEditorUi.js';
@@ -688,6 +690,7 @@ const kitTowns = kitTownsEnabled();
     viewModeController, shiftWorld: shiftWorldForOrigin,
     refreshObjects: () => objectView.syncResidency(true),
     notifyCut: () => {
+      if (viewModeController.mode === PLAYER_MODE_WALK) playerEntry.begin('teleport');
       stylizedSurface.reflections?.invalidate();
       stylizedSurface.meadowGrass?.clearTransientInteraction();
       postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.CAMERA_TELEPORT);
@@ -735,12 +738,16 @@ const kitTowns = kitTownsEnabled();
     },
   };
   ui.attachStreamingProbe(streamingProbe);
-  watchWalkModeEntry({
-    viewModeController,
-    loading,
-    walkMode: PLAYER_MODE_WALK,
-    ...streamingProbe,
+  const playerEntry = new PlayerEntryTransition({
+    playerController, loading, onFrame: streamingProbe.onFrame,
+    settings: config.exploration.playerEntry,
+    worldName: () => sceneSettingsRuntime?.mapSource?.label ?? 'Drusniel World',
+    readReadiness: () => readWorldReadiness({ terrainView, surface: stylizedSurface, playerController,
+      camera: viewModeController.camera }),
+    onCancel: () => viewModeController.setMode(PLAYER_MODE_EDIT),
   });
+  resources.own(playerEntry);
+  temporalUnsubscribers.push(watchPlayerEntry({ viewModeController, playerEntry, walkMode: PLAYER_MODE_WALK }));
 
   const locations = createLocationRuntime({
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
@@ -1775,6 +1782,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
   resources.own(drawPreparation);
   drawPreparation.markInitialScene(); terrainView.drawPreparation = drawPreparation;
+  const notifyCut = cameraCutCoordinator.notifyCut;
+  cameraCutCoordinator.notifyCut = () => { notifyCut(); drawPreparation.beginLoading(); };
   // Queue full near-terrain compilation ahead of background impostor batches so
   // progressive startup swaps Medium -> Near as early as possible.
   terrainView.finishProgressiveStartupTerrain();
@@ -1891,6 +1900,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const renderFocusScratch = { x: 0, z: 0 };
   const canonicalFocusScratch = { x: 0, z: 0 };
   const frameOriginScratch = { x: 0, z: 0 };
+  const drawForwardScratch = { x: 0, z: 0 };
   const playerBodyScratch = { x: 0, y: 0, z: 0 };
   ui.minimapBudget = deferredWork;
   terrainView.minimapPreparation = ui;
@@ -1926,7 +1936,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     gpuComputeBudget?.beginFrame(frameTimestamp);
     deferredWork.beginFrame();
     const profiling = perfQa?.beginFrame(frameTimestamp) ?? false;
-    deferredWork.setWarmup(perfQa?.warmingUp ?? false);
+    // A perf run measures after its own warmup, so only the app's load boosts outside one.
+    deferredWork.setWarmup(perfQa ? perfQa.warmingUp : drawPreparation.loading);
     stylizedSurface.reserveOverdueReflection(performance.now());
     drawPreparation.beginFrame(deferredWork);
     // Terrain pages unblock collision and scenery dependencies. Spend their
@@ -2270,7 +2281,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
       viewModeController.mode === PLAYER_MODE_WALK,
     );
     const drawOrigin = floatingOrigin.readState?.(frameOriginScratch) ?? floatingOrigin.getState();
-    drawPreparation.priority.update(canonicalFocus, drawOrigin, frameTimestamp);
+    const viewMatrix = viewModeController.camera.matrixWorld.elements;
+    drawForwardScratch.x = -viewMatrix[8]; drawForwardScratch.z = -viewMatrix[10];
+    drawPreparation.priority.update(canonicalFocus, drawOrigin, frameTimestamp, drawForwardScratch);
     if (stylizedSurface.variantResidency) {
       const predicted = drawPreparation.priority.predicted;
       const chunkMeters = terrainView.worldStore.chunkSize * terrainView.worldStore.tileSize;

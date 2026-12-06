@@ -51,6 +51,7 @@ const MARKUP = `
     </div>
     <ol class="loading-ticker" data-role="ticker" aria-hidden="true"></ol>
     <p class="loading-error" data-role="error" hidden></p>
+    <div class="loading-actions" data-role="actions" hidden></div>
   </section>
   <p class="loading-tip" data-role="tip" hidden></p>
 `;
@@ -72,7 +73,8 @@ const MARKUP = `
  * and wordmark for that location's gradient backdrop, accent and lines.
  *
  * Input is never captured: boot keeps the editor usable and walk-mode streaming
- * must never trap the player behind a modal.
+ * must never trap the player behind a modal. Only a session's action buttons
+ * (cancel, retry) take clicks.
  */
 export class LoadingOverlay {
   constructor(root) {
@@ -98,7 +100,12 @@ export class LoadingOverlay {
       error: role('error'),
       subtitle: role('subtitle'),
       tip: role('tip'),
+      actions: role('actions'),
     };
+    this.nodes.actions.addEventListener('click', (event) => {
+      const id = event.target.closest?.('button[data-action]')?.dataset.action;
+      this.lastState?.actions?.find((action) => action.id === id)?.run();
+    });
     const art = this.element.querySelector('.loading-art-image');
     art.addEventListener('load', () => this.element.classList.add('is-art-loaded'), { once: true });
     this.rendered = {};
@@ -158,6 +165,7 @@ export class LoadingOverlay {
     this.lastState = state;
     this.element.hidden = false;
     this.#set('presentation', this.element.dataset, 'presentation', state.presentation ?? 'cinematic');
+    this.#set('instant', this.element.dataset, 'instant', state.instant ? 'true' : 'false');
     this.#renderTheme(state.theme);
     this.#set('title', this.nodes.title, 'textContent', state.title ?? '');
     this.#setPercent(Math.round((state.ratio ?? 0) * 100));
@@ -167,6 +175,22 @@ export class LoadingOverlay {
     this.#set('error', this.nodes.error, 'textContent', state.error ?? '');
     this.#set('failed', this.element.dataset, 'failed', state.error ? 'true' : 'false');
     this.#renderTicker(state.steps ?? []);
+    this.#renderActions(state.actions ?? []);
+  }
+
+  #renderActions(actions) {
+    const signature = actions.map((action) => `${action.id}:${action.label}`).join('|');
+    if (this.rendered.actions === signature) return;
+    this.rendered.actions = signature;
+    this.nodes.actions.hidden = actions.length === 0;
+    this.nodes.actions.replaceChildren(...actions.map((action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'loading-action';
+      button.dataset.action = action.id;
+      button.textContent = action.label;
+      return button;
+    }));
   }
 
   #setPercent(percent) {
