@@ -18,6 +18,9 @@ import { findBiomeSurfacePose, holdStagedGrass, liveDryHeading, stageSurfaceDemo
 import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
+// Per-settle deltas: active preparation and upload work, versus the wall time a pose waited.
+const SETTLE_TIMING_COUNTERS=['streamedDrawPreparationMs','streamedInitialUploadCpuMs','streamedDrawsPrepared',
+  'streamedDrawCostDeferredFrames','streamedDrawAtomicOverrunMs','streamedDrawInitialUploadBytes','textureBytesUploaded','attributeBytesUploaded'];
 import { getArchitectureGrammarHash } from '../../world/settlements/SettlementArchitectureGrammar.js';
 import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
@@ -290,7 +293,9 @@ export class WorldVisualQa {
   }
   async settle({minimumMs=16000,timeoutMs=120000}={}) {
     const start=performance.now();let readyFrames=0,last;
-    const firstReadyMs={};
+    const firstReadyMs={}, counterStart=Object.fromEntries(SETTLE_TIMING_COUNTERS.map(name=>[name,PerfCounters.get(name)]));
+    const timing=elapsed=>({waitedMs:elapsed,loadingBoost:this.editor.drawPreparation?.loading??null,
+      ...Object.fromEntries(SETTLE_TIMING_COUNTERS.map(name=>[name,PerfCounters.get(name)-counterStart[name]]))});
     while(performance.now()-start<timeoutMs && !this.disposed) {
       await frame(); last=this.readiness();
       const elapsed=performance.now()-start;
@@ -301,9 +306,9 @@ export class WorldVisualQa {
         if(ready && firstReadyMs[name]===undefined) firstReadyMs[name]=elapsed;
       }
       readyFrames=elapsed>=minimumMs && last.ready?readyFrames+1:0;
-      if(readyFrames>=60) return {waitedMs:elapsed,readyFrames,firstReadyMs,...last};
+      if(readyFrames>=60) return {waitedMs:elapsed,readyFrames,firstReadyMs,timing:timing(elapsed),...last};
     }
-    throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs })}`);
+    throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);
   }
   async setLighting({preset=null,hour=12,day=QA_MOON_DAY,weather='off',weatherIntensity=1}={}) {
     const e=this.editor;

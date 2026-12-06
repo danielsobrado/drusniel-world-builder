@@ -12,6 +12,8 @@ import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
 const MAX_WAIT_FRAMES = 4;
 // Shader compilers share the CPU with gameplay, so only a few draws compile at once.
 const MAX_COMPILING_DRAWS = 8;
+// Loading ends once the draw queue has stayed empty this long.
+const LOADING_IDLE_FRAMES = 120;
 export const INITIAL_UPLOAD_BYTES_PER_FRAME = 768 * 1024;
 
 /** New renderers are staged on the same scene/pass cache before publication. */
@@ -50,12 +52,28 @@ export class StreamedDrawPreparation {
     this.hierarchy = null;
     this.hierarchyLease = null;
     this.preparationCostMs = null;
+    this.compileLimit = MAX_COMPILING_DRAWS;
+    // Boot is a load: nothing is playable until the first scenery is drawn.
+    this.loadingSince = performance.now();
+    this.loadingIdleFrames = 0;
+  }
+  /** True after boot or a camera cut until the queue drains; the frame loop then admits loading-sized batches. */
+  get loading() { return this.loadingSince !== null; }
+  beginLoading() {
+    this.loadingSince = performance.now();
+    this.loadingIdleFrames = 0;
+  }
+  updateLoading() {
+    if (this.loadingSince === null) return;
+    this.loadingIdleFrames = this.pending.size ? 0 : this.loadingIdleFrames + 1;
+    if (this.loadingIdleFrames >= LOADING_IDLE_FRAMES
+      || performance.now() - this.loadingSince > (this.settings.loadingMaxSeconds ?? 60) * 1000) this.loadingSince = null;
   }
   get activeCompilingDraws() {
     return Math.max(this.compiling.size, this.inFlightPipelineDraws);
   }
   get canPrepare() {
-    return this.activeCompilingDraws < MAX_COMPILING_DRAWS && this.pending.size > this.compiling.size;
+    return this.activeCompilingDraws < this.compileLimit && this.pending.size > this.compiling.size;
   }
   nextWaiting() {
     for (const mesh of this.pending) if (!this.compiling.has(mesh)) return mesh;
@@ -64,6 +82,9 @@ export class StreamedDrawPreparation {
   get uploadSliceBytes() { return this.initialInstanceBudget?.sliceBytes ?? INITIAL_UPLOAD_BYTES_PER_FRAME; }
 
   beginFrame(budget) {
+    this.updateLoading();
+    // No gameplay competes for the CPU while a warmup or load is boosted.
+    this.compileLimit = budget.warmup ? Math.max(MAX_COMPILING_DRAWS, this.admission(budget)) : MAX_COMPILING_DRAWS;
     this.geometryUploads.beginFrame();
     this.publishCompiled();
     this.revealPending();
@@ -93,6 +114,9 @@ export class StreamedDrawPreparation {
         this.releaseUpload = budget.reserveUpload?.(bytes);
       }
     }
+  }
+  admission(budget) {
+    return budget?.warmup ? this.settings.loadingMeshesPerFrame ?? this.settings.meshesPerFrame : this.settings.meshesPerFrame;
   }
   flushBudgeted(camera, budget) {
     const reservation = this.reservation;
@@ -262,7 +286,7 @@ export class StreamedDrawPreparation {
     // cost, while retaining the one-job progress guarantee.
     const slackMs = budget?.slack?.strictAvailable?.() ?? Infinity;
     const targetLimit = this.preparationCostMs === null ? 1
-      : Math.min(this.settings.meshesPerFrame, MAX_COMPILING_DRAWS - this.activeCompilingDraws,
+      : Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws,
         Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
     const uploadStarted = performance.now();
     let budgetedBytes = 0;

@@ -1,7 +1,9 @@
 const LOOKAHEAD_SECONDS = 0.75;
 const MAX_LOOKAHEAD_METERS = 150;
 const MAX_SAMPLE_GAP_MS = 500;
-const PRIORITY_WINDOW = 24;
+const PRIORITY_WINDOW = 64;
+// Draws behind the camera rank as if this many times farther (squared distance).
+const BEHIND_PENALTY = 16;
 
 export class DrawPreparationPriority {
   constructor() {
@@ -9,9 +11,11 @@ export class DrawPreparationPriority {
     this.predicted = null;
     this.origin = { x: 0, z: 0 };
     this.turn = 0;
+    this.forward = null;
   }
 
-  update(focus, origin, timestamp) {
+  update(focus, origin, timestamp, forward = null) {
+    this.forward = forward ? { x: forward.x, z: forward.z } : null;
     const previous = this.previous;
     const elapsed = previous ? timestamp - previous.timestamp : 0;
     let x = focus.x, z = focus.z;
@@ -36,8 +40,10 @@ export class DrawPreparationPriority {
     for (const mesh of pending) {
       if (pinned(mesh)) { yield mesh; yield* this.excluding(pending, mesh); return; }
       const elements = mesh.matrixWorld?.elements;
-      const distance = elements ? (elements[12] + this.origin.x - this.predicted.x) ** 2
-        + (elements[14] + this.origin.z - this.predicted.z) ** 2 : Infinity;
+      const dx = elements ? elements[12] + this.origin.x - this.predicted.x : 0;
+      const dz = elements ? elements[14] + this.origin.z - this.predicted.z : 0;
+      const behind = this.forward && dx * this.forward.x + dz * this.forward.z < 0;
+      const distance = elements ? (dx * dx + dz * dz) * (behind ? BEHIND_PENALTY : 1) : Infinity;
       ranked.push({ mesh, distance });
       if (ranked.length >= PRIORITY_WINDOW) break;
     }
