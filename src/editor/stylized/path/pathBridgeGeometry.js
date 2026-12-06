@@ -10,6 +10,14 @@ const TIMBER_RAIL = [0.39, 0.29, 0.20];
 const PLANK_WARM = [0.45, 0.34, 0.23];
 const PLANK_COOL = [0.38, 0.31, 0.24];
 
+/**
+ * Dry ravine spans run to hundreds of metres; they are built at a third of the
+ * water bridges' piece density (wider boards, longer bays) to stay cheap.
+ */
+function pieceScale(bridge) {
+  return bridge.dry ? 3 : 1;
+}
+
 function hash1(n) {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
   return s - Math.floor(s);
@@ -69,7 +77,8 @@ function addStoneAbutments(builder, bridge) {
     const tOuter = idx === 0 ? end.a0 / bridge.length : end.a1 / bridge.length;
     const deckInner = bridgeDeckElevationAtT(bridge, tInner);
     const deckOuter = bridgeDeckElevationAtT(bridge, tOuter);
-    const footY = Math.min(end.baseY, bridge.bedY) - 1.1;
+    // A dry span's abutment stands on its own bank; the bents reach the ravine floor.
+    const footY = (bridge.dry ? end.baseY : Math.min(end.baseY, bridge.bedY)) - 1.1;
 
     addCoursedPier(builder, bridge, end.a0, end.a1, footY, deckInner - 0.06, hw + 0.26, idx === 0 ? 1 : -1, seedOf(bridge, idx));
 
@@ -116,7 +125,7 @@ function addStoneAbutments(builder, bridge) {
 
 function addArchedStringers(builder, bridge) {
   const hw = bridge.halfWidth;
-  const segCount = Math.max(8, Math.ceil(bridge.length / 1.5));
+  const segCount = Math.max(8, Math.ceil(bridge.length / (1.5 * pieceScale(bridge))));
   const latOffsets = hw >= 1.6
     ? [-(hw - 0.09), -(hw * 0.42), hw * 0.42, hw - 0.09]
     : [-(hw - 0.09), 0, hw - 0.09];
@@ -144,8 +153,8 @@ function addArchedStringers(builder, bridge) {
 
 function addDeckPlanksAndCurbs(builder, bridge, seed) {
   const hw = bridge.halfWidth;
-  const pitch = 0.36;
-  const plankHalfLen = 0.155;
+  const pitch = 0.36 * pieceScale(bridge);
+  const plankHalfLen = pitch / 2 - 0.025;
   const startAlong = 0.48;
   const endAlong = bridge.length - 0.48;
   const count = Math.max(2, Math.floor((endAlong - startAlong) / pitch) + 1);
@@ -167,7 +176,7 @@ function addDeckPlanksAndCurbs(builder, bridge, seed) {
   }
 
   // Wheel-guard curbs along both deck sides
-  const segCount = Math.max(8, Math.ceil(bridge.length / 1.6));
+  const segCount = Math.max(8, Math.ceil(bridge.length / (1.6 * pieceScale(bridge))));
   const curbHalf = 0.065;
   for (let i = 0; i < segCount; i += 1) {
     const t0 = (startAlong / bridge.length) + ((endAlong - startAlong) / bridge.length) * (i / segCount);
@@ -224,7 +233,7 @@ function addRailings(builder, bridge) {
   const hw = bridge.halfWidth;
   const postStart = 0.42;
   const postEnd = bridge.length - 0.42;
-  const bayCount = Math.max(3, Math.round((postEnd - postStart) / 1.85));
+  const bayCount = Math.max(3, Math.round((postEnd - postStart) / (1.85 * pieceScale(bridge))));
   const posts = [];
   for (let i = 0; i <= bayCount; i += 1) {
     const along = postStart + ((postEnd - postStart) * i) / bayCount;

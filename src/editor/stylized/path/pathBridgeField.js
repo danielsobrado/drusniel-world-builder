@@ -5,6 +5,7 @@ import {
   naturalTrailGradientAt,
   normalizeNaturalTrailConfig,
 } from '../naturalTrailMath.js';
+import { findDryRouteBridges } from './dryBridgeField.js';
 
 export const BRIDGE_CELL_METERS = 32;
 export const MIN_WATER_SPAN_METERS = 1.4;
@@ -20,6 +21,8 @@ const MAX_LANDING_EXTENSION_METERS = 6;
 // The stone pier and threshold reach this far in from each end (see pathBridgeGeometry).
 const ABUTMENT_INNER_METERS = 1.0;
 const LANDING_FREEBOARD_METERS = 0.12;
+/** Longest dry ravine span looked for around a bridge cell. */
+const DRY_SPAN_REACH_METERS = 256;
 
 function hasSurfaceWater(sample) {
   return Boolean(
@@ -251,6 +254,10 @@ function findTrailRouteCrossings(minX, minZ, maxX, maxZ, sampler, trails) {
           inWater = true;
           entryS = s;
         }
+      } else if (inWater && !wet && trails.bridgeDeckAt?.(route, entryS) != null) {
+        // The stream runs under a dry ravine bridge, which carries the road over it.
+        inWater = false;
+        dryPrevS = s;
       } else if (inWater && !wet) {
         const spanApprox = s - entryS;
         if (spanApprox <= MAX_WATER_SPAN_METERS + ROUTE_SCAN_STEP_METERS * 2) {
@@ -420,6 +427,7 @@ export function bridgesInCell(cellX, cellZ, sampler, { naturalTrail = null, trai
   const maxZ = minZ + BRIDGE_CELL_METERS;
 
   const candidates = [
+    ...findDryRouteBridges(minX, minZ, maxX, maxZ, sampler, trails, DRY_SPAN_REACH_METERS),
     ...findTrailRouteCrossings(minX, minZ, maxX, maxZ, sampler, trails),
     ...findNaturalTrailCrossings(minX, minZ, maxX, maxZ, sampler, naturalTrail),
   ];

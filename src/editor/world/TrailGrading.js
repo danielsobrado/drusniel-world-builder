@@ -327,6 +327,25 @@ export class TrailGrading {
     return Number.isNaN(deck) ? null : deck;
   }
 
+  /**
+   * Bridge spans on a route whose arcs touch [along - reach, along + reach]:
+   * bank arclengths and deck heights, metres.
+   */
+  bridgeSpansNear(route, along, reachMeters) {
+    const { arcMeters } = this.grading;
+    const lastArc = Math.max(0, Math.ceil(route.length / arcMeters) - 1);
+    const spans = [];
+    for (let arc = Math.max(0, Math.floor((along - reachMeters) / arcMeters));
+      arc <= Math.min(lastArc, Math.floor((along + reachMeters) / arcMeters)); arc += 1) {
+      const traced = this.tracedArc(route, arc * arcMeters);
+      for (const [a, b] of traced.bridges) {
+        spans.push({ startAlong: traced.start + a * traced.spacing, endAlong: traced.start + b * traced.spacing,
+          deckStart: traced.deck[a], deckEnd: traced.deck[b] });
+      }
+    }
+    return spans;
+  }
+
   /** Deck height of a bridge whose roadway covers a cell, or null. */
   deckAt(x, z) {
     const nearest = this.nearest(x, z);
