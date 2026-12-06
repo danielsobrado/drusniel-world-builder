@@ -1252,6 +1252,24 @@ were trimmed and levelled offline but not heard in game.
   bridge cell enters residency is the `PathBridgeView.write` batch rebuild.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
+### 40. Draw-prep loading admission 2 / 4 / 8 / 16: startup and pose-change A/B — queued
+
+- B = `b7f0e8b3` (loading mode after boot and camera cuts; config hunks in `0637c2c5`).
+  A = `b7f0e8b3^^` revert arm: build `refs/qa/draw-prep-loading-off` from B with only
+  `StreamedDrawPreparation.js`, `DrawPreparationPriority.js` and the `drawPreparation` /
+  `setWarmup` / `notifyCut` hunks of `src/main.js` reverted. Admission arms: frozen exports of B
+  with `config/exploration.yaml` `drawPreparation.loadingMeshesPerFrame` at 4, 8 and 16. Serve
+  each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Measure per arm, alternated, 3 runs each, headed: (1) cold load of `/?qaVisual=1` to the first
+  `__worldVisualQa.settle({minimumMs:0})` — record `waitedMs`, `firstReadyMs` and the new `timing`
+  block; (2) `node scripts/run-world-visual-tree-scenes-qa.mjs --stills-only` total wall time and
+  per-pose `readiness.timing.waitedMs`.
+- Check: time to `scenery` ready falls with admission until upload or compile bound; note where
+  `streamedDrawCostDeferredFrames` / `streamedDrawAtomicOverrunMs` climb. Then `qa:perf --qa
+  chunk-cross --warmup 8 --duration 12` A vs B: the measured phase must be within noise (the boost
+  is off outside perf warmup). Pick the arm and set it in `exploration.yaml`.
+- Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
