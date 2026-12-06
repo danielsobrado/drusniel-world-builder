@@ -260,7 +260,10 @@ function* assembleTreeLod({
     if (!visible) continue;
     const key = `${entry.chunkX}:${entry.chunkZ}`;
     active.add(key);
-    const placements = manifestStore.getOrSchedule(entry.chunkX, entry.chunkZ, rockSource);
+    // A stale manifest (rocks, variants or palette changed under it) keeps drawing
+    // its last placements until the rebuilt one lands, instead of dropping the chunk.
+    const placements = manifestStore.getOrSchedule(entry.chunkX, entry.chunkZ, rockSource)
+      ?? manifestStore.peek?.(entry.chunkX, entry.chunkZ);
     if (!placements) continue;
 
     for (const representation of entry.representations) {

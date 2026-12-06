@@ -91,6 +91,26 @@ test('tree instance assembly resumes without publishing partial records and pres
   assert.deepEqual(actual.publications, expected.publications);
 });
 
+test('a stale tree manifest keeps its last placements drawn until the rebuilt one lands', () => {
+  const placements = [{ x: 1, z: -1, height: 1, scale: 1, prototypeIndex: 0, rotationY: 0, priority: 0, stableId: 'tree:0:0:0' }];
+  const published = [];
+  const scheduled = [];
+  rebuildTreeLod({
+    plan: { entries: [{ chunkX: 0, chunkZ: 0, chunkDistance: 2, representations: [{ band: 'impostor', fade: 1 }] }] },
+    // Signature moved under the cached entry: `getOrSchedule` misses, `peek` still has it.
+    manifestStore: { getOrSchedule: (x, z) => { scheduled.push(`${x}:${z}`); return null; }, peek: () => placements, setActive() {} },
+    prototypeCount: 1, prototypeHeight: 10, prototypeWidth: 8,
+    impostorAtlases: [{ height: 10, radius: 4 }],
+    impostorBatches: [{ setRecords(records) {
+      published.push(records.length);
+      return { mode: 'gpu', requested: records.length, accepted: records.length, dropped: 0 };
+    } }],
+    renderers: [], proxyRenderers: [], fallbackImpostorRenderers: [], clusterRenderers: [],
+  });
+  assert.deepEqual(scheduled, ['0:0']);
+  assert.deepEqual(published, [1]);
+});
+
 test('a pending dependency stops a slice without busy polling or spending its allowance', () => {
   let attempts = 0;
   let ready = false;
