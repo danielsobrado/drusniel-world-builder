@@ -1,5 +1,6 @@
 import { validateRouteMetadata } from '../import/AzgaarRoutes.js';
 import { addSwitchbacks } from './TrailSwitchbacks.js';
+import { findBridgeSpans } from './TrailBridges.js';
 
 /**
  * Walkable roads and trails over the exaggerated relief (after grass-test's
@@ -281,18 +282,23 @@ export class TrailGrading {
     // Soften kinks, then hold the cut and fill limits (with deeper saddle cuts
     // allowed through high mountain passes so compressed ranges remain walkable).
     const smoothed = Float64Array.from(profile);
+    const ideal = Float64Array.from(profile);
     for (let i = 1; i < count - 1; i += 1) {
       smoothed[i] = (profile[i - 1] + 2 * profile[i] + profile[i + 1]) / 4;
+      ideal[i] = smoothed[i];
       const passWeight = passMaxCut > maxCutMeters
         ? smoothstep(passStart, passStart + 400, ground[i])
         : 0;
       const cutLimit = maxCutMeters + (passMaxCut - maxCutMeters) * passWeight;
       smoothed[i] = Math.max(ground[i] - cutLimit, Math.min(ground[i] + maxFillMeters, smoothed[i]));
     }
-    return { start, spacing, heights: smoothed };
+    // Across ravines deeper than the fill limit the road rides a bridge deck
+    // instead (`deck`, NaN elsewhere); the ground under it keeps the clamped bed.
+    const { deck, spans } = findBridgeSpans({ ideal, clamped: smoothed, ground, fillLimit: maxFillMeters, maxRise: rise });
+    return { start, spacing, heights: smoothed, deck, bridges: spans };
   }
 
-  profileAt(route, along) {
+  tracedArc(route, along) {
     const arc = Math.min(Math.floor(along / this.grading.arcMeters), Math.max(0, Math.ceil(route.length / this.grading.arcMeters) - 1));
     const key = route.index * 1_000_003 + arc;
     let traced = this.arcs.get(key);
@@ -300,10 +306,32 @@ export class TrailGrading {
       traced = this.traceArc(route, arc);
       this.arcs.set(key, traced);
     }
+    return traced;
+  }
+
+  profileAt(route, along) {
+    const traced = this.tracedArc(route, along);
     const position = Math.max(0, Math.min(traced.heights.length - 1, (along - traced.start) / traced.spacing));
     const low = Math.floor(position);
     const high = Math.min(traced.heights.length - 1, low + 1);
     return traced.heights[low] + (traced.heights[high] - traced.heights[low]) * (position - low);
+  }
+
+  /** Bridge deck height at an arclength, or null off a bridge span. */
+  bridgeDeckAt(route, along) {
+    const traced = this.tracedArc(route, along);
+    const position = Math.max(0, Math.min(traced.deck.length - 1, (along - traced.start) / traced.spacing));
+    const low = Math.floor(position);
+    const high = Math.min(traced.deck.length - 1, low + 1);
+    const deck = traced.deck[low] + (traced.deck[high] - traced.deck[low]) * (position - low);
+    return Number.isNaN(deck) ? null : deck;
+  }
+
+  /** Deck height of a bridge whose roadway covers a cell, or null. */
+  deckAt(x, z) {
+    const nearest = this.nearest(x, z);
+    if (!nearest || nearest.distance > nearest.route.halfWidth) return null;
+    return this.bridgeDeckAt(nearest.route, nearest.along);
   }
 
   /**

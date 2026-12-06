@@ -60,8 +60,14 @@ export function auditMorphologyPlayability(generator, settings) {
   const scanOptions = { stepCells: settings.sampleStepMeters / metersPerCell, metersPerCell, budget,
     sample: (x, z) => generator.sampleWater(x, z) };
   const roads = { imported: source.routes?.length ?? 0, covered: 0, samples: 0, sampledMeters: 0,
-    steepIntervals: 0, deepWaterSamples: 0, maxGrade: 0, gradingAvailable: false };
+    steepIntervals: 0, deepWaterSamples: 0, bridgeSamples: 0, maxGrade: 0, gradingAvailable: false };
   const grading = generator.ensureTrailGrading();
+  // On a bridge span the road is its deck, not the ground under it.
+  const roadScan = { ...scanOptions, sample: (x, z) => {
+    const water = generator.sampleWater(x, z);
+    const deck = grading?.deckAt?.(x, z) ?? null;
+    return deck === null ? { ...water, road: water.bedHeight } : { ...water, depth: 0, road: deck, bridge: true };
+  } };
   roads.gradingAvailable = Boolean(grading);
   const routes = grading?.routes ?? (source.routes ?? []).map((route, index) => ({
     index, points: route.points.map(toCell),
@@ -70,15 +76,16 @@ export function auditMorphologyPlayability(generator, settings) {
     if (budget.exhausted) break;
     const id = source.routes?.[route.index]?.id ?? route.index;
     const result = scanCoveredPolyline(route.points, rectangles, {
-      ...scanOptions,
+      ...roadScan,
       visit(current, previous) {
         const { x, z, value } = current;
+        if (value.bridge) roads.bridgeSamples += 1;
         if (value.depth > settings.maxWadeDepthMeters) {
           roads.deepWaterSamples += 1;
           issue('road-water-crossing', id, x, z, value.depth);
         }
         if (!previous) return;
-        const grade = Math.abs(value.bedHeight - previous.value.bedHeight) / (current.along - previous.along);
+        const grade = Math.abs(value.road - previous.value.road) / (current.along - previous.along);
         roads.maxGrade = Math.max(roads.maxGrade, grade);
         if (grade > settings.maxRoadGrade) {
           roads.steepIntervals += 1;
