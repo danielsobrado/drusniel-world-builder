@@ -1203,52 +1203,10 @@ export class EditorUi {
       if (command) this.commands.execute(command);
       else this.handleAction(button.dataset.action);
     });
-    this.fileInput.addEventListener('change', async () => {
+    this.fileInput.addEventListener('change', () => {
       const [file] = this.fileInput.files;
       this.fileInput.value = '';
-      if (!file) return;
-      try {
-        // Unlike a URL load this path owns each stage, so the steps are reported as
-        // they actually happen. Reading and parsing a multi-megabyte Azgaar export
-        // is a real wait of its own before the import even starts.
-        await this.withLoading(
-          {
-            title: 'Importing world',
-            steps: [
-              { id: 'read', label: 'Reading and parsing the file' },
-              { id: 'import', label: 'Importing world and rebuilding terrain' },
-              { id: 'apply', label: 'Updating tiles and minimap' },
-              { id: 'stream', label: 'Streaming chunks into view' },
-            ],
-            detail: `${file.name} · ${formatBytes(file.size)}`,
-          },
-          async (session) => {
-            session?.start('read');
-            const parsed = this.sceneSettingsRuntime ? await importJson(file) : null;
-            session?.start('import');
-            const document = this.sceneSettingsRuntime
-              ? await this.sceneSettingsRuntime.loadEmbeddedMap(parsed, file.name)
-              : await importMap(file, {
-                config: this.config,
-                resolveAzgaarOptions: (summary) => this.resolveAzgaarImportOptions(summary),
-              });
-            session?.start('apply');
-            if (!this.sceneSettingsRuntime) {
-              await controller.loadDocument(document, {
-                preserveInventory: true,
-                loadReason: 'WORLD_IMPORTED',
-              });
-              this.syncImportedBiomeTiles(document);
-              this.minimapCenter = controller.getFocusCell?.() ?? this.minimapCenter;
-              this.updateMinimap();
-            }
-            await this.settleStreaming(session, 'stream');
-          },
-        );
-        this.showToast('World imported.');
-      } catch (error) {
-        this.showToast(error.message, true);
-      }
+      if (file) void this.importMapFile(file);
     });
     this.sceneSettingsFileInput.addEventListener('change', async () => {
       const [file] = this.sceneSettingsFileInput.files;
@@ -1652,11 +1610,58 @@ export class EditorUi {
     }
   }
 
+  /** Imports a map file (an Azgaar full JSON export or a world save): the File menu and the startup menu. */
+  async importMapFile(file) {
+    try {
+      // Unlike a URL load this path owns each stage, so the steps are reported as
+      // they actually happen. Reading and parsing a multi-megabyte Azgaar export
+      // is a real wait of its own before the import even starts.
+      await this.withLoading(
+        {
+          title: 'Importing world',
+          steps: [
+            { id: 'read', label: 'Reading and parsing the file' },
+            { id: 'import', label: 'Importing world and rebuilding terrain' },
+            { id: 'apply', label: 'Updating tiles and minimap' },
+            { id: 'stream', label: 'Streaming chunks into view' },
+          ],
+          detail: `${file.name} · ${formatBytes(file.size)}`,
+        },
+        async (session) => {
+          session?.start('read');
+          const parsed = this.sceneSettingsRuntime ? await importJson(file) : null;
+          session?.start('import');
+          const document = this.sceneSettingsRuntime
+            ? await this.sceneSettingsRuntime.loadEmbeddedMap(parsed, file.name)
+            : await importMap(file, {
+              config: this.config,
+              resolveAzgaarOptions: (summary) => this.resolveAzgaarImportOptions(summary),
+            });
+          session?.start('apply');
+          if (!this.sceneSettingsRuntime) {
+            await this.controller.loadDocument(document, {
+              preserveInventory: true,
+              loadReason: 'WORLD_IMPORTED',
+            });
+            this.syncImportedBiomeTiles(document);
+            this.minimapCenter = this.controller.getFocusCell?.() ?? this.minimapCenter;
+            this.updateMinimap();
+          }
+          await this.settleStreaming(session, 'stream');
+        },
+      );
+      this.showToast('World imported.');
+    } catch (error) {
+      this.showToast(error.message, true);
+    }
+  }
+
   async handleAction(action) {
     try {
       switch (action) {
         case 'save':
           await saveToBrowser(this.config.storage.key, this.controller.toDocument());
+          this.onSaved?.();
           this.showToast('World saved in this browser.');
           break;
         case 'load': {

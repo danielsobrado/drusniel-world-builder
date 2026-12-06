@@ -72,6 +72,31 @@ IDLE → VALIDATING_SPAWN → PREPARING_WORLD → PREPARING_ASSETS → PREPARING
 - **Who is exempt.** QA harness runs (`harnessActive`) keep their own readiness and
   timing; locations (`groundOverride`) keep `LocationRuntime`'s curtain.
 
+## Startup menu
+
+`src/editor/startup/` — shown before `startEditor()`, as plain DOM over the loading key
+art, so no GPU work starts until the player chooses:
+
+| Choice | What happens (all through existing paths) |
+|---|---|
+| Continue | Reopens the last world; restores the browser save if it was made in that world; puts the player back through `CameraCutCoordinator.cut`, so the entry gate holds them until the spot is ready. |
+| Astalor | Boots `settings/astalor-authored-natural-world.json` through the usual `?settings=` boot (`history.replaceState`, so reload reopens it). |
+| Demo World | The built-in deterministic procedural world (bare boot), same renderer and streaming. |
+| Import World | Picks an Azgaar full JSON export, then runs the editor's own `EditorUi.importMapFile`. |
+| Settings | Graphics quality (the post-processing presets), default world, skip the menu. |
+
+- **Never in the way of links or automation.** Any query string (QA runs, `?settings=`,
+  the scene-settings reload handoff) or `navigator.webdriver` boots as before; `?menu`
+  always shows it. Renderer recovery restarts the editor directly, without the menu.
+- **Last session.** `trackLastSession` writes the world and canonical pose every 5 s and
+  on `pagehide`, only for pages whose URL is a menu world (no QA parameters).
+- **Storage.** `localStorage` keys `drusniel.startup.v1` (preferences) and
+  `drusniel.lastSession.v1`; unreadable values fall back to the defaults.
+- **Limits.** The Demo World is the procedural sandbox, not a curated small Azgaar map:
+  it has no Azgaar settlements or rivers. A purpose-made demo map needs an Azgaar export
+  and is open. A world whose settings trigger the scene-settings reload handoff loses
+  the Continue pose on that reload.
+
 ## Configuration — `config/exploration.yaml` → `playerEntry`
 
 | Key | Default | Meaning |

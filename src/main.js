@@ -26,6 +26,7 @@ import { LoadingTracker } from './editor/ui/LoadingTracker.js';
 import { ESCAPE_PRIORITY, EscapeStack } from './editor/ui/EscapeStack.js';
 import { assetFileName, bindAssetProgress, watchPlayerEntry } from './editor/ui/loadingSources.js';
 import { PlayerEntryTransition } from './editor/player/PlayerEntryTransition.js';
+import { chooseStartupLaunch, runStartupLaunch, startupWorldForUrl, trackLastSession } from './editor/startup/StartupLaunch.js';
 import { readWorldReadiness } from './editor/world/WorldReadiness.js';
 import { EditorCamera } from './editor/EditorCamera.js';
 import { EditorUi } from './editor/EditorUi.js';
@@ -209,19 +210,19 @@ const BOOT_STEPS = Object.freeze([
   { id: 'prewarm', label: 'Compiling render pipelines' },
 ]);
 
-async function startEditor(restoreState = null) {
+async function startEditor(restoreState = null, launch = null) {
   if (window.location.search.includes('qaRecovery=1')) console.log('Recovery boot: start');
   const resources = new ResourceScope();
   const startup = resources.own(new RendererStartupGuard());
   try {
-    const runtime = await initializeEditor(restoreState, resources, startup);
+    const runtime = await initializeEditor(restoreState, resources, startup, launch);
     startup.dispose();
     return runtime;
   }
   catch (error) { resources.dispose(); throw error; }
 }
 
-async function initializeEditor(restoreState, resources, startup) {
+async function initializeEditor(restoreState, resources, startup, launch = null) {
   let sceneReloadPending = false;
   const loading = new LoadingTracker();
   const loadingOverlay = new LoadingOverlay(document.body);
@@ -2379,6 +2380,10 @@ const settlementGroundBounce = new SettlementGroundBounce(
     resources.defer(() => { if (window.__worldVisualQa === visualQa) delete window.__worldVisualQa; });
   }
   if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor, { recovery, captureRecoveryState: runtime.capture });
+  resources.defer(trackLastSession({ world: startupWorldForUrl(window.location.search), viewModeController,
+    playerController, floatingOrigin, walkMode: PLAYER_MODE_WALK, ui }));
+  void runStartupLaunch(launch, { ui, postProcessingStore, cameraCutCoordinator, editorCamera, floatingOrigin })
+    .catch((error) => ui.showToast(`Startup: ${error.message}`, true));
   return runtime;
 }
 
@@ -2422,4 +2427,8 @@ const recovery = new RendererRecovery({
     document.querySelector('#app main')?.append(button);
   },
 });
-startEditor().then(runtime => { activeRuntime = runtime; }).catch(showStartupError);
+// The menu is plain DOM and comes up before any 3D work; a storage failure just skips it.
+chooseStartupLaunch()
+  .catch((error) => { console.warn('Startup menu unavailable.', error); return null; })
+  .then((launch) => startEditor(null, launch))
+  .then(runtime => { activeRuntime = runtime; }).catch(showStartupError);

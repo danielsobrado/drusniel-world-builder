@@ -1288,6 +1288,11 @@ were trimmed and levelled offline but not heard in game.
   until its first 15 s stop hitching); GPU memory after play not growing run over run;
   screenshots at release show no missing ground, trees or town; zero page errors. Watch the
   trees in the 360° turn for vanishing chunks (the stale-manifest fix).
+- Startup menu (B only, headed, a few minutes): open `/?menu`, screenshot the menu and its
+  Settings panel at 1600×900 and 390×844; choose Astalor and confirm the `?settings=` URL and
+  that the boot overlay follows; walk somewhere, reload `/?menu`, choose Continue and confirm
+  the entry curtain then the player at the same spot and heading; Import World with the
+  Astalor JSON. Check: no page errors, no GPU work before a choice (`performance` entries).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; the other sessions'
   draw-preparation work (`StreamedDrawPreparation`) either landed or excluded from both arms.
 
