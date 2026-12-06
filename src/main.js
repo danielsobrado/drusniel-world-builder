@@ -1618,6 +1618,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       terrainView,
       viewModeController,
       cameraCutCoordinator,
+      playerEntry,
       playerController,
       thirdPersonCamera,
       characterView,

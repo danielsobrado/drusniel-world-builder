@@ -1270,6 +1270,27 @@ were trimmed and levelled offline but not heard in game.
   is off outside perf warmup). Pick the arm and set it in `exploration.yaml`.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
+### 40. Player entry gate: time to playable and the first 15 s — queued
+
+- B = the commit that adds `scripts/run-player-entry-qa.mjs` (gate `0637c2c5` + tree fix
+  `ec695840`); A = `b3499745` (before both), run with `playerEntry` absent — copy the probe
+  into A's checkout or run it from B's tree against A's server. The probe needs the **dev**
+  server (`window.__editor`): `npm run dev -- --port <port>` from a frozen worktree of each
+  SHA, B on 5176, A on 5177. A has no `playerEntry`; for A, change the probe's poll to
+  `!e.loading`-free release (A releases on the click) and record frames from the click.
+- `node scripts/run-player-entry-qa.mjs --url http://localhost:<port> --runs 3 --teleport 3000 --out tmp/player-entry/<A|B>.json`,
+  alternated A/B/A/B, headed, same viewport. Then once more on B with `--x -2010 --z -3703`
+  (grassland colony), a dense forest, a coast and a large settlement (pick from
+  `tmp/lod-phase-0b` routes) for biome coverage.
+- Check, per entry: B never releases with blockers (`entryAfter.blockers` empty at release,
+  no FAILED); play-window frames over 50 ms → target 0, p95 ≤ 16.7 ms; sync pipelines after
+  release → target 0; time to playable (A's 0 is fake — report B's `readyMs` against A's time
+  until its first 15 s stop hitching); GPU memory after play not growing run over run;
+  screenshots at release show no missing ground, trees or town; zero page errors. Watch the
+  trees in the 360° turn for vanishing chunks (the stale-manifest fix).
+- Preconditions: the PC is free; no LM Studio model holding VRAM; the other sessions'
+  draw-preparation work (`StreamedDrawPreparation`) either landed or excluded from both arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
