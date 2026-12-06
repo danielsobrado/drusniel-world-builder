@@ -1270,7 +1270,7 @@ were trimmed and levelled offline but not heard in game.
   is off outside perf warmup). Pick the arm and set it in `exploration.yaml`.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
-### 40. Player entry gate: time to playable and the first 15 s — queued
+### 41. Player entry gate: time to playable and the first 15 s — queued
 
 - B = the commit that adds `scripts/run-player-entry-qa.mjs` (gate `0637c2c5` + tree fix
   `ec695840`); A = `b3499745` (before both), run with `playerEntry` absent — copy the probe
