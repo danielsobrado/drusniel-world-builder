@@ -207,7 +207,7 @@ on the receiving side the fbm flecks were analytic, on `positionWorld.xz` only.
   canopy gate as the shade depth, so a house's or a rock's shadow on open ground is unchanged.
 - No new pass, light, tap or shadow budget. Tests: `test/understory-shadow-transmittance.test.js`
   (no canopy → lookup unchanged; slope offset stays in the surface; sun projection; threshold).
-- Not yet measured: look and perf A/B are [queue item 31](../long-run-queue-2026-12-05.md).
+- Measured in [queue item 31](../long-run-queue-2026-12-05.md): passes; chunk-cross GPU p50 3.42–3.43 ms against 3.43–3.49 before.
 
 ## Understory tone in crown shade (2026-12-05, static trace)
 
@@ -225,8 +225,8 @@ the floor and trees around them. Term by term under a closed canopy, against the
 
 So the term that differs is albedo, the look rows: the forest biomes left the understory
 at full authored saturation. A candidate (`understory` rows for 5–8, tone 0.9–0.92,
-saturation 0.82–0.88) is frozen in `refs/qa/dapple-understory` and **not on `main`** until
-queue item 31 measures it; `run-shade-breakdown-qa.mjs` now prints each family's mean luma
+saturation 0.82–0.88) was measured in
+queue item 31 (understory L62 S0.31 against floor S0.33, crowns L63) and landed as `11b80acd`; `run-shade-breakdown-qa.mjs` now prints each family's mean luma
 and saturation (`familyTone`, from the D24 mask) so the shrub, floor and crown values sit in
 one row.
 
