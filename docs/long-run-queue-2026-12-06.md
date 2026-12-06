@@ -1236,6 +1236,22 @@ were trimmed and levelled offline but not heard in game.
   the clump.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
+### 39. Road water bridges on graded routes: perf A/B — queued
+
+- B = `87521896` (graded roads bridge water again: `findTrailRouteCrossings` unwraps
+  `nearbyRoutesInBounds` entries); A = `refs/qa/road-water-bridges-off` (`a8aa5058`, B with only
+  `pathBridgeField.js` reverted). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (e.g. B on 5176, A on 5177).
+- Offline count (`node tmp/mtnfix/water-bridges.mjs tmp/mtnfix/prepared-bridges.json 92`): route 92
+  gains 18 water bridges, 9.6–36.3 m (median 15.6 m), first ones at (-130058, -8212) and
+  (-128781, -7652); A has none.
+  Across all 314 graded routes: 1194 water bridges, 5.4–57.8 m (median 19.7 m), beside 1231 dry spans.
+- Perf A/B: `tmp/mtnfix/perf.mjs` pattern (25 s walk, alternated A/B/A/B, same `--warmup`, takes
+  `waitForPerfRunLock`) along route 92 from (-130200, -8260) east past (-128636, -7592), where
+  three water bridges stand within 1.5 km. Check: p95 and hitches within noise of A; a hitch as a
+  bridge cell enters residency is the `PathBridgeView.write` batch rebuild.
+- Preconditions: the PC is free; no LM Studio model holding VRAM.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
