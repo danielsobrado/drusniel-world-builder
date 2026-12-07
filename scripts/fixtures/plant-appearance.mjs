@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { uniform, vec3 } from 'three/tsl';
 import { loadEditorConfig } from '/src/config/loadEditorConfig.js';
 import { createStylizedFlowerMaterial } from '/src/editor/stylized/StylizedFlowerMaterial.js';
-import { createFlowerCrossGeometry } from '/src/editor/stylized/StylizedFlowerGeometry.js';
+import { createFlowerClumpGeometry } from '/src/editor/stylized/StylizedFlowerGeometry.js';
 import { foliageLight, syncFoliageLight } from '/src/editor/stylized/forest/foliageLight.js';
 import { applyFixtureLighting } from '/scripts/fixtures/world-visual-fixture-lighting.mjs';
 import { StylizedGroundDetailView } from '/src/editor/stylized/StylizedGroundDetailView.js';
@@ -31,7 +31,7 @@ try {
   const surfaceMaskTexture = map([0, 255, 0, 255]), tileTexture = map([128, 128, 128, 6]);
   const material = createStylizedFlowerMaterial({ config, textures, surfaceMaskTexture, tileTexture,
     chunkCenter: uniform(new THREE.Vector2()), chunkWorldSize: 128, time: uniform(0) });
-  const geometry = createFlowerCrossGeometry(1); geometry.instanceCount = 1; geometry.setDrawRange(0, 6);
+  const geometry = createFlowerClumpGeometry(1); geometry.instanceCount = 1; geometry.setDrawRange(0, 6);
   geometry.getAttribute('instanceParams').setXYZW(0, 0, 1, .3, 0);
   const mesh = new THREE.Mesh(geometry, material); mesh.frustumCulled = false; scene.add(mesh);
   const target = new THREE.RenderTarget(384, 384, { type: THREE.FloatType });
