@@ -266,10 +266,10 @@ test('terrain material owns both bake textures and the shared atlas before node 
 test('terrain stochastic coordinates stay canonical across floating-origin rebases', () => {
   assert.match(
     terrainViewSource,
-    /const render = this\.floatingOrigin\.toRender\([\s\S]*?slot\.descriptor\.centerWorldX,[\s\S]*?slot\.descriptor\.centerWorldZ,/,
+    /const render = this\.floatingOrigin\.toRender\([\s\S]*?(?:visualDescriptor|slot\.descriptor)\.centerWorldX,[\s\S]*?(?:visualDescriptor|slot\.descriptor)\.centerWorldZ,/,
   );
   assert.match(
     terrainViewSource,
-    /slot\.chunkCenter\.value\.set\(slot\.descriptor\.centerWorldX,slot\.descriptor\.centerWorldZ\);/,
+    /slot\.chunkCenter\.value\.set\((?:visualDescriptor|slot\.descriptor)\.centerWorldX,(?:visualDescriptor|slot\.descriptor)\.centerWorldZ\);/,
   );
 });
