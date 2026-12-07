@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { DRAW_FIRST_USE_PREFIX } from '../src/render/preparation/DrawFamily.js';
 import { renderSpikeReport, RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX } from '../src/editor/performance/qa/renderSpikeReport.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -40,6 +41,11 @@ const pipelineMisses = Object.entries(counters).filter(([name, value]) => name.s
 console.log(`pipelines sync gameplay / sync preparation / async: ${counters[RENDER_CREATION_COUNTERS.syncPipelines] ?? 0}`
   + ` / ${counters.renderPipelinesSyncPreparation ?? 0} / ${counters.renderPipelinesAsync ?? 0}`);
 for (const [name, value] of pipelineMisses) console.log(`  ${name.slice(PIPELINE_MISS_PREFIX.length)}: ${value}`);
+// Report-only until captures set a baseline: a visible frame should never wait on the compiler.
+const syncGameplay = counters[RENDER_CREATION_COUNTERS.syncPipelines] ?? 0;
+console.log(`precache gate (sync gameplay pipelines == 0): ${syncGameplay === 0 ? 'PASS' : 'FAIL'} (${syncGameplay})`);
+const firstUses = Object.entries(counters).filter(([name, value]) => name.startsWith(DRAW_FIRST_USE_PREFIX) && value > 0);
+if (firstUses.length) console.log(`deferred first uses: ${firstUses.map(([name, value]) => `${name.slice(DRAW_FIRST_USE_PREFIX.length)}=${value}`).join(', ')}`);
 const renderSpikes = renderSpikeReport(data);
 console.log('--- render spikes: render p50 + 5 ms ---');
 if (!renderSpikes.available) console.log(renderSpikes.reason);

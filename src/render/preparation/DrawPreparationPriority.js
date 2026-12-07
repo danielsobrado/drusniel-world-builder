@@ -1,3 +1,12 @@
+/**
+ * Urgency of a queued draw. CRITICAL replaces something already on screen (an LOD
+ * handoff, a visible terrain material), VISIBLE_SOON is ordinary streaming, and
+ * SPECULATIVE is background warming that never blocks readiness.
+ */
+export const DRAW_PRIORITY = Object.freeze({ CRITICAL: 0, VISIBLE_SOON: 1, SPECULATIVE: 2 });
+// A class outranks any distance inside the ranking window.
+const CLASS_WEIGHT = 1e12;
+
 const LOOKAHEAD_SECONDS = 0.75;
 const MAX_LOOKAHEAD_METERS = 150;
 const MAX_SAMPLE_GAP_MS = 500;
@@ -32,19 +41,19 @@ export class DrawPreparationPriority {
     this.origin.x = origin.x; this.origin.z = origin.z;
   }
 
-  *ordered(pending, pinned) {
+  *ordered(pending, pinned, classOf = () => DRAW_PRIORITY.VISIBLE_SOON) {
     // Finish partial uploads first and give FIFO a regular turn.
     const first = pending.values().next().value;
-    if (!first || !this.predicted || pinned(first) || ++this.turn % 4 === 0) { yield* pending; return; }
+    if (!first || pinned(first) || ++this.turn % 4 === 0) { yield* pending; return; }
     const ranked = [];
     for (const mesh of pending) {
       if (pinned(mesh)) { yield mesh; yield* this.excluding(pending, mesh); return; }
       const elements = mesh.matrixWorld?.elements;
-      const dx = elements ? elements[12] + this.origin.x - this.predicted.x : 0;
-      const dz = elements ? elements[14] + this.origin.z - this.predicted.z : 0;
+      const dx = elements && this.predicted ? elements[12] + this.origin.x - this.predicted.x : 0;
+      const dz = elements && this.predicted ? elements[14] + this.origin.z - this.predicted.z : 0;
       const behind = this.forward && dx * this.forward.x + dz * this.forward.z < 0;
-      const distance = elements ? (dx * dx + dz * dz) * (behind ? BEHIND_PENALTY : 1) : Infinity;
-      ranked.push({ mesh, distance });
+      const distance = !this.predicted ? 0 : elements ? (dx * dx + dz * dz) * (behind ? BEHIND_PENALTY : 1) : CLASS_WEIGHT - 1;
+      ranked.push({ mesh, distance: classOf(mesh) * CLASS_WEIGHT + distance });
       if (ranked.length >= PRIORITY_WINDOW) break;
     }
     ranked.sort((a, b) => a.distance - b.distance);

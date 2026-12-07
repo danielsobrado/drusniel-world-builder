@@ -151,6 +151,7 @@ import { getUnderwaterBlend } from './editor/water/underwaterState.js';
 import { StreamedDrawPreparation } from './render/preparation/StreamedDrawPreparation.js';
 import { withSceneWarmup } from './render/preparation/SceneWarmup.js';
 import { withPreparationFrame } from './render/preparation/DrawPreparation.js';
+import { DeferredDrawWarmup } from './render/preparation/DeferredDrawWarmup.js';
 import { collectRenderPipelines } from './render/preparation/AsyncRenderPipelines.js';
 import { ExplorationRuntime } from './editor/exploration/ExplorationRuntime.js';
 /** How long the drow holds the casting stance after a spell fires. */
@@ -1784,6 +1785,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
   resources.own(drawPreparation);
   drawPreparation.markInitialScene(); terrainView.drawPreparation = drawPreparation;
+  const drawSettings = config.exploration.drawPreparation;
+  const deferredDrawWarmup = new DeferredDrawWarmup({ scene: terrainView.scene, preparation: drawPreparation,
+    families: drawSettings.warmFamilies, maxLeases: drawSettings.warmLeases, timeoutMs: drawSettings.warmTimeoutMs });
+  resources.own(deferredDrawWarmup);
+  deferredDrawWarmup.start();
   const notifyCut = cameraCutCoordinator.notifyCut;
   cameraCutCoordinator.notifyCut = () => { notifyCut(); drawPreparation.beginLoading(); };
   // Queue full near-terrain compilation ahead of background impostor batches so
@@ -2293,6 +2299,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
         chunkX: Math.floor(predicted.x / chunkMeters), chunkZ: Math.floor(-predicted.z / chunkMeters),
       };
     }
+    deferredDrawWarmup.update();
     drawPreparation.flushBudgeted(viewModeController.camera, deferredWork);
     terrainView.updateTerrainMaterialProfiles();
     if (profiling) perfQa.mark('ambiencePreparation');

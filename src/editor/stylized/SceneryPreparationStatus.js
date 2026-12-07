@@ -8,7 +8,7 @@ export function sceneryPreparationStatus(surface) {
   const queueDepth = Object.values(queues).reduce((sum,q) => sum+q.depth,0);
   const fields = surface.preparedPlacement?.pending?.size ?? 0;
   const meadow = surface.meadowGrass?.getState().building ?? 0;
-  const draws = surface.terrainView.drawPreparation?.pending.size ?? 0;
+  const draws = surface.terrainView.drawPreparation?.requiredPending ?? 0;
   const variants = surface.preparationVariants?.() ?? 0;
   const waterObstacles = surface.waterObstacleUpdates?.pending ?? 0;
   const errors = [surface.preparedPlacement?.error,surface.rockView?.assetError].filter(Boolean).map(error => String(error.message ?? error));

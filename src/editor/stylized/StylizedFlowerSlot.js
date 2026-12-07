@@ -1,4 +1,5 @@
 import { frameUniform } from '../../render/FrameUniforms.js';
+import { recordDrawFirstUse } from '../../render/preparation/DrawFamily.js';
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { markAttributeRangeUpdated } from './attributeUpload.js';
@@ -104,6 +105,7 @@ export class StylizedFlowerSlot {
     );
     if (this.mesh.visible && this.mesh.userData.deferInitialPreparation) {
       this.mesh.userData.deferInitialPreparation = false;
+      recordDrawFirstUse(this.terrainView?.drawPreparation, this.mesh);
       this.terrainView?.drawPreparation?.register(this.mesh);
     }
     return true;

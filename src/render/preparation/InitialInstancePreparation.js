@@ -1,3 +1,5 @@
+import { recordDrawFirstUse } from './DrawFamily.js';
+
 const preparations = new WeakMap();
 const drawPreparations = new WeakMap();
 const meshRenderers = new WeakMap();
@@ -14,7 +16,9 @@ export function bindDrawPreparation(renderer, preparation) {
 }
 
 export function registerDeferredDraw(mesh) {
-  drawPreparations.get(meshRenderers.get(mesh))?.register(mesh);
+  const preparation = drawPreparations.get(meshRenderers.get(mesh));
+  recordDrawFirstUse(preparation, mesh);
+  preparation?.register(mesh);
 }
 
 export function bindInitialInstancePreparation(renderer, preparation) {

@@ -1,4 +1,5 @@
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
+import { DRAW_PRIORITY } from '../render/preparation/DrawPreparationPriority.js';
 import { FULL_TERRAIN_FEATURES, terrainRegionalFeatures } from './materials/TerrainRegionalFeatures.js';
 import { waterFieldHasCoverage } from './water/WaterField.js';
 import * as THREE from 'three/webgpu';
@@ -1143,11 +1144,12 @@ export class InfiniteTerrainView {
     if (slot.desiredMaterial === desired && slot.material === desired) return;
     slot.desiredMaterial = desired;
     const preparation = this.drawPreparation;
+    // A visible slot keeps its old material meanwhile, so its request replaces something on screen.
     if (!preparation || preparation.isMaterialReady(slot.mesh, desired)) {
       preparation?.cancel?.(slot.mesh);
       slot.mesh.material = desired;
       slot.material = desired;
-    } else preparation.requestMaterial(slot.mesh, desired);
+    } else preparation.requestMaterial(slot.mesh, desired, slot.mesh.visible ? DRAW_PRIORITY.CRITICAL : DRAW_PRIORITY.VISIBLE_SOON);
   }
 
   getReflectionTerrainMaterial() {

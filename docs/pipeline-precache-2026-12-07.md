@@ -32,7 +32,7 @@ counters below are what proves it.
   target (`ShadowMap`, `canvas`, a reflection target…). `reason`:
   `unrequested` (preparation never saw the draw), `preparedElsewhere` (prepared,
   but this pass or context compiled a new pipeline — e.g. a first shadow),
-  `late`, `bypassed`, `preparationOff`.
+  `late`, `bypassed`, `preparationOff`. `family` is `drawFamily(object)`.
 - `webglParallelShaderCompile` — 1 when the WebGL fallback has `KHR_parallel_shader_compile`.
 
 `node scripts/parse-perf-qa.mjs <report>` prints the totals and the miss keys;
@@ -40,14 +40,51 @@ the render-spike table attributes spikes to them. Fix a miss by its reason:
 `unrequested` → register that draw with preparation; `preparedElsewhere` → the
 pass is missing from the preparation `render` callback in `main.js`.
 
+## Priority classes
+
+`DRAW_PRIORITY` (`DrawPreparationPriority.js`) ranks each queued draw before distance:
+
+- `CRITICAL` — replaces something on screen: LOD handoffs
+  (`acquireInitialInstanceHandoff`) and a visible terrain slot's new material.
+- `VISIBLE_SOON` — ordinary streaming; the default for `register` and `requestMaterial`.
+- `SPECULATIVE` — background warming (refraction prewarm, the warm list). It is left
+  out of `requiredPending`, so it never holds scenery readiness, player entry or the
+  loading boost.
+
+A request only raises a draw's class; a speculative request never demotes one that
+something already waits on. FIFO still gets every fourth turn, so nothing starves.
+
+## The warm list (the manifest)
+
+Boot defers dormant pools (`deferInitialPreparation`) rather than compiling every
+variant. `exploration.drawPreparation.warmFamilies` names the families among them
+that QA routes showed are needed early; `DeferredDrawWarmup` prepares those after
+boot as `SPECULATIVE` work, `warmLeases` at a time, each given up after
+`warmTimeoutMs`. It persists family names (`drawFamily`: the mesh name without
+slot or prototype indices), never mesh ids or GPU binaries — the browser keeps its
+own pipeline cache.
+
+Record it from captures:
+
+```powershell
+node scripts/build-precache-manifest.mjs tmp/perf/a.json tmp/perf/b.json --write
+```
+
+It counts `drawFirstUse:<family>:cold` (a deferred pool first populated before it was
+prepared) and `renderPipelineMiss:*:<family>:unrequested`, keeps families seen at
+least `--min-uses` times (2), at most `--max` (64), and rewrites the single-line
+`warmFamilies` list. `drawFirstUse:<family>:warm` is a warm-list hit.
+`preparedElsewhere` misses are not warm-list work: fix the preparation `render`
+callback instead. The list starts empty until a capture fills it.
+
+`parse-perf-qa` prints a report-only gate, `sync gameplay pipelines == 0`. Make it
+fail runs only once captures show it is reachable.
+
 ## Not built, and why
 
-- Priority classes (critical / visible soon / speculative), a semantic variant
-  descriptor and a persisted "what to warm" manifest: the miss keys above are
-  that manifest's input. Build them only if a capture shows misses that ordering
-  or a startup list would remove.
 - Binary shader caches, custom compilers, exhaustive permutation warmup: the
   browser owns its pipeline cache, and warming every variant lengthens startup.
-
+- A separate activation gate: the existing handoffs already keep the old version
+  on screen until the new one is ready.
 The `tests/pipelinePrecacheDiagnostics.test.js` pin on Three r187 fails on an
 upgrade: re-check the adapters and whether `compileAsync` now covers shadows.

@@ -6,7 +6,7 @@ import { acquireReflectionShadowRegistry } from '../reflections/ReflectionShadow
 import { DrawUploadEstimate } from './DrawUploadEstimate.js';
 import { isDirectInstanceMesh, bindDrawPreparation, bindInitialInstancePreparation, initialComputeDraw, isDormantInitialDraw } from './InitialInstancePreparation.js';
 import { StagedGeometryUploads } from './StagedGeometryUploads.js';
-import { DrawPreparationPriority } from './DrawPreparationPriority.js';
+import { DrawPreparationPriority, DRAW_PRIORITY } from './DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
 
 const MAX_WAIT_FRAMES = 4;
@@ -42,6 +42,9 @@ export class StreamedDrawPreparation {
     this.releaseDrawPreparationBinding = bindDrawPreparation(renderer, this);
     this.releaseInitialInstanceBinding = this.initialInstanceBudget ? bindInitialInstancePreparation(renderer, this) : null;
     this.priority = new DrawPreparationPriority();
+    // Queued draws outside the default VISIBLE_SOON class; dropped on publish or cancel.
+    this.critical = new Set();
+    this.speculative = new Set();
     this.textureWarmup = new StreamedTextureWarmup(renderer);
     this.hidden = new Map();
     this.disposed = false;
@@ -65,9 +68,25 @@ export class StreamedDrawPreparation {
   }
   updateLoading() {
     if (this.loadingSince === null) return;
-    this.loadingIdleFrames = this.pending.size ? 0 : this.loadingIdleFrames + 1;
+    this.loadingIdleFrames = this.requiredPending ? 0 : this.loadingIdleFrames + 1;
     if (this.loadingIdleFrames >= LOADING_IDLE_FRAMES
       || performance.now() - this.loadingSince > (this.settings.loadingMaxSeconds ?? 60) * 1000) this.loadingSince = null;
+  }
+  /** Queued draws something waits on; speculative warming never holds readiness or a load. */
+  get requiredPending() {
+    let speculative = 0;
+    for (const mesh of this.speculative) if (this.pending.has(mesh)) speculative++;
+    return this.pending.size - speculative;
+  }
+  priorityOf(mesh) {
+    return this.critical.has(mesh) ? DRAW_PRIORITY.CRITICAL
+      : this.speculative.has(mesh) ? DRAW_PRIORITY.SPECULATIVE : DRAW_PRIORITY.VISIBLE_SOON;
+  }
+  /** Requests only raise urgency: a draw something now waits on is never demoted to speculative. */
+  setPriority(mesh, priority) {
+    if (priority === DRAW_PRIORITY.CRITICAL) { this.critical.add(mesh); this.speculative.delete(mesh); }
+    else if (priority === DRAW_PRIORITY.VISIBLE_SOON) this.speculative.delete(mesh);
+    else if (!this.pending.has(mesh) && !this.critical.has(mesh)) this.speculative.add(mesh);
   }
   get activeCompilingDraws() {
     return Math.max(this.compiling.size, this.inFlightPipelineDraws);
@@ -127,8 +146,8 @@ export class StreamedDrawPreparation {
     if (reservation) reservation.run(shouldYield => this.flush(camera, shouldYield, bytes, budget, true));
     else budget.tryRun(() => this.flush(camera, budget.shouldYield, bytes, budget), 6);
   }
-  register(root, { uploadBytes = 0, uploadAttributes = null } = {}) {
-    this.discover(root);
+  register(root, { uploadBytes = 0, uploadAttributes = null, priority = DRAW_PRIORITY.VISIBLE_SOON } = {}) {
+    this.discover(root, priority);
     if (uploadBytes > 0 && this.pending.has(root)) this.initialUploadBytes.set(root, uploadBytes);
     if (uploadAttributes && this.pending.has(root)) this.initialUploadAttributes.set(root, uploadAttributes);
   }
@@ -144,11 +163,12 @@ export class StreamedDrawPreparation {
     }
     if (this.isMaterialReady(mesh, mesh.material)) return;
     this.firstUsePending.add(mesh);
+    this.setPriority(mesh, DRAW_PRIORITY.VISIBLE_SOON);
     this.enqueue(mesh);
   }
 
   /** A zero-count replacement may use the isolated preparation pass without entering gameplay. */
-  acquireInitialInstanceHandoff(mesh) {
+  acquireInitialInstanceHandoff(mesh, priority = DRAW_PRIORITY.CRITICAL) {
     if (!this.initialInstanceBudget || !this.settings.enabled || this.disposed
       || !isDormantInitialDraw(mesh) || !mesh.parent
       || this.isMaterialReady(mesh, mesh.material)) return null;
@@ -158,6 +178,7 @@ export class StreamedDrawPreparation {
       this.handoffRequests.set(mesh, request);
     }
     request.users++;
+    this.setPriority(mesh, priority);
     this.enqueue(mesh);
     let released = false;
     return {
@@ -199,7 +220,7 @@ export class StreamedDrawPreparation {
     PerfCounters.inc('streamedDrawJobsCancelled', this.enqueuedAt.size);
     this.enqueuedAt.clear();
   }
-  discover(root = this.scene) {
+  discover(root = this.scene, priority = DRAW_PRIORITY.VISIBLE_SOON) {
     if (!this.settings.enabled || this.disposed) return;
     // Called after a variant/actor is installed, never scans the scene per frame.
     root.traverse(object => {
@@ -209,6 +230,7 @@ export class StreamedDrawPreparation {
         this.registerInitialInstance(object);
         return;
       }
+      this.setPriority(object, priority);
       this.enqueue(object);
     });
   }
@@ -240,8 +262,9 @@ export class StreamedDrawPreparation {
     variants.add(material);
     if (this.enqueuedAt?.delete(mesh)) PerfCounters.inc('streamedDrawJobsBypassed');
   }
-  requestMaterial(mesh, material) {
+  requestMaterial(mesh, material, priority = DRAW_PRIORITY.VISIBLE_SOON) {
     if (this.disposed || this.isMaterialReady(mesh, material)) return false;
+    this.setPriority(mesh, priority);
     this.stagedMaterials.set(mesh, material);
     this.enqueue(mesh);
     return true;
@@ -252,6 +275,7 @@ export class StreamedDrawPreparation {
   }
   cancel(mesh) {
     this.firstUsePending.delete(mesh);
+    this.critical.delete(mesh); this.speculative.delete(mesh);
     if (this.pending.delete(mesh)) {
       const job = this.compiling.get(mesh);
       this.compiling.delete(mesh);
@@ -295,7 +319,7 @@ export class StreamedDrawPreparation {
     try {
       const pinned = mesh => this.geometryUploads.jobs.has(mesh) || this.textureWarmup.jobs.has(mesh)
         || this.initialUploadAttributes.get(mesh)?.some(attribute => this.attributeInitialization.jobs.has(attribute));
-      const order = fifo ? this.pending : this.priority.ordered(this.pending, pinned);
+      const order = fifo ? this.pending : this.priority.ordered(this.pending, pinned, mesh => this.priorityOf(mesh));
       // Gate expensive render work before removing jobs from the FIFO. Upload
       // preparation may still progress, but an aged reservation owns the next draw.
       const canDraw = () => fifo || !budget?.settings?.enabled || this.preparationCostMs === null
@@ -431,6 +455,7 @@ export class StreamedDrawPreparation {
       for (const job of this.compileJobs) job.materials.clear();
       this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
       this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+      this.critical.clear(); this.speculative.clear();
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
       this.releaseDrawPreparationBinding?.();
@@ -494,6 +519,8 @@ export class StreamedDrawPreparation {
     }
     this.markPrepared(mesh, material);
     this.stagedMaterials.delete(mesh);
+    if (this.speculative.delete(mesh)) PerfCounters.inc('streamedDrawsWarmedSpeculatively');
+    this.critical.delete(mesh);
     PerfCounters.inc('streamedDrawsPrepared');
   }
   hidePending() {
@@ -530,6 +557,7 @@ export class StreamedDrawPreparation {
     for (const job of this.compileJobs) job.materials.clear();
     this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
     this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+    this.critical.clear(); this.speculative.clear();
     this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
     this.geometryUploads.dispose();
     this.releaseDrawPreparationBinding?.();

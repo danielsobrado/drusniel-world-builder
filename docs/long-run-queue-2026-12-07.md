@@ -1316,7 +1316,7 @@ were trimmed and levelled offline but not heard in game.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; the other sessions'
   draw-preparation work (`StreamedDrawPreparation`) either landed or excluded from both arms.
 
-### 42. Pipeline precache misses — queued
+### 42. Pipeline precache misses and the warm list — queued
 
 - Build: the commit adding `tests/pipelinePrecacheDiagnostics.test.js`; `npm run dev`.
 - Run `npm run qa:perf -- --qa chunk-cross --warmup 8 --duration 12` and the
@@ -1325,6 +1325,11 @@ were trimmed and levelled offline but not heard in game.
   record every key. Any `ShadowMap:*:preparedElsewhere` means the shadow pass is
   missed; `*:unrequested` names a draw family that bypasses preparation. Note whether
   hitch frames line up with miss counters in the render-spike table.
+- Then record the warm list: `node scripts/build-precache-manifest.mjs <both reports> --write`,
+  rerun both routes, and check `drawFirstUse:*:warm` rises, `*:cold` falls, and scenery
+  readiness / player-entry `readyMs` do not grow against the run with an empty list
+  (speculative warming must never hold them). Also confirm a boot and a walk with no page
+  errors after the priority-class change (critical LOD handoffs, visible terrain swaps first).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
 ### Owned elsewhere — not to be run from here

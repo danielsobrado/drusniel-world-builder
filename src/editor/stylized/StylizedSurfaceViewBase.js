@@ -1,4 +1,5 @@
 import { RegionalResourceBudget } from '../performance/RegionalResourceBudget.js';
+import { DRAW_PRIORITY } from '../../render/preparation/DrawPreparationPriority.js';
 import { RegionalSceneryBudget } from '../performance/RegionalSceneryBudget.js';
 import { RegionalDensityBudget } from '../performance/RegionalDensityBudget.js';
 import { AlpineRockView } from './alpine/AlpineRockView.js';
@@ -913,7 +914,7 @@ export class StylizedSurfaceView {
     // N ordinary frames instead of one shoreline hitch.
     const material = candidate.ensureRefractiveMaterial();
     if (this.terrainView.drawPreparation) {
-      this.terrainView.drawPreparation.requestMaterial(candidate.mesh, material);
+      this.terrainView.drawPreparation.requestMaterial(candidate.mesh, material, DRAW_PRIORITY.SPECULATIVE);
     } else {
       candidate.mesh.material = material;
     }
