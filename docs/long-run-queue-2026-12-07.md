@@ -1316,6 +1316,17 @@ were trimmed and levelled offline but not heard in game.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; the other sessions'
   draw-preparation work (`StreamedDrawPreparation`) either landed or excluded from both arms.
 
+### 42. Pipeline precache misses — queued
+
+- Build: the commit adding `tests/pipelinePrecacheDiagnostics.test.js`; `npm run dev`.
+- Run `npm run qa:perf -- --qa chunk-cross --warmup 8 --duration 12` and the
+  `settlement-approach` route, then `node scripts/parse-perf-qa.mjs <report>` on each.
+- Check: `renderPipelinesSyncGameplay` and its `renderPipelineMiss:*` keys. Target 0;
+  record every key. Any `ShadowMap:*:preparedElsewhere` means the shadow pass is
+  missed; `*:unrequested` names a draw family that bypasses preparation. Note whether
+  hitch frames line up with miss counters in the render-spike table.
+- Preconditions: the PC is free; no LM Studio model holding VRAM.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderSpikeReport, RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS } from '../src/editor/performance/qa/renderSpikeReport.js';
+import { renderSpikeReport, RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX } from '../src/editor/performance/qa/renderSpikeReport.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -35,6 +35,11 @@ console.log(`hitches: ${summary.hitchCount}  rate: ${summary.hitchRate}`);
 console.log(`counters: ${JSON.stringify(counters)}`);
 console.log(`phase max stylized/render: ${summary.phases?.stylized?.maxMs} / ${summary.phases?.render?.maxMs}`);
 console.log(`phase max terrainCommit: ${summary.phases?.terrainCommit?.maxMs}`);
+const pipelineMisses = Object.entries(counters).filter(([name, value]) => name.startsWith(PIPELINE_MISS_PREFIX) && value > 0)
+  .sort((a, b) => b[1] - a[1]);
+console.log(`pipelines sync gameplay / sync preparation / async: ${counters[RENDER_CREATION_COUNTERS.syncPipelines] ?? 0}`
+  + ` / ${counters.renderPipelinesSyncPreparation ?? 0} / ${counters.renderPipelinesAsync ?? 0}`);
+for (const [name, value] of pipelineMisses) console.log(`  ${name.slice(PIPELINE_MISS_PREFIX.length)}: ${value}`);
 const renderSpikes = renderSpikeReport(data);
 console.log('--- render spikes: render p50 + 5 ms ---');
 if (!renderSpikes.available) console.log(renderSpikes.reason);

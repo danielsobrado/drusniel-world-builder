@@ -2,7 +2,11 @@ export const RENDER_CREATION_COUNTERS = Object.freeze({
   objects: 'renderObjectsCreated', pipelines: 'renderPipelinesCreated',
   buffers: 'renderGpuBuffersCreated', bytes: 'renderGpuBufferBytesCreated',
   bindGroups: 'renderBindGroupsCreated',
+  // Pipelines a visible frame compiled synchronously: the shader-precache misses.
+  syncPipelines: 'renderPipelinesSyncGameplay',
 });
+/** `renderPipelineMiss:<pass>:<family>:<reason>` counts each gameplay-sync pipeline by where it came from. */
+export const PIPELINE_MISS_PREFIX = 'renderPipelineMiss:';
 
 /** Draws per frame callback, split by the refresh three chose for each. */
 export const RENDER_REFRESH_COUNTERS = Object.freeze({
@@ -30,7 +34,7 @@ export function renderSpikeReport(report) {
     .sort((a, b) => a.index - b.index).map(frame => {
       const counters = frame.countersDelta ?? {};
       const causes = Object.entries(counters).filter(([name, value]) => value > 0 && (
-        creationNames.has(name) || name.startsWith('renderCreationCpuMs:') || (name.startsWith('renderSceneCpuMs:')
+        creationNames.has(name) || name.startsWith('renderCreationCpuMs:') || name.startsWith(PIPELINE_MISS_PREFIX) || (name.startsWith('renderSceneCpuMs:')
           && !mainTargets.has(name.slice('renderSceneCpuMs:'.length))
           && value >= frame.phases.render - p50Ms)));
       const stageExcess = Object.entries(stageP50).map(([name, median]) => [name, Math.max(0, (counters[name] ?? 0) - median)])

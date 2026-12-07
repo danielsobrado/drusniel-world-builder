@@ -1794,7 +1794,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     const reflections = stylizedSurface.reflections;
     const targets = new Map((reflections?.targets ?? []).map((target, index) => [target, `waterReflectionCube${index}`]));
     if (reflections?.planarTarget) targets.set(reflections.planarTarget, 'waterReflectionPlanar');
-    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig.lodSubmissionDiagnostics });
+    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig.lodSubmissionDiagnostics, preparation: drawPreparation });
   }
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,

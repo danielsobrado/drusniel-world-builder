@@ -33,6 +33,10 @@ function isInScene(object, scene) {
 // frame's cached scene pass nor leave its empty pass cached for gameplay. Advance
 // only the cache identity, not animation time/delta. Temporal history is not a
 // preparation resource and must not ingest an empty beauty pass.
+let preparationDepth = 0;
+/** True inside withPreparationFrame: pipelines created now are preparation work, not a gameplay stall. */
+export function isPreparingDraws() { return preparationDepth > 0; }
+
 export function withPreparationFrame(renderer, temporalResolve, render) {
   const frame = renderer._nodes?.nodeFrame;
   if (renderer.isRenderer && !Number.isFinite(frame?.frameId)) {
@@ -41,6 +45,7 @@ export function withPreparationFrame(renderer, temporalResolve, render) {
   const before = temporalResolve?.updateBefore;
   const after = temporalResolve?.updateAfter;
   if (frame) frame.frameId += 1;
+  preparationDepth++;
   try {
     if (temporalResolve) {
       temporalResolve.updateBefore = () => false;
@@ -48,6 +53,7 @@ export function withPreparationFrame(renderer, temporalResolve, render) {
     }
     return render();
   } finally {
+    preparationDepth--;
     if (temporalResolve) {
       temporalResolve.updateBefore = before;
       temporalResolve.updateAfter = after;

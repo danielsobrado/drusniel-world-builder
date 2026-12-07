@@ -1,6 +1,30 @@
 import { LodDirectSubmissionDiagnostics } from './LodDirectSubmissionDiagnostics.js';
 import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
-import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS } from '../editor/performance/qa/renderSpikeReport.js';
+import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX } from '../editor/performance/qa/renderSpikeReport.js';
+import { isPreparingDraws } from './preparation/DrawPreparation.js';
+
+const FAMILIES = ['terrain', 'water', 'tree', 'meadow', 'snow', 'rain', 'character', 'construction', 'tropical'];
+const MAX_MISS_KEYS = 64;
+function family(object) {
+  const name = `${object?.name ?? ''} ${object?.material?.name ?? ''}`.toLowerCase();
+  return FAMILIES.find(value => name.includes(value)) ?? 'other';
+}
+
+/**
+ * How a pipeline came to be created. Only `gameplaySync` stalls a visible frame;
+ * its `reason` says whether preparation never saw the draw (`unrequested`) or
+ * prepared it in another pass or context (`preparedElsewhere`, e.g. a first shadow).
+ */
+export function classifyPipelineCreation({ promises, preparing, object, preparation }) {
+  if (promises) return { kind: 'async' };
+  if (preparing) return { kind: 'preparationSync' };
+  const material = object?.material;
+  const reason = !preparation?.settings?.enabled ? 'preparationOff'
+    : preparation.preparedVariants?.get(object)?.has(material) ? 'preparedElsewhere'
+      : preparation.bypassedVariants?.get(object)?.has(material) ? 'bypassed'
+        : preparation.pending?.has(object) ? 'late' : 'unrequested';
+  return { kind: 'gameplaySync', reason };
+}
 
 /** The only adapter using Three's internal creation hooks. Restored on renderer disposal. */
 export class RendererCreationDiagnostics {
@@ -12,11 +36,6 @@ export class RendererCreationDiagnostics {
     trace.hookSupport = this.support;
     this.live = true;
     if (!trace.enabled) return;
-    const family = object => {
-      const name = `${object?.name ?? ''} ${object?.material?.name ?? ''}`.toLowerCase();
-      return ['terrain', 'water', 'tree', 'meadow', 'snow', 'rain', 'character', 'construction', 'tropical']
-        .find(value => name.includes(value)) ?? 'other';
-    };
     const wrap = (target, name, kind) => {
       if (typeof target?.[name] !== 'function') { this.support[name] = false; return; }
       this.support[name] = true;
@@ -75,7 +94,7 @@ export class RendererCreationDiagnostics {
   }
 
   /** Called once after renderer initialization, only for perf QA. */
-  attachPerfCounters(targetNames = new Map(), scene = null, { lodSubmission = false } = {}) {
+  attachPerfCounters(targetNames = new Map(), scene = null, { lodSubmission = false, preparation = null } = {}) {
     if (this.perfCountersAttached) return;
     this.perfCountersAttached = true;
     const adapter = this, renderer = this.renderer, clock = () => this.trace.clock();
@@ -107,6 +126,23 @@ export class RendererCreationDiagnostics {
       return result;
     });
     creation(renderer._objects, 'createRenderObject', RENDER_CREATION_COUNTERS.objects);
+    // Both backends take `promises` for parallel compilation; without it the frame waits for the compiler.
+    const missKeys = new Set();
+    wrap(renderer.backend, 'createRenderPipeline', function (original, args) {
+      const [renderObject, promises] = args;
+      const verdict = classifyPipelineCreation({ promises, preparing: isPreparingDraws(), object: renderObject?.object, preparation });
+      PerfCounters.inc(verdict.kind === 'async' ? 'renderPipelinesAsync'
+        : verdict.kind === 'preparationSync' ? 'renderPipelinesSyncPreparation' : RENDER_CREATION_COUNTERS.syncPipelines);
+      if (verdict.kind === 'gameplaySync') {
+        let key = `${PIPELINE_MISS_PREFIX}${adapter.sceneRender?.name ?? 'direct'}:${family(renderObject?.object)}:${verdict.reason}`;
+        if (missKeys.size < MAX_MISS_KEYS || missKeys.has(key)) missKeys.add(key);
+        else key = `${PIPELINE_MISS_PREFIX}overflow`;
+        PerfCounters.inc(key);
+      }
+      return original.apply(this, args);
+    });
+    const gl = renderer.backend.gl;
+    if (gl) PerfCounters.set('webglParallelShaderCompile', gl.getExtension('KHR_parallel_shader_compile') ? 1 : 0);
     if (renderer.backend.isWebGPUBackend) {
       const device = renderer.backend.device;
       creation(device, 'createRenderPipeline', RENDER_CREATION_COUNTERS.pipelines);
