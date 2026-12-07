@@ -139,6 +139,7 @@ import { RendererRecovery } from './editor/lifecycle/RendererRecovery.js';
 import { captureEditorRecoveryState, recoveryTerrainFocus, restoreEditorRecoveryState } from './editor/lifecycle/EditorRecoveryState.js';
 import { ResourceScope } from './editor/lifecycle/ResourceScope.js';
 import { DeferredWorkBudget } from './editor/performance/DeferredWorkBudget.js';
+import { StreamingPublicationScheduler, StreamingTaskResult } from './editor/performance/StreamingPublicationScheduler.js';
 import { reserveEnvironmentalGroundTurn } from './editor/performance/EnvironmentalGroundTurn.js';
 import { EnvironmentalPassScheduler } from './editor/performance/EnvironmentalPassScheduler.js';
 import { EnvironmentalParticleBudget } from './editor/performance/EnvironmentalParticleBudget.js';
@@ -199,6 +200,15 @@ import {
   LocalFirstWorldContentProvider,
   UrlWorldContentProvider,
 } from './editor/world/WorldContentProvider.js';
+import {
+  HlodProxyCoordinator,
+  ObjectCellProvider,
+  STREAMING_SOURCE_TYPE,
+  SettlementCellProvider,
+  TerrainCellProvider,
+  VegetationCellProvider,
+  WorldPartitionManager,
+} from './world-partition/index.js';
 
 const TERRAIN_PREFETCH_REFRESH_MS = 200;
 
@@ -1770,6 +1780,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const environmentalParticles = particleSettings?.environmentalParticleAdmission
     ? new EnvironmentalParticleBudget(particleSettings.environmentalParticleBudget) : null;
   deferredWork.attachSurface(stylizedSurface);
+  deferredWork.attachWorkerClient(worldStore.chunkWorker);
+  terrainView.streamingBackpressure = deferredWork.backpressure;
+  const publicationScheduler = new StreamingPublicationScheduler({
+    agingIntervalMs: config.exploration.frameBudget.agingIntervalMs,
+    starvationMs: config.exploration.frameBudget.starvationMs,
+  });
   const drawPreparation = new StreamedDrawPreparation({ scene: terrainView.scene, renderer: terrainView.renderer,
     settings: config.exploration.drawPreparation, render: (camera, draws) => {
       terrainView.prewarmPostProcessing(camera);
@@ -1791,7 +1807,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(deferredDrawWarmup);
   deferredDrawWarmup.start();
   const notifyCut = cameraCutCoordinator.notifyCut;
-  cameraCutCoordinator.notifyCut = () => { notifyCut(); drawPreparation.beginLoading(); };
+  cameraCutCoordinator.notifyCut = () => {
+    notifyCut();
+    drawPreparation.beginLoading();
+    publicationScheduler.invalidateGeneration();
+  };
   // Queue full near-terrain compilation ahead of background impostor batches so
   // progressive startup swaps Medium -> Near as early as possible.
   terrainView.finishProgressiveStartupTerrain();
@@ -1887,11 +1907,22 @@ const settlementGroundBounce = new SettlementGroundBounce(
   let nextStreamingStatusAt = 0;
   let nextPredictiveRefreshAt = 0;
   const onVisibilityChange = () => {
-    if (!document.hidden) return;
     frameRateMeter.reset();
-    frameRateDisplay.update(null);
+    deferredWork.resetTimingHistory();
+    terrainView.resetVelocityPrediction();
+    drawPreparation.priority.resetVelocity();
+    publicationScheduler.resetWaitTimers();
+    lastWeatherTimestamp = null;
+    lastCharacterTimestamp = null;
+    lastWindTimestamp = null;
+    lastBiomeSurfaceSeconds = null;
+    lastWetnessSeconds = null;
     nextFrameRateDisplayAt = 0;
     nextPredictiveRefreshAt = 0;
+    if (document.hidden) {
+      frameRateDisplay.update(null);
+    }
+    worldPartition.setDocumentHidden(document.hidden);
   };
   document.addEventListener('visibilitychange', onVisibilityChange);
   resources.defer(() => { document.removeEventListener('visibilitychange', onVisibilityChange); });
@@ -1902,6 +1933,28 @@ const settlementGroundBounce = new SettlementGroundBounce(
     window.__editor.dayNightCycle = dayNightCycle;
   }
 
+  const hlodCoordinator = new HlodProxyCoordinator();
+  const worldPartition = new WorldPartitionManager({
+    cellSizeMeters: config.world.chunkSize * config.map.tileSize,
+    invertZ: true,
+    config: config.worldPartition,
+    worldConfig: config.world,
+    hlodCoordinator,
+  });
+  worldPartition.registerProvider(new TerrainCellProvider({ worldStore, terrainView }));
+  worldPartition.registerProvider(new VegetationCellProvider({ stylizedSurface }));
+  worldPartition.registerProvider(new SettlementCellProvider({ settlementView }));
+  worldPartition.registerProvider(new ObjectCellProvider({
+    objectMap,
+    objectView,
+    chunkSize: config.world.chunkSize,
+  }));
+  terrainView.worldPartition = worldPartition;
+  resources.own(worldPartition);
+  if (import.meta.env.DEV && window.__editor) {
+    window.__editor.worldPartition = worldPartition;
+  }
+
   let lastWeatherTimestamp = null;
   let lastCharacterTimestamp = null;
   const characterCentre = { x: 0, y: 0, z: 0 };
@@ -1910,6 +1963,83 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const frameOriginScratch = { x: 0, z: 0 };
   const drawForwardScratch = { x: 0, z: 0 };
   const playerBodyScratch = { x: 0, y: 0, z: 0 };
+  const publicationContext = { camera: null, canonicalFocus: null, frameTimestamp: 0 };
+  publicationScheduler.registerLane({
+    key: 'terrain-commits',
+    kind: 'terrain',
+    basePriority: 0,
+    isCurrent: () => !terrainView.disposed,
+    hasWork: () => terrainView.commitQueue.size > 0,
+    runSlice: ({ shouldYield, budget }) => {
+      const commitBudgetMs = budget.available(terrainView.commitQueue.commitBudgetMs);
+      if (commitBudgetMs <= 0) return StreamingTaskResult.CONTINUE;
+      const result = terrainView.flushUploadQueue({
+        maxCommits: terrainView.adaptiveCommitBudget(),
+        budgetMs: commitBudgetMs,
+        maxUploadBytes: budget.remainingUploadBytes(),
+        canPublishUpload: bytes => budget.canPublish(bytes),
+        shouldYield,
+      });
+      return result.remaining > 0 ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'draw-preparation',
+    kind: 'draw',
+    basePriority: 5,
+    priorityOffset: () => (drawPreparation.critical.size > 0 ? -10 : 0),
+    isCurrent: () => !drawPreparation.disposed,
+    hasWork: () => drawPreparation.canPrepare,
+    runSlice: ({ budget, context }) => {
+      drawPreparation.flushBudgeted(context.camera, budget);
+      return drawPreparation.canPrepare ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'construction',
+    kind: 'construction',
+    basePriority: 10,
+    hasWork: () => constructionView.buildQueue.length > 0,
+    runSlice: ({ shouldYield, budget }) => {
+      constructionView.update({
+        budgetMs: budget.available(Number.POSITIVE_INFINITY),
+        shouldYield,
+      });
+      return constructionView.buildQueue.length > 0 ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'settlements',
+    kind: 'settlement',
+    basePriority: 15,
+    hasWork: () => Boolean(settlementView.enabled && settlementView.hasPendingWork?.()),
+    runSlice: ({ shouldYield, budget, context }) => {
+      settlementView.update(context.canonicalFocus, context.frameTimestamp, shouldYield, context.camera, budget);
+      return settlementView.hasPendingWork?.() ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'far-terrain',
+    kind: 'terrain',
+    basePriority: 20,
+    hasWork: () => macroFarTerrain.getPreparationStatus?.().ready === false,
+    runSlice: ({ shouldYield }) => {
+      macroFarTerrain.update(shouldYield);
+      return macroFarTerrain.getPreparationStatus?.().ready === false
+        ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'roadside-details',
+    kind: 'scenery',
+    basePriority: 25,
+    hasWork: () => Boolean(roadsideDetails.enabled),
+    runSlice: ({ budget, context }) => {
+      budget.tryRun(() => roadsideDetails.update(context.camera), 0.5);
+      return StreamingTaskResult.DONE;
+    },
+  });
+
   ui.minimapBudget = deferredWork;
   terrainView.minimapPreparation = ui;
   terrainView.queryWorkBudget = deferredWork;
@@ -1958,6 +2088,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
           budgetMs: commitBudgetMs,
           maxUploadBytes: deferredWork.remainingUploadBytes(),
           canPublishUpload: bytes => deferredWork.canPublish(bytes),
+          shouldYield: deferredWork.shouldYield,
         }));
       }
     }
@@ -1968,11 +2099,6 @@ const settlementGroundBounce = new SettlementGroundBounce(
     if (profiling) perfQa.mark('terrainCommit');
     ui.advanceMinimap(deferredWork);
     exploration.beforeMovement(frameTimestamp);
-    // Optional roadside dressing gets one budget-gated turn near the start of the frame.
-    // Its own revision gate makes unchanged frames effectively free.
-    if (roadsideDetails.enabled) {
-      deferredWork.tryRun(() => roadsideDetails.update(viewModeController.camera), 0.5);
-    }
     deferredWork.run(() => stylizedSurface.beginFrame(frameTimestamp));
     if (profiling) perfQa.mark('placementPreparation');
     const averageFps = frameRateMeter.record(frameTimestamp);
@@ -1988,13 +2114,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     }
 
     constructionView.updateLod(viewModeController.camera, terrainView.viewportHeight);
-    const constructionBudgetMs = constructionView.buildQueue.length > 0
-      ? deferredWork.available(Number.POSITIVE_INFINITY)
-      : 0;
-    deferredWork.run(() => constructionView.update({
-      budgetMs: constructionBudgetMs,
-      shouldYield: deferredWork.shouldYield,
-    }));
+    constructionView.update({ budgetMs: 0, shouldYield: () => true });
     PerfCounters.set('constructionModulesResident', constructionView.stats.modulesResident);
     PerfCounters.set('constructionModulesRebuilt', constructionView.stats.modulesRebuilt);
     PerfCounters.set('constructionModulesSkippedByHash', constructionView.stats.modulesSkippedByHash);
@@ -2067,9 +2187,6 @@ const settlementGroundBounce = new SettlementGroundBounce(
       if (profiling) perfQa.mark('character');
     }
 
-    if (!deferredWork.shouldYield()) {
-      deferredWork.run(() => macroFarTerrain.update(deferredWork.shouldYield));
-    }
     const backdropActive = macroFarTerrain.isActive();
     if (profiling) perfQa.mark('farTerrain');
     if (backdropActive !== farViewActive) {
@@ -2087,11 +2204,49 @@ const settlementGroundBounce = new SettlementGroundBounce(
       nextPredictiveRefreshAt = frameTimestamp + TERRAIN_PREFETCH_REFRESH_MS;
     }
     try {
+      const streamingFocus = exploration.tour.preloadFocus() ?? canonicalFocus;
       terrainView.updateStreamingFrame(
-        exploration.tour.preloadFocus() ?? canonicalFocus,
+        streamingFocus,
         frameTimestamp,
         forcePredictiveRefresh,
       );
+      if (worldPartition.config.enabled) {
+        const primaryType = viewModeController.mode === PLAYER_MODE_WALK
+          ? STREAMING_SOURCE_TYPE.PLAYER
+          : viewModeController.mode === PLAYER_MODE_FLY
+            ? STREAMING_SOURCE_TYPE.VEHICLE
+            : STREAMING_SOURCE_TYPE.EDITOR;
+        const camElems = viewModeController.camera.matrixWorld.elements;
+        const camForward = { x: -camElems[8], z: -camElems[10] };
+        worldPartition.upsertSource({
+          id: 'primary',
+          type: primaryType,
+          worldPosition: streamingFocus,
+          velocity: terrainView.focusVelocity,
+          forward: camForward,
+          safetyRadius: config.worldPartition.residency.safetyRadiusCells,
+        }, frameTimestamp);
+        if (viewModeController.mode === PLAYER_MODE_WALK && viewModeController.isThirdPerson) {
+          const camPos = viewModeController.camera.position;
+          const originState = floatingOrigin.getState();
+          worldPartition.upsertSource({
+            id: 'third-person-camera',
+            type: STREAMING_SOURCE_TYPE.CAMERA,
+            worldPosition: { x: camPos.x + originState.x, z: camPos.z + originState.z },
+            forward: camForward,
+            visibilityRadius: config.worldPartition.residency.retentionRadiusCells,
+            priority: 0.5,
+          }, frameTimestamp);
+        } else {
+          worldPartition.removeSource('third-person-camera');
+        }
+        const wpSpeed = Math.hypot(terrainView.focusVelocity.x, terrainView.focusVelocity.z);
+        worldPartition.update({
+          now: frameTimestamp,
+          budgetMs: deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs),
+          isIdle: wpSpeed <= 0.5,
+        });
+      }
     } catch (error) {
       console.error('Terrain streaming update failed.', error);
     }
@@ -2114,7 +2269,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
     environmentLookRenderer.update();
     editorWorkspace.environment.draw();
     exploration.update(frameTimestamp, canonicalFocus, playerBody, deferredWork);
-    deferredWork.run(() => settlementView.update(canonicalFocus, frameTimestamp, deferredWork.shouldYield, viewModeController.camera, deferredWork));
+    // Keep lightweight settlement uniforms/site discovery synced here; deferred
+    // slice work is arbitrated by publicationScheduler below.
+    settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork);
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;
     settlementAmbience.update(frameTimestamp / 1000, nearestTown, Boolean(skyLooks?.night));
     settlementGroundBounce.update(nearestTown ?? townRuntime?.streamer.nearestTown(canonicalFocus) ?? null);
@@ -2299,8 +2456,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
         chunkX: Math.floor(predicted.x / chunkMeters), chunkZ: Math.floor(-predicted.z / chunkMeters),
       };
     }
-    deferredDrawWarmup.update();
-    drawPreparation.flushBudgeted(viewModeController.camera, deferredWork);
+    deferredDrawWarmup.update({ paused: deferredWork.backpressure.active });
+    publicationContext.camera = viewModeController.camera;
+    publicationContext.canonicalFocus = canonicalFocus;
+    publicationContext.frameTimestamp = frameTimestamp;
+    publicationScheduler.runFrame({ budget: deferredWork, context: publicationContext });
     terrainView.updateTerrainMaterialProfiles();
     if (profiling) perfQa.mark('ambiencePreparation');
     drawPreparation.hidePending();

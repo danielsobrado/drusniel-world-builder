@@ -108,6 +108,33 @@ world:
     snowSlopeMax: 0.85
     rockSlopeStart: 0.18
     rockSlopeFull: 0.62
+worldPartition:
+  enabled: true
+  residency:
+    safetyRadiusCells: 2
+    retentionRadiusCells: 3
+    retentionMs: 2500
+    maxActiveCells: 49
+    maxCpuReadyCells: 81
+  prediction:
+    enabled: true
+    policy: E
+    fixedLeadSeconds: 1.5
+    minLookaheadSeconds: 0.5
+    maxLookaheadSeconds: 4.0
+    latencyPercentile: 0.95
+    safetyMarginSeconds: 0.35
+    accelerationMaxSeconds: 1.0
+  scheduler:
+    mainThreadBudgetMs: 2.0
+    idleMainThreadBudgetMs: 5.0
+    maxGpuCommitsPerFrame: 1
+    maxGpuCommitsIdle: 4
+    workerConcurrency: 3
+    maxQueuedJobs: 24
+  memory:
+    softCpuMiB: 384
+    hardCpuMiB: 512
 camera:
   viewSize: 180
   minZoom: 0.3

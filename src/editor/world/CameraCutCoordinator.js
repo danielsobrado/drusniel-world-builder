@@ -26,6 +26,11 @@ export class CameraCutCoordinator {
     player.resetInput?.();
     const store = this.terrainView.worldStore, source = store?.generator;
     const sampling = store?.chunkWorker ? new SettlementSamplingPreparation(store) : null;
+    const teleportSource = this.terrainView.worldPartition?.createTeleportSource?.({ x, z }, {
+      safetyRadius: 1,
+      ttlMs: this.timeoutMs,
+      now: startedAt,
+    }) ?? null;
     try {
       if (sampling) {
         const cellX = x / store.tileSize, cellZ = -z / store.tileSize;
@@ -76,6 +81,7 @@ export class CameraCutCoordinator {
       this.recoveryPending = null;
       return { cancelled: false, generation };
     } finally {
+      teleportSource?.release?.();
       sampling?.dispose();
       if (generation === this.generation) {
         this.active = false;

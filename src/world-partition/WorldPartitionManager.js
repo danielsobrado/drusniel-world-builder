@@ -1,0 +1,697 @@
+/**
+ * WorldPartitionManager — the single authoritative residency coordinator for Drusniel.
+ *
+ * Responsibilities:
+ *  - Owns canonical WorldCell records and their lifecycle state machine:
+ *    UNLOADED -> REQUESTED -> GENERATING_LOADING -> CPU_READY -> GPU_READY -> ACTIVE -> RETAINED -> EVICTING -> UNLOADED (+ FAILED)
+ *  - Evaluates multi-source desired residency sets (SafetyRing ∪ MotionCorridor ∪ VisibilitySet ∪ ExplicitSources)
+ *  - Submits all provider work (terrain, vegetation, settlements, objects, shaders, GPU uploads, evictions)
+ *    to the single central StreamingScheduler
+ *  - Enforces retention hysteresis, memory pressure backpressure, atomic HLOD proxy handoffs,
+ *    and Page Visibility suspension/recovery
+ *  - Keeps authoritative world simulation state completely independent of visual cell residency
+ */
+
+import {
+  CELL_STATE,
+  CellRecord,
+  partitionCellKey,
+  worldToPartitionCell,
+} from './CellRecord.js';
+import {
+  PRIORITY_TIER,
+  computeDesiredResidency,
+} from './CellPriority.js';
+import {
+  STREAMING_SOURCE_TYPE,
+  StreamingSourceTracker,
+} from './StreamingSourceTracker.js';
+import { ResidencyBudget } from './ResidencyBudget.js';
+import { StreamingMetrics } from './StreamingMetrics.js';
+import { StreamingScheduler, TASK_STAGE } from './StreamingScheduler.js';
+import { ResourceRefCache } from './ResourceRefCache.js';
+import { AuthoritativeEntityIndex } from './CellManifest.js';
+import { resolveWorldPartitionConfig } from './WorldPartitionConfig.js';
+
+export class WorldPartitionManager {
+  constructor({
+    cellSizeMeters = 128,
+    invertZ = true,
+    config = null,
+    worldConfig = null,
+    now = () => performance.now(),
+    hlodCoordinator = null,
+  } = {}) {
+    this.cellSizeMeters = cellSizeMeters;
+    this.invertZ = invertZ;
+    this.now = now;
+    this.config = resolveWorldPartitionConfig(config, worldConfig);
+    this.hlodCoordinator = hlodCoordinator;
+
+    this.sources = new StreamingSourceTracker();
+    this.metrics = new StreamingMetrics();
+    this.resourceCache = new ResourceRefCache({
+      maxCacheBytes: this.config.memory.softCpuMiB * 1024 * 1024 * 0.5,
+      now,
+    });
+    this.entityIndex = new AuthoritativeEntityIndex();
+    this.budget = new ResidencyBudget({
+      ...this.config.residency,
+      ...this.config.memory,
+    });
+
+    this.cells = new Map(); // cellKey -> CellRecord
+    this.providers = new Map(); // providerId -> CellProvider
+    this.activeContentLayers = new Set(['base']);
+    this.teleportWaiters = new Map(); // sourceId -> { requiredKeys, resolve, reject }
+    this.listeners = new Set();
+    this.hidden = false;
+    this.disposed = false;
+    this.lastDesired = null;
+    this.lastBudgetStatus = null;
+    this.teleportCounter = 0;
+
+    this.scheduler = new StreamingScheduler({
+      config: this.config.scheduler,
+      getCurrentGeneration: (key) => this.cells.get(key)?.generation ?? 0,
+      metrics: this.metrics,
+      now,
+    });
+  }
+
+  registerProvider(provider) {
+    if (!provider || typeof provider.id !== 'string' || !provider.id) {
+      throw new Error('WorldPartition provider requires a non-empty string id.');
+    }
+    this.providers.set(provider.id, provider);
+    provider.onAttach?.(this);
+    return () => this.unregisterProvider(provider.id);
+  }
+
+  unregisterProvider(providerId) {
+    const provider = this.providers.get(providerId);
+    if (!provider) return false;
+    this.providers.delete(providerId);
+    provider.onDetach?.(this);
+    return true;
+  }
+
+  subscribe(listener) {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  emit(event) {
+    for (const listener of this.listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        console.error('WorldPartition listener failed.', error);
+      }
+    }
+  }
+
+  upsertSource(descriptor, now = this.now()) {
+    return this.sources.upsert(descriptor, now);
+  }
+
+  removeSource(id) {
+    const waiter = this.teleportWaiters.get(id);
+    if (waiter) {
+      this.teleportWaiters.delete(id);
+      waiter.resolve({ cancelled: true, sourceId: id });
+    }
+    return this.sources.remove(id);
+  }
+
+  /**
+   * Create a temporary high-priority teleport destination source (Unreal-style).
+   * Returns `{ sourceId, requiredKeys, waitForReady(), release() }`.
+   */
+  createTeleportSource(worldPosition, {
+    safetyRadius = 1,
+    ttlMs = 15000,
+    now = this.now(),
+  } = {}) {
+    const sourceId = `teleport:${++this.teleportCounter}`;
+    this.sources.upsert({
+      id: sourceId,
+      type: STREAMING_SOURCE_TYPE.TELEPORT,
+      worldPosition,
+      velocity: { x: 0, z: 0 },
+      safetyRadius,
+      activationRadius: safetyRadius,
+      priority: 3.0,
+      expiresAt: now + ttlMs,
+    }, now);
+
+    const center = worldToPartitionCell(worldPosition.x, worldPosition.z, this.cellSizeMeters, { invertZ: this.invertZ });
+    const requiredKeys = [];
+    for (let dz = -safetyRadius; dz <= safetyRadius; dz += 1) {
+      for (let dx = -safetyRadius; dx <= safetyRadius; dx += 1) {
+        requiredKeys.push(partitionCellKey(center.cx + dx, center.cz + dz));
+      }
+    }
+
+    const waitForReady = () => {
+      if (this.areCellsReady(requiredKeys)) {
+        return Promise.resolve({ cancelled: false, sourceId, requiredKeys });
+      }
+      return new Promise((resolve, reject) => {
+        this.teleportWaiters.set(sourceId, { requiredKeys, resolve, reject });
+      });
+    };
+
+    return {
+      sourceId,
+      requiredKeys,
+      waitForReady,
+      release: () => this.removeSource(sourceId),
+    };
+  }
+
+  areCellsReady(keys) {
+    for (const key of keys) {
+      const cell = this.cells.get(key);
+      if (!cell || (cell.state !== CELL_STATE.ACTIVE && cell.state !== CELL_STATE.GPU_READY)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  /**
+   * Handle Page Visibility changes: suspend speculative streaming & GPU prep when hidden,
+   * and reset motion history on restore so tab-away pauses never generate giant prefetch vectors.
+   */
+  setDocumentHidden(hidden, now = this.now()) {
+    const next = Boolean(hidden);
+    if (next === this.hidden) return;
+    this.hidden = next;
+    this.scheduler.setPaused(next);
+    if (!next) {
+      this.sources.resetMotionHistory(now);
+    }
+  }
+
+  getOrCreateCell(cx, cz) {
+    const key = partitionCellKey(cx, cz);
+    let cell = this.cells.get(key);
+    if (!cell) {
+      cell = new CellRecord(cx, cz, this.cellSizeMeters, { invertZ: this.invertZ });
+      this.cells.set(key, cell);
+    }
+    return cell;
+  }
+
+  getCell(cx, cz) {
+    return this.cells.get(partitionCellKey(cx, cz)) ?? null;
+  }
+
+  /**
+   * Main per-frame update:
+   *  1. Prune expired sources & compute desired residency set.
+   *  2. Evaluate memory/residency backpressure.
+   *  3. Request/reactivate desired cells, retain/evict undesired cells.
+   *  4. Tick the central StreamingScheduler within the frame budget.
+   *  5. Resolve teleport waiters & publish telemetry.
+   */
+  update({
+    now = this.now(),
+    budgetMs = null,
+    maxGpuCommits = null,
+    isIdle = false,
+  } = {}) {
+    if (this.disposed) return null;
+    if (this.hidden) {
+      return {
+        paused: true,
+        desiredCount: 0,
+        scheduler: { dispatchedWorkers: 0, executedMainThread: 0, gpuCommits: 0, rejectedStale: 0, elapsedMs: 0 },
+      };
+    }
+
+    const activeSources = this.sources.list(now);
+    const p95Seconds = this.metrics.getP95ReadinessSeconds();
+
+    const desired = computeDesiredResidency({
+      sources: activeSources,
+      cellSizeMeters: this.cellSizeMeters,
+      safetyRadiusCells: this.config.residency.safetyRadiusCells,
+      retentionRadiusCells: this.config.residency.retentionRadiusCells,
+      p95ReadinessSeconds: p95Seconds,
+      predictionConfig: this.config.prediction,
+      invertZ: this.invertZ,
+      recentWasteByKey: this.metrics.recentWasteByKey,
+    });
+    this.lastDesired = desired;
+
+    const budgetStatus = this.budget.evaluate({
+      cells: this.cells,
+      pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
+      resourceCacheBytes: this.resourceCache.totalBytes,
+    });
+    this.lastBudgetStatus = budgetStatus;
+
+    if (budgetStatus.cancelSpeculativeWork) {
+      this.scheduler.cancelSpeculativeQueued();
+    }
+
+    // Enforce retention & eviction for cells outside the desired set
+    this.#reconcileUndesiredCells(desired.byKey, activeSources, budgetStatus, now);
+
+    // If over hard memory or active-cell cap, evict oldest/farthest RETAINED cells first
+    if (budgetStatus.mustEvictRetained) {
+      this.#evictRetainedUnderPressure(desired.byKey, now);
+    }
+
+    // Process desired cells in strict priority order
+    for (const candidate of desired.candidates) {
+      const cell = this.getOrCreateCell(candidate.cx, candidate.cz);
+      cell.priorityTier = candidate.tier;
+      cell.score = candidate.score;
+
+      const isDemanded = candidate.tier <= PRIORITY_TIER.NEAR;
+      const isPrefetch = candidate.tier === PRIORITY_TIER.PREDICTED
+        || candidate.tier === PRIORITY_TIER.VISIBLE
+        || candidate.tier === PRIORITY_TIER.BACKGROUND;
+
+      if (isPrefetch && cell.state === CELL_STATE.UNLOADED) {
+        this.metrics.recordPrefetched(cell);
+      }
+
+      if (isDemanded) {
+        cell.lastDemandedAt = now;
+        const readyNow = cell.state === CELL_STATE.ACTIVE
+          || cell.state === CELL_STATE.GPU_READY
+          || cell.state === CELL_STATE.RETAINED;
+        this.metrics.recordCellDemanded(cell, readyNow);
+        if (candidate.tier === PRIORITY_TIER.CRITICAL && !readyNow && cell.proxyVisible === false) {
+          this.metrics.recordVisibleHole();
+        }
+      }
+
+      if (cell.state === CELL_STATE.RETAINED) {
+        cell.transition(CELL_STATE.ACTIVE, now);
+        this.#notifyProvidersActivate(cell);
+        this.hlodCoordinator?.onCellActivated?.(cell);
+        continue;
+      }
+
+      if (cell.state === CELL_STATE.GPU_READY) {
+        this.#scheduleActivate(cell);
+        continue;
+      }
+
+      if (cell.state === CELL_STATE.FAILED) {
+        if (cell.canRetry(now) && this.budget.canDispatchTier(candidate.tier, budgetStatus)) {
+          this.#requestCell(cell, now);
+        }
+        continue;
+      }
+
+      if (cell.state === CELL_STATE.UNLOADED) {
+        if (this.budget.canDispatchTier(candidate.tier, budgetStatus)) {
+          this.#requestCell(cell, now);
+        }
+      }
+    }
+
+    // Run central frame-budgeted scheduler
+    const schedulerResult = this.scheduler.update({
+      isIdle,
+      budgetMs,
+      maxGpuCommits,
+      pauseSpeculativeWorkers: budgetStatus.pauseSpeculativeWorkers,
+      cellLookup: (key) => this.cells.get(key) ?? null,
+    });
+
+    // Check teleport readiness waiters
+    this.#resolveTeleportWaiters();
+
+    // Update metrics & PerfCounters
+    const postBudget = this.budget.evaluate({
+      cells: this.cells,
+      pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
+      resourceCacheBytes: this.resourceCache.totalBytes,
+    });
+    this.lastBudgetStatus = postBudget;
+    this.metrics.publishToPerfCounters(postBudget, desired.lookaheadSeconds, this.scheduler.workerUtilisation);
+
+    return {
+      paused: false,
+      lookaheadSeconds: desired.lookaheadSeconds,
+      desiredCount: desired.candidates.length,
+      budget: postBudget,
+      scheduler: schedulerResult,
+    };
+  }
+
+  #requestCell(cell, now) {
+    this.metrics.recordCellRequested(cell.key, now);
+    cell.transition(CELL_STATE.REQUESTED, now);
+    const generation = cell.generation;
+
+    if (this.providers.size === 0) {
+      // No external providers registered: run lightweight self-contained lifecycle for tests/standalone use.
+      this.scheduler.enqueue({
+        cellKey: cell.key,
+        providerId: 'core',
+        generation,
+        stage: TASK_STAGE.WORKER_DISPATCH,
+        priorityTier: cell.priorityTier,
+        score: cell.score,
+        abortController: cell.abortController,
+        run: () => {
+          if (!cell.isGenerationCurrent(generation)) {
+            this.metrics.recordStaleResultRejected();
+            return;
+          }
+          cell.transition(CELL_STATE.GENERATING_LOADING, this.now());
+          this.#markCellCpuReady(cell, generation, { providerId: 'core', payload: null, cpuBytes: 0, gpuBytes: 0 });
+        },
+        onError: (err) => this.#handleCellFailure(cell, generation, err),
+      });
+      return;
+    }
+
+    // Dispatch load/generate work for each registered provider through the central scheduler
+    for (const provider of this.providers.values()) {
+      cell.providers.set(provider.id, {
+        state: CELL_STATE.REQUESTED,
+        generation,
+        payload: null,
+        cpuBytes: 0,
+        gpuBytes: 0,
+      });
+
+      this.scheduler.enqueue({
+        cellKey: cell.key,
+        providerId: provider.id,
+        generation,
+        stage: TASK_STAGE.WORKER_DISPATCH,
+        priorityTier: cell.priorityTier,
+        score: cell.score,
+        abortController: cell.abortController,
+        run: async () => {
+          if (!cell.isGenerationCurrent(generation) || this.disposed) {
+            this.metrics.recordStaleResultRejected();
+            return;
+          }
+          if (cell.state === CELL_STATE.REQUESTED) {
+            cell.transition(CELL_STATE.GENERATING_LOADING, this.now());
+          }
+          const slice = cell.providers.get(provider.id);
+          if (slice) slice.state = CELL_STATE.GENERATING_LOADING;
+
+          const result = await provider.loadCell(cell, {
+            generation,
+            signal: cell.abortController?.signal ?? null,
+          });
+
+          if (!cell.isGenerationCurrent(generation) || this.disposed) {
+            provider.disposeStalePayload?.(result);
+            this.metrics.recordStaleResultRejected();
+            return;
+          }
+          this.#markCellCpuReady(cell, generation, {
+            providerId: provider.id,
+            payload: result?.payload ?? result ?? null,
+            cpuBytes: result?.cpuBytes ?? 0,
+            gpuBytes: result?.gpuBytes ?? 0,
+          });
+        },
+        onError: (error) => {
+          if (error?.cancelled || error?.name === 'AbortError') {
+            this.metrics.recordCancelledGeneration();
+            return;
+          }
+          this.#handleCellFailure(cell, generation, error);
+        },
+      });
+    }
+  }
+
+  #markCellCpuReady(cell, generation, { providerId, payload, cpuBytes, gpuBytes }) {
+    if (!cell.isGenerationCurrent(generation) || this.disposed) {
+      this.metrics.recordStaleResultRejected();
+      return;
+    }
+    const now = this.now();
+    const slice = cell.providers.get(providerId);
+    if (slice) {
+      slice.state = CELL_STATE.CPU_READY;
+      slice.payload = payload;
+      slice.cpuBytes = cpuBytes;
+      slice.gpuBytes = gpuBytes;
+    }
+
+    // Wait until all registered providers for this cell reach CPU_READY
+    for (const s of cell.providers.values()) {
+      if (s.state !== CELL_STATE.CPU_READY && s.state !== CELL_STATE.GPU_READY && s.state !== CELL_STATE.ACTIVE) {
+        return;
+      }
+    }
+
+    if (cell.state === CELL_STATE.REQUESTED || cell.state === CELL_STATE.GENERATING_LOADING) {
+      cell.transition(CELL_STATE.CPU_READY, now);
+      if (cell.requestedAt !== null) {
+        this.metrics.recordRequestToCpu(now - cell.requestedAt);
+      }
+    }
+
+    // Queue shader preparation (if any provider needs it) then GPU upload on the central scheduler
+    this.scheduler.enqueue({
+      cellKey: cell.key,
+      providerId: 'core',
+      generation,
+      stage: TASK_STAGE.GPU_UPLOAD,
+      priorityTier: cell.priorityTier,
+      score: cell.score,
+      run: () => {
+        if (!cell.isGenerationCurrent(generation) || this.disposed) {
+          this.metrics.recordStaleResultRejected();
+          return;
+        }
+        const gpuStart = this.now();
+        for (const provider of this.providers.values()) {
+          const provSlice = cell.providers.get(provider.id);
+          if (!provSlice) continue;
+          if (typeof provider.prepareShaders === 'function') {
+            const shaderStart = this.now();
+            provider.prepareShaders(cell, provSlice.payload);
+            this.metrics.recordShaderPrepare(this.now() - shaderStart);
+          }
+          if (typeof provider.uploadToGpu === 'function') {
+            const uploaded = provider.uploadToGpu(cell, provSlice.payload);
+            if (uploaded && Number.isFinite(uploaded.gpuBytes)) {
+              provSlice.gpuBytes = uploaded.gpuBytes;
+            }
+          }
+          provSlice.state = CELL_STATE.GPU_READY;
+        }
+        const gpuDone = this.now();
+        cell.transition(CELL_STATE.GPU_READY, gpuDone);
+        if (cell.requestedAt !== null) {
+          this.metrics.recordRequestToGpu(gpuDone - cell.requestedAt);
+        }
+        // Atomic handoff: only activate (and hide proxy) once GPU_READY
+        this.#scheduleActivate(cell);
+        return gpuDone - gpuStart;
+      },
+      onError: (error) => this.#handleCellFailure(cell, generation, error),
+    });
+  }
+
+  #scheduleActivate(cell) {
+    const generation = cell.generation;
+    this.scheduler.enqueue({
+      cellKey: cell.key,
+      providerId: 'core',
+      generation,
+      stage: TASK_STAGE.ACTIVATE,
+      priorityTier: cell.priorityTier,
+      score: cell.score,
+      run: () => {
+        if (!cell.isGenerationCurrent(generation) || this.disposed) {
+          this.metrics.recordStaleResultRejected();
+          return;
+        }
+        if (cell.state !== CELL_STATE.GPU_READY) return;
+        const now = this.now();
+        // Keep proxy visible until this atomic activation completes
+        this.#notifyProvidersActivate(cell);
+        cell.transition(CELL_STATE.ACTIVE, now);
+        this.hlodCoordinator?.onCellActivated?.(cell);
+        if (cell.requestedAt !== null) {
+          this.metrics.recordRequestToActive(now - cell.requestedAt);
+        }
+        this.emit({ kind: 'cell-activated', cell });
+      },
+      onError: (error) => this.#handleCellFailure(cell, generation, error),
+    });
+  }
+
+  #notifyProvidersActivate(cell) {
+    for (const provider of this.providers.values()) {
+      const slice = cell.providers.get(provider.id);
+      if (slice) slice.state = CELL_STATE.ACTIVE;
+      provider.activateCell?.(cell, slice?.payload ?? null);
+    }
+  }
+
+  #handleCellFailure(cell, generation, error) {
+    if (!cell.isGenerationCurrent(generation) || this.disposed) return;
+    cell.markFailed(error, this.now());
+    // Leave HLOD proxy visible so authoritative simulation continues undisturbed
+    this.hlodCoordinator?.onCellFailed?.(cell);
+    this.emit({ kind: 'cell-failed', cell, error });
+  }
+
+  #isWithinRetentionRadius(cell, activeSources) {
+    const retentionRadius = this.config.residency.retentionRadiusCells;
+    for (const source of activeSources) {
+      if (source.type === STREAMING_SOURCE_TYPE.CAMERA) continue;
+      const origin = worldToPartitionCell(
+        source.worldPosition.x,
+        source.worldPosition.z,
+        this.cellSizeMeters,
+        { invertZ: this.invertZ },
+      );
+      const chebyshev = Math.max(Math.abs(cell.cx - origin.cx), Math.abs(cell.cz - origin.cz));
+      if (chebyshev <= retentionRadius) return true;
+    }
+    return false;
+  }
+
+  #reconcileUndesiredCells(desiredByKey, activeSources, budgetStatus, now) {
+    const retentionMs = this.config.residency.retentionMs;
+
+    for (const cell of this.cells.values()) {
+      if (desiredByKey.has(cell.key)) continue;
+      cell.priorityTier = PRIORITY_TIER.EVICTABLE;
+      cell.score = -Infinity;
+
+      const withinRetention = !budgetStatus.overHardMemory && this.#isWithinRetentionRadius(cell, activeSources);
+
+      if (cell.state === CELL_STATE.ACTIVE) {
+        cell.transition(CELL_STATE.RETAINED, now);
+        for (const provider of this.providers.values()) {
+          provider.retainCell?.(cell);
+        }
+      } else if (cell.state === CELL_STATE.RETAINED) {
+        if (withinRetention) continue;
+        const age = now - (cell.retainedAt ?? now);
+        if (age >= retentionMs || budgetStatus.overHardMemory) {
+          this.#evictCell(cell, now);
+        }
+      } else if (cell.state === CELL_STATE.REQUESTED
+          || cell.state === CELL_STATE.GENERATING_LOADING
+          || cell.state === CELL_STATE.CPU_READY
+          || cell.state === CELL_STATE.GPU_READY
+          || cell.state === CELL_STATE.FAILED) {
+        if (withinRetention) continue;
+        this.#evictCell(cell, now);
+      }
+    }
+  }
+
+  #evictRetainedUnderPressure(desiredByKey, now) {
+    const retained = [];
+    for (const cell of this.cells.values()) {
+      if (cell.state === CELL_STATE.RETAINED && !desiredByKey.has(cell.key)) {
+        retained.push(cell);
+      }
+    }
+    retained.sort((a, b) => (a.retainedAt ?? 0) - (b.retainedAt ?? 0));
+    for (const cell of retained) {
+      this.#evictCell(cell, now);
+      const nextStatus = this.budget.evaluate({
+        cells: this.cells,
+        pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
+        resourceCacheBytes: this.resourceCache.totalBytes,
+      });
+      if (!nextStatus.mustEvictRetained) break;
+    }
+    this.resourceCache.evictUnused();
+  }
+
+  #evictCell(cell, now) {
+    if (cell.state === CELL_STATE.UNLOADED || cell.state === CELL_STATE.EVICTING) return;
+    // Restore HLOD proxy BEFORE unloading near geometry so there is never an LOD hole
+    this.hlodCoordinator?.onCellEvicting?.(cell);
+    cell.transition(CELL_STATE.EVICTING, now);
+    // Increment generation so any in-flight worker completion is rejected as stale
+    cell.generation += 1;
+    this.metrics.recordCellEvicted(cell, now);
+
+    for (const provider of this.providers.values()) {
+      const slice = cell.providers.get(provider.id);
+      try {
+        provider.evictCell?.(cell, slice?.payload ?? null);
+      } catch (error) {
+        console.error(`Provider ${provider.id} failed to evict cell ${cell.key}.`, error);
+      }
+    }
+
+    cell.transition(CELL_STATE.UNLOADED, now);
+    cell.wasPrefetched = false;
+    cell.becameDemanded = false;
+    cell.readyBeforeDemand = false;
+    this.emit({ kind: 'cell-evicted', cell });
+  }
+
+  #resolveTeleportWaiters() {
+    if (this.teleportWaiters.size === 0) return;
+    for (const [sourceId, waiter] of this.teleportWaiters.entries()) {
+      if (this.areCellsReady(waiter.requiredKeys)) {
+        this.teleportWaiters.delete(sourceId);
+        waiter.resolve({ cancelled: false, sourceId, requiredKeys: waiter.requiredKeys });
+      }
+    }
+  }
+
+  getStatus() {
+    return {
+      enabled: this.config.enabled,
+      hidden: this.hidden,
+      sources: this.sources.size,
+      trackedCells: this.cells.size,
+      providers: [...this.providers.keys()],
+      budget: this.lastBudgetStatus,
+      scheduler: {
+        workerInFlight: this.scheduler.workerInFlightCount,
+        workerQueued: this.scheduler.workerQueuedCount,
+        mainThreadQueued: this.scheduler.mainThreadQueuedCount,
+        workerUtilisation: this.scheduler.workerUtilisation,
+      },
+      resourceCache: this.resourceCache.getStats(),
+      metrics: this.metrics.getSnapshot(),
+    };
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    for (const [sourceId, waiter] of this.teleportWaiters.entries()) {
+      waiter.resolve({ cancelled: true, sourceId });
+    }
+    this.teleportWaiters.clear();
+    this.scheduler.clear();
+    const now = this.now();
+    for (const cell of this.cells.values()) {
+      if (cell.state !== CELL_STATE.UNLOADED) {
+        this.#evictCell(cell, now);
+      }
+    }
+    this.cells.clear();
+    for (const provider of this.providers.values()) {
+      provider.onDetach?.(this);
+    }
+    this.providers.clear();
+    this.resourceCache.dispose();
+    this.entityIndex.clear();
+    this.sources.clear();
+    this.listeners.clear();
+  }
+}

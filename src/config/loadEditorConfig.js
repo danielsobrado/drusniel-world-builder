@@ -55,6 +55,10 @@ import { validateImportConfig } from './validateImportConfig.js';
 import { validateStylizedLodConfig } from './validateStylizedLodConfig.js';
 import { resolveCultureCatalog } from '../sim/config/cultureCatalog.js';
 import { resolveMountainProfiles } from '../editor/world/mountains/MountainProfiles.js';
+import {
+  resolveWorldPartitionConfig,
+  validateWorldPartitionConfig,
+} from '../world-partition/WorldPartitionConfig.js';
 
 function runtimeSearch() {
   return typeof window === 'undefined' ? '' : window.location.search;
@@ -126,10 +130,12 @@ export function loadEditorConfig() {
   );
   applyWaterDomainConfig(config, structuredClone(waterConfigSource));
   applyWaterVisualConfig(config, structuredClone(waterVisualConfigSource));
+  config.worldPartition = resolveWorldPartitionConfig(config.worldPartition, config.world);
   config.collision = createCollisionConfig(structuredClone(collisionConfigSource), runtimeSearch());
   applyRuntimeOverrides(config);
   applyMobileStartupProfile(config);
   validateEditorConfig(config);
+  validateWorldPartitionConfig(config.worldPartition);
   validateFarTerrainConfig(config.world?.farTerrain);
   validateImportConfig(config);
   validateWaterDomainConfig(config);
