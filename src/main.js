@@ -194,6 +194,7 @@ import { ProceduralWorldGenerator } from './editor/world/ProceduralWorldGenerato
 import { createSurfaceMaskConfig } from './editor/world/ChunkRenderPixels.js';
 import { createVegetationScatterConfig } from './editor/stylized/vegetationScatter.js';
 import { WorkerBackedWorldStore } from './editor/world/WorkerBackedWorldStore.js';
+import { createDerivedCache } from './cache/createDerivedCache.js';
 import { WorldChunkWorkerClient } from './editor/world/WorldChunkWorkerClient.js';
 import {
   IndexedDbWorldContentProvider,
@@ -350,6 +351,21 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     local: localContent,
     remote: remoteContent,
   });
+  const ddcParam = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('ddc')
+    : null;
+  const derivedCacheConfig = config.derivedCache
+    ? {
+      ...config.derivedCache,
+      enabled: ddcParam === '0' || ddcParam === 'false'
+        ? false
+        : ddcParam === '1' || ddcParam === 'true'
+          ? true
+          : config.derivedCache.enabled,
+    }
+    : undefined;
+  const derivedCache = createDerivedCache(derivedCacheConfig);
+  resources.own(derivedCache);
   const worldStore = new WorkerBackedWorldStore({
     chunkWorker,
     chunkSize: config.world.chunkSize,
@@ -358,6 +374,7 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     generator,
     surfaceMaskConfig,
     contentProvider,
+    derivedCache,
   });
   resources.own(worldStore);
   const tileMap = new ChunkedTileMap({ worldStore, defaultTileId: defaultTile.id });

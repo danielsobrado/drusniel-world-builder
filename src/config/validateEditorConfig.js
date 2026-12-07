@@ -1,5 +1,6 @@
 import { validateOpticalProfile, validateSpeciesOpticalProfiles } from '../editor/stylized/forest/speciesOpticalProfiles.js';
 import { validateSimulationConfig } from './validateSimulationConfig.js';
+import { validateDerivedCacheConfig } from './validateDerivedCacheConfig.js';
 import { clumpsFormCarpet, clumpsPerCell } from '../editor/stylized/grassLodMath.js';
 import {
   normalizePostProcessingSettings,
@@ -1170,5 +1171,6 @@ export function validateEditorConfig(config) {
   if (config.simulation !== undefined) {
     validateSimulationConfig(config.simulation);
   }
+  validateDerivedCacheConfig(config.derivedCache);
   return config;
 }

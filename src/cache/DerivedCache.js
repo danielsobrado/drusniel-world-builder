@@ -1,0 +1,312 @@
+import {
+  CacheCorruptionError,
+  CacheQuotaError,
+  CacheValidationError,
+  CacheVersionError,
+  isQuotaExceededError,
+} from './DerivedCacheErrors.js';
+import {
+  DEFAULT_MAX_RECORD_BYTES,
+  decodeDerivedRecord,
+  encodeDerivedRecord,
+} from './DerivedCacheRecord.js';
+import { DerivedCacheMetrics } from './DerivedCacheMetrics.js';
+
+function nowMs() {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function'
+    ? performance.now()
+    : Date.now();
+}
+
+class AsyncSemaphore {
+  constructor(limit) {
+    this.limit = Math.max(1, Math.floor(limit));
+    this.active = 0;
+    this.waiters = [];
+  }
+
+  async run(task) {
+    if (this.active >= this.limit) {
+      await new Promise((resolve) => this.waiters.push(resolve));
+    }
+    this.active += 1;
+    try {
+      return await task();
+    } finally {
+      this.active -= 1;
+      const next = this.waiters.shift();
+      if (next) next();
+    }
+  }
+}
+
+/**
+ * Domain-agnostic tiered Derived Data Cache:
+ *   L1: Byte-budgeted MemoryDerivedCache
+ *   L2: Disposable IndexedDbDerivedCacheStore (optional)
+ *
+ * Every storage failure, corruption, version mismatch, or quota error degrades
+ * transparently to a cache miss — authoritative state is never owned here.
+ */
+export class DerivedCache {
+  constructor({
+    memoryStore = null,
+    persistentStore = null,
+    metrics = new DerivedCacheMetrics(),
+    logger = console,
+    enabled = true,
+    maxRecordBytes = DEFAULT_MAX_RECORD_BYTES,
+    minGenerateMs = 0,
+    maxWriteToGenerateRatio = Infinity,
+    readConcurrency = 4,
+    writeConcurrency = 1,
+  } = {}) {
+    this.memoryStore = memoryStore;
+    this.persistentStore = persistentStore;
+    this.metrics = metrics;
+    this.logger = logger;
+    this.enabled = enabled;
+    this.maxRecordBytes = maxRecordBytes;
+    this.minGenerateMs = minGenerateMs;
+    this.maxWriteToGenerateRatio = maxWriteToGenerateRatio;
+    this.readGate = new AsyncSemaphore(readConcurrency);
+    this.writeGate = new AsyncSemaphore(writeConcurrency);
+    this.inFlightReads = new Map();
+    this.inFlightCreates = new Map();
+    this.pendingWrites = new Set();
+    this.warned = new Set();
+    this.disposed = false;
+  }
+
+  warnOnce(kind, message, context) {
+    if (this.warned.has(kind)) return;
+    this.warned.add(kind);
+    this.logger?.warn?.(message, context);
+  }
+
+  async get(key, codec) {
+    if (!this.enabled || this.disposed) return null;
+
+    if (this.memoryStore) {
+      const memHit = this.memoryStore.get(key.id);
+      if (memHit !== null) {
+        const bytes = codec.estimateBytes ? codec.estimateBytes(memHit) : 0;
+        this.metrics.recordHit('memory', key.domain, { bytes });
+        return memHit;
+      }
+    }
+
+    if (!this.persistentStore) {
+      this.metrics.recordMiss(key.domain);
+      return null;
+    }
+
+    const existingRead = this.inFlightReads.get(key.id);
+    if (existingRead) return existingRead;
+
+    const readTask = this.readFromPersistent(key, codec).finally(() => {
+      this.inFlightReads.delete(key.id);
+    });
+    this.inFlightReads.set(key.id, readTask);
+    return readTask;
+  }
+
+  async readFromPersistent(key, codec) {
+    const lookupStart = nowMs();
+    let stored;
+    try {
+      stored = await this.readGate.run(() => this.persistentStore.get(key.id));
+    } catch (error) {
+      this.warnOnce('persistent-read', 'Derived cache persistent read failed; continuing without cache.', {
+        cacheKey: key.id,
+        domain: key.domain,
+        error,
+      });
+      this.metrics.recordMiss(key.domain, { lookupMs: nowMs() - lookupStart });
+      return null;
+    }
+
+    const lookupMs = nowMs() - lookupStart;
+    if (!stored) {
+      this.metrics.recordMiss(key.domain, { lookupMs });
+      return null;
+    }
+
+    const decodeStart = nowMs();
+    try {
+      const envelope = await decodeDerivedRecord(stored.bytes, {
+        expectedRecipeHashBytes: key.hashBytes,
+        expectedArtifactType: codec.artifactType,
+        expectedSchema: key.schema,
+        maxRecordBytes: this.maxRecordBytes,
+      });
+      const value = codec.decode(envelope.payload, key);
+      const decodeMs = nowMs() - decodeStart;
+      const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : stored.byteLength;
+      this.memoryStore?.put(key.id, value, estimatedBytes);
+      this.metrics.recordHit('persistent', key.domain, {
+        bytes: stored.byteLength,
+        lookupMs,
+        decodeMs,
+        savedGenerateMs: stored.generateMs ?? 0,
+      });
+      return value;
+    } catch (error) {
+      const isCorruption = error instanceof CacheCorruptionError
+        || error instanceof CacheVersionError
+        || error instanceof CacheValidationError;
+      if (isCorruption) {
+        this.metrics.recordCorrupt(key.domain);
+      }
+      this.logger?.warn?.('Discarding invalid derived cache record.', {
+        cacheKey: key.id,
+        domain: key.domain,
+        error,
+      });
+      await this.persistentStore.delete(key.id).catch(() => {});
+      this.metrics.recordMiss(key.domain, { lookupMs });
+      return null;
+    }
+  }
+
+  shouldAdmitPersistent(generateMs) {
+    if (!this.persistentStore || !this.enabled || this.disposed) return false;
+    if (this.minGenerateMs > 0 && Number.isFinite(generateMs) && generateMs < this.minGenerateMs) {
+      return false;
+    }
+    return true;
+  }
+
+  async put(key, value, codec, { generateMs = 0 } = {}) {
+    if (!this.enabled || this.disposed) return false;
+    const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
+    this.memoryStore?.put(key.id, value, estimatedBytes);
+
+    if (!this.shouldAdmitPersistent(generateMs)) {
+      return false;
+    }
+
+    const encodeStart = nowMs();
+    let record;
+    try {
+      const payload = codec.encode(value, key);
+      record = await encodeDerivedRecord({
+        artifactType: codec.artifactType,
+        generatorSchema: key.schema,
+        recipeHashBytes: key.hashBytes,
+        payload,
+        maxRecordBytes: this.maxRecordBytes,
+      });
+    } catch (error) {
+      this.warnOnce('encode-error', 'Derived cache encode skipped.', {
+        cacheKey: key.id,
+        domain: key.domain,
+        error,
+      });
+      return false;
+    }
+    const encodeMs = nowMs() - encodeStart;
+
+    if (Number.isFinite(this.maxWriteToGenerateRatio)
+        && generateMs > 0
+        && encodeMs / generateMs > this.maxWriteToGenerateRatio) {
+      return false;
+    }
+
+    const writeStart = nowMs();
+    try {
+      const writeResult = await this.writeGate.run(() => this.persistentStore.put(key.id, record, {
+        domain: key.domain,
+        generateMs,
+      }));
+      if (writeResult?.stored) {
+        this.metrics.recordWrite(key.domain, {
+          bytes: record.byteLength,
+          encodeMs,
+          writeMs: nowMs() - writeStart,
+          evictedCount: writeResult.evictedCount ?? 0,
+          evictedBytes: writeResult.evictedBytes ?? 0,
+        });
+        return true;
+      }
+      return false;
+    } catch (error) {
+      if (error instanceof CacheQuotaError || isQuotaExceededError(error)) {
+        this.metrics.recordQuotaSkip(key.domain);
+        this.warnOnce('quota', 'Derived cache persistent quota reached; using memory-only mode.', {
+          cacheKey: key.id,
+          domain: key.domain,
+          error,
+        });
+      } else {
+        this.warnOnce('persistent-write', 'Derived cache write skipped.', {
+          cacheKey: key.id,
+          domain: key.domain,
+          error,
+        });
+      }
+      return false;
+    }
+  }
+
+  /**
+   * Fire-and-forget asynchronous publication tracked for clean disposal / test flushing.
+   */
+  putAsync(key, value, codec, options = {}) {
+    if (!this.enabled || this.disposed) return Promise.resolve(false);
+    const task = this.put(key, value, codec, options)
+      .catch(() => false)
+      .finally(() => {
+        this.pendingWrites.delete(task);
+      });
+    this.pendingWrites.add(task);
+    return task;
+  }
+
+  async flushWrites() {
+    await Promise.allSettled([...this.pendingWrites]);
+  }
+
+  /**
+   * Single-flight helper: coalesces concurrent requests for the same recipe key.
+   */
+  async getOrCreate(key, codec, factory) {
+    const cached = await this.get(key, codec);
+    if (cached !== null) return { value: cached, hit: true };
+
+    const existing = this.inFlightCreates.get(key.id);
+    if (existing) return existing;
+
+    const task = (async () => {
+      const genStart = nowMs();
+      const value = await factory();
+      const generateMs = nowMs() - genStart;
+      this.metrics.recordGenerate(key.domain, generateMs);
+      this.putAsync(key, value, codec, { generateMs });
+      return { value, hit: false, generateMs };
+    })().finally(() => {
+      this.inFlightCreates.delete(key.id);
+    });
+
+    this.inFlightCreates.set(key.id, task);
+    return task;
+  }
+
+  getStats() {
+    return {
+      enabled: this.enabled,
+      metrics: this.metrics.snapshot(),
+      memory: this.memoryStore?.getStats?.() ?? null,
+      persistent: this.persistentStore?.getStats?.() ?? null,
+    };
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.memoryStore?.clear?.();
+    this.persistentStore?.dispose?.();
+    this.inFlightReads.clear();
+    this.inFlightCreates.clear();
+  }
+}

@@ -16,6 +16,8 @@ import { assertCompatibleWaterDomainMetadata } from '../water/WaterConfig.js';
 import { seaDiffractionTileHalo } from '../water/SeaDiffraction.js';
 import { chunkKey } from './WorldCoordinates.js';
 import { INFINITE_WORLD_FORMAT_VERSION } from './worldConstants.js';
+import { TerrainPageCodec } from '../../cache/TerrainPageCodec.js';
+import { createTerrainPageCacheKey } from '../../cache/TerrainPageRecipe.js';
 
 const MAX_TILE_ID = 255;
 const EDIT_QUIET_PERIOD_MS = 50;
@@ -133,11 +135,13 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
     chunkWorker,
     surfaceMaskConfig = null,
     contentProvider = null,
+    derivedCache = null,
     ...options
   }) {
     super(options);
     this.chunkWorker = chunkWorker;
     this.contentProvider = contentProvider;
+    this.derivedCache = derivedCache;
     this.surfaceMaskConfig = surfaceMaskConfig ?? createSurfaceMaskConfig(null);
     this.pendingChunks = new Map();
     this.pendingRequests = new Map();
@@ -257,9 +261,53 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
           tiles: editState.tiles.entriesInRect(...editState.tileBounds),
           heights: editState.heights.entriesInRect(...editState.heightBounds),
         };
+
+        let cacheKey = null;
+        if (this.derivedCache?.enabled) {
+          try {
+            cacheKey = await createTerrainPageCacheKey({
+              generatorMetadata: this.generator.toMetadata(),
+              baseTerrain: this.baseTerrain,
+              chunkX,
+              chunkZ,
+              chunkSize: this.chunkSize,
+              tileSize: this.tileSize,
+              surfaceMaskConfig: this.surfaceMaskConfig,
+              seaDiffractionConfig: this.chunkWorker?.seaDiffractionConfig ?? null,
+              vegetationScatterConfig: this.chunkWorker?.vegetationScatterConfig ?? null,
+              terrainOverrides,
+            });
+            assertCurrent();
+            const cachedPage = await this.derivedCache.get(cacheKey, TerrainPageCodec);
+            assertCurrent();
+            if (cachedPage) {
+              if (this.pageEditsMatch(editState, chunkX, chunkZ)) {
+                return { ...cachedPage, editState };
+              }
+              this.derivedCache.metrics?.recordStaleRejected(cacheKey.domain);
+              coalesce = true;
+              continue;
+            }
+          } catch (cacheError) {
+            if (cacheError?.cancelled) throw cacheError;
+            cacheKey = null;
+          }
+        }
+
+        const genStartedAt = performance.now();
         const page = await this.chunkWorker.request(chunkX, chunkZ, { priority, terrainOverrides });
+        const generateMs = performance.now() - genStartedAt;
         assertCurrent();
-        if (this.pageEditsMatch(editState, chunkX, chunkZ)) return { ...page, editState };
+        if (this.pageEditsMatch(editState, chunkX, chunkZ)) {
+          if (cacheKey && this.derivedCache?.enabled) {
+            this.derivedCache.metrics?.recordGenerate(cacheKey.domain, generateMs);
+            this.derivedCache.putAsync(cacheKey, page, TerrainPageCodec, { generateMs });
+          }
+          return { ...page, editState };
+        }
+        if (cacheKey && this.derivedCache?.enabled) {
+          this.derivedCache.metrics?.recordStaleRejected(cacheKey.domain);
+        }
         coalesce = true;
       } catch (error) {
         assertCurrent();

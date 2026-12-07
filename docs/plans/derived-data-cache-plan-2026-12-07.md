@@ -1,0 +1,82 @@
+# Derived Data Cache (DDC) Architecture and Staged Rollout Plan
+
+**Date:** 2026-12-07  
+**Baseline:** `main` (`ee979617`)
+
+## 1. Grounding against existing codebase
+
+Inspection of `main` (`ee979617`) confirms Drusniel already maintains a clean boundary between authoritative world state and reproducible derived artefacts, plus one existing persistent derived cache:
+
+- **Authoritative state vs. reproducible pages:** `WorkerBackedWorldStore` (`src/editor/world/WorkerBackedWorldStore.js`) persists only sparse terrain/height overrides, placed objects, forest edits, voxel stamps, and campaign metadata (format v6), while clean `64 × 64` terrain pages regenerate deterministically via `worldChunk.worker.js` / `generateBaseWorldChunk`.
+- **Existing persistent derived cache (mountain morphology):**
+  - `src/editor/world/mountains/IndexedDbMorphologyStore.js` — IndexedDB store (`drusniel-mountain-morphology`) with LRU cursor eviction (`maxEntries <= 64`), default transaction durability, and entry-count cap.
+  - `src/editor/world/mountains/PreparedMorphologyCache.js` — SHA-256 integrity check, decode-on-read via `RegionalMorphologyCodec.js`, disposable fallback on error.
+  - Lessons preserved in the general DDC: strict disposability (missing/corrupt record = cache miss), SHA-256 verification, graceful degradation when IndexedDB is unavailable, and explicit codec validation on read. Improvements added by the general DDC: byte-bounded budgets (instead of entry counts), `"relaxed"` IndexedDB durability, binary envelope with magic/schema/payload-hash header, single-flight coalescing, and admission/timing telemetry.
+- **Terrain chunk pipeline:**
+  - `WorkerBackedWorldStore.requestChunk()` checks its bounded in-memory `cache` (`maxCpuChunks`, default 81), coalesces in-flight requests via `pendingChunks`, and dispatches generation to `WorldChunkWorkerClient`.
+  - `generateBaseWorldChunk()` produces a complete CPU-side terrain page containing:
+    - Core arrays: `tiles` (`Uint8Array`), `heights` (`Float32Array`)
+    - Render pixels: `tilePixels`, `surfaceMaskPixels`, `surfaceMaskTexturePixels`, `snowBiomeCover`, optional `envField`, optional `aridEcotone` (`Uint8Array`)
+    - Water fields: `waterFieldPixels` (`Uint16Array`), `waterFlowPixels` (`Uint8Array`), `waterAppearancePixels` (`Uint8Array`), plus scalar dimensions/origin (`waterFieldWidth`, `waterFieldHeight`, `waterFieldSurfaceOrigin`, `waterFlowWidth`, `waterFlowHeight`, `waterFieldRevision`)
+    - Optional vegetation scatter: `grassScatter` / `flowerScatter` (`base: Float32Array`, `parameters: Float32Array`, `count`, `minimumHeight`, `maximumHeight`, `clumpsPerCell` / `sampleLimit`)
+  - No Three.js/WebGPU handles (`BufferGeometry`, `GPUBuffer`, `Texture`, `Material`) exist on this object, making it an ideal first DDC product.
+- **World Partition & Perf QA:**
+  - `src/world-partition/providers/TerrainCellProvider.js` delegates terrain residency directly to `WorkerBackedWorldStore`.
+  - `src/editor/performance/qa/PerfCounters.js` provides zero-allocation per-frame counter deltas consumed by `scripts/run-perf-qa.mjs`.
+
+## 2. Core DDC design (`src/cache/`)
+
+A small, SOLID, domain-agnostic cache layer:
+
+| Module | Responsibility |
+| --- | --- |
+| `src/cache/DerivedCacheErrors.js` | Typed non-fatal error hierarchy (`CacheUnavailableError`, `CacheQuotaError`, `CacheCorruptionError`, `CacheVersionError`, `CacheValidationError`). |
+| `src/cache/DerivedCacheKey.js` | Deterministic canonical encoding (sorted keys, IEEE-754 float normalization, typed-array support) + SHA-256 recipe hashing into `ddc/<domain>/v<schema>/<hash>`. |
+| `src/cache/DerivedCacheRecord.js` | Binary record envelope (`DRSNDDC\0` magic, envelope version, artifact type, codec, header/payload byte lengths, 32-byte `recipeHash`, 32-byte `payloadHash`, schema version, timestamp) with strict untrusted-input decode & SHA-256 verification. |
+| `src/cache/MemoryDerivedCache.js` | Byte-budgeted in-memory LRU cache (`maxBytes`) for decoded CPU artefacts. |
+| `src/cache/IndexedDbDerivedCacheStore.js` | Byte-budgeted IndexedDB store (`drusniel-derived-cache`) using `"relaxed"` durability, atomic readwrite transactions, high/low watermark LRU eviction, quota-error classification, and clean disposal. |
+| `src/cache/DerivedCacheMetrics.js` | Per-product counters and rolling latency/byte telemetry (hits, misses, writes, evictions, corruption discards, quota skips, lookup/decode/generate/encode/write timings, saved generation ms), bridged to `PerfCounters`. |
+| `src/cache/DerivedCache.js` | Tiered orchestrator (`MemoryDerivedCache` -> `IndexedDbDerivedCacheStore`), single-flight coalescing, admission policy (`minGenerateMs`, `maxBytes`), corruption quarantine/delete, and non-fatal fallback. |
+| `src/cache/TerrainPageCodec.js` | Binary payload encoder/decoder & validator for `WorkerBackedWorldStore` terrain pages (typed arrays + scalar metadata, finite-float validation, dimension bounds). |
+| `src/cache/TerrainPageRecipe.js` | Deterministic recipe builder for terrain pages from generator metadata, baseTerrain fingerprint, canonical `(chunkX, chunkZ)`, chunkSize, surfaceMask/seaDiffraction/vegetationScatter configs, and local sparse terrain overrides. |
+
+## 3. Configuration (`editor.config.yaml`)
+
+Opt-in / configurable `derivedCache` block validated by `src/config/validateDerivedCacheConfig.js` (invoked from `validateEditorConfig.js`):
+
+```yaml
+derivedCache:
+  enabled: true
+  memory:
+    maxBytes: 67108864
+  persistent:
+    enabled: true
+    backend: indexeddb
+    maxBytes: 268435456
+    highWatermark: 0.90
+    lowWatermark: 0.75
+  admission:
+    minGenerateMs: 1.5
+    maxWriteToGenerateRatio: 0.75
+  records:
+    maxBytes: 16777216
+  integrity:
+    hash: sha256
+  concurrency:
+    reads: 4
+    writes: 1
+```
+
+## 4. Integration boundaries and invariants
+
+1. **Authoritative state never lives only in DDC:** deleting the entire `drusniel-derived-cache` IndexedDB database changes performance only, never world state.
+2. **Epoch & edit-state staleness:** `WorkerBackedWorldStore.requestWorkerPage()` checks `worldStateEpoch`, `baseTerrainRevision`, cancellation, and `pageEditsMatch()` both before and after any asynchronous DDC lookup; stale completions never activate or overwrite newer pages.
+3. **Local invalidation:** terrain page recipes hash only the local sparse overrides within `(tileBounds, heightBounds)` for that chunk. Editing one cell invalidates only the pages whose dependency halo overlaps that cell.
+4. **Non-blocking async publish:** generated pages return immediately for GPU upload; cache encoding and IndexedDB persistence run asynchronously in the background, gated by admission thresholds.
+5. **Mountain morphology coexistence:** `PreparedMorphologyCache` remains intact and tested by `qa:mountain:cache`; future work may migrate it onto `DerivedCache` as its own domain (`drusniel.mountain-morphology`) once terrain-page DDC benchmarks are verified.
+
+## 5. Staged rollout & verification
+
+- **Stage 1 (this change):** Core `src/cache/` module, `derivedCache` config + validation, `TerrainPageCodec` + `TerrainPageRecipe`, `WorkerBackedWorldStore` integration, `PerfCounters` metrics, and full unit test coverage (determinism, binary codec, corruption, quota exhaustion, LRU eviction, invalidation locality, single-flight, graceful fallback).
+- **Stage 2 (follow-up measurement):** Run headed WebGPU `qa:perf` cold-start, warm-restart, and revisit-after-eviction A/B benchmarks (`derivedCache.enabled: false` vs `true`) per `docs/perf-qa.md`.
+- **Stage 3 (future products):** Admit `PreparedPlacementChunk` vegetation/forest distributions and settlement layouts once per-product benchmarks justify persistent I/O.

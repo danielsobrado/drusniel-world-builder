@@ -135,6 +135,26 @@ worldPartition:
   memory:
     softCpuMiB: 384
     hardCpuMiB: 512
+derivedCache:
+  enabled: true
+  memory:
+    maxBytes: 67108864
+  persistent:
+    enabled: true
+    backend: indexeddb
+    maxBytes: 268435456
+    highWatermark: 0.90
+    lowWatermark: 0.75
+  admission:
+    minGenerateMs: 1.5
+    maxWriteToGenerateRatio: 0.75
+  records:
+    maxBytes: 16777216
+  integrity:
+    hash: sha256
+  concurrency:
+    reads: 4
+    writes: 1
 camera:
   viewSize: 180
   minZoom: 0.3

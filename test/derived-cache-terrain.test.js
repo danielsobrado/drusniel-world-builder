@@ -1,0 +1,221 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { DerivedCache } from '../src/cache/DerivedCache.js';
+import { DerivedCacheMetrics } from '../src/cache/DerivedCacheMetrics.js';
+import { MemoryDerivedCache } from '../src/cache/MemoryDerivedCache.js';
+import { TerrainPageCodec } from '../src/cache/TerrainPageCodec.js';
+import { createTerrainPageCacheKey } from '../src/cache/TerrainPageRecipe.js';
+import { CacheCorruptionError } from '../src/cache/DerivedCacheErrors.js';
+import { generateBaseWorldChunk } from '../src/editor/world/generateWorldChunk.js';
+import { createWorldGenerator } from '../src/editor/world/WorldGeneratorFactory.js';
+import { WorkerBackedWorldStore } from '../src/editor/world/WorkerBackedWorldStore.js';
+import { createSurfaceMaskConfig } from '../src/editor/world/ChunkRenderPixels.js';
+
+function createInMemoryPersistentStore() {
+  const map = new Map();
+  return {
+    map,
+    async get(key) {
+      const entry = map.get(key);
+      if (!entry) return null;
+      return {
+        bytes: entry.bytes.slice(),
+        byteLength: entry.bytes.byteLength,
+        generateMs: entry.generateMs,
+        hitCount: 1,
+      };
+    },
+    async put(key, bytes, meta = {}) {
+      map.set(key, { bytes: bytes.slice(), generateMs: meta.generateMs ?? 0 });
+      return { stored: true, evictedBytes: 0, evictedCount: 0 };
+    },
+    async delete(key) {
+      map.delete(key);
+    },
+    async clear() {
+      map.clear();
+    },
+    dispose() {},
+  };
+}
+
+function createTestGenerator() {
+  return createWorldGenerator({
+    seed: 918273,
+    version: 1,
+    heightScale: 24,
+    seaLevel: -1.5,
+  });
+}
+
+test('TerrainPageCodec round-trips a real generated terrain page bit-for-bit and rejects corrupt payloads', () => {
+  const generator = createTestGenerator();
+  const surfaceMaskConfig = createSurfaceMaskConfig(null);
+  const page = generateBaseWorldChunk({
+    chunkX: 2,
+    chunkZ: -1,
+    chunkSize: 16,
+    worldGenerator: generator,
+    surfaceMaskConfig,
+  });
+
+  const encoded = TerrainPageCodec.encode(page);
+  const decoded = TerrainPageCodec.decode(encoded);
+
+  assert.equal(decoded.key, page.key);
+  assert.equal(decoded.chunkX, page.chunkX);
+  assert.equal(decoded.chunkZ, page.chunkZ);
+  assert.equal(decoded.originX, page.originX);
+  assert.equal(decoded.originZ, page.originZ);
+  assert.equal(decoded.waterFieldWidth, page.waterFieldWidth);
+  assert.equal(decoded.waterFieldHeight, page.waterFieldHeight);
+  assert.equal(decoded.waterFieldSurfaceOrigin, page.waterFieldSurfaceOrigin);
+  assert.equal(decoded.renderPixelsDirty, false);
+  assert.deepEqual([...decoded.tiles], [...page.tiles]);
+  assert.deepEqual([...decoded.heights], [...page.heights]);
+  assert.deepEqual([...decoded.tilePixels], [...page.tilePixels]);
+  assert.deepEqual([...decoded.surfaceMaskPixels], [...page.surfaceMaskPixels]);
+  assert.deepEqual([...decoded.surfaceMaskTexturePixels], [...page.surfaceMaskTexturePixels]);
+  assert.deepEqual([...decoded.snowBiomeCover], [...page.snowBiomeCover]);
+  assert.deepEqual([...decoded.waterFieldPixels], [...page.waterFieldPixels]);
+  assert.deepEqual([...decoded.waterFlowPixels], [...page.waterFlowPixels]);
+  assert.deepEqual([...decoded.waterAppearancePixels], [...page.waterAppearancePixels]);
+
+  // Corrupt magic
+  const badMagic = encoded.slice();
+  badMagic[0] ^= 0x55;
+  assert.throws(() => TerrainPageCodec.decode(badMagic), CacheCorruptionError);
+
+  // NaN height injection rejected on decode
+  const badHeightPage = { ...page, heights: new Float32Array(page.heights) };
+  badHeightPage.heights[0] = Number.NaN;
+  const encodedBadHeight = TerrainPageCodec.encode(badHeightPage);
+  assert.throws(() => TerrainPageCodec.decode(encodedBadHeight), CacheCorruptionError);
+});
+
+test('WorkerBackedWorldStore serves revisit-after-eviction from persistent DDC and invalidates locally on terrain edits', async () => {
+  const generator = createTestGenerator();
+  const surfaceMaskConfig = createSurfaceMaskConfig(null);
+  const persistentStore = createInMemoryPersistentStore();
+  const memoryStore = new MemoryDerivedCache({ maxBytes: 16 * 1024 * 1024 });
+  const metrics = new DerivedCacheMetrics({ publishToPerfCounters: false });
+  const derivedCache = new DerivedCache({
+    memoryStore,
+    persistentStore,
+    metrics,
+    logger: { warn: () => {} },
+    minGenerateMs: 0,
+  });
+
+  let workerInvocations = 0;
+  const fakeWorker = {
+    seaDiffractionConfig: null,
+    vegetationScatterConfig: null,
+    async request(chunkX, chunkZ, { terrainOverrides }) {
+      workerInvocations += 1;
+      return generateBaseWorldChunk({
+        chunkX,
+        chunkZ,
+        chunkSize: 16,
+        worldGenerator: generator,
+        surfaceMaskConfig,
+        terrainOverrides,
+      });
+    },
+    cancel() { return false; },
+    dispose() {},
+  };
+
+  const store = new WorkerBackedWorldStore({
+    chunkWorker: fakeWorker,
+    chunkSize: 16,
+    tileSize: 2,
+    cacheLimit: 4,
+    generator,
+    surfaceMaskConfig,
+    derivedCache,
+  });
+
+  // 1. Cold start: generates (0, 0) and (5, 5)
+  const coldA = await store.requestChunk(0, 0);
+  const coldB = await store.requestChunk(5, 5);
+  await derivedCache.flushWrites();
+  assert.equal(workerInvocations, 2);
+  assert.equal(persistentStore.map.size, 2);
+
+  // 2. Evict both store CPU cache and DDC memory LRU -> revisit must hit persistent DDC without worker!
+  store.cache.clear();
+  memoryStore.clear();
+  const warmA = await store.requestChunk(0, 0);
+  assert.equal(workerInvocations, 2);
+  assert.deepEqual([...warmA.heights], [...coldA.heights]);
+  assert.deepEqual([...warmA.tiles], [...coldA.tiles]);
+  assert.equal(metrics.snapshot().totals.persistentHits, 1);
+
+  // 3. Local edit inside chunk (0, 0): invalidates (0, 0), leaves distant (5, 5) hot in DDC!
+  store.setHeight(4, 4, 42.5);
+  store.cache.clear();
+  memoryStore.clear();
+
+  const editedA = await store.requestChunk(0, 0);
+  await derivedCache.flushWrites();
+  assert.equal(workerInvocations, 3);
+  assert.equal(editedA.heights[4 * 17 + 4], 42.5);
+
+  const stillHotB = await store.requestChunk(5, 5);
+  assert.equal(workerInvocations, 3);
+  assert.deepEqual([...stillHotB.heights], [...coldB.heights]);
+
+  // 4. Complete cache deletion: world state reconstructs identically via worker.
+  await persistentStore.clear();
+  memoryStore.clear();
+  store.cache.clear();
+  const rebuiltA = await store.requestChunk(0, 0);
+  assert.equal(workerInvocations, 4);
+  assert.equal(rebuiltA.heights[4 * 17 + 4], 42.5);
+  assert.deepEqual([...rebuiltA.heights], [...editedA.heights]);
+
+  store.dispose();
+  derivedCache.dispose();
+});
+
+test('TerrainPageRecipe produces identical keys for equivalent override orderings and distinct keys on edit', async () => {
+  const generatorMetadata = createTestGenerator().toMetadata();
+  const k1 = await createTerrainPageCacheKey({
+    generatorMetadata,
+    chunkX: 1,
+    chunkZ: 2,
+    chunkSize: 64,
+    tileSize: 2,
+    terrainOverrides: {
+      tiles: [[10, 20, 3], [5, 8, 2]],
+      heights: [[1, 2, 12.25]],
+    },
+  });
+  const k2 = await createTerrainPageCacheKey({
+    generatorMetadata,
+    chunkX: 1,
+    chunkZ: 2,
+    chunkSize: 64,
+    tileSize: 2,
+    terrainOverrides: {
+      tiles: [[5, 8, 2], [10, 20, 3]],
+      heights: [[1, 2, 12.25]],
+    },
+  });
+  assert.equal(k1.id, k2.id);
+
+  const k3 = await createTerrainPageCacheKey({
+    generatorMetadata,
+    chunkX: 1,
+    chunkZ: 2,
+    chunkSize: 64,
+    tileSize: 2,
+    terrainOverrides: {
+      tiles: [[5, 8, 2], [10, 20, 4]],
+      heights: [[1, 2, 12.25]],
+    },
+  });
+  assert.notEqual(k1.id, k3.id);
+});
