@@ -1246,29 +1246,30 @@ were trimmed and levelled offline but not heard in game.
   the clump.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 39. Road water bridges on graded routes: perf A/B — run 2026-12-06, feature not exercised
+### 39. Road water bridges on graded routes: perf A/B — requeued 2026-12-07 at a live crossing
 
-- Result (2026-12-06, same harness as item 37, walk from (-130200, -8260) toward (-128636, -7592)):
-  A 127.3 / 129.3 fps, p95 11.6 / 11.2 ms, 5 / 3 hitches; B 127.8 / 128.2 fps, p95 11.4 / 11.3 ms,
-  2 / 3 hitches. But it did not test the change: in both arms the player stopped after 74 m at
-  (-130132, -8232), at the river bank just short of the first offline-counted water bridge
-  (-130058, -8212), and the bridge batch was identical (53 352 → 57 720 vertices) in A and B. So
-  in the live game `87521896` builds no bridge there, although the offline count finds 18 on
-  route 92. Open: find why the live bridge cells miss the water crossing (river sampler or
-  water data not ready when the cell builds, residency, or a different route set), then rerun.
-
-- B = `87521896` (graded roads bridge water again: `findTrailRouteCrossings` unwraps
-  `nearbyRoutesInBounds` entries); A = `refs/qa/road-water-bridges-off` (`a8aa5058`, B with only
+- Why the 2026-12-06 run saw nothing (found 2026-12-07): the fix works live; the walk was aimed at
+  water the game does not have. The offline count ran `createWorldGenerator` in Node with no
+  worker-prepared river terrain, so the water model built its own river set; the game installs the
+  worker's prepared rivers (`installPreparedWaterTerrain` in `loadDocument`, before the world
+  loads) and its main-thread `sampleWater` returns no water at (-130058, -8212) — a dry gully floor
+  at 298.6 m, which is why `bridgesInCell` gives a 15 m dry span there instead. Measured with the
+  live editor's own sampler (`node tmp/mtnfix/live-water-bridges.mjs http://localhost:5174 [92]`,
+  headless, no rendering): route 92 has 2 water bridges, 20.9 m at (-106278, 980) and 27.5 m at
+  (-85753, 4282), beside 138 dry spans; all 314 routes have 223 water bridges and 1231 dry spans
+  (offline: 1194 / 1231 — the dry counts agree, the water counts were the wrong river set).
+  The player stopping at (-130132, -8232) is that gully's slope, not a missing bridge.
+- 2026-12-06 run (kept for reference, walked from (-130200, -8260)): A 127.3 / 129.3 fps, p95
+  11.6 / 11.2 ms, 5 / 3 hitches; B 127.8 / 128.2 fps, p95 11.4 / 11.3 ms, 2 / 3 hitches; bridge
+  batch 53 352 → 57 720 vertices in both arms (dry spans only).
+- B = `87521896`; A = `refs/qa/road-water-bridges-off` (`a8aa5058`, B with only
   `pathBridgeField.js` reverted). Serve each with
   `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (e.g. B on 5176, A on 5177).
-- Offline count (`node tmp/mtnfix/water-bridges.mjs tmp/mtnfix/prepared-bridges.json 92`): route 92
-  gains 18 water bridges, 9.6–36.3 m (median 15.6 m), first ones at (-130058, -8212) and
-  (-128781, -7652); A has none.
-  Across all 314 graded routes: 1194 water bridges, 5.4–57.8 m (median 19.7 m), beside 1231 dry spans.
-- Perf A/B: `tmp/mtnfix/perf.mjs` pattern (25 s walk, alternated A/B/A/B, same `--warmup`, takes
-  `waitForPerfRunLock`) along route 92 from (-130200, -8260) east past (-128636, -7592), where
-  three water bridges stand within 1.5 km. Check: p95 and hitches within noise of A; a hitch as a
-  bridge cell enters residency is the `PathBridgeView.write` batch rebuild.
+- Rerun: `node tmp/mtnfix/perf-ab.mjs http://localhost:5177 http://localhost:5176 -106406 904
+  -106227 1013 tmp/mtnfix/perf-39.json` — 150 m along route 92 to the 20.9 m water bridge and 60 m
+  past it, on a nearly straight stretch; alternated A/B/A/B, vsync and frame-rate limit off, takes
+  the perf lock. Check: B's `path-bridges-batch` vertex count ends above A's; B's end position is
+  past (-106278, 980) (the player crossed the deck); p95 and hitches within noise of A.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
 ### 40. Draw-prep loading admission 2 / 4 / 8 / 16: startup and pose-change A/B — queued
