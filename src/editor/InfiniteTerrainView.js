@@ -73,6 +73,8 @@ import { FOREST_FLOOR_SIZE } from './stylized/forestFloorTexture.js';
 import { SURFACE_MASK_TEXTURE_PAD, markPaddedSurfaceMask, padSurfaceMaskByClamping } from './world/SurfaceMaskTexture.js';
 import { createTerrainOccluderGeometry } from './world/terrainOccluderProxy.js';
 import { createSlotGeometry, fitSlotBounds } from './world/TerrainSlotBounds.js';
+import { StreamingMetrics } from '../world-partition/StreamingMetrics.js';
+import { computeLookaheadSeconds } from '../world-partition/CellPriority.js';
 
 // Water refraction / transmission sample viewport colour+depth via
 // ViewportTextureNode, which clones FramebufferTexture/DepthTexture per render
@@ -400,6 +402,8 @@ export class InfiniteTerrainView {
     });
     this.pendingFetches = new Set();
     this.streamingListeners = new Set();
+    this.streamingMetrics = new StreamingMetrics();
+    this.worldPartition = null;
 
     // Ask for the discrete GPU explicitly. Without this the browser is free to
     // place the world view on integrated graphics on hybrid machines, which
@@ -726,6 +730,8 @@ export class InfiniteTerrainView {
       unavailableReason: this.worldStore.chunkWorker?.unavailableReason ?? null,
       cache: this.worldStore.getStats(),
       origin: this.floatingOrigin.getState(),
+      metrics: this.streamingMetrics?.getSnapshot?.() ?? null,
+      worldPartition: this.worldPartition?.getStatus?.() ?? null,
     });
   }
 
@@ -738,6 +744,12 @@ export class InfiniteTerrainView {
     this.focusVelocity.z = 0;
     this.streamingChunkState?.fill(Number.POSITIVE_INFINITY);
     this.updateStreamingFrame({ x, z }, timestamp, true);
+  }
+
+  resetVelocityPrediction() {
+    this.lastFocusTimestamp = null;
+    this.focusVelocity.x = 0;
+    this.focusVelocity.z = 0;
   }
 
   async updateStreaming(focusWorld, timestamp = performance.now(), force = false) {
@@ -753,7 +765,13 @@ export class InfiniteTerrainView {
     // Compute both cheaply and skip the expensive descriptor rebuild when
     // neither changed, so steady-state frames don't churn Maps/sorts.
     const tileSize = this.worldStore.tileSize;
-    const prefetchSeconds = this.streamingConfig.prefetchSeconds;
+    const prefetchPaused = Boolean(this.streamingBackpressure?.active);
+    const wpPrediction = this.worldPartition?.config?.prediction;
+    const measuredP95 = this.streamingMetrics?.getP95ReadinessSeconds?.() ?? null;
+    const adaptivePrefetch = wpPrediction?.enabled && measuredP95 !== null
+      ? computeLookaheadSeconds(measuredP95, wpPrediction)
+      : this.streamingConfig.prefetchSeconds;
+    const prefetchSeconds = prefetchPaused ? 0 : adaptivePrefetch;
     const currentChunk = writeTerrainChunk(
       focusWorld.x,
       focusWorld.z,
@@ -835,7 +853,7 @@ export class InfiniteTerrainView {
     for (const slot of this.slots) {
       if (slot.loading || !slot.descriptor || slot.retryAt == null) continue;
       if (timestamp >= slot.retryAt) {
-        void this.assignSlot(slot, slot.descriptor);
+        void this.assignSlot(slot, slot.descriptor, { retainVisible: slot.mesh.visible });
       } else {
         nextRetryAt = Math.min(nextRetryAt, slot.retryAt);
       }
@@ -843,17 +861,27 @@ export class InfiniteTerrainView {
     this.nextRetryAt = nextRetryAt;
   }
 
+  resetVelocityPrediction() {
+    this.focusVelocity.x = 0;
+    this.focusVelocity.z = 0;
+    this.lastFocus = null;
+    this.lastFocusTimestamp = null;
+  }
+
   calculateVelocity(focusWorld, timestamp) {
     const velocity = this.focusVelocity;
     velocity.x = 0;
     velocity.z = 0;
     if (this.lastFocus && Number.isFinite(this.lastFocusTimestamp)) {
-      const deltaSeconds = Math.max(0.001, (timestamp - this.lastFocusTimestamp) / 1000);
-      const dx = focusWorld.x - this.lastFocus.x;
-      const dz = focusWorld.z - this.lastFocus.z;
-      if (Math.hypot(dx, dz) <= Math.max(2 * this.chunkWorldSize, 250 * deltaSeconds)) {
-        velocity.x = dx / deltaSeconds;
-        velocity.z = dz / deltaSeconds;
+      const elapsedSeconds = (timestamp - this.lastFocusTimestamp) / 1000;
+      if (elapsedSeconds > 0 && elapsedSeconds <= 1.0) {
+        const deltaSeconds = Math.max(0.001, elapsedSeconds);
+        const dx = focusWorld.x - this.lastFocus.x;
+        const dz = focusWorld.z - this.lastFocus.z;
+        if (Math.hypot(dx, dz) <= Math.max(2 * this.chunkWorldSize, 250 * deltaSeconds)) {
+          velocity.x = dx / deltaSeconds;
+          velocity.z = dz / deltaSeconds;
+        }
       }
     }
     if (this.lastFocus) {
@@ -866,9 +894,11 @@ export class InfiniteTerrainView {
     return velocity;
   }
 
-  async assignSlot(slot, descriptor, { retainVisible = false } = {}) {
+  async assignSlot(slot, descriptor, { retainVisible } = {}) {
     if (this.disposed) return;
     PerfCounters.inc('terrainAssignSlots');
+    const previousDescriptor = slot.activeDescriptor ?? slot.descriptor ?? null;
+    const keepVisible = retainVisible ?? Boolean(slot.mesh.visible && slot.page && previousDescriptor);
     slot.token += 1;
     const token = slot.token;
     slot.key = descriptor.key;
@@ -876,9 +906,13 @@ export class InfiniteTerrainView {
     slot.lastUsed = this.clock;
     slot.loading = true;
     slot.retryAt = null;
-    if (!retainVisible) {
+    slot.requestedAt = performance.now();
+    if (keepVisible) {
+      slot.activeDescriptor = previousDescriptor ?? descriptor;
+    } else {
       this.drawPreparation?.cancel?.(slot.mesh);
       slot.desiredMaterial = null;
+      slot.activeDescriptor = null;
       slot.mesh.visible = false;
     }
     this.positionSlot(slot);
@@ -903,7 +937,11 @@ export class InfiniteTerrainView {
           if (slot.token === token) {
             slot.loading = false;
           }
+          this.streamingMetrics?.recordStaleResultRejected();
           return;
+        }
+        if (Number.isFinite(slot.requestedAt)) {
+          this.streamingMetrics?.recordRequestToCpu(performance.now() - slot.requestedAt);
         }
         this.commitQueue.enqueue(createTerrainCommitJob({
           slot,
@@ -991,6 +1029,8 @@ export class InfiniteTerrainView {
     slot.heightTexture.needsUpdate = true;
     slot.page = ready;
     slot.pageRevision = ready.revision;
+    slot.activeDescriptor = slot.descriptor;
+    this.positionSlot(slot);
     if (this.sharedTerrainMaterial) this.selectTerrainMaterial(slot);
     this.contentRevision = (this.contentRevision ?? 0) + 1;
     slot.mesh.visible = true;
@@ -1004,6 +1044,12 @@ export class InfiniteTerrainView {
       }));
     }
     const textureCommitMs = performance.now() - commitStartedAt;
+    if (Number.isFinite(slot.requestedAt)) {
+      const readinessMs = performance.now() - slot.requestedAt;
+      this.streamingMetrics?.recordRequestToGpu(readinessMs);
+      this.streamingMetrics?.recordRequestToActive(readinessMs);
+      slot.requestedAt = null;
+    }
     PerfCounters.inc('terrainUploadPages');
     PerfCounters.inc('textureCommitMs', textureCommitMs);
     PerfCounters.set('textureCommit', textureCommitMs);
@@ -1123,7 +1169,7 @@ export class InfiniteTerrainView {
     const page = slot.page;
     if (!page || !this.sharedTerrainMaterial) return;
     const focus = this.focusChunk;
-    const desc = slot.descriptor;
+    const desc = slot.activeDescriptor ?? slot.descriptor;
     const chunkDistance = focus && desc
       ? Math.max(Math.abs(desc.chunkX - focus.chunkX), Math.abs(desc.chunkZ - focus.chunkZ))
       : 0;
@@ -1209,17 +1255,18 @@ export class InfiniteTerrainView {
   }
 
   positionSlot(slot) {
-    if (!slot.descriptor) {
+    const visualDescriptor = slot.activeDescriptor ?? slot.descriptor;
+    if (!visualDescriptor) {
       return;
     }
     const render = this.floatingOrigin.toRender(
-      slot.descriptor.centerWorldX,
-      slot.descriptor.centerWorldZ,
+      visualDescriptor.centerWorldX,
+      visualDescriptor.centerWorldZ,
     );
     slot.mesh.position.set(render.x, 0, render.z);
-    slot.chunkCenter.value.set(slot.descriptor.centerWorldX, slot.descriptor.centerWorldZ);
-    slot.coastPatterns.update(slot.descriptor.centerWorldX, slot.descriptor.centerWorldZ);
-    slot.transitionPatterns.update(slot.descriptor.centerWorldX, slot.descriptor.centerWorldZ);
+    slot.chunkCenter.value.set(visualDescriptor.centerWorldX, visualDescriptor.centerWorldZ);
+    slot.coastPatterns.update(visualDescriptor.centerWorldX, visualDescriptor.centerWorldZ);
+    slot.transitionPatterns.update(visualDescriptor.centerWorldX, visualDescriptor.centerWorldZ);
   }
 
   onWorldChange(change) {
@@ -1227,7 +1274,7 @@ export class InfiniteTerrainView {
       this.commitQueue.clear();
       for (const slot of this.slots) {
         if (slot.descriptor) {
-          void this.assignSlot(slot, slot.descriptor);
+          void this.assignSlot(slot, slot.descriptor, { retainVisible: false });
         }
       }
       return;

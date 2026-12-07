@@ -1,4 +1,5 @@
 import { FrameProfiler } from './FrameProfiler.js';
+import { LongAnimationFrameObserver } from './LongAnimationFrameObserver.js';
 import { PerfCounters } from './PerfCounters.js';
 import { LodBaselineDiagnostics, lodRendererFrame } from './LodBaselineDiagnostics.js';
 import { GpuPassProfiler } from './GpuPassProfiler.js';
@@ -53,6 +54,7 @@ export class PerfQaHarness {
     this.voxelPrototype = voxelPrototype;
     this.editorConfig = editorConfig;
     this.profiler = new FrameProfiler({ hitchMs: config.hitchMs });
+    this.loafObserver = new LongAnimationFrameObserver();
     this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings });
     this.status = 'idle';
     this.phaseIndex = -1;
@@ -144,6 +146,8 @@ export class PerfQaHarness {
     const origin = this.terrainView?.floatingOrigin?.getState?.() ?? { x: 0, z: 0 };
     const spawn = { x: this.canonicalSpawn.x - origin.x, z: this.canonicalSpawn.z - origin.z };
     this.gpuProfiler.reset();
+    this.loafObserver.stop();
+    this.loafObserver.reset();
     PerfCounters.reset();
     this.objectView?.updatePerformanceCounters();
     if (this.config.scenarioId === 'object-town') {
@@ -370,6 +374,7 @@ export class PerfQaHarness {
     const next = this.plan.phases[this.phaseIndex];
     if (next.record && !this.profiler.recording) {
       this.profiler.start();
+      this.loafObserver.start();
       this.lodBaseline?.reset();
       this.lastCounters = PerfCounters.snapshot();
       this.preparationAtMeasureStart = this.terrainView.stylizedSurface?.getPreparationStatus?.() ?? null;
@@ -432,6 +437,8 @@ export class PerfQaHarness {
     }
     this.live.phase = phase.label;
     this.live.elapsedSeconds = 0;
+    if (phase.record) this.loafObserver.start();
+    else this.loafObserver.stop();
     if (phase.teleport || phase.canonicalOffset) {
       const status = this.playerController.getStatus();
       const origin = this.terrainView.floatingOrigin?.getState?.() ?? { x: 0, z: 0 };
@@ -473,6 +480,7 @@ export class PerfQaHarness {
     this.playerController.setHarnessKeys([]);
     this.playerController.setHarnessActive(false);
     this.profiler.stop();
+    this.loafObserver.stop();
     const collision = collisionStatus(this.playerController);
     this.report = buildPerfReport({
       config: this.config,
@@ -513,6 +521,7 @@ export class PerfQaHarness {
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();
+    this.report.longAnimationFrames = this.loafObserver.summarize();
     // After the report, which records the speeds the route ran at.
     this.playerController.speedMode?.pinSpeeds(null);
     if (typeof window !== 'undefined') {
@@ -657,6 +666,7 @@ export class PerfQaHarness {
 
   dispose() {
     this.gpuProfiler.dispose();
+    this.loafObserver.dispose();
     const world = this.terrainView?.worldStore;
     if (world?.onProceduralSamplingMiss === this.samplingMissObserver) {
       world.onProceduralSamplingMiss = this.previousSamplingMissObserver;

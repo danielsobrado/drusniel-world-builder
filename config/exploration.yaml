@@ -15,6 +15,10 @@ frameBudget:
   minimumMs: 0.25
   maximumMs: 3
   maxUploadBytes: 2097152
+  agingIntervalMs: 250
+  starvationMs: 2000
+  preparedHighWatermark: 32
+  preparedLowWatermark: 16
 drawPreparation:
   enabled: true
   meshesPerFrame: 2

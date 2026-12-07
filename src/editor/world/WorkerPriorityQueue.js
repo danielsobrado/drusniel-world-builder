@@ -30,6 +30,7 @@ export class WorkerPriorityQueue {
     }
   }
   push(job) { this.indices.set(job.id, this.length); this.items.push(job); this.up(this.length - 1); }
+  peek() { return this.items[0] ?? null; }
   shift() { const first = this.items[0]; if (first) this.remove(first.id); return first; }
   remove(id) {
     const index = this.indices.get(id);

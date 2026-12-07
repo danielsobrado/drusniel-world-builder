@@ -2,6 +2,7 @@ import { FrameSlack } from './FrameSlack.js';
 import { SlicedInstanceUploads } from '../stylized/lod/SlicedInstanceUploads.js';
 import { PerfCounters } from './qa/PerfCounters.js';
 import { PreparationPressure, hasPreparationBacklog } from './PreparationPressure.js';
+import { StreamingBackpressure, countPreparedBacklog } from './StreamingBackpressure.js';
 
 const UPLOAD_COUNTERS = [
   'textureBytesUploaded', 'attributeBytesUploaded', 'publicationCustomAttributeBytes', 'terrainMaterialBakeGpuUploadBytes',
@@ -25,6 +26,11 @@ export class DeferredWorkBudget {
     this.uploadBaseline = 0;
     this.uploadReserved = 0;
     this.pressure = new PreparationPressure({ minimumMs: settings.minimumMs, maximumMs: this.maximumMs });
+    this.backpressure = new StreamingBackpressure({
+      highWatermark: settings.preparedHighWatermark ?? 32,
+      lowWatermark: settings.preparedLowWatermark ?? 16,
+    });
+    this.workerClient = null;
     this.shouldYield = () => this.peek(Number.POSITIVE_INFINITY) <= 0;
     this.boundQueues = new WeakSet();
     this.slack = new FrameSlack({ targetMs: 1000 / settings.targetFps,
@@ -42,9 +48,30 @@ export class DeferredWorkBudget {
   }
   beginFrame() {
     this.pressure.update(this.slack.now(), hasPreparationBacklog(this.preparationSurface));
+    const backlog = countPreparedBacklog(this.preparationSurface);
+    const gate = this.backpressure.update(backlog);
+    if (gate.released) {
+      this.workerClient?.pump?.();
+    }
     this.slack.beginFrame();
     this.uploadBaseline = this.uploadBytes();
     this.uploadReserved = 0;
+  }
+
+  resetTimingHistory() {
+    this.slack.reset();
+    this.pressure.reset();
+    this.uploadBaseline = this.uploadBytes();
+    this.uploadReserved = 0;
+  }
+
+  attachWorkerClient(workerClient) {
+    this.workerClient = workerClient ?? null;
+    if (workerClient && typeof workerClient.setBackpressureGate === 'function') {
+      workerClient.setBackpressureGate((job) => this.settings.enabled
+        && !this.warmup
+        && this.backpressure.shouldDefer(job?.priority));
+    }
   }
   uploadBytes() {
     let total = 0;
@@ -107,6 +134,8 @@ export class DeferredWorkBudget {
     PerfCounters.set('framePublicationUploadBytes', Math.max(0, this.uploadBytes() - this.uploadBaseline));
     PerfCounters.set('framePreparationBacklogAgeMs', this.pressure.ageMs);
     PerfCounters.set('frameDeferredPressureFloorMs', this.pressure.floorMs);
+    PerfCounters.set('streamingPreparedBacklog', this.backpressure.lastBacklog);
+    PerfCounters.set('streamingBackpressureActive', this.backpressure.active ? 1 : 0);
     PerfCounters.set('frameFixedCpuMs', this.slack.endFrame());
     PerfCounters.set('frameDeferredCpuMs', this.slack.deferredMs);
     PerfCounters.set('frameMaxDeferredUnitMs', this.slack.maxDeferredUnitMs);

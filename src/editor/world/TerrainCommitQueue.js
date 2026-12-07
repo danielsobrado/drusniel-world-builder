@@ -105,6 +105,7 @@ export class TerrainCommitQueue {
     budgetMs = this.commitBudgetMs,
     maxUploadBytes = Number.POSITIVE_INFINITY,
     canPublishUpload = null,
+    shouldYield = null,
   } = {}) {
     assertMaxCommits(maxCommits, { allowInfinity: true });
     assertBudgetMs(budgetMs, { allowInfinity: true });
@@ -119,6 +120,7 @@ export class TerrainCommitQueue {
       && committed < maxCommits
       && attempts < maxAttempts
       && this.now() - startedAt < budgetMs
+      && (!shouldYield || committed === 0 || !shouldYield())
     ) {
       attempts++;
       const job = this.heap.peek();
@@ -140,7 +142,7 @@ export class TerrainCommitQueue {
       commit(job);
       committed += 1;
     }
-    return { committed, remaining: this.queue.length, maxQueuedAgeMs: this.maxQueuedAgeMs };
+    return { committed, remaining: this.queue.length, maxQueuedAgeMs: this.maxQueuedAgeMs, uploadBytes };
   }
 
   drain(commit, isCurrent = null) {

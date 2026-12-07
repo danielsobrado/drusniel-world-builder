@@ -26,7 +26,7 @@ export class DeferredDrawWarmup {
     PerfCounters.inc('deferredWarmupCandidates', this.queue.length);
   }
 
-  update() {
+  update({ paused = false } = {}) {
     for (const [mesh, lease] of this.leases) {
       const expired = this.now() >= lease.deadline;
       if (!lease.ready() && !expired) continue;
@@ -34,6 +34,7 @@ export class DeferredDrawWarmup {
       lease.release();
       this.leases.delete(mesh);
     }
+    if (paused) return;
     while (this.leases.size < this.maxLeases && this.queue.length) {
       const mesh = this.queue.shift();
       // Already populated (and registered by its view) or removed: nothing to warm.

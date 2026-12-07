@@ -45,6 +45,13 @@ export class PreparationPressure {
     this.floorMs = minimumMs;
   }
 
+  reset() {
+    this.since = null;
+    this.quietSince = null;
+    this.ageMs = 0;
+    this.floorMs = this.minimumMs;
+  }
+
   update(now, pending) {
     if (pending) {
       this.quietSince = null;
@@ -59,5 +66,12 @@ export class PreparationPressure {
     const pressure = Math.min(1, Math.max(0, (this.ageMs - PRESSURE_DELAY_MS) / PRESSURE_RAMP_MS));
     this.floorMs = Math.min(this.maximumMs,
       this.minimumMs + pressure * (this.maximumMs - this.minimumMs));
+  }
+
+  reset() {
+    this.since = null;
+    this.quietSince = null;
+    this.ageMs = 0;
+    this.floorMs = this.minimumMs;
   }
 }

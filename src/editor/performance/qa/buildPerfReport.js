@@ -128,6 +128,7 @@ export function buildPerfReport({
   postProcessingCapture = null,
   settle = null,
   preparation = null,
+  longAnimationFrames = null,
 }) {
   const frames = profiler.getFrames();
   const summary = profiler.summarize();
@@ -265,6 +266,7 @@ export function buildPerfReport({
     }),
     counters,
     preparation,
+    longAnimationFrames,
     measuredCounters: Object.fromEntries(['mainProceduralTileMisses', 'mainProceduralHeightMisses',
       'collisionReadinessMisses', 'placementPreparedChunks', 'rockManifestBuilds', 'treeManifestBuilds',
       'meadowWorkerRequests', 'meadowWorkerExecMs', 'meadowWorkerPostMs', 'meadowWorkerClonedBytes',
@@ -291,7 +293,8 @@ export function buildPerfReport({
        'atmosphericAdmission.world.transitions', 'atmosphericAdmission.location.transitions', 'atmosphericAdmission.godRays.transitions', 'gpuAdmission.transitions', 'scenerySliceUploadedBytes', 'scenerySliceGpuCopyBytes', 'scenerySliceCommits',
        'scenerySliceCopyRanges', 'scenerySliceDeferred', 'scenerySliceFallbacks', 'scenerySliceInvalidated', 'scenerySliceFailures', 'scenerySliceAbandoned',
        'initialInstanceSlicedBytes', 'initialInstanceAllocations', 'initialInstanceAdoptedBuffers', 'initialInstanceRestarts', 'initialInstanceFallbacks',
-       'initialInstanceFallback.layout', 'initialInstanceFallback.capacity', 'initialInstanceFallback.mutation', 'initialInstanceFallback.device', 'initialInstanceDormantCancellations']
+       'initialInstanceFallback.layout', 'initialInstanceFallback.capacity', 'initialInstanceFallback.mutation', 'initialInstanceFallback.device', 'initialInstanceDormantCancellations',
+       'streamingBackpressureDeferrals', 'publicationSchedulerStarvedRuns']
       .map(name => [name, frames.reduce((sum, frame) => sum + Math.max(0, frame.countersDelta?.[name] ?? 0), 0)])),
     hitchFrames: hitches,
     samples,

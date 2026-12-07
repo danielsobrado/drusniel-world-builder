@@ -41,6 +41,11 @@ export class DrawPreparationPriority {
     this.origin.x = origin.x; this.origin.z = origin.z;
   }
 
+  resetVelocity() {
+    this.previous = null;
+    this.predicted = null;
+  }
+
   *ordered(pending, pinned, classOf = () => DRAW_PRIORITY.VISIBLE_SOON) {
     // Finish partial uploads first and give FIFO a regular turn.
     const first = pending.values().next().value;

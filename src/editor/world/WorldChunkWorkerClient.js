@@ -97,6 +97,7 @@ export class WorldChunkWorkerClient {
     this.workerRestartCounts = [];
     this.configurationRevision = 0;
     this.settlementCacheStatuses = new Map();
+    this.backpressureGate = null;
     this.settlementConnections = settlementLane ? null : new SettlementWorkerConnections(this);
 
     if (typeof Worker === 'function') {
@@ -328,11 +329,20 @@ export class WorldChunkWorkerClient {
     return best;
   }
 
+  setBackpressureGate(gate) {
+    this.backpressureGate = typeof gate === 'function' ? gate : null;
+  }
+
   pump() {
     if (this.disposed) {
       return;
     }
     while (this.queue.length > 0) {
+      const nextJob = this.queue.peek();
+      if (nextJob && this.backpressureGate?.(nextJob)) {
+        if (!this.settlementLane) PerfCounters.inc('streamingBackpressureDeferrals');
+        break;
+      }
       const workerIndex = this.pickWorker();
       if (workerIndex < 0) {
         break; // every worker is at capacity; wait for a completion

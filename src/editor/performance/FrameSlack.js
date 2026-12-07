@@ -40,6 +40,20 @@ export class FrameSlack {
     this.deadline = null;
   }
 
+  /** Clear smoothed fixed-frame history after a hidden-tab pause or discontinuity. */
+  resetHistory() {
+    this.fixedMs = null;
+    this.peakFixedMs = null;
+    this.deferredMs = 0;
+    this.maxDeferredUnitMs = 0;
+    this.allowanceMs = null;
+    this.deadline = null;
+  }
+
+  reset() {
+    this.resetHistory();
+  }
+
   // Reserve part of this frame's single allowance for a pass that must run
   // after the main draw. Other consumers see the debit immediately.
   reserve(floorMs, maxMs) {
@@ -130,5 +144,16 @@ export class FrameSlack {
     this.fixedMs = this.fixedMs === null ? fixed : this.fixedMs + (fixed - this.fixedMs) * this.smoothing;
     this.peakFixedMs = this.peakFixedMs === null ? fixed : Math.max(fixed, this.peakFixedMs * 0.9);
     return this.fixedMs;
+  }
+
+  reset() {
+    this.fixedMs = null;
+    this.peakFixedMs = null;
+    this.maxDeferredUnitMs = 0;
+    this.frameStart = 0;
+    this.deferredMs = 0;
+    this.deferredStart = null;
+    this.allowanceMs = null;
+    this.deadline = null;
   }
 }
