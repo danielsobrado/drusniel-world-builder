@@ -26,14 +26,16 @@ function groupReport(report, minimumRuns) {
   if (report.schemaVersion !== 2 || !report.complete || report.visualOnly || !report.runs?.length) {
     throw new Error('Complete non-video schema-v2 hardware report required.');
   }
-  const { runs: _runs, ...config } = report.config;
+  const config = { ...report.config };
+  delete config.runs;
   const groups = new Map();
   const ids = new Map();
   let environment;
   for (const run of report.runs) {
-    if (run.failure || run.checkFailures?.length || !run.environment || run.environment.backend !== 'webgpu'
+    if (typeof run.partition !== 'boolean' || run.failure || run.checkFailures?.length || !run.environment || run.environment.headless !== false || run.environment.backend !== 'webgpu'
         || run.environment.adapter?.fallback !== false) throw new Error('Report contains unsuccessful hardware runs.');
-    const { partition: _partition, ...env } = run.environment;
+    const env = { ...run.environment };
+    delete env.partition;
     const current = identity(env);
     if (environment && environment !== current) throw new Error('Hardware or environment changed inside report.');
     environment = current;
@@ -41,6 +43,7 @@ function groupReport(report, minimumRuns) {
     const runIds = ids.get(run.partition);
     if (runIds.has(run.run)) throw new Error('Duplicate run identity.');
     runIds.add(run.run);
+    if (!run.phases?.length) throw new Error('No measured phases.');
     const seen = new Set();
     for (const phase of run.phases) {
       if (seen.has(phase.id) || phase.result.failure) throw new Error('Invalid or duplicate phase.');
@@ -51,6 +54,7 @@ function groupReport(report, minimumRuns) {
       groups.set(key, group);
     }
   }
+  if (ids.size !== 2) throw new Error('Both partition variants are required.');
   for (const [variant, runIds] of ids) {
     if (runIds.size < minimumRuns) throw new Error('Insufficient independent runs for partition=' + variant);
   }
