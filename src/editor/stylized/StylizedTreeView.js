@@ -1138,6 +1138,8 @@ export class StylizedTreeView {
           revision: this.revisionTracker?.revision ?? 0,
           prototypeRevision: this.prototypeRevision ?? 0,
           paletteRevision: this.biomeAssetPalette?.revision ?? 0,
+          impostorVersion: this.impostorVersion,
+          rockPrototypeRevision: job.rockSource?.prototypeRevision ?? 0,
         };
       },
       anchor: this.instanceAnchor,
@@ -1266,6 +1268,7 @@ export class StylizedTreeView {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.cellPublication = null;
     cancelStagedViewRebuild(this);
     this.terrainView.scene.remove(this.root);
     disposeInstancedRenderers(this.root, this.renderers);
