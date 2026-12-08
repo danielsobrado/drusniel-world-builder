@@ -52,6 +52,7 @@ export function createTownRuntime({
     scene: terrainView.scene,
     getGenerator,
     getWorldStore: () => terrainView.worldStore,
+    getWorldPartition: () => terrainView.worldPartition,
     tileSize,
     floatingOrigin: terrainView.floatingOrigin,
     assets,
