@@ -1429,6 +1429,25 @@ were trimmed and levelled offline but not heard in game.
   walk/fly mode bar and Scenic tour button (`779c04db`).
 - Preconditions: the PC is free.
 
+### 46. Poly Haven grass tuft scans: perf A/B and look — queued
+
+- B = `a25fef40` (three scans in `groundDetailVariants`: `meadow-grass-01` 1249 tris,
+  `meadow-grass-02` 781, `meadow-bermuda-01` 399; KTX2 + Meshopt, alpha-masked, `grass-tuft`
+  motion, weight 0.5–0.6, tiles 3/4/6/14). A = `refs/qa/grass-scans-off` (`afcc3a46`, B with only
+  those 34 YAML lines removed). The GLBs are gitignored: build them first if missing
+  (`BLENDER_EXECUTABLE="F:/Blender 5.2/blender.exe" npm run build:understory-scans -- --only <name>`,
+  then `npm run optimize:runtime-assets`). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (B on 5176, A on 5177).
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 8
+  --vegetation-census --gpuTimings 1`, alternated A/B/A/B, plus the 25 s grassland colony walk at
+  (-2010, -3703) heading north as in item 38. Check GPU p50/p95, alpha-cutout overdraw in the census,
+  ground-detail draws and resident variant memory; the 60 FPS floor holds.
+- Look: screenshots at the colony from eye height on A and B. Tufts must sit on the ground, read as
+  grass among the procedural blades and not as noisy floating sprigs; `meadow-grass-01` is a row of
+  four small tufts (largest island at the scan's cell size) — note if the row reads as a line.
+  If they cost more than ~0.2 ms GPU or look noisy, lower `weight` before dropping a scan.
+- Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
