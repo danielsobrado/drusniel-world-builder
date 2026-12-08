@@ -267,10 +267,15 @@ function* assembleTreeLod({
     const current = manifestStore.getOrSchedule(entry.chunkX, entry.chunkZ, rockSource);
     const placements = current ?? manifestStore.peek?.(entry.chunkX, entry.chunkZ);
     if (!placements) continue;
+    const drawGroups = publishedCells ? {
+      near: new Set(), proxy: new Set(), fallback: new Set(),
+      cluster: new Set(), impostor: new Set(), understory: new Set(),
+    } : null;
     publishedCells?.set(key, {
       manifest: placements,
       current: Boolean(current),
       representations: entry.representations.filter(value => value.band !== 'culled' && value.fade > 0),
+      drawGroups,
     });
 
     for (const representation of entry.representations) {
@@ -294,6 +299,7 @@ function* assembleTreeLod({
         });
         for (const cluster of patchClusters) {
           yield;
+          drawGroups?.cluster.add(0);
           clusters[0].push({
             matrix: clusterMatrix(cluster),
             fade: representation.fade,
@@ -321,6 +327,7 @@ function* assembleTreeLod({
           const atlas = impostorAtlases[prototypeIndex];
           const batch = impostorBatches[prototypeIndex];
           if (atlas && isImpostorBatchReady(batch, preparation) && isTreeImpostorMorphologyCompatible(placement)) {
+            drawGroups?.impostor.add(prototypeIndex);
             impostors[prototypeIndex].push(impostorRecord(
               placement,
               atlas,
@@ -329,6 +336,7 @@ function* assembleTreeLod({
               leaf,
             ));
           } else {
+            drawGroups?.fallback.add(prototypeIndex);
             fallback[prototypeIndex].push(geometryInstance(
               placement,
               representation.fade,
@@ -347,6 +355,7 @@ function* assembleTreeLod({
           ?? placement.prototypeIndex;
         const seed = treeRenderSeed(placement);
         if (representation.band === 'near' && placement.ageClass === 'dead') {
+          drawGroups?.understory.add(0);
           understory[0].push({
             matrix: understoryMatrix(placement),
             fade: representation.fade,
@@ -366,6 +375,7 @@ function* assembleTreeLod({
             morphologyCompatible: isTreeImpostorMorphologyCompatible(placement),
           });
           if (physical === 'impostor') {
+            drawGroups?.impostor.add(prototypeIndex);
             impostors[prototypeIndex].push(impostorRecord(
               placement,
               atlas,
@@ -374,6 +384,7 @@ function* assembleTreeLod({
               leaf,
             ));
           } else {
+            drawGroups?.fallback.add(prototypeIndex);
             fallback[prototypeIndex].push(geometryInstance(
               placement,
               representation.fade,
@@ -393,6 +404,7 @@ function* assembleTreeLod({
           representation.band !== 'near' && !authoredLodIndices?.has(prototypeIndex),
         );
         const target = representation.band === 'near' ? near : proxy;
+        drawGroups?.[representation.band === 'near' ? 'near' : 'proxy'].add(prototypeIndex);
         target[prototypeIndex].push(instance);
       }
     }
