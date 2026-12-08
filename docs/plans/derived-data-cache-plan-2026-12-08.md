@@ -1,6 +1,6 @@
 # Derived Data Cache (DDC) Architecture and Staged Rollout Plan
 
-**Date:** 2026-12-07  
+**Date:** 2026-12-08  
 **Baseline:** `main` (`ee979617`)
 
 ## 1. Grounding against existing codebase
@@ -90,6 +90,6 @@ derivedCache:
   - `SettlementSkylineCodec` / `SettlementSkylineRecipe` are wired into `SettlementPlanPreparation`; `HlodClusterCodec` / `HlodClusterRecipe` are wired into `RockClusterHlodView` and `CanopyStandHlodView`.
 - **Stage 4 (correctness & concurrency hardening):**
   - **Immutable memory cache entries:** `MemoryDerivedCache` clones on `put` and `get` via `cloneForCache()` (`structuredClone`), and `DerivedCache.putAsync()` snapshots values before async encoding so downstream mutations (e.g. terrain edits) never alias cached entries; covered by edit/undo regression tests in `test/derived-cache-terrain.test.js`.
-  - **Transactional IDB accounting & clear safety:** `IndexedDbDerivedCacheStore` updates `estimatedBytes`/`evictedBytes`/`evictedCount` only after `tx.oncomplete`, aborts writes exceeding `effectiveMaxBytes` via `tx.abort()`, and aborts active write transactions on `clear()`. `DerivedCache` tracks `clearEpoch` so pre-clear in-flight reads/writes cannot repopulate after `clear()`.
+  - **Transactional IDB accounting & clear safety:** `IndexedDbDerivedCacheStore` updates `estimatedBytes`/`evictedBytes`/`evictedCount` only after `tx.oncomplete`, aborts writes exceeding `effectiveMaxBytes` via `tx.abort()`, and aborts active write transactions on `clear()`. The byte total is shared across tabs: a `__ddc_totals__` record in the `meta` store (no `lastUsed`, so the LRU index skips it) is read and rewritten inside every `put`/`delete` readwrite transaction, which IndexedDB serializes across tabs; a missing total (new database or after `clear()`) is rebuilt by the eviction scan. Covered by the two-tab test in `test/derived-cache-core.test.js`. `DerivedCache` tracks `clearEpoch` so pre-clear in-flight reads/writes cannot repopulate after `clear()`.
   - **Actual-cost write admission:** `DerivedCache` records actual `encodeMs + writeMs` EWMA per domain and enforces `admission.maxWriteCostMs` (`editor.config.yaml`, default `50` ms) and `maxWriteToGenerateRatio`.
-  - **Remaining gaps:** Multi-tab IDB budget synchronization (`TODO` in `IndexedDbDerivedCacheStore.js`), optional OPFS/cloud backends (deferred per YAGNI), and interactive foreground WebGPU warm-vs-cold A/B capture (`npm run qa:perf -- --ddc 0|1`).
+  - **Remaining gaps:** optional OPFS/cloud backends (deferred per YAGNI), and interactive foreground WebGPU warm-vs-cold A/B capture (`npm run qa:perf -- --ddc 0|1`).

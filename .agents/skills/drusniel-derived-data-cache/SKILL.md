@@ -9,7 +9,7 @@ Read root AGENTS.md and CLAUDE.md before work. Project-specific skills and curre
 
 ## Grounding
 
-Read: docs/plans/derived-data-cache-plan-2026-12-07.md.
+Read: docs/plans/derived-data-cache-plan-2026-12-08.md.
 
 Inspect: src/cache/DerivedCache.js; DerivedCacheKey.js; DerivedCacheRecord.js; IndexedDbDerivedCacheStore.js; MemoryDerivedCache.js; recipe/codec pairs. Short names refer to the preceding directory; locate current equivalents if moved.
 

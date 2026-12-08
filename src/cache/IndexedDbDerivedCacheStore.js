@@ -12,6 +12,8 @@ const LAST_USED_INDEX = 'lastUsed';
 const DATABASE_VERSION = 2;
 const DEFAULT_STORAGE_HEADROOM_RATIO = 0.25;
 const DEFAULT_TOUCH_INTERVAL_MS = 10_000;
+// Shared byte total in the meta store. It has no lastUsed, so the LRU index skips it.
+const TOTALS_KEY = '__ddc_totals__';
 
 function createTransaction(db, stores, mode) {
   try {
@@ -59,12 +61,10 @@ export class IndexedDbDerivedCacheStore {
     this.opening = null;
     this.disposed = false;
     this.estimatedBytes = 0;
-    this.bytesHydrated = false;
     this.evictedBytes = 0;
     this.evictedCount = 0;
     this.budgetChecked = false;
     this.activeWriteTransactions = new Set();
-    // TODO: improve multi-tab budget sync (e.g. shared meta counter or BroadcastChannel).
   }
 
   async refreshEffectiveBudget() {
@@ -289,9 +289,16 @@ export class IndexedDbDerivedCacheStore {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
 
+      // Every tab updates the shared total inside its own readwrite transaction;
+      // IndexedDB serializes those, so writes from other tabs are counted too.
       const prevReq = metaStore.get(key);
-      prevReq.onsuccess = () => {
+      const totalsReq = metaStore.get(TOTALS_KEY);
+      let pendingReads = 2;
+      const onRead = () => {
+        pendingReads -= 1;
+        if (pendingReads > 0) return;
         const previousSize = prevReq.result?.byteLength ?? 0;
+        const sharedTotal = totalsReq.result?.totalBytes;
         metaStore.put({
           key,
           domain: metadata.domain ?? 'unknown',
@@ -303,16 +310,13 @@ export class IndexedDbDerivedCacheStore {
         });
         blobStore.put({ key, bytes });
 
-        const projectedBytes = this.estimatedBytes - previousSize + byteLength;
-        const needsScan = !this.bytesHydrated || projectedBytes > highLimit;
-        if (!needsScan) {
-          done({
-            stored: true,
-            evictedBytes: 0,
-            evictedCount: 0,
-            totalBytes: Math.max(0, projectedBytes),
-            hydrated: false,
-          });
+        // A missing total (new database, or after clear) is rebuilt by the scan.
+        const projectedBytes = Number.isFinite(sharedTotal)
+          ? Math.max(0, sharedTotal - previousSize + byteLength)
+          : null;
+        if (projectedBytes !== null && projectedBytes <= highLimit) {
+          metaStore.put({ key: TOTALS_KEY, totalBytes: projectedBytes });
+          done({ stored: true, evictedBytes: 0, evictedCount: 0, totalBytes: projectedBytes });
           return;
         }
 
@@ -324,6 +328,10 @@ export class IndexedDbDerivedCacheStore {
           const cursor = cursorReq.result;
           if (cursor) {
             const value = cursor.value;
+            if (value?.key === TOTALS_KEY) {
+              cursor.continue();
+              return;
+            }
             const size = value?.byteLength ?? 0;
             totalBytes += size;
             if (value?.key !== key) {
@@ -358,20 +366,17 @@ export class IndexedDbDerivedCacheStore {
             }
             return;
           }
-          done({
-            stored: true,
-            evictedBytes,
-            evictedCount,
-            totalBytes: Math.max(0, totalBytes),
-            hydrated: true,
-          });
+          totalBytes = Math.max(0, totalBytes);
+          metaStore.put({ key: TOTALS_KEY, totalBytes });
+          done({ stored: true, evictedBytes, evictedCount, totalBytes });
         };
       };
+      prevReq.onsuccess = onRead;
+      totalsReq.onsuccess = onRead;
     });
 
     // Only count the write as used after the IDB transaction commits.
     if (result?.stored) {
-      if (result.hydrated) this.bytesHydrated = true;
       this.estimatedBytes = result.totalBytes;
       this.evictedBytes += result.evictedBytes;
       this.evictedCount += result.evictedCount;
@@ -385,20 +390,28 @@ export class IndexedDbDerivedCacheStore {
   }
 
   async delete(key) {
-    const prevSize = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
+    const totalBytes = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
       const req = metaStore.get(key);
-      req.onsuccess = () => {
-        const size = req.result?.byteLength ?? 0;
+      const totalsReq = metaStore.get(TOTALS_KEY);
+      let pendingReads = 2;
+      const onRead = () => {
+        pendingReads -= 1;
+        if (pendingReads > 0) return;
         metaStore.delete(key);
         blobStore.delete(key);
-        done(size);
+        const sharedTotal = totalsReq.result?.totalBytes;
+        if (req.result && Number.isFinite(sharedTotal)) {
+          const next = Math.max(0, sharedTotal - (req.result.byteLength ?? 0));
+          metaStore.put({ key: TOTALS_KEY, totalBytes: next });
+          done(next);
+        }
       };
+      req.onsuccess = onRead;
+      totalsReq.onsuccess = onRead;
     });
-    if (this.bytesHydrated && Number.isFinite(prevSize) && prevSize > 0) {
-      this.estimatedBytes = Math.max(0, this.estimatedBytes - prevSize);
-    }
+    if (Number.isFinite(totalBytes)) this.estimatedBytes = totalBytes;
   }
 
   async clear() {
@@ -415,7 +428,6 @@ export class IndexedDbDerivedCacheStore {
       tx.objectStore(BLOB_STORE_NAME).clear();
     });
     this.estimatedBytes = 0;
-    this.bytesHydrated = true;
   }
 
   getStats() {

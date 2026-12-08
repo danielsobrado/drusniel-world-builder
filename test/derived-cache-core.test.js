@@ -326,6 +326,29 @@ test('IndexedDbDerivedCacheStore uses relaxed durability, watermark byte evictio
   quotaStore.dispose();
 });
 
+test('IndexedDbDerivedCacheStore counts writes from other tabs against the shared byte budget', async () => {
+  const fakeIdb = createFakeIndexedDb();
+  const options = { indexedDB: fakeIdb, databaseName: 'test-ddc-tabs', maxBytes: 100, highWatermark: 0.9, lowWatermark: 0.5 };
+  const tabA = new IndexedDbDerivedCacheStore(options);
+  const tabB = new IndexedDbDerivedCacheStore(options);
+  const tick = () => new Promise((r) => setTimeout(r, 5));
+
+  await tabA.put('a1', new Uint8Array(40));
+  await tick();
+  await tabB.put('b1', new Uint8Array(40));
+  await tick();
+  // Tab A alone has seen 40 bytes; with B's write the database holds 110 > 90.
+  const res = await tabA.put('a2', new Uint8Array(30));
+  assert.ok(res.evictedCount >= 1);
+  assert.ok(res.totalBytes <= 50);
+  assert.equal(await tabA.get('a1'), null);
+
+  await tabB.delete('a2');
+  assert.equal(tabB.getStats().estimatedBytes, res.totalBytes - 30);
+  tabA.dispose();
+  tabB.dispose();
+});
+
 test('DerivedCache handles corruption quarantine, quota fallback, single-flight, and PerfCounters', async () => {
   PerfCounters.reset();
   const fakeIdb = createFakeIndexedDb();

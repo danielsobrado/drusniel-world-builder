@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-08  
 **Baseline:** `main` (`39326a3d`)  
-**Related docs:** [perf-qa.md](../perf-qa.md), [derived-data-cache-plan-2026-12-07.md](derived-data-cache-plan-2026-12-07.md), [foliage-lod-and-shadow-roadmap-2026-12-01.md](foliage-lod-and-shadow-roadmap-2026-12-01.md), [settlement-district-hlod-2026-12-08.md](../qa/settlement-district-hlod-2026-12-08.md), [workshop-geometry-framework.md](../architecture/workshop-geometry-framework.md)
+**Related docs:** [perf-qa.md](../perf-qa.md), [derived-data-cache-plan-2026-12-08.md](derived-data-cache-plan-2026-12-08.md), [foliage-lod-and-shadow-roadmap-2026-12-01.md](foliage-lod-and-shadow-roadmap-2026-12-01.md), [settlement-district-hlod-2026-12-08.md](../qa/settlement-district-hlod-2026-12-08.md), [workshop-geometry-framework.md](../architecture/workshop-geometry-framework.md)
 
 ---
 
