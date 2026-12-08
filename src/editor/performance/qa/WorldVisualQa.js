@@ -473,11 +473,12 @@ export class WorldVisualQa {
     } finally {clearTimeout(timer);}
     return {frames:(this.visualFrameSerial??0)-initial,wallMs:performance.now()-start};
   }
-  beforeMovement(timestamp) {this.motion?.beforeMovement(timestamp);}
+  beforeMovement(timestamp) {this.motion?.beforeMovement(timestamp);this.partitionFlight?.beforeMovement();}
   afterFrame(timestamp,wetnessDeltaSeconds) {
     this.visualFrameSerial=(this.visualFrameSerial??0)+1;
     this.weatherSimulationSeconds+=Math.max(0,wetnessDeltaSeconds);
     this.motion?.afterFrame(timestamp);
+    this.partitionFlight?.afterFrame(timestamp);
     this.vegetationFrameCapture?.afterFrame(this.visualFrameSerial, timestamp);
   }
   async warmWeather(seconds=20) {
@@ -498,5 +499,5 @@ export class WorldVisualQa {
     throw new Error('Static sky, lights and fog failed to converge.');
   }
 
-  dispose() {this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);this.stampOverlay?.dispose();}
+  dispose() {this.partitionFlight?.stop(new Error('Visual flight disposed.'));this.vegetationGraph?.restore();this.vegetationFrameCapture?.cancel();setVegetationVisualTime(null);setFoliageVisualOverride(null);this.visualDiagnostics?.dispose();this.layers.restore();setWaterTimeOverride(null);this.motion?.stop(new Error('Visual motion disposed.'));this.disposed=true;this.editor.playerController.setHarnessKeys([]);this.setCaptureUi(false);this.stampOverlay?.dispose();}
 }
