@@ -24,6 +24,13 @@ function assertBudgetMs(value, { allowInfinity = false } = {}) {
   }
 }
 
+function terrainJobUploadBytes(job) {
+  if (!job?.page) return 0;
+  return (job.page.tilePixels?.byteLength ?? 0)
+    + (job.page.surfaceMaskPixels?.byteLength ?? 0)
+    + (job.page.heights?.byteLength ?? 0);
+}
+
 export function createTerrainCommitJob({
   slot,
   page,
@@ -87,25 +94,32 @@ export class TerrainCommitQueue {
   enqueue(job) {
     const slotIndex = job.slot.slotIndex;
     const priority = Number.isFinite(job.priority) ? job.priority : Number.POSITIVE_INFINITY;
+    const uploadBytes = terrainJobUploadBytes(job);
     const existing = this.entriesBySlot.get(slotIndex);
     if (existing) {
       Object.assign(existing, job);
+      existing.uploadBytes = uploadBytes;
       existing.queuePriority = priority;
       existing.queueSequence = this.nextSequence++;
       this.heap.changed(existing);
       return;
     }
-    const queued = { ...job, queuePriority: priority, queueSequence: this.nextSequence++ };
+    const queued = { ...job, uploadBytes, queuePriority: priority, queueSequence: this.nextSequence++ };
     this.heap.push(queued);
     this.entriesBySlot.set(slotIndex, queued);
   }
 
-  peekUploadBytes() {
-    const job = this.heap.peek();
-    if (!job?.page) return 0;
-    return (job.page.tilePixels?.byteLength ?? 0)
-      + (job.page.surfaceMaskPixels?.byteLength ?? 0)
-      + (job.page.heights?.byteLength ?? 0);
+  peekUploadBytes(isCurrent = null) {
+    while (this.queue.length > 0) {
+      const job = this.heap.peek();
+      if (isCurrent && !isCurrent(job)) {
+        this.heap.pop();
+        this.entriesBySlot.delete(job.slot.slotIndex);
+        continue;
+      }
+      return job.uploadBytes ?? terrainJobUploadBytes(job);
+    }
+    return 0;
   }
 
   /** Re-score queued jobs when focus chunk or movement heading changes. */
@@ -154,8 +168,7 @@ export class TerrainCommitQueue {
         this.entriesBySlot.delete(job.slot.slotIndex);
         continue;
       }
-      const bytes = (job.page?.tilePixels?.byteLength ?? 0)
-        + (job.page?.surfaceMaskPixels?.byteLength ?? 0) + (job.page?.heights?.byteLength ?? 0);
+      const bytes = job.uploadBytes ?? terrainJobUploadBytes(job);
       // Allow one indivisible oversized page so the queue cannot deadlock.
       if (canPublishUpload && !canPublishUpload(bytes)) break;
       if (bytes > 0 && maxUploadBytes === 0) break;

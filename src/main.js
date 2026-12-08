@@ -2035,7 +2035,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     basePriority: 0,
     isCurrent: () => !terrainView.disposed,
     hasWork: () => terrainView.commitQueue.size > 0,
-    estimatedUploadBytes: () => terrainView.commitQueue.peekUploadBytes(),
+    estimatedUploadBytes: () => terrainView.peekCommitUploadBytes(),
     runSlice: ({ shouldYield, budget, starvedBudgetMs }) => {
       const commitBudgetMs = Math.max(
         budget.available(terrainView.commitQueue.commitBudgetMs),

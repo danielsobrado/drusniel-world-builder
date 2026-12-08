@@ -40,6 +40,7 @@ if (data.longAnimationFrames) {
 if (counters.publicationSchedulerMaxWaitMs !== undefined || counters.streamingBackpressureDeferrals !== undefined) {
   console.log(`streaming scheduler: maxWaitMs=${counters.publicationSchedulerMaxWaitMs ?? 0}`
     + ` starvedRuns=${counters.publicationSchedulerStarvedRuns ?? 0}`
+    + ` uploadSkips=${counters.publicationSchedulerUploadSkips ?? 0}`
     + ` backlog=${counters.streamingPreparedBacklog ?? 0}`
     + ` backpressureDeferrals=${counters.streamingBackpressureDeferrals ?? 0}`);
 }

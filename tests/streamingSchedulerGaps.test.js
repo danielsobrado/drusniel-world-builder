@@ -541,3 +541,45 @@ test('WorldChunkWorkerClient.reprioritizeQueuedChunks reorders queued chunk jobs
     'saturated workers do not falsely increment backpressure deferrals',
   );
 });
+
+test('TerrainCommitQueue.peekUploadBytes prunes stale top jobs and returns the next current job bytes', () => {
+  const queue = new TerrainCommitQueue({ maxCommitsPerFrame: 2, commitBudgetMs: 100, now: () => 0 });
+  const staleSlot = { slotIndex: 0, token: 2, key: '0:0', descriptor: { key: '0:0' } };
+  const freshSlot = { slotIndex: 1, token: 1, key: '1:0', descriptor: { key: '1:0' } };
+  const hugeStalePage = { tilePixels: new Uint8Array(1024 * 1024) };
+  const smallFreshPage = { tilePixels: new Uint8Array(512) };
+
+  queue.enqueue(createTerrainCommitJob({ slot: staleSlot, page: hugeStalePage, token: 1, priority: 0 }));
+  queue.enqueue(createTerrainCommitJob({ slot: freshSlot, page: smallFreshPage, token: 1, priority: 5 }));
+
+  const bytes = queue.peekUploadBytes((job) => job.slot.token === job.token);
+  assert.equal(bytes, 512, 'stale top entry is pruned instead of reporting phantom upload bytes');
+  assert.equal(queue.size, 1, 'pruned stale entry is removed from queue size');
+});
+
+test('StreamingPublicationScheduler resets wait timer for resumable one-shot tasks and reuses active frameStats', () => {
+  let now = 0;
+  const scheduler = new StreamingPublicationScheduler({ starvationMs: 2000, clock: () => now });
+  const starvedFlags = [];
+  scheduler.enqueue({
+    key: 'resumable',
+    priority: 10,
+    runSlice: ({ starved }) => {
+      starvedFlags.push(starved);
+      return starvedFlags.length >= 2 ? StreamingTaskResult.DONE : StreamingTaskResult.CONTINUE;
+    },
+  });
+
+  // After 2100ms, the resumable task gets a starved turn and returns CONTINUE.
+  now = 2100;
+  const stats1 = scheduler.runFrame({ budget: createStubBudget({ yieldAfterSlices: 0 }) });
+  assert.deepEqual(starvedFlags, [true]);
+  assert.equal(stats1.starvedRuns, 1);
+
+  // 100ms later, because its wait timer reset on CONTINUE, it is no longer starved.
+  now = 2200;
+  const stats2 = scheduler.runFrame({ budget: createStubBudget({ yieldAfterSlices: 0 }) });
+  assert.deepEqual(starvedFlags, [true], 'resumable task is not permanently starved after receiving a turn');
+  assert.equal(stats2.starvedRuns, 0);
+  assert.equal(stats1, stats2, 'active frameStats object is reused without per-frame allocation');
+});

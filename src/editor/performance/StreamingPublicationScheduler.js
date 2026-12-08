@@ -72,6 +72,24 @@ export class StreamingPublicationScheduler {
     this.rankedScratch = [];
     this.rankPool = [];
     this.staleKeysScratch = [];
+    this.starvedDeadline = null;
+    this.starvedYield = () => this.clock() >= this.starvedDeadline;
+    this.sliceArg = {
+      shouldYield: null,
+      budget: null,
+      starved: false,
+      starvedBudgetMs: 0,
+      context: null,
+    };
+    this.activeStats = {
+      cpuMs: 0,
+      slices: 0,
+      completed: 0,
+      queued: 0,
+      maxWaitMs: 0,
+      starvedRuns: 0,
+      skippedByUploadBudget: 0,
+    };
   }
 
   /** Register a persistent subsystem publication lane. */
@@ -270,17 +288,15 @@ export class StreamingPublicationScheduler {
         const starvedDeadline = item.starved && budget.shouldYield()
           ? this.clock() + STARVED_SLICE_MS
           : null;
-        const sliceShouldYield = starvedDeadline === null
-          ? budget.shouldYield
-          : () => this.clock() >= starvedDeadline;
+        this.starvedDeadline = starvedDeadline;
+        const sliceArg = this.sliceArg;
+        sliceArg.shouldYield = starvedDeadline === null ? budget.shouldYield : this.starvedYield;
+        sliceArg.budget = budget;
+        sliceArg.starved = item.starved;
+        sliceArg.starvedBudgetMs = starvedDeadline === null ? 0 : STARVED_SLICE_MS;
+        sliceArg.context = context;
         const sliceStartedAt = this.clock();
-        const result = budget.run(() => entry.runSlice({
-          shouldYield: sliceShouldYield,
-          budget,
-          starved: item.starved,
-          starvedBudgetMs: starvedDeadline === null ? 0 : STARVED_SLICE_MS,
-          context,
-        }));
+        const result = budget.run(() => entry.runSlice(sliceArg));
         const sliceMs = Math.max(0, this.clock() - sliceStartedAt);
         totalCpuMs += sliceMs;
         if (entry.persistent) {
@@ -305,6 +321,8 @@ export class StreamingPublicationScheduler {
           completed += 1;
         } else if (result === StreamingTaskResult.BLOCKED) {
           this.tasks.delete(entry.key);
+        } else {
+          entry.waitingSince = this.clock();
         }
       } catch (error) {
         if (entry.persistent) entry.waitingSince = null;
@@ -314,6 +332,11 @@ export class StreamingPublicationScheduler {
           kind: entry.kind,
           error,
         });
+      } finally {
+        this.starvedDeadline = null;
+        this.sliceArg.shouldYield = null;
+        this.sliceArg.budget = null;
+        this.sliceArg.context = null;
       }
 
       if (budget.shouldYield()) break;
@@ -331,15 +354,15 @@ export class StreamingPublicationScheduler {
     if (starvedRuns > 0) PerfCounters.inc('publicationSchedulerStarvedRuns', starvedRuns);
     if (skippedByUploadBudget > 0) PerfCounters.inc('publicationSchedulerUploadSkips', skippedByUploadBudget);
 
-    this.frameStats = Object.freeze({
-      cpuMs: totalCpuMs,
-      slices,
-      completed,
-      queued,
-      maxWaitMs,
-      starvedRuns,
-      skippedByUploadBudget,
-    });
+    const stats = this.activeStats;
+    stats.cpuMs = totalCpuMs;
+    stats.slices = slices;
+    stats.completed = completed;
+    stats.queued = queued;
+    stats.maxWaitMs = maxWaitMs;
+    stats.starvedRuns = starvedRuns;
+    stats.skippedByUploadBudget = skippedByUploadBudget;
+    this.frameStats = stats;
     return this.frameStats;
   }
 }
