@@ -6,7 +6,7 @@ import {
   STONE_GRAIN_MEAN,
   STONE_GRAIN_METRES,
   STONE_GRAIN_URL,
-} from './ConstructionStoneGrainConfig.js';
+} from './StoneGrainConfig.js';
 
 /**
  * Scanned micro-surface on near stones: pores, grit and roughness from a CC0

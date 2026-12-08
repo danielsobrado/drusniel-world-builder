@@ -13,7 +13,7 @@
  * colour is unchanged.
  *
  * `stone-grain.webp` is the scanned micro-surface on near stones
- * (`ConstructionStoneGrain.js`), from the CC0 scan in `assets/textures/stone-grain/`:
+ * (`StoneGrain.js`), from the CC0 scan in `assets/textures/stone-grain/`:
  * R brightness and B roughness, high-passed and normalized to the grain mean and
  * contrast, G the scan's height stretched to 0..1. The scan already tiles.
  *
@@ -30,7 +30,7 @@ import {
 import {
   STONE_GRAIN_CONTRAST,
   STONE_GRAIN_MEAN,
-} from '../src/editor/construction/render/ConstructionStoneGrainConfig.js';
+} from '../src/editor/workshop/StoneGrainConfig.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = path.join(rootDir, 'assets/textures/stone-walls/rubble-wall-mossy.png');
@@ -121,8 +121,8 @@ console.log(`Wrote ${path.relative(rootDir, OUTPUT)} (${SIZE}x${SIZE}, mean ${SH
 const GRAIN_DIR = path.join(rootDir, 'assets/textures/stone-grain');
 const GRAIN_OUTPUT = path.join(rootDir, 'public/assets/textures/construction/stone-grain.webp');
 const GRAIN_SIZE = 1024;
-/** Wider than the shell's: the scan's blotches are smaller, its grain finer. */
-const GRAIN_HIGH_PASS_SIGMA = 96;
+/** Keeps variation up to ~20 cm (of the 1.23 m scan): finer grain alone averages flat at walking distance. */
+const GRAIN_HIGH_PASS_SIGMA = 320;
 
 async function grainChannel(name, { flatten }) {
   const image = await readLuminance(path.join(GRAIN_DIR, name));

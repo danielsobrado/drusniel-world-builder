@@ -14,7 +14,7 @@ import { CONSTRUCTION_MATERIAL_SLOT } from './ConstructionMaterialSlots.js';
 import { mortarProfile } from './ConstructionMortarConfig.js';
 import { applyStoneFaceDetail, sharedStoneFaceDetailTexture } from './ConstructionShellDetail.js';
 import { groundConstructionFooting } from './ConstructionGroundFooting.js';
-import { applyStoneGrain, sharedStoneGrainTexture } from './ConstructionStoneGrain.js';
+import { applyStoneGrain, sharedStoneGrainTexture } from '../../workshop/StoneGrain.js';
 
 const cache = new Map();
 const PRESET_TEXTURE_CACHE = new Map();

@@ -107,7 +107,9 @@ export function gradeTownMaterial(material, slot, { plastered = true, seed = flo
   const spread = seed.mul(SEED_SPREAD);
   // Three multiplies vertex colours in after the colour node, which would put the
   // per-stone palette back after it was graded: take it in here instead.
-  const painted = material.vertexColors ? materialColor.rgb.mul(vertexColor().rgb) : materialColor.rgb;
+  // Start from the colour node, not the bare colour: stone grain (workshop/StoneGrain.js) lives there.
+  const base = (material.colorNode ?? materialColor).rgb;
+  const painted = material.vertexColors ? base.mul(vertexColor().rgb) : base;
   material.vertexColors = false;
   let albedo = painted.mul(vec3(...(rubble ? FAMILY_GRADE.stone : tone)));
   const hued = rubble ? KIT_HUE.rubble : slot === 'mortar' ? (plastered ? KIT_HUE.render : null) : KIT_HUE[slot];

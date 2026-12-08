@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
-import { applyStoneGrain, sharedStoneGrainTexture } from '../src/editor/construction/render/ConstructionStoneGrain.js';
+import { applyStoneGrain, sharedStoneGrainTexture } from '../src/editor/workshop/StoneGrain.js';
 import { stoneSurfaceProfile } from '../src/editor/workshop/ProceduralWorkshopStoneSurfaceConfig.js';
 
 const options = { albedo: 0.5, roughness: 0.5, bump: 0.02, uvDensity: 0.58 };

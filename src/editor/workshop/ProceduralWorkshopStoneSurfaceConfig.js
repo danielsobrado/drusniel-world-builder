@@ -38,10 +38,10 @@ const DEFAULT_MATERIAL_SURFACE = Object.freeze({
 
   mortarColor: null,
 
-  // Scanned grain on live construction stones (ConstructionStoneGrain.js).
-  grainAlbedo: 0.55,
+  // Scanned grain on live construction stones (StoneGrain.js).
+  grainAlbedo: 0.8,
   grainRoughness: 0.5,
-  grainBump: 0.02,
+  grainBump: 0.05,
 });
 
 const DEFAULT_STONE_SURFACE_PROFILE = Object.freeze({

@@ -1429,6 +1429,20 @@ were trimmed and levelled offline but not heard in game.
   walk/fly mode bar and Scenic tour button (`779c04db`).
 - Preconditions: the PC is free.
 
+### 46. Scanned stone grain on construction and town stone — queued
+
+- B = the commit adding `tests/StoneGrain.test.js`; A = B with only the `applyStoneGrain` call sites
+  in `ConstructionMaterials.js` and `ProceduralWorkshopMaterials.js` removed, pinned as
+  `refs/qa/stone-grain-off`. Serve each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Perf: `npm run qa:perf -- --qa construction-ring --constructionStyle glade-sandstone --warmup 8 --duration 20`
+  on A and B, 3 pairs, then the `settlement-approach` route once each. The grain adds three texture
+  reads (the bump's forward differences) per stone fragment: check GPU frame ms and p95, and any
+  `renderPipelineMiss:*` new on B.
+- Visual: at 1280×720, stationary poses 3 m and 10 m from a `glade-sandstone` and a `granite`
+  wall, and a town street (workshop stone without a surface set). Grain should read as pits and
+  grit at 3 m and a calm mottle at 10 m, with no visible tiling.
+- Preconditions: the PC is free.
+
 ### 46. Poly Haven grass tuft scans: perf A/B and look — queued
 
 - B = `a25fef40` (three scans in `groundDetailVariants`: `meadow-grass-01` 1249 tris,

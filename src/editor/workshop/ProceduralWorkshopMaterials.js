@@ -5,6 +5,8 @@ import { mixSeed } from './ProceduralRandom.js';
 import { SETTLEMENT_SURFACE_SETS } from '../world/settlements/surfaces/SettlementDressing.js';
 import { getSurfaceTexture } from './ProceduralWorkshopTextureConfig.js';
 import { stoneSurfaceProfile } from './ProceduralWorkshopStoneSurfaceConfig.js';
+import { applyStoneGrain, sharedStoneGrainTexture } from './StoneGrain.js';
+import { WORKSHOP_UV_DENSITY } from './WorkshopProjectedUv.js';
 import { createStoneTexturePixels } from './ProceduralWorkshopStoneTexture.js';
 import { workshopSurfaceOverride } from './ProceduralWorkshopSurfaceOverrides.js';
 
@@ -552,6 +554,16 @@ export function createWorkshopMaterials(recipe) {
     metalness: 0,
     envMapIntensity: stoneConfig.workshopEnvMapIntensity,
   }), 'stone');
+  // The same scanned grain as live construction stones, so the preview matches the
+  // world; a supplied stone set already carries its own scanned surface.
+  if (!stoneSet) {
+    applyStoneGrain(stone, sharedStoneGrainTexture(), {
+      albedo: stoneConfig.grainAlbedo,
+      roughness: stoneConfig.grainRoughness,
+      bump: stoneConfig.grainBump,
+      uvDensity: WORKSHOP_UV_DENSITY,
+    });
+  }
   stone.userData.stoneSurfaceProfile = recipe.style;
   stone.userData.stoneSurface = Object.freeze({
     palette: recipe.style,
