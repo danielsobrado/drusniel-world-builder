@@ -57,6 +57,7 @@ export class DerivedCache {
     maxWriteToGenerateRatio = Infinity,
     readConcurrency = 4,
     writeConcurrency = 1,
+    maxPendingWrites = 8,
   } = {}) {
     this.memoryStore = memoryStore;
     this.persistentStore = persistentStore;
@@ -66,10 +67,12 @@ export class DerivedCache {
     this.maxRecordBytes = maxRecordBytes;
     this.minGenerateMs = minGenerateMs;
     this.maxWriteToGenerateRatio = maxWriteToGenerateRatio;
+    this.maxPendingWrites = Math.max(1, Math.floor(maxPendingWrites));
     this.readGate = new AsyncSemaphore(readConcurrency);
     this.writeGate = new AsyncSemaphore(writeConcurrency);
     this.inFlightReads = new Map();
     this.inFlightCreates = new Map();
+    this.inFlightWriteKeys = new Set();
     this.pendingWrites = new Set();
     this.warned = new Set();
     this.disposed = false;
@@ -245,13 +248,28 @@ export class DerivedCache {
   }
 
   /**
-   * Fire-and-forget asynchronous publication tracked for clean disposal / test flushing.
+   * Fire-and-forget asynchronous publication with deduplication and bounded
+   * backpressure so fast camera sweeps cannot accumulate unbounded write queues.
    */
   putAsync(key, value, codec, options = {}) {
     if (!this.enabled || this.disposed) return Promise.resolve(false);
+    // Always populate L1 memory immediately even if persistent write is throttled.
+    const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
+    this.memoryStore?.put(key.id, value, estimatedBytes);
+
+    if (this.inFlightWriteKeys.has(key.id)) {
+      return Promise.resolve(false);
+    }
+    if (this.pendingWrites.size >= this.maxPendingWrites) {
+      this.metrics.recordWriteBackpressureDrop(key.domain);
+      return Promise.resolve(false);
+    }
+
+    this.inFlightWriteKeys.add(key.id);
     const task = this.put(key, value, codec, options)
       .catch(() => false)
       .finally(() => {
+        this.inFlightWriteKeys.delete(key.id);
         this.pendingWrites.delete(task);
       });
     this.pendingWrites.add(task);
@@ -260,6 +278,13 @@ export class DerivedCache {
 
   async flushWrites() {
     await Promise.allSettled([...this.pendingWrites]);
+  }
+
+  async clear() {
+    this.memoryStore?.clear?.();
+    if (this.persistentStore?.clear) {
+      await this.persistentStore.clear().catch(() => {});
+    }
   }
 
   /**
@@ -303,5 +328,6 @@ export class DerivedCache {
     this.persistentStore?.dispose?.();
     this.inFlightReads.clear();
     this.inFlightCreates.clear();
+    this.inFlightWriteKeys.clear();
   }
 }

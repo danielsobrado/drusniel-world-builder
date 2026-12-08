@@ -9,12 +9,44 @@ export const PERF_COUNTER_DDC_WRITE_BYTES = 'ddcWriteBytes';
 export const PERF_COUNTER_DDC_HIT_BYTES = 'ddcHitBytes';
 export const PERF_COUNTER_DDC_CORRUPT_DISCARDS = 'ddcCorruptDiscards';
 export const PERF_COUNTER_DDC_QUOTA_SKIPS = 'ddcQuotaSkips';
+export const PERF_COUNTER_DDC_WRITE_BACKPRESSURE_DROPS = 'ddcWriteBackpressureDrops';
 export const PERF_COUNTER_DDC_LOOKUP_MS = 'ddcLookupMs';
 export const PERF_COUNTER_DDC_DECODE_MS = 'ddcDecodeMs';
 export const PERF_COUNTER_DDC_ENCODE_MS = 'ddcEncodeMs';
 export const PERF_COUNTER_DDC_WRITE_MS = 'ddcWriteMs';
 export const PERF_COUNTER_DDC_GENERATE_MS = 'ddcGenerateMs';
 export const PERF_COUNTER_DDC_SAVED_GENERATE_MS = 'ddcSavedGenerateMs';
+
+const LATENCY_RING_CAPACITY = 256;
+
+class LatencyRing {
+  constructor(capacity = LATENCY_RING_CAPACITY) {
+    this.values = new Float64Array(capacity);
+    this.count = 0;
+    this.cursor = 0;
+  }
+
+  push(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return;
+    this.values[this.cursor] = ms;
+    this.cursor = (this.cursor + 1) % this.values.length;
+    if (this.count < this.values.length) this.count += 1;
+  }
+
+  percentiles() {
+    if (this.count === 0) {
+      return { count: 0, p50: 0, p95: 0, p99: 0 };
+    }
+    const sorted = Array.from(this.values.subarray(0, this.count)).sort((a, b) => a - b);
+    const pick = (p) => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * p))];
+    return {
+      count: this.count,
+      p50: pick(0.5),
+      p95: pick(0.95),
+      p99: pick(0.99),
+    };
+  }
+}
 
 function createDomainBucket() {
   return {
@@ -29,6 +61,7 @@ function createDomainBucket() {
     evictedBytes: 0,
     corruptDiscards: 0,
     quotaSkips: 0,
+    writeBackpressureDrops: 0,
     staleRejected: 0,
     determinismMismatches: 0,
     lookupMs: 0,
@@ -40,11 +73,22 @@ function createDomainBucket() {
   };
 }
 
+function createLatencySeries() {
+  return {
+    lookup: new LatencyRing(),
+    decode: new LatencyRing(),
+    generate: new LatencyRing(),
+    encode: new LatencyRing(),
+    write: new LatencyRing(),
+  };
+}
+
 export class DerivedCacheMetrics {
   constructor({ publishToPerfCounters = true } = {}) {
     this.publishToPerfCounters = publishToPerfCounters;
     this.byDomain = new Map();
     this.totals = createDomainBucket();
+    this.latencies = createLatencySeries();
   }
 
   domainBucket(domain) {
@@ -76,6 +120,8 @@ export class DerivedCacheMetrics {
       bucket.persistentHits += 1;
       this.totals.persistentHits += 1;
       this.incPerf(PERF_COUNTER_DDC_PERSISTENT_HITS, 1);
+      this.latencies.lookup.push(lookupMs);
+      this.latencies.decode.push(decodeMs);
     }
 
     bucket.hitBytes += bytes;
@@ -103,6 +149,7 @@ export class DerivedCacheMetrics {
     this.totals.requests += 1;
     this.totals.misses += 1;
     this.totals.lookupMs += lookupMs;
+    if (lookupMs > 0) this.latencies.lookup.push(lookupMs);
     this.incPerf(PERF_COUNTER_DDC_REQUESTS, 1);
     this.incPerf(PERF_COUNTER_DDC_MISSES, 1);
     this.incPerf(PERF_COUNTER_DDC_LOOKUP_MS, lookupMs);
@@ -113,6 +160,7 @@ export class DerivedCacheMetrics {
     const bucket = this.domainBucket(domain);
     bucket.generateMs += durationMs;
     this.totals.generateMs += durationMs;
+    this.latencies.generate.push(durationMs);
     this.incPerf(PERF_COUNTER_DDC_GENERATE_MS, durationMs);
   }
 
@@ -131,6 +179,9 @@ export class DerivedCacheMetrics {
     this.totals.writeMs += writeMs;
     this.totals.evictedCount += evictedCount;
     this.totals.evictedBytes += evictedBytes;
+
+    this.latencies.encode.push(encodeMs);
+    this.latencies.write.push(writeMs);
 
     this.incPerf(PERF_COUNTER_DDC_WRITES, 1);
     this.incPerf(PERF_COUNTER_DDC_WRITE_BYTES, bytes);
@@ -152,6 +203,13 @@ export class DerivedCacheMetrics {
     this.incPerf(PERF_COUNTER_DDC_QUOTA_SKIPS, 1);
   }
 
+  recordWriteBackpressureDrop(domain) {
+    const bucket = this.domainBucket(domain);
+    bucket.writeBackpressureDrops += 1;
+    this.totals.writeBackpressureDrops += 1;
+    this.incPerf(PERF_COUNTER_DDC_WRITE_BACKPRESSURE_DROPS, 1);
+  }
+
   recordStaleRejected(domain) {
     const bucket = this.domainBucket(domain);
     bucket.staleRejected += 1;
@@ -162,16 +220,30 @@ export class DerivedCacheMetrics {
     const domains = {};
     for (const [domain, bucket] of this.byDomain.entries()) {
       const hits = bucket.memoryHits + bucket.persistentHits;
+      const overheadMs = bucket.lookupMs + bucket.decodeMs + bucket.encodeMs + bucket.writeMs;
       domains[domain] = {
         ...bucket,
         hitRate: bucket.requests > 0 ? hits / bucket.requests : 0,
+        netSavedMs: bucket.savedGenerateMs - overheadMs,
       };
     }
     const totalHits = this.totals.memoryHits + this.totals.persistentHits;
+    const totalOverheadMs = this.totals.lookupMs
+      + this.totals.decodeMs
+      + this.totals.encodeMs
+      + this.totals.writeMs;
     return {
       totals: {
         ...this.totals,
         hitRate: this.totals.requests > 0 ? totalHits / this.totals.requests : 0,
+        netSavedMs: this.totals.savedGenerateMs - totalOverheadMs,
+      },
+      latenciesMs: {
+        lookup: this.latencies.lookup.percentiles(),
+        decode: this.latencies.decode.percentiles(),
+        generate: this.latencies.generate.percentiles(),
+        encode: this.latencies.encode.percentiles(),
+        write: this.latencies.write.percentiles(),
       },
       domains,
     };

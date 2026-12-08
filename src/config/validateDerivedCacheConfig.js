@@ -102,5 +102,11 @@ export function validateDerivedCacheConfig(block) {
     if (block.concurrency.writes !== undefined) {
       assertPositiveInteger(block.concurrency.writes, 'derivedCache.concurrency.writes');
     }
+    if (block.concurrency.maxPendingWrites !== undefined) {
+      assertPositiveInteger(
+        block.concurrency.maxPendingWrites,
+        'derivedCache.concurrency.maxPendingWrites',
+      );
+    }
   }
 }

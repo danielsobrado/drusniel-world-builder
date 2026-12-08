@@ -155,6 +155,7 @@ derivedCache:
   concurrency:
     reads: 4
     writes: 1
+    maxPendingWrites: 8
 camera:
   viewSize: 180
   minZoom: 0.3

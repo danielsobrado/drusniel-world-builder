@@ -33,6 +33,7 @@ import { validateDerivedCacheConfig } from '../src/config/validateDerivedCacheCo
 function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
   const stores = new Map();
   let lastDurability = null;
+  let lastGetMode = null;
   let blobPuts = 0;
 
   function ensureStore(dbName, storeName) {
@@ -51,6 +52,7 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
 
   return {
     getLastDurability: () => lastDurability,
+    getLastGetMode: () => lastGetMode,
     getBlobPutCount: () => blobPuts,
     getRawStore: (dbName, storeName) => ensureStore(dbName, storeName),
     open(dbName) {
@@ -68,8 +70,9 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
             stores.get(dbName)?.delete(name);
           },
           close: () => {},
-          transaction: (_storeNames, _mode, options) => {
+          transaction: (_storeNames, mode, options) => {
             lastDurability = options?.durability ?? null;
+            if (mode === 'readonly') lastGetMode = mode;
             const tx = {
               error: null,
               oncomplete: null,
@@ -302,7 +305,8 @@ test('IndexedDbDerivedCacheStore uses relaxed durability, watermark byte evictio
   assert.equal(await store.get('k1'), null);
   const blobPutsBeforeRead = fakeIdb.getBlobPutCount();
   assert.ok(await store.get('k3'));
-  // Reading an entry must only touch metadata, never rewrite the binary blob.
+  // Reading an entry must use readonly mode and never rewrite the binary blob.
+  assert.equal(fakeIdb.getLastGetMode(), 'readonly');
   assert.equal(fakeIdb.getBlobPutCount(), blobPutsBeforeRead);
   store.dispose();
 
@@ -432,4 +436,59 @@ test('validateDerivedCacheConfig accepts valid defaults and rejects malformed wa
     enabled: true,
     persistent: { enabled: true, backend: 'indexeddb', maxBytes: 1024, highWatermark: 0.7, lowWatermark: 0.8 },
   }), /lowWatermark/);
+});
+
+test('DerivedCache enforces write backpressure, deduplication, clear(), and reports p50/p95/p99 + netSavedMs', async () => {
+  let releaseWrite;
+  let persistentPutCalls = 0;
+  const slowStore = {
+    async get() { return null; },
+    async put() {
+      persistentPutCalls += 1;
+      await new Promise((resolve) => { releaseWrite = resolve; });
+      return { stored: true, evictedBytes: 0, evictedCount: 0 };
+    },
+    async delete() {},
+    async clear() {},
+    dispose() {},
+  };
+
+  const metrics = new DerivedCacheMetrics({ publishToPerfCounters: false });
+  const cache = new DerivedCache({
+    memoryStore: new MemoryDerivedCache({ maxBytes: 1024 * 1024 }),
+    persistentStore: slowStore,
+    metrics,
+    logger: { warn: () => {} },
+    maxPendingWrites: 1,
+    minGenerateMs: 0,
+  });
+
+  const k1 = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [0, 0] });
+  const k2 = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [1, 0] });
+  const bytes = new Uint8Array([1, 2, 3, 4]);
+
+  const p1 = cache.putAsync(k1, bytes, simpleBinaryCodec, { generateMs: 12 });
+  // Duplicate key write while k1 is already pending is deduplicated.
+  const dup = await cache.putAsync(k1, bytes, simpleBinaryCodec, { generateMs: 12 });
+  assert.equal(dup, false);
+  // Second distinct key hits maxPendingWrites=1 backpressure (L1 still populated!).
+  const dropped = await cache.putAsync(k2, bytes, simpleBinaryCodec, { generateMs: 12 });
+  assert.equal(dropped, false);
+  assert.equal(metrics.snapshot().totals.writeBackpressureDrops, 1);
+  assert.deepEqual([...(await cache.get(k2, simpleBinaryCodec))], [...bytes]);
+
+  // Wait a microtask for encode + writeGate entry, then release slowStore.put.
+  await new Promise((r) => setTimeout(r, 10));
+  releaseWrite?.();
+  assert.equal(await p1, true);
+  assert.equal(persistentPutCalls, 1);
+
+  const snap = cache.getStats().metrics;
+  assert.equal(snap.latenciesMs.write.count, 1);
+  assert.equal(typeof snap.latenciesMs.write.p95, 'number');
+  assert.equal(typeof snap.totals.netSavedMs, 'number');
+
+  await cache.clear();
+  assert.equal(await cache.get(k2, simpleBinaryCodec), null);
+  cache.dispose();
 });

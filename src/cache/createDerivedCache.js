@@ -28,6 +28,7 @@ export const DEFAULT_DERIVED_CACHE_CONFIG = Object.freeze({
   concurrency: Object.freeze({
     reads: 4,
     writes: 1,
+    maxPendingWrites: 8,
   }),
 });
 
@@ -75,5 +76,7 @@ export function createDerivedCache(config = DEFAULT_DERIVED_CACHE_CONFIG, {
       ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.maxWriteToGenerateRatio,
     readConcurrency: effective.concurrency?.reads ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.reads,
     writeConcurrency: effective.concurrency?.writes ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.writes,
+    maxPendingWrites: effective.concurrency?.maxPendingWrites
+      ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.maxPendingWrites,
   });
 }

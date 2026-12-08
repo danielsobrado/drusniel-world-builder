@@ -11,6 +11,7 @@ const BLOB_STORE_NAME = 'blobs';
 const LAST_USED_INDEX = 'lastUsed';
 const DATABASE_VERSION = 2;
 const DEFAULT_STORAGE_HEADROOM_RATIO = 0.25;
+const DEFAULT_TOUCH_INTERVAL_MS = 10_000;
 
 function createTransaction(db, stores, mode) {
   try {
@@ -43,6 +44,7 @@ export class IndexedDbDerivedCacheStore {
     highWatermark = 0.9,
     lowWatermark = 0.75,
     storageHeadroomRatio = DEFAULT_STORAGE_HEADROOM_RATIO,
+    touchIntervalMs = DEFAULT_TOUCH_INTERVAL_MS,
   } = {}) {
     this.indexedDB = indexedDB ?? null;
     this.storage = storage;
@@ -52,6 +54,7 @@ export class IndexedDbDerivedCacheStore {
     this.highWatermark = highWatermark;
     this.lowWatermark = lowWatermark;
     this.storageHeadroomRatio = storageHeadroomRatio;
+    this.touchIntervalMs = Math.max(0, Math.floor(touchIntervalMs));
     this.database = null;
     this.opening = null;
     this.disposed = false;
@@ -185,7 +188,8 @@ export class IndexedDbDerivedCacheStore {
   }
 
   async get(key) {
-    const entry = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
+    let orphaned = false;
+    const entry = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readonly', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
       let meta = null;
@@ -196,22 +200,15 @@ export class IndexedDbDerivedCacheStore {
         pending -= 1;
         if (pending > 0) return;
         if (!meta || !blob?.bytes) {
-          // Clean up orphaned half-entry if any exists.
-          if (meta) metaStore.delete(key);
-          if (blob) blobStore.delete(key);
+          if (meta || blob) orphaned = true;
           return;
         }
-        const nextHitCount = (meta.hitCount ?? 0) + 1;
-        metaStore.put({
-          ...meta,
-          lastUsed: Date.now(),
-          hitCount: nextHitCount,
-        });
         done({
           bytes: blob.bytes,
           byteLength: meta.byteLength ?? blob.bytes.byteLength,
           generateMs: meta.generateMs ?? 0,
-          hitCount: nextHitCount,
+          hitCount: (meta.hitCount ?? 0) + 1,
+          lastUsed: meta.lastUsed ?? 0,
         });
       };
 
@@ -226,13 +223,39 @@ export class IndexedDbDerivedCacheStore {
         finish();
       };
     });
+
+    if (orphaned && !this.disposed) {
+      void this.delete(key).catch(() => {});
+    }
     if (!entry) return null;
+
+    if (!this.disposed && Date.now() - entry.lastUsed >= this.touchIntervalMs) {
+      void this.touch(key).catch(() => {});
+    }
+
     return {
       bytes: toStoredBytes(entry.bytes),
       byteLength: entry.byteLength,
       generateMs: entry.generateMs,
       hitCount: entry.hitCount,
     };
+  }
+
+  async touch(key) {
+    if (this.disposed) return;
+    await this.transact([META_STORE_NAME], 'readwrite', (tx) => {
+      const metaStore = tx.objectStore(META_STORE_NAME);
+      const req = metaStore.get(key);
+      req.onsuccess = () => {
+        const meta = req.result;
+        if (!meta) return;
+        metaStore.put({
+          ...meta,
+          lastUsed: Date.now(),
+          hitCount: (meta.hitCount ?? 0) + 1,
+        });
+      };
+    });
   }
 
   async put(key, recordBytes, metadata = {}) {

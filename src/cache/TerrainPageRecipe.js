@@ -68,9 +68,15 @@ export async function fingerprintBaseTerrain(baseTerrain) {
         ? { width: baseTerrain.atlas.width, height: baseTerrain.atlas.height }
         : null,
       atlasFields,
-      riverCount: baseTerrain.rivers?.length ?? 0,
-      lakeCount: baseTerrain.lakes?.length ?? 0,
-      routeCount: baseTerrain.routes?.length ?? 0,
+      riversHash: baseTerrain.rivers?.length
+        ? await sha256Hex(serializeCanonicalRecipe(baseTerrain.rivers))
+        : null,
+      lakesHash: baseTerrain.lakes?.length
+        ? await sha256Hex(serializeCanonicalRecipe(baseTerrain.lakes))
+        : null,
+      routesHash: baseTerrain.routes?.length
+        ? await sha256Hex(serializeCanonicalRecipe(baseTerrain.routes))
+        : null,
       settlementCount: baseTerrain.settlements?.length ?? 0,
       regionalMorphologyRevision: baseTerrain.regionalMorphology?.cacheKey
         ?? baseTerrain.regionalMorphology?.version

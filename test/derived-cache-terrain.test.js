@@ -144,6 +144,13 @@ test('fingerprintBaseTerrain distinguishes Azgaar maps with different atlas fiel
     fingerprintBaseTerrain(mapB),
   ]);
   assert.notEqual(hashA, hashB);
+
+  const riverA = { ...mapA, rivers: [{ id: 1, points: [[0, 0], [10, 10]] }] };
+  const riverB = { ...mapA, rivers: [{ id: 1, points: [[0, 0], [10, 12]] }] };
+  assert.notEqual(
+    await fingerprintBaseTerrain(riverA),
+    await fingerprintBaseTerrain(riverB),
+  );
 });
 
 test('WorkerBackedWorldStore serves revisit-after-eviction from persistent DDC and invalidates locally on terrain edits', async () => {
