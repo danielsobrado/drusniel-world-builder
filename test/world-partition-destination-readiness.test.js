@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { partitionDestinationKey, destinationTerrainPublished } from '../src/editor/world/DestinationTerrainReadiness.js';
+import { CameraCutCoordinator } from '../src/editor/world/CameraCutCoordinator.js';
 import { readWorldReadiness } from '../src/editor/world/WorldReadiness.js';
 import { settlementCoverageDraws, settlementDrawEvidence, visibleSettlementDraws } from '../src/world-partition/providers/SettlementDrawEvidence.js';
 
@@ -60,4 +61,27 @@ test('settlement draw evidence separates static uploads, instances and material 
   assert.equal(read().materialsPrepared, true);
   manager.get(attribute).version--;
   assert.equal(read().geometryBuffersSubmitted, false);
+});
+
+test('camera cut holds input until the actual destination publishes despite ready collision', async () => {
+  let now = 0, released = 0;
+  const slot = { key: '-1:1', activeDescriptor: { key: '0:0' }, page: {}, mesh: { visible: true }, loading: true };
+  const view = { worldPartition: { config: { enabled: true }, createTeleportSource: () => ({ release: () => released++ }) },
+    worldStore: { tileSize: 2, chunkSize: 32 }, slots: [slot],
+    floatingOrigin: { toRender: (x, z) => ({ x, z }) }, cutToCanonical() {}, updateFloatingOrigin: () => null };
+  const player = { resetInput() {}, setPose() {}, getStatus: () => ({ collision: { ready: true } }) };
+  const coordinator = new CameraCutCoordinator({ terrainView: view, playerController: player,
+    viewModeController: { setMode() {} }, now: () => now, timeoutMs: 10,
+    nextFrame: async () => { assert.equal(player.cutBlocked, true); now += 10; } });
+  await assert.rejects(coordinator.cut({ x: -1, z: -65 }), /destination terrain preparation timed out/);
+  assert.equal(released, 1);
+  assert.equal(player.cutBlocked, true);
+  coordinator.recoverIfReady();
+  assert.equal(player.cutBlocked, true);
+  slot.activeDescriptor = { key: '-1:1' };
+  slot.loading = false;
+  coordinator.recoverIfReady();
+  assert.equal(player.cutBlocked, false);
+  assert.equal((await coordinator.cut({ x: -1, z: -65 })).cancelled, false);
+  assert.equal(released, 2);
 });
