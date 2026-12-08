@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import yaml from 'js-yaml';
@@ -19,6 +20,7 @@ const raw = yaml.load(await readFile(path.resolve(arg('config', path.join(root, 
 const fixtures = JSON.parse(await readFile(path.join(root, 'scripts/fixtures/environment-look-shots.json'), 'utf8'));
 const config = resolveStreamingQaConfig(raw, fixtures, {
   runs: Number(arg('runs', raw.runs)), cycles: Number(arg('cycles', raw.cycles)),
+  ...(process.argv.includes('--video') ? { flight: { ...raw.flight, recordVideo: true } } : {}),
   rendererPressureMiB: arg('pressure-mib', null) === null ? raw.rendererPressureMiB : Number(arg('pressure-mib')),
 });
 const output = path.resolve(arg('out', path.join(root, 'tmp/world-partition-qa.json')));
@@ -28,7 +30,10 @@ if (!['both', 'on', 'off'].includes(mode)) throw new Error('Invalid --partition;
 await mkdir(path.dirname(output), { recursive: true });
 await mkdir(path.join(root, 'tmp'), { recursive: true });
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
-const report = { schemaVersion: 2, visualOnly: config.flight?.recordVideo === true, complete: false, at: new Date().toISOString(), config, runs: [], comparisons: [] };
+let revision = null;
+try { revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(); }
+catch (error) { console.warn('Local revision unavailable:', error.message); }
+const report = { revision, schemaVersion: 2, visualOnly: config.flight?.recordVideo === true, complete: false, at: new Date().toISOString(), config, runs: [], comparisons: [] };
 const save = async () => {
   report.comparisons = report.visualOnly ? [] : compareStreamingRuns(report.runs);
   await writeFile(output, JSON.stringify(report, null, 2));
@@ -69,6 +74,7 @@ async function runVariant(run, partition) {
         rendererPressureMiB: resources.settings.maxRendererMiB, recoveryRatio: resources.settings.recoveryRatio,
         userAgent: navigator.userAgent, seed: e.config.world.seed };
     }, config.rendererPressureMiB);
+    Object.assign(result.environment, { browserVersion: browser.version(), headless: process.argv.includes('--headless'), platform: process.platform });
     if (result.environment.partition !== partition) throw new Error('Partition A/B override did not apply.');
     if (result.environment.backend !== 'webgpu' || result.environment.adapter?.fallback !== false
         || !(result.environment.adapter.vendor || result.environment.adapter.architecture)) {
