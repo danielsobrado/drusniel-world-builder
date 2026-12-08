@@ -1942,11 +1942,15 @@ const settlementGroundBounce = new SettlementGroundBounce(
     window.__editor.dayNightCycle = dayNightCycle;
   }
 
+  const partitionQaOverride = import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1'
+    ? new URLSearchParams(window.location.search).get('qaWorldPartition') : null;
+  const partitionConfig = partitionQaOverride === '0' || partitionQaOverride === '1'
+    ? { ...config.worldPartition, enabled: partitionQaOverride === '1' } : config.worldPartition;
   const hlodCoordinator = new HlodProxyCoordinator();
   const worldPartition = new WorldPartitionManager({
     cellSizeMeters: config.world.chunkSize * config.map.tileSize,
     invertZ: true,
-    config: config.worldPartition,
+    config: partitionConfig,
     worldConfig: config.world,
     hlodCoordinator,
   });
