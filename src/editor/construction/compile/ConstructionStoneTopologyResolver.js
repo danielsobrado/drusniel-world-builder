@@ -43,6 +43,11 @@ function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
+/** Wear strengths stay <= 0.2; damage goes above, up to 1. 0 → everyday caps, 1 → full break. */
+function damageExcess(strength) {
+  return clamp((strength - 0.2) / 0.8, 0, 1);
+}
+
 function cloneRing(ring) {
   return ring.map(([x, y]) => [x, y]);
 }
@@ -98,13 +103,13 @@ function softenFlattenedCorners(faceCorners, sourceRing, flattening) {
       sourceRing[next][1] - sourceRing[index][1],
     );
     const flattenLength = Math.min(
-      0.035,
+      lerp(0.035, 0.12, damageExcess(strength)),
       Math.max(0.004, Math.min(edgeLenA, edgeLenB) * strength),
     );
     // Pull the face corner slightly toward the chord of its neighbours so the
     // arris reads as a short worn plane without changing ring vertex count.
     const chord = lerpPoint(result[prev], result[next], 0.5);
-    const pull = Math.min(0.35, flattenLength / Math.max(Math.min(edgeLenA, edgeLenB), 1e-6));
+    const pull = Math.min(lerp(0.35, 0.45, damageExcess(strength)), flattenLength / Math.max(Math.min(edgeLenA, edgeLenB), 1e-6));
     result[index] = lerpPoint(result[index], chord, pull);
     flattened += 1;
   }
@@ -122,11 +127,12 @@ function hasMidpointVariation(scales) {
 
 function wornCorner(source, shoulder, face, strength) {
   if (!(strength > 0)) return { source: [...source], shoulder: [...shoulder] };
-  const sourcePull = clamp(strength * FLATTENED_SOURCE_CORNER_PULL, 0, 0.16);
+  const excess = damageExcess(strength);
+  const sourcePull = clamp(strength * FLATTENED_SOURCE_CORNER_PULL, 0, lerp(0.16, 0.6, excess));
   const shoulderPull = clamp(
     strength * FLATTENED_SHOULDER_CORNER_PULL,
     0,
-    0.04,
+    lerp(0.04, 0.3, excess),
   );
   return {
     source: lerpPoint(source, face, sourcePull),
@@ -176,10 +182,11 @@ function buildMidpointLoops({
     // Only positive wear notches the authoritative outer footprint. Negative
     // variation is represented by a fuller shoulder/depth instead of bulging
     // outside the cell and overlapping the neighbour.
+    const spall = damageExcess(variation);
     const sourcePull = clamp(
       Math.max(0, variation) * MIDPOINT_SOURCE_PULL,
       0,
-      0.055,
+      lerp(0.055, 0.3, spall),
     );
     const wornSourceMid = lerpPoint(sourceMid, faceMid, sourcePull);
 
@@ -187,7 +194,7 @@ function buildMidpointLoops({
     const shoulderPull = clamp(
       Math.abs(variation) * MIDPOINT_SHOULDER_PULL,
       0,
-      0.16,
+      lerp(0.16, 0.5, spall),
     );
     const wornShoulderMid = lerpPoint(shoulderMid, shoulderTarget, shoulderPull);
 
@@ -195,7 +202,7 @@ function buildMidpointLoops({
     const midpointDepth = averageDepth * clamp(
       1 + variation * MIDPOINT_DEPTH_RESPONSE,
       0.88,
-      1.12,
+      lerp(1.12, 1.4, spall),
     );
 
     sourceLoop.push(corner.source, wornSourceMid);

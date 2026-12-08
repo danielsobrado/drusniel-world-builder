@@ -37,6 +37,23 @@ defaults:
     strengthMin: 0.08
     strengthMax: 0.18
 
+  # One roll per stone face; chances add up (scaled by category). Strength
+  # above 0.2 cuts deeper than everyday wear: chipped = one corner knocked
+  # off, broken = a whole end, spalled = a flake off one arris.
+  damage:
+    broken:
+      chance: 0.04
+      strengthMin: 0.65
+      strengthMax: 1.0
+    chipped:
+      chance: 0.16
+      strengthMin: 0.35
+      strengthMax: 0.8
+    spalled:
+      chance: 0.10
+      strengthMin: 0.25
+      strengthMax: 0.55
+
   segments:
     near: 2
     coarse: 1

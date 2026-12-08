@@ -37,6 +37,7 @@ const ALLOWED_PROFILE = new Set([
   'edgeVariation',
   'verticalBias',
   'cornerFlattening',
+  'damage',
   'segments',
   'safeguards',
   'categories',
@@ -53,6 +54,8 @@ const ALLOWED_CORNER_VARIATION = new Set(['amount', 'correlation']);
 const ALLOWED_EDGE_VARIATION = new Set(['amount', 'midpointBias']);
 const ALLOWED_VERTICAL_BIAS = new Set(['top', 'bottom']);
 const ALLOWED_FLATTENING = new Set(['chance', 'strengthMin', 'strengthMax']);
+const DAMAGE_KINDS = ['broken', 'chipped', 'spalled'];
+const ALLOWED_DAMAGE = new Set(DAMAGE_KINDS);
 const ALLOWED_SEGMENTS = new Set(['near', 'coarse']);
 const ALLOWED_SAFEGUARDS = new Set([
   'minimumFaceAreaRatio',
@@ -163,6 +166,31 @@ function validateFlattening(value, label) {
   }
 }
 
+function validateDamage(value, label) {
+  assertPlainObject(value, label);
+  assertNoUnknownKeys(value, ALLOWED_DAMAGE, label);
+  let total = 0;
+  for (const kind of DAMAGE_KINDS) {
+    const entry = value[kind];
+    assertPlainObject(entry, `${label}.${kind}`);
+    assertNoUnknownKeys(entry, ALLOWED_FLATTENING, `${label}.${kind}`);
+    finiteInRange(entry.chance, `${label}.${kind}.chance`, 0, 1);
+    finiteInRange(entry.strengthMin, `${label}.${kind}.strengthMin`, 0, 1);
+    finiteInRange(entry.strengthMax, `${label}.${kind}.strengthMax`, 0, 1);
+    if (entry.strengthMax < entry.strengthMin) fail(`${label}.${kind} strength range is reversed.`);
+    total += entry.chance;
+  }
+  if (total > 1) fail(`${label} chances add up to more than 1.`);
+}
+
+function mergeDamage(defaults, override = {}) {
+  return Object.fromEntries(DAMAGE_KINDS.map((kind) => [kind, {
+    chance: override[kind]?.chance ?? defaults[kind].chance,
+    strengthMin: override[kind]?.strengthMin ?? defaults[kind].strengthMin,
+    strengthMax: override[kind]?.strengthMax ?? defaults[kind].strengthMax,
+  }]));
+}
+
 function validateSegments(value, label) {
   assertPlainObject(value, label);
   assertNoUnknownKeys(value, ALLOWED_SEGMENTS, label);
@@ -201,6 +229,7 @@ function validateProfile(profile, label) {
   validateEdgeVariation(profile.edgeVariation, `${label}.edgeVariation`);
   validateVerticalBias(profile.verticalBias, `${label}.verticalBias`);
   validateFlattening(profile.cornerFlattening, `${label}.cornerFlattening`);
+  validateDamage(profile.damage, `${label}.damage`);
   validateSegments(profile.segments, `${label}.segments`);
   validateSafeguards(profile.safeguards, `${label}.safeguards`);
   validateCategories(profile.categories, `${label}.categories`);
@@ -243,6 +272,7 @@ function mergeDeep(defaults, override = {}) {
       strengthMin: override.cornerFlattening?.strengthMin ?? defaults.cornerFlattening.strengthMin,
       strengthMax: override.cornerFlattening?.strengthMax ?? defaults.cornerFlattening.strengthMax,
     },
+    damage: mergeDamage(defaults.damage, override.damage),
     segments: {
       near: override.segments?.near ?? defaults.segments.near,
       coarse: override.segments?.coarse ?? defaults.segments.coarse,
@@ -307,6 +337,10 @@ function validatePartialOverride(override, label) {
     assertPlainObject(override.cornerFlattening, `${label}.cornerFlattening`);
     assertNoUnknownKeys(override.cornerFlattening, ALLOWED_FLATTENING, `${label}.cornerFlattening`);
   }
+  if (override.damage) {
+    assertPlainObject(override.damage, `${label}.damage`);
+    assertNoUnknownKeys(override.damage, ALLOWED_DAMAGE, `${label}.damage`);
+  }
   if (override.segments) {
     assertPlainObject(override.segments, `${label}.segments`);
     assertNoUnknownKeys(override.segments, ALLOWED_SEGMENTS, `${label}.segments`);
@@ -360,6 +394,9 @@ function freezeProfile(profile, indent = '') {
     `${inner}edgeVariation: Object.freeze({ amount: ${profile.edgeVariation.amount}, midpointBias: ${profile.edgeVariation.midpointBias} }),`,
     `${inner}verticalBias: Object.freeze({ top: ${profile.verticalBias.top}, bottom: ${profile.verticalBias.bottom} }),`,
     `${inner}cornerFlattening: Object.freeze({ chance: ${profile.cornerFlattening.chance}, strengthMin: ${profile.cornerFlattening.strengthMin}, strengthMax: ${profile.cornerFlattening.strengthMax} }),`,
+    `${inner}damage: Object.freeze({`,
+    ...DAMAGE_KINDS.map((kind) => `${inner}  ${kind}: Object.freeze({ chance: ${profile.damage[kind].chance}, strengthMin: ${profile.damage[kind].strengthMin}, strengthMax: ${profile.damage[kind].strengthMax} }),`),
+    `${inner}}),`,
     `${inner}segments: Object.freeze({ near: ${profile.segments.near}, coarse: ${profile.segments.coarse} }),`,
     `${inner}safeguards: Object.freeze({`,
     `${inner}  minimumFaceAreaRatio: ${profile.safeguards.minimumFaceAreaRatio},`,

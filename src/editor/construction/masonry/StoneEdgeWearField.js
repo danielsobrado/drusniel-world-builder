@@ -15,6 +15,10 @@ const EDGE_DOMAIN = 0x13198a2e;
 const FLATTEN_DOMAIN = 0x03707344;
 const FRONT_SIDE_DOMAIN = 0x243f6a88;
 const BACK_SIDE_DOMAIN = 0x85a308d3;
+const DAMAGE_DOMAIN = 0x452821e6;
+
+/** Rolled in this order against one lane; chances add up. */
+const DAMAGE_KINDS = Object.freeze(['broken', 'chipped', 'spalled']);
 
 /** Shared stone-level mix vs side-specific mix for front/rear correlation. */
 const SIDE_SHARED = 0.7;
@@ -66,6 +70,40 @@ const DISABLED = Object.freeze({ enabled: false });
 
 function freezeArray(values) {
   return Object.freeze(values.map((value) => value));
+}
+
+/**
+ * Roll at most one damage kind per stone face so a wall mixes intact, chipped,
+ * spalled and broken stones. Strengths above the worn range (> 0.2) let the
+ * topology resolver cut past its everyday caps; everything stays inward.
+ * Mutates the two arrays in place and returns the rolled kind.
+ */
+function applyDamage({
+  profile, seed, stableIndex, sideDomain, categoryScale, cornerFlattening, edgeMidpointScale,
+}) {
+  if (!profile.damage) return 'intact';
+  const hash = mixSeed((seed ^ DAMAGE_DOMAIN ^ sideDomain) >>> 0, stableIndex);
+  const roll = (hash & 0xffff) / 0x10000;
+  const pick = (hash >>> 16) & 3;
+  let threshold = 0;
+  for (const kind of DAMAGE_KINDS) {
+    const entry = profile.damage[kind];
+    // Dressed stones (ashlar, quoins) take damage as rarely as they take wear.
+    threshold += entry.chance * Math.min(1, categoryScale);
+    if (roll >= threshold) continue;
+    const strength = lerp(entry.strengthMin, entry.strengthMax, laneUnit(hash, 24));
+    if (kind === 'spalled') {
+      edgeMidpointScale[pick] = Math.max(edgeMidpointScale[pick], 1 + strength);
+    } else {
+      cornerFlattening[pick] = Math.max(cornerFlattening[pick], strength);
+      if (kind === 'broken') {
+        const next = (pick + 1) % 4;
+        cornerFlattening[next] = Math.max(cornerFlattening[next], strength * 0.85);
+      }
+    }
+    return kind;
+  }
+  return 'intact';
 }
 
 /**
@@ -221,9 +259,14 @@ export function sampleStoneEdgeWear({
     edgeMidpointScale.push(clamp(scale, 0.8, 1.2));
   }
 
+  const damage = applyDamage({
+    profile, seed, stableIndex, sideDomain, categoryScale, cornerFlattening, edgeMidpointScale,
+  });
+
   return Object.freeze({
     enabled: true,
     side,
+    damage,
     cornerWidth: freezeArray(cornerWidth),
     cornerDepth: freezeArray(cornerDepth),
     edgeMidpointScale: freezeArray(edgeMidpointScale),

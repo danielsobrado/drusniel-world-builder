@@ -14,6 +14,11 @@ export const CONSTRUCTION_STONE_EDGE_WEAR_PROFILES = Object.freeze({
     edgeVariation: Object.freeze({ amount: 0.1, midpointBias: 0.35 }),
     verticalBias: Object.freeze({ top: 1.12, bottom: 0.92 }),
     cornerFlattening: Object.freeze({ chance: 0.14, strengthMin: 0.08, strengthMax: 0.18 }),
+    damage: Object.freeze({
+      broken: Object.freeze({ chance: 0.04, strengthMin: 0.65, strengthMax: 1 }),
+      chipped: Object.freeze({ chance: 0.16, strengthMin: 0.35, strengthMax: 0.8 }),
+      spalled: Object.freeze({ chance: 0.1, strengthMin: 0.25, strengthMax: 0.55 }),
+    }),
     segments: Object.freeze({ near: 2, coarse: 1 }),
     safeguards: Object.freeze({
       minimumFaceAreaRatio: 0.58,
@@ -45,6 +50,11 @@ export const CONSTRUCTION_STONE_EDGE_WEAR_PROFILES = Object.freeze({
     edgeVariation: Object.freeze({ amount: 0.18, midpointBias: 0.28 }),
     verticalBias: Object.freeze({ top: 1.2, bottom: 0.86 }),
     cornerFlattening: Object.freeze({ chance: 0.24, strengthMin: 0.08, strengthMax: 0.2 }),
+    damage: Object.freeze({
+      broken: Object.freeze({ chance: 0.04, strengthMin: 0.65, strengthMax: 1 }),
+      chipped: Object.freeze({ chance: 0.16, strengthMin: 0.35, strengthMax: 0.8 }),
+      spalled: Object.freeze({ chance: 0.1, strengthMin: 0.25, strengthMax: 0.55 }),
+    }),
     segments: Object.freeze({ near: 2, coarse: 1 }),
     safeguards: Object.freeze({
       minimumFaceAreaRatio: 0.58,
@@ -76,6 +86,11 @@ export const CONSTRUCTION_STONE_EDGE_WEAR_PROFILES = Object.freeze({
     edgeVariation: Object.freeze({ amount: 0.14, midpointBias: 0.32 }),
     verticalBias: Object.freeze({ top: 1.16, bottom: 0.9 }),
     cornerFlattening: Object.freeze({ chance: 0.12, strengthMin: 0.07, strengthMax: 0.15 }),
+    damage: Object.freeze({
+      broken: Object.freeze({ chance: 0.04, strengthMin: 0.65, strengthMax: 1 }),
+      chipped: Object.freeze({ chance: 0.16, strengthMin: 0.35, strengthMax: 0.8 }),
+      spalled: Object.freeze({ chance: 0.1, strengthMin: 0.25, strengthMax: 0.55 }),
+    }),
     segments: Object.freeze({ near: 2, coarse: 1 }),
     safeguards: Object.freeze({
       minimumFaceAreaRatio: 0.58,
