@@ -6,6 +6,25 @@ function currentStamp(view, stamp) {
     && stamp.revision === (view.revisionTracker?.revision ?? 0);
 }
 
+export function treeDrawEvidence(view, groups) {
+  if (!groups) return null;
+  const pools = {
+    near: view.renderers, proxy: view.proxyRenderers, fallback: view.fallbackImpostorRenderers,
+    cluster: view.clusterRenderers, understory: view.understoryRenderers,
+  };
+  const meshes = [];
+  let missingGroups = 0;
+  for (const [band, indices] of Object.entries(groups)) {
+    for (const index of indices) {
+      const parts = band === 'impostor' ? [view.impostorBatches?.[index]?.batch?.mesh] : pools[band]?.[index];
+      const live = (parts ?? []).filter(Boolean);
+      if (!live.length) missingGroups++;
+      meshes.push(...live);
+    }
+  }
+  return { ...drawSubmissionEvidence(view.terrainView, meshes), missingGroups };
+}
+
 export function treeCellPublication(view, cell, rockView) {
   if (!view || view.disposed) return { published: null, reason: 'tree-view-unavailable' };
   const snapshot = view.cellPublication;
@@ -22,6 +41,7 @@ export function treeCellPublication(view, cell, rockView) {
     published: true, current, placements: entry.manifest.length,
     bands: entry.representations.map(value => value.band),
     capacityUncertain: Boolean(snapshot.capacity.geometryDropped || snapshot.capacity.impostorDropped),
+    sharedDrawEvidence: treeDrawEvidence(view, entry.drawGroups),
     reason: current ? 'tree-cell-committed' : 'tree-cell-retained-stale',
   };
 }
