@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { publishedTerrainDescriptor, isCurrentScatterJob } from '../src/editor/stylized/PublishedTerrainSlot.js';
 import { directAttributeSubmission, drawSubmissionEvidence } from '../src/world-partition/providers/DrawSubmissionEvidence.js';
+import { treeDrawEvidence } from '../src/world-partition/providers/VegetationCellPublication.js';
 import { slotVegetationPublication, meadowCellPublication } from '../src/world-partition/providers/GroundVegetationPublication.js';
 
 const cell = { key: '-1:1', cx: -1, cz: 1, bounds: { minX: -64, maxX: 0, minZ: -128, maxZ: -64 } };
@@ -69,7 +70,7 @@ test('clump and flower diagnostics report current empty or published slots, neve
   const page = {};
   const terrainSlot = { activeDescriptor: { key: cell.key }, descriptor: { key: '9:9' },
     mesh: { visible: true }, page, pageRevision: 3 };
-  const slot = { terrainSlot, readyKey: cell.key, readyRevision: 3, geometry: mesh.geometry, mesh };
+  const slot = { terrainSlot, readyKey: cell.key, readyRevision: 3, readyPage: page, geometry: mesh.geometry, mesh };
   const settings = { residentRadius: 2 };
   const read = () => slotVegetationPublication([slot], cell, settings, terrainView, 'flowers');
   assert.equal(read().published, true);
@@ -80,6 +81,9 @@ test('clump and flower diagnostics report current empty or published slots, neve
   slot.geometry.instanceCount = 0;
   mesh.visible = false;
   assert.equal(read().instances, 0);
+  terrainSlot.page = {};
+  assert.equal(read().published, false);
+  terrainSlot.page = page;
   terrainSlot.pageRevision++;
   assert.equal(read().published, false);
   assert.equal(slotVegetationPublication([slot], { key: '9:9' }, settings, terrainView, 'flowers').published, null);
@@ -108,4 +112,15 @@ test('meadow evidence maps canonical signed coordinates to actual batch pages', 
   assert.equal(read().emptyTiles, 1);
   layer.tiles.clear();
   assert.equal(read().published, null);
+});
+
+test('tree draw groups resolve actual prototype and impostor meshes and expose missing batches', () => {
+  const { mesh, terrainView } = rendererFixture();
+  const view = { terrainView, renderers: [[mesh]], impostorBatches: [{ batch: { mesh } }] };
+  const groups = { near: new Set([0, 1]), impostor: new Set([0]), proxy: new Set() };
+  const evidence = treeDrawEvidence(view, groups);
+  assert.equal(evidence.draws, 1);
+  assert.equal(evidence.missingGroups, 1);
+  assert.equal(evidence.materialsPrepared, true);
+  assert.equal(treeDrawEvidence(view, null), null);
 });
