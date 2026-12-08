@@ -334,6 +334,7 @@ export class WorldPartitionManager {
         })
         : { dispatchedWorkers: 0, executedMainThread: 0, gpuCommits: 0, rejectedStale: 0, elapsedMs: 0 };
       this.#resolveTeleportWaiters();
+      this.resourceCache.evictUnused();
       const postBudget = this.#evaluateBudget();
       if (pressureChanged(currentBudget, postBudget)) this.invalidateEvaluation();
       this.lastBudgetStatus = postBudget;
