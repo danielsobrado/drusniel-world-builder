@@ -56,14 +56,14 @@ async function runVariant(run, partition) {
     result.environment = await page.evaluate(async pressureMiB => {
       const e = window.__editor, renderer = e.terrainView.renderer;
       const adapter = renderer.backend?.adapter;
-      const info = adapter?.info;
+      const info = renderer.backend?.device?.adapterInfo ?? adapter?.info;
       const resources = e.stylizedSurface.regionalResources;
       if (!resources) throw new Error('Regional resource budget did not activate.');
       if (pressureMiB !== null) resources.settings = { ...resources.settings, maxRendererMiB: pressureMiB };
       await window.__worldVisualQa.setLighting({ hour: 12, weather: 'off' });
       return { partition: e.worldPartition.config.enabled, backend: e.terrainView.rendererBackendStatus.mode,
         adapter: info ? { vendor: info.vendor, architecture: info.architecture, device: info.device,
-          fallback: info.isFallbackAdapter ?? adapter.isFallbackAdapter ?? null } : null,
+          fallback: info.isFallbackAdapter ?? adapter?.isFallbackAdapter ?? null } : null,
         rendererPressureMiB: resources.settings.maxRendererMiB, recoveryRatio: resources.settings.recoveryRatio,
         userAgent: navigator.userAgent, seed: e.config.world.seed };
     }, config.rendererPressureMiB);
