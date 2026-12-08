@@ -79,6 +79,7 @@ test('repeated teleport waits settle together and cancelled or expired sources c
     const first = teleport.waitForReady(), second = teleport.waitForReady();
     assert.equal(first, second);
     await frames(8);
+    assert.equal(manager.teleportWaiters.size, 0);
     assert.equal((await first).cancelled, false);
     assert.equal((await second).cancelled, false);
     move(position.x);
@@ -92,6 +93,7 @@ test('repeated teleport waits settle together and cancelled or expired sources c
   const expired = manager.createTeleportSource({ x: -640, z: 32 }, { safetyRadius: 0, ttlMs: 1, now: time() });
   const waiting = expired.waitForReady();
   await frames(2);
+  assert.equal(manager.teleportWaiters.size, 0);
   assert.equal((await waiting).expired, true);
   assert.equal(manager.teleportWaiters.size, 0);
   manager.dispose();
