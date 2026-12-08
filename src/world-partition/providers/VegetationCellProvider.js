@@ -1,3 +1,4 @@
+import { sceneLeaseDiagnostics } from './ResourceMemoryDiagnostics.js';
 /**
  * VegetationCellProvider — brings StylizedSurfaceView vegetation residency
  * (meadow grass, trees, bushes, rocks, flowers, ground details) under WorldPartitionManager.
@@ -18,6 +19,10 @@ export class VegetationCellProvider {
 
   onAttach(manager) {
     this.resourceCache ??= manager.resourceCache;
+  }
+
+  getMemoryDiagnostics() {
+    return sceneLeaseDiagnostics(this.stylizedSurface?.sceneAssets);
   }
 
   getRenderReadiness(cell, payload, { diagnostic = false } = {}) {
