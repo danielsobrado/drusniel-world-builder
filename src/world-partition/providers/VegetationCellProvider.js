@@ -45,17 +45,17 @@ export class VegetationCellProvider {
   }
 
   uploadToGpu(cell, payload) {
-    const acquired = [];
-    if (payload?.assetIds && this.resourceCache) {
-      for (const assetId of payload.assetIds) {
-        this.resourceCache.acquire(assetId);
-        acquired.push(assetId);
-      }
-    }
-    if (acquired.length > 0) {
-      this.acquiredAssetsByCell.set(cell.key, acquired);
-    }
+    const assetIds = payload?.assetIds ?? [];
+    this.resourceCache?.reconcileOwner(`${this.id}:${cell.key}`, assetIds);
+    this.acquiredAssetsByCell.set(cell.key, assetIds);
     return { gpuBytes: payload?.hasPrepared ? 128 * 1024 : 32 * 1024 };
+  }
+
+  onDetach() {
+    for (const key of this.acquiredAssetsByCell.keys()) {
+      this.resourceCache?.releaseOwner(`${this.id}:${key}`);
+    }
+    this.acquiredAssetsByCell.clear();
   }
 
   activateCell(cell, payload) {
@@ -68,12 +68,7 @@ export class VegetationCellProvider {
 
   evictCell(cell) {
     this.residentCells.delete(cell.key);
-    const acquired = this.acquiredAssetsByCell.get(cell.key);
     this.acquiredAssetsByCell.delete(cell.key);
-    if (acquired && this.resourceCache) {
-      for (const assetId of acquired) {
-        this.resourceCache.release(assetId);
-      }
-    }
+    this.resourceCache?.releaseOwner(`${this.id}:${cell.key}`);
   }
 }
