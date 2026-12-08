@@ -7,6 +7,7 @@ import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../render/p
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { settlementPreparationFor } from '../world/settlements/SettlementPreparation.js';
 import { ApproachPredictor } from '../world/settlements/approachPrediction.js';
+import { settlementApproach, predictedSettlementEntries } from '../world/settlements/PartitionSettlementPreparation.js';
 
 /**
  * Streams the Azgaar burgs around the viewer into the scene.
@@ -28,6 +29,7 @@ export class TownStreamer {
     scene,
     getGenerator,
     getWorldStore,
+    getWorldPartition = () => null,
     tileSize,
     floatingOrigin,
     assets,
@@ -46,6 +48,7 @@ export class TownStreamer {
     this.scene = scene;
     this.getGenerator = getGenerator;
     this.getWorldStore = getWorldStore;
+    this.getWorldPartition = getWorldPartition;
     this.tileSize = tileSize;
     this.floatingOrigin = floatingOrigin;
     this.assets = assets;
@@ -102,7 +105,7 @@ export class TownStreamer {
     if (nowMs >= this.nextQueryAt) {
       this.nextQueryAt = nowMs + this.queryIntervalMs;
       const ahead = this.predictor.update(focus, nowMs);
-      this.refresh(generator, focus, ahead);
+      this.refresh(generator, focus, ahead, budget);
     }
     const select = () => this.updateLods(focus, budget?.shouldYield, budget);
     (budget?.runner ?? (run => run()))(select);
@@ -115,7 +118,7 @@ export class TownStreamer {
     if (!budget || !budget.shouldYield()) (budget?.runner ?? (run => run()))(work);
   }
 
-  refresh(generator, focus, ahead = focus) {
+  refresh(generator, focus, ahead = focus, budget = null) {
     if (this.buildJob && this.distanceTo(this.buildJob.entry.settlement, focus)
         > this.unloadRadius + (this.buildJob.entry.plan.profile?.reach ?? 0)) this.cancelBuild();
     const cellX = focus.x / this.tileSize;
@@ -136,19 +139,6 @@ export class TownStreamer {
       if (!ready) continue;
       this.pending.set(settlement.id, { settlement, plan });
     }
-    // Predictive look-ahead: start planning and kit asset loading before hitting loadRadius.
-    if (ahead && field && Math.hypot(ahead.x - focus.x, ahead.z - focus.z) >= 12) {
-      const predicted = field.entriesNear(ahead.x / this.tileSize, -ahead.z / this.tileSize, this.loadRadius / this.tileSize);
-      for (const { entry, distance } of predicted) {
-        const id = entry.settlement.id;
-        if (this.towns.has(id) || this.pending.has(id) || this.buildJob?.entry.settlement.id === id
-            || this.buildErrors.has(id)) continue;
-        const hadPlan = Boolean(entry.plan);
-        plans.get(entry, distance * this.tileSize, this);
-        if (!this.assets.ready) this.assets.ensure();
-        if (!hadPlan) PerfCounters.inc('townPredictivePrefetches');
-      }
-    }
     for (const [id, town] of this.towns) {
       const distance = Math.hypot(town.layout.anchor.x - focus.x, town.layout.anchor.z - focus.z);
       if (distance > this.unloadRadius + town.reach) this.unload(id);
@@ -163,6 +153,21 @@ export class TownStreamer {
       const entry = field?.findById(id);
       if (entry) for (const { entry: neighbor } of field.entriesNear(entry.settlement.cellX, entry.settlement.cellZ, entry.reachCells)) {
         plans.get(neighbor, this.distanceTo(neighbor.settlement, focus), this);
+      }
+    }
+    const partition = this.getWorldPartition();
+    if (!partition?.config.enabled || !budget?.shouldYield?.()) {
+      const approach = settlementApproach(partition, focus, ahead, this.predictor.maxLookaheadMetres);
+      const predicted = predictedSettlementEntries(field, focus, approach, this.tileSize, this.loadRadius, entry => {
+        const id = entry.settlement.id;
+        return this.towns.has(id) || this.pending.has(id) || this.buildJob?.entry.settlement.id === id
+          || this.buildErrors.has(id);
+      });
+      for (const { entry, distance } of predicted) {
+        const hadPlan = Boolean(entry.plan) || plans.requests.has(entry.settlement.id);
+        plans.get(entry, Math.max(this.loadRadius, distance), this);
+        if (!this.assets.ready) this.assets.ensure();
+        if (!hadPlan) PerfCounters.inc('townPredictivePrefetches');
       }
     }
     plans.end();
