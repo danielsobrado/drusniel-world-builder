@@ -115,6 +115,7 @@
     "validate:resident-lods": "node scripts/bake-resident-lods.mjs --check",
     "qa:exploration": "node scripts/run-exploration-qa.mjs",
     "qa:world-partition": "node scripts/run-world-partition-qa.mjs",
+    "qa:world-partition:compare": "node scripts/compare-world-partition-qa.mjs",
     "lint": "eslint .",
     "qa:recovery": "node scripts/run-renderer-recovery-qa.mjs",
     "qa:mountain:playability": "node scripts/audit-mountain-playability.mjs",
