@@ -41,17 +41,19 @@ export class FrameSlack {
   }
 
   /** Clear smoothed fixed-frame history after a hidden-tab pause or discontinuity. */
-  resetHistory() {
+  reset() {
     this.fixedMs = null;
     this.peakFixedMs = null;
-    this.deferredMs = 0;
     this.maxDeferredUnitMs = 0;
+    this.frameStart = 0;
+    this.deferredMs = 0;
+    this.deferredStart = null;
     this.allowanceMs = null;
     this.deadline = null;
   }
 
-  reset() {
-    this.resetHistory();
+  resetHistory() {
+    this.reset();
   }
 
   // Reserve part of this frame's single allowance for a pass that must run
@@ -144,16 +146,5 @@ export class FrameSlack {
     this.fixedMs = this.fixedMs === null ? fixed : this.fixedMs + (fixed - this.fixedMs) * this.smoothing;
     this.peakFixedMs = this.peakFixedMs === null ? fixed : Math.max(fixed, this.peakFixedMs * 0.9);
     return this.fixedMs;
-  }
-
-  reset() {
-    this.fixedMs = null;
-    this.peakFixedMs = null;
-    this.maxDeferredUnitMs = 0;
-    this.frameStart = 0;
-    this.deferredMs = 0;
-    this.deferredStart = null;
-    this.allowanceMs = null;
-    this.deadline = null;
   }
 }

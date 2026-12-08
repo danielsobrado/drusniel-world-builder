@@ -36,6 +36,10 @@ export class DeferredWorkBudget {
     this.slack = new FrameSlack({ targetMs: 1000 / settings.targetFps,
       reserveMs: settings.reserveMs, maximumMs: this.maximumMs });
   }
+  get backpressureActive() {
+    return this.settings.enabled && !this.warmup && this.backpressure.active;
+  }
+
   /** Raise the allowance while a QA warmup settles; gameplay never calls this with true. */
   setWarmup(active) {
     if (active === this.warmup) return;
@@ -45,6 +49,9 @@ export class DeferredWorkBudget {
     this.pressure.maximumMs = this.maximumMs;
     // Draw preparation needs strict slack, which a 144 Hz target rarely leaves.
     this.slack.targetMs = active ? WARMUP_TARGET_MS : 1000 / this.settings.targetFps;
+    if (active) {
+      this.workerClient?.pump?.();
+    }
   }
   beginFrame() {
     this.pressure.update(this.slack.now(), hasPreparationBacklog(this.preparationSurface));
@@ -135,7 +142,7 @@ export class DeferredWorkBudget {
     PerfCounters.set('framePreparationBacklogAgeMs', this.pressure.ageMs);
     PerfCounters.set('frameDeferredPressureFloorMs', this.pressure.floorMs);
     PerfCounters.set('streamingPreparedBacklog', this.backpressure.lastBacklog);
-    PerfCounters.set('streamingBackpressureActive', this.backpressure.active ? 1 : 0);
+    PerfCounters.set('streamingBackpressureActive', this.backpressureActive ? 1 : 0);
     PerfCounters.set('frameFixedCpuMs', this.slack.endFrame());
     PerfCounters.set('frameDeferredCpuMs', this.slack.deferredMs);
     PerfCounters.set('frameMaxDeferredUnitMs', this.slack.maxDeferredUnitMs);

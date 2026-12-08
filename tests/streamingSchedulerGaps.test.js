@@ -282,3 +282,56 @@ test('LongAnimationFrameObserver degrades cleanly when unsupported and summarize
   assert.equal(summary.entries[0].scripts[0].sourceURL, 'main.js');
   observer.stop();
 });
+
+
+test('StreamingPublicationScheduler grants a bounded non-yielding slice to a starved lane when budget is exhausted', () => {
+  let now = 0;
+  const scheduler = new StreamingPublicationScheduler({
+    agingIntervalMs: 250,
+    starvationMs: 2000,
+    clock: () => now,
+  });
+  let sliceCanWork = false;
+  let grantedMs = 0;
+  scheduler.registerLane({
+    key: 'starved-lane',
+    basePriority: 20,
+    hasWork: () => true,
+    runSlice: ({ shouldYield, starved, starvedBudgetMs }) => {
+      if (starved) {
+        sliceCanWork = !shouldYield();
+        grantedMs = starvedBudgetMs;
+      }
+      return StreamingTaskResult.DONE;
+    },
+  });
+  scheduler.runFrame({ budget: createStubBudget({ yieldAfterSlices: 0 }) });
+  now = 2100;
+  scheduler.runFrame({ budget: createStubBudget({ yieldAfterSlices: 0 }) });
+  assert.equal(sliceCanWork, true, 'starved lane receives a non-yielding slice');
+  assert.ok(grantedMs > 0, 'starved lane receives a positive starvedBudgetMs');
+});
+
+test('DeferredWorkBudget.backpressureActive respects warmup and pumps gated workers on warmup entry', () => {
+  const budget = new DeferredWorkBudget({
+    enabled: true,
+    targetFps: 144,
+    reserveMs: 0.5,
+    minimumMs: 0.25,
+    maximumMs: 2,
+    preparedHighWatermark: 2,
+    preparedLowWatermark: 1,
+  });
+  let pumps = 0;
+  budget.attachWorkerClient({
+    setBackpressureGate() {},
+    pump() { pumps += 1; },
+  });
+  budget.backpressure.update(2);
+  assert.equal(budget.backpressureActive, true);
+  budget.setWarmup(true);
+  assert.equal(budget.backpressureActive, false, 'warmup lifts backpressure');
+  assert.equal(pumps, 1, 'entering warmup pumps deferred worker jobs');
+  budget.setWarmup(false);
+  assert.equal(budget.backpressureActive, true);
+});

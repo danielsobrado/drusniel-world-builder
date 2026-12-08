@@ -179,10 +179,18 @@ export class StreamingPublicationScheduler {
       }
 
       try {
+        const starvedSliceMs = 0.5;
+        const starvedDeadline = item.starved && budget.shouldYield()
+          ? this.clock() + starvedSliceMs
+          : null;
+        const sliceShouldYield = starvedDeadline === null
+          ? budget.shouldYield
+          : () => this.clock() >= starvedDeadline;
         const result = budget.run(() => entry.runSlice({
-          shouldYield: budget.shouldYield,
+          shouldYield: sliceShouldYield,
           budget,
           starved: item.starved,
+          starvedBudgetMs: starvedDeadline === null ? 0 : starvedSliceMs,
           context,
         }));
         slices += 1;
@@ -202,6 +210,8 @@ export class StreamingPublicationScheduler {
           completed += 1;
         } else if (result === StreamingTaskResult.BLOCKED) {
           this.tasks.delete(entry.key);
+        } else {
+          entry.waitingSince = this.clock();
         }
       } catch (error) {
         if (entry.persistent) entry.waitingSince = null;

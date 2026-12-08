@@ -67,11 +67,4 @@ export class PreparationPressure {
     this.floorMs = Math.min(this.maximumMs,
       this.minimumMs + pressure * (this.maximumMs - this.minimumMs));
   }
-
-  reset() {
-    this.since = null;
-    this.quietSince = null;
-    this.ageMs = 0;
-    this.floorMs = this.minimumMs;
-  }
 }

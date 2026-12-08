@@ -162,6 +162,8 @@ export class PerfQaHarness {
     this.nextSettleSampleAt = 0;
     this.settleStartedAt = null;
     this.status = 'running';
+    this.loafObserver.stop();
+    this.loafObserver.reset();
     this.phaseIndex = 0;
     this.phaseStartedAt = performance.now();
     this.lastCounters = PerfCounters.snapshot();

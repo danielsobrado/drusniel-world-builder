@@ -1798,7 +1798,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     ? new EnvironmentalParticleBudget(particleSettings.environmentalParticleBudget) : null;
   deferredWork.attachSurface(stylizedSurface);
   deferredWork.attachWorkerClient(worldStore.chunkWorker);
-  terrainView.streamingBackpressure = deferredWork.backpressure;
+  terrainView.streamingBackpressure = () => deferredWork.backpressureActive;
   const publicationScheduler = new StreamingPublicationScheduler({
     agingIntervalMs: config.exploration.frameBudget.agingIntervalMs,
     starvationMs: config.exploration.frameBudget.starvationMs,
@@ -1919,31 +1919,6 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resizeObserver.observe(ui.viewport);
   resources.defer(() => { resizeObserver.disconnect(); });
 
-  let active = true;
-  let nextFrameRateDisplayAt = 0;
-  let nextStreamingStatusAt = 0;
-  let nextPredictiveRefreshAt = 0;
-  const onVisibilityChange = () => {
-    frameRateMeter.reset();
-    deferredWork.resetTimingHistory();
-    terrainView.resetVelocityPrediction();
-    drawPreparation.priority.resetVelocity();
-    publicationScheduler.resetWaitTimers();
-    lastWeatherTimestamp = null;
-    lastCharacterTimestamp = null;
-    lastWindTimestamp = null;
-    lastBiomeSurfaceSeconds = null;
-    lastWetnessSeconds = null;
-    nextFrameRateDisplayAt = 0;
-    nextPredictiveRefreshAt = 0;
-    if (document.hidden) {
-      frameRateDisplay.update(null);
-    }
-    worldPartition.setDocumentHidden(document.hidden);
-  };
-  document.addEventListener('visibilitychange', onVisibilityChange);
-  resources.defer(() => { document.removeEventListener('visibilitychange', onVisibilityChange); });
-
   if (import.meta.env.DEV && window.__editor) {
     window.__editor.skyRegion = skyRegion;
     window.__editor.skyLooks = skyLooks;
@@ -1972,23 +1947,84 @@ const settlementGroundBounce = new SettlementGroundBounce(
     window.__editor.worldPartition = worldPartition;
   }
 
+  let active = true;
+  let nextFrameRateDisplayAt = 0;
+  let nextStreamingStatusAt = 0;
+  let nextPredictiveRefreshAt = 0;
   let lastWeatherTimestamp = null;
   let lastCharacterTimestamp = null;
+  const onVisibilityChange = () => {
+    frameRateMeter.reset();
+    deferredWork.resetTimingHistory();
+    terrainView.resetVelocityPrediction();
+    drawPreparation.priority.resetVelocity();
+    publicationScheduler.resetWaitTimers();
+    lastWeatherTimestamp = null;
+    lastCharacterTimestamp = null;
+    lastWindTimestamp = null;
+    lastBiomeSurfaceSeconds = null;
+    lastWetnessSeconds = null;
+    nextFrameRateDisplayAt = 0;
+    nextPredictiveRefreshAt = 0;
+    if (document.hidden) {
+      frameRateDisplay.update(null);
+    }
+    worldPartition.setDocumentHidden(document.hidden);
+  };
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  resources.defer(() => { document.removeEventListener('visibilitychange', onVisibilityChange); });
+
   const characterCentre = { x: 0, y: 0, z: 0 };
   const renderFocusScratch = { x: 0, z: 0 };
   const canonicalFocusScratch = { x: 0, z: 0 };
   const frameOriginScratch = { x: 0, z: 0 };
   const drawForwardScratch = { x: 0, z: 0 };
   const playerBodyScratch = { x: 0, y: 0, z: 0 };
+  const wpForwardScratch = { x: 0, z: -1 };
+  const wpCamPosScratch = { x: 0, z: 0 };
+  const wpPrimarySourceScratch = {
+    id: 'primary',
+    type: STREAMING_SOURCE_TYPE.PLAYER,
+    worldPosition: canonicalFocusScratch,
+    velocity: terrainView.focusVelocity,
+    forward: wpForwardScratch,
+    safetyRadius: config.worldPartition.residency.safetyRadiusCells,
+  };
+  const wpCameraSourceScratch = {
+    id: 'third-person-camera',
+    type: STREAMING_SOURCE_TYPE.CAMERA,
+    worldPosition: wpCamPosScratch,
+    forward: wpForwardScratch,
+    visibilityRadius: config.worldPartition.residency.retentionRadiusCells,
+    priority: 0.5,
+  };
   const publicationContext = { camera: null, canonicalFocus: null, frameTimestamp: 0 };
+  const syncConstructionCounters = () => {
+    PerfCounters.set('constructionModulesResident', constructionView.stats.modulesResident);
+    PerfCounters.set('constructionModulesRebuilt', constructionView.stats.modulesRebuilt);
+    PerfCounters.set('constructionModulesSkippedByHash', constructionView.stats.modulesSkippedByHash);
+    PerfCounters.set('constructionQueueDepth', constructionView.stats.queueDepth);
+    PerfCounters.set('constructionStones', constructionView.stats.stones);
+    PerfCounters.set('constructionBuildMs', Math.round(constructionView.stats.buildMs));
+    PerfCounters.set('constructionMaxBuildStepMs', constructionView.stats.maxBuildStepMs ?? 0);
+    PerfCounters.set('constructionRecordsResident', constructionView.stats.recordsResident ?? 0);
+    PerfCounters.set('constructionRecordsCandidates', constructionView.stats.recordsCandidates ?? 0);
+    PerfCounters.set('constructionModulesNear', constructionView.stats.modulesNear);
+    PerfCounters.set('constructionModulesCoarse', constructionView.stats.modulesCoarse);
+    PerfCounters.set('constructionModulesShell', constructionView.stats.modulesShell);
+    PerfCounters.set('constructionLodTransitions', constructionView.stats.lodTransitions);
+  };
   publicationScheduler.registerLane({
     key: 'terrain-commits',
     kind: 'terrain',
     basePriority: 0,
     isCurrent: () => !terrainView.disposed,
     hasWork: () => terrainView.commitQueue.size > 0,
-    runSlice: ({ shouldYield, budget }) => {
-      const commitBudgetMs = budget.available(terrainView.commitQueue.commitBudgetMs);
+    runSlice: ({ shouldYield, budget, starvedBudgetMs }) => {
+      const commitBudgetMs = Math.max(
+        budget.available(terrainView.commitQueue.commitBudgetMs),
+        starvedBudgetMs ?? 0,
+      );
       if (commitBudgetMs <= 0) return StreamingTaskResult.CONTINUE;
       const result = terrainView.flushUploadQueue({
         maxCommits: terrainView.adaptiveCommitBudget(),
@@ -2017,11 +2053,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
     kind: 'construction',
     basePriority: 10,
     hasWork: () => constructionView.buildQueue.length > 0,
-    runSlice: ({ shouldYield, budget }) => {
+    runSlice: ({ shouldYield, budget, starvedBudgetMs }) => {
       constructionView.update({
-        budgetMs: budget.available(Number.POSITIVE_INFINITY),
+        budgetMs: Math.max(budget.available(Number.POSITIVE_INFINITY), starvedBudgetMs ?? 0),
         shouldYield,
       });
+      syncConstructionCounters();
       return constructionView.buildQueue.length > 0 ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
     },
   });
@@ -2051,8 +2088,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
     kind: 'scenery',
     basePriority: 25,
     hasWork: () => Boolean(roadsideDetails.enabled),
-    runSlice: ({ budget, context }) => {
-      budget.tryRun(() => roadsideDetails.update(context.camera), 0.5);
+    runSlice: ({ budget, starved, context }) => {
+      if (starved) roadsideDetails.update(context.camera);
+      else budget.tryRun(() => roadsideDetails.update(context.camera), 0.5);
       return StreamingTaskResult.DONE;
     },
   });
@@ -2132,19 +2170,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
 
     constructionView.updateLod(viewModeController.camera, terrainView.viewportHeight);
     constructionView.update({ budgetMs: 0, shouldYield: () => true });
-    PerfCounters.set('constructionModulesResident', constructionView.stats.modulesResident);
-    PerfCounters.set('constructionModulesRebuilt', constructionView.stats.modulesRebuilt);
-    PerfCounters.set('constructionModulesSkippedByHash', constructionView.stats.modulesSkippedByHash);
-    PerfCounters.set('constructionQueueDepth', constructionView.stats.queueDepth);
-    PerfCounters.set('constructionStones', constructionView.stats.stones);
-    PerfCounters.set('constructionBuildMs', Math.round(constructionView.stats.buildMs));
-    PerfCounters.set('constructionMaxBuildStepMs', constructionView.stats.maxBuildStepMs ?? 0);
-    PerfCounters.set('constructionRecordsResident', constructionView.stats.recordsResident ?? 0);
-    PerfCounters.set('constructionRecordsCandidates', constructionView.stats.recordsCandidates ?? 0);
-    PerfCounters.set('constructionModulesNear', constructionView.stats.modulesNear);
-    PerfCounters.set('constructionModulesCoarse', constructionView.stats.modulesCoarse);
-    PerfCounters.set('constructionModulesShell', constructionView.stats.modulesShell);
-    PerfCounters.set('constructionLodTransitions', constructionView.stats.lodTransitions);
+    syncConstructionCounters();
     if (profiling) perfQa.mark('construction');
 
     if (import.meta.env.DEV) window.__worldVisualQa?.beforeMovement(frameTimestamp);
@@ -2228,32 +2254,23 @@ const settlementGroundBounce = new SettlementGroundBounce(
         forcePredictiveRefresh,
       );
       if (worldPartition.config.enabled) {
-        const primaryType = viewModeController.mode === PLAYER_MODE_WALK
+        wpPrimarySourceScratch.type = viewModeController.mode === PLAYER_MODE_WALK
           ? STREAMING_SOURCE_TYPE.PLAYER
           : viewModeController.mode === PLAYER_MODE_FLY
             ? STREAMING_SOURCE_TYPE.VEHICLE
             : STREAMING_SOURCE_TYPE.EDITOR;
         const camElems = viewModeController.camera.matrixWorld.elements;
-        const camForward = { x: -camElems[8], z: -camElems[10] };
-        worldPartition.upsertSource({
-          id: 'primary',
-          type: primaryType,
-          worldPosition: streamingFocus,
-          velocity: terrainView.focusVelocity,
-          forward: camForward,
-          safetyRadius: config.worldPartition.residency.safetyRadiusCells,
-        }, frameTimestamp);
+        wpForwardScratch.x = -camElems[8];
+        wpForwardScratch.z = -camElems[10];
+        wpPrimarySourceScratch.worldPosition = streamingFocus;
+        wpPrimarySourceScratch.velocity = terrainView.focusVelocity;
+        worldPartition.upsertSource(wpPrimarySourceScratch, frameTimestamp);
         if (viewModeController.mode === PLAYER_MODE_WALK && viewModeController.isThirdPerson) {
           const camPos = viewModeController.camera.position;
-          const originState = floatingOrigin.getState();
-          worldPartition.upsertSource({
-            id: 'third-person-camera',
-            type: STREAMING_SOURCE_TYPE.CAMERA,
-            worldPosition: { x: camPos.x + originState.x, z: camPos.z + originState.z },
-            forward: camForward,
-            visibilityRadius: config.worldPartition.residency.retentionRadiusCells,
-            priority: 0.5,
-          }, frameTimestamp);
+          const originState = floatingOrigin.readState(frameOriginScratch);
+          wpCamPosScratch.x = camPos.x + originState.x;
+          wpCamPosScratch.z = camPos.z + originState.z;
+          worldPartition.upsertSource(wpCameraSourceScratch, frameTimestamp);
         } else {
           worldPartition.removeSource('third-person-camera');
         }
@@ -2473,7 +2490,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
         chunkX: Math.floor(predicted.x / chunkMeters), chunkZ: Math.floor(-predicted.z / chunkMeters),
       };
     }
-    deferredDrawWarmup.update({ paused: deferredWork.backpressure.active });
+    deferredDrawWarmup.update({ paused: deferredWork.backpressureActive });
     publicationContext.camera = viewModeController.camera;
     publicationContext.canonicalFocus = canonicalFocus;
     publicationContext.frameTimestamp = frameTimestamp;

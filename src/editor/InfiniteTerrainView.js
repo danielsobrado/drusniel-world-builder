@@ -746,12 +746,6 @@ export class InfiniteTerrainView {
     this.updateStreamingFrame({ x, z }, timestamp, true);
   }
 
-  resetVelocityPrediction() {
-    this.lastFocusTimestamp = null;
-    this.focusVelocity.x = 0;
-    this.focusVelocity.z = 0;
-  }
-
   async updateStreaming(focusWorld, timestamp = performance.now(), force = false) {
     this.updateStreamingFrame(focusWorld, timestamp, force);
   }
@@ -765,7 +759,9 @@ export class InfiniteTerrainView {
     // Compute both cheaply and skip the expensive descriptor rebuild when
     // neither changed, so steady-state frames don't churn Maps/sorts.
     const tileSize = this.worldStore.tileSize;
-    const prefetchPaused = Boolean(this.streamingBackpressure?.active);
+    const prefetchPaused = typeof this.streamingBackpressure === 'function'
+      ? Boolean(this.streamingBackpressure())
+      : Boolean(this.streamingBackpressure?.active);
     const wpPrediction = this.worldPartition?.config?.prediction;
     const measuredP95 = this.streamingMetrics?.getP95ReadinessSeconds?.() ?? null;
     const adaptivePrefetch = wpPrediction?.enabled && measuredP95 !== null
