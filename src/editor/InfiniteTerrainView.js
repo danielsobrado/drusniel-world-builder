@@ -1416,7 +1416,8 @@ export class InfiniteTerrainView {
   /** Whether a streamed slot currently draws this chunk's ground. */
   isChunkDrawn(chunkX, chunkZ) {
     return this.slots.some((slot) => slot.mesh.visible
-      && slot.descriptor?.chunkX === chunkX && slot.descriptor?.chunkZ === chunkZ);
+      && (slot.activeDescriptor ?? slot.descriptor)?.chunkX === chunkX
+      && (slot.activeDescriptor ?? slot.descriptor)?.chunkZ === chunkZ);
   }
 
   getWorldHeight(renderX, renderZ) {
