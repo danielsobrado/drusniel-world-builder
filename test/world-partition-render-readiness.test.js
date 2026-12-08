@@ -80,7 +80,8 @@ test('cell activation waits for actual renderer evidence and rechecks it on the 
   manager.registerProvider({ id: 'terrain', loadCell: async () => ({ payload: {} }),
     getRenderReadiness: () => ({ ready, reason: ready ? 'ready' : 'pending' }),
     activateCell: () => activated++ });
-  manager.registerProvider({ id: 'legacy', loadCell: async () => ({ payload: {} }) });
+  manager.registerProvider({ id: 'legacy', loadCell: async () => ({ payload: {} }),
+    getRenderReadiness: () => ({ ready: null, reason: 'unverified' }) });
   source(32, 0);
   for (let i = 0; i < 5; i++) await frame();
   assert.equal(manager.getCell(0, 0).state, CELL_STATE.CPU_READY);
@@ -92,6 +93,7 @@ test('cell activation waits for actual renderer evidence and rechecks it on the 
   assert.equal(activated, 1);
   assert.equal(manager.areCellsReady(['0:0']), true);
   assert.equal(manager.getCellRenderReadiness('0:0').verified, false);
+  assert.equal(manager.areCellsReady(['0:0'], { requireVerified: true }), false);
   assert.equal(manager.getCellRenderReadiness('0:0').providers.legacy.ready, null);
   ready = false;
   assert.equal(manager.areCellsReady(['0:0']), false);
