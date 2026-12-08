@@ -270,13 +270,13 @@ export function createMeadowBladePosition({
       const stature = height.div(profile.tallHeight.max(1e-3)).clamp(0, 1).toVar();
       const proportion = pow(stature, tufts.widthPower).max(tufts.widthFloor);
       // Deterministic per-stem taper and curvature seeds (rebase-invariant).
-      const taperSeed = fract(blade.phase.mul(1.371).add(blade.variation.mul(2.13)));
-      const curveSeed = fract(blade.phase.mul(2.193).add(blade.variation.mul(1.61)));
+      const taperSeed = fract(blade.phase.mul(1.371).add(blade.variation.mul(2.13))).toVar();
+      const curveSeed = fract(blade.phase.mul(2.193).add(blade.variation.mul(1.61))).toVar();
       const isSlenderBiome = blade.shape.lessThan(0.5);
-      const isSeedAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(0.5)).and(plant.shape.lessThan(1.5));
-      const isFineLeafAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(2.5)).and(plant.shape.lessThan(3.5));
+      const isSeedAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(0.5)).and(plant.shape.lessThan(1.5)).toVar();
+      const isFineLeafAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(2.5)).and(plant.shape.lessThan(3.5)).toVar();
       const isBroadleafCluster = blade.shape.greaterThan(1.5)
-        .or(plant.shape.greaterThan(1.5).and(plant.shape.lessThan(2.5)));
+        .or(plant.shape.greaterThan(1.5).and(plant.shape.lessThan(2.5))).toVar();
       const width = profile.width
         .mul(proportion)
         .mul(tuning.widthScale)

@@ -121,24 +121,26 @@ export function sampleWorldSurfaceContextAt(
   const windowInside = computeWindowMask(uv);
   const clampedUv = uv.clamp(vec2(0), vec2(1));
 
-  const { texels: geoTexels, blend: blendGeo } = bilinearTexels(wscGeoTexture, clampedUv);
-  const weights = geoTexels.map((t) => t.w.clamp(0, 1));
-  const texelValidity = blendGeo(weights).clamp(0, 1);
-  const safeWeight = max(texelValidity, float(MIN_TEXEL_WEIGHT));
+  const { texels: rawGeoTexels, blend: blendGeo } = bilinearTexels(wscGeoTexture, clampedUv);
+  const geoTexels = rawGeoTexels.map((t) => t.toVar());
+  const weights = geoTexels.map((t) => t.w.clamp(0, 1).toVar());
+  const texelValidity = blendGeo(weights).clamp(0, 1).toVar();
+  const safeWeight = max(texelValidity, float(MIN_TEXEL_WEIGHT)).toVar();
 
   const relHeight = blendGeo(geoTexels.map((t, i) => t.r.mul(weights[i]))).div(safeWeight);
   const rawNx = blendGeo(geoTexels.map((t, i) => t.g.mul(weights[i]))).div(safeWeight);
   const rawNz = blendGeo(geoTexels.map((t, i) => t.b.mul(weights[i]))).div(safeWeight);
 
-  const validity = texelValidity.mul(windowInside).clamp(0, 1);
+  const validity = texelValidity.mul(windowInside).clamp(0, 1).toVar();
   const height = relHeight.add(wscUniforms.baseHeight);
   const normal = reconstructNormal(rawNx, rawNz, validity);
 
   let albedo = vec3(0);
   let roughness = float(EMPTY_ROUGHNESS);
   if (includeBase) {
-    const { texels: baseTexels, blend: blendBase } = bilinearTexels(wscBaseTexture, clampedUv);
-    albedo = blendBase(baseTexels.map((t, i) => t.rgb.mul(t.rgb).mul(weights[i]))).div(safeWeight);
+    const { texels: rawBaseTexels, blend: blendBase } = bilinearTexels(wscBaseTexture, clampedUv);
+    const baseTexels = rawBaseTexels.map((t) => t.toVar());
+    albedo = blendBase(baseTexels.map((t, i) => t.rgb.mul(t.rgb).mul(weights[i]))).div(safeWeight).toVar();
     const baseRoughness = blendBase(baseTexels.map((t, i) => t.a.mul(weights[i]))).div(safeWeight).clamp(0, 1);
     roughness = select(texelValidity.greaterThan(0), baseRoughness, roughness);
   }
@@ -149,7 +151,7 @@ export function sampleWorldSurfaceContextAt(
   let vegetationCoverage = float(0);
   if (includeEco) {
     const { texels: ecoTexels, blend: blendEco } = bilinearTexels(wscEcoTexture, clampedUv);
-    const eco = blendEco(ecoTexels.map((t, i) => t.mul(weights[i]))).div(safeWeight).clamp(0, 1);
+    const eco = blendEco(ecoTexels.map((t, i) => t.mul(weights[i]))).div(safeWeight).clamp(0, 1).toVar();
     contact = eco.r.mul(validity);
     canopy = eco.g.mul(validity);
     litter = eco.b.mul(validity);
