@@ -1,3 +1,4 @@
+import { publishedTerrainDescriptor, isCurrentScatterJob } from './PublishedTerrainSlot.js';
 import { frameUniform } from '../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -576,7 +577,7 @@ export class StylizedGrassSlot {
 
   update(timestamp, focusChunk, objectSignature, localBoulders, focus = null) {
     this.time.value = timestamp / 1000;
-    const descriptor = this.terrainSlot.descriptor;
+    const descriptor = publishedTerrainDescriptor(this.terrainSlot);
     const distance = descriptor && focusChunk
       ? Math.max(
         Math.abs(descriptor.chunkX - focusChunk.chunkX),
@@ -707,6 +708,13 @@ export class StylizedGrassSlot {
   applyPendingRebuild() {
     const job = this.pendingRebuild;
     if (!job) return false;
+    if (!isCurrentScatterJob(this.terrainSlot, job)) {
+      this.pendingRebuild = null;
+      this.buildState = null;
+      this.readyKey = null;
+      this.mesh.visible = false;
+      return false;
+    }
     this.ensureResources();
 
     const workerScatter = job.page.grassScatter;
@@ -857,7 +865,7 @@ export class StylizedGrassSlot {
     this.buildState = null;
     this.mesh.visible = Boolean(
       this.terrainSlot.mesh.visible
-      && this.terrainSlot.descriptor?.key === this.readyKey,
+      && publishedTerrainDescriptor(this.terrainSlot)?.key === this.readyKey,
     );
     const uploadMs = performance.now() - uploadStartedAt;
     PerfCounters.inc('grassBufferUploadMs', uploadMs);
