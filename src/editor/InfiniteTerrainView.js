@@ -745,16 +745,19 @@ export class InfiniteTerrainView {
     this.focusVelocity.x = 0;
     this.focusVelocity.z = 0;
     this.streamingChunkState?.fill(Number.POSITIVE_INFINITY);
-    this.updateStreamingFrame({ x, z }, timestamp, true);
+    this.updateStreamingFrame({ x, z }, timestamp, true, { partitionDesired: null });
   }
 
   async updateStreaming(focusWorld, timestamp = performance.now(), force = false) {
     this.updateStreamingFrame(focusWorld, timestamp, force);
   }
 
-  updateStreamingFrame(focusWorld, timestamp = performance.now(), force = false) {
+  updateStreamingFrame(focusWorld, timestamp = performance.now(), force = false, {
+    velocity = null,
+    partitionDesired = undefined,
+  } = {}) {
     if (this.disposed) return;
-    const velocity = this.calculateVelocity(focusWorld, timestamp);
+    velocity ??= this.calculateVelocity(focusWorld, timestamp);
     this.focusVelocity = velocity;
 
     // The resident set is a pure function of the current + predicted chunk.
@@ -781,7 +784,8 @@ export class InfiniteTerrainView {
       this.chunkSize,
       this.predictedChunk ??= { chunkX: 0, chunkZ: 0 },
     );
-    const desired = partition?.lastDesired;
+    const desired = partition
+      ? (partitionDesired === undefined ? partition.lastDesired : partitionDesired) : null;
     const focusCandidate = desired?.byKey.get(partitionCellKey(currentChunk.chunkX, currentChunk.chunkZ));
     // Camera cuts and startup may run before the partition has evaluated the new focus.
     const partitionTargets = !prefetchPaused && focusCandidate?.tier === PRIORITY_TIER.CRITICAL
