@@ -10,11 +10,12 @@
 import { ENTITY_REF_PREFIX, createEntityRef } from '../CellManifest.js';
 
 import { settlementRenderReadiness } from './SceneryRenderReadiness.js';
+import { settlementCellPublication } from './SettlementCellPublication.js';
 
 export class SettlementCellProvider {
   constructor({ settlementView = null, entityIndex = null, resourceCache = null } = {}) {
     this.id = 'settlements';
-    this.readinessScope = 'window';
+    this.readinessScope = 'partial-cell';
     this.settlementView = settlementView;
     this.entityIndex = entityIndex;
     this.resourceCache = resourceCache;
@@ -37,7 +38,10 @@ export class SettlementCellProvider {
   }
 
   getRenderReadiness(cell, payload, { diagnostic = false } = {}) {
-    return settlementRenderReadiness(this.settlementView, diagnostic);
+    const regional = settlementRenderReadiness(this.settlementView, diagnostic);
+    if (!diagnostic || regional?.ready === true || !this.settlementView) return regional;
+    const publication = settlementCellPublication(this.settlementView, cell);
+    return { ...regional, ...publication, regionalScope: 'window' };
   }
 
   async loadCell(cell) {
