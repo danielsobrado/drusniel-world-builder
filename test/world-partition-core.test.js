@@ -16,6 +16,7 @@ import {
   StreamingScheduler,
   StreamingSourceTracker,
   TASK_STAGE,
+  TerrainCellProvider,
   WorldPartitionManager,
   computeDesiredResidency,
   computeLookaheadSeconds,
@@ -313,4 +314,134 @@ test('WorldPartitionConfig resolves defaults and rejects invalid bounds', () => 
     residency: { ...resolved.residency, retentionRadiusCells: 1 },
   };
   assert.throws(() => validateWorldPartitionConfig(bad));
+});
+
+test('providers never underflow ResourceRefCache on pre-GPU eviction and ObjectCellProvider uses definitionKey', async () => {
+  const cache = new ResourceRefCache();
+  const mockObjectMap = {
+    queryBounds: () => [
+      { id: 1, definitionKey: 'cottage' },
+      { id: 2, definitionKey: 'cottage' },
+    ],
+  };
+  const provider = new ObjectCellProvider({ objectMap: mockObjectMap, resourceCache: cache, chunkSize: 64 });
+  const cellA = new CellRecord(0, 0, 64, { invertZ: false });
+  const cellB = new CellRecord(1, 0, 64, { invertZ: false });
+
+  const resA = await provider.loadCell(cellA);
+  assert.deepEqual(resA.payload.assetIds, ['object-model:cottage']);
+  provider.uploadToGpu(cellA, resA.payload);
+  provider.activateCell(cellA, resA.payload);
+  assert.equal(cache.refCount('object-model:cottage'), 1);
+
+  // Cell B loads on CPU but is evicted BEFORE uploadToGpu() runs
+  const resB = await provider.loadCell(cellB);
+  provider.evictCell(cellB, resB.payload);
+  assert.equal(cache.refCount('object-model:cottage'), 1, 'pre-GPU eviction must not decrement another cell refCount');
+
+  // Evicting Cell A drops refCount to 0 cleanly
+  provider.evictCell(cellA, resA.payload);
+  assert.equal(cache.refCount('object-model:cottage'), 0);
+});
+
+test('GPU_READY waiting for budget does not double-enqueue ACTIVATE or report duplicate generations', async () => {
+  const manager = new WorldPartitionManager({ cellSizeMeters: 64, invertZ: false });
+  manager.upsertSource({
+    id: 'player',
+    type: STREAMING_SOURCE_TYPE.PLAYER,
+    worldPosition: { x: 32, z: 32 },
+    safetyRadius: 0,
+  }, 0);
+
+  // Frame 1: dispatch worker
+  manager.update({ now: 0, maxGpuCommits: 1 });
+  await Promise.resolve();
+  // Frame 2: run GPU_UPLOAD (schedules ACTIVATE) with 0 extra budget for ACTIVATE? Even with tight budget:
+  manager.update({ now: 16, budgetMs: 0, maxGpuCommits: 1 });
+  // Frame 3: still 0 budget -> must NOT falsely count mainThreadBudgetOverruns or duplicateGenerationCount
+  manager.update({ now: 32, budgetMs: 0, maxGpuCommits: 1 });
+  assert.equal(manager.metrics.mainThreadBudgetOverruns, 0);
+  assert.equal(manager.metrics.duplicateGenerationCount, 0);
+
+  // Frame 4: allow execution to finish cleanly
+  manager.update({ now: 48, budgetMs: 5, maxGpuCommits: 4 });
+  assert.equal(manager.getCell(0, 0)?.state, CELL_STATE.ACTIVE);
+  assert.equal(manager.metrics.duplicateGenerationCount, 0);
+  manager.dispose();
+});
+
+test('expired teleport source resolves waiter instead of hanging, and evicted cells are pruned from cells map', async () => {
+  const manager = new WorldPartitionManager({
+    cellSizeMeters: 64,
+    invertZ: false,
+    config: { residency: { safetyRadiusCells: 0, retentionRadiusCells: 0, retentionMs: 50 } },
+  });
+  // Provider that never resolves so teleport expires before cells become ready
+  manager.registerProvider({
+    id: 'slow',
+    loadCell: () => new Promise(() => {}),
+  });
+
+  const tp = manager.createTeleportSource({ x: 32, z: 32 }, { safetyRadius: 0, ttlMs: 100, now: 0 });
+  const waitPromise = tp.waitForReady();
+  manager.update({ now: 10 });
+  assert.equal(manager.cells.size, 1);
+
+  // Advance past TTL: source expires -> waiter resolves with expired: true and cell is evicted & pruned
+  manager.update({ now: 200 });
+  const outcome = await waitPromise;
+  assert.equal(outcome.cancelled, true);
+  assert.equal(outcome.expired, true);
+  assert.equal(manager.cells.size, 0, 'evicted unloaded cells must be deleted from manager.cells');
+  manager.dispose();
+});
+
+test('TerrainCellProvider does not cancel chunks owned by InfiniteTerrainView slots', () => {
+  let cancelled = 0;
+  const provider = new TerrainCellProvider({
+    worldStore: { cancelChunk: () => { cancelled += 1; } },
+    terrainView: { slots: [{ key: '0:0' }] },
+  });
+  provider.evictCell(new CellRecord(0, 0, 64, { invertZ: false }));
+  assert.equal(cancelled, 0);
+  provider.evictCell(new CellRecord(1, 0, 64, { invertZ: false }));
+  assert.equal(cancelled, 1);
+});
+
+test('stale in-flight worker does not block a fresh generation request for the same cell', async () => {
+  let gen = 1;
+  let releaseOldWorker;
+  const metrics = new StreamingMetrics();
+  const scheduler = new StreamingScheduler({
+    config: { workerConcurrency: 2, reservedCriticalWorkerSlots: 0 },
+    getCurrentGeneration: () => gen,
+    metrics,
+  });
+
+  scheduler.enqueue({
+    cellKey: '0:0',
+    providerId: 'terrain',
+    generation: 1,
+    stage: TASK_STAGE.WORKER_DISPATCH,
+    priorityTier: PRIORITY_TIER.CRITICAL,
+    run: () => new Promise((resolve) => { releaseOldWorker = resolve; }),
+  });
+  scheduler.dispatchWorkers();
+  await Promise.resolve();
+  assert.equal(scheduler.workerInFlightCount, 1);
+
+  // Cell was evicted & re-requested with generation 3 while gen 1 worker is still in flight
+  gen = 3;
+  const accepted = scheduler.enqueue({
+    cellKey: '0:0',
+    providerId: 'terrain',
+    generation: 3,
+    stage: TASK_STAGE.WORKER_DISPATCH,
+    priorityTier: PRIORITY_TIER.CRITICAL,
+    run: async () => {},
+  });
+  assert.equal(accepted, true, 'fresh generation must not be blocked by stale in-flight worker');
+  assert.equal(metrics.duplicateGenerationCount, 0);
+  releaseOldWorker();
+  await Promise.resolve();
 });

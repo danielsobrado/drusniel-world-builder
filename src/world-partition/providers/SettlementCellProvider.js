@@ -18,6 +18,7 @@ export class SettlementCellProvider {
     // canonical settlementId -> Set<active cellKey>
     this.activeFragmentsBySettlement = new Map();
     this.cellFragments = new Map(); // cellKey -> Array<{ settlementId, ref, assetIds }>
+    this.acquiredAssetsByCell = new Map(); // cellKey -> string[] (only assets actually acquired in uploadToGpu)
   }
 
   onAttach(manager) {
@@ -49,12 +50,17 @@ export class SettlementCellProvider {
 
   uploadToGpu(cell, payload) {
     const fragments = payload?.fragments ?? [];
+    const acquired = [];
     if (this.resourceCache) {
       for (const frag of fragments) {
         for (const assetId of frag.assetIds) {
           this.resourceCache.acquire(assetId, { bytes: 64 * 1024 });
+          acquired.push(assetId);
         }
       }
+    }
+    if (acquired.length > 0) {
+      this.acquiredAssetsByCell.set(cell.key, acquired);
     }
     return { gpuBytes: fragments.length * 64 * 1024 };
   }
@@ -85,10 +91,12 @@ export class SettlementCellProvider {
         set.delete(cell.key);
         if (set.size === 0) this.activeFragmentsBySettlement.delete(frag.settlementId);
       }
-      if (this.resourceCache) {
-        for (const assetId of frag.assetIds) {
-          this.resourceCache.release(assetId);
-        }
+    }
+    const acquired = this.acquiredAssetsByCell.get(cell.key);
+    this.acquiredAssetsByCell.delete(cell.key);
+    if (acquired && this.resourceCache) {
+      for (const assetId of acquired) {
+        this.resourceCache.release(assetId);
       }
     }
   }

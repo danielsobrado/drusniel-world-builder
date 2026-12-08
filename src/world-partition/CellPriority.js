@@ -232,7 +232,7 @@ export function computeDesiredResidency({
           const chebyshev = Math.max(Math.abs(dx), Math.abs(dz));
           const tier = (isTeleport && chebyshev <= 1) || chebyshev === 0
             ? PRIORITY_TIER.CRITICAL
-            : (chebyshev <= 1 ? PRIORITY_TIER.NEAR : PRIORITY_TIER.NEAR);
+            : PRIORITY_TIER.NEAR;
           const bounds = partitionCellBounds(cx, cz, cellSizeMeters, { invertZ });
           const { distance } = distanceToCellAabb(source.worldPosition.x, source.worldPosition.z, bounds);
           const tta = computeTimeToArrival(source, bounds);

@@ -118,10 +118,23 @@ export class StreamingScheduler {
 
     this.workerQueue = new TaskMinHeap();
     this.mainThreadQueue = new TaskMinHeap();
-    this.activeWorkers = new Map(); // taskKey -> task
+    this.activeWorkers = new Map(); // `${dedupeKey}#${generation}` -> task
     this.queuedTaskKeys = new Set(); // deduplicate pending tasks by `${stage}:${providerId}:${cellKey}`
     this.sequence = 0;
     this.paused = false;
+  }
+
+  hasPendingTask(stage, providerId, cellKey) {
+    return this.queuedTaskKeys.has(`${stage}:${providerId ?? 'core'}:${cellKey}`);
+  }
+
+  #hasCurrentActiveWorker(dedupeKey) {
+    for (const activeTask of this.activeWorkers.values()) {
+      if (this.taskDedupeKey(activeTask) === dedupeKey && this.isTaskCurrent(activeTask)) {
+        return true;
+      }
+    }
+    return false;
   }
 
   get workerInFlightCount() {
@@ -175,7 +188,7 @@ export class StreamingScheduler {
     };
 
     const dedupeKey = this.taskDedupeKey(task);
-    if (this.queuedTaskKeys.has(dedupeKey) || this.activeWorkers.has(dedupeKey)) {
+    if (this.queuedTaskKeys.has(dedupeKey) || this.#hasCurrentActiveWorker(dedupeKey)) {
       this.metrics?.recordDuplicateGeneration();
       return false;
     }
@@ -214,9 +227,10 @@ export class StreamingScheduler {
 
   /**
    * Cancel queued speculative tasks (PREDICTED / VISIBLE / BACKGROUND) under memory pressure.
+   * Returns the set of affected cell keys so the coordinator can reset their state cleanly.
    */
   cancelSpeculativeQueued() {
-    let cancelled = 0;
+    const cancelledKeys = new Set();
     const filterHeap = (heap) => {
       const kept = [];
       for (const task of heap.items) {
@@ -225,7 +239,7 @@ export class StreamingScheduler {
           task.abortController?.abort?.();
           task.onStale?.(task);
           this.metrics?.recordCancelledGeneration();
-          cancelled += 1;
+          cancelledKeys.add(task.cellKey);
         } else {
           kept.push(task);
         }
@@ -235,7 +249,7 @@ export class StreamingScheduler {
     };
     filterHeap(this.workerQueue);
     filterHeap(this.mainThreadQueue);
-    return cancelled;
+    return cancelledKeys;
   }
 
   isTaskCurrent(task) {
@@ -272,7 +286,8 @@ export class StreamingScheduler {
         continue;
       }
 
-      this.activeWorkers.set(dedupeKey, task);
+      const activeKey = `${dedupeKey}#${task.generation}`;
+      this.activeWorkers.set(activeKey, task);
       this.metrics?.recordWorkerQueueLatency(this.now() - task.enqueuedAt);
       dispatched += 1;
 
@@ -282,7 +297,7 @@ export class StreamingScheduler {
           task.onError?.(error, task);
         })
         .finally(() => {
-          this.activeWorkers.delete(dedupeKey);
+          this.activeWorkers.delete(activeKey);
         });
     }
 
@@ -319,7 +334,6 @@ export class StreamingScheduler {
 
     if (cellLookup) this.refreshPriorities(cellLookup);
 
-    const frameStart = this.now();
     const effectiveBudgetMs = Number.isFinite(budgetMs)
       ? Math.max(0, budgetMs)
       : (isIdle ? this.config.idleMainThreadBudgetMs : this.config.mainThreadBudgetMs);
@@ -329,6 +343,7 @@ export class StreamingScheduler {
 
     const dispatchedWorkers = this.dispatchWorkers({ pauseSpeculativeWorkers });
 
+    const frameStart = this.now();
     let executedMainThread = 0;
     let gpuCommits = 0;
     let rejectedStale = 0;
@@ -370,7 +385,9 @@ export class StreamingScheduler {
     }
 
     const elapsedMs = this.now() - frameStart;
-    this.metrics?.recordFrameMainThread(elapsedMs, effectiveBudgetMs);
+    if (executedMainThread > 0) {
+      this.metrics?.recordFrameMainThread(elapsedMs, effectiveBudgetMs);
+    }
 
     return {
       dispatchedWorkers,

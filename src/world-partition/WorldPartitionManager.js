@@ -254,7 +254,13 @@ export class WorldPartitionManager {
     this.lastBudgetStatus = budgetStatus;
 
     if (budgetStatus.cancelSpeculativeWork) {
-      this.scheduler.cancelSpeculativeQueued();
+      const cancelledKeys = this.scheduler.cancelSpeculativeQueued();
+      for (const key of cancelledKeys) {
+        const cell = this.cells.get(key);
+        if (cell && cell.state !== CELL_STATE.ACTIVE && cell.state !== CELL_STATE.RETAINED && cell.state !== CELL_STATE.UNLOADED) {
+          this.#evictCell(cell, now);
+        }
+      }
     }
 
     // Enforce retention & eviction for cells outside the desired set
@@ -299,7 +305,9 @@ export class WorldPartitionManager {
       }
 
       if (cell.state === CELL_STATE.GPU_READY) {
-        this.#scheduleActivate(cell);
+        if (!this.scheduler.hasPendingTask(TASK_STAGE.ACTIVATE, 'core', cell.key)) {
+          this.#scheduleActivate(cell);
+        }
         continue;
       }
 
@@ -354,7 +362,7 @@ export class WorldPartitionManager {
 
     if (this.providers.size === 0) {
       // No external providers registered: run lightweight self-contained lifecycle for tests/standalone use.
-      this.scheduler.enqueue({
+      const accepted = this.scheduler.enqueue({
         cellKey: cell.key,
         providerId: 'core',
         generation,
@@ -372,10 +380,14 @@ export class WorldPartitionManager {
         },
         onError: (err) => this.#handleCellFailure(cell, generation, err),
       });
+      if (!accepted) {
+        this.#evictCell(cell, now);
+      }
       return;
     }
 
     // Dispatch load/generate work for each registered provider through the central scheduler
+    let allAccepted = true;
     for (const provider of this.providers.values()) {
       cell.providers.set(provider.id, {
         state: CELL_STATE.REQUESTED,
@@ -385,7 +397,7 @@ export class WorldPartitionManager {
         gpuBytes: 0,
       });
 
-      this.scheduler.enqueue({
+      const accepted = this.scheduler.enqueue({
         cellKey: cell.key,
         providerId: provider.id,
         generation,
@@ -429,6 +441,13 @@ export class WorldPartitionManager {
           this.#handleCellFailure(cell, generation, error);
         },
       });
+      if (!accepted) {
+        allAccepted = false;
+        break;
+      }
+    }
+    if (!allAccepted) {
+      this.#evictCell(cell, now);
     }
   }
 
@@ -638,12 +657,19 @@ export class WorldPartitionManager {
     cell.wasPrefetched = false;
     cell.becameDemanded = false;
     cell.readyBeforeDemand = false;
+    // Remove unloaded record so `this.cells` stays bounded over long travel distances.
+    this.cells.delete(cell.key);
     this.emit({ kind: 'cell-evicted', cell });
   }
 
   #resolveTeleportWaiters() {
     if (this.teleportWaiters.size === 0) return;
     for (const [sourceId, waiter] of this.teleportWaiters.entries()) {
+      if (!this.sources.has(sourceId)) {
+        this.teleportWaiters.delete(sourceId);
+        waiter.resolve({ cancelled: true, expired: true, sourceId });
+        continue;
+      }
       if (this.areCellsReady(waiter.requiredKeys)) {
         this.teleportWaiters.delete(sourceId);
         waiter.resolve({ cancelled: false, sourceId, requiredKeys: waiter.requiredKeys });

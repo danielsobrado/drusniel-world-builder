@@ -70,7 +70,11 @@ export class TerrainCellProvider {
 
   evictCell(cell) {
     this.activeCells.delete(cell.key);
-    if (typeof this.worldStore?.cancelChunk === 'function') {
+    // Do not cancel a chunk request that InfiniteTerrainView still owns in its slot pool.
+    const ownedByTerrainSlot = Boolean(
+      this.terrainView?.slots?.some((slot) => slot.key === cell.key),
+    );
+    if (!ownedByTerrainSlot && typeof this.worldStore?.cancelChunk === 'function') {
       this.worldStore.cancelChunk(cell.cx, cell.cz);
     }
   }

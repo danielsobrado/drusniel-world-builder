@@ -9,6 +9,7 @@ export class VegetationCellProvider {
     this.stylizedSurface = stylizedSurface;
     this.resourceCache = resourceCache;
     this.residentCells = new Map(); // cellKey -> { materialKeys, assetIds }
+    this.acquiredAssetsByCell = new Map(); // cellKey -> string[] (only assets actually acquired in uploadToGpu)
   }
 
   onAttach(manager) {
@@ -44,10 +45,15 @@ export class VegetationCellProvider {
   }
 
   uploadToGpu(cell, payload) {
+    const acquired = [];
     if (payload?.assetIds && this.resourceCache) {
       for (const assetId of payload.assetIds) {
         this.resourceCache.acquire(assetId);
+        acquired.push(assetId);
       }
+    }
+    if (acquired.length > 0) {
+      this.acquiredAssetsByCell.set(cell.key, acquired);
     }
     return { gpuBytes: payload?.hasPrepared ? 128 * 1024 : 32 * 1024 };
   }
@@ -60,11 +66,12 @@ export class VegetationCellProvider {
     // Keep vegetation instances warm during hysteresis window to avoid scatter rebuild churn.
   }
 
-  evictCell(cell, payload) {
-    const entry = payload ?? this.residentCells.get(cell.key);
+  evictCell(cell) {
     this.residentCells.delete(cell.key);
-    if (entry?.assetIds && this.resourceCache) {
-      for (const assetId of entry.assetIds) {
+    const acquired = this.acquiredAssetsByCell.get(cell.key);
+    this.acquiredAssetsByCell.delete(cell.key);
+    if (acquired && this.resourceCache) {
+      for (const assetId of acquired) {
         this.resourceCache.release(assetId);
       }
     }

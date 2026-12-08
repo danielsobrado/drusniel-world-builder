@@ -11,6 +11,7 @@ export class ObjectCellProvider {
     this.resourceCache = resourceCache;
     this.chunkSize = chunkSize;
     this.cellAssets = new Map(); // cellKey -> string[]
+    this.acquiredAssetsByCell = new Map(); // cellKey -> string[] (only assets actually acquired in uploadToGpu)
   }
 
   onAttach(manager) {
@@ -18,7 +19,7 @@ export class ObjectCellProvider {
   }
 
   async loadCell(cell) {
-    const assetIds = [];
+    const uniqueAssets = new Set();
     let objectCount = 0;
     if (this.objectMap && typeof this.objectMap.queryBounds === 'function') {
       const minX = cell.cx * this.chunkSize;
@@ -28,9 +29,11 @@ export class ObjectCellProvider {
       const objects = this.objectMap.queryBounds({ minX, minZ, maxX, maxZ }) ?? [];
       objectCount = objects.length;
       for (const obj of objects) {
-        if (obj?.typeKey) assetIds.push(`object-model:${obj.typeKey}`);
+        const key = obj?.definitionKey ?? obj?.typeKey;
+        if (key) uniqueAssets.add(`object-model:${key}`);
       }
     }
+    const assetIds = [...uniqueAssets];
     return {
       payload: { cellKey: cell.key, objectCount, assetIds },
       cpuBytes: objectCount * 1024,
@@ -40,10 +43,15 @@ export class ObjectCellProvider {
 
   uploadToGpu(cell, payload) {
     const assetIds = payload?.assetIds ?? [];
+    const acquired = [];
     if (this.resourceCache) {
       for (const assetId of assetIds) {
         this.resourceCache.acquire(assetId, { bytes: 32 * 1024 });
+        acquired.push(assetId);
       }
+    }
+    if (acquired.length > 0) {
+      this.acquiredAssetsByCell.set(cell.key, acquired);
     }
     return { gpuBytes: (payload?.objectCount ?? 0) * 4096 };
   }
@@ -54,11 +62,12 @@ export class ObjectCellProvider {
 
   retainCell() {}
 
-  evictCell(cell, payload) {
-    const assetIds = payload?.assetIds ?? this.cellAssets.get(cell.key) ?? [];
+  evictCell(cell) {
     this.cellAssets.delete(cell.key);
-    if (this.resourceCache) {
-      for (const assetId of assetIds) {
+    const acquired = this.acquiredAssetsByCell.get(cell.key);
+    this.acquiredAssetsByCell.delete(cell.key);
+    if (acquired && this.resourceCache) {
+      for (const assetId of acquired) {
         this.resourceCache.release(assetId);
       }
     }
