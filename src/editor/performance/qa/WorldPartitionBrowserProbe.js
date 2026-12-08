@@ -32,6 +32,7 @@ function sample(editor, elapsedMs) {
   return { elapsedMs, position: position(editor), focus: focus ? { ...focus } : null,
     published, collisionReady: editor.playerController.getStatus().collision.ready,
     inputBlocked: Boolean(editor.playerController.cutBlocked || editor.playerController.entryBlocked),
+    entry: editor.playerEntry?.getState(),
     terrain: { resident: terrain.resident, loading: terrain.loading, pendingCommits: terrain.pendingCommits },
     cpu: { fixedMs: PerfCounters.get('frameFixedCpuMs'), deferredMs: PerfCounters.get('frameDeferredCpuMs'),
       maxDeferredUnitMs: PerfCounters.get('frameMaxDeferredUnitMs') },
@@ -107,6 +108,7 @@ export async function streamingPlayerMotion(editor, { durationMs, turnMs, revers
     }
   } finally {
     p.setHarnessKeys([]);
+    p.setHarnessActive(false);
   }
   return { start: initial, end: last, distance, chunks: [...chunks] };
 }
@@ -115,10 +117,26 @@ export async function runPartitionQaPhase(kind, options) {
   const editor = window.__editor, qa = window.__worldVisualQa;
   if (!editor || !qa) throw new Error('Streaming QA requires the dev visual adapter.');
   const action = kind === 'cut' ? async () => {
-    editor.playerController.setHarnessActive(true);
+    editor.playerController.setHarnessActive(false);
     const result = await editor.cameraCutCoordinator.cut(options.pose);
     if (result.cancelled) throw new Error('Camera cut cancelled.');
     return result;
+  } : kind === 'entry' ? async () => {
+    const started = performance.now();
+    const timeline = [];
+    let previous = null;
+    while (performance.now() - started < options.timeoutMs - 1000) {
+      const state = editor.playerEntry.getState();
+      if (state.state !== previous) {
+        timeline.push({ state: state.state, elapsedMs: performance.now() - started });
+        previous = state.state;
+      }
+      if (state.state === 'FAILED') throw new Error(`Player entry failed: ${state.blockers.join(', ')}`);
+      if (!editor.playerController.entryBlocked && !editor.playerController.cutBlocked
+          && ['PLAYING', 'IDLE'].includes(state.state)) return { timeline, state };
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    throw new Error('Player entry release timed out.');
   } : kind === 'settle' ? () => qa.settle({ timeoutMs: options.timeoutMs - 1000 })
     : kind === 'motion' ? () => streamingPlayerMotion(editor, options.motion)
     : null;
