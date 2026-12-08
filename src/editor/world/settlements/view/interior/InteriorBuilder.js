@@ -19,6 +19,7 @@ const CELL = 1.1;
 /** A face turned away from a light still catches this share of it, as bounce. */
 const WRAP = 0.3;
 
+const UV_ORIGIN = Object.freeze([0, 0]);
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
 const INWARD_ORDER = Object.freeze([0, 3, 2, 0, 2, 1]);
 
@@ -100,9 +101,10 @@ export class InteriorBuilder {
 
   /**
    * A flat quad a→b→c→d (frame points), facing along `n`. Cut into cells when
-   * it is large, so baked light varies across it. UVs follow the face in metres.
+   * it is large, so baked light varies across it. UVs follow the face in metres,
+   * from `uvOrigin`.
    */
-  quad(a, b, c, d, n, color, density = 0.6) {
+  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
     const columns = Math.max(1, Math.ceil(length(a, b) / CELL));
     const rows = Math.max(1, Math.ceil(length(a, d) / CELL));
@@ -133,7 +135,7 @@ export class InteriorBuilder {
           // Corners 0..3 run (s0,t0) (s1,t0) (s1,t1) (s0,t1).
           const s = (column + (index === 1 || index === 2 ? 1 : 0)) / columns;
           const t = (row + (index >= 2 ? 1 : 0)) / rows;
-          this.vertex(at(s, t), n, color, s * width, t * height);
+          this.vertex(at(s, t), n, color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
         }
         this.group.indices.push(base + order[0], base + order[1], base + order[2]);
         this.group.indices.push(base + order[3], base + order[4], base + order[5]);

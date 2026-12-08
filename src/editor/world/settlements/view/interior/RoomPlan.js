@@ -18,7 +18,8 @@ const CANDLE = [1.0, 0.72, 0.4];
 const STORE_KINDS = new Set(['warehouse', 'barn']);
 const TRADE_KINDS = new Set(['shop', 'bakery']);
 
-function seeded(seed) {
+/** A small seeded generator (mulberry32): the same house always gets the same room. */
+export function seeded(seed) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) >>> 0;

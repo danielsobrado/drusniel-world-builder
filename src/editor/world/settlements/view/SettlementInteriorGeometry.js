@@ -1,6 +1,7 @@
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
+import { plankFloor } from './interior/PlankFloor.js';
 import { planRoom } from './interior/RoomPlan.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
@@ -169,14 +170,15 @@ function addHouse(b, building, shell) {
   const plan = planRoom(building, shell, height);
   b.enter(building, plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] })));
 
-  b.use('wood').slab(x0, x1, back, inner, floor, true, PLANKS, 0.7);
+  b.use('wood');
+  plankFloor(b, x0, x1, back, inner, floor, PLANKS, Math.round(building.x * 97 + building.z * 59) ^ 0x2f1a3d);
   // The ceiling's boards, and the joists that carry them across the room.
   b.slab(x0, x1, back, inner, top, false, shade(PLANKS, 0.7), 0.7);
   for (let z = back + FRAME.joists / 2; z < inner; z += FRAME.joists) {
     b.box(x0, x1, z - 0.08, z + 0.08, top - 0.2, top, BEAM, { underside: true, density: 0.9 });
   }
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
-  if (hearth) b.use('stone').slab(hearth.x - 1.2, hearth.x + 1.2, back, Math.min(inner, back + 1.5), floor + 0.006, true, HEARTH_FLAGS, 0.5);
+  if (hearth) b.use('stone').slab(hearth.x - 1.2, hearth.x + 1.2, back, Math.min(inner, back + 1.5), floor + 0.012, true, HEARTH_FLAGS, 0.5);
 
   framedWall(b, x0, back, x1, back, [0, 1], floor, top);
   framedWall(b, x0, inner, x0, back, [1, 0], floor, top);
