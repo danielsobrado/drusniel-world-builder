@@ -2305,11 +2305,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
           worldPartition.removeSource('third-person-camera');
         }
         const wpSpeed = Math.hypot(terrainView.focusVelocity.x, terrainView.focusVelocity.z);
-        worldPartition.update({
+        const partitionBudget = deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs);
+        deferredWork.run(() => worldPartition.update({
           now: frameTimestamp,
-          budgetMs: deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs),
+          budgetMs: partitionBudget,
           isIdle: wpSpeed <= 0.5,
-        });
+        }));
       }
     } catch (error) {
       console.error('Terrain streaming update failed.', error);
