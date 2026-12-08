@@ -120,5 +120,5 @@ Unit tests: `tests/playerEntryTransition.test.js`, `tests/loadingTracker.test.js
 `tests/movementPrepared.test.js` (stale-manifest case). Live timing evidence (cold and
 warm entry, immediate 360° turn, walking off at release, teleport into unprepared
 ground, frame traces) is queued as item 41 in the
-[long-run queue](long-run-queue-2026-12-07.md); it opens test windows, so it does not
+[long-run queue](long-run-queue-2026-12-08.md); it opens test windows, so it does not
 run while the PC is in use.

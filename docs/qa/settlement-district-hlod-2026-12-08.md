@@ -1,6 +1,6 @@
 # District-level settlement HLOD — implementation and acceptance
 
-Status: implemented as an opt-in experiment on main. Native acceptance pending.
+Status: implemented as an opt-in experiment on main. Offline checks pass; the native A/B is queued (long-run queue item 43).
 
 ## Design
 
@@ -29,9 +29,22 @@ Default enabled is false until native A/B verification passes. The settings are 
 
 Nine isolated JavaScript behavioral checks passed: complete contiguous ranges and local indices, invalid range rejection, small-town fallback, determinism, opt-in/readiness, distance hysteresis, detailed-tier coverage, configuration validation and outward wall/roof normals. Eight modified modules passed isolated syntax checks with imports/exports removed. Dependency-backed lifecycle regressions are committed in test/settlement-district-lod.test.js; they have not been run remotely.
 
+2026-12-08, local (Windows):
+
+- `node --test test/settlement-district-lod.test.js` passes 6/6. The other skyline and
+  settlement suites (`settlement-rendering`, `settlement-skyline-architecture`,
+  `settlement-approach-prediction`, `settlement-plan-cache`, `settlement-skyline-preparation`)
+  pass 38/38. `npm run build` passes. `npm run lint` reports two errors, both in an untracked
+  agent-hook file under `.github/modernize/.runtime/`, none in this code.
+- The `settlement-approach` route (burg 18) requests 1026 buildings, so it qualifies for districts. A
+  past run with the flag off reports `skyline.districts 0`, as expected.
+- `scripts/parse-perf-qa.mjs` now prints a `settlement:` line with buildings, districts,
+  visible districts, proxy targets and house-LOD acceptance.
+- The headed A/B is queued as item 43 in the [long-run queue](../long-run-queue-2026-12-08.md),
+  with arm B `refs/qa/district-lod-on`. `object-town` is left out because it does not go through `SettlementView`.
+
 ## Native verification
 
-- Run npm test, npm run lint and npm run build.
 - Capture disabled/enabled A/B on the same large city, hardware, render path, camera poses, weather and viewport at 2560x1440. Include approach, retreat, turning across district boundaries, teleport and floating-origin rebasing.
 - Confirm no missing districts, no unacceptable massing overlap, no visible roofline popping, and correct shadowing and collision. Check repeated site adoption and eviction.
 - Record skyline district count, visible districts, district proxy targets, house LOD acceptance/rejection reasons, actual draw calls, triangles, frame-time percentiles, worker latency and memory.

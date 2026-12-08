@@ -1332,6 +1332,34 @@ were trimmed and levelled offline but not heard in game.
   errors after the priority-class change (critical LOD handoffs, visible terrain swaps first).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
+### 43. Settlement district HLOD: native A/B — queued
+
+- Phase 0 of the [HLOD plan](plans/hlod-architecture-and-phased-plan-2026-12-08.md): does the
+  96 m district massing (`SettlementDistrictLod.js`, `nearMetres 360 / farMetres 440`) earn
+  `districtLod.enabled: true` by default? See [district HLOD QA](qa/settlement-district-hlod-2026-12-08.md).
+- A = `fdce536b` (`districtLod.enabled: false`); B = `refs/qa/district-lod-on` (`63fd0bb2`, A with
+  only that YAML line flipped). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>` (B on 5176, A on 5177).
+- Smoke on B first, headed, one run: `npm run qa:perf -- --headed --url http://localhost:5176
+  --qa settlement-approach --warmup 40 --duration 12 --settle --revisit --turn-on-revisit
+  --gpuTimings 1 --resources --out tmp/district-lod/B-smoke.json`, then
+  `node scripts/parse-perf-qa.mjs tmp/district-lod/B-smoke.json` and read its `settlement:` line.
+  B must show `districts > 0` (burg 18 has 1026 buildings; A reports 0) and `districtProxyTargets > 0`
+  at some point in `preparationQueuesDuringWarmup` — the spawn is 90 m past the street end, so only
+  the far side of the town is beyond 440 m. If `districtProxyTargets` stays 0 the route never
+  exercises the proxies: say so and stop, do not time it. Also zero settlement errors, page or
+  shader errors.
+- Timing: same command with `--out tmp/district-lod/<A|B>-<n>.json`, alternated A/B/A/B, 3 pairs,
+  same `--warmup`. Record avg FPS, render CPU avg, p50/p95/p99/max, settlement main and shadow
+  draws, worker latency, `resourcesAfterRecovery`.
+- Visuals on B: approach screenshots at 1280×720 and 2560×1440 at 3, 8 and 13 s, and one at
+  the 360/440 m switch. Look for missing districts, massing drawn over detailed houses, roofline
+  pop, broken shadows, and a floating-origin rebase during the walk.
+- Decision: turn it on by default only if p95/p99 or render CPU improve with no near-street
+  regression and no holes. Otherwise record "no gain", leave it opt-in, and mark HLOD Phases 1–2
+  as not worth starting on district HLOD.
+- Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` in both arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

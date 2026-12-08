@@ -44,6 +44,12 @@ if (counters.publicationSchedulerMaxWaitMs !== undefined || counters.streamingBa
     + ` backlog=${counters.streamingPreparedBacklog ?? 0}`
     + ` backpressureDeferrals=${counters.streamingBackpressureDeferrals ?? 0}`);
 }
+const towns = data.preparation?.end?.settlements;
+if (towns?.enabled) {
+  console.log(`settlement: buildings=${towns.requestedBuildings} visible=${towns.visibleBuildings}`
+    + ` districts=${towns.skyline?.districts ?? 0} visibleDistricts=${towns.skyline?.visibleDistricts ?? 0}`
+    + ` districtProxyTargets=${towns.districtProxyTargets ?? 0} houseLod=${JSON.stringify(towns.houseLod ?? {})}`);
+}
 console.log(`counters: ${JSON.stringify(counters)}`);
 console.log(`phase max stylized/render: ${summary.phases?.stylized?.maxMs} / ${summary.phases?.render?.maxMs}`);
 console.log(`phase max terrainCommit: ${summary.phases?.terrainCommit?.maxMs}`);
