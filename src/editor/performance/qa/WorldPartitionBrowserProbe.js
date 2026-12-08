@@ -91,8 +91,9 @@ export async function streamingPlayerMotion(editor, { durationMs, turnMs, revers
     while (performance.now() - start < durationMs) {
       const elapsed = performance.now() - start;
       const reversed = elapsed >= reverseAtMs;
-      p.setPose({ yaw: yaw + (elapsed < turnMs ? 2 * Math.PI * elapsed / turnMs : 2 * Math.PI)
-        + (reversed ? Math.PI : 0) });
+      p.yaw = yaw + (elapsed < turnMs ? 2 * Math.PI * elapsed / turnMs : 2 * Math.PI)
+        + (reversed ? Math.PI : 0);
+      p.applyCameraState();
       p.setHarnessKeys(elapsed < turnMs ? [] : ['KeyW', 'ShiftLeft']);
       await new Promise(resolve => requestAnimationFrame(resolve));
       const next = position(editor);
