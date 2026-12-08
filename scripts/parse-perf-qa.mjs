@@ -33,6 +33,16 @@ console.log(`frames: ${summary.frameCount}  durationMs: ${summary.durationMs}  a
 console.log(`dt p50/p95/p99/max: ${summary.dt?.p50Ms} / ${summary.dt?.p95Ms} / ${summary.dt?.p99Ms} / ${summary.dt?.maxMs}`);
 console.log(`FPS 1% / 0.1% lows: ${summary.fps1Low ?? 'n/a'} / ${summary.fps01Low ?? 'n/a'}`);
 console.log(`hitches: ${summary.hitchCount}  rate: ${summary.hitchRate}`);
+if (data.longAnimationFrames) {
+  const loaf = data.longAnimationFrames;
+  console.log(`LoAF: supported=${loaf.supported} count=${loaf.count} maxMs=${loaf.maxDurationMs} blockingMs=${loaf.totalBlockingDurationMs}`);
+}
+if (counters.publicationSchedulerMaxWaitMs !== undefined || counters.streamingBackpressureDeferrals !== undefined) {
+  console.log(`streaming scheduler: maxWaitMs=${counters.publicationSchedulerMaxWaitMs ?? 0}`
+    + ` starvedRuns=${counters.publicationSchedulerStarvedRuns ?? 0}`
+    + ` backlog=${counters.streamingPreparedBacklog ?? 0}`
+    + ` backpressureDeferrals=${counters.streamingBackpressureDeferrals ?? 0}`);
+}
 console.log(`counters: ${JSON.stringify(counters)}`);
 console.log(`phase max stylized/render: ${summary.phases?.stylized?.maxMs} / ${summary.phases?.render?.maxMs}`);
 console.log(`phase max terrainCommit: ${summary.phases?.terrainCommit?.maxMs}`);

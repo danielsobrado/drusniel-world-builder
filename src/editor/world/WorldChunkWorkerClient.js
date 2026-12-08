@@ -285,7 +285,11 @@ export class WorldChunkWorkerClient {
     if (!job) {
       return false;
     }
-    return this.queue.reprioritize(job, priority);
+    const updated = this.queue.reprioritize(job, priority);
+    if (updated) {
+      this.pump();
+    }
+    return updated;
   }
 
   /** Drop a request that has not started generating yet. */

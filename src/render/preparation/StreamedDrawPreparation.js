@@ -137,14 +137,15 @@ export class StreamedDrawPreparation {
   admission(budget) {
     return budget?.warmup ? this.settings.loadingMeshesPerFrame ?? this.settings.meshesPerFrame : this.settings.meshesPerFrame;
   }
-  flushBudgeted(camera, budget) {
+  flushBudgeted(camera, budget, { starved = false, shouldYield = null } = {}) {
     const reservation = this.reservation;
     this.reservation = null;
     this.releaseUpload?.();
     this.releaseUpload = null;
     const bytes = Math.min(this.uploadSliceBytes, budget.remainingUploadBytes?.() ?? Infinity);
-    if (reservation) reservation.run(shouldYield => this.flush(camera, shouldYield, bytes, budget, true));
-    else budget.tryRun(() => this.flush(camera, budget.shouldYield, bytes, budget), 6);
+    if (reservation) reservation.run(reservedYield => this.flush(camera, reservedYield, bytes, budget, true));
+    else if (starved) budget.run(() => this.flush(camera, shouldYield ?? budget.shouldYield, bytes, budget, true));
+    else budget.tryRun(() => this.flush(camera, shouldYield ?? budget.shouldYield, bytes, budget), 6);
   }
   register(root, { uploadBytes = 0, uploadAttributes = null, priority = DRAW_PRIORITY.VISIBLE_SOON } = {}) {
     this.discover(root, priority);
