@@ -12,6 +12,16 @@ motion:
   turnMs: 4000
   reverseAtMs: 12000
 minimumMotionMetres: 5
+flight:
+  distanceCells: 12
+  stepsPerLeg: 360
+  heightAboveGround: 35
+  pitch: -0.25
+  settlementSampleFrames: 12
+  maxEvents: 100
+  minimumChunks: 10
+  # Optional separate video pass; recording perturbs timing.
+  recordVideo: false
 # A threshold is optional; it is applied to both variants, never to production.
 rendererPressureMiB: null
 worlds:
