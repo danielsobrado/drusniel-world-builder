@@ -81,10 +81,11 @@ async function runVariant(run, partition) {
       result.phases.push({ id, kind, result: value });
       await save();
       if (value.failure) throw new Error(`${id}: ${value.failure}`);
-      if (!value.frame.frames) result.checkFailures.push(`${id}: no frame samples`);
+      if (kind !== 'entry' && !value.frame.frames) result.checkFailures.push(`${id}: no frame samples`);
       if (kind === 'cut' && (!value.after.state.published || !value.after.state.collisionReady)) {
         result.checkFailures.push(`${id}: destination terrain or collision not ready`);
       }
+      if (kind === 'entry' && value.after.state.inputBlocked) result.checkFailures.push(`${id}: player input remains blocked`);
       if (kind === 'motion' && value.outcome.distance < config.minimumMotionMetres) {
         result.checkFailures.push(`${id}: player did not travel minimum distance`);
       }
@@ -97,10 +98,15 @@ async function runVariant(run, partition) {
         for (const pose of world.poses) {
           const id = `${world.name}/${cycle}/${pose.id}`;
           await phase(id + '/cut', 'cut', { pose });
-          // First-play window: do not wait for scenery to settle before movement.
+          await phase(id + '/entry', 'entry');
+          // Measure first play immediately after the real entry gate releases.
           await phase(id + '/motion', 'motion');
           await phase(id + '/settle', 'settle');
         }
+        const anchor = `${world.name}/${cycle}/return-anchor`;
+        await phase(anchor + '/cut', 'cut', { pose: world.poses[0] });
+        await phase(anchor + '/entry', 'entry');
+        await phase(anchor + '/settle', 'settle');
       }
     }
     result.pressureObserved = result.phases.some(({ result: phase }) =>
