@@ -49,6 +49,7 @@ export function readWorldReadiness({ terrainView, surface, playerController, cam
     optional,
     errors: scenery.errors ?? [],
     terrain: { resident: terrain.resident, loading: terrain.loading, capacity: terrain.capacity, pendingCommits: terrain.pendingCommits },
+    worldPartition: terrain.worldPartition ?? null,
     collision: collision.ready,
     reflections: reflections.ready,
     construction,

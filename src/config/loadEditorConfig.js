@@ -75,6 +75,16 @@ function applyRuntimeOverrides(config) {
   }
   // `?weather=<mode>` opens on that weather (perf A/Bs); the controller turns an unknown mode into off.
   if (params.get('weather')) config.weather = { ...config.weather, mode: params.get('weather') };
+  // `?wpPolicy=A|B|C|D|E` and `?wpEnabled=0|1` allow A/B benchmarking of World Partition policies.
+  const wpPolicy = params.get('wpPolicy');
+  const wpEnabled = params.get('wpEnabled');
+  if (config.worldPartition && (wpPolicy || wpEnabled !== null)) {
+    config.worldPartition = Object.freeze({
+      ...config.worldPartition,
+      ...(wpEnabled !== null ? { enabled: wpEnabled !== '0' } : {}),
+      ...(wpPolicy ? { prediction: Object.freeze({ ...config.worldPartition.prediction, policy: wpPolicy }) } : {}),
+    });
+  }
 }
 
 export function loadEditorConfig() {

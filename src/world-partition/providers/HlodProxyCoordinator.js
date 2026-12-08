@@ -78,6 +78,24 @@ export class HlodProxyCoordinator {
     return holes === 0;
   }
 
+  getStats() {
+    let proxiesVisible = 0;
+    let detailsActive = 0;
+    let handoffCount = 0;
+    for (const entry of this.proxies.values()) {
+      if (entry.visible) proxiesVisible += 1;
+      if (entry.detailActive) detailsActive += 1;
+      handoffCount += entry.handoffCount;
+    }
+    return {
+      trackedCells: this.proxies.size,
+      proxiesVisible,
+      detailsActive,
+      handoffCount,
+      holeCount: this.holeCount,
+    };
+  }
+
   clear() {
     this.proxies.clear();
     this.holeCount = 0;

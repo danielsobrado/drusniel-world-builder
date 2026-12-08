@@ -516,6 +516,7 @@ export class PerfQaHarness {
         workerCount: this.terrainView.worldStore.chunkWorker?.workerCount ?? 0,
         cacheLimit: this.terrainView.preparedPlacement?.limit ?? null,
       },
+      worldPartition: this.terrainView.worldPartition?.getStatus?.() ?? null,
     });
     if (this.lodBaseline) {
       this.report.lodBaseline = this.lodBaseline.report(this.profiler.getFrames());

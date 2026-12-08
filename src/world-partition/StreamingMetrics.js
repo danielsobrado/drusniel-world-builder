@@ -13,6 +13,7 @@ class RollingWindow {
     this.values = new Float64Array(this.capacity);
     this.count = 0;
     this.cursor = 0;
+    this.sortedCache = null;
   }
 
   push(value) {
@@ -20,18 +21,26 @@ class RollingWindow {
     this.values[this.cursor] = value;
     this.cursor = (this.cursor + 1) % this.capacity;
     if (this.count < this.capacity) this.count += 1;
+    this.sortedCache = null;
+  }
+
+  #sorted() {
+    if (this.sortedCache === null) {
+      this.sortedCache = Array.from(this.values.subarray(0, this.count)).sort((a, b) => a - b);
+    }
+    return this.sortedCache;
   }
 
   percentile(p) {
     if (this.count === 0) return 0;
-    const slice = Array.from(this.values.subarray(0, this.count)).sort((a, b) => a - b);
+    const slice = this.#sorted();
     const index = Math.min(slice.length - 1, Math.max(0, Math.ceil(slice.length * p) - 1));
     return slice[index];
   }
 
   summary() {
     if (this.count === 0) return { count: 0, p50: 0, p95: 0, p99: 0 };
-    const slice = Array.from(this.values.subarray(0, this.count)).sort((a, b) => a - b);
+    const slice = this.#sorted();
     const at = (p) => slice[Math.min(slice.length - 1, Math.max(0, Math.ceil(slice.length * p) - 1))];
     return {
       count: this.count,
@@ -44,6 +53,7 @@ class RollingWindow {
   clear() {
     this.count = 0;
     this.cursor = 0;
+    this.sortedCache = null;
   }
 }
 
@@ -126,6 +136,12 @@ export class StreamingMetrics {
     if (cell.becameDemanded) return;
     cell.becameDemanded = true;
     this.demandedTotal += 1;
+    // Decay prior waste penalty once a cell proves useful.
+    const prevWaste = this.recentWasteByKey.get(cell.key);
+    if (prevWaste !== undefined) {
+      if (prevWaste <= 1) this.recentWasteByKey.delete(cell.key);
+      else this.recentWasteByKey.set(cell.key, prevWaste - 1);
+    }
     if (cell.wasPrefetched) {
       this.prefetchedNeeded += 1;
     }

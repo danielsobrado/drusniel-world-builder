@@ -129,6 +129,7 @@ export function buildPerfReport({
   settle = null,
   preparation = null,
   longAnimationFrames = null,
+  worldPartition = null,
 }) {
   const frames = profiler.getFrames();
   const summary = profiler.summarize();
@@ -267,6 +268,7 @@ export function buildPerfReport({
     counters,
     preparation,
     longAnimationFrames,
+    worldPartition,
     measuredCounters: Object.fromEntries(['mainProceduralTileMisses', 'mainProceduralHeightMisses',
       'collisionReadinessMisses', 'placementPreparedChunks', 'rockManifestBuilds', 'treeManifestBuilds',
       'meadowWorkerRequests', 'meadowWorkerExecMs', 'meadowWorkerPostMs', 'meadowWorkerClonedBytes',

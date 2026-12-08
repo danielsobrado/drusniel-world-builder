@@ -445,3 +445,104 @@ test('stale in-flight worker does not block a fresh generation request for the s
   releaseOldWorker();
   await Promise.resolve();
 });
+
+test('WorldPartitionManager dirty-evaluation fast path skips redundant passes while waking on timers', async () => {
+  const hlod = new HlodProxyCoordinator();
+  const manager = new WorldPartitionManager({
+    cellSizeMeters: 64,
+    invertZ: false,
+    hlodCoordinator: hlod,
+    config: { residency: { safetyRadiusCells: 0, retentionRadiusCells: 0, retentionMs: 100 } },
+  });
+  manager.upsertSource({
+    id: 'player',
+    type: STREAMING_SOURCE_TYPE.PLAYER,
+    worldPosition: { x: 32, z: 32 },
+    safetyRadius: 0,
+  }, 0);
+
+  const first = manager.update({ now: 0 });
+  assert.equal(first.fastPath, false);
+  await Promise.resolve();
+
+  // Frame 2 activates cell 0:0 (and updates p95 latency); frame 3 hits fast path
+  manager.update({ now: 16 });
+  assert.equal(manager.getCell(0, 0)?.state, CELL_STATE.ACTIVE);
+  assert.equal(manager.getStatus().hlod.detailsActive, 1);
+  assert.equal(manager.getStatus().hlod.handoffCount, 1);
+
+  const steady = manager.update({ now: 24 });
+  assert.equal(steady.fastPath, true);
+  assert.ok(manager.getStatus().fastPathSkips >= 1);
+
+  // Move to a new cell -> invalidates fast path
+  manager.upsertSource({
+    id: 'player',
+    type: STREAMING_SOURCE_TYPE.PLAYER,
+    worldPosition: { x: 96, z: 32 },
+    safetyRadius: 0,
+  }, 32);
+  const moved = manager.update({ now: 32 });
+  assert.equal(moved.fastPath, false);
+  assert.equal(manager.getCell(0, 0)?.state, CELL_STATE.RETAINED);
+
+  // Advance past retentionMs (32 + 100 = 132) -> timer wakes full evaluation and evicts 0:0
+  const expired = manager.update({ now: 200 });
+  assert.equal(expired.fastPath, false);
+  assert.equal(manager.getCell(0, 0), null);
+  assert.equal(hlod.isProxyVisible('0:0'), true);
+  manager.dispose();
+});
+
+test('content layers gate cell residency via CellManifest', async () => {
+  const manager = new WorldPartitionManager({
+    cellSizeMeters: 64,
+    invertZ: false,
+    config: { residency: { safetyRadiusCells: 0, retentionRadiusCells: 0, retentionMs: 50 } },
+  });
+  const questManifest = new CellManifest(0, 0, { contentLayers: ['quest-act-2'] });
+  manager.registerCellManifest(questManifest);
+
+  manager.upsertSource({
+    id: 'player',
+    type: STREAMING_SOURCE_TYPE.PLAYER,
+    worldPosition: { x: 32, z: 32 },
+    safetyRadius: 0,
+  }, 0);
+
+  manager.update({ now: 0 });
+  await Promise.resolve();
+  manager.update({ now: 16 });
+  assert.equal(manager.getCell(0, 0), null, 'cell in disabled content layer must not load');
+
+  assert.equal(manager.enableContentLayer('quest-act-2'), true);
+  manager.update({ now: 32 });
+  await Promise.resolve();
+  manager.update({ now: 48 });
+  assert.equal(manager.getCell(0, 0)?.state, CELL_STATE.ACTIVE);
+
+  assert.equal(manager.disableContentLayer('quest-act-2'), true);
+  manager.update({ now: 64 });
+  manager.update({ now: 200 });
+  assert.equal(manager.getCell(0, 0), null, 'cell in disabled content layer must evict after retention');
+  manager.dispose();
+});
+
+test('StreamingMetrics decays waste penalty on demand and caches rolling percentiles', () => {
+  const metrics = new StreamingMetrics();
+  const cell = new CellRecord(3, 4, 64, { invertZ: false });
+  metrics.recordPrefetched(cell);
+  metrics.recordCellEvicted(cell, 100);
+  assert.equal(metrics.recentWasteByKey.get(cell.key), 1);
+
+  metrics.recordCellDemanded(cell, false);
+  assert.equal(metrics.recentWasteByKey.has(cell.key), false, 'waste penalty should decay when cell becomes demanded');
+
+  for (const ms of [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]) {
+    metrics.recordRequestToGpu(ms);
+  }
+  assert.equal(metrics.getP95ReadinessSeconds(), 0.1);
+  assert.equal(metrics.getSnapshot().requestToGpuMs.p50, 50);
+  metrics.recordRequestToGpu(200);
+  assert.equal(metrics.getSnapshot().requestToGpuMs.p99, 200);
+});

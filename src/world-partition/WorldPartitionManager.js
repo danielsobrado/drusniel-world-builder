@@ -61,6 +61,7 @@ export class WorldPartitionManager {
     });
 
     this.cells = new Map(); // cellKey -> CellRecord
+    this.manifests = new Map(); // cellKey -> CellManifest
     this.providers = new Map(); // providerId -> CellProvider
     this.activeContentLayers = new Set(['base']);
     this.teleportWaiters = new Map(); // sourceId -> { requiredKeys, resolve, reject }
@@ -69,6 +70,9 @@ export class WorldPartitionManager {
     this.disposed = false;
     this.lastDesired = null;
     this.lastBudgetStatus = null;
+    this.lastEvalSignature = null;
+    this.nextScheduledEvalAt = Number.POSITIVE_INFINITY;
+    this.fastPathSkips = 0;
     this.teleportCounter = 0;
 
     this.scheduler = new StreamingScheduler({
@@ -85,6 +89,7 @@ export class WorldPartitionManager {
     }
     this.providers.set(provider.id, provider);
     provider.onAttach?.(this);
+    this.invalidateEvaluation();
     return () => this.unregisterProvider(provider.id);
   }
 
@@ -93,7 +98,33 @@ export class WorldPartitionManager {
     if (!provider) return false;
     this.providers.delete(providerId);
     provider.onDetach?.(this);
+    this.invalidateEvaluation();
     return true;
+  }
+
+  invalidateEvaluation() {
+    this.lastEvalSignature = null;
+  }
+
+  registerCellManifest(manifest) {
+    if (!manifest?.cellKey) throw new Error('CellManifest requires a valid cellKey.');
+    this.manifests.set(manifest.cellKey, manifest);
+    this.invalidateEvaluation();
+  }
+
+  enableContentLayer(layer) {
+    if (typeof layer !== 'string' || !layer) return false;
+    if (this.activeContentLayers.has(layer)) return false;
+    this.activeContentLayers.add(layer);
+    this.invalidateEvaluation();
+    return true;
+  }
+
+  disableContentLayer(layer) {
+    if (typeof layer !== 'string' || !layer) return false;
+    const removed = this.activeContentLayers.delete(layer);
+    if (removed) this.invalidateEvaluation();
+    return removed;
   }
 
   subscribe(listener) {
@@ -234,6 +265,34 @@ export class WorldPartitionManager {
     const activeSources = this.sources.list(now);
     const p95Seconds = this.metrics.getP95ReadinessSeconds();
 
+    // Fast path: when sources stay in the same cell/corridor and no retention/retry/expiry
+    // timer is due, skip rebuilding the desired residency set and only tick pending scheduler work.
+    const evalSignature = this.#computeEvaluationSignature(activeSources, p95Seconds);
+    const hasPendingTimers = now >= this.nextScheduledEvalAt;
+    if (this.lastDesired !== null && evalSignature === this.lastEvalSignature && !hasPendingTimers) {
+      this.fastPathSkips += 1;
+      const hasSchedulerWork = this.scheduler.workerQueuedCount > 0 || this.scheduler.mainThreadQueuedCount > 0;
+      const schedulerResult = hasSchedulerWork
+        ? this.scheduler.update({
+          isIdle,
+          budgetMs,
+          maxGpuCommits,
+          pauseSpeculativeWorkers: this.lastBudgetStatus?.pauseSpeculativeWorkers ?? false,
+          cellLookup: (key) => this.cells.get(key) ?? null,
+        })
+        : { dispatchedWorkers: 0, executedMainThread: 0, gpuCommits: 0, rejectedStale: 0, elapsedMs: 0 };
+      this.#resolveTeleportWaiters();
+      return {
+        paused: false,
+        fastPath: true,
+        lookaheadSeconds: this.lastDesired.lookaheadSeconds,
+        desiredCount: this.lastDesired.candidates.length,
+        budget: this.lastBudgetStatus,
+        scheduler: schedulerResult,
+      };
+    }
+    this.lastEvalSignature = evalSignature;
+
     const desired = computeDesiredResidency({
       sources: activeSources,
       cellSizeMeters: this.cellSizeMeters,
@@ -244,6 +303,19 @@ export class WorldPartitionManager {
       invertZ: this.invertZ,
       recentWasteByKey: this.metrics.recentWasteByKey,
     });
+    // Filter out cells whose manifest has no active content layer.
+    if (this.manifests.size > 0) {
+      const filtered = [];
+      for (const candidate of desired.candidates) {
+        const manifest = this.manifests.get(candidate.key);
+        if (manifest && !manifest.hasAnyActiveLayer(this.activeContentLayers)) {
+          desired.byKey.delete(candidate.key);
+          continue;
+        }
+        filtered.push(candidate);
+      }
+      desired.candidates = filtered;
+    }
     this.lastDesired = desired;
 
     const budgetStatus = this.budget.evaluate({
@@ -344,15 +416,54 @@ export class WorldPartitionManager {
       resourceCacheBytes: this.resourceCache.totalBytes,
     });
     this.lastBudgetStatus = postBudget;
+    this.nextScheduledEvalAt = this.#computeNextScheduledEvalAt(activeSources);
     this.metrics.publishToPerfCounters(postBudget, desired.lookaheadSeconds, this.scheduler.workerUtilisation);
 
     return {
       paused: false,
+      fastPath: false,
       lookaheadSeconds: desired.lookaheadSeconds,
       desiredCount: desired.candidates.length,
       budget: postBudget,
       scheduler: schedulerResult,
     };
+  }
+
+  #computeEvaluationSignature(activeSources, p95Seconds) {
+    const parts = [p95Seconds !== null ? Math.round(p95Seconds * 20) : -1];
+    for (const src of activeSources) {
+      const cell = worldToPartitionCell(
+        src.worldPosition.x,
+        src.worldPosition.z,
+        this.cellSizeMeters,
+        { invertZ: this.invertZ },
+      );
+      const vx = Math.round((src.velocity?.x ?? 0) * 2);
+      const vz = Math.round((src.velocity?.z ?? 0) * 2);
+      const fx = Math.round((src.forward?.x ?? 0) * 4);
+      const fz = Math.round((src.forward?.z ?? -1) * 4);
+      parts.push(`${src.id}:${src.type}:${cell.cx},${cell.cz}:${vx},${vz}:${fx},${fz}:${src.safetyRadius}:${src.visibilityRadius}:${src.waypoints?.length ?? 0}`);
+    }
+    return parts.join('|');
+  }
+
+  #computeNextScheduledEvalAt(activeSources) {
+    let nextAt = Number.POSITIVE_INFINITY;
+    const retentionMs = this.config.residency.retentionMs;
+    for (const src of activeSources) {
+      if (src.expiresAt !== null && src.expiresAt < nextAt) {
+        nextAt = src.expiresAt;
+      }
+    }
+    for (const cell of this.cells.values()) {
+      if (cell.state === CELL_STATE.RETAINED && cell.retainedAt !== null) {
+        const exp = cell.retainedAt + retentionMs;
+        if (exp < nextAt) nextAt = exp;
+      } else if (cell.state === CELL_STATE.FAILED && cell.nextRetryAt !== null) {
+        if (cell.nextRetryAt < nextAt) nextAt = cell.nextRetryAt;
+      }
+    }
+    return nextAt;
   }
 
   #requestCell(cell, now) {
@@ -591,7 +702,11 @@ export class WorldPartitionManager {
       cell.priorityTier = PRIORITY_TIER.EVICTABLE;
       cell.score = -Infinity;
 
-      const withinRetention = !budgetStatus.overHardMemory && this.#isWithinRetentionRadius(cell, activeSources);
+      const manifest = this.manifests.get(cell.key);
+      const layerDisabled = Boolean(manifest && !manifest.hasAnyActiveLayer(this.activeContentLayers));
+      const withinRetention = !layerDisabled
+        && !budgetStatus.overHardMemory
+        && this.#isWithinRetentionRadius(cell, activeSources);
 
       if (cell.state === CELL_STATE.ACTIVE) {
         cell.transition(CELL_STATE.RETAINED, now);
@@ -683,6 +798,8 @@ export class WorldPartitionManager {
       hidden: this.hidden,
       sources: this.sources.size,
       trackedCells: this.cells.size,
+      fastPathSkips: this.fastPathSkips,
+      activeContentLayers: [...this.activeContentLayers],
       providers: [...this.providers.keys()],
       budget: this.lastBudgetStatus,
       scheduler: {
@@ -691,6 +808,7 @@ export class WorldPartitionManager {
         mainThreadQueued: this.scheduler.mainThreadQueuedCount,
         workerUtilisation: this.scheduler.workerUtilisation,
       },
+      hlod: this.hlodCoordinator?.getStats?.() ?? null,
       resourceCache: this.resourceCache.getStats(),
       metrics: this.metrics.getSnapshot(),
     };
@@ -711,6 +829,7 @@ export class WorldPartitionManager {
       }
     }
     this.cells.clear();
+    this.manifests.clear();
     for (const provider of this.providers.values()) {
       provider.onDetach?.(this);
     }
