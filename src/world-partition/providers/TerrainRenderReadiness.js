@@ -14,16 +14,18 @@ export function terrainRenderReadiness(view, cell, page = null) {
     return { ready: false, reason: 'terrain-material-pending' };
   }
   if (!preparation?.settings?.enabled || preparation.disposed) {
-    return { ready: false, reason: 'terrain-material-unverified' };
+    return { ready: null, reason: 'terrain-material-unverified' };
   }
-  if (!preparation.isMaterialReady(slot.mesh, material)
-      || preparation.bypassedVariants?.get(slot.mesh)?.has(material)) {
+  if (preparation.bypassedVariants?.get(slot.mesh)?.has(material)) {
+    return { ready: null, reason: 'terrain-material-unverified' };
+  }
+  if (!preparation.isMaterialReady(slot.mesh, material)) {
     return { ready: false, reason: 'terrain-material-pending' };
   }
   // Same pinned Three renderer texture-version adapter used by StreamedTextureWarmup.
   const textures = view.renderer?._textures;
   if (typeof textures?.has !== 'function' || typeof textures?.get !== 'function') {
-    return { ready: false, reason: 'terrain-upload-unverified' };
+    return { ready: null, reason: 'terrain-upload-unverified' };
   }
   for (const texture of [slot.tileTexture, slot.surfaceMaskTexture, slot.heightTexture]) {
     if (!texture || !textures.has(texture) || textures.get(texture)?.version !== texture.version) {
