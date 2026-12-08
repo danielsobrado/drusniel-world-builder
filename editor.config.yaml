@@ -150,6 +150,7 @@ derivedCache:
     maxWriteToGenerateRatio: 0.75
   records:
     maxBytes: 16777216
+    compression: auto
   integrity:
     hash: sha256
   concurrency:

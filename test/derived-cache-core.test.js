@@ -9,6 +9,8 @@ import {
   serializeCanonicalRecipe,
 } from '../src/cache/DerivedCacheKey.js';
 import {
+  RECORD_CODEC_GZIP,
+  RECORD_CODEC_RAW,
   RECORD_HEADER_BYTES,
   decodeDerivedRecord,
   encodeDerivedRecord,
@@ -490,5 +492,65 @@ test('DerivedCache enforces write backpressure, deduplication, clear(), and repo
 
   await cache.clear();
   assert.equal(await cache.get(k2, simpleBinaryCodec), null);
+  cache.dispose();
+});
+
+test('DerivedCacheRecord supports native gzip compression with bomb protection and verifyDeterminism()', async () => {
+  const key = await createDerivedCacheKey({
+    domain: CACHE_DOMAINS.TERRAIN_PAGE,
+    schema: 1,
+    chunk: [7, 8],
+  });
+  // Repetitive terrain-like payload (~32 KB) compresses well with gzip.
+  const rawPayload = new Uint8Array(32 * 1024);
+  for (let i = 0; i < rawPayload.length; i += 1) {
+    rawPayload[i] = (i % 16) === 0 ? 42 : 0;
+  }
+
+  const compressedRecord = await encodeDerivedRecord({
+    artifactType: ARTIFACT_TYPE.TERRAIN_PAGE,
+    compression: 'auto',
+    generatorSchema: 1,
+    recipeHashBytes: key.hashBytes,
+    payload: rawPayload,
+  });
+  assert.equal(compressedRecord[12], RECORD_CODEC_GZIP);
+  assert.ok(compressedRecord.byteLength < rawPayload.byteLength * 0.25);
+
+  const decoded = await decodeDerivedRecord(compressedRecord, {
+    expectedRecipeHashBytes: key.hashBytes,
+    expectedArtifactType: ARTIFACT_TYPE.TERRAIN_PAGE,
+    expectedSchema: 1,
+  });
+  assert.equal(decoded.codec, RECORD_CODEC_GZIP);
+  assert.deepEqual([...decoded.payload], [...rawPayload]);
+
+  // Decompression bomb guard: reject if decompressed payload exceeds maxRecordBytes.
+  await assert.rejects(
+    () => decodeDerivedRecord(compressedRecord, {
+      expectedRecipeHashBytes: key.hashBytes,
+      maxRecordBytes: 4096,
+    }),
+    CacheCorruptionError,
+  );
+
+  // Raw mode stays uncompressed.
+  const rawRecord = await encodeDerivedRecord({
+    artifactType: ARTIFACT_TYPE.TERRAIN_PAGE,
+    compression: 'none',
+    generatorSchema: 1,
+    recipeHashBytes: key.hashBytes,
+    payload: rawPayload,
+  });
+  assert.equal(rawRecord[12], RECORD_CODEC_RAW);
+
+  // verifyDeterminism detects identical vs diverging outputs.
+  const metrics = new DerivedCacheMetrics({ publishToPerfCounters: false });
+  const cache = new DerivedCache({ metrics, logger: { warn: () => {} } });
+  assert.equal(await cache.verifyDeterminism(key, simpleBinaryCodec, rawPayload, rawPayload.slice()), true);
+  const altered = rawPayload.slice();
+  altered[100] ^= 0x01;
+  assert.equal(await cache.verifyDeterminism(key, simpleBinaryCodec, rawPayload, altered), false);
+  assert.equal(metrics.snapshot().totals.determinismMismatches, 1);
   cache.dispose();
 });

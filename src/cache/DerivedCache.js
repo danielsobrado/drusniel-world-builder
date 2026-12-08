@@ -4,9 +4,11 @@ import {
 } from './DerivedCacheErrors.js';
 import {
   DEFAULT_MAX_RECORD_BYTES,
+  RECORD_HEADER_BYTES,
   decodeDerivedRecord,
   encodeDerivedRecord,
 } from './DerivedCacheRecord.js';
+import { bytesEqual, sha256Bytes } from './DerivedCacheKey.js';
 import { DerivedCacheMetrics } from './DerivedCacheMetrics.js';
 
 function nowMs() {
@@ -53,6 +55,7 @@ export class DerivedCache {
     logger = console,
     enabled = true,
     maxRecordBytes = DEFAULT_MAX_RECORD_BYTES,
+    compression = 'auto',
     minGenerateMs = 0,
     maxWriteToGenerateRatio = Infinity,
     readConcurrency = 4,
@@ -65,6 +68,7 @@ export class DerivedCache {
     this.logger = logger;
     this.enabled = enabled;
     this.maxRecordBytes = maxRecordBytes;
+    this.compression = compression;
     this.minGenerateMs = minGenerateMs;
     this.maxWriteToGenerateRatio = maxWriteToGenerateRatio;
     this.maxPendingWrites = Math.max(1, Math.floor(maxPendingWrites));
@@ -185,10 +189,13 @@ export class DerivedCache {
 
     const encodeStart = nowMs();
     let record;
+    let rawPayloadBytes = 0;
     try {
       const payload = codec.encode(value, key);
+      rawPayloadBytes = payload.byteLength;
       record = await encodeDerivedRecord({
         artifactType: codec.artifactType,
+        compression: this.compression,
         generatorSchema: key.schema,
         recipeHashBytes: key.hashBytes,
         payload,
@@ -218,8 +225,10 @@ export class DerivedCache {
         generateMs,
       }));
       if (writeResult?.stored) {
+        const storedPayloadBytes = Math.max(0, record.byteLength - RECORD_HEADER_BYTES);
         this.metrics.recordWrite(key.domain, {
           bytes: record.byteLength,
+          compressionSavedBytes: Math.max(0, rawPayloadBytes - storedPayloadBytes),
           encodeMs,
           writeMs: nowMs() - writeStart,
           evictedCount: writeResult.evictedCount ?? 0,
@@ -257,6 +266,10 @@ export class DerivedCache {
     const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
     this.memoryStore?.put(key.id, value, estimatedBytes);
 
+    if (options.speculative) {
+      return Promise.resolve(false);
+    }
+
     if (this.inFlightWriteKeys.has(key.id)) {
       return Promise.resolve(false);
     }
@@ -285,6 +298,26 @@ export class DerivedCache {
     if (this.persistentStore?.clear) {
       await this.persistentStore.clear().catch(() => {});
     }
+  }
+
+  /**
+   * Verifies that two independently generated values for the same recipe key
+   * produce bit-identical encoded payloads (SHA-256 output hash match).
+   */
+  async verifyDeterminism(key, codec, valueA, valueB) {
+    const [hashA, hashB] = await Promise.all([
+      sha256Bytes(codec.encode(valueA, key)),
+      sha256Bytes(codec.encode(valueB, key)),
+    ]);
+    const match = bytesEqual(hashA, hashB);
+    if (!match) {
+      this.metrics.recordDeterminismMismatch(key.domain);
+      this.logger?.warn?.('Derived cache determinism mismatch detected for recipe key.', {
+        cacheKey: key.id,
+        domain: key.domain,
+      });
+    }
+    return match;
   }
 
   /**

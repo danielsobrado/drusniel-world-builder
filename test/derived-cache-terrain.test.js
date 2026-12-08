@@ -6,8 +6,12 @@ import { DerivedCacheMetrics } from '../src/cache/DerivedCacheMetrics.js';
 import { MemoryDerivedCache } from '../src/cache/MemoryDerivedCache.js';
 import { TerrainPageCodec } from '../src/cache/TerrainPageCodec.js';
 import { createTerrainPageCacheKey, fingerprintBaseTerrain } from '../src/cache/TerrainPageRecipe.js';
+import { PlacementChunkCodec } from '../src/cache/PlacementChunkCodec.js';
+import { createPlacementChunkCacheKey } from '../src/cache/PlacementChunkRecipe.js';
 import { CacheCorruptionError } from '../src/cache/DerivedCacheErrors.js';
 import { generateBaseWorldChunk } from '../src/editor/world/generateWorldChunk.js';
+import { generatePreparedPlacementChunk } from '../src/editor/world/PreparedPlacementChunk.js';
+import { packSampleTable } from '../src/editor/world/PreparedSampleTable.js';
 import { createWorldGenerator } from '../src/editor/world/WorldGeneratorFactory.js';
 import { WorkerBackedWorldStore } from '../src/editor/world/WorkerBackedWorldStore.js';
 import { createSurfaceMaskConfig } from '../src/editor/world/ChunkRenderPixels.js';
@@ -231,12 +235,64 @@ test('WorkerBackedWorldStore serves revisit-after-eviction from persistent DDC a
   memoryStore.clear();
   store.cache.clear();
   const rebuiltA = await store.requestChunk(0, 0);
+  await derivedCache.flushWrites();
   assert.equal(workerInvocations, 4);
   assert.equal(rebuiltA.heights[4 * 17 + 4], 42.5);
   assert.deepEqual([...rebuiltA.heights], [...editedA.heights]);
 
+  // 5. Speculative low-priority prefetch (priority >= 4) populates L1 memory but skips persistent disk write.
+  await persistentStore.clear();
+  memoryStore.clear();
+  store.cache.clear();
+  await store.requestChunk(9, 9, { priority: 4 });
+  await derivedCache.flushWrites();
+  assert.equal(persistentStore.map.size, 0);
+  assert.equal(memoryStore.getStats().entries, 1);
+
   store.dispose();
   derivedCache.dispose();
+});
+
+test('PlacementChunkCodec and PlacementChunkRecipe round-trip PreparedPlacementChunk with packed sample tables', async () => {
+  const generator = createTestGenerator();
+  const samplingConfig = {
+    targets: [{ label: 'road', targetTileId: 4, maxCells: 3 }],
+  };
+  const page = generatePreparedPlacementChunk(
+    { chunkX: 1, chunkZ: -2, chunkSize: 8, placementSamplingConfig: samplingConfig },
+    generator,
+  );
+  // Attach synthetic packed sample tables to verify columnar binary encoding.
+  page.forestSamples = packSampleTable(new Map([
+    ['8:-16', { density: 0.75, species: 'pine' }],
+    ['9:-15', { density: 0.4, species: 'oak' }],
+  ]));
+
+  const encoded = PlacementChunkCodec.encode(page);
+  const decoded = PlacementChunkCodec.decode(encoded);
+  assert.equal(decoded.chunkX, page.chunkX);
+  assert.equal(decoded.chunkZ, page.chunkZ);
+  assert.deepEqual([...decoded.tiles], [...page.tiles]);
+  assert.deepEqual([...decoded.canonicalHeights], [...page.canonicalHeights]);
+  assert.deepEqual([...decoded.fields.road.distances], [...page.fields.road.distances]);
+  assert.equal(decoded.forestSamples.size, 2);
+  assert.deepEqual([...decoded.forestSamples.coordinates], [...page.forestSamples.coordinates]);
+
+  const k1 = await createPlacementChunkCacheKey({
+    generatorMetadata: generator.toMetadata(),
+    chunkX: 1,
+    chunkZ: -2,
+    chunkSize: 8,
+    placementSamplingConfig: samplingConfig,
+  });
+  const k2 = await createPlacementChunkCacheKey({
+    generatorMetadata: generator.toMetadata(),
+    chunkX: 1,
+    chunkZ: -2,
+    chunkSize: 8,
+    placementSamplingConfig: { targets: [{ label: 'road', targetTileId: 4, maxCells: 4 }] },
+  });
+  assert.notEqual(k1.id, k2.id);
 });
 
 test('TerrainPageRecipe produces identical keys for equivalent override orderings and distinct keys on edit', async () => {

@@ -6,6 +6,7 @@ export const PERF_COUNTER_DDC_PERSISTENT_HITS = 'ddcPersistentHits';
 export const PERF_COUNTER_DDC_MISSES = 'ddcMisses';
 export const PERF_COUNTER_DDC_WRITES = 'ddcWrites';
 export const PERF_COUNTER_DDC_WRITE_BYTES = 'ddcWriteBytes';
+export const PERF_COUNTER_DDC_COMPRESSION_SAVED_BYTES = 'ddcCompressionSavedBytes';
 export const PERF_COUNTER_DDC_HIT_BYTES = 'ddcHitBytes';
 export const PERF_COUNTER_DDC_CORRUPT_DISCARDS = 'ddcCorruptDiscards';
 export const PERF_COUNTER_DDC_QUOTA_SKIPS = 'ddcQuotaSkips';
@@ -56,6 +57,7 @@ function createDomainBucket() {
     misses: 0,
     writes: 0,
     writeBytes: 0,
+    compressionSavedBytes: 0,
     hitBytes: 0,
     evictedCount: 0,
     evictedBytes: 0,
@@ -164,10 +166,19 @@ export class DerivedCacheMetrics {
     this.incPerf(PERF_COUNTER_DDC_GENERATE_MS, durationMs);
   }
 
-  recordWrite(domain, { bytes = 0, encodeMs = 0, writeMs = 0, evictedCount = 0, evictedBytes = 0 } = {}) {
+  recordWrite(domain, {
+    bytes = 0,
+    compressionSavedBytes = 0,
+    encodeMs = 0,
+    writeMs = 0,
+    evictedCount = 0,
+    evictedBytes = 0,
+  } = {}) {
     const bucket = this.domainBucket(domain);
+    const saved = Math.max(0, compressionSavedBytes);
     bucket.writes += 1;
     bucket.writeBytes += bytes;
+    bucket.compressionSavedBytes += saved;
     bucket.encodeMs += encodeMs;
     bucket.writeMs += writeMs;
     bucket.evictedCount += evictedCount;
@@ -175,6 +186,7 @@ export class DerivedCacheMetrics {
 
     this.totals.writes += 1;
     this.totals.writeBytes += bytes;
+    this.totals.compressionSavedBytes += saved;
     this.totals.encodeMs += encodeMs;
     this.totals.writeMs += writeMs;
     this.totals.evictedCount += evictedCount;
@@ -185,6 +197,7 @@ export class DerivedCacheMetrics {
 
     this.incPerf(PERF_COUNTER_DDC_WRITES, 1);
     this.incPerf(PERF_COUNTER_DDC_WRITE_BYTES, bytes);
+    this.incPerf(PERF_COUNTER_DDC_COMPRESSION_SAVED_BYTES, saved);
     this.incPerf(PERF_COUNTER_DDC_ENCODE_MS, encodeMs);
     this.incPerf(PERF_COUNTER_DDC_WRITE_MS, writeMs);
   }
@@ -214,6 +227,12 @@ export class DerivedCacheMetrics {
     const bucket = this.domainBucket(domain);
     bucket.staleRejected += 1;
     this.totals.staleRejected += 1;
+  }
+
+  recordDeterminismMismatch(domain) {
+    const bucket = this.domainBucket(domain);
+    bucket.determinismMismatches += 1;
+    this.totals.determinismMismatches += 1;
   }
 
   snapshot() {

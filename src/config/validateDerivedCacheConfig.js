@@ -1,5 +1,6 @@
 const SUPPORTED_BACKENDS = Object.freeze(['indexeddb']);
 const SUPPORTED_HASHES = Object.freeze(['sha256']);
+const SUPPORTED_COMPRESSIONS = Object.freeze(['auto', 'none']);
 
 function assertPlainObject(value, path) {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -83,6 +84,12 @@ export function validateDerivedCacheConfig(block) {
   if (block.records !== undefined) {
     assertPlainObject(block.records, 'derivedCache.records');
     assertPositiveInteger(block.records.maxBytes, 'derivedCache.records.maxBytes');
+    if (block.records.compression !== undefined
+        && !SUPPORTED_COMPRESSIONS.includes(block.records.compression)) {
+      throw new Error(
+        `Invalid editor configuration: derivedCache.records.compression must be one of ${SUPPORTED_COMPRESSIONS.join(', ')}.`,
+      );
+    }
   }
 
   if (block.integrity !== undefined) {

@@ -21,6 +21,7 @@ export const DEFAULT_DERIVED_CACHE_CONFIG = Object.freeze({
   }),
   records: Object.freeze({
     maxBytes: 16 * 1024 * 1024,
+    compression: 'auto',
   }),
   integrity: Object.freeze({
     hash: 'sha256',
@@ -71,6 +72,7 @@ export function createDerivedCache(config = DEFAULT_DERIVED_CACHE_CONFIG, {
     metrics,
     logger,
     maxRecordBytes: effective.records?.maxBytes ?? DEFAULT_DERIVED_CACHE_CONFIG.records.maxBytes,
+    compression: effective.records?.compression ?? DEFAULT_DERIVED_CACHE_CONFIG.records.compression,
     minGenerateMs: effective.admission?.minGenerateMs ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.minGenerateMs,
     maxWriteToGenerateRatio: effective.admission?.maxWriteToGenerateRatio
       ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.maxWriteToGenerateRatio,
