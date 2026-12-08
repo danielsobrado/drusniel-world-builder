@@ -14,12 +14,26 @@ function materialEvidence(meshes, preparation) {
   return verified ? true : null;
 }
 
+function instanceUploadEvidence(meshes, renderer) {
+  const attributes = renderer?._attributes;
+  if (!renderer?.backend?.isWebGPUBackend || !attributes?.has || !attributes?.get) return null;
+  let verified = true;
+  for (const mesh of meshes) {
+    const matrix = mesh.instanceMatrix;
+    // Three may wrap ordinary instancing attributes in node-owned buffers.
+    if (!matrix?.isStorageInstancedBufferAttribute) { verified = false; continue; }
+    if (!attributes.has(matrix) || attributes.get(matrix)?.version !== matrix.version) return false;
+  }
+  return verified ? true : null;
+}
+
 /** Check published instance membership and draw preparation, not GPU execution. */
 export function objectRenderReadiness(view, objects) {
   if (!view || view.disposed) return { ready: null, reason: 'object-view-unverified' };
   if (objects.length === 0) return { ready: true, reason: 'no-placed-objects' };
   const preparation = view.terrainView?.drawPreparation;
   let verified = true;
+  let matricesSubmitted = true;
   for (const object of objects) {
     const renderer = view.renderers.get(object.definitionKey);
     if (!renderer?.parts?.length) return { ready: false, reason: 'object-model-pending' };
@@ -39,8 +53,11 @@ export function objectRenderReadiness(view, objects) {
     const ready = materialEvidence(meshes, preparation);
     if (ready === false) return { ready: false, reason: 'object-material-pending' };
     if (ready === null) verified = false;
+    const uploaded = instanceUploadEvidence(meshes, view.terrainView?.renderer);
+    if (uploaded === false) return { ready: false, reason: 'object-matrix-upload-pending' };
+    if (uploaded === null) matricesSubmitted = false;
   }
-  // Instance buffer upload submission is not independently tracked by these shared batches.
+  // Other attributes and textures may be renderer-owned wrappers; do not certify all uploads.
   return { ready: null, reason: verified ? 'object-draw-prepared-upload-unverified' : 'object-material-unverified',
-    published: true, materialsPrepared: verified };
+    published: true, materialsPrepared: verified, matricesSubmitted: matricesSubmitted ? true : null };
 }
