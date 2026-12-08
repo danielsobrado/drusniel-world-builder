@@ -335,3 +335,135 @@ test('DeferredWorkBudget.backpressureActive respects warmup and pumps gated work
   budget.setWarmup(false);
   assert.equal(budget.backpressureActive, true);
 });
+
+test('WorldChunkWorkerClient.reprioritize immediately pumps a job promoted above backpressure gate', async () => {
+  const { WorldChunkWorkerClient } = await import('../src/editor/world/WorldChunkWorkerClient.js');
+  const dispatched = [];
+  const fakeWorker = {
+    addEventListener() {},
+    postMessage(payload) { dispatched.push(payload); },
+    terminate() {},
+  };
+  const OriginalWorker = globalThis.Worker;
+  globalThis.Worker = function FakeWorker() { return fakeWorker; };
+  try {
+    const client = new WorldChunkWorkerClient({
+      chunkSize: 64,
+      generator: { toMetadata: () => ({ seed: 1, chunkSize: 64 }) },
+      workerCount: 1,
+      maxInFlightPerWorker: 2,
+    });
+    client.setBackpressureGate((job) => job.priority > 1);
+
+    const requestPromise = client.request(3, 4, { priority: 3 });
+    assert.equal(dispatched.length, 0, 'speculative job waits while backpressure is active');
+
+    assert.equal(client.reprioritize(3, 4, 0), true);
+    assert.equal(dispatched.length, 1, 'promoting job to player-critical immediately pumps worker');
+    assert.equal(dispatched[0].request.chunkX, 3);
+    assert.equal(dispatched[0].request.chunkZ, 4);
+
+    client.dispose();
+    await Promise.allSettled([requestPromise]);
+  } finally {
+    globalThis.Worker = OriginalWorker;
+  }
+});
+
+test('StreamedDrawPreparation.flushBudgeted honors starved slices when budget would otherwise yield', async () => {
+  const { StreamedDrawPreparation } = await import('../src/render/preparation/StreamedDrawPreparation.js');
+  let flushed = 0;
+  let receivedShouldYield = null;
+  const stub = {
+    reservation: null,
+    releaseUpload: null,
+    uploadSliceBytes: 1024,
+    flush(camera, shouldYield) {
+      flushed += 1;
+      receivedShouldYield = shouldYield;
+    },
+  };
+  const yieldingBudget = {
+    remainingUploadBytes: () => 4096,
+    shouldYield: () => true,
+    tryRun() { throw new Error('starved slice must bypass tryRun'); },
+    run(work) { return work(); },
+  };
+  const starvedYield = () => false;
+  StreamedDrawPreparation.prototype.flushBudgeted.call(stub, {}, yieldingBudget, {
+    starved: true,
+    shouldYield: starvedYield,
+  });
+  assert.equal(flushed, 1);
+  assert.equal(receivedShouldYield, starvedYield);
+});
+
+
+test('StreamingPublicationScheduler skips upload-heavy lane when upload budget is full so CPU-only lane can progress', () => {
+  const scheduler = new StreamingPublicationScheduler({ clock: () => 0 });
+  const ran = [];
+  let remainingUploadBytes = 1000;
+  const budget = {
+    shouldYield: () => false,
+    run: (fn) => fn(),
+    available: (maxMs) => maxMs,
+    canPublish: (bytes) => bytes <= remainingUploadBytes,
+  };
+
+  scheduler.registerLane({
+    key: 'first-upload',
+    basePriority: 0,
+    estimatedUploadBytes: 800,
+    hasWork: () => true,
+    runSlice: () => { ran.push('first-upload'); remainingUploadBytes -= 800; return StreamingTaskResult.DONE; },
+  });
+  scheduler.registerLane({
+    key: 'second-upload',
+    basePriority: 5,
+    estimatedUploadBytes: 500,
+    hasWork: () => true,
+    runSlice: () => { ran.push('second-upload'); return StreamingTaskResult.DONE; },
+  });
+  scheduler.registerLane({
+    key: 'cpu-only',
+    basePriority: 10,
+    estimatedUploadBytes: 0,
+    hasWork: () => true,
+    runSlice: () => { ran.push('cpu-only'); return StreamingTaskResult.DONE; },
+  });
+
+  const stats = scheduler.runFrame({ budget });
+  assert.deepEqual(ran, ['first-upload', 'cpu-only']);
+  assert.equal(stats.skippedByUploadBudget, 1);
+
+  // Idle frame returns the shared zero-allocation stats object.
+  scheduler.unregisterLane('first-upload');
+  scheduler.unregisterLane('second-upload');
+  scheduler.unregisterLane('cpu-only');
+  const idleA = scheduler.runFrame({ budget });
+  const idleB = scheduler.runFrame({ budget });
+  assert.equal(idleA, idleB);
+  assert.equal(idleA.queued, 0);
+});
+
+test('TerrainCommitQueue.reprioritize reorders queued pages on 180-degree heading reversal and peekUploadBytes reads next job', () => {
+  const queue = new TerrainCommitQueue({ maxCommitsPerFrame: 1, commitBudgetMs: 1000, now: () => 0 });
+  const east = { slotIndex: 0, token: 1, key: '1:0', descriptor: { key: '1:0', chunkX: 1, chunkZ: 0 } };
+  const west = { slotIndex: 1, token: 1, key: '-1:0', descriptor: { key: '-1:0', chunkX: -1, chunkZ: 0 } };
+  const pageA = { tilePixels: new Uint8Array(64), surfaceMaskPixels: new Uint8Array(32), heights: new Float32Array(16) };
+  const pageB = { tilePixels: new Uint8Array(128), surfaceMaskPixels: new Uint8Array(64), heights: new Float32Array(16) };
+
+  // Initially moving east: east (+1,0) has lower priority (higher urgency) than west (-1,0).
+  queue.enqueue(createTerrainCommitJob({ slot: east, page: pageA, token: 1, priority: 9 }));
+  queue.enqueue(createTerrainCommitJob({ slot: west, page: pageB, token: 1, priority: 11 }));
+  assert.equal(queue.peekUploadBytes(), 64 + 32 + 64);
+
+  // Reverse heading to west: reprioritize puts west at the head of the heap.
+  const updated = queue.reprioritize((job) => (job.slot.descriptor.chunkX < 0 ? 9 : 11));
+  assert.equal(updated, 2);
+  assert.equal(queue.peekUploadBytes(), 128 + 64 + 64);
+
+  const committed = [];
+  queue.flush((job) => committed.push(job.slot.key));
+  assert.deepEqual(committed, ['-1:0']);
+});

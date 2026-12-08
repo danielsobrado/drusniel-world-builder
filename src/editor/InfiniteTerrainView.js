@@ -803,6 +803,13 @@ export class InfiniteTerrainView {
     this.focusChunkKey = `${currentChunk.chunkX}:${currentChunk.chunkZ}`
       + `|${predictedChunk.chunkX}:${predictedChunk.chunkZ}`;
     this.clock += 1;
+    if (this.commitQueue.size > 1) {
+      this.commitQueue.reprioritize((job) => (
+        job.slot?.descriptor
+          ? commitPriority({ descriptor: job.slot.descriptor, focusChunk: currentChunk, velocity })
+          : Number.POSITIVE_INFINITY
+      ));
+    }
 
     const selection = selectTerrainResidentDescriptors({
       focusWorld,

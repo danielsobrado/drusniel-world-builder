@@ -9,6 +9,16 @@ export const StreamingTaskResult = Object.freeze({
 export const DEFAULT_AGING_INTERVAL_MS = 250;
 export const DEFAULT_STARVATION_MS = 2000;
 const STARVATION_PROMOTION = 1000;
+const STARVED_SLICE_MS = 0.5;
+
+const IDLE_FRAME_STATS = Object.freeze({
+  slices: 0,
+  completed: 0,
+  queued: 0,
+  maxWaitMs: 0,
+  starvedRuns: 0,
+  skippedByUploadBudget: 0,
+});
 
 function assertPositiveFinite(name, value) {
   if (!Number.isFinite(value) || value <= 0) {
@@ -16,14 +26,27 @@ function assertPositiveFinite(name, value) {
   }
 }
 
+function compareRanked(left, right) {
+  return left.effectivePriority - right.effectivePriority
+    || left.entry.sequence - right.entry.sequence;
+}
+
+function readEstimatedUploadBytes(entry) {
+  const value = typeof entry.estimatedUploadBytes === 'function'
+    ? entry.estimatedUploadBytes()
+    : entry.estimatedUploadBytes;
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
 /**
  * Coordinates cross-subsystem deferred publication over one shared frame budget.
  *
  * Subsystems register persistent publication lanes (terrain commits, draw
- * preparation, construction, settlements, far terrain, roadside details) or
- * enqueue ad-hoc tasks. Each frame, eligible work is ranked by base priority,
- * dynamic urgency offset, and waiting-time aging with starvation promotion so
- * high-priority work runs first without starving lower-priority lanes.
+ * preparation, construction, settlements, far terrain, roadside details,
+ * minimap) or enqueue ad-hoc tasks. Each frame, eligible work is ranked by
+ * base priority, dynamic urgency offset, and waiting-time aging with starvation
+ * promotion, while honoring both CPU time and upload-byte budgets with zero
+ * steady-state per-frame allocations.
  */
 export class StreamingPublicationScheduler {
   constructor({
@@ -44,7 +67,10 @@ export class StreamingPublicationScheduler {
     this.lanes = new Map();
     this.tasks = new Map();
     this.sequence = 0;
-    this.frameStats = null;
+    this.frameStats = IDLE_FRAME_STATS;
+    this.rankedScratch = [];
+    this.rankPool = [];
+    this.staleKeysScratch = [];
   }
 
   /** Register a persistent subsystem publication lane. */
@@ -59,6 +85,7 @@ export class StreamingPublicationScheduler {
       hasWork: typeof lane.hasWork === 'function' ? lane.hasWork : () => true,
       priorityOffset: typeof lane.priorityOffset === 'function' ? lane.priorityOffset : null,
       isCurrent: typeof lane.isCurrent === 'function' ? lane.isCurrent : null,
+      estimatedUploadBytes: lane.estimatedUploadBytes ?? 0,
       runSlice: lane.runSlice,
       persistent: true,
       waitingSince: null,
@@ -87,6 +114,7 @@ export class StreamingPublicationScheduler {
       priorityOffset: typeof task.priorityOffset === 'function' ? task.priorityOffset : null,
       isCurrent: typeof task.isCurrent === 'function' ? task.isCurrent : null,
       cancel: typeof task.cancel === 'function' ? task.cancel : null,
+      estimatedUploadBytes: task.estimatedUploadBytes ?? 0,
       runSlice: task.runSlice,
       persistent: false,
       waitingSince: task.enqueuedAt ?? this.clock(),
@@ -124,10 +152,29 @@ export class StreamingPublicationScheduler {
     this.resetWaitTimers();
   }
 
+  acquireRankSlot(index, entry, now) {
+    let slot = this.rankPool[index];
+    if (!slot) {
+      slot = { entry: null, waitMs: 0, starved: false, effectivePriority: 0 };
+      this.rankPool[index] = slot;
+    }
+    const waitMs = Math.max(0, now - (entry.waitingSince ?? now));
+    const starved = waitMs >= this.starvationMs;
+    const ageBonus = Math.floor(waitMs / this.agingIntervalMs);
+    const offset = entry.priorityOffset ? entry.priorityOffset() : 0;
+    slot.entry = entry;
+    slot.waitMs = waitMs;
+    slot.starved = starved;
+    slot.effectivePriority = entry.basePriority + offset - ageBonus - (starved ? STARVATION_PROMOTION : 0);
+    return slot;
+  }
+
   runFrame({ budget, context = null } = {}) {
     if (!budget) throw new Error('StreamingPublicationScheduler.runFrame requires a budget.');
     const now = this.clock();
-    const candidates = [];
+    const ranked = this.rankedScratch;
+    ranked.length = 0;
+    let maxWaitMs = 0;
 
     for (const lane of this.lanes.values()) {
       if (lane.isCurrent && !lane.isCurrent()) {
@@ -139,36 +186,47 @@ export class StreamingPublicationScheduler {
         continue;
       }
       if (lane.waitingSince === null) lane.waitingSince = now;
-      candidates.push(lane);
+      const slot = this.acquireRankSlot(ranked.length, lane, now);
+      if (slot.waitMs > maxWaitMs) maxWaitMs = slot.waitMs;
+      ranked.push(slot);
     }
 
-    for (const task of [...this.tasks.values()]) {
-      if (task.isCurrent && !task.isCurrent()) {
-        this.tasks.delete(task.key);
-        continue;
+    if (this.tasks.size > 0) {
+      const stale = this.staleKeysScratch;
+      stale.length = 0;
+      for (const task of this.tasks.values()) {
+        if (task.isCurrent && !task.isCurrent()) {
+          stale.push(task.key);
+          continue;
+        }
+        const slot = this.acquireRankSlot(ranked.length, task, now);
+        if (slot.waitMs > maxWaitMs) maxWaitMs = slot.waitMs;
+        ranked.push(slot);
       }
-      candidates.push(task);
+      for (let i = 0; i < stale.length; i += 1) {
+        this.tasks.delete(stale[i]);
+      }
+      stale.length = 0;
     }
 
-    let maxWaitMs = 0;
-    const ranked = candidates.map((entry) => {
-      const waitMs = Math.max(0, now - (entry.waitingSince ?? now));
-      if (waitMs > maxWaitMs) maxWaitMs = waitMs;
-      const starved = waitMs >= this.starvationMs;
-      const ageBonus = Math.floor(waitMs / this.agingIntervalMs);
-      const offset = entry.priorityOffset ? entry.priorityOffset() : 0;
-      const effectivePriority = entry.basePriority + offset - ageBonus - (starved ? STARVATION_PROMOTION : 0);
-      return { entry, waitMs, starved, effectivePriority };
-    });
+    const queued = ranked.length;
+    if (queued === 0) {
+      PerfCounters.set('publicationSchedulerSlices', 0);
+      PerfCounters.set('publicationSchedulerQueued', 0);
+      PerfCounters.set('publicationSchedulerMaxWaitMs', 0);
+      this.frameStats = IDLE_FRAME_STATS;
+      return this.frameStats;
+    }
 
-    ranked.sort((left, right) => left.effectivePriority - right.effectivePriority
-      || left.entry.sequence - right.entry.sequence);
+    if (queued > 1) ranked.sort(compareRanked);
 
     let slices = 0;
     let completed = 0;
     let starvedRuns = 0;
+    let skippedByUploadBudget = 0;
 
-    for (const item of ranked) {
+    for (let i = 0; i < queued; i += 1) {
+      const item = ranked[i];
       if (budget.shouldYield() && !item.starved) break;
       const { entry } = item;
       if (!entry.persistent && this.tasks.get(entry.key) !== entry) continue;
@@ -178,10 +236,19 @@ export class StreamingPublicationScheduler {
         continue;
       }
 
+      const estimatedBytes = readEstimatedUploadBytes(entry);
+      if (estimatedBytes > 0
+          && slices > 0
+          && !item.starved
+          && typeof budget.canPublish === 'function'
+          && !budget.canPublish(estimatedBytes)) {
+        skippedByUploadBudget += 1;
+        continue;
+      }
+
       try {
-        const starvedSliceMs = 0.5;
         const starvedDeadline = item.starved && budget.shouldYield()
-          ? this.clock() + starvedSliceMs
+          ? this.clock() + STARVED_SLICE_MS
           : null;
         const sliceShouldYield = starvedDeadline === null
           ? budget.shouldYield
@@ -190,7 +257,7 @@ export class StreamingPublicationScheduler {
           shouldYield: sliceShouldYield,
           budget,
           starved: item.starved,
-          starvedBudgetMs: starvedDeadline === null ? 0 : starvedSliceMs,
+          starvedBudgetMs: starvedDeadline === null ? 0 : STARVED_SLICE_MS,
           context,
         }));
         slices += 1;
@@ -210,8 +277,6 @@ export class StreamingPublicationScheduler {
           completed += 1;
         } else if (result === StreamingTaskResult.BLOCKED) {
           this.tasks.delete(entry.key);
-        } else {
-          entry.waitingSince = this.clock();
         }
       } catch (error) {
         if (entry.persistent) entry.waitingSince = null;
@@ -226,17 +291,24 @@ export class StreamingPublicationScheduler {
       if (budget.shouldYield()) break;
     }
 
+    for (let i = 0; i < queued; i += 1) {
+      ranked[i].entry = null;
+    }
+    ranked.length = 0;
+
     PerfCounters.set('publicationSchedulerSlices', slices);
-    PerfCounters.set('publicationSchedulerQueued', ranked.length);
+    PerfCounters.set('publicationSchedulerQueued', queued);
     PerfCounters.set('publicationSchedulerMaxWaitMs', Math.round(maxWaitMs));
     if (starvedRuns > 0) PerfCounters.inc('publicationSchedulerStarvedRuns', starvedRuns);
+    if (skippedByUploadBudget > 0) PerfCounters.inc('publicationSchedulerUploadSkips', skippedByUploadBudget);
 
     this.frameStats = Object.freeze({
       slices,
       completed,
-      queued: ranked.length,
+      queued,
       maxWaitMs,
       starvedRuns,
+      skippedByUploadBudget,
     });
     return this.frameStats;
   }

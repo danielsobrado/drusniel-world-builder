@@ -366,6 +366,21 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     : undefined;
   const derivedCache = createDerivedCache(derivedCacheConfig);
   resources.own(derivedCache);
+  if (typeof window !== 'undefined') {
+    const derivedCacheHandle = Object.freeze({
+      getStats: () => derivedCache.getStats(),
+      clear: () => derivedCache.clear(),
+      flushWrites: () => derivedCache.flushWrites(),
+    });
+    window.__derivedCache = derivedCacheHandle;
+    resources.own({
+      dispose() {
+        if (window.__derivedCache === derivedCacheHandle) {
+          delete window.__derivedCache;
+        }
+      },
+    });
+  }
   const worldStore = new WorkerBackedWorldStore({
     chunkWorker,
     chunkSize: config.world.chunkSize,
@@ -2020,6 +2035,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     basePriority: 0,
     isCurrent: () => !terrainView.disposed,
     hasWork: () => terrainView.commitQueue.size > 0,
+    estimatedUploadBytes: () => terrainView.commitQueue.peekUploadBytes(),
     runSlice: ({ shouldYield, budget, starvedBudgetMs }) => {
       const commitBudgetMs = Math.max(
         budget.available(terrainView.commitQueue.commitBudgetMs),
@@ -2043,8 +2059,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     priorityOffset: () => (drawPreparation.critical.size > 0 ? -10 : 0),
     isCurrent: () => !drawPreparation.disposed,
     hasWork: () => drawPreparation.canPrepare,
-    runSlice: ({ budget, context }) => {
-      drawPreparation.flushBudgeted(context.camera, budget);
+    runSlice: ({ budget, starved, shouldYield, context }) => {
+      drawPreparation.flushBudgeted(context.camera, budget, { starved, shouldYield });
       return drawPreparation.canPrepare ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
     },
   });
@@ -2079,6 +2095,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     hasWork: () => macroFarTerrain.getPreparationStatus?.().ready === false,
     runSlice: ({ shouldYield }) => {
       macroFarTerrain.update(shouldYield);
+      const backdropActive = macroFarTerrain.isActive();
+      if (backdropActive !== farViewActive) {
+        farViewActive = backdropActive;
+        applyViewDistance(backdropActive);
+      }
       return macroFarTerrain.getPreparationStatus?.().ready === false
         ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
     },
@@ -2092,6 +2113,16 @@ const settlementGroundBounce = new SettlementGroundBounce(
       if (starved) roadsideDetails.update(context.camera);
       else budget.tryRun(() => roadsideDetails.update(context.camera), 0.5);
       return StreamingTaskResult.DONE;
+    },
+  });
+  publicationScheduler.registerLane({
+    key: 'minimap',
+    kind: 'ui',
+    basePriority: 30,
+    hasWork: () => Boolean(ui.minimapRequest),
+    runSlice: ({ budget }) => {
+      ui.advanceMinimap(budget);
+      return ui.minimapRequest ? StreamingTaskResult.CONTINUE : StreamingTaskResult.DONE;
     },
   });
 
@@ -2152,7 +2183,6 @@ const settlementGroundBounce = new SettlementGroundBounce(
       ambient: Boolean(worldAmbience.preparing || worldAmbience.system.ground?.job),
     });
     if (profiling) perfQa.mark('terrainCommit');
-    ui.advanceMinimap(deferredWork);
     exploration.beforeMovement(frameTimestamp);
     deferredWork.run(() => stylizedSurface.beginFrame(frameTimestamp));
     if (profiling) perfQa.mark('placementPreparation');

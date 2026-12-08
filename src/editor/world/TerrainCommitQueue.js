@@ -100,6 +100,31 @@ export class TerrainCommitQueue {
     this.entriesBySlot.set(slotIndex, queued);
   }
 
+  peekUploadBytes() {
+    const job = this.heap.peek();
+    if (!job?.page) return 0;
+    return (job.page.tilePixels?.byteLength ?? 0)
+      + (job.page.surfaceMaskPixels?.byteLength ?? 0)
+      + (job.page.heights?.byteLength ?? 0);
+  }
+
+  /** Re-score queued jobs when focus chunk or movement heading changes. */
+  reprioritize(scoreJob) {
+    if (typeof scoreJob !== 'function' || this.queue.length < 2) return 0;
+    let updated = 0;
+    for (const entry of this.entriesBySlot.values()) {
+      const next = scoreJob(entry);
+      const priority = Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
+      if (priority !== entry.queuePriority) {
+        entry.priority = priority;
+        entry.queuePriority = priority;
+        this.heap.changed(entry);
+        updated += 1;
+      }
+    }
+    return updated;
+  }
+
   flush(commit, isCurrent = null, {
     maxCommits = this.maxCommitsPerFrame,
     budgetMs = this.commitBudgetMs,
