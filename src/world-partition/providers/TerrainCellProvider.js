@@ -4,6 +4,8 @@
  * terrain slot pool or TerrainCommitQueue semantics.
  */
 
+import { terrainRenderReadiness } from './TerrainRenderReadiness.js';
+
 function estimatePageCpuBytes(page) {
   if (!page || typeof page !== 'object') return 0;
   let bytes = 0;
@@ -20,7 +22,7 @@ function estimatePageCpuBytes(page) {
 function estimatePageGpuBytes(page) {
   if (!page || typeof page !== 'object') return 0;
   return (page.tilePixels?.byteLength ?? 0)
-    + (page.surfaceMaskPixels?.byteLength ?? 0)
+    + (page.surfaceMaskTexturePixels?.byteLength ?? page.surfaceMaskPixels?.byteLength ?? 0)
     + (page.heights?.byteLength ?? 0);
 }
 
@@ -56,6 +58,10 @@ export class TerrainCellProvider {
     }
   }
 
+  getRenderReadiness(cell, page) {
+    return terrainRenderReadiness(this.terrainView, cell, page);
+  }
+
   uploadToGpu(cell, page) {
     return { gpuBytes: estimatePageGpuBytes(page) };
   }
@@ -72,7 +78,7 @@ export class TerrainCellProvider {
     this.activeCells.delete(cell.key);
     // Do not cancel a chunk request that InfiniteTerrainView still owns in its slot pool.
     const ownedByTerrainSlot = Boolean(
-      this.terrainView?.slots?.some((slot) => slot.key === cell.key),
+      this.terrainView?.slots?.some((slot) => slot.key === cell.key || slot.activeDescriptor?.key === cell.key),
     );
     if (!ownedByTerrainSlot && typeof this.worldStore?.cancelChunk === 'function') {
       this.worldStore.cancelChunk(cell.cx, cell.cz);
