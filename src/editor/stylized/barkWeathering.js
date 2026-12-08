@@ -7,6 +7,7 @@ import {
   materialColor,
   materialNormal,
   materialRoughness,
+  min,
   mix,
   normalGeometry,
   normalWorld,
@@ -29,6 +30,11 @@ import { publishCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
 
 /** Trunk snow's roughness when the snow coat is off. */
 const TRUNK_SNOW_ROUGHNESS = 0.78;
+/**
+ * Ground whiteness (darkest linear channel of the context albedo) that reads as snow:
+ * shaded snow stays above ~0.43 (0.60 × the 0.72 height shade), pale sand below ~0.12.
+ */
+export const GROUND_SNOW_WHITE = Object.freeze([0.18, 0.4]);
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { canopyMossGain } from './rockForestFloor.js';
@@ -223,7 +229,13 @@ export function applyBarkWeathering(material, { settings }) {
   // the roots so trunks sit embedded in deep snow rather than poking out bare.
   const snowFaces = normalWorldGeometry.y.smoothstep(0.3, 0.7).mul(patches.mul(0.5).add(0.5));
   const snowSkirt = smoothstep(0.04, 0.34, heightAbove.add(patches.sub(0.5).mul(0.18))).oneMinus();
-  const snow = snowFaces.max(snowSkirt.mul(0.9)).mul(snowLine).mul(settings.snow);
+  // The ground decides snow by biome and storm, not altitude alone, and writes its snow
+  // colour into the context albedo; a trunk only whitens where its own floor is white.
+  // Outside the context window it falls back to the altitude band.
+  const groundWhite = min(min(wsc.albedo.x, wsc.albedo.y), wsc.albedo.z)
+    .smoothstep(GROUND_SNOW_WHITE[0], GROUND_SNOW_WHITE[1]);
+  const groundSnow = mix(float(1), groundWhite, wsc.validity);
+  const snow = snowFaces.max(snowSkirt.mul(0.9)).mul(snowLine).mul(groundSnow).mul(settings.snow);
   const cover = snow.clamp(0, 1);
   material.treeWetnessNode = wet.mul(cover.oneMinus());
   // The terrain's Snow007C coat, as on rocks and roofs: grain, roughness and

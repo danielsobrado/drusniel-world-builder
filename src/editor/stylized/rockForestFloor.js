@@ -3,7 +3,7 @@ import { float, max } from 'three/tsl';
 /**
  * How a boulder takes on the wood it stands in, from the World Surface Context
  * under it: the rock's own moss mask and top deposits, never a second coverage
- * system (docs/surface-coatings-2026-11-28.md).
+ * system (docs/surface-coatings-2026-12-08.md).
  */
 
 /**

@@ -5,10 +5,12 @@ import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
 import {
   DEFAULT_BARK_WEATHERING,
+  GROUND_SNOW_WHITE,
   applyBarkWeathering,
   resolveBarkWeathering,
 } from '../src/editor/stylized/barkWeathering.js';
 import { createAuthoredTrunkMaterial } from '../src/editor/stylized/StylizedTreeMaterials.js';
+import { TERRAIN_SURFACE_CONSTANTS } from '../src/editor/stylized/worldSurfaceContext/TerrainSurfaceEvaluator.js';
 
 function shippedSurface() {
   return yaml.load(readFileSync(new URL('../editor.config.yaml', import.meta.url), 'utf8'))
@@ -83,6 +85,29 @@ test('a trunk with no snow band still assembles, and one with a map too', () => 
     source: { color: '#6b4a30' },
     sourceMap: map,
     barkWeathering: resolveBarkWeathering({ trees: { weathering: {} } }),
+  });
+  assert.ok(material.colorNode);
+  material.dispose();
+});
+
+test('trunk snow follows the ground: shaded snow reads white, bright sand does not', () => {
+  // The context albedo is the terrain's own colour; snow is written as the snow colour
+  // times the height shade, so its darkest channel must clear the gate at the darkest
+  // shade, and a pale sand floor must stay under it at the brightest.
+  const linear = (hex) => new THREE.Color(hex).convertSRGBToLinear();
+  const darkest = (c) => Math.min(c.r, c.g, c.b);
+  const { MINIMUM_HEIGHT_SHADE, MAXIMUM_HEIGHT_SHADE, DEFAULT_SNOW_HEX } = TERRAIN_SURFACE_CONSTANTS;
+  const bake = yaml.load(readFileSync(new URL('../config/terrain-material-bake.yaml', import.meta.url), 'utf8'));
+  for (const hex of [DEFAULT_SNOW_HEX, bake.render?.snowColor ?? DEFAULT_SNOW_HEX]) {
+    assert.ok(darkest(linear(hex)) * MINIMUM_HEIGHT_SHADE >= GROUND_SNOW_WHITE[1], `${hex} in shade must read as snow`);
+  }
+  assert.ok(darkest(linear('#d8c8a0')) * MAXIMUM_HEIGHT_SHADE <= GROUND_SNOW_WHITE[0], 'pale sand must not');
+  assert.ok(darkest(linear('#7a5a3a')) * MAXIMUM_HEIGHT_SHADE <= GROUND_SNOW_WHITE[0], 'brown soil must not');
+
+  // And the snowy branch, which reads the gate, assembles.
+  const material = createAuthoredTrunkMaterial({
+    source: { color: '#6b4a30' },
+    barkWeathering: resolveBarkWeathering(shippedSurface(), { snow: shippedSnowBand() }),
   });
   assert.ok(material.colorNode);
   material.dispose();

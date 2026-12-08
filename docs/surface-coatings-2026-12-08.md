@@ -108,6 +108,11 @@ mixing the colour in as well, or the moss is counted twice. On the kit, moss
 takes hold in joints first through the crevice signal the material already
 derives from its normal map.
 
+Trunk snow is gated by the floor the tree stands on. Inside the World Surface Context window
+(128 m round the camera) a trunk only whitens where the context albedo is snow-white
+(`GROUND_SNOW_WHITE` in `barkWeathering.js`), because the terrain decides snow by biome and storm,
+not by altitude alone; outside the window, and in the impostor bake, it falls back to the altitude band.
+
 Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are
 covered, each fully, instead of every face in a grey film.

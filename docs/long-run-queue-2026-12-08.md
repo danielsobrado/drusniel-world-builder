@@ -1414,6 +1414,18 @@ were trimmed and levelled offline but not heard in game.
   Read `stills[].timing.settle` for where pose time goes (queue wait vs ready delay vs uploads).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; run after item 40 picks its arm.
 
+### 45. Trunk snow follows the ground, plus the UI tweaks: visual check — queued
+
+- B = the commit gating trunk snow on the ground (`GROUND_SNOW_WHITE`, `barkWeathering.js`); A = its parent.
+  Live dev server (`npm run dev`), headed, no timing.
+- Find trees above the snow line on a brown, non-snow floor (the report that started this) and in a
+  snowy forest; screenshot both on A and B from the same pose. Check: on B the brown-floor trunks have
+  no white base, the snowy-forest trunks keep their snow collar, and nothing pops as a tree crosses
+  the 128 m context window edge (inside: ground gate; outside: altitude band).
+- Same session: look at the top-bar Save icon, the brush-size dots (terrain panel) and the rounded
+  walk/fly mode bar and Scenic tour button (`779c04db`).
+- Preconditions: the PC is free.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
