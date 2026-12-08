@@ -14,6 +14,8 @@ export class ResourceRefCache {
     this.now = now;
     this.entries = new Map();
     this.totalBytes = 0;
+    this.logicalOwners = new Map();
+    this.logicalRefs = new Map();
   }
 
   get size() {
@@ -32,7 +34,28 @@ export class ResourceRefCache {
   }
 
   refCount(assetId) {
-    return this.entries.get(assetId)?.refCount ?? 0;
+    return (this.entries.get(assetId)?.refCount ?? 0) + (this.logicalRefs.get(assetId) ?? 0);
+  }
+
+  /** Logical references never own or dispose renderer resources. */
+  reconcileOwner(owner, assetIds) {
+    const next = new Set(assetIds);
+    const previous = this.logicalOwners.get(owner) ?? new Set();
+    for (const id of previous) {
+      if (next.has(id)) continue;
+      const count = this.logicalRefs.get(id) - 1;
+      if (count > 0) this.logicalRefs.set(id, count);
+      else this.logicalRefs.delete(id);
+    }
+    for (const id of next) {
+      if (!previous.has(id)) this.logicalRefs.set(id, (this.logicalRefs.get(id) ?? 0) + 1);
+    }
+    if (next.size) this.logicalOwners.set(owner, next);
+    else this.logicalOwners.delete(owner);
+  }
+
+  releaseOwner(owner) {
+    this.reconcileOwner(owner, []);
   }
 
   /**
@@ -91,7 +114,7 @@ export class ResourceRefCache {
     if (!forceAll && this.totalBytes <= targetBytes) return 0;
     const candidates = [];
     for (const entry of this.entries.values()) {
-      if (entry.refCount === 0 && !entry.pinned) {
+      if (entry.refCount === 0 && !entry.pinned && !this.logicalRefs.has(entry.assetId)) {
         candidates.push(entry);
       }
     }
@@ -118,13 +141,16 @@ export class ResourceRefCache {
     let evictableBytes = 0;
     for (const entry of this.entries.values()) {
       activeRefs += entry.refCount;
-      if (entry.refCount === 0 && !entry.pinned) {
+      if (entry.refCount === 0 && !entry.pinned && !this.logicalRefs.has(entry.assetId)) {
         evictableCount += 1;
         evictableBytes += entry.bytes;
       }
     }
     return {
       entries: this.entries.size,
+      logicalAssets: this.logicalRefs.size,
+      logicalOwners: this.logicalOwners.size,
+      logicalReferences: [...this.logicalRefs.values()].reduce((sum, count) => sum + count, 0),
       activeRefs,
       totalBytes: this.totalBytes,
       evictableCount,
