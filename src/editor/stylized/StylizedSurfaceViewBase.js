@@ -1,3 +1,4 @@
+import { publishedTerrainDescriptor } from './PublishedTerrainSlot.js';
 import { RegionalResourceBudget } from '../performance/RegionalResourceBudget.js';
 import { DRAW_PRIORITY } from '../../render/preparation/DrawPreparationPriority.js';
 import { RegionalSceneryBudget } from '../performance/RegionalSceneryBudget.js';
@@ -1136,7 +1137,7 @@ export class StylizedSurfaceView {
     });
 
     for (const slot of this.slots) {
-      const descriptor = slot.terrainSlot.descriptor;
+      const descriptor = publishedTerrainDescriptor(slot.terrainSlot);
       if (!descriptor) {
         slot.update(timestamp, focusChunk, '', [], canonicalFocus);
         continue;
