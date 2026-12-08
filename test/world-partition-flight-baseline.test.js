@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { flightPose, continuityTransition } from '../src/editor/performance/qa/WorldPartitionFlight.js';
+import { WorldPartitionFlight, flightPose, continuityTransition } from '../src/editor/performance/qa/WorldPartitionFlight.js';
 import { compareHardwareBaseline } from '../scripts/lib/world-partition-baseline.mjs';
 
 test('flight follows a deterministic continuous out-and-back route with signed coordinates', () => {
@@ -72,4 +72,39 @@ test('baseline rejects video, incomplete runs, missing variants and hardware cha
   const changed = report();
   for (const run of changed.runs) run.environment.adapter.device = 'other-device';
   assert.throws(() => compareHardwareBaseline(baseline, changed, policy), /differ/);
+});
+
+test('flight advances only after rendering, detects missing terrain and returns to canonical start after rebasing', async () => {
+  let offset = { x: 0, z: 0 };
+  const start = { x: 0, z: 0, yaw: 0 };
+  const settings = { stepsPerLeg: 2, distanceCells: 1, pitch: -.25, heightAboveGround: 35,
+    settlementSampleFrames: 99, maxEvents: 1 };
+  const camera = { position: { set(x, y, z) { Object.assign(this, { x, y, z }); } },
+    rotation: { set() {} }, updateMatrixWorld() {} };
+  const terrainView = { worldStore: { chunkSize: 32, tileSize: 2 }, slots: [],
+    floatingOrigin: { toRender: (x, z) => ({ x: x - offset.x, z: z - offset.z }),
+      toCanonical: (x, z) => ({ x: x + offset.x, z: z + offset.z }) },
+    getWorldHeight: () => 0 };
+  const viewModeController = { mode: 'fly', camera, freeFly: { camera, keys: new Set(), euler: { copy() {} } } };
+  const probe = new WorldPartitionFlight({ terrainView, viewModeController, stylizedSurface: {} }, start, settings);
+  probe.beforeMovement();
+  probe.beforeMovement();
+  assert.equal(probe.step, 0);
+  terrainView.slots = [{ activeDescriptor: { key: '0:0' }, mesh: { visible: true }, page: {} }];
+  probe.afterFrame(0);
+  for (let i = 1; i <= 4; i++) {
+    if (i === 2) offset = { x: 1000, z: -1000 };
+    probe.beforeMovement();
+    terrainView.slots = [];
+    probe.afterFrame(i * 16);
+  }
+  const result = await probe.finished;
+  assert.equal(result.renderedSteps, 5);
+  assert.equal(result.distance, 128);
+  assert.deepEqual(result.chunks, ['0:0', '0:1']);
+  assert.equal(result.missingTerrainFrames, 4);
+  assert.equal(result.maxMissingTerrainRun, 4);
+  assert.equal(result.eventCounts['terrain-publication-loss'], 1);
+  assert.equal(result.events.length, 1);
+  assert.deepEqual(terrainView.floatingOrigin.toCanonical(camera.position.x, camera.position.z), { x: 0, z: 0 });
 });
