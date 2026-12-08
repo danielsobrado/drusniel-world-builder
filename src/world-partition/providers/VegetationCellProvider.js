@@ -19,7 +19,7 @@ export class VegetationCellProvider {
   async loadCell(cell) {
     // Vegetation scatter data is derived deterministically from the world store / prepared placement.
     const prepared = this.stylizedSurface?.terrainView?.preparedPlacement;
-    const hasPrepared = Boolean(prepared?.has?.(cell.cx, cell.cz));
+    const hasPrepared = Boolean(prepared?.get?.(cell.cx, cell.cz));
     return {
       payload: {
         cellKey: cell.key,
@@ -31,17 +31,6 @@ export class VegetationCellProvider {
       cpuBytes: hasPrepared ? 64 * 1024 : 16 * 1024,
       gpuBytes: 0,
     };
-  }
-
-  prepareShaders(cell, payload) {
-    if (!this.stylizedSurface || !payload) return;
-    // Notify variant residency of upcoming cell so only required biome tree/bush variants warm up.
-    if (this.stylizedSurface.variantResidency) {
-      this.stylizedSurface.variantResidency.predictedFocus = {
-        chunkX: cell.cx,
-        chunkZ: cell.cz,
-      };
-    }
   }
 
   uploadToGpu(cell, payload) {
