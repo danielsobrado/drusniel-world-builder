@@ -74,6 +74,7 @@ export class WorldPartitionManager {
     this.nextScheduledEvalAt = Number.POSITIVE_INFINITY;
     this.fastPathSkips = 0;
     this.teleportCounter = 0;
+    this.generationSequence = 0;
 
     this.scheduler = new StreamingScheduler({
       config: this.config.scheduler,
@@ -204,11 +205,47 @@ export class WorldPartitionManager {
   areCellsReady(keys) {
     for (const key of keys) {
       const cell = this.cells.get(key);
-      if (!cell || (cell.state !== CELL_STATE.ACTIVE && cell.state !== CELL_STATE.GPU_READY)) {
+      if (!cell || (cell.state !== CELL_STATE.ACTIVE && cell.state !== CELL_STATE.GPU_READY)
+          || !this.#providersRenderReady(cell)) {
         return false;
       }
     }
     return true;
+  }
+
+  getCellRenderReadiness(key) {
+    const cell = this.cells.get(key);
+    if (!cell) return null;
+    const providers = {};
+    for (const provider of this.providers.values()) {
+      const slice = cell.providers.get(provider.id);
+      providers[provider.id] = provider.getRenderReadiness?.(cell, slice?.payload) ?? {
+        ready: null, reason: 'provider-renderer-unverified',
+      };
+    }
+    return { state: cell.state, providers,
+      verified: Object.values(providers).every(status => status.ready === true) };
+  }
+
+  #providersRenderReady(cell) {
+    for (const provider of this.providers.values()) {
+      const evidence = provider.getRenderReadiness?.(cell, cell.providers.get(provider.id)?.payload);
+      if (evidence && evidence.ready !== true) return false;
+    }
+    return true;
+  }
+
+  #scheduleReadyCells() {
+    for (const cell of this.cells.values()) {
+      if (!this.lastDesired?.byKey.has(cell.key)) continue;
+      if (cell.state === CELL_STATE.CPU_READY && this.#providersRenderReady(cell)
+          && !this.scheduler.hasPendingTask(TASK_STAGE.GPU_UPLOAD, 'core', cell.key)) {
+        this.#scheduleGpuReady(cell);
+      } else if (cell.state === CELL_STATE.GPU_READY && this.#providersRenderReady(cell)
+          && !this.scheduler.hasPendingTask(TASK_STAGE.ACTIVATE, 'core', cell.key)) {
+        this.#scheduleActivate(cell);
+      }
+    }
   }
 
   /**
@@ -271,6 +308,7 @@ export class WorldPartitionManager {
     const hasPendingTimers = now >= this.nextScheduledEvalAt;
     if (this.lastDesired !== null && evalSignature === this.lastEvalSignature && !hasPendingTimers) {
       this.fastPathSkips += 1;
+      this.#scheduleReadyCells();
       const hasSchedulerWork = this.scheduler.workerQueuedCount > 0 || this.scheduler.mainThreadQueuedCount > 0;
       const schedulerResult = hasSchedulerWork
         ? this.scheduler.update({
@@ -363,7 +401,7 @@ export class WorldPartitionManager {
         const readyNow = cell.state === CELL_STATE.ACTIVE
           || cell.state === CELL_STATE.GPU_READY
           || cell.state === CELL_STATE.RETAINED;
-        this.metrics.recordCellDemanded(cell, readyNow);
+        this.metrics.recordCellDemanded(cell, readyNow && this.#providersRenderReady(cell));
         if (candidate.tier === PRIORITY_TIER.CRITICAL && !readyNow && cell.proxyVisible === false) {
           this.metrics.recordVisibleHole();
         }
@@ -397,6 +435,8 @@ export class WorldPartitionManager {
       }
     }
 
+    // Recheck renderer-owned resources once per update, never spin inside the scheduler.
+    this.#scheduleReadyCells();
     // Run central frame-budgeted scheduler
     const schedulerResult = this.scheduler.update({
       isIdle,
@@ -469,6 +509,7 @@ export class WorldPartitionManager {
   #requestCell(cell, now) {
     this.metrics.recordCellRequested(cell.key, now);
     cell.transition(CELL_STATE.REQUESTED, now);
+    cell.generation = ++this.generationSequence;
     const generation = cell.generation;
 
     if (this.providers.size === 0) {
@@ -590,7 +631,11 @@ export class WorldPartitionManager {
       }
     }
 
-    // Queue shader preparation (if any provider needs it) then GPU upload on the central scheduler
+    if (this.#providersRenderReady(cell)) this.#scheduleGpuReady(cell);
+  }
+
+  #scheduleGpuReady(cell) {
+    const generation = cell.generation;
     this.scheduler.enqueue({
       cellKey: cell.key,
       providerId: 'core',
@@ -603,6 +648,7 @@ export class WorldPartitionManager {
           this.metrics.recordStaleResultRejected();
           return;
         }
+        if (cell.state !== CELL_STATE.CPU_READY || !this.#providersRenderReady(cell)) return;
         const gpuStart = this.now();
         for (const provider of this.providers.values()) {
           const provSlice = cell.providers.get(provider.id);
@@ -647,7 +693,7 @@ export class WorldPartitionManager {
           this.metrics.recordStaleResultRejected();
           return;
         }
-        if (cell.state !== CELL_STATE.GPU_READY) return;
+        if (cell.state !== CELL_STATE.GPU_READY || !this.#providersRenderReady(cell)) return;
         const now = this.now();
         // Keep proxy visible until this atomic activation completes
         this.#notifyProvidersActivate(cell);
@@ -801,6 +847,10 @@ export class WorldPartitionManager {
       fastPathSkips: this.fastPathSkips,
       activeContentLayers: [...this.activeContentLayers],
       providers: [...this.providers.keys()],
+      rendererReadiness: {
+        checkedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness === 'function').map(provider => provider.id),
+        unverifiedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness !== 'function').map(provider => provider.id),
+      },
       budget: this.lastBudgetStatus,
       scheduler: {
         workerInFlight: this.scheduler.workerInFlightCount,
