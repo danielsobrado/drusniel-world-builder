@@ -51,3 +51,16 @@ test('partition cannot exceed slot capacity when the safety ring fills the pool'
   });
   assert.deepEqual(targets, selection.descriptors);
 });
+
+test('radius-only partition preserves horizon coverage without a legacy forward ring', () => {
+  const moving = { ...options, velocity: { x: 512, z: 0 }, slotCount: 25 };
+  const local = selectTerrainResidentDescriptors(moving);
+  const legacy = selectTerrainResidentDescriptors({ ...moving, prefetchSeconds: 1 });
+  const candidates = Array.from({ length: 9 }, (_, index) => ({
+    cx: index % 3 - 1, cz: Math.floor(index / 3) - 1,
+  }));
+  const targets = applyPartitionTerrainTargets({ ...moving, selection: local, candidates });
+  assert.equal(targets.length, 25);
+  assert.ok(targets.every(({ chunkX, chunkZ }) => Math.abs(chunkX) <= 2 && Math.abs(chunkZ) <= 2));
+  assert.ok(legacy.descriptors.some(({ chunkX }) => chunkX > 2));
+});
