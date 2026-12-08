@@ -2278,39 +2278,46 @@ const settlementGroundBounce = new SettlementGroundBounce(
     }
     try {
       const streamingFocus = exploration.tour.preloadFocus() ?? canonicalFocus;
-      terrainView.updateStreamingFrame(
-        streamingFocus,
-        frameTimestamp,
-        forcePredictiveRefresh,
-      );
       if (worldPartition.config.enabled) {
-        wpPrimarySourceScratch.type = viewModeController.mode === PLAYER_MODE_WALK
-          ? STREAMING_SOURCE_TYPE.PLAYER
-          : viewModeController.mode === PLAYER_MODE_FLY
-            ? STREAMING_SOURCE_TYPE.VEHICLE
-            : STREAMING_SOURCE_TYPE.EDITOR;
-        const camElems = viewModeController.camera.matrixWorld.elements;
-        wpForwardScratch.x = -camElems[8];
-        wpForwardScratch.z = -camElems[10];
-        wpPrimarySourceScratch.worldPosition = streamingFocus;
-        wpPrimarySourceScratch.velocity = terrainView.focusVelocity;
-        worldPartition.upsertSource(wpPrimarySourceScratch, frameTimestamp);
-        if (viewModeController.mode === PLAYER_MODE_WALK && viewModeController.isThirdPerson) {
-          const camPos = viewModeController.camera.position;
-          const originState = floatingOrigin.readState(frameOriginScratch);
-          wpCamPosScratch.x = camPos.x + originState.x;
-          wpCamPosScratch.z = camPos.z + originState.z;
-          worldPartition.upsertSource(wpCameraSourceScratch, frameTimestamp);
-        } else {
-          worldPartition.removeSource('third-person-camera');
+        const velocity = terrainView.calculateVelocity(streamingFocus, frameTimestamp);
+        let partitionDesired = null;
+        try {
+          wpPrimarySourceScratch.type = viewModeController.mode === PLAYER_MODE_WALK
+            ? STREAMING_SOURCE_TYPE.PLAYER
+            : viewModeController.mode === PLAYER_MODE_FLY
+              ? STREAMING_SOURCE_TYPE.VEHICLE
+              : STREAMING_SOURCE_TYPE.EDITOR;
+          const camElems = viewModeController.camera.matrixWorld.elements;
+          wpForwardScratch.x = -camElems[8];
+          wpForwardScratch.z = -camElems[10];
+          wpPrimarySourceScratch.worldPosition = streamingFocus;
+          wpPrimarySourceScratch.velocity = velocity;
+          worldPartition.upsertSource(wpPrimarySourceScratch, frameTimestamp);
+          if (viewModeController.mode === PLAYER_MODE_WALK && viewModeController.isThirdPerson) {
+            const camPos = viewModeController.camera.position;
+            const originState = floatingOrigin.readState(frameOriginScratch);
+            wpCamPosScratch.x = camPos.x + originState.x;
+            wpCamPosScratch.z = camPos.z + originState.z;
+            worldPartition.upsertSource(wpCameraSourceScratch, frameTimestamp);
+          } else {
+            worldPartition.removeSource('third-person-camera');
+          }
+          const wpSpeed = Math.hypot(velocity.x, velocity.z);
+          const partitionBudget = deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs);
+          deferredWork.run(() => worldPartition.update({
+            now: frameTimestamp,
+            budgetMs: partitionBudget,
+            isIdle: wpSpeed <= 0.5,
+          }));
+          partitionDesired = worldPartition.lastDesired;
+        } finally {
+          terrainView.updateStreamingFrame(streamingFocus, frameTimestamp, forcePredictiveRefresh, {
+            velocity,
+            partitionDesired,
+          });
         }
-        const wpSpeed = Math.hypot(terrainView.focusVelocity.x, terrainView.focusVelocity.z);
-        const partitionBudget = deferredWork.available(config.worldPartition.scheduler.mainThreadBudgetMs);
-        deferredWork.run(() => worldPartition.update({
-          now: frameTimestamp,
-          budgetMs: partitionBudget,
-          isIdle: wpSpeed <= 0.5,
-        }));
+      } else {
+        terrainView.updateStreamingFrame(streamingFocus, frameTimestamp, forcePredictiveRefresh);
       }
     } catch (error) {
       console.error('Terrain streaming update failed.', error);
