@@ -1234,7 +1234,16 @@ were trimmed and levelled offline but not heard in game.
   span enters residency is the rebuild (`PathBridgeView.write` rebuilds the whole batch).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 38. Meadow flower clumps: perf A/B — queued
+### 38. Meadow flower clumps: perf A/B — done 2026-12-08, pass
+
+- **Ran 2026-12-08** (day, user's go-ahead; browsers closed). Reports in `tmp/flowers/`.
+  chunk-cross A/B/A/B (`--warmup 8`): A 77.1 / 68.6 fps, p95 27.8 / 28.8 ms, GPU p50 1.41 / 1.48 ms;
+  B 79.6 / 78.7 fps, p95 27.1 / 27.2 ms, GPU p50 1.58 / 1.59 ms. Colony walk (-2010, -3703), yaw 0,
+  25 s: A 70.8 / 70.8 fps, p95 30.2 / 30.2 ms; B 77.5 / 77.3 fps, p95 27.5 / 27.3 ms, GPU p50
+  2.03 / 1.99 vs 2.26 / 2.12 ms. B is no slower anywhere; GPU +0.1 ms on chunk-cross only. The
+  60 FPS average holds; p95 ~27–30 ms is the same in both arms. Every run was flagged "incomplete
+  scenery at measurement start" at `--warmup 8` (both arms alike); A also logged one empty
+  `pageerror`. `perChunk` stays as committed.
 
 - B = `28450b5b` (flower clumps: 18 triangles each, 5000 per chunk, was 4 and 1440);
   A = `refs/qa/flowers-old` (`2b4193eb`, the parent tree). Serve each with
@@ -1246,7 +1255,14 @@ were trimmed and levelled offline but not heard in game.
   the clump.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 39. Road water bridges on graded routes: perf A/B — requeued 2026-12-07 at a live crossing
+### 39. Road water bridges on graded routes: perf A/B — done 2026-12-08, timing pass, bridge count partly unexplained
+
+- **Ran 2026-12-08** with the command below; results in `tmp/mtnfix/perf-39.json`. A 107.8 / 88.9 fps,
+  p95 14.7 / 18.5 ms, hitches 7 / 13; B 107.5 / 102.1 fps, p95 14.7 / 16.0 ms, hitches 10 / 12 — within
+  noise (A's second run was slow). Every run ended at (-106084, 1101), past the deck at (-106278, 980).
+  Bridge batch: B 27 208 vertices from the start (A 13 232), but A's second run grew to 30 184 during
+  the walk, so "B ends above A" fails for that pair. Unexplained — check what A's batch streamed in
+  before calling the bridge count done.
 
 - Why the 2026-12-06 run saw nothing (found 2026-12-07): the fix works live; the walk was aimed at
   water the game does not have. The offline count ran `createWorldGenerator` in Node with no
@@ -1272,7 +1288,12 @@ were trimmed and levelled offline but not heard in game.
   past (-106278, 980) (the player crossed the deck); p95 and hitches within noise of A.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 40. Draw-prep loading admission 2 / 4 / 8 / 16: startup and pose-change A/B — queued
+### 40. Draw-prep loading admission 2 / 4 / 8 / 16: startup and pose-change A/B — queued, arms built
+
+- Arms built 2026-12-08: A `refs/qa/draw-prep-loading-off` (`45126da3`; both draw-prep files and the
+  `notifyCut` wrapper, `setWarmup` and forward-priority hunks of `src/main.js` reverted — the
+  player-entry lines stay), B = `b7f0e8b3` (8 a frame), `refs/qa/draw-prep-loading-4` (`994fe7ec`),
+  `refs/qa/draw-prep-loading-16` (`a3b5df26`). A has no loading boost, so it stands in for 2.
 
 - B = `b7f0e8b3` (loading mode after boot and camera cuts; config hunks in `0637c2c5`).
   A = revert arm `refs/qa/draw-prep-loading-off`: B with only
@@ -1332,7 +1353,23 @@ were trimmed and levelled offline but not heard in game.
   errors after the priority-class change (critical LOD handoffs, visible terrain swaps first).
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
-### 43. Settlement district HLOD: native A/B — queued
+### 43. Settlement district HLOD: native A/B — perf done 2026-12-08, pass; visuals not yet seen
+
+- **Ran 2026-12-08.** Reports in `tmp/district-lod/`. Smoke on B: 69 districts, proxy targets 59 → 49
+  over the walk, visible buildings 219 → 161 (A draws all 986). Timing, 3 pairs, A then B:
+  avg fps 53.4 / 54.7 / 54.7 vs 74.4 / 75.8 / 74.9; p95 47.1 / 43.1 / 43.0 vs 29.0 / 18.6 / 22.8 ms;
+  p99 59.9 / 56.6 / 56.1 vs 33.1 / 33.2 / 33.5 ms; hitches 86 / 96 / 77 vs 9 / 9 / 11; render CPU
+  14.5 / 14.0 / 14.2 vs 9.8 / 9.6 / 9.8 ms; GPU frame ~12.4 vs ~5.2 ms; draws over the run ~13 %
+  fewer; geometry 1.81 GB vs 1.49–1.52 GB.
+- **Browser errors, both arms (pre-existing, not districts):** a WGSL `unresolved value 'nodeUniform0'`
+  in a `MeshStandardNodeMaterial` from `sampleSnowDeformBilinear`
+  (`src/editor/stylized/deformation/GpuSnowDeformNodes.js:15`, `setLayout` function loading the 512²
+  snow texture). This marks every perf run on this route invalid.
+- **Visuals: not judged.** Videos and contact sheets (`tmp/district-lod/sheet-video-*.png`) show the
+  route ends facing trees: the town is never on screen in either arm, so missing districts, overlap
+  and roofline pop cannot be checked from it. Still to run: screenshots from a pose that frames burg 18
+  (e.g. `SettlementVisualLabPoses` `hillside-settlement` / `rooftop-view`) on A and B at 1280×720 and
+  2560×1440, walking in across 440 m. Keep `districtLod.enabled: false` until that passes.
 
 - Phase 0 of the [HLOD plan](plans/hlod-architecture-and-phased-plan-2026-12-08.md): does the
   96 m district massing (`SettlementDistrictLod.js`, `nearMetres 360 / farMetres 440`) earn
@@ -1361,6 +1398,8 @@ were trimmed and levelled offline but not heard in game.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` in both arms.
 
 ### 44. Visual QA harness: drained settle, nearest-first poses, one motion boot — queued
+
+- Arm A built 2026-12-08: `refs/qa/visual-qa-fixed-settle` (`fbf130e6`).
 
 - B = `74efb2fe`; A = revert arm `refs/qa/visual-qa-fixed-settle`: B with only
   `scripts/run-world-visual-tree-scenes-qa.mjs`, `scripts/lib/world-visual-prepare-pose.mjs` and the
