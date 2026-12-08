@@ -1,3 +1,4 @@
+import { terrainMemoryDiagnostics } from './ResourceMemoryDiagnostics.js';
 /**
  * TerrainCellProvider — adapts Drusniel's WorkerBackedWorldStore and InfiniteTerrainView
  * to the WorldPartitionManager provider contract without breaking the existing fixed
@@ -34,6 +35,9 @@ export class TerrainCellProvider {
     this.activeCells = new Set();
   }
 
+  onAttach(manager) { this.manager = manager; }
+  onDetach() { this.manager = null; }
+
   async loadCell(cell) {
     if (!this.worldStore?.requestChunk) {
       return { payload: null, cpuBytes: 0, gpuBytes: 0 };
@@ -56,6 +60,10 @@ export class TerrainCellProvider {
     if (slot && slot.page && this.terrainView.sharedTerrainMaterial) {
       this.terrainView.selectTerrainMaterial?.(slot);
     }
+  }
+
+  getMemoryDiagnostics() {
+    return terrainMemoryDiagnostics(this.terrainView, this.worldStore, [...(this.manager?.cells.values() ?? [])].map(cell => cell.providers.get(this.id)?.payload));
   }
 
   getRenderReadiness(cell, page) {
