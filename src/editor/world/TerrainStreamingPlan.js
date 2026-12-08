@@ -106,6 +106,34 @@ export function selectTerrainResidentDescriptors(options) {
   });
 }
 
+export function applyPartitionTerrainTargets({
+  selection, candidates, loadRadius, slotCount, chunkSize, tileSize,
+}) {
+  if (!candidates?.length || slotCount <= 0) return selection.descriptors;
+  const { currentChunk, descriptors } = selection;
+  const targets = new Map();
+  const add = (descriptor) => {
+    if (targets.size < slotCount) targets.set(descriptor.key, descriptor);
+  };
+  for (const descriptor of descriptors) {
+    if (Math.max(
+      Math.abs(descriptor.chunkX - currentChunk.chunkX),
+      Math.abs(descriptor.chunkZ - currentChunk.chunkZ),
+    ) <= loadRadius) add(descriptor);
+  }
+  for (const candidate of candidates) {
+    if (targets.size >= slotCount) break;
+    const descriptor = createTerrainChunkDescriptor({
+      chunkX: candidate.cx, chunkZ: candidate.cz, chunkSize, tileSize,
+    });
+    if (!targets.has(descriptor.key)) add(descriptor);
+  }
+  for (const descriptor of descriptors) {
+    if (!targets.has(descriptor.key)) add(descriptor);
+  }
+  return Object.freeze([...targets.values()]);
+}
+
 export function createTerrainSlotPlan({ slots, targets, focusChunk }) {
   const targetKeys = new Set(targets.map((descriptor) => descriptor.key));
   const retained = slots.filter((slot) => slot.key && targetKeys.has(slot.key));
