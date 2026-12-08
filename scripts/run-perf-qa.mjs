@@ -66,6 +66,8 @@ const pitch = readArg('pitch', pose.pitch ?? null);
 const viewportWidth = positiveNumber('viewportWidth', 1280, { integer: true });
 const viewportHeight = positiveNumber('viewportHeight', 720, { integer: true });
 const deviceScaleFactor = positiveNumber('deviceScaleFactor', 1);
+const userDataDirArg = readArg('user-data-dir');
+const userDataDir = userDataDirArg === null ? null : path.resolve(userDataDirArg);
 const outPath = path.resolve(readArg('out', path.join(outDir, 'perf-qa-latest.json')));
 const videoArg = readArg('video-dir');
 const videoDir = videoArg === null ? null : path.resolve(videoArg);
@@ -106,6 +108,8 @@ setOptionalQuery(query, 'lodSubmissionDiagnostics', readArg('lodSubmissionDiagno
 setOptionalQuery(query, 'contactOcclusion', readArg('contactOcclusion'));
 // `--wsc 0`: no World Surface Context window, the A/B for the WSC budgets.
 setOptionalQuery(query, 'wsc', readArg('wsc'));
+// `--ddc 0|1`: toggle Derived Data Cache for A/B benchmarks.
+setOptionalQuery(query, 'ddc', readArg('ddc'));
 setOptionalQuery(query, 'collisionDebug', collisionDebug);
 setOptionalQuery(query, 'constructionStyle', constructionStyle);
 // settlement-approach only: visit another Astalor burg (looking at a realm's town, not the perf gate).
@@ -145,22 +149,37 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
   let cpuProfiling = false;
   try {
     const { PERF_CHROMIUM_GPU_ARGS, readPerfEnvironment } = await environmentModule;
-    browser = await chromium.launch({
-      headless: ${hasFlag('headed') ? 'false' : 'true'},
-      // Without the blocklist bypass Chromium quietly hands WebGPU a software
-      // adapter, and every number below then describes a CPU rasterizer rather
-      // than the GPU path players use. Frame rates come out ~100x too low.
-      // vsync is also disabled: a 60 Hz cap hides all headroom above the refresh
-      // rate, so a regression is invisible until it drops under the cap.
-      args: PERF_CHROMIUM_GPU_ARGS,
-    });
-    const environment = await readPerfEnvironment(browser).catch(() => null);
-    context = await browser.newContext({
-      viewport: { width: ${viewportWidth}, height: ${viewportHeight} },
-      deviceScaleFactor: ${deviceScaleFactor},
-      ...(${JSON.stringify(videoDir)} === null ? {} : { recordVideo: { dir: ${JSON.stringify(videoDir)}, size: { width: ${viewportWidth}, height: ${viewportHeight} } } }),
-    });
-    const page = await context.newPage();
+    const persistentDir = ${JSON.stringify(userDataDir?.replace(/\\/g, '/') ?? null)};
+    if (persistentDir) {
+      fs.mkdirSync(persistentDir, { recursive: true });
+      context = await chromium.launchPersistentContext(persistentDir, {
+        headless: ${hasFlag('headed') ? 'false' : 'true'},
+        args: PERF_CHROMIUM_GPU_ARGS,
+        viewport: { width: ${viewportWidth}, height: ${viewportHeight} },
+        deviceScaleFactor: ${deviceScaleFactor},
+        ${videoDir === null ? '' : `recordVideo: { dir: ${JSON.stringify(videoDir.replace(/\\/g, '/'))}, size: { width: ${viewportWidth}, height: ${viewportHeight} } },`}
+      });
+      browser = context.browser();
+    } else {
+      browser = await chromium.launch({
+        headless: ${hasFlag('headed') ? 'false' : 'true'},
+        // Without the blocklist bypass Chromium quietly hands WebGPU a software
+        // adapter, and every number below then describes a CPU rasterizer rather
+        // than the GPU path players use. Frame rates come out ~100x too low.
+        // vsync is also disabled: a 60 Hz cap hides all headroom above the refresh
+        // rate, so a regression is invisible until it drops under the cap.
+        args: PERF_CHROMIUM_GPU_ARGS,
+      });
+    }
+    const environment = browser ? await readPerfEnvironment(browser).catch(() => null) : null;
+    if (!context) {
+      context = await browser.newContext({
+        viewport: { width: ${viewportWidth}, height: ${viewportHeight} },
+        deviceScaleFactor: ${deviceScaleFactor},
+        ${videoDir === null ? '' : `recordVideo: { dir: ${JSON.stringify(videoDir.replace(/\\/g, '/'))}, size: { width: ${viewportWidth}, height: ${viewportHeight} } },`}
+      });
+    }
+    const page = context.pages()[0] ?? await context.newPage();
     page.setDefaultTimeout(${timeoutMs});
     const { createBrowserErrorMonitor } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/perf-browser-errors.mjs')).href)});
     const browserErrors = createBrowserErrorMonitor(page);
@@ -486,6 +505,11 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
     report.capture.browserErrors = browserErrors.snapshot();
     report.capture.focus = await captureFocus();
     report.capture.environment = environment;
+    report.derivedCache = await page.evaluate(async () => {
+      if (!window.__derivedCache) return null;
+      await window.__derivedCache.flushWrites?.();
+      return window.__derivedCache.getStats?.() ?? null;
+    }).catch(() => null);
     fs.writeFileSync(${JSON.stringify(outPath.replace(/\\/g, '/'))}, JSON.stringify(report, null, 2) + '\\n');
     const { perfPreparationFailures, perfMeasurementFailures } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/perf-preparation-gates.mjs')).href)});
     for (const failure of [...perfPreparationFailures(report, ${hasFlag('settle')}), ...perfMeasurementFailures(report)]) {

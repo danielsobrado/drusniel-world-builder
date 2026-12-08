@@ -14,6 +14,7 @@ import { generatePreparedPlacementChunk } from '../src/editor/world/PreparedPlac
 import { packSampleTable } from '../src/editor/world/PreparedSampleTable.js';
 import { createWorldGenerator } from '../src/editor/world/WorldGeneratorFactory.js';
 import { WorkerBackedWorldStore } from '../src/editor/world/WorkerBackedWorldStore.js';
+import { PreparedPlacementStore } from '../src/editor/world/PreparedPlacementStore.js';
 import { createSurfaceMaskConfig } from '../src/editor/world/ChunkRenderPixels.js';
 
 function createInMemoryPersistentStore() {
@@ -293,6 +294,123 @@ test('PlacementChunkCodec and PlacementChunkRecipe round-trip PreparedPlacementC
     placementSamplingConfig: { targets: [{ label: 'road', targetTileId: 4, maxCells: 4 }] },
   });
   assert.notEqual(k1.id, k2.id);
+
+  // Equivalent override orderings must yield identical placement cache keys.
+  const kOrderA = await createPlacementChunkCacheKey({
+    generatorMetadata: generator.toMetadata(),
+    chunkX: 1,
+    chunkZ: -2,
+    chunkSize: 8,
+    placementSamplingConfig: {
+      targets: samplingConfig.targets,
+      tileOverrides: [['2:3', 4], ['1:1', 2]],
+      heightOverrides: [['4:4', 5.5], ['0:1', 2.25]],
+    },
+  });
+  const kOrderB = await createPlacementChunkCacheKey({
+    generatorMetadata: generator.toMetadata(),
+    chunkX: 1,
+    chunkZ: -2,
+    chunkSize: 8,
+    placementSamplingConfig: {
+      targets: samplingConfig.targets,
+      tileOverrides: [['1:1', 2], ['2:3', 4]],
+      heightOverrides: [['0:1', 2.25], ['4:4', 5.5]],
+    },
+  });
+  assert.equal(kOrderA.id, kOrderB.id);
+});
+
+test('PreparedPlacementStore serves revisit-after-eviction from persistent DDC and invalidates on edits', async () => {
+  const generator = createTestGenerator();
+  let workerCalls = 0;
+  const fakeWorker = {
+    async request(chunkX, chunkZ, { placementSamplingConfig } = {}) {
+      workerCalls += 1;
+      return generatePreparedPlacementChunk(
+        { chunkX, chunkZ, chunkSize: 8, placementSamplingConfig },
+        generator,
+      );
+    },
+  };
+
+  const memoryStore = new MemoryDerivedCache({ maxBytes: 16 * 1024 * 1024 });
+  const persistentStore = createInMemoryPersistentStore();
+  const derivedCache = new DerivedCache({
+    memoryStore,
+    persistentStore,
+    minGenerateMs: 0,
+    maxWriteToGenerateRatio: Infinity,
+  });
+
+  let rev = 1;
+  const revisionTracker = { signature: (x, z) => `${x}:${z}:${rev}` };
+  const worldStore = {
+    chunkSize: 8,
+    tileSize: 2,
+    generator,
+    baseTerrain: null,
+    derivedCache,
+    chunkWorker: fakeWorker,
+    tileOverrides: new Map(),
+    heightOverrides: new Map(),
+    revision: 1,
+    installPreparedSamples() {},
+  };
+  const config = {
+    trees: { habitat: { waterRangeMeters: 4, slopeSampleDistance: 4 } },
+    rocks: { clusterSampleSpacing: 6 },
+    water: { tileId: 0 },
+    path: { clearCells: 0, tileId: 13 },
+  };
+
+  const placementStore = new PreparedPlacementStore({
+    worldStore,
+    revisionTracker,
+    config,
+    limit: 9,
+  });
+  placementStore.setWindow(0, 0, 1);
+
+  const waitUntilReady = async (cx, cz) => {
+    for (let i = 0; i < 40; i += 1) {
+      placementStore.flush();
+      const page = placementStore.get(cx, cz);
+      if (page) return page;
+      await new Promise((r) => setTimeout(r, 5));
+    }
+    throw new Error(`Timed out waiting for placement chunk (${cx}, ${cz})`);
+  };
+
+  // Cold miss -> worker generates and publishes to persistent DDC.
+  placementStore.request(0, 0, 0);
+  const first = await waitUntilReady(0, 0);
+  await derivedCache.flushWrites();
+  assert.equal(workerCalls, 1);
+  assert.equal(persistentStore.map.size, 1);
+
+  // Evict both L1 DDC memory and PreparedPlacementStore entries, then revisit.
+  memoryStore.clear();
+  placementStore.entries.clear();
+  placementStore.arrayBytes = 0;
+  placementStore.request(0, 0, 0);
+  const revisit = await waitUntilReady(0, 0);
+  assert.equal(workerCalls, 1, 'Revisit after eviction should hit persistent DDC');
+  assert.deepEqual([...revisit.tiles], [...first.tiles]);
+  assert.deepEqual([...revisit.canonicalHeights], [...first.canonicalHeights]);
+  assert.equal(derivedCache.getStats().metrics.domains['drusniel.vegetation'].persistentHits, 1);
+
+  // Local terrain edit bumps signature + overrides -> invalidates DDC key and regenerates.
+  worldStore.tileOverrides.set('2:2', 4);
+  worldStore.revision += 1;
+  rev += 1;
+  placementStore.request(0, 0, 0);
+  await waitUntilReady(0, 0);
+  await derivedCache.flushWrites();
+  assert.equal(workerCalls, 2, 'Local terrain edit must invalidate placement DDC entry');
+
+  placementStore.dispose();
+  derivedCache.dispose();
 });
 
 test('TerrainPageRecipe produces identical keys for equivalent override orderings and distinct keys on edit', async () => {

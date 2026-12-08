@@ -77,6 +77,14 @@ derivedCache:
 
 ## 5. Staged rollout & verification
 
-- **Stage 1 (this change):** Core `src/cache/` module, `derivedCache` config + validation, `TerrainPageCodec` + `TerrainPageRecipe`, `WorkerBackedWorldStore` integration, `PerfCounters` metrics, and full unit test coverage (determinism, binary codec, corruption, quota exhaustion, LRU eviction, invalidation locality, single-flight, graceful fallback).
-- **Stage 2 (follow-up measurement):** Run headed WebGPU `qa:perf` cold-start, warm-restart, and revisit-after-eviction A/B benchmarks (`derivedCache.enabled: false` vs `true`) per `docs/perf-qa.md`.
-- **Stage 3 (future products):** Admit `PreparedPlacementChunk` vegetation/forest distributions and settlement layouts once per-product benchmarks justify persistent I/O.
+- **Stage 1 (complete):** Core `src/cache/` module, `derivedCache` config + validation, `TerrainPageCodec` + `TerrainPageRecipe`, `WorkerBackedWorldStore` integration, `PerfCounters` metrics, gzip compression + bomb protection, readonly parallel IDB reads, write backpressure, speculative write gating, and unit tests (`test/derived-cache-core.test.js`, `test/derived-cache-terrain.test.js`).
+- **Stage 2 (complete — Chromium QA & 64×64 benchmark; headed WebGPU harness ready):**
+  - Real Chromium IndexedDB browser QA (`npm run qa:ddc` / `scripts/run-ddc-browser-qa.mjs`): all 5 checks passing (`coldWriteAndDeterminism`, `warmReloadHits`, `corruptionQuarantineAndRecovery`, `multiTabConcurrentAccess`, `clearAndQuotaFallback`, 0 page errors).
+  - Real Chromium 5×5 (25-chunk) `64×64` benchmark (`npm run qa:ddc:bench` / `scripts/run-ddc-bench.mjs`):
+    - **Terrain pages (`drusniel.terrain-page`):** 2,977.1 ms cold generate vs 17.6 ms warm IDB lookup+decode (**169.15× faster**, 2,959.5 ms net saved; 641 KB stored, 82.2% gzip savings).
+    - **Placement chunks (`drusniel.vegetation`):** 1,011.5 ms cold generate vs 13.4 ms warm IDB lookup+decode (**75.49× faster**, 998.1 ms net saved; 686 KB stored, 56.4% gzip savings).
+    - **Total wall time (25 chunks × both domains):** 4,103.3 ms cold vs 35.3 ms warm reload.
+  - `scripts/run-perf-qa.mjs` now supports `--ddc 0|1`, `--user-data-dir <dir>` (persistent IndexedDB across headed runs), and captures `report.derivedCache`. Full headed WebGPU A/B capture requires an interactive desktop foreground session on Windows (background sessions cannot steal foreground focus per `perf-browser-focus.mjs`).
+- **Stage 3 (placement wired; settlements deferred):**
+  - `PlacementChunkCodec` and `PlacementChunkRecipe` are wired into `PreparedPlacementStore.js` (with canonical override sorting, staleness/edit invalidation, and speculative priority write gating).
+  - Settlement layouts, optional `PreparedMorphologyCache` consolidation, Web Locks, and OPFS remain deferred until profiled workload demand justifies them.

@@ -3,6 +3,8 @@ import { createSampleLookup } from './PreparedSampleTable.js';
 import { resolveForestSeed } from '../stylized/forest/ForestRuntimeConfig.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { withinPreparationWindow } from './PlacementPreparationWindow.js';
+import { PlacementChunkCodec } from '../../cache/PlacementChunkCodec.js';
+import { createPlacementChunkCacheKey } from '../../cache/PlacementChunkRecipe.js';
 
 const DEFAULT_CACHE_ENTRIES = 625;
 const DEFAULT_CACHE_MIB = 192;
@@ -10,9 +12,10 @@ const BYTES_PER_MIB = 1024 * 1024;
 
 /** Versioned worker preparation, separate from render residency. */
 export class PreparedPlacementStore {
-  constructor({ worldStore, revisionTracker, config, limit = null, maxBytes = null }) {
+  constructor({ worldStore, revisionTracker, config, limit = null, maxBytes = null, derivedCache = null }) {
     this.world = worldStore;
     this.revisions = revisionTracker;
+    this.derivedCache = derivedCache ?? worldStore?.derivedCache ?? null;
     const cacheConfig = config.preparedPlacementCache ?? {};
     this.limit = limit ?? cacheConfig.maxEntries ?? DEFAULT_CACHE_ENTRIES;
     this.maxBytes = maxBytes ?? (cacheConfig.maxMiB ?? DEFAULT_CACHE_MIB) * BYTES_PER_MIB;
@@ -204,10 +207,12 @@ export class PreparedPlacementStore {
     const result = this.labCache?.active && generator?.constructor?.name === 'ProceduralWorldGenerator'
       ? this.labCache.build({ chunkX: x, chunkZ: z, chunkSize: this.world.chunkSize,
         generator: generator.toMetadata(), placementSamplingConfig }, bake, current)
-      : bake();
+      : this.derivedCache?.enabled && typeof generator?.toMetadata === 'function'
+        ? this.resolveWithDerivedCache({ x, z, priority, generator, placementSamplingConfig, bake, current })
+        : bake();
     result
       .then(page => {
-        if (current()) {
+        if (page && current()) {
           this.completed.push({ key, x, z, token, page, completedAt: performance.now() });
         } else {
           if (this.pending.get(key) === token) this.pending.delete(key);
@@ -218,6 +223,45 @@ export class PreparedPlacementStore {
         if (this.pending.get(key) === token) this.pending.delete(key);
         if (!error.cancelled && !this.disposed) { this.error = error; console.error('Placement preparation failed.', error); }
       });
+  }
+
+  async resolveWithDerivedCache({ x, z, priority, generator, placementSamplingConfig, bake, current }) {
+    let cacheKey = null;
+    try {
+      cacheKey = await createPlacementChunkCacheKey({
+        generatorMetadata: generator.toMetadata(),
+        baseTerrain: this.world.baseTerrain ?? null,
+        chunkX: x,
+        chunkZ: z,
+        chunkSize: this.world.chunkSize,
+        placementSamplingConfig,
+      });
+      if (!current()) return null;
+      const cachedPage = await this.derivedCache.get(cacheKey, PlacementChunkCodec);
+      if (cachedPage) {
+        if (current()) return cachedPage;
+        this.derivedCache.metrics?.recordStaleRejected(cacheKey.domain);
+        return null;
+      }
+    } catch {
+      cacheKey = null;
+    }
+    if (!current()) return null;
+    const genStartedAt = performance.now();
+    const page = await bake();
+    const generateMs = performance.now() - genStartedAt;
+    if (cacheKey && this.derivedCache?.enabled) {
+      if (current()) {
+        this.derivedCache.metrics?.recordGenerate(cacheKey.domain, generateMs);
+        this.derivedCache.putAsync(cacheKey, page, PlacementChunkCodec, {
+          generateMs,
+          speculative: Number.isFinite(priority) && priority >= 4,
+        });
+      } else {
+        this.derivedCache.metrics?.recordStaleRejected(cacheKey.domain);
+      }
+    }
+    return page;
   }
 
   ensureChunk(x, z, halo = 0, priority = 0) {

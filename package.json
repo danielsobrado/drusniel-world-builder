@@ -99,6 +99,8 @@
     "qa:construction:editing": "node scripts/run-construction-editing-qa.mjs",
     "qa:construction:perf": "node scripts/run-construction-perf-acceptance.mjs",
     "qa:world:persistence": "node scripts/run-world-persistence-browser-qa.mjs",
+    "qa:ddc": "node scripts/run-ddc-browser-qa.mjs",
+    "qa:ddc:bench": "node scripts/run-ddc-bench.mjs",
     "verify": "npm run lint && npm run check:natural-ui && npm run validate:assets:production && npm test && npm run build",
     "extract:grass-profiles": "node scripts/extract-grass-blade-profiles.mjs",
     "bake:resident-lods": "node scripts/bake-resident-lods.mjs",
