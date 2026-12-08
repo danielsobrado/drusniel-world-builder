@@ -42,7 +42,7 @@ function kitRepresentation(streamer, id) {
   const group = town?.mesh?.group;
   return { representation: visibleChild(group, streamer.scene) ? 'kit-town' : 'pending',
     selectionPending: Boolean(town?.selectionJob),
-    collisionRegisteredAtPublication: Boolean(town && streamer.collisionSource) };
+    collisionRegisteredAtPublication: Boolean(town && streamer.collisionSource && group?.parent === streamer.scene) };
 }
 
 /** Settlement-level representation evidence mapped to every intersected cell.
@@ -55,6 +55,12 @@ export function settlementCellPublication(view, cell) {
   const generator = store?.generator;
   // Read the registry already installed by the preparation service. Never build it in QA.
   const field = generator?.settlementField;
+  if (generator && (streamer ?? view).generator !== generator) {
+    return { ready: null, scope: 'partial-cell', reason: 'settlement-renderer-generation-pending', settlements: [] };
+  }
+  if (field === null && generator) {
+    return { ready: true, scope: 'partial-cell', reason: 'no-settlement-field', settlements: [] };
+  }
   if (!field || !cell.bounds || !(store.tileSize > 0)) {
     return { ready: null, scope: 'partial-cell', reason: 'settlement-registry-unavailable', settlements: [] };
   }
