@@ -1416,12 +1416,15 @@ were trimmed and levelled offline but not heard in game.
 
 ### 45. Trunk snow follows the ground, plus the UI tweaks: visual check — queued
 
-- B = the commit gating trunk snow on the ground (`GROUND_SNOW_WHITE`, `barkWeathering.js`); A = its parent.
-  Live dev server (`npm run dev`), headed, no timing.
+- B = `95a30dcf` (tree snow from the terrain's `snowAtPoint` at the tree, `GroundSnowSampler.js`,
+  on top of `45eda633`'s context gate); A = `779c04db` (before both). Live dev server for B; A
+  through `node scripts/serve-world-visual-snapshot.mjs 779c04db 5177`. Headed, no timing.
 - Find trees above the snow line on a brown, non-snow floor (the report that started this) and in a
   snowy forest; screenshot both on A and B from the same pose. Check: on B the brown-floor trunks have
   no white base, the snowy-forest trunks keep their snow collar, and nothing pops as a tree crosses
-  the 128 m context window edge (inside: ground gate; outside: altitude band).
+  the 128 m context window edge (inside: the bark's ground gate; past it: the tree's own
+  per-instance snow, which now follows the ground too). Also check crowns: on B, trees on bare
+  slopes above 700 m lose their snow caps, while trees on snowed ground keep theirs.
 - Same session: look at the top-bar Save icon, the brush-size dots (terrain panel) and the rounded
   walk/fly mode bar and Scenic tour button (`779c04db`).
 - Preconditions: the PC is free.
