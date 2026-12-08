@@ -219,7 +219,7 @@ export class WorldPartitionManager {
     const providers = {};
     for (const provider of this.providers.values()) {
       const slice = cell.providers.get(provider.id);
-      providers[provider.id] = provider.getRenderReadiness?.(cell, slice?.payload) ?? {
+      providers[provider.id] = provider.getRenderReadiness?.(cell, slice?.payload, { diagnostic: true }) ?? {
         ready: null, reason: 'provider-renderer-unverified',
       };
     }
@@ -230,7 +230,7 @@ export class WorldPartitionManager {
   #providersRenderReady(cell) {
     for (const provider of this.providers.values()) {
       const evidence = provider.getRenderReadiness?.(cell, cell.providers.get(provider.id)?.payload);
-      if (evidence && evidence.ready !== true) return false;
+      if (evidence?.ready === false && evidence.blocking !== false) return false;
     }
     return true;
   }
@@ -855,7 +855,8 @@ export class WorldPartitionManager {
       providers: [...this.providers.keys()],
       rendererReadiness: {
         checkedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness === 'function').map(provider => provider.id),
-        unverifiedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness !== 'function').map(provider => provider.id),
+        unverifiedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness !== 'function' || provider.readinessScope === 'window').map(provider => provider.id),
+        windowProviders: [...this.providers.values()].filter(provider => provider.readinessScope === 'window').map(provider => provider.id),
       },
       budget: this.lastBudgetStatus,
       scheduler: {
