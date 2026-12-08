@@ -8,6 +8,7 @@ import { objectRenderReadiness } from './ObjectRenderReadiness.js';
 export class ObjectCellProvider {
   constructor({ objectMap = null, objectView = null, resourceCache = null, chunkSize = 64 } = {}) {
     this.id = 'objects';
+    this.readinessScope = 'partial-cell';
     this.objectMap = objectMap;
     this.objectView = objectView;
     this.resourceCache = resourceCache;
