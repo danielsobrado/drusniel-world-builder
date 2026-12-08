@@ -233,6 +233,7 @@ function* assembleTreeLod({
   getPublicationAnchor = null,
   getDrawPreparation = () => null,
   onImpostorDemand = null,
+  onCellPublication = null,
   retainManifests = active => manifestStore.setActive(active),
 }) {
   PerfCounters.inc('treeRebuilds');
@@ -244,6 +245,7 @@ function* assembleTreeLod({
   const impostors = createInstances(prototypeCount);
   const understory = createInstances(1);
   const active = new Set();
+  const publishedCells = onCellPublication ? new Map() : null;
   const impostorDemand = new Set();
   const preparation = getDrawPreparation();
   const ordered = [...plan.entries].sort((left, right) => (
@@ -262,9 +264,14 @@ function* assembleTreeLod({
     active.add(key);
     // A stale manifest (rocks, variants or palette changed under it) keeps drawing
     // its last placements until the rebuilt one lands, instead of dropping the chunk.
-    const placements = manifestStore.getOrSchedule(entry.chunkX, entry.chunkZ, rockSource)
-      ?? manifestStore.peek?.(entry.chunkX, entry.chunkZ);
+    const current = manifestStore.getOrSchedule(entry.chunkX, entry.chunkZ, rockSource);
+    const placements = current ?? manifestStore.peek?.(entry.chunkX, entry.chunkZ);
     if (!placements) continue;
+    publishedCells?.set(key, {
+      manifest: placements,
+      current: Boolean(current),
+      representations: entry.representations.filter(value => value.band !== 'culled' && value.fade > 0),
+    });
 
     for (const representation of entry.representations) {
       if (representation.band === 'culled' || representation.fade <= 0) continue;
@@ -463,6 +470,10 @@ function* assembleTreeLod({
     PerfCounters.set(`treeImpostorRecordsAccepted.${mode}`, statsByMode[mode].accepted);
     PerfCounters.set(`treeImpostorRecordsDropped.${mode}`, statsByMode[mode].dropped);
   }
+  onCellPublication?.(publishedCells, {
+    geometryDropped: Math.max(0, requestedGeometryInstances - writtenGeometryInstances),
+    impostorDropped: statsByMode.cpu.dropped + statsByMode.gpu.dropped,
+  });
   onImpostorDemand?.(impostorDemand);
   PerfCounters.set('treeNearInstances', nearCount);
   PerfCounters.set('treeProxyInstances', proxyCount);
