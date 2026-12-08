@@ -178,3 +178,7 @@ perlin, turbulence and more, 512 px). Prefer sampling one of these over stacking
 procedural noise evaluations in a fragment shader. They are source material:
 convert the ones you use into `public/assets/textures/`, packing greyscale
 noises into RGB channels, and load them on demand, never at startup.
+
+## Task-specific agent skills
+
+See the [skill catalog](.agents/README.md). Read the narrowest matching canonical `.agents/skills/<name>/SKILL.md` before work; Claude discovers adapters in `.claude/skills/`. Prefer project-specific skills for architecture and relevant upstream adaptations for techniques. Current code, repository rules and QA guides override examples. Skills do not authorize extra dependencies, features, GitHub Actions or long GPU runs. Maintain one canonical copy.
