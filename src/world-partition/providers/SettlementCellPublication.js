@@ -1,3 +1,5 @@
+import { settlementCoverageDraws, settlementDrawEvidence, visibleSettlementDraws } from './SettlementDrawEvidence.js';
+
 /** Conservative footprint intersection in canonical world coordinates. */
 export function settlementsTouchingCell(field, bounds, tileSize) {
   const x = (bounds.minX + bounds.maxX) * 0.5;
@@ -17,6 +19,29 @@ function visibleChild(mesh, root) {
   return Boolean(mesh?.visible && mesh.parent === root && root?.visible);
 }
 
+function proceduralDrawEvidence(view, site, town, districts, detailed) {
+  const meshes = new Set();
+  let missing = 0;
+  const addCoverage = coverage => {
+    const result = settlementCoverageDraws(view, coverage);
+    missing += result.missing;
+    for (const mesh of result.meshes) meshes.add(mesh);
+  };
+  if (districts) {
+    for (const district of districts) {
+      if (district.detail) addCoverage(site?.districtCoverage?.get(district.key));
+      if (district.proxy) for (const mesh of visibleSettlementDraws(town.districts.find(d => d.key === district.key)?.mesh)) meshes.add(mesh);
+    }
+  } else if (detailed) addCoverage(site?.buildingCoverage);
+  else if (visibleChild(town?.mesh, view.skyline?.root)) {
+    for (const mesh of visibleSettlementDraws(town.mesh)) meshes.add(mesh);
+  }
+  if (site?.pavingReady && visibleChild(site.paving, view.pavingRoot)) {
+    for (const mesh of visibleSettlementDraws(site.paving)) meshes.add(mesh);
+  }
+  return settlementDrawEvidence(view.terrainView, [...meshes], missing);
+}
+
 function proceduralRepresentation(view, id) {
   const skyline = view.skyline;
   const town = skyline?.towns.get(id);
@@ -30,19 +55,23 @@ function proceduralRepresentation(view, id) {
       proxy: rootVisible && visibleChild(district.mesh, town.mesh),
     }));
     return { representation: districts.every(d => d.detail || d.proxy) ? 'districts' : 'pending',
-      districts, detail: detailed, paving: Boolean(site?.pavingReady) };
+      districts, detail: detailed, paving: Boolean(site?.pavingReady),
+      drawEvidence: proceduralDrawEvidence(view, site, town, districts, detailed) };
   }
-  if (detailed) return { representation: 'detail', detail: true, paving: true };
-  if (visibleChild(town?.mesh, skyline?.root)) return { representation: 'skyline', detail: false, paving: Boolean(site?.pavingReady) };
+  const drawEvidence = proceduralDrawEvidence(view, site, town, null, detailed);
+  if (detailed) return { representation: 'detail', detail: true, paving: true, drawEvidence };
+  if (visibleChild(town?.mesh, skyline?.root)) return { representation: 'skyline', detail: false, paving: Boolean(site?.pavingReady), drawEvidence };
   return { representation: 'pending', detail: false, paving: Boolean(site?.pavingReady) };
 }
 
-function kitRepresentation(streamer, id) {
+function kitRepresentation(streamer, id, terrain) {
   const town = streamer.towns.get(id);
   const group = town?.mesh?.group;
   return { representation: visibleChild(group, streamer.scene) ? 'kit-town' : 'pending',
     selectionPending: Boolean(town?.selectionJob),
-    collisionRegisteredAtPublication: Boolean(town && streamer.collisionSource && group?.parent === streamer.scene) };
+    collisionRegisteredAtPublication: town && streamer.collisionSource?.owners
+      ? streamer.collisionSource.owners.has(streamer.ownerId(id)) : null,
+    drawEvidence: settlementDrawEvidence(terrain, visibleChild(group, streamer.scene) ? visibleSettlementDraws(group) : []) };
 }
 
 /** Settlement-level representation evidence mapped to every intersected cell.
@@ -66,7 +95,7 @@ export function settlementCellPublication(view, cell) {
   }
   const settlements = settlementsTouchingCell(field, cell.bounds, store.tileSize).map(({ settlement }) => ({
     id: settlement.id,
-    ...(streamer ? kitRepresentation(streamer, settlement.id) : proceduralRepresentation(view, settlement.id)),
+    ...(streamer ? kitRepresentation(streamer, settlement.id, terrain) : proceduralRepresentation(view, settlement.id)),
   }));
   return { ready: settlements.length === 0 ? true : null, scope: 'partial-cell', settlements,
     reason: settlements.length === 0 ? 'no-settlements-in-cell' : 'settlement-representation-evidence' };
