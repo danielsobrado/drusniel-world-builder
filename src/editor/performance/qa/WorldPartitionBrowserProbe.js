@@ -1,3 +1,4 @@
+import { WorldPartitionFlight } from './WorldPartitionFlight.js';
 import { PerfCounters } from './PerfCounters.js';
 import { GpuVisualSampleWindow } from './GpuVisualSampleWindow.js';
 import { trackedWorldResources } from './WorldVisualResources.js';
@@ -15,7 +16,7 @@ export function summarizeFrameIntervals(values) {
 }
 
 function position(editor) {
-  const p = editor.playerController.state;
+  const p = editor.viewModeController.mode === 'fly' ? editor.viewModeController.camera.position : editor.playerController.state;
   return editor.terrainView.floatingOrigin.toCanonical(p.x, p.z);
 }
 
@@ -139,7 +140,13 @@ export async function runPartitionQaPhase(kind, options) {
     throw new Error('Player entry release timed out.');
   } : kind === 'settle' ? () => qa.settle({ timeoutMs: options.timeoutMs - 1000 })
     : kind === 'motion' ? () => streamingPlayerMotion(editor, options.motion)
-    : null;
+    : kind === 'flight' ? async () => {
+      const flight = new WorldPartitionFlight(editor, options.pose, options.flight);
+      qa.partitionFlight = flight;
+      const timer = setTimeout(() => flight.stop(new Error('Flight route timed out.')), options.timeoutMs - 1000);
+      try { return await flight.finished; }
+      finally { clearTimeout(timer); if (qa.partitionFlight === flight) qa.partitionFlight = null; }
+    } : null;
   if (!action) throw new Error(`Unknown streaming QA phase: ${kind}`);
   return measureStreamingPhase(editor, qa.gpuProfiler, action, options);
 }
