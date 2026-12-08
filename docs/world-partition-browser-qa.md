@@ -27,4 +27,33 @@ The runner exits nonzero for browser errors, failed phases, an unverified hardwa
 
 Frame intervals measure browser pacing, not CPU/GPU execution separately. GPU timestamps sample render passes and exclude compute and uploads. CPU gauges are sparse samples, not full distributions; detailed snapshots occur outside measured phases and may perturb adjacent frames. Renderer-reported memory and tracked allocations are not physical VRAM. Actual screenshots, GPU/driver tools and repeated settled-anchor trends remain necessary for visual and memory acceptance.
 
-TODO: Calibrate regression thresholds using repeated hardware runs, add a deterministic sustained multi-chunk flight route and visual continuity capture, and validate complete readiness coverage for every provider.
+## Continuous flight and visual review
+
+Each world/cycle now includes an out-and-back flight starting at its first fixture pose. The default route covers 12 chunk widths in each direction, with 360 spatial steps per leg (721 rendered positions including both endpoints). It uses the existing free-flight camera and the ordinary terrain streaming and floating-origin update, rather than repeated camera cuts. The starting cut is outside the measured flight phase. The same canonical horizontal positions are visited in both variants; terrain height estimates, wall-clock velocity, and frame timing can differ. This is fixed-spatial-step stress, not a fixed metres-per-second gameplay benchmark.
+
+The report includes visited chunks, missing focus-terrain frames and longest consecutive missing run. It also records publication-loss candidates when the same cell loses previously available terrain, tree records or a sampled settlement representation. Same-cell terrain publication loss fails the run; tree and settlement candidates require review because valid culling and LOD transitions can change their records. Terrain publication does not establish that pixels were visible, and shared instance records cannot prove an individual tree was rendered. Settlement probes are sparse and can miss short gaps.
+
+For a separate visual review:
+
+```sh
+npm run qa:world-partition -- --runs 1 --cycles 1 --video --out tmp/wp-visual.json
+```
+
+Video artifacts are stored under `wp-video` beside the report. Use the bounded event log (canonical cell, position, route step and browser timestamp) to investigate suspect transitions. The video run is diagnostic only: capture overhead changes frame pacing, so its A/B performance comparisons are suppressed and the baseline comparator rejects it.
+
+## Hardware regression baseline
+
+On the target host, with the same browser, renderer settings, viewport, route, GPU and power settings:
+
+```sh
+npm run qa:world-partition -- --runs 3 --cycles 2 --out tmp/wp-baseline.json
+# After the change, restart the dev server on the candidate revision:
+npm run qa:world-partition -- --runs 3 --cycles 2 --out tmp/wp-candidate.json
+npm run qa:world-partition:compare -- tmp/wp-baseline.json tmp/wp-candidate.json
+```
+
+The comparator requires complete schema-v2 reports with both partition variants, at least two independent runs per variant, matching phase coverage and matching hardware/browser metadata and route configuration. It compares medians of per-run measurements separately for each variant and phase. It rejects video, headless, failed or incomplete runs. Missing metric samples are unverified and cannot pass a configured gate. The local Git revision is recorded for provenance, but it does not prove the server is serving that exact revision; use a clean checkout and restart the server.
+
+The default policy in `scripts/fixtures/world-partition-regression.yaml` allows the larger of a relative and absolute change, for example p95 +10% or +2 ms, p99 +15% or +5 ms, renderer bytes +10% or +64 MiB, and missing focus terrain fraction +0.005. These are provisional engineering tolerances, **not measured hardware acceptance limits**. Pass an alternate policy YAML as the third comparator argument if calibration requires different tolerances. The comparator writes `tmp/world-partition-regressions.json` and exits nonzero on failure or unverified checks.
+
+TODO: Run the full browser suite on native hardware, calibrate the policy against independent repeated runs, add pixel-level temporal validation with controlled camera/lighting, and verify full renderer readiness coverage.
