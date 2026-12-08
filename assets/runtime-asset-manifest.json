@@ -14042,6 +14042,516 @@
       }
     },
     {
+      "scene": "/assets/ground/scans/meadow-grass-01.glb",
+      "source": "assets/runtime-sources/ground/scans/meadow-grass-01.glb",
+      "output": "public/assets/ground/scans/meadow-grass-01.glb",
+      "profile": "alphaCriticalScatter",
+      "optimizerArgs": [
+        "-cc",
+        "-kn",
+        "-km",
+        "-ke",
+        "-vpf",
+        "-tq",
+        "8",
+        "-tl",
+        "color,normal",
+        "512",
+        "-tl",
+        "attrib",
+        "512",
+        "-tj",
+        "1",
+        "-tc",
+        "attrib",
+        "-tu",
+        "color,normal"
+      ],
+      "cacheKey": "d5fafd34c1463b19d23b06992cbebcc3b01a12ed12b1bf0e08a46feeff7dfaa6",
+      "sourceSha256": "5caa760b938a0ebeea6459d5e48c3f9b4efdc13b55b4f7f9a4524e8759384995",
+      "outputSha256": "7f3790ba30ff38b737690cdec54103633c39c3c646ef3fd74a17fc37ae291b90",
+      "sourceBytes": 3611700,
+      "outputBytes": 525448,
+      "gzipBytes": 514772,
+      "brotliBytes": 513851,
+      "sourceStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 1249,
+        "renderedTriangles": 1249,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-grass-01": 1249
+        },
+        "sceneBounds": {
+          "min": [
+            -0.7270055413246155,
+            0.015385378152132034,
+            -0.16418342292308807
+          ],
+          "max": [
+            0.706940770149231,
+            0.21893317997455597,
+            0.1623912900686264
+          ]
+        },
+        "bufferBytes": 3609820,
+        "logicalAccessorBytes": 134934,
+        "logicalVertexBytes": 127440,
+        "logicalIndexBytes": 7494,
+        "geometryBufferBytes": 134934,
+        "imageBufferBytes": 3474880,
+        "nodeNames": [
+          "meadow-grass-01",
+          "meadow-grass-01-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-grass-01"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "outputStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 1249,
+        "renderedTriangles": 1249,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-grass-01": 1249
+        },
+        "sceneBounds": {
+          "min": [
+            -0.727020264,
+            0.0153851509,
+            -0.16418457
+          ],
+          "max": [
+            0.706939697,
+            0.218933105,
+            0.162391663
+          ]
+        },
+        "bufferBytes": 593364,
+        "logicalAccessorBytes": 68559,
+        "logicalVertexBytes": 61065,
+        "logicalIndexBytes": 7494,
+        "geometryBufferBytes": 71214,
+        "imageBufferBytes": 488512,
+        "nodeNames": [
+          "meadow-grass-01",
+          "meadow-grass-01-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-grass-01"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "officialValidation": {
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "knownKtx2Limitations": 4,
+        "inheritedWarnings": 0,
+        "inheritedWarningCodes": [],
+        "infos": 4,
+        "hints": 0,
+        "drawCalls": 1,
+        "vertices": 2655,
+        "triangles": 1249
+      },
+      "report": {
+        "generator": "gltfpack 1.2",
+        "scene": {
+          "nodeCount": 2,
+          "meshCount": 1,
+          "materialCount": 1,
+          "textureCount": 2,
+          "animationCount": 0
+        },
+        "render": {
+          "drawCount": 1,
+          "instanceCount": 1,
+          "triangleCount": 1249
+        },
+        "data": {
+          "json": 3154,
+          "binary": 522148,
+          "buffers": {
+            "vertex": 32361,
+            "index": 1266,
+            "animation": 0,
+            "transform": 0,
+            "image": 488512
+          }
+        }
+      }
+    },
+    {
+      "scene": "/assets/ground/scans/meadow-grass-02.glb",
+      "source": "assets/runtime-sources/ground/scans/meadow-grass-02.glb",
+      "output": "public/assets/ground/scans/meadow-grass-02.glb",
+      "profile": "alphaCriticalScatter",
+      "optimizerArgs": [
+        "-cc",
+        "-kn",
+        "-km",
+        "-ke",
+        "-vpf",
+        "-tq",
+        "8",
+        "-tl",
+        "color,normal",
+        "512",
+        "-tl",
+        "attrib",
+        "512",
+        "-tj",
+        "1",
+        "-tc",
+        "attrib",
+        "-tu",
+        "color,normal"
+      ],
+      "cacheKey": "ac50ba126cf2908f656bb8533acd5b42d0d48f6af4312ddf4f961176c81a9994",
+      "sourceSha256": "d557466948263c546005897b0a926edc5e717a9eeb5b234ba8c6883fd0a2ddbe",
+      "outputSha256": "282f06a8b5738dafc914d8d0f27ed7a3cb7d112abacca993ee74a48d8d5661eb",
+      "sourceBytes": 729404,
+      "outputBytes": 150276,
+      "gzipBytes": 146360,
+      "brotliBytes": 145697,
+      "sourceStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 781,
+        "renderedTriangles": 781,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-grass-02": 781
+        },
+        "sceneBounds": {
+          "min": [
+            -0.26058197021484375,
+            0.0009453809470869601,
+            -0.28305208683013916
+          ],
+          "max": [
+            0.30789515376091003,
+            0.40388062596321106,
+            0.27117258310317993
+          ]
+        },
+        "bufferBytes": 727528,
+        "logicalAccessorBytes": 71598,
+        "logicalVertexBytes": 66912,
+        "logicalIndexBytes": 4686,
+        "geometryBufferBytes": 71598,
+        "imageBufferBytes": 655924,
+        "nodeNames": [
+          "meadow-grass-02",
+          "meadow-grass-02-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-grass-02"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "outputStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 781,
+        "renderedTriangles": 781,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-grass-02": 781
+        },
+        "sceneBounds": {
+          "min": [
+            -0.2605896,
+            0.000945389271,
+            -0.283050537
+          ],
+          "max": [
+            0.307891846,
+            0.403884888,
+            0.271179199
+          ]
+        },
+        "bufferBytes": 185128,
+        "logicalAccessorBytes": 36748,
+        "logicalVertexBytes": 32062,
+        "logicalIndexBytes": 4686,
+        "geometryBufferBytes": 38142,
+        "imageBufferBytes": 129109,
+        "nodeNames": [
+          "meadow-grass-02",
+          "meadow-grass-02-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-grass-02"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "officialValidation": {
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "knownKtx2Limitations": 4,
+        "inheritedWarnings": 0,
+        "inheritedWarningCodes": [],
+        "infos": 4,
+        "hints": 0,
+        "drawCalls": 1,
+        "vertices": 1394,
+        "triangles": 781
+      },
+      "report": {
+        "generator": "gltfpack 1.2",
+        "scene": {
+          "nodeCount": 2,
+          "meshCount": 1,
+          "materialCount": 1,
+          "textureCount": 2,
+          "animationCount": 0
+        },
+        "render": {
+          "drawCount": 1,
+          "instanceCount": 1,
+          "triangleCount": 781
+        },
+        "data": {
+          "json": 3147,
+          "binary": 146984,
+          "buffers": {
+            "vertex": 17063,
+            "index": 799,
+            "animation": 0,
+            "transform": 0,
+            "image": 129109
+          }
+        }
+      }
+    },
+    {
+      "scene": "/assets/ground/scans/meadow-bermuda-01.glb",
+      "source": "assets/runtime-sources/ground/scans/meadow-bermuda-01.glb",
+      "output": "public/assets/ground/scans/meadow-bermuda-01.glb",
+      "profile": "alphaCriticalScatter",
+      "optimizerArgs": [
+        "-cc",
+        "-kn",
+        "-km",
+        "-ke",
+        "-vpf",
+        "-tq",
+        "8",
+        "-tl",
+        "color,normal",
+        "512",
+        "-tl",
+        "attrib",
+        "512",
+        "-tj",
+        "1",
+        "-tc",
+        "attrib",
+        "-tu",
+        "color,normal"
+      ],
+      "cacheKey": "2b423b828947343170f89e41910bf8a9587f252a125ae02d9b4b58777681653e",
+      "sourceSha256": "315d6aee69a4c55f55cf8db606d7b5f0fbf4c7c6ac73d3497b21cc5cb7650401",
+      "outputSha256": "d833f96d2bd890f3d43673e21c6a50aeef4c3f6eff561fbaea2949349b07254c",
+      "sourceBytes": 2409900,
+      "outputBytes": 353456,
+      "gzipBytes": 350285,
+      "brotliBytes": 349590,
+      "sourceStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 399,
+        "renderedTriangles": 399,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-bermuda-01": 399
+        },
+        "sceneBounds": {
+          "min": [
+            -0.4710184633731842,
+            0,
+            -0.5034031271934509
+          ],
+          "max": [
+            0.4702153503894806,
+            0.1582556962966919,
+            0.5034031271934509
+          ]
+        },
+        "bufferBytes": 2408040,
+        "logicalAccessorBytes": 25674,
+        "logicalVertexBytes": 23280,
+        "logicalIndexBytes": 2394,
+        "geometryBufferBytes": 25674,
+        "imageBufferBytes": 2382359,
+        "nodeNames": [
+          "meadow-bermuda-01",
+          "meadow-bermuda-01-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-bermuda-01"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "outputStats": {
+        "scenes": 2,
+        "nodes": 2,
+        "meshes": 1,
+        "materials": 1,
+        "textures": 2,
+        "images": 2,
+        "skins": 0,
+        "animations": 0,
+        "triangles": 399,
+        "renderedTriangles": 399,
+        "drawParts": 1,
+        "materialTriangleCounts": {
+          "Scan meadow-bermuda-01": 399
+        },
+        "sceneBounds": {
+          "min": [
+            -0.47102356,
+            0,
+            -0.503417969
+          ],
+          "max": [
+            0.470214844,
+            0.158256531,
+            0.503417969
+          ]
+        },
+        "bufferBytes": 364212,
+        "logicalAccessorBytes": 13549,
+        "logicalVertexBytes": 11155,
+        "logicalIndexBytes": 2394,
+        "geometryBufferBytes": 14034,
+        "imageBufferBytes": 344029,
+        "nodeNames": [
+          "meadow-bermuda-01",
+          "meadow-bermuda-01-mesh"
+        ],
+        "materialNames": [
+          "Scan meadow-bermuda-01"
+        ],
+        "animationNames": [],
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu",
+          "KHR_texture_transform"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "officialValidation": {
+        "validatorVersion": "2.0.0-dev.3.10",
+        "errors": 0,
+        "warnings": 0,
+        "knownKtx2Limitations": 4,
+        "inheritedWarnings": 0,
+        "inheritedWarningCodes": [],
+        "infos": 4,
+        "hints": 0,
+        "drawCalls": 1,
+        "vertices": 485,
+        "triangles": 399
+      },
+      "report": {
+        "generator": "gltfpack 1.2",
+        "scene": {
+          "nodeCount": 2,
+          "meshCount": 1,
+          "materialCount": 1,
+          "textureCount": 2,
+          "animationCount": 0
+        },
+        "render": {
+          "drawCount": 1,
+          "instanceCount": 1,
+          "triangleCount": 399
+        },
+        "data": {
+          "json": 3134,
+          "binary": 350176,
+          "buffers": {
+            "vertex": 5723,
+            "index": 416,
+            "animation": 0,
+            "transform": 0,
+            "image": 344029
+          }
+        }
+      }
+    },
+    {
       "scene": "/assets/ground/scans/meadow-flower-01.glb",
       "source": "assets/runtime-sources/ground/scans/meadow-flower-01.glb",
       "output": "public/assets/ground/scans/meadow-flower-01.glb",
@@ -22931,15 +23441,15 @@
     }
   ],
   "totals": {
-    "sourceBytes": 196164080,
-    "outputBytes": 49328728,
-    "gzipBytes": 45990264,
-    "brotliBytes": 45840623,
-    "logicalSourceVertexBytes": 49243240,
-    "logicalOutputVertexBytes": 23737489,
-    "logicalSourceIndexBytes": 7206096,
-    "logicalOutputIndexBytes": 6980712,
-    "savedBytes": 146835352,
-    "reductionRatio": 0.748533
+    "sourceBytes": 202915084,
+    "outputBytes": 50357908,
+    "gzipBytes": 47001681,
+    "brotliBytes": 46849761,
+    "logicalSourceVertexBytes": 49460872,
+    "logicalOutputVertexBytes": 23841771,
+    "logicalSourceIndexBytes": 7220670,
+    "logicalOutputIndexBytes": 6995286,
+    "savedBytes": 152557176,
+    "reductionRatio": 0.751828
   }
 }

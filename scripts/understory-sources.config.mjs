@@ -53,4 +53,9 @@ export const assets = [
   scan('flower_empodium', 'savanna-empodium-01', 'ground', 'floor', 800, null, CLUMP),
   scan('dead_quiver_trunk', 'badlands-trunk-01', 'ground', 'wood', 2000, null),
   scan('pachira_aquatica_01', 'bush-tropical-pachira-01', 'bush', 'shrub', 3000, null, ONE),
+
+  // Third batch: scanned grass tufts over the procedural blade carpet, never in place of it.
+  scan('grass_medium_01', 'meadow-grass-01', 'ground', 'herb', 800, null, ONE),
+  scan('grass_medium_02', 'meadow-grass-02', 'ground', 'floor', 500, null, CLUMP),
+  scan('grass_bermuda_01', 'meadow-bermuda-01', 'ground', 'floor', 400, null, CLUMP),
 ];

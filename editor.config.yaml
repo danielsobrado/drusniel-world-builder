@@ -176,6 +176,7 @@ derivedCache:
   admission:
     minGenerateMs: 1.5
     maxWriteToGenerateRatio: 0.75
+    maxWriteCostMs: 50
   records:
     maxBytes: 16777216
     compression: auto
@@ -1318,6 +1319,40 @@ stylizedSurface:
         affinity: { gap: 1.8, water: 1.6, shade: -0.5, moisture: 0.8, slope: -0.3 }
         prototypeGroups:
           - [meadow-celandine-01]
+      # Scanned grass tufts: sparse accents over the procedural blade carpet, never in place of it.
+      - scene: /assets/ground/scans/meadow-grass-01.glb
+        motion: grass-tuft
+        scale: 1
+        weight: 0.6
+        tileIds: [4, 14]
+        character: meadow
+        characterStrength: 1.4
+        canopy: open
+        affinity: { gap: 1.2, slope: -0.3 }
+        prototypeGroups:
+          - [meadow-grass-01]
+      - scene: /assets/ground/scans/meadow-grass-02.glb
+        motion: grass-tuft
+        scale: 1
+        weight: 0.6
+        tileIds: [4, 6, 14]
+        character: meadow
+        characterStrength: 1.4
+        canopy: edge
+        affinity: { gap: 1.0, rock: 0.8, slope: -0.3 }
+        prototypeGroups:
+          - [meadow-grass-02]
+      - scene: /assets/ground/scans/meadow-bermuda-01.glb
+        motion: grass-tuft
+        scale: 1
+        weight: 0.5
+        tileIds: [3, 4]
+        character: meadow
+        characterStrength: 1.4
+        canopy: open
+        affinity: { gap: 1.0, moisture: -0.4, slope: -0.4 }
+        prototypeGroups:
+          - [meadow-bermuda-01]
       - scene: /assets/ground/scans/meadow-flower-01.glb
         motion: flexible-stem
         scale: 1
