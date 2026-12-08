@@ -36,7 +36,7 @@ test('terrain requires the current published page, prepared material and submitt
   assert.equal(terrainRenderReadiness(view, cell, page).reason, 'terrain-material-pending');
   slot.desiredMaterial = slot.mesh.material;
   prep.bypassedVariants.set(slot.mesh, new Set([slot.mesh.material]));
-  assert.equal(terrainRenderReadiness(view, cell, page).ready, false);
+  assert.equal(terrainRenderReadiness(view, cell, page).ready, null);
   prep.bypassedVariants.clear();
   textures.get(slot.heightTexture).version--;
   assert.equal(terrainRenderReadiness(view, cell, page).reason, 'terrain-upload-pending');
@@ -44,6 +44,9 @@ test('terrain requires the current published page, prepared material and submitt
   assert.equal(terrainRenderReadiness(view, cell, page).ready, true);
   view.renderer._textures = null;
   assert.equal(terrainRenderReadiness(view, cell, page).reason, 'terrain-upload-unverified');
+  assert.equal(terrainRenderReadiness(view, cell, page).ready, null);
+  prep.settings.enabled = false;
+  assert.equal(terrainRenderReadiness(view, cell, page).ready, null);
 });
 
 test('eviction cannot cancel terrain still owned by a retained visible slot', () => {
