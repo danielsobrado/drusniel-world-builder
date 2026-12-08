@@ -188,3 +188,21 @@ test('eight city requests cannot occupy any terrain worker, including a one-work
     await Promise.all(plans); client.dispose();
   });
 });
+
+test('settlement plan promotion reorders the dedicated worker queue', async () => {
+  await withFakeWorkers(async () => {
+    const client = makeClient({ workerCount: 1 });
+    const active = client.request(0, 0, { settlementPlanId: 17 });
+    const planner = FakeWorker.instances[1];
+    const first = client.request(0, 0, { settlementPlanId: 18, priority: 100 });
+    const promoted = client.request(0, 0, { settlementPlanId: 19, priority: 200 });
+    assert.equal(client.reprioritizeSettlementPlan(19, 10), true);
+    assert.equal(client.reprioritizeSettlementPlan(17, 0), false);
+    planner.resolve(1, { settlementId: 17 }); await active;
+    assert.equal(planner.posted.at(-1).request.settlementPlanId, 19);
+    planner.resolve(3, { settlementId: 19 }); await promoted;
+    assert.equal(planner.posted.at(-1).request.settlementPlanId, 18);
+    planner.resolve(2, { settlementId: 18 }); await first;
+    client.dispose();
+  });
+});
