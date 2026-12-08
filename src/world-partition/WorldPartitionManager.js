@@ -36,7 +36,8 @@ import { resolveWorldPartitionConfig } from './WorldPartitionConfig.js';
 function pressureChanged(previous, current) {
   return !previous || previous.pauseSpeculativeWorkers !== current.pauseSpeculativeWorkers
     || previous.cancelSpeculativeWork !== current.cancelSpeculativeWork
-    || previous.mustEvictRetained !== current.mustEvictRetained;
+    || previous.mustEvictRetained !== current.mustEvictRetained
+    || previous.rendererPressure?.active !== current.rendererPressure?.active;
 }
 
 export class WorldPartitionManager {
@@ -792,11 +793,16 @@ export class WorldPartitionManager {
   }
 
   #evaluateBudget() {
-    return this.budget.evaluate({
+    const estimate = this.budget.evaluate({
       cells: this.cells,
       pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
       resourceCacheBytes: this.resourceCache.totalBytes,
     });
+    const rendererPressure = this.config.enabled
+      ? this.providers.get('terrain')?.getRendererMemoryPressure?.(this.lastBudgetStatus?.rendererPressure?.active) ?? null
+      : null;
+    return { ...estimate, rendererPressure,
+      pauseSpeculativeWorkers: estimate.pauseSpeculativeWorkers || rendererPressure?.active === true };
   }
 
   #evictRetainedUnderPressure(desiredByKey, now) {
