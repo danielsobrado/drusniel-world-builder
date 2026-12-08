@@ -14,6 +14,7 @@ import { CONSTRUCTION_MATERIAL_SLOT } from './ConstructionMaterialSlots.js';
 import { mortarProfile } from './ConstructionMortarConfig.js';
 import { applyStoneFaceDetail, sharedStoneFaceDetailTexture } from './ConstructionShellDetail.js';
 import { groundConstructionFooting } from './ConstructionGroundFooting.js';
+import { applyStoneGrain, sharedStoneGrainTexture } from './ConstructionStoneGrain.js';
 
 const cache = new Map();
 const PRESET_TEXTURE_CACHE = new Map();
@@ -132,6 +133,12 @@ function createStoneMaterial(record, style) {
       uvDensity: WORKSHOP_UV_DENSITY,
     });
   }
+  applyStoneGrain(material, sharedStoneGrainTexture(), {
+    albedo: config.grainAlbedo,
+    roughness: config.grainRoughness,
+    bump: config.grainBump,
+    uvDensity: WORKSHOP_UV_DENSITY,
+  });
   material.userData.constructionSlot = CONSTRUCTION_MATERIAL_SLOT.STONE;
   material.userData.stoneSurfaceProfile = style.stonePalette;
   material.userData.stoneSurface = Object.freeze({

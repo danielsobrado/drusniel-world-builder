@@ -4,18 +4,21 @@ export const CACHE_DOMAINS = Object.freeze({
   TERRAIN_PAGE: 'drusniel.terrain-page',
   VEGETATION: 'drusniel.vegetation',
   SETTLEMENT: 'drusniel.settlement',
+  HLOD_CLUSTER: 'drusniel.hlod-cluster',
 });
 
 export const CACHE_SCHEMA = Object.freeze({
   TERRAIN_PAGE: 1,
   VEGETATION: 1,
   SETTLEMENT: 1,
+  HLOD_CLUSTER: 1,
 });
 
 export const ARTIFACT_TYPE = Object.freeze({
   TERRAIN_PAGE: 1,
   VEGETATION: 2,
   SETTLEMENT: 3,
+  HLOD_CLUSTER: 4,
 });
 
 const textEncoder = new TextEncoder();

@@ -110,6 +110,10 @@ setOptionalQuery(query, 'contactOcclusion', readArg('contactOcclusion'));
 setOptionalQuery(query, 'wsc', readArg('wsc'));
 // `--ddc 0|1`: toggle Derived Data Cache for A/B benchmarks.
 setOptionalQuery(query, 'ddc', readArg('ddc'));
+// `--hlod 0|1`, `--hlodDomains ...`, `--districtLod 0|1`: toggle HLOD domains for A/B benchmarks.
+setOptionalQuery(query, 'hlod', readArg('hlod'));
+setOptionalQuery(query, 'hlodDomains', readArg('hlodDomains'));
+setOptionalQuery(query, 'districtLod', readArg('districtLod'));
 setOptionalQuery(query, 'collisionDebug', collisionDebug);
 setOptionalQuery(query, 'constructionStyle', constructionStyle);
 // settlement-approach only: visit another Astalor burg (looking at a realm's town, not the perf gate).

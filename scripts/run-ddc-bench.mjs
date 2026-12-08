@@ -25,7 +25,7 @@ try {
   }));
   await page.goto(qaUrl.href);
 
-  // Cold pass: generate 25 real 64x64 terrain pages + 25 placement chunks and publish to IndexedDB.
+  // Cold pass: generate 25 real 64x64 terrain pages + 25 placement chunks + 1 multi-district city skyline and publish to IndexedDB.
   const cold = await page.evaluate(async ({ testDbName, radius, size }) => {
     const { DerivedCache } = await import('/src/cache/DerivedCache.js');
     const { MemoryDerivedCache } = await import('/src/cache/MemoryDerivedCache.js');
@@ -34,9 +34,13 @@ try {
     const { createTerrainPageCacheKey } = await import('/src/cache/TerrainPageRecipe.js');
     const { PlacementChunkCodec } = await import('/src/cache/PlacementChunkCodec.js');
     const { createPlacementChunkCacheKey } = await import('/src/cache/PlacementChunkRecipe.js');
+    const { SettlementSkylineCodec } = await import('/src/cache/SettlementSkylineCodec.js');
+    const { createSettlementSkylineCacheKey } = await import('/src/cache/SettlementSkylineRecipe.js');
     const { createWorldGenerator } = await import('/src/editor/world/WorldGeneratorFactory.js');
     const { generateBaseWorldChunk } = await import('/src/editor/world/generateWorldChunk.js');
     const { generatePreparedPlacementChunk } = await import('/src/editor/world/PreparedPlacementChunk.js');
+    const { SettlementField } = await import('/src/editor/world/settlements/SettlementField.js');
+    const { generateSettlementPlan } = await import('/src/editor/world/settlements/SettlementPlanRequest.js');
 
     const generator = createWorldGenerator({ seed: 1337, chunkSize: size, tileSize: 2 });
     const samplingConfig = { targets: [{ label: 'water', targetTileId: 0, maxCells: 6 }] };
@@ -87,15 +91,36 @@ try {
         await cache.put(pKey, pPage, PlacementChunkCodec, { generateMs: gp });
       }
     }
+
+    const benchCity = {
+      id: 18, name: 'Benchburg', cellX: 0, cellZ: 0, population: 24,
+      capital: true, walls: true, citadel: true, plaza: true, temple: true,
+    };
+    const gs0 = performance.now();
+    const sField = new SettlementField({
+      settlements: [benchCity], tileSize: 2, worldSeed: 1337,
+      sampleGround: (x, z) => generator.sampleHeight(x, z), isBuildable: () => true,
+    });
+    const reachCells = sField.entries[0]?.reachCells ?? 64;
+    const sArtifact = generateSettlementPlan({ ensureSettlementField: () => sField }, benchCity.id);
+    const settlementGenMs = performance.now() - gs0;
+    const sKey = await createSettlementSkylineCacheKey({
+      generatorMetadata: generator.toMetadata(),
+      settlement: benchCity,
+      reachCells,
+    });
+    cache.metrics.recordGenerate(sKey.domain, settlementGenMs);
+    await cache.put(sKey, sArtifact, SettlementSkylineCodec, { generateMs: settlementGenMs });
+
     const wallMs = performance.now() - t0;
     const stats = cache.getStats();
     cache.dispose();
-    return { chunkCount, wallMs, terrainGenMs, placementGenMs, stats };
+    return { chunkCount, wallMs, terrainGenMs, placementGenMs, settlementGenMs, reachCells, stats };
   }, { testDbName: dbName, radius: gridRadius, size: chunkSize });
 
-  // Warm restart: full page reload (empty L1 memory), read all 25 terrain + 25 placement chunks from IndexedDB.
+  // Warm restart: full page reload (empty L1 memory), read all 25 terrain + 25 placement + 1 city skyline from IndexedDB.
   await page.reload();
-  const warm = await page.evaluate(async ({ testDbName, radius, size }) => {
+  const warm = await page.evaluate(async ({ testDbName, radius, size, reachCells }) => {
     const { DerivedCache } = await import('/src/cache/DerivedCache.js');
     const { MemoryDerivedCache } = await import('/src/cache/MemoryDerivedCache.js');
     const { IndexedDbDerivedCacheStore } = await import('/src/cache/IndexedDbDerivedCacheStore.js');
@@ -103,6 +128,8 @@ try {
     const { createTerrainPageCacheKey } = await import('/src/cache/TerrainPageRecipe.js');
     const { PlacementChunkCodec } = await import('/src/cache/PlacementChunkCodec.js');
     const { createPlacementChunkCacheKey } = await import('/src/cache/PlacementChunkRecipe.js');
+    const { SettlementSkylineCodec } = await import('/src/cache/SettlementSkylineCodec.js');
+    const { createSettlementSkylineCacheKey } = await import('/src/cache/SettlementSkylineRecipe.js');
     const { createWorldGenerator } = await import('/src/editor/world/WorldGeneratorFactory.js');
 
     const generator = createWorldGenerator({ seed: 1337, chunkSize: size, tileSize: 2 });
@@ -139,6 +166,18 @@ try {
         if (await cache.get(pKey, PlacementChunkCodec)) placementHits += 1;
       }
     }
+
+    const benchCity = {
+      id: 18, name: 'Benchburg', cellX: 0, cellZ: 0, population: 24,
+      capital: true, walls: true, citadel: true, plaza: true, temple: true,
+    };
+    const sKey = await createSettlementSkylineCacheKey({
+      generatorMetadata: generator.toMetadata(),
+      settlement: benchCity,
+      reachCells,
+    });
+    const settlementHits = (await cache.get(sKey, SettlementSkylineCodec)) ? 1 : 0;
+
     const wallMs = performance.now() - t0;
     const stats = cache.getStats();
     cache.dispose();
@@ -148,13 +187,15 @@ try {
       req.onerror = () => resolve();
       req.onblocked = () => resolve();
     });
-    return { terrainHits, placementHits, wallMs, stats };
-  }, { testDbName: dbName, radius: gridRadius, size: chunkSize });
+    return { terrainHits, placementHits, settlementHits, wallMs, stats };
+  }, { testDbName: dbName, radius: gridRadius, size: chunkSize, reachCells: cold.reachCells });
 
   const coldTerrain = cold.stats.metrics.domains['drusniel.terrain-page'];
   const coldPlacement = cold.stats.metrics.domains['drusniel.vegetation'];
+  const coldSettlement = cold.stats.metrics.domains['drusniel.settlement'];
   const warmTerrain = warm.stats.metrics.domains['drusniel.terrain-page'];
   const warmPlacement = warm.stats.metrics.domains['drusniel.vegetation'];
+  const warmSettlement = warm.stats.metrics.domains['drusniel.settlement'];
 
   const summary = {
     chunkSize,
@@ -177,6 +218,15 @@ try {
       warmHits: warm.placementHits,
       netSavedMs: Number(warmPlacement.netSavedMs.toFixed(2)),
     },
+    settlement: coldSettlement && warmSettlement ? {
+      generateTotalMs: Number(cold.settlementGenMs.toFixed(2)),
+      warmLookupDecodeTotalMs: Number((warmSettlement.lookupMs + warmSettlement.decodeMs).toFixed(2)),
+      speedup: Number((cold.settlementGenMs / Math.max(0.01, warmSettlement.lookupMs + warmSettlement.decodeMs)).toFixed(2)),
+      storedBytes: coldSettlement.writeBytes,
+      compressionSavedBytes: coldSettlement.compressionSavedBytes,
+      warmHits: warm.settlementHits,
+      netSavedMs: Number(warmSettlement.netSavedMs.toFixed(2)),
+    } : null,
     coldWallMs: Number(cold.wallMs.toFixed(2)),
     warmWallMs: Number(warm.wallMs.toFixed(2)),
     coldStats: cold.stats,
@@ -190,6 +240,7 @@ try {
     chunks: summary.chunks,
     terrain: summary.terrain,
     placement: summary.placement,
+    settlement: summary.settlement,
     coldWallMs: summary.coldWallMs,
     warmWallMs: summary.warmWallMs,
   }, null, 2));

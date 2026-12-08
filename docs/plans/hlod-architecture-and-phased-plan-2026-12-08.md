@@ -8,13 +8,15 @@
 
 ## 1. Executive Summary
 
-Drusniel World Builder already implements several building blocks of a World Partition + HLOD engine—including `WorldPartitionManager`, `HlodProxyCoordinator`, a SHA-256 recipe-addressed `DerivedCache` (DDC), worker-built TSL settlement skylines and 96 m district proxies, GPU-culled KTX2 tree impostors, and per-module masonry shell ribbons.
+**Implementation Status (2026-12-08):** Phases 0–5 are now implemented on `main`:
+- **Phase 0:** Fixed the blocking pre-existing `sampleSnowDeformBilinear` WGSL `nodeUniform0` compile error (`src/editor/stylized/deformation/GpuSnowDeformNodes.js`), added `?hlod=0|1`, `?hlodDomains=...`, and `?districtLod=0|1` runtime/QA overrides, and enabled `districtLod.enabled: true` in `config/settlement-visual-quality.yaml` (opt-out via `?districtLod=0` / `?hlod=0` for matched A/B).
+- **Phase 1:** Added screen-space geometric error projection (`projectedScreenErrorPixels`, `wantsHlodProxyByScreenError` in `src/editor/stylized/lod/projectedLod.js`), upgraded `HlodProxyCoordinator` to a hierarchical parent→children zero-hole coordinator with `PerfCounters` publishing, added `worldPartition.hlod` config (`editor.config.yaml` / `WorldPartitionConfig.js`), switched `SettlementDistrictLod` onto SSE + hysteresis, eliminated per-district worker `BufferGeometry` allocations (`computeVertexRangeBounds`), and added single-draw `wholeMesh` distant batching in `SettlementSkyline.js` (collapsing distant 69-district cities from 69 draws to 1).
+- **Phase 2:** Implemented SHA-256 recipe-addressed DDC persistence for `drusniel.settlement` (`SettlementSkylineRecipe.js`, `SettlementSkylineCodec.js`, wired into `SettlementPlanPreparation.js` with local terrain-override invalidation) and `drusniel.hlod-cluster` (`HlodClusterRecipe.js`, `HlodClusterCodec.js`). Real Chromium IndexedDB benchmark (`scripts/run-ddc-bench.mjs`): `drusniel.settlement` cold **991.6 ms → 35.1 ms** warm (**28.25× speedup**, **3.95 MB** compression savings; **7,200.8 ms → 103.4 ms** overall warm reload).
+- **Phase 3:** Implemented semantic compound construction HLOD (`ConstructionCompoundHlod.js`, `ConstructionCompoundHlodView.js`, `ConstructionCellProvider.js`) and wired `compound ↔ shell` SSE handoffs into `ConstructionLodController.js` without masonry decimation or mesh-to-component inference.
+- **Phase 4:** Implemented `256 m` `meshoptimizer`-simplified landmark rock outcrop cluster HLODs (`RockClusterHlodBuilder.js`, `RockClusterHlodView.js`) and conservative terrain-ridge horizon culling (`HlodHorizonCuller.js` wrapping `MinHeightPyramid` + `isTargetTerrainOccluded`).
+- **Phase 5:** Implemented `512 m` opaque non-alpha-tested forest canopy stand HLODs (`CanopyStandHlodView.js`, `640 m – 3,000 m`, zero `alphaTest` overdraw, canonical Azgaar biome IDs `0–12` and `32–254`).
 
-However, those pieces currently operate as **disconnected vertical silos**:
-- `HlodProxyCoordinator` is instantiated in `src/main.js` with `onProxyVisibilityChange = null`, while each visual domain (`SettlementSkyline`, `StylizedLodRuntime`, `ConstructionLodController`, `ObjectLodController`) runs its own ad-hoc visibility handoff.
-- `CACHE_DOMAINS.SETTLEMENT` (`drusniel.settlement`) is reserved in `src/cache/DerivedCacheKey.js` but not yet wired, leaving settlement massing and HLOD clusters to rebuild cold across reloads and revisits.
-- District settlement HLOD (`SettlementDistrictLod.js`) switches on fixed metre radii (`360 m / 440 m`) rather than screen-space geometric error, and remains disabled by default pending native WebGPU A/B acceptance.
-- Compound player constructions/workshop complexes, multi-stone rock formations, and beyond-impostor forest stands (`canopyCluster.js`, currently `clusterPixels: 0`) lack unified cluster-level HLOD proxies and horizon-occlusion culling.
+*Headed hardware WebGPU A/B runs on `settlement-approach`, `construction-ring`, and `chunk-cross` remain to be executed when the desktop foreground is free (`npm run qa:perf -- --headed --qa settlement-approach --hlod 0` vs `--hlod 1`).*
 
 This plan adapts Hierarchical LOD principles to Drusniel's **actual WebGPU + TSL + deterministic-worker architecture**—deliberately rejecting generic Unreal/GLTF baked-texture-atlas patterns that would violate Chromium's 4 GB V8 heap ceiling or fight the engine's procedural TSL surface shaders.
 

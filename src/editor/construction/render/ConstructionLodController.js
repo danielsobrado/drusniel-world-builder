@@ -42,11 +42,29 @@ export function updateConstructionLod(view, camera, viewportHeight) {
     let nearCount = 0;
     let coarseCount = 0;
     let shellCount = 0;
+    let compoundCount = 0;
     const origin = view.floatingOrigin.getState();
     for (const entry of view.entries.values()) {
-      if (!entry.plan) continue;
-      if (entry.moduleResidency) view.reconcileModuleResidency(entry);
       const pinned = entry.record.id === view.selectedId;
+      const compoundCovered = !pinned
+        && entry.record.id !== view.previewedConstructionId
+        && view.compoundHlodView?.coversRecord?.(entry.record.id) === true;
+      if (!entry.plan) {
+        if (entry.shellMesh) entry.shellMesh.visible = !compoundCovered;
+        continue;
+      }
+      if (entry.moduleResidency) view.reconcileModuleResidency(entry);
+      if (compoundCovered) {
+        for (const module of entry.activePlanModules ?? entry.plan.modules) {
+          const resident = entry.modules.get(module.id);
+          if (!resident) continue;
+          for (const mesh of resident.meshes) mesh.visible = false;
+          if (resident.shellMesh) resident.shellMesh.visible = false;
+          compoundCount += 1;
+        }
+        if (entry.shellMesh) entry.shellMesh.visible = false;
+        continue;
+      }
       let uncovered = 0;
       for (const module of entry.activePlanModules ?? entry.plan.modules) {
         const resident = entry.modules.get(module.id);
@@ -133,5 +151,6 @@ export function updateConstructionLod(view, camera, viewportHeight) {
     view.stats.modulesNear = nearCount;
     view.stats.modulesCoarse = coarseCount;
     view.stats.modulesShell = shellCount;
+    view.stats.modulesCompound = compoundCount;
     view.enforceDraftOcclusion();
   }

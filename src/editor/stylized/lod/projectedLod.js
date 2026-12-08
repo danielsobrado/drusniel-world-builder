@@ -103,6 +103,71 @@ export function projectedPixelHeightAt(camera, worldPosition, worldHeight, viewp
   return worldHeight * pixelsPerWorldUnit;
 }
 
+/**
+ * Projected screen-space geometric error (SSE) in pixels at the nearest point of a
+ * cluster's bounding sphere (`max(0.001, ||cam - center|| - radius)`).
+ */
+export function projectedScreenErrorPixelsAt(
+  camera,
+  sphereCenter,
+  sphereRadius,
+  geometricError,
+  viewportHeight,
+) {
+  if (!camera || !sphereCenter || !Number.isFinite(geometricError) || geometricError <= 0
+      || !Number.isFinite(viewportHeight) || viewportHeight <= 0) {
+    return 0;
+  }
+  const projection = cameraProjection(camera);
+  if (!(projection > 0)) return 0;
+  if (camera.isOrthographicCamera) {
+    return (geometricError * viewportHeight) / projection;
+  }
+  const safeRadius = Number.isFinite(sphereRadius) && sphereRadius > 0 ? sphereRadius : 0;
+  const centerDistance = distance3(camera.position, sphereCenter);
+  if (centerDistance <= safeRadius) return Number.POSITIVE_INFINITY;
+  const surfaceDistance = Math.max(0.001, centerDistance - safeRadius);
+  return (geometricError * viewportHeight) / (projection * surfaceDistance);
+}
+
+export function projectedScreenErrorPixels({
+  camera,
+  sphereCenter,
+  sphereRadius = 0,
+  geometricError,
+  viewportHeight,
+}) {
+  return projectedScreenErrorPixelsAt(
+    camera,
+    sphereCenter,
+    sphereRadius,
+    geometricError,
+    viewportHeight,
+  );
+}
+
+/**
+ * Hysteretic HLOD proxy selector driven by screen-space geometric error (in pixels):
+ *  - Demote detail -> proxy when `pixelError <= maxScreenErrorPixels * (1 - hysteresisRatio)`
+ *  - Promote proxy -> detail when `pixelError >  maxScreenErrorPixels * (1 + hysteresisRatio)`
+ */
+export function wantsHlodProxyByScreenError({
+  pixelError,
+  maxScreenErrorPixels,
+  previousProxy = false,
+  hysteresisRatio = 0.15,
+}) {
+  if (!Number.isFinite(maxScreenErrorPixels) || maxScreenErrorPixels <= 0) return false;
+  if (!Number.isFinite(pixelError)) return false;
+  const safeHysteresis = Number.isFinite(hysteresisRatio)
+    ? Math.max(0, Math.min(0.95, hysteresisRatio))
+    : 0.15;
+  const threshold = previousProxy
+    ? maxScreenErrorPixels * (1 + safeHysteresis)
+    : maxScreenErrorPixels * (1 - safeHysteresis);
+  return pixelError <= threshold;
+}
+
 export function selectProjectedLod({
   pixels,
   previous = null,

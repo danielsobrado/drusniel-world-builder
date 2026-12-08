@@ -1,6 +1,6 @@
 # District-level settlement HLOD — implementation and acceptance
 
-Status: implemented as an opt-in experiment on main. Offline checks pass; the native A/B is queued (long-run queue item 43).
+Status: enabled by default on `main` (`config/settlement-visual-quality.yaml`, overridable via `?districtLod=0` or `?hlod=0`), upgraded with screen-space geometric error (SSE) selection, single-draw `wholeMesh` distant batching, ridge horizon culling (`HlodHorizonCuller`), `HlodProxyCoordinator` zero-hole tracking, and `drusniel.settlement` DDC persistence (**28.25×** warm IndexedDB speedup: 991.6 ms → 35.1 ms). The blocking pre-existing `sampleSnowDeformBilinear` WGSL `nodeUniform0` error was fixed in `GpuSnowDeformNodes.js`. Framed headed WebGPU visual captures remain to be run when the desktop foreground is free.
 
 ## Design
 

@@ -12,6 +12,11 @@
  * `ConstructionShellDetail.js` divides by the same mean, so a shell's average
  * colour is unchanged.
  *
+ * `stone-grain.webp` is the scanned micro-surface on near stones
+ * (`ConstructionStoneGrain.js`), from the CC0 scan in `assets/textures/stone-grain/`:
+ * R brightness and B roughness, high-passed and normalized to the grain mean and
+ * contrast, G the scan's height stretched to 0..1. The scan already tiles.
+ *
  * Usage: npm run prepare:construction-textures
  */
 import fs from 'node:fs';
@@ -22,6 +27,10 @@ import {
   SHELL_DETAIL_CONTRAST,
   SHELL_DETAIL_MEAN,
 } from '../src/editor/construction/render/ConstructionShellDetailConfig.js';
+import {
+  STONE_GRAIN_CONTRAST,
+  STONE_GRAIN_MEAN,
+} from '../src/editor/construction/render/ConstructionStoneGrainConfig.js';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE = path.join(rootDir, 'assets/textures/stone-walls/rubble-wall-mossy.png');
@@ -85,7 +94,7 @@ function makeTileable({ values, width, height }) {
   return { values: tiled, width: tileWidth, height: tileHeight };
 }
 
-function normalize(values) {
+function normalize(values, target = SHELL_DETAIL_MEAN, contrast = SHELL_DETAIL_CONTRAST, floor = FLOOR) {
   let mean = 0;
   for (const value of values) mean += value;
   mean /= values.length;
@@ -93,7 +102,7 @@ function normalize(values) {
   for (const value of values) variance += (value - mean) ** 2;
   const deviation = Math.sqrt(variance / values.length) || 1;
   return Float32Array.from(values, (value) => (
-    Math.min(1, Math.max(FLOOR, SHELL_DETAIL_MEAN + ((value - mean) / deviation) * SHELL_DETAIL_CONTRAST))
+    Math.min(1, Math.max(floor, target + ((value - mean) / deviation) * contrast))
   ));
 }
 
@@ -108,3 +117,34 @@ await sharp(Buffer.from(Array.from(detail, (value) => Math.round(value * 255))),
   .png({ compressionLevel: 9 })
   .toFile(OUTPUT);
 console.log(`Wrote ${path.relative(rootDir, OUTPUT)} (${SIZE}x${SIZE}, mean ${SHELL_DETAIL_MEAN})`);
+
+const GRAIN_DIR = path.join(rootDir, 'assets/textures/stone-grain');
+const GRAIN_OUTPUT = path.join(rootDir, 'public/assets/textures/construction/stone-grain.webp');
+const GRAIN_SIZE = 1024;
+/** Wider than the shell's: the scan's blotches are smaller, its grain finer. */
+const GRAIN_HIGH_PASS_SIGMA = 96;
+
+async function grainChannel(name, { flatten }) {
+  const image = await readLuminance(path.join(GRAIN_DIR, name));
+  if (flatten) return normalize((await highPass(image)).values, STONE_GRAIN_MEAN, STONE_GRAIN_CONTRAST, 0.05);
+  let low = Infinity;
+  let high = -Infinity;
+  for (const value of image.values) { low = Math.min(low, value); high = Math.max(high, value); }
+  return Float32Array.from(image.values, (value) => (value - low) / ((high - low) || 1));
+}
+
+const red = await grainChannel('rough-concrete-diffuse.jpg', { flatten: true });
+const green = await grainChannel('rough-concrete-displacement.jpg', { flatten: false });
+const blue = await grainChannel('rough-concrete-rough.jpg', { flatten: true });
+const { width: grainWidth, height: grainHeight } = await sharp(path.join(GRAIN_DIR, 'rough-concrete-diffuse.jpg')).metadata();
+const packed = Buffer.alloc(red.length * 3);
+for (let index = 0; index < red.length; index += 1) {
+  packed[index * 3] = Math.round(red[index] * 255);
+  packed[index * 3 + 1] = Math.round(green[index] * 255);
+  packed[index * 3 + 2] = Math.round(blue[index] * 255);
+}
+await sharp(packed, { raw: { width: grainWidth, height: grainHeight, channels: 3 } })
+  .resize(GRAIN_SIZE, GRAIN_SIZE, { kernel: 'lanczos3' })
+  .webp({ quality: 88 })
+  .toFile(GRAIN_OUTPUT);
+console.log(`Wrote ${path.relative(rootDir, GRAIN_OUTPUT)} (${GRAIN_SIZE}x${GRAIN_SIZE}, mean ${STONE_GRAIN_MEAN})`);

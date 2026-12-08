@@ -135,6 +135,34 @@ worldPartition:
   memory:
     softCpuMiB: 384
     hardCpuMiB: 512
+  hlod:
+    enabled: true
+    evaluationHz: 20
+    hysteresisRatio: 0.15
+    horizonOcclusion:
+      enabled: true
+      minDistanceMeters: 512
+      maxSubdivisions: 4
+    settlements:
+      enabled: true
+      maxScreenErrorPixels: 3.5
+      skylineMaxRadiusMeters: 3200
+      maxResidentSkylines: 8
+    constructions:
+      enabled: true
+      maxScreenErrorPixels: 5.0
+      maxRadiusMeters: 2400
+    geology:
+      enabled: true
+      clusterCells: 2
+      maxScreenErrorPixels: 7.0
+      maxRadiusMeters: 2000
+    canopy:
+      enabled: true
+      clusterCells: 4
+      maxScreenErrorPixels: 8.0
+      minRadiusMeters: 640
+      maxRadiusMeters: 3000
 derivedCache:
   enabled: true
   memory:

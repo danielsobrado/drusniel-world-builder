@@ -35,10 +35,17 @@ export { ResourceRefCache } from './ResourceRefCache.js';
 export { DEFAULT_RESIDENCY_BUDGET, ResidencyBudget } from './ResidencyBudget.js';
 export { StreamingMetrics } from './StreamingMetrics.js';
 export { TASK_STAGE, DEFAULT_SCHEDULER_CONFIG, StreamingScheduler } from './StreamingScheduler.js';
-export { resolveWorldPartitionConfig, validateWorldPartitionConfig } from './WorldPartitionConfig.js';
+export {
+  DEFAULT_HLOD_CONFIG,
+  resolveHlodConfig,
+  resolveWorldPartitionConfig,
+  validateWorldPartitionConfig,
+} from './WorldPartitionConfig.js';
 export { WorldPartitionManager } from './WorldPartitionManager.js';
+export { HlodHorizonCuller } from './HlodHorizonCuller.js';
 export { TerrainCellProvider } from './providers/TerrainCellProvider.js';
 export { VegetationCellProvider } from './providers/VegetationCellProvider.js';
 export { SettlementCellProvider } from './providers/SettlementCellProvider.js';
 export { ObjectCellProvider } from './providers/ObjectCellProvider.js';
+export { ConstructionCellProvider } from './providers/ConstructionCellProvider.js';
 export { HlodProxyCoordinator } from './providers/HlodProxyCoordinator.js';

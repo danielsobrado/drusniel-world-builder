@@ -1,0 +1,285 @@
+/**
+ * HlodHorizonCuller — conservative CPU terrain-ridge occlusion culler for distant
+ * HLOD proxies (`LOD2` / `LOD3`), backed by `MinHeightPyramid` and interval-arithmetic
+ * heightfield proofs (`src/render/visibility/TerrainHorizonOcclusion.js`).
+ *
+ * Performance & Safety Contract:
+ *  1. Incremental sliced grid build (`advance(focus, shouldYield)`) over a quantized
+ *     macro window (`1024 m` snap) so building the height pyramid never spikes a frame.
+ *  2. Conservative sub-cell minimum sampling (`2x2` samples per grid vertex minus
+ *     `reliefMarginMeters`) so narrow passes or coarse terrain LODs never cause false hides.
+ *  3. While a pyramid is still building (or outside its bounds), `isBoxOccluded` always
+ *     returns `false` (visible — zero holes).
+ *  4. Camera positions are quantized to an `8 m x 4 m x 8 m` source volume (`sourceBox`),
+ *     and answers are memoized per camera volume. Because `isTargetTerrainOccluded` proves
+ *     occlusion from EVERY point inside `sourceBox`, cached answers are 100% exact throughout
+ *     that camera cell at O(1) lookup cost.
+ */
+
+import { MinHeightPyramid, isTargetTerrainOccluded } from '../render/visibility/TerrainHorizonOcclusion.js';
+import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
+
+const WINDOW_SNAP_METERS = 1024;
+
+function quantizeWindowCenter(value) {
+  return Math.round(value / WINDOW_SNAP_METERS) * WINDOW_SNAP_METERS;
+}
+
+export class HlodHorizonCuller {
+  constructor({
+    sampleHeight = null,
+    getRevision = () => 0,
+    enabled = true,
+    minDistanceMeters = 512,
+    radiusMeters = 3584,
+    spacingMeters = 32,
+    reliefMarginMeters = 4,
+    cameraCellMeters = 8,
+    cameraCellHeightMeters = 4,
+    maxSubdivisions = 4,
+    rowsPerSlice = 12,
+  } = {}) {
+    this.sampleHeight = sampleHeight;
+    this.getRevision = getRevision;
+    this.enabled = enabled !== false;
+    this.minDistanceMeters = Math.max(64, minDistanceMeters);
+    this.radiusMeters = Math.max(512, radiusMeters);
+    this.spacingMeters = Math.max(16, spacingMeters);
+    this.reliefMarginMeters = Math.max(0, reliefMarginMeters);
+    this.cameraCellMeters = Math.max(2, cameraCellMeters);
+    this.cameraCellHeightMeters = Math.max(1, cameraCellHeightMeters);
+    this.maxTests = Math.max(4, 2 ** (Math.max(1, maxSubdivisions) + 1));
+    this.rowsPerSlice = Math.max(1, rowsPerSlice);
+
+    this.pyramid = null;
+    this.pyramidCenter = null;
+    this.pyramidRevision = null;
+    this.buildJob = null;
+
+    this.cameraCellKey = null;
+    this.cameraSourceBox = null;
+    this.resultCache = new Map(); // targetKey -> boolean
+    this.stats = {
+      tested: 0,
+      culled: 0,
+      cacheHits: 0,
+      pyramidBuilds: 0,
+      cpuMs: 0,
+    };
+  }
+
+  configure({
+    enabled,
+    minDistanceMeters,
+    maxSubdivisions,
+    sampleHeight,
+    getRevision,
+  } = {}) {
+    if (enabled !== undefined) this.enabled = Boolean(enabled);
+    if (Number.isFinite(minDistanceMeters) && minDistanceMeters > 0) {
+      this.minDistanceMeters = minDistanceMeters;
+    }
+    if (Number.isInteger(maxSubdivisions) && maxSubdivisions >= 1) {
+      this.maxTests = Math.max(4, 2 ** (maxSubdivisions + 1));
+    }
+    if (sampleHeight !== undefined) this.sampleHeight = sampleHeight;
+    if (getRevision !== undefined) this.getRevision = getRevision;
+    this.invalidate();
+  }
+
+  invalidate() {
+    this.pyramid = null;
+    this.pyramidCenter = null;
+    this.pyramidRevision = null;
+    this.buildJob = null;
+    this.clearCameraCache();
+  }
+
+  clearCameraCache() {
+    this.cameraCellKey = null;
+    this.cameraSourceBox = null;
+    this.resultCache.clear();
+  }
+
+  /**
+   * Build the pyramid synchronously (useful for deterministic unit tests and offline tools).
+   */
+  buildNow(focus) {
+    this.advance(focus, () => false);
+    while (this.buildJob) {
+      this.advance(focus, () => false);
+    }
+    return this.pyramid !== null;
+  }
+
+  /**
+   * Incrementally maintain the coarse `MinHeightPyramid` within frame budgets.
+   */
+  advance(focus, shouldYield = () => false) {
+    if (!this.enabled || typeof this.sampleHeight !== 'function' || !focus) return false;
+    const revision = this.getRevision();
+    const snappedX = quantizeWindowCenter(focus.x);
+    const snappedZ = quantizeWindowCenter(focus.z);
+
+    const needsRebuild = !this.pyramid
+      || this.pyramidRevision !== revision
+      || !this.pyramidCenter
+      || Math.hypot(snappedX - this.pyramidCenter.x, snappedZ - this.pyramidCenter.z) >= WINDOW_SNAP_METERS;
+
+    if (!needsRebuild && !this.buildJob) return true;
+
+    if (
+      !this.buildJob
+      || this.buildJob.revision !== revision
+      || this.buildJob.centerX !== snappedX
+      || this.buildJob.centerZ !== snappedZ
+    ) {
+      const halfSteps = Math.ceil(this.radiusMeters / this.spacingMeters);
+      const size = halfSteps * 2 + 1;
+      this.buildJob = {
+        revision,
+        centerX: snappedX,
+        centerZ: snappedZ,
+        originX: snappedX - halfSteps * this.spacingMeters,
+        originZ: snappedZ - halfSteps * this.spacingMeters,
+        size,
+        heights: new Float32Array(size * size),
+        nextRow: 0,
+      };
+    }
+
+    const started = performance.now();
+    const job = this.buildJob;
+    const s = this.spacingMeters;
+    const quarter = s * 0.25;
+    let rowsDone = 0;
+
+    while (job.nextRow < job.size) {
+      if (rowsDone > 0 && (rowsDone >= this.rowsPerSlice || shouldYield())) break;
+      const zIndex = job.nextRow;
+      const worldZ = job.originZ + zIndex * s;
+      const rowOffset = zIndex * job.size;
+      for (let xIndex = 0; xIndex < job.size; xIndex += 1) {
+        const worldX = job.originX + xIndex * s;
+        // Sample center + four quadrant offsets and take the minimum minus relief margin
+        // so interpolated/sub-grid terrain passes are never overestimated.
+        const h0 = this.sampleHeight(worldX, worldZ);
+        const h1 = this.sampleHeight(worldX - quarter, worldZ - quarter);
+        const h2 = this.sampleHeight(worldX + quarter, worldZ - quarter);
+        const h3 = this.sampleHeight(worldX - quarter, worldZ + quarter);
+        const h4 = this.sampleHeight(worldX + quarter, worldZ + quarter);
+        const minH = Math.min(h0, h1, h2, h3, h4);
+        job.heights[rowOffset + xIndex] = Number.isFinite(minH)
+          ? minH - this.reliefMarginMeters
+          : -Infinity;
+      }
+      job.nextRow += 1;
+      rowsDone += 1;
+    }
+
+    if (job.nextRow >= job.size && !shouldYield()) {
+      this.pyramid = new MinHeightPyramid(
+        job.heights,
+        job.size,
+        job.size,
+        job.originX,
+        job.originZ,
+        s,
+      );
+      this.pyramidCenter = { x: job.centerX, z: job.centerZ };
+      this.pyramidRevision = job.revision;
+      this.buildJob = null;
+      this.stats.pyramidBuilds += 1;
+      this.clearCameraCache();
+    }
+
+    const elapsed = performance.now() - started;
+    this.stats.cpuMs += elapsed;
+    PerfCounters.inc('hlodHorizonCpuMs', elapsed);
+    return this.pyramid !== null;
+  }
+
+  #ensureCameraVolume(cameraWorldPos) {
+    const cx = Math.floor(cameraWorldPos.x / this.cameraCellMeters);
+    const cy = Math.floor(cameraWorldPos.y / this.cameraCellHeightMeters);
+    const cz = Math.floor(cameraWorldPos.z / this.cameraCellMeters);
+    const key = `${cx}:${cy}:${cz}`;
+    if (key === this.cameraCellKey && this.cameraSourceBox) {
+      return this.cameraSourceBox;
+    }
+    this.cameraCellKey = key;
+    this.resultCache.clear();
+    this.cameraSourceBox = {
+      minX: cx * this.cameraCellMeters,
+      maxX: (cx + 1) * this.cameraCellMeters,
+      minY: cy * this.cameraCellHeightMeters,
+      maxY: (cy + 1) * this.cameraCellHeightMeters + 0.5,
+      minZ: cz * this.cameraCellMeters,
+      maxZ: (cz + 1) * this.cameraCellMeters,
+    };
+    return this.cameraSourceBox;
+  }
+
+  /**
+   * Returns `true` ONLY when terrain relief provably occludes 100% of `targetBox`
+   * from every point in the current quantized camera cell.
+   *
+   * @param {string} targetKey stable cache key for this cluster/proxy bounds
+   * @param {{ minX: number, maxX: number, minY: number, maxY: number, minZ: number, maxZ: number }} targetBox
+   *   canonical world-space AABB
+   * @param {{ x: number, y: number, z: number }} cameraCanonicalPos canonical world-space camera position
+   */
+  isBoxOccluded(targetKey, targetBox, cameraCanonicalPos) {
+    if (!this.enabled || !this.pyramid || !targetBox || !cameraCanonicalPos) return false;
+
+    const midX = (targetBox.minX + targetBox.maxX) * 0.5;
+    const midZ = (targetBox.minZ + targetBox.maxZ) * 0.5;
+    const halfSpan = Math.hypot(targetBox.maxX - midX, targetBox.maxZ - midZ);
+    const edgeDist = Math.max(
+      0,
+      Math.hypot(midX - cameraCanonicalPos.x, midZ - cameraCanonicalPos.z) - halfSpan,
+    );
+    if (edgeDist < this.minDistanceMeters) return false;
+
+    const sourceBox = this.#ensureCameraVolume(cameraCanonicalPos);
+    if (targetKey) {
+      const cached = this.resultCache.get(targetKey);
+      if (cached !== undefined) {
+        this.stats.cacheHits += 1;
+        return cached;
+      }
+    }
+
+    const started = performance.now();
+    const occluded = isTargetTerrainOccluded(sourceBox, targetBox, this.pyramid, {
+      maxTests: this.maxTests,
+      margin: this.spacingMeters,
+      slabs: 128,
+    });
+    const elapsed = performance.now() - started;
+    this.stats.cpuMs += elapsed;
+    this.stats.tested += 1;
+    if (occluded) this.stats.culled += 1;
+    if (targetKey) this.resultCache.set(targetKey, occluded);
+    PerfCounters.inc('hlodHorizonCpuMs', elapsed);
+    PerfCounters.set('hlodHorizonTested', this.stats.tested);
+    PerfCounters.set('hlodHorizonCulled', this.stats.culled);
+    return occluded;
+  }
+
+  /**
+   * Convenience wrapper for proxies that store a canonical sphere (`center: [x,y,z]`, `radius`).
+   */
+  isSphereOccluded(targetKey, sphereCenter, sphereRadius, cameraCanonicalPos) {
+    if (!sphereCenter || !(sphereRadius >= 0)) return false;
+    const r = sphereRadius;
+    return this.isBoxOccluded(targetKey, {
+      minX: sphereCenter.x - r,
+      maxX: sphereCenter.x + r,
+      minY: sphereCenter.y - r,
+      maxY: sphereCenter.y + r,
+      minZ: sphereCenter.z - r,
+      maxZ: sphereCenter.z + r,
+    }, cameraCanonicalPos);
+  }
+}

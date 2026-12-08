@@ -8,6 +8,85 @@ import { DEFAULT_SCHEDULER_CONFIG } from './StreamingScheduler.js';
 
 const VALID_POLICIES = new Set(Object.values(PREDICTION_POLICY));
 
+export const DEFAULT_HLOD_CONFIG = Object.freeze({
+  enabled: true,
+  evaluationHz: 20,
+  hysteresisRatio: 0.15,
+  horizonOcclusion: Object.freeze({
+    enabled: true,
+    minDistanceMeters: 512,
+    maxSubdivisions: 4,
+  }),
+  settlements: Object.freeze({
+    enabled: true,
+    maxScreenErrorPixels: 3.5,
+    skylineMaxRadiusMeters: 3200,
+    maxResidentSkylines: 8,
+  }),
+  constructions: Object.freeze({
+    enabled: true,
+    maxScreenErrorPixels: 5.0,
+    maxRadiusMeters: 2400,
+  }),
+  geology: Object.freeze({
+    enabled: true,
+    clusterCells: 2,
+    maxScreenErrorPixels: 7.0,
+    maxRadiusMeters: 2000,
+  }),
+  canopy: Object.freeze({
+    enabled: true,
+    clusterCells: 4,
+    maxScreenErrorPixels: 8.0,
+    minRadiusMeters: 640,
+    maxRadiusMeters: 3000,
+  }),
+});
+
+export function resolveHlodConfig(rawHlod = null) {
+  const raw = rawHlod && typeof rawHlod === 'object' ? rawHlod : {};
+  const hor = raw.horizonOcclusion ?? {};
+  const set = raw.settlements ?? {};
+  const con = raw.constructions ?? {};
+  const geo = raw.geology ?? {};
+  const can = raw.canopy ?? {};
+
+  return Object.freeze({
+    enabled: raw.enabled !== undefined ? raw.enabled : DEFAULT_HLOD_CONFIG.enabled,
+    evaluationHz: raw.evaluationHz ?? DEFAULT_HLOD_CONFIG.evaluationHz,
+    hysteresisRatio: raw.hysteresisRatio ?? DEFAULT_HLOD_CONFIG.hysteresisRatio,
+    horizonOcclusion: Object.freeze({
+      enabled: hor.enabled !== undefined ? hor.enabled : DEFAULT_HLOD_CONFIG.horizonOcclusion.enabled,
+      minDistanceMeters: hor.minDistanceMeters ?? DEFAULT_HLOD_CONFIG.horizonOcclusion.minDistanceMeters,
+      maxSubdivisions: hor.maxSubdivisions ?? DEFAULT_HLOD_CONFIG.horizonOcclusion.maxSubdivisions,
+    }),
+    settlements: Object.freeze({
+      enabled: set.enabled !== undefined ? set.enabled : DEFAULT_HLOD_CONFIG.settlements.enabled,
+      maxScreenErrorPixels: set.maxScreenErrorPixels ?? DEFAULT_HLOD_CONFIG.settlements.maxScreenErrorPixels,
+      skylineMaxRadiusMeters: set.skylineMaxRadiusMeters ?? DEFAULT_HLOD_CONFIG.settlements.skylineMaxRadiusMeters,
+      maxResidentSkylines: set.maxResidentSkylines ?? DEFAULT_HLOD_CONFIG.settlements.maxResidentSkylines,
+    }),
+    constructions: Object.freeze({
+      enabled: con.enabled !== undefined ? con.enabled : DEFAULT_HLOD_CONFIG.constructions.enabled,
+      maxScreenErrorPixels: con.maxScreenErrorPixels ?? DEFAULT_HLOD_CONFIG.constructions.maxScreenErrorPixels,
+      maxRadiusMeters: con.maxRadiusMeters ?? DEFAULT_HLOD_CONFIG.constructions.maxRadiusMeters,
+    }),
+    geology: Object.freeze({
+      enabled: geo.enabled !== undefined ? geo.enabled : DEFAULT_HLOD_CONFIG.geology.enabled,
+      clusterCells: geo.clusterCells ?? DEFAULT_HLOD_CONFIG.geology.clusterCells,
+      maxScreenErrorPixels: geo.maxScreenErrorPixels ?? DEFAULT_HLOD_CONFIG.geology.maxScreenErrorPixels,
+      maxRadiusMeters: geo.maxRadiusMeters ?? DEFAULT_HLOD_CONFIG.geology.maxRadiusMeters,
+    }),
+    canopy: Object.freeze({
+      enabled: can.enabled !== undefined ? can.enabled : DEFAULT_HLOD_CONFIG.canopy.enabled,
+      clusterCells: can.clusterCells ?? DEFAULT_HLOD_CONFIG.canopy.clusterCells,
+      maxScreenErrorPixels: can.maxScreenErrorPixels ?? DEFAULT_HLOD_CONFIG.canopy.maxScreenErrorPixels,
+      minRadiusMeters: can.minRadiusMeters ?? DEFAULT_HLOD_CONFIG.canopy.minRadiusMeters,
+      maxRadiusMeters: can.maxRadiusMeters ?? DEFAULT_HLOD_CONFIG.canopy.maxRadiusMeters,
+    }),
+  });
+}
+
 export function resolveWorldPartitionConfig(rawConfig = null, worldConfig = null) {
   const world = worldConfig ?? {};
   const raw = rawConfig && typeof rawConfig === 'object' ? rawConfig : {};
@@ -61,6 +140,7 @@ export function resolveWorldPartitionConfig(rawConfig = null, worldConfig = null
       softGpuMiB: mem.softGpuMiB ?? DEFAULT_RESIDENCY_BUDGET.softGpuMiB,
       hardGpuMiB: mem.hardGpuMiB ?? DEFAULT_RESIDENCY_BUDGET.hardGpuMiB,
     }),
+    hlod: resolveHlodConfig(raw.hlod),
   });
 }
 
@@ -102,5 +182,38 @@ export function validateWorldPartitionConfig(config) {
   if (!Number.isFinite(memory.softCpuMiB) || memory.softCpuMiB <= 0
       || !Number.isFinite(memory.hardCpuMiB) || memory.hardCpuMiB < memory.softCpuMiB) {
     throw new Error('Invalid editor configuration: worldPartition.memory CPU limits are invalid.');
+  }
+  const { hlod } = config;
+  if (hlod !== undefined) {
+    if (typeof hlod.enabled !== 'boolean') {
+      throw new Error('Invalid editor configuration: worldPartition.hlod.enabled must be boolean.');
+    }
+    if (!Number.isFinite(hlod.evaluationHz) || hlod.evaluationHz <= 0) {
+      throw new Error('Invalid editor configuration: worldPartition.hlod.evaluationHz must be positive.');
+    }
+    if (!Number.isFinite(hlod.hysteresisRatio) || hlod.hysteresisRatio < 0 || hlod.hysteresisRatio >= 0.95) {
+      throw new Error('Invalid editor configuration: worldPartition.hlod.hysteresisRatio must be within [0, 0.95).');
+    }
+    if (typeof hlod.horizonOcclusion?.enabled !== 'boolean'
+        || !Number.isFinite(hlod.horizonOcclusion.minDistanceMeters)
+        || hlod.horizonOcclusion.minDistanceMeters <= 0
+        || !Number.isInteger(hlod.horizonOcclusion.maxSubdivisions)
+        || hlod.horizonOcclusion.maxSubdivisions < 1) {
+      throw new Error('Invalid editor configuration: worldPartition.hlod.horizonOcclusion settings are invalid.');
+    }
+    for (const domain of ['settlements', 'constructions', 'geology', 'canopy']) {
+      const d = hlod[domain];
+      if (!d || typeof d.enabled !== 'boolean'
+          || !Number.isFinite(d.maxScreenErrorPixels) || d.maxScreenErrorPixels <= 0) {
+        throw new Error(`Invalid editor configuration: worldPartition.hlod.${domain} settings are invalid.`);
+      }
+    }
+    if (!Number.isInteger(hlod.geology.clusterCells) || hlod.geology.clusterCells < 1
+        || !Number.isInteger(hlod.canopy.clusterCells) || hlod.canopy.clusterCells < 1) {
+      throw new Error('Invalid editor configuration: worldPartition.hlod clusterCells must be positive integers.');
+    }
+    if (hlod.canopy.maxRadiusMeters <= hlod.canopy.minRadiusMeters) {
+      throw new Error('Invalid editor configuration: worldPartition.hlod.canopy.maxRadiusMeters must exceed minRadiusMeters.');
+    }
   }
 }

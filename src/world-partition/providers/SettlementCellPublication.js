@@ -28,9 +28,13 @@ function proceduralDrawEvidence(view, site, town, districts, detailed) {
     for (const mesh of result.meshes) meshes.add(mesh);
   };
   if (districts) {
+    const wholeVisible = visibleChild(town?.wholeMesh, town?.mesh);
     for (const district of districts) {
       if (district.detail) addCoverage(site?.districtCoverage?.get(district.key));
-      if (district.proxy) for (const mesh of visibleSettlementDraws(town.districts.find(d => d.key === district.key)?.mesh)) meshes.add(mesh);
+      if (district.proxy) {
+        const proxySource = wholeVisible ? town.wholeMesh : town.districts.find(d => d.key === district.key)?.mesh;
+        for (const mesh of visibleSettlementDraws(proxySource)) meshes.add(mesh);
+      }
     }
   } else if (detailed) addCoverage(site?.buildingCoverage);
   else if (visibleChild(town?.mesh, view.skyline?.root)) {
@@ -49,10 +53,11 @@ function proceduralRepresentation(view, id) {
   const detailed = skyline?.isDrawn?.(id) === true;
   if (town?.districts?.length) {
     const rootVisible = visibleChild(town.mesh, skyline.root);
+    const wholeVisible = rootVisible && visibleChild(town.wholeMesh, town.mesh);
     const districts = town.districts.map(district => ({
       key: district.key,
       detail: skyline.isDistrictDrawn?.(id, district.key) === true,
-      proxy: rootVisible && visibleChild(district.mesh, town.mesh),
+      proxy: wholeVisible || (rootVisible && visibleChild(district.mesh, town.mesh)),
     }));
     return { representation: districts.every(d => d.detail || d.proxy) ? 'districts' : 'pending',
       districts, detail: detailed, paving: Boolean(site?.pavingReady),

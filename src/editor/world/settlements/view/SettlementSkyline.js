@@ -7,23 +7,27 @@ import { buildingShadeEmission } from '../../../stylized/forest/foliageLight.js'
 
 export const SETTLEMENT_SKYLINE = Object.freeze({ radius: 3200, near: 560, maxTowns: 8 });
 
-/**
- * A town's massing stands in for it until the town itself is drawn: hidden once its
- * site is ready (`isDrawn`), or, without one, inside SETTLEMENT_SKYLINE.near. A
- * population-sized city is wider than `near`, so the site, not the distance, decides.
- */
+const WORLD_AABB_SCRATCH = { minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 };
+
+function translateAabb(localAabb, centre, out = WORLD_AABB_SCRATCH) {
+  out.minX = centre.x + localAabb.minX;
+  out.maxX = centre.x + localAabb.maxX;
+  out.minY = localAabb.minY;
+  out.maxY = localAabb.maxY;
+  out.minZ = centre.z + localAabb.minZ;
+  out.maxZ = centre.z + localAabb.maxZ;
+  return out;
+}
 
 /**
  * The massing's flat colour, painted like the rocks: broad tonal breakup, and on
  * walls the rhythm of windows and floors, on roofs the courses of tiles, with a
- * darker foot. From world position alone, so it costs no geometry. A box of one
- * colour read as a white block standing in the street while a city loaded.
+ * darker foot. From world position alone, so it costs no geometry.
  */
 function paintedMassing(base) {
   const p = positionWorld;
   const n = normalize(normalWorld);
   const roof = smoothstep(0.25, 0.45, n.y);
-  // Along the wall: world xz projected on the face's horizontal tangent.
   const tangent = normalize(vec2(n.z, n.x.negate()).add(vec2(1e-4, 0)));
   const along = p.x.mul(tangent.x).add(p.z.mul(tangent.y));
   const bay = fract(along.div(2.6)), floor = fract(p.y.div(3.1));
@@ -34,40 +38,53 @@ function paintedMassing(base) {
   const course = smoothstep(0.55, 0.95, fract(p.y.mul(2.8))).mul(0.14);
   const roofed = base.mul(float(1).sub(course));
   const tone = mx_noise_float(p.mul(0.07)).mul(0.2).add(mx_noise_float(p.mul(0.6)).mul(0.08)).add(0.9);
-  // Weathered toward the foot, as the real walls' damp band.
   const foot = smoothstep(0, 3, p.y.sub(p.y.div(40).floor().mul(40))).mul(0.1).add(0.9);
   return mix(wall.mul(foot), roofed, roof).mul(tone);
 }
 
 /** Worker-prepared massing; installation and shader preparation are deferred. */
 export class SettlementSkyline {
-  constructor({ scene, getDrawPreparation = () => null, isDrawn = null, isDistrictDrawn = null, districtEnabled = false }) {
+  constructor({
+    scene,
+    getDrawPreparation = () => null,
+    isDrawn = null,
+    isDistrictDrawn = null,
+    districtEnabled = false,
+    hlodCoordinator = null,
+    horizonCuller = null,
+    maxRadiusMeters = SETTLEMENT_SKYLINE.radius,
+    maxTowns = SETTLEMENT_SKYLINE.maxTowns,
+  }) {
     this.root = new THREE.Group(); this.root.name = 'settlement-skylines'; scene.add(this.root);
     this.isDrawn = isDrawn;
     this.isDistrictDrawn = isDistrictDrawn;
     this.districtEnabled = districtEnabled;
     this.getDrawPreparation = getDrawPreparation;
+    this.hlodCoordinator = hlodCoordinator;
+    this.horizonCuller = horizonCuller;
+    this.maxRadiusMeters = maxRadiusMeters;
+    this.maxTowns = maxTowns;
     this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
       side: THREE.DoubleSide, flatShading: true });
     const painted = paintedMassing(vertexColor().rgb);
     this.material.colorNode = painted;
-    // Half the buildings' fill: at full fill a limewashed box glowed white beside the street.
     this.material.emissiveNode = buildingShadeEmission(painted, { fill: 1.1, bounce: 1.3, ambient: false });
     this.material.name = 'settlement-skyline';
     this.towns = new Map(); this.expected = new Map(); this.jobs = new Map(); this.failed = new Map();
     this.staged = new Map();
-    this.origin = { x: 0, z: 0 }; this.focus = { x: 0, z: 0 };
+    this.origin = { x: 0, z: 0 }; this.focus = { x: 0, y: 0, z: 0 };
   }
 
   refresh(field, focus, tileSize, getPlan = entry => entry.plan, pinnedIds = null) {
     const candidates = field ? field.entriesNear(focus.x / tileSize, -focus.z / tileSize,
-      SETTLEMENT_SKYLINE.radius / tileSize) : [];
+      this.maxRadiusMeters / tileSize) : [];
     const near = this.districtEnabled && pinnedIds
       ? [...candidates.filter(({ entry }) => pinnedIds.has(entry.settlement.id)),
-        ...candidates.filter(({ entry }) => !pinnedIds.has(entry.settlement.id))].slice(0, SETTLEMENT_SKYLINE.maxTowns)
-      : candidates.slice(0, SETTLEMENT_SKYLINE.maxTowns);
+        ...candidates.filter(({ entry }) => !pinnedIds.has(entry.settlement.id))].slice(0, this.maxTowns)
+      : candidates.slice(0, this.maxTowns);
     this.expected = new Map(near.map(({ entry }) => [entry.settlement.id, entry]));
     for (const [id, town] of this.towns) if (!this.expected.has(id)) {
+      this.unregisterCoordinatorNodes(town);
       this.disposeTown(town);
       PerfCounters.inc('settlementSkylinesDisposed');
       this.towns.delete(id);
@@ -86,9 +103,49 @@ export class SettlementSkyline {
     }
   }
 
+  registerCoordinatorNodes(town) {
+    if (!this.hlodCoordinator) return;
+    if (town.districts?.length) {
+      const districtNodeIds = [];
+      for (const d of town.districts) {
+        const nodeId = `settlement:${town.id}:district:${d.key}`;
+        const childDetailId = `settlement:${town.id}:detail:${d.key}`;
+        districtNodeIds.push(nodeId);
+        this.hlodCoordinator.registerProxyNode(nodeId, {
+          children: [childDetailId],
+          domain: 'settlements',
+          proxyReady: true,
+          wantedByLod: true,
+        });
+      }
+      this.hlodCoordinator.registerProxyNode(`settlement:${town.id}:skyline`, {
+        children: districtNodeIds,
+        domain: 'settlements',
+        proxyReady: true,
+        wantedByLod: false,
+      });
+    } else {
+      this.hlodCoordinator.registerProxyNode(`settlement:${town.id}:skyline`, {
+        children: [`settlement:${town.id}:site`],
+        domain: 'settlements',
+        proxyReady: true,
+        wantedByLod: true,
+      });
+    }
+  }
+
+  unregisterCoordinatorNodes(town) {
+    if (!this.hlodCoordinator || !town) return;
+    this.hlodCoordinator.unregisterProxyNode(`settlement:${town.id}:skyline`);
+    for (const d of town.districts ?? []) {
+      this.hlodCoordinator.unregisterProxyNode(`settlement:${town.id}:district:${d.key}`);
+    }
+  }
+
   disposeTown(town) {
     const drawPreparation = this.getDrawPreparation?.();
     if (town.districts?.length) {
+      if (town.wholeMesh) disposeRenderableObject(town.wholeMesh, { drawPreparation });
       for (const district of town.districts) disposeRenderableObject(district.mesh, { drawPreparation });
       town.mesh.removeFromParent();
     } else disposeRenderableObject(town.mesh, { drawPreparation });
@@ -135,19 +192,48 @@ export class SettlementSkyline {
       if (this.districtEnabled && arrays.districts?.length) {
         const mesh = new THREE.Group();
         mesh.name = `settlement-skyline-${id}`;
-        town = { id, mesh, centre, districts: [] };
+        // Single-draw whole-town mesh shares the existing typed arrays (zero extra CPU array copies!)
+        // so distant 69-district cities render in 1 WebGPU draw call instead of 69.
+        const wholeMesh = yield* this.createMesh(id, arrays);
+        wholeMesh.name = `settlement-skyline-${id}:whole`;
+        mesh.add(wholeMesh);
+        town = {
+          id,
+          mesh,
+          wholeMesh,
+          centre,
+          sphere: arrays.sphere,
+          aabb: arrays.aabb ?? null,
+          geometricError: arrays.geometricError ?? 2.2,
+          districts: [],
+        };
         for (const range of arrays.districts) {
           const child = yield* this.createMesh(id, arrays, range);
           mesh.add(child);
-          town.districts.push({ key: range.key, sphere: range.sphere, mesh: child });
+          town.districts.push({
+            key: range.key,
+            sphere: range.sphere,
+            aabb: range.aabb ?? null,
+            geometricError: range.geometricError ?? arrays.geometricError ?? 2.2,
+            mesh: child,
+            renderVisible: true,
+          });
         }
       } else {
         const mesh = yield* this.createMesh(id, arrays);
-        town = { id, mesh, centre };
+        town = {
+          id,
+          mesh,
+          centre,
+          sphere: arrays.sphere,
+          aabb: arrays.aabb ?? null,
+          geometricError: arrays.geometricError ?? 2.2,
+        };
       }
       this.staged.set(id, town);
       this.place(town);
       yield* stagedDrawPublication(this.root, [town.mesh], this.getDrawPreparation());
+      this.registerCoordinatorNodes(town);
       this.place(town); this.root.add(town.mesh); this.towns.set(id, town); published = true;
       PerfCounters.inc('settlementSkylinesInstalled');
     } finally {
@@ -164,32 +250,102 @@ export class SettlementSkyline {
           if (step.done) { this.jobs.delete(id); break; }
           if (step.value === WAIT_FOR_DRAW_PREPARATION) return;
         } catch (error) { this.failed.set(id, error); this.jobs.delete(id); break; }
-        // Shader readiness changes between frames, not by spinning this job.
       }
       if (shouldYield()) return;
     }
   }
 
-  place({ id, mesh, centre, districts }) {
+  #isAabbOccluded(key, localAabb, centre) {
+    if (!this.horizonCuller || !localAabb) return false;
+    return this.horizonCuller.isBoxOccluded(
+      key,
+      translateAabb(localAabb, centre),
+      this.focus,
+    );
+  }
+
+  place(town) {
+    const { id, mesh, wholeMesh, centre, districts, aabb } = town;
     mesh.position.set(centre.x - this.origin.x, 0, centre.z - this.origin.z);
     const fallback = () => this.isDrawn ? !this.isDrawn(id)
       : Math.hypot(centre.x - this.focus.x, centre.z - this.focus.z) > SETTLEMENT_SKYLINE.near;
+
+    const townOccluded = aabb ? this.#isAabbOccluded(`skyline:${id}`, aabb, centre) : false;
+
     if (districts?.length && this.isDistrictDrawn) {
-      mesh.visible = true;
-      for (const district of districts) district.mesh.visible = !this.isDistrictDrawn(id, district.key);
-    } else mesh.visible = fallback();
+      let renderVisibleCount = 0;
+      for (const district of districts) {
+        const detailDrawn = Boolean(this.isDistrictDrawn(id, district.key));
+        const distOccluded = !detailDrawn && (
+          townOccluded
+          || (district.aabb ? this.#isAabbOccluded(`skyline:${id}:${district.key}`, district.aabb, centre) : false)
+        );
+        district.renderVisible = !detailDrawn && !distOccluded;
+        if (district.renderVisible) renderVisibleCount += 1;
+
+        if (this.hlodCoordinator && this.towns.has(id)) {
+          const nodeId = `settlement:${id}:district:${district.key}`;
+          const childId = `settlement:${id}:detail:${district.key}`;
+          this.hlodCoordinator.setProxyWanted(nodeId, !detailDrawn);
+          this.hlodCoordinator.setProxyOccluded(nodeId, distOccluded);
+          if (detailDrawn) this.hlodCoordinator.onChildGpuReady(childId);
+          else this.hlodCoordinator.onChildEvicting(childId);
+        }
+      }
+
+      if (renderVisibleCount === 0) {
+        mesh.visible = false;
+        if (wholeMesh) wholeMesh.visible = false;
+        for (const district of districts) district.mesh.visible = false;
+      } else if (renderVisibleCount === districts.length && wholeMesh) {
+        // Fast single-draw path: entire town is un-occluded proxy -> 1 draw call instead of N districts!
+        mesh.visible = true;
+        wholeMesh.visible = true;
+        for (const district of districts) district.mesh.visible = false;
+      } else {
+        mesh.visible = true;
+        if (wholeMesh) wholeMesh.visible = false;
+        for (const district of districts) district.mesh.visible = district.renderVisible;
+      }
+      if (this.hlodCoordinator && this.towns.has(id)) {
+        this.hlodCoordinator.setProxyOccluded(`settlement:${id}:skyline`, townOccluded);
+      }
+      return;
+    }
+
+    const proxyWanted = fallback();
+    mesh.visible = proxyWanted && !townOccluded;
+    if (this.hlodCoordinator && this.towns.has(id)) {
+      const nodeId = `settlement:${id}:skyline`;
+      const childId = `settlement:${id}:site`;
+      this.hlodCoordinator.setProxyWanted(nodeId, proxyWanted);
+      this.hlodCoordinator.setProxyOccluded(nodeId, townOccluded);
+      if (!proxyWanted) this.hlodCoordinator.onChildGpuReady(childId);
+      else this.hlodCoordinator.onChildEvicting(childId);
+    }
   }
-  update(focus, origin) {
-    Object.assign(this.origin, origin); Object.assign(this.focus, focus);
-    for (const town of this.towns.values()) this.place(town);
+
+  update(focus, origin, cameraY = null) {
+    Object.assign(this.origin, origin);
+    this.focus.x = focus.x;
+    this.focus.z = focus.z;
+    if (Number.isFinite(cameraY)) this.focus.y = cameraY;
+    else if (Number.isFinite(focus.y)) this.focus.y = focus.y;
+    let batchedTowns = 0;
+    for (const town of this.towns.values()) {
+      this.place(town);
+      if (town.mesh.visible && town.wholeMesh?.visible) batchedTowns += 1;
+    }
     for (const town of this.staged.values()) this.place(town);
+    PerfCounters.set('settlementSkylineBatchedTowns', batchedTowns);
   }
+
   get pending() { return this.expected.size - this.towns.size; }
   getPreparationStatus() {
     let districts = 0, visibleDistricts = 0;
     for (const town of this.towns.values()) for (const district of town.districts ?? []) {
       districts += 1;
-      visibleDistricts += Number(town.mesh.visible && district.mesh.visible);
+      visibleDistricts += Number(town.mesh.visible && (district.renderVisible ?? district.mesh.visible));
     }
     return { districts, visibleDistricts, ready: this.pending === 0 && this.failed.size === 0, expected: this.expected.size,
       installed: this.towns.size, pending: this.pending, failed: this.failed.size,
@@ -198,6 +354,7 @@ export class SettlementSkyline {
   clear() {
     for (const job of this.jobs.values()) job.return(); this.jobs.clear();
     for (const town of this.towns.values()) {
+      this.unregisterCoordinatorNodes(town);
       this.disposeTown(town);
       PerfCounters.inc('settlementSkylinesDisposed');
     }

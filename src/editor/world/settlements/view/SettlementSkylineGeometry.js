@@ -23,32 +23,109 @@ const INSET = 0.92;
 const ROOF_RISE = 0.42;
 
 /**
+ * Conservative world-metre deviation between a building's simplified skyline massing
+ * (inset walls, omitted eaves, dormers, jetties, porches, merlons, and street props)
+ * and its full-detail architectural meshes.
+ */
+export function buildingGeometricError(building) {
+  const masonry = MASONRY[building.kind];
+  const w = masonry ? masonry[0] : (building.width ?? 8);
+  const d = masonry ? masonry[1] : (building.depth ?? 6);
+  const span = Math.max(w, d);
+  const landmarkBonus = masonry || building.kind === 'chapel' || building.kind === 'manor' ? 0.85 : 0.35;
+  const insetDeviation = span * (1 - INSET) * 0.5;
+  return Math.round(Math.max(1.8, Math.min(3.6, 1.45 + insetDeviation + landmarkBonus)) * 1000) / 1000;
+}
+
+/**
  * @param {object} plan a settlement plan
  * @param {{ stone: number[], roof: number[], walls: (building: object) => number[] }} colors
  *   linear RGB triples; `walls` picks a house's wall colour
- * @returns {{ positions: Float32Array, colors: Float32Array, indices: Uint32Array }}
+ * @returns {{ positions: Float32Array, colors: Float32Array, indices: Uint32Array, districts: Array<object>, geometricError: number }}
  */
 export function settlementSkylineArrays(plan, colors) {
-  const positions = [];
-  const vertexColors = [];
-  const indices = [];
-  const vertex = (x, y, z, color, shade) => {
-    positions.push(x, y, -z);
-    vertexColors.push(color[0] * shade, color[1] * shade, color[2] * shade);
-    return positions.length / 3 - 1;
+  const initialVertCap = Math.max(64, plan.buildings.length * 28);
+  const initialIdxCap = Math.max(128, plan.buildings.length * 48);
+  let posBuf = new Float32Array(initialVertCap * 3);
+  let colBuf = new Float32Array(initialVertCap * 3);
+  let idxBuf = new Uint32Array(initialIdxCap);
+  let vertLen = 0;
+  let idxLen = 0;
+
+  const growVerts = () => {
+    const nextCap = (posBuf.length / 3) * 2;
+    const nextPos = new Float32Array(nextCap * 3);
+    const nextCol = new Float32Array(nextCap * 3);
+    nextPos.set(posBuf);
+    nextCol.set(colBuf);
+    posBuf = nextPos;
+    colBuf = nextCol;
   };
+
+  const growIndices = (needed) => {
+    let nextCap = idxBuf.length;
+    while (nextCap < needed) nextCap *= 2;
+    const nextIdx = new Uint32Array(nextCap);
+    nextIdx.set(idxBuf);
+    idxBuf = nextIdx;
+  };
+
+  const vertex = (x, y, z, color, shade) => {
+    if (vertLen * 3 >= posBuf.length) growVerts();
+    const o = vertLen * 3;
+    posBuf[o] = x;
+    posBuf[o + 1] = y;
+    posBuf[o + 2] = -z;
+    colBuf[o] = color[0] * shade;
+    colBuf[o + 1] = color[1] * shade;
+    colBuf[o + 2] = color[2] * shade;
+    return vertLen++;
+  };
+
+  // Proxy `indices.push(...)` interface so existing `emitSkylineFortification` / `emitSkylineHouse`
+  // helpers write directly into our typed `Uint32Array` with zero intermediate JS array allocation!
+  const indicesSink = {
+    push(...items) {
+      const needed = idxLen + items.length;
+      if (needed > idxBuf.length) growIndices(needed);
+      for (let i = 0; i < items.length; i += 1) {
+        idxBuf[idxLen++] = items[i];
+      }
+      return idxLen;
+    },
+    get length() {
+      return idxLen;
+    },
+  };
+
   /** Plan-space face winding is reversed by the world-space Z reflection. */
-  const quad = (a, b, c, d) => indices.push(a, c, b, a, d, c);
+  const quad = (a, b, c, d) => {
+    const needed = idxLen + 6;
+    if (needed > idxBuf.length) growIndices(needed);
+    idxBuf[idxLen] = a;
+    idxBuf[idxLen + 1] = c;
+    idxBuf[idxLen + 2] = b;
+    idxBuf[idxLen + 3] = a;
+    idxBuf[idxLen + 4] = d;
+    idxBuf[idxLen + 5] = c;
+    idxLen = needed;
+  };
 
   const districts = [];
+  let townGeometricError = 1.8;
   const groups = plan.buildings.length >= DISTRICT_LOD.minBuildings
     ? partitionDistricts(plan.buildings) : [[null, plan.buildings]];
   for (const [key, buildings] of groups) {
-    const vertexStart = positions.length / 3;
-    const indexStart = indices.length;
+    const vertexStart = vertLen;
+    const indexStart = idxLen;
+    let districtError = 1.8;
     for (const building of buildings) {
-      if (building.grammar && emitSkylineFortification(building, colors, vertex, indices)) continue;
-      if (building.grammar && plan.profile?.style && emitSkylineHouse(building, plan.profile.style, colors, vertex, indices)) continue;
+      const bErr = buildingGeometricError(building);
+      if (bErr > districtError) districtError = bErr;
+      if (bErr > townGeometricError) townGeometricError = bErr;
+
+      if (building.grammar && emitSkylineFortification(building, colors, vertex, indicesSink)) continue;
+      if (building.grammar && plan.profile?.style && emitSkylineHouse(building, plan.profile.style, colors, vertex, indicesSink)) continue;
       const masonry = MASONRY[building.kind];
       const width = (masonry ? masonry[0] : building.width) * INSET;
       const depth = (masonry ? masonry[1] : building.depth) * INSET;
@@ -85,11 +162,25 @@ export function settlementSkylineArrays(plan, colors) {
       quad(eave(p1, 0.8), eave(p0, 0.8), top(r0, 0.95), top(r1, 0.95));
       quad(eave(p3, 1), eave(p2, 1), top(r1, 1.15), top(r0, 1.15));
       // The two gable ends, in the wall colour.
-      indices.push(vertex(p0[0], eaves, p0[1], wall, 0.9), vertex(r0[0], ridgeHeight, r0[1], wall, 0.9), vertex(p3[0], eaves, p3[1], wall, 0.9));
-      indices.push(vertex(p2[0], eaves, p2[1], wall, 0.9), vertex(r1[0], ridgeHeight, r1[1], wall, 0.9), vertex(p1[0], eaves, p1[1], wall, 0.9));
+      indicesSink.push(vertex(p0[0], eaves, p0[1], wall, 0.9), vertex(r0[0], ridgeHeight, r0[1], wall, 0.9), vertex(p3[0], eaves, p3[1], wall, 0.9));
+      indicesSink.push(vertex(p2[0], eaves, p2[1], wall, 0.9), vertex(r1[0], ridgeHeight, r1[1], wall, 0.9), vertex(p1[0], eaves, p1[1], wall, 0.9));
     }
-    if (key !== null) districts.push({ key, vertexStart, vertexCount: positions.length / 3 - vertexStart,
-      indexStart, indexCount: indices.length - indexStart });
+    if (key !== null) {
+      districts.push({
+        key,
+        vertexStart,
+        vertexCount: vertLen - vertexStart,
+        indexStart,
+        indexCount: idxLen - indexStart,
+        geometricError: districtError,
+      });
+    }
   }
-  return { positions: new Float32Array(positions), colors: new Float32Array(vertexColors), indices: new Uint32Array(indices), districts };
+  return {
+    positions: posBuf.slice(0, vertLen * 3),
+    colors: colBuf.slice(0, vertLen * 3),
+    indices: idxBuf.slice(0, idxLen),
+    districts,
+    geometricError: townGeometricError,
+  };
 }

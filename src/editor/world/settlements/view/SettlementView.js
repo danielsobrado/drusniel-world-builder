@@ -72,12 +72,25 @@ export class SettlementView {
    * @param {() => ?{ direction: object, color: object, intensity: number }} [options.sunlightProvider]
    *   the sky's key light (sun by day, moon by night), for the light through the rooms' windows
    */
-  constructor({ terrainView, baseUrl = '/', enabled = true, duskProvider = () => 0, sunlightProvider = () => null, snowGroundByTile = [] }) {
+  constructor({
+    terrainView,
+    baseUrl = '/',
+    enabled = true,
+    duskProvider = () => 0,
+    sunlightProvider = () => null,
+    snowGroundByTile = [],
+    hlodConfig = null,
+    hlodCoordinator = null,
+    horizonCuller = null,
+  }) {
     this.sunlightProvider = sunlightProvider;
     this.snowGroundByTile = snowGroundByTile;
     this.terrainView = terrainView;
     this.duskProvider = duskProvider;
     this.enabled = enabled;
+    this.hlodConfig = hlodConfig;
+    this.hlodCoordinator = hlodCoordinator;
+    this.horizonCuller = horizonCuller;
     this.root = new Group();
     this.root.name = 'settlement-buildings';
     this.pavingRoot = new Group();
@@ -86,11 +99,27 @@ export class SettlementView {
     this.prototypeBudget = getSettlementVisualQualityConfig().prototypes;
     this.pool = new SettlementPrototypePool({ budget: this.prototypeBudget, root: this.root, renderer: terrainView.renderer,
       getDrawPreparation: () => terrainView.drawPreparation });
-    this.districtLod = getSettlementVisualQualityConfig().districtLod;
-    this.skyline = new SettlementSkyline({ scene: terrainView.scene, districtEnabled: this.districtLod.enabled,
+    const rawDistrictLod = getSettlementVisualQualityConfig().districtLod;
+    const settlementHlod = hlodConfig?.enabled !== false && hlodConfig?.settlements?.enabled !== false
+      ? hlodConfig?.settlements : null;
+    this.districtLod = settlementHlod
+      ? Object.freeze({
+        ...rawDistrictLod,
+        maxScreenErrorPixels: settlementHlod.maxScreenErrorPixels,
+        hysteresisRatio: hlodConfig?.hysteresisRatio ?? 0.15,
+      })
+      : rawDistrictLod;
+    this.skyline = new SettlementSkyline({
+      scene: terrainView.scene,
+      districtEnabled: this.districtLod.enabled,
       getDrawPreparation: () => terrainView.drawPreparation,
       isDrawn: id => settlementSiteDrawn(this, this.sites.get(id)),
-      isDistrictDrawn: (id, key) => settlementDistrictDrawn(this, this.sites.get(id), key) });
+      isDistrictDrawn: (id, key) => settlementDistrictDrawn(this, this.sites.get(id), key),
+      hlodCoordinator,
+      horizonCuller,
+      maxRadiusMeters: settlementHlod?.skylineMaxRadiusMeters ?? undefined,
+      maxTowns: settlementHlod?.maxResidentSkylines ?? undefined,
+    });
     this.library = new SettlementSurfaceLibrary({ renderer: terrainView.renderer, baseUrl });
     this.sites = new Map();
     this.preparation = settlementPreparationFor(terrainView.worldStore);
@@ -346,7 +375,8 @@ export class SettlementView {
     const turned = this.aim(camera);
     if (turned) this.fullSelectionNeeded = true;
     if (moved || turned) this.dirty = true;
-    this.skyline.update(focus, origin);
+    const cameraY = camera?.position?.y ?? null;
+    this.skyline.update(focus, origin, cameraY);
     if (this.sites.size === 0 && this.rows.size === 0 && this.plans.pending === 0 && this.registry.pending === 0 && this.skyline.pending === 0) return;
 
     const started = performance.now();
@@ -358,13 +388,19 @@ export class SettlementView {
       this.pool.prune(settlementResidencyFilter(this.sites.values()));
       this.residencyNeedsRecheck = false;
     }
+    const viewportHeight = view.viewportHeight ?? view.renderer?.domElement?.height ?? 0;
+    const districtViewContext = camera && viewportHeight > 0
+      ? { camera, viewportHeight, origin }
+      : null;
     let districtChanged = false;
     for (const site of this.sites.values()) {
-      if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus, this.districtLod)) districtChanged = true;
+      if (updateDistrictTargets(site, this.skyline.towns.get(site.id), focus, this.districtLod, districtViewContext)) {
+        districtChanged = true;
+      }
     }
     if (districtChanged) {
       this.cancelSelection();
-      this.skyline.update(focus, origin);
+      this.skyline.update(focus, origin, cameraY);
     }
     for (const site of this.sites.values()) {
       // Textures arrive between frames; the first frame that has them re-selects.

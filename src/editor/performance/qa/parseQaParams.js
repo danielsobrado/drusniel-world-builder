@@ -284,6 +284,9 @@ export function parseQaParams(search = '') {
     contactOcclusion: params.has('contactOcclusion') ? readBoolean(params, 'contactOcclusion', true) : null,
     // `wsc=0` keeps the World Surface Context window unbuilt: the A/B for its budgets.
     wsc: readBoolean(params, 'wsc', true),
+    hlod: params.has('hlod') ? readBoolean(params, 'hlod', true) : null,
+    hlodDomains: params.get('hlodDomains') ?? null,
+    districtLod: params.has('districtLod') ? readBoolean(params, 'districtLod', true) : null,
     gpuTimings: readBoolean(params, 'gpuTimings', false),
     lodBaseline: readBoolean(params, 'lodBaseline', false) || readBoolean(params, 'lodSubmissionDiagnostics', false),
     lodSubmissionDiagnostics: readBoolean(params, 'lodSubmissionDiagnostics', false),

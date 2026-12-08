@@ -3,8 +3,10 @@ import test from 'node:test';
 import {
   clampLodToRadii,
   projectedPixelHeight,
+  projectedScreenErrorPixels,
   selectProjectedLod,
   updateLodTransition,
+  wantsHlodProxyByScreenError,
 } from '../src/editor/stylized/lod/projectedLod.js';
 
 const thresholds = {
@@ -145,4 +147,93 @@ test('newly resident LOD bands fade in from culled', () => {
     { band: 'culled', fade: 1, ditherDirection: -1 },
     { band: 'cluster', fade: 0, ditherDirection: 1 },
   ]);
+});
+
+test('projectedScreenErrorPixels scales with resolution, FOV, zoom, and bounding-sphere surface distance', () => {
+  const camera = {
+    isOrthographicCamera: false,
+    fov: 60,
+    zoom: 1,
+    position: { x: 0, y: 0, z: 0 },
+  };
+  const err720 = projectedScreenErrorPixels({
+    camera,
+    sphereCenter: { x: 0, y: 0, z: 550 },
+    sphereRadius: 50,
+    geometricError: 1.5,
+    viewportHeight: 720,
+  });
+  const err1440 = projectedScreenErrorPixels({
+    camera,
+    sphereCenter: { x: 0, y: 0, z: 550 },
+    sphereRadius: 50,
+    geometricError: 1.5,
+    viewportHeight: 1440,
+  });
+  assert.ok(Math.abs(err1440 - err720 * 2) < 1e-9);
+
+  // Inside the bounding sphere forces infinite screen error so full detail is required.
+  assert.equal(projectedScreenErrorPixels({
+    camera,
+    sphereCenter: { x: 0, y: 0, z: 30 },
+    sphereRadius: 50,
+    geometricError: 1.5,
+    viewportHeight: 1080,
+  }), Number.POSITIVE_INFINITY);
+
+  // Narrower FOV / higher zoom increases projected pixel error.
+  camera.zoom = 2;
+  const zoomed = projectedScreenErrorPixels({
+    camera,
+    sphereCenter: { x: 0, y: 0, z: 550 },
+    sphereRadius: 50,
+    geometricError: 1.5,
+    viewportHeight: 720,
+  });
+  assert.ok(Math.abs(zoomed - err720 * 2) < 1e-9);
+
+  // Orthographic projection uses world view height and zoom.
+  const ortho = { isOrthographicCamera: true, top: 100, bottom: -100, zoom: 2 };
+  assert.equal(projectedScreenErrorPixels({
+    camera: ortho,
+    sphereCenter: { x: 0, y: 0, z: 9999 },
+    sphereRadius: 50,
+    geometricError: 2,
+    viewportHeight: 1000,
+  }), 20);
+});
+
+test('wantsHlodProxyByScreenError applies symmetric boundary hysteresis', () => {
+  // With maxScreenErrorPixels = 6.0 and hysteresis = 0.15:
+  // demote detail -> proxy at <= 5.1 px; promote proxy -> detail at > 6.9 px.
+  assert.equal(wantsHlodProxyByScreenError({
+    pixelError: 5.5,
+    maxScreenErrorPixels: 6.0,
+    previousProxy: false,
+    hysteresisRatio: 0.15,
+  }), false);
+  assert.equal(wantsHlodProxyByScreenError({
+    pixelError: 5.0,
+    maxScreenErrorPixels: 6.0,
+    previousProxy: false,
+    hysteresisRatio: 0.15,
+  }), true);
+  assert.equal(wantsHlodProxyByScreenError({
+    pixelError: 6.8,
+    maxScreenErrorPixels: 6.0,
+    previousProxy: true,
+    hysteresisRatio: 0.15,
+  }), true);
+  assert.equal(wantsHlodProxyByScreenError({
+    pixelError: 7.0,
+    maxScreenErrorPixels: 6.0,
+    previousProxy: true,
+    hysteresisRatio: 0.15,
+  }), false);
+  assert.equal(wantsHlodProxyByScreenError({
+    pixelError: Number.POSITIVE_INFINITY,
+    maxScreenErrorPixels: 6.0,
+    previousProxy: true,
+    hysteresisRatio: 0.15,
+  }), false);
 });

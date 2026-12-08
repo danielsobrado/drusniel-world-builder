@@ -11,7 +11,9 @@ import {
 } from './GpuSnowDeformSim.js';
 import { noise2 } from '../SnowNoiseNodes.js';
 
-/** Sampler-free toroidal bilinear load from `gpuSnowDeformTexture` (consumes 0 WebGPU samplers!). */
+/** Sampler-free toroidal bilinear load from `gpuSnowDeformTexture` (consumes 0 WebGPU samplers!).
+ * Kept without `.setLayout(...)` because Three r187 WGSL top-level layout functions do not receive
+ * the shader's `nodeUniforms` struct needed by `textureLoad(gpuSnowDeformTexture, ...)`. */
 const sampleDeformBilinear = Fn(([uv]) => {
   const n = int(SNOW_DEFORM_TEXELS);
   const f = fract(uv).mul(float(SNOW_DEFORM_TEXELS)).sub(0.5).toVar();
@@ -22,10 +24,6 @@ const sampleDeformBilinear = Fn(([uv]) => {
     ivec2(int(base.x).add(dx + SNOW_DEFORM_TEXELS).mod(n), int(base.y).add(dz + SNOW_DEFORM_TEXELS).mod(n)),
   );
   return mix(mix(load(0, 0), load(1, 0), w.x), mix(load(0, 1), load(1, 1), w.x), w.y);
-}).setLayout({
-  name: 'sampleSnowDeformBilinear',
-  type: 'vec4',
-  inputs: [{ name: 'uv', type: 'vec2' }],
 });
 
 /**

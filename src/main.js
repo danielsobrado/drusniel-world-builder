@@ -180,7 +180,10 @@ import { ConstructionPaletteController } from './editor/construction/ui/Construc
 import { ConstructionSpatialIndex } from './editor/construction/ConstructionSpatialIndex.js';
 import { ConstructionCompilerClient } from './editor/construction/compile/ConstructionCompilerClient.js';
 import { ConstructionView } from './editor/construction/render/ConstructionView.js';
+import { ConstructionCompoundHlodView } from './editor/construction/render/ConstructionCompoundHlodView.js';
 import { ConstructionGroundProvider } from './editor/construction/simulation/ConstructionGroundProvider.js';
+import { RockClusterHlodView } from './editor/stylized/hlod/RockClusterHlodView.js';
+import { CanopyStandHlodView } from './editor/stylized/hlod/CanopyStandHlodView.js';
 import { TILE_BY_KEY, TILE_CATALOG } from './editor/tileCatalog.js';
 import { GpuVoxelWorld } from './editor/voxel/GpuVoxelWorld.js';
 import { VoxelPrototypeUi } from './editor/voxel/VoxelPrototypeUi.js';
@@ -201,6 +204,8 @@ import {
   UrlWorldContentProvider,
 } from './editor/world/WorldContentProvider.js';
 import {
+  ConstructionCellProvider,
+  HlodHorizonCuller,
   HlodProxyCoordinator,
   ObjectCellProvider,
   STREAMING_SOURCE_TYPE,
@@ -561,6 +566,16 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     if (change.after) constructionSpatialIndex.update(change.after);
     else if (change.id) constructionSpatialIndex.remove(change.id);
   });
+  const hlodConfig = config.worldPartition?.hlod ?? null;
+  const hlodCoordinator = new HlodProxyCoordinator();
+  const hlodHorizonCuller = new HlodHorizonCuller({
+    enabled: Boolean(hlodConfig?.enabled !== false && hlodConfig?.horizonOcclusion?.enabled !== false),
+    minDistanceMeters: hlodConfig?.horizonOcclusion?.minDistanceMeters ?? 512,
+    maxSubdivisions: hlodConfig?.horizonOcclusion?.maxSubdivisions ?? 4,
+    sampleHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
+    getRevision: () => `${worldStore.baseTerrainRevision}:${worldStore.revision}`,
+  });
+
   const constructionCompiler = new ConstructionCompilerClient();
   resources.own(constructionCompiler);
   const constructionMaterialStore = new ConstructionMaterialStore();
@@ -571,6 +586,17 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     materialStore: constructionMaterialStore,
   });
   resources.own(constructionView);
+  const constructionCompoundHlodView = new ConstructionCompoundHlodView({
+    terrainView,
+    store: constructionStore,
+    constructionView,
+    derivedCache,
+    hlodConfig,
+    hlodCoordinator,
+    horizonCuller: hlodHorizonCuller,
+  });
+  constructionView.compoundHlodView = constructionCompoundHlodView;
+  resources.own(constructionCompoundHlodView);
   const proceduralAssetManager = new ProceduralAssetManager({
     tileSize: tileMap.tileSize,
     objectMap,
@@ -736,6 +762,7 @@ const kitTowns = kitTownsEnabled();
     viewModeController.shiftWorld(rebase.shiftX, rebase.shiftZ);
     controller.refreshObjects();
     constructionView.rebase();
+    constructionCompoundHlodView.rebase();
     characterView?.shiftWorld(rebase.shiftX, rebase.shiftZ);
     snowPowder.shiftWorld(rebase.shiftX, rebase.shiftZ);
     worldAmbience.shiftWorld(rebase.shiftX, rebase.shiftZ);
@@ -854,8 +881,30 @@ const kitTowns = kitTownsEnabled();
     constructionSpatialIndex,
     enabled: config.stylizedSurface.enhancements?.roadsideLanterns === true });
   resources.own(roadsideDetails);
+  const rockClusterHlodView = new RockClusterHlodView({
+    terrainView,
+    stylizedConfig: config.stylizedSurface,
+    derivedCache,
+    hlodConfig,
+    hlodCoordinator,
+    horizonCuller: hlodHorizonCuller,
+  });
+  resources.own(rockClusterHlodView);
+  const canopyStandHlodView = new CanopyStandHlodView({
+    terrainView,
+    stylizedConfig: config.stylizedSurface,
+    stylizedSurface,
+    derivedCache,
+    hlodConfig,
+    hlodCoordinator,
+    horizonCuller: hlodHorizonCuller,
+  });
+  resources.own(canopyStandHlodView);
   const settlementView = new SettlementView({ terrainView, baseUrl: import.meta.env.BASE_URL,
     enabled: config.stylizedSurface.enhancements?.settlementBuildings !== false && !kitTowns,
+    hlodConfig,
+    hlodCoordinator,
+    horizonCuller: hlodHorizonCuller,
     // Towns in snow country wear snow on every face turned up (SettlementSnow).
     snowGroundByTile: config.stylizedSurface.biomeLooks?.snow?.ground ?? [],
     // A night look keeps its "sun" high as moonlight, so the sky alone never reads as dusk:
@@ -1931,7 +1980,6 @@ const settlementGroundBounce = new SettlementGroundBounce(
     ? new URLSearchParams(window.location.search).get('qaWorldPartition') : null;
   const partitionConfig = partitionQaOverride === '0' || partitionQaOverride === '1'
     ? { ...config.worldPartition, enabled: partitionQaOverride === '1' } : config.worldPartition;
-  const hlodCoordinator = new HlodProxyCoordinator();
   const worldPartition = new WorldPartitionManager({
     cellSizeMeters: config.world.chunkSize * config.map.tileSize,
     invertZ: true,
@@ -1942,6 +1990,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
   worldPartition.registerProvider(new TerrainCellProvider({ worldStore, terrainView }));
   worldPartition.registerProvider(new VegetationCellProvider({ stylizedSurface }));
   worldPartition.registerProvider(new SettlementCellProvider({ settlementView }));
+  worldPartition.registerProvider(new ConstructionCellProvider({
+    constructionStore,
+    constructionView,
+    compoundHlodView: constructionCompoundHlodView,
+  }));
   worldPartition.registerProvider(new ObjectCellProvider({
     objectMap,
     objectView,
@@ -1951,6 +2004,13 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(worldPartition);
   if (import.meta.env.DEV && window.__editor) {
     window.__editor.worldPartition = worldPartition;
+    window.__editor.hlod = {
+      coordinator: hlodCoordinator,
+      horizonCuller: hlodHorizonCuller,
+      constructionCompoundHlodView,
+      rockClusterHlodView,
+      canopyStandHlodView,
+    };
   }
 
   let active = true;
@@ -2018,6 +2078,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     PerfCounters.set('constructionModulesNear', constructionView.stats.modulesNear);
     PerfCounters.set('constructionModulesCoarse', constructionView.stats.modulesCoarse);
     PerfCounters.set('constructionModulesShell', constructionView.stats.modulesShell);
+    PerfCounters.set('constructionModulesCompound', constructionView.stats.modulesCompound ?? 0);
     PerfCounters.set('constructionLodTransitions', constructionView.stats.lodTransitions);
   };
   publicationScheduler.registerLane({
@@ -2334,7 +2395,15 @@ const settlementGroundBounce = new SettlementGroundBounce(
     exploration.update(frameTimestamp, canonicalFocus, playerBody, deferredWork);
     // Keep lightweight settlement uniforms/site discovery synced here; deferred
     // slice work is arbitrated by publicationScheduler below.
+    const hlodViewportHeight = terrainView.viewportHeight ?? terrainView.renderer?.domElement?.height ?? 0;
+    const shouldYieldHlod = () => deferredWork.shouldYield();
+    hlodHorizonCuller.advance(canonicalFocus, shouldYieldHlod);
     settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork);
+    constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
+    rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
+    canopyStandHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
+    if (profiling) hlodCoordinator.verifyNoHoles();
+    hlodCoordinator.publishToPerfCounters();
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;
     settlementAmbience.update(frameTimestamp / 1000, nearestTown, Boolean(skyLooks?.night));
     settlementGroundBounce.update(nearestTown ?? townRuntime?.streamer.nearestTown(canonicalFocus) ?? null);

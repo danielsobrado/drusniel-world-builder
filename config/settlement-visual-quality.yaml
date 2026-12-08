@@ -52,8 +52,8 @@ atmosphere:
   streetHazeSpacingMeters: 24
 
 districtLod:
-  # Opt in for native A/B validation before enabling by default.
-  enabled: false
+  # Enabled by default; override with `?districtLod=0` or `?hlod=0` for A/B comparisons.
+  enabled: true
   nearMetres: 360
   farMetres: 440
 

@@ -37,6 +37,11 @@ const DEFAULT_MATERIAL_SURFACE = Object.freeze({
   constructionEnvMapIntensity: null,
 
   mortarColor: null,
+
+  // Scanned grain on live construction stones (ConstructionStoneGrain.js).
+  grainAlbedo: 0.55,
+  grainRoughness: 0.5,
+  grainBump: 0.02,
 });
 
 const DEFAULT_STONE_SURFACE_PROFILE = Object.freeze({
@@ -76,6 +81,9 @@ export const STONE_SURFACE_PROFILES = Object.freeze({
     material: Object.freeze({
       bumpTextureScale: 0.42,
       bumpScale: 0.020,
+      // Calmer stone: less grit than the default.
+      grainAlbedo: 0.35,
+      grainBump: 0.012,
 
       roughnessBase: 236,
       roughnessVariation: 10,
@@ -219,6 +227,9 @@ function validateMaterialSurface(material, label) {
   optionalFiniteInRange(material.constructionNormalScale, `${label} constructionNormalScale`, 0, 4);
   optionalFiniteInRange(material.workshopEnvMapIntensity, `${label} workshopEnvMapIntensity`, 0, 4);
   optionalFiniteInRange(material.constructionEnvMapIntensity, `${label} constructionEnvMapIntensity`, 0, 4);
+  finiteInRange(material.grainAlbedo, `${label} grainAlbedo`, 0, 1);
+  finiteInRange(material.grainRoughness, `${label} grainRoughness`, 0, 1);
+  finiteInRange(material.grainBump, `${label} grainBump`, 0, 0.2);
   if (material.normalKind != null && !VALID_NORMAL_KINDS.has(material.normalKind)) {
     throw new Error(`${label} normalKind "${material.normalKind}" is unknown.`);
   }

@@ -7,6 +7,7 @@ import { prepareSettlementSkyline } from '../src/editor/world/settlements/view/S
 import { SettlementSkyline } from '../src/editor/world/settlements/view/SettlementSkyline.js';
 import { settlementDistrictDrawn } from '../src/editor/world/settlements/view/SettlementSelection.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
+import { HlodHorizonCuller, HlodProxyCoordinator } from '../src/world-partition/index.js';
 
 const settings = { enabled: true, nearMetres: 360, farMetres: 440 };
 
@@ -117,4 +118,80 @@ test('district LOD configuration rejects invalid thresholds', () => {
   assert.equal(resolveSettlementVisualQualityConfig(DEFAULT_SETTLEMENT_VISUAL_QUALITY).districtLod.enabled, false);
   assert.throws(() => resolveSettlementVisualQualityConfig({ ...DEFAULT_SETTLEMENT_VISUAL_QUALITY,
     districtLod: { enabled: true, nearMetres: 440, farMetres: 360 } }));
+});
+
+test('single-draw wholeMesh batches all distant districts into 1 draw call and splits cleanly on partial detail or ridge occlusion', t => {
+  const arrays = prepareSettlementSkyline(plan());
+  const drawn = new Set();
+  const coordinator = new HlodProxyCoordinator();
+  const culler = new HlodHorizonCuller({
+    sampleHeight: (_x, z) => (Math.abs(z) <= 160 ? 360 : 10),
+    minDistanceMeters: 400,
+    radiusMeters: 2048,
+    spacingMeters: 32,
+  });
+  culler.buildNow({ x: 0, z: 0 });
+
+  const skyline = new SettlementSkyline({
+    scene: new Scene(),
+    districtEnabled: true,
+    isDistrictDrawn: (_id, key) => drawn.has(key),
+    hlodCoordinator: coordinator,
+    horizonCuller: culler,
+  });
+  t.after(() => skyline.dispose());
+
+  // Place town at z = +900 (behind the z = 0 ridge when camera is at z = -800, exposed when camera is at z = +200).
+  const job = skyline.install(18, arrays, { x: 0, z: 900 });
+  while (!job.next().done) { /* drain */ }
+  const town = skyline.towns.get(18);
+  assert.ok(town.wholeMesh, 'multi-district skyline builds a shared single-draw wholeMesh');
+
+  // Un-occluded far view (camera at z = +200, y = 40): ALL districts want proxy -> 1 wholeMesh draw call!
+  skyline.update({ x: 0, z: 200 }, { x: 0, z: 0 }, 40);
+  assert.equal(town.mesh.visible, true);
+  assert.equal(town.wholeMesh.visible, true);
+  assert.ok(town.districts.every(d => d.mesh.visible === false));
+  assert.equal(skyline.getPreparationStatus().visibleDistricts, town.districts.length);
+  assert.equal(coordinator.verifyNoHoles(), true);
+
+  // Partial detail handoff: one district enters detail -> wholeMesh hides, remaining districts draw individually!
+  drawn.add(town.districts[0].key);
+  skyline.update({ x: 0, z: 200 }, { x: 0, z: 0 }, 40);
+  assert.equal(town.wholeMesh.visible, false);
+  assert.equal(town.districts[0].mesh.visible, false);
+  assert.ok(town.districts.slice(1).every(d => d.mesh.visible === true));
+  assert.equal(coordinator.verifyNoHoles(), true);
+
+  // Behind the 360 m ridge (camera at z = -800, y = 14) with no detail drawn -> entire town culled!
+  drawn.clear();
+  skyline.update({ x: 0, z: -800 }, { x: 0, z: 0 }, 14);
+  assert.equal(town.mesh.visible, false);
+  assert.equal(skyline.getPreparationStatus().visibleDistricts, 0);
+  assert.equal(coordinator.verifyNoHoles(), true);
+});
+
+test('district SSE selection demands detail further out at 1440p than at 720p while honoring near-street floor', () => {
+  const town = {
+    centre: { x: 0, z: 0 },
+    districts: [{ key: '0,0', sphere: { center: [0, 12, 0], radius: 48 }, geometricError: 2.4 }],
+  };
+  const sseSettings = { enabled: true, nearMetres: 360, farMetres: 440, maxScreenErrorPixels: 3.5, hysteresisRatio: 0.15 };
+  const cameraAt = z => ({ isOrthographicCamera: false, fov: 68, zoom: 1, position: { x: 0, y: 12, z } });
+
+  // At z = 548 (surface distance 500 m):
+  // 720p pixelError ≈ (2.4 * 720) / (1.349 * 500) = 2.56 px <= 3.5 * 0.85 (2.975 px) -> proxy!
+  const site720 = {};
+  updateDistrictTargets(site720, town, { x: 0, z: 548 }, sseSettings, {
+    camera: cameraAt(548), viewportHeight: 720, origin: { x: 0, z: 0 },
+  });
+  assert.equal(site720.districtTargets.has('0,0'), true);
+
+  // 1440p at the exact same 500 m surface distance:
+  // 1440p pixelError ≈ 5.12 px > 2.975 px -> keeps full detail at 1440p!
+  const site1440 = {};
+  updateDistrictTargets(site1440, town, { x: 0, z: 548 }, sseSettings, {
+    camera: cameraAt(548), viewportHeight: 1440, origin: { x: 0, z: 0 },
+  });
+  assert.equal(site1440.districtTargets.has('0,0'), false);
 });

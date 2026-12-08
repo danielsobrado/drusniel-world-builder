@@ -75,14 +75,46 @@ function applyRuntimeOverrides(config) {
   }
   // `?weather=<mode>` opens on that weather (perf A/Bs); the controller turns an unknown mode into off.
   if (params.get('weather')) config.weather = { ...config.weather, mode: params.get('weather') };
-  // `?wpPolicy=A|B|C|D|E` and `?wpEnabled=0|1` allow A/B benchmarking of World Partition policies.
+  // `?wpPolicy=A|B|C|D|E`, `?wpEnabled=0|1`, `?hlod=0|1`, and `?hlodDomains=settlements,constructions,geology,canopy`
   const wpPolicy = params.get('wpPolicy');
   const wpEnabled = params.get('wpEnabled');
-  if (config.worldPartition && (wpPolicy || wpEnabled !== null)) {
+  const hlodParam = params.get('hlod');
+  const hlodDomainsParam = params.get('hlodDomains');
+  if (config.worldPartition && (wpPolicy || wpEnabled !== null || hlodParam !== null || hlodDomainsParam !== null)) {
+    let hlod = config.worldPartition.hlod;
+    if (hlod) {
+      const enabled = hlodParam !== null
+        ? (hlodParam !== '0' && hlodParam !== 'false')
+        : hlod.enabled;
+      const activeDomains = hlodDomainsParam
+        ? new Set(hlodDomainsParam.split(',').map(s => s.trim()).filter(Boolean))
+        : null;
+      hlod = Object.freeze({
+        ...hlod,
+        enabled,
+        settlements: Object.freeze({
+          ...hlod.settlements,
+          enabled: enabled && (activeDomains ? activeDomains.has('settlements') : hlod.settlements.enabled),
+        }),
+        constructions: Object.freeze({
+          ...hlod.constructions,
+          enabled: enabled && (activeDomains ? activeDomains.has('constructions') : hlod.constructions.enabled),
+        }),
+        geology: Object.freeze({
+          ...hlod.geology,
+          enabled: enabled && (activeDomains ? activeDomains.has('geology') : hlod.geology.enabled),
+        }),
+        canopy: Object.freeze({
+          ...hlod.canopy,
+          enabled: enabled && (activeDomains ? activeDomains.has('canopy') : hlod.canopy.enabled),
+        }),
+      });
+    }
     config.worldPartition = Object.freeze({
       ...config.worldPartition,
       ...(wpEnabled !== null ? { enabled: wpEnabled !== '0' } : {}),
       ...(wpPolicy ? { prediction: Object.freeze({ ...config.worldPartition.prediction, policy: wpPolicy }) } : {}),
+      ...(hlod ? { hlod } : {}),
     });
   }
 }
@@ -128,7 +160,18 @@ export function loadEditorConfig() {
     contact: resolveWorldSurfaceContactConfig(structuredClone(wscContactConfigSource)),
   });
   registerWorldSurfaceContactConfig(config.stylizedSurface.worldSurfaceContact.contact);
-  const settlementVisual = registerSettlementVisualQualityConfig(structuredClone(settlementVisualQualitySource));
+  const settlementVisualRaw = structuredClone(settlementVisualQualitySource);
+  const searchParams = new URLSearchParams(runtimeSearch());
+  const districtLodParam = searchParams.get('districtLod');
+  const hlodOverride = searchParams.get('hlod');
+  if (settlementVisualRaw.districtLod) {
+    if (districtLodParam === '0' || districtLodParam === 'false' || hlodOverride === '0' || hlodOverride === 'false') {
+      settlementVisualRaw.districtLod.enabled = false;
+    } else if (districtLodParam === '1' || districtLodParam === 'true') {
+      settlementVisualRaw.districtLod.enabled = true;
+    }
+  }
+  const settlementVisual = registerSettlementVisualQualityConfig(settlementVisualRaw);
   config.settlementVisualQuality = settlementVisual.config;
   config.settlementVisualQualityHash = settlementVisual.hash;
   if (config.stylizedSurface?.sky?.godRays?.volumetric?.contactOcclusion) {
