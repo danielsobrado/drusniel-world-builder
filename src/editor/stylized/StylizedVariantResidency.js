@@ -1,4 +1,5 @@
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
+import { partitionVegetationCandidates } from './PartitionVegetationPreparation.js';
 
 /** Biome-scan chunks taken per frame even when the shared budget is spent. */
 const SCAN_UNITS_UNDER_LOAD = 8;
@@ -180,14 +181,26 @@ export class StylizedVariantResidency {
   }
 
   rescan() {
-    const job = this.rescanJob({ ...this.terrainView.focusChunk }, this.predictedFocus);
+    const job = this.rescanJob({ ...this.terrainView.focusChunk }, this.predictedFocus,
+      partitionVegetationCandidates(this.terrainView));
     while (!job.next().done) { /* explicit synchronous callers */ }
   }
 
-  *rescanJob(focus, predicted) {
+  *rescanJob(focus, predicted, partitionCandidates = null) {
     const nearTileIds = this.manageRequests ? yield* this.scanTileIdsJob(1, focus) : null;
     const windows = new Map();
-    const predictedIds = this.manageRequests && predicted ? yield* this.scanTileIdsJob(2, predicted) : null;
+    let predictedIds = null;
+    if (partitionCandidates !== null) {
+      predictedIds = new Set();
+      const chunkSize = this.terrainView.worldStore.chunkSize;
+      const stride = Math.max(1, Math.floor(chunkSize / this.samplesPerChunkAxis));
+      for (const { cx, cz } of partitionCandidates) {
+        for (const id of this.chunkTileIds(cx, cz, chunkSize, stride)) predictedIds.add(id);
+        yield;
+      }
+    } else if (this.manageRequests && predicted) {
+      predictedIds = yield* this.scanTileIdsJob(2, predicted);
+    }
     for (const layer of this.layers) {
       const radius = (layer.residentRadius ?? 1) + this.prefetchChunks;
       if (!windows.has(radius)) windows.set(radius, yield* this.scanTileIdsJob(radius, focus));
@@ -420,14 +433,18 @@ export class StylizedVariantResidency {
     if (!this.manageRequests) this.pumpApplies(shouldYield);
     const focus = this.terrainView.focusChunk;
     const predicted = this.predictedFocus;
-    const scanKey = `${focus.chunkX}:${focus.chunkZ}:${predicted?.chunkX ?? ''}:${predicted?.chunkZ ?? ''}:${this.biomeAssetPalette?.revision ?? 0}`;
+    const partitionCandidates = partitionVegetationCandidates(this.terrainView);
+    const predictionKey = partitionCandidates === null
+      ? `${predicted?.chunkX ?? ''}:${predicted?.chunkZ ?? ''}`
+      : `wp:${partitionCandidates.map(({ cx, cz }) => `${cx}:${cz}`).sort().join(',')}`;
+    const scanKey = `${focus.chunkX}:${focus.chunkZ}:${predictionKey}:${this.biomeAssetPalette?.revision ?? 0}`;
     if (!shouldYield) {
       if (scanKey !== this.lastScanKey || now - this.lastScanAt >= this.rescanIntervalMs) {
         this.lastScanKey = scanKey; this.lastScanAt = now; this.rescan();
       }
     } else {
       if (!this.scanJob && (scanKey !== this.lastScanKey || now - this.lastScanAt >= this.rescanIntervalMs)) {
-        this.scanJob = { key: scanKey, iterator: this.rescanJob({ ...focus }, predicted ? { ...predicted } : null) };
+        this.scanJob = { key: scanKey, iterator: this.rescanJob({ ...focus }, predicted ? { ...predicted } : null, partitionCandidates) };
       }
       if (this.scanJob) {
         // Do not restart a scan on each movement update. Complete it then
