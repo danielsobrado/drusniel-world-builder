@@ -16,6 +16,7 @@ import { sceneryPreparationStatus } from './SceneryPreparationStatus.js';
 import { getTerrainMaterialBakeGpuState } from '../materials/TerrainMaterialBakeGpu.js';
 import { PreparedPlacementStore } from '../world/PreparedPlacementStore.js';
 import { placementPreparationRadius } from '../world/PlacementPreparationWindow.js';
+import { prefetchPartitionPlacement } from './PartitionVegetationPreparation.js';
 import { syncViewRebuildQueue } from './ViewRebuildQueue.js';
 import {
   PerfCounters,
@@ -1091,6 +1092,11 @@ export class StylizedSurfaceView {
     }
     syncViewRebuildQueue(this.detailBuildQueue, this.detailViews);
     this.sceneryScheduler.flush(this.sceneryConsumers, this.shouldYieldWork);
+    const prefetchPlacement = () => prefetchPartitionPlacement(
+      this.terrainView, this.preparedPlacement, this.shouldYieldWork,
+    );
+    if (this.runDeferredWork) this.runDeferredWork(prefetchPlacement);
+    else prefetchPlacement();
     if (this.runDeferredWork) this.runDeferredWork(() => this.updateForestGroundTextures());
     else this.updateForestGroundTextures();
     if (camera && this.groundContactField) {
