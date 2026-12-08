@@ -89,3 +89,21 @@ test('mismatched or unavailable worker plans remain explicit readiness failures'
   preparation.configure(main, {}); preparation.get(main.entries[0]);
   assert.match(preparation.errors[0], /requires the terrain worker/);
 });
+
+test('a speculative plan promotes in place when demanded by another consumer', () => {
+  const main = field(), preparation = new SettlementPlanPreparation();
+  const requested = [], promoted = [];
+  const store = { chunkWorker: {
+    request: (x, z, options) => { requested.push(options.priority); return new Promise(() => {}); },
+    reprioritizeSettlementPlan: (id, priority) => { promoted.push([id, priority]); return true; },
+  } };
+  preparation.configure(main, store);
+  const speculative = {}, required = {}, entry = main.entries[0];
+  preparation.get(entry, 800, speculative);
+  preparation.get(entry, 20, required);
+  preparation.get(entry, 900, speculative);
+  preparation.end();
+  assert.deepEqual(requested, [800]);
+  assert.deepEqual(promoted, [[city.id, 20]]);
+  assert.equal(preparation.requests.get(city.id).priority, 20);
+});
