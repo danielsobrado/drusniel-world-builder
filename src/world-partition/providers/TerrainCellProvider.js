@@ -1,3 +1,4 @@
+import { rendererMemoryPressure } from '../RendererMemoryPressure.js';
 import { terrainMemoryDiagnostics } from './ResourceMemoryDiagnostics.js';
 /**
  * TerrainCellProvider — adapts Drusniel's WorkerBackedWorldStore and InfiniteTerrainView
@@ -60,6 +61,11 @@ export class TerrainCellProvider {
     if (slot && slot.page && this.terrainView.sharedTerrainMaterial) {
       this.terrainView.selectTerrainMaterial?.(slot);
     }
+  }
+
+  getRendererMemoryPressure(wasActive) {
+    return rendererMemoryPressure(this.terrainView?.renderer,
+      this.terrainView?.stylizedSurface?.regionalResources?.settings, wasActive);
   }
 
   getMemoryDiagnostics() {
