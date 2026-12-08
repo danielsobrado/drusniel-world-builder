@@ -12,6 +12,17 @@ export function resolveStreamingQaConfig(raw, fixtures, overrides = {}) {
   if (!Number.isFinite(config.minimumMotionMetres) || config.minimumMotionMetres <= 0) throw new Error('Invalid minimum motion.');
   if (config.rendererPressureMiB !== null && (!Number.isFinite(config.rendererPressureMiB)
       || config.rendererPressureMiB < 128 || config.rendererPressureMiB > 32768)) throw new Error('Invalid renderer pressure threshold.');
+  if (config.flight != null) {
+    const f = config.flight;
+    for (const key of ['distanceCells', 'stepsPerLeg', 'settlementSampleFrames', 'maxEvents', 'minimumChunks']) {
+      if (!Number.isSafeInteger(f[key]) || f[key] <= 0) throw new Error('Invalid flight setting: ' + key);
+    }
+    if (f.distanceCells > 64 || f.stepsPerLeg > 3600 || f.stepsPerLeg < f.distanceCells * 10
+        || f.minimumChunks > f.distanceCells + 1 || f.maxEvents > 1000
+        || !Number.isFinite(f.heightAboveGround) || f.heightAboveGround <= 0
+        || !Number.isFinite(f.pitch) || Math.abs(f.pitch) > 1.5
+        || typeof f.recordVideo !== 'boolean') throw new Error('Invalid flight route.');
+  }
   if (!Array.isArray(config.worlds) || !config.worlds.length) throw new Error('No QA routes.');
   const poses = new Map(fixtures.poses.map(pose => [pose.id, pose]));
   const worlds = config.worlds.map(({ name, poses: ids }) => {
