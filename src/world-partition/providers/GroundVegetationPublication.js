@@ -13,7 +13,7 @@ export function slotVegetationPublication(slots, cell, settings, terrainView, ki
       && slot.eligibilityRevision === slot.terrainSlot.pageRevision) {
     return { published: true, current: true, instances: 0, reason: 'ineligible-grass' };
   }
-  if (slot.readyKey !== cell.key || slot.readyRevision !== slot.terrainSlot.pageRevision
+  if (slot.readyKey !== cell.key || slot.readyRevision !== slot.terrainSlot.pageRevision || slot.readyPage !== slot.terrainSlot.page
       || slot.pendingRebuild || slot.buildState || !slot.geometry) {
     return { published: false, reason: 'slot-build-pending' };
   }
