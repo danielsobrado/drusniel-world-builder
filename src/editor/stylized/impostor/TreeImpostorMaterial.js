@@ -98,12 +98,13 @@ function createPlaceholderAtlas(templateAtlas) {
   };
 }
 
-export function impostorMaterialCacheKey(atlas, mode, capacity = 0) {
+export function impostorMaterialCacheKey(atlas, mode) {
   return JSON.stringify([
     mode,
-    mode === 'gpu' ? capacity : 0,
     Boolean(atlas.foliageLighting),
     Boolean(atlas.barkLighting),
+    atlas.albedo?.colorSpace ?? null,
+    atlas.normal?.colorSpace ?? null,
     atlas.foliageSurface ?? null,
     atlas.barkSurface ?? null,
   ]);
@@ -234,13 +235,19 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const row1 = min(row0.add(1), atlasMaxRow);
   const rowBlend = fract(rowPosition);
   const localUv = uv().mul(tileScale).add(tileOffset);
+  const perObjectAtlasTextures = perObject
+    ? {
+      albedo: perObjectTexture(atlas.albedo, null, (object) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlas?.albedo),
+      normal: perObjectTexture(atlas.normal, null, (object) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlas?.normal),
+    }
+    : null;
   const sampleAtlas = (fieldName, column, row) => {
     const sampleUv = vec2(
       localUv.x.add(column).div(atlasColumns),
       localUv.y.add(row).div(atlasRows),
     );
     return perObject
-      ? perObjectTexture(atlas[fieldName], sampleUv, (object) => object?.userData?.[IMPOSTOR_BATCH_KEY]?.atlas?.[fieldName])
+      ? perObjectAtlasTextures[fieldName].sample(sampleUv)
       : texture(atlas[fieldName], sampleUv);
   };
   const { albedo, normalSample } = blendImpostorViews(

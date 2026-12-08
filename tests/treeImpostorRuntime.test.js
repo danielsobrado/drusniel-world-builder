@@ -235,6 +235,18 @@ test('StylizedTreeView.createImpostorBatch shares GPU and CPU materials across p
     assert.equal(batchB.batch.mesh.userData.treeImpostorBatch.atlasSize.x, 9);
     assert.equal(batchA.batch.ownsMaterial, false);
     assert.equal(batchB.batch.ownsMaterial, false);
+    // Different albedo colorSpace must not collide in the shared material cache.
+    const atlasLinear = makeAtlas(2, 7);
+    atlasLinear.albedo.colorSpace = THREE.SRGBColorSpace;
+    const batchC = StylizedTreeView.prototype.createImpostorBatch.call(view, atlasLinear, 16);
+    try {
+      assert.notEqual(batchC.batch.material, batchA.batch.material);
+      assert.notEqual(batchC.auxiliary.material, batchA.auxiliary.material);
+    } finally {
+      batchC.dispose();
+      atlasLinear.albedo.dispose();
+      atlasLinear.normal.dispose();
+    }
   } finally {
     batchA.dispose();
     batchB.dispose();
