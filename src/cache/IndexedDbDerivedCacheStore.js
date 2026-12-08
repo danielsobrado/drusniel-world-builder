@@ -5,16 +5,18 @@ import {
 } from './DerivedCacheErrors.js';
 
 const DEFAULT_DATABASE_NAME = 'drusniel-derived-cache';
-const STORE_NAME = 'artifacts';
+const LEGACY_STORE_NAME = 'artifacts';
+const META_STORE_NAME = 'meta';
+const BLOB_STORE_NAME = 'blobs';
 const LAST_USED_INDEX = 'lastUsed';
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 const DEFAULT_STORAGE_HEADROOM_RATIO = 0.25;
 
-function createTransaction(db, mode) {
+function createTransaction(db, stores, mode) {
   try {
-    return db.transaction(STORE_NAME, mode, { durability: 'relaxed' });
+    return db.transaction(stores, mode, { durability: 'relaxed' });
   } catch {
-    return db.transaction(STORE_NAME, mode);
+    return db.transaction(stores, mode);
   }
 }
 
@@ -29,7 +31,8 @@ function toStoredBytes(record) {
 
 /**
  * Disposable, byte-budgeted IndexedDB persistent store for derived artefacts.
- * Uses relaxed durability transactions and watermark-based LRU eviction.
+ * Separates small LRU metadata (`meta`) from binary payloads (`blobs`) so reads
+ * never rewrite multi-megabyte blobs and eviction scans never deserialize blobs.
  */
 export class IndexedDbDerivedCacheStore {
   constructor({
@@ -53,6 +56,7 @@ export class IndexedDbDerivedCacheStore {
     this.opening = null;
     this.disposed = false;
     this.estimatedBytes = 0;
+    this.bytesHydrated = false;
     this.evictedBytes = 0;
     this.evictedCount = 0;
     this.budgetChecked = false;
@@ -91,9 +95,16 @@ export class IndexedDbDerivedCacheStore {
       let blocked = false;
       request.onupgradeneeded = () => {
         const db = request.result;
-        if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: 'key' });
-          store.createIndex(LAST_USED_INDEX, 'lastUsed');
+        // Disposable v1 store can be dropped cleanly during upgrade.
+        if (db.objectStoreNames.contains(LEGACY_STORE_NAME) && typeof db.deleteObjectStore === 'function') {
+          db.deleteObjectStore(LEGACY_STORE_NAME);
+        }
+        if (!db.objectStoreNames.contains(META_STORE_NAME)) {
+          const metaStore = db.createObjectStore(META_STORE_NAME, { keyPath: 'key' });
+          metaStore.createIndex(LAST_USED_INDEX, 'lastUsed');
+        }
+        if (!db.objectStoreNames.contains(BLOB_STORE_NAME)) {
+          db.createObjectStore(BLOB_STORE_NAME, { keyPath: 'key' });
         }
       };
       request.onblocked = () => {
@@ -126,17 +137,16 @@ export class IndexedDbDerivedCacheStore {
     return this.opening;
   }
 
-  async transact(mode, operation) {
+  async transact(stores, mode, operation) {
     const db = await this.open();
     return new Promise((resolve, reject) => {
       let tx;
       try {
-        tx = createTransaction(db, mode);
+        tx = createTransaction(db, stores, mode);
       } catch (error) {
         reject(new CacheUnavailableError('Failed to start IndexedDB transaction.', { cause: error }));
         return;
       }
-      const store = tx.objectStore(STORE_NAME);
       let result = null;
       tx.oncomplete = () => resolve(result);
       tx.onabort = () => {
@@ -156,7 +166,7 @@ export class IndexedDbDerivedCacheStore {
         }
       };
       try {
-        operation(store, (value) => {
+        operation(tx, (value) => {
           result = value;
         });
       } catch (error) {
@@ -175,26 +185,53 @@ export class IndexedDbDerivedCacheStore {
   }
 
   async get(key) {
-    const entry = await this.transact('readwrite', (store, done) => {
-      const request = store.get(key);
-      request.onsuccess = () => {
-        const record = request.result;
-        if (!record) return;
-        const updated = {
-          ...record,
+    const entry = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
+      const metaStore = tx.objectStore(META_STORE_NAME);
+      const blobStore = tx.objectStore(BLOB_STORE_NAME);
+      let meta = null;
+      let blob = null;
+      let pending = 2;
+
+      const finish = () => {
+        pending -= 1;
+        if (pending > 0) return;
+        if (!meta || !blob?.bytes) {
+          // Clean up orphaned half-entry if any exists.
+          if (meta) metaStore.delete(key);
+          if (blob) blobStore.delete(key);
+          return;
+        }
+        const nextHitCount = (meta.hitCount ?? 0) + 1;
+        metaStore.put({
+          ...meta,
           lastUsed: Date.now(),
-          hitCount: (record.hitCount ?? 0) + 1,
-        };
-        store.put(updated);
-        done(record);
+          hitCount: nextHitCount,
+        });
+        done({
+          bytes: blob.bytes,
+          byteLength: meta.byteLength ?? blob.bytes.byteLength,
+          generateMs: meta.generateMs ?? 0,
+          hitCount: nextHitCount,
+        });
+      };
+
+      const metaReq = metaStore.get(key);
+      metaReq.onsuccess = () => {
+        meta = metaReq.result ?? null;
+        finish();
+      };
+      const blobReq = blobStore.get(key);
+      blobReq.onsuccess = () => {
+        blob = blobReq.result ?? null;
+        finish();
       };
     });
     if (!entry) return null;
     return {
       bytes: toStoredBytes(entry.bytes),
-      byteLength: entry.byteLength ?? entry.bytes?.byteLength ?? 0,
-      generateMs: entry.generateMs ?? 0,
-      hitCount: (entry.hitCount ?? 0) + 1,
+      byteLength: entry.byteLength,
+      generateMs: entry.generateMs,
+      hitCount: entry.hitCount,
     };
   }
 
@@ -209,64 +246,92 @@ export class IndexedDbDerivedCacheStore {
     const highLimit = Math.floor(this.effectiveMaxBytes * this.highWatermark);
     const lowLimit = Math.floor(this.effectiveMaxBytes * this.lowWatermark);
 
-    return this.transact('readwrite', (store, done) => {
-      const entry = {
-        key,
-        domain: metadata.domain ?? 'unknown',
-        bytes,
-        byteLength,
-        lastUsed: now,
-        createdAt: now,
-        hitCount: 0,
-        generateMs: Number.isFinite(metadata.generateMs) ? metadata.generateMs : 0,
-      };
-      store.put(entry);
+    return this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
+      const metaStore = tx.objectStore(META_STORE_NAME);
+      const blobStore = tx.objectStore(BLOB_STORE_NAME);
 
-      // Compute current bytes and evict oldest entries if above high watermark.
-      let totalBytes = 0;
-      const ordered = [];
-      const cursorReq = store.index(LAST_USED_INDEX).openCursor();
-      cursorReq.onsuccess = () => {
-        const cursor = cursorReq.result;
-        if (cursor) {
-          const value = cursor.value;
-          const size = value?.byteLength ?? 0;
-          totalBytes += size;
-          if (value?.key !== key) {
-            ordered.push({ key: value.key, byteLength: size });
-          }
-          cursor.continue();
+      const prevReq = metaStore.get(key);
+      prevReq.onsuccess = () => {
+        const previousSize = prevReq.result?.byteLength ?? 0;
+        metaStore.put({
+          key,
+          domain: metadata.domain ?? 'unknown',
+          byteLength,
+          lastUsed: now,
+          createdAt: now,
+          hitCount: 0,
+          generateMs: Number.isFinite(metadata.generateMs) ? metadata.generateMs : 0,
+        });
+        blobStore.put({ key, bytes });
+
+        const projectedBytes = this.estimatedBytes - previousSize + byteLength;
+        const needsScan = !this.bytesHydrated || projectedBytes > highLimit;
+        if (!needsScan) {
+          this.estimatedBytes = Math.max(0, projectedBytes);
+          done({ stored: true, evictedBytes: 0, evictedCount: 0, totalBytes: this.estimatedBytes });
           return;
         }
-        let evictedBytes = 0;
-        let evictedCount = 0;
-        if (totalBytes > highLimit) {
-          for (let i = 0; i < ordered.length && totalBytes > lowLimit; i += 1) {
-            store.delete(ordered[i].key);
-            totalBytes -= ordered[i].byteLength;
-            evictedBytes += ordered[i].byteLength;
-            evictedCount += 1;
+
+        // Scan only the lightweight metadata index — never deserialize blobs during GC.
+        let totalBytes = 0;
+        const ordered = [];
+        const cursorReq = metaStore.index(LAST_USED_INDEX).openCursor();
+        cursorReq.onsuccess = () => {
+          const cursor = cursorReq.result;
+          if (cursor) {
+            const value = cursor.value;
+            const size = value?.byteLength ?? 0;
+            totalBytes += size;
+            if (value?.key !== key) {
+              ordered.push({ key: value.key, byteLength: size });
+            }
+            cursor.continue();
+            return;
           }
-        }
-        this.estimatedBytes = Math.max(0, totalBytes);
-        this.evictedBytes += evictedBytes;
-        this.evictedCount += evictedCount;
-        done({ stored: true, evictedBytes, evictedCount, totalBytes: this.estimatedBytes });
+          let evictedBytes = 0;
+          let evictedCount = 0;
+          if (totalBytes > highLimit) {
+            for (let i = 0; i < ordered.length && totalBytes > lowLimit; i += 1) {
+              metaStore.delete(ordered[i].key);
+              blobStore.delete(ordered[i].key);
+              totalBytes -= ordered[i].byteLength;
+              evictedBytes += ordered[i].byteLength;
+              evictedCount += 1;
+            }
+          }
+          this.bytesHydrated = true;
+          this.estimatedBytes = Math.max(0, totalBytes);
+          this.evictedBytes += evictedBytes;
+          this.evictedCount += evictedCount;
+          done({ stored: true, evictedBytes, evictedCount, totalBytes: this.estimatedBytes });
+        };
       };
     });
   }
 
   async delete(key) {
-    await this.transact('readwrite', (store) => {
-      store.delete(key);
+    await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx) => {
+      const metaStore = tx.objectStore(META_STORE_NAME);
+      const blobStore = tx.objectStore(BLOB_STORE_NAME);
+      const req = metaStore.get(key);
+      req.onsuccess = () => {
+        const prevSize = req.result?.byteLength ?? 0;
+        metaStore.delete(key);
+        blobStore.delete(key);
+        if (this.bytesHydrated) {
+          this.estimatedBytes = Math.max(0, this.estimatedBytes - prevSize);
+        }
+      };
     });
   }
 
   async clear() {
-    await this.transact('readwrite', (store) => {
-      store.clear();
+    await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx) => {
+      tx.objectStore(META_STORE_NAME).clear();
+      tx.objectStore(BLOB_STORE_NAME).clear();
     });
     this.estimatedBytes = 0;
+    this.bytesHydrated = true;
   }
 
   getStats() {

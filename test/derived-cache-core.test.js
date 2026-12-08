@@ -33,6 +33,7 @@ import { validateDerivedCacheConfig } from '../src/config/validateDerivedCacheCo
 function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
   const stores = new Map();
   let lastDurability = null;
+  let blobPuts = 0;
 
   function ensureStore(dbName, storeName) {
     let dbStores = stores.get(dbName);
@@ -50,6 +51,7 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
 
   return {
     getLastDurability: () => lastDurability,
+    getBlobPutCount: () => blobPuts,
     getRawStore: (dbName, storeName) => ensureStore(dbName, storeName),
     open(dbName) {
       const request = {};
@@ -62,10 +64,12 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
             ensureStore(dbName, name);
             return { createIndex: () => {} };
           },
+          deleteObjectStore: (name) => {
+            stores.get(dbName)?.delete(name);
+          },
           close: () => {},
-          transaction: (storeName, mode, options) => {
+          transaction: (_storeNames, _mode, options) => {
             lastDurability = options?.durability ?? null;
-            const map = ensureStore(dbName, storeName);
             const tx = {
               error: null,
               oncomplete: null,
@@ -76,7 +80,8 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
                 this.aborted = true;
                 queueMicrotask(() => this.onabort?.());
               },
-              objectStore() {
+              objectStore(storeName) {
+                const map = ensureStore(dbName, storeName);
                 return {
                   get(key) {
                     const req = {};
@@ -95,6 +100,7 @@ function createFakeIndexedDb({ failQuotaOnPut = false } = {}) {
                       queueMicrotask(() => tx.onerror?.());
                       return {};
                     }
+                    if (storeName === 'blobs') blobPuts += 1;
                     map.set(value.key, value);
                     return {};
                   },
@@ -251,6 +257,11 @@ test('DerivedCacheRecord detects corruption in magic, length, version, recipeHas
     () => decodeDerivedRecord(encoded.subarray(0, RECORD_HEADER_BYTES + 2)),
     CacheCorruptionError,
   );
+
+  // 7. Unknown codec version
+  const badCodec = encoded.slice();
+  badCodec[12] = 7;
+  await assert.rejects(() => decodeDerivedRecord(badCodec), CacheVersionError);
 });
 
 test('MemoryDerivedCache enforces byte budget with LRU promotion and eviction', () => {
@@ -289,7 +300,10 @@ test('IndexedDbDerivedCacheStore uses relaxed durability, watermark byte evictio
   assert.equal(res.stored, true);
   assert.ok(res.evictedCount >= 1);
   assert.equal(await store.get('k1'), null);
+  const blobPutsBeforeRead = fakeIdb.getBlobPutCount();
   assert.ok(await store.get('k3'));
+  // Reading an entry must only touch metadata, never rewrite the binary blob.
+  assert.equal(fakeIdb.getBlobPutCount(), blobPutsBeforeRead);
   store.dispose();
 
   // Quota error classification
@@ -357,15 +371,17 @@ test('DerivedCache handles corruption quarantine, quota fallback, single-flight,
   assert.deepEqual([...hit], [...value]);
   assert.equal(PerfCounters.get(PERF_COUNTER_DDC_PERSISTENT_HITS), 1);
 
-  // Corrupt the persistent record directly, clear L1, verify quarantine/delete -> miss
-  const rawStore = fakeIdb.getRawStore('test-ddc-orchestrator', 'artifacts');
-  const rawEntry = rawStore.get(key.id);
+  // Corrupt the persistent blob directly, clear L1, verify quarantine/delete -> miss
+  const rawBlobStore = fakeIdb.getRawStore('test-ddc-orchestrator', 'blobs');
+  const rawMetaStore = fakeIdb.getRawStore('test-ddc-orchestrator', 'meta');
+  const rawEntry = rawBlobStore.get(key.id);
   rawEntry.bytes[RECORD_HEADER_BYTES] ^= 0xff;
   memoryStore.clear();
 
   const afterCorrupt = await cache.get(key, simpleBinaryCodec);
   assert.equal(afterCorrupt, null);
-  assert.equal(rawStore.has(key.id), false);
+  assert.equal(rawBlobStore.has(key.id), false);
+  assert.equal(rawMetaStore.has(key.id), false);
   assert.equal(PerfCounters.get(PERF_COUNTER_DDC_CORRUPT_DISCARDS), 1);
   cache.dispose();
 

@@ -1,8 +1,5 @@
 import {
-  CacheCorruptionError,
   CacheQuotaError,
-  CacheValidationError,
-  CacheVersionError,
   isQuotaExceededError,
 } from './DerivedCacheErrors.js';
 import {
@@ -141,6 +138,7 @@ export class DerivedCache {
         maxRecordBytes: this.maxRecordBytes,
       });
       const value = codec.decode(envelope.payload, key);
+      if (this.disposed) return null;
       const decodeMs = nowMs() - decodeStart;
       const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : stored.byteLength;
       this.memoryStore?.put(key.id, value, estimatedBytes);
@@ -152,12 +150,8 @@ export class DerivedCache {
       });
       return value;
     } catch (error) {
-      const isCorruption = error instanceof CacheCorruptionError
-        || error instanceof CacheVersionError
-        || error instanceof CacheValidationError;
-      if (isCorruption) {
-        this.metrics.recordCorrupt(key.domain);
-      }
+      if (this.disposed) return null;
+      this.metrics.recordCorrupt(key.domain);
       this.logger?.warn?.('Discarding invalid derived cache record.', {
         cacheKey: key.id,
         domain: key.domain,
@@ -206,6 +200,7 @@ export class DerivedCache {
       return false;
     }
     const encodeMs = nowMs() - encodeStart;
+    if (this.disposed) return false;
 
     if (Number.isFinite(this.maxWriteToGenerateRatio)
         && generateMs > 0

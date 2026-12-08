@@ -20,12 +20,41 @@ function normalizeOverrides(entries) {
  */
 const baseTerrainFingerprintCache = new WeakMap();
 
+async function fingerprintAtlasField(name, field) {
+  let contentHash = null;
+  if (typeof field?.data === 'string' && field.data.length > 0) {
+    contentHash = await sha256Hex(field.data);
+  } else if (ArrayBuffer.isView(field?.data)) {
+    contentHash = await sha256Hex(
+      new Uint8Array(field.data.buffer, field.data.byteOffset, field.data.byteLength),
+    );
+  } else if (field?.data instanceof ArrayBuffer) {
+    contentHash = await sha256Hex(new Uint8Array(field.data));
+  }
+  return {
+    name,
+    encoding: field?.encoding ?? null,
+    scale: field?.scale ?? null,
+    offset: field?.offset ?? null,
+    byteLength: field?.data?.byteLength ?? field?.data?.length ?? field?.length ?? 0,
+    checksum: field?.checksum ?? null,
+    contentHash,
+  };
+}
+
 export async function fingerprintBaseTerrain(baseTerrain) {
   if (!baseTerrain) return 'procedural-default';
   const existing = baseTerrainFingerprintCache.get(baseTerrain);
   if (existing) return existing;
 
   const promise = (async () => {
+    const atlasFields = baseTerrain.atlas?.fields
+      ? await Promise.all(
+        Object.keys(baseTerrain.atlas.fields)
+          .sort()
+          .map((name) => fingerprintAtlasField(name, baseTerrain.atlas.fields[name])),
+      )
+      : null;
     const summary = {
       kind: baseTerrain.kind ?? null,
       version: baseTerrain.version ?? null,
@@ -38,19 +67,7 @@ export async function fingerprintBaseTerrain(baseTerrain) {
       atlasDims: baseTerrain.atlas
         ? { width: baseTerrain.atlas.width, height: baseTerrain.atlas.height }
         : null,
-      atlasFields: baseTerrain.atlas?.fields
-        ? Object.keys(baseTerrain.atlas.fields).sort().map((name) => {
-          const field = baseTerrain.atlas.fields[name];
-          return {
-            name,
-            encoding: field?.encoding ?? null,
-            scale: field?.scale ?? null,
-            offset: field?.offset ?? null,
-            byteLength: field?.data?.byteLength ?? field?.length ?? 0,
-            checksum: field?.checksum ?? null,
-          };
-        })
-        : null,
+      atlasFields,
       riverCount: baseTerrain.rivers?.length ?? 0,
       lakeCount: baseTerrain.lakes?.length ?? 0,
       routeCount: baseTerrain.routes?.length ?? 0,
@@ -60,7 +77,10 @@ export async function fingerprintBaseTerrain(baseTerrain) {
         ?? null,
     };
     return sha256Hex(serializeCanonicalRecipe(summary));
-  })();
+  })().catch((error) => {
+    baseTerrainFingerprintCache.delete(baseTerrain);
+    throw error;
+  });
 
   baseTerrainFingerprintCache.set(baseTerrain, promise);
   return promise;
@@ -72,7 +92,12 @@ async function fingerprintConfigObject(config) {
   if (!config) return 'none';
   const existing = configFingerprintCache.get(config);
   if (existing) return existing;
-  const promise = sha256Hex(serializeCanonicalRecipe(config));
+  const promise = Promise.resolve()
+    .then(() => sha256Hex(serializeCanonicalRecipe(config)))
+    .catch((error) => {
+      configFingerprintCache.delete(config);
+      throw error;
+    });
   configFingerprintCache.set(config, promise);
   return promise;
 }

@@ -5,7 +5,7 @@ import { DerivedCache } from '../src/cache/DerivedCache.js';
 import { DerivedCacheMetrics } from '../src/cache/DerivedCacheMetrics.js';
 import { MemoryDerivedCache } from '../src/cache/MemoryDerivedCache.js';
 import { TerrainPageCodec } from '../src/cache/TerrainPageCodec.js';
-import { createTerrainPageCacheKey } from '../src/cache/TerrainPageRecipe.js';
+import { createTerrainPageCacheKey, fingerprintBaseTerrain } from '../src/cache/TerrainPageRecipe.js';
 import { CacheCorruptionError } from '../src/cache/DerivedCacheErrors.js';
 import { generateBaseWorldChunk } from '../src/editor/world/generateWorldChunk.js';
 import { createWorldGenerator } from '../src/editor/world/WorldGeneratorFactory.js';
@@ -92,6 +92,58 @@ test('TerrainPageCodec round-trips a real generated terrain page bit-for-bit and
   badHeightPage.heights[0] = Number.NaN;
   const encodedBadHeight = TerrainPageCodec.encode(badHeightPage);
   assert.throws(() => TerrainPageCodec.decode(encodedBadHeight), CacheCorruptionError);
+
+  // Oversized metaLength (signed 32-bit overflow guard) rejected on decode
+  const badMetaLen = encoded.slice();
+  new DataView(badMetaLen.buffer).setUint32(4, 0x7ffffff8, true);
+  assert.throws(() => TerrainPageCodec.decode(badMetaLen), CacheCorruptionError);
+
+  // Empty scatter (count === 0) preserves Infinity / -Infinity bounds across JSON metadata
+  const pageWithEmptyScatter = {
+    ...page,
+    grassScatter: {
+      count: 0,
+      clumpsPerCell: 2,
+      minimumHeight: Number.POSITIVE_INFINITY,
+      maximumHeight: Number.NEGATIVE_INFINITY,
+      base: new Float32Array(0),
+      parameters: new Float32Array(0),
+    },
+  };
+  const decodedEmptyScatter = TerrainPageCodec.decode(TerrainPageCodec.encode(pageWithEmptyScatter));
+  assert.equal(decodedEmptyScatter.grassScatter.count, 0);
+  assert.equal(decodedEmptyScatter.grassScatter.minimumHeight, Number.POSITIVE_INFINITY);
+  assert.equal(decodedEmptyScatter.grassScatter.maximumHeight, Number.NEGATIVE_INFINITY);
+});
+
+test('fingerprintBaseTerrain distinguishes Azgaar maps with different atlas field payloads', async () => {
+  const mapA = {
+    kind: 'azgaar-macro-v2',
+    version: 2,
+    atlas: {
+      width: 4,
+      height: 4,
+      fields: {
+        elevation: { encoding: 'base64-u8-v1', data: 'AAAAAAAAAAAAAAAA' },
+      },
+    },
+  };
+  const mapB = {
+    kind: 'azgaar-macro-v2',
+    version: 2,
+    atlas: {
+      width: 4,
+      height: 4,
+      fields: {
+        elevation: { encoding: 'base64-u8-v1', data: 'AAAAAAAAAAAAAQAA' },
+      },
+    },
+  };
+  const [hashA, hashB] = await Promise.all([
+    fingerprintBaseTerrain(mapA),
+    fingerprintBaseTerrain(mapB),
+  ]);
+  assert.notEqual(hashA, hashB);
 });
 
 test('WorkerBackedWorldStore serves revisit-after-eviction from persistent DDC and invalidates locally on terrain edits', async () => {

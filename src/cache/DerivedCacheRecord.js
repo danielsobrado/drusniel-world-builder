@@ -130,6 +130,9 @@ export async function decodeDerivedRecord(raw, {
   if (headerBytes !== RECORD_HEADER_BYTES) {
     throw new CacheCorruptionError(`Unexpected derived cache headerBytes ${headerBytes}.`);
   }
+  if (codec !== RECORD_CODEC_RAW) {
+    throw new CacheVersionError(`Unsupported derived cache record codec ${codec}.`);
+  }
   if (!Number.isSafeInteger(declaredPayloadBytes)
       || headerBytes + declaredPayloadBytes !== bytes.byteLength) {
     throw new CacheCorruptionError('Derived cache record payload length does not match buffer size.');

@@ -30,8 +30,10 @@ const OPTIONAL_ARRAYS = Object.freeze([
   ['aridEcotone', 'Uint8Array'],
 ]);
 
+const MAX_SECTIONS = 32;
+
 function align4(offset) {
-  return (offset + 3) & ~3;
+  return Math.ceil(offset / 4) * 4;
 }
 
 function arrayTypeName(value) {
@@ -76,12 +78,46 @@ function collectScatterMeta(scatter, prefix, arrays) {
   }
   arrays.push({ name: `${prefix}.base`, array: scatter.base });
   arrays.push({ name: `${prefix}.parameters`, array: scatter.parameters });
+  const hasInstances = Number.isInteger(scatter.count) && scatter.count > 0;
   return {
     count: scatter.count,
     ...(Number.isFinite(scatter.clumpsPerCell) ? { clumpsPerCell: scatter.clumpsPerCell } : {}),
     ...(Number.isFinite(scatter.sampleLimit) ? { sampleLimit: scatter.sampleLimit } : {}),
-    minimumHeight: scatter.minimumHeight,
-    maximumHeight: scatter.maximumHeight,
+    minimumHeight: hasInstances && Number.isFinite(scatter.minimumHeight) ? scatter.minimumHeight : null,
+    maximumHeight: hasInstances && Number.isFinite(scatter.maximumHeight) ? scatter.maximumHeight : null,
+  };
+}
+
+function decodeScatterBlock(metaBlock, prefix, decodedArrays) {
+  if (!metaBlock) return null;
+  if (!Number.isInteger(metaBlock.count) || metaBlock.count < 0) {
+    throw new CacheCorruptionError(`Terrain page decoded ${prefix} has invalid count.`);
+  }
+  const base = decodedArrays.get(`${prefix}.base`);
+  const parameters = decodedArrays.get(`${prefix}.parameters`);
+  if (!(base instanceof Float32Array) || !(parameters instanceof Float32Array)) {
+    throw new CacheCorruptionError(`Terrain page decoded ${prefix} buffers are missing.`);
+  }
+  if (base.length < metaBlock.count * 3 || parameters.length < metaBlock.count * 4) {
+    throw new CacheCorruptionError(`Terrain page decoded ${prefix} buffers are smaller than count.`);
+  }
+  assertFiniteFloatArray(base, `${prefix}.base`);
+  assertFiniteFloatArray(parameters, `${prefix}.parameters`);
+  const minimumHeight = metaBlock.count === 0 && metaBlock.minimumHeight === null
+    ? Number.POSITIVE_INFINITY
+    : metaBlock.minimumHeight;
+  const maximumHeight = metaBlock.count === 0 && metaBlock.maximumHeight === null
+    ? Number.NEGATIVE_INFINITY
+    : metaBlock.maximumHeight;
+  if (metaBlock.count > 0 && (!Number.isFinite(minimumHeight) || !Number.isFinite(maximumHeight))) {
+    throw new CacheCorruptionError(`Terrain page decoded ${prefix} has non-finite height bounds.`);
+  }
+  return {
+    ...metaBlock,
+    minimumHeight,
+    maximumHeight,
+    base,
+    parameters,
   };
 }
 
@@ -189,9 +225,12 @@ export const TerrainPageCodec = Object.freeze({
       throw new CacheCorruptionError('Terrain page payload has invalid magic.');
     }
     const metaLength = view.getUint32(4, true);
-    const headerLength = align4(8 + metaLength);
-    if (metaLength === 0 || headerLength > payload.byteLength) {
+    if (metaLength === 0 || metaLength > payload.byteLength - 8) {
       throw new CacheCorruptionError('Terrain page payload metadata length is out of bounds.');
+    }
+    const headerLength = align4(8 + metaLength);
+    if (headerLength > payload.byteLength) {
+      throw new CacheCorruptionError('Terrain page payload metadata alignment is out of bounds.');
     }
 
     let meta;
@@ -211,8 +250,13 @@ export const TerrainPageCodec = Object.freeze({
     if (!Number.isFinite(meta.waterFieldSurfaceOrigin)) {
       throw new CacheCorruptionError('Terrain page payload has non-finite waterFieldSurfaceOrigin.');
     }
-    if (!Array.isArray(meta.sections)) {
-      throw new CacheCorruptionError('Terrain page payload is missing section manifest.');
+    for (const dimField of ['waterFieldWidth', 'waterFieldHeight', 'waterFlowWidth', 'waterFlowHeight']) {
+      if (!Number.isInteger(meta[dimField]) || meta[dimField] < 1 || meta[dimField] > 1024) {
+        throw new CacheCorruptionError(`Terrain page payload has invalid ${dimField}.`);
+      }
+    }
+    if (!Array.isArray(meta.sections) || meta.sections.length > MAX_SECTIONS) {
+      throw new CacheCorruptionError('Terrain page payload has missing or oversized section manifest.');
     }
 
     const decodedArrays = new Map();
@@ -221,6 +265,9 @@ export const TerrainPageCodec = Object.freeze({
       const Ctor = TYPED_ARRAY_CTORS[section?.type];
       if (!Ctor || typeof section.name !== 'string') {
         throw new CacheCorruptionError(`Unknown terrain page section type: ${section?.type}`);
+      }
+      if (decodedArrays.has(section.name)) {
+        throw new CacheCorruptionError(`Duplicate terrain page section: ${section.name}`);
       }
       if (!Number.isInteger(section.length) || section.length < 0
           || !Number.isInteger(section.byteOffset) || section.byteOffset < 0
@@ -281,33 +328,11 @@ export const TerrainPageCodec = Object.freeze({
     assertFiniteFloatArray(page.heights, 'heights');
 
     if (meta.grassScatter) {
-      const base = decodedArrays.get('grassScatter.base');
-      const parameters = decodedArrays.get('grassScatter.parameters');
-      if (!(base instanceof Float32Array) || !(parameters instanceof Float32Array)) {
-        throw new CacheCorruptionError('Terrain page decoded grassScatter buffers are missing.');
-      }
-      assertFiniteFloatArray(base, 'grassScatter.base');
-      assertFiniteFloatArray(parameters, 'grassScatter.parameters');
-      page.grassScatter = {
-        ...meta.grassScatter,
-        base,
-        parameters,
-      };
+      page.grassScatter = decodeScatterBlock(meta.grassScatter, 'grassScatter', decodedArrays);
     }
 
     if (meta.flowerScatter) {
-      const base = decodedArrays.get('flowerScatter.base');
-      const parameters = decodedArrays.get('flowerScatter.parameters');
-      if (!(base instanceof Float32Array) || !(parameters instanceof Float32Array)) {
-        throw new CacheCorruptionError('Terrain page decoded flowerScatter buffers are missing.');
-      }
-      assertFiniteFloatArray(base, 'flowerScatter.base');
-      assertFiniteFloatArray(parameters, 'flowerScatter.parameters');
-      page.flowerScatter = {
-        ...meta.flowerScatter,
-        base,
-        parameters,
-      };
+      page.flowerScatter = decodeScatterBlock(meta.flowerScatter, 'flowerScatter', decodedArrays);
     }
 
     return page;
