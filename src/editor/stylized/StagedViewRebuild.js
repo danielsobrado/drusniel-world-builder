@@ -31,6 +31,10 @@ export function stepViewRebuild(view, job, shouldYield, factory, pendingProperty
   if (result === null) return false;
   view.stagedRebuild = null;
   view.lastUpdateKey = state.job.updateKey;
+  if (view.instanceRows?.chunks) {
+    view.scatterPublication = { rows: view.instanceRows, chunks: view.instanceRows.chunks,
+      generation: state.generation, revision: state.revision, prototypes: state.prototypes };
+  }
   if (view[pendingProperty]?.updateKey === state.job.updateKey) view[pendingProperty] = null;
   return true;
 }
