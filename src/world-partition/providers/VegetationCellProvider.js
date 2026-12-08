@@ -4,11 +4,12 @@
  */
 
 import { vegetationRenderReadiness } from './SceneryRenderReadiness.js';
+import { vegetationCellPublication } from './VegetationCellPublication.js';
 
 export class VegetationCellProvider {
   constructor({ stylizedSurface = null, resourceCache = null } = {}) {
     this.id = 'vegetation';
-    this.readinessScope = 'window';
+    this.readinessScope = 'partial-cell';
     this.stylizedSurface = stylizedSurface;
     this.resourceCache = resourceCache;
     this.residentCells = new Map(); // cellKey -> { materialKeys, assetIds }
@@ -20,7 +21,10 @@ export class VegetationCellProvider {
   }
 
   getRenderReadiness(cell, payload, { diagnostic = false } = {}) {
-    return vegetationRenderReadiness(this.stylizedSurface, diagnostic);
+    const regional = vegetationRenderReadiness(this.stylizedSurface, diagnostic);
+    if (!diagnostic || regional?.ready === true || !this.stylizedSurface) return regional;
+    const publication = vegetationCellPublication(this.stylizedSurface, cell);
+    return { ...regional, ...publication, regionalScope: 'window' };
   }
 
   async loadCell(cell) {
