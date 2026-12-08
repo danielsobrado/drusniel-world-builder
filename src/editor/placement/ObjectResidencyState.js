@@ -1,4 +1,4 @@
-import { residentDescriptorSignature, residentObjectQueries } from '../world/residentObjectQueries.js';
+import { publishedObjectDescriptor, residentDescriptorSignature, residentObjectQueries } from '../world/residentObjectQueries.js';
 const caches = new WeakMap();
 /** Slot objects survive streaming; descriptor identity tells us when to re-key. */
 export function objectResidencyState(view) {
@@ -6,10 +6,10 @@ export function objectResidencyState(view) {
   const slots = view.terrainView.slots;
   let changed = !cache || (slots?.length ?? 0) !== cache.descriptors.length;
   if (!changed && Array.isArray(slots)) {
-    for (let i = 0; i < slots.length; i++) if (slots[i]?.descriptor !== cache.descriptors[i]) { changed = true; break; }
+    for (let i = 0; i < slots.length; i++) if (publishedObjectDescriptor(slots[i]) !== cache.descriptors[i]) { changed = true; break; }
   }
   if (changed) {
-    const descriptors = Array.isArray(slots) ? slots.map(slot => slot?.descriptor) : [];
+    const descriptors = Array.isArray(slots) ? slots.map(publishedObjectDescriptor) : [];
     cache = { descriptors, key: residentDescriptorSignature(slots),
       queries: residentObjectQueries(slots, view.terrainView.worldStore?.chunkSize), revision: NaN };
     caches.set(view, cache);
