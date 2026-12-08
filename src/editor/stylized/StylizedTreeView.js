@@ -204,8 +204,11 @@ export class StylizedTreeView {
     biomeAssetPalette = null,
     regionalCharacterField = null,
     snowBand = null,
+    groundSnowAt = null,
   }) {
     this.terrainView = terrainView;
+    /** `(canonicalX, canonicalZ, height) => 0..1`, the terrain's own snow; null keeps the altitude band. */
+    this.groundSnowAt = groundSnowAt;
     this.config = config;
     // Bark moss, rain streaks and snow, resolved once: every trunk in the world
     // shares the settings. The snow band is handed down from the composition root
@@ -230,8 +233,8 @@ export class StylizedTreeView {
     this.preservePrototypeLeafColor = [];
     this.gradedPrototypeLeaf = [];
     this.leafTints = createForestLeafTintTable({ config });
-    // Snow caps per tree: its biome's canopy snow, or the bark's (and ground's)
-    // snow band at its height.
+    // Snow caps per tree: its biome's canopy snow, or the snow on the ground it
+    // stands on (the altitude band when that is not handed down).
     if (config.biomeLooks) setCanopySnowColor(config.biomeLooks.snowColor);
     this.canopySnowByTile = config.biomeLooks?.snow?.canopy ?? null;
     // Placements are stable manifest records, so a tree's blurred biome snow
@@ -1225,7 +1228,8 @@ export class StylizedTreeView {
       Math.floor(record.x / tileSize),
       Math.floor(-record.z / tileSize),
     );
-    snow = this.canopySnow(biome, record.height, record.groveSeed ?? record.priority);
+    const ground = this.groundSnowAt?.(record.x, record.z, record.height);
+    snow = this.canopySnow(biome, record.height, record.groveSeed ?? record.priority, ground);
     this.canopySnowCache.set(record, snow);
     return snow;
   }

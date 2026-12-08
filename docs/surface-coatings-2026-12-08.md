@@ -111,7 +111,11 @@ derives from its normal map.
 Trunk snow is gated by the floor the tree stands on. Inside the World Surface Context window
 (128 m round the camera) a trunk only whitens where the context albedo is snow-white
 (`GROUND_SNOW_WHITE` in `barkWeathering.js`), because the terrain decides snow by biome and storm,
-not by altitude alone; outside the window, and in the impostor bake, it falls back to the altitude band.
+not by altitude alone; outside the window this coat fades out. At every distance a tree also
+carries one per-instance snow value (crown caps, and the trunk snow in `StylizedDitheredMaterial`),
+and that is the terrain's own snow at the tree (`GroundSnowSampler.js`: the bake's `snowAtPoint`
+with the slope from the height field), so a bare slope or sunny face above the snow line keeps
+bare trees near and far. Footsteps and towns read the same sampler.
 
 Snow comes after moss, so snow covers it without moving the moss beneath.
 On towns, a thinner snowfall raises the hold threshold: fewer faces are

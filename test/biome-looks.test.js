@@ -98,6 +98,15 @@ test('a tree carries its biome canopy snow, or the snow band at its height', () 
   assert.equal(resolve(Number.NaN, Number.NaN, Number.NaN), 0);
 });
 
+test('the ground under a tree, when given, decides its snow instead of the altitude band', () => {
+  const resolve = createCanopySnowResolver({ snowLine: 700, snowFade: 250 });
+  const biome = (tile) => LOOKS.snow.canopy[tile];
+  assert.equal(resolve(biome(6), 1000, 0.5, 0), 0, 'a bare slope above the band keeps a bare tree');
+  assert.equal(resolve(biome(6), 100, 0.5, 1), 1, 'snowed ground below the band snows the tree');
+  assert.ok(resolve(biome(TUNDRA), 1000, 0.5, 0) > 0.8, 'a biome that caps crowns still does');
+  assert.equal(resolve(biome(6), 1000, 0.5, Number.NaN), 1, 'no ground value falls back to the band');
+});
+
 test('canopy snow ramps across a biome border like the ground snow', () => {
   // Taiga west of cell 0, deciduous forest east of it.
   const tileAt = (cellX) => (cellX < 0 ? TAIGA : 6);

@@ -231,10 +231,12 @@ export function applyBarkWeathering(material, { settings }) {
   const snowSkirt = smoothstep(0.04, 0.34, heightAbove.add(patches.sub(0.5).mul(0.18))).oneMinus();
   // The ground decides snow by biome and storm, not altitude alone, and writes its snow
   // colour into the context albedo; a trunk only whitens where its own floor is white.
-  // Outside the context window it falls back to the altitude band.
+  // Outside the context window this coat fades out: there the trunk's snow is the
+  // tree's own per-instance value (StylizedDitheredMaterial), which the terrain's
+  // snow at the tree decides, so an altitude guess here would whiten bare slopes.
   const groundWhite = min(min(wsc.albedo.x, wsc.albedo.y), wsc.albedo.z)
     .smoothstep(GROUND_SNOW_WHITE[0], GROUND_SNOW_WHITE[1]);
-  const groundSnow = mix(float(1), groundWhite, wsc.validity);
+  const groundSnow = groundWhite.mul(wsc.validity);
   const snow = snowFaces.max(snowSkirt.mul(0.9)).mul(snowLine).mul(groundSnow).mul(settings.snow);
   const cover = snow.clamp(0, 1);
   material.treeWetnessNode = wet.mul(cover.oneMinus());

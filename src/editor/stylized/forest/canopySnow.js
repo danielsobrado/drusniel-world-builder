@@ -49,22 +49,24 @@ export function biomeCanopySnowAt(byTile, tileAt, cellX, cellZ) {
 
 /**
  * Per-instance snow for a tree, 0..1: the larger of its biome's canopy snow and
- * the terrain's snow band at its height, drifting a little per tree so a stand
- * is not uniformly white.
+ * the snow on the ground under it, drifting a little per tree so a stand is not
+ * uniformly white. The ground's own value (GroundSnowSampler) is used when given:
+ * the bare slopes and sunny faces it sheds snow from stay bare under the tree
+ * too; without it, the snow band at the tree's height stands in.
  *
  * @param {object} options
  * @param {number} [options.snowLine] metres
  * @param {number} [options.snowFade] metres
- * @returns {(biome: number, height: number, seed: number) => number} `biome`
- *   is biomeCanopySnowAt's value
+ * @returns {(biome: number, height: number, seed: number, ground?: number) => number}
+ *   `biome` is biomeCanopySnowAt's value, `ground` the terrain's snow at the tree
  */
 export function createCanopySnowResolver({ snowLine = Infinity, snowFade = 1 } = {}) {
   const fade = Math.max(1e-3, snowFade);
-  return (biome, height, seed = 0.5) => {
-    const altitude = Number.isFinite(height)
-      ? THREE.MathUtils.smoothstep(height, snowLine, snowLine + fade)
-      : 0;
-    const snow = Math.max(Number.isFinite(biome) ? biome : 0, altitude);
+  return (biome, height, seed = 0.5, ground = undefined) => {
+    const underfoot = Number.isFinite(ground)
+      ? ground
+      : (Number.isFinite(height) ? THREE.MathUtils.smoothstep(height, snowLine, snowLine + fade) : 0);
+    const snow = Math.max(Number.isFinite(biome) ? biome : 0, underfoot);
     if (snow <= 0) return 0;
     return Math.min(1, snow * (0.8 + 0.4 * (Number.isFinite(seed) ? seed : 0.5)));
   };

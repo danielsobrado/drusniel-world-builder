@@ -113,8 +113,7 @@ import { resolveWaterQualityFeatures } from './editor/water/WaterQuality.js';
 import { configureSea, updateSeaState } from './editor/water/seaState.js';
 import { classifyFootstepGround, FOOTSTEP_GROUNDS } from './editor/audio/footstep_surface.js';
 import { FootstepLoops } from './editor/audio/footstep_loops.js';
-import { snowAtPoint, snowBiomeCoverAt } from './editor/materials/SnowAccumulation.js';
-import { terrainBakeMacroSeed } from './editor/materials/TerrainBakeNoise.js';
+import { createGroundSnowSampler } from './editor/materials/GroundSnowSampler.js';
 import {
   groundDeformationUniforms,
   readDeformationTexel,
@@ -580,6 +579,16 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     lodConfig: config.objects?.lod,
   });
   resources.defer(() => proceduralAssetManager.clearInstalled());
+  // The snow the terrain draws at a point, for what stands on it. Footsteps and
+  // towns read it level; trees take the slope too, which sheds snow.
+  const groundSnowOptions = {
+    bake: config.stylizedSurface.materialBake,
+    tileSize: config.map.tileSize,
+    getTile: (x, z) => worldStore.getTile(x, z),
+    getSeed: () => worldStore.generator?.toMetadata?.().seed,
+    roadTileId: config.stylizedSurface.path?.tileId ?? 13,
+  };
+  const levelGroundSnowAt = createGroundSnowSampler(groundSnowOptions);
   const stylizedSurface = bootTrace.measureSync('boot.stylizedSurface', () => new StylizedSurfaceView({
     terrainView,
     objectMap,
@@ -590,6 +599,10 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     // here rather than guessed at in the surface config: bark and ground have to
     // whiten at the same altitude, and this is the only place that can see both.
     snowBand: config.world?.farTerrain,
+    groundSnowAt: createGroundSnowSampler({
+      ...groundSnowOptions,
+      getHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
+    }),
   }));
   resources.own(stylizedSurface);
   boot.start('assets');
@@ -1375,21 +1388,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const footstepSurface = (footstep, canonicalX, canonicalZ) => {
     const tileSize = config.map.tileSize;
     const generator = worldStore.generator;
-    const bake = config.stylizedSurface.materialBake;
-    const cellX = Math.floor(canonicalX / tileSize);
-    const cellZ = Math.floor(-canonicalZ / tileSize);
-    const tileId = worldStore.getTile(cellX, cellZ);
-    const snow = snowAtPoint({
-      height: footstep.y,
-      slope: 0,
-      dx: 0,
-      dz: 0,
-      curvature: 0,
-      tileId,
-      biomeCover: snowBiomeCoverAt((x, z) => worldStore.getTile(x, z), cellX, cellZ, bake.classification.snowBiomeCover, config.stylizedSurface.path?.tileId ?? 13),
-      worldX: canonicalX,
-      worldZ: canonicalZ,
-    }, bake.classification, terrainBakeMacroSeed(bake.macro.seedOffset, generator?.toMetadata?.().seed));
+    const tileId = worldStore.getTile(Math.floor(canonicalX / tileSize), Math.floor(-canonicalZ / tileSize));
+    const snow = levelGroundSnowAt(canonicalX, canonicalZ, footstep.y, tileId);
     return classifyFootstepGround({
       inWater: footstep.surface === 'water',
       tileId,
@@ -1591,22 +1591,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     tileSize: config.map.tileSize,
     baseUrl: import.meta.env.BASE_URL,
     // Same snow the terrain draws, so a town in snowy country gets the frost skin.
-    sampleSnow: (canonicalX, canonicalZ, height, tileId) => {
-      const bake = config.stylizedSurface.materialBake;
-      const tileSize = config.map.tileSize;
-      return snowAtPoint({
-        height,
-        slope: 0,
-        dx: 0,
-        dz: 0,
-        curvature: 0,
-        tileId,
-        biomeCover: snowBiomeCoverAt((x, z) => worldStore.getTile(x, z), Math.floor(canonicalX / tileSize),
-          Math.floor(-canonicalZ / tileSize), bake.classification.snowBiomeCover, config.stylizedSurface.path?.tileId ?? 13),
-        worldX: canonicalX,
-        worldZ: canonicalZ,
-      }, bake.classification, terrainBakeMacroSeed(bake.macro.seedOffset, worldStore.generator?.toMetadata?.().seed));
-    },
+    sampleSnow: levelGroundSnowAt,
     getFocusCanonical: () => {
       viewModeController.readFocusWorld(townFocus);
       return floatingOrigin.toCanonical(townFocus.x, townFocus.z);

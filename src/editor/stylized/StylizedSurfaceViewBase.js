@@ -93,6 +93,7 @@ export class StylizedSurfaceView {
     baseUrl = '/',
     biomeAssetPalette = null,
     snowBand = null,
+    groundSnowAt = null,
   }) {
     this.terrainView = terrainView;
     this.objectMap = objectMap;
@@ -218,6 +219,8 @@ export class StylizedSurfaceView {
         // cannot see, so the composition root hands it down: bark has to whiten at
         // the altitude the ground under it does.
         snowBand,
+        // A tree carries the snow of the ground it stands on (main.js).
+        groundSnowAt,
       })
       : null;
     this.flowerView = this.enabled && !this.impostorBakeMode
