@@ -9,9 +9,12 @@
 
 import { ENTITY_REF_PREFIX, createEntityRef } from '../CellManifest.js';
 
+import { settlementRenderReadiness } from './SceneryRenderReadiness.js';
+
 export class SettlementCellProvider {
   constructor({ settlementView = null, entityIndex = null, resourceCache = null } = {}) {
     this.id = 'settlements';
+    this.readinessScope = 'window';
     this.settlementView = settlementView;
     this.entityIndex = entityIndex;
     this.resourceCache = resourceCache;
@@ -31,6 +34,10 @@ export class SettlementCellProvider {
    */
   activeFragmentCount(settlementId) {
     return this.activeFragmentsBySettlement.get(String(settlementId))?.size ?? 0;
+  }
+
+  getRenderReadiness(cell, payload, { diagnostic = false } = {}) {
+    return settlementRenderReadiness(this.settlementView, diagnostic);
   }
 
   async loadCell(cell) {
