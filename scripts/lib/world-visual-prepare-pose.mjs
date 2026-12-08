@@ -2,7 +2,7 @@
  * Free flight disables the player motor, so its last collision status otherwise
  * belongs to an old destination (or remains uninitialized in a fresh context).
  */
-export async function prepareVisualPose(page,pose,{minimumMs=16000,timeoutMs=120000,onPhase=()=>{}}={}) {
+export async function prepareVisualPose(page,pose,{minimumMs=0,timeoutMs=120000,onPhase=()=>{}}={}) {
   let groundPreparation=null;
   if(pose.mode==='fly') {
     const groundPose={...pose,mode:'player',heightAboveGround:1.7};

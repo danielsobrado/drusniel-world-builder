@@ -19,8 +19,11 @@ import { findCanopyPose, habitatAt } from './WorldVisualCanopyPose.js';
 import { WorldVisualDiagnostics } from './WorldVisualDiagnostics.js';
 import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
 // Per-settle deltas: active preparation and upload work, versus the wall time a pose waited.
-const SETTLE_TIMING_COUNTERS=['streamedDrawPreparationMs','streamedInitialUploadCpuMs','streamedDrawsPrepared',
-  'streamedDrawCostDeferredFrames','streamedDrawAtomicOverrunMs','streamedDrawInitialUploadBytes','textureBytesUploaded','attributeBytesUploaded'];
+// Preparation CPU, queue wait and compile wait (ready delay), pipelines by path, and uploads.
+const SETTLE_TIMING_COUNTERS=['streamedDrawPreparationMs','streamedDrawPassCpuMs','streamedInitialUploadCpuMs','streamedDrawsPrepared',
+  'streamedDrawQueueWaitMs','streamedDrawReadyDelayMs','streamedDrawCostDeferredFrames','streamedDrawAtomicOverrunMs',
+  'renderPipelinesAsync','renderPipelinesSyncPreparation','renderPipelinesSyncGameplay','renderPipelinesCreatedCpuMs',
+  'streamedDrawInitialUploadBytes','textureBytesUploaded','attributeBytesUploaded'];
 import { getArchitectureGrammarHash } from '../../world/settlements/SettlementArchitectureGrammar.js';
 import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
@@ -291,7 +294,9 @@ export class WorldVisualQa {
       waterReflections:e.stylizedSurface.reflections?.getDiagnostics?.()??null,
       backend:e.terrainView.rendererBackendStatus?.mode,clock:{hour:e.dayNightCycle?.hour,paused:e.dayNightCycle?.paused}};
   }
-  async settle({minimumMs=16000,timeoutMs=120000}={}) {
+  // Ready frames count only once the draw queue has drained since the last cut (its loading
+  // boost has ended); that replaces the fixed 16 s minimum the gate used to wait.
+  async settle({minimumMs=0,timeoutMs=120000}={}) {
     const start=performance.now();let readyFrames=0,last;
     const firstReadyMs={}, counterStart=Object.fromEntries(SETTLE_TIMING_COUNTERS.map(name=>[name,PerfCounters.get(name)]));
     const timing=elapsed=>({waitedMs:elapsed,loadingBoost:this.editor.drawPreparation?.loading??null,
@@ -305,7 +310,8 @@ export class WorldVisualQa {
       for(const [name,ready] of Object.entries(dependencies)) {
         if(ready && firstReadyMs[name]===undefined) firstReadyMs[name]=elapsed;
       }
-      readyFrames=elapsed>=minimumMs && last.ready?readyFrames+1:0;
+      const drained=!this.editor.drawPreparation?.loading;
+      readyFrames=elapsed>=minimumMs && last.ready && drained?readyFrames+1:0;
       if(readyFrames>=60) return {waitedMs:elapsed,readyFrames,firstReadyMs,timing:timing(elapsed),...last};
     }
     throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);

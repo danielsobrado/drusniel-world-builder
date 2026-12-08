@@ -1818,6 +1818,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     agingIntervalMs: config.exploration.frameBudget.agingIntervalMs,
     starvationMs: config.exploration.frameBudget.starvationMs,
   });
+  // Visual QA reports a per-pose timing breakdown, so it counts preparation like a perf run.
+  const visualQaTimings = import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1';
   const drawPreparation = new StreamedDrawPreparation({ scene: terrainView.scene, renderer: terrainView.renderer,
     settings: config.exploration.drawPreparation, render: (camera, draws) => {
       terrainView.prewarmPostProcessing(camera);
@@ -1829,7 +1831,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
         stylizedSurface.bushView, ...stylizedSurface.detailViews].map(view => view?.root));
     },
     initialInstanceBudget: terrainView.stylizedConfig?.enhancements?.initialInstanceUploadSlicing ? terrainView.stylizedConfig.enhancements.initialInstanceUploadBudget : null,
-    diagnostics: Boolean(perfQaConfig),
+    diagnostics: Boolean(perfQaConfig) || visualQaTimings,
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.MANUAL_RESET) });
   resources.own(drawPreparation);
   drawPreparation.markInitialScene(); terrainView.drawPreparation = drawPreparation;
@@ -1848,11 +1850,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
   // progressive startup swaps Medium -> Near as early as possible.
   terrainView.finishProgressiveStartupTerrain();
   stylizedSurface.treeView?.registerImpostorPreparation();
-  if (perfQaConfig) {
+  if (perfQaConfig || visualQaTimings) {
     const reflections = stylizedSurface.reflections;
     const targets = new Map((reflections?.targets ?? []).map((target, index) => [target, `waterReflectionCube${index}`]));
     if (reflections?.planarTarget) targets.set(reflections.planarTarget, 'waterReflectionPlanar');
-    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig.lodSubmissionDiagnostics, preparation: drawPreparation });
+    creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false, preparation: drawPreparation });
   }
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,

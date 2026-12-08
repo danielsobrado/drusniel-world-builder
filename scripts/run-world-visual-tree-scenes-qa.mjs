@@ -40,6 +40,7 @@ const WEATHER_PASSES = [['rain', { preset: 'highfield', hour: 12, weather: 'rain
 const WEATHER_WARM_SECONDS = 30;
 const selectedLights = lightIds.length ? lightIds : stillsOnly ? ['day'] : Object.keys(DRY_LIGHTS);
 if (selectedLights.some(id => !Object.hasOwn(DRY_LIGHTS, id)) || new Set(selectedLights).size !== selectedLights.length) throw new Error('Invalid light selection.');
+// settle waits for the draw queue to drain after the cut, so no fixed minimum is needed.
 const FAST_SETTLE = { minimumMs: 0, timeoutMs: 180000 };
 const POSE_TOLERANCE = 0.05;
 const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default'];
@@ -73,7 +74,7 @@ async function openApp(browser, contextOptions = {}) {
 }
 
 async function cutAndSettle(page, pose) {
-  const { readiness } = await prepareVisualPose(page, pose, stillsOnly ? FAST_SETTLE : { minimumMs: 16000, timeoutMs: 180000 });
+  const { readiness } = await prepareVisualPose(page, pose, FAST_SETTLE);
   return readiness;
 }
 
@@ -133,12 +134,14 @@ async function still(page, file, report, meta) {
     if (!before.ready || !before.assetIntegrity?.ready || !before.clock?.paused) throw new Error('Capture state is not ready or clock is not paused.');
     const pose = meta.requestedPose;
     if (pose && Math.hypot(before.canonical.x - pose.x, before.canonical.z - pose.z) > POSE_TOLERANCE) throw new Error('Camera position mismatch.');
+    const captureStarted = performance.now();
     await captureWorldCanvas(page, path.join(out, 'stills', file));
+    const captureMs = performance.now() - captureStarted;
     const state = await snapshot(page);
     if (!state.ready || !state.assetIntegrity?.ready) throw new Error('Readiness lost during capture.');
     if (Math.hypot(state.canonical.x - before.canonical.x, state.canonical.z - before.canonical.z, state.cameraY - before.cameraY) > POSE_TOLERANCE ||
       state.quaternion.some((value, index) => Math.abs(value - before.quaternion[index]) > 0.0001)) throw new Error('Camera moved during capture.');
-    report.stills.push({ path: `stills/${file}`, sha256: await fileHash(path.join(out, 'stills', file)), ...meta, state });
+    report.stills.push({ path: `stills/${file}`, sha256: await fileHash(path.join(out, 'stills', file)), ...meta, timing: { ...meta.timing, captureMs }, state });
   } finally {
     await qa(page, () => window.__worldVisualQa.setCaptureUi(false));
   }
@@ -202,17 +205,24 @@ try {
   // A unit is kept only while its files are still on disk.
   const finished = (id, files) => { const unit = checkpoint.get(id); return unit && files(unit).every(file => existsSync(path.join(out, file))) ? unit : null; };
   const finishedStill = file => finished(`still:${file}`, unit => [unit.path]);
-  for (const pose of motionOnly ? [] : poses) {
+  // Nearest poses first: cuts inside the resident window keep their chunks; far ones go last.
+  const byDistance = [...poses].sort((a, b) => (a.targetDistance ?? 0) - (b.targetDistance ?? 0));
+  for (const pose of motionOnly ? [] : byDistance) {
     const pending = selectedLights.filter(name => !finishedStill(`${pose.id}-${name}.png`));
     for (const name of selectedLights) if (!pending.includes(name)) report.stills.push(finishedStill(`${pose.id}-${name}.png`));
     if (!pending.length) continue;
     console.log(`Tree scenes: ${pose.id}`);
     try {
+      const cutStarted = performance.now();
       const readiness = await cutAndSettle(page, pose);
+      const poseMs = performance.now() - cutStarted;
       for (const name of pending) {
         const light = DRY_LIGHTS[name];
+        const lightStarted = performance.now();
         const lighting = await setLight(page, light);
-        await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, readinessWaitMs: readiness.waitedMs, lightingStableFrames: lighting.stableFrames, requestedPose: pose, target: manifest.target });
+        // poseMs is cut + settle wall time; settle splits it into preparation, compile, upload and waiting.
+        const timing = { poseMs, lightingMs: performance.now() - lightStarted, settle: readiness.timing, firstReadyMs: readiness.firstReadyMs };
+        await still(page, `${pose.id}-${name}.png`, report, { pose: pose.id, light: name, readinessWaitMs: readiness.waitedMs, lightingStableFrames: lighting.stableFrames, requestedPose: pose, target: manifest.target, timing });
         checkpoint.put(`still:${pose.id}-${name}.png`, report.stills.at(-1));
       }
     } catch (error) { report.failures.push({ pose: pose.id, error: error.message }); }
@@ -237,25 +247,43 @@ try {
   await context.close();
 
   // Motion is recorded in its own context; recordings are never timing evidence.
+  // All clips share one boot and one video (each boot is a cold load); a clip is a span of it.
   await mkdir(path.join(out, 'motion'), { recursive: true });
+  let motion = null;
+  const clips = [];
   const record = async (id, run) => {
     if (stillsOnly || (motionOnly && !motionOnly.includes(id))) return;
     const done = finished(`motion:${id}`, unit => [unit.video.path, ...(unit.frames ?? []).map(f => f.path)]);
     if (done) { report.motion[id] = done; return; }
     console.log(`Tree scenes: motion ${id}`);
-    const session = await openApp(browser, { recordVideo: { dir: path.join(out, 'motion'), size: VIEWPORT } });
+    if (!motion) {
+      const startedAt = performance.now();
+      motion = { ...await openApp(browser, { recordVideo: { dir: path.join(out, 'motion'), size: VIEWPORT } }), startedAt };
+    }
+    const before = motion.errors.snapshot(), startSeconds = (performance.now() - motion.startedAt) / 1000;
     let ok = false;
-    try { report.motion[id] = await run(session.page); ok = true; }
+    try { report.motion[id] = await run(motion.page); ok = true; }
     catch (error) { report.failures.push({ pose: `motion-${id}`, error: error.message }); }
-    finally {
-      report.motion[id] = { ...report.motion[id], errors: session.errors.snapshot() };
-      const video = session.page.video(); await session.context.close();
-      const file = path.join(out, 'motion', `${id}.webm`); await rename(await video.path(), file);
-      report.motion[id].video = { path: `motion/${id}.webm`, sha256: await fileHash(file) };
-      if (ok && !report.motion[id].errors?.count) checkpoint.put(`motion:${id}`, report.motion[id]);
+    const after = motion.errors.snapshot();
+    report.motion[id] = { ...report.motion[id], startSeconds, endSeconds: (performance.now() - motion.startedAt) / 1000,
+      errors: { count: after.count - before.count, errors: after.errors.slice(before.errors.length), truncated: after.truncated } };
+    clips.push({ id, ok });
+  };
+  const closeMotion = async () => {
+    if (!motion) return;
+    const video = motion.page.video(); await motion.context.close();
+    const file = path.join(out, 'motion', 'motion.webm'); await rename(await video.path(), file);
+    const sha256 = await fileHash(file);
+    for (const { id, ok } of clips) {
+      const clip = report.motion[id];
+      clip.video = { path: 'motion/motion.webm', sha256, startSeconds: clip.startSeconds, endSeconds: clip.endSeconds };
+      if (ok && !clip.errors.count) checkpoint.put(`motion:${id}`, clip);
     }
   };
   const byId = id => manifest.poses.find(p => p.id === id);
+  // First, while the floating origin is still the boot's: later clips' cuts move it.
+  // floatingOriginThreshold is 4096 m: start 56 m short of it and retreat along +x (yaw π/2) so the origin rebases mid-clip.
+  await record('rebase-fly', page => recordFlyOut(page, { x: 4040, z: origin.z, yaw: Math.PI / 2, pitch: -0.15, mode: 'fly', fov: 60 }));
   await record('wind-crown', async page => {
     await cutAndSettle(page, byId('crown-mid')); await setLight(page, DRY_LIGHTS.day);
     await mkdir(path.join(out, 'motion', 'wind-crown-frames'), { recursive: true });
@@ -286,15 +314,19 @@ try {
     const origins = [...new Set(frames.map(f => JSON.stringify(f.origin)))].length;
     return { frameCount: frames.length, distinctOriginStates: origins, first: frames[0], last: frames.at(-1), summary: { ...result, frames: undefined } };
   });
-  // floatingOriginThreshold is 4096 m: start 56 m short of it and retreat along +x (yaw π/2) so the origin rebases mid-clip.
-  await record('rebase-fly', page => recordFlyOut(page, { x: 4040, z: origin.z, yaw: Math.PI / 2, pitch: -0.15, mode: 'fly', fov: 60 }));
   await record('fly-out', page => recordFlyOut(page, byId('crown-mid').mode === 'fly' ? byId('crown-mid') : { ...byId('crown-mid'), mode: 'fly', fov: 60 }));
+  await closeMotion();
   if (stillsOnly && report.stills.length !== poses.length * selectedLights.length) throw new Error('Incomplete still capture matrix.');
   const end = await captureVisualSource(url, repo);
   report.sourceStable = visualSourceStayedFixed(report, end);
 } catch (error) { report.failure = error.stack; process.exitCode = 1; }
 finally {
   await browser?.close(); release(); report.finishedAt = new Date().toISOString();
+  // Where the suite's wall time went: pose cut + settle (once per pose), lighting and capture per still.
+  const timed = report.stills.filter(still => still.timing);
+  const sum = key => timed.reduce((total, still) => total + (still.timing[key] ?? 0), 0);
+  const poseMs = [...new Map(timed.map(still => [still.pose, still.timing.poseMs ?? 0])).values()].reduce((a, b) => a + b, 0);
+  report.timingSummary = { totalMs: Date.parse(report.finishedAt) - Date.parse(report.startedAt), poseMs, lightingMs: sum('lightingMs'), captureMs: sum('captureMs') };
   report.passed = !report.failure && report.failures.length === 0 && report.sourceStable === true && (report.errors?.count ?? 0) === 0;
   if (!report.passed) process.exitCode = 1;
   await writeFile(path.join(out, 'report.json'), JSON.stringify(report, null, 2));

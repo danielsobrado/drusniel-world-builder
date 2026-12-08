@@ -27,7 +27,7 @@ try {
  await page.waitForFunction(()=>!!window.__worldVisualQa,null,{timeout:180000});
  await page.evaluate(()=>window.__worldVisualQa.setLighting({preset:'highfield',hour:12,weather:'off'}));
  await page.evaluate(p=>window.__worldVisualQa.cut(p),pose);
- await page.evaluate(()=>window.__worldVisualQa.settle({minimumMs:16000}));
+ await page.evaluate(()=>window.__worldVisualQa.settle());
  report.adapter=await page.evaluate(()=>window.__editor.terrainView.rendererBackendStatus.mode);
  report.points=await page.evaluate(()=>window.__editor.exploration.tour.localRoute().map(({x,y,z})=>({x,y,z})));
  report.durationSeconds=await page.evaluate(()=>window.__editor.exploration.tour.settings.durationSeconds);
