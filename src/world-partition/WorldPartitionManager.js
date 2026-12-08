@@ -33,6 +33,12 @@ import { ResourceRefCache } from './ResourceRefCache.js';
 import { AuthoritativeEntityIndex } from './CellManifest.js';
 import { resolveWorldPartitionConfig } from './WorldPartitionConfig.js';
 
+function pressureChanged(previous, current) {
+  return !previous || previous.pauseSpeculativeWorkers !== current.pauseSpeculativeWorkers
+    || previous.cancelSpeculativeWork !== current.cancelSpeculativeWork
+    || previous.mustEvictRetained !== current.mustEvictRetained;
+}
+
 export class WorldPartitionManager {
   constructor({
     cellSizeMeters = 128,
@@ -311,7 +317,10 @@ export class WorldPartitionManager {
     // timer is due, skip rebuilding the desired residency set and only tick pending scheduler work.
     const evalSignature = this.#computeEvaluationSignature(activeSources, p95Seconds);
     const hasPendingTimers = now >= this.nextScheduledEvalAt;
-    if (this.lastDesired !== null && evalSignature === this.lastEvalSignature && !hasPendingTimers) {
+    const currentBudget = this.#evaluateBudget();
+    if (this.lastDesired !== null && evalSignature === this.lastEvalSignature && !hasPendingTimers
+        && !pressureChanged(this.lastBudgetStatus, currentBudget)) {
+      this.lastBudgetStatus = currentBudget;
       this.fastPathSkips += 1;
       this.#scheduleReadyCells();
       const hasSchedulerWork = this.scheduler.workerQueuedCount > 0 || this.scheduler.mainThreadQueuedCount > 0;
@@ -325,6 +334,10 @@ export class WorldPartitionManager {
         })
         : { dispatchedWorkers: 0, executedMainThread: 0, gpuCommits: 0, rejectedStale: 0, elapsedMs: 0 };
       this.#resolveTeleportWaiters();
+      const postBudget = this.#evaluateBudget();
+      if (pressureChanged(currentBudget, postBudget)) this.invalidateEvaluation();
+      this.lastBudgetStatus = postBudget;
+      this.metrics.publishToPerfCounters(postBudget, this.lastDesired.lookaheadSeconds, this.scheduler.workerUtilisation);
       return {
         paused: false,
         fastPath: true,
@@ -361,11 +374,7 @@ export class WorldPartitionManager {
     }
     this.lastDesired = desired;
 
-    const budgetStatus = this.budget.evaluate({
-      cells: this.cells,
-      pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
-      resourceCacheBytes: this.resourceCache.totalBytes,
-    });
+    const budgetStatus = currentBudget;
     this.lastBudgetStatus = budgetStatus;
 
     if (budgetStatus.cancelSpeculativeWork) {
@@ -457,11 +466,9 @@ export class WorldPartitionManager {
     this.#resolveTeleportWaiters();
 
     // Update metrics & PerfCounters
-    const postBudget = this.budget.evaluate({
-      cells: this.cells,
-      pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
-      resourceCacheBytes: this.resourceCache.totalBytes,
-    });
+    this.resourceCache.evictUnused();
+    const postBudget = this.#evaluateBudget();
+    if (pressureChanged(budgetStatus, postBudget)) this.invalidateEvaluation();
     this.lastBudgetStatus = postBudget;
     this.nextScheduledEvalAt = this.#computeNextScheduledEvalAt(activeSources);
     this.metrics.publishToPerfCounters(postBudget, desired.lookaheadSeconds, this.scheduler.workerUtilisation);
@@ -783,6 +790,14 @@ export class WorldPartitionManager {
     }
   }
 
+  #evaluateBudget() {
+    return this.budget.evaluate({
+      cells: this.cells,
+      pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
+      resourceCacheBytes: this.resourceCache.totalBytes,
+    });
+  }
+
   #evictRetainedUnderPressure(desiredByKey, now) {
     const retained = [];
     for (const cell of this.cells.values()) {
@@ -793,11 +808,7 @@ export class WorldPartitionManager {
     retained.sort((a, b) => (a.retainedAt ?? 0) - (b.retainedAt ?? 0));
     for (const cell of retained) {
       this.#evictCell(cell, now);
-      const nextStatus = this.budget.evaluate({
-        cells: this.cells,
-        pendingGpuCommits: this.scheduler.mainThreadQueuedCount,
-        resourceCacheBytes: this.resourceCache.totalBytes,
-      });
+      const nextStatus = this.#evaluateBudget();
       if (!nextStatus.mustEvictRetained) break;
     }
     this.resourceCache.evictUnused();
@@ -870,6 +881,15 @@ export class WorldPartitionManager {
       resourceCache: this.resourceCache.getStats(),
       metrics: this.metrics.getSnapshot(),
     };
+  }
+
+  /** Expensive diagnostics are explicit; the frame budget uses residency estimates. */
+  getMemoryDiagnostics() {
+    const providers = {};
+    for (const provider of this.providers.values()) {
+      if (provider.getMemoryDiagnostics) providers[provider.id] = provider.getMemoryDiagnostics();
+    }
+    return { residencyEstimate: this.#evaluateBudget(), resourceCache: this.resourceCache.getStats(), providers };
   }
 
   dispose() {
