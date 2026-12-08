@@ -60,20 +60,17 @@ export class SettlementCellProvider {
   }
 
   uploadToGpu(cell, payload) {
-    const fragments = payload?.fragments ?? [];
-    const acquired = [];
-    if (this.resourceCache) {
-      for (const frag of fragments) {
-        for (const assetId of frag.assetIds) {
-          this.resourceCache.acquire(assetId, { bytes: 64 * 1024 });
-          acquired.push(assetId);
-        }
-      }
+    const assetIds = (payload?.fragments ?? []).flatMap(fragment => fragment.assetIds);
+    this.resourceCache?.reconcileOwner(`${this.id}:${cell.key}`, assetIds);
+    this.acquiredAssetsByCell.set(cell.key, assetIds);
+    return { gpuBytes: (payload?.fragments?.length ?? 0) * 64 * 1024 };
+  }
+
+  onDetach() {
+    for (const key of this.acquiredAssetsByCell.keys()) {
+      this.resourceCache?.releaseOwner(`${this.id}:${key}`);
     }
-    if (acquired.length > 0) {
-      this.acquiredAssetsByCell.set(cell.key, acquired);
-    }
-    return { gpuBytes: fragments.length * 64 * 1024 };
+    this.acquiredAssetsByCell.clear();
   }
 
   activateCell(cell, payload) {
@@ -103,12 +100,7 @@ export class SettlementCellProvider {
         if (set.size === 0) this.activeFragmentsBySettlement.delete(frag.settlementId);
       }
     }
-    const acquired = this.acquiredAssetsByCell.get(cell.key);
     this.acquiredAssetsByCell.delete(cell.key);
-    if (acquired && this.resourceCache) {
-      for (const assetId of acquired) {
-        this.resourceCache.release(assetId);
-      }
-    }
+    this.resourceCache?.releaseOwner(`${this.id}:${cell.key}`);
   }
 }
