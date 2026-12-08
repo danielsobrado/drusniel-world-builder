@@ -23,32 +23,43 @@ import {
   vec4
 } from "three/tsl";
 const MOD3 = [0.16532, 0.17369, 0.15787];
-function hash22(p) {
-  const p3 = fract(vec3(p.x, p.y, p.x).mul(vec3(MOD3[0], MOD3[1], MOD3[2])));
+const hash22 = Fn(([p]) => {
+  const p3 = fract(vec3(p.x, p.y, p.x).mul(vec3(MOD3[0], MOD3[1], MOD3[2]))).toVar();
   const d = dot(vec3(p3.z, p3.x, p3.y), vec3(p3.y, p3.x, p3.z).add(19.19));
-  const q = p3.add(d);
+  const q = p3.add(d).toVar();
   return fract(vec2(q.x.mul(q.y), q.z.mul(q.x))).sub(0.5);
-}
-function noise22(x) {
-  const p = floor(x);
-  const f0 = fract(x);
-  const f = f0.mul(f0).mul(float(3).sub(f0.mul(2)));
+}).setLayout({
+  name: 'windHash22',
+  type: 'vec2',
+  inputs: [{ name: 'p', type: 'vec2' }],
+});
+const noise22 = Fn(([x]) => {
+  const p = floor(x).toVar();
+  const f0 = fract(x).toVar();
+  const f = f0.mul(f0).mul(float(3).sub(f0.mul(2))).toVar();
   return mix(
     mix(hash22(p), hash22(p.add(vec2(1, 0))), f.x),
     mix(hash22(p.add(vec2(0, 1))), hash22(p.add(vec2(1, 1))), f.x),
     f.y
   );
-}
-function fbm22(x0) {
-  let x = x0;
+}).setLayout({
+  name: 'windNoise22',
+  type: 'vec2',
+  inputs: [{ name: 'x', type: 'vec2' }],
+});
+const fbm22 = Fn(([x0]) => {
   let r = vec2(0, 0);
   let a = 0.6;
   for (let i = 0; i < 6; i++) {
-    r = r.add(noise22(x.mul(a)).div(a));
+    r = r.add(noise22(x0.mul(a)).div(a));
     a += a;
   }
   return r;
-}
+}).setLayout({
+  name: 'windFbm22',
+  type: 'vec2',
+  inputs: [{ name: 'x0', type: 'vec2' }],
+});
 function tri(x) {
   return abs(fract(x).sub(0.5));
 }

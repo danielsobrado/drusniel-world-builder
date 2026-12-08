@@ -20,13 +20,17 @@ import {
 function hash12(uv2) {
   return fract(cos(mod(dot(uv2, vec2(13.9898, 8.141)), 3.14)).mul(43758.5453));
 }
-function hash22(uv2) {
+const hash22 = Fn(([uv2]) => {
   const u = vec2(dot(uv2, vec2(127.1, 311.7)), dot(uv2, vec2(269.5, 183.3)));
   return float(2).mul(fract(sin(u).mul(43758.5453123)));
-}
-function noise(uv2) {
-  const iuv = floor(uv2);
-  const fuv = fract(uv2);
+}).setLayout({
+  name: 'rainHash22',
+  type: 'vec2',
+  inputs: [{ name: 'uv2', type: 'vec2' }],
+});
+const noise = Fn(([uv2]) => {
+  const iuv = floor(uv2).toVar();
+  const fuv = fract(uv2).toVar();
   const blurX = smoothstep(0, 1, fuv.x);
   const blurY = smoothstep(0, 1, fuv.y);
   return mix(
@@ -42,8 +46,12 @@ function noise(uv2) {
     ),
     blurY
   ).add(0.5);
-}
-function fbm(uv2) {
+}).setLayout({
+  name: 'rainNoise2',
+  type: 'float',
+  inputs: [{ name: 'uv2', type: 'vec2' }],
+});
+const fbm = Fn(([uv2]) => {
   let v = float(0);
   let amp = float(0.5);
   let u = uv2;
@@ -53,7 +61,11 @@ function fbm(uv2) {
     amp = amp.mul(0.5);
   }
   return v;
-}
+}).setLayout({
+  name: 'rainFbm2',
+  type: 'float',
+  inputs: [{ name: 'uv2', type: 'vec2' }],
+});
 function hardSplashFragment(age, params, color, opacity, intensity) {
   return Fn(() => {
     const p = uv().mul(2).sub(1);
