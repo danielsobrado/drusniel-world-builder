@@ -50,3 +50,26 @@ export function compareStreamingRuns(runs) {
   }
   return comparisons;
 }
+
+/** Matched settled anchor snapshots reveal retention trends; growth alone is not a leak. */
+export function streamingMemoryTrends(run) {
+  const anchors = new Map();
+  for (const phase of run.phases) {
+    if (!phase.id.endsWith('/return-anchor/settle') || phase.result.failure) continue;
+    const world = phase.id.split('/')[0];
+    const state = phase.result.after.state;
+    const memory = phase.result.after.resources;
+    const values = anchors.get(world) ?? [];
+    values.push({ id: phase.id, rendererBytes: state.rendererBytes, trackedBytes: memory.total,
+      jsHeapBytes: state.jsHeapBytes, cells: state.partition?.trackedCells ?? null,
+      logicalOwners: state.partition?.resourceCache?.logicalOwners ?? null });
+    anchors.set(world, values);
+  }
+  const delta = (first, last, key) => Number.isFinite(first?.[key]) && Number.isFinite(last?.[key])
+    ? last[key] - first[key] : null;
+  return [...anchors].map(([world, samples]) => ({
+    world, samples,
+    growth: Object.fromEntries(['rendererBytes', 'trackedBytes', 'jsHeapBytes', 'cells', 'logicalOwners']
+      .map(key => [key, samples.length > 1 ? delta(samples[0], samples.at(-1), key) : null])),
+  }));
+}
