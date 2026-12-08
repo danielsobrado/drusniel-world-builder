@@ -45,6 +45,7 @@ export class StylizedFlowerSlot {
     terrainView.scene.add(this.mesh);
     this.readyKey = null;
     this.readyRevision = -1;
+    this.readyPage = null;
     this.readySampleLimit = 0;
     this.pendingRebuild = null;
   }
@@ -72,12 +73,13 @@ export class StylizedFlowerSlot {
     const density = densityForDistance(distance, this.config.flowers.residentRadius, farDensity);
     const sampleLimit = Math.max(1, Math.round(this.config.flowers.perChunk * density));
     const needsBuild = this.readyKey !== descriptor.key
+      || this.readyPage !== this.terrainSlot.page
       || this.readyRevision !== this.terrainSlot.pageRevision
       || this.readySampleLimit !== sampleLimit;
     if (!needsBuild) return;
 
     const signature = `${descriptor.key}:${this.terrainSlot.pageRevision}:${sampleLimit}`;
-    if (this.pendingRebuild?.signature === signature) return;
+    if (this.pendingRebuild?.signature === signature && this.pendingRebuild.page === this.terrainSlot.page) return;
     this.pendingRebuild = {
       key: `flower:${this.terrainSlot.slotIndex}`,
       page: this.terrainSlot.page,
@@ -102,6 +104,7 @@ export class StylizedFlowerSlot {
     this.rebuild(job.page, job.descriptor, job.sampleLimit);
     this.readyKey = job.descriptor.key;
     this.readyRevision = job.revision;
+    this.readyPage = job.page;
     this.readySampleLimit = job.sampleLimit;
     this.mesh.visible = Boolean(
       this.terrainSlot.mesh.visible
