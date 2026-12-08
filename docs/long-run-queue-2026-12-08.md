@@ -1275,7 +1275,7 @@ were trimmed and levelled offline but not heard in game.
 ### 40. Draw-prep loading admission 2 / 4 / 8 / 16: startup and pose-change A/B — queued
 
 - B = `b7f0e8b3` (loading mode after boot and camera cuts; config hunks in `0637c2c5`).
-  A = `b7f0e8b3^^` revert arm: build `refs/qa/draw-prep-loading-off` from B with only
+  A = revert arm `refs/qa/draw-prep-loading-off`: B with only
   `StreamedDrawPreparation.js`, `DrawPreparationPriority.js` and the `drawPreparation` /
   `setWarmup` / `notifyCut` hunks of `src/main.js` reverted. Admission arms: frozen exports of B
   with `config/exploration.yaml` `drawPreparation.loadingMeshesPerFrame` at 4, 8 and 16. Serve
@@ -1359,6 +1359,21 @@ were trimmed and levelled offline but not heard in game.
   regression and no holes. Otherwise record "no gain", leave it opt-in, and mark HLOD Phases 1–2
   as not worth starting on district HLOD.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` in both arms.
+
+### 44. Visual QA harness: drained settle, nearest-first poses, one motion boot — queued
+
+- B = `74efb2fe`; A = revert arm `refs/qa/visual-qa-fixed-settle`: B with only
+  `scripts/run-world-visual-tree-scenes-qa.mjs`, `scripts/lib/world-visual-prepare-pose.mjs` and the
+  `settle` hunk of `src/editor/performance/qa/WorldVisualQa.js` reverted (keep the timing fields).
+  Serve each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Run `node scripts/run-world-visual-tree-scenes-qa.mjs` (full, not `--stills-only`) on A then B,
+  same pose manifest (`--poses` file from A's run), headed.
+- Check: B `timingSummary.totalMs` vs A (target −50 %); each B still against A's — the same frame
+  within the stills' usual noise, or the drained gate misses something the 16 s used to cover
+  (note which pose and what was still changing). Motion: one `motion/motion.webm` whose clip spans
+  match `startSeconds`/`endSeconds`; `rebase-fly` still shows a rebase (`distinctOriginStates` > 1).
+  Read `stills[].timing.settle` for where pose time goes (queue wait vs ready delay vs uploads).
+- Preconditions: the PC is free; no LM Studio model holding VRAM; run after item 40 picks its arm.
 
 ### Owned elsewhere — not to be run from here
 
