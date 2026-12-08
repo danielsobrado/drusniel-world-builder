@@ -1,3 +1,4 @@
+import { rendererMemoryPressure } from '../../world-partition/RendererMemoryPressure.js';
 import { PerfCounters } from './qa/PerfCounters.js';
 import { getTerrainMaterialBakeGpuState } from '../materials/TerrainMaterialBakeGpu.js';
 
@@ -19,6 +20,7 @@ export class RegionalResourceBudget {
     this.idle = new WeakMap();
     this.nextSample = 0;
     this.trackedBytes = 0;
+    this.rendererPressure = null;
   }
 
   update(surface, now, shouldYield = () => false) {
@@ -59,9 +61,15 @@ export class RegionalResourceBudget {
       bytes += PerfCounters.get('treeImpostorAtlasBytes') + PerfCounters.get('terrainMaterialFamilyAtlasBytes');
       const total = info?.memory?.total;
       let rendererBytes = Number.isFinite(total) ? total : 0;
+      const partition = surface.terrainView.worldPartition;
+      this.rendererPressure = partition?.config.enabled
+        ? partition.lastBudgetStatus?.rendererPressure ?? rendererMemoryPressure(renderer, settings, this.rendererPressure?.active)
+        : rendererMemoryPressure(renderer, settings, this.rendererPressure?.active);
+      const rendererTarget = this.rendererPressure?.active
+        ? this.rendererPressure.recoveryBytes : settings.maxRendererMiB * MIB;
       eligible.sort((a, b) => a.since - b.since || b.size - a.size);
       for (const item of eligible) {
-        if (remaining <= 0 || shouldYield() || (bytes <= settings.maxTrackedTextureMiB * MIB && rendererBytes <= settings.maxRendererMiB * MIB)) break;
+        if (remaining <= 0 || shouldYield() || (bytes <= settings.maxTrackedTextureMiB * MIB && rendererBytes <= rendererTarget)) break;
         item.texture.dispose();
         this.idle.delete(item.texture);
         bytes -= item.size;
@@ -74,6 +82,7 @@ export class RegionalResourceBudget {
       PerfCounters.set('regionalTrackedTextureBytes', bytes);
       PerfCounters.set('regionalRendererAccountedBytes', Number.isFinite(info?.memory?.total) ? info.memory.total : rendererBytes);
       PerfCounters.set('regionalRendererBudgetExceededBytes', Math.max(0, rendererBytes - settings.maxRendererMiB * MIB));
+      PerfCounters.set('regionalRendererPressureActive', Number(this.rendererPressure?.active === true));
       PerfCounters.set('regionalRendererAccountingAvailable', Number.isFinite(total) ? 1 : 0);
       PerfCounters.set('regionalTextureBudgetExceededBytes', Math.max(0, bytes - settings.maxTrackedTextureMiB * MIB));
     }
