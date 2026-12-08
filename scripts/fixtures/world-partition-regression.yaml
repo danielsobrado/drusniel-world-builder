@@ -1,0 +1,27 @@
+# Provisional tolerances, not calibrated RTX 4080 acceptance limits.
+minimumRuns: 2
+metrics:
+  p95Ms:
+    kinds: [motion, flight]
+    relative: 0.10
+    absolute: 2
+  p99Ms:
+    kinds: [motion, flight]
+    relative: 0.15
+    absolute: 5
+  gpuP95Ms:
+    kinds: [motion, flight]
+    relative: 0.10
+    absolute: 2
+  rendererBytes:
+    kinds: [settle]
+    relative: 0.10
+    absolute: 67108864
+  elapsedMs:
+    kinds: [cut, entry, settle]
+    relative: 0.15
+    absolute: 1000
+  missingTerrainFraction:
+    kinds: [flight]
+    relative: 0
+    absolute: 0.005
