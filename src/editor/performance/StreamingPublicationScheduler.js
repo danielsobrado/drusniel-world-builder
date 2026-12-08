@@ -12,6 +12,7 @@ const STARVATION_PROMOTION = 1000;
 const STARVED_SLICE_MS = 0.5;
 
 const IDLE_FRAME_STATS = Object.freeze({
+  cpuMs: 0,
   slices: 0,
   completed: 0,
   queued: 0,
@@ -90,9 +91,26 @@ export class StreamingPublicationScheduler {
       persistent: true,
       waitingSince: null,
       sequence: this.sequence++,
+      runs: 0,
+      totalCpuMs: 0,
+      maxSliceMs: 0,
     };
     this.lanes.set(entry.key, entry);
     return entry;
+  }
+
+  /** Snapshot cumulative per-lane CPU timing and run counts for diagnostics. */
+  getLaneStats() {
+    const stats = {};
+    for (const lane of this.lanes.values()) {
+      stats[lane.key] = {
+        kind: lane.kind,
+        runs: lane.runs,
+        totalCpuMs: Math.round(lane.totalCpuMs * 1000) / 1000,
+        maxSliceMs: Math.round(lane.maxSliceMs * 1000) / 1000,
+      };
+    }
+    return stats;
   }
 
   unregisterLane(key) {
@@ -211,6 +229,7 @@ export class StreamingPublicationScheduler {
 
     const queued = ranked.length;
     if (queued === 0) {
+      PerfCounters.set('publicationSchedulerCpuMs', 0);
       PerfCounters.set('publicationSchedulerSlices', 0);
       PerfCounters.set('publicationSchedulerQueued', 0);
       PerfCounters.set('publicationSchedulerMaxWaitMs', 0);
@@ -224,6 +243,7 @@ export class StreamingPublicationScheduler {
     let completed = 0;
     let starvedRuns = 0;
     let skippedByUploadBudget = 0;
+    let totalCpuMs = 0;
 
     for (let i = 0; i < queued; i += 1) {
       const item = ranked[i];
@@ -253,6 +273,7 @@ export class StreamingPublicationScheduler {
         const sliceShouldYield = starvedDeadline === null
           ? budget.shouldYield
           : () => this.clock() >= starvedDeadline;
+        const sliceStartedAt = this.clock();
         const result = budget.run(() => entry.runSlice({
           shouldYield: sliceShouldYield,
           budget,
@@ -260,6 +281,13 @@ export class StreamingPublicationScheduler {
           starvedBudgetMs: starvedDeadline === null ? 0 : STARVED_SLICE_MS,
           context,
         }));
+        const sliceMs = Math.max(0, this.clock() - sliceStartedAt);
+        totalCpuMs += sliceMs;
+        if (entry.persistent) {
+          entry.runs += 1;
+          entry.totalCpuMs += sliceMs;
+          if (sliceMs > entry.maxSliceMs) entry.maxSliceMs = sliceMs;
+        }
         slices += 1;
         if (item.starved) starvedRuns += 1;
 
@@ -296,6 +324,7 @@ export class StreamingPublicationScheduler {
     }
     ranked.length = 0;
 
+    PerfCounters.set('publicationSchedulerCpuMs', Math.round(totalCpuMs * 1000) / 1000);
     PerfCounters.set('publicationSchedulerSlices', slices);
     PerfCounters.set('publicationSchedulerQueued', queued);
     PerfCounters.set('publicationSchedulerMaxWaitMs', Math.round(maxWaitMs));
@@ -303,6 +332,7 @@ export class StreamingPublicationScheduler {
     if (skippedByUploadBudget > 0) PerfCounters.inc('publicationSchedulerUploadSkips', skippedByUploadBudget);
 
     this.frameStats = Object.freeze({
+      cpuMs: totalCpuMs,
       slices,
       completed,
       queued,

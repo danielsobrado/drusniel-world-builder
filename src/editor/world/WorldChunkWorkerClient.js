@@ -292,6 +292,29 @@ export class WorldChunkWorkerClient {
     return updated;
   }
 
+  /** Re-score all queued terrain chunk requests (e.g. after focus or heading changes). */
+  reprioritizeQueuedChunks(scoreChunk) {
+    if (typeof scoreChunk !== 'function' || this.queue.length < 2) return 0;
+    let updated = 0;
+    for (const job of this.queuedByKey.values()) {
+      const req = job.request;
+      if (!req || !Number.isInteger(req.chunkX) || !Number.isInteger(req.chunkZ)
+          || req.placementSamplingConfig || req.materialBakeRequest
+          || req.settlementPlanId != null || req.settlementRegistry || req.sourcePreparation) {
+        continue;
+      }
+      const next = scoreChunk(req.chunkX, req.chunkZ);
+      const priority = Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
+      if (this.queue.reprioritize(job, priority)) {
+        updated += 1;
+      }
+    }
+    if (updated > 0) {
+      this.pump();
+    }
+    return updated;
+  }
+
   /** Drop a request that has not started generating yet. */
   cancel(chunkX, chunkZ, namespace = '') {
     return this.cancelQueued(`${namespace}${chunkKey(chunkX, chunkZ)}`);
@@ -342,14 +365,14 @@ export class WorldChunkWorkerClient {
       return;
     }
     while (this.queue.length > 0) {
+      const workerIndex = this.pickWorker();
+      if (workerIndex < 0) {
+        break; // every worker is at capacity; wait for a completion
+      }
       const nextJob = this.queue.peek();
       if (nextJob && this.backpressureGate?.(nextJob)) {
         if (!this.settlementLane) PerfCounters.inc('streamingBackpressureDeferrals');
         break;
-      }
-      const workerIndex = this.pickWorker();
-      if (workerIndex < 0) {
-        break; // every worker is at capacity; wait for a completion
       }
       const job = this.queue.shift();
       if (this.queuedByKey.get(job.key) === job) this.queuedByKey.delete(job.key);

@@ -301,7 +301,10 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
         if (this.pageEditsMatch(editState, chunkX, chunkZ)) {
           if (cacheKey && this.derivedCache?.enabled) {
             this.derivedCache.metrics?.recordGenerate(cacheKey.domain, generateMs);
-            this.derivedCache.putAsync(cacheKey, page, TerrainPageCodec, { generateMs });
+            this.derivedCache.putAsync(cacheKey, page, TerrainPageCodec, {
+              generateMs,
+              speculative: Number.isFinite(priority) && priority >= 4,
+            });
           }
           return { ...page, editState };
         }
@@ -481,6 +484,11 @@ export class WorkerBackedWorldStore extends InfiniteWorldStore {
       ?? this.baseTerrain?.source?.seed
       ?? `seed-${this.generator.toMetadata().seed}`,
     );
+  }
+
+  reprioritizePendingChunks(scoreChunk) {
+    if (this.disposed || typeof scoreChunk !== 'function') return 0;
+    return this.chunkWorker?.reprioritizeQueuedChunks?.(scoreChunk) ?? 0;
   }
 
   cancelChunk(chunkX, chunkZ) {

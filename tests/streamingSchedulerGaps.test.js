@@ -467,3 +467,77 @@ test('TerrainCommitQueue.reprioritize reorders queued pages on 180-degree headin
   queue.flush((job) => committed.push(job.slot.key));
   assert.deepEqual(committed, ['-1:0']);
 });
+
+
+test('StreamingPublicationScheduler records per-lane CPU stats and total cpuMs', () => {
+  let now = 0;
+  const scheduler = new StreamingPublicationScheduler({ clock: () => now });
+  const budget = {
+    shouldYield: () => false,
+    run: (fn) => fn(),
+    available: (maxMs) => maxMs,
+    canPublish: () => true,
+  };
+  scheduler.registerLane({
+    key: 'terrain-commits',
+    kind: 'terrain',
+    basePriority: 0,
+    hasWork: () => true,
+    runSlice: () => { now += 1.25; return StreamingTaskResult.DONE; },
+  });
+  scheduler.registerLane({
+    key: 'minimap',
+    kind: 'ui',
+    basePriority: 30,
+    hasWork: () => true,
+    runSlice: () => { now += 0.5; return StreamingTaskResult.DONE; },
+  });
+
+  const frame = scheduler.runFrame({ budget });
+  assert.equal(frame.cpuMs, 1.75);
+  const laneStats = scheduler.getLaneStats();
+  assert.equal(laneStats['terrain-commits'].runs, 1);
+  assert.equal(laneStats['terrain-commits'].totalCpuMs, 1.25);
+  assert.equal(laneStats['terrain-commits'].maxSliceMs, 1.25);
+  assert.equal(laneStats.minimap.runs, 1);
+  assert.equal(laneStats.minimap.totalCpuMs, 0.5);
+});
+
+test('WorldChunkWorkerClient.reprioritizeQueuedChunks reorders queued chunk jobs and pump avoids false deferrals when busy', async () => {
+  const { WorldChunkWorkerClient } = await import('../src/editor/world/WorldChunkWorkerClient.js');
+  const { PerfCounters } = await import('../src/editor/performance/qa/PerfCounters.js');
+
+  const client = Object.create(WorldChunkWorkerClient.prototype);
+  const { WorkerPriorityQueue } = await import('../src/editor/world/WorkerPriorityQueue.js');
+  Object.assign(client, {
+    disposed: false,
+    settlementLane: false,
+    workers: [{ postMessage() {} }],
+    inFlight: [1], // worker is already busy
+    maxInFlightPerWorker: 1,
+    queue: new WorkerPriorityQueue(),
+    queuedByKey: new Map(),
+    pending: new Map(),
+    backpressureGate: () => true,
+    publishQueueCounters() {},
+  });
+
+  const far = { id: 1, key: '3:0', priority: 1, request: { chunkX: 3, chunkZ: 0 }, resolve() {}, reject() {} };
+  const near = { id: 2, key: '0:0', priority: 3, request: { chunkX: 0, chunkZ: 0 }, resolve() {}, reject() {} };
+  const settlement = { id: 3, key: 'settlement:1', priority: 5, request: { settlementPlanId: 1 }, resolve() {}, reject() {} };
+  for (const job of [far, near, settlement]) {
+    client.queue.push(job);
+    client.queuedByKey.set(job.key, job);
+  }
+
+  const deferralsBefore = PerfCounters.get('streamingBackpressureDeferrals');
+  const updated = client.reprioritizeQueuedChunks((cx, cz) => Math.abs(cx) + Math.abs(cz));
+  assert.equal(updated, 2, 'only terrain chunk jobs are reprioritized');
+  assert.equal(client.queue.peek().key, '0:0', 'nearest chunk is now at head of worker queue');
+  assert.equal(settlement.priority, 5, 'non-chunk jobs keep their original priority');
+  assert.equal(
+    PerfCounters.get('streamingBackpressureDeferrals'),
+    deferralsBefore,
+    'saturated workers do not falsely increment backpressure deferrals',
+  );
+});

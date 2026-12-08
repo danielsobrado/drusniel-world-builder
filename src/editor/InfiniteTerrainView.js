@@ -810,6 +810,10 @@ export class InfiniteTerrainView {
           : Number.POSITIVE_INFINITY
       ));
     }
+    this.worldStore.reprioritizePendingChunks?.((chunkX, chunkZ) => Math.max(
+      Math.abs(chunkX - currentChunk.chunkX),
+      Math.abs(chunkZ - currentChunk.chunkZ),
+    ));
 
     const selection = selectTerrainResidentDescriptors({
       focusWorld,
@@ -833,8 +837,17 @@ export class InfiniteTerrainView {
         count: reassigned,
       }));
     }
+    const reprioritizeWorker = this.worldStore.chunkWorker?.reprioritize;
     for (const slotIndex of plan.retained) {
-      this.slots[slotIndex].lastUsed = this.clock;
+      const slot = this.slots[slotIndex];
+      slot.lastUsed = this.clock;
+      if (slot.loading && slot.descriptor && typeof reprioritizeWorker === 'function') {
+        const nextPriority = Math.max(
+          Math.abs(slot.descriptor.chunkX - selection.currentChunk.chunkX),
+          Math.abs(slot.descriptor.chunkZ - selection.currentChunk.chunkZ),
+        );
+        this.worldStore.chunkWorker.reprioritize(slot.descriptor.chunkX, slot.descriptor.chunkZ, nextPriority);
+      }
     }
     for (const assignment of plan.assignments) {
       const slot = this.slots[assignment.slotIndex];
@@ -1098,6 +1111,16 @@ export class InfiniteTerrainView {
     const speed = Math.hypot(this.focusVelocity.x, this.focusVelocity.z);
     const moving = speed > TERRAIN_MOVING_SPEED_EPSILON;
     return moving ? this.maxCommitsPerFrameMoving : this.maxCommitsPerFrameIdle;
+  }
+
+  isCommitJobCurrent(job) {
+    return !this.disposed
+      && job.slot.token === job.token
+      && job.slot.key === job.slot.descriptor?.key;
+  }
+
+  peekCommitUploadBytes() {
+    return this.commitQueue.peekUploadBytes((job) => this.isCommitJobCurrent(job));
   }
 
   flushUploadQueue(options = {}) {
