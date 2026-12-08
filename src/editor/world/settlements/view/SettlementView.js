@@ -12,6 +12,7 @@ import { TIMED_FADE_SECONDS, setTimedFadeTime } from '../../../stylized/lod/time
 import { settlementPreparationStatus } from './SettlementPreparationStatus.js';
 import { settlementPreparationFor } from '../SettlementPreparation.js';
 import { ApproachPredictor } from '../approachPrediction.js';
+import { settlementApproach, predictedSettlementEntries } from '../PartitionSettlementPreparation.js';
 import { settlementResidencyFilter } from './SettlementPrototypeBudget.js';
 import { advanceSettlementPrewarm } from './SettlementPrewarm.js';
 import { updateDistrictTargets } from './SettlementDistrictLod.js';
@@ -194,17 +195,13 @@ export class SettlementView {
   }
 
   /** Request plans for settlements along the player's predicted approach path before hitting siteRadius. */
-  prefetchAhead(focus, ahead, field) {
-    if (!field || !ahead || Math.hypot(ahead.x - focus.x, ahead.z - focus.z) < 12) return;
+  prefetchAhead(focus, approach, field) {
     const tileSize = this.terrainView.worldStore.tileSize;
-    const candidates = field.entriesNear(ahead.x / tileSize, -ahead.z / tileSize, SETTLEMENT_VIEW.siteRadius / tileSize);
+    const candidates = predictedSettlementEntries(field, focus, approach, tileSize, SETTLEMENT_VIEW.siteRadius,
+      entry => this.sites.has(entry.settlement.id) || this.skyline.expected.has(entry.settlement.id));
     for (const { entry, distance } of candidates) {
-      const id = entry.settlement.id;
-      if (this.sites.has(id)) continue;
-      const edge = (distance - entry.reachCells) * tileSize;
-      if (edge > SETTLEMENT_VIEW.siteRadius) continue;
-      const hadPlan = Boolean(entry.plan);
-      this.plans.get(entry, edge, this);
+      const hadPlan = Boolean(entry.plan) || this.plans.requests.has(entry.settlement.id);
+      this.plans.get(entry, Math.max(SETTLEMENT_VIEW.siteRadius, distance - entry.reachCells * tileSize), this);
       if (!hadPlan) PerfCounters.inc('settlementPredictivePrefetches');
     }
   }
@@ -334,14 +331,15 @@ export class SettlementView {
     if (timestamp >= this.nextRefresh) {
       this.nextRefresh = timestamp + SETTLEMENT_VIEW.refreshMs;
       const ahead = this.predictor.update(focus, timestamp);
-      this.predictedFocus = ahead;
+      const approach = settlementApproach(view.worldPartition, focus, ahead, this.predictor.maxLookaheadMetres);
+      this.predictedFocus = approach.points[0] ?? focus;
       const field = this.preparation.field(generator);
       this.plans.begin(this);
       this.refreshSites(focus, field);
-      this.prefetchAhead(focus, ahead, field);
       this.skyline.refresh(field, focus, view.worldStore.tileSize, entry => this.plans.get(entry,
         Math.hypot(entry.settlement.cellX * view.worldStore.tileSize - focus.x,
           -entry.settlement.cellZ * view.worldStore.tileSize - focus.z), this), new Set(this.sites.keys()));
+      if (!view.worldPartition?.config.enabled || !budget?.shouldYield?.()) this.prefetchAhead(focus, approach, field);
       this.plans.end();
     }
     const moved = Math.hypot(focus.x - this.selected.x, focus.z - this.selected.z) > SETTLEMENT_VIEW.reselectMetres;
