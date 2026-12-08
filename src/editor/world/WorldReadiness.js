@@ -1,3 +1,4 @@
+import { partitionDestinationKey, destinationTerrainPublished } from './DestinationTerrainReadiness.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 
 /**
@@ -31,7 +32,10 @@ export function readWorldReadiness({ terrainView, surface, playerController, cam
   const optional = sceneryBlockers.filter(name => OPTIONAL_SCENERY_BLOCKERS.has(name));
   const critical = sceneryBlockers.filter(name => !OPTIONAL_SCENERY_BLOCKERS.has(name) && name !== 'errors');
 
+  const destinationKey = partitionDestinationKey(terrainView);
+  const destinationPublished = destinationTerrainPublished(terrainView, destinationKey);
   const world = [];
+  if (!destinationPublished) world.push('terrain:destination-not-published');
   if (!(terrain.resident > 0)) world.push('terrain:none-resident');
   if (terrain.loading > 0) world.push('terrain:loading');
   if (terrain.pendingCommits > 0) world.push('terrain:commits');
@@ -50,6 +54,7 @@ export function readWorldReadiness({ terrainView, surface, playerController, cam
     errors: scenery.errors ?? [],
     terrain: { resident: terrain.resident, loading: terrain.loading, capacity: terrain.capacity, pendingCommits: terrain.pendingCommits },
     worldPartition: terrain.worldPartition ?? null,
+    destination: { key: destinationKey, published: destinationPublished },
     collision: collision.ready,
     reflections: reflections.ready,
     construction,
