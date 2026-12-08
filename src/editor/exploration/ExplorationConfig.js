@@ -39,7 +39,7 @@ export function resolveExplorationConfig(source = {}) {
         throw new Error(`exploration.${section}.${key} must be boolean.`);
       }
       if (typeof fallback === 'number' && (!Number.isFinite(value) || value < 0
-        || (fallback > 0 && key !== 'spawnChance' && value === 0))) {
+        || (fallback > 0 && key !== 'spawnChance' && key !== 'preparedLowWatermark' && value === 0))) {
         throw new Error(`exploration.${section}.${key} must be a finite valid budget.`);
       }
     }
