@@ -192,13 +192,19 @@ export class WorldPartitionManager {
       }
     }
 
+    let pending;
     const waitForReady = () => {
+      if (this.disposed || !this.sources.has(sourceId)) {
+        return Promise.resolve({ cancelled: true, sourceId });
+      }
+      if (pending) return pending;
       if (this.areCellsReady(requiredKeys)) {
         return Promise.resolve({ cancelled: false, sourceId, requiredKeys });
       }
-      return new Promise((resolve, reject) => {
-        this.teleportWaiters.set(sourceId, { requiredKeys, resolve, reject });
+      pending = new Promise(resolve => {
+        this.teleportWaiters.set(sourceId, { requiredKeys, resolve });
       });
+      return pending;
     };
 
     return {
@@ -399,7 +405,9 @@ export class WorldPartitionManager {
 
     // Process desired cells in strict priority order
     for (const candidate of desired.candidates) {
-      const cell = this.getOrCreateCell(candidate.cx, candidate.cz);
+      const existing = this.cells.get(candidate.key);
+      if (!existing && !this.budget.canDispatchTier(candidate.tier, budgetStatus)) continue;
+      const cell = existing ?? this.getOrCreateCell(candidate.cx, candidate.cz);
       cell.priorityTier = candidate.tier;
       cell.score = candidate.score;
 
@@ -407,10 +415,6 @@ export class WorldPartitionManager {
       const isPrefetch = candidate.tier === PRIORITY_TIER.PREDICTED
         || candidate.tier === PRIORITY_TIER.VISIBLE
         || candidate.tier === PRIORITY_TIER.BACKGROUND;
-
-      if (isPrefetch && cell.state === CELL_STATE.UNLOADED) {
-        this.metrics.recordPrefetched(cell);
-      }
 
       if (isDemanded) {
         cell.lastDemandedAt = now;
@@ -448,7 +452,10 @@ export class WorldPartitionManager {
 
       if (cell.state === CELL_STATE.UNLOADED) {
         if (this.budget.canDispatchTier(candidate.tier, budgetStatus)) {
+          if (isPrefetch) this.metrics.recordPrefetched(cell);
           this.#requestCell(cell, now);
+        } else {
+          this.cells.delete(cell.key);
         }
       }
     }
@@ -761,6 +768,10 @@ export class WorldPartitionManager {
 
     for (const cell of this.cells.values()) {
       if (desiredByKey.has(cell.key)) continue;
+      if (cell.state === CELL_STATE.UNLOADED) {
+        this.cells.delete(cell.key);
+        continue;
+      }
       cell.priorityTier = PRIORITY_TIER.EVICTABLE;
       cell.score = -Infinity;
 
