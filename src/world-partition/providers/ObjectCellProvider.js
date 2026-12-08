@@ -3,6 +3,8 @@
  * WorldPartitionManager cell residency with ref-counted shared model assets.
  */
 
+import { objectRenderReadiness } from './ObjectRenderReadiness.js';
+
 export class ObjectCellProvider {
   constructor({ objectMap = null, objectView = null, resourceCache = null, chunkSize = 64 } = {}) {
     this.id = 'objects';
@@ -18,20 +20,28 @@ export class ObjectCellProvider {
     this.resourceCache ??= manager.resourceCache;
   }
 
+  objectsInCell(cell) {
+    if (typeof this.objectMap?.queryBounds !== 'function') return null;
+    const minX = cell.cx * this.chunkSize;
+    const minZ = cell.cz * this.chunkSize;
+    return this.objectMap.queryBounds({ minX, minZ,
+      maxX: minX + this.chunkSize - 1, maxZ: minZ + this.chunkSize - 1 });
+  }
+
+  getRenderReadiness(cell) {
+    if (!this.objectView) return null;
+    const objects = this.objectsInCell(cell);
+    if (!objects) return { ready: null, reason: 'object-map-unverified' };
+    return objectRenderReadiness(this.objectView, objects);
+  }
+
   async loadCell(cell) {
     const uniqueAssets = new Set();
-    let objectCount = 0;
-    if (this.objectMap && typeof this.objectMap.queryBounds === 'function') {
-      const minX = cell.cx * this.chunkSize;
-      const minZ = cell.cz * this.chunkSize;
-      const maxX = minX + this.chunkSize - 1;
-      const maxZ = minZ + this.chunkSize - 1;
-      const objects = this.objectMap.queryBounds({ minX, minZ, maxX, maxZ }) ?? [];
-      objectCount = objects.length;
-      for (const obj of objects) {
-        const key = obj?.definitionKey ?? obj?.typeKey;
-        if (key) uniqueAssets.add(`object-model:${key}`);
-      }
+    const objects = this.objectsInCell(cell) ?? [];
+    const objectCount = objects.length;
+    for (const obj of objects) {
+      const key = obj?.definitionKey ?? obj?.typeKey;
+      if (key) uniqueAssets.add(`object-model:${key}`);
     }
     const assetIds = [...uniqueAssets];
     return {
