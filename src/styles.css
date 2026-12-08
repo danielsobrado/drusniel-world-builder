@@ -196,6 +196,7 @@ button, input, select { font: inherit; }
 }
 .tile-button__shortcut, .object-button__footprint { color: var(--text-dim); font-size: 11px; }
 .tool-button, .brush-button, .action-button { min-height: 36px; padding: 8px; font-size: 13px; }
+.brush-dot { display: inline-block; width: var(--brush-dot); aspect-ratio: 1; border-radius: 50%; background: currentColor; vertical-align: middle; }
 .tool-button__icon { margin-right: 6px; font-size: 12px; }
 .action-button--wide { width: 100%; margin-top: 10px; }
 .action-button--danger { border-color: #6f3e3e; color: var(--danger); }

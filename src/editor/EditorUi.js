@@ -1476,8 +1476,12 @@ export class EditorUi {
   }
 
   renderBrushButtons() {
-    this.brushRow.innerHTML = this.config.brush.sizes.map((size) => `
-      <button class="brush-button" type="button" data-brush-size="${size}">${size}</button>
+    const sizes = this.config.brush.sizes;
+    const largest = Math.max(...sizes);
+    // Dot diameter grows with the brush, from 4 px for the smallest to 18 px for the largest.
+    this.brushRow.innerHTML = sizes.map((size) => `
+      <button class="brush-button" type="button" data-brush-size="${size}" aria-label="Brush size ${size}"
+        title="${size} × ${size}"><span class="brush-dot" style="--brush-dot:${(4 + 14 * Math.sqrt(size / largest)).toFixed(1)}px"></span></button>
     `).join('');
   }
 

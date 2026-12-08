@@ -28,7 +28,7 @@ const SELECTED_ICONS = {
   'tool.settings': 'settings', 'tool.workshop': 'workshop', 'construction.draw': 'draw', 'construction.edit': 'anchors',
   'view.world-map': 'map', 'edit.undo': 'undo', 'edit.redo': 'redo', 'object.move': 'move',
   'object.rotate': 'rotate', 'object.duplicate': 'duplicate', 'view.toolbox': 'toolbox', 'view.inspector': 'inspector',
-  'object.delete': 'trash', 'construction.delete': 'trash',
+  'object.delete': 'trash', 'construction.delete': 'trash', 'file.save': 'save',
   ...Object.fromEntries(Object.entries(ENVIRONMENT_TOOLS).map(([mode, [, icon]]) => [`environment.${mode}`, icon])),
   ...Object.fromEntries([...NATURAL_EDITOR_UI_CONFIG.primaryTools, ...NATURAL_EDITOR_UI_CONFIG.buildActions]
     .filter(({ objectCategory }) => objectCategory).map(({ id, icon }) => [`asset.${id}`, icon])),
@@ -200,7 +200,7 @@ export class EditorWorkspace {
 
   buttonElement(id) {
     const template = document.createElement('template');
-    template.innerHTML = this.button(id, 'quick');
+    template.innerHTML = this.button(id, 'icon');
     return template.content.firstElementChild;
   }
 
