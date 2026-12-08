@@ -362,6 +362,7 @@ export class StylizedGrassSlot {
     terrainView.scene.add(this.mesh);
     this.readyKey = null;
     this.readyRevision = -1;
+    this.readyPage = null;
     this.readyClumpsPerCell = 0;
     this.pendingRebuild = null;
     this.buildState = null;
@@ -499,6 +500,7 @@ export class StylizedGrassSlot {
     this.mesh.material = null;
     this.readyKey = null;
     this.readyRevision = -1;
+    this.readyPage = null;
     this.readyClumpsPerCell = 0;
     this.pendingRebuild = null;
     this.buildState = null;
@@ -638,6 +640,7 @@ export class StylizedGrassSlot {
 
     // Rock/object influence is a trample texture — do not rebuild geometry for it.
     const needsBuild = this.readyKey !== descriptor.key
+      || this.readyPage !== this.terrainSlot.page
       || this.readyRevision !== this.terrainSlot.pageRevision
       || this.readyClumpsPerCell !== targetClumpsPerCell;
     if (!needsBuild) return;
@@ -647,7 +650,7 @@ export class StylizedGrassSlot {
       this.terrainSlot.pageRevision,
       targetClumpsPerCell,
     ].join('|');
-    if (this.pendingRebuild?.signature === buildSignature) return;
+    if (this.pendingRebuild?.signature === buildSignature && this.pendingRebuild.page === page) return;
     this.pendingRebuild = {
       key: `grass:${this.terrainSlot.slotIndex}`,
       page: this.terrainSlot.page,
@@ -860,6 +863,7 @@ export class StylizedGrassSlot {
     );
     this.readyKey = job.descriptor.key;
     this.readyRevision = job.revision;
+    this.readyPage = job.page;
     this.readyClumpsPerCell = job.clumpsPerCell;
     this.pendingRebuild = null;
     this.buildState = null;
