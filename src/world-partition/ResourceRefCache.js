@@ -167,6 +167,8 @@ export class ResourceRefCache {
       }
     }
     this.entries.clear();
+    this.logicalOwners.clear();
+    this.logicalRefs.clear();
     this.totalBytes = 0;
   }
 }
