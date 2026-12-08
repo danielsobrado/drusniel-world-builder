@@ -1,9 +1,17 @@
+/** Follow the published slot, not an incoming page that may still be loading. */
+export function publishedObjectDescriptor(slot) {
+  if (!slot) return undefined;
+  if (!slot.mesh) return slot.descriptor;
+  if (!slot.mesh.visible) return undefined;
+  return slot.activeDescriptor ?? slot.descriptor;
+}
+
 /** Query chunk-sized rectangles; distant slots must never create a query across the gap. */
-export function residentObjectQueries(slots, chunkSize) {
+export function residentObjectQueries(slots, chunkSize, descriptorFor = publishedObjectDescriptor) {
   if (!Array.isArray(slots) || !Number.isSafeInteger(chunkSize) || chunkSize < 1) return [];
   const descriptors = new Map();
   for (const slot of slots) {
-    const d = slot?.descriptor;
+    const d = descriptorFor(slot);
     if (!d || !Number.isSafeInteger(d.originCellX) || !Number.isSafeInteger(d.originCellZ)) continue;
     descriptors.set(`${d.originCellX}:${d.originCellZ}`, d);
   }
@@ -12,10 +20,12 @@ export function residentObjectQueries(slots, chunkSize) {
       maxX: d.originCellX + chunkSize - 1, maxZ: d.originCellZ + chunkSize - 1 }));
 }
 
-export function residentDescriptorSignature(slots) {
+export function residentDescriptorSignature(slots, descriptorFor = publishedObjectDescriptor) {
   if (!Array.isArray(slots)) return 'finite';
-  return [...new Set(slots.flatMap(s => s?.descriptor
-    ? [`${s.descriptor.originCellX}:${s.descriptor.originCellZ}`] : []))].sort().join('|');
+  return [...new Set(slots.flatMap(slot => {
+    const descriptor = descriptorFor(slot);
+    return descriptor ? [`${descriptor.originCellX}:${descriptor.originCellZ}`] : [];
+  }))].sort().join('|');
 }
 
 export function collectResidentObjects({ slots, chunkSize, objectMap, selectedObjectId }) {
