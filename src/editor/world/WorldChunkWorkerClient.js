@@ -320,6 +320,15 @@ export class WorldChunkWorkerClient {
     return this.cancelQueued(`${namespace}${chunkKey(chunkX, chunkZ)}`);
   }
 
+  reprioritizeSettlementPlan(id, priority) {
+    if (!this.settlementLane) return this.settlementWorker?.reprioritizeSettlementPlan(id, priority) ?? false;
+    const job = this.queuedByKey.get(`settlement:${id}`);
+    if (!job) return false;
+    const updated = this.queue.reprioritize(job, priority);
+    if (updated) this.pump();
+    return updated;
+  }
+
   cancelSettlementPlan(id) {
     return this.settlementLane ? this.cancelQueued(`settlement:${id}`) : this.settlementWorker?.cancelSettlementPlan(id) ?? false;
   }
