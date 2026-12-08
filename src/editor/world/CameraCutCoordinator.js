@@ -1,3 +1,4 @@
+import { partitionDestinationKey, destinationTerrainPublished } from './DestinationTerrainReadiness.js';
 import { SettlementSamplingPreparation } from './settlements/SettlementSamplingPreparation.js';
 
 /** Atomically replace residency, rebase and pose; collision preparation resumes input. */
@@ -11,6 +12,7 @@ export class CameraCutCoordinator {
     this.active = false;
     this.disposed = false;
     this.recoveryPending = null;
+    this.recoveryDestinationKey = null;
   }
 
   async cut({ x, z, yaw = 0, pitch = 0, mode = 'player', heightAboveGround = 1.7 }) {
@@ -72,13 +74,19 @@ export class CameraCutCoordinator {
       this.refreshObjects();
       this.notifyCut();
       this.recoveryPending = mode === 'player' ? 'collision' : null;
-      while (mode === 'player' && !player.getStatus().collision.ready) {
+      this.recoveryDestinationKey = mode === 'player' ? partitionDestinationKey(this.terrainView, { x, z }) : null;
+      while (mode === 'player' && (!player.getStatus().collision.ready
+          || !destinationTerrainPublished(this.terrainView, this.recoveryDestinationKey))) {
         if (generation !== this.generation || this.disposed) return { cancelled: true };
-        if (this.now() - startedAt >= this.timeoutMs) throw new Error('Camera cut collision preparation timed out.');
+        if (this.now() - startedAt >= this.timeoutMs) {
+          const reason = !player.getStatus().collision.ready ? 'collision' : 'destination terrain';
+          throw new Error(`Camera cut ${reason} preparation timed out.`);
+        }
         await this.nextFrame();
       }
       if (generation !== this.generation || this.disposed) return { cancelled: true };
       this.recoveryPending = null;
+      this.recoveryDestinationKey = null;
       return { cancelled: false, generation };
     } finally {
       teleportSource?.release?.();
@@ -92,8 +100,10 @@ export class CameraCutCoordinator {
 
   recoverIfReady() {
     if (this.disposed || this.active || this.recoveryPending !== 'collision') return;
-    if (!this.playerController.getStatus().collision.ready) return;
+    if (!this.playerController.getStatus().collision.ready
+        || !destinationTerrainPublished(this.terrainView, this.recoveryDestinationKey)) return;
     this.recoveryPending = null;
+    this.recoveryDestinationKey = null;
     this.playerController.resetInput?.();
     this.playerController.cutBlocked = false;
   }
@@ -102,6 +112,7 @@ export class CameraCutCoordinator {
     this.disposed = true;
     this.generation += 1;
     this.recoveryPending = null;
+    this.recoveryDestinationKey = null;
     this.active = false;
     this.playerController.cutBlocked = false;
   }
