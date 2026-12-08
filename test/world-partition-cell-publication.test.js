@@ -85,10 +85,12 @@ test('mixed district coverage and published kit towns are reported without claim
   skyline.isDistrictDrawn = (_id, key) => key === 'a';
   assert.equal(settlementCellPublication(view, cell).settlements[0].representation, 'districts');
   const scene = { visible: true };
-  view.terrainView.townRuntime = { streamer: { generator, scene, collisionSource: {},
+  view.terrainView.townRuntime = { streamer: { generator, scene, collisionSource: { owners: new Map([['town:1', []]]) }, ownerId: id => `town:${id}`,
     towns: new Map([[1, { mesh: { group: { visible: true, parent: scene } } }]]) } };
   const evidence = settlementCellPublication(view, cell);
   assert.equal(evidence.settlements[0].representation, 'kit-town');
   assert.equal(evidence.settlements[0].collisionRegisteredAtPublication, true);
   assert.equal(evidence.ready, null);
+  view.terrainView.townRuntime.streamer.collisionSource.owners.clear();
+  assert.equal(settlementCellPublication(view, cell).settlements[0].collisionRegisteredAtPublication, false);
 });
