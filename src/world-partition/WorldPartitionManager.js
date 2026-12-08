@@ -244,6 +244,10 @@ export class WorldPartitionManager {
       } else if (cell.state === CELL_STATE.GPU_READY && this.#providersRenderReady(cell)
           && !this.scheduler.hasPendingTask(TASK_STAGE.ACTIVATE, 'core', cell.key)) {
         this.#scheduleActivate(cell);
+      } else if (cell.state === CELL_STATE.RETAINED && this.#providersRenderReady(cell)) {
+        cell.transition(CELL_STATE.ACTIVE, this.now());
+        this.#notifyProvidersActivate(cell);
+        this.hlodCoordinator?.onCellActivated?.(cell);
       }
     }
   }
@@ -398,19 +402,21 @@ export class WorldPartitionManager {
 
       if (isDemanded) {
         cell.lastDemandedAt = now;
-        const readyNow = cell.state === CELL_STATE.ACTIVE
+        const readyNow = (cell.state === CELL_STATE.ACTIVE
           || cell.state === CELL_STATE.GPU_READY
-          || cell.state === CELL_STATE.RETAINED;
-        this.metrics.recordCellDemanded(cell, readyNow && this.#providersRenderReady(cell));
+          || cell.state === CELL_STATE.RETAINED) && this.#providersRenderReady(cell);
+        this.metrics.recordCellDemanded(cell, readyNow);
         if (candidate.tier === PRIORITY_TIER.CRITICAL && !readyNow && cell.proxyVisible === false) {
           this.metrics.recordVisibleHole();
         }
       }
 
       if (cell.state === CELL_STATE.RETAINED) {
-        cell.transition(CELL_STATE.ACTIVE, now);
-        this.#notifyProvidersActivate(cell);
-        this.hlodCoordinator?.onCellActivated?.(cell);
+        if (this.#providersRenderReady(cell)) {
+          cell.transition(CELL_STATE.ACTIVE, now);
+          this.#notifyProvidersActivate(cell);
+          this.hlodCoordinator?.onCellActivated?.(cell);
+        }
         continue;
       }
 
