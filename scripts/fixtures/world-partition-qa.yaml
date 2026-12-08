@@ -1,0 +1,21 @@
+# The existing environment-look poses are the single source of coordinates.
+runs: 2
+cycles: 2
+viewport:
+  width: 1280
+  height: 720
+bootTimeoutMs: 300000
+phaseTimeoutMs: 180000
+sampleMs: 1000
+motion:
+  durationMs: 20000
+  turnMs: 4000
+  reverseAtMs: 12000
+minimumMotionMetres: 5
+# A threshold is optional; it is applied to both variants, never to production.
+rendererPressureMiB: null
+worlds:
+  - name: procedural
+    poses: [core-rainforest, grassland, core-taiga]
+  - name: astalor
+    poses: [town, snow-eye, tundra]
