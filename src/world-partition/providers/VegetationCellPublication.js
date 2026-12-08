@@ -1,3 +1,6 @@
+import { drawSubmissionEvidence } from './DrawSubmissionEvidence.js';
+import { meadowCellPublication, slotVegetationPublication } from './GroundVegetationPublication.js';
+
 function currentStamp(view, stamp) {
   return stamp.generation === (view.terrainView?.preparationGeneration ?? 0)
     && stamp.revision === (view.revisionTracker?.revision ?? 0);
@@ -38,7 +41,14 @@ export function scatterCellPublication(view, cell, rockView) {
   ].join(':');
   const current = currentStamp(view, snapshot) && snapshot.prototypes === prototypeStamp;
   const bands = entry.representations.map(value => value.band);
+  const prototypes = new Set(entry.manifest.map(value => value.prototypeIndex));
+  const meshes = [];
+  for (const index of prototypes) for (const band of bands) {
+    const parts = (band === 'near' ? view.meshes : view.proxyMeshes)?.[index] ?? [];
+    meshes.push(...parts);
+  }
   return { published: true, current, placements: entry.manifest.length, bands,
+    sharedDrawEvidence: drawSubmissionEvidence(view.terrainView, meshes),
     reason: !current ? 'scatter-cell-retained-stale' : bands.length ? 'scatter-cell-committed' : 'scatter-cell-culled' };
 }
 
@@ -49,7 +59,15 @@ export function vegetationCellPublication(surface, cell) {
   if (surface.rockView) layers.rocks = scatterCellPublication(surface.rockView, cell);
   if (surface.bushView) layers.bushes = scatterCellPublication(surface.bushView, cell, surface.rockView);
   for (const view of surface.detailViews ?? []) layers[view.layerName] = scatterCellPublication(view, cell);
+  if (surface.meadowGrass) {
+    layers.grassBlades = meadowCellPublication(surface.meadowGrass.blades, cell, surface.terrainView);
+    if (surface.meadowGrass.cards) layers.grassCards = meadowCellPublication(surface.meadowGrass.cards, cell, surface.terrainView);
+  } else if (surface.config?.grass) {
+    layers.grass = slotVegetationPublication(surface.slots, cell, surface.config.grass, surface.terrainView, 'grass');
+  }
+  if (surface.config?.flowers) layers.flowers = slotVegetationPublication(
+    surface.flowerView?.slots, cell, surface.config.flowers, surface.terrainView, 'flowers');
   return { scope: 'partial-cell', layers,
-    // Grass, flowers, geology and renderer-owned uploads are not covered here.
+    // Renderer-owned wrappers, compute draws and geology are still unverified.
     ready: null };
 }
