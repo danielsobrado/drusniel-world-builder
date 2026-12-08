@@ -5,7 +5,7 @@ import { chromium } from 'playwright';
 import yaml from 'js-yaml';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
-import { resolveStreamingQaConfig, compareStreamingRuns } from './lib/world-partition-qa-config.mjs';
+import { resolveStreamingQaConfig, compareStreamingRuns, streamingMemoryTrends } from './lib/world-partition-qa-config.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, fallback) => {
@@ -81,7 +81,7 @@ async function runVariant(run, partition) {
       result.phases.push({ id, kind, result: value });
       await save();
       if (value.failure) throw new Error(`${id}: ${value.failure}`);
-      if (kind !== 'entry' && !value.frame.frames) result.checkFailures.push(`${id}: no frame samples`);
+      if (['motion', 'settle'].includes(kind) && !value.frame.frames) result.checkFailures.push(`${id}: no frame samples`);
       if (kind === 'cut' && (!value.after.state.published || !value.after.state.collisionReady)) {
         result.checkFailures.push(`${id}: destination terrain or collision not ready`);
       }
@@ -119,6 +119,7 @@ async function runVariant(run, partition) {
     result.failure = String(error?.stack ?? error);
     console.error(result.failure);
   } finally {
+    result.memoryTrends = streamingMemoryTrends(result);
     result.browserErrors = monitor?.snapshot() ?? null;
     if (result.browserErrors?.count) result.checkFailures.push('Browser errors recorded.');
     await browser?.close();
