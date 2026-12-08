@@ -3,9 +3,12 @@
  * (meadow grass, trees, bushes, rocks, flowers, ground details) under WorldPartitionManager.
  */
 
+import { vegetationRenderReadiness } from './SceneryRenderReadiness.js';
+
 export class VegetationCellProvider {
   constructor({ stylizedSurface = null, resourceCache = null } = {}) {
     this.id = 'vegetation';
+    this.readinessScope = 'window';
     this.stylizedSurface = stylizedSurface;
     this.resourceCache = resourceCache;
     this.residentCells = new Map(); // cellKey -> { materialKeys, assetIds }
@@ -14,6 +17,10 @@ export class VegetationCellProvider {
 
   onAttach(manager) {
     this.resourceCache ??= manager.resourceCache;
+  }
+
+  getRenderReadiness(cell, payload, { diagnostic = false } = {}) {
+    return vegetationRenderReadiness(this.stylizedSurface, diagnostic);
   }
 
   async loadCell(cell) {
