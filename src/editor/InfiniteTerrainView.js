@@ -75,7 +75,7 @@ import { SURFACE_MASK_TEXTURE_PAD, markPaddedSurfaceMask, padSurfaceMaskByClampi
 import { createTerrainOccluderGeometry } from './world/terrainOccluderProxy.js';
 import { createSlotGeometry, fitSlotBounds } from './world/TerrainSlotBounds.js';
 import { StreamingMetrics } from '../world-partition/StreamingMetrics.js';
-import { computeLookaheadSeconds, PRIORITY_TIER } from '../world-partition/CellPriority.js';
+import { PRIORITY_TIER } from '../world-partition/CellPriority.js';
 import { partitionCellKey } from '../world-partition/CellRecord.js';
 
 // Water refraction / transmission sample viewport colour+depth via
@@ -765,12 +765,8 @@ export class InfiniteTerrainView {
       ? Boolean(this.streamingBackpressure())
       : Boolean(this.streamingBackpressure?.active);
     const partition = this.worldPartition?.config?.enabled ? this.worldPartition : null;
-    const wpPrediction = partition?.config.prediction;
-    const measuredP95 = this.streamingMetrics?.getP95ReadinessSeconds?.() ?? null;
-    const adaptivePrefetch = wpPrediction?.enabled && measuredP95 !== null
-      ? computeLookaheadSeconds(measuredP95, wpPrediction)
-      : this.streamingConfig.prefetchSeconds;
-    const prefetchSeconds = prefetchPaused ? 0 : adaptivePrefetch;
+    // Partition prediction owns speculative terrain targets; retain local horizon coverage.
+    const prefetchSeconds = prefetchPaused || partition ? 0 : this.streamingConfig.prefetchSeconds;
     const currentChunk = writeTerrainChunk(
       focusWorld.x,
       focusWorld.z,
@@ -871,7 +867,8 @@ export class InfiniteTerrainView {
       // If this slot held a chunk that's no longer wanted and its generation
       // hasn't started, drop it so a wanted chunk can take the worker instead.
       if (assignment.evictedKey && slot.descriptor
-          && typeof this.worldStore.cancelChunk === 'function') {
+          && typeof this.worldStore.cancelChunk === 'function'
+          && !desired?.byKey.has(slot.key)) {
         this.worldStore.cancelChunk(slot.descriptor.chunkX, slot.descriptor.chunkZ);
       }
       void this.assignSlot(slot, assignment.descriptor);
