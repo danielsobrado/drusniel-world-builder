@@ -85,6 +85,11 @@ derivedCache:
     - **Placement chunks (`drusniel.vegetation`):** 1,011.5 ms cold generate vs 13.4 ms warm IDB lookup+decode (**75.49× faster**, 998.1 ms net saved; 686 KB stored, 56.4% gzip savings).
     - **Total wall time (25 chunks × both domains):** 4,103.3 ms cold vs 35.3 ms warm reload.
   - `scripts/run-perf-qa.mjs` now supports `--ddc 0|1`, `--user-data-dir <dir>` (persistent IndexedDB across headed runs), and captures `report.derivedCache`. Full headed WebGPU A/B capture requires an interactive desktop foreground session on Windows (background sessions cannot steal foreground focus per `perf-browser-focus.mjs`).
-- **Stage 3 (placement wired; settlements deferred):**
+- **Stage 3 (placement wired; settlements & HLOD wired):**
   - `PlacementChunkCodec` and `PlacementChunkRecipe` are wired into `PreparedPlacementStore.js` (with canonical override sorting, staleness/edit invalidation, and speculative priority write gating).
-  - Settlement layouts, optional `PreparedMorphologyCache` consolidation, Web Locks, and OPFS remain deferred until profiled workload demand justifies them.
+  - `SettlementSkylineCodec` / `SettlementSkylineRecipe` are wired into `SettlementPlanPreparation`; `HlodClusterCodec` / `HlodClusterRecipe` are wired into `RockClusterHlodView` and `CanopyStandHlodView`.
+- **Stage 4 (correctness & concurrency hardening):**
+  - **Immutable memory cache entries:** `MemoryDerivedCache` clones on `put` and `get` via `cloneForCache()` (`structuredClone`), and `DerivedCache.putAsync()` snapshots values before async encoding so downstream mutations (e.g. terrain edits) never alias cached entries; covered by edit/undo regression tests in `test/derived-cache-terrain.test.js`.
+  - **Transactional IDB accounting & clear safety:** `IndexedDbDerivedCacheStore` updates `estimatedBytes`/`evictedBytes`/`evictedCount` only after `tx.oncomplete`, aborts writes exceeding `effectiveMaxBytes` via `tx.abort()`, and aborts active write transactions on `clear()`. `DerivedCache` tracks `clearEpoch` so pre-clear in-flight reads/writes cannot repopulate after `clear()`.
+  - **Actual-cost write admission:** `DerivedCache` records actual `encodeMs + writeMs` EWMA per domain and enforces `admission.maxWriteCostMs` (`editor.config.yaml`, default `50` ms) and `maxWriteToGenerateRatio`.
+  - **Remaining gaps:** Multi-tab IDB budget synchronization (`TODO` in `IndexedDbDerivedCacheStore.js`), optional OPFS/cloud backends (deferred per YAGNI), and interactive foreground WebGPU warm-vs-cold A/B capture (`npm run qa:perf -- --ddc 0|1`).

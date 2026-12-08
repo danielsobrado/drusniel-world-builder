@@ -452,3 +452,77 @@ test('TerrainPageRecipe produces identical keys for equivalent override ordering
   });
   assert.notEqual(k1.id, k3.id);
 });
+
+test('WorkerBackedWorldStore edit and undo with DDC preserves pre-edit terrain page without cache aliasing', async () => {
+  const generator = createTestGenerator();
+  const surfaceMaskConfig = createSurfaceMaskConfig(null);
+  const persistentStore = createInMemoryPersistentStore();
+  const memoryStore = new MemoryDerivedCache({ maxBytes: 16 * 1024 * 1024 });
+  const metrics = new DerivedCacheMetrics({ publishToPerfCounters: false });
+  const derivedCache = new DerivedCache({
+    memoryStore,
+    persistentStore,
+    metrics,
+    logger: { warn: () => {} },
+    minGenerateMs: 0,
+  });
+
+  const fakeWorker = {
+    seaDiffractionConfig: null,
+    vegetationScatterConfig: null,
+    async request(chunkX, chunkZ, { terrainOverrides }) {
+      return generateBaseWorldChunk({
+        chunkX,
+        chunkZ,
+        chunkSize: 16,
+        worldGenerator: generator,
+        surfaceMaskConfig,
+        terrainOverrides,
+      });
+    },
+    cancel() { return false; },
+    dispose() {},
+  };
+
+  const store = new WorkerBackedWorldStore({
+    chunkWorker: fakeWorker,
+    chunkSize: 16,
+    tileSize: 2,
+    cacheLimit: 4,
+    generator,
+    surfaceMaskConfig,
+    derivedCache,
+  });
+
+  // 1. Generate and cache pre-edit terrain page in DDC.
+  const preEdit = await store.requestChunk(0, 0);
+  await derivedCache.flushWrites();
+  const originalHeights = preEdit.heights.slice();
+  const originalTiles = preEdit.tiles.slice();
+
+  // 2. Edit height and tile in-place (which mutates store.cache's page arrays).
+  const prevHeight = store.setHeight(3, 3, 77.25);
+  const prevTile = store.setTile(3, 3, 5);
+  assert.notEqual(prevHeight, 77.25);
+
+  // 3. Undo the edit and evict store.cache so the page is re-fetched from DDC.
+  store.setHeight(3, 3, prevHeight);
+  store.setTile(3, 3, prevTile);
+  store.cache.clear();
+
+  const postUndo = await store.requestChunk(0, 0);
+  assert.deepEqual([...postUndo.heights], [...originalHeights]);
+  assert.deepEqual([...postUndo.tiles], [...originalTiles]);
+
+  // 4. Even direct external mutation of returned typed arrays must not corrupt DDC memory cache.
+  postUndo.heights[0] = -9999;
+  postUndo.tiles[0] = 250;
+  store.cache.clear();
+
+  const refetched = await store.requestChunk(0, 0);
+  assert.deepEqual([...refetched.heights], [...originalHeights]);
+  assert.deepEqual([...refetched.tiles], [...originalTiles]);
+
+  store.dispose();
+  derivedCache.dispose();
+});

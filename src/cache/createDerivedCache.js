@@ -18,6 +18,7 @@ export const DEFAULT_DERIVED_CACHE_CONFIG = Object.freeze({
   admission: Object.freeze({
     minGenerateMs: 1.5,
     maxWriteToGenerateRatio: 0.75,
+    maxWriteCostMs: 50,
   }),
   records: Object.freeze({
     maxBytes: 16 * 1024 * 1024,
@@ -76,6 +77,8 @@ export function createDerivedCache(config = DEFAULT_DERIVED_CACHE_CONFIG, {
     minGenerateMs: effective.admission?.minGenerateMs ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.minGenerateMs,
     maxWriteToGenerateRatio: effective.admission?.maxWriteToGenerateRatio
       ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.maxWriteToGenerateRatio,
+    maxWriteCostMs: effective.admission?.maxWriteCostMs
+      ?? DEFAULT_DERIVED_CACHE_CONFIG.admission.maxWriteCostMs,
     readConcurrency: effective.concurrency?.reads ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.reads,
     writeConcurrency: effective.concurrency?.writes ?? DEFAULT_DERIVED_CACHE_CONFIG.concurrency.writes,
     maxPendingWrites: effective.concurrency?.maxPendingWrites

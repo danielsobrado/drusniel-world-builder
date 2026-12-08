@@ -79,6 +79,12 @@ export function validateDerivedCacheConfig(block) {
         'derivedCache.admission.maxWriteToGenerateRatio',
       );
     }
+    if (block.admission.maxWriteCostMs !== undefined) {
+      assertNonNegativeNumber(
+        block.admission.maxWriteCostMs,
+        'derivedCache.admission.maxWriteCostMs',
+      );
+    }
   }
 
   if (block.records !== undefined) {

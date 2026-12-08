@@ -63,6 +63,8 @@ export class IndexedDbDerivedCacheStore {
     this.evictedBytes = 0;
     this.evictedCount = 0;
     this.budgetChecked = false;
+    this.activeWriteTransactions = new Set();
+    // TODO: improve multi-tab budget sync (e.g. shared meta counter or BroadcastChannel).
   }
 
   async refreshEffectiveBudget() {
@@ -150,19 +152,32 @@ export class IndexedDbDerivedCacheStore {
         reject(new CacheUnavailableError('Failed to start IndexedDB transaction.', { cause: error }));
         return;
       }
+      if (mode === 'readwrite') {
+        this.activeWriteTransactions.add(tx);
+      }
+      const finishTx = () => {
+        if (mode === 'readwrite') {
+          this.activeWriteTransactions.delete(tx);
+        }
+      };
       let result = null;
-      tx.oncomplete = () => resolve(result);
+      tx.oncomplete = () => {
+        finishTx();
+        resolve(result);
+      };
       tx.onabort = () => {
+        finishTx();
         const cause = tx.error;
-        if (isQuotaExceededError(cause)) {
+        if (tx._abortedForQuota || isQuotaExceededError(cause)) {
           reject(new CacheQuotaError('IndexedDB derived cache quota exceeded.', { cause }));
         } else {
           reject(new CacheUnavailableError('IndexedDB derived cache transaction aborted.', { cause }));
         }
       };
       tx.onerror = () => {
+        finishTx();
         const cause = tx.error;
-        if (isQuotaExceededError(cause)) {
+        if (tx._abortedForQuota || isQuotaExceededError(cause)) {
           reject(new CacheQuotaError('IndexedDB derived cache quota exceeded.', { cause }));
         } else {
           reject(new CacheUnavailableError('IndexedDB derived cache transaction failed.', { cause }));
@@ -173,6 +188,7 @@ export class IndexedDbDerivedCacheStore {
           result = value;
         });
       } catch (error) {
+        finishTx();
         try {
           tx.abort();
         } catch {
@@ -269,7 +285,7 @@ export class IndexedDbDerivedCacheStore {
     const highLimit = Math.floor(this.effectiveMaxBytes * this.highWatermark);
     const lowLimit = Math.floor(this.effectiveMaxBytes * this.lowWatermark);
 
-    return this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
+    const result = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
 
@@ -290,8 +306,13 @@ export class IndexedDbDerivedCacheStore {
         const projectedBytes = this.estimatedBytes - previousSize + byteLength;
         const needsScan = !this.bytesHydrated || projectedBytes > highLimit;
         if (!needsScan) {
-          this.estimatedBytes = Math.max(0, projectedBytes);
-          done({ stored: true, evictedBytes: 0, evictedCount: 0, totalBytes: this.estimatedBytes });
+          done({
+            stored: true,
+            evictedBytes: 0,
+            evictedCount: 0,
+            totalBytes: Math.max(0, projectedBytes),
+            hydrated: false,
+          });
           return;
         }
 
@@ -322,33 +343,73 @@ export class IndexedDbDerivedCacheStore {
               evictedCount += 1;
             }
           }
-          this.bytesHydrated = true;
-          this.estimatedBytes = Math.max(0, totalBytes);
-          this.evictedBytes += evictedBytes;
-          this.evictedCount += evictedCount;
-          done({ stored: true, evictedBytes, evictedCount, totalBytes: this.estimatedBytes });
+          if (totalBytes > this.effectiveMaxBytes) {
+            tx._abortedForQuota = true;
+            console.warn?.('IndexedDB derived cache write aborted for exceeding quota.', {
+              key,
+              byteLength,
+              totalBytes,
+              effectiveMaxBytes: this.effectiveMaxBytes,
+            });
+            try {
+              tx.abort();
+            } catch {
+              // Ignore if already aborted.
+            }
+            return;
+          }
+          done({
+            stored: true,
+            evictedBytes,
+            evictedCount,
+            totalBytes: Math.max(0, totalBytes),
+            hydrated: true,
+          });
         };
       };
     });
+
+    // Only count the write as used after the IDB transaction commits.
+    if (result?.stored) {
+      if (result.hydrated) this.bytesHydrated = true;
+      this.estimatedBytes = result.totalBytes;
+      this.evictedBytes += result.evictedBytes;
+      this.evictedCount += result.evictedCount;
+    }
+    return {
+      stored: Boolean(result?.stored),
+      evictedBytes: result?.evictedBytes ?? 0,
+      evictedCount: result?.evictedCount ?? 0,
+      totalBytes: this.estimatedBytes,
+    };
   }
 
   async delete(key) {
-    await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx) => {
+    const prevSize = await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx, done) => {
       const metaStore = tx.objectStore(META_STORE_NAME);
       const blobStore = tx.objectStore(BLOB_STORE_NAME);
       const req = metaStore.get(key);
       req.onsuccess = () => {
-        const prevSize = req.result?.byteLength ?? 0;
+        const size = req.result?.byteLength ?? 0;
         metaStore.delete(key);
         blobStore.delete(key);
-        if (this.bytesHydrated) {
-          this.estimatedBytes = Math.max(0, this.estimatedBytes - prevSize);
-        }
+        done(size);
       };
     });
+    if (this.bytesHydrated && Number.isFinite(prevSize) && prevSize > 0) {
+      this.estimatedBytes = Math.max(0, this.estimatedBytes - prevSize);
+    }
   }
 
   async clear() {
+    for (const tx of this.activeWriteTransactions) {
+      try {
+        tx.abort();
+      } catch {
+        // Transaction may already be finishing/finished.
+      }
+    }
+    this.activeWriteTransactions.clear();
     await this.transact([META_STORE_NAME, BLOB_STORE_NAME], 'readwrite', (tx) => {
       tx.objectStore(META_STORE_NAME).clear();
       tx.objectStore(BLOB_STORE_NAME).clear();

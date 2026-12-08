@@ -10,6 +10,7 @@ import {
 } from './DerivedCacheRecord.js';
 import { bytesEqual, sha256Bytes } from './DerivedCacheKey.js';
 import { DerivedCacheMetrics } from './DerivedCacheMetrics.js';
+import { cloneForCache } from './MemoryDerivedCache.js';
 
 function nowMs() {
   return typeof performance !== 'undefined' && typeof performance.now === 'function'
@@ -58,6 +59,7 @@ export class DerivedCache {
     compression = 'auto',
     minGenerateMs = 0,
     maxWriteToGenerateRatio = Infinity,
+    maxWriteCostMs = Infinity,
     readConcurrency = 4,
     writeConcurrency = 1,
     maxPendingWrites = 8,
@@ -71,6 +73,7 @@ export class DerivedCache {
     this.compression = compression;
     this.minGenerateMs = minGenerateMs;
     this.maxWriteToGenerateRatio = maxWriteToGenerateRatio;
+    this.maxWriteCostMs = maxWriteCostMs;
     this.maxPendingWrites = Math.max(1, Math.floor(maxPendingWrites));
     this.readGate = new AsyncSemaphore(readConcurrency);
     this.writeGate = new AsyncSemaphore(writeConcurrency);
@@ -78,7 +81,10 @@ export class DerivedCache {
     this.inFlightCreates = new Map();
     this.inFlightWriteKeys = new Set();
     this.pendingWrites = new Set();
+    this.observedWriteCostMs = new Map();
+    this.observedWriteBytes = new Map();
     this.warned = new Set();
+    this.clearEpoch = 0;
     this.disposed = false;
   }
 
@@ -108,14 +114,15 @@ export class DerivedCache {
     const existingRead = this.inFlightReads.get(key.id);
     if (existingRead) return existingRead;
 
-    const readTask = this.readFromPersistent(key, codec).finally(() => {
+    const clearEpoch = this.clearEpoch;
+    const readTask = this.readFromPersistent(key, codec, clearEpoch).finally(() => {
       this.inFlightReads.delete(key.id);
     });
     this.inFlightReads.set(key.id, readTask);
     return readTask;
   }
 
-  async readFromPersistent(key, codec) {
+  async readFromPersistent(key, codec, clearEpoch = this.clearEpoch) {
     const lookupStart = nowMs();
     let stored;
     try {
@@ -145,7 +152,7 @@ export class DerivedCache {
         maxRecordBytes: this.maxRecordBytes,
       });
       const value = codec.decode(envelope.payload, key);
-      if (this.disposed) return null;
+      if (this.disposed || clearEpoch !== this.clearEpoch) return null;
       const decodeMs = nowMs() - decodeStart;
       const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : stored.byteLength;
       this.memoryStore?.put(key.id, value, estimatedBytes);
@@ -157,7 +164,7 @@ export class DerivedCache {
       });
       return value;
     } catch (error) {
-      if (this.disposed) return null;
+      if (this.disposed || clearEpoch !== this.clearEpoch) return null;
       this.metrics.recordCorrupt(key.domain);
       this.logger?.warn?.('Discarding invalid derived cache record.', {
         cacheKey: key.id,
@@ -170,20 +177,50 @@ export class DerivedCache {
     }
   }
 
-  shouldAdmitPersistent(generateMs) {
+  recordObservedWriteCost(domain, totalWriteMs, byteLength) {
+    if (Number.isFinite(totalWriteMs) && totalWriteMs >= 0) {
+      const prev = this.observedWriteCostMs.get(domain);
+      const next = prev === undefined ? totalWriteMs : prev * 0.7 + totalWriteMs * 0.3;
+      this.observedWriteCostMs.set(domain, next);
+    }
+    if (Number.isFinite(byteLength) && byteLength >= 0) {
+      this.observedWriteBytes.set(domain, byteLength);
+    }
+  }
+
+  shouldAdmitPersistent(generateMs, domain = null) {
     if (!this.persistentStore || !this.enabled || this.disposed) return false;
     if (this.minGenerateMs > 0 && Number.isFinite(generateMs) && generateMs < this.minGenerateMs) {
       return false;
     }
+    if (domain) {
+      const observedMs = this.observedWriteCostMs.get(domain);
+      if (observedMs !== undefined) {
+        if (Number.isFinite(this.maxWriteCostMs) && observedMs > this.maxWriteCostMs) {
+          return false;
+        }
+        if (Number.isFinite(this.maxWriteToGenerateRatio)
+            && generateMs > 0
+            && observedMs / generateMs > this.maxWriteToGenerateRatio) {
+          return false;
+        }
+      }
+    }
     return true;
   }
 
-  async put(key, value, codec, { generateMs = 0 } = {}) {
-    if (!this.enabled || this.disposed) return false;
-    const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
-    this.memoryStore?.put(key.id, value, estimatedBytes);
+  async put(key, value, codec, {
+    generateMs = 0,
+    _skipMemoryPut = false,
+    _clearEpoch = this.clearEpoch,
+  } = {}) {
+    if (!this.enabled || this.disposed || _clearEpoch !== this.clearEpoch) return false;
+    if (!_skipMemoryPut) {
+      const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
+      this.memoryStore?.put(key.id, value, estimatedBytes);
+    }
 
-    if (!this.shouldAdmitPersistent(generateMs)) {
+    if (!this.shouldAdmitPersistent(generateMs, key.domain)) {
       return false;
     }
 
@@ -210,7 +247,7 @@ export class DerivedCache {
       return false;
     }
     const encodeMs = nowMs() - encodeStart;
-    if (this.disposed) return false;
+    if (this.disposed || _clearEpoch !== this.clearEpoch) return false;
 
     if (Number.isFinite(this.maxWriteToGenerateRatio)
         && generateMs > 0
@@ -220,17 +257,25 @@ export class DerivedCache {
 
     const writeStart = nowMs();
     try {
-      const writeResult = await this.writeGate.run(() => this.persistentStore.put(key.id, record, {
-        domain: key.domain,
-        generateMs,
-      }));
+      const writeResult = await this.writeGate.run(() => {
+        if (this.disposed || _clearEpoch !== this.clearEpoch) {
+          return { stored: false };
+        }
+        return this.persistentStore.put(key.id, record, {
+          domain: key.domain,
+          generateMs,
+        });
+      });
+      const writeMs = nowMs() - writeStart;
+      this.recordObservedWriteCost(key.domain, encodeMs + writeMs, record.byteLength);
+      if (this.disposed || _clearEpoch !== this.clearEpoch) return false;
       if (writeResult?.stored) {
         const storedPayloadBytes = Math.max(0, record.byteLength - RECORD_HEADER_BYTES);
         this.metrics.recordWrite(key.domain, {
           bytes: record.byteLength,
           compressionSavedBytes: Math.max(0, rawPayloadBytes - storedPayloadBytes),
           encodeMs,
-          writeMs: nowMs() - writeStart,
+          writeMs,
           evictedCount: writeResult.evictedCount ?? 0,
           evictedBytes: writeResult.evictedBytes ?? 0,
         });
@@ -262,6 +307,7 @@ export class DerivedCache {
    */
   putAsync(key, value, codec, options = {}) {
     if (!this.enabled || this.disposed) return Promise.resolve(false);
+    const clearEpoch = this.clearEpoch;
     // Always populate L1 memory immediately even if persistent write is throttled.
     const estimatedBytes = codec.estimateBytes ? codec.estimateBytes(value) : 0;
     this.memoryStore?.put(key.id, value, estimatedBytes);
@@ -278,8 +324,13 @@ export class DerivedCache {
       return Promise.resolve(false);
     }
 
+    const safeSnapshot = cloneForCache(value);
     this.inFlightWriteKeys.add(key.id);
-    const task = this.put(key, value, codec, options)
+    const task = this.put(key, safeSnapshot, codec, {
+      ...options,
+      _skipMemoryPut: true,
+      _clearEpoch: clearEpoch,
+    })
       .catch(() => false)
       .finally(() => {
         this.inFlightWriteKeys.delete(key.id);
@@ -294,7 +345,11 @@ export class DerivedCache {
   }
 
   async clear() {
+    this.clearEpoch += 1;
     this.memoryStore?.clear?.();
+    this.inFlightReads.clear();
+    this.inFlightCreates.clear();
+    this.inFlightWriteKeys.clear();
     if (this.persistentStore?.clear) {
       await this.persistentStore.clear().catch(() => {});
     }
@@ -330,12 +385,15 @@ export class DerivedCache {
     const existing = this.inFlightCreates.get(key.id);
     if (existing) return existing;
 
+    const clearEpoch = this.clearEpoch;
     const task = (async () => {
       const genStart = nowMs();
       const value = await factory();
       const generateMs = nowMs() - genStart;
-      this.metrics.recordGenerate(key.domain, generateMs);
-      this.putAsync(key, value, codec, { generateMs });
+      if (!this.disposed && clearEpoch === this.clearEpoch) {
+        this.metrics.recordGenerate(key.domain, generateMs);
+        this.putAsync(key, value, codec, { generateMs });
+      }
       return { value, hit: false, generateMs };
     })().finally(() => {
       this.inFlightCreates.delete(key.id);

@@ -554,3 +554,108 @@ test('DerivedCacheRecord supports native gzip compression with bomb protection a
   assert.equal(metrics.snapshot().totals.determinismMismatches, 1);
   cache.dispose();
 });
+
+test('MemoryDerivedCache clones entries on insert and retrieval to prevent aliasing', () => {
+  const mem = new MemoryDerivedCache({ maxBytes: 1024 });
+  const original = { heights: new Float32Array([1, 2, 3]), meta: { flag: true } };
+  mem.put('page', original, 64);
+
+  // Mutating original after put must not affect cached copy.
+  original.heights[0] = 999;
+  original.meta.flag = false;
+
+  const firstRead = mem.get('page');
+  assert.notEqual(firstRead, original);
+  assert.equal(firstRead.heights[0], 1);
+  assert.equal(firstRead.meta.flag, true);
+
+  // Mutating retrieved copy must not affect subsequent reads.
+  firstRead.heights[1] = 888;
+  const secondRead = mem.get('page');
+  assert.notEqual(secondRead, firstRead);
+  assert.equal(secondRead.heights[1], 2);
+});
+
+test('DerivedCache prevents in-flight writes from repopulating after clear() and rolls back aborted IDB accounting', async () => {
+  const quotaStore = new IndexedDbDerivedCacheStore({
+    indexedDB: createFakeIndexedDb({ failQuotaOnPut: true }),
+    databaseName: 'test-ddc-abort-acct',
+    maxBytes: 1024,
+  });
+  await assert.rejects(() => quotaStore.put('q1', new Uint8Array(64)), CacheQuotaError);
+  assert.equal(quotaStore.getStats().estimatedBytes, 0);
+  quotaStore.dispose();
+
+  let releaseWrite;
+  let storeEpoch = 0;
+  const backing = new Map();
+  const slowStore = {
+    async get(key) {
+      return backing.get(key) ?? null;
+    },
+    async put(key, bytes) {
+      const writeEpoch = storeEpoch;
+      await new Promise((resolve) => { releaseWrite = resolve; });
+      if (writeEpoch !== storeEpoch) {
+        return { stored: false, evictedBytes: 0, evictedCount: 0 };
+      }
+      backing.set(key, { bytes: bytes.slice(), byteLength: bytes.byteLength, generateMs: 5, hitCount: 1 });
+      return { stored: true, evictedBytes: 0, evictedCount: 0 };
+    },
+    async delete(key) { backing.delete(key); },
+    async clear() {
+      storeEpoch += 1;
+      backing.clear();
+    },
+    dispose() {},
+  };
+
+  const cache = new DerivedCache({
+    memoryStore: new MemoryDerivedCache({ maxBytes: 1024 * 1024 }),
+    persistentStore: slowStore,
+    logger: { warn: () => {} },
+    minGenerateMs: 0,
+  });
+  const key = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [7, 7] });
+  const pendingWrite = cache.putAsync(key, new Uint8Array([1, 2, 3]), simpleBinaryCodec, { generateMs: 10 });
+  await new Promise((r) => setTimeout(r, 10));
+  await cache.clear();
+  releaseWrite?.();
+  assert.equal(await pendingWrite, false);
+  assert.equal(await cache.get(key, simpleBinaryCodec), null);
+  cache.dispose();
+});
+
+test('DerivedCache uses actual measured write costs for admission', async () => {
+  let persistentWrites = 0;
+  const slowWriteStore = {
+    async get() { return null; },
+    async put() {
+      persistentWrites += 1;
+      await new Promise((r) => setTimeout(r, 25));
+      return { stored: true, evictedBytes: 0, evictedCount: 0 };
+    },
+    async delete() {},
+    async clear() {},
+    dispose() {},
+  };
+
+  const cache = new DerivedCache({
+    memoryStore: new MemoryDerivedCache({ maxBytes: 1024 * 1024 }),
+    persistentStore: slowWriteStore,
+    logger: { warn: () => {} },
+    minGenerateMs: 0,
+    maxWriteCostMs: 10,
+    maxWriteToGenerateRatio: Infinity,
+  });
+
+  const k1 = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [0, 1] });
+  const k2 = await createDerivedCacheKey({ domain: CACHE_DOMAINS.TERRAIN_PAGE, schema: 1, chunk: [0, 2] });
+  const payload = new Uint8Array([1, 2, 3, 4]);
+
+  assert.equal(await cache.put(k1, payload, simpleBinaryCodec, { generateMs: 50 }), true);
+  // Observed write cost (~25ms) exceeded maxWriteCostMs (10ms), so subsequent write is skipped.
+  assert.equal(await cache.put(k2, payload, simpleBinaryCodec, { generateMs: 50 }), false);
+  assert.equal(persistentWrites, 1);
+  cache.dispose();
+});

@@ -1,4 +1,13 @@
 /**
+ * Returns an isolated deep copy of a cacheable CPU-side artefact so downstream
+ * mutations cannot alias or corrupt entries stored in the memory cache.
+ */
+export function cloneForCache(data) {
+  if (data === null || typeof data !== 'object') return data;
+  return structuredClone(data);
+}
+
+/**
  * Byte-budgeted LRU memory cache for decoded CPU-side derived artefacts.
  */
 export class MemoryDerivedCache {
@@ -19,7 +28,7 @@ export class MemoryDerivedCache {
     // Refresh recency via Map insertion order.
     this.entries.delete(keyId);
     this.entries.set(keyId, entry);
-    return entry.value;
+    return cloneForCache(entry.value);
   }
 
   put(keyId, value, byteLength = 0) {
@@ -30,12 +39,13 @@ export class MemoryDerivedCache {
       this.delete(keyId);
       return false;
     }
+    const safeCopy = cloneForCache(value);
     const existing = this.entries.get(keyId);
     if (existing) {
       this.usedBytes = Math.max(0, this.usedBytes - existing.byteLength);
       this.entries.delete(keyId);
     }
-    this.entries.set(keyId, { value, byteLength: normalizedBytes });
+    this.entries.set(keyId, { value: safeCopy, byteLength: normalizedBytes });
     this.usedBytes += normalizedBytes;
     this.evictToBudget();
     return true;
