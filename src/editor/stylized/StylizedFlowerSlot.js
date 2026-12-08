@@ -1,3 +1,4 @@
+import { publishedTerrainDescriptor, isCurrentScatterJob } from './PublishedTerrainSlot.js';
 import { frameUniform } from '../../render/FrameUniforms.js';
 import { recordDrawFirstUse } from '../../render/preparation/DrawFamily.js';
 import * as THREE from 'three/webgpu';
@@ -50,7 +51,7 @@ export class StylizedFlowerSlot {
 
   update(timestamp, focusChunk) {
     this.time.value = timestamp / 1000;
-    const descriptor = this.terrainSlot.descriptor;
+    const descriptor = publishedTerrainDescriptor(this.terrainSlot);
     const distance = descriptor && focusChunk
       ? Math.max(
         Math.abs(descriptor.chunkX - focusChunk.chunkX),
@@ -91,6 +92,10 @@ export class StylizedFlowerSlot {
     if (!this.pendingRebuild) return false;
     if (shouldYield?.()) return false;
     const job = this.pendingRebuild;
+    if (!isCurrentScatterJob(this.terrainSlot, job)) {
+      this.pendingRebuild = null;
+      return false;
+    }
     const prepared = this.terrainView?.preparedPlacement;
     if (prepared && !prepared.ensureChunk(job.descriptor.chunkX, job.descriptor.chunkZ, 1)) return false;
     this.pendingRebuild = null;
@@ -100,7 +105,7 @@ export class StylizedFlowerSlot {
     this.readySampleLimit = job.sampleLimit;
     this.mesh.visible = Boolean(
       this.terrainSlot.mesh.visible
-      && this.terrainSlot.descriptor?.key === this.readyKey
+      && publishedTerrainDescriptor(this.terrainSlot)?.key === this.readyKey
       && this.hasInstances(),
     );
     if (this.mesh.visible && this.mesh.userData.deferInitialPreparation) {
