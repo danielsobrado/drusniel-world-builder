@@ -202,11 +202,12 @@ export class WorldPartitionManager {
     };
   }
 
-  areCellsReady(keys) {
+  areCellsReady(keys, { requireVerified = false } = {}) {
     for (const key of keys) {
       const cell = this.cells.get(key);
       if (!cell || (cell.state !== CELL_STATE.ACTIVE && cell.state !== CELL_STATE.GPU_READY)
-          || !this.#providersRenderReady(cell)) {
+          || !this.#providersRenderReady(cell)
+          || (requireVerified && !this.getCellRenderReadiness(key)?.verified)) {
         return false;
       }
     }
@@ -855,7 +856,7 @@ export class WorldPartitionManager {
       providers: [...this.providers.keys()],
       rendererReadiness: {
         checkedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness === 'function').map(provider => provider.id),
-        unverifiedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness !== 'function' || provider.readinessScope === 'window').map(provider => provider.id),
+        unverifiedProviders: [...this.providers.values()].filter(provider => typeof provider.getRenderReadiness !== 'function' || provider.readinessScope === 'window' || provider.readinessScope === 'partial-cell').map(provider => provider.id),
         windowProviders: [...this.providers.values()].filter(provider => provider.readinessScope === 'window').map(provider => provider.id),
       },
       budget: this.lastBudgetStatus,
