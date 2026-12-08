@@ -1132,6 +1132,14 @@ export class StylizedTreeView {
       plan: job.plan,
       getDrawPreparation: () => this.terrainView.drawPreparation,
       onImpostorDemand: indices => this.regionalImpostors?.setDemand(indices),
+      onCellPublication: (cells, capacity) => {
+        this.cellPublication = { cells, capacity,
+          generation: this.terrainView.preparationGeneration ?? 0,
+          revision: this.revisionTracker?.revision ?? 0,
+          prototypeRevision: this.prototypeRevision ?? 0,
+          paletteRevision: this.biomeAssetPalette?.revision ?? 0,
+        };
+      },
       anchor: this.instanceAnchor,
       getPublicationBudget: this.sceneryPublicationBudget ? () => this.sceneryPublicationBudget : null,
       getPublicationAnchor: () => this.instanceAnchor.proposed(this.terrainView.floatingOrigin.getState()),
