@@ -41,6 +41,7 @@ import { TERRAIN_SLOT_KEY, createSlotBakeGpuState } from './materials/TerrainSlo
 import { cellCenterToWorld, worldToCell } from './world/WorldCoordinates.js';
 import { configureEnvironmentLookBackend } from './environment/EnvironmentLookNodes.js';
 import {
+  applyPartitionTerrainTargets,
   createTerrainSlotPlan,
   selectTerrainResidentDescriptors,
   writeTerrainChunk,
@@ -74,7 +75,8 @@ import { SURFACE_MASK_TEXTURE_PAD, markPaddedSurfaceMask, padSurfaceMaskByClampi
 import { createTerrainOccluderGeometry } from './world/terrainOccluderProxy.js';
 import { createSlotGeometry, fitSlotBounds } from './world/TerrainSlotBounds.js';
 import { StreamingMetrics } from '../world-partition/StreamingMetrics.js';
-import { computeLookaheadSeconds } from '../world-partition/CellPriority.js';
+import { computeLookaheadSeconds, PRIORITY_TIER } from '../world-partition/CellPriority.js';
+import { partitionCellKey } from '../world-partition/CellRecord.js';
 
 // Water refraction / transmission sample viewport colour+depth via
 // ViewportTextureNode, which clones FramebufferTexture/DepthTexture per render
@@ -762,7 +764,8 @@ export class InfiniteTerrainView {
     const prefetchPaused = typeof this.streamingBackpressure === 'function'
       ? Boolean(this.streamingBackpressure())
       : Boolean(this.streamingBackpressure?.active);
-    const wpPrediction = this.worldPartition?.config?.prediction;
+    const partition = this.worldPartition?.config?.enabled ? this.worldPartition : null;
+    const wpPrediction = partition?.config.prediction;
     const measuredP95 = this.streamingMetrics?.getP95ReadinessSeconds?.() ?? null;
     const adaptivePrefetch = wpPrediction?.enabled && measuredP95 !== null
       ? computeLookaheadSeconds(measuredP95, wpPrediction)
@@ -782,6 +785,12 @@ export class InfiniteTerrainView {
       this.chunkSize,
       this.predictedChunk ??= { chunkX: 0, chunkZ: 0 },
     );
+    const desired = partition?.lastDesired;
+    const focusCandidate = desired?.byKey.get(partitionCellKey(currentChunk.chunkX, currentChunk.chunkZ));
+    // Camera cuts and startup may run before the partition has evaluated the new focus.
+    const partitionTargets = !prefetchPaused && focusCandidate?.tier === PRIORITY_TIER.CRITICAL
+      ? desired.candidates : null;
+    const partitionTargetsChanged = this.lastPartitionTerrainTargets !== partitionTargets;
     if (!this.streamingChunkState) {
       this.streamingChunkState = new Float64Array(4);
       this.streamingChunkState.fill(Number.POSITIVE_INFINITY);
@@ -792,10 +801,11 @@ export class InfiniteTerrainView {
       || predictedChunk.chunkX !== chunkState[2]
       || predictedChunk.chunkZ !== chunkState[3];
 
-    if (!force && !changed) {
+    if (!force && !changed && !partitionTargetsChanged) {
       this.retryFailedSlots(timestamp);
       return;
     }
+    this.lastPartitionTerrainTargets = partitionTargets;
     chunkState[0] = currentChunk.chunkX;
     chunkState[1] = currentChunk.chunkZ;
     chunkState[2] = predictedChunk.chunkX;
@@ -827,7 +837,14 @@ export class InfiniteTerrainView {
     });
     const plan = createTerrainSlotPlan({
       slots: this.slots,
-      targets: selection.descriptors,
+      targets: applyPartitionTerrainTargets({
+        selection,
+        candidates: partitionTargets,
+        loadRadius: this.streamingConfig.loadRadius,
+        slotCount: this.slots.length,
+        chunkSize: this.chunkSize,
+        tileSize,
+      }),
       focusChunk: selection.currentChunk,
     });
     const reassigned = plan.assignments.filter(({ evictedKey }) => evictedKey).length;
