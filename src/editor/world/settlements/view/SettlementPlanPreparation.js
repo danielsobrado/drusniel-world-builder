@@ -47,6 +47,10 @@ export class SettlementPlanPreparation {
     const id = entry.settlement.id;
     const existing = this.requests.get(id);
     if (existing) {
+      if (priority < existing.priority) {
+        existing.priority = priority;
+        this.store?.chunkWorker?.reprioritizeSettlementPlan?.(id, priority);
+      }
       if (this.retry.due(existing)) this.start(id, existing);
       return entry.plan ?? null;
     }
