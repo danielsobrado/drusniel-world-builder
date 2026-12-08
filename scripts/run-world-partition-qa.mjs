@@ -109,10 +109,22 @@ async function runVariant(run, partition) {
         await phase(anchor + '/settle', 'settle');
       }
     }
+    result.motionCoverage = {
+      motions: result.phases.filter(phase => phase.kind === 'motion').length,
+      chunkCrossingMotions: result.phases.filter(phase => phase.kind === 'motion'
+        && phase.result.outcome?.chunks?.length > 1).length,
+      distanceMetres: result.phases.filter(phase => phase.kind === 'motion')
+        .reduce((sum, phase) => sum + (phase.result.outcome?.distance ?? 0), 0),
+    };
+    if (!result.motionCoverage.chunkCrossingMotions) {
+      result.checkFailures.push('No actual chunk crossing observed during player motion.');
+    }
     result.pressureObserved = result.phases.some(({ result: phase }) =>
       phase.samples.some(sample => sample.rendererBytes !== null &&
         sample.rendererBytes > result.environment.rendererPressureMiB * 1024 * 1024));
-    if (config.rendererPressureMiB !== null && !result.pressureObserved) {
+    result.partitionPressureObserved = partition ? result.phases.some(({ result: phase }) =>
+      phase.samples.some(sample => sample.partition?.budget?.rendererPressure?.active === true)) : null;
+    if (config.rendererPressureMiB !== null && (!result.pressureObserved || (partition && !result.partitionPressureObserved))) {
       result.checkFailures.push('Requested renderer pressure was not reached.');
     }
   } catch (error) {
