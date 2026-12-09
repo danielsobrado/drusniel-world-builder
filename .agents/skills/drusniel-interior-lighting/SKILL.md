@@ -19,6 +19,8 @@ Rooms are unlit MeshBasicNodeMaterial batches. All light is baked per vertex whi
 
 Rules that follow:
 
+- Lights end at `RANGE` radii. Before that, the 1/(1+(d/r)²) tail let a hearth light a whole 8 m room evenly, which is what made rooms flat. Raise a light's radius to reach further, never drop the window.
+
 - Light, occlusion and wear are vertex data. A gradient needs vertices: `quad` cuts faces into 1.1 m cells; cut finer where a gradient must read (PlankFloor cuts boards into ≤0.5 m pieces with continuous UVs).
 - Shadow tests are the expensive bake: town interiors went 4.6 s → 14.5 s until each light's blockers were chosen once, segment bounds rejected far boxes and faint lights (< 0.03) skipped the test (→ ~6 s).
 - Per-vertex callbacks run over the whole town (~8.7 M vertices for Cyvazin, ~670 rooms): no allocation inside them, skip terms past ~4 reaches, and time `settlementInteriorJob` with and without the change.
@@ -28,12 +30,11 @@ Rules that follow:
 
 ## Roadmap (from the Unreal-style review, reconciled with this code)
 
-Done: board floors, wear and wall grime; baked contact occlusion; lower AMBIENT and wrap; openings throw directional daylight (`dir`, `focus`, `fill` on sky lights, `DAYLIGHT` in RoomPlan) that falls on the floor in front of the door and windows; furniture blocks light (`RoomShadow`: vertex-to-light segments against `solid` boxes, 20 % left as bounce). Next, cheapest first:
+Done: board floors, wear and wall grime; baked contact occlusion; lower AMBIENT and wrap; openings throw directional daylight (`dir`, `focus`, `fill` on sky lights, `DAYLIGHT` in RoomPlan) that falls on the floor in front of the door and windows; furniture blocks light (`RoomShadow`: vertex-to-light segments against `solid` boxes, 20 % left as bounce); light falloff is windowed to zero at 2.5 radii (`RANGE`), so a fire lights its end of the room; the hearth has a hot firebox light plus a floor-pool light and a flickering glow on its sooted back. Next, cheapest first:
 
 1. Windows sit above the side shelves in larger rooms, so their light lands on the shelves; consider moving shelves off window walls or windows off shelf walls.
-2. Fire as a focal point: hearth glow geometry plus stronger, warmer near-field fire light; candles keep their emissive flame.
-3. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
-4. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
+2. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
+3. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
 
 ## In-game room QA
 

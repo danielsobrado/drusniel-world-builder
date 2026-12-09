@@ -18,6 +18,8 @@ const TALLOW = [0.85, 0.8, 0.62];
 const FLAME = [1.0, 0.4, 0.07];
 const FLAME_HEART = [1.15, 0.72, 0.22];
 const EMBER = [0.8, 0.2, 0.04];
+/** Firelight thrown back by the soot behind the flames: dim, but it moves with them. */
+const FIRE_GLOW = [0.32, 0.1, 0.025];
 const BONE = [0.66, 0.6, 0.48];
 const BANNERS = [[0.5, 0.09, 0.07], [0.1, 0.17, 0.4], [0.12, 0.3, 0.14]];
 const TRIM = [0.72, 0.58, 0.22];
@@ -73,6 +75,8 @@ const DRAW = {
     }
     b.use('glow');
     b.box(x - 0.32, x + 0.32, z + 0.14, z + 0.42, floor + 0.16, floor + 0.24, EMBER);
+    // Firelight on the sooted back of the firebox, flickering with the flames in front of it.
+    b.wall(x - 0.42, z + 0.035, x + 0.42, z + 0.035, floor + 0.1, floor + 0.85, [0, 1], FIRE_GLOW);
     for (const [dx, height] of [[-0.16, 0.34], [0.03, 0.52], [0.2, 0.28], [-0.05, 0.22]]) {
       b.prism(x + dx, z + 0.28, 0.1, floor + 0.22, floor + 0.22 + height, FLAME, { sides: 5, taper: 0.92, cap: false });
       b.prism(x + dx, z + 0.3, 0.05, floor + 0.22, floor + 0.22 + height * 0.55, FLAME_HEART, { sides: 4, taper: 0.9, cap: false });

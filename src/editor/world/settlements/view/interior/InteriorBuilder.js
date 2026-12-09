@@ -19,6 +19,8 @@ const CELL = 1.1;
 /** A face turned away from a light still catches this share of it, as bounce. */
 const WRAP = 0.15;
 /** What of a light still reaches a point a piece of furniture hides it from. */
+/** How many radii out a light's reach ends. */
+const RANGE = 2.5;
 const SHADOWED = 0.2;
 /** Below this much of a light a shadow would not show: skip the test. */
 const SHADOW_FLOOR = 0.03;
@@ -90,7 +92,11 @@ export class InteriorBuilder {
       const dz = source.at[2] - point[2];
       const distance = Math.hypot(dx, dy, dz) || 1e-3;
       const facing = Math.max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / distance) * (1 - WRAP) + WRAP;
-      let reach = facing * source.strength / (1 + (distance / source.radius) ** 2);
+      // Falloff windowed to zero at RANGE radii, so a fire lights its end of the room rather than all of it.
+      const end = distance / (source.radius * RANGE);
+      if (end >= 1) continue;
+      const fade = (1 - end ** 4) ** 2;
+      let reach = facing * fade * source.strength / (1 + (distance / source.radius) ** 2);
       // An opening throws its light one way: a beam along `dir`, over a little soft fill.
       if (source.dir) {
         const along = Math.max(0, -(dx * source.dir[0] + dy * source.dir[1] + dz * source.dir[2]) / distance);

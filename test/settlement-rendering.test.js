@@ -394,7 +394,8 @@ test('rooms are dressed by trade, lit by their fires, and leave the way in clear
     }
     // Daylight at the door always; a hearth or a candle wherever one stands.
     assert.ok(room.lights.some(({ sky }) => sky));
-    const fires = room.pieces.filter(({ type }) => ['hearth', 'candle', 'sconce', 'chandelier'].includes(type)).length;
+    // A hearth lights its firebox and the floor before it; every other flame is one light.
+    const fires = room.pieces.reduce((count, { type }) => count + (type === 'hearth' ? 2 : ['candle', 'sconce', 'chandelier'].includes(type) ? 1 : 0), 0);
     assert.equal(room.lights.filter(({ sky }) => !sky).length, fires);
     for (const [x0, x1, z0, z1, height] of roomSolids(building, shell)) {
       assert.ok(x0 >= shell.x0 - 0.02 && x1 <= shell.x1 + 0.02 && z0 >= shell.back - 0.02 && z1 <= shell.inner + 0.02, 'furniture through a wall');

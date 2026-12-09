@@ -176,7 +176,11 @@ function lightsOf(room, pieces, ceiling) {
     lights.push({ sky: true, at: [room.x1 - 0.1, 1.6, room.middleZ], dir: [-0.8, -0.6, 0], ...DAYLIGHT });
   }
   for (const piece of pieces) {
-    if (piece.type === 'hearth') lights.push({ at: [piece.x, 0.7, piece.z + 0.9], color: FIRE, strength: 2.6, radius: 1.5 });
+    if (piece.type === 'hearth') {
+      // The fire is the room's brightest thing: hot inside the firebox, and a wide warm pool across the floor before it.
+      lights.push({ at: [piece.x, 0.35, piece.z + 0.3], color: FIRE, strength: 3, radius: 0.45 });
+      lights.push({ at: [piece.x, 0.55, piece.z + 0.85], color: FIRE, strength: 3.6, radius: 1.8 });
+    }
     if (piece.type === 'sconce') lights.push({ at: [piece.x + piece.facing[0] * 0.3, piece.y + 0.25, piece.z + piece.facing[1] * 0.3], color: CANDLE, strength: 0.6, radius: 0.9 });
     if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6, radius: 0.8 });
     if (piece.type === 'chandelier') lights.push({ at: [piece.x, ceiling - 0.9, piece.z], color: CANDLE, strength: 1.3, radius: 1.5 });
