@@ -64,7 +64,7 @@ export function createMeadowBladeMaterial({
   });
   material.positionNode = position;
 
-  const blade = meadowInstance(uniforms.origin);
+  const blade = meadowInstance(uniforms.origin, { clumped: uniforms.clumped });
   const { pigment, bladeValue, rootShade, canopy, color: dryAlbedo, height } = meadowPigment({
     uniforms, tuning, config, blade, marks: true, height: profileHeight,
   });

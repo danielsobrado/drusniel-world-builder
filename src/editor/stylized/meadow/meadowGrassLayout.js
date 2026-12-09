@@ -17,9 +17,21 @@ export function grassTrianglesPerBlade(detail) {
   return Math.max(1, Math.round(detail)) * 2 - 1;
 }
 
-/** Stems in one tile of a band: the per-side count squared, as the template builds it. */
-export function bandStemCount(tileSize, density) {
-  return Math.floor(tileSize * density) ** 2;
+/**
+ * Stems in one tile of a band: the per-side count squared, as the template builds it.
+ * With `blades` per stem (the clump mode), a tile holds that many fewer stems, so the
+ * band keeps the same number of blades.
+ */
+export function bandStemCount(tileSize, density, blades = 1) {
+  return Math.floor(Math.floor(tileSize * density) ** 2 / blades);
+}
+
+/** Clump mode: each band's blade detail capped at `maxDetail`; blades ≤ 1 leaves the bands as authored. */
+export function clumpLodBands(lod, { blades, maxDetail }) {
+  if (blades <= 1) return lod;
+  return Object.freeze(Object.fromEntries(LOD_ORDER.map((name) => [
+    name, Object.freeze({ ...lod[name], detail: Math.min(lod[name].detail, maxDetail) }),
+  ])));
 }
 
 /** Squared distance from the camera to the nearest point of a tile. */
@@ -54,8 +66,8 @@ export function selectLod(distanceSquared, thresholds) {
  * first `count` stems of the shared stable sequence, so stems ranked between the
  * next band's count and this one's are the ones that retire across the band.
  */
-export function lodBandVectors({ tileSize, maxDistance, lod }) {
-  const counts = LOD_ORDER.map((name) => bandStemCount(tileSize, lod[name].density));
+export function lodBandVectors({ tileSize, maxDistance, lod, clump = null }) {
+  const counts = LOD_ORDER.map((name) => bandStemCount(tileSize, lod[name].density, clump?.blades ?? 1));
   return LOD_ORDER.map((name, index) => {
     const end = lod[name].distance * maxDistance;
     const previous = index === 0 ? 0 : lod[LOD_ORDER[index - 1]].distance * maxDistance;

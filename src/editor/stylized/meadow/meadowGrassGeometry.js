@@ -77,6 +77,31 @@ function createBladeTemplate(detail) {
   return { positions, uvs, sides, indices };
 }
 
+/** Golden-angle step: spreads a clump's blades and facings evenly without a lattice. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+
+/**
+ * The clump mode's stem: `blades` copies of the blade, each vertex tagged with its
+ * blade's `clumpBlade` (offset x, offset z in metres, turn in radians, seed 0..1).
+ * The shader turns the offset with the stem's facing and adds the turn to it.
+ */
+export function createClumpTemplate(detail, blades, radius) {
+  const blade = createBladeTemplate(detail);
+  const vertices = blade.sides.length;
+  const out = { positions: [], uvs: [], sides: [], indices: [], members: [] };
+  for (let member = 0; member < blades; member += 1) {
+    const angle = member * GOLDEN_ANGLE;
+    const reach = radius * Math.sqrt((member + 0.5) / blades);
+    const tag = [Math.cos(angle) * reach, Math.sin(angle) * reach, angle, fract(member * 0.6180339887 + 0.17)];
+    out.positions.push(...blade.positions);
+    out.uvs.push(...blade.uvs);
+    out.sides.push(...blade.sides);
+    for (let vertex = 0; vertex < vertices; vertex += 1) out.members.push(...tag);
+    for (const index of blade.indices) out.indices.push(index + member * vertices);
+  }
+  return out;
+}
+
 /** A unit card standing on its base: the far clump. */
 function createCardTemplate() {
   return {
@@ -122,9 +147,14 @@ export function createStableInstances({ count, tileSize, cards = false }) {
  * @param {boolean} [options.cards]
  * @param {number[]} [options.lodDetails] segment counts in the three coarser bands
  * @param {number} [options.lodIndex] the template's band index
+ * @param {{ blades: number, radius: number } | null} [options.clump] blades per stem (ignored for cards)
  */
-export function createMeadowTemplate({ detail, count, tileSize, cards = false, lodDetails = [], lodIndex = 0 }) {
-  const mesh = cards ? createCardTemplate() : createBladeTemplate(detail);
+export function createMeadowTemplate({
+  detail, count, tileSize, cards = false, lodDetails = [], lodIndex = 0, clump = null,
+}) {
+  const blades = !cards && clump?.blades > 1 ? clump.blades : 1;
+  const mesh = cards ? createCardTemplate()
+    : blades > 1 ? createClumpTemplate(detail, blades, clump.radius) : createBladeTemplate(detail);
   const instances = createStableInstances({ count, tileSize, cards });
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(mesh.positions, 3));
@@ -144,11 +174,12 @@ export function createMeadowTemplate({ detail, count, tileSize, cards = false, l
     }
   }
   geometry.setAttribute('bladeProfile', new THREE.BufferAttribute(profile, 4));
+  if (mesh.members) geometry.setAttribute('clumpBlade', new THREE.Float32BufferAttribute(mesh.members, 4));
   geometry.setIndex(mesh.indices);
   geometry.setAttribute('instancePosition', new THREE.InstancedBufferAttribute(instances.position, 4));
   geometry.setAttribute('instanceRotation', new THREE.InstancedBufferAttribute(instances.rotation, 2));
   geometry.setAttribute('instanceData', new THREE.InstancedBufferAttribute(instances.data, 4));
   geometry.instanceCount = count;
-  geometry.userData.meadow = { detail, count, tileSize, cards, triangles: mesh.indices.length / 3 };
+  geometry.userData.meadow = { detail, count, tileSize, cards, blades, triangles: mesh.indices.length / 3 };
   return geometry;
 }

@@ -23,6 +23,7 @@ import {
   uv,
   vec2,
   vec3,
+  vec4,
 } from 'three/tsl';
 
 import { sampleWorldWindCanonical } from '../../weather/wind/worldWindState.js';
@@ -46,11 +47,17 @@ const HIDDEN = 1e9;
  * TSL emits a shared node where it is first built, so one first used inside an
  * `If` would leave every later reader an unassigned variable.
  */
-export function meadowInstance(originUniform, { cards = false } = {}) {
-  const position = attribute('instancePosition', 'vec4');
+export function meadowInstance(originUniform, { cards = false, clumped = false } = {}) {
+  const stem = attribute('instancePosition', 'vec4');
   const publication = attribute('instanceTile', 'vec4');
   const tile = publication.xy;
   const data = attribute('instanceData', 'vec4');
+  const stemRotation = attribute('instanceRotation', 'vec2');
+  const member = clumped && !cards ? meadowClumpMember(stemRotation) : null;
+  // A clump's blade stands off the stem by its offset, turned with the stem's facing.
+  const position = member
+    ? vec4(stem.x.add(member.offset.x), stem.y, stem.z.add(member.offset.y), stem.w)
+    : stem;
   const base = vec3(tile.x.add(position.x), position.y, tile.y.add(position.z));
   // The look code: shape + 3 × (palette + MAX_MEADOW_PALETTES × growth).
   const code = cards ? floor(data.x.div(4)) : floor(data.x);
@@ -66,7 +73,7 @@ export function meadowInstance(originUniform, { cards = false } = {}) {
     local: position.xz,
     canonical: base.xz.add(originUniform),
     strength: position.w,
-    rotation: attribute('instanceRotation', 'vec2'),
+    rotation: member ? member.rotation : stemRotation,
     // Blades: look code + path mask in the fraction. Cards: look code × 4 +
     // variant; `cell` is the atlas cell, shape × 4 + variant, palette peeled off.
     shape,
@@ -75,8 +82,27 @@ export function meadowInstance(originUniform, { cards = false } = {}) {
     cell: cards ? shape.mul(4).add(data.x.mod(4)) : float(0),
     path: cards ? float(0) : fract(data.x),
     rank: data.y,
-    phase: data.z,
-    variation: data.w,
+    // Each blade of a clump keeps its own wind phase and variation, so a clump does not sway as one card.
+    phase: member ? data.z.add(member.seed.mul(2.7)) : data.z,
+    variation: member ? fract(data.w.add(member.seed)) : data.w,
+  };
+}
+
+/** The clump mode's per-blade tag (meadowGrassGeometry `createClumpTemplate`), turned by the stem's facing. */
+function meadowClumpMember(stemRotation) {
+  const tag = attribute('clumpBlade', 'vec4');
+  const sinStem = stemRotation.x;
+  const cosStem = stemRotation.y;
+  const offset = vec2(
+    tag.x.mul(cosStem).sub(tag.y.mul(sinStem)),
+    tag.x.mul(sinStem).add(tag.y.mul(cosStem)),
+  );
+  const sinTurn = sin(tag.z);
+  const cosTurn = cos(tag.z);
+  return {
+    offset,
+    rotation: vec2(sinStem.mul(cosTurn).add(cosStem.mul(sinTurn)), cosStem.mul(cosTurn).sub(sinStem.mul(sinTurn))),
+    seed: tag.w,
   };
 }
 
@@ -220,7 +246,7 @@ export function createMeadowBladePosition({
   normalOutput = null, gustOutput = null, heightOutput = null,
 }) {
   return Fn(() => {
-    const blade = meadowInstance(uniforms.origin);
+    const blade = meadowInstance(uniforms.origin, { clumped: uniforms.clumped });
     const bladeUv = uv();
     const r = bladeUv.y.clamp(0, 1).toVar();
     const local = vec3(0).toVar();

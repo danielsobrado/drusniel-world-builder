@@ -20,6 +20,8 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
   const appearance = settings.appearance;
   const growth = settings.growth;
   return {
+    /** Build-time: the blade shaders read `clumpBlade` only in the clump mode. */
+    clumped: (settings.clump?.blades ?? 1) > 1,
     growth: {
       dimensions: uniformArray(Array.from({length:16},(_,i)=>{
         const p=growth.profiles[i] ?? growth.profiles[0];

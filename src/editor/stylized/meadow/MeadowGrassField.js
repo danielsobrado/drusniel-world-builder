@@ -122,10 +122,11 @@ export class MeadowGrassField {
     const lodDetails = LOD_ORDER.slice(1).map(band => settings.lod[band].detail);
     const bladeTemplates = Object.fromEntries(LOD_ORDER.map((band, lodIndex) => [band, createMeadowTemplate({
       detail: settings.lod[band].detail,
-      count: bandStemCount(settings.tileSize, settings.lod[band].density),
+      count: bandStemCount(settings.tileSize, settings.lod[band].density, settings.clump?.blades ?? 1),
       tileSize: settings.tileSize,
       lodDetails,
       lodIndex,
+      clump: settings.clump,
     })]));
     this.bladeMaterial = createMeadowBladeMaterial({
       uniforms: this.uniforms,
@@ -350,7 +351,7 @@ export class MeadowGrassField {
     const blades = this.blades.getState();
     const cards = this.cards?.getState() ?? null;
     const bladeTriangles = LOD_ORDER.reduce(
-      (sum, band) => sum + (blades.bands[band] ?? 0) * grassTrianglesPerBlade(this.settings.lod[band].detail), 0,
+      (sum, band) => sum + (blades.bands[band] ?? 0) * (this.settings.clump?.blades ?? 1) * grassTrianglesPerBlade(this.settings.lod[band].detail), 0,
     );
     const cardTriangles = (cards?.stems ?? 0) * 2;
     return {

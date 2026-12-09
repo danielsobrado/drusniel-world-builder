@@ -1,5 +1,5 @@
 import { resolveMeadowGrowth } from './meadowGrowthProfiles.js';
-import { validateLodBands } from './meadowGrassLayout.js';
+import { MAX_GRASS_DETAIL, clumpLodBands, validateLodBands } from './meadowGrassLayout.js';
 import { resolveShapeTable } from './meadowGrassShapes.js';
 import { encodeLookTable, resolveMeadowPalettes } from './meadowPalettes.js';
 import { MEADOW_TUFT_DEFAULTS } from './meadowTuftField.js';
@@ -37,6 +37,13 @@ export const MEADOW_GRASS_DEFAULTS = Object.freeze({
     low: Object.freeze({ detail: 3, density: 5.6, distance: 0.6 }),
     veryLow: Object.freeze({ detail: 2, density: 2.8, distance: 1 }),
   }),
+  /**
+   * Experimental: each stem drawn as a clump of `blades` blades within `radius`
+   * metres, with 1/blades as many stems per band so blade coverage is unchanged and
+   * band detail capped at `maxDetail`. 1 is the single-blade carpet; its shader
+   * compiles without the clump attribute.
+   */
+  clump: Object.freeze({ blades: 1, radius: 0.12, maxDetail: 3 }),
   appearance: Object.freeze({
     rootBrightness: 0.9,
     gradientPower: 2.6,
@@ -174,8 +181,18 @@ export function resolveMeadowGrassConfig(source) {
   if (!source || source.enabled === false) return null;
   const path = 'stylizedSurface.grass.meadow';
   const d = MEADOW_GRASS_DEFAULTS;
-  const lod = source.lod ?? d.lod;
-  validateLodBands(lod, `${path}.lod`);
+  const authoredLod = source.lod ?? d.lod;
+  validateLodBands(authoredLod, `${path}.lod`);
+  const clumpSource = { ...d.clump, ...(source.clump ?? {}) };
+  const clump = {
+    blades: finite(clumpSource.blades, d.clump.blades, `${path}.clump.blades`, { min: 1, max: 16 }),
+    radius: finite(clumpSource.radius, d.clump.radius, `${path}.clump.radius`, { min: 0, max: 0.5 }),
+    maxDetail: finite(clumpSource.maxDetail, d.clump.maxDetail, `${path}.clump.maxDetail`, { min: 1, max: MAX_GRASS_DETAIL }),
+  };
+  if (!Number.isInteger(clump.blades) || !Number.isInteger(clump.maxDetail)) {
+    throw new Error(`Invalid editor configuration: ${path}.clump.blades and maxDetail must be integers.`);
+  }
+  const lod = clumpLodBands(authoredLod, clump);
   const appearance = { ...d.appearance, ...(source.appearance ?? {}) };
   finite(appearance.groundOcclusion, d.appearance.groundOcclusion, `${path}.appearance.groundOcclusion`, { min: 0, max: 1 });
   for (const key of ['rootBrightness', 'gradientPower', 'groundTipMix', 'canopyDepth', 'valueJitter', 'backlight', 'fill', 'patchScale', 'lodThinning', 'lodCompensation', 'lodWidenMax', 'dryPatchScale']) {
@@ -249,6 +266,7 @@ export function resolveMeadowGrassConfig(source) {
     baseBend: finite(source.baseBend, d.baseBend, `${path}.baseBend`, { min: 0, max: 1 }),
     stiffness: finite(source.stiffness, d.stiffness, `${path}.stiffness`, { min: 0.1, max: 8 }),
     lod,
+    clump,
     appearance,
     tufts: resolveTufts(source.tufts, path),
     wind: resolveMeadowWind(source.wind, `${path}.wind`),

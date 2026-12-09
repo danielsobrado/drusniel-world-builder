@@ -10,7 +10,7 @@ export const MEADOW_TILES_PER_PAGE = 16;
 // Dense bands need smaller pages: otherwise first use of a new page allocates
 // and uploads several megabytes in one render, even for a single live tile.
 const PAGE_STEMS = 65536;
-const TEMPLATE_ATTRIBUTES = ['position', 'uv', 'bladeProfile'];
+const TEMPLATE_ATTRIBUTES = ['position', 'uv', 'bladeProfile', 'clumpBlade'];
 export function meadowPageTileCapacity(stride) {
   return Math.max(1, Math.min(MEADOW_TILES_PER_PAGE, Math.floor(PAGE_STEMS / stride)));
 }
@@ -37,7 +37,8 @@ export class MeadowBandBatch {
     this.order = [];
     this.geometry = new THREE.InstancedBufferGeometry();
     for (const name of TEMPLATE_ATTRIBUTES) {
-      this.geometry.setAttribute(name, template.getAttribute(name));
+      const attribute = template.getAttribute(name);
+      if (attribute) this.geometry.setAttribute(name, attribute); // clumpBlade only in clump mode
     }
     this.geometry.index = template.index;
     this.geometry.instanceCount = 0;
@@ -74,7 +75,8 @@ export class MeadowBandBatch {
 
   setTemplate(template) {
     for (const name of TEMPLATE_ATTRIBUTES) {
-      this.geometry.setAttribute(name, template.getAttribute(name));
+      const attribute = template.getAttribute(name);
+      if (attribute) this.geometry.setAttribute(name, attribute); // clumpBlade only in clump mode
     }
     this.geometry.index = template.index;
   }
