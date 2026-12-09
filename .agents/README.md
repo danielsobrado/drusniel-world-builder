@@ -15,6 +15,7 @@ Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/M
 - [drusniel-vegetation](skills/drusniel-vegetation/SKILL.md) — Grass clusters, trees, understory, foliage lighting and LOD.
 - [drusniel-visual-qa](skills/drusniel-visual-qa/SKILL.md) — Biome realism, screenshots, A/B and visual regression acceptance.
 - [drusniel-memory-management](skills/drusniel-memory-management/SKILL.md) — Resource ownership, disposal, pressure, eviction and leaks.
+- [drusniel-interior-lighting](skills/drusniel-interior-lighting/SKILL.md) — Settlement room interiors: baked light, contact occlusion, floors and in-game room QA.
 
 ## core
 
