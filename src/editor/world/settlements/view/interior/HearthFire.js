@@ -12,6 +12,8 @@ const ASH = [0.2, 0.19, 0.18];
 /** How bright a flame card burns (its vertex colour). */
 const HEARTH_FLAME = [1.25, 1.25, 1.25];
 const CANDLE_FLAME = [1, 1, 1];
+/** Firelight thrown back by the soot behind the flames: dim, soft-edged, moving with them. */
+const BACK_GLOW = [0.28, 0.28, 0.28];
 
 /** A stable number in [0, 1) for a spot and a salt. */
 const hash = (x, z, salt) => {
@@ -73,6 +75,8 @@ export function hearthFire(b, x, z, floor) {
   tongues.forEach(([dx, height, width], index) => {
     flame(b, x + dx, floor + 0.1, z + 0.3 + (index % 2 ? 0.06 : -0.04), width, height, HEARTH_FLAME, hash(x, z, index + 10), 3);
   });
+  b.use('flame').card([x - 0.46, floor + 0.04, z + 0.115], [x + 0.46, floor + 0.04, z + 0.115],
+    [x + 0.46, floor + 1.0, z + 0.115], [x - 0.46, floor + 1.0, z + 0.115], BACK_GLOW, hash(x, z, 30));
   b.use('sparks');
   for (let spark = 0; spark < 14; spark += 1) {
     const sx = x - 0.25 + hash(x, z, spark + 20) * 0.5;

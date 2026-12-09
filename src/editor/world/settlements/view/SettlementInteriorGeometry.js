@@ -71,7 +71,7 @@ export function houseShell(building) {
  * 3D hand-hewn timber columns standing proud of it, and a rail/wall plate where
  * they meet. The wall runs from (ax, az) to (bx, bz); `facing` points into the room.
  */
-function framedWall(b, ax, az, bx, bz, facing, floor, top) {
+function framedWall(b, ax, az, bx, bz, facing, floor, top, clear = null) {
   const base = floor + FRAME.base;
   b.use('stone').wall(ax, az, bx, bz, floor, base, facing, BASE_STONE, 0.5);
   b.use('plaster').wall(ax, az, bx, bz, base, top, facing, DAUB, 0.45);
@@ -119,6 +119,8 @@ function framedWall(b, ax, az, bx, bz, facing, floor, top) {
   };
   for (let post = 0; post <= posts; post += 1) {
     const at = Math.min(length - 0.09, Math.max(0.09, length * post / posts));
+    // No post stands inside the hearth built against this wall.
+    if (clear && at > clear[0] && at < clear[1]) continue;
     // Full-height 3D timber column with flared foot collar.
     beamBox(at - 0.1, at + 0.1, floor, floor + 0.22, proud * 1.24, shade(BEAM, 0.92));
     beamBox(at - 0.085, at + 0.085, floor + 0.22, top, proud * 1.08, BEAM);
@@ -186,7 +188,8 @@ function addHouse(b, building, shell, props) {
   }
   if (hearth) b.use('stone').slab(hearth.x - 1.2, hearth.x + 1.2, back, Math.min(inner, back + 1.5), floor + 0.012, true, HEARTH_FLAGS, 0.5);
 
-  framedWall(b, x0, back, x1, back, [0, 1], floor, top);
+  // The hearth's jambs and mantel span ±0.96 of its middle.
+  framedWall(b, x0, back, x1, back, [0, 1], floor, top, hearth ? [hearth.x - x0 - 1.06, hearth.x - x0 + 1.06] : null);
   framedWall(b, x0, inner, x0, back, [1, 0], floor, top);
   framedWall(b, x1, back, x1, inner, [-1, 0], floor, top);
   // The front wall, either side of the doorway, and the lintel over it.

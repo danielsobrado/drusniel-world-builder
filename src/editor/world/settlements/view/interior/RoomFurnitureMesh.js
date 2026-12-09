@@ -3,8 +3,7 @@
  *
  * Wood, stone and plaster are tints over the town's own surface sets; cloth,
  * iron and wares are plain colour. The hearth's fire and candle flames are
- * HearthFire's; what still glows by itself goes to the `glow` material,
- * which is drawn at its own brightness whatever the room's light.
+ * HearthFire's.
  */
 
 import { candleFlame, hearthFire } from './HearthFire.js';
@@ -18,8 +17,6 @@ const IRON = [0.1, 0.1, 0.11];
 const LINEN = [0.62, 0.58, 0.5];
 const FUR = [0.42, 0.33, 0.24];
 const TALLOW = [0.85, 0.8, 0.62];
-/** Firelight thrown back by the soot behind the flames: dim, but it moves with them. */
-const FIRE_GLOW = [0.32, 0.1, 0.025];
 const BONE = [0.66, 0.6, 0.48];
 const BANNERS = [[0.5, 0.09, 0.07], [0.1, 0.17, 0.4], [0.12, 0.3, 0.14]];
 const TRIM = [0.72, 0.58, 0.22];
@@ -68,11 +65,9 @@ const DRAW = {
       row += 1;
     }
     b.box(x - 0.95, x + 0.95, z + 0.6, z + 0.95, floor, floor + 0.08, shade(HEARTH_STONE, 0.8));
-    b.wall(x - 0.5, z + 0.03, x + 0.5, z + 0.03, floor, floor + 1.25, [0, 1], SOOT);
+    // In front of the wall's rail and beams (0.1 proud), which would show through the firebox.
+    b.wall(x - 0.5, z + 0.11, x + 0.5, z + 0.11, floor, floor + 1.25, [0, 1], SOOT);
     hearthFire(b, x, z, floor);
-    b.use('glow');
-    // Firelight on the sooted back of the firebox, flickering with the flames in front of it.
-    b.wall(x - 0.42, z + 0.035, x + 0.42, z + 0.035, floor + 0.1, floor + 0.85, [0, 1], FIRE_GLOW);
   },
   pot(b, p, floor) {
     b.use('plain');

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, mix, positionWorld, sin, texture, time, uv, vec3 } from 'three/tsl';
+import { attribute, mix, texture, uv, vec3 } from 'three/tsl';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { settlementDusk } from '../SettlementDusk.js';
@@ -30,16 +30,6 @@ function litMaterial(set) {
   return material;
 }
 
-function glowMaterial() {
-  const material = new THREE.MeshBasicNodeMaterial();
-  const baseColor = attribute('color', 'vec3');
-  const wave = sin(positionWorld.y.mul(16.0).sub(time.mul(11.5)).add(positionWorld.x.mul(4.7)).add(positionWorld.z.mul(3.9)))
-    .mul(0.085)
-    .add(1.04);
-  material.colorNode = baseColor.mul(flicker()).mul(wave);
-  return material;
-}
-
 function skyMaterial() {
   const material = new THREE.MeshBasicNodeMaterial();
   material.colorNode = attribute('color', 'vec3').mul(mix(vec3(1, 1, 1), vec3(0.03, 0.045, 0.09), settlementDusk));
@@ -65,7 +55,6 @@ function exteriorTexturedMaterial(set, slot) {
 }
 
 function materialFor(key, surfaces) {
-  if (key === 'glow') return glowMaterial();
   if (key === 'flame') return flameMaterial();
   if (key === 'sparks') return sparkMaterial();
   if (key === 'ember') return emberMaterial(lit);

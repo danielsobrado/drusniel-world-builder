@@ -340,7 +340,7 @@ test('a town has rooms behind its doors', () => {
   assert.equal(houseShell(cityPlan.buildings.find(({ kind }) => kind === 'wall')), null);
   const groups = settlementInteriorArrays(cityPlan);
   const roles = new Set(groups.map(group => group.materialKey));
-  for (const key of ['wood', 'plaster', 'stone', 'plain', 'glow', 'sky', 'exterior']) assert.ok(roles.has(key), `no ${key} in the rooms`);
+  for (const key of ['wood', 'plaster', 'stone', 'plain', 'flame', 'sky', 'exterior']) assert.ok(roles.has(key), `no ${key} in the rooms`);
   for (const group of groups) {
     const key = group.materialKey;
     const vertices = group.positions.length / 3;
