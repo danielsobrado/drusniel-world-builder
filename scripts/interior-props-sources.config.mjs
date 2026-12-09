@@ -30,8 +30,7 @@ export const props = [
   prop('wicker_basket_02', 'basket-01', 'floor-ware', 200),
   // Pottery and tableware: tables, shelves and hearths.
   prop('ceramic_pot', 'pot-clay-01', 'shelf-ware', 160),
-  prop('brass_pot_01', 'pot-brass-01', 'hearth-ware', 160),
-  prop('carved_wooden_plate', 'plate-wood-01', 'tableware', 80),
+    prop('carved_wooden_plate', 'plate-wood-01', 'tableware', 80),
   prop('wooden_bowl_02', 'bowl-wood-01', 'tableware', 100),
   prop('brass_goblets', 'goblets-01', 'tableware', 160),
   prop('wooden_spoon', 'spoon-wood-01', 'tableware', 60),

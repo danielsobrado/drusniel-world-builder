@@ -42,13 +42,15 @@ export function flameMaterial() {
   const seed = attribute('sky', 'float');
   const slow = noise(vec2(p.x.mul(0.3).add(seed), p.y.mul(0.25).sub(time.mul(0.45)))).r;
   const fast = noise(vec2(p.x.mul(0.55).sub(seed), p.y.mul(0.5).sub(time.mul(1.15)))).g;
-  const across = abs(p.x.add(slow.sub(0.5).mul(p.y).mul(1.1)).sub(0.5)).mul(2);
-  const half = float(1).sub(p.y).pow(0.55).mul(0.85);
+  const across = abs(p.x.add(slow.sub(0.5).mul(p.y).mul(0.7)).sub(0.5)).mul(2);
+  const half = float(1).sub(p.y).pow(0.55).mul(0.7);
   const body = float(1).sub(smoothstep(half.mul(0.1), half, across));
   // A card seen edge-on would be a bright line: it fades as it turns away.
   const facing = smoothstep(0.15, 0.55, abs(normalView.dot(positionViewDirection)));
   const licks = smoothstep(0.35, 0.75, fast.add(float(1).sub(p.y).mul(0.6)));
-  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker()).mul(facing);
+  // Gone before the card's sides and top, wherever the sway carries it: no straight cut-off.
+  const inside = smoothstep(0, 0.2, p.x).mul(smoothstep(1, 0.8, p.x)).mul(smoothstep(1, 0.85, p.y));
+  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker()).mul(facing).mul(inside);
   const red = vec3(0.6, 0.07, 0.01);
   const orange = vec3(1.0, 0.42, 0.08);
   const white = vec3(1.0, 0.86, 0.55);

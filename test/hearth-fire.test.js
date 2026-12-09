@@ -34,3 +34,23 @@ test('a candle flame is two crossed cards standing on its wick', () => {
   for (let index = 1; index < flame.positions.length; index += 3) heights.push(flame.positions[index]);
   assert.ok(Math.abs(Math.min(...heights) - 1) < 1e-6 && Math.abs(Math.max(...heights) - 1.1) < 1e-6);
 });
+
+test('a chipped stone stays inside its box and wears every arris', async () => {
+  const { chippedStone } = await import('../src/editor/world/settlements/view/interior/ChippedStone.js');
+  const { stone } = built((b) => { b.use('stone'); chippedStone(b, 0, 0.6, 0, 0.4, 1, 1.3, [0.5, 0.5, 0.5]); });
+  const builder = new InteriorBuilder();
+  builder.enter({ x: 0, z: 0, yaw: 0 }, []);
+  builder.use('stone');
+  chippedStone(builder, 0, 0.6, 0, 0.4, 1, 1.3, [0.5, 0.5, 0.5], { underside: true });
+  const [group] = builder.arrays();
+  const p = group.positions;
+  for (let index = 0; index < p.length; index += 3) {
+    // Settlement-local z is minus the frame's z.
+    assert.ok(p[index] >= -1e-6 && p[index] <= 0.6 + 1e-6);
+    assert.ok(p[index + 1] >= 1 - 1e-6 && p[index + 1] <= 1.3 + 1e-6);
+    assert.ok(-p[index + 2] >= -1e-6 && -p[index + 2] <= 0.4 + 1e-6);
+  }
+  // Six faces, twelve arrises, eight corners.
+  assert.equal(group.positions.length / 3, 6 * 4 + 12 * 4 + 8 * 3);
+  assert.ok(stone.positions.length < group.positions.length);
+});

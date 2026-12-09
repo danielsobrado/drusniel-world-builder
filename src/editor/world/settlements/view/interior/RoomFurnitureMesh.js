@@ -6,6 +6,7 @@
  * HearthFire's.
  */
 
+import { chippedStone } from './ChippedStone.js';
 import { candleFlame, hearthFire } from './HearthFire.js';
 import { drawPropPiece } from './RoomProps.js';
 
@@ -14,6 +15,7 @@ const DARK_OAK = [0.36, 0.23, 0.14];
 const HEARTH_STONE = [0.38, 0.36, 0.33];
 const SOOT = [0.12, 0.11, 0.1];
 const IRON = [0.1, 0.1, 0.11];
+const BLACKENED = [0.025, 0.022, 0.02];
 const LINEN = [0.62, 0.58, 0.5];
 const FUR = [0.42, 0.33, 0.24];
 const TALLOW = [0.85, 0.8, 0.62];
@@ -44,13 +46,13 @@ const DRAW = {
       [0.96, 1.25, 0.37, 0.60, 1.02],
     ];
     for (const [y0, y1, w, d, tint] of jambCourses) {
-      b.box(x - 0.48 - w, x - 0.48, z, z + d, floor + y0, floor + y1 - 0.015, shade(HEARTH_STONE, tint));
-      b.box(x + 0.48, x + 0.48 + w, z, z + d - 0.02, floor + y0, floor + y1 - 0.015, shade(HEARTH_STONE, 2 - tint));
+      chippedStone(b, x - 0.48 - w, x - 0.48, z, z + d, floor + y0, floor + y1, shade(HEARTH_STONE, tint));
+      chippedStone(b, x + 0.48, x + 0.48 + w, z, z + d - 0.02, floor + y0, floor + y1, shade(HEARTH_STONE, 2 - tint));
     }
     // Heavy multi-block stone mantel/lintel course.
-    b.box(x - 0.96, x - 0.28, z, z + 0.68, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.08), { underside: true });
-    b.box(x - 0.26, x + 0.26, z, z + 0.72, floor + 1.23, floor + 1.62, shade(HEARTH_STONE, 1.14), { underside: true });
-    b.box(x + 0.28, x + 0.96, z, z + 0.67, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.04), { underside: true });
+    chippedStone(b, x - 0.96, x - 0.26, z, z + 0.68, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.08), { underside: true });
+    chippedStone(b, x - 0.26, x + 0.26, z, z + 0.72, floor + 1.23, floor + 1.62, shade(HEARTH_STONE, 1.14), { underside: true });
+    chippedStone(b, x + 0.26, x + 0.96, z, z + 0.67, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.04), { underside: true });
     // Stepped irregular stone courses up the chimney breast to the ceiling.
     let breastY = 1.6;
     let row = 0;
@@ -59,21 +61,22 @@ const DRAW = {
       const halfW = Math.max(0.54, 0.76 - row * 0.035);
       const depth = Math.max(0.38, 0.52 - row * 0.02);
       const splitX = x + ((row % 2 === 0 ? -1 : 1) * 0.14);
-      b.box(x - halfW, splitX - 0.012, z, z + depth, floor + breastY, floor + breastY + courseH - 0.015, shade(HEARTH_STONE, 0.92 + (row % 2) * 0.08));
-      b.box(splitX + 0.012, x + halfW, z, z + depth - 0.02, floor + breastY, floor + breastY + courseH - 0.015, shade(HEARTH_STONE, 1.0 - (row % 2) * 0.07));
+      chippedStone(b, x - halfW, splitX, z, z + depth, floor + breastY, floor + breastY + courseH, shade(HEARTH_STONE, 0.92 + (row % 2) * 0.08));
+      chippedStone(b, splitX, x + halfW, z, z + depth - 0.02, floor + breastY, floor + breastY + courseH, shade(HEARTH_STONE, 1.0 - (row % 2) * 0.07));
       breastY += courseH;
       row += 1;
     }
-    b.box(x - 0.95, x + 0.95, z + 0.6, z + 0.95, floor, floor + 0.08, shade(HEARTH_STONE, 0.8));
+    chippedStone(b, x - 0.95, x + 0.95, z + 0.6, z + 0.95, floor, floor + 0.08, shade(HEARTH_STONE, 0.8), { chip: 0.02 });
     // In front of the wall's rail and beams (0.1 proud), which would show through the firebox.
     b.wall(x - 0.5, z + 0.11, x + 0.5, z + 0.11, floor, floor + 1.25, [0, 1], SOOT);
     hearthFire(b, x, z, floor);
   },
   pot(b, p, floor) {
     b.use('plain');
-    b.prism(p.x, p.z, 0.2, floor + 0.62, floor + 0.92, IRON, { sides: 10, belly: 0.25 });
+    // Blackened iron: it hangs half a metre over the hottest light in the room.
+    b.prism(p.x, p.z, 0.2, floor + 0.62, floor + 0.92, BLACKENED, { sides: 24, belly: 0.25 });
     // Hung from a chain over the fire.
-    b.box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, floor + 0.92, floor + 1.25, IRON);
+    b.box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, floor + 0.92, floor + 1.25, BLACKENED);
   },
   firewood(b, p, floor) {
     b.use('wood');

@@ -201,6 +201,33 @@ export class InteriorBuilder {
   }
 
   /** One triangle (frame points), wound to face along `n`. */
+  /**
+   * A small curved face, three or four frame points with a normal each, so the
+   * light bends smoothly across it (round things, worn arrises): no cells.
+   */
+  smoothFace(points, normals, color, density = 0.6, uvOrigin = UV_ORIGIN) {
+    const [a, b] = points;
+    const d = points[points.length - 1];
+    const n = [0, 1, 2].map((axis) => normals.reduce((sum, normal) => sum + normal[axis], 0));
+    const cross = [
+      (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
+      (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
+      (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]),
+    ];
+    // Mirrored frame, as in `quad`: wound against the normal here looks along it there.
+    const outward = cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2] < 0;
+    const across = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * density;
+    const up = Math.hypot(d[0] - a[0], d[1] - a[1], d[2] - a[2]) * density;
+    const base = this.reserveVertices(points.length);
+    points.forEach((point, index) => {
+      const s = index === 1 || index === 2 ? 1 : 0;
+      const t = index >= 2 ? 1 : 0;
+      this.vertex(point, normals[index], color, uvOrigin[0] + s * across, uvOrigin[1] + t * up);
+    });
+    const order = points.length === 4 ? (outward ? OUTWARD_ORDER : INWARD_ORDER) : (outward ? [0, 1, 2] : [0, 2, 1]);
+    for (const index of order) this.group.indices.push(base + index);
+  }
+
   tri(a, b, c, n, color) {
     const cross = [
       (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
@@ -235,18 +262,19 @@ export class InteriorBuilder {
 
   /** An upright prism — a cask, a pot, a candle — optionally wider in the belly, or drawn in toward its top. */
   prism(x, z, radius, bottom, top, color, { sides = 10, belly = 0, taper = 0, cap = true } = {}) {
-    const rings = belly > 0 ? 3 : 1;
+    const rings = belly > 0 ? 6 : 1;
     const ringRadius = (ring) => radius * (1 + belly * Math.sin(Math.PI * ring / rings)) * (1 - taper * ring / rings);
     for (let ring = 0; ring < rings; ring += 1) {
       const [y0, y1] = [bottom + (top - bottom) * ring / rings, bottom + (top - bottom) * (ring + 1) / rings];
       const [r0, r1] = [ringRadius(ring), ringRadius(ring + 1)];
       for (let side = 0; side < sides; side += 1) {
         const [a0, a1] = [Math.PI * 2 * side / sides, Math.PI * 2 * (side + 1) / sides];
-        const middle = (a0 + a1) / 2;
-        this.quad(
+        // Normals round the side, so it shades as a curve rather than as facets.
+        const [n0, n1] = [[Math.cos(a0), 0, Math.sin(a0)], [Math.cos(a1), 0, Math.sin(a1)]];
+        this.smoothFace([
           [x + Math.cos(a0) * r0, y0, z + Math.sin(a0) * r0], [x + Math.cos(a1) * r0, y0, z + Math.sin(a1) * r0],
           [x + Math.cos(a1) * r1, y1, z + Math.sin(a1) * r1], [x + Math.cos(a0) * r1, y1, z + Math.sin(a0) * r1],
-          [Math.cos(middle), 0, Math.sin(middle)], color);
+        ], [n0, n1, n1, n0], color);
       }
     }
     if (!cap) return;

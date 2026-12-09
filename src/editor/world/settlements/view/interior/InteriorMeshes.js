@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { attribute, mix, texture, uv, vec3 } from 'three/tsl';
+import { attribute, float, mix, smoothstep, texture, uv, vec3 } from 'three/tsl';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { settlementDusk } from '../SettlementDusk.js';
@@ -10,6 +10,8 @@ const AMBIENT = vec3(0.035, 0.033, 0.042);
 /** Daylight through a window or a door, by day and once the sun is gone. */
 const DAY = vec3(0.95, 1.0, 1.08);
 const NIGHT = vec3(0.02, 0.03, 0.06);
+/** How deep a set's cavities shade, 0..1. */
+const RELIEF = 0.75;
 /** Which of a town's surface sets each textured interior material wears. */
 const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props' });
 
@@ -23,10 +25,22 @@ function lit(base) {
   return base.mul(AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).add(daylight));
 }
 
+/**
+ * The set's relief without a light direction (the baked light has none): its
+ * AO and the cavities its normal map tilts away from the face darken, so joints,
+ * pits and edges between stones read instead of a flat print.
+ */
+function relief(set) {
+  const ao = set.arm ? texture(set.arm, uv()).r : float(1);
+  if (!set.normal) return ao;
+  const facing = texture(set.normal, uv()).b.mul(2).sub(1);
+  return ao.mul(mix(float(1), smoothstep(0.45, 0.98, facing), RELIEF));
+}
+
 function litMaterial(set) {
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec3');
-  material.colorNode = lit(set ? texture(set.color, uv()).rgb.mul(tint) : tint);
+  material.colorNode = lit(set ? texture(set.color, uv()).rgb.mul(tint).mul(relief(set)) : tint);
   return material;
 }
 

@@ -2,7 +2,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
  * Scanned props (Poly Haven, CC0) that stand in for the procedural pieces of a
- * room plan: crates, stools, tableware, the pot and shield, shelves and their wares.
+ * room plan: crates, stools, tableware, the shield, shelves and their wares.
  *
  * One pack (tools/blender/interior_props), fetched the first time a town is
  * approached and kept: every mesh in one GLB, one albedo atlas between them.
@@ -85,7 +85,7 @@ const facingYaw = (fx, fz) => Math.atan2(-fx, -fz);
  * `width` across and `height` up; or stretched to exactly `[w, h, d]` by `box`.
  * Returns the height it stands to, or null when the pack lacks it.
  */
-function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null, tint = WHITE } = {}) {
+function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null } = {}) {
   const prop = props.get(key);
   if (!prop) return null;
   const [sx, sy, sz] = prop.size;
@@ -95,14 +95,12 @@ function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Inf
     const uniform = Math.min(width / Math.max(sx, sz), height / sy);
     scale = [uniform, uniform, uniform];
   }
-  b.use('props').mesh(prop, x, y, z, yaw, scale, tint);
+  b.use('props').mesh(prop, x, y, z, yaw, scale, WHITE);
   return y + sy * scale[1];
 }
 
 /** A small thing set down on a surface: picked by the spot, so the same room keeps the same things. */
 const WARES = ['pot-clay-01', 'bowl-wood-01', 'basket-01', 'goblets-01', 'bucket-01', 'plate-wood-01'];
-
-const SOOTED = [0.32, 0.27, 0.23];
 
 const STAND_IN = {
   crate(b, p, floor, props) {
@@ -111,12 +109,6 @@ const STAND_IN = {
   },
   stool(b, p, floor, props) {
     return place(b, props, 'stool-01', p.x, floor, p.z, { yaw: hash(p.x, p.z) * Math.PI * 2, box: [0.38, 0.46, 0.3] }) !== null;
-  },
-  pot(b, p, floor, props) {
-    // Blackened by the fire it hangs over.
-    if (place(b, props, 'pot-brass-01', p.x, floor + 0.62, p.z, { height: 0.3, tint: SOOTED }) === null) return false;
-    b.use('plain').box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, floor + 0.92, floor + 1.25, [0.1, 0.1, 0.11]);
-    return true;
   },
   bucket(b, p, floor, props) {
     return place(b, props, 'bucket-01', p.x, floor, p.z, { yaw: hash(p.x, p.z) * Math.PI * 2, height: 0.42 }) !== null;

@@ -13,7 +13,7 @@ const ASH = [0.2, 0.19, 0.18];
 const HEARTH_FLAME = [1.25, 1.25, 1.25];
 const CANDLE_FLAME = [1, 1, 1];
 /** Firelight thrown back by the soot behind the flames: dim, soft-edged, moving with them. */
-const BACK_GLOW = [0.28, 0.28, 0.28];
+const BACK_GLOW = [0.16, 0.16, 0.16];
 
 /** A stable number in [0, 1) for a spot and a salt. */
 const hash = (x, z, salt) => {
@@ -34,7 +34,7 @@ function flame(b, x, y, z, width, height, brightness, seed, planes) {
 }
 
 /** A log lying from `a` to `c` (frame points), round in section, its ends capped. */
-function log(b, a, c, radius, sides = 7) {
+function log(b, a, c, radius, sides = 14) {
   const axis = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
   const length = Math.hypot(...axis);
   const d = axis.map((value) => value / length);
@@ -47,7 +47,7 @@ function log(b, a, c, radius, sides = 7) {
   b.use('ember');
   for (let index = 0; index < sides; index += 1) {
     const [a0, a1] = [Math.PI * 2 * index / sides, Math.PI * 2 * (index + 1) / sides];
-    b.quad(ring(a, a0), ring(a, a1), ring(c, a1), ring(c, a0), outward((a0 + a1) / 2), CHAR, 2);
+    b.smoothFace([ring(a, a0), ring(a, a1), ring(c, a1), ring(c, a0)], [outward(a0), outward(a1), outward(a1), outward(a0)], CHAR, 2);
     b.tri(c, ring(c, a0), ring(c, a1), d, CHAR);
     b.tri(a, ring(a, a1), ring(a, a0), d.map((value) => -value), CHAR);
   }
@@ -76,7 +76,7 @@ export function hearthFire(b, x, z, floor) {
     flame(b, x + dx, floor + 0.1, z + 0.3 + (index % 2 ? 0.06 : -0.04), width, height, HEARTH_FLAME, hash(x, z, index + 10), 3);
   });
   b.use('flame').card([x - 0.46, floor + 0.04, z + 0.115], [x + 0.46, floor + 0.04, z + 0.115],
-    [x + 0.46, floor + 1.0, z + 0.115], [x - 0.46, floor + 1.0, z + 0.115], BACK_GLOW, hash(x, z, 30));
+    [x + 0.46, floor + 0.75, z + 0.115], [x - 0.46, floor + 0.75, z + 0.115], BACK_GLOW, hash(x, z, 30));
   b.use('sparks');
   for (let spark = 0; spark < 14; spark += 1) {
     const sx = x - 0.25 + hash(x, z, spark + 20) * 0.5;

@@ -60,18 +60,6 @@
     ]
   },
   {
-    "key": "pot-brass-01",
-    "id": "brass_pot_01",
-    "role": "hearth-ware",
-    "sourceTriangles": 3760,
-    "triangles": 160,
-    "sizeMetres": [
-      0.302,
-      0.302,
-      0.291
-    ]
-  },
-  {
     "key": "plate-wood-01",
     "id": "carved_wooden_plate",
     "role": "tableware",
