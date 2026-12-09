@@ -1506,6 +1506,19 @@ were trimmed and levelled offline but not heard in game.
 - No perf run: a uniform value in an existing mix, no new nodes or passes.
 - Preconditions: the PC is free; no LM Studio model holding VRAM.
 
+### 49. Interior fire, chipped hearth stones and surface relief: perf A/B — queued
+
+- B = `1a510380` (fire cards, sparks, ember logs, chipped hearth stones, smooth prisms, AO and
+  normal-cavity relief on textured room surfaces). A = `098111a0` (before any of it). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa settlement-approach --warmup 8`,
+  alternated A/B three times, then a stationary 20 s capture inside a Stillmeadow townhouse at night
+  facing its hearth (`setLighting({hour: 22})`, read `settlementDusk.value` back as 1). Check GPU ms,
+  p95/p99, draws (Stillmeadow's interiors go 149 → 173 batches) and `renderPipelineMiss:*` new on B
+  (three new materials: `flame`, `sparks`, `ember`). Interior vertices rise about 2.6 % for the fire;
+  the chipped stones add more per hearth. The 60 FPS floor holds.
+- Preconditions: the PC is free; same `--warmup` on both arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
