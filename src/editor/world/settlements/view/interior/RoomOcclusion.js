@@ -1,0 +1,57 @@
+/**
+ * Baked contact occlusion for a room: how much of the room's light reaches a
+ * point, given the walls, floor and ceiling meeting it and the furniture standing
+ * near it. It darkens where the walls meet the floor and each other, along
+ * beams, under counters and tables, and behind shelves, so pieces sit in the
+ * room instead of floating in even light. Computed once per vertex while the
+ * room is built (InteriorBuilder), so it costs nothing to draw.
+ */
+export const ROOM_OCCLUSION = Object.freeze({
+  /** Darkening where two room surfaces meet, and how far from the corner it fades (metres). */
+  edge: 0.45,
+  edgeReach: 0.3,
+  /** Darkening next to and under furniture, and how far from it it fades. */
+  contact: 0.6,
+  contactReach: 0.22,
+  /** Never darker than this: some light always finds its way in. */
+  floor: 0.28,
+});
+
+/**
+ * @param {{ x0: number, x1: number, back: number, inner: number }} room footprint frame
+ * @param {number} floor @param {number} top the floor and ceiling heights
+ * @param {{ solid?: number[] }[]} pieces RoomPlan pieces; `solid` is `[x0, x1, z0, z1, height above floor]`
+ * @returns {(point: number[], n: number[]) => number} occlusion, 1 = open
+ */
+export function roomOcclusion(room, floor, top, pieces, spec = ROOM_OCCLUSION) {
+  // Each room surface as an axis, a position and the direction into the room.
+  const planes = [
+    [1, floor, 1], [1, top, -1],
+    [0, room.x0, 1], [0, room.x1, -1],
+    [2, room.back, 1], [2, room.inner, -1],
+  ];
+  const boxes = pieces.filter(({ solid }) => solid).map(({ solid: [x0, x1, z0, z1, height] }) => [x0, x1, floor, floor + height, z0, z1, (x0 + x1) / 2, floor + height / 2, (z0 + z1) / 2]);
+  // Past four reaches a term is under 2 %: skip it, most vertices are far from most things.
+  const edgeFar = spec.edgeReach * 4;
+  const contactFar = spec.contactReach * 4;
+  return (point, n) => {
+    let open = 1;
+    for (const [axis, at, inward] of planes) {
+      const distance = (point[axis] - at) * inward;
+      // A surface lying along this one (the floor itself, a wall's own face) is not shadowed by it.
+      const across = 1 - Math.abs(n[axis]);
+      if (distance > -0.05 && distance < edgeFar && across > 0.01) open *= 1 - spec.edge * across * Math.exp(-Math.max(0, distance) / spec.edgeReach);
+    }
+    for (const box of boxes) {
+      const dx = Math.max(box[0] - point[0], 0, point[0] - box[1]);
+      const dy = Math.max(box[2] - point[1], 0, point[1] - box[3]);
+      const dz = Math.max(box[4] - point[2], 0, point[2] - box[5]);
+      if (dx > contactFar || dy > contactFar || dz > contactFar) continue;
+      // Only surfaces facing the piece are shaded by it; its own faces look away from its middle.
+      const facing = (box[6] - point[0]) * n[0] + (box[7] - point[1]) * n[1] + (box[8] - point[2]) * n[2];
+      if (facing <= 0) continue;
+      open *= 1 - spec.contact * Math.exp(-Math.hypot(dx, dy, dz) / spec.contactReach);
+    }
+    return Math.max(spec.floor, open);
+  };
+}

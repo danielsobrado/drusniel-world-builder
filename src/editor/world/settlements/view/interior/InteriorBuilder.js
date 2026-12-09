@@ -43,14 +43,18 @@ export class InteriorBuilder {
     this.lights = [];
   }
 
-  /** Aim the builder at one building, and light what follows with `lights`. */
-  enter(building, lights = []) {
+  /**
+   * Aim the builder at one building, and light what follows with `lights`,
+   * shaded by `occlusion(point, n)` (RoomOcclusion) where given.
+   */
+  enter(building, lights = [], occlusion = null) {
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
     this.sin = Math.sin(building.yaw);
     this.cos = Math.cos(building.yaw);
     this.originX = building.x;
     this.originZ = building.z;
     this.lights = lights;
+    this.occlusion = occlusion;
     this.batches.enter(building.x, -building.z);
   }
 
@@ -93,7 +97,9 @@ export class InteriorBuilder {
     const [x, y, z] = point;
     group.positions.push(this.originX + cos * x + sin * z, y, -(this.originZ - sin * x + cos * z));
     group.normals.push(cos * n[0] + sin * n[2], n[1], -(-sin * n[0] + cos * n[2]));
-    group.colors.push(color[0], color[1], color[2]);
+    // Baked into the colour, so it shades the ambient term as well as the lights.
+    const open = this.occlusion ? this.occlusion(point, n) : 1;
+    group.colors.push(color[0] * open, color[1] * open, color[2] * open);
     group.uvs.push(u, v);
     group.fire.push(light[0], light[1], light[2]);
     group.sky.push(light[3]);

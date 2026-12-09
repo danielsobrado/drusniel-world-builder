@@ -2,6 +2,7 @@ import { buildingEntry } from '../SettlementBuildingCatalog.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
 import { plankFloor } from './interior/PlankFloor.js';
+import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { planRoom } from './interior/RoomPlan.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
@@ -168,7 +169,8 @@ function addHouse(b, building, shell) {
   const top = floor + height;
   const doorTop = Math.min(top - 0.25, building.pad + building.door.height);
   const plan = planRoom(building, shell, height);
-  b.enter(building, plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] })));
+  const lights = plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
+  b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces));
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
   // Feet wear a path from the door to the fire, or to the back of the room.
