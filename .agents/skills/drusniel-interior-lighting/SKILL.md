@@ -20,20 +20,20 @@ Rooms are unlit MeshBasicNodeMaterial batches. All light is baked per vertex whi
 Rules that follow:
 
 - Light, occlusion and wear are vertex data. A gradient needs vertices: `quad` cuts faces into 1.1 m cells; cut finer where a gradient must read (PlankFloor cuts boards into ≤0.5 m pieces with continuous UVs).
+- Shadow tests are the expensive bake: town interiors went 4.6 s → 14.5 s until each light's blockers were chosen once, segment bounds rejected far boxes and faint lights (< 0.03) skipped the test (→ ~6 s).
 - Per-vertex callbacks run over the whole town (~8.7 M vertices for Cyvazin, ~670 rooms): no allocation inside them, skip terms past ~4 reaches, and time `settlementInteriorJob` with and without the change.
-- New furniture that should ground itself needs a `solid` box in RoomPlan; occlusion and collision both read it.
+- New furniture that should ground itself needs a `solid` box in RoomPlan; occlusion, shadows and collision all read it. A box spans floor to top: what stands inside it (books, casks) is not hidden by it, the floor under it is.
 - Texture direction: the timber set's grain runs along v. Give a quad's corners so a→b crosses the board/beam and a→d runs along it.
 - Do not add scene lights for candles or fire (CLAUDE.md, spell VFX): bake them, or add uniforms. Do not sample `viewport*Texture` (SSAO, SSGI, SSR) without a build-time flag and a measured A/B; it is a whole-frame cost.
 
 ## Roadmap (from the Unreal-style review, reconciled with this code)
 
-Done: board floors, wear and wall grime; baked contact occlusion; lower AMBIENT and wrap; openings throw directional daylight (`dir`, `focus`, `fill` on sky lights, `DAYLIGHT` in RoomPlan) that falls on the floor in front of the door and windows. Next, cheapest first:
+Done: board floors, wear and wall grime; baked contact occlusion; lower AMBIENT and wrap; openings throw directional daylight (`dir`, `focus`, `fill` on sky lights, `DAYLIGHT` in RoomPlan) that falls on the floor in front of the door and windows; furniture blocks light (`RoomShadow`: vertex-to-light segments against `solid` boxes, 20 % left as bounce). Next, cheapest first:
 
 1. Windows sit above the side shelves in larger rooms, so their light lands on the shelves; consider moving shelves off window walls or windows off shelf walls.
-2. Light occlusion by furniture: test light-to-vertex segments against `solid` boxes while baking (cheap rays against a dozen boxes).
-3. Fire as a focal point: hearth glow geometry plus stronger, warmer near-field fire light; candles keep their emissive flame.
-4. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
-5. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
+2. Fire as a focal point: hearth glow geometry plus stronger, warmer near-field fire light; candles keep their emissive flame.
+3. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
+4. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
 
 ## In-game room QA
 

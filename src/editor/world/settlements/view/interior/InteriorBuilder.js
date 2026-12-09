@@ -18,6 +18,10 @@ import { InteriorBatchStore } from './InteriorBatchStore.js';
 const CELL = 1.1;
 /** A face turned away from a light still catches this share of it, as bounce. */
 const WRAP = 0.15;
+/** What of a light still reaches a point a piece of furniture hides it from. */
+const SHADOWED = 0.2;
+/** Below this much of a light a shadow would not show: skip the test. */
+const SHADOW_FLOOR = 0.03;
 
 const UV_ORIGIN = Object.freeze([0, 0]);
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -45,9 +49,10 @@ export class InteriorBuilder {
 
   /**
    * Aim the builder at one building, and light what follows with `lights`,
-   * shaded by `occlusion(point, n)` (RoomOcclusion) where given.
+   * shaded by `occlusion(point, n)` (RoomOcclusion) and kept from a light by
+   * `shadow(point, n, at)` (RoomShadow) where given.
    */
-  enter(building, lights = [], occlusion = null) {
+  enter(building, lights = [], occlusion = null, shadow = null) {
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
     this.sin = Math.sin(building.yaw);
     this.cos = Math.cos(building.yaw);
@@ -55,6 +60,7 @@ export class InteriorBuilder {
     this.originZ = building.z;
     this.lights = lights;
     this.occlusion = occlusion;
+    this.shadow = shadow;
     this.batches.enter(building.x, -building.z);
   }
 
@@ -90,6 +96,8 @@ export class InteriorBuilder {
         const along = Math.max(0, -(dx * source.dir[0] + dy * source.dir[1] + dz * source.dir[2]) / distance);
         reach *= source.fill + (1 - source.fill) * along ** source.focus;
       }
+      // Behind furniture only what bounces off the room reaches.
+      if (this.shadow && reach > SHADOW_FLOOR && this.shadow(point, n, source.at)) reach *= SHADOWED;
       if (source.sky) light[3] += reach;
       else for (let channel = 0; channel < 3; channel += 1) light[channel] += source.color[channel] * reach;
     }

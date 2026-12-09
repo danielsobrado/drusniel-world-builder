@@ -18,6 +18,14 @@ export const ROOM_OCCLUSION = Object.freeze({
 });
 
 /**
+ * A room's solid pieces as boxes `[x0, x1, y0, y1, z0, z1, cx, cy, cz]` in the
+ * footprint frame, heights absolute.
+ */
+export function solidBoxes(floor, pieces) {
+  return pieces.filter(({ solid }) => solid).map(({ solid: [x0, x1, z0, z1, height] }) => [x0, x1, floor, floor + height, z0, z1, (x0 + x1) / 2, floor + height / 2, (z0 + z1) / 2]);
+}
+
+/**
  * @param {{ x0: number, x1: number, back: number, inner: number }} room footprint frame
  * @param {number} floor @param {number} top the floor and ceiling heights
  * @param {{ solid?: number[] }[]} pieces RoomPlan pieces; `solid` is `[x0, x1, z0, z1, height above floor]`
@@ -30,7 +38,7 @@ export function roomOcclusion(room, floor, top, pieces, spec = ROOM_OCCLUSION) {
     [0, room.x0, 1], [0, room.x1, -1],
     [2, room.back, 1], [2, room.inner, -1],
   ];
-  const boxes = pieces.filter(({ solid }) => solid).map(({ solid: [x0, x1, z0, z1, height] }) => [x0, x1, floor, floor + height, z0, z1, (x0 + x1) / 2, floor + height / 2, (z0 + z1) / 2]);
+  const boxes = solidBoxes(floor, pieces);
   // Past four reaches a term is under 2 %: skip it, most vertices are far from most things.
   const edgeFar = spec.edgeReach * 4;
   const contactFar = spec.contactReach * 4;
