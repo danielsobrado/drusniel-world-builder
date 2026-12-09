@@ -3,7 +3,7 @@ const DEFAULTS = {
   freeFly: { enabled: true, moveSpeed: 24, fastMultiplier: 4, lookSensitivity: 0.003 },
   frameBudget: { enabled: true, targetFps: 144, reserveMs: 0.5, minimumMs: 0.25, maximumMs: 1.2, maxUploadBytes: 2097152,
     preparedHighWatermark: 32, preparedLowWatermark: 16, agingIntervalMs: 250, starvationMs: 2000 },
-  drawPreparation: { enabled: true, meshesPerFrame: 2, loadingMeshesPerFrame: 8, loadingMaxSeconds: 60,
+  drawPreparation: { enabled: true, meshesPerFrame: 2, loadingMeshesPerFrame: 16, loadingMaxSeconds: 60,
     warmFamilies: [], warmLeases: 2, warmTimeoutMs: 30000 },
   environmentPasses: { enabled: true, windIntervalMs: 13.8, windMaxDeferralMs: 14,
     fieldMaxDeferralMs: 100, preparationSliceMs: 1, initialPassMs: 0.25 },
