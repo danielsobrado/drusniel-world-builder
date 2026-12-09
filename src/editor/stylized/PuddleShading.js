@@ -45,11 +45,11 @@ function hash(cell) {
  * @param {object} [options.field] the wetness field's sample (RainWetnessShading `field`);
  *   without it, puddles follow the global wetness as before the field existed
  */
-const puddleRippleTilt = Fn(([worldXZ]) => {
+export const puddleRippleTilt = Fn(([worldXZ, rippleTime, rainIntensity]) => {
   const p = worldXZ.div(RIPPLE_CELL).toVar();
   const cell = floor(p).toVar();
   const seed = hash(cell).toVar();
-  const timeline = time.mul(stormRainUniform.mul(1.2).add(0.4)).add(seed).toVar();
+  const timeline = rippleTime.mul(rainIntensity.mul(1.2).add(0.4)).add(seed).toVar();
   const impact = fract(seed.add(floor(timeline).mul(0.618034))).toVar();
   const variation = fract(impact.mul(7.13)).toVar();
   const offset = fract(p).sub(0.5).sub(vec2(impact, variation).sub(0.5).mul(0.18)).toVar();
@@ -66,7 +66,11 @@ const puddleRippleTilt = Fn(([worldXZ]) => {
 }).setLayout({
   name: 'puddleRippleTilt',
   type: 'vec2',
-  inputs: [{ name: 'worldXZ', type: 'vec2' }],
+  inputs: [
+    { name: 'worldXZ', type: 'vec2' },
+    { name: 'rippleTime', type: 'float' },
+    { name: 'rainIntensity', type: 'float' },
+  ],
 });
 
 export function createPuddleShading({ shape, exposure, water, worldXZ, poolNoise, field = null }) {
@@ -90,7 +94,7 @@ export function createPuddleShading({ shape, exposure, water, worldXZ, poolNoise
   const ripple = Fn(() => {
     const result = vec2(0).toVar();
     If(stormRainUniform.greaterThan(0.01).and(mask.greaterThan(0)), () => {
-      result.assign(puddleRippleTilt(worldXZ));
+      result.assign(puddleRippleTilt(worldXZ, time, stormRainUniform));
     });
     return result;
   })().toVar('puddleRipple');

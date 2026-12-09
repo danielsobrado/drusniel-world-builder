@@ -105,9 +105,9 @@ export class HlodHorizonCuller {
    * Build the pyramid synchronously (useful for deterministic unit tests and offline tools).
    */
   buildNow(focus) {
-    this.advance(focus, () => false);
+    this.advance(focus, () => false, { maxSliceMs: Number.POSITIVE_INFINITY });
     while (this.buildJob) {
-      this.advance(focus, () => false);
+      this.advance(focus, () => false, { maxSliceMs: Number.POSITIVE_INFINITY });
     }
     return this.pyramid !== null;
   }
@@ -115,7 +115,7 @@ export class HlodHorizonCuller {
   /**
    * Incrementally maintain the coarse `MinHeightPyramid` within frame budgets.
    */
-  advance(focus, shouldYield = () => false) {
+  advance(focus, shouldYield = () => false, { maxSliceMs = 1.0 } = {}) {
     if (!this.enabled || typeof this.sampleHeight !== 'function' || !focus) return false;
     const revision = this.getRevision();
     const snappedX = quantizeWindowCenter(focus.x);
@@ -127,6 +127,7 @@ export class HlodHorizonCuller {
       || Math.hypot(snappedX - this.pyramidCenter.x, snappedZ - this.pyramidCenter.z) >= WINDOW_SNAP_METERS;
 
     if (!needsRebuild && !this.buildJob) return true;
+    if (shouldYield()) return this.pyramid !== null;
 
     if (
       !this.buildJob
@@ -144,7 +145,7 @@ export class HlodHorizonCuller {
         originZ: snappedZ - halfSteps * this.spacingMeters,
         size,
         heights: new Float32Array(size * size),
-        nextRow: 0,
+        nextIndex: 0,
       };
     }
 
@@ -152,32 +153,34 @@ export class HlodHorizonCuller {
     const job = this.buildJob;
     const s = this.spacingMeters;
     const quarter = s * 0.25;
-    let rowsDone = 0;
+    const totalCells = job.size * job.size;
+    const maxCells = this.rowsPerSlice * job.size;
+    let cellsDone = 0;
 
-    while (job.nextRow < job.size) {
-      if (rowsDone > 0 && (rowsDone >= this.rowsPerSlice || shouldYield())) break;
-      const zIndex = job.nextRow;
+    while (job.nextIndex < totalCells && cellsDone < maxCells) {
+      if (cellsDone > 0 && (cellsDone & 3) === 0
+          && (shouldYield() || performance.now() - started >= maxSliceMs)) break;
+      const index = job.nextIndex;
+      const zIndex = Math.floor(index / job.size);
+      const xIndex = index - zIndex * job.size;
       const worldZ = job.originZ + zIndex * s;
-      const rowOffset = zIndex * job.size;
-      for (let xIndex = 0; xIndex < job.size; xIndex += 1) {
-        const worldX = job.originX + xIndex * s;
-        // Sample center + four quadrant offsets and take the minimum minus relief margin
-        // so interpolated/sub-grid terrain passes are never overestimated.
-        const h0 = this.sampleHeight(worldX, worldZ);
-        const h1 = this.sampleHeight(worldX - quarter, worldZ - quarter);
-        const h2 = this.sampleHeight(worldX + quarter, worldZ - quarter);
-        const h3 = this.sampleHeight(worldX - quarter, worldZ + quarter);
-        const h4 = this.sampleHeight(worldX + quarter, worldZ + quarter);
-        const minH = Math.min(h0, h1, h2, h3, h4);
-        job.heights[rowOffset + xIndex] = Number.isFinite(minH)
-          ? minH - this.reliefMarginMeters
-          : -Infinity;
-      }
-      job.nextRow += 1;
-      rowsDone += 1;
+      const worldX = job.originX + xIndex * s;
+      // Sample center + four quadrant offsets and take the minimum minus relief margin
+      // so interpolated/sub-grid terrain passes are never overestimated.
+      const h0 = this.sampleHeight(worldX, worldZ);
+      const h1 = this.sampleHeight(worldX - quarter, worldZ - quarter);
+      const h2 = this.sampleHeight(worldX + quarter, worldZ - quarter);
+      const h3 = this.sampleHeight(worldX - quarter, worldZ + quarter);
+      const h4 = this.sampleHeight(worldX + quarter, worldZ + quarter);
+      const minH = Math.min(h0, h1, h2, h3, h4);
+      job.heights[index] = Number.isFinite(minH)
+        ? minH - this.reliefMarginMeters
+        : -Infinity;
+      job.nextIndex += 1;
+      cellsDone += 1;
     }
 
-    if (job.nextRow >= job.size && !shouldYield()) {
+    if (job.nextIndex >= totalCells && !shouldYield()) {
       this.pyramid = new MinHeightPyramid(
         job.heights,
         job.size,

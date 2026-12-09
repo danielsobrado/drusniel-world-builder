@@ -120,3 +120,27 @@ test('HlodHorizonCuller conservatively hides clusters behind a high ridge and ne
   const nearTownBox = { minX: -30, maxX: 30, minY: 10, maxY: 30, minZ: -350, maxZ: -300 };
   assert.equal(culler.isBoxOccluded('town:near', nearTownBox, { x: 0, y: 14, z: -800 }), false);
 });
+
+test('HlodHorizonCuller respects shouldYield before sampling and slices at cell granularity', () => {
+  let samples = 0;
+  const culler = new HlodHorizonCuller({
+    sampleHeight: () => { samples += 1; return 10; },
+    radiusMeters: 512,
+    spacingMeters: 32,
+  });
+
+  // When the frame already has no deferred budget, advance() does zero height samples.
+  assert.equal(culler.advance({ x: 0, z: 0 }, () => true), false);
+  assert.equal(samples, 0);
+
+  // When shouldYield flips true after 1 check, advance() stops after a small cell slice (4 cells = 20 samples),
+  // rather than sampling an entire row.
+  let yieldChecks = 0;
+  assert.equal(culler.advance({ x: 0, z: 0 }, () => (++yieldChecks > 1), { maxSliceMs: Number.POSITIVE_INFINITY }), false);
+  assert.equal(samples, 20);
+  assert.ok(culler.buildJob && culler.buildJob.nextIndex === 4);
+
+  // Subsequent buildNow finishes cleanly from the paused cell index.
+  assert.equal(culler.buildNow({ x: 0, z: 0 }), true);
+  assert.equal(culler.buildJob, null);
+});

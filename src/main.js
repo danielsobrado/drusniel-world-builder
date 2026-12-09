@@ -2397,7 +2397,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     // slice work is arbitrated by publicationScheduler below.
     const hlodViewportHeight = terrainView.viewportHeight ?? terrainView.renderer?.domElement?.height ?? 0;
     const shouldYieldHlod = () => deferredWork.shouldYield();
-    hlodHorizonCuller.advance(canonicalFocus, shouldYieldHlod);
+    deferredWork.tryRun(() => hlodHorizonCuller.advance(canonicalFocus, shouldYieldHlod));
     settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork);
     constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
     rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
