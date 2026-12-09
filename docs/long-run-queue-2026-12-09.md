@@ -1485,6 +1485,27 @@ were trimmed and levelled offline but not heard in game.
   within `radius` 0.12 m: check slopes for floating or buried blades.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
+### 48. Terrain shoreline band 0.12 → 0.35: look A/B — queued, arms built
+
+- Why: scoring the `look-a8c6` matrix with the visual-QA rubric, `savanna-off-12` shows its pond
+  meeting dry soil with no bank (placement/materials about 5/10). The bank term exists: a 4-cell
+  `shoreline` mask blends toward `render.shorelineColor` `#59604f` at `render.shorelineStrength`
+  0.12, which near ground takes at half weight (about 6 %, invisible). 0.12 dates from the
+  original August config; the CPU mirror's fallback (`TerrainSurfaceEvaluator`) is 0.35. Only the
+  shoreline channel changes; `wetDarkening` (which also carries wetland cover) is untouched, so
+  `mudShare` from the air should not grow. The recipe fingerprint hashes the config, so cached
+  far-colour bakes invalidate by themselves.
+- A = `4681d6c6` (main). B = `refs/qa/shore-bank-035` (`9e760b06`, A with only that one YAML
+  line). Serve each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Look: `npm run qa:look -- --url http://localhost:<port> --only
+  savanna-off-12,coast-off-12,core-wetland-off-12,marine-shore-off-12,core-wetland-air-off-12
+  --out tmp/shore-bank/<A|B>` on each arm. Accept if the savanna pond and lake shores show a
+  readable darker bank band, beaches stay sand-coloured (not olive), wetland ground and the
+  wetland air view do not get muddier (`mudShare`, `ground.sat` within the look-bible ranges),
+  and every shot still passes its gates. If beaches go olive, try 0.25 before dropping it.
+- No perf run: a uniform value in an existing mix, no new nodes or passes.
+- Preconditions: the PC is free; no LM Studio model holding VRAM.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

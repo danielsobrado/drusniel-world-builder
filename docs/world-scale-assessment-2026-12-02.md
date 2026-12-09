@@ -291,7 +291,7 @@ To add, in phases:
 4. **Hardware numbers.** `qa:perf` already reports frame p50/p95/p99, JS heap and GPU memory estimate. Add **VRAM from `measured-gpu-admission`** where available.
 5. **Debug overlay:** none exists today. Add one minimal toggle that draws chunk borders, the resident and load rings, biome IDs and a distance ruler. Use a single line-segment draw rebuilt on chunk change, plus a HUD readout of elevation, slope, biome, and distance to the nearest burg. Keep it behind a debug flag and off at startup.
 
-Timed and windowed runs go into the [long-run queue](long-run-queue-2026-12-08.md) per `CLAUDE.md`. They do not run while the PC is in use.
+Timed and windowed runs go into the [long-run queue](long-run-queue-2026-12-09.md) per `CLAUDE.md`. They do not run while the PC is in use.
 
 ## 8. Configuration
 
