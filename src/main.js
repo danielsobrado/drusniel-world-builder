@@ -2212,8 +2212,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     gpuComputeBudget?.beginFrame(frameTimestamp);
     deferredWork.beginFrame();
     const profiling = perfQa?.beginFrame(frameTimestamp) ?? false;
-    // A perf run measures after its own warmup, so only the app's load boosts outside one.
-    deferredWork.setWarmup(perfQa ? perfQa.warmingUp : drawPreparation.loading);
+    // A perf run measures after its own warmup, so only the app's load or entry curtain boosts outside one.
+    const entryPreparing = playerEntry.state === 'PREPARING_WORLD'
+      || playerEntry.state === 'PREPARING_ASSETS'
+      || playerEntry.state === 'PREPARING_GPU';
+    deferredWork.setWarmup(perfQa ? perfQa.warmingUp : (drawPreparation.loading || entryPreparing));
     stylizedSurface.reserveOverdueReflection(performance.now());
     drawPreparation.beginFrame(deferredWork);
     // Terrain pages unblock collision and scenery dependencies. Spend their

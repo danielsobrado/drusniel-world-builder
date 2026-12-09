@@ -72,6 +72,18 @@ test('progressive geology publishes ready cells before blocked neighbors resolve
   assert.ok(cells.pending.length > 0);
 });
 
+test('CellResidency makes bounded progress under constant frame pressure', () => {
+  const cells = new CellResidency({ cellMeters: 1, reachCells: 1, cellsPerFrame: 4, progressive: true });
+  cells.refocus(0, 0);
+  let resolved = 0;
+  for (let frame = 0; frame < 9; frame++) {
+    const before = resolved;
+    cells.step(() => { resolved += 1; return null; }, () => true);
+    assert.equal(resolved - before, 1, 'advances exactly one cell per frame when already yielding');
+  }
+  assert.equal(cells.pending.length, 0);
+});
+
 test('variant scanning makes bounded progress under constant frame pressure', () => {
   let reads = 0;
   const terrainView = { focusChunkKey: '0:0', focusChunk: { chunkX: 0, chunkZ: 0 },

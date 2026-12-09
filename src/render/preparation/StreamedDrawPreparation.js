@@ -142,10 +142,11 @@ export class StreamedDrawPreparation {
     this.reservation = null;
     this.releaseUpload?.();
     this.releaseUpload = null;
-    const bytes = Math.min(this.uploadSliceBytes, budget.remainingUploadBytes?.() ?? Infinity);
+    const remainingBytes = budget.remainingUploadBytes?.() ?? Infinity;
+    const bytes = budget?.warmup ? remainingBytes : Math.min(this.uploadSliceBytes, remainingBytes);
     if (reservation) reservation.run(reservedYield => this.flush(camera, reservedYield, bytes, budget, true));
     else if (starved) budget.run(() => this.flush(camera, shouldYield ?? budget.shouldYield, bytes, budget, true));
-    else budget.tryRun(() => this.flush(camera, shouldYield ?? budget.shouldYield, bytes, budget), 6);
+    else budget.tryRun(() => this.flush(camera, shouldYield ?? budget.shouldYield, bytes, budget), budget?.warmup ? (budget.maximumMs ?? 25) : 6);
   }
   register(root, { uploadBytes = 0, uploadAttributes = null, priority = DRAW_PRIORITY.VISIBLE_SOON } = {}) {
     this.discover(root, priority);
@@ -309,10 +310,13 @@ export class StreamedDrawPreparation {
     let uploadBytes = 0;
     // The pass itself cannot yield. Limit the batch using the last observed
     // cost, while retaining the one-job progress guarantee.
+    const warming = Boolean(budget?.warmup);
     const slackMs = budget?.slack?.strictAvailable?.() ?? Infinity;
-    const targetLimit = this.preparationCostMs === null ? 1
-      : Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws,
-        Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
+    const targetLimit = warming
+      ? Math.max(1, Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws))
+      : this.preparationCostMs === null ? 1
+        : Math.min(this.admission(budget), this.compileLimit - this.activeCompilingDraws,
+          Math.max(1, Math.floor(slackMs / this.preparationCostMs)));
     const uploadStarted = performance.now();
     let budgetedBytes = 0;
     let meadowBytes = 0;
@@ -323,7 +327,7 @@ export class StreamedDrawPreparation {
       const order = fifo ? this.pending : this.priority.ordered(this.pending, pinned, mesh => this.priorityOf(mesh));
       // Gate expensive render work before removing jobs from the FIFO. Upload
       // preparation may still progress, but an aged reservation owns the next draw.
-      const canDraw = () => fifo || !budget?.settings?.enabled || this.preparationCostMs === null
+      const canDraw = () => warming || fifo || !budget?.settings?.enabled || this.preparationCostMs === null
         || budget.slack.strictAvailable() >= this.preparationCostMs * (targets.length + 1);
       for (const mesh of order) {
         if (this.compiling.has(mesh)) continue;

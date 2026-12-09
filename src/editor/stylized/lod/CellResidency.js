@@ -46,7 +46,7 @@ export class CellResidency {
   step(resolve, shouldYield = () => false) {
     const deferred = [];
     for (let i = 0; i < this.cellsPerFrame && this.pending.length; i += 1) {
-      if (shouldYield()) break;
+      if (i > 0 && shouldYield()) break;
       const [x, z, cell] = this.pending.pop();
       const value = resolve(x, z);
       if (value === CELL_PENDING) { deferred.push([x, z, cell]); continue; }

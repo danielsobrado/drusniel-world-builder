@@ -45,6 +45,8 @@ export class DeferredWorkBudget {
     if (active === this.warmup) return;
     this.warmup = active;
     this.maximumMs = active ? WARMUP_MAXIMUM_MS : this.settings.maximumMs ?? 1.2;
+    const baseUploadBytes = this.settings.maxUploadBytes ?? 2 * 1024 * 1024;
+    this.maxUploadBytes = active ? Math.max(8 * 1024 * 1024, baseUploadBytes) : baseUploadBytes;
     this.slack.maximumMs = this.maximumMs;
     this.pressure.maximumMs = this.maximumMs;
     // Draw preparation needs strict slack, which a 144 Hz target rarely leaves.
