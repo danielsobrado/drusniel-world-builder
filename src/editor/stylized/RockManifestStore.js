@@ -28,6 +28,7 @@ export class RockManifestStore {
     this.haloSignatures = new Map();
     this.clock = 0;
     this.version = 0;
+    this.lastBaseTerrainRevision = view.terrainView?.worldStore?.baseTerrainRevision ?? 0;
     this.queue = new StylizedBuildQueue({ buildsPerFrame: 16, budgetMs: view.manifestBuildBudgetMs });
     this.queue.shouldYield = () => Boolean(view.shouldYieldWork?.());
   }
@@ -39,7 +40,23 @@ export class RockManifestStore {
     return entry.placements;
   }
 
+  reset() {
+    this.queue.clear();
+    this.pending.clear();
+    this.cache.clear();
+    this.halos.clear();
+    this.haloSignatures.clear();
+    this.view.placementsByChunk?.clear?.();
+    this.window = null;
+    this.version++;
+  }
+
   setWindow(x, z, radius) {
+    const baseRev = this.view.terrainView?.worldStore?.baseTerrainRevision ?? 0;
+    if (baseRev !== this.lastBaseTerrainRevision) {
+      this.lastBaseTerrainRevision = baseRev;
+      this.reset();
+    }
     if (this.window?.x === x && this.window.z === z && this.window.radius === radius) return;
     this.window = { x, z, radius };
     this.queue.retain(job => withinPreparationWindow(job.chunkX, job.chunkZ, this.window));
@@ -160,6 +177,10 @@ export class RockManifestStore {
         this.cache.delete(oldestKey);
         this.view.placementsByChunk.delete(oldestKey);
       }
+    }
+    if (this.halos.size > 625) {
+      this.halos.clear();
+      this.haloSignatures.clear();
     }
     return true;
   }

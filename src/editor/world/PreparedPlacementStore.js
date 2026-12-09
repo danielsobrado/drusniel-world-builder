@@ -28,6 +28,8 @@ export class PreparedPlacementStore {
     this.window = null;
     this.pinnedKeys = new Set();
     this.arrayBytes = 0;
+    this.lastBaseTerrainRevision = worldStore.baseTerrainRevision ?? 0;
+    this.lastGenerator = worldStore.generator ?? null;
     this.overrideIndexRevision = Number.NaN;
     this.overrideIndexSources = { tile: null, height: null };
     this.overrideIndexes = { tile: new Map(), height: new Map() };
@@ -47,7 +49,33 @@ export class PreparedPlacementStore {
       slopeCells + rockGridCells) + 1) / worldStore.chunkSize);
   }
 
+  syncWorldState() {
+    const baseRev = this.world.baseTerrainRevision ?? 0;
+    const gen = this.world.generator ?? null;
+    if (baseRev === this.lastBaseTerrainRevision && gen === this.lastGenerator) return;
+    this.lastBaseTerrainRevision = baseRev;
+    this.lastGenerator = gen;
+    this.reset();
+  }
+
+  reset() {
+    for (const token of this.pending.values()) {
+      this.world.chunkWorker?.cancel?.(token.x, token.z, 'placement:');
+    }
+    this.entries.clear();
+    this.pending.clear();
+    this.completed.length = 0;
+    this.completedHead = 0;
+    this.window = null;
+    this.pinnedKeys.clear();
+    this.overrideIndexes.tile.clear();
+    this.overrideIndexes.height.clear();
+    this.overrideIndexRevision = Number.NaN;
+    this.arrayBytes = 0;
+  }
+
   setWindow(x, z, radius) {
+    this.syncWorldState();
     if (this.window?.x === x && this.window.z === z && this.window.radius === radius) return;
     if ((radius * 2 + 1) ** 2 > this.limit) throw new Error('Placement cache cannot hold its dependency window.');
     this.window = { x, z, radius };
@@ -273,6 +301,7 @@ export class PreparedPlacementStore {
   }
 
   flush(shouldYield = null) {
+    this.syncWorldState();
     while (this.completedHead < this.completed.length && !shouldYield?.()) {
       const idx = this.completedHead++;
       const item = this.completed[idx];

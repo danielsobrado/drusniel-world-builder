@@ -41,6 +41,13 @@ export class WorldVisualQa {
     this.stampOverlay=typeof document==='undefined'?null:new WorldVisualStampOverlay(()=>this.stampLines()); }
   async loadWorld(name) {
     if(name!=='astalor')throw new Error(`Unknown visual fixture world: ${name}`);
+    // Release transient previous-world caches before parsing and importing the
+    // large Azgaar map so V8 does not peak over the tab heap limit.
+    const e=this.editor;
+    e.terrainView?.preparedPlacement?.reset?.();
+    e.stylizedSurface?.rockView?.manifestStore?.reset?.();
+    e.stylizedSurface?.treeView?.manifestStore?.invalidateAll?.();
+    e.terrainView?.worldStore?.derivedCache?.memory?.clear?.();
     // Same preparation as the import worker, so ?mountainMorphology=1 reaches visual QA.
     const {prepareAzgaarImport}=await import('../../import/PrepareAzgaarImport.js');
     const response=await fetch('/maps/Astalor%20Full%202026-07-23-20-37.json');

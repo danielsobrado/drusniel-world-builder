@@ -148,3 +148,17 @@ test('an invalid spawn fails without offering to wait', () => {
   assert.equal(r.entry.state, ENTRY_STATES.FAILED);
   assert.deepEqual(r.loading.getState().actions.map((action) => action.id), ['enter', 'cancel']);
 });
+
+test('entry timeout does not start counting while cutBlocked is held by CameraCutCoordinator', () => {
+  const r = rig({ readiness: () => notReady('gpu', ['gpu:draws']) });
+  r.player.cutBlocked = true;
+  r.entry.begin('teleport');
+  r.step();
+  r.step(1, SETTINGS.timeoutMs + 5000);
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_GPU, 'cut time must not expire entry timeout');
+  r.player.cutBlocked = false;
+  r.step(1, SETTINGS.timeoutMs - 100);
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_GPU);
+  r.step(1, 200);
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+});

@@ -109,6 +109,8 @@ export class PlayerEntryTransition {
     }
     const readiness = this.lastReadiness = this.readReadiness();
     if (readiness.errors.length) { this.#fail(readiness.errors[0], true); return; }
+    // CameraCutCoordinator owns its own timeout while preparing the destination; start the entry clock once cut hands off.
+    if (player.cutBlocked) this.startedAt = now;
     if (now - this.startedAt > this.settings.timeoutMs) {
       this.#fail(`Timed out waiting for: ${readiness.blockers.join(', ') || 'frame stability'}.`, true);
       return;

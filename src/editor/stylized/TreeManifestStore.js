@@ -131,6 +131,7 @@ export class TreeManifestStore {
     this.editRevisions = new ForestEditRevisions(terrainView.chunkWorldSize);
     this.version = 0;
     this.clock = 0;
+    this.lastBaseTerrainRevision = terrainView.worldStore?.baseTerrainRevision ?? 0;
     this.cacheLimit = config.streaming?.retainedManifestChunks ?? 625;
     this.cache = new Map();
     this.contextCache = new Map();
@@ -534,6 +535,15 @@ export class TreeManifestStore {
   }
 
   setWindow(x, z, radius) {
+    const baseRev = this.terrainView.worldStore?.baseTerrainRevision ?? 0;
+    if (baseRev !== this.lastBaseTerrainRevision) {
+      this.lastBaseTerrainRevision = baseRev;
+      this.queue.clear();
+      this.pendingKeys.clear();
+      this.activeKeys.clear();
+      this.invalidateAll();
+      this.window = null;
+    }
     if (this.window?.x === x && this.window.z === z && this.window.radius === radius) return;
     this.window = { x, z, radius };
     this.setActive(new Set([...this.activeKeys].filter(key => {
