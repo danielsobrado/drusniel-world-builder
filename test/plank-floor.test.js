@@ -30,12 +30,16 @@ test('a plank floor is the same boards for the same seed, inside the room and un
     }
   }
   // Joints are staggered: boards do not all end on the same line.
-  const ends = new Set(a.quads.map((quad) => quad[1][0].toFixed(2)));
+  const ends = new Set(a.quads.map((quad) => quad[2][0].toFixed(2)));
   assert.ok(ends.size > count / 2);
 });
 
 test('boards run along the longer side of the room', () => {
   const deep = recorder();
   plankFloor(deep, 0, 2, 0, 6, 0, [1, 1, 1], 3);
-  for (const [a, b] of deep.quads) assert.equal(a[0], b[0], 'a board in a deep room runs along z');
+  // a→b crosses the board and a→d runs along it, so the texture's v (its grain) follows the board.
+  for (const [a, b, , d] of deep.quads) {
+    assert.equal(a[0], d[0], 'a board in a deep room runs along z');
+    assert.equal(a[2], b[2], 'its first edge crosses the board');
+  }
 });

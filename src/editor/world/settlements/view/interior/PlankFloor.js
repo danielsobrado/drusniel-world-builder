@@ -60,7 +60,8 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, spec = PLANK_FLOOR)
       const ya = y + sink - tilt;
       const ye = y + sink + tilt;
       const across = w + width - spec.gap;
-      b.quad(at(a, w, ya), at(e, w, ye), at(e, across, ye), at(a, across, ya), [0, 1, 0], color, spec.density, uv);
+      // a→b crosses the board so v runs along it: the timber's grain runs along v.
+      b.quad(at(a, w, ya), at(a, across, ya), at(e, across, ye), at(e, w, ye), [0, 1, 0], color, spec.density, uv);
       count += 1;
     }
     w += width;
