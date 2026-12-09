@@ -1462,6 +1462,29 @@ were trimmed and levelled offline but not heard in game.
   If they cost more than ~0.2 ms GPU or look noisy, lower `weight` before dropping a scan.
 - Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
 
+### 47. Meadow multi-blade clump mode 4 / 8 / 16: perf A/B and look — queued, arms built
+
+- A = `a8ed1bd7` (clump mode in code, `clump.blades` 1: the shader and buffers are the
+  single-blade carpet). Arms, each A plus only `clump: { blades: N }` under
+  `stylizedSurface.grass.meadow`: `refs/qa/meadow-clump-4` (`92794cfc`), `refs/qa/meadow-clump-8`
+  (`dba799d5`), `refs/qa/meadow-clump-16` (`c8410ca0`). Each arm has 1/N the stems per band (same
+  blade count) and band detail capped at `maxDetail` 3 (the high band 5 → 3: 9 → 5 triangles a
+  blade), so an arm changes both grouping and near detail. If an arm wins, rerun it with
+  `maxDetail: 8` to split the two. Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 8
+  --vegetation-census --gpuTimings 1`, alternated A / 4 / 8 / 16 three times, plus the 25 s grassland
+  colony walk at (-2010, -3703) as in item 38. Record the meadow blade pass GPU time, triangles
+  (`getState().triangles`), draws, instance upload bytes (`meadowAttributeBytesUploaded`), p95/p99
+  and hitches.
+- Acceptance for replacing the carpet: ≥ 20 % lower grass GPU time, no p99 or hitch regression,
+  no extra draws or shader variants beyond the one clumped blade material.
+- Look, same pose on every arm, eye height and 1.2 m, near (0–6 m) and mid (12–30 m): coverage
+  (no bald gaps between clumps), wind (blades in a clump must not sway as one card), the player
+  fold, LOD band edges and the 50 m card handoff. Clump blades sit at the stem's ground height
+  within `radius` 0.12 m: check slopes for floating or buried blades.
+- Preconditions: the PC is free; no LM Studio model holding VRAM; same `--warmup` across arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
