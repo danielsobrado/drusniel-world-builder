@@ -13,6 +13,8 @@
 
 const FIRE = [1.0, 0.5, 0.18];
 const CANDLE = [1.0, 0.72, 0.4];
+/** An opening's daylight: a beam (`dir`, narrowing with `focus`) over a little soft `fill`. */
+const DAYLIGHT = Object.freeze({ strength: 1.2, radius: 2.4, focus: 4, fill: 0.12 });
 
 /** Kinds that are stores rather than homes: stacked goods, no bed. */
 const STORE_KINDS = new Set(['warehouse', 'barn']);
@@ -167,10 +169,11 @@ function chapel(room) {
 
 /** Fire, candles and daylight a room is lit by, from what stands in it and where its openings are. */
 function lightsOf(room, pieces, ceiling) {
-  const lights = [{ sky: true, at: [(room.doorLeft + room.doorRight) / 2, 1.2, room.inner - 0.3], strength: 0.55, radius: 1.3 }];
+  // Daylight falls in through each opening, into the room and down onto the floor in front of it.
+  const lights = [{ sky: true, at: [(room.doorLeft + room.doorRight) / 2, 1.5, room.inner - 0.1], dir: [0, -0.5, -0.87], ...DAYLIGHT, strength: 1.5 }];
   if (room.depth >= 3) {
-    lights.push({ sky: true, at: [room.x0 + 0.3, 1.5, room.middleZ], strength: 0.45, radius: 1.1 });
-    lights.push({ sky: true, at: [room.x1 - 0.3, 1.5, room.middleZ], strength: 0.45, radius: 1.1 });
+    lights.push({ sky: true, at: [room.x0 + 0.1, 1.6, room.middleZ], dir: [0.8, -0.6, 0], ...DAYLIGHT });
+    lights.push({ sky: true, at: [room.x1 - 0.1, 1.6, room.middleZ], dir: [-0.8, -0.6, 0], ...DAYLIGHT });
   }
   for (const piece of pieces) {
     if (piece.type === 'hearth') lights.push({ at: [piece.x, 0.7, piece.z + 0.9], color: FIRE, strength: 2.6, radius: 1.5 });

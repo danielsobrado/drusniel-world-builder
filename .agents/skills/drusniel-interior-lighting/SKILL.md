@@ -27,14 +27,13 @@ Rules that follow:
 
 ## Roadmap (from the Unreal-style review, reconciled with this code)
 
-Done: board floors, wear and wall grime; baked contact occlusion. Next, cheapest first:
+Done: board floors, wear and wall grime; baked contact occlusion; lower AMBIENT and wrap; openings throw directional daylight (`dir`, `focus`, `fill` on sky lights, `DAYLIGHT` in RoomPlan) that falls on the floor in front of the door and windows. Next, cheapest first:
 
-1. Contrast: lower AMBIENT and the light wrap, tighten falloff; check day and night, since the sky term carries daylight.
-2. Window daylight: a sky light per window with a direction (facing term), so light falls in a patch on the floor instead of a glow.
-3. Light occlusion by furniture: test light-to-vertex segments against `solid` boxes while baking (cheap rays against a dozen boxes).
-4. Fire as a focal point: hearth glow geometry plus stronger, warmer near-field fire light; candles keep their emissive flame.
-5. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
-6. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
+1. Windows sit above the side shelves in larger rooms, so their light lands on the shelves; consider moving shelves off window walls or windows off shelf walls.
+2. Light occlusion by furniture: test light-to-vertex segments against `solid` boxes while baking (cheap rays against a dozen boxes).
+3. Fire as a focal point: hearth glow geometry plus stronger, warmer near-field fire light; candles keep their emissive flame.
+4. Interior exposure/grade profile, blended by the player's room, without pumping at windows (a rendering-volume pattern).
+5. Only after measuring: probes, SSGI or VXGI behind flags, cached interior shadow maps, local reflections. Budget against the 60 FPS floor, not the proposal's 5 ms.
 
 ## In-game room QA
 
@@ -46,6 +45,6 @@ The town often never finishes revealing in a QA page, and other sessions' edits 
 4. Render them with a second `renderer.constructor({canvas})` on an overlay canvas, copying toneMapping, exposure and colour space, and a cloned camera. Place it from a building's `door.room` frame: local = (b.x + cos·x + sin·z, y, −(b.z − sin·x + cos·z)), floor at `b.pad + 0.05`, eye 1.6 m.
 5. A/B by patching `InteriorBuilder.prototype` — but import the exact `?t=…` URL that `SettlementInteriorGeometry.js` itself imports (fetch its source to read it). A bare `/src/...` import is a different module instance once the file has changed since the server started, and the patch silently does nothing.
 
-Compare the same building and camera before and after; send both frames side by side.
+Compare the same building and camera before and after, at noon and at night (`setLighting({hour})`; read `settlementDusk.value` back), and send the frames side by side. Look toward an opening, not only down the room.
 
 List changes, actual results, evidence and queued/blocked checks. Never claim unrun verification.

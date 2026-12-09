@@ -5,7 +5,7 @@ import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js'
 import { settlementDusk } from '../SettlementDusk.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
-const AMBIENT = vec3(0.06, 0.055, 0.07);
+const AMBIENT = vec3(0.035, 0.033, 0.042);
 /** Daylight through a window or a door, by day and once the sun is gone. */
 const DAY = vec3(0.95, 1.0, 1.08);
 const NIGHT = vec3(0.02, 0.03, 0.06);

@@ -17,7 +17,7 @@ import { InteriorBatchStore } from './InteriorBatchStore.js';
 /** Largest cell, in metres, a lit face is cut into. */
 const CELL = 1.1;
 /** A face turned away from a light still catches this share of it, as bounce. */
-const WRAP = 0.3;
+const WRAP = 0.15;
 
 const UV_ORIGIN = Object.freeze([0, 0]);
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
@@ -84,7 +84,12 @@ export class InteriorBuilder {
       const dz = source.at[2] - point[2];
       const distance = Math.hypot(dx, dy, dz) || 1e-3;
       const facing = Math.max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / distance) * (1 - WRAP) + WRAP;
-      const reach = facing * source.strength / (1 + (distance / source.radius) ** 2);
+      let reach = facing * source.strength / (1 + (distance / source.radius) ** 2);
+      // An opening throws its light one way: a beam along `dir`, over a little soft fill.
+      if (source.dir) {
+        const along = Math.max(0, -(dx * source.dir[0] + dy * source.dir[1] + dz * source.dir[2]) / distance);
+        reach *= source.fill + (1 - source.fill) * along ** source.focus;
+      }
       if (source.sky) light[3] += reach;
       else for (let channel = 0; channel < 3; channel += 1) light[channel] += source.color[channel] * reach;
     }
