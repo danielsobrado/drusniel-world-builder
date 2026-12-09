@@ -25,7 +25,8 @@ export function chippedStone(b, x0, x1, z0, z1, bottom, top, color, { chip = 0.0
   const min = [x0, bottom, z0];
   const max = [x1, top, z1];
   const size = [x1 - x0, top - bottom, z1 - z0];
-  const limit = Math.min(...size) * 0.18;
+  // Never more than a little under half the thinnest side, so faces never cross.
+  const limit = Math.min(...size) * 0.45;
   // Each corner (index bits: x, y, z) cut back by its own depth.
   const cut = [];
   for (let corner = 0; corner < 8; corner += 1) {

@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { attribute, float, mix, smoothstep, texture, uv, vec3 } from 'three/tsl';
+import { attribute, float, mix, sin, smoothstep, texture, uv, vec3 } from 'three/tsl';
+import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
+import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { settlementDusk } from '../SettlementDusk.js';
@@ -37,16 +39,43 @@ function relief(set) {
   return ao.mul(mix(float(1), smoothstep(0.45, 0.98, facing), RELIEF));
 }
 
-function litMaterial(set) {
+/**
+ * How much of a set's own contrast a room keeps. Plaster sets carry stains for
+ * weathered fronts; at arm's length indoors they read as black blotches.
+ */
+const CONTRAST = Object.freeze({ plaster: 0.3 });
+
+function litMaterial(set, contrast = 1) {
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec3');
-  material.colorNode = lit(set ? texture(set.color, uv()).rgb.mul(tint).mul(relief(set)) : tint);
+  if (!set) {
+    material.colorNode = lit(tint);
+    return material;
+  }
+  const print = texture(set.color, uv()).rgb;
+  // The set's own mean, from its smallest mip, so calming it keeps its tone.
+  const calm = contrast < 1 ? mix(texture(set.color, uv()).level(12).rgb, print, contrast) : print;
+  material.colorNode = lit(calm.mul(tint).mul(relief(set)));
+  return material;
+}
+
+/**
+ * Rugs and hangings: dyed wool, its fibre mottled by the shared world noise
+ * (`micro` grit) and a fine weave across it, so it is cloth, not paint.
+ */
+function clothMaterial() {
+  const material = new THREE.MeshBasicNodeMaterial();
+  const grit = worldNoiseField(WORLD_NOISE_LAYERS.micro)(uv().mul(1.7)).r;
+  const weave = sin(uv().x.mul(260)).mul(sin(uv().y.mul(260))).mul(0.06).add(0.97);
+  material.colorNode = lit(attribute('color', 'vec3').mul(grit.mul(0.5).add(0.75)).mul(weave));
   return material;
 }
 
 function skyMaterial() {
   const material = new THREE.MeshBasicNodeMaterial();
-  material.colorNode = attribute('color', 'vec3').mul(mix(vec3(1, 1, 1), vec3(0.03, 0.045, 0.09), settlementDusk));
+  // By night the glass goes dark and gives back a little of the room's firelight.
+  const night = vec3(0.004, 0.006, 0.012).add(attribute('fire', 'vec3').mul(0.1));
+  material.colorNode = mix(attribute('color', 'vec3'), night, settlementDusk);
   return material;
 }
 
@@ -92,7 +121,8 @@ function materialFor(key, surfaces) {
       envMapIntensity: 1.05,
     });
   }
-  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null);
+  if (key === 'cloth') return clothMaterial();
+  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key]);
 }
 
 /**

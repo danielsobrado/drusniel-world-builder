@@ -20,7 +20,9 @@ const LINEN = [0.62, 0.58, 0.5];
 const FUR = [0.42, 0.33, 0.24];
 const TALLOW = [0.85, 0.8, 0.62];
 const BONE = [0.66, 0.6, 0.48];
-const BANNERS = [[0.5, 0.09, 0.07], [0.1, 0.17, 0.4], [0.12, 0.3, 0.14]];
+/** Madder, woad and weld-and-woad green: vegetable dyes, never paint-box colours. */
+const BANNERS = [[0.3, 0.12, 0.08], [0.13, 0.15, 0.21], [0.15, 0.2, 0.12]];
+const OCHRE = [0.48, 0.36, 0.17];
 const TRIM = [0.72, 0.58, 0.22];
 const WARES = [[0.5, 0.32, 0.16], [0.56, 0.5, 0.36], [0.3, 0.36, 0.22], [0.45, 0.2, 0.14], [0.2, 0.24, 0.34]];
 
@@ -120,12 +122,13 @@ const DRAW = {
     b.box(x, x + 1, z, z + 2, floor + 0.18, floor + 0.36, DARK_OAK);
     b.box(x, x + 1, z - 0.07, z + 0.02, floor, floor + 0.95, DARK_OAK);
     b.box(x, x + 1, z + 1.98, z + 2.06, floor, floor + 0.55, DARK_OAK);
-    b.use('plain');
-    b.box(x + 0.05, x + 0.95, z + 0.04, z + 1.96, floor + 0.36, floor + 0.5, LINEN);
-    b.box(x + 0.14, x + 0.86, z + 0.1, z + 0.44, floor + 0.5, floor + 0.6, shade(LINEN, 1.08));
+    // Stuffed ticking, a bolster and a fur: soft, so their edges are rounded right over.
+    b.use('cloth');
+    chippedStone(b, x + 0.05, x + 0.95, z + 0.04, z + 1.96, floor + 0.36, floor + 0.5, LINEN, { chip: 0.06 });
+    chippedStone(b, x + 0.14, x + 0.86, z + 0.1, z + 0.44, floor + 0.5, floor + 0.6, shade(LINEN, 1.08), { chip: 0.05 });
     // A fur thrown over the foot of it.
-    b.box(x + 0.02, x + 0.98, z + 0.62, z + 1.97, floor + 0.5, floor + 0.56, FUR);
-    b.box(x - 0.03, x + 1.03, z + 1.15, z + 1.9, floor + 0.3, floor + 0.57, shade(FUR, 0.85));
+    chippedStone(b, x + 0.02, x + 0.98, z + 0.62, z + 1.97, floor + 0.5, floor + 0.56, FUR, { chip: 0.03 });
+    chippedStone(b, x - 0.03, x + 1.03, z + 1.15, z + 1.9, floor + 0.3, floor + 0.57, shade(FUR, 0.85), { chip: 0.03 });
   },
   chest(b, p, floor) {
     b.use('wood');
@@ -138,14 +141,14 @@ const DRAW = {
   rug(b, p, floor) {
     const [w, d] = [p.width / 2, p.depth / 2];
     const y = floor + 0.012;
-    b.use('plain');
+    b.use('cloth');
     if (p.fur) {
       // A pelt: a broad body and the paler belly-fur at its edges.
       b.slab(p.x - w, p.x + w, p.z - d, p.z + d, y, true, shade(FUR, 0.8));
       b.slab(p.x - w * 0.82, p.x + w * 0.82, p.z - d * 0.78, p.z + d * 0.78, y + 0.004, true, FUR);
       return;
     }
-    b.slab(p.x - w, p.x + w, p.z - d, p.z + d, y, true, TRIM);
+    b.slab(p.x - w, p.x + w, p.z - d, p.z + d, y, true, OCHRE);
     b.slab(p.x - w + 0.1, p.x + w - 0.1, p.z - d + 0.1, p.z + d - 0.1, y + 0.003, true, BANNERS[0]);
     b.slab(p.x - w * 0.5, p.x + w * 0.5, p.z - d * 0.45, p.z + d * 0.45, y + 0.006, true, shade(BANNERS[1], 0.9));
   },
@@ -155,11 +158,11 @@ const DRAW = {
     const at = (side, y, out = 0) => [p.x + across[0] * side + p.facing[0] * out, floor + y, p.z + across[1] * side + p.facing[1] * out];
     const n = [p.facing[0], 0, p.facing[1]];
     b.use('wood').quad(at(-0.42, p.y + 1.02, 0.02), at(0.42, p.y + 1.02, 0.02), at(0.42, p.y + 1.08, 0.02), at(-0.42, p.y + 1.08, 0.02), n, DARK_OAK);
-    b.use('plain');
+    b.use('cloth');
     b.quad(at(-0.36, p.y, 0.012), at(0.36, p.y, 0.012), at(0.36, p.y + 1.02, 0.012), at(-0.36, p.y + 1.02, 0.012), n, colour);
-    b.quad(at(-0.36, p.y, 0.016), at(0.36, p.y, 0.016), at(0.36, p.y + 0.07, 0.016), at(-0.36, p.y + 0.07, 0.016), n, TRIM);
+    b.quad(at(-0.36, p.y, 0.016), at(0.36, p.y, 0.016), at(0.36, p.y + 0.07, 0.016), at(-0.36, p.y + 0.07, 0.016), n, OCHRE);
     // The device: a pale lozenge.
-    b.quad(at(0, p.y + 0.32, 0.018), at(0.17, p.y + 0.55, 0.018), at(0, p.y + 0.78, 0.018), at(-0.17, p.y + 0.55, 0.018), n, shade(TRIM, 1.15));
+    b.quad(at(0, p.y + 0.32, 0.018), at(0.17, p.y + 0.55, 0.018), at(0, p.y + 0.78, 0.018), at(-0.17, p.y + 0.55, 0.018), n, shade(OCHRE, 1.2));
     b.tri(at(-0.36, p.y, 0.012), at(0.36, p.y, 0.012), at(0, p.y - 0.2, 0.012), n, colour);
   },
   shelves(b, p, floor) {

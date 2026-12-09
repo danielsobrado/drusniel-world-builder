@@ -35,6 +35,7 @@ export const INTERIOR_MATERIALS = Object.freeze([
   'plaster',
   'stone',
   'plain',
+  'cloth',
   'flame',
   'sparks',
   'ember',
