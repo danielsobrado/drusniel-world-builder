@@ -1,6 +1,6 @@
 # Drusniel agent skills
 
-Canonical instructions: `.agents/skills/<name>/SKILL.md`. Claude discovery adapters: `.claude/skills/`. Edit canonical skills only; synchronize adapter descriptions when triggers change. Load the narrowest relevant skill on demand. Project rules override upstream examples. Future gameplay skills are references, not authorization to add features. No GitHub Actions, bundled external assets or runtime dependencies. Dream Loop is a method, not an installed dependency.
+Canonical instructions: `.agents/skills/<name>/SKILL.md`. Claude discovery adapters: `.claude/skills/`. Edit canonical skills only; synchronize adapter descriptions when triggers change. Load the narrowest relevant skill on demand. Project rules override upstream examples. Gameplay skills are references, not authorization to add features. No GitHub Actions, bundled external assets or runtime dependencies. Dream Loop is a method, not an installed dependency.
 
 Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/MengTo/Skills/tree/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076) and retain the [MIT license](licenses/MengTo-Skills.txt). These are project-specific adaptations, not verbatim mirrors.
 
@@ -57,13 +57,6 @@ Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/M
 
 ## gameplay
 
-- [build-rigged-game-assets](skills/build-rigged-game-assets/SKILL.md) — Integrate validated character and monster assets.
-- [build-game-monster-system](skills/build-game-monster-system/SKILL.md) — Design shared creature contracts.
-- [build-threejs-enemy-systems](skills/build-threejs-enemy-systems/SKILL.md) — Design scalable enemy behavior.
-- [build-first-person-spellblade](skills/build-first-person-spellblade/SKILL.md) — Improve first-person action feedback.
 - [build-elemental-spells](skills/build-elemental-spells/SKILL.md) — Improve elemental spell effects.
-- [build-game-inventory](skills/build-game-inventory/SKILL.md) — Improve inventory and equipment.
-- [build-game-farming](skills/build-game-farming/SKILL.md) — Design agriculture when explicitly requested.
-- [build-game-fishing](skills/build-game-fishing/SKILL.md) — Design fishing when explicitly requested.
-- [build-game-cooking](skills/build-game-cooking/SKILL.md) — Design recipes when explicitly requested.
-- [author-game-foley](skills/author-game-foley/SKILL.md) — Improve environmental and action audio.
+
+Withheld until that gameplay work starts (restore from commit `85b83a57`): build-rigged-game-assets, build-game-monster-system, build-threejs-enemy-systems, build-first-person-spellblade, build-game-inventory, build-game-farming, build-game-fishing, build-game-cooking, author-game-foley.
