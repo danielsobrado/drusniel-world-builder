@@ -6,9 +6,12 @@ import { seeded } from './RoomPlan.js';
  * sunk or tilted, its own stretch of the timber texture and its own shade, a
  * few of them older and darker. The gaps between them show a dark joist void.
  *
- * Boards run along the room's longer side. Each board is one quad (cut into
- * cells by `InteriorBuilder.quad` for baked light), so a room costs a few
- * hundred triangles, not thousands.
+ * The floor is used: dirt gathers along the walls, and feet have worn a paler
+ * path from the door to the hearth. Both are painted per vertex, so each board
+ * is cut into short pieces (its texture running on unbroken) for the shading to
+ * follow; a room still costs a few hundred triangles.
+ *
+ * Boards run along the room's longer side.
  */
 export const PLANK_FLOOR = Object.freeze({
   width: [0.17, 0.27],
@@ -24,6 +27,15 @@ export const PLANK_FLOOR = Object.freeze({
   shade: [0.9, 1.08],
   voidShade: 0.18,
   density: 0.7,
+  /** Longest piece a board is cut into, so wall dirt and wear shade smoothly. */
+  piece: 0.5,
+  /** Darkening at the wall, and how far from it the dirt fades (metres). */
+  grime: 0.5,
+  grimeReach: 0.3,
+  /** Brightening along the worn path, its half-width, and how far it pales the wood. */
+  wear: 0.24,
+  wearWidth: 0.45,
+  wearPale: 0.45,
 });
 
 const range = (random, [low, high]) => low + (high - low) * random();
@@ -34,9 +46,11 @@ const range = (random, [low, high]) => low + (high - low) * random();
  * @param {number} y floor height
  * @param {number[]} tint the boards' base colour
  * @param {number} seed same seed, same floor
+ * @param {{from: number[], to: number[]}} [path] the worn path, footprint-frame `[x, z]` ends
  */
-export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, spec = PLANK_FLOOR) {
+export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, path = null, spec = PLANK_FLOOR) {
   const random = seeded(seed);
+  const tone = wornTone(x0, x1, z0, z1, path, spec);
   b.slab(x0, x1, z0, z1, y - spec.void, true, tint.map((channel) => channel * spec.voidShade), spec.density);
   const alongX = x1 - x0 >= z1 - z0;
   const [l0, l1, w0, w1] = alongX ? [x0, x1, z0, z1] : [z0, z1, x0, x1];
@@ -56,15 +70,51 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, spec = PLANK_FLOOR)
       const shade = random() < spec.darkShare ? range(random, spec.dark) : range(random, spec.shade);
       const warm = 0.96 + random() * 0.06;
       const color = [tint[0] * shade * warm, tint[1] * shade, tint[2] * shade / warm];
-      const uv = [random() * 40, random() * 40];
-      const ya = y + sink - tilt;
-      const ye = y + sink + tilt;
+      const u = random() * 40;
+      const v = random() * 40;
+      const paint = (point) => tone(color, point);
       const across = w + width - spec.gap;
-      // a→b crosses the board so v runs along it: the timber's grain runs along v.
-      b.quad(at(a, w, ya), at(a, across, ya), at(e, across, ye), at(e, w, ye), [0, 1, 0], color, spec.density, uv);
+      const pieces = Math.ceil((e - a) / spec.piece);
+      for (let piece = 0; piece < pieces; piece += 1) {
+        const s0 = a + (e - a) * piece / pieces;
+        const s1 = a + (e - a) * (piece + 1) / pieces;
+        // The board tilts end to end: its height runs from sink − tilt to sink + tilt.
+        const h0 = y + sink + tilt * (2 * (s0 - a) / (e - a) - 1);
+        const h1 = y + sink + tilt * (2 * (s1 - a) / (e - a) - 1);
+        // a→b crosses the board so v runs along it: the timber's grain runs along v.
+        b.quad(at(s0, w, h0), at(s0, across, h0), at(s1, across, h1), at(s1, w, h1), [0, 1, 0], paint, spec.density, [u, v + (s0 - a) * spec.density]);
+      }
       count += 1;
     }
     w += width;
   }
   return count;
+}
+
+/**
+ * A board colour at a footprint-frame point: darker near the walls, paler and
+ * a little lighter on the worn path. Returns one scratch array, read at once.
+ */
+function wornTone(x0, x1, z0, z1, path, spec) {
+  const out = [0, 0, 0];
+  const [fx, fz] = path?.from ?? [0, 0];
+  const dx = (path?.to[0] ?? 0) - fx;
+  const dz = (path?.to[1] ?? 0) - fz;
+  const span = dx * dx + dz * dz || 1;
+  return (color, [x, , z]) => {
+    const wall = Math.max(0, Math.min(x - x0, x1 - x, z - z0, z1 - z));
+    const dirt = 1 - spec.grime * Math.exp(-wall / spec.grimeReach);
+    let wear = 0;
+    if (path) {
+      const t = Math.min(1, Math.max(0, ((x - fx) * dx + (z - fz) * dz) / span));
+      const off = Math.hypot(x - fx - dx * t, z - fz - dz * t) / spec.wearWidth;
+      wear = spec.wear * Math.exp(-off * off);
+    }
+    const grey = (color[0] + color[1] + color[2]) / 3;
+    const pale = (wear / spec.wear || 0) * spec.wearPale;
+    for (let channel = 0; channel < 3; channel += 1) {
+      out[channel] = (color[channel] + (grey - color[channel]) * pale) * dirt * (1 + wear);
+    }
+    return out;
+  };
 }

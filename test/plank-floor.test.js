@@ -8,7 +8,11 @@ function recorder() {
   return {
     quads,
     slabs,
-    quad: (...corners) => quads.push(corners.slice(0, 4)),
+    paints: [],
+    quad(...args) {
+      quads.push(args.slice(0, 4));
+      this.paints.push(args[5]);
+    },
     slab: (...args) => slabs.push(args),
   };
 }
@@ -19,7 +23,7 @@ test('a plank floor is the same boards for the same seed, inside the room and un
   const b = recorder();
   plankFloor(b, -2.4, 2.4, -2, 2, 1, [0.46, 0.33, 0.22], 7);
   assert.deepEqual(a.quads, b.quads);
-  assert.equal(a.quads.length, count);
+  assert.ok(a.quads.length > count, 'boards are cut into pieces for the shading to follow');
   assert.ok(count > 20 && count < 80, `${count} boards in a 4.8 × 4 m room`);
   assert.equal(a.slabs.length, 1, 'one dark void under the boards');
   for (const quad of a.quads) {
@@ -42,4 +46,19 @@ test('boards run along the longer side of the room', () => {
     assert.equal(a[0], d[0], 'a board in a deep room runs along z');
     assert.equal(a[2], b[2], 'its first edge crosses the board');
   }
+});
+
+test('the floor is darker at the walls and paler along the worn path', () => {
+  const floor = recorder();
+  plankFloor(floor, 0, 4, 0, 4, 0, [0.5, 0.35, 0.2], 11, { from: [2, 4], to: [2, 1] });
+  const paint = floor.paints[0];
+  const at = (x, z) => [...paint([x, 0, z])];
+  const brightness = ([r, g, bl]) => r + g + bl;
+  const spread = ([r, g, bl]) => Math.max(r, g, bl) - Math.min(r, g, bl);
+  const wall = at(0.02, 2);
+  const open = at(1, 2);
+  const worn = at(2, 2);
+  assert.ok(brightness(wall) < brightness(open) * 0.7, 'dirt gathers at the wall');
+  assert.ok(brightness(worn) > brightness(open), 'the path is lighter');
+  assert.ok(spread(worn) / brightness(worn) < spread(open) / brightness(open), 'and paler');
 });

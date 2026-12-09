@@ -102,7 +102,8 @@ export class InteriorBuilder {
   /**
    * A flat quad a→b→c→d (frame points), facing along `n`. Cut into cells when
    * it is large, so baked light varies across it. UVs follow the face in metres,
-   * from `uvOrigin`.
+   * from `uvOrigin`. `color` is an RGB array, or a function of each corner's
+   * frame point returning one (read at once, so it may reuse a scratch array).
    */
   quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
@@ -128,6 +129,7 @@ export class InteriorBuilder {
     const width = length(a, b) * density;
     const height = length(a, d) * density;
     const order = outward ? OUTWARD_ORDER : INWARD_ORDER;
+    const paint = typeof color === 'function';
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < columns; column += 1) {
         const base = this.reserveVertices(4);
@@ -135,7 +137,8 @@ export class InteriorBuilder {
           // Corners 0..3 run (s0,t0) (s1,t0) (s1,t1) (s0,t1).
           const s = (column + (index === 1 || index === 2 ? 1 : 0)) / columns;
           const t = (row + (index >= 2 ? 1 : 0)) / rows;
-          this.vertex(at(s, t), n, color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
+          const p = at(s, t);
+          this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
         }
         this.group.indices.push(base + order[0], base + order[1], base + order[2]);
         this.group.indices.push(base + order[3], base + order[4], base + order[5]);
