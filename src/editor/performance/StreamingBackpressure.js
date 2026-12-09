@@ -27,13 +27,15 @@ export function countPreparedBacklog(surface) {
   total += surface.terrainView?.commitQueue?.size ?? 0;
   total += surface.terrainView?.drawPreparation?.pending?.size ?? 0;
   total += surface.terrainView?.objectView?.pendingObjectUpdates?.size ?? 0;
-  total += surface.preparedPlacement?.pending?.size ?? 0;
+  // Count only completed placement pages awaiting main-thread flush, never in-flight
+  // worker requests (pending) or manifest queues waiting on them — counting worker-
+  // gated queues here creates a circular deadlock once backpressure pauses workers.
+  const pp = surface.preparedPlacement;
+  total += pp ? Math.max(0, (pp.completed?.length ?? 0) - (pp.completedHead ?? 0)) : 0;
   total += surface.variantResidency?.pendingApplies?.length ?? 0;
   for (const name of BUILD_QUEUES) {
     total += surface[`${name}BuildQueue`]?.size ?? 0;
   }
-  total += surface.treeView?.manifestStore?.queue?.size ?? 0;
-  total += surface.rockView?.manifestStore?.queue?.size ?? 0;
   total += surface.meadowGrass?.blades?.staleTiles?.length ?? 0;
   total += surface.meadowGrass?.cards?.staleTiles?.length ?? 0;
   return total;

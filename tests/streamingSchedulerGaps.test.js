@@ -6,7 +6,7 @@ import {
   StreamingPublicationScheduler,
   StreamingTaskResult,
 } from '../src/editor/performance/StreamingPublicationScheduler.js';
-import { StreamingBackpressure } from '../src/editor/performance/StreamingBackpressure.js';
+import { StreamingBackpressure, countPreparedBacklog } from '../src/editor/performance/StreamingBackpressure.js';
 import { LongAnimationFrameObserver } from '../src/editor/performance/qa/LongAnimationFrameObserver.js';
 import { InfiniteTerrainView } from '../src/editor/InfiniteTerrainView.js';
 import { TerrainCommitQueue, createTerrainCommitJob } from '../src/editor/world/TerrainCommitQueue.js';
@@ -208,6 +208,19 @@ test('StreamingBackpressure pauses predictive terrain prefetch and DeferredDrawW
   warmup.update({ paused: true });
   assert.equal(releasedLease, true, 'completed lease is released even while paused');
   assert.equal(requested, 0, 'no new speculative warmup lease starts while paused');
+});
+
+test('countPreparedBacklog counts completed placement pages, not worker-blocked pending requests or manifest queues', () => {
+  const surface = {
+    preparedPlacement: {
+      pending: new Map(Array.from({ length: 20 }, (_, i) => [`${i}:0`, {}])),
+      completed: [{}, {}, {}],
+      completedHead: 1,
+    },
+    treeView: { manifestStore: { queue: { size: 15 } } },
+    rockView: { manifestStore: { queue: { size: 18 } } },
+  };
+  assert.equal(countPreparedBacklog(surface), 2, 'only the 2 un-flushed completed placement pages count toward main-thread backlog');
 });
 
 test('Visibility reset clears FrameSlack history and velocity prediction ignores hidden-tab gaps', () => {
