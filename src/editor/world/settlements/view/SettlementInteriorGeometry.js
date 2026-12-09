@@ -163,7 +163,7 @@ function roomHeight(building) {
   return Math.min(clearTo, buildingEntry(building.kind, building.variant).height - 0.2);
 }
 
-function addHouse(b, building, shell) {
+function addHouse(b, building, shell, props) {
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
   const floor = building.pad + 0.05;
   const height = roomHeight(building);
@@ -209,7 +209,7 @@ function addHouse(b, building, shell) {
     sideWindow(b, x0, 1, shell, floor + 1.05);
     sideWindow(b, x1, -1, shell, floor + 1.05);
   }
-  for (const piece of plan.pieces) drawPiece(b, piece, floor, height);
+  for (const piece of plan.pieces) drawPiece(b, piece, floor, height, props);
 
   // From the street, in the sun like the rest of the house: shadowed doorway
   // void, stone threshold, corbelled timber portal frame and planked open leaf.
@@ -226,15 +226,16 @@ export function roomSolids(building, shell) {
 
 /**
  * @param {object} plan a settlement plan whose buildings carry `door` and `pad`
+ * @param {?object} props the scanned prop pack (RoomProps), or null for procedural pieces only
  * @returns {?object[]} indexed spatial/material batches (InteriorBuilder),
  *   or null when no house can be entered
  */
-export function* settlementInteriorJob(plan) {
+export function* settlementInteriorJob(plan, props = null) {
   const builder = new InteriorBuilder();
   let rooms = 0;
   for (const building of plan.buildings) {
     const shell = houseShell(building);
-    if (shell) { addHouse(builder, building, shell); rooms += 1; }
+    if (shell) { addHouse(builder, building, shell, props); rooms += 1; }
     yield;
   }
   return rooms > 0 ? yield* builder.arraysJob() : null;

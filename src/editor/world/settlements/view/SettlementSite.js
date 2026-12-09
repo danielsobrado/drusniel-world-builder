@@ -4,6 +4,7 @@ import { settlementPavingJob } from '../paving/SettlementPavingGeometry.js';
 import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
+import { loadInteriorProps } from './interior/RoomProps.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
 import { createSettlementTerrainHeightSampler, settlementFoundationJob } from './SettlementFoundationGeometry.js';
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
@@ -65,6 +66,9 @@ function pavingMesh(arrays, material) {
 /** Which role of a dressing each paving layer is laid in. */
 const LAYER_ROLE = Object.freeze({ earth: 'earth', cobble: 'cobble', flagstone: 'flagstone' });
 
+/** Preparation is waiting on the prop pack: give the frame back rather than spin. */
+const WAIT_FOR_PROPS = Symbol('wait for interior props');
+
 /**
  * One settlement as the view holds it: its dressing, its placements and its
  * paving. The dressing's textures load in parallel from the moment the site is
@@ -93,6 +97,9 @@ export class SettlementSite {
       this.surfaceError = error;
       console.warn(`Settlement ${this.id} could not load its surface textures.`, error);
     });
+    // Rooms are furnished from the scanned prop pack, fetched as the first town comes near.
+    this.props = undefined;
+    loadInteriorProps(library.base).then((props) => { this.props = props; });
     this.centre = { x: entry.settlement.cellX * tileSize, z: -entry.settlement.cellZ * tileSize };
     /** Per-instance look of this town's buildings: neutral tint, w = the snow lying on them (SettlementSnow). */
     this.biomeLook = Object.freeze([1, 1, 1, townSnow(generator, entry.settlement, snowGroundByTile)]);
@@ -135,7 +142,8 @@ export class SettlementSite {
     const haze = createSettlementHaze(this.plan, heightAt);
     if (haze) this.paving.add(haze);
     // Rooms wear the town's own timber, plaster and stone: built once those are in.
-    this.interiorArrays = yield* settlementInteriorJob(this.plan);
+    while (this.props === undefined) yield WAIT_FOR_PROPS;
+    this.interiorArrays = yield* settlementInteriorJob(this.plan, this.props);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
     yield;
@@ -156,7 +164,7 @@ export class SettlementSite {
         this.job = null;
         return true;
       }
-      if (shouldYield()) return false;
+      if (step.value === WAIT_FOR_PROPS || shouldYield()) return false;
     }
   }
 
@@ -164,6 +172,7 @@ export class SettlementSite {
   *installation() {
     this.stagedMeshes = [];
     const interiorMaterials = new Map();
+    const interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null };
     for (const arrays of this.pavingArrays) {
       const material = arrays.kind === SHADE_LAYER
         ? createShadeMaterial()
@@ -175,7 +184,7 @@ export class SettlementSite {
       yield;
     }
     for (const arrays of this.interiorArrays ?? []) {
-      this.stagedMeshes.push(...createInteriorMeshes([arrays], this.surfaces, interiorMaterials));
+      this.stagedMeshes.push(...createInteriorMeshes([arrays], interiorSurfaces, interiorMaterials));
       yield;
     }
     if (this.foundationArrays) {

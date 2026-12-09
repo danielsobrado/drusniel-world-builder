@@ -46,6 +46,7 @@ function hearth(room, x, { trophy = false } = {}) {
     ...sconces,
     { type: 'hearth', x, z: room.back, solid: solid(x - 0.85, x + 0.85, room.back, room.back + 0.6, 1.6) },
     { type: 'pot', x, z: room.back + 0.34 },
+    { type: 'bucket', x: x - 1.3, z: room.back + 0.3 },
     { type: 'firewood', x: x + 1.25, z: room.back + 0.3, solid: solid(x + 0.95, x + 1.55, room.back, room.back + 0.5, 0.5) },
     trophy ? { type: 'trophy', x, z: room.back + 0.43, y: hung - 0.1 } : { type: 'shield', x, z: room.back + 0.43, y: hung, facing: [0, 1] },
   ];
@@ -65,12 +66,12 @@ function tableSet(x, z, width, depth, { benches = false } = {}) {
 
 function goods(random, x, z, towardX, towardZ) {
   const pieces = [];
-  const kinds = ['cask', 'sack', 'crate', 'cask'];
+  const kinds = ['cask', 'sack', 'crate', 'cask', 'basket'];
   for (let index = 0; index < 3; index += 1) {
     const type = kinds[Math.floor(random() * kinds.length)];
     const px = x + towardX * index * 0.68;
     const pz = z + towardZ * (index % 2) * 0.62;
-    pieces.push({ type, x: px, z: pz, solid: solid(px - 0.32, px + 0.32, pz - 0.32, pz + 0.32, 0.8) });
+    pieces.push({ type, x: px, z: pz, solid: solid(px - 0.32, px + 0.32, pz - 0.32, pz + 0.32, type === 'basket' ? 0.4 : 0.8) });
   }
   return pieces;
 }

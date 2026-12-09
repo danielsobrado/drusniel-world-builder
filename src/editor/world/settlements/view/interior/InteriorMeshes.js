@@ -10,7 +10,7 @@ const AMBIENT = vec3(0.035, 0.033, 0.042);
 const DAY = vec3(0.95, 1.0, 1.08);
 const NIGHT = vec3(0.02, 0.03, 0.06);
 /** Which of a town's surface sets each textured interior material wears. */
-const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone' });
+const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props' });
 
 /**
  * Firelight is never still: two slow, unrelated beats, a little out of step

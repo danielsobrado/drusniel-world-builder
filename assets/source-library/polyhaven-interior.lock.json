@@ -1,0 +1,1034 @@
+{
+  "source": "https://polyhaven.com",
+  "license": "CC0-1.0",
+  "files": [
+    {
+      "id": "brass_goblets",
+      "map": "brass_goblets.bin",
+      "path": "assets/source-cache/polyhaven/brass_goblets/brass_goblets.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/brass_goblets/brass_goblets.bin",
+      "md5": "56e8be5f54fa2f3567abc1ea7d0f3fbc",
+      "size": 261728,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/brass_goblets/brass_goblets_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/brass_goblets/brass_goblets_2k.gltf",
+      "md5": "c74dda716b4ce8f6a4e070b130f32de1",
+      "size": 7782,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_01_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_01_arm_2k.jpg",
+      "md5": "c1f9c1a6217b3b8cbf20755d67a423f4",
+      "size": 2404871,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_01_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_01_diff_2k.jpg",
+      "md5": "ecec2ed881e4825ec9d25437152c94b2",
+      "size": 2458412,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_01_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_01_nor_gl_2k.jpg",
+      "md5": "a5e9dc276c047224f624fc2200b0be26",
+      "size": 1641326,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_02_arm_2k.jpg",
+      "md5": "03f1c65ee631497ca116bcf19666b505",
+      "size": 2176420,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_02_diff_2k.jpg",
+      "md5": "c5c7ec92128a2a1a2eae937b354edcba",
+      "size": 2371722,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_02_nor_gl_2k.jpg",
+      "md5": "35e4ee1599897be20547afb6b9a81e3d",
+      "size": 1354656,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_03_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_03_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_03_arm_2k.jpg",
+      "md5": "66fa0e344aa8de7737563037225c0df3",
+      "size": 1311744,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_03_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_03_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_03_diff_2k.jpg",
+      "md5": "9c4ace1e889aaea4a4148ed7737fa37b",
+      "size": 2142516,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_goblets",
+      "map": "textures/brass_goblet_03_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_goblets/textures/brass_goblet_03_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_goblets/brass_goblet_03_nor_gl_2k.jpg",
+      "md5": "63c8ea460b7bcf5644091236a2e70a08",
+      "size": 1144311,
+      "authors": [
+        "Tina"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "map": "brass_pot_01.bin",
+      "path": "assets/source-cache/polyhaven/brass_pot_01/brass_pot_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/brass_pot_01/brass_pot_01.bin",
+      "md5": "3b3a13f078933ec94b4cbf55c95f12a0",
+      "size": 94560,
+      "authors": [
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/brass_pot_01/brass_pot_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/brass_pot_01/brass_pot_01_2k.gltf",
+      "md5": "bc152b7fbff9586a2546d0cbc84f555c",
+      "size": 2681,
+      "authors": [
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "map": "textures/brass_pot_01_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_pot_01/textures/brass_pot_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_pot_01/brass_pot_01_arm_2k.jpg",
+      "md5": "9722200e45a5aa275c8ab4cc3354e4c8",
+      "size": 1693981,
+      "authors": [
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "map": "textures/brass_pot_01_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_pot_01/textures/brass_pot_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_pot_01/brass_pot_01_diff_2k.jpg",
+      "md5": "d9622246557899c81f990f10294707d2",
+      "size": 2292968,
+      "authors": [
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "id": "brass_pot_01",
+      "map": "textures/brass_pot_01_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/brass_pot_01/textures/brass_pot_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/brass_pot_01/brass_pot_01_nor_gl_2k.jpg",
+      "md5": "cf0f1ee375e3fb4e2a00cdf0b3a4bf9b",
+      "size": 1146409,
+      "authors": [
+        "Rico Cilliers"
+      ]
+    },
+    {
+      "id": "carved_wooden_plate",
+      "map": "carved_wooden_plate.bin",
+      "path": "assets/source-cache/polyhaven/carved_wooden_plate/carved_wooden_plate.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/carved_wooden_plate/carved_wooden_plate.bin",
+      "md5": "70499c8019359d859577d9f7eef46091",
+      "size": 52160,
+      "authors": [
+        "Jan Martens"
+      ]
+    },
+    {
+      "id": "carved_wooden_plate",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/carved_wooden_plate/carved_wooden_plate_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/carved_wooden_plate/carved_wooden_plate_2k.gltf",
+      "md5": "cad726680f59f1e6f368a1ae594d5cfa",
+      "size": 2836,
+      "authors": [
+        "Jan Martens"
+      ]
+    },
+    {
+      "id": "carved_wooden_plate",
+      "map": "textures/carved_wooden_plate_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_plate/carved_wooden_plate_arm_2k.jpg",
+      "md5": "3f34954ee9955ee7df165bf38432c075",
+      "size": 1586665,
+      "authors": [
+        "Jan Martens"
+      ]
+    },
+    {
+      "id": "carved_wooden_plate",
+      "map": "textures/carved_wooden_plate_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_plate/carved_wooden_plate_diff_2k.jpg",
+      "md5": "eadec5f52689f3382bc71da670fc2b8f",
+      "size": 1766314,
+      "authors": [
+        "Jan Martens"
+      ]
+    },
+    {
+      "id": "carved_wooden_plate",
+      "map": "textures/carved_wooden_plate_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/carved_wooden_plate/textures/carved_wooden_plate_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/carved_wooden_plate/carved_wooden_plate_nor_gl_2k.jpg",
+      "md5": "45a39e088c4ae126349e78669b06d0ab",
+      "size": 1859515,
+      "authors": [
+        "Jan Martens"
+      ]
+    },
+    {
+      "id": "ceramic_pot",
+      "map": "ceramic_pot.bin",
+      "path": "assets/source-cache/polyhaven/ceramic_pot/ceramic_pot.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/ceramic_pot/ceramic_pot.bin",
+      "md5": "dab3afea04454ad1fbb1108afe764489",
+      "size": 87952,
+      "authors": [
+        "Aron Łyczek"
+      ]
+    },
+    {
+      "id": "ceramic_pot",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/ceramic_pot/ceramic_pot_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/ceramic_pot/ceramic_pot_2k.gltf",
+      "md5": "fd28bcd8ef41cdc047f44fa9d3e2a6fc",
+      "size": 2990,
+      "authors": [
+        "Aron Łyczek"
+      ]
+    },
+    {
+      "id": "ceramic_pot",
+      "map": "textures/ceramic_pot_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/ceramic_pot/textures/ceramic_pot_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_pot/ceramic_pot_arm_2k.jpg",
+      "md5": "21f00039769f6fd3cccdbb1842efc0e2",
+      "size": 2256658,
+      "authors": [
+        "Aron Łyczek"
+      ]
+    },
+    {
+      "id": "ceramic_pot",
+      "map": "textures/ceramic_pot_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/ceramic_pot/textures/ceramic_pot_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_pot/ceramic_pot_diff_2k.jpg",
+      "md5": "511a286f6b85d97a1e243323c4f862a4",
+      "size": 2424934,
+      "authors": [
+        "Aron Łyczek"
+      ]
+    },
+    {
+      "id": "ceramic_pot",
+      "map": "textures/ceramic_pot_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/ceramic_pot/textures/ceramic_pot_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/ceramic_pot/ceramic_pot_nor_gl_2k.jpg",
+      "md5": "c035f66ef6e4b03b8a7ff578712df959",
+      "size": 855903,
+      "authors": [
+        "Aron Łyczek"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/kite_shield/kite_shield_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/kite_shield/kite_shield_2k.gltf",
+      "md5": "a23476647d58cc91dadf32e83ff0e7bc",
+      "size": 6826,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "kite_shield.bin",
+      "path": "assets/source-cache/polyhaven/kite_shield/kite_shield.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/kite_shield/kite_shield.bin",
+      "md5": "98ad5003efb79db22fa25035fb216565",
+      "size": 289804,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_body_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_body_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_body_arm_2k.jpg",
+      "md5": "a64ca98fec6fbe412840c35bc3fd7418",
+      "size": 2258581,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_body_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_body_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_body_diff_2k.jpg",
+      "md5": "7f8a732f5d389e386bd3c5dc8b21fbc6",
+      "size": 2898082,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_body_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_body_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_body_nor_gl_2k.jpg",
+      "md5": "5fca3f3a5430fbd8b822d7cdf8e9d1ba",
+      "size": 3761209,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_clamps_trim_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_clamps_trim_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_clamps_trim_arm_2k.jpg",
+      "md5": "c7a5ea496d9629f2ee1f6dfad4103340",
+      "size": 1816942,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_clamps_trim_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_clamps_trim_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_clamps_trim_diff_2k.jpg",
+      "md5": "22d7364864e8c7343d4271bd22dd26d2",
+      "size": 1511094,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "kite_shield",
+      "map": "textures/kite_shield_clamps_trim_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/kite_shield/textures/kite_shield_clamps_trim_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/kite_shield/kite_shield_clamps_trim_nor_gl_2k.jpg",
+      "md5": "d490755bed376da3381880bada315149",
+      "size": 1803159,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wicker_basket_02",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wicker_basket_02/wicker_basket_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wicker_basket_02/wicker_basket_02_2k.gltf",
+      "md5": "472455fec8d832867200e3dfdd6c133d",
+      "size": 4497,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wicker_basket_02",
+      "map": "textures/wicker_basket_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wicker_basket_02/textures/wicker_basket_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wicker_basket_02/wicker_basket_02_arm_2k.jpg",
+      "md5": "8618c42c95ca2c0789dccbd66de37c92",
+      "size": 2702823,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wicker_basket_02",
+      "map": "textures/wicker_basket_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wicker_basket_02/textures/wicker_basket_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wicker_basket_02/wicker_basket_02_diff_2k.jpg",
+      "md5": "bc5eead4b2380b84adaa2a7b7968472a",
+      "size": 3228747,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wicker_basket_02",
+      "map": "textures/wicker_basket_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wicker_basket_02/textures/wicker_basket_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wicker_basket_02/wicker_basket_02_nor_gl_2k.jpg",
+      "md5": "1d9df61a9e35722657e84280e8e9f8a5",
+      "size": 3858123,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wicker_basket_02",
+      "map": "wicker_basket_02.bin",
+      "path": "assets/source-cache/polyhaven/wicker_basket_02/wicker_basket_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wicker_basket_02/wicker_basket_02.bin",
+      "md5": "32a855c75791b16826530611f9199e82",
+      "size": 432572,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_axe_02",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_axe_02/wooden_axe_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_axe_02/wooden_axe_02_2k.gltf",
+      "md5": "0712a3171350c062bcb3d216c14fab93",
+      "size": 2774,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_axe_02",
+      "map": "textures/wooden_axe_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_axe_02/textures/wooden_axe_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_axe_02/wooden_axe_02_arm_2k.jpg",
+      "md5": "698e42bf8cf7bde016a2f3fd20613e4f",
+      "size": 3218573,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_axe_02",
+      "map": "textures/wooden_axe_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_axe_02/textures/wooden_axe_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_axe_02/wooden_axe_02_diff_2k.jpg",
+      "md5": "8f357e5969c99fc252fd072d7f35b6d7",
+      "size": 3055826,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_axe_02",
+      "map": "textures/wooden_axe_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_axe_02/textures/wooden_axe_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_axe_02/wooden_axe_02_nor_gl_2k.jpg",
+      "md5": "7ebb3ced0f2a04e642d1cf25567889b5",
+      "size": 2424098,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_axe_02",
+      "map": "wooden_axe_02.bin",
+      "path": "assets/source-cache/polyhaven/wooden_axe_02/wooden_axe_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_axe_02/wooden_axe_02.bin",
+      "md5": "b4a0979c424f7abc64767fc6a4f96b6e",
+      "size": 59196,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_bookshelf_worn/wooden_bookshelf_worn_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_bookshelf_worn/wooden_bookshelf_worn_2k.gltf",
+      "md5": "160c74db04f4893185f1c14d1d59eb1a",
+      "size": 2849,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "map": "textures/wooden_bookshelf_worn_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bookshelf_worn/wooden_bookshelf_worn_arm_2k.jpg",
+      "md5": "1c9d7ef5073fec63760cec1d30d2c573",
+      "size": 2749576,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "map": "textures/wooden_bookshelf_worn_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bookshelf_worn/wooden_bookshelf_worn_diff_2k.jpg",
+      "md5": "d30c5d793a1c7301a2096f070aef0941",
+      "size": 3196349,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "map": "textures/wooden_bookshelf_worn_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bookshelf_worn/textures/wooden_bookshelf_worn_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bookshelf_worn/wooden_bookshelf_worn_nor_gl_2k.jpg",
+      "md5": "14523af1b58c2bad9469e1174d6d4fe3",
+      "size": 4101268,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bookshelf_worn",
+      "map": "wooden_bookshelf_worn.bin",
+      "path": "assets/source-cache/polyhaven/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_bookshelf_worn/wooden_bookshelf_worn.bin",
+      "md5": "3842de1943f58cdafb3a25d384b2400f",
+      "size": 267964,
+      "authors": [
+        "Ulan Cabanilla"
+      ]
+    },
+    {
+      "id": "wooden_bowl_02",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_bowl_02/wooden_bowl_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_bowl_02/wooden_bowl_02_2k.gltf",
+      "md5": "dd7fc5724ee8691e05edff0e73d11b72",
+      "size": 2800,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_bowl_02",
+      "map": "textures/wooden_bowl_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bowl_02/textures/wooden_bowl_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bowl_02/wooden_bowl_02_arm_2k.jpg",
+      "md5": "59a8910db4e34a013d2e2c6111325150",
+      "size": 2660467,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_bowl_02",
+      "map": "textures/wooden_bowl_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bowl_02/textures/wooden_bowl_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bowl_02/wooden_bowl_02_diff_2k.jpg",
+      "md5": "1723a07c9892ec9f16c0cc4479972d07",
+      "size": 2854102,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_bowl_02",
+      "map": "textures/wooden_bowl_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bowl_02/textures/wooden_bowl_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bowl_02/wooden_bowl_02_nor_gl_2k.jpg",
+      "md5": "49edb4402571affbee105ee2f8707cdc",
+      "size": 2828507,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_bowl_02",
+      "map": "wooden_bowl_02.bin",
+      "path": "assets/source-cache/polyhaven/wooden_bowl_02/wooden_bowl_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bowl_02/wooden_bowl_02.bin",
+      "md5": "92850bb8ba7e6dfd53f4b157276a8536",
+      "size": 116156,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_bucket_01",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_bucket_01/wooden_bucket_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_bucket_01/wooden_bucket_01_2k.gltf",
+      "md5": "52a2fe64f09c9480facc0631e121eaef",
+      "size": 4248,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_bucket_01",
+      "map": "textures/wooden_bucket_01_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bucket_01/wooden_bucket_01_arm_2k.jpg",
+      "md5": "d7e45f8c8e827474c25a8ab36e77d4dc",
+      "size": 2758514,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_bucket_01",
+      "map": "textures/wooden_bucket_01_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bucket_01/wooden_bucket_01_diff_2k.jpg",
+      "md5": "2cd2c5932fa159c0a6461dbb0e87802e",
+      "size": 2656660,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_bucket_01",
+      "map": "textures/wooden_bucket_01_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_bucket_01/textures/wooden_bucket_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_bucket_01/wooden_bucket_01_nor_gl_2k.jpg",
+      "md5": "6fd04a013a65b7a645537e489418dbfd",
+      "size": 2926119,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_bucket_01",
+      "map": "wooden_bucket_01.bin",
+      "path": "assets/source-cache/polyhaven/wooden_bucket_01/wooden_bucket_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_bucket_01/wooden_bucket_01.bin",
+      "md5": "a93114e5fadd149de908464de7b42550",
+      "size": 158408,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_01",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_crate_01/wooden_crate_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_crate_01/wooden_crate_01_2k.gltf",
+      "md5": "0fcc2eefac2c31d293152daf68667afe",
+      "size": 5612,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_01",
+      "map": "textures/wooden_crate_01_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_01/textures/wooden_crate_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_arm_2k.jpg",
+      "md5": "cab0dc371ff6d90a091737d4b6f92d0f",
+      "size": 2808807,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_01",
+      "map": "textures/wooden_crate_01_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_01/textures/wooden_crate_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_diff_2k.jpg",
+      "md5": "d4e0552359a0e8fddcb15827f9781cef",
+      "size": 2728494,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_01",
+      "map": "textures/wooden_crate_01_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_01/textures/wooden_crate_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_01/wooden_crate_01_nor_gl_2k.jpg",
+      "md5": "2d693bd47dd55fc02c2ff8b6195a9181",
+      "size": 2553649,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_01",
+      "map": "wooden_crate_01.bin",
+      "path": "assets/source-cache/polyhaven/wooden_crate_01/wooden_crate_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_01/wooden_crate_01.bin",
+      "md5": "8318f76b0c24b5538ce23051dbcb79a0",
+      "size": 189408,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_crate_02",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_crate_02/wooden_crate_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_crate_02/wooden_crate_02_2k.gltf",
+      "md5": "4f403fad26973a4c59f8f0f76df882e8",
+      "size": 4150,
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger"
+      ]
+    },
+    {
+      "id": "wooden_crate_02",
+      "map": "textures/wooden_crate_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_02/textures/wooden_crate_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_02/wooden_crate_02_arm_2k.jpg",
+      "md5": "204ec1fd40b1d2f0662c1ffafa8a2a43",
+      "size": 2983795,
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger"
+      ]
+    },
+    {
+      "id": "wooden_crate_02",
+      "map": "textures/wooden_crate_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_02/textures/wooden_crate_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_02/wooden_crate_02_diff_2k.jpg",
+      "md5": "7a33065ca4727aec5b6d0c01434159f5",
+      "size": 2739157,
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger"
+      ]
+    },
+    {
+      "id": "wooden_crate_02",
+      "map": "textures/wooden_crate_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_crate_02/textures/wooden_crate_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_crate_02/wooden_crate_02_nor_gl_2k.jpg",
+      "md5": "c3ea9a69401a666d7410cfc8173414f3",
+      "size": 2280942,
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger"
+      ]
+    },
+    {
+      "id": "wooden_crate_02",
+      "map": "wooden_crate_02.bin",
+      "path": "assets/source-cache/polyhaven/wooden_crate_02/wooden_crate_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_crate_02/wooden_crate_02.bin",
+      "md5": "08d98507231cdeda1070d1a2d0646254",
+      "size": 150064,
+      "authors": [
+        "James Ray Cock",
+        "Jurita Burger"
+      ]
+    },
+    {
+      "id": "wooden_cutting_board",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_cutting_board/wooden_cutting_board_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_cutting_board/wooden_cutting_board_2k.gltf",
+      "md5": "d1cccd4f45a852fa313e50997a533bab",
+      "size": 2852,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_cutting_board",
+      "map": "textures/wooden_cutting_board_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_cutting_board/wooden_cutting_board_arm_2k.jpg",
+      "md5": "be1378028da42d461eef893b4a06a214",
+      "size": 1609761,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_cutting_board",
+      "map": "textures/wooden_cutting_board_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_cutting_board/wooden_cutting_board_diff_2k.jpg",
+      "md5": "90955a9b5c443f85ebef364cc9445d92",
+      "size": 3265089,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_cutting_board",
+      "map": "textures/wooden_cutting_board_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_cutting_board/textures/wooden_cutting_board_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_cutting_board/wooden_cutting_board_nor_gl_2k.jpg",
+      "md5": "35fdf4fa5542dbc9f229cbe964e61a0d",
+      "size": 3109527,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_cutting_board",
+      "map": "wooden_cutting_board.bin",
+      "path": "assets/source-cache/polyhaven/wooden_cutting_board/wooden_cutting_board.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_cutting_board/wooden_cutting_board.bin",
+      "md5": "ce582ea49488bb7def153bdf37082016",
+      "size": 94688,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "alpha",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_alpha_2k.png",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/png/2k/wooden_lantern_01/wooden_lantern_01_glass_opacity_2k.png",
+      "md5": "f92c114cd32cbf4b58ce13cc17fe8e00",
+      "size": 6458938,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/wooden_lantern_01_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_lantern_01/wooden_lantern_01_2k.gltf",
+      "md5": "e3d9a2c5ed27fffd16b1ac399cd72971",
+      "size": 9540,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_arm_2k.jpg",
+      "md5": "aaf2b9c0c1b75f360d4680b21032e2b3",
+      "size": 3113676,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_diff_2k.jpg",
+      "md5": "7dca46f5007c610deebf328f61ff3886",
+      "size": 2755465,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_glass_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_glass_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_glass_arm_2k.jpg",
+      "md5": "ce281ac046731e51e6fd657ab985dff8",
+      "size": 2150139,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_glass_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_glass_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_glass_diff_2k.jpg",
+      "md5": "1bb5f52db37aed590cfeba660dbb0ed6",
+      "size": 1620643,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_glass_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_glass_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_glass_nor_gl_2k.jpg",
+      "md5": "6fb26883bdbdd7c543e2c3d7c062fd24",
+      "size": 1029036,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "textures/wooden_lantern_01_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/textures/wooden_lantern_01_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_lantern_01/wooden_lantern_01_nor_gl_2k.jpg",
+      "md5": "d18c12a952a698528bee57bf9662517b",
+      "size": 3047934,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_lantern_01",
+      "map": "wooden_lantern_01.bin",
+      "path": "assets/source-cache/polyhaven/wooden_lantern_01/wooden_lantern_01.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_lantern_01/wooden_lantern_01.bin",
+      "md5": "3784667126369ce5c21db3c7436409cb",
+      "size": 268136,
+      "authors": [
+        "James Ray Cock"
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_spoon/wooden_spoon_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_spoon/wooden_spoon_2k.gltf",
+      "md5": "45f182b4632b8d1b359e073cd8c9ab3e",
+      "size": 2773,
+      "authors": [
+        "Ronnie Barter"
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "map": "textures/wooden_spoon_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_spoon/textures/wooden_spoon_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_spoon/wooden_spoon_arm_2k.jpg",
+      "md5": "e06397bd9a22aef0632ecd6bca3e950c",
+      "size": 2005583,
+      "authors": [
+        "Ronnie Barter"
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "map": "textures/wooden_spoon_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_spoon/textures/wooden_spoon_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_spoon/wooden_spoon_diff_2k.jpg",
+      "md5": "086e30b972c6cf0d435207e1be58289f",
+      "size": 1467757,
+      "authors": [
+        "Ronnie Barter"
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "map": "textures/wooden_spoon_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_spoon/textures/wooden_spoon_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_spoon/wooden_spoon_nor_gl_2k.jpg",
+      "md5": "cd699e60b1dbe4c007c471eb645ae8a0",
+      "size": 3763297,
+      "authors": [
+        "Ronnie Barter"
+      ]
+    },
+    {
+      "id": "wooden_spoon",
+      "map": "wooden_spoon.bin",
+      "path": "assets/source-cache/polyhaven/wooden_spoon/wooden_spoon.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/wooden_spoon/wooden_spoon.bin",
+      "md5": "defca1acf4e04ea5587fd4e5a2bf5bad",
+      "size": 153184,
+      "authors": [
+        "Ronnie Barter"
+      ]
+    },
+    {
+      "id": "wooden_stool_02",
+      "map": "gltf",
+      "path": "assets/source-cache/polyhaven/wooden_stool_02/wooden_stool_02_2k.gltf",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/2k/wooden_stool_02/wooden_stool_02_2k.gltf",
+      "md5": "89a8f4b5332181ba4a5ed24e7b218fa0",
+      "size": 4077,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_stool_02",
+      "map": "textures/wooden_stool_02_arm_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_stool_02/textures/wooden_stool_02_arm_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_stool_02/wooden_stool_02_arm_2k.jpg",
+      "md5": "10768ae0b2416374d2dfe16ee6aa931b",
+      "size": 2644593,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_stool_02",
+      "map": "textures/wooden_stool_02_diff_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_stool_02/textures/wooden_stool_02_diff_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_stool_02/wooden_stool_02_diff_2k.jpg",
+      "md5": "5cec478bd65892ba3e54c71f15bbf004",
+      "size": 3208072,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_stool_02",
+      "map": "textures/wooden_stool_02_nor_gl_2k.jpg",
+      "path": "assets/source-cache/polyhaven/wooden_stool_02/textures/wooden_stool_02_nor_gl_2k.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/wooden_stool_02/wooden_stool_02_nor_gl_2k.jpg",
+      "md5": "fea2fa7077a1f624161a0aa56a40ab65",
+      "size": 3572381,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    },
+    {
+      "id": "wooden_stool_02",
+      "map": "wooden_stool_02.bin",
+      "path": "assets/source-cache/polyhaven/wooden_stool_02/wooden_stool_02.bin",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_stool_02/wooden_stool_02.bin",
+      "md5": "ea27eb52e71c40319d9ca108843b19a0",
+      "size": 268448,
+      "authors": [
+        "Kuutti Siitonen"
+      ]
+    }
+  ]
+}

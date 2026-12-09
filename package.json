@@ -32,6 +32,8 @@
     "build:understory-scans": "node scripts/build-understory-blender.mjs scans",
     "build:aaa-bushes": "node scripts/build-understory-blender.mjs bushes",
     "fetch:understory-sources": "node scripts/fetch-polyhaven-sources.mjs --config scripts/understory-sources.config.mjs",
+    "fetch:interior-props": "node scripts/fetch-polyhaven-sources.mjs --config scripts/interior-props-sources.config.mjs",
+    "build:interior-props": "node scripts/build-interior-props.mjs",
     "build:bark-scans": "node scripts/build-bark-scans.mjs",
     "generate:settlement-doors": "node scripts/generate-settlement-doors.mjs",
     "generate:settlement-gates": "node scripts/generate-settlement-gates.mjs",

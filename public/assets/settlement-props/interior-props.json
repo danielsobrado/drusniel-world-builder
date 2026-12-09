@@ -1,0 +1,194 @@
+[
+  {
+    "key": "crate-01",
+    "id": "wooden_crate_01",
+    "role": "crate",
+    "sourceTriangles": 6576,
+    "triangles": 150,
+    "sizeMetres": [
+      0.825,
+      0.409,
+      0.35
+    ]
+  },
+  {
+    "key": "crate-02",
+    "id": "wooden_crate_02",
+    "role": "crate",
+    "sourceTriangles": 5176,
+    "triangles": 150,
+    "sizeMetres": [
+      0.529,
+      1.166,
+      0.464
+    ]
+  },
+  {
+    "key": "bucket-01",
+    "id": "wooden_bucket_01",
+    "role": "floor-ware",
+    "sourceTriangles": 5116,
+    "triangles": 160,
+    "sizeMetres": [
+      0.367,
+      0.342,
+      0.55
+    ]
+  },
+  {
+    "key": "basket-01",
+    "id": "wicker_basket_02",
+    "role": "floor-ware",
+    "sourceTriangles": 17850,
+    "triangles": 199,
+    "sizeMetres": [
+      0.347,
+      0.254,
+      0.2
+    ]
+  },
+  {
+    "key": "pot-clay-01",
+    "id": "ceramic_pot",
+    "role": "shelf-ware",
+    "sourceTriangles": 3592,
+    "triangles": 159,
+    "sizeMetres": [
+      0.656,
+      0.502,
+      0.372
+    ]
+  },
+  {
+    "key": "pot-brass-01",
+    "id": "brass_pot_01",
+    "role": "hearth-ware",
+    "sourceTriangles": 3760,
+    "triangles": 160,
+    "sizeMetres": [
+      0.302,
+      0.302,
+      0.291
+    ]
+  },
+  {
+    "key": "plate-wood-01",
+    "id": "carved_wooden_plate",
+    "role": "tableware",
+    "sourceTriangles": 2112,
+    "triangles": 79,
+    "sizeMetres": [
+      0.272,
+      0.269,
+      0.038
+    ]
+  },
+  {
+    "key": "bowl-wood-01",
+    "id": "wooden_bowl_02",
+    "role": "tableware",
+    "sourceTriangles": 4666,
+    "triangles": 100,
+    "sizeMetres": [
+      0.131,
+      0.125,
+      0.073
+    ]
+  },
+  {
+    "key": "goblets-01",
+    "id": "brass_goblets",
+    "role": "tableware",
+    "sourceTriangles": 9600,
+    "triangles": 160,
+    "sizeMetres": [
+      0.453,
+      0.298,
+      0.273
+    ]
+  },
+  {
+    "key": "spoon-wood-01",
+    "id": "wooden_spoon",
+    "role": "tableware",
+    "sourceTriangles": 6576,
+    "triangles": 59,
+    "sizeMetres": [
+      0.087,
+      0.278,
+      0.025
+    ]
+  },
+  {
+    "key": "board-wood-01",
+    "id": "wooden_cutting_board",
+    "role": "tableware",
+    "sourceTriangles": 3520,
+    "triangles": 80,
+    "sizeMetres": [
+      0.45,
+      0.247,
+      0.041
+    ]
+  },
+  {
+    "key": "lantern-01",
+    "id": "wooden_lantern_01",
+    "role": "lantern",
+    "sourceTriangles": 8321,
+    "triangles": 260,
+    "sizeMetres": [
+      0.221,
+      0.235,
+      0.53
+    ]
+  },
+  {
+    "key": "stool-01",
+    "id": "wooden_stool_02",
+    "role": "stool",
+    "sourceTriangles": 11146,
+    "triangles": 199,
+    "sizeMetres": [
+      0.265,
+      0.183,
+      0.182
+    ]
+  },
+  {
+    "key": "bookshelf-01",
+    "id": "wooden_bookshelf_worn",
+    "role": "shelves",
+    "sourceTriangles": 10106,
+    "triangles": 399,
+    "sizeMetres": [
+      1.374,
+      0.581,
+      2.063
+    ]
+  },
+  {
+    "key": "shield-kite-01",
+    "id": "kite_shield",
+    "role": "wall-ware",
+    "sourceTriangles": 10306,
+    "triangles": 220,
+    "sizeMetres": [
+      0.543,
+      0.135,
+      1.394
+    ]
+  },
+  {
+    "key": "axe-01",
+    "id": "wooden_axe_02",
+    "role": "tool",
+    "sourceTriangles": 2218,
+    "triangles": 119,
+    "sizeMetres": [
+      0.051,
+      0.226,
+      0.704
+    ]
+  }
+]

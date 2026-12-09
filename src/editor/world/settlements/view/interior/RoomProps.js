@@ -1,0 +1,169 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+/**
+ * Scanned props (Poly Haven, CC0) that stand in for the procedural pieces of a
+ * room plan: crates, stools, tableware, the pot and shield, shelves and their wares.
+ *
+ * One pack (tools/blender/interior_props), fetched the first time a town is
+ * approached and kept: every mesh in one GLB, one albedo atlas between them.
+ * A prop is copied into the room's batches through the builder like any other
+ * piece, so it takes the room's baked light, occlusion and shadow, and costs
+ * no draw of its own. Without the pack, rooms keep their procedural pieces.
+ */
+
+const PACK = 'assets/settlement-props/interior-props.glb';
+const WHITE = Object.freeze([1, 1, 1]);
+
+let loading = null;
+
+/** Where an upward face covers a good share of a prop: the shelves a piece of furniture offers. */
+export function shelfLevels(positions, normals, indices, height) {
+  const STEP = 0.05;
+  const bins = new Map();
+  for (let index = 0; index < indices.length; index += 3) {
+    const [a, b, c] = [indices[index] * 3, indices[index + 1] * 3, indices[index + 2] * 3];
+    // Decimation smooths a board's edge normals, so the face is judged by their mean.
+    if (normals[a + 1] + normals[b + 1] + normals[c + 1] < 2.1) continue;
+    const ux = positions[b] - positions[a], uz = positions[b + 2] - positions[a + 2];
+    const vx = positions[c] - positions[a], vz = positions[c + 2] - positions[a + 2];
+    const bin = Math.round((positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3 / STEP);
+    bins.set(bin, (bins.get(bin) ?? 0) + Math.abs(ux * vz - uz * vx) / 2);
+  }
+  const most = Math.max(0, ...bins.values());
+  const levels = [];
+  for (const bin of [...bins.keys()].sort((a, b) => a - b)) {
+    const y = bin * STEP;
+    if (bins.get(bin) < most * 0.25 || y < 0.03 || y > height * 0.92) continue;
+    // One board can straddle two bins.
+    if (levels.length && y - levels[levels.length - 1] < STEP * 1.5) continue;
+    levels.push(y);
+  }
+  return levels;
+}
+
+function propOf(mesh) {
+  const { geometry } = mesh;
+  const positions = geometry.attributes.position.array;
+  const normals = geometry.attributes.normal.array;
+  const indices = geometry.index.array;
+  geometry.computeBoundingBox();
+  const { min, max } = geometry.boundingBox;
+  const size = [max.x - min.x, max.y - min.y, max.z - min.z];
+  return { positions, normals, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
+}
+
+/** The pack, `{ props: Map<key, prop>, surface: { color } }`, or null when it is not built. */
+export function loadInteriorProps(baseUrl = '/') {
+  loading ??= new GLTFLoader().loadAsync(`${baseUrl.replace(/\/?$/, '/')}${PACK}`).then((gltf) => {
+    const props = new Map();
+    let color = null;
+    gltf.scene.traverse((node) => {
+      if (!node.isMesh) return;
+      props.set(node.name, propOf(node));
+      color ??= node.material.map;
+    });
+    if (color) color.anisotropy = 8;
+    return { props, surface: color ? { color } : null };
+  }, (error) => {
+    console.warn('Interior props are not built; rooms keep their procedural pieces.', error);
+    return null;
+  });
+  return loading;
+}
+
+/** A stable number in [0, 1) for a spot in a room. */
+const hash = (x, z, salt = 0) => {
+  const value = Math.sin(x * 127.1 + z * 311.7 + salt * 74.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+/** The yaw that turns a scan's front (+z) to face `[fx, fz]` in the room's frame. */
+const facingYaw = (fx, fz) => Math.atan2(-fx, -fz);
+
+/**
+ * Stand `key` at (x, y, z), turned by `yaw`, uniformly scaled to fit inside
+ * `width` across and `height` up; or stretched to exactly `[w, h, d]` by `box`.
+ * Returns the height it stands to, or null when the pack lacks it.
+ */
+function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null } = {}) {
+  const prop = props.get(key);
+  if (!prop) return null;
+  const [sx, sy, sz] = prop.size;
+  let scale;
+  if (box) scale = [box[0] / sx, box[1] / sy, box[2] / sz];
+  else {
+    const uniform = Math.min(width / Math.max(sx, sz), height / sy);
+    scale = [uniform, uniform, uniform];
+  }
+  b.use('props').mesh(prop, x, y, z, yaw, scale, WHITE);
+  return y + sy * scale[1];
+}
+
+/** A small thing set down on a surface: picked by the spot, so the same room keeps the same things. */
+const WARES = ['pot-clay-01', 'bowl-wood-01', 'basket-01', 'goblets-01', 'bucket-01', 'plate-wood-01'];
+
+const STAND_IN = {
+  crate(b, p, floor, props) {
+    const key = hash(p.x, p.z, 1) < 0.5 ? 'crate-01' : 'crate-02';
+    return place(b, props, key, p.x, floor, p.z, { yaw: Math.round(hash(p.x, p.z) * 4) * Math.PI / 2, width: 0.8, height: 0.55 }) !== null;
+  },
+  stool(b, p, floor, props) {
+    return place(b, props, 'stool-01', p.x, floor, p.z, { yaw: hash(p.x, p.z) * Math.PI * 2, box: [0.38, 0.46, 0.3] }) !== null;
+  },
+  pot(b, p, floor, props) {
+    if (place(b, props, 'pot-brass-01', p.x, floor + 0.62, p.z, { height: 0.3 }) === null) return false;
+    b.use('plain').box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, floor + 0.92, floor + 1.25, [0.1, 0.1, 0.11]);
+    return true;
+  },
+  bucket(b, p, floor, props) {
+    return place(b, props, 'bucket-01', p.x, floor, p.z, { yaw: hash(p.x, p.z) * Math.PI * 2, height: 0.42 }) !== null;
+  },
+  basket(b, p, floor, props) {
+    return place(b, props, 'basket-01', p.x, floor, p.z, { yaw: hash(p.x, p.z) * Math.PI * 2, width: 0.5 }) !== null;
+  },
+  tableware(b, p, floor, props) {
+    const y = floor + p.y;
+    const pick = hash(p.x, p.z, 2);
+    if (place(b, props, pick < 0.5 ? 'plate-wood-01' : 'board-wood-01', p.x, y, p.z, { yaw: pick * 6, width: 0.3 }) === null) return false;
+    if (pick < 0.5) place(b, props, 'bowl-wood-01', p.x + 0.02, y + 0.02, p.z + 0.01, { yaw: pick * 9, width: 0.16 });
+    place(b, props, pick < 0.6 ? 'goblets-01' : 'pot-clay-01', p.x + 0.28, y, p.z + 0.06, { yaw: pick * 13, width: 0.26, height: 0.22 });
+    return true;
+  },
+  shield(b, p, floor, props) {
+    const [fx, fz] = p.facing;
+    return place(b, props, 'shield-kite-01', p.x + fx * 0.04, floor + p.y - 0.45, p.z + fz * 0.04, { yaw: facingYaw(fx, fz), height: 0.9 }) !== null;
+  },
+  shelves(b, p, floor, props) {
+    const prop = props.get('bookshelf-01');
+    if (!prop) return false;
+    const length = p.z1 - p.z0;
+    const units = Math.max(1, Math.round(length / 1.15));
+    const unit = length / units;
+    const depth = 0.36;
+    const x = p.x + p.facing * depth / 2;
+    const yaw = facingYaw(p.facing, 0);
+    const scaleY = 1.7 / prop.size[1];
+    for (let index = 0; index < units; index += 1) {
+      const z = p.z0 + unit * (index + 0.5);
+      place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, 1.7, depth] });
+      // What a shop keeps on them.
+      const levels = prop.shelves.map((level) => level * scaleY);
+      levels.forEach((level, row) => {
+        const gap = (levels[row + 1] ?? 1.7) - level;
+        const pick = hash(x, z, row);
+        // A thing on most shelves, not every one: wares are the dearest vertices in a shop.
+        if (pick < 0.3) return;
+        const key = WARES[Math.floor(pick * 97) % WARES.length];
+        const side = (hash(z, x, row) - 0.5) * unit * 0.6;
+        place(b, props, key, x, floor + level, z + side, { yaw: pick * 20, width: Math.min(0.3, depth * 0.9), height: gap * 0.75 });
+      });
+    }
+    return true;
+  },
+};
+
+/** Draw `piece` from `pack` if a scan stands in for it; false leaves it to the procedural drawing. */
+export function drawPropPiece(builder, piece, floor, pack) {
+  const standIn = pack && STAND_IN[piece.type];
+  return Boolean(standIn && standIn(builder, piece, floor, pack.props));
+}

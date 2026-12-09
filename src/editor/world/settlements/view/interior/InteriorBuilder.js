@@ -35,6 +35,7 @@ export const INTERIOR_MATERIALS = Object.freeze([
   'stone',
   'plain',
   'glow',
+  'props',
   'sky',
   'exterior',
   'exteriorWood',
@@ -235,6 +236,34 @@ export class InteriorBuilder {
     for (let side = 0; side < sides; side += 1) {
       const [a0, a1] = [Math.PI * 2 * side / sides, Math.PI * 2 * (side + 1) / sides];
       this.tri([x, y, z], rim(a0), rim(a1), [facing[0], 0, facing[1]], color);
+    }
+  }
+
+  /**
+   * An indexed mesh (RoomProps) stood at frame point (x, y, z), turned by `yaw`
+   * and scaled by `[sx, sy, sz]`. Its z is mirrored on the way in, because the
+   * frame is the mirror of settlement space: the scan reads true once stored.
+   */
+  mesh({ positions, normals, uvs, indices }, x, y, z, yaw, [sx, sy, sz], color) {
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const base = this.reserveVertices(positions.length / 3);
+    const point = this.meshPoint ??= [0, 0, 0];
+    const n = this.meshNormal ??= [0, 0, 0];
+    for (let index = 0, corner = 0; index < positions.length; index += 3, corner += 2) {
+      const px = positions[index] * sx, pz = -positions[index + 2] * sz;
+      point[0] = x + cos * px + sin * pz;
+      point[1] = y + positions[index + 1] * sy;
+      point[2] = z - sin * px + cos * pz;
+      // A stretched mesh's normals scale by the inverse.
+      const nx = normals[index] / sx, ny = normals[index + 1] / sy, nz = -normals[index + 2] / sz;
+      const length = Math.hypot(nx, ny, nz) || 1;
+      n[0] = (cos * nx + sin * nz) / length;
+      n[1] = ny / length;
+      n[2] = (-sin * nx + cos * nz) / length;
+      this.vertex(point, n, color, uvs[corner], uvs[corner + 1]);
+    }
+    for (let index = 0; index < indices.length; index += 3) {
+      this.group.indices.push(base + indices[index], base + indices[index + 1], base + indices[index + 2]);
     }
   }
 

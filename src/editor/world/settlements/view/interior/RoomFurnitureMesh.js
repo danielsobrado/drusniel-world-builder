@@ -6,6 +6,8 @@
  * which is drawn at its own brightness whatever the room's light.
  */
 
+import { drawPropPiece } from './RoomProps.js';
+
 const OAK = [0.56, 0.38, 0.24];
 const DARK_OAK = [0.36, 0.23, 0.14];
 const HEARTH_STONE = [0.38, 0.36, 0.33];
@@ -207,6 +209,13 @@ const DRAW = {
     b.prism(p.x, p.z, 0.22, floor, floor + 0.5, LINEN, { sides: 8, belly: 0.35, cap: false });
     b.prism(p.x, p.z, 0.08, floor + 0.5, floor + 0.62, shade(LINEN, 0.85), { sides: 6 });
   },
+  /** Stand-ins for the scans (RoomProps) where the pack is not built. */
+  bucket(b, p, floor) {
+    b.use('wood').prism(p.x, p.z, 0.15, floor, floor + 0.32, shade(OAK, 0.9), { sides: 10, taper: -0.15 });
+  },
+  basket(b, p, floor) {
+    b.use('plain').prism(p.x, p.z, 0.2, floor, floor + 0.2, shade(LINEN, 0.75), { sides: 10, belly: 0.15 });
+  },
   crate(b, p, floor) {
     b.use('wood');
     b.box(p.x - 0.3, p.x + 0.3, p.z - 0.3, p.z + 0.3, floor, floor + 0.55, shade(OAK, 0.85));
@@ -286,11 +295,14 @@ const DRAW = {
   },
 };
 
-/** Draw one piece of a room plan. `floor` is the room's floor height; `ceiling` its height above that. */
-export function drawPiece(builder, piece, floor, ceiling) {
+/**
+ * Draw one piece of a room plan. `floor` is the room's floor height; `ceiling`
+ * its height above that. A scan from `props` (RoomProps) stands in where it can.
+ */
+export function drawPiece(builder, piece, floor, ceiling, props = null) {
   const draw = DRAW[piece.type];
   if (!draw) throw new Error(`Unknown room piece: ${piece.type}.`);
-  draw(builder, piece, floor, ceiling);
+  if (!drawPropPiece(builder, piece, floor, props)) draw(builder, piece, floor, ceiling);
 }
 
 export const ROOM_PIECE_TYPES = Object.freeze(Object.keys(DRAW));
