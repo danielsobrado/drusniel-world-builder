@@ -26,6 +26,7 @@ const SHADOWED = 0.2;
 const SHADOW_FLOOR = 0.03;
 
 const UV_ORIGIN = Object.freeze([0, 0]);
+const CARD_UV = Object.freeze([0, 0, 1, 0, 1, 1, 0, 1]);
 const OUTWARD_ORDER = Object.freeze([0, 1, 2, 0, 2, 3]);
 const INWARD_ORDER = Object.freeze([0, 3, 2, 0, 2, 1]);
 
@@ -35,6 +36,9 @@ export const INTERIOR_MATERIALS = Object.freeze([
   'stone',
   'plain',
   'glow',
+  'flame',
+  'sparks',
+  'ember',
   'props',
   'sky',
   'exterior',
@@ -112,17 +116,42 @@ export class InteriorBuilder {
   }
 
   vertex(point, n, color, u, v) {
-    const { group, sin, cos } = this;
     const light = this.lightAt(point, n);
+    // Baked into the colour, so it shades the ambient term as well as the lights.
+    const open = this.occlusion ? this.occlusion(point, n) : 1;
+    this.store(point, n, color, open, u, v, light[0], light[1], light[2], light[3]);
+  }
+
+  /** One vertex as given, frame → settlement-local: no light is gathered for it. */
+  store(point, n, color, open, u, v, fireR, fireG, fireB, sky) {
+    const { group, sin, cos } = this;
     const [x, y, z] = point;
     group.positions.push(this.originX + cos * x + sin * z, y, -(this.originZ - sin * x + cos * z));
     group.normals.push(cos * n[0] + sin * n[2], n[1], -(-sin * n[0] + cos * n[2]));
-    // Baked into the colour, so it shades the ambient term as well as the lights.
-    const open = this.occlusion ? this.occlusion(point, n) : 1;
     group.colors.push(color[0] * open, color[1] * open, color[2] * open);
     group.uvs.push(u, v);
-    group.fire.push(light[0], light[1], light[2]);
-    group.sky.push(light[3]);
+    group.fire.push(fireR, fireG, fireB);
+    group.sky.push(sky);
+  }
+
+  /**
+   * A card a→b→c→d (frame points) with UVs 0..1 across it, for the self-lit
+   * fire materials: nothing is baked into it, and `tag` rides in `sky` for the
+   * material to read (a spark's seed).
+   */
+  card(a, b, c, d, color, tag = 0) {
+    const base = this.reserveVertices(4);
+    const n = this.cardNormal ??= [0, 0, 0];
+    const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+    n[0] = u[1] * v[2] - u[2] * v[1]; n[1] = u[2] * v[0] - u[0] * v[2]; n[2] = u[0] * v[1] - u[1] * v[0];
+    // Negated: the frame mirrors on its way to settlement space, which turns the winding round.
+    const length = -(Math.hypot(n[0], n[1], n[2]) || 1);
+    n[0] /= length; n[1] /= length; n[2] /= length;
+    const corners = [a, b, c, d];
+    for (let index = 0; index < 4; index += 1) {
+      this.store(corners[index], n, color, 1, CARD_UV[index * 2], CARD_UV[index * 2 + 1], 0, 0, 0, tag);
+    }
+    this.group.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
 
   /**

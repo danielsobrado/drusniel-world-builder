@@ -3,6 +3,7 @@ import { attribute, mix, positionWorld, sin, texture, time, uv, vec3 } from 'thr
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { settlementDusk } from '../SettlementDusk.js';
+import { emberMaterial, flameMaterial, flicker, sparkMaterial } from './FireMaterials.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.035, 0.033, 0.042);
@@ -13,25 +14,19 @@ const NIGHT = vec3(0.02, 0.03, 0.06);
 const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 'stone', props: 'props' });
 
 /**
- * Firelight is never still: two slow, unrelated beats, a little out of step
- * from one room to the next.
- */
-function flicker() {
-  const phase = positionWorld.x.mul(0.37).add(positionWorld.z.mul(0.53)).floor();
-  return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(0.93);
-}
-
-/**
  * A room surface. Unlit by the scene — the sun does not reach indoors — and lit
  * instead by what was baked into its vertices (InteriorBuilder): the fire and
  * candles, and the daylight of its openings, which goes with the day.
  */
+function lit(base) {
+  const daylight = mix(DAY, NIGHT, settlementDusk).mul(attribute('sky', 'float'));
+  return base.mul(AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).add(daylight));
+}
+
 function litMaterial(set) {
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec3');
-  const base = set ? texture(set.color, uv()).rgb.mul(tint) : tint;
-  const daylight = mix(DAY, NIGHT, settlementDusk).mul(attribute('sky', 'float'));
-  material.colorNode = base.mul(AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).add(daylight));
+  material.colorNode = lit(set ? texture(set.color, uv()).rgb.mul(tint) : tint);
   return material;
 }
 
@@ -71,6 +66,9 @@ function exteriorTexturedMaterial(set, slot) {
 
 function materialFor(key, surfaces) {
   if (key === 'glow') return glowMaterial();
+  if (key === 'flame') return flameMaterial();
+  if (key === 'sparks') return sparkMaterial();
+  if (key === 'ember') return emberMaterial(lit);
   if (key === 'sky') return skyMaterial();
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });

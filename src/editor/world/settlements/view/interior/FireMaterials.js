@@ -1,0 +1,99 @@
+import * as THREE from 'three/webgpu';
+import { abs, attribute, cos, float, fract, mix, normalView, positionLocal, positionViewDirection, positionWorld, sin, smoothstep, time, uv, vec2, vec3 } from 'three/tsl';
+import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
+import { worldNoiseField } from '../../../../stylized/worldNoise.js';
+
+/**
+ * The fire of a room: flames, sparks and glowing embers, drawn into the room's
+ * batches (RoomFurnitureMesh) and lit by nothing but themselves.
+ *
+ * Every shape moves through the shared world noise (its `sky` layer: R billow,
+ * G wisp; `micro` B cracks), which the game has already loaded for other
+ * effects; before it arrives the neutral field leaves flames whole and still.
+ * No scene light: the room's firelight is baked (RoomPlan), and only flickers.
+ */
+
+/**
+ * Firelight is never still: two slow, unrelated beats, a little out of step
+ * from one room to the next.
+ */
+export function flicker() {
+  const phase = positionWorld.x.mul(0.37).add(positionWorld.z.mul(0.53)).floor();
+  return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(0.93);
+}
+
+const additive = () => new THREE.MeshBasicNodeMaterial({
+  transparent: true,
+  depthWrite: false,
+  side: THREE.DoubleSide,
+  blending: THREE.AdditiveBlending,
+});
+
+/**
+ * Flame cards (`InteriorBuilder.card`, UV 0..1 up the flame, a seed in `sky`):
+ * a tongue that narrows to its tip, swayed by a slow billow and torn into
+ * licks by a faster wisp rising through it, white-hot at its heart and red at
+ * its ragged edge. The vertex colour scales its brightness.
+ */
+export function flameMaterial() {
+  const noise = worldNoiseField(WORLD_NOISE_LAYERS.sky);
+  const material = additive();
+  const p = uv();
+  const seed = attribute('sky', 'float');
+  const slow = noise(vec2(p.x.mul(0.3).add(seed), p.y.mul(0.25).sub(time.mul(0.45)))).r;
+  const fast = noise(vec2(p.x.mul(0.55).sub(seed), p.y.mul(0.5).sub(time.mul(1.15)))).g;
+  const across = abs(p.x.add(slow.sub(0.5).mul(p.y).mul(1.1)).sub(0.5)).mul(2);
+  const half = float(1).sub(p.y).pow(0.55).mul(0.85);
+  const body = float(1).sub(smoothstep(half.mul(0.1), half, across));
+  // A card seen edge-on would be a bright line: it fades as it turns away.
+  const facing = smoothstep(0.15, 0.55, abs(normalView.dot(positionViewDirection)));
+  const licks = smoothstep(0.35, 0.75, fast.add(float(1).sub(p.y).mul(0.6)));
+  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker()).mul(facing);
+  const red = vec3(0.6, 0.07, 0.01);
+  const orange = vec3(1.0, 0.42, 0.08);
+  const white = vec3(1.0, 0.86, 0.55);
+  const ramp = mix(mix(red, orange, smoothstep(0.1, 0.5, heat)), white, smoothstep(0.6, 0.95, heat));
+  material.colorNode = ramp.mul(attribute('color', 'vec3'));
+  material.opacityNode = heat;
+  return material;
+}
+
+/**
+ * Spark cards, each a few millimetres across with its seed in `sky`: one
+ * rises from the fire, drifting and twinkling, cools from yellow to red and is
+ * gone, then rises again. The lintel hides those that climb the flue.
+ */
+export function sparkMaterial() {
+  const material = additive();
+  const seed = attribute('sky', 'float');
+  const life = fract(time.mul(float(0.3).add(seed.mul(0.35))).add(seed.mul(7.13)));
+  const drift = life.mul(0.07);
+  material.positionNode = positionLocal.add(vec3(
+    sin(time.mul(2.1).add(seed.mul(40))).mul(drift),
+    life.mul(life.mul(-0.3).add(1.25)),
+    cos(time.mul(1.7).add(seed.mul(30))).mul(drift),
+  ));
+  const dot = float(1).sub(smoothstep(0.2, 1, uv().sub(0.5).length().mul(2)));
+  const twinkle = sin(time.mul(23).add(seed.mul(90))).mul(0.3).add(0.7);
+  const fade = float(1).sub(life).pow(1.5).mul(smoothstep(0, 0.04, life));
+  material.colorNode = mix(vec3(1, 0.78, 0.35), vec3(1, 0.22, 0.03), life).mul(2);
+  material.opacityNode = dot.mul(twinkle).mul(fade);
+  return material;
+}
+
+/**
+ * Burning logs and the bed of coals under them: charred wood lit by the room
+ * like any surface (`lit`, InteriorMeshes), with heat glowing out of its
+ * cracks and breathing slowly across it.
+ */
+export function emberMaterial(lit) {
+  const cracks = worldNoiseField(WORLD_NOISE_LAYERS.micro);
+  const billow = worldNoiseField(WORLD_NOISE_LAYERS.sky);
+  const p = uv();
+  const lines = float(1).sub(smoothstep(0.2, 0.4, cracks(p.mul(1.3)).b));
+  const breath = smoothstep(0.45, 0.8, billow(p.mul(0.3).add(vec2(time.mul(0.05), time.mul(-0.035)))).r);
+  const glow = vec3(1.0, 0.28, 0.04).mul(lines.mul(breath.mul(1.4).add(0.08))).mul(flicker());
+  const material = new THREE.MeshBasicNodeMaterial();
+  material.colorNode = lit(attribute('color', 'vec3')).add(glow);
+  return material;
+}

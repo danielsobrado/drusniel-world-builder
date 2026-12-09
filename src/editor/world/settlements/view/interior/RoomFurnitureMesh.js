@@ -2,10 +2,12 @@
  * Draws the pieces of a room plan (RoomPlan) with an InteriorBuilder.
  *
  * Wood, stone and plaster are tints over the town's own surface sets; cloth,
- * iron and wares are plain colour. Flames and embers go to the `glow` material,
+ * iron and wares are plain colour. The hearth's fire and candle flames are
+ * HearthFire's; what still glows by itself goes to the `glow` material,
  * which is drawn at its own brightness whatever the room's light.
  */
 
+import { candleFlame, hearthFire } from './HearthFire.js';
 import { drawPropPiece } from './RoomProps.js';
 
 const OAK = [0.56, 0.38, 0.24];
@@ -16,10 +18,6 @@ const IRON = [0.1, 0.1, 0.11];
 const LINEN = [0.62, 0.58, 0.5];
 const FUR = [0.42, 0.33, 0.24];
 const TALLOW = [0.85, 0.8, 0.62];
-/** No brighter than white: a flame keeps its colour rather than burning out. */
-const FLAME = [1.0, 0.4, 0.07];
-const FLAME_HEART = [1.15, 0.72, 0.22];
-const EMBER = [0.8, 0.2, 0.04];
 /** Firelight thrown back by the soot behind the flames: dim, but it moves with them. */
 const FIRE_GLOW = [0.32, 0.1, 0.025];
 const BONE = [0.66, 0.6, 0.48];
@@ -71,18 +69,10 @@ const DRAW = {
     }
     b.box(x - 0.95, x + 0.95, z + 0.6, z + 0.95, floor, floor + 0.08, shade(HEARTH_STONE, 0.8));
     b.wall(x - 0.5, z + 0.03, x + 0.5, z + 0.03, floor, floor + 1.25, [0, 1], SOOT);
-    b.use('wood');
-    for (const [dx, turn] of [[-0.2, 0.25], [0.12, -0.3], [0, 0.05]]) {
-      b.box(x + dx - 0.3, x + dx + 0.3, z + 0.2 + turn * 0.3, z + 0.32 + turn * 0.3, floor + 0.08, floor + 0.2, shade(DARK_OAK, 0.5));
-    }
+    hearthFire(b, x, z, floor);
     b.use('glow');
-    b.box(x - 0.32, x + 0.32, z + 0.14, z + 0.42, floor + 0.16, floor + 0.24, EMBER);
     // Firelight on the sooted back of the firebox, flickering with the flames in front of it.
     b.wall(x - 0.42, z + 0.035, x + 0.42, z + 0.035, floor + 0.1, floor + 0.85, [0, 1], FIRE_GLOW);
-    for (const [dx, height] of [[-0.16, 0.34], [0.03, 0.52], [0.2, 0.28], [-0.05, 0.22]]) {
-      b.prism(x + dx, z + 0.28, 0.1, floor + 0.22, floor + 0.22 + height, FLAME, { sides: 5, taper: 0.92, cap: false });
-      b.prism(x + dx, z + 0.3, 0.05, floor + 0.22, floor + 0.22 + height * 0.55, FLAME_HEART, { sides: 4, taper: 0.9, cap: false });
-    }
   },
   pot(b, p, floor) {
     b.use('plain');
@@ -226,7 +216,7 @@ const DRAW = {
     b.use('plain');
     b.prism(p.x, p.z, 0.06, y, y + 0.02, IRON, { sides: 8 });
     b.prism(p.x, p.z, 0.022, y + 0.02, y + 0.2, TALLOW, { sides: 6 });
-    b.use('glow').prism(p.x, p.z, 0.018, y + 0.2, y + 0.28, FLAME_HEART, { sides: 4, taper: 0.9, cap: false });
+    candleFlame(b, p.x, y + 0.2, p.z);
   },
   /** An iron bracket on a wall and the candle it carries. */
   sconce(b, p, floor) {
@@ -237,7 +227,7 @@ const DRAW = {
     b.box(Math.min(p.x, cx) - 0.015, Math.max(p.x, cx) + 0.015, Math.min(p.z, cz) - 0.015, Math.max(p.z, cz) + 0.015, y - 0.03, y, IRON, { underside: true });
     b.prism(cx, cz, 0.05, y, y + 0.015, IRON, { sides: 6 });
     b.prism(cx, cz, 0.022, y + 0.015, y + 0.17, TALLOW, { sides: 6 });
-    b.use('glow').prism(cx, cz, 0.018, y + 0.17, y + 0.25, FLAME_HEART, { sides: 4, taper: 0.9, cap: false });
+    candleFlame(b, cx, y + 0.17, cz);
   },
   /** Antlers on a plaque, hung on the back wall. */
   trophy(b, p, floor) {
@@ -278,7 +268,7 @@ const DRAW = {
       const angle = Math.PI / 4 + Math.PI / 2 * candle;
       const [cx, cz] = [p.x + Math.cos(angle) * 0.46, p.z + Math.sin(angle) * 0.46];
       b.use('plain').prism(cx, cz, 0.02, y + 0.07, y + 0.2, TALLOW, { sides: 6 });
-      b.use('glow').prism(cx, cz, 0.018, y + 0.2, y + 0.28, FLAME_HEART, { sides: 4, taper: 0.9, cap: false });
+      candleFlame(b, cx, y + 0.2, cz);
     }
   },
   altar(b, p, floor) {
