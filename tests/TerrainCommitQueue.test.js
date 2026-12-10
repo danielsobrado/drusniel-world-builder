@@ -202,3 +202,17 @@ test('StylizedBuildQueue does not spend budget on no-op jobs', () => {
   assert.equal(result.built, 1);
   assert.equal(result.remaining, 0);
 });
+
+test('queued age is per flush and the oldest wait reflects only pages still queued', () => {
+  let now = 0;
+  const queue = new TerrainCommitQueue({ maxCommitsPerFrame: 4, now: () => now });
+  const slot = slotIndex => ({ slotIndex });
+  queue.enqueue({ slot: slot(0), page: null, token: 1, priority: 0, enqueuedAt: 0 });
+  now = 5000;
+  assert.equal(queue.flush(() => {}).maxQueuedAgeMs, 5000);
+  assert.equal(queue.oldestQueuedAgeMs(), 0);
+  queue.enqueue({ slot: slot(1), page: null, token: 1, priority: 0, enqueuedAt: 5000 });
+  now = 5010;
+  assert.equal(queue.oldestQueuedAgeMs(), 10);
+  assert.equal(queue.flush(() => {}).maxQueuedAgeMs, 10);
+});

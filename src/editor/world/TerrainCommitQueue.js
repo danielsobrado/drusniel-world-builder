@@ -77,7 +77,6 @@ export class TerrainCommitQueue {
     this.queue = this.heap.items;
     this.entriesBySlot = new Map();
     this.nextSequence = 0;
-    this.maxQueuedAgeMs = 0;
   }
 
   get size() {
@@ -88,7 +87,14 @@ export class TerrainCommitQueue {
     this.heap.clear();
     this.entriesBySlot.clear();
     this.nextSequence = 0;
-    this.maxQueuedAgeMs = 0;
+  }
+
+  /** Age of the longest-waiting queued page; 0 when nothing waits. */
+  oldestQueuedAgeMs() {
+    const now = this.now();
+    let oldest = 0;
+    for (const job of this.queue) oldest = Math.max(oldest, now - job.enqueuedAt);
+    return oldest;
   }
 
   enqueue(job) {
@@ -153,6 +159,8 @@ export class TerrainCommitQueue {
     let committed = 0;
     let uploadBytes = 0;
     let attempts = 0;
+    // Per flush, never cumulative: a lifetime max kept reporting the world-load backlog.
+    let maxQueuedAgeMs = 0;
     const maxAttempts = maxCommits === Infinity ? Infinity : 64;
     while (
       this.queue.length > 0
@@ -176,11 +184,11 @@ export class TerrainCommitQueue {
       this.heap.pop();
       this.entriesBySlot.delete(job.slot.slotIndex);
       uploadBytes += bytes;
-      this.maxQueuedAgeMs = Math.max(this.maxQueuedAgeMs, this.now() - job.enqueuedAt);
+      maxQueuedAgeMs = Math.max(maxQueuedAgeMs, this.now() - job.enqueuedAt);
       commit(job);
       committed += 1;
     }
-    return { committed, remaining: this.queue.length, maxQueuedAgeMs: this.maxQueuedAgeMs, uploadBytes };
+    return { committed, remaining: this.queue.length, maxQueuedAgeMs, uploadBytes };
   }
 
   drain(commit, isCurrent = null) {

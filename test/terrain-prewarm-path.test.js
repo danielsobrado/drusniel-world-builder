@@ -10,6 +10,10 @@ function fixture({ technique = 'cinematic', raysEnabled = true, post = true } = 
   const direct = { current: drawn };
   const view = Object.assign(Object.create(InfiniteTerrainView.prototype), {
     scene: {},
+    worldStore: { tileSize: 1 },
+    streamingConfig: { loadRadius: 1 },
+    chunkSize: 16,
+    focusChunk: { chunkX: 0, chunkZ: 0 },
     renderer: { render: () => direct.current.push('direct') },
     godRays: { enabled: raysEnabled, technique,
       render: camera => accepts(camera) && drawn.push('god-rays') > 0,

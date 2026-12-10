@@ -725,7 +725,7 @@ export class InfiniteTerrainView {
       resident: this.slots.filter((slot) => slot.key && slot.mesh.visible).length,
       loading: this.slots.filter((slot) => slot.loading).length,
       pendingCommits: this.commitQueue.size,
-      maxQueuedCommitAgeMs: this.commitQueue.maxQueuedAgeMs,
+      maxQueuedCommitAgeMs: this.commitQueue.oldestQueuedAgeMs(),
       preparationGeneration: this.preparationGeneration ?? 0,
       capacity: this.slots.length,
       focusChunk: this.focusChunkKey,
@@ -1143,7 +1143,7 @@ export class InfiniteTerrainView {
 
   flushUploadQueue(options = {}) {
     if (this.disposed || this.commitQueue.size === 0) {
-      return { committed: 0, remaining: 0, maxQueuedAgeMs: this.commitQueue.maxQueuedAgeMs };
+      return { committed: 0, remaining: 0, maxQueuedAgeMs: 0 };
     }
     const flushOptions = options.maxCommits === undefined
       ? { ...options, maxCommits: this.adaptiveCommitBudget() }
@@ -1162,7 +1162,8 @@ export class InfiniteTerrainView {
       ),
       flushOptions,
     );
-    PerfCounters.set('maxQueuedCommitAgeMs', result.maxQueuedAgeMs);
+    // Max since the last PerfCounters.reset, so a perf run reports its own waits.
+    PerfCounters.set('maxQueuedCommitAgeMs', Math.max(PerfCounters.get('maxQueuedCommitAgeMs'), result.maxQueuedAgeMs));
     return result;
   }
 
