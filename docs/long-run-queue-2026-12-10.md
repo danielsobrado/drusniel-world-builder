@@ -1519,6 +1519,18 @@ were trimmed and levelled offline but not heard in game.
   10.2 M (fire only) → 11.7 M on B, mostly the chipped hearths. The 60 FPS floor holds.
 - Preconditions: the PC is free; same `--warmup` on both arms.
 
+### 50. Placement page memo and rock eviction: perf A/B — queued
+
+- B = `5189ca48` (forestSample/rockNode reuse the last chunk's prepared page; rock cache
+  eviction reads stored chunk coordinates instead of splitting every key). A = `714b084b` (its
+  parent). Serve each with `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Perf: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 8`,
+  alternated A/B three times. Compare `rockManifestBuildMs`, `rockScatterMs`,
+  `rockManifestReadyLatencyMs`, `treeManifestReadyLatencyMs`, frame p95/p99 and hitch count.
+  Expect B no slower anywhere and lower manifest build time; the draw output is unchanged
+  (same placements), so scenery should match frame for frame.
+- Preconditions: the PC is free; same `--warmup` on both arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

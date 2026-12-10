@@ -8,7 +8,7 @@ from what the 2026-12-02 captures measured.
 ## Closeout (2026-12-05)
 
 The holistic rendering audit (pinned at `f37178cc`) is complete: every phase landed and its
-timed check ran with the PC free, results in the [long-run queue](../long-run-queue-2026-12-09.md).
+timed check ran with the PC free, results in the [long-run queue](../long-run-queue-2026-12-10.md).
 
 | Phase | Landed | Check |
 |---|---|---|
@@ -97,7 +97,7 @@ hour, night, rain) against a frozen snapshot of the commit before it.
 
 ## Forest floor shade chain (static audit, 2026-12-04)
 
-Item 15 of the [long-run queue](../long-run-queue-2026-12-09.md) has not run, so which of
+Item 15 of the [long-run queue](../long-run-queue-2026-12-10.md) has not run, so which of
 albedo (D01), direct light (D16) or indirect light (D17) owns the darkness under a closed
 canopy is still unmeasured, and nothing below has been tuned. This is the chain as the code
 at `6c2d6ca5` stacks it, for a closed stand (`forestFloor` = 1, canopy = 1) and a trunk
@@ -207,7 +207,7 @@ on the receiving side the fbm flecks were analytic, on `positionWorld.xz` only.
   canopy gate as the shade depth, so a house's or a rock's shadow on open ground is unchanged.
 - No new pass, light, tap or shadow budget. Tests: `test/understory-shadow-transmittance.test.js`
   (no canopy → lookup unchanged; slope offset stays in the surface; sun projection; threshold).
-- Measured in [queue item 31](../long-run-queue-2026-12-09.md): passes; chunk-cross GPU p50 3.42–3.43 ms against 3.43–3.49 before.
+- Measured in [queue item 31](../long-run-queue-2026-12-10.md): passes; chunk-cross GPU p50 3.42–3.43 ms against 3.43–3.49 before.
 
 ## Understory tone in crown shade (2026-12-05, static trace)
 
