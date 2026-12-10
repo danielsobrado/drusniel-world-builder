@@ -10,6 +10,8 @@ export const DEFAULT_AGING_INTERVAL_MS = 250;
 export const DEFAULT_STARVATION_MS = 2000;
 const STARVATION_PROMOTION = 1000;
 const STARVED_SLICE_MS = 0.5;
+// A lane holding a frame reservation already owns its time: it runs first, before shouldYield.
+const RESERVED_PROMOTION = 2 * STARVATION_PROMOTION;
 
 const IDLE_FRAME_STATS = Object.freeze({
   cpuMs: 0,
@@ -103,6 +105,7 @@ export class StreamingPublicationScheduler {
       basePriority: Number.isFinite(lane.basePriority) ? lane.basePriority : 0,
       hasWork: typeof lane.hasWork === 'function' ? lane.hasWork : () => true,
       priorityOffset: typeof lane.priorityOffset === 'function' ? lane.priorityOffset : null,
+      holdsReservation: typeof lane.holdsReservation === 'function' ? lane.holdsReservation : null,
       isCurrent: typeof lane.isCurrent === 'function' ? lane.isCurrent : null,
       estimatedUploadBytes: lane.estimatedUploadBytes ?? 0,
       runSlice: lane.runSlice,
@@ -191,17 +194,20 @@ export class StreamingPublicationScheduler {
   acquireRankSlot(index, entry, now) {
     let slot = this.rankPool[index];
     if (!slot) {
-      slot = { entry: null, waitMs: 0, starved: false, effectivePriority: 0 };
+      slot = { entry: null, waitMs: 0, starved: false, reserved: false, effectivePriority: 0 };
       this.rankPool[index] = slot;
     }
     const waitMs = Math.max(0, now - (entry.waitingSince ?? now));
     const starved = waitMs >= this.starvationMs;
     const ageBonus = Math.floor(waitMs / this.agingIntervalMs);
     const offset = entry.priorityOffset ? entry.priorityOffset() : 0;
+    const reserved = entry.holdsReservation?.() === true;
     slot.entry = entry;
     slot.waitMs = waitMs;
     slot.starved = starved;
-    slot.effectivePriority = entry.basePriority + offset - ageBonus - (starved ? STARVATION_PROMOTION : 0);
+    slot.reserved = reserved;
+    slot.effectivePriority = entry.basePriority + offset - ageBonus - (starved ? STARVATION_PROMOTION : 0)
+      - (reserved ? RESERVED_PROMOTION : 0);
     return slot;
   }
 
@@ -265,7 +271,8 @@ export class StreamingPublicationScheduler {
 
     for (let i = 0; i < queued; i += 1) {
       const item = ranked[i];
-      if (budget.shouldYield() && !item.starved) break;
+      // The reservation debited the shared allowance, so shouldYield is already true for its owner.
+      if (budget.shouldYield() && !item.starved && !item.reserved) break;
       const { entry } = item;
       if (!entry.persistent && this.tasks.get(entry.key) !== entry) continue;
       if (entry.isCurrent && !entry.isCurrent()) {
@@ -278,6 +285,7 @@ export class StreamingPublicationScheduler {
       if (estimatedBytes > 0
           && slices > 0
           && !item.starved
+          && !item.reserved
           && typeof budget.canPublish === 'function'
           && !budget.canPublish(estimatedBytes)) {
         skippedByUploadBudget += 1;

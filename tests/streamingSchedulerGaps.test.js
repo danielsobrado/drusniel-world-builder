@@ -596,3 +596,21 @@ test('StreamingPublicationScheduler resets wait timer for resumable one-shot tas
   assert.equal(stats2.starvedRuns, 0);
   assert.equal(stats1, stats2, 'active frameStats object is reused without per-frame allocation');
 });
+
+test('a lane holding a frame reservation runs every frame though the reservation exhausted shouldYield', () => {
+  // Regression: draw preparation reserved its turn at frame start, the debit made shouldYield
+  // true, and the scheduler stopped before the owner, so it ran only when starved (1 per 2 s).
+  let now = 0;
+  const scheduler = new StreamingPublicationScheduler({ starvationMs: 2000, clock: () => now });
+  const order = [];
+  scheduler.registerLane({ key: 'terrain', basePriority: 0, runSlice: () => { order.push('terrain'); return StreamingTaskResult.CONTINUE; } });
+  scheduler.registerLane({
+    key: 'draws', basePriority: 5, holdsReservation: () => true,
+    runSlice: () => { order.push('draws'); return StreamingTaskResult.CONTINUE; },
+  });
+  for (let frame = 0; frame < 3; frame += 1) {
+    scheduler.runFrame({ budget: createStubBudget({ yieldAfterSlices: 0 }) });
+    now += 16;
+  }
+  assert.deepEqual(order, ['draws', 'draws', 'draws']);
+});

@@ -2110,6 +2110,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     kind: 'draw',
     basePriority: 5,
     priorityOffset: () => (drawPreparation.critical.size > 0 ? -10 : 0),
+    holdsReservation: () => drawPreparation.reservation !== null,
     isCurrent: () => !drawPreparation.disposed,
     hasWork: () => drawPreparation.canPrepare,
     runSlice: ({ budget, starved, shouldYield, context }) => {
