@@ -138,6 +138,7 @@ import { RendererRecovery } from './editor/lifecycle/RendererRecovery.js';
 import { captureEditorRecoveryState, recoveryTerrainFocus, restoreEditorRecoveryState } from './editor/lifecycle/EditorRecoveryState.js';
 import { ResourceScope } from './editor/lifecycle/ResourceScope.js';
 import { DeferredWorkBudget } from './editor/performance/DeferredWorkBudget.js';
+import { createFrameErrorReporter, runGuardedFrame } from './editor/performance/GuardedFrame.js';
 import { StreamingPublicationScheduler, StreamingTaskResult } from './editor/performance/StreamingPublicationScheduler.js';
 import { reserveEnvironmentalGroundTurn } from './editor/performance/EnvironmentalGroundTurn.js';
 import { EnvironmentalPassScheduler } from './editor/performance/EnvironmentalPassScheduler.js';
@@ -2181,8 +2182,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   ui.minimapBudget = deferredWork;
   terrainView.minimapPreparation = ui;
   terrainView.queryWorkBudget = deferredWork;
-  terrainView.setAnimationLoop((timestamp) => {
-    if (!active) return;
+  const runWorldFrame = (timestamp, guard) => {
 
     const frameTimestamp = Number.isFinite(timestamp) ? timestamp : performance.now();
     // Every frame starts on the canvas. three r187's compileAsync puts back the
@@ -2204,6 +2204,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       viewModeUi.update(frameTimestamp);
       return;
     }
+    guard.worldFrame = true;
     if (environmentalParticles) {
       const pressure = PerfCounters.get('frameFixedCpuMs') + PerfCounters.get('frameDeferredCpuMs') > environmentalParticles.settings.frameCpuPressureMs
         || PerfCounters.get('framePublicationUploadBytes') > deferredWork.maxUploadBytes / 2;
@@ -2615,6 +2616,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       admissionGpuProfiler.beginGameplay(auxiliaryScope);
     }
     let mainRendered = false;
+    guard.rendered = true;
     try { terrainView.render(viewModeController.camera); mainRendered = true; }
     finally {
       if (auxiliaryGpuFeedback) admissionGpuProfiler.endGameplay(mainRendered);
@@ -2622,6 +2624,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       gpuComputeBudget?.endFrame();
     }
     stylizedSurface.updateRendererCounters();
+    guard.finished = true;
     deferredWork.endFrame();
     spatialOverlay?.update(frameTimestamp);
     if (import.meta.env.DEV) window.__worldVisualQa?.afterFrame(frameTimestamp,frameDelta);
@@ -2645,6 +2648,16 @@ const settlementGroundBounce = new SettlementGroundBounce(
     } else if (perfQa) {
       perfQa.endFrame();
     }
+  };
+  const reportFrameError = createFrameErrorReporter();
+  const frameRecovery = {
+    render: () => terrainView.render(viewModeController.camera),
+    finish: () => { gpuComputeBudget?.endFrame(); deferredWork.endFrame(); },
+    report: reportFrameError,
+  };
+  terrainView.setAnimationLoop((timestamp) => {
+    if (!active) return;
+    runGuardedFrame(runWorldFrame, timestamp, frameRecovery);
   });
 
   let disposed = false;
