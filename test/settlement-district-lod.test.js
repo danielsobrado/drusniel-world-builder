@@ -115,7 +115,7 @@ test('skyline wall and roof normals face outward', () => {
 });
 
 test('district LOD configuration rejects invalid thresholds', () => {
-  assert.equal(resolveSettlementVisualQualityConfig(DEFAULT_SETTLEMENT_VISUAL_QUALITY).districtLod.enabled, false);
+  assert.equal(resolveSettlementVisualQualityConfig(DEFAULT_SETTLEMENT_VISUAL_QUALITY).districtLod.enabled, true);
   assert.throws(() => resolveSettlementVisualQualityConfig({ ...DEFAULT_SETTLEMENT_VISUAL_QUALITY,
     districtLod: { enabled: true, nearMetres: 440, farMetres: 360 } }));
 });

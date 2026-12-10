@@ -274,7 +274,9 @@ test('all foliage artifacts retain level-zero source pixels and alpha coverage t
       const size = width * height * 4, pixels = data.subarray(offset, offset + size);
       let visible = 0; for (let i = 3; i < pixels.length; i += 4) if (pixels[i] >= 128) visible++;
       const coverage = visible / (width * height); baseCoverage ??= coverage;
-      if (width * height >= 256) assert.ok(coverage >= baseCoverage, `prototype ${prototype.index}, mip ${level}`);
+      // buildFoliageMips picks the attainable coverage nearest level 0's (34b95b7c), so a coarse
+      // mip may land a bin under it rather than fill crown gaps; distant crowns may thin ≤ 5 %.
+      if (width * height >= 256) assert.ok(coverage >= baseCoverage * 0.95, `${prototype.albedoMips}, mip ${level}`);
       offset += size; width = Math.max(1, width >> 1); height = Math.max(1, height >> 1);
     }
   }

@@ -277,6 +277,8 @@ test('a log-built house raises its timber storeys in logs and boards its gables'
   assert.equal(normalizeProceduralRecipe({ archetype: 'house', walls: 'logs' }).walls, 'logs');
   assert.throws(() => normalizeProceduralRecipe({ archetype: 'house', walls: 'wattle' }), /wall build/);
   // The plastered upper storeys and gables are gone; logs and boards stand in their place.
-  assert.ok(slotTriangles('mortar', { walls: 'logs' }) < slotTriangles('mortar', {}) * 0.5, 'plaster replaced');
+  // The mortar slot also beds the stone ground storey (8f938e81), which a log house keeps,
+  // so the plaster shows as the drop: about a quarter of the cottage's mortar.
+  assert.ok(slotTriangles('mortar', { walls: 'logs' }) < slotTriangles('mortar', {}) * 0.85, 'plaster replaced');
   assert.ok(slotTriangles('wood', { walls: 'logs' }) > 0, 'logs built');
 });

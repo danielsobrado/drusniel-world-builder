@@ -75,7 +75,7 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
     duskStreetHazeOpacity: 0.055,
     streetHazeSpacingMeters: 24,
   }),
-  districtLod: Object.freeze({ enabled: false, nearMetres: 360, farMetres: 440 }),
+  districtLod: Object.freeze({ enabled: true, nearMetres: 360, farMetres: 440 }),
   prototypes: Object.freeze({ maxOutstandingBuilds: 4, maxPendingMeshMiB: 64, prewarmRadiusMetres: 240, prewarmScanBatch: 64, prewarmRequests: 12 }),
   postProcessing: Object.freeze({
     contactOcclusion: Object.freeze({

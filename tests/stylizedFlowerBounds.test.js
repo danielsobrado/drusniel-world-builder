@@ -48,9 +48,11 @@ function slotOver(scatter) {
   slot.config = { flowers: { maxSize: MAX_SIZE }, trees: {} };
   slot.forestFieldProvider = null;
   const descriptor = { key: '3:4', chunkX: 3, chunkZ: 4, centerWorldX: 0, centerWorldZ: 0 };
-  slot.terrainSlot = { mesh: { visible: true }, descriptor, pageRevision: 1 };
+  const page = { flowerScatter: { ...scatter, sampleLimit: 8 } };
+  // The slot builds only against the page its terrain slot has published.
+  slot.terrainSlot = { mesh: { visible: true }, descriptor, page, pageRevision: 1 };
   slot.pendingRebuild = {
-    page: { flowerScatter: { ...scatter, sampleLimit: 8 } },
+    page,
     descriptor,
     revision: 1,
     sampleLimit: 8,
@@ -131,6 +133,7 @@ test('a flower slot drops the previous chunk\'s bounds when its new chunk is emp
 
   const empty = slotOver(scatterOf([]));
   slot.pendingRebuild = empty.pendingRebuild;
+  slot.terrainSlot.page = empty.pendingRebuild.page;
   slot.applyPendingRebuild();
   assert.equal(slot.mesh.visible, false);
   assert.ok(slot.geometry.boundingSphere.isEmpty());

@@ -28,12 +28,12 @@ const ASSET_PATHS = Object.freeze([
   'public/assets/textures/bark/bark_color.png',
   'public/assets/textures/bark/bark_AO.png',
   'public/assets/textures/bark/bark_height.png',
-  'public/assets/textures/flower/flowers.png',
-  'public/assets/textures/flower/flowersRGB.png',
-  'public/assets/textures/flower/flowersGradient.png',
-  'public/assets/textures/flower3/flowers.png',
-  'public/assets/textures/flower3/flowersRGB.png',
-  'public/assets/textures/flower3/flowersGradient.png',
+  'public/assets/textures/meadow-flowers/setA-mask.png',
+  'public/assets/textures/meadow-flowers/setA-shade.png',
+  'public/assets/textures/meadow-flowers/setA-zones.png',
+  'public/assets/textures/meadow-flowers/setB-mask.png',
+  'public/assets/textures/meadow-flowers/setB-shade.png',
+  'public/assets/textures/meadow-flowers/setB-zones.png',
 ]);
 
 async function loadConfig() {

@@ -36,6 +36,10 @@ function createMockProvider(id, { cpuBytes = 512 * 1024, gpuBytes = 256 * 1024, 
   };
 }
 
+// The manager stamps async completions with its own clock; it must be the frames' clock, or
+// ages mix simulated and process time and the result depends on how old the process is.
+let simulatedNow = 0;
+
 async function stepFrames(manager, {
   frames,
   startMs = 0,
@@ -46,6 +50,7 @@ async function stepFrames(manager, {
 }) {
   let now = startMs;
   for (let i = 0; i < frames; i += 1) {
+    simulatedNow = now;
     onFrame?.(i, now);
     manager.update({ now, maxGpuCommits, isIdle });
     await Promise.resolve();
@@ -74,9 +79,11 @@ test('12-scenario World Partition acceptance matrix meets invariants', async () 
   for (const scenario of scenarios) {
     const hlod = new HlodProxyCoordinator();
     const isMemoryPressure = scenario === 'memory-pressure';
+    simulatedNow = 0;
     const manager = new WorldPartitionManager({
       cellSizeMeters: 64,
       invertZ: false,
+      now: () => simulatedNow,
       hlodCoordinator: hlod,
       config: {
         residency: {

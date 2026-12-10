@@ -4,8 +4,9 @@ import * as THREE from 'three/webgpu';
 import { float, uniform, vec2 } from 'three/tsl';
 import {
   SEA_SWELL_COMPONENTS,
-  SEA_SWELL_WEIGHT_SUM,
+  SEA_SWELL_MODULATORS,
   sampleSeaSwellCpu,
+  seaSwellModulation,
   seaSwellPhaseOrigin,
   seaWaveShape,
 } from '../src/editor/water/SeaSwell.js';
@@ -33,17 +34,22 @@ const SEA = Object.freeze({
   crestColor: '#8fd0a8',
 });
 
-/** What the shader computes: the chunk-centre phase plus the phase across the chunk. */
+/** What the shader computes: the chunk-centre phases plus the phase across the chunk, modulated. */
 function shaderSwell(center, local, time, sharpness) {
   const origin = seaSwellPhaseOrigin(center[0], center[1]);
-  let height = 0;
+  const count = SEA_SWELL_COMPONENTS.length;
+  const modulators = SEA_SWELL_MODULATORS.map((m, index) => origin[count + index]
+    + local[0] * m.kx + local[1] * m.kz + ((time * m.angularSpeed) % (Math.PI * 2)));
+  let height = 0, weight = 0;
   SEA_SWELL_COMPONENTS.forEach((wave, index) => {
+    const { envelope, warp } = seaSwellModulation(index, modulators);
     const phase = origin[index]
       + (local[0] * wave.x + local[1] * wave.z) * wave.waveNumber
-      + ((time * wave.angularSpeed) % (Math.PI * 2));
-    height += wave.weight * seaWaveShape(phase, sharpness);
+      + ((time * wave.angularSpeed) % (Math.PI * 2)) + warp;
+    height += wave.weight * envelope * seaWaveShape(phase, sharpness);
+    weight += wave.weight * envelope;
   });
-  return height / SEA_SWELL_WEIGHT_SUM;
+  return height / weight;
 }
 
 test('chunk phase origins reproduce the absolute swell far out on a planet-sized sea', () => {
