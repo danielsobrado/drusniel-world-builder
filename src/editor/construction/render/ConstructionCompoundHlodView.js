@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../../render/preparation/StagedDrawPublication.js';
+import { DRAW_PRIORITY } from '../../../render/preparation/DrawPreparationPriority.js';
 import {
   projectedScreenErrorPixelsAt,
   wantsHlodProxyByScreenError,
@@ -276,7 +277,7 @@ export class ConstructionCompoundHlodView {
       mesh.receiveShadow = true;
       const origin = this.floatingOrigin.getState();
       mesh.position.set(cluster.origin.x - origin.x, 0, cluster.origin.z - origin.z);
-      yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null);
+      yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null, { priority: DRAW_PRIORITY.SPECULATIVE });
       if (this.disposed || cluster.generation !== gen) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';

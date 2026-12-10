@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BoxGeometry, Group, Mesh, MeshBasicMaterial, Scene } from 'three/webgpu';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../src/render/preparation/StagedDrawPublication.js';
+import { DRAW_PRIORITY } from '../src/render/preparation/DrawPreparationPriority.js';
 import { StreamedDrawPreparation } from '../src/render/preparation/StreamedDrawPreparation.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 
@@ -82,4 +83,20 @@ test('cancelling a hidden publication detaches roots and discards pending draws'
     assert.equal(PerfCounters.get('streamedDrawJobsCancelled'), cancellations + 1);
     preparation.flush({});
   } finally { preparation.dispose(); geometry.dispose(); material.dispose(); }
+});
+
+test('speculative staged publication prepares hidden draws without blocking requiredPending', () => {
+  const scene = new Scene(), geometry = new BoxGeometry(), material = new MeshBasicMaterial();
+  const mesh = new Mesh(geometry, material);
+  const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+    settings: { enabled: true, meshesPerFrame: 1 }, render: () => {} });
+  const job = stagedDrawPublication(scene, [mesh], preparation, { priority: DRAW_PRIORITY.SPECULATIVE });
+  try {
+    assert.equal(job.next().value, WAIT_FOR_DRAW_PREPARATION);
+    assert.equal(preparation.pending.size, 1);
+    assert.equal(preparation.requiredPending, 0, 'speculative distant HLOD draws must not block readiness or settle');
+    preparation.flush({});
+    assert.equal(job.next().done, true);
+    assert.equal(preparation.isMaterialReady(mesh, material), true);
+  } finally { job.return(); preparation.dispose(); geometry.dispose(); material.dispose(); }
 });

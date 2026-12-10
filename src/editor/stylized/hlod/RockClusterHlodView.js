@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
 import { stagedDrawPublication, WAIT_FOR_DRAW_PREPARATION } from '../../../render/preparation/StagedDrawPublication.js';
+import { DRAW_PRIORITY } from '../../../render/preparation/DrawPreparationPriority.js';
 import {
   projectedScreenErrorPixelsAt,
   wantsHlodProxyByScreenError,
@@ -216,7 +217,7 @@ export class RockClusterHlodView {
       mesh.receiveShadow = true;
       const origin = this.floatingOrigin.getState();
       mesh.position.set(payload.origin.x - origin.x, 0, payload.origin.z - origin.z);
-      yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null);
+      yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null, { priority: DRAW_PRIORITY.SPECULATIVE });
       if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';
