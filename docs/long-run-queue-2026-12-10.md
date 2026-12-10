@@ -1519,7 +1519,7 @@ were trimmed and levelled offline but not heard in game.
   10.2 M (fire only) → 11.7 M on B, mostly the chipped hearths. The 60 FPS floor holds.
 - Preconditions: the PC is free; same `--warmup` on both arms.
 
-### 50. Placement page memo and rock eviction: perf A/B — queued
+### 50. Placement page memo and rock eviction: perf A/B — not measurable; found a loading deadlock (fixed in `5895dabe`)
 
 - B = `5189ca48` (forestSample/rockNode reuse the last chunk's prepared page; rock cache
   eviction reads stored chunk coordinates instead of splitting every key). A = `714b084b` (its
@@ -1530,8 +1530,30 @@ were trimmed and levelled offline but not heard in game.
   Expect B no slower anywhere and lower manifest build time; the draw output is unchanged
   (same placements), so scenery should match frame for frame.
 - Preconditions: the PC is free; same `--warmup` on both arms.
+- **2026-12-10 result** (PC free; `--warmup 8` as queued, then `--warmup 40` like every earlier
+  chunk-cross record). All six A/B runs, and current `main` (`2989eeb5`), were **invalid**: no
+  scenery or collision ever became ready (0 of 9 chunks, 169 placement pages pending, no trees).
+  The 3 ms frames only measured an empty world. Cause: since `627d7141` (12-07), draw
+  preparation runs as a publication-scheduler lane. Its frame-start reservation debits the
+  shared allowance, so `shouldYield()` is already true when the scheduler reaches the lanes, and
+  the scheduler stopped before the reservation's owner. The lane ran only when starved (one draw
+  per 2 s: 9 draws in 30 s), its 370+ queued draws held streaming backpressure on, and every
+  placement job stayed deferred. Fix `5895dabe`: a lane that holds a reservation ranks first and
+  is exempt from the yield and upload-skip checks (regression test in
+  `tests/streamingSchedulerGaps.test.js`). With the fix, at `--warmup 40`: collision 9/9 ready,
+  placement drained, backpressure off, 299 trees, about 530 draws prepared.
+- The memo A/B itself can't be read: both arms predate the fix. Rerun it as fix + memo against
+  fix only once the regression below is understood.
+- **Open regression (not fixed):** with the fix, chunk-cross frames are far worse than the last
+  valid baseline. `5895dabe`: p95 33.6 / 47.0 ms, 39 / 48 hitches; scenery is still incomplete at
+  40 s (stylized phase p95 14 ms; several hitch frames of about 150 ms whose measured phases sum
+  to about 11 ms). Reference `61db59a6` (12-07, before the scheduler): valid, p95 16.6 / 16.8 ms,
+  10 / 3 hitches. A bisect over `61db59a6..2989eeb5` with the fix applied is void: every point
+  before `adde80eb` (12-09) stalls on the older placement backpressure deadlock that commit
+  fixed, so the window 12-07..12-09 can't be measured. Reports are in the session scratchpad
+  (`ab50/`, `bisect/`).
 
-### 51. Impostor rebake after the trunk ground-snow change — queued
+### 51. Impostor rebake after the trunk ground-snow change — done, pass
 
 - Why: `npm run validate:assets:production` (part of `npm run verify`) fails with
   `Tree impostor source changed: src/editor/stylized/StylizedTreeView.js`. Since the last bake
@@ -1544,6 +1566,13 @@ were trimmed and levelled offline but not heard in game.
   texel delta should be trunk snow only. Commit the atlases with the manifest's new
   `sourceInputs`.
 - Preconditions: the PC is free; nothing else is using the GPU.
+- **2026-12-10 result** (PC free, GPU idle): `npm run bake:impostors -- --timeout 1800`,
+  `validate:impostors:required` (40 prototypes, `tree-impostor-v10-8b175596`) and
+  `validate:assets:production` all pass. Pixel delta against the `15dff8ed` bake (prototypes
+  0, 7, 19, 33): colour changes in 0.7–2.1 % of covered texels (up to 6.8 % on p33); outline
+  changes are edge noise (about 160 texels of 262,144, spread evenly). Not only trunk snow:
+  `95a30dcf` also ties crown snow to the terrain's snow. Not run: the look fixture and the
+  vegetation LOD gallery captures.
 
 ### Owned elsewhere — not to be run from here
 
