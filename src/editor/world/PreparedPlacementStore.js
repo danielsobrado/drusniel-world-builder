@@ -28,6 +28,7 @@ export class PreparedPlacementStore {
     this.window = null;
     this.pinnedKeys = new Set();
     this.arrayBytes = 0;
+    this.lastPage = null;
     this.lastBaseTerrainRevision = worldStore.baseTerrainRevision ?? 0;
     this.lastGenerator = worldStore.generator ?? null;
     this.overrideIndexRevision = Number.NaN;
@@ -66,6 +67,7 @@ export class PreparedPlacementStore {
     this.pending.clear();
     this.completed.length = 0;
     this.completedHead = 0;
+    this.lastPage = null;
     this.window = null;
     this.pinnedKeys.clear();
     this.overrideIndexes.tile.clear();
@@ -367,14 +369,26 @@ export class PreparedPlacementStore {
       ? Math.max(0, now - oldestRequest) : 0);
   }
 
+  // Per-sample callers hit one chunk thousands of times in a row; every signature change bumps
+  // `revisions.revision`, so the last valid page stays valid until it or the generator moves.
+  pageAt(x, z) {
+    const memo = this.lastPage;
+    if (memo && memo.x === x && memo.z === z && memo.revision === this.revisions.revision
+        && memo.generator === this.world.generator) return memo.page;
+    const page = this.get(x, z);
+    // A tracker without a revision counter cannot prove a page is still current.
+    this.lastPage = page && Number.isFinite(this.revisions.revision) ? { x, z, page, revision: this.revisions.revision, generator: this.world.generator } : null;
+    return page;
+  }
+
   forestSample(x, z) {
     const size = this.world.chunkSize * this.world.tileSize;
-    return this.get(Math.floor(x / size), Math.floor(-z / size))?.forestLookup?.get(`${x}:${z}`) ?? null;
+    return this.pageAt(Math.floor(x / size), Math.floor(-z / size))?.forestLookup?.get(`${x}:${z}`) ?? null;
   }
 
   rockNode(x, z, spacing) {
     const size = this.world.chunkSize * this.world.tileSize;
-    return this.get(Math.floor(x * spacing / size), Math.floor(-z * spacing / size))?.rockLookup?.get(`${x}:${z}`) ?? null;
+    return this.pageAt(Math.floor(x * spacing / size), Math.floor(-z * spacing / size))?.rockLookup?.get(`${x}:${z}`) ?? null;
   }
 
   field(label, x, z) { return this.get(x, z)?.fields[label] ?? null; }
@@ -395,6 +409,7 @@ export class PreparedPlacementStore {
     }
     if (this.world.preparedPlacementSamples === this) this.world.preparedPlacementSamples = null;
     this.entries.clear(); this.pending.clear(); this.completed.length = 0; this.completedHead = 0;
+    this.lastPage = null;
     this.pinnedKeys.clear();
     this.overrideIndexes.tile.clear();
     this.overrideIndexes.height.clear();

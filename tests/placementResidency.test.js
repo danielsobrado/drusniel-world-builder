@@ -102,3 +102,28 @@ test('prepared placement byte eviction keeps the most recently used unpinned chu
   assert.ok(f.store.arrayBytes <= f.store.maxBytes);
   f.dispose();
 });
+
+test('per-sample page memo serves repeat lookups and drops on revision, generator or reset', async () => {
+  const f = fixture();
+  f.store.request(0, 0, 0); await f.complete();
+  const page = f.store.pageAt(0, 0);
+  assert.ok(page);
+  let gets = 0;
+  const get = f.store.get.bind(f.store);
+  f.store.get = (x, z) => { gets += 1; return get(x, z); };
+  assert.ok(f.store.pageAt(0, 0) === page);
+  assert.equal(gets, 0);
+  f.store.revisions.touch(0, 0);
+  assert.equal(f.store.pageAt(0, 0), null);
+  assert.equal(gets, 1);
+  f.store.request(0, 0, 0); await f.complete();
+  assert.ok(f.store.pageAt(0, 0));
+  gets = 0;
+  f.world.generator = new ProceduralWorldGenerator({ seed: 7 });
+  f.store.pageAt(0, 0);
+  assert.equal(gets, 1);
+  f.store.get = get;
+  f.store.reset();
+  assert.equal(f.store.lastPage, null);
+  f.dispose();
+});

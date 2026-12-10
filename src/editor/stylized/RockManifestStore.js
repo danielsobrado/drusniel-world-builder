@@ -157,7 +157,7 @@ export class RockManifestStore {
     }
     const placements = Object.freeze(state.placements);
     this.cache.set(cacheKey, {
-      key, placements, signature: `${key}|${placementSignature(placements)}`, used: ++this.clock,
+      key, chunkX: x, chunkZ: z, placements, signature: `${key}|${placementSignature(placements)}`, used: ++this.clock,
     });
     this.pending.delete(cacheKey);
     this.version++;
@@ -169,18 +169,13 @@ export class RockManifestStore {
       let oldestKey = null;
       let oldest = Infinity;
       for (const [entryKey, entry] of this.cache) if (entry.used < oldest) {
-        const [cx, cz] = entryKey.split(':').map(Number);
-        if (this.window && withinPreparationWindow(cx, cz, this.window)) continue;
+        if (this.window && withinPreparationWindow(entry.chunkX, entry.chunkZ, this.window)) continue;
         oldest = entry.used; oldestKey = entryKey;
       }
       if (oldestKey !== null) {
         this.cache.delete(oldestKey);
         this.view.placementsByChunk.delete(oldestKey);
       }
-    }
-    if (this.halos.size > 625) {
-      this.halos.clear();
-      this.haloSignatures.clear();
     }
     return true;
   }
