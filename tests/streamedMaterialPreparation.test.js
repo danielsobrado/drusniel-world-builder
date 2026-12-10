@@ -63,3 +63,23 @@ test('auxiliary rendering withholds unprepared draws and preserves ready fallbac
     assert.equal(fallback.visible, true);
   } finally { preparation.dispose(); geometry.dispose(); material.dispose(); replacement.dispose(); }
 });
+
+test('a draw that fails to prepare is released from the priority sets', () => {
+  const scene = new Scene(), geometry = new PlaneGeometry(), material = new MeshBasicMaterial();
+  const mesh = new Mesh(geometry, material); scene.add(mesh);
+  const warn = console.warn; console.warn = () => {};
+  const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+    settings: { enabled: true, meshesPerFrame: 1 }, render: () => { throw new Error('shader failure'); } });
+  try {
+    preparation.register(mesh, { priority: 'speculative' });
+    preparation.setPriority(mesh, preparation.priorityOf(mesh));
+    preparation.critical.add(mesh);
+    preparation.flush(null);
+    assert.equal(preparation.pending.has(mesh), false);
+    assert.equal(preparation.isMaterialReady(mesh, material), true);
+    assert.equal(preparation.critical.has(mesh) || preparation.speculative.has(mesh), false);
+  } finally {
+    console.warn = warn;
+    preparation.dispose(); geometry.dispose(); material.dispose();
+  }
+});

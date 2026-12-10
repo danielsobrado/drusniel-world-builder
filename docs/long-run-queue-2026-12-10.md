@@ -1531,6 +1531,20 @@ were trimmed and levelled offline but not heard in game.
   (same placements), so scenery should match frame for frame.
 - Preconditions: the PC is free; same `--warmup` on both arms.
 
+### 51. Impostor rebake after the trunk ground-snow change — queued
+
+- Why: `npm run validate:assets:production` (part of `npm run verify`) fails with
+  `Tree impostor source changed: src/editor/stylized/StylizedTreeView.js`. Since the last bake
+  (`15dff8ed`), `95a30dcf` and `45eda633` changed `StylizedTreeView.js` and `barkWeathering.js`:
+  trunk snow is now multiplied by the ground whiteness under the tree
+  (`GROUND_SNOW_WHITE`, `wsc.validity`), which may change baked bark texels.
+- Run, as item 32 did: `npm run bake:impostors -- --timeout 1800`, then
+  `npm run validate:impostors:required` and `npm run validate:assets:production` (must pass).
+- Check: the look fixture and vegetation LOD gallery against the current atlases; any bark
+  texel delta should be trunk snow only. Commit the atlases with the manifest's new
+  `sourceInputs`.
+- Preconditions: the PC is free; nothing else is using the GPU.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

@@ -63,8 +63,8 @@ async function blurred({ values, width, height }, sigma) {
 }
 
 /** Remove the broad variation, keeping stones and crevices. */
-async function highPass(image) {
-  const broad = await blurred(image, HIGH_PASS_SIGMA);
+async function highPass(image, sigma = HIGH_PASS_SIGMA) {
+  const broad = await blurred(image, sigma);
   return { ...image, values: Float32Array.from(image.values, (value, index) => value - broad[index]) };
 }
 
@@ -121,12 +121,16 @@ console.log(`Wrote ${path.relative(rootDir, OUTPUT)} (${SIZE}x${SIZE}, mean ${SH
 const GRAIN_DIR = path.join(rootDir, 'assets/textures/stone-grain');
 const GRAIN_OUTPUT = path.join(rootDir, 'public/assets/textures/construction/stone-grain.webp');
 const GRAIN_SIZE = 1024;
-/** Keeps variation up to ~20 cm (of the 1.23 m scan): finer grain alone averages flat at walking distance. */
-const GRAIN_HIGH_PASS_SIGMA = 320;
+/**
+ * The grain's high-pass radius. 96 and later 320 were declared here but never reached
+ * highPass, so the shipped grain was baked at the shell's 48; pinned to 48 to keep it.
+ * Raising it widens the kept variation (320 ≈ 20 cm of the 1.23 m scan): a visual change.
+ */
+const GRAIN_HIGH_PASS_SIGMA = 48;
 
 async function grainChannel(name, { flatten }) {
   const image = await readLuminance(path.join(GRAIN_DIR, name));
-  if (flatten) return normalize((await highPass(image)).values, STONE_GRAIN_MEAN, STONE_GRAIN_CONTRAST, 0.05);
+  if (flatten) return normalize((await highPass(image, GRAIN_HIGH_PASS_SIGMA)).values, STONE_GRAIN_MEAN, STONE_GRAIN_CONTRAST, 0.05);
   let low = Infinity;
   let high = -Infinity;
   for (const value of image.values) { low = Math.min(low, value); high = Math.max(high, value); }

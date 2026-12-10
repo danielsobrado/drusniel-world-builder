@@ -258,6 +258,8 @@ export class StreamedDrawPreparation {
   }
   markBypassed(mesh, material) {
     this.firstUsePending.delete(mesh);
+    // Strong sets: a failed draw left here would keep its mesh and buffers alive.
+    this.critical.delete(mesh); this.speculative.delete(mesh);
     if (!material) return;
     let variants = this.bypassedVariants.get(mesh);
     if (!variants) this.bypassedVariants.set(mesh, variants = new WeakSet());
