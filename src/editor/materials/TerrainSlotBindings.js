@@ -116,6 +116,7 @@ export function createSlotBakeGpuState(template) {
     ready: perObject('ready'),
     stale: perObject('stale'),
     blend: perObject('blend'),
+    provisional: perObject('provisional'),
     /** As `sampleTexture`, without a sampler binding (bilinearLoad). */
     loadTexture(name, uvNode) {
       return bilinearLoad(

@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { float, mix, positionLocal, uv, vec3 } from 'three/tsl';
+import { float, mix, positionLocal, select, uv, vec3 } from 'three/tsl';
 
 import { slotTexture } from './TerrainSlotBindings.js';
 import { forestFloorUv } from '../stylized/forestFloorTexture.js';
@@ -41,7 +41,9 @@ export function createTerrainFarMaterial({
       ? terrainUv.mul((resolution - 1) / resolution).add(0.5 / resolution)
       : terrainUv;
     const farColor = bakeGpuState.sampleTexture('farColor', bakeUv).rgb;
-    baseColor = mix(tileColor, farColor, bakeGpuState.blend ?? float(0));
+    // Unbaked: the provisional far colour (TerrainProvisionalFarColor), not the raw map colour.
+    const fallback = select((bakeGpuState.provisional ?? float(0)).greaterThan(0.5), farColor, tileColor);
+    baseColor = mix(fallback, farColor, bakeGpuState.blend ?? float(0));
   }
   const storm = withRingStormSnow(baseColor);
   const authored = environmentSurface('soil', storm.color, float(0.88), {

@@ -152,6 +152,14 @@ export function createTerrainMaterialBakedSurface({
   grassColorOverride = null,
   /** { macro, meso, micro } world-noise taps from the family atlas, or null. */
   worldNoise = null,
+  /**
+   * The bake's grass/dirt weights (vec4) and canopy as the shader can estimate
+   * them before the bake publishes, so an unbaked chunk takes the same substrate
+   * and world-noise grading as its baked neighbours. Null keeps the plain
+   * procedural fallback.
+   */
+  fallbackWeights = null,
+  fallbackCanopy = float(0),
 }) {
   const materialBake = stylizedConfig.materialBake;
   const render = materialBake.render;
@@ -392,7 +400,20 @@ export function createTerrainMaterialBakedSurface({
       nearDetailed,
       midColor,
       farColor,
-      proceduralColor: snowedFallback(proceduralColor, snowColor.mul(heightShade), tileId, stylizedConfig),
+      proceduralColor: unbakedColor({
+        proceduralColor: snowedFallback(
+          gradedFallback({
+            proceduralColor, fallbackWeights, fallbackCanopy, tileId, pathMask, genome,
+            worldNoise, cameraDistance, families,
+          }),
+          snowColor.mul(heightShade),
+          tileId,
+          stylizedConfig,
+        ),
+        farColor,
+        nearBlend,
+        gpuState,
+      }),
       cameraDistance,
       render,
       gpuState,
@@ -444,6 +465,38 @@ function snowedFallback(proceduralColor, snowColor, tileId, stylizedConfig) {
   if (!ground || !ground.some((value) => value > 0)) return proceduralColor;
   const cover = uniformArray(Array.from(ground), 'float').element(clamp(tileId, 0, 255).toInt());
   return mix(proceduralColor, snowColor, cover);
+}
+
+/**
+ * The near procedural ground graded as the baked near colour is (substrate,
+ * genome and world noise), on the estimated weights: without it an unbaked
+ * chunk kept warm bare dirt beside its baked neighbours' greyer mineral ground.
+ */
+function gradedFallback({
+  proceduralColor, fallbackWeights, fallbackCanopy, tileId, pathMask, genome, worldNoise, cameraDistance, families,
+}) {
+  if (!fallbackWeights) return proceduralColor;
+  const substrate = createTerrainSubstrateNodes({
+    tileId, canopy: fallbackCanopy, wetness: float(0), shoreline: float(0), profiles: families.substrates,
+  });
+  const noiseShaping = createTerrainWorldNoiseShaping({
+    noise: worldNoise, weights: fallbackWeights, cameraDistance, config: families.worldNoise,
+  });
+  return applyTerrainWorldNoiseColor(
+    substrate.applyColor(proceduralColor, fallbackWeights.g, pathMask).mul(genome.colorMultiplier),
+    noiseShaping,
+  );
+}
+
+/**
+ * Past the near band an unbaked chunk with a provisional far colour
+ * (TerrainProvisionalFarColor) draws that, as its baked neighbours draw their
+ * baked colour there.
+ */
+function unbakedColor({ proceduralColor, farColor, nearBlend, gpuState }) {
+  if (!gpuState.provisional) return proceduralColor;
+  const provisional = select(gpuState.provisional.greaterThan(0.5), float(1), float(0));
+  return mix(proceduralColor, farColor, nearBlend.mul(provisional));
 }
 
 function assembleBakedColor(inputs) {

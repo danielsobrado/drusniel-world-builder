@@ -111,6 +111,8 @@ export function createTerrainMaterialBakeGpuState(config) {
     ready: uniform(0),
     stale: uniform(0),
     blend: uniform(0),
+    // 1 while farColor holds a provisional colour (TerrainProvisionalFarColor) rather than a bake.
+    provisional: uniform(0),
     key: null,
     disposed: false,
   };
@@ -126,6 +128,7 @@ export function attachTerrainMaterialBakeGpuState(material, state) {
     state.ready.value = 0;
     state.stale.value = 0;
     state.blend.value = 0;
+    state.provisional.value = 0;
     state.key = null;
     material.removeEventListener('dispose', dispose);
   };
@@ -162,8 +165,29 @@ export function uploadTerrainMaterialBakeGpu(material, page, { stale = false } =
       page.channels.wetnessShoreline,page.channels.canopyWater);
     state.key = page.descriptor.key;
     state.blend.value = 0;
+    state.provisional.value = 0;
   }
   state.ready.value = 1;
   state.stale.value = stale ? 1 : 0;
   return uploadedBytes;
+}
+
+/**
+ * Lays a provisional far colour into an unpublished slot's farColor texture, so
+ * its rings draw the bake's palette rather than the raw map colour. Never over a
+ * published bake; the next bake upload replaces it.
+ */
+export function uploadTerrainMaterialProvisionalFarColor(material, pixels) {
+  const state = getTerrainMaterialBakeGpuState(material);
+  if (!state || state.disposed || state.ready.value >= 0.5) return 0;
+  const texture = state.textures.farColor;
+  if (pixels.length !== texture.image.data.length) {
+    throw new Error('Terrain provisional far colour does not match the bake resolution.');
+  }
+  texture.image.data.set(pixels);
+  texture.needsUpdate = true;
+  // The texture no longer holds any baked page: the next upload must rewrite it.
+  state.key = null;
+  state.provisional.value = 1;
+  return pixels.byteLength;
 }

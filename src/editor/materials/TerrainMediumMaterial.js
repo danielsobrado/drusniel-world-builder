@@ -66,7 +66,9 @@ export function createTerrainMediumMaterial({
     const farColor = bakeGpuState.sampleTexture('farColor', bakeUv).rgb;
     const blend = bakeGpuState.blend ?? float(0);
     const ready = (bakeGpuState.ready ?? float(0)).greaterThan(0.5);
-    baseColor = select(ready, mix(tileColor, farColor, blend), tileColor);
+    // Unbaked: the provisional far colour (TerrainProvisionalFarColor), not the raw map colour.
+    const fallback = select((bakeGpuState.provisional ?? float(0)).greaterThan(0.5), farColor, tileColor);
+    baseColor = select(ready, mix(fallback, farColor, blend), fallback);
 
     const farNormalSample = bakeGpuState.sampleTexture('farNormal', bakeUv);
     const macroNormal = createTerrainMacroNormal(farNormalSample);

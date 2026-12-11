@@ -421,6 +421,8 @@ export function createTerrainMaterial({
       worldNoise: familyAtlas
         ? { macro: atlasNoise(WORLD_NOISE_LAYERS.macro)(worldXZ.div(WORLD_NOISE_METERS.macro)), meso, micro }
         : null,
+      fallbackWeights: bakeFallbackWeights(grassCoverage, surfaceMask.r),
+      fallbackCanopy: forestFloor,
     });
     const grassVolume = farCover?.enabled ? farCover.volume : null;
     if (grassVolume?.enabled) {
@@ -813,4 +815,12 @@ export function createTerrainMaterial({
     material.dispose();
     throw error;
   }
+}
+
+/** The bake's grass/dirt split (TerrainMaterialBakeCpu) on flat dry ground, before its weights exist. */
+function bakeFallbackWeights(grassCoverage, path) {
+  const grass = grassCoverage.mul(oneMinus(path));
+  const dirt = max(path, oneMinus(grassCoverage));
+  const total = max(grass.add(dirt), float(1e-4));
+  return vec4(grass.div(total), dirt.div(total), 0, 0);
 }

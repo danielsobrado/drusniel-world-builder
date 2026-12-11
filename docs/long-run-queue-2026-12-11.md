@@ -1663,6 +1663,19 @@ were trimmed and levelled offline but not heard in game.
   Check: p95 and hitches within noise (the change is one linear pass per traced arc).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; nothing takes window focus.
 
+### 55. Provisional far colour for unbaked terrain chunks: perf A/B — queued
+
+- B = the commit "Unbaked terrain chunks take the bake's palette, not the raw map colour". A =
+  its parent. The near terrain shader gains a second substrate and world-noise grading term
+  (ALU only, no new texture or sampler); the bake runtime encodes up to four 64² provisional
+  far colours per update on the main thread while bakes are pending.
+- Run: `qa:perf --qa chunk-cross --warmup 40 --gpuTimings 1 --settle`, alternated A/B/A/B,
+  `waitForPerfRunLock`. Check: GPU terrain pass and p95 within noise; no new hitches in the first
+  20 s after spawn (`terrainMaterialBake*` counters, main-thread long tasks).
+- Look: at spawn, during the first seconds before bakes publish, the ground to the left and right
+  of x = 0 has one tone (it was red-brown beside grey-olive).
+- Preconditions: the PC is free; no LM Studio model holding VRAM; nothing takes window focus.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

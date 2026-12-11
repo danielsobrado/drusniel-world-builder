@@ -8,6 +8,15 @@ import {
 } from './TerrainMaterialBakeCpu.js';
 import { createTerrainMaterialBakeDescriptor } from './TerrainMaterialBakeDescriptor.js';
 import { createMeadowGroundPalette } from '../stylized/meadow/meadowGroundPalette.js';
+import { createTerrainMaterialFarStyle } from './TerrainMaterialBakeFarColor.js';
+import {
+  getTerrainMaterialBakeGpuState,
+  uploadTerrainMaterialProvisionalFarColor,
+} from './TerrainMaterialBakeGpu.js';
+import { encodeProvisionalFarColor } from './TerrainProvisionalFarColor.js';
+
+// About 0.3 ms each at 64 texels: enough to cover a streamed ring within a few frames.
+const PROVISIONAL_PER_UPDATE = 4;
 
 function clockNow() {
   return typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -17,6 +26,7 @@ function createSlotState() {
   return {
     chunkKey: null,
     forestFloorKey: null,
+    provisionalKey: null,
     pendingKey: null,
     generation: 0,
     retryAt: 0,
@@ -140,6 +150,7 @@ export class TerrainMaterialBakeRuntime {
     this.clearLease(slot, state);
     state.chunkKey = slot.descriptor?.key ?? null;
     state.forestFloorKey = validForestFloorKey(slot);
+    state.provisionalKey = null;
     state.pendingKey = null;
     state.retryAt = 0;
     state.descriptor = null;
@@ -365,6 +376,7 @@ export class TerrainMaterialBakeRuntime {
     const now = clockNow();
     const activeSlotIndexes = new Set();
     const candidates = [];
+    const provisional = [];
     this.rebuildResidentPageIndex();
 
     for (const slot of this.terrainView.slots) {
@@ -375,6 +387,7 @@ export class TerrainMaterialBakeRuntime {
         continue;
       }
       const descriptor = this.prepareSlot(slot, state);
+      if (this.needsProvisional(slot, state)) provisional.push(slot);
       if (state.lease?.descriptor.key === descriptor.key && !state.lease.stale) continue;
       if (state.pendingKey === descriptor.key || now < state.retryAt) continue;
       candidates.push({ slot, state, descriptor });
@@ -385,6 +398,7 @@ export class TerrainMaterialBakeRuntime {
       this.states.delete(slotIndex);
     }
 
+    this.publishProvisional(provisional);
     candidates.sort((left, right) => (
       focusDistance(left.slot, this.terrainView.focusChunk)
       - focusDistance(right.slot, this.terrainView.focusChunk)
@@ -398,6 +412,50 @@ export class TerrainMaterialBakeRuntime {
       }
     }
     this.publishCounters();
+  }
+
+  // Compared by parts: a slot descriptor key runs to kilobytes, too long to join every frame.
+  provisionalKey(slot) {
+    return { chunk: slot.descriptor.key, revision: slot.pageRevision, canopy: validForestFloorKey(slot) };
+  }
+
+  /** An unpublished slot whose farColor does not yet hold this page's provisional colour. */
+  needsProvisional(slot, state) {
+    const gpu = getTerrainMaterialBakeGpuState(slot.mesh);
+    if (!gpu || gpu.disposed || gpu.ready.value >= 0.5) return false;
+    const key = state.provisionalKey;
+    return !key || key.chunk !== slot.descriptor.key || key.revision !== slot.pageRevision
+      || key.canopy !== validForestFloorKey(slot);
+  }
+
+  publishProvisional(slots) {
+    if (slots.length === 0) return;
+    this.farStyle ??= createTerrainMaterialFarStyle(this.materialStyle(), this.config.render,
+      this.config.families?.substrates, this.config.classification?.glacierCover);
+    if (!this.farStyle) return;
+    slots.sort((left, right) => focusDistance(left, this.terrainView.focusChunk)
+      - focusDistance(right, this.terrainView.focusChunk));
+    for (const slot of slots.slice(0, PROVISIONAL_PER_UPDATE)) {
+      const gpu = getTerrainMaterialBakeGpuState(slot.mesh);
+      const hasCanopy = Boolean(validForestFloorKey(slot));
+      try {
+        const pixels = encodeProvisionalFarColor({
+          page: slot.page,
+          chunkSize: this.terrainView.chunkSize,
+          resolution: gpu.resolution,
+          style: this.farStyle,
+          macro: this.config.macro,
+          canopyPixels: hasCanopy ? slot.forestFloorPixels : null,
+          canopySize: hasCanopy ? slot.forestFloorSize : 0,
+        });
+        uploadTerrainMaterialProvisionalFarColor(slot.mesh, pixels);
+        this.stateFor(slot).provisionalKey = this.provisionalKey(slot);
+      } catch (error) {
+        // The raw map colour stays as the fallback; the bake still replaces it.
+        this.stateFor(slot).provisionalKey = this.provisionalKey(slot);
+        this.reportError(error, { operation: 'provisional', descriptor: slot.descriptor });
+      }
+    }
   }
 
   configureLabCache(transport) {
