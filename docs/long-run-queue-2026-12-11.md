@@ -1621,9 +1621,10 @@ were trimmed and levelled offline but not heard in game.
 
 ### 53. HLOD horizon culler off: chunk-cross A/B — queued (first attempt disturbed)
 
-- A = `03d39ba0` (main). B = `refs/qa/horizon-off` (`61e7af43`: A with only
-  `worldPartition.hlod.horizonOcclusion.enabled: false` in `editor.config.yaml`; local ref, recreate
-  it the same way if it is gone). Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`.
+- A = `395f5a62` or later (it fixes the backpressure deadlock that stalled several first-attempt
+  runs at collision 0/9). B = A with only `worldPartition.hlod.horizonOcclusion.enabled: false` in
+  `editor.config.yaml`, built as an unreferenced commit under `refs/qa/horizon-off`; the existing
+  ref (`61e7af43`) sits on `03d39ba0`, before that fix, so rebuild it on the new A. Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`.
 - Perf, alternated: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12`.
 - Check: frame p50/p95/p99, hitches and `cpuUpdate` of B against A; `hlodProxiesVisible` of B
   against A (more visible proxies on B means the culler was culling); `hlodHorizonCpuMs` (4.0–5.8 s
