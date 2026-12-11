@@ -127,6 +127,14 @@ test('painting a builtin preset changes the stone colour and roughness', () => {
   assert.notEqual(plain.stone.uuid, painted.stone.uuid);
 });
 
+test('a procedural PBR preset lays its own maps on the wall, as in the workshop', () => {
+  const plain = createConstructionMaterials(wall());
+  const painted = createConstructionMaterials(wall({ stone: 'proc-mossy-fortress' }));
+  assert.ok(painted.stone.map?.name.startsWith('workshop-proc-mossyFortress'));
+  assert.ok(painted.stone.normalMap?.name.startsWith('workshop-proc-mossyFortress'));
+  assert.ok(painted.stone.roughnessMap !== plain.stone.roughnessMap);
+});
+
 test('applyConstructionMaterialPreset multiplies base colour by tint', () => {
   const base = new THREE.MeshStandardNodeMaterial({ color: '#ffffff', roughness: 1 });
   const preset = BUILTIN_WORKSHOP_MATERIAL_PRESETS['limestone-masonry'];

@@ -7,6 +7,7 @@ import {
   surfaceBumpTexture,
   surfaceRoughnessTexture,
 } from '../../workshop/ProceduralWorkshopMaterials.js';
+import { applyWorkshopGeneratedMaps } from '../../workshop/ProceduralWorkshopGeneratedMaps.js';
 import { stoneSurfaceProfile } from '../../workshop/ProceduralWorkshopStoneSurfaceConfig.js';
 import { WORKSHOP_UV_DENSITY } from '../../workshop/WorkshopProjectedUv.js';
 import { constructionStyle } from '../masonry/ConstructionStyleCatalog.js';
@@ -318,6 +319,8 @@ export function applyConstructionMaterialPreset(
     ? (kind) => acquirePresetTexture(materialDocument, preset, kind, acquiredKeys)
     : (kind) => getPresetTexture(materialDocument, preset, kind);
   const result = material.clone();
+  // Photo and procedural PBR presets carry their maps here, as in the workshop; painted maps below win.
+  applyWorkshopGeneratedMaps(result, preset);
   result.color.set(preset.baseColor).multiply(new THREE.Color(preset.tint));
   result.roughness = preset.roughness;
   result.metalness = preset.metalness;
@@ -379,6 +382,7 @@ export function createConstructionMaterials(record, materialDocument = null) {
     );
   }
 
+  // shortcut: a photo set still loading binds onto `stone` only, so the selected copy is untextured until the next build.
   const stoneSelected = stone.clone();
   stoneSelected.emissive = new THREE.Color('#6a4f12');
   stoneSelected.emissiveIntensity = 0.55;
