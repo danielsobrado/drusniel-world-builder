@@ -2652,7 +2652,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
   };
   const reportFrameError = createFrameErrorReporter();
   const frameRecovery = {
-    render: () => terrainView.render(viewModeController.camera),
+    // beginFrame revealed the pending draws; a throw before hidePending would compile them all on this frame.
+    render: () => { drawPreparation.hidePending(); terrainView.render(viewModeController.camera); },
     finish: () => { gpuComputeBudget?.endFrame(); deferredWork.endFrame(); },
     report: reportFrameError,
   };
