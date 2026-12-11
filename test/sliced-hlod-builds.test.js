@@ -15,6 +15,14 @@ test('sliced HLOD builds advance only while the frame allows and resolve with th
   assert.deepEqual(await done, { value: 5, cpuMs: 0 });
 });
 
+test('a sliced build still takes one step a call when the frame is already spent', async () => {
+  const builds = new SlicedHlodBuilds({ now: () => 0 });
+  const done = builds.run('a', counter(3));
+  for (let call = 0; call < 3; call += 1) assert.equal(builds.advance(() => true), false);
+  builds.advance(() => true);
+  assert.equal((await done).value, 3);
+});
+
 test('a cancelled sliced build resolves null so its awaiting caller unwinds', async () => {
   const builds = new SlicedHlodBuilds();
   const pending = builds.run('a', counter(1e9));

@@ -38,12 +38,17 @@ export class SlicedHlodBuilds {
     for (const key of [...this.jobs.keys()]) this.cancel(key);
   }
 
-  /** Steps builds until `shouldYield()`; false when the frame ran out first. */
+  /**
+   * Steps builds until `shouldYield()`; false when the frame ran out first. One step
+   * (one terrain sample) always runs, so builds still progress on a saturated frame.
+   */
   advance(shouldYield) {
+    let stepped = false;
     for (const [key, job] of this.jobs) {
       const started = this.now();
       try {
-        while (!shouldYield()) {
+        while (!stepped || !shouldYield()) {
+          stepped = true;
           const step = job.steps.next();
           if (!step.done) continue;
           this.jobs.delete(key);
