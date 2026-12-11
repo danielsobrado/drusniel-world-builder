@@ -18,7 +18,8 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
  * from one room to the next.
  */
 export function flicker() {
-  const phase = positionWorld.x.mul(0.37).add(positionWorld.z.mul(0.53)).floor();
+  // Smooth, not floored: a floored phase stepped mid-room and drew a hard line across its firelight.
+  const phase = positionWorld.x.mul(0.06).add(positionWorld.z.mul(0.09));
   return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(0.93);
 }
 
