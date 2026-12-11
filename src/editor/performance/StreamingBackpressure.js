@@ -33,8 +33,11 @@ export function countPreparedBacklog(surface) {
   const pp = surface.preparedPlacement;
   total += pp ? Math.max(0, (pp.completed?.length ?? 0) - (pp.completedHead ?? 0)) : 0;
   total += surface.variantResidency?.pendingApplies?.length ?? 0;
+  // Jobs waiting on a placement page are worker-gated too: counting them closes the
+  // same cycle (backlog holds backpressure, backpressure holds the page).
   for (const name of BUILD_QUEUES) {
-    total += surface[`${name}BuildQueue`]?.size ?? 0;
+    const queue = surface[`${name}BuildQueue`];
+    total += queue?.readySize ?? queue?.size ?? 0;
   }
   total += surface.meadowGrass?.blades?.staleTiles?.length ?? 0;
   total += surface.meadowGrass?.cards?.staleTiles?.length ?? 0;

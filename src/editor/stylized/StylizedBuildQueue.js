@@ -23,6 +23,9 @@ export class StylizedBuildQueue {
     this.heap = new WorkPriorityHeap();
     this.queue = this.heap.items;
     this.entriesByKey = new Map();
+    // Keys whose last run neither completed nor advanced: they wait on a dependency
+    // (usually a worker-prepared placement page), so they are not ready work.
+    this.waitingKeys = new Set();
     this.nextSequence = 0;
   }
 
@@ -30,10 +33,18 @@ export class StylizedBuildQueue {
     return this.queue.length;
   }
 
+  /** Queued jobs that can make progress now; backpressure must not count dependency waits. */
+  get readySize() {
+    let ready = 0;
+    for (const job of this.queue) if (!this.waitingKeys.has(job.key)) ready += 1;
+    return ready;
+  }
+
   clear() {
     this.stats.cancelled += this.queue.length;
     this.heap.clear();
     this.entriesByKey.clear();
+    this.waitingKeys.clear();
     this.nextSequence = 0;
   }
 
@@ -42,6 +53,7 @@ export class StylizedBuildQueue {
       if (keep(job)) continue;
       this.heap.remove(job);
       this.entriesByKey.delete(job.key);
+      this.waitingKeys.delete(job.key);
       this.stats.cancelled += 1;
     }
   }
@@ -114,7 +126,12 @@ export class StylizedBuildQueue {
       const after = job.progressProbe?.() ?? before;
       const advanced = structured ? outcome.advanced : completed || after > before;
       if (advanced) this.stats.advanced += 1;
-      if (!completed && !advanced) this.stats.blocked += 1;
+      if (!completed && !advanced) {
+        this.stats.blocked += 1;
+        this.waitingKeys.add(job.key);
+      } else {
+        this.waitingKeys.delete(job.key);
+      }
       if (completed) { this.stats.completed += 1; built += 1; }
       // A dependency wait consumes time, but not a build turn. In particular,
       // the one-turn tree queue must still reach another ready manifest when
@@ -127,6 +144,10 @@ export class StylizedBuildQueue {
       }
     }
     for (const job of deferred) this.enqueue(job);
+    // A waiting job the producer never re-enqueues would leave its key behind.
+    if (this.waitingKeys.size > 2 * this.queue.length + 64) {
+      for (const key of this.waitingKeys) if (!this.entriesByKey.has(key)) this.waitingKeys.delete(key);
+    }
     return { built, remaining: this.queue.length };
   }
 }

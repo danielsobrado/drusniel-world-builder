@@ -6,6 +6,7 @@ import {
   StreamingPublicationScheduler,
   StreamingTaskResult,
 } from '../src/editor/performance/StreamingPublicationScheduler.js';
+import { StylizedBuildQueue } from '../src/editor/stylized/StylizedBuildQueue.js';
 import { StreamingBackpressure, countPreparedBacklog } from '../src/editor/performance/StreamingBackpressure.js';
 import { LongAnimationFrameObserver } from '../src/editor/performance/qa/LongAnimationFrameObserver.js';
 import { InfiniteTerrainView } from '../src/editor/InfiniteTerrainView.js';
@@ -221,6 +222,34 @@ test('countPreparedBacklog counts completed placement pages, not worker-blocked 
     rockView: { manifestStore: { queue: { size: 18 } } },
   };
   assert.equal(countPreparedBacklog(surface), 2, 'only the 2 un-flushed completed placement pages count toward main-thread backlog');
+});
+
+test('build jobs waiting on placement pages do not hold backpressure on the pages they wait for', () => {
+  const flowerBuildQueue = new StylizedBuildQueue({ buildsPerFrame: 1, budgetMs: 1000 });
+  let pagesReady = false;
+  const enqueueAll = () => { for (let i = 0; i < 40; i += 1) flowerBuildQueue.enqueue({ key: `flower:${i}` }); };
+  enqueueAll();
+  const surface = { flowerBuildQueue };
+  assert.equal(countPreparedBacklog(surface), 40, 'unvisited jobs count as ready work');
+  for (let frame = 0; frame < 5; frame += 1) {
+    flowerBuildQueue.flush(() => pagesReady);
+    enqueueAll(); // the view re-enqueues a slot whose rebuild is still pending
+  }
+  assert.equal(flowerBuildQueue.size, 40);
+  assert.ok(flowerBuildQueue.readySize < 32, `waiting jobs left ${flowerBuildQueue.readySize} ready`);
+  const gate = new StreamingBackpressure();
+  for (let i = 0; i < 64; i += 1) {
+    flowerBuildQueue.flush(() => false);
+    enqueueAll();
+  }
+  assert.equal(gate.update(countPreparedBacklog(surface)).active, false, 'waiting jobs must not activate backpressure');
+  pagesReady = true;
+  let builtKey = null;
+  flowerBuildQueue.flush((job) => { builtKey = job.key; return pagesReady; });
+  assert.equal(flowerBuildQueue.size, 39);
+  const readyBefore = flowerBuildQueue.readySize;
+  flowerBuildQueue.enqueue({ key: builtKey });
+  assert.equal(flowerBuildQueue.readySize, readyBefore + 1, 'a completed key is no longer waiting');
 });
 
 test('Visibility reset clears FrameSlack history and velocity prediction ignores hidden-tab gaps', () => {
