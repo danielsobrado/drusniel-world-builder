@@ -436,6 +436,9 @@ test('rooms are dressed by trade, lit by their fires, and leave the way in clear
         const room = { x0: 0, x1: width, back: 0, inner: depth, front: depth + 0.4, doorLeft: width / 2 - 0.6, doorRight: width / 2 + 0.6 };
         const { pieces } = planRoom({ kind, x: width * 13, z: depth * 7 }, room, 2.8);
         const boxes = pieces.map(floorFootprint).filter(Boolean);
+        // Not even a stool or a bench in the way in.
+        assert.ok(boxes.every((box) => box[1] <= room.doorLeft - 0.35 || box[0] >= room.doorRight + 0.35 || box[3] <= depth - 1.5),
+          `${kind} ${width.toFixed(1)}×${depth}: something stands in the doorway`);
         for (let a = 0; a < boxes.length; a += 1) {
           for (let b = a + 1; b < boxes.length; b += 1) {
             const [p, q] = [boxes[a], boxes[b]];

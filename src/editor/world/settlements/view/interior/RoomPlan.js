@@ -222,7 +222,7 @@ export function floorFootprint(piece) {
 
 /**
  * Nothing stands in anything else: a piece whose floor overlaps one already
- * kept, or a blocking piece that does not `fits`, is left out. Blocking
+ * kept, or that does not `fits` the room, is left out. Blocking
  * pieces are kept first, in the order the room listed them, then the small
  * loose things where there is still floor for them; a table set goes together.
  */
@@ -236,7 +236,7 @@ function withoutOverlaps(all, fits) {
     for (const piece of all) {
       const box = floorFootprint(piece);
       if (!box || Boolean(piece.solid) === loose || droppedSets.has(piece.set)) continue;
-      if ((!piece.solid || fits(box)) && free(box)) { kept.push(box); continue; }
+      if (fits(box) && free(box)) { kept.push(box); continue; }
       dropped.add(piece);
       if (piece.solid && piece.set) droppedSets.add(piece.set);
     }
@@ -267,7 +267,7 @@ export function planRoom(building, shell, ceiling = 2.7) {
       : TRADE_KINDS.has(kind) ? trade(room, random, kind)
         : STORE_KINDS.has(kind) || kind === 'smithy' ? store(room, random, kind)
           : dwelling(room, random);
-  // The way in stays clear: nothing solid in the strip just inside the door, and nothing outside the room.
+  // The way in stays clear: nothing on the floor in the strip just inside the door, and nothing outside the room.
   const clear = [room.doorLeft - 0.35, room.doorRight + 0.35, room.inner - 1.5, room.inner];
   const pieces = withoutOverlaps(all, (box) => {
     if (box[0] < room.x0 - 0.01 || box[1] > room.x1 + 0.01 || box[2] < room.back - 0.01 || box[3] > room.inner + 0.01) return false;
