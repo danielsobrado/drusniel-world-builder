@@ -149,9 +149,9 @@ export class RockClusterHlodView {
               seaLevel,
             },
           });
-          if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+          if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
           const cached = await this.derivedCache.get(cacheKey, HlodClusterCodec);
-          if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+          if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
           if (cached) {
             PerfCounters.inc('rockClusterHlodDdcHits');
             this.#beginStaging(cluster, cached, epoch);
@@ -163,7 +163,7 @@ export class RockClusterHlodView {
       }
 
       await rockClusterHlodReady;
-      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
       const { value: payload, cpuMs: generateMs } = await this.builds.run(cluster.key, rockClusterHlodSteps({
         bx: cluster.bx,
         bz: cluster.bz,
@@ -175,7 +175,7 @@ export class RockClusterHlodView {
         biomeLooks,
         snowBand,
       }));
-      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
 
       if (!payload) {
         cluster.state = 'empty';
@@ -221,7 +221,7 @@ export class RockClusterHlodView {
       const origin = this.floatingOrigin.getState();
       mesh.position.set(payload.origin.x - origin.x, 0, payload.origin.z - origin.z);
       yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null, { priority: DRAW_PRIORITY.SPECULATIVE });
-      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';
       this.root.add(mesh);

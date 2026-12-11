@@ -21,6 +21,7 @@ export class SlicedHlodBuilds {
 
   /** Resolves `{ value, cpuMs }` once advance() has stepped `steps` to completion. */
   run(key, steps) {
+    this.cancel(key); // a replaced job would otherwise never settle and leak its caller's build slot
     return new Promise((resolve, reject) => {
       this.jobs.set(key, { steps, resolve, reject, cpuMs: 0 });
     });

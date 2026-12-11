@@ -31,6 +31,16 @@ test('a cancelled sliced build resolves null so its awaiting caller unwinds', as
   assert.equal(builds.size, 0);
 });
 
+test('a second build under the same key settles the first instead of orphaning it', async () => {
+  const builds = new SlicedHlodBuilds({ now: () => 0 });
+  const first = builds.run('a', counter(1e9));
+  const second = builds.run('a', counter(1));
+  assert.equal((await first).value, null);
+  builds.advance(() => false);
+  assert.equal((await second).value, 1);
+  assert.equal(builds.size, 0);
+});
+
 test('the canopy build yields after every terrain sample and still drains to the same stand', () => {
   const options = {
     rx: 1, rz: -1, clusterCells: 4, cellSizeMeters: 128, seaLevel: -1.5,

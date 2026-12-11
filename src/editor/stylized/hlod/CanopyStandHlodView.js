@@ -458,9 +458,9 @@ export class CanopyStandHlodView {
               seaLevel,
             },
           });
-          if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+          if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
           const cached = await this.derivedCache.get(cacheKey, HlodClusterCodec);
-          if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+          if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
           if (cached) {
             PerfCounters.inc('canopyStandHlodDdcHits');
             this.#beginStaging(cluster, cached, epoch);
@@ -484,7 +484,7 @@ export class CanopyStandHlodView {
         snowBand,
         getCachedChunkPlacements: manifestStore ? (cx, cz) => manifestStore.peek?.(cx, cz) ?? null : null,
       }));
-      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
 
       if (!payload) {
         cluster.state = 'empty';
@@ -523,7 +523,7 @@ export class CanopyStandHlodView {
       const origin = this.floatingOrigin.getState();
       mesh.position.set(payload.origin.x - origin.x, 0, payload.origin.z - origin.z);
       yield* stagedDrawPublication(this.root, [mesh], this.terrainView?.drawPreparation ?? null, { priority: DRAW_PRIORITY.SPECULATIVE });
-      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';
       this.root.add(mesh);
