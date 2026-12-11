@@ -397,6 +397,15 @@ test('rooms are dressed by trade, lit by their fires, and leave the way in clear
     // A hearth lights its firebox and the floor before it; every other flame is one light.
     const fires = room.pieces.reduce((count, { type }) => count + (type === 'hearth' ? 2 : ['candle', 'sconce', 'chandelier'].includes(type) ? 1 : 0), 0);
     assert.equal(room.lights.filter(({ sky }) => !sky).length, fires);
+    // Nothing hangs on a side wall where its window is: the glass and sill would cover it.
+    if (room.windows) {
+      const middle = (shell.back + shell.inner) / 2;
+      for (const piece of room.pieces) {
+        if (!['banner', 'sconce'].includes(piece.type) || piece.facing[1] !== 0) continue;
+        const half = piece.type === 'banner' ? 0.42 : 0.05;
+        assert.ok(Math.abs(piece.z - middle) >= 0.62 + half, `a ${piece.type} hangs over a window`);
+      }
+    }
     for (const [x0, x1, z0, z1, height] of roomSolids(building, shell)) {
       assert.ok(x0 >= shell.x0 - 0.02 && x1 <= shell.x1 + 0.02 && z0 >= shell.back - 0.02 && z1 <= shell.inner + 0.02, 'furniture through a wall');
       assert.ok(x1 > x0 && z1 > z0 && height > 0.3);

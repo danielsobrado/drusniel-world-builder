@@ -201,7 +201,6 @@ export class InteriorBuilder {
     }
   }
 
-  /** One triangle (frame points), wound to face along `n`. */
   /**
    * A small curved face, three or four frame points with a normal each, so the
    * light bends smoothly across it (round things, worn arrises): no cells.
@@ -229,6 +228,7 @@ export class InteriorBuilder {
     for (const index of order) this.group.indices.push(base + index);
   }
 
+  /** One triangle (frame points), wound to face along `n`. */
   tri(a, b, c, n, color) {
     const cross = [
       (b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),

@@ -15,6 +15,15 @@ const FIRE = [1.0, 0.5, 0.18];
 const CANDLE = [1.0, 0.72, 0.4];
 /** An opening's daylight: a beam (`dir`, narrowing with `focus`) over a little soft `fill`. */
 const DAYLIGHT = Object.freeze({ strength: 1.2, radius: 2.4, focus: 4, fill: 0.12 });
+/**
+ * A room this deep has a window in the middle of each side wall
+ * (SettlementInteriorGeometry.sideWindow), its sill this far either side of the
+ * middle: nothing hangs on the wall there. A banner is this wide either side of its hook.
+ */
+const WINDOW = Object.freeze({ depth: 3, half: 0.62 });
+const BANNER_HALF = 0.42;
+/** Where along a windowed side wall a banner hangs clear of the window, toward the back. */
+const besideWindow = (middleZ) => middleZ - WINDOW.half - BANNER_HALF - 0.08;
 
 /** Kinds that are stores rather than homes: stacked goods, no bed. */
 const STORE_KINDS = new Set(['warehouse', 'barn']);
@@ -93,7 +102,7 @@ function dwelling(room, random) {
   if (width >= 3.6 && depth >= 3.4) pieces.push({ type: 'rug', x: middleX, z: middleZ + 0.3, width: Math.min(2.4, width - 1.8), depth: Math.min(1.6, depth - 2.2), fur: random() < 0.5 });
   if (depth >= 3.6) {
     const wallX = bedSide > 0 ? x1 : x0;
-    pieces.push({ type: 'banner', x: wallX - bedSide * 0.03, z: back + depth * 0.3, y: 1.15, facing: [-bedSide, 0], hue: Math.floor(random() * 3) });
+    pieces.push({ type: 'banner', x: wallX - bedSide * 0.03, z: Math.min(back + depth * 0.3, besideWindow(middleZ)), y: 1.15, facing: [-bedSide, 0], hue: Math.floor(random() * 3) });
     pieces.push(...goods(random, wallX - bedSide * 0.45, inner - 0.5, -bedSide, -1));
   }
   return pieces;
@@ -110,11 +119,15 @@ function tavern(room, random) {
   for (let x = x0 + 2.9; x < x1 - 1; x += 2.5) pieces.push(...tableSet(x, middleZ + 0.2, 1.7, 0.75, { benches: true }));
   // Only where it clears a head.
   if (width >= 4.5 && depth >= 4 && room.ceiling >= 2.85) pieces.push({ type: 'chandelier', x: middleX + 0.6, z: middleZ + 0.2 });
-  pieces.push({ type: 'banner', x: x1 - 0.03, z: middleZ, y: 1.15, facing: [-1, 0], hue: Math.floor(random() * 3) });
-  // A common room is lit along its wall whether or not a wheel of candles fits under its joists.
+  // A common room is lit along its wall whether or not a wheel of candles fits under its joists:
+  // a candle either side of the window, and the banner behind the one toward the back.
+  const windowed = depth >= WINDOW.depth;
+  const hue = Math.floor(random() * 3);
   if (depth >= 3.6) {
-    for (const side of [-1, 1]) pieces.push({ type: 'sconce', x: x1 - 0.05, z: middleZ + side * Math.min(1.5, depth / 2 - 0.6), y: 1.65, facing: [-1, 0] });
+    for (const side of [-1, 1]) pieces.push({ type: 'sconce', x: x1 - 0.05, z: middleZ + side * (WINDOW.half + 0.2), y: 1.65, facing: [-1, 0] });
   }
+  const bannerZ = windowed ? middleZ - WINDOW.half - 0.2 - BANNER_HALF - 0.12 : middleZ;
+  if (bannerZ - BANNER_HALF >= back + 0.05) pieces.push({ type: 'banner', x: x1 - 0.03, z: bannerZ, y: 1.15, facing: [-1, 0], hue });
   return pieces;
 }
 
@@ -219,5 +232,5 @@ export function planRoom(building, shell, ceiling = 2.7) {
     if (box[0] < room.x0 - 0.01 || box[1] > room.x1 + 0.01 || box[2] < room.back - 0.01 || box[3] > room.inner + 0.01) return false;
     return box[1] <= clear[0] || box[0] >= clear[1] || box[3] <= clear[2];
   });
-  return { pieces, lights: lightsOf(room, pieces, ceiling), windows: room.depth >= 3 };
+  return { pieces, lights: lightsOf(room, pieces, ceiling), windows: room.depth >= WINDOW.depth };
 }
