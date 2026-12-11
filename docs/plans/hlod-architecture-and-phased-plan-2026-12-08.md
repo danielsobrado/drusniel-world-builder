@@ -207,7 +207,7 @@ Phases are ordered by **measured bottleneck priority and engineering leverage**,
 
 ### Phase 0 — Baseline Capture & Native Acceptance of `SettlementDistrictLod`
 **Goal:** Establish authoritative hardware WebGPU baselines and close the pending native verification of the already-implemented 96 m district HLOD ([settlement-district-hlod-2026-12-08.md](../qa/settlement-district-hlod-2026-12-08.md)).
-- **Status (2026-12-08):** offline checks pass; the headed A/B is queued as item 43 in the [long-run queue](../long-run-queue-2026-12-10.md).
+- **Status (2026-12-08):** offline checks pass; the headed A/B is queued as item 43 in the [long-run queue](../long-run-queue-2026-12-11.md).
 - **Scope:**
   - No URL override or new counters were needed. Arm B is the unreferenced commit `refs/qa/district-lod-on` (one YAML line). The report already carries `skyline.districts`, `skyline.visibleDistricts`, `districtProxyTargets` and `houseLod` under `preparation.*.settlements`, and `scripts/parse-perf-qa.mjs` prints them.
   - Run headed RTX 4080 WebGPU A/B captures (`districtLod: false` vs `true`) on `settlement-approach --revisit --turn-on-revisit` with `--settle --gpuTimings 1 --resources`. (`object-town` places objects without `SettlementView`, so it cannot exercise districts.)

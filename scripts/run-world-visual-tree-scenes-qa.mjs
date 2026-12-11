@@ -330,5 +330,8 @@ finally {
   report.passed = !report.failure && report.failures.length === 0 && report.sourceStable === true && (report.errors?.count ?? 0) === 0;
   if (!report.passed) process.exitCode = 1;
   await writeFile(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ passed: report.passed, stills: report.stills.length, failures: report.failures, failure: report.failure }, null, 2));
+  // Every reason `passed` can be false, so a failed run says why (item 44 printed only `failures: []`).
+  const firstError = report.errors?.errors?.[0]?.message?.split('\n')[0];
+  console.log(JSON.stringify({ passed: report.passed, stills: report.stills.length, failures: report.failures, failure: report.failure,
+    sourceStable: report.sourceStable, browserErrors: report.errors?.count ?? 0, firstError }, null, 2));
 }

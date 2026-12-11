@@ -40,7 +40,7 @@ Nine isolated JavaScript behavioral checks passed: complete contiguous ranges an
   past run with the flag off reports `skyline.districts 0`, as expected.
 - `scripts/parse-perf-qa.mjs` now prints a `settlement:` line with buildings, districts,
   visible districts, proxy targets and house-LOD acceptance.
-- The headed A/B is queued as item 43 in the [long-run queue](../long-run-queue-2026-12-10.md),
+- The headed A/B is queued as item 43 in the [long-run queue](../long-run-queue-2026-12-11.md),
   with arm B `refs/qa/district-lod-on`. `object-town` is left out because it does not go through `SettlementView`.
 
 ## Native verification

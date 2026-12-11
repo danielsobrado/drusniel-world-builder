@@ -1413,6 +1413,13 @@ were trimmed and levelled offline but not heard in game.
   match `startSeconds`/`endSeconds`; `rebase-fly` still shows a rebase (`distinctOriginStates` > 1).
   Read `stills[].timing.settle` for where pose time goes (queue wait vs ready delay vs uploads).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; run after item 40 picks its arm.
+- Ran 2026-12-10 01:06–01:24 (`tmp/queue-2026-12-09/item44/`): **stills invalid, rerun**. Both
+  arms drew the ground within the near/mid terrain bands as a flat white disc in every light:
+  `74efb2fe` predates `f6e773b6`, which removed the `.setLayout` that `ead7c3c0` put on
+  `sampleDeformBilinear` (`GpuSnowDeformNodes.js`). Its WGSL could not see the texture uniform
+  (`unresolved value 'nodeUniform0'`, 9 errors in each `report.errors`), so the terrain material's
+  pipeline failed. `passed: false` came from those errors; the printed summary now includes them.
+  Rerun with B on a commit at or after `f6e773b6`, and rebuild arm A from that B.
 
 ### 45. Trunk snow follows the ground, plus the UI tweaks: visual check — queued
 
