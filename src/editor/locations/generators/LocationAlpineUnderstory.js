@@ -19,7 +19,7 @@ import {
  *   3. Hardy cold-alpine tundra flora (frosted cotton-grass/sedge tufts & reindeer lichen
  *      cushions tucked into sheltered moraine pockets & rocky margins, with GPU wind sway)
  *
- * Strictly avoids walkable trails (`mask2.w > 0.08`) and emits zero runtime GPU readbacks.
+ * Strictly avoids walkable trails (`mask2.w > 0.06`) and emits zero runtime GPU readbacks.
  */
 
 const UP = new THREE.Vector3(0, 1, 0);
@@ -226,21 +226,26 @@ export function buildLocationAlpineUnderstory({
   const pickClustered = (pool, cap, clusterSize, spread, checkClearance = false) => {
     if (pool.length === 0 || cap <= 0) return [];
     const chosen = [];
+    // One instance per surface sample: a repeat would stack two meshes on one spot.
+    const taken = new Set();
+    const take = (c) => {
+      if (taken.has(c)) return false;
+      taken.add(c);
+      chosen.push(c);
+      return true;
+    };
     const hubs = Math.max(10, Math.ceil(cap / clusterSize));
     for (let h = 0; h < hubs && chosen.length < cap; h += 1) {
       const anchor = pool[Math.floor(rng() * pool.length)];
       if (checkClearance && nav?.isBlocked?.(anchor.px, anchor.pz)) continue;
-      chosen.push(anchor);
+      take(anchor);
       const rSq = spread * spread;
       let added = 1;
       for (let tries = 0; tries < 28 && added < clusterSize && chosen.length < cap; tries += 1) {
         const cand = pool[Math.floor(rng() * pool.length)];
         const ddx = cand.px - anchor.px;
         const ddz = cand.pz - anchor.pz;
-        if (ddx * ddx + ddz * ddz <= rSq) {
-          chosen.push(cand);
-          added += 1;
-        }
+        if (ddx * ddx + ddz * ddz <= rSq && take(cand)) added += 1;
       }
     }
     return chosen;

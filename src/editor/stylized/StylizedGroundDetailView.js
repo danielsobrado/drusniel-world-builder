@@ -839,9 +839,8 @@ export class StylizedGroundDetailView {
         const h = heightAt(px, pz);
         if (!Number.isFinite(h)) return;
         if (Number.isFinite(seaLevel) && h <= seaLevel + 0.35) return;
-        if (pathBlockedForFootprint(this.pathClearance, { x: px, z: pz }, this.prototypeFootprints[spot.idx] ?? null)) return;
         const seed = Math.abs(Math.sin(px * 12.7 + pz * 31.3 + sIdx * 7.1)) % 1;
-        placements.push({
+        const placement = {
           x: px,
           z: pz,
           height: h,
@@ -851,7 +850,10 @@ export class StylizedGroundDetailView {
           rotationY: ((log.phase + sIdx * 2.1) % (Math.PI * 2)),
           priority: seed,
           ...(spot.perch ? { waterPlacementHeight: h + log.radius * 0.72 } : {}),
-        });
+        };
+        // Test the footprint as placed: its scale and yaw decide where a long frond's tips reach.
+        if (pathBlockedForFootprint(this.pathClearance, placement, this.prototypeFootprints[spot.idx] ?? null)) return;
+        placements.push(placement);
       });
     }
     return placements;
