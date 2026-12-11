@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { abs, attribute, cos, float, fract, mix, normalView, positionLocal, positionViewDirection, positionWorld, sin, smoothstep, time, uv, vec2, vec3 } from 'three/tsl';
+import { abs, attribute, cos, float, fract, mix, normalView, positionLocal, positionViewDirection, sin, smoothstep, time, uv, vec2, vec3 } from 'three/tsl';
 import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
 import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 
@@ -19,7 +19,8 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
  */
 export function flicker() {
   // Smooth, not floored: a floored phase stepped mid-room and drew a hard line across its firelight.
-  const phase = positionWorld.x.mul(0.06).add(positionWorld.z.mul(0.09));
+  // Settlement-local, not world: the town's root moves on every floating-origin rebase.
+  const phase = positionLocal.x.mul(0.06).add(positionLocal.z.mul(0.09));
   return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(0.93);
 }
 

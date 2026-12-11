@@ -127,7 +127,7 @@ function materialFor(key, surfaces) {
 
 /**
  * Spatial batches share one material per role across the town. Their positions
- * stay in the original settlement frame, including the world-position flicker.
+ * stay in the original settlement frame, which the flicker's phase is read in.
  *
  * @param {object[]} batches from `settlementInteriorArrays`
  * @param {?object} surfaces the town's surface sets, by role
