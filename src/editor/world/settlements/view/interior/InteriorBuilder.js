@@ -18,9 +18,9 @@ import { InteriorBatchStore } from './InteriorBatchStore.js';
 const CELL = 1.1;
 /** A face turned away from a light still catches this share of it, as bounce. */
 const WRAP = 0.15;
-/** What of a light still reaches a point a piece of furniture hides it from. */
 /** How many radii out a light's reach ends. */
 const RANGE = 2.5;
+/** What of a light still reaches a point a piece of furniture hides it from. */
 const SHADOWED = 0.2;
 /** Below this much of a light a shadow would not show: skip the test. */
 const SHADOW_FLOOR = 0.03;

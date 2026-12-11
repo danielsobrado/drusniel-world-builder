@@ -64,7 +64,8 @@ export function loadInteriorProps(baseUrl = '/') {
     });
     if (color) color.anisotropy = 8;
     return { props, surface: color ? { color } : null };
-  }, (error) => {
+  }).catch((error) => {
+    // A pack that loads but will not parse falls back too: a rejection would leave towns waiting on it forever.
     console.warn('Interior props are not built; rooms keep their procedural pieces.', error);
     return null;
   });
