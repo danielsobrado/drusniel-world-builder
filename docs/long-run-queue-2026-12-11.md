@@ -1581,7 +1581,7 @@ were trimmed and levelled offline but not heard in game.
   `95a30dcf` also ties crown snow to the terrain's snow. Not run: the look fixture and the
   vegetation LOD gallery captures.
 
-### 52. Sliced HLOD cluster builds: chunk-cross A/B — queued
+### 52. Sliced HLOD cluster builds: chunk-cross A/B — done, pass (long frames gone; p95 unchanged)
 
 - B = `a24ca379` (rock and canopy HLOD cluster builds yield after each terrain sample,
   stepped from the views' budgeted `advance()`). A = `e08bbcc4` (its parent: includes the
@@ -1597,6 +1597,27 @@ were trimmed and levelled offline but not heard in game.
 - Then rerun item 50's placement memo A/B on top of B.
 - Preconditions: the PC is free (headed windows take focus); no other `qa:perf` or bake; Blender
   and other GPU apps closed.
+- **2026-12-11 result** (PC free; one Blender window with unsaved work left open, GPU at 3–8 %;
+  `--warmup 40 --duration 12`, alternated; reports in the session scratchpad `ab52/`). Every run is
+  flagged invalid only for "incomplete scenery at measurement start" (`detail`, `staged`,
+  `minimap` still loading); collision 9/9 ready, placement drained, 299 trees in every run.
+  | Arm | p95 (ms) | p99 (ms) | hitches | long frames (total ms) | IDB-attributed (ms) | canopy / rock HLODs |
+  |---|---|---|---|---|---|---|
+  | A `e08bbcc4` ×4 | 29.6–30.3 | 47.2–52.3 | 22–26 | 5–9 (421–1102) | 234–912 | 2–5 / 1–5 |
+  | B `a24ca379` ×2 | 29.4 / 30.4 | 41.3 / 45.9 | 22 / 26 | 2 / 2 (140 / 141) | 0 / 0 | 0 / 3–4 |
+  | C `3bd636a0` ×2 | 30.7 / 29.7 | 45.5 / 44.8 | 24 / 25 | 1 / 3 (61 / 199) | 0 / 0 | 2 / 3 |
+  B starved the canopy builds on a saturated frame (no stand installed in 52 s); C, which lands
+  with this result, guarantees one step (one terrain sample) a call. Both land on `main`.
+- **Still open: frame p95 about 30 ms against 16.6 ms at `61db59a6`.** (A today runs 30 ms, not
+  the 34–47 ms measured on 12-10, so part of that was machine state.) A headed CPU profile of B
+  (`ab52/B.cpuprofile`) shows the main thread saturated (0.2 % idle). The largest single item is
+  `HlodHorizonCuller.advance` building its min-height pyramid: 7.2 % of main-thread time, all of
+  it main-thread procedural heights (`WaterDistanceField` → ocean noise). The window is 7 km at
+  32 m spacing, 5 samples a cell (about 250,000 samples of far terrain); `hlodHorizonCpuMs`
+  4.0–5.8 s per run, and `hlodHorizonTested`/`Culled` never appear in a measured window. The rest
+  is spread out: placement-store lookups and signatures about 4 %, TSL node builds about 2.7 %,
+  forest debris AO about 1.3 %. Next: measure what the horizon culler culls (or disable it
+  through `worldPartition.hlod.horizonOcclusion.enabled` in an A/B), then profile again.
 
 ### Owned elsewhere — not to be run from here
 
