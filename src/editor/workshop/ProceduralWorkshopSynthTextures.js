@@ -132,7 +132,8 @@ function generateChiseledLimestone(u, v, seed, out) {
   const course = v * courses + warpV;
   const row = wrapIndex(Math.floor(course), courses);
   const cf = fract(course);
-  const stagger = (row % 2) * 0.48 + (hashUnit(row, 9, seed) - 0.5) * 0.12;
+  // Steps of 2/5 of a block: an odd course count would stack row%2 joints at the tile seam.
+  const stagger = ((row * 2) % courses) / courses + (hashUnit(row, 9, seed) - 0.5) * 0.12;
   const block = u * blocks + stagger;
   const col = wrapIndex(Math.floor(block), blocks);
   const bf = fract(block);
