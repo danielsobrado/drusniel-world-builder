@@ -1581,6 +1581,23 @@ were trimmed and levelled offline but not heard in game.
   `95a30dcf` also ties crown snow to the terrain's snow. Not run: the look fixture and the
   vegetation LOD gallery captures.
 
+### 52. Sliced HLOD cluster builds: chunk-cross A/B — queued
+
+- B = `a24ca379` (rock and canopy HLOD cluster builds yield after each terrain sample,
+  stepped from the views' budgeted `advance()`). A = `e08bbcc4` (its parent: includes the
+  draw-lane fix `5895dabe`). Serve each with
+  `node scripts/serve-world-visual-snapshot.mjs <sha> <port>`.
+- Perf, alternated A B A B: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12`.
+- Expect from B: no long frames attributed to `IDBTransaction.oncomplete` in
+  `longAnimationFrames`; frame p95 and hitches toward the `61db59a6` reference (p95 16.6–16.8 ms,
+  3–10 hitches) from A's 34–47 ms and 39–48; collision 9/9 ready, `placementPreparedPending` 0;
+  `canopyStandHlodsInstalled` / `rockClusterHlodsInstalled` still about 13 each (proxies may
+  arrive later, never missing). If a gap remains, read the next culprit from B's long frames and
+  `hlodHorizonCpuMs` (6.5 s on A).
+- Then rerun item 50's placement memo A/B on top of B.
+- Preconditions: the PC is free (headed windows take focus); no other `qa:perf` or bake; Blender
+  and other GPU apps closed.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
