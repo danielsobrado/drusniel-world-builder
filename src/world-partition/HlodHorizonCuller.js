@@ -234,6 +234,8 @@ export class HlodHorizonCuller {
    */
   isBoxOccluded(targetKey, targetBox, cameraCanonicalPos) {
     if (!this.enabled || !this.pyramid || !targetBox || !cameraCanonicalPos) return false;
+    // An edit may have cut away a ridge the old pyramid still holds: stay visible until it rebuilds.
+    if (this.pyramidRevision !== this.getRevision()) return false;
 
     const midX = (targetBox.minX + targetBox.maxX) * 0.5;
     const midZ = (targetBox.minZ + targetBox.maxZ) * 0.5;
@@ -247,9 +249,12 @@ export class HlodHorizonCuller {
     const sourceBox = this.#ensureCameraVolume(cameraCanonicalPos);
     if (targetKey) {
       const cached = this.resultCache.get(targetKey);
-      if (cached !== undefined) {
+      // A proxy rebuilt under the same key may have grown: reuse the answer only for the same box.
+      if (cached && cached.minX === targetBox.minX && cached.maxX === targetBox.maxX
+          && cached.minY === targetBox.minY && cached.maxY === targetBox.maxY
+          && cached.minZ === targetBox.minZ && cached.maxZ === targetBox.maxZ) {
         this.stats.cacheHits += 1;
-        return cached;
+        return cached.occluded;
       }
     }
 
@@ -263,7 +268,10 @@ export class HlodHorizonCuller {
     this.stats.cpuMs += elapsed;
     this.stats.tested += 1;
     if (occluded) this.stats.culled += 1;
-    if (targetKey) this.resultCache.set(targetKey, occluded);
+    if (targetKey) {
+      const { minX, maxX, minY, maxY, minZ, maxZ } = targetBox;
+      this.resultCache.set(targetKey, { minX, maxX, minY, maxY, minZ, maxZ, occluded });
+    }
     PerfCounters.inc('hlodHorizonCpuMs', elapsed);
     PerfCounters.set('hlodHorizonTested', this.stats.tested);
     PerfCounters.set('hlodHorizonCulled', this.stats.culled);

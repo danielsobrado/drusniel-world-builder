@@ -144,3 +144,37 @@ test('HlodHorizonCuller respects shouldYield before sampling and slices at cell 
   assert.equal(culler.buildNow({ x: 0, z: 0 }), true);
   assert.equal(culler.buildJob, null);
 });
+
+test('HlodHorizonCuller stays visible after a terrain edit and re-tests a proxy whose box changed', () => {
+  let revision = 0;
+  const culler = new HlodHorizonCuller({
+    sampleHeight: (_x, z) => (Math.abs(z) <= 160 ? 320 : 10),
+    getRevision: () => revision,
+    minDistanceMeters: 400,
+    radiusMeters: 2048,
+  });
+  culler.buildNow({ x: 0, z: 0 });
+  const camera = { x: 0, y: 14, z: -800 };
+  const town = { minX: -48, maxX: 48, minY: 10, maxY: 38, minZ: 800, maxZ: 896 };
+  assert.equal(culler.isBoxOccluded('town', town, camera), true);
+
+  // Same key, now a tower over the ridge: the cached "hidden" must not be reused.
+  assert.equal(culler.isBoxOccluded('town', { ...town, maxY: 800 }, camera), false);
+
+  // An edit may have removed the ridge; the old pyramid no longer proves anything.
+  revision = 1;
+  assert.equal(culler.isBoxOccluded('town', town, camera), false);
+  culler.buildNow({ x: 0, z: 0 });
+  assert.equal(culler.isBoxOccluded('town', town, camera), true);
+});
+
+test('HlodProxyCoordinator un-suppresses child proxies when their parent unregisters', () => {
+  const coordinator = new HlodProxyCoordinator();
+  const seen = new Map();
+  coordinator.registerProxyNode('L1', { onVisibilityChange: (id, visible) => seen.set(id, visible) });
+  coordinator.registerProxyNode('L2', { children: ['L1'], wantedByLod: true });
+  assert.equal(coordinator.isNodeProxyVisible('L1'), false, 'L2 draws instead of L1');
+  coordinator.unregisterProxyNode('L2');
+  assert.equal(coordinator.isNodeProxyVisible('L1'), true);
+  assert.equal(seen.get('L1'), true);
+});

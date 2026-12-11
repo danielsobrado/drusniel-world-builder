@@ -350,7 +350,11 @@ export class ConstructionCompoundHlodView {
       }
 
       if (cluster.state === 'idle') {
-        this.#buildClusterPayload(cluster);
+        const gen = cluster.generation;
+        // Fire-and-forget: a throw would otherwise leave the cluster 'building' forever.
+        this.#buildClusterPayload(cluster).catch(() => {
+          if (cluster.generation === gen) cluster.state = 'failed';
+        });
         continue;
       }
       if (cluster.state !== 'ready' || !cluster.mesh || !cluster.payload) continue;

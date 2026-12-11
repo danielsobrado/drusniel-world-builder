@@ -160,6 +160,14 @@ export class HlodProxyCoordinator {
     if (!node) return false;
     this.#unlinkNodeChildren(proxyId, node.children);
     this.nodes.delete(proxyId);
+    // Child proxies this node suppressed must draw again, or they leave a hole.
+    for (const childKey of node.children) {
+      const childNode = this.nodes.get(childKey);
+      if (childNode?.suppressedByParent) {
+        childNode.suppressedByParent = false;
+        this.#emitNodeVisibility(childNode);
+      }
+    }
     const parents = this.childToParents.get(proxyId);
     if (parents) {
       for (const parentId of parents) {
