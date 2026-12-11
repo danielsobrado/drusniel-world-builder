@@ -377,6 +377,10 @@ test('a town has rooms behind its doors', () => {
     }
   }
   assert.ok(brightest > 0.8 && dimmest < brightest * 0.2, `fire ${dimmest}..${brightest}`);
+  // The street's doorways stand in the scene's light: nothing of the room is baked into them.
+  for (const group of groups.filter(group => group.materialKey.startsWith('exterior'))) {
+    assert.ok(group.fire.every(value => value === 0) && group.sky.every(value => value === 0), `${group.materialKey} carries room light`);
+  }
   assert.equal(settlementInteriorArrays({ buildings: [] }), null);
 });
 

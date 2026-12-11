@@ -216,6 +216,8 @@ function addHouse(b, building, shell, props) {
 
   // From the street, in the sun like the rest of the house: shadowed doorway
   // void, stone threshold, corbelled timber portal frame and planked open leaf.
+  // Lit by the scene, so neither the room's baked light nor its corner occlusion reaches it.
+  b.enter(building);
   buildExteriorDoorway(b, building, shell, floor, doorTop);
 }
 
