@@ -12,6 +12,7 @@ import { buildingShadeEmission } from '../forest/foliageLight.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { HlodClusterCodec } from '../../../cache/HlodClusterCodec.js';
 import { createHlodClusterCacheKey } from '../../../cache/HlodClusterRecipe.js';
+import { drainSteps, SlicedHlodBuilds } from './SlicedHlodBuilds.js';
 
 /**
  * Beyond-Impostor Forest Canopy Stand HLOD (`Phase 5`, `640 m – 3,000 m`).
@@ -81,7 +82,12 @@ function resolveCanopyColorAndSnow(tileId, groundY, groveSeed, biomeLooks, snowB
 /**
  * Worker-safe builder for a `4x4` cell (`512 m`) canopy stand lobe table (`kind: 'canopy'`).
  */
-export function buildCanopyStandCluster({
+export function buildCanopyStandCluster(options) {
+  return drainSteps(canopyStandClusterSteps(options));
+}
+
+/** The build as steps: yields after each terrain sample. */
+export function* canopyStandClusterSteps({
   rx,
   rz,
   clusterCells = 4,
@@ -132,6 +138,7 @@ export function buildCanopyStandCluster({
             const jx = wx + (hash2d(Math.round(wx), Math.round(wz), 2) - 0.5) * sampleStepMeters * 0.7;
             const jz = wz + (hash2d(Math.round(wx), Math.round(wz), 3) - 0.5) * sampleStepMeters * 0.7;
             const groundY = sampleHeight(jx, jz);
+            yield;
             if (!Number.isFinite(groundY) || groundY < seaLevel + 0.8) continue;
             const patchKey = `p:${Math.floor(jx / 96)}:${Math.floor(jz / 96)}:${tileId}`;
             const groveSeed = hash2d(Math.floor(jx / 96), Math.floor(jz / 96), 19);
@@ -386,6 +393,7 @@ export class CanopyStandHlodView {
     this.clusters = new Map(); // "rx:rz" -> ClusterRecord
     this.buildQueue = [];
     this.buildingCount = 0;
+    this.builds = new SlicedHlodBuilds();
     this.nextEvalAt = 0;
     this.epoch = 0;
     this.lastBaseRevision = terrainView.worldStore?.baseTerrainRevision ?? 0;
@@ -402,6 +410,7 @@ export class CanopyStandHlodView {
   }
 
   #disposeCluster(cluster) {
+    this.builds.cancel(cluster.key);
     cluster.stageJob?.return?.();
     cluster.stageJob = null;
     if (cluster.mesh) {
@@ -463,8 +472,7 @@ export class CanopyStandHlodView {
       }
 
       const manifestStore = this.stylizedSurface?.treeView?.manifestStore ?? null;
-      const t0 = performance.now();
-      const payload = buildCanopyStandCluster({
+      const { value: payload, cpuMs: generateMs } = await this.builds.run(cluster.key, canopyStandClusterSteps({
         rx: cluster.rx,
         rz: cluster.rz,
         clusterCells: this.clusterCells,
@@ -475,8 +483,7 @@ export class CanopyStandHlodView {
         biomeLooks,
         snowBand,
         getCachedChunkPlacements: manifestStore ? (cx, cz) => manifestStore.peek?.(cx, cz) ?? null : null,
-      });
-      const generateMs = performance.now() - t0;
+      }));
       if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
 
       if (!payload) {
@@ -545,6 +552,7 @@ export class CanopyStandHlodView {
         this.#runBuild(next, this.epoch);
       }
     }
+    if (!this.builds.advance(shouldYield)) return;
     for (const cluster of this.clusters.values()) {
       if (cluster.state !== 'staging' || !cluster.stageJob) continue;
       while (!shouldYield()) {

@@ -1,6 +1,7 @@
 import { MeshoptSimplifier } from 'meshoptimizer';
 import { DEFAULT_ROCK_FORMATIONS, formationStones } from '../rockFormations.js';
 import { LOOK_SNOW_STEPS, NEUTRAL_BIOME_LOOK } from '../../biomes/BiomeLooks.js';
+import { drainSteps } from './SlicedHlodBuilds.js';
 
 /**
  * Worker-safe `2x2` WorldCell (`256 m`) landmark rock outcrop HLOD builder (`Phase 4`).
@@ -121,11 +122,20 @@ function computeBounds(positions) {
   };
 }
 
+/** Resolves once the simplifier that `rockClusterHlodSteps` runs synchronously is loaded. */
+export const rockClusterHlodReady = MeshoptSimplifier.ready;
+
 /**
  * Build and simplify a `2x2` cell (`256 m`) rock outcrop HLOD cluster.
  * Returns `null` when the cell contains no qualifying landmark rock formations.
  */
-export async function buildRockClusterHlod({
+export async function buildRockClusterHlod(options) {
+  await rockClusterHlodReady;
+  return drainSteps(rockClusterHlodSteps(options));
+}
+
+/** The build as steps: yields after each terrain sample. Await `rockClusterHlodReady` first. */
+export function* rockClusterHlodSteps({
   bx,
   bz,
   clusterMeters = 256,
@@ -171,6 +181,7 @@ export async function buildRockClusterHlod({
         if (stone.scale < minStoneScale) continue;
         if (stone.x < minX || stone.x >= maxX || stone.z < minZ || stone.z >= maxZ) continue;
         const groundY = sampleHeight(stone.x, stone.z);
+        yield;
         if (!Number.isFinite(groundY) || groundY < seaLevel + formationConfig.minimumAboveSea) continue;
         const tileId = typeof sampleTileId === 'function' ? sampleTileId(stone.x, stone.z) : 0;
         selectedStones.push({ ...stone, groundY, tileId });
@@ -266,7 +277,6 @@ export async function buildRockClusterHlod({
     }
   }
 
-  await MeshoptSimplifier.ready;
   const targetIndexCount = Math.min(rawIndices.length, Math.max(36, Math.floor(maxTriangles) * 3));
   let finalIndices = rawIndices;
   let relativeError = 0;

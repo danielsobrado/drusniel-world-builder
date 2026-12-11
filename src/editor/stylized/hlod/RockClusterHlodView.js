@@ -12,7 +12,8 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { HlodClusterCodec } from '../../../cache/HlodClusterCodec.js';
 import { createHlodClusterCacheKey } from '../../../cache/HlodClusterRecipe.js';
 import { DEFAULT_ROCK_FORMATIONS } from '../rockFormations.js';
-import { buildRockClusterHlod } from './RockClusterHlodBuilder.js';
+import { rockClusterHlodReady, rockClusterHlodSteps } from './RockClusterHlodBuilder.js';
+import { SlicedHlodBuilds } from './SlicedHlodBuilds.js';
 
 const WORLD_SPHERE_SCRATCH = { x: 0, y: 0, z: 0 };
 const WORLD_AABB_SCRATCH = { minX: 0, maxX: 0, minY: 0, maxY: 0, minZ: 0, maxZ: 0 };
@@ -81,6 +82,7 @@ export class RockClusterHlodView {
     this.clusters = new Map(); // clusterKey ("bx:bz") -> ClusterRecord
     this.buildQueue = [];
     this.buildingCount = 0;
+    this.builds = new SlicedHlodBuilds();
     this.nextEvalAt = 0;
     this.epoch = 0;
     this.lastBaseRevision = terrainView.worldStore?.baseTerrainRevision ?? 0;
@@ -98,6 +100,7 @@ export class RockClusterHlodView {
   }
 
   #disposeCluster(cluster) {
+    this.builds.cancel(cluster.key);
     cluster.stageJob?.return?.();
     cluster.stageJob = null;
     if (cluster.mesh) {
@@ -159,8 +162,9 @@ export class RockClusterHlodView {
         }
       }
 
-      const t0 = performance.now();
-      const payload = await buildRockClusterHlod({
+      await rockClusterHlodReady;
+      if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
+      const { value: payload, cpuMs: generateMs } = await this.builds.run(cluster.key, rockClusterHlodSteps({
         bx: cluster.bx,
         bz: cluster.bz,
         clusterMeters: this.clusterMeters,
@@ -170,8 +174,7 @@ export class RockClusterHlodView {
         sampleTileId: (x, z) => this.terrainView.tileMap?.get(Math.floor(x / tileSize), Math.floor(-z / tileSize)) ?? 0,
         biomeLooks,
         snowBand,
-      });
-      const generateMs = performance.now() - t0;
+      }));
       if (this.disposed || this.epoch !== epoch || !this.clusters.has(cluster.key)) return;
 
       if (!payload) {
@@ -253,6 +256,7 @@ export class RockClusterHlodView {
         this.#runBuild(next, this.epoch);
       }
     }
+    if (!this.builds.advance(shouldYield)) return;
     for (const cluster of this.clusters.values()) {
       if (cluster.state !== 'staging' || !cluster.stageJob) continue;
       while (!shouldYield()) {
