@@ -62,7 +62,8 @@ test('a smoothed route still passes through its points', () => {
 });
 
 test('the path over a ridge climbs no steeper than the grade allows, within its cut', () => {
-  const trails = grading([trail]);
+  // Without cuttings, so the plain cut limit decides.
+  const trails = grading([trail], { cuttingMaxCutMeters: 0 });
   let steepest = 0;
   let deepestCut = 0;
   let previous = trails.grade(4700, ROW_Z, ground(4700, ROW_Z));
@@ -87,6 +88,24 @@ test('the path over a ridge climbs no steeper than the grade allows, within its 
     previous = height;
   }
   assert.ok(steepestUnlimited <= DEFAULT_TRAIL_GRADING.maxGrade * 1.05, `unlimited ${steepestUnlimited}`);
+  // The ridge is a short spur: the default 20 m cutting halves the climb, and one
+  // deep enough for its crest holds the grade (with fill for the far slope, which
+  // bridges take over on real ground).
+  const steepestWith = (overrides) => {
+    const cut = grading([trail], overrides);
+    let steepestCut = 0;
+    let last = cut.grade(4700, ROW_Z, ground(4700, ROW_Z));
+    for (let x = 4701; x <= 5300; x += 1) {
+      const height = cut.grade(x, ROW_Z, ground(x, ROW_Z));
+      steepestCut = Math.max(steepestCut, Math.abs(height - last) / 2);
+      last = height;
+    }
+    return steepestCut;
+  };
+  const defaultCut = steepestWith({});
+  assert.ok(defaultCut < steepest * 0.6, `default cutting ${defaultCut} vs ${steepest}`);
+  const deepCut = steepestWith({ cuttingMaxCutMeters: 30, maxFillMeters: 8 });
+  assert.ok(deepCut <= DEFAULT_TRAIL_GRADING.maxGrade * 1.05, `deep cutting ${deepCut}`);
 });
 
 test('banks blend back to the ground, and nothing moves away from a path', () => {

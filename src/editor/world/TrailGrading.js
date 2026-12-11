@@ -1,6 +1,7 @@
 import { validateRouteMetadata } from '../import/AzgaarRoutes.js';
 import { addSwitchbacks } from './TrailSwitchbacks.js';
 import { findBridgeSpans } from './TrailBridges.js';
+import { deepenCuttings } from './TrailCuttings.js';
 
 /**
  * Walkable roads and trails over the exaggerated relief (after grass-test's
@@ -39,6 +40,10 @@ export const DEFAULT_TRAIL_GRADING = Object.freeze({
   switchbackWindowMeters: 256,
   /** Closest spacing, along the route, between switchback hairpins. */
   switchbackMinLegMeters: 24,
+  /** Deepest cutting through a short spur the cut limit would make the road climb over; 0 turns them off. */
+  cuttingMaxCutMeters: 20,
+  /** Longest run, along the road, that is cut through as a spur rather than climbed. */
+  cuttingMaxLengthMeters: 200,
 });
 
 /** Switchbacks aim under maxGrade, leaving slack for arc pins and smoothing. */
@@ -89,7 +94,8 @@ export function validateTrailGrading(grading, path) {
   const positive = ['roadWidthMeters', 'trailWidthMeters', 'maxGrade', 'stepMeters', 'arcMeters'];
   const nonNegative = ['maxCutMeters', 'maxFillMeters', 'shoulderMeters', 'bankSlope'];
   const optionalNonNegative = ['passMaxCutMeters', 'passElevationStartMeters',
-    'switchbackCorridorMeters', 'switchbackWindowMeters', 'switchbackMinLegMeters'];
+    'switchbackCorridorMeters', 'switchbackWindowMeters', 'switchbackMinLegMeters',
+    'cuttingMaxCutMeters', 'cuttingMaxLengthMeters'];
   if (!grading || positive.some((key) => !(Number.isFinite(grading[key]) && grading[key] > 0))
       || nonNegative.some((key) => !(Number.isFinite(grading[key]) && grading[key] >= 0))
       || optionalNonNegative.some((key) => grading[key] !== undefined && !(Number.isFinite(grading[key]) && grading[key] >= 0))
@@ -292,6 +298,10 @@ export class TrailGrading {
       const cutLimit = maxCutMeters + (passMaxCut - maxCutMeters) * passWeight;
       smoothed[i] = Math.max(ground[i] - cutLimit, Math.min(ground[i] + maxFillMeters, smoothed[i]));
     }
+    // Short spurs held up by the cut limit are cut through instead of climbed.
+    deepenCuttings({ ideal, clamped: smoothed, ground,
+      maxCutMeters: this.grading.cuttingMaxCutMeters ?? 0,
+      maxRunSamples: Math.floor((this.grading.cuttingMaxLengthMeters ?? 0) / spacing) });
     // Across ravines deeper than the fill limit the road rides a bridge deck
     // instead (`deck`, NaN elsewhere); the ground under it keeps the clamped bed.
     const { deck, spans } = findBridgeSpans({ ideal, clamped: smoothed, ground, fillLimit: maxFillMeters, maxRise: rise });

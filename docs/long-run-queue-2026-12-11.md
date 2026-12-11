@@ -492,7 +492,7 @@ it has the same GPU (RTX 4080).
   72.6 fps p95 34.0 ms vs 70.3 fps p95 35.3 ms, both settled in 1.2 s. Collision gate passed, towns
   ready, no browser errors. Within noise. Pass.
 
-### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (switchbacks and ravine bridges cut steep road intervals 236 → 5; 5 spur cuttings left)
+### 19. Mountain morphology v5: real-map import and visual acceptance — done, pass; `prepareOnImport` on (switchbacks, ravine bridges and spur cuttings cut steep road intervals 236 → 2, both sub-0.2 m sampling residuals; cutting look and perf queued in item 54)
 
 - Covers `9fafe34c` (full-map catchments), `786aab4b` (regional index and
   edge weights) and `f9c3235b` (indexed polylines); run on `513a202b` or a later
@@ -611,6 +611,18 @@ it has the same GPU (RTX 4080).
   ravine floor, abutments on their own bank, at a third of the water bridges' piece density.
   Route 92 carries 157 such spans along its length, ~140 vertices per metre of deck; the three
   longest together (1.2 km) build in 33 ms. Screenshot and perf A/B wait in item 37.
+  Spur cuttings (2026-12-11, `TrailCuttings.js`, called from `TrailGrading.traceArc` before
+  bridges): where the cut limit holds a road above its grade-held profile over a run of at most
+  `cuttingMaxLengthMeters` (200), the bed follows the profile down to `cuttingMaxCutMeters` (20)
+  below the ground; `cuttingMaxCutMeters: 0` turns it off. Bank reach is unchanged, so cuttings
+  have steeper walls and grading costs the same per cell. Audit on the 12-06 export with today's
+  code (`tmp/mtnfix/audit-cuttings.json`): **2 steep intervals** (was 5), max 0.149, rivers pass.
+  Neither moves with cut 20–30 m or length 200–400 m (`tmp/mtnfix/cutting-sweep.mjs`); both are
+  sampling, not climbs (`tmp/mtnfix/spot-arc.mjs`, `spot2.mjs`): at (-56752, 1604) the profile holds
+  0.133 and the audit's 8 m chords across a hairpin read 0.1401; at (-44762, -182) the audit reads
+  the deck to the bridge's last sample and the terrain bed 0.18 m below the profile just past it
+  (deck 0.119, road 0.133, one 0.156 step between). The audit's verdict stays FAIL by count;
+  `maxRoadGrade` stays 0.14.
 
 ### 20. Shrub crown tone and boulder skirts: captures and perf A/B — perf pass, visuals partial
 
@@ -1637,6 +1649,19 @@ were trimmed and levelled offline but not heard in game.
   scratchpad `ab53/`.
 - Preconditions: the PC is free and nothing takes window focus during the runs (the harness
   invalidates any run that loses foreground focus); same `--warmup` on both arms.
+
+### 54. Spur cuttings on mountain roads: screenshot and perf A/B — queued
+
+- B = the commit adding `TrailCuttings.js`; A = `refs/qa/cuttings-off` made from B with
+  `cuttingMaxCutMeters: 0` in `DEFAULT_TRAIL_GRADING` (unreferenced commit, see the clean-arm rule).
+  Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`, `?mountainMorphology=1`.
+- Screenshot both arms, Astalor, noon clear, camera 30 m off route 92 looking along the road at
+  (-55576, 796) and (-56752, 1604) (cell coordinates): the road runs through a notch instead of
+  climbing over the spur; the cutting walls read as cut rock and earth, no terrain step at the
+  bank's outer edge, no floating scatter on the walls.
+- Perf: `qa:perf --qa chunk-cross --warmup 40 --gpuTimings 1`, alternated A/B/A/B, `waitForPerfRunLock`.
+  Check: p95 and hitches within noise (the change is one linear pass per traced arc).
+- Preconditions: the PC is free; no LM Studio model holding VRAM; nothing takes window focus.
 
 ### Owned elsewhere — not to be run from here
 
