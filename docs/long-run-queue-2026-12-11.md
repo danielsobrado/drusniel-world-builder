@@ -1619,6 +1619,24 @@ were trimmed and levelled offline but not heard in game.
   forest debris AO about 1.3 %. Next: measure what the horizon culler culls (or disable it
   through `worldPartition.hlod.horizonOcclusion.enabled` in an A/B), then profile again.
 
+### 53. HLOD horizon culler off: chunk-cross A/B — queued (first attempt disturbed)
+
+- A = `03d39ba0` (main). B = `refs/qa/horizon-off` (`61e7af43`: A with only
+  `worldPartition.hlod.horizonOcclusion.enabled: false` in `editor.config.yaml`; local ref, recreate
+  it the same way if it is gone). Serve each with `node scripts/serve-world-visual-snapshot.mjs <ref> <port>`.
+- Perf, alternated: `npm run qa:perf -- --headed --url http://localhost:<port> --qa chunk-cross --warmup 40 --duration 12`.
+- Check: frame p50/p95/p99, hitches and `cpuUpdate` of B against A; `hlodProxiesVisible` of B
+  against A (more visible proxies on B means the culler was culling); `hlodHorizonCpuMs` (4.0–5.8 s
+  per run on A in item 52).
+- **2026-12-11 first attempt: invalid, not to be read as a result.** Six of eight runs lost
+  foreground focus (exit 3) and several then never loaded (collision 0/9, 155–169 placement
+  pages pending), which also produced fast "empty world" frames. The cleanest pair, A1 (focus
+  lost) / B1: p95 29.8 / 24.3 ms, hitches 14 / 8, FPS 75 / 87, `cpuUpdate` p50 10.7 / 9.2 ms;
+  B showed 1 visible proxy against 0, so no culling evidence either way. Reports in the session
+  scratchpad `ab53/`.
+- Preconditions: the PC is free and nothing takes window focus during the runs (the harness
+  invalidates any run that loses foreground focus); same `--warmup` on both arms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute
