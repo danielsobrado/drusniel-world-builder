@@ -82,10 +82,11 @@ export function applyShapePbrInput(editor, event, preview) {
   if (!p) return true;
   const presetId = event.target.value;
   const overrides = { [`${p.id}:${family}`]: presetId || null };
-  // For flat-top towers, syncing trim stone onto parapet deck keeps battlements cohesive when deck has no override.
+  // The deck follows trim while it has no choice of its own: empty, or still the trim it was synced to.
   if (family === 'trim' && p.crown && p.crown.style !== 'none') {
-    const doc = editor.onGetMaterials?.();
-    if (!doc?.materialAreaOverrides?.[`${p.id}:deck`]) {
+    const areas = editor.onGetMaterials?.()?.materialAreaOverrides;
+    const deck = areas?.[`${p.id}:deck`];
+    if (!deck || deck === areas?.[`${p.id}:trim`]) {
       overrides[`${p.id}:deck`] = presetId || null;
     }
   }

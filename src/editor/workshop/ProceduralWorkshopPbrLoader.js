@@ -75,7 +75,7 @@ function loadBaseSet({ folder, set, maps }) {
       return entry;
     })
     .catch((error) => {
-      BASE_SET_CACHE.delete(key);
+      if (BASE_SET_CACHE.get(key) === entry) BASE_SET_CACHE.delete(key);
       throw error;
     });
   BASE_SET_CACHE.set(key, entry);

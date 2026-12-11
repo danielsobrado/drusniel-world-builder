@@ -24,6 +24,7 @@ function makeTexture(data, size, colorSpace = THREE.NoColorSpace) {
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.anisotropy = 8;
+  tex.generateMipmaps = true; // DataTexture defaults to false: a mip filter without mips aliases
   tex.userData.sharedSurface = true;
   tex.needsUpdate = true;
   return tex;
@@ -116,7 +117,7 @@ export function getForgedIronPbrMaps() {
     const v = y / s;
     const dimples = hammerDimple(u, v, 8, 4109);
     const fine = tileNoise(u, v, 24, 8821);
-    const brush = tileNoise(u * 0.5, v * 2.0, 16, 1297);
+    const brush = tileNoise(u, v * 4, 8, 1297); // 8 cycles across, 32 down: integer on both axes so it tiles
     const pits = tileNoise(u, v, 32, 5503);
     return dimples * 0.55 + fine * 0.2 + brush * 0.15 + (pits < 0.16 ? -0.18 : 0);
   }, 2.6);
