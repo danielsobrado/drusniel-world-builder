@@ -21,3 +21,15 @@ test('limestone head joints stay staggered across the tile seam', () => {
   const gap = Math.min(...top.flatMap((a) => bottom.map((b) => Math.abs(a - b))));
   assert.ok(gap > 0.06, `joints ${gap.toFixed(3)} apart line up across the seam`);
 });
+
+test('workshop-only generators repeat exactly over one UV tile', () => {
+  for (const kind of ['weatheredAshlar', 'mossyFortress', 'chiseledLimestone', 'slateShingle']) {
+    for (let i = 0; i < 64; i += 1) {
+      const u = (i * 0.618034) % 1, v = (i * 0.414214) % 1;
+      const here = sampleWorkshopProceduralSurface(kind, u, v);
+      for (const there of [sampleWorkshopProceduralSurface(kind, u + 1, v), sampleWorkshopProceduralSurface(kind, u, v + 1)]) {
+        here.forEach((value, channel) => assert.ok(Math.abs(value - there[channel]) < 1e-9, `${kind} channel ${channel}`));
+      }
+    }
+  }
+});

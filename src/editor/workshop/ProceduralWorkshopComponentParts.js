@@ -109,7 +109,7 @@ function configurePresetTexture(texture, preset, kind) {
   texture.rotation = THREE.MathUtils.degToRad(preset.rotation);
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
+  // No needsUpdate here: the image's load event sets it, so an undecoded or broken image is never uploaded.
   return texture;
 }
 
@@ -119,8 +119,17 @@ function presetTexture(recipe, preset, kind, cache) {
   const source = recipe.materialLibrary.sources[sourceId];
   if (!source) return null;
   const key = `${kind}|${sourceId}|${preset.mapping}|${preset.repeat}|${preset.rotation}`;
-  if (!cache.has(key)) {
-    if (cache.size >= MAX_PRESET_TEXTURE_CACHE) return null;
+  if (cache.has(key)) {
+    const texture = cache.get(key);
+    cache.delete(key);
+    cache.set(key, texture);
+  } else {
+    // Least recently used goes; a material still holding it re-uploads it on its next draw.
+    if (cache.size >= MAX_PRESET_TEXTURE_CACHE) {
+      const [oldestKey, oldest] = cache.entries().next().value;
+      cache.delete(oldestKey);
+      oldest.dispose();
+    }
     const image = new Image();
     const texture = new THREE.Texture(image);
     image.addEventListener('load', () => {

@@ -175,7 +175,7 @@ function configurePresetTexture(texture, preset, kind) {
   texture.rotation = THREE.MathUtils.degToRad(preset.rotation);
   texture.minFilter = THREE.LinearMipmapLinearFilter;
   texture.magFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
+  // No needsUpdate here: the image's load event sets it, so an undecoded or broken image is never uploaded.
   return texture;
 }
 
