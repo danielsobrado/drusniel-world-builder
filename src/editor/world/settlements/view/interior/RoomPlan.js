@@ -65,12 +65,14 @@ function tableSet(x, z, width, depth, { benches = false } = {}) {
   const seats = benches
     ? [{ type: 'bench', x, z: z - depth / 2 - 0.35, length: width * 0.9 }, { type: 'bench', x, z: z + depth / 2 + 0.35, length: width * 0.9 }]
     : [{ type: 'stool', x: x - width / 4, z: z + depth / 2 + 0.3 }, { type: 'stool', x: x + width / 4, z: z - depth / 2 - 0.3 }];
+  // One set: where the table cannot stand, nothing that goes with it does.
+  const set = `table ${x} ${z}`;
   return [
     { type: 'table', x, z, width, depth, solid: solid(x - width / 2, x + width / 2, z - depth / 2, z + depth / 2, 0.8) },
     { type: 'candle', x: x + width * 0.2, z, y: 0.78 },
     { type: 'tableware', x: x - width * 0.18, z: z + depth * 0.12, y: 0.78 },
     ...seats,
-  ];
+  ].map((piece) => ({ ...piece, set }));
 }
 
 function goods(random, x, z, towardX, towardZ) {
@@ -90,13 +92,16 @@ function dwelling(room, random) {
   const pieces = [];
   if (width >= 3) pieces.push(...hearth(room, middleX));
   const bedSide = random() < 0.5 ? 1 : -1;
-  if (depth >= 3 && width >= 3.2) {
+  // In a narrow room the hearth, its firewood and its bucket reach the back corners: the bed stands clear of them.
+  const bedZ = back + (width >= 3 && width < 5.1 ? 1.05 : 0.2);
+  if (depth >= bedZ - back + 2.8 && width >= 3.2) {
     const x = bedSide > 0 ? x0 + 0.06 : x1 - 1.06;
-    pieces.push({ type: 'bed', x, z: back + 0.2, solid: solid(x, x + 1, back + 0.2, back + 2.2, 0.6) });
-    if (depth >= 4.2) pieces.push({ type: 'chest', x: x + 0.5, z: back + 2.75, solid: solid(x + 0.05, x + 0.95, back + 2.45, back + 3.05, 0.5) });
+    pieces.push({ type: 'bed', x, z: bedZ, solid: solid(x, x + 1, bedZ, bedZ + 2, 0.6) });
+    if (depth >= bedZ - back + 4) pieces.push({ type: 'chest', x: x + 0.5, z: bedZ + 2.55, solid: solid(x + 0.05, x + 0.95, bedZ + 2.25, bedZ + 2.85, 0.5) });
   }
   if (width >= 4.4 && depth >= 3.2) {
-    const x = middleX - bedSide * width * 0.27;
+    // Across the room from the bed.
+    const x = middleX + bedSide * width * 0.27;
     pieces.push(...tableSet(x, Math.min(middleZ + 0.2, inner - 1.9), 1.4, 0.8));
   }
   if (width >= 3.6 && depth >= 3.4) pieces.push({ type: 'rug', x: middleX, z: middleZ + 0.3, width: Math.min(2.4, width - 1.8), depth: Math.min(1.6, depth - 2.2), fur: random() < 0.5 });
@@ -152,10 +157,11 @@ function store(room, random, kind) {
     pieces.push(...hearth(room, middleX).filter(({ type }) => type !== 'pot' && type !== 'shield' && type !== 'sconce'));
     pieces.push({ type: 'anvil', x: middleX, z: back + 1.5, solid: solid(middleX - 0.3, middleX + 0.3, back + 1.3, back + 1.7, 0.7) });
   }
+  // The shelves first: goods are stacked round them, not through them.
+  if (depth >= 3) pieces.push({ type: 'shelves', x: x1, facing: -1, z0: inner - 2.4, z1: inner - 0.7, solid: solid(x1 - 0.36, x1, inner - 2.4, inner - 0.7, 1.7) });
   for (let z = back + 0.45; z < inner - 1.2; z += 1.5) {
     pieces.push(...goods(random, x0 + 0.45, z, 1, 0), ...(width >= 4.5 ? goods(random, x1 - 0.45, z, -1, 0) : []));
   }
-  if (depth >= 3) pieces.push({ type: 'shelves', x: x1, facing: -1, z0: inner - 2.4, z1: inner - 0.7, solid: solid(x1 - 0.36, x1, inner - 2.4, inner - 0.7, 1.7) });
   return pieces;
 }
 
@@ -202,6 +208,42 @@ function lightsOf(room, pieces, ceiling) {
   return lights;
 }
 
+/** A small thing on the floor that does not block, by its half-width: it still needs its own patch of floor. */
+const LOOSE = Object.freeze({ bucket: 0.15, stool: 0.19 });
+
+/** What a piece covers of the floor, `[x0, x1, z0, z1]`, or null when it stands on, hangs from or lies under something. */
+export function floorFootprint(piece) {
+  if (piece.solid) return piece.solid;
+  const half = LOOSE[piece.type];
+  if (half) return [piece.x - half, piece.x + half, piece.z - half, piece.z + half];
+  if (piece.type === 'bench') return [piece.x - piece.length / 2, piece.x + piece.length / 2, piece.z - 0.16, piece.z + 0.16];
+  return null;
+}
+
+/**
+ * Nothing stands in anything else: a piece whose floor overlaps one already
+ * kept, or a blocking piece that does not `fits`, is left out. Blocking
+ * pieces are kept first, in the order the room listed them, then the small
+ * loose things where there is still floor for them; a table set goes together.
+ */
+function withoutOverlaps(all, fits) {
+  const kept = [];
+  const dropped = new Set();
+  const droppedSets = new Set();
+  const free = (box) => kept.every((other) => Math.min(box[1], other[1]) - Math.max(box[0], other[0]) <= 0.02
+    || Math.min(box[3], other[3]) - Math.max(box[2], other[2]) <= 0.02);
+  for (const loose of [false, true]) {
+    for (const piece of all) {
+      const box = floorFootprint(piece);
+      if (!box || Boolean(piece.solid) === loose || droppedSets.has(piece.set)) continue;
+      if ((!piece.solid || fits(box)) && free(box)) { kept.push(box); continue; }
+      dropped.add(piece);
+      if (piece.solid && piece.set) droppedSets.add(piece.set);
+    }
+  }
+  return all.filter((piece) => !dropped.has(piece) && !droppedSets.has(piece.set));
+}
+
 /**
  * @param {object} building a planned building with its `kind`
  * @param {{ x0: number, x1: number, back: number, inner: number, doorLeft: number, doorRight: number }} shell
@@ -227,8 +269,7 @@ export function planRoom(building, shell, ceiling = 2.7) {
           : dwelling(room, random);
   // The way in stays clear: nothing solid in the strip just inside the door, and nothing outside the room.
   const clear = [room.doorLeft - 0.35, room.doorRight + 0.35, room.inner - 1.5, room.inner];
-  const pieces = all.filter(({ solid: box }) => {
-    if (!box) return true;
+  const pieces = withoutOverlaps(all, (box) => {
     if (box[0] < room.x0 - 0.01 || box[1] > room.x1 + 0.01 || box[2] < room.back - 0.01 || box[3] > room.inner + 0.01) return false;
     return box[1] <= clear[0] || box[0] >= clear[1] || box[3] <= clear[2];
   });

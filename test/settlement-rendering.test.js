@@ -23,7 +23,7 @@ import { isTrimKind, SETTLEMENT_TRIM, WALL_STAIR } from '../src/editor/world/set
 import { murmurLevel, settlementPresence } from '../src/editor/audio/settlement_ambience.js';
 import { houseShell, roomSolids, settlementInteriorArrays } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
 import { INTERIOR_BATCH_MAX_VERTICES, INTERIOR_VERTEX_ATTRIBUTES } from '../src/editor/world/settlements/view/interior/InteriorBatchStore.js';
-import { planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
+import { floorFootprint, planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
 import { ROOM_PIECE_TYPES } from '../src/editor/world/settlements/view/interior/RoomFurnitureMesh.js';
 import { buildingDoor, buildingRecipe, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
@@ -429,4 +429,23 @@ test('rooms are dressed by trade, lit by their fires, and leave the way in clear
   assert.ok(dressed('house').includes('bed') && dressed('house').includes('hearth'));
   assert.ok(dressed('shop').includes('shelves') && !dressed('shop').includes('bed'));
   assert.ok(dressed('chapel').includes('altar') && dressed('smithy').includes('anvil'));
+  // Nothing stands in anything else, in any size of room; a table's candle and seats go where it goes.
+  for (const kind of ['house', 'tavern', 'shop', 'bakery', 'warehouse', 'smithy', 'chapel']) {
+    for (let width = 3; width <= 9; width += 0.4) {
+      for (let depth = 2.5; depth <= 8; depth += 0.5) {
+        const room = { x0: 0, x1: width, back: 0, inner: depth, front: depth + 0.4, doorLeft: width / 2 - 0.6, doorRight: width / 2 + 0.6 };
+        const { pieces } = planRoom({ kind, x: width * 13, z: depth * 7 }, room, 2.8);
+        const boxes = pieces.map(floorFootprint).filter(Boolean);
+        for (let a = 0; a < boxes.length; a += 1) {
+          for (let b = a + 1; b < boxes.length; b += 1) {
+            const [p, q] = [boxes[a], boxes[b]];
+            const overlap = Math.min(p[1] - q[0], q[1] - p[0]) > 0.02 && Math.min(p[3] - q[2], q[3] - p[2]) > 0.02;
+            assert.ok(!overlap, `${kind} ${width.toFixed(1)}×${depth}: two pieces stand in one another`);
+          }
+        }
+        const tables = new Set(pieces.filter(({ type }) => type === 'table').map(({ set }) => set));
+        assert.ok(pieces.every(({ set }) => !set || tables.has(set)), `${kind}: a table's things are left without it`);
+      }
+    }
+  }
 });
