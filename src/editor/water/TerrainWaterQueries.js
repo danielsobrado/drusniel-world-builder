@@ -9,6 +9,7 @@ import {
 import { createWaterNavigationSample } from './WaterNavigation.js';
 import { createNoWaterSample, createWaterSample } from './WaterSample.js';
 import { getSeaDiffractionConfig, seaSurfaceOffset } from './seaState.js';
+import { oceanSwellHasHorizontalChop } from './OceanSwellState.js';
 import { seaExposure } from './WaterAppearance.js';
 import { createSeaDiffractionSampler } from './SeaDiffraction.js';
 import { WaterDistanceField } from './WaterDistanceField.js';
@@ -110,7 +111,8 @@ function toCanonicalWorldSample(sample, worldX, worldZ, worldStore) {
   if (sample.kind === WATER_KIND_NONE) return sample;
   const swell = sample.kind === WATER_KIND_OCEAN
     ? seaSurfaceOffset(worldX, worldZ, sample.depth, sample.shoreDistance,
-      sampleWorldStoreSeaExposure(worldStore, worldX, worldZ, sample.shoreDistance))
+      sampleWorldStoreSeaExposure(worldStore, worldX, worldZ, sample.shoreDistance),
+      oceanSwellHasHorizontalChop() ? { coverage: sample.coverage, sampleGeography: (x, z) => oceanGeography(worldStore, x, z) } : null)
     : 0;
   if (swell === 0 && sample.flowX === 0 && sample.flowZ === 0) return sample;
   return createWaterSample({
@@ -126,6 +128,13 @@ function toCanonicalWorldSample(sample, worldX, worldZ, worldStore) {
     plunge: sample.plunge,
     flags: sample.flags,
   });
+}
+
+function oceanGeography(world, x, z) {
+  const water = sampleWorldStoreWater(world, x / world.tileSize, -z / world.tileSize);
+  if (water.kind !== WATER_KIND_OCEAN) return null;
+  return { depth: water.depth, shoreDistance: water.shoreDistance, coverage: water.coverage,
+    exposure: sampleWorldStoreSeaExposure(world, x, z, water.shoreDistance) };
 }
 
 export function sampleWorldStoreWater(worldStore, cellX, cellZ) {

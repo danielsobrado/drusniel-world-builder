@@ -252,6 +252,10 @@ water:
       # the same modes, amplitudes and water clock. Offshore only (the blend above).
       geometry:
         enabled: true
+        # Experimental long-wave orbital displacement: 0 preserves the accepted surface.
+        horizontalChop: 0
+        horizontalMaxMeters: 1.5
+        horizontalMaxGradient: 0.35
       # Underwater caustics from the FFT slopes (the [P9] follow-on): the bed is lit by
       # 1/|det J| of the refracted rays, J = I + (1 − 1/η)·depth·∂(slope)/∂x, on ocean
       # beds fading in over the depth band below (per pixel; not the blend above, whose

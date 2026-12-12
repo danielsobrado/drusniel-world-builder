@@ -7,11 +7,11 @@ import { resolveOffshoreFft } from '../src/editor/water/fft/OceanFftConfig.js';
 import { angularFrequency, jonswap, resolveOceanSpectrumParams } from '../src/editor/water/fft/OceanSpectrum.js';
 import {
   createOceanSwellModes, OCEAN_SWELL_BAND, oceanSwellAmplitudeBound, oceanSwellAmplitudes,
-  oceanSwellSpatialPhase, oceanSwellTimePhase, sampleOceanSwellCpu,
+  oceanSwellSpatialPhase, oceanSwellTimePhase, sampleOceanSwellCpu, sampleOceanSwellDisplacementCpu,
 } from '../src/editor/water/OceanSwellModes.js';
 import {
   configureOceanSwell, OCEAN_SWELL_MODES, oceanSwellAmplitudesNow, oceanSwellHeadroom, oceanSwellOffset,
-  oceanSwellUniforms, oceanSwellWeight, settleOceanSwell, updateOceanSwell,
+  oceanSwellUniforms, oceanSwellWeight, settleOceanSwell, updateOceanSwell, oceanSwellMaterialPoint, oceanSwellHorizontalHeadroom,
 } from '../src/editor/water/OceanSwellState.js';
 import { configureSea, seaSurfaceOffset, updateSeaState } from '../src/editor/water/seaState.js';
 import { SEA_SWELL_COMPONENTS } from '../src/editor/water/SeaSwell.js';
@@ -163,4 +163,28 @@ test('config and shader contract: off by default, no new varying, displacement a
   assert.match(source, /longSwell \? swell\.slope\.mul\(amplitude\)\.add\(longSwell\.slope\) : swell\.slope\.mul\(amplitude\)/);
   assert.match(source, /: surf\?\.displacement \?\? height\.mul\(amplitude\),/, 'off: the original displacement');
   assert.match(source, /available: float\(1\)/, 'never gated on GPU availability');
+});
+
+test('horizontal geometry: gameplay inverts the same deterministic long-wave orbital motion', () => {
+  const config = sea(true);
+  config.offshoreFft.geometry.horizontalChop = 1;
+  configureSea(config);
+  try {
+    updateSeaState({ timeSeconds: 50, storm: 0.8, weather: storm });
+    const a = oceanSwellAmplitudesNow();
+    const chop = oceanSwellUniforms.horizontalChop.value;
+    assert.ok(chop > 0);
+    const geography = { depth: 22, shoreDistance: 48, exposure: 1, coverage: 1 };
+    for (const [x, z] of [[100, 200], [-4_226_432.25, 278_528.5]]) {
+      const [dx, dz] = sampleOceanSwellDisplacementCpu(OCEAN_SWELL_MODES, a, x, z, 50);
+      const point = oceanSwellMaterialPoint(x + dx * chop, z + dz * chop, geography);
+      assert.ok(Math.hypot(point.x - x, point.z - z) < 0.0002);
+      assert.ok(Math.hypot(dx, dz) * chop <= oceanSwellHorizontalHeadroom() + 1e-12);
+      const originalHeight = seaSurfaceOffset(x, z, 22, 48, 1);
+      const displacedHeight = seaSurfaceOffset(x + dx * chop, z + dz * chop, 22, 48, 1);
+      assert.ok(Number.isFinite(originalHeight) && Number.isFinite(displacedHeight));
+    }
+    const coast = { ...geography, shoreDistance: 10 };
+    assert.deepEqual(oceanSwellMaterialPoint(10, 20, coast), { x: 10, z: 20, geography: coast });
+  } finally { configureSea(null); }
 });

@@ -3,7 +3,7 @@ import { frameUniform as uniform } from '../../render/FrameUniforms.js';
 import { resolveSeaSurf, sampleSeaHeightCpu, sampleSeaSurfDisplacementCpu } from './SeaSurf.js';
 import { seaExposure } from './WaterAppearance.js';
 import { updateWaterVisualClock } from './WaterVisualClock.js';
-import { configureOceanSwell, oceanSwellOffset, updateOceanSwell } from './OceanSwellState.js';
+import { configureOceanSwell, oceanSwellOffset, updateOceanSwell, oceanSwellHasHorizontalChop, oceanSwellMaterialPoint } from './OceanSwellState.js';
 
 /**
  * The sea's shared, per-frame state, read by every water material and by
@@ -68,10 +68,17 @@ export function seaAmplitude(config, storm, depth) {
 
 /** The drawn swell's height, in metres, over canonical sea water `depth` deep. */
 export function seaSurfaceOffset(x, z, depth, shoreDistance = 48,
-  exposure = seaExposure(shoreDistance)) {
+  exposure = seaExposure(shoreDistance), options = null) {
   if (!seaConfig) return 0;
-  // The long swell (PR I.6) rides offshore on top of the authored waves, as drawn.
-  return authoredSeaOffset(x, z, depth, shoreDistance, exposure) + oceanSwellOffset(x, z, depth, shoreDistance, exposure);
+  if (!oceanSwellHasHorizontalChop()) {
+    return authoredSeaOffset(x, z, depth, shoreDistance, exposure) + oceanSwellOffset(x, z, depth, shoreDistance, exposure);
+  }
+  const point = oceanSwellMaterialPoint(x, z, { depth, shoreDistance, exposure, coverage: options?.coverage ?? 1 },
+    options?.sampleGeography);
+  const source = point.geography;
+  return authoredSeaOffset(point.x, point.z, source.depth, source.shoreDistance, source.exposure)
+    * (source.coverage ?? 1)
+    + oceanSwellOffset(point.x, point.z, source.depth, source.shoreDistance, source.exposure, source.coverage);
 }
 
 function authoredSeaOffset(x, z, depth, shoreDistance, exposure) {

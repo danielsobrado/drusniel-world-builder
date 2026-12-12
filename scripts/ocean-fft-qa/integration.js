@@ -7,8 +7,8 @@ import { acquireSeaDetailTexture } from '../../src/editor/assets/godsEnd/seaDeta
 import { PatternOrigins } from '../../src/editor/stylized/PatternOrigins.js';
 import { resolveSeaDetail, seaDetailPatternFrames } from '../../src/editor/water/SeaDetailPolicy.js';
 import { createOceanSwellNodes } from '../../src/editor/stylized/OceanSwellNodes.js';
-import { configureOceanSwell, OCEAN_SWELL_MODES, oceanSwellAmplitudesNow, updateOceanSwell } from '../../src/editor/water/OceanSwellState.js';
-import { oceanSwellSpatialPhase, sampleOceanSwellCpu } from '../../src/editor/water/OceanSwellModes.js';
+import { configureOceanSwell, OCEAN_SWELL_MODES, oceanSwellAmplitudesNow, oceanSwellUniforms, updateOceanSwell } from '../../src/editor/water/OceanSwellState.js';
+import { oceanSwellSpatialPhase, sampleOceanSwellCpu, sampleOceanSwellDisplacementCpu } from '../../src/editor/water/OceanSwellModes.js';
 
 /**
  * GPU checks of the I.4 material pieces (PR I phase I.4), outside the app:
@@ -95,7 +95,7 @@ export async function rippleSplitCase(ctx) {
  * amplitudes and a late water time, at chunk-local points of chunks near ±4.2 Mm and the origin.
  */
 export async function swellParityCase(ctx) {
-  configureOceanSwell({ enabled: true, offshoreFft: { enabled: true, geometry: { enabled: true } } });
+  configureOceanSwell({ enabled: true, offshoreFft: { enabled: true, geometry: { enabled: true, horizontalChop: 1 } } });
   const time = 98_765.4321;
   updateOceanSwell({ waterTimeSeconds: time, realSeconds: 1, weather: { enabled: true, directionDegrees: 35, intensity: 2.4 } });
   const amplitudes = oceanSwellAmplitudesNow();
@@ -113,26 +113,36 @@ export async function swellParityCase(ctx) {
     locals.array.set([local[0], local[1], 0, 0], 4 * i);
   });
   const originNodes = origins.map((attribute) => storage(attribute, 'vec4', count).toReadOnly());
+  const horizontalOutputs = new THREE.StorageBufferAttribute(new Float32Array(2 * count), 2);
+  const horizontalOut = storage(horizontalOutputs, 'vec2', count);
   const localNode = storage(locals, 'vec4', count).toReadOnly(), out = storage(outputs, 'vec4', count);
   const kernel = Fn(() => {
-    const { height, slope } = createOceanSwellNodes({
+    const { height, slope, horizontal } = createOceanSwellNodes({
       localXZ: localNode.element(instanceIndex).xy, origin: originNodes.map((node) => node.element(instanceIndex)),
+      horizontal: true,
     });
     out.element(instanceIndex).assign(vec4(height, slope, 0));
+    horizontalOut.element(instanceIndex).assign(horizontal);
   })().compute(count, [64]);
   ctx.renderer.compute(kernel);
   const values = new Float32Array(await ctx.renderer.getArrayBufferAsync(outputs));
   kernel.dispose();
-  for (const attribute of [...origins, locals, outputs]) attribute.dispose();
-  let heightError = 0, slopeError = 0, maxHeight = 0;
+  const horizontalValues = new Float32Array(await ctx.renderer.getArrayBufferAsync(horizontalOutputs));
+  for (const attribute of [...origins, locals, outputs, horizontalOutputs]) attribute.dispose();
+  const chop = oceanSwellUniforms.horizontalChop.value;
+  let heightError = 0, slopeError = 0, maxHeight = 0, horizontalError = 0;
   points.forEach(({ centre, local }, i) => {
     const [h, sx, sz] = sampleOceanSwellCpu(OCEAN_SWELL_MODES, amplitudes, centre[0] + local[0], centre[1] + local[1], time);
     heightError = Math.max(heightError, Math.abs(values[4 * i] - h));
     slopeError = Math.max(slopeError, Math.abs(values[4 * i + 1] - sx), Math.abs(values[4 * i + 2] - sz));
     maxHeight = Math.max(maxHeight, Math.abs(h));
+    const [dx, dz] = sampleOceanSwellDisplacementCpu(OCEAN_SWELL_MODES, amplitudes, centre[0] + local[0], centre[1] + local[1], time);
+    horizontalError = Math.max(horizontalError, Math.abs(horizontalValues[2 * i] - chop * dx),
+      Math.abs(horizontalValues[2 * i + 1] - chop * dz));
   });
   configureOceanSwell(null);
   // f32 phase sums below ~16 rad and 16 sines: well under a millimetre.
   return { points: count, maxHeightErrorMeters: heightError, maxSlopeError: slopeError, maxHeightMeters: maxHeight,
-    pass: maxHeight > 0.1 && heightError < 1e-3 && slopeError < 1e-4 };
+    maxHorizontalErrorMeters: horizontalError, chop,
+    pass: maxHeight > 0.1 && chop > 0 && heightError < 1e-3 && slopeError < 1e-4 && horizontalError < 1e-3 };
 }
