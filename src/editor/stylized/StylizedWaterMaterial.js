@@ -801,9 +801,11 @@ export function createStylizedWaterMaterial({
     material.addEventListener('dispose', dispose);
   }
   // The water plane is local XY, rotated −90° about X: canonical +Z is local −Y.
-  const horizontal = sea?.horizontalDisplacement
-    ? sea.horizontalDisplacement.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open) : vec2(0);
-  material.positionNode = positionLocal.add(vec3(horizontal.x, horizontal.y.negate(), surfaceHeight));
+  material.positionNode = positionLocal.add(vec3(0, 0, surfaceHeight));
+  if (sea?.horizontalDisplacement) {
+    const horizontal = sea.horizontalDisplacement.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open);
+    material.positionNode = positionLocal.add(vec3(horizontal.x, horizontal.y.negate(), surfaceHeight));
+  }
   // Unlit, so it dims with the sky's light itself.
   let lit = color.mul(skyLightUniforms.brightness);
   if (ice) lit = lit.add(skyLightUniforms.sunColor.mul(ice.glint).mul(reflectionVisibility));

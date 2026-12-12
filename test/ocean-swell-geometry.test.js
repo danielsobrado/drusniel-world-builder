@@ -156,6 +156,9 @@ test('gameplay query: the swell joins seaSurfaceOffset offshore only, on the abs
 
 test('config and shader contract: off by default, no new varying, displacement and slope only', async () => {
   assert.equal(resolveOffshoreFft().geometry.enabled, false);
+  assert.equal(resolveOffshoreFft().geometry.horizontalChop, 0);
+  assert.throws(() => resolveOffshoreFft({ geometry: { horizontalChop: 3 } }), /horizontalChop/);
+  assert.throws(() => resolveOffshoreFft({ geometry: { horizontalMaxGradient: 0.9 } }), /horizontalMaxGradient/);
   assert.throws(() => resolveOffshoreFft({ geometry: { enabled: 'yes' } }), /geometry\.enabled/);
   assert.throws(() => resolveOffshoreFft({ geometry: { modes: 32 } }), /geometry\.modes/);
   const source = await readFile(new URL('../src/editor/stylized/SeaSurfaceShading.js', import.meta.url), 'utf8');
@@ -175,16 +178,22 @@ test('horizontal geometry: gameplay inverts the same deterministic long-wave orb
     const chop = oceanSwellUniforms.horizontalChop.value;
     assert.ok(chop > 0);
     const geography = { depth: 22, shoreDistance: 48, exposure: 1, coverage: 1 };
+    const heights = [];
     for (const [x, z] of [[100, 200], [-4_226_432.25, 278_528.5]]) {
       const [dx, dz] = sampleOceanSwellDisplacementCpu(OCEAN_SWELL_MODES, a, x, z, 50);
       const point = oceanSwellMaterialPoint(x + dx * chop, z + dz * chop, geography);
       assert.ok(Math.hypot(point.x - x, point.z - z) < 0.0002);
       assert.ok(Math.hypot(dx, dz) * chop <= oceanSwellHorizontalHeadroom() + 1e-12);
-      const originalHeight = seaSurfaceOffset(x, z, 22, 48, 1);
       const displacedHeight = seaSurfaceOffset(x + dx * chop, z + dz * chop, 22, 48, 1);
-      assert.ok(Number.isFinite(originalHeight) && Number.isFinite(displacedHeight));
+      heights.push({ x, z, displacedHeight });
     }
     const coast = { ...geography, shoreDistance: 10 };
     assert.deepEqual(oceanSwellMaterialPoint(10, 20, coast), { x: 10, z: 20, geography: coast });
+    configureSea(sea(true));
+    updateSeaState({ timeSeconds: 50, storm: 0.8, weather: storm });
+    for (const { x, z, displacedHeight } of heights) {
+      const expected = seaSurfaceOffset(x, z, 22, 48, 1);
+      assert.ok(Math.abs(displacedHeight - expected) < 0.001, 'Eulerian height equals material-point height');
+    }
   } finally { configureSea(null); }
 });

@@ -143,9 +143,9 @@ export function createSeaSurfaceNodes({
   })() : null;
   const swellSlope = (longSwell ? swell.slope.mul(amplitude).add(longSwell.slope) : swell.slope.mul(amplitude))
     .toVarying('seaSwellSlope');
-  // The actual displaced triangles supply the base normal when horizontal geometry is enabled.
-  const slope = longSwell?.horizontal ? displacedSurfaceSlope()
-    : surf ? mix(displacedSurfaceSlope(), swellSlope, surf.offshore) : swellSlope;
+  const baseSlope = surf ? mix(displacedSurfaceSlope(), swellSlope, surf.offshore) : swellSlope;
+  // Preserve the established surf normals; offshore, follow the displaced triangles.
+  const slope = longSwell?.horizontal ? mix(baseSlope, displacedSurfaceSlope(), longWeight) : baseSlope;
   // Wind chop: a storm roughly doubles the short waves riding the swell.
   const stormGain = storm.mul(1.2).add(1);
   const offshoreDetail = detail && oceanFft && oceanMask ? composeOffshoreDetail({
