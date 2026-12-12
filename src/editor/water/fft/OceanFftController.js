@@ -24,7 +24,7 @@ const MAX_STEP_SECONDS = 0.25;
  */
 export class OceanFftController {
   /** The controller for this view, or null when the profile is off (reason logged once). */
-  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers }) {
+  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers, reconstruction }) {
     const profile = resolveOceanFftProfile({
       qualityTier, requested, unsupportedReason: requested ? oceanFftUnsupportedReason(renderer) : null,
     });
@@ -32,19 +32,20 @@ export class OceanFftController {
       if (requested) log.warn?.(`[ocean-fft] off: ${profile.reason}.`);
       return null;
     }
-    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers });
+    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers, reconstruction });
   }
 
   /**
    * @param {object} [options.gpu] the runtime's resource factory, injectable for tests
    * @param {object} [options.weather] resolved `offshoreFft.weather`
    */
-  constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather, breakers = OFFSHORE_FFT_DEFAULTS.breakers } = {}) {
+  constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather, breakers = OFFSHORE_FFT_DEFAULTS.breakers,
+    reconstruction = OFFSHORE_FFT_DEFAULTS.reconstruction } = {}) {
     this.profile = profile;
     this.log = log;
     this.weatherSettings = weather;
     this.runtime = new OceanFftRuntime(renderer, { log, gpu, breakers });
-    this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled });
+    this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled, reconstruction });
     this.wind = resolveFftWind(null, weather);
     this.runtime.setFoamWind(this.wind);
     this.spectrum = new OceanFftSpectrumState({

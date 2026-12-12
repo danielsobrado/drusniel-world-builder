@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
-import { clamp, dFdx, dFdy, float, floor, int, length, log2, max, mix, texture, uniform, uniformArray, vec2 } from 'three/tsl';
+import { Fn, If, clamp, dFdx, dFdy, float, floor, int, length, log2, max, mix, smoothstep, texture, uniform, uniformArray, vec2 } from 'three/tsl';
 import { mipLevelCount, unresolvedSlopeVariance } from './OceanFftFiltering.js';
+import { cubicVarianceCoefficients } from './OceanFftCubic.js';
+import { sampleOceanCubic } from './OceanFftCubicNodes.js';
 
 /**
  * Shared shader-side view of the FFT output (PR I phase I.3): one per surface
@@ -14,7 +16,7 @@ import { mipLevelCount, unresolvedSlopeVariance } from './OceanFftFiltering.js';
  * (2D-array, filterable float), so it never recompiles a material.
  */
 export class OceanFftBinding {
-  constructor({ size, tileSizes, breakers = false }) {
+  constructor({ size, tileSizes, breakers = false, reconstruction = null }) {
     // One vec4 per slot carries the origins: two cascades at most.
     if (tileSizes.length < 1 || tileSizes.length > 2) throw new RangeError('ocean fft: the binding supports 1–2 cascades.');
     this.size = size;
@@ -25,6 +27,9 @@ export class OceanFftBinding {
     this.available = uniform(0).setName('oceanFftAvailable');
     this.unresolved = uniformArray(new Array(tileSizes.length * this.levels).fill(0), 'float').setName('oceanFftUnresolvedSlope');
     this.generation = -1;
+    this.reconstruction = reconstruction?.enabled ? reconstruction : null;
+    this.cubicVariance = this.reconstruction ? uniformArray(new Array(tileSizes.length * 2).fill(0), 'float')
+      .setName('oceanFftCubicVariance') : null;
     this.breakers = breakers ? Object.fromEntries(['displacement', 'gradientDiagonal', 'gradientCross', 'foam']
       .map(name => [name, texture(this.fallback)])) : null;
     this.breakerAvailable = uniform(0).setName('oceanBreakerAvailable');
@@ -62,6 +67,11 @@ export class OceanFftBinding {
     spectra.forEach((spectrum, c) => {
       unresolvedSlopeVariance({ size: this.size, deltaK: spectrum.deltaK, power: spectrum.power })
         .forEach((value, level) => { values[c * this.levels + level] = value; });
+      if (this.cubicVariance) {
+        const [a, b] = cubicVarianceCoefficients({ size: this.size, deltaK: spectrum.deltaK, power: spectrum.power });
+        this.cubicVariance.array[2 * c] = a;
+        this.cubicVariance.array[2 * c + 1] = b;
+      }
     });
   }
 
@@ -115,7 +125,23 @@ export function sampleOceanFftSlope(binding, { origin, localXZ, footprint = null
     const cascadeOrigin = c === 0 ? origin.xy : origin.zw;
     // No fract(): the repeat sampler wraps, and continuous UVs keep derivatives seam-free.
     const uv = cascadeOrigin.add(localXZ.div(tile));
-    slope = slope.add(binding.texture.sample(uv).depth(int(c)).level(level).xy);
+    let band = binding.texture.sample(uv).depth(int(c)).level(level).xy;
+    if (binding.reconstruction && reach !== null && lod === null) {
+      const settings = binding.reconstruction;
+      const weight = float(1).sub(smoothstep(settings.fullFootprintTexels, settings.fadeFootprintTexels,
+        reach.div(texel))).toVar(`oceanCubicWeight${c}`);
+      const linear = band;
+      band = Fn(() => {
+        const result = linear.toVar();
+        If(weight.greaterThan(0), () => {
+          result.assign(mix(linear, sampleOceanCubic(binding.texture, uv, binding.size, c), weight));
+        });
+        return result;
+      })();
+      const a = binding.cubicVariance.element(2 * c), b = binding.cubicVariance.element(2 * c + 1);
+      unresolved = unresolved.add(weight.mul(a.sub(weight.mul(b))).max(0));
+    }
+    slope = slope.add(band);
     const low = floor(level), base = c * binding.levels;
     const lower = binding.unresolved.element(int(low).add(base));
     const upper = binding.unresolved.element(int(low).add(1).min(maxLevel).add(base));

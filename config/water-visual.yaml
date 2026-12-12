@@ -245,6 +245,11 @@ water:
     offshoreFft:
       enabled: true
       slopeStrength: 1
+      # Four-tap cubic reconstruction for resolved near-field slopes only.
+      reconstruction:
+        enabled: false
+        fullFootprintTexels: 0.35
+        fadeFootprintTexels: 1
       # Native GPU and material A/B acceptance required before enabling.
       breakers:
         enabled: false
