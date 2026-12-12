@@ -15,6 +15,10 @@ Baseline: a2eb204992e72ee42f2b8ce3a9bea7ac3b203d64. Reference: https://github.co
 
 Added QA-only FFT field modes for horizontal displacement and its gradient, with an independent CPU Fourier oracle, Jacobian calculation, and bounded material-coordinate inverse. Existing slope mode and output layout stay intact; the new fields are not consumed by production geometry. The existing GPU QA sweeps now include them. Native GPU validation, resource publication, and gameplay integration remain pending.
 
+## Multi-field runtime and persistent foam candidate
+
+Optional `water.sea.offshoreFft.breakers.enabled` (false by default) now publishes displacement, diagonal/cross gradients and foam alongside the existing slope texture. Reuses one FFT runtime and scratch buffers, with fixed evolution kernels per extra field, separate RG16F outputs, and double-buffered foam render passes. Breaker density is computed per spectral cascade from its horizontal displacement Jacobian; history advects with world wind, uses the exact constant-forcing decay/injection solution, and resets on seek or a time gap. The material uses the new coverage in place of the analytic history when available, with the existing offshore geography fade. It does not yet include long analytic swell compression or cross-cascade Jacobian terms and does not displace actual geometry. Additional dispatches are charged to the existing compute budget; memory is included in runtime residency accounting. No additional frame work while ocean slots are not visible. Native GPU validation, frame-time measurements, field alignment and A/B art calibration remain mandatory. No GPU benchmark has been run here.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

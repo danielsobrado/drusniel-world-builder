@@ -224,6 +224,17 @@ water:
     offshoreFft:
       enabled: true
       slopeStrength: 1
+      # Native GPU and material A/B acceptance required before enabling.
+      breakers:
+        enabled: false
+        chop: 1.25
+        onsetJacobian: 0.82
+        fullJacobian: 0.35
+        injectionPerSecond: 4
+        lifetimeSeconds: 2
+        windDriftFraction: 0.035
+        maxHistoryGapSeconds: 0.5
+        strength: 0.65
       blend:
         depthStartMeters: 7
         depthEndMeters: 14

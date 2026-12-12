@@ -31,6 +31,7 @@ import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { createOceanSwellNodes } from './OceanSwellNodes.js';
 import { createOceanStormNodes, oceanStormFaceSlope } from './OceanStormNodes.js';
 import { oceanStormEnabled, resolveOceanStorm } from '../water/OceanStormConfig.js';
+import { sampleOceanBreakerFoam } from '../water/fft/OceanFftSampling.js';
 
 /** Nearshore normals follow the rendered depth contours and amplitude envelope. */
 function displacedSurfaceSlope() {
@@ -159,6 +160,14 @@ export function createSeaSurfaceNodes({
   const stormAppearance = stormWeight ? createOceanStormNodes({ settings: stormSettings,
     localXZ, phaseOrigin, time, sharpness, amplitude, swell, sun, longSwell, oceanSwellOrigin,
     longWeight, offshoreWeight: stormWeight, storm, threshold }) : null;
+  const breakerWeight = oceanFft?.binding.breakers && oceanFft.settings.breakers.enabled && oceanMask
+    ? offshoreFftWeight({ waterDepth, shoreDistance, exposure, oceanMask, waterCoverage,
+      available: float(1), blend: oceanFft.settings.blend }) : null;
+  const analyticHistory = stormAppearance?.foamHistory ?? float(0);
+  const offshoreHistory = breakerWeight ? mix(analyticHistory,
+    sampleOceanBreakerFoam(oceanFft.binding, { origin: oceanFft.origin, localXZ })
+      .mul(oceanFft.settings.breakers.strength).mul(breakerWeight),
+    oceanFft.binding.breakerAvailable) : analyticHistory;
   const faceDetail = stormAppearance && detail ? oceanStormFaceSlope({ settings: stormSettings,
     map: detail.map, patternXZ, height: height.mul(amplitude).add(longSwell?.height ?? float(0)),
     slope, detailed, time, weight: stormWeight.mul(smoothstep(0.2, 0.8, storm)) }) : detailed;
@@ -188,7 +197,7 @@ export function createSeaSurfaceNodes({
     foamNoise,
     foamPattern,
     subsurfaceFoam: max(surf?.subsurfaceFoam?.mul(seaMask) ?? float(0),
-      (stormAppearance?.foamHistory ?? float(0)).mul(0.25)),
+      offshoreHistory.mul(0.25)),
     roughness,
     glint(viewDirection) {
       const specular = dot(sun.negate().reflect(normal), viewDirection).max(0);
@@ -228,7 +237,7 @@ export function createSeaSurfaceNodes({
         // Solid only toward the swell peak; the run along the crest stays lace.
         const capDensity = max(max(crestDensity.mul(mix(float(0.48), float(0.82), smoothstep(threshold, 1, height)))
           .mul(smoothstep(surfFadeStart * 0.5, surfFadeEnd, waterDepth)), streakDensity),
-        stormAppearance?.foamHistory ?? float(0));
+        offshoreHistory);
         // Feathery wind-whipped edges so distant offshore whitecaps never look like cutouts.
         const capFade = smoothstep(0.05, 0.45, capDensity);
         return erodeFoamLace({
@@ -245,7 +254,7 @@ export function createSeaSurfaceNodes({
       const crestCap = crestDensity.mul(breakup);
       const streaks = smoothstep(mix(float(0.78), float(0.5), gale), 0.95, foamNoise)
         .mul(gale).mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(gate).mul(0.7);
-      return max(max(crestCap, streaks), (stormAppearance?.foamHistory ?? float(0)).mul(breakup));
+      return max(max(crestCap, streaks), offshoreHistory.mul(breakup));
     },
     /** Residual lace fades across the first few metres of water between waves. */
     shoreLine(shoreDistance) {

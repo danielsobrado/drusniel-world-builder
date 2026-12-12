@@ -24,7 +24,7 @@ const MAX_STEP_SECONDS = 0.25;
  */
 export class OceanFftController {
   /** The controller for this view, or null when the profile is off (reason logged once). */
-  static create({ renderer, qualityTier, requested, log = console, gpu, weather }) {
+  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers }) {
     const profile = resolveOceanFftProfile({
       qualityTier, requested, unsupportedReason: requested ? oceanFftUnsupportedReason(renderer) : null,
     });
@@ -32,20 +32,21 @@ export class OceanFftController {
       if (requested) log.warn?.(`[ocean-fft] off: ${profile.reason}.`);
       return null;
     }
-    return new OceanFftController(renderer, profile, { log, gpu, weather });
+    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers });
   }
 
   /**
    * @param {object} [options.gpu] the runtime's resource factory, injectable for tests
    * @param {object} [options.weather] resolved `offshoreFft.weather`
    */
-  constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather } = {}) {
+  constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather, breakers = OFFSHORE_FFT_DEFAULTS.breakers } = {}) {
     this.profile = profile;
     this.log = log;
     this.weatherSettings = weather;
-    this.runtime = new OceanFftRuntime(renderer, { log, gpu });
-    this.binding = new OceanFftBinding(profile);
+    this.runtime = new OceanFftRuntime(renderer, { log, gpu, breakers });
+    this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled });
     this.wind = resolveFftWind(null, weather);
+    this.runtime.setFoamWind(this.wind);
     this.spectrum = new OceanFftSpectrumState({
       size: profile.size, cascades: profile.cascades, seed: OFFSHORE_FFT_SEED,
       fetchMeters: OFFSHORE_FFT_WIND.fetchMeters, transitionSeconds: weather.transitionSeconds, wind: this.wind,
@@ -68,6 +69,7 @@ export class OceanFftController {
    */
   setWeather(weather) {
     this.wind = resolveFftWind(weather, this.weatherSettings);
+    this.runtime.setFoamWind(this.wind);
     if (!this.weatherSeen) {
       this.weatherSeen = true;
       this.settleWeather();
@@ -112,7 +114,7 @@ export class OceanFftController {
     const runtime = this.runtime;
     if (runtime.state !== OCEAN_FFT_STATE.READY || runtime.warming
         || runtime.renderer.backend.device !== runtime.device || !Number.isFinite(timeSeconds)) return false;
-    if (!admitCompute(runtime.renderer, this, 'fft', runtime.kernels?.dispatchCount ?? 1, false)) {
+    if (!admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, false)) {
       cancelComputeWait(runtime.renderer, this);
       return false;
     }
@@ -128,7 +130,7 @@ export class OceanFftController {
     const currentDevice = runtime.renderer.backend.device === runtime.device;
     const seek = this.lastPreparedTime === null || timeSeconds < this.lastPreparedTime || timeSeconds - this.lastPreparedTime > MAX_STEP_SECONDS;
     const mandatory = !runtime.output || this.forceNextPrepare || seek || !currentDevice;
-    if (ready && !runtime.warming && !admitCompute(runtime.renderer, this, 'fft', runtime.kernels?.dispatchCount ?? 1, mandatory)) {
+    if (ready && !runtime.warming && !admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, mandatory)) {
       this.binding.update(runtime.output);
       return;
     }

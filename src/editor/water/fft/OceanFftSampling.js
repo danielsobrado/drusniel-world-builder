@@ -14,7 +14,7 @@ import { mipLevelCount, unresolvedSlopeVariance } from './OceanFftFiltering.js';
  * (2D-array, filterable float), so it never recompiles a material.
  */
 export class OceanFftBinding {
-  constructor({ size, tileSizes }) {
+  constructor({ size, tileSizes, breakers = false }) {
     // One vec4 per slot carries the origins: two cascades at most.
     if (tileSizes.length < 1 || tileSizes.length > 2) throw new RangeError('ocean fft: the binding supports 1–2 cascades.');
     this.size = size;
@@ -25,6 +25,9 @@ export class OceanFftBinding {
     this.available = uniform(0).setName('oceanFftAvailable');
     this.unresolved = uniformArray(new Array(tileSizes.length * this.levels).fill(0), 'float').setName('oceanFftUnresolvedSlope');
     this.generation = -1;
+    this.breakers = breakers ? Object.fromEntries(['displacement', 'gradientDiagonal', 'gradientCross', 'foam']
+      .map(name => [name, texture(this.fallback)])) : null;
+    this.breakerAvailable = uniform(0).setName('oceanBreakerAvailable');
   }
 
   /** Point the shared texture at the runtime's completed output, or back at the fallback. */
@@ -33,6 +36,11 @@ export class OceanFftBinding {
     this.texture.value = ready ? output.texture : this.fallback;
     this.available.value = ready ? 1 : 0;
     this.generation = ready ? output.generation : -1;
+    const complete = ready && this.breakers && Object.keys(this.breakers).every(name => output.breakers?.[name]);
+    if (this.breakers) for (const [name, node] of Object.entries(this.breakers)) {
+      node.value = complete ? output.breakers[name] : this.fallback;
+    }
+    this.breakerAvailable.value = complete ? 1 : 0;
   }
 
   /**
@@ -44,6 +52,8 @@ export class OceanFftBinding {
       && source.tileSizes.length === this.tileSizes.length && source.tileSizes.every((tile, c) => tile === this.tileSizes[c]);
     this.texture.value = ready ? source.texture.value : this.fallback;
     this.available.value = ready ? 1 : 0;
+    if (this.breakers) for (const node of Object.values(this.breakers)) node.value = this.fallback;
+    this.breakerAvailable.value = 0;
   }
 
   /** Per-level unresolved slope variance of each cascade's spectrum (OceanFftFiltering). */
@@ -112,4 +122,19 @@ export function sampleOceanFftSlope(binding, { origin, localXZ, footprint = null
     unresolved = unresolved.add(mix(lower, upper, level.sub(low)));
   });
   return { slope, unresolved, lods };
+}
+
+/** Mip-filtered coverage from the persistent per-band foam history. Fragment stage only. */
+export function sampleOceanBreakerFoam(binding, { origin, localXZ }) {
+  if (!binding.breakers) return float(0);
+  const reach = pixelFootprint(localXZ);
+  let uncovered = float(1);
+  binding.tileSizes.forEach((tile, c) => {
+    const texel = tile / binding.size;
+    const level = clamp(log2(max(reach, texel).div(texel)), 0, binding.levels - 1);
+    const uv = (c === 0 ? origin.xy : origin.zw).add(localXZ.div(tile));
+    const foam = binding.breakers.foam.sample(uv).depth(int(c)).level(level).x.clamp(0, 1);
+    uncovered = uncovered.mul(float(1).sub(foam));
+  });
+  return float(1).sub(uncovered).mul(binding.breakerAvailable);
 }

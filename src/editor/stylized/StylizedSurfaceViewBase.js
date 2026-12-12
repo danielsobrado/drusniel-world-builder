@@ -465,6 +465,7 @@ export class StylizedSurfaceView {
         qualityTier: config.water.qualityTier,
         requested: config.water.sea.offshoreFft?.enabled === true || config.enhancements?.oceanFft === true,
         weather: resolveOffshoreFft(config.water.sea.offshoreFft).weather,
+        breakers: resolveOffshoreFft(config.water.sea.offshoreFft).breakers,
       })
       : null;
     this.sharedWaterMaterials = new SharedWaterMaterials(this.reflections, this.oceanFft?.binding ?? null);
