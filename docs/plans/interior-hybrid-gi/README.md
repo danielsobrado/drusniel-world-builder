@@ -11,6 +11,8 @@ Goal: approach the supplied browser GI reference's visual quality in playable me
 - [Candidate phases and worker prompts](phases.md) — optional starting ideas; Astra can replace or reorder them.
 - [Prompting strategy](prompting-strategy.md) — outcome-driven reasoning guidance, independent review and visual iteration.
 
+Complementary reference: [Room 07 adaptation notes](room-07-reference.md) and the five canonical project skills. Art direction and material craftsmanship are promising early inputs; inspection, books and emissive fixtures are optional future gameplay ideas. Astra selects the best techniques and sequence.
+
 Existing AGENTS.md, CLAUDE.md, canonical skills, docs/perf-qa.md and long-run queue rules take priority. Start each session by updating main and checking current code, never blindly apply stale paths. Preserve existing pending work; do not stash/revert another agent's edits. Each approved phase commits to main and pushes non-force; planning documents alone are not authorization to run expensive GPU work. Use YAML for parameters, small SOLID modules, explicit resource ownership and structured diagnostics. No feature is production-ready just because code compiles.
 
 ## Operating loop
