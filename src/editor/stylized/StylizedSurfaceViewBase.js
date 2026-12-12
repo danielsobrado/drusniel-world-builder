@@ -66,6 +66,7 @@ import {
 import { GrassBladeProfilePool } from './GrassBladeProfilePool.js';
 import { StylizedRockView } from './StylizedRockView.js';
 import { CoastalRockImpact } from './CoastalRockImpact.js';
+import { OffshoreSpray } from './OffshoreSpray.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
@@ -204,6 +205,7 @@ export class StylizedSurfaceView {
     this.coastalRockImpact = this.rockView && config.water?.coast?.rockImpact?.enabled
       ? new CoastalRockImpact({ terrainView, rockView: this.rockView, config })
       : null;
+    this.offshoreSpray = this.enabled && !this.impostorBakeMode ? OffshoreSpray.create(terrainView, config) : null;
     const TreeView = config.assets?.treeVariants?.some(definition => definition.authoredLods)
       ? AuthoredTreeLodView : StylizedTreeView;
     this.treeView = this.enabled
@@ -810,6 +812,7 @@ export class StylizedSurfaceView {
   /** This frame's resolved world wind for the offshore FFT (PR I.5): `{ enabled, directionDegrees, intensity }`. */
   setOceanWeather(weather) {
     this.oceanFft?.setWeather(weather);
+    this.offshoreSpray?.setWeather(weather);
   }
 
   setViewDistance({ skyRadius, fogDensity } = {}) {
@@ -1028,6 +1031,8 @@ export class StylizedSurfaceView {
       this.reflections?.residency.update(slot);
     }
     if (this.reflections) this.reflections.residencyReady = true;
+    if (this.offshoreSpray) this.offshoreSpray.update(camera,
+      this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible));
     if (!landStreaming) return;
     if (this.regionalDensity) {
       const factor = this.regionalDensity.update(timestamp, {
@@ -1404,6 +1409,7 @@ export class StylizedSurfaceView {
     this.bushView?.dispose();
     this.treeView?.dispose();
     this.coastalRockImpact?.dispose();
+    this.offshoreSpray?.dispose();
     this.rockView?.dispose();
     this.terrainView.getBridgeDeckHeight = null;
     this.icebergView?.dispose();

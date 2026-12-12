@@ -9,7 +9,7 @@ import { markAttributeSubrangeUpdated } from './attributeUpload.js';
 import { compactLiveSpray } from './CoastalSprayRecords.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 
-function createSprayMaterial(clock, alphaCutoff) {
+function createSprayMaterial(clock, alphaCutoff, offshore) {
   const spawn = attribute('impactSpawn', 'vec4');
   const velocity = attribute('impactVelocity', 'vec4');
   const style = attribute('impactStyle', 'vec4');
@@ -18,7 +18,7 @@ function createSprayMaterial(clock, alphaCutoff) {
   const elapsed = age.max(0).min(duration);
   const center = vec3(
     spawn.x.add(velocity.x.mul(elapsed)),
-    spawn.y.add(velocity.y.mul(elapsed)).sub(elapsed.mul(elapsed).mul(4.905)),
+    spawn.y.add(velocity.y.mul(elapsed)).sub(elapsed.mul(elapsed).mul(4.905).mul(offshore ? style.w : 1)),
     spawn.z.add(velocity.z.mul(elapsed)),
   );
   const right = cameraWorldMatrix.element(0).xyz;
@@ -26,10 +26,10 @@ function createSprayMaterial(clock, alphaCutoff) {
   const material = new THREE.MeshBasicNodeMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
   });
-  material.name = 'coastal-impact-droplets';
+  material.name = offshore ? 'offshore-spray-droplets' : 'coastal-impact-droplets';
   material.fog = true;
   material.positionNode = center
-    .add(right.mul(positionGeometry.x.mul(style.x)))
+    .add(right.mul(positionGeometry.x.mul(style.x).mul(offshore ? mix(1, 1.8, style.z) : 1)))
     .add(up.mul(positionGeometry.y.mul(style.x)));
   const circular = oneMinus(smoothstep(0.45, 1, uv().sub(0.5).mul(2).length()));
   const life = smoothstep(0, 0.07, age)
@@ -46,16 +46,18 @@ function makeAttribute(data) {
 }
 
 export class CoastalImpactSpray {
-  constructor({ scene, floatingOrigin, settings, qualityTier, compact = false, alphaCutoff = 0 }) {
+  constructor({ scene, floatingOrigin, settings, qualityTier, compact = false, alphaCutoff = 0, offshore = false }) {
     this.floatingOrigin = floatingOrigin;
+    this.offshore = offshore;
+    this.counterPrefix = offshore ? 'oceanSpray' : 'coastalSpray';
     this.settings = settings;
     this.capacity = qualityTier === 'ultra'
       ? settings.ultraMaxDroplets : qualityTier === 'high' ? settings.highMaxDroplets : 0;
     this.mistCapacity = qualityTier === 'ultra'
       ? settings.ultraMaxMist : qualityTier === 'high' ? settings.highMaxMist : 0;
     this.time = frameUniform(0);
-    this.compact = compact;
-    this.records = compact ? [] : Array.from({ length: this.capacity }, () => null);
+    this.compact = compact || offshore;
+    this.records = this.compact ? [] : Array.from({ length: this.capacity }, () => null);
     this.dirtyMin = Infinity;
     this.dirtyMax = -1;
     this.preparedTime = null;
@@ -77,9 +79,9 @@ export class CoastalImpactSpray {
     this.geometry.setAttribute('impactVelocity', this.velocity);
     this.geometry.setAttribute('impactStyle', this.style);
     this.geometry.instanceCount = 0;
-    this.material = createSprayMaterial(this.time, alphaCutoff);
+    this.material = createSprayMaterial(this.time, alphaCutoff, offshore);
     this.mesh = new THREE.Mesh(this.geometry, this.material);
-    this.mesh.name = 'coastal-rock-impact-spray';
+    this.mesh.name = offshore ? 'offshore-wave-spray' : 'coastal-rock-impact-spray';
     this.mesh.renderOrder = 3;
     this.mesh.frustumCulled = false;
     this.mesh.castShadow = false;
@@ -94,7 +96,7 @@ export class CoastalImpactSpray {
     const render = this.floatingOrigin.toRender(particle.x, particle.z);
     this.spawn.setXYZW(index, render.x, particle.y, render.z, particle.birth);
     this.velocity.setXYZW(index, particle.vx, particle.vy, particle.vz, particle.life);
-    this.style.setXYZW(index, particle.size, particle.opacity, particle.mist ? 1 : 0, 0);
+    this.style.setXYZW(index, particle.size, particle.opacity, particle.mist ? 1 : 0, this.offshore ? particle.gravity ?? 1 : 0);
     if (this.compact) {
       this.dirtyMin = Math.min(this.dirtyMin, index);
       this.dirtyMax = Math.max(this.dirtyMax, index);
@@ -118,8 +120,20 @@ export class CoastalImpactSpray {
     this.lastOriginX = origin.x;
     this.lastOriginZ = origin.z;
     this.preparedTime = time;
-    PerfCounters.inc('coastalSprayExpiredRecords', before - result.live);
-    PerfCounters.inc('coastalSprayCompactedRows', result.written);
+    PerfCounters.inc(`${this.counterPrefix}ExpiredRecords`, before - result.live);
+    PerfCounters.inc(`${this.counterPrefix}CompactedRows`, result.written);
+  }
+
+  /** Append a precomputed birth record to the compact pool; the shader advances it. */
+  appendParticle(particle) {
+    if (!this.compact || this.records.length >= this.capacity
+      || (particle.mist && (this.mistLive ?? 0) >= this.mistCapacity)) return false;
+    const index = this.records.length;
+    this.records.push(particle);
+    this.place(index, particle);
+    this.live = this.records.length;
+    if (particle.mist) this.mistLive = (this.mistLive ?? 0) + 1;
+    return true;
   }
 
   emit(event, time) {
@@ -176,15 +190,15 @@ export class CoastalImpactSpray {
       this.beginFrame(time);
       const max = Math.min(this.dirtyMax, this.records.length - 1);
       for (const attribute of [this.spawn, this.velocity, this.style]) {
-        markAttributeSubrangeUpdated(attribute, this.dirtyMin, max, { counter: 'coastalSprayAttributeBytes' });
+        markAttributeSubrangeUpdated(attribute, this.dirtyMin, max, { counter: `${this.counterPrefix}AttributeBytes` });
       }
       this.dirtyMin = Infinity;
       this.dirtyMax = -1;
       this.live = this.records.length;
       this.geometry.instanceCount = this.live;
       this.mesh.visible = this.live > 0;
-      PerfCounters.set('coastalSpraySubmittedInstances', this.live);
-      PerfCounters.set('coastalSprayAllocatedInstances', this.capacity);
+      PerfCounters.set(`${this.counterPrefix}SubmittedInstances`, this.live);
+      PerfCounters.set(`${this.counterPrefix}AllocatedInstances`, this.capacity);
       return;
     }
     const origin = this.floatingOrigin.getState();
