@@ -247,6 +247,7 @@ export function createStylizedWaterMaterial({
       oceanFft: oceanFft && oceanFftOrigin && appearance
         ? { binding: oceanFft, origin: oceanFftOrigin, settings: resolveOffshoreFft(water.sea.offshoreFft) } : null,
       oceanSwellOrigin: appearance ? oceanSwellOrigin : null,
+      qualityTier: water.qualityTier,
       waterNoise,
     })
     : null;

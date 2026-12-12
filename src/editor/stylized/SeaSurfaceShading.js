@@ -29,6 +29,8 @@ import { rainRoughness } from './RainRippleShading.js';
 import { composeOffshoreDetail, offshoreFftWeight } from '../water/fft/OceanFftBlendNodes.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { createOceanSwellNodes } from './OceanSwellNodes.js';
+import { createOceanStormNodes, oceanStormFaceSlope } from './OceanStormNodes.js';
+import { oceanStormEnabled, resolveOceanStorm } from '../water/OceanStormConfig.js';
 
 /** Nearshore normals follow the rendered depth contours and amplitude envelope. */
 function displacedSurfaceSlope() {
@@ -91,6 +93,7 @@ export function createSeaSurfaceNodes({
   oceanSwellOrigin = null,
   // Shared tileable `WORLD_NOISE_LAYERS.water` `(uv) => vec3` (R vein, G voronoi, B perlin).
   waterNoise = null,
+  qualityTier = 'medium',
 }) {
   const { storm } = seaStateUniforms;
   // Metres from the chunk centre on canonical axes, matching the chunk's world position.
@@ -127,12 +130,13 @@ export function createSeaSurfaceNodes({
   const strength = (surf?.amplitude ?? amplitude).div(offshore.max(1e-4));
   const height = (surf?.height ?? swell.height).toVarying('seaSwellHeight');
   const geometry = oceanSwellOrigin && oceanMask ? resolveOffshoreFft(config.offshoreFft) : null;
+  const longWeight = geometry?.enabled && geometry.geometry.enabled
+    ? offshoreFftWeight({ waterDepth, shoreDistance, exposure, oceanMask, waterCoverage,
+      available: float(1), blend: geometry.blend }) : null;
   const longSwell = geometry?.enabled && geometry.geometry.enabled ? (() => {
     const nodes = createOceanSwellNodes({ localXZ, origin: oceanSwellOrigin });
     // Same geography as the FFT normals, never the GPU's availability: the CPU twin can't see it.
-    const weight = offshoreFftWeight({ waterDepth, shoreDistance, exposure, oceanMask, waterCoverage,
-      available: float(1), blend: geometry.blend });
-    return { height: nodes.height.mul(weight), slope: nodes.slope.mul(weight) };
+    return { height: nodes.height.mul(longWeight), slope: nodes.slope.mul(longWeight) };
   })() : null;
   const swellSlope = (longSwell ? swell.slope.mul(amplitude).add(longSwell.slope) : swell.slope.mul(amplitude))
     .toVarying('seaSwellSlope');
@@ -146,9 +150,20 @@ export function createSeaSurfaceNodes({
   }) : null;
   const detailed = offshoreDetail ? slope.add(offshoreDetail.slope)
     : detail ? slope.add(detail.slope.mul(stormGain)) : slope;
-  const surfaceSlope = ripple ? detailed.add(ripple) : detailed;
-  const normal = normalize(vec3(surfaceSlope.x.negate(), 1, surfaceSlope.y.negate()));
   const sun = normalize(sunDirection);
+  const threshold = mix(float(config.whitecapThreshold), float(config.stormWhitecapThreshold), storm);
+  const stormSettings = resolveOceanStorm(config.stormAppearance);
+  const stormWeight = oceanMask && oceanStormEnabled(stormSettings, qualityTier)
+    ? offshoreFftWeight({ waterDepth, shoreDistance, exposure, oceanMask, waterCoverage,
+      available: float(1), blend: resolveOffshoreFft(config.offshoreFft).blend }) : null;
+  const stormAppearance = stormWeight ? createOceanStormNodes({ settings: stormSettings,
+    localXZ, phaseOrigin, time, sharpness, amplitude, swell, sun, longSwell, oceanSwellOrigin,
+    longWeight, offshoreWeight: stormWeight, storm, threshold }) : null;
+  const faceDetail = stormAppearance && detail ? oceanStormFaceSlope({ settings: stormSettings,
+    map: detail.map, patternXZ, height: height.mul(amplitude).add(longSwell?.height ?? float(0)),
+    slope, detailed, time, weight: stormWeight.mul(smoothstep(0.2, 0.8, storm)) }) : detailed;
+  const surfaceSlope = ripple ? faceDetail.add(ripple) : faceDetail;
+  const normal = normalize(vec3(surfaceSlope.x.negate(), 1, surfaceSlope.y.negate()));
   const lit = dot(normal, sun).sub(sun.y);
   const crest = smoothstep(0.3, 0.95, height).mul(strength);
   // Whitecaps share the surf's bounded world field, independently of the
@@ -159,11 +174,6 @@ export function createSeaSurfaceNodes({
   // Evaluate breakup per fragment. The old sub-4 m vertex sine pattern aliased
   // against the 2 m water grid and repeated along every carrier crest.
   const breakup = smoothstep(0.25, 0.85, foamNoise);
-  const threshold = mix(
-    float(config.whitecapThreshold),
-    float(config.stormWhitecapThreshold),
-    storm,
-  );
   const roughness = float(0.055).add(storm.mul(0.09)).add(rainRoughness(seaStateUniforms.rain))
     .add(sqrt(offshoreDetail?.variance ?? detail?.variance ?? float(0)).mul(0.16)).clamp(0.05, 0.48);
 
@@ -177,13 +187,15 @@ export function createSeaSurfaceNodes({
     normal,
     foamNoise,
     foamPattern,
-    subsurfaceFoam: surf?.subsurfaceFoam?.mul(seaMask) ?? float(0),
+    subsurfaceFoam: max(surf?.subsurfaceFoam?.mul(seaMask) ?? float(0),
+      (stormAppearance?.foamHistory ?? float(0)).mul(0.25)),
     roughness,
     glint(viewDirection) {
       const specular = dot(sun.negate().reflect(normal), viewDirection).max(0);
       const exponent = mix(float(190), float(18), smoothstep(0.05, 0.48, roughness));
       return pow(specular, exponent).mul(1.55)
-        .add(pow(specular, mix(float(24), float(8), roughness)).mul(0.12));
+        .add(pow(specular, mix(float(24), float(8), roughness)).mul(0.12))
+        .mul(stormAppearance?.visibility ?? float(1));
     },
     // How much of this water is sea, 0..1: at sea level and without a current.
     mask: seaMask,
@@ -192,7 +204,8 @@ export function createSeaSurfaceNodes({
       const shaded = color.mul(float(1).add(lit.mul(config.slopeShading)));
       // A lit crest retains the water's chroma. Blending every carrier peak
       // toward white painted broad, repeating foam-like stamps on calm water.
-      return shaded.mul(float(1).add(crest.mul(config.crestLift)));
+      return shaded.mul(float(1).add(crest.mul(config.crestLift)))
+        .mul(stormAppearance?.visibility ?? float(1));
     },
     whitecap() {
       // Crest-aligned, scattered caps; the low, quickly saturating ramp runs a cap along the crest past the swell's round peak.
@@ -213,8 +226,9 @@ export function createSeaSurfaceNodes({
           .mul(smoothstep(surfFadeStart, surfFadeEnd, waterDepth)).mul(seaMask).mul(gate).mul(0.52);
         // Inside the surf zone the breakers own the foam; open-water caps fade in past it.
         // Solid only toward the swell peak; the run along the crest stays lace.
-        const capDensity = max(crestDensity.mul(mix(float(0.48), float(0.82), smoothstep(threshold, 1, height)))
-          .mul(smoothstep(surfFadeStart * 0.5, surfFadeEnd, waterDepth)), streakDensity);
+        const capDensity = max(max(crestDensity.mul(mix(float(0.48), float(0.82), smoothstep(threshold, 1, height)))
+          .mul(smoothstep(surfFadeStart * 0.5, surfFadeEnd, waterDepth)), streakDensity),
+        stormAppearance?.foamHistory ?? float(0));
         // Feathery wind-whipped edges so distant offshore whitecaps never look like cutouts.
         const capFade = smoothstep(0.05, 0.45, capDensity);
         return erodeFoamLace({
@@ -231,7 +245,7 @@ export function createSeaSurfaceNodes({
       const crestCap = crestDensity.mul(breakup);
       const streaks = smoothstep(mix(float(0.78), float(0.5), gale), 0.95, foamNoise)
         .mul(gale).mul(smoothstep(0.6, 2.5, waterDepth)).mul(seaMask).mul(gate).mul(0.7);
-      return max(crestCap, streaks);
+      return max(max(crestCap, streaks), (stormAppearance?.foamHistory ?? float(0)).mul(breakup));
     },
     /** Residual lace fades across the first few metres of water between waves. */
     shoreLine(shoreDistance) {

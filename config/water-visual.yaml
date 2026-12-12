@@ -209,6 +209,18 @@ water:
     # (≈ 2 m and 0.9 m) on open, deep, exposed sea; the fine band stays. Normal
     # and roughness only; wave heights, foam and CPU water queries never change.
     # High and ultra water tiers on WebGPU; `?oceanFft=1` forces it on for QA.
+    # Experimental offshore storm shading; enable for native A/B QA before promotion.
+    stormAppearance:
+      enabled: false
+      shadowStrength: 0.48
+      shadowNearMeters: 6
+      shadowFarMeters: 18
+      shadowSoftnessMeters: 0.65
+      foamHistoryStrength: 0.55
+      foamHistorySeconds: 1.2
+      foamDecaySeconds: 1.5
+      faceDetailStrength: 0.32
+      faceDetailDistanceMeters: 45
     offshoreFft:
       enabled: true
       slopeStrength: 1
