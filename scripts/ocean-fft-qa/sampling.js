@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { float, Fn, instanceIndex, normalize, select, storage, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
-import { writeCascadeUvOrigins } from '../../src/editor/water/fft/OceanFftCoordinates.js';
+import { writeCascadeUvOrigins, cascadeUvOrigin } from '../../src/editor/water/fft/OceanFftCoordinates.js';
+import { cubicSamplePeriodic, resolveOceanFftReconstruction } from '../../src/editor/water/fft/OceanFftCubic.js';
 import { interpolateLevel, unresolvedSlopeVariance } from '../../src/editor/water/fft/OceanFftFiltering.js';
 import { OceanFftBinding, sampleOceanFftSlope } from '../../src/editor/water/fft/OceanFftSampling.js';
 import { CASCADE_CANDIDATES } from '../../src/editor/water/fft/OceanFftConstants.js';
@@ -17,21 +18,21 @@ const N = 128, CHUNK = 128, FAR = -4_234_496; // a chunk-centre multiple of 128 
 const TILES = CASCADE_CANDIDATES.map((c) => c.tileSizeMeters);
 const HALF_ULP = 2 ** -10;
 
-async function setup(ctx, spectra, time = 126) {
+async function setup(ctx, spectra, time = 126, reconstruction = null) {
   const { runtime } = ctx;
   runtime.setField(0);
   runtime.configure({ size: N, tileSizes: TILES, spectra });
   runtime.prepare(time);
   await runtime.settled();
   if (runtime.state !== 'active') throw new Error(`runtime ${runtime.state}: ${runtime.reason}`);
-  const binding = new OceanFftBinding({ size: N, tileSizes: TILES });
+  const binding = new OceanFftBinding({ size: N, tileSizes: TILES, reconstruction });
   binding.setSpectra(spectra);
   binding.update(runtime.output);
   return binding;
 }
 
 /** Sample `points` = [{ centre: [x, z], local: [x, z], lod }] through the real helper in a compute pass. */
-async function probe(ctx, binding, points) {
+async function probe(ctx, binding, points, useFootprint = false) {
   const count = points.length;
   const origins = new THREE.StorageBufferAttribute(new Float32Array(4 * count), 4);
   const inputs = new THREE.StorageBufferAttribute(new Float32Array(4 * count), 4);
@@ -44,7 +45,8 @@ async function probe(ctx, binding, points) {
   const output = storage(outputs, 'vec4', count);
   const kernel = Fn(() => {
     const p = input.element(instanceIndex);
-    const { slope, unresolved } = sampleOceanFftSlope(binding, { origin: origin.element(instanceIndex), localXZ: p.xy, lod: p.z });
+    const { slope, unresolved } = sampleOceanFftSlope(binding, { origin: origin.element(instanceIndex), localXZ: p.xy,
+      ...(useFootprint ? { footprint: p.z } : { lod: p.z }) });
     output.element(instanceIndex).assign(vec4(slope, unresolved, 0));
   })().compute(count, [64]);
   ctx.renderer.compute(kernel);
@@ -304,4 +306,46 @@ export async function samplingCostCase(ctx, sceneParts, frames = 90) {
   plain.dispose();
   target.dispose();
   return { resolution: '1600×900', medianWithoutMs: withoutMs, medianWithMs: withMs, medianWithoutAgainMs: againWithoutMs, addedMs: withMs - (withoutMs + againWithoutMs) / 2 };
+}
+
+/** Four-tap GPU reconstruction against the independent sixteen-tap CPU oracle. */
+export async function cubicReconstructionCase(ctx) {
+  const spectra = realSpectra(N);
+  const binding = await setup(ctx, spectra, 126, resolveOceanFftReconstruction({ enabled: true }));
+  const linear = new OceanFftBinding({ size: N, tileSizes: TILES });
+  linear.setSpectra(spectra);
+  linear.update(ctx.runtime.output);
+  try {
+    const layers = await Promise.all(TILES.map((_, c) => readOutputLayer(ctx.renderer, ctx.runtime, c)));
+    const points = [];
+    for (let i = 0; i < 32; i++) {
+      const along = -63.8 + i * 4.01;
+      points.push({ centre: [FAR, FAR], local: [64, along], lod: 0 },
+        { centre: [FAR + CHUNK, FAR], local: [-64, along], lod: 0 });
+    }
+    const values = await probe(ctx, binding, points, true);
+    let oracleError = 0, seamError = 0, magnitude = 0;
+    for (let i = 0; i < points.length; i++) {
+      const { centre, local } = points[i];
+      const expected = [0, 0];
+      TILES.forEach((tile, c) => {
+        const [u, v] = cascadeUvOrigin(centre[0], centre[1], tile);
+        const result = cubicSamplePeriodic(layers[c], N, u + local[0] / tile, v + local[1] / tile);
+        expected[0] += result[0]; expected[1] += result[1];
+      });
+      for (let axis = 0; axis < 2; axis++) {
+        oracleError = Math.max(oracleError, Math.abs(values[4 * i + axis] - expected[axis]));
+        magnitude = Math.max(magnitude, Math.abs(expected[axis]));
+        if (i % 2 === 0) seamError = Math.max(seamError, Math.abs(values[4 * i + axis] - values[4 * (i + 1) + axis]));
+      }
+    }
+    const distant = points.map(p => ({ ...p, lod: 2 }));
+    const farCubic = await probe(ctx, binding, distant, true);
+    const farLinear = await probe(ctx, linear, distant, true);
+    const farError = farCubic.reduce((worst, value, i) => Math.max(worst, Math.abs(value - farLinear[i])), 0);
+    const nearLinear = await probe(ctx, linear, points, true);
+    const energyAdded = values[2] - nearLinear[2];
+    return { points: points.length, oracleError, seamError, farError, energyAdded, magnitude,
+      pass: magnitude > 1e-4 && oracleError < 0.001 && seamError < 0.001 && farError < 1e-6 && energyAdded > 0 };
+  } finally { linear.dispose(); binding.dispose(); }
 }

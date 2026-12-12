@@ -9,9 +9,10 @@ import {
 import { causticCase } from './caustics.js';
 import { breakerHistoryCase } from './breakers.js';
 import { offshoreSprayCase } from './spray.js';
+import { oceanMeshSeamCase } from './mesh.js';
 import { instrumentDevice, liveSummary } from './instrument.js';
 import { rippleSplitCase, swellParityCase, weightCase } from './integration.js';
-import { captureView, createSamplingScene, mipCase, orientationCase, rebaseCase, samplingCostCase, seamCase, teleportCase } from './sampling.js';
+import { captureView, createSamplingScene, cubicReconstructionCase, mipCase, orientationCase, rebaseCase, samplingCostCase, seamCase, teleportCase } from './sampling.js';
 
 /**
  * Isolated GPU QA fixture for the ocean FFT (PR I phase I.2). Its own renderer
@@ -187,6 +188,8 @@ async function run({ benchmark = true } = {}) {
   await step('orientation', () => orientationCase(ctx));
   await step('seams', () => seamCase(ctx));
   await step('mips', () => mipCase(ctx));
+  await step('cubicReconstruction', () => cubicReconstructionCase(ctx));
+  await step('oceanMeshSeam', () => oceanMeshSeamCase(ctx));
   await step('scene', () => samplingScene(ctx, report, benchmark));
   await step('blendWeight', () => weightCase(ctx));
   await step('rippleSplit', () => rippleSplitCase(ctx));
@@ -205,7 +208,7 @@ async function run({ benchmark = true } = {}) {
   report.pipelines = { compute: ctx.stats.computePipelines, render: ctx.stats.renderPipelines, shaderModules: ctx.stats.shaderModules };
   const caseLists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128'].map((key) => report[key]);
   report.pass = caseLists.every((list) => list.every((row) => row.pass))
-    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'offshoreSpray'].every((key) => report[key].pass)
+    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam'].every((key) => report[key].pass)
     && report.orientation.every((row) => row.pass)
     && report.validationErrors.length === 0;
   ctx.runtime.dispose();

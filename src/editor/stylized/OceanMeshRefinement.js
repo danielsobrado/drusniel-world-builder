@@ -88,7 +88,7 @@ export class OceanMeshRefinement {
 
   publishCounters() {
     PerfCounters.set('oceanMeshRefinedChunks', this.active.size);
-    PerfCounters.set('oceanMeshExtraTriangles', this.active.size * ((this.source?.index.count ?? 0) / 3
+    PerfCounters.set('oceanMeshExtraTriangles', this.active.size * Math.max(0, (this.source?.index.count ?? 0) / 3
       - this.terrainView.chunkSize ** 2 * 2));
   }
 
