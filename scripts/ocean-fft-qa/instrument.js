@@ -58,9 +58,9 @@ export async function readResult(renderer, runtime) {
 }
 
 /** One RG16F output layer decoded to interleaved f32 (R = ∂H/∂x, G = ∂H/∂z). QA readback only. */
-export async function readOutputLayer(renderer, runtime, layer) {
+export async function readOutputLayer(renderer, runtime, layer, target = runtime.resources.output) {
   const { size } = runtime.resources.topology;
-  const raw = await renderer.readRenderTargetPixelsAsync(runtime.resources.output, 0, 0, size, size, 0, layer);
+  const raw = await renderer.readRenderTargetPixelsAsync(target, 0, 0, size, size, 0, layer);
   const halves = raw instanceof Uint16Array ? raw : new Uint16Array(raw.buffer, raw.byteOffset, raw.byteLength / 2);
   if (halves.length !== 2 * size * size) throw new Error(`unexpected RG16F readback length ${halves.length}`);
   return Float32Array.from(halves, (half) => THREE.DataUtils.fromHalfFloat(half));

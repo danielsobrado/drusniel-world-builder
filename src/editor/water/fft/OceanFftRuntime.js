@@ -124,7 +124,8 @@ export class OceanFftRuntime {
     const base = this.kernels.dispatchCount;
     if (!this.resources?.breakers || this.field !== OCEAN_FFT_FIELD.SLOPE) return base;
     const extras = Object.keys(this.kernels.supplemental).length;
-    return base * (1 + extras) + this.kernels.outputQuads.length * (extras + 1);
+    const foamPasses = this.resources.breakers.warmed ? 1 : 3;
+    return base * (1 + extras) + this.kernels.outputQuads.length * (extras + foamPasses);
   }
 
   /**

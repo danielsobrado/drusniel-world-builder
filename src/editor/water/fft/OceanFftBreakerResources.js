@@ -26,12 +26,13 @@ export class OceanFftBreakerResources {
     this.index = 0;
     this.previousTime = NaN;
     this.dt = uniform(0);
-    this.reset = uniform(1);
+    this.allocated = [false, false];
+    this.warmed = false;
     this.drift = uniform(new THREE.Vector2());
     const diagonal = texture(this.fields.gradientDiagonal.texture);
     const cross = texture(this.fields.gradientCross.texture);
-    this.passes = this.history.map(source => {
-      const history = texture(source.texture);
+    const makePasses = (source = null) => {
+      const history = source ? texture(source.texture) : null;
       return topology.tileSizes.map((tile, layer) => {
         const uv = screenCoordinate.xy.div(topology.size);
         const sample = (field, point) => field.sample(point).depth(int(layer)).level(0);
@@ -39,35 +40,51 @@ export class OceanFftBreakerResources {
         const c = sample(cross, uv).x.mul(settings.chop);
         const jacobian = d.x.add(1).mul(d.y.add(1)).sub(c.mul(c));
         const density = oneMinus(smoothstep(settings.fullJacobian, settings.onsetJacobian, jacobian));
-        const previous = sample(history, uv.sub(this.drift.mul(this.dt.div(tile)))).x;
-        const rate = density.mul(settings.injectionPerSecond);
-        const total = rate.add(1 / settings.lifetimeSeconds);
-        const equilibrium = rate.div(total);
-        const integrated = mix(equilibrium, previous, exp(total.mul(this.dt).negate()));
-        const foam = mix(integrated, density, this.reset).clamp(0, 1);
+        let foam = density;
+        if (history) {
+          const previous = sample(history, uv.sub(this.drift.mul(this.dt.div(tile)))).x;
+          const rate = density.mul(settings.injectionPerSecond);
+          const total = rate.add(1 / settings.lifetimeSeconds);
+          const equilibrium = rate.div(total);
+          foam = mix(equilibrium, previous, exp(total.mul(this.dt).negate()));
+        }
+        foam = foam.clamp(0, 1);
         const material = new THREE.NodeMaterial();
         material.name = `ocean-foam-step-${layer}`;
         material.fragmentNode = vec4(foam, density, 0, 1);
         return new THREE.QuadMesh(material);
       });
-    });
+    };
+    this.seedPasses = makePasses();
+    this.passes = this.history.map(source => makePasses(source));
   }
 
   update(renderer, timeSeconds, wind) {
     const { reset, dt } = oceanBreakerStep(this.previousTime, timeSeconds, this.settings.maxHistoryGapSeconds);
     this.dt.value = dt;
-    this.reset.value = Number(reset);
     const speed = wind.windSpeed * this.settings.windDriftFraction;
     this.drift.value.set(Math.cos(wind.windDirection) * speed, Math.sin(wind.windDirection) * speed);
-    const target = this.history[1 - this.index];
-    const passes = this.passes[this.index];
+    this.render(renderer, reset ? this.seedPasses : this.passes[this.index]);
+    if (!this.warmed) {
+      // Both ping-pong pipelines are compiled in the first validated dispatch.
+      // dt=0 leaves the seeded history intact, and every source is initialized.
+      this.render(renderer, this.passes[this.index]);
+      this.render(renderer, this.passes[this.index]);
+      this.warmed = true;
+    }
+    this.previousTime = timeSeconds;
+  }
+
+  render(renderer, passes) {
+    const next = 1 - this.index;
+    const target = this.history[next];
     for (let layer = 0; layer < passes.length; layer++) {
-      target.texture.generateMipmaps = reset || layer === passes.length - 1;
+      target.texture.generateMipmaps = !this.allocated[next] || layer === passes.length - 1;
       renderer.setRenderTarget(target, layer);
       passes[layer].render(renderer);
     }
-    this.index = 1 - this.index;
-    this.previousTime = timeSeconds;
+    this.allocated[next] = true;
+    this.index = next;
   }
 
   invalidate() { this.previousTime = NaN; }
@@ -81,6 +98,6 @@ export class OceanFftBreakerResources {
 
   dispose() {
     for (const target of [...Object.values(this.fields), ...this.history]) target.dispose();
-    for (const passes of this.passes) for (const quad of passes) quad.material.dispose();
+    for (const passes of [this.seedPasses, ...this.passes]) for (const quad of passes) quad.material.dispose();
   }
 }
