@@ -16,9 +16,12 @@ function createSprayMaterial(clock, alphaCutoff, offshore) {
   const age = clock.sub(spawn.w);
   const duration = max(velocity.w, 0.01);
   const elapsed = age.max(0).min(duration);
+  const gravity = elapsed.mul(elapsed).mul(4.905);
+  const fall = offshore ? gravity.mul(style.w) : gravity;
+  const width = offshore ? style.x.mul(style.z.mul(0.8).add(1)) : style.x;
   const center = vec3(
     spawn.x.add(velocity.x.mul(elapsed)),
-    spawn.y.add(velocity.y.mul(elapsed)).sub(elapsed.mul(elapsed).mul(4.905).mul(offshore ? style.w : 1)),
+    spawn.y.add(velocity.y.mul(elapsed)).sub(fall),
     spawn.z.add(velocity.z.mul(elapsed)),
   );
   const right = cameraWorldMatrix.element(0).xyz;
@@ -29,7 +32,7 @@ function createSprayMaterial(clock, alphaCutoff, offshore) {
   material.name = offshore ? 'offshore-spray-droplets' : 'coastal-impact-droplets';
   material.fog = true;
   material.positionNode = center
-    .add(right.mul(positionGeometry.x.mul(style.x).mul(offshore ? mix(1, 1.8, style.z) : 1)))
+    .add(right.mul(positionGeometry.x.mul(width)))
     .add(up.mul(positionGeometry.y.mul(style.x)));
   const circular = oneMinus(smoothstep(0.45, 1, uv().sub(0.5).mul(2).length()));
   const life = smoothstep(0, 0.07, age)

@@ -58,7 +58,7 @@ export class OffshoreSpray {
     const time = waterVisualClock.value;
     const seaLevel = seaStateUniforms.seaLevel.value;
     const height = camera?.position.y - seaLevel;
-    if (!oceanVisible || !camera || !Number.isFinite(time) || height > this.settings.cameraHeightLimitMeters
+    if (!oceanVisible || !camera || !Number.isFinite(time) || !Number.isFinite(height) || height > this.settings.cameraHeightLimitMeters
       || height < -1.5) {
       if (this.active) this.reset();
       return;

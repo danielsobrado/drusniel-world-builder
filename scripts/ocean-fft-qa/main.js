@@ -8,6 +8,7 @@ import {
 } from './cases.js';
 import { causticCase } from './caustics.js';
 import { breakerHistoryCase } from './breakers.js';
+import { offshoreSprayCase } from './spray.js';
 import { instrumentDevice, liveSummary } from './instrument.js';
 import { rippleSplitCase, swellParityCase, weightCase } from './integration.js';
 import { captureView, createSamplingScene, mipCase, orientationCase, rebaseCase, samplingCostCase, seamCase, teleportCase } from './sampling.js';
@@ -192,6 +193,7 @@ async function run({ benchmark = true } = {}) {
   await step('swellParity', () => swellParityCase(ctx));
   await step('fftCaustics', () => causticCase(ctx));
   await step('breakerHistory', () => breakerHistoryCase(ctx));
+  await step('offshoreSpray', () => offshoreSprayCase(ctx));
   await step('lifecycle', () => lifecycleChecks(ctx));
   await step('disabled', () => benchmarkDisabled(createRenderer));
   if (benchmark) {
@@ -203,7 +205,7 @@ async function run({ benchmark = true } = {}) {
   report.pipelines = { compute: ctx.stats.computePipelines, render: ctx.stats.renderPipelines, shaderModules: ctx.stats.shaderModules };
   const caseLists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128'].map((key) => report[key]);
   report.pass = caseLists.every((list) => list.every((row) => row.pass))
-    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory'].every((key) => report[key].pass)
+    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'offshoreSpray'].every((key) => report[key].pass)
     && report.orientation.every((row) => row.pass)
     && report.validationErrors.length === 0;
   ctx.runtime.dispose();
