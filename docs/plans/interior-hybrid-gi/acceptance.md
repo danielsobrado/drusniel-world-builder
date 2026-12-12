@@ -1,12 +1,12 @@
 # Acceptance protocol — interiors
 
-Proposed targets, not measurements. Existing project QA rules and the 60 FPS floor remain binding. Use a single deterministic tavern with two rooms, a doorway to an actual exterior, a hearth, timber, stone, plaster, cloth, metal and a limited wet surface. Include a closed dark storage room and saturated diffuse test patch. No bodycam distortion, excessive bloom, artificial darkness or post-processing used to conceal poor geometry.
+Proposed targets, not measurements. Astra may improve the fixture and metrics but should aim for the supplied demo's perceptual fidelity or better in actual gameplay, not merely an improvement over the existing engine. The reference's performance is unknown. Existing project QA rules and the 60 FPS floor remain binding. Use a single deterministic tavern with two rooms, a doorway to an actual exterior, a hearth, timber, stone, plaster, cloth, metal and a limited wet surface. Include a closed dark storage room and saturated diffuse test patch. No bodycam distortion, excessive bloom, artificial darkness or post-processing used to conceal poor geometry.
 
 ## Matched visual test matrix
 Freeze seed, semantic layout, material assets and revisions, camera transform/FOV, output resolution, exposure/white balance, sky/time, shadow settings, light intensities and renderer backend. Use eye-height first-person views: street approach, threshold looking both ways, main room facing window, opposite wall, hearth, adjoining room, contact details, reflective surface and character crossing sunlight. Capture noon, golden hour and night; later open/closed door, extinguished fire and moving sun. Add walking video/sequence for popping and temporal instability. Capture fixed exposure first, then adaptive exposure transitions. Capture reference render with matching geometry/materials and camera (Cycles or validated alternative) and existing renderer control, direct only, direct+GI, +shadow/contact, +reflection, +volume, final. Save linear HDR diagnostics if supported by offline QA, plus comparable SDR screenshots. Debug views: UV1, normal, roughness, indirect-only, direct-only, probe coverage, shadow and room IDs. Do not use concept art or AI-generated screenshots as evidence of game output.
 
 ## Rubric (human-reviewed, 0–4)
-0 broken; 1 obvious defects; 2 plausible but flat or inconsistent; 3 convincing in normal gameplay; 4 close to chosen matched reference. Record crop and concrete defect for each score, not a single subjective percentage. Require >=3 in every category and mean >=3.5 for the hero fixture; owner must approve actual screenshots and walkthrough. No critical defect may be averaged away.
+0 broken; 1 obvious defects; 2 plausible but flat or inconsistent; 3 convincing in normal gameplay; 4 close to chosen matched reference. Record crop and concrete defect for each score, not a single subjective percentage. Require >=3 in every category and mean >=3.5 for the hero fixture as an intermediate gate. Flagship acceptance aims for 4 across the categories (close to the matched high-quality reference); owner must approve actual screenshots and walkthrough. A merely plausible image is not the final goal. No critical defect may be averaged away.
 
 | Category | What reviewers inspect |
 | --- | --- |
@@ -25,7 +25,7 @@ Hardware: owner RTX 4080, headed real WebGPU browser with native focus and no co
 
 | Metric | Proposed target |
 | --- | --- |
-| Steady interior frame p95 | <=16.67 ms at agreed 60 FPS quality tier; report p50/p99/max and GPU time independently |
+| Steady interior frame p95 | <=16.67 ms at flagship 1440p quality on RTX 4080; report p50/p99/max, average FPS and GPU time independently |
 | Steady p99 | <=25 ms aspirational; document exceptions rather than hide them |
 | Entry/exit frame | no frame >50 ms attributable to interior; track >33.3 ms hitch count |
 | GI sampling increment | <=1 ms target |
