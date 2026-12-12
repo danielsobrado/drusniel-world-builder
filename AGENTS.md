@@ -56,3 +56,5 @@ noises into RGB channels, and load them on demand, never at startup.
 ## Task-specific agent skills
 
 See the [skill catalog](.agents/README.md). Read the narrowest matching canonical `.agents/skills/<name>/SKILL.md` before work; Claude discovers adapters in `.claude/skills/`. Prefer project-specific skills for architecture and relevant upstream adaptations for techniques. Current code, repository rules and QA guides override examples. Skills do not authorize extra dependencies, features, GitHub Actions or long GPU runs. Maintain one canonical copy.
+
+For interior visual quality or architectural planning, consult the [interior programme](docs/plans/interior-hybrid-gi/README.md) and the canonical `drusniel-interior-art-direction`, `drusniel-interior-materials` and `drusniel-interior-lighting` skills as relevant. For approved interactive props, books or magical fixtures, consult the corresponding gameplay skills. These techniques are suggestions to evaluate, not a mandatory implementation sequence or scope expansion. Keep Astra free to select better approaches and require real visual and performance evidence.
