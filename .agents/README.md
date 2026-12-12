@@ -2,7 +2,7 @@
 
 Canonical instructions: `.agents/skills/<name>/SKILL.md`. Claude discovery adapters: `.claude/skills/`. Edit canonical skills only; synchronize adapter descriptions when triggers change. Load the narrowest relevant skill on demand. Project rules override upstream examples. Gameplay skills are references, not authorization to add features. No GitHub Actions, bundled external assets or runtime dependencies. Dream Loop is a method, not an installed dependency.
 
-Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/MengTo/Skills/tree/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076) and retain the [MIT license](licenses/MengTo-Skills.txt). These are project-specific adaptations, not verbatim mirrors.
+Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/MengTo/Skills/tree/6f5ed48224e2ae56f5f9b18cbbd804dbfc233076) and retain the [MIT license](licenses/MengTo-Skills.txt). These are project-specific adaptations, not verbatim mirrors. The five Room 07 adaptations below are separately pinned to [MengTo/Skills cca600cf](https://github.com/MengTo/Skills/tree/cca600cf28d1787f155074d1e623317a72bfe113); the same MIT notice applies.
 
 ## project
 
@@ -16,6 +16,9 @@ Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/M
 - [drusniel-visual-qa](skills/drusniel-visual-qa/SKILL.md) — Biome realism, screenshots, A/B and visual regression acceptance.
 - [drusniel-memory-management](skills/drusniel-memory-management/SKILL.md) — Resource ownership, disposal, pressure, eviction and leaks.
 - [drusniel-interior-lighting](skills/drusniel-interior-lighting/SKILL.md) — Settlement room interiors: baked light, contact occlusion, floors and in-game room QA.
+
+- [drusniel-interior-art-direction](skills/drusniel-interior-art-direction/SKILL.md) — Doorway composition, lived-in fantasy rooms and walkable visual QA.
+- [drusniel-interior-materials](skills/drusniel-interior-materials/SKILL.md) — PBR craftsmanship, localized wear, close-range detail and asset budgets.
 
 ## core
 
@@ -57,6 +60,12 @@ Upstream adaptations are pinned to [MengTo/Skills 6f5ed482](https://github.com/M
 - [build-game-camera-controls](skills/build-game-camera-controls/SKILL.md) — Improve camera smoothing, collision and inputs.
 
 ## gameplay
+
+Optional Room 07 adaptations (load only for relevant approved tasks):
+
+- [drusniel-object-inspection](skills/drusniel-object-inspection/SKILL.md) — Occlusion-aware interaction and physical inspection.
+- [drusniel-interactive-books](skills/drusniel-interactive-books/SKILL.md) — Readable books and maps, page turns and lazy texture loading.
+- [drusniel-magical-fixtures](skills/drusniel-magical-fixtures/SKILL.md) — Animated emissive inscriptions and signs.
 
 - [build-elemental-spells](skills/build-elemental-spells/SKILL.md) — Improve elemental spell effects.
 
