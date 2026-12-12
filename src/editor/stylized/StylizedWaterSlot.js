@@ -11,7 +11,7 @@ import {
   PERF_COUNTER_WATER_UPLOAD_BYTES,
   PerfCounters,
 } from '../performance/qa/PerfCounters.js';
-import { WATER_FLOW_CHANNELS, waterFieldHasCoverage, waterFieldSurfaceRange } from '../water/WaterField.js';
+import { WATER_FLOW_CHANNELS, waterFieldHasCoverage, waterFieldSurfaceRange, halfToFloat } from '../water/WaterField.js';
 import { WATER_KIND_OCEAN } from '../water/WaterConstants.js';
 import { createSlotGeometry, fitSlotBoundsToRange } from '../world/TerrainSlotBounds.js';
 import { createStylizedWaterMaterial } from './StylizedWaterMaterial.js';
@@ -30,11 +30,14 @@ const OCEAN_FFT_TILES = CASCADE_CANDIDATES.map((cascade) => cascade.tileSizeMete
 const WATER_FIELD_CHANNELS = 4;
 
 export class StylizedWaterSlot {
-  constructor({ terrainSlot, terrainView, config, sunDirection = null, sharedMaterials = null }) {
+  constructor({ terrainSlot, terrainView, config, sunDirection = null, sharedMaterials = null, adaptiveMesh = null }) {
     this.terrainSlot = terrainSlot;
     this.terrainView = terrainView;
     this.config = config;
     this.sharedMaterials = sharedMaterials;
+    this.adaptiveMesh = adaptiveMesh;
+    this.oceanRefinementEligible = false;
+    this.oceanRefined = false;
     this.time = uniform(0);
     this.surfaceOrigin = uniform(0);
     // Each swell component's phase at this chunk's centre, in double precision.
@@ -130,7 +133,8 @@ export class StylizedWaterSlot {
     // and a mip chain, so a session that never nears water must never create it.
     this.refractiveMaterial = null;
     this.refractionPrewarmed = false;
-    this.mesh = new THREE.Mesh(createSlotGeometry(terrainView.geometry), this.material);
+    this.baseGeometry = createSlotGeometry(terrainView.geometry);
+    this.mesh = new THREE.Mesh(this.baseGeometry, this.material);
     this.mesh.userData[WATER_SLOT_OPTIONS] = this.materialOptions;
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.visible = false;
@@ -207,6 +211,7 @@ export class StylizedWaterSlot {
 
   uploadField(page, plan = null) {
     this.validateField(page);
+    if (this.oceanRefined) this.setOceanRefinement(null);
     plan ??= planWaterFieldUpload(this, page);
     applyWaterFieldUpload(this, page, plan);
     this.surfaceOrigin.value = page.waterFieldSurfaceOrigin ?? 0;
@@ -217,6 +222,7 @@ export class StylizedWaterSlot {
     this.hasWaterCoverage = waterFieldHasCoverage(this.waterFieldPixels);
     this.hasRiverWater = this.waterAppearancePixels.some((value, index) => index % 4 === 0 && value === 3);
     this.hasOceanWater = this.waterAppearancePixels.some((value, index) => index % 4 === 0 && value === WATER_KIND_OCEAN);
+    this.oceanRefinementEligible = this.adaptiveMesh !== null && this.hasOceanWater && this.isDeepOceanPage();
     const uploadedBytes = plan.bytes;
     PerfCounters.inc(PERF_COUNTER_WATER_UPLOAD_BYTES, uploadedBytes);
     PerfCounters.inc('textureBytesUploaded', uploadedBytes);
@@ -230,6 +236,29 @@ export class StylizedWaterSlot {
         this.hasOceanWater ? oceanSwellHorizontalHeadroom() : 0,
       );
     }
+  }
+
+  isDeepOceanPage() {
+    const { depthEndMeters, shoreEndMeters } = this.adaptiveMesh;
+    for (let i = 0; i < this.waterFieldPixels.length; i += 4) {
+      if (this.waterAppearancePixels[i] !== WATER_KIND_OCEAN || this.waterAppearancePixels[i + 2] !== 0
+        || halfToFloat(this.waterFieldPixels[i]) < 0.99
+        || halfToFloat(this.waterFieldPixels[i + 2]) < depthEndMeters
+        || halfToFloat(this.waterFieldPixels[i + 3]) < shoreEndMeters) return false;
+    }
+    return true;
+  }
+
+  setOceanRefinement(source) {
+    if (Boolean(source) === this.oceanRefined) return;
+    const old = this.mesh.geometry;
+    if (source && !this.refinedGeometry) this.refinedGeometry = createSlotGeometry(source);
+    const next = source ? this.refinedGeometry : this.baseGeometry;
+    next.boundingBox = old.boundingBox?.clone() ?? null;
+    next.boundingSphere = old.boundingSphere?.clone() ?? null;
+    next.userData.boundsVersion = (old.userData.boundsVersion ?? 0) + 1;
+    this.mesh.geometry = next;
+    this.oceanRefined = Boolean(source);
   }
 
   update(timestamp, publicationBudget = null) {

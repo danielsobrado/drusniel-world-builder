@@ -250,6 +250,16 @@ water:
         enabled: false
         fullFootprintTexels: 0.35
         fadeFootprintTexels: 1
+      # Refine interiors only; chunk boundary vertices stay on the original grid.
+      mesh:
+        enabled: false
+        enterMeters: 80
+        exitMeters: 112
+        cameraHeightLimitMeters: 30
+        highMaxChunks: 2
+        ultraMaxChunks: 4
+        updateHz: 5
+        maxPromotionsPerStep: 1
       # Native GPU and material A/B acceptance required before enabling.
       breakers:
         enabled: false

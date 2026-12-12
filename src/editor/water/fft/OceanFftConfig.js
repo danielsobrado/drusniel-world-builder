@@ -1,5 +1,6 @@
 import { OCEAN_BREAKER_DEFAULTS, resolveOceanBreakers } from './OceanBreakerConfig.js';
 import { OCEAN_SWELL_CHOP_DEFAULTS } from '../OceanSwellChop.js';
+import { OCEAN_MESH_DEFAULTS, resolveOceanMesh } from '../OceanMeshPolicy.js';
 import { OCEAN_FFT_RECONSTRUCTION_DEFAULTS, resolveOceanFftReconstruction } from './OceanFftCubic.js';
 
 /**
@@ -18,6 +19,7 @@ export const OFFSHORE_FFT_DEFAULTS = Object.freeze({
   slopeStrength: 1,
   breakers: OCEAN_BREAKER_DEFAULTS,
   reconstruction: OCEAN_FFT_RECONSTRUCTION_DEFAULTS,
+  mesh: OCEAN_MESH_DEFAULTS,
   blend: Object.freeze({ depthStartMeters: 7, depthEndMeters: 14, shoreStartMeters: 24, shoreEndMeters: 40 }),
   weather: Object.freeze({ referenceWindSpeed: 10, transitionSeconds: 2 }),
   // I.6: wind-driven long swell (48–160 m) as real wave height, CPU and shader alike.
@@ -45,7 +47,8 @@ export function resolveOffshoreFft(source = {}) {
   const caustics = { ...OFFSHORE_FFT_DEFAULTS.caustics, ...(source.caustics ?? {}) };
   const breakers = resolveOceanBreakers(source.breakers);
   const reconstruction = resolveOceanFftReconstruction(source.reconstruction);
-  const result = { ...OFFSHORE_FFT_DEFAULTS, ...source, blend, weather, geometry, caustics, breakers, reconstruction };
+  const mesh = resolveOceanMesh(source.mesh);
+  const result = { ...OFFSHORE_FFT_DEFAULTS, ...source, blend, weather, geometry, caustics, breakers, reconstruction, mesh };
   if (typeof result.enabled !== 'boolean') throw new Error(`${field('enabled')} must be a boolean.`);
   finiteIn(result.slopeStrength, 'slopeStrength', 0, 2);
   finiteIn(blend.depthStartMeters, 'blend.depthStartMeters', 0, 100);

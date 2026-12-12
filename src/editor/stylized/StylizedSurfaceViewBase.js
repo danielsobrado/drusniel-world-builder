@@ -67,6 +67,7 @@ import { GrassBladeProfilePool } from './GrassBladeProfilePool.js';
 import { StylizedRockView } from './StylizedRockView.js';
 import { CoastalRockImpact } from './CoastalRockImpact.js';
 import { OffshoreSpray } from './OffshoreSpray.js';
+import { OceanMeshRefinement } from './OceanMeshRefinement.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
@@ -562,6 +563,8 @@ export class StylizedSurfaceView {
       if (this.reflectionBudgetReserved) this.runDeferredWork ? this.runDeferredWork(capture) : capture();
       this.reflectionBudgetReserved = false;
     };
+    this.oceanMeshRefinement = this.enabled && !this.impostorBakeMode
+      ? OceanMeshRefinement.create(terrainView, config.water) : null;
     this.waterSlots = trace.measureSync('surface.waterSlots', () => (this.enabled && !this.impostorBakeMode && config.water?.enabled
       ? terrainView.slots.map((terrainSlot) => new StylizedWaterSlot({
         terrainSlot,
@@ -569,6 +572,7 @@ export class StylizedSurfaceView {
         config,
         sunDirection,
         sharedMaterials: this.sharedWaterMaterials,
+        adaptiveMesh: this.oceanMeshRefinement?.blend ?? null,
       }))
       : []));
     this.waterObstacleUpdates = new WaterObstacleUpdates(this);
@@ -1031,6 +1035,7 @@ export class StylizedSurfaceView {
       slot.update(timestamp, this.publicationBudget);
       this.reflections?.residency.update(slot);
     }
+    this.oceanMeshRefinement?.update(timestamp, camera, this.waterSlots, this.shouldYieldWork);
     if (this.reflections) this.reflections.residencyReady = true;
     if (this.offshoreSpray) this.offshoreSpray.update(camera,
       this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible));
@@ -1438,6 +1443,7 @@ export class StylizedSurfaceView {
     this.rockBuildQueue.clear();
     this.bushBuildQueue.clear();
     this.detailBuildQueue.clear();
+    this.oceanMeshRefinement?.dispose();
     for (const slot of this.waterSlots) slot.dispose();
     this.waterObstacleUpdates.dispose();
     this.sharedWaterMaterials.dispose();
