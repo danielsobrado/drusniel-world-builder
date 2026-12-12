@@ -41,7 +41,7 @@ export function createOceanFftKernels(resources) {
   const h0 = read(resources.h0, 'vec4');
   const cycles = read(resources.cycles, 'float');
   const evolved = write(resources.ping, 'vec2');
-  const evolve = compute(Fn(() => {
+  const makeEvolve = (modeField, name) => compute(Fn(() => {
     const g = instanceIndex;
     const local = g.mod(M);
     const signed = (index) => float(index.add(N / 2).mod(N)).sub(N / 2);
@@ -58,7 +58,7 @@ export function createOceanFftKernels(resources) {
     const im = mode.y.mul(c).sub(mode.x.mul(s)).add(mode.w.mul(c)).add(mode.z.mul(s)).toVar();
     const slope = vec2(kx.mul(im).add(kz.mul(re)).negate(), kx.mul(re).sub(kz.mul(im)));
     const output = evolved.element(g);
-    If(fieldMode.greaterThan(1.5), () => {
+    If(modeField.greaterThan(1.5), () => {
       // Suppress Nyquist lines and DC: the displacement must stay Hermitian.
       const k = sqrt(kx.mul(kx).add(kz.mul(kz)));
       const valid = k.greaterThan(0).and(local.mod(N).notEqual(N / 2)).and(local.div(N).notEqual(N / 2));
@@ -68,12 +68,13 @@ export function createOceanFftKernels(resources) {
       const xx = kx.mul(ux).negate(), zz = kz.mul(uz).negate(), xz = kx.mul(uz).negate();
       const diagonal = vec2(xx.mul(re).sub(zz.mul(im)), xx.mul(im).add(zz.mul(re)));
       const cross = vec2(re.mul(xz), im.mul(xz));
-      output.assign(select(fieldMode.greaterThan(3.5), cross,
-        select(fieldMode.greaterThan(2.5), diagonal, displacement)));
+      output.assign(select(modeField.greaterThan(3.5), cross,
+        select(modeField.greaterThan(2.5), diagonal, displacement)));
     }).Else(() => {
-      output.assign(select(fieldMode.greaterThan(0.5), vec2(re, im), slope));
+      output.assign(select(modeField.greaterThan(0.5), vec2(re, im), slope));
     });
-  }), 'ocean-fft-evolve');
+  }), name);
+  const evolve = makeEvolve(fieldMode, 'ocean-fft-evolve');
 
   const buffers = [resources.ping, resources.pong];
   const stage = (horizontal, s, from, to) => {
@@ -111,11 +112,17 @@ export function createOceanFftKernels(resources) {
   });
 
   const transform = [evolve, ...rows, ...columns];
+  const supplemental = resources.breakers ? Object.fromEntries([
+    ['displacement', OCEAN_FFT_FIELD.DISPLACEMENT],
+    ['gradientDiagonal', OCEAN_FFT_FIELD.GRADIENT_DIAGONAL],
+    ['gradientCross', OCEAN_FFT_FIELD.GRADIENT_CROSS],
+  ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`), ...rows, ...columns]])) : null;
   return {
-    tick, fieldMode, evolve, rows, columns, transform, outputQuads,
+    tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental,
     dispatchCount: transform.length,
     dispose() {
       for (const kernel of transform) kernel.dispose();
+      for (const stages of Object.values(supplemental ?? {})) stages[0].dispose();
       for (const quad of outputQuads) quad.material.dispose(); // QuadMesh geometry is shared.
     },
   };

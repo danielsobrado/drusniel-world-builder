@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { oceanFftByteBudget } from './OceanFftGpuLayout.js';
+import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
 
 /**
  * Every GPU allocation of one FFT configuration (PR I phase I.2), sized by
@@ -12,7 +13,7 @@ import { oceanFftByteBudget } from './OceanFftGpuLayout.js';
  * wrapped, trilinear with a full mip chain.
  */
 export class OceanFftGpuResources {
-  constructor(topology) {
+  constructor(topology, { breakers = null } = {}) {
     const { size, cascades, total } = topology;
     this.topology = topology;
     this.bytes = oceanFftByteBudget(topology);
@@ -26,6 +27,9 @@ export class OceanFftGpuResources {
       wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, stencilBuffer: false,
     });
     this.output.texture.name = 'ocean-fft-slope';
+    this.breakers = breakers?.enabled ? new OceanFftBreakerResources(topology, breakers) : null;
+    if (this.breakers) this.bytes = Object.freeze({ ...this.bytes, breakers: this.breakers.bytes,
+      total: this.bytes.total + this.breakers.bytes });
     this.disposed = false;
   }
 
@@ -41,6 +45,7 @@ export class OceanFftGpuResources {
     if (this.disposed) return;
     this.disposed = true;
     this.output.dispose();
+    this.breakers?.dispose();
     // r187 BufferAttribute.dispose() makes the renderer destroy the GPU buffer.
     for (const buffer of [this.h0, this.cycles, this.ping, this.pong]) buffer.dispose();
   }
