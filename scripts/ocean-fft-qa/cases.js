@@ -25,7 +25,15 @@ const I1_FIXTURE = [{ tileSizeMeters: 6, kMin: 0, kMax: Infinity }];
 export const TIMES = [0, 1, 3.7, 11.2, 123.4, 126, 127.6, 86_400 * 365 + 0.25, 999_999_999.5];
 const SHORT_TIMES = [0, 127.3];
 
-const field = (name) => (name === 'height' ? OCEAN_FFT_FIELD.HEIGHT : OCEAN_FFT_FIELD.SLOPE);
+const FIELD_MODES = Object.freeze({
+  height: OCEAN_FFT_FIELD.HEIGHT, slope: OCEAN_FFT_FIELD.SLOPE,
+  displacement: OCEAN_FFT_FIELD.DISPLACEMENT, gradientDiagonal: OCEAN_FFT_FIELD.GRADIENT_DIAGONAL,
+  gradientCross: OCEAN_FFT_FIELD.GRADIENT_CROSS,
+});
+const field = (name) => {
+  if (!Object.hasOwn(FIELD_MODES, name)) throw new RangeError(`Unknown FFT QA field ${name}.`);
+  return FIELD_MODES[name];
+};
 export const realSpectra = (size, seed = 1234, cascades = CASCADE_CANDIDATES, params = WINDY) =>
   buildCascadeSpectra({ size, seed, params, cascades });
 
@@ -91,7 +99,7 @@ async function checkOutput(ctx, { name, size, spectra, fieldName, sampled, real,
   return { results, data };
 }
 
-async function sweep(ctx, { name, size, spectra, fields = ['height', 'slope'], times, sampled = false, real = true }) {
+async function sweep(ctx, { name, size, spectra, fields = Object.keys(FIELD_MODES), times, sampled = false, real = true }) {
   const results = [];
   for (const fieldName of fields) {
     configure(ctx, size, spectra, fieldName);

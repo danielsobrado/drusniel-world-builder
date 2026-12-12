@@ -11,6 +11,10 @@ Baseline: a2eb204992e72ee42f2b8ce3a9bea7ac3b203d64. Reference: https://github.co
 - Config: `config/water-visual.yaml`, `water.sea.stormAppearance.enabled` (false until native A/B acceptance). Strengths can independently be set to zero.
 - Config tests are supplied; full build and GPU acceptance have not been run in the connector-only editing environment.
 
+## Displacement numerical foundation
+
+Added QA-only FFT field modes for horizontal displacement and its gradient, with an independent CPU Fourier oracle, Jacobian calculation, and bounded material-coordinate inverse. Existing slope mode and output layout stay intact; the new fields are not consumed by production geometry. The existing GPU QA sweeps now include them. Native GPU validation, resource publication, and gameplay integration remain pending.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

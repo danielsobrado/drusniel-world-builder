@@ -1,6 +1,7 @@
 import { TAU, WAVE_REPEAT_PERIOD_SECONDS } from '../../src/editor/water/fft/OceanFftConstants.js';
 import { evolveSpectrum, packedSlopeSpectrum, synthesize2d } from '../../src/editor/water/fft/OceanFourierReference.js';
 import { mirrorIndex } from '../../src/editor/water/fft/OceanSpectrum.js';
+import { DISPLACEMENT_FIELD, oceanDisplacementSpectrum } from '../../src/editor/water/fft/OceanDisplacementReference.js';
 import { tickTimeSeconds } from '../../src/editor/water/fft/OceanFftGpuLayout.js';
 
 /**
@@ -12,7 +13,10 @@ import { tickTimeSeconds } from '../../src/editor/water/fft/OceanFftGpuLayout.js
 /** The complex spectrum the GPU transforms for one cascade: h(k,t), or the packed slopes. */
 export function fieldSpectrum({ h0, cycles, tileSizeMeters }, size, tick, field) {
   const evolved = evolveSpectrum(h0, { cycles, periodSeconds: WAVE_REPEAT_PERIOD_SECONDS }, size, tickTimeSeconds(tick));
-  return field === 'height' ? evolved : packedSlopeSpectrum(evolved, size, tileSizeMeters);
+  if (field === 'height') return evolved;
+  if (Object.values(DISPLACEMENT_FIELD).includes(field)) return oceanDisplacementSpectrum(evolved, size, tileSizeMeters, field);
+  if (field !== 'slope') throw new RangeError(`Unknown FFT QA field ${field}.`);
+  return packedSlopeSpectrum(evolved, size, tileSizeMeters);
 }
 
 /** Full expected output (interleaved complex, row z, column x). O(N⁴): N ≤ 64. */

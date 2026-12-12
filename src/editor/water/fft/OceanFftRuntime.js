@@ -103,7 +103,7 @@ export class OceanFftRuntime {
     this.spectrumRevision++;
   }
 
-  /** QA only: transform the height field instead of the packed slopes. */
+  /** QA only: transform alternate fields instead of the production packed slopes. */
   setField(field) {
     if (!Object.values(OCEAN_FFT_FIELD).includes(field)) throw new RangeError(`${LOG_PREFIX} unknown field ${field}.`);
     this.field = field;

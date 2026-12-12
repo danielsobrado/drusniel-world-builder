@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import {
-  Fn, cos, float, instanceIndex, ivec2, screenCoordinate, select, sin, storage, uint, uniform,
+  Fn, If, cos, float, instanceIndex, ivec2, screenCoordinate, select, sin, sqrt, storage, uint, uniform,
   uniformArray, vec2, vec4,
 } from 'three/tsl';
 import { TAU } from './OceanFftConstants.js';
@@ -24,8 +24,8 @@ import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
  */
 
 export const OCEAN_FFT_WORKGROUP_SIZE = 64;
-/** Which field the evolution kernel feeds the IFFT. HEIGHT is for QA only. */
-export const OCEAN_FFT_FIELD = Object.freeze({ SLOPE: 0, HEIGHT: 1 });
+/** Displacement and gradient modes are QA only until the shared geometry contract is ready. */
+export const OCEAN_FFT_FIELD = Object.freeze({ SLOPE: 0, HEIGHT: 1, DISPLACEMENT: 2, GRADIENT_DIAGONAL: 3, GRADIENT_CROSS: 4 });
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
 
@@ -57,7 +57,22 @@ export function createOceanFftKernels(resources) {
     const re = mode.x.mul(c).add(mode.y.mul(s)).add(mode.z.mul(c)).sub(mode.w.mul(s)).toVar();
     const im = mode.y.mul(c).sub(mode.x.mul(s)).add(mode.w.mul(c)).add(mode.z.mul(s)).toVar();
     const slope = vec2(kx.mul(im).add(kz.mul(re)).negate(), kx.mul(re).sub(kz.mul(im)));
-    evolved.element(g).assign(select(fieldMode.greaterThan(0.5), vec2(re, im), slope));
+    const output = evolved.element(g);
+    If(fieldMode.greaterThan(1.5), () => {
+      // Suppress Nyquist lines and DC: the displacement must stay Hermitian.
+      const k = sqrt(kx.mul(kx).add(kz.mul(kz)));
+      const valid = k.greaterThan(0).and(local.mod(N).notEqual(N / 2)).and(local.div(N).notEqual(N / 2));
+      const inverse = select(valid, float(1).div(k.max(1e-8)), float(0));
+      const ux = kx.mul(inverse), uz = kz.mul(inverse);
+      const displacement = vec2(ux.mul(im).add(uz.mul(re)).negate(), ux.mul(re).sub(uz.mul(im)));
+      const xx = kx.mul(ux).negate(), zz = kz.mul(uz).negate(), xz = kx.mul(uz).negate();
+      const diagonal = vec2(xx.mul(re).sub(zz.mul(im)), xx.mul(im).add(zz.mul(re)));
+      const cross = vec2(re.mul(xz), im.mul(xz));
+      output.assign(select(fieldMode.greaterThan(3.5), cross,
+        select(fieldMode.greaterThan(2.5), diagonal, displacement)));
+    }).Else(() => {
+      output.assign(select(fieldMode.greaterThan(0.5), vec2(re, im), slope));
+    });
   }), 'ocean-fft-evolve');
 
   const buffers = [resources.ping, resources.pong];
