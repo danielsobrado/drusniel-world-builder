@@ -221,6 +221,27 @@ water:
       foamDecaySeconds: 1.5
       faceDetailStrength: 0.32
       faceDetailDistanceMeters: 45
+    # Experimental bounded near-camera offshore spray and spindrift.
+    oceanSpray:
+      enabled: false
+      highMaxDroplets: 384
+      ultraMaxDroplets: 1024
+      highMaxMist: 48
+      ultraMaxMist: 128
+      radiusMeters: 56
+      cameraHeightLimitMeters: 28
+      updateHz: 10
+      probesPerStep: 32
+      cellMeters: 6
+      maxEventsPerStep: 4
+      minimumStorm: 0.45
+      minimumCrest: 0.62
+      minimumDepthMeters: 14
+      minimumShoreMeters: 40
+      dropletsPerEvent: 12
+      mistPerEvent: 3
+      windDriftFraction: 0.38
+      maxGapSeconds: 0.5
     offshoreFft:
       enabled: true
       slopeStrength: 1

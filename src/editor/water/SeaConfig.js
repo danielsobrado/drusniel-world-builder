@@ -6,6 +6,7 @@ import { resolveCoastalSwashConfig } from './CoastalSwashConfig.js';
 import { resolveCoastalRockImpactConfig } from './CoastalRockImpactConfig.js';
 import { resolveOffshoreFft } from './fft/OceanFftConfig.js';
 import { resolveOceanStorm } from './OceanStormConfig.js';
+import { resolveOceanSpray } from './OceanSprayConfig.js';
 
 function assertFiniteRange(value, fieldName, minimum, maximum) {
   if (!Number.isFinite(value) || value < minimum || value > maximum) {
@@ -31,6 +32,7 @@ export function validateSeaConfig(config) {
   resolveSeaOptics(config.optics);
   resolveOffshoreFft(config.offshoreFft);
   resolveOceanStorm(config.stormAppearance);
+  resolveOceanSpray(config.oceanSpray);
   assertFiniteRange(config.amplitude, field('amplitude'), 0, 4);
   assertFiniteRange(config.stormScale, field('stormScale'), 1, 4);
   assertFiniteRange(config.choppiness, field('choppiness'), 0, 6);
