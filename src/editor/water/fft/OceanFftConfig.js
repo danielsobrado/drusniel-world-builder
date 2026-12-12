@@ -1,4 +1,5 @@
 import { OCEAN_BREAKER_DEFAULTS, resolveOceanBreakers } from './OceanBreakerConfig.js';
+import { OCEAN_SWELL_CHOP_DEFAULTS } from '../OceanSwellChop.js';
 
 /**
  * `water.sea.offshoreFft` (PR I phase I.4): the opt-in offshore FFT normal detail.
@@ -18,7 +19,7 @@ export const OFFSHORE_FFT_DEFAULTS = Object.freeze({
   blend: Object.freeze({ depthStartMeters: 7, depthEndMeters: 14, shoreStartMeters: 24, shoreEndMeters: 40 }),
   weather: Object.freeze({ referenceWindSpeed: 10, transitionSeconds: 2 }),
   // I.6: wind-driven long swell (48–160 m) as real wave height, CPU and shader alike.
-  geometry: Object.freeze({ enabled: false }),
+  geometry: Object.freeze({ enabled: false, ...OCEAN_SWELL_CHOP_DEFAULTS }),
   // [P9] follow-on: underwater caustics from the FFT slopes over ocean beds in their own depth band (OceanFftCaustics).
   caustics: Object.freeze({ enabled: false, strength: 1, depthStartMeters: 2, depthEndMeters: 6 }),
 });
@@ -53,6 +54,9 @@ export function resolveOffshoreFft(source = {}) {
   finiteIn(weather.referenceWindSpeed, 'weather.referenceWindSpeed', 1, 25);
   finiteIn(weather.transitionSeconds, 'weather.transitionSeconds', 0.25, 60);
   if (typeof geometry.enabled !== 'boolean') throw new Error(`${field('geometry.enabled')} must be a boolean.`);
+  finiteIn(geometry.horizontalChop, 'geometry.horizontalChop', 0, 2);
+  finiteIn(geometry.horizontalMaxMeters, 'geometry.horizontalMaxMeters', 0.1, 3);
+  finiteIn(geometry.horizontalMaxGradient, 'geometry.horizontalMaxGradient', 0.05, 0.45);
   if (typeof caustics.enabled !== 'boolean') throw new Error(`${field('caustics.enabled')} must be a boolean.`);
   finiteIn(caustics.strength, 'caustics.strength', 0, 4);
   finiteIn(caustics.depthStartMeters, 'caustics.depthStartMeters', 0, 50);

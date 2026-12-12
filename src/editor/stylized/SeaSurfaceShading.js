@@ -135,13 +135,17 @@ export function createSeaSurfaceNodes({
     ? offshoreFftWeight({ waterDepth, shoreDistance, exposure, oceanMask, waterCoverage,
       available: float(1), blend: geometry.blend }) : null;
   const longSwell = geometry?.enabled && geometry.geometry.enabled ? (() => {
-    const nodes = createOceanSwellNodes({ localXZ, origin: oceanSwellOrigin });
+    const nodes = createOceanSwellNodes({ localXZ, origin: oceanSwellOrigin,
+      horizontal: geometry.geometry.horizontalChop > 0 });
     // Same geography as the FFT normals, never the GPU's availability: the CPU twin can't see it.
-    return { height: nodes.height.mul(longWeight), slope: nodes.slope.mul(longWeight) };
+    return { height: nodes.height.mul(longWeight), slope: nodes.slope.mul(longWeight),
+      horizontal: nodes.horizontal?.mul(longWeight) ?? null };
   })() : null;
   const swellSlope = (longSwell ? swell.slope.mul(amplitude).add(longSwell.slope) : swell.slope.mul(amplitude))
     .toVarying('seaSwellSlope');
-  const slope = surf ? mix(displacedSurfaceSlope(), swellSlope, surf.offshore) : swellSlope;
+  // The actual displaced triangles supply the base normal when horizontal geometry is enabled.
+  const slope = longSwell?.horizontal ? displacedSurfaceSlope()
+    : surf ? mix(displacedSurfaceSlope(), swellSlope, surf.offshore) : swellSlope;
   // Wind chop: a storm roughly doubles the short waves riding the swell.
   const stormGain = storm.mul(1.2).add(1);
   const offshoreDetail = detail && oceanFft && oceanMask ? composeOffshoreDetail({
@@ -189,6 +193,7 @@ export function createSeaSurfaceNodes({
   return {
     displacement: longSwell ? (surf?.displacement ?? height.mul(amplitude)).add(longSwell.height)
       : surf?.displacement ?? height.mul(amplitude),
+    horizontalDisplacement: longSwell?.horizontal ?? null,
     // The local swell's crest height, where the far sea levels out (WaterHorizonRim).
     crestLevel: amplitude,
     shelter,

@@ -44,9 +44,9 @@ export function fitSlotBounds(geometry, heights, chunkWorldSize) {
 }
 
 /** Fit local Z bounds to a displaced surface range and its extra headroom. */
-export function fitSlotBoundsToRange(geometry, minimum, maximum, chunkWorldSize, pad) {
+export function fitSlotBoundsToRange(geometry, minimum, maximum, chunkWorldSize, pad, horizontalPad = 0) {
   if (!Number.isFinite(minimum) || !Number.isFinite(maximum)) return;
-  const half = chunkWorldSize * 0.5;
+  const half = chunkWorldSize * 0.5 + horizontalPad;
   geometry.boundingBox ??= new THREE.Box3();
   geometry.boundingBox.min.set(-half, -half, minimum - pad);
   geometry.boundingBox.max.set(half, half, maximum + pad);

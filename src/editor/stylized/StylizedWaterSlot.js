@@ -22,7 +22,7 @@ import { updateWaterVisualClock } from '../water/WaterVisualClock.js';
 import { REFRACTION_CHUNK_RADIUS } from '../water/WaterRefraction.js';
 import { CASCADE_CANDIDATES } from '../water/fft/OceanFftConstants.js';
 import { writeCascadeUvOrigins } from '../water/fft/OceanFftCoordinates.js';
-import { OCEAN_SWELL_MODES, oceanSwellHeadroom } from '../water/OceanSwellState.js';
+import { OCEAN_SWELL_MODES, oceanSwellHeadroom, oceanSwellHorizontalHeadroom } from '../water/OceanSwellState.js';
 import { oceanSwellSpatialPhase } from '../water/OceanSwellModes.js';
 
 const OCEAN_FFT_TILES = CASCADE_CANDIDATES.map((cascade) => cascade.tileSizeMeters);
@@ -227,6 +227,7 @@ export class StylizedWaterSlot {
         this.mesh.geometry, range.min + origin, range.max + origin,
         // The long swell's storm-ceiling amplitude rides on top of the authored waves' 6 m.
         this.terrainView.chunkWorldSize, 6 + oceanSwellHeadroom(),
+        this.hasOceanWater ? oceanSwellHorizontalHeadroom() : 0,
       );
     }
   }

@@ -130,3 +130,22 @@ export function sampleOceanSwellCpu(modes, amplitudes, x, z, timeSeconds, out = 
   out[0] = height; out[1] = sx; out[2] = sz;
   return out;
 }
+
+/** Orbital displacement in metres for h = a sin(phase): D = a d cos(phase).
+ * The derivative is negative at crests, so horizontal spacing contracts there.
+ */
+export function sampleOceanSwellDisplacementCpu(modes, amplitudes, x, z, timeSeconds, out = [0, 0]) {
+  let dx = 0, dz = 0;
+  for (let i = 0; i < modes.length; i++) {
+    const a = amplitudes[i];
+    if (a === 0) continue;
+    const mode = modes[i];
+    const phase = oceanSwellSpatialPhase(mode, x, z) - oceanSwellTimePhase(mode, timeSeconds);
+    const orbit = a * Math.cos(phase);
+    dx += mode.x * orbit;
+    dz += mode.z * orbit;
+  }
+  out[0] = dx;
+  out[1] = dz;
+  return out;
+}

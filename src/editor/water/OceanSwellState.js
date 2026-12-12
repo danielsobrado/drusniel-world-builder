@@ -4,8 +4,9 @@ import { resolveOffshoreFft } from './fft/OceanFftConfig.js';
 import { resolveFftWind } from './fft/OceanFftWeather.js';
 import {
   createOceanSwellModes, OCEAN_SWELL_MODE_COUNT, oceanSwellAmplitudeBound, oceanSwellAmplitudes,
-  oceanSwellTimePhase, sampleOceanSwellCpu,
+  oceanSwellTimePhase, sampleOceanSwellCpu, sampleOceanSwellDisplacementCpu,
 } from './OceanSwellModes.js';
+import { effectiveOceanSwellChop, invertSwellChop } from './OceanSwellChop.js';
 
 /**
  * The long swell's per-frame state (PR I phase I.6), shared by the water shader
@@ -22,6 +23,7 @@ const VEC4S = OCEAN_SWELL_MODE_COUNT / 4;
 export const OCEAN_SWELL_MODES = createOceanSwellModes();
 /** Amplitudes (m) and time phases (rad), four modes per vec4, for the shader. */
 export const oceanSwellUniforms = Object.freeze({
+  horizontalChop: uniform(0),
   amplitude: Array.from({ length: VEC4S }, () => uniform(new Vector4())),
   timePhase: Array.from({ length: VEC4S }, () => uniform(new Vector4())),
 });
@@ -34,8 +36,10 @@ let waterTime = 0;
 let lastRealSeconds = null;
 let primed = false;
 const scratch = [0, 0, 0];
+const horizontalScratch = [0, 0];
 
 function writeUniforms() {
+  oceanSwellUniforms.horizontalChop.value = settings ? effectiveOceanSwellChop(OCEAN_SWELL_MODES, amplitudes, settings.geometry) : 0;
   for (let v = 0; v < VEC4S; v++) {
     oceanSwellUniforms.amplitude[v].value.fromArray(amplitudes, 4 * v);
     const phase = oceanSwellUniforms.timePhase[v].value;
@@ -60,6 +64,8 @@ export function configureOceanSwell(sea) {
 export const oceanSwellEnabled = () => settings !== null;
 /** Metres the swell can add above or below the water field: slot bounds headroom. */
 export const oceanSwellHeadroom = () => headroom;
+export const oceanSwellHorizontalHeadroom = () => settings?.geometry.horizontalChop > 0 ? settings.geometry.horizontalMaxMeters : 0;
+export const oceanSwellHasHorizontalChop = () => oceanSwellUniforms.horizontalChop.value > 0;
 /** The blend thresholds the swell fades with (the FFT normals' geography). */
 export const oceanSwellBlend = () => settings?.blend ?? null;
 
@@ -104,11 +110,28 @@ export function oceanSwellWeight(depth, shoreDistance, exposure) {
 }
 
 /** The swell's height (m) at canonical (x, z) of open-ocean water, as drawn this frame. */
-export function oceanSwellOffset(x, z, depth, shoreDistance, exposure) {
-  const weight = oceanSwellWeight(depth, shoreDistance, exposure);
+export function oceanSwellOffset(x, z, depth, shoreDistance, exposure, coverage = 1) {
+  const weight = oceanSwellWeight(depth, shoreDistance, exposure) * Math.max(0, Math.min(1, coverage));
   if (weight === 0) return 0;
   return weight * sampleOceanSwellCpu(OCEAN_SWELL_MODES, amplitudes, x, z, waterTime, scratch)[0];
 }
 
 /** Test and QA view of the current amplitudes (copy). */
 export const oceanSwellAmplitudesNow = () => Float64Array.from(amplitudes);
+
+/** Material coordinates beneath an Eulerian query. No FFT readback or camera dependency. */
+export function oceanSwellMaterialPoint(x, z, geography, sampleGeography = null) {
+  const chop = oceanSwellUniforms.horizontalChop.value;
+  const weightOf = value => value ? oceanSwellWeight(value.depth, value.shoreDistance, value.exposure)
+    * Math.max(0, Math.min(1, value.coverage ?? 1)) : 0;
+  if (chop === 0 || weightOf(geography) === 0) return { x, z, geography };
+  const sample = (u, v) => {
+    const source = u === x && v === z ? geography : sampleGeography ? sampleGeography(u, v) : geography;
+    const weight = weightOf(source);
+    if (weight === 0) return { dx: 0, dz: 0, geography: source };
+    const [dx, dz] = sampleOceanSwellDisplacementCpu(OCEAN_SWELL_MODES, amplitudes, u, v, waterTime, horizontalScratch);
+    return { dx: dx * weight * chop, dz: dz * weight * chop, geography: source };
+  };
+  const result = invertSwellChop(x, z, sample);
+  return result?.geography ? result : { x, z, geography };
+}
