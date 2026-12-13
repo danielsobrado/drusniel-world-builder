@@ -30,9 +30,11 @@ export class MinimapRaster {
       minZ: cellAt(-1, minimumZ), maxZ: cellAt(size, minimumZ) + 1 };
     while (this.sampling && !this.sampling.prepare(bounds, shouldYield)) yield WAIT_FOR_MINIMAP;
     const store = heightField.worldStore;
-    if (store?.generator !== this.generator || store?.revision !== this.terrainRevision) {
+    if (store?.generator !== this.generator || store?.revision !== this.terrainRevision
+        || store?.baseTerrainRevision !== this.baseTerrainRevision) {
       this.heights.clear(); this.tiles.clear();
       this.generator = store?.generator; this.terrainRevision = store?.revision;
+      this.baseTerrainRevision = store?.baseTerrainRevision;
     }
     const nextHeights = new Map(), nextTiles = new Map(), colors = new Map();
     const image = context.createImageData(size, size), span = size + 2;
@@ -47,6 +49,7 @@ export class MinimapRaster {
     }
     const spacing = cells / size * (tileMap.tileSize ?? 1);
     const neighbours = { left: 0, right: 0, up: 0, down: 0 };
+    const shadeOptions = { water: false, height: 0, neighbours, spacing };
     for (let row = 0; row < size; row++) for (let column = 0; column < size; column++) {
       const x = cellAt(column, minimumX), z = zOfRow(row), key = `${x}:${z}`;
       let id = nextTiles.get(key) ?? this.tiles.get(key);
@@ -57,8 +60,11 @@ export class MinimapRaster {
       const at = (row + 1) * span + column + 1;
       neighbours.left = heights[at - 1]; neighbours.right = heights[at + 1];
       neighbours.up = heights[at - span]; neighbours.down = heights[at + span];
-      image.data.set([...shadeMinimapPixel(colors.get(tile.color), { water: tile.terrainClass === 'water',
-        height: heights[at], neighbours, spacing }), 255], (row * size + column) * 4);
+      shadeOptions.water = tile.terrainClass === 'water';
+      shadeOptions.height = heights[at];
+      const offset = (row * size + column) * 4;
+      shadeMinimapPixel(colors.get(tile.color), shadeOptions, image.data, offset);
+      image.data[offset + 3] = 255;
       if (++units % 256 === 0) yield;
     }
     const rectangle = { minX: minimumX, minZ: minimumZ, maxX: minimumX + cells - 1, maxZ: minimumZ + cells - 1 };
