@@ -414,3 +414,22 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   with measured overdraw or promote if vertex cost offsets the gain.
   TODO: add matched disc-heavy native fixture and queue its exact invocation
   after P9.1 native pilot and user approval; no headed run yet.
+
+## P9.2b — Shared spell particle lighting candidate
+
+- [x] Isolated `node --test test/particle-lighting-blend.test.js`: 3/3 passed
+  on Node v22.16.0 (scalar stand-in, not TSL or GPU execution).
+- [ ] Run `node --test test/fire-effects-shaders.test.js` with repository
+  dependencies; generate both WGSL variants, inspect texture count, varying
+  limits, and generated lighting work. Check existing spell/particle tests.
+- [ ] Native fixed-clock A/B default vs `?vfxSharedLighting=1`; record VFX
+  stats.sharedParticleLighting, same recipe/seed/camera/quality/time and
+  backend, smoke/fire, additive sparks, mixed solids/volume, empty and full
+  virtual light pool, facing extremes, HDR and bloom, overlap and day/night.
+  Compare images within agreed floating-point tolerance and inspect no
+  alpha/ordering or gameplay changes; exercise cold precompile and first cast.
+- [ ] Compare actual GPU particle render cost, generated WGSL, frame p95/p99,
+  precompile misses and shader size. Four source-level loop evaluations
+  removed is not a GPU speedup claim. Keep default off pending evidence.
+  TODO: queue exact matched capture commands when native pilot passes and
+  user explicitly authorizes GPU runs. No new noise or discard variant yet.

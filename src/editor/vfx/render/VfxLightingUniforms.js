@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { blendParticleLighting } from './ParticleLightingBlend.js';
 import { clamp, dot, float, length, max, mix, normalize, pow, uniform, uniformArray, vec3 } from 'three/tsl';
 
 /** Effect lights the particle shader sees; the scene sees the same lights. */
@@ -49,13 +50,21 @@ function effectLights(uniforms, worldPosition, normal, transmit) {
   return light;
 }
 
+function solidSunTerm(uniforms, normal, wrap) {
+  return clamp(dot(normal, uniforms.sunDirection).mul(float(1).sub(wrap)).add(wrap), 0, 1);
+}
+
+function hemisphereAmbient(uniforms, normal) {
+  return mix(vec3(uniforms.ambientGround), vec3(uniforms.ambientSky), normal.y.mul(0.5).add(0.5));
+}
+
 /**
  * Half-Lambert sun, hemisphere ambient and the effect lights for a world
  * normal — enough for decals and solid debris. `wrap` softens the terminator.
  */
 export function shadeVfx(uniforms, worldPosition, normal, wrap = 0.55) {
-  const sunTerm = clamp(dot(normal, uniforms.sunDirection).mul(float(1).sub(wrap)).add(wrap), 0, 1);
-  const ambient = mix(vec3(uniforms.ambientGround), vec3(uniforms.ambientSky), normal.y.mul(0.5).add(0.5));
+  const sunTerm = solidSunTerm(uniforms, normal, wrap);
+  const ambient = hemisphereAmbient(uniforms, normal);
   return ambient.add(vec3(uniforms.sunColor).mul(sunTerm)).add(effectLights(uniforms, worldPosition, normal, 0));
 }
 
@@ -70,7 +79,7 @@ export function shadeVfx(uniforms, worldPosition, normal, wrap = 0.55) {
  *   lining), instead of every puff's edge catching light as a hard rim;
  * - sky-lit tops, earth-lit undersides from the hemisphere ambient.
  */
-export function shadeVolume(uniforms, worldPosition, normal, density) {
+function volumeLightTerms(uniforms, worldPosition, normal, density) {
   const sun = vec3(uniforms.sunDirection);
   // Only the normal drives the sun term: it stays continuous where puffs
   // overlap, while anything keyed to one sprite's own edge outlines it.
@@ -80,9 +89,27 @@ export function shadeVolume(uniforms, worldPosition, normal, density) {
   const backlight = pow(clamp(dot(view, sun), 0, 1), 5);
   const transmit = float(1).sub(density.mul(0.5));
   const scatter = backlight.mul(transmit).mul(0.7);
-  const ambient = mix(vec3(uniforms.ambientGround), vec3(uniforms.ambientSky), normal.y.mul(0.5).add(0.5));
-  const occlusion = mix(1, 0.8, density);
-  return ambient.mul(occlusion)
-    .add(vec3(uniforms.sunColor).mul(selfShadow.add(scatter)))
-    .add(effectLights(uniforms, worldPosition, normal, transmit));
+  return { sun: selfShadow.add(scatter), occlusion: mix(1, 0.8, density), transmit };
+}
+
+export function shadeVolume(uniforms, worldPosition, normal, density) {
+  const volume = volumeLightTerms(uniforms, worldPosition, normal, density);
+  return hemisphereAmbient(uniforms, normal).mul(volume.occlusion)
+    .add(vec3(uniforms.sunColor).mul(volume.sun))
+    .add(effectLights(uniforms, worldPosition, normal, volume.transmit));
+}
+
+/** The solid and volume paths share geometry, ambient and linear light transmission. */
+export function shadeParticleBlend(uniforms, worldPosition, normal, density, billow, wrap = 0.62) {
+  const volume = volumeLightTerms(uniforms, worldPosition, normal, density);
+  return blendParticleLighting({
+    ambient: hemisphereAmbient(uniforms, normal),
+    sunColor: vec3(uniforms.sunColor),
+    solidSun: solidSunTerm(uniforms, normal, wrap),
+    volumeSun: volume.sun,
+    occlusion: volume.occlusion,
+    transmit: volume.transmit,
+    billow,
+    effectLights: (transmit) => effectLights(uniforms, worldPosition, normal, transmit),
+  });
 }

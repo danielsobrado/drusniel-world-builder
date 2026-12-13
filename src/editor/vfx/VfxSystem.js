@@ -54,8 +54,10 @@ export function createVfxSystem(deps) {
   const types = createSpellParticleTypes();
   const capacity = deps.capacity ?? 12288;
   const telemetry = particleTelemetryRequested();
+  const sharedLighting = deps.sharedParticleLighting ?? (typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('vfxSharedLighting') === '1');
   const simulator = createParticleSimulator({ types, groundHeight, capacity });
-  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry });
+  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, sharedLighting });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight });
   const blobs = createWaterBlobLayer({ scene, lighting });
   // No real scene lights by default: one costs every lit pixel every frame,
@@ -232,6 +234,7 @@ export function createVfxSystem(deps) {
         decals: decals.activeCount,
         lights: lights.activeCount,
         atlasBakeMs: Math.round(baked.milliseconds),
+        sharedParticleLighting: sharedLighting,
         trauma: shake.trauma,
         cpuMs: Math.round(cpuMs * 100) / 100,
       };

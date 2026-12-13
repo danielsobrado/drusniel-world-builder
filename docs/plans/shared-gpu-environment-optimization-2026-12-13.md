@@ -1708,3 +1708,25 @@ Eight isolated Node v22.16.0 tests passed (disc geometry plus existing
 mocked analytic mesh regression tests), with all four tested file blob
 hashes matching commit 6fdce30c. Actual Three.js disc geometry integration
 test added; dependency-backed integration and GPU captures not run.
+
+### P9.2b — Shared spell particle lighting candidate
+
+The existing material mixes solid and volume lighting; both evaluate the
+same four virtual effect lights and hemisphere ambient. Light transmission
+is linear in the existing facing-to-transmit interpolation, so blend the
+transmission first (billow * volumeTransmit), blend hemisphere occlusion
+and sun terms, then construct the virtual-light loop once. Preserve all
+input formulas, density, emission, warp, atlas, alpha, sorted draw order
+and simulator behavior; decals still call the original solid shading.
+The candidate removes four duplicate virtual-light evaluations at the
+source graph level (8 to 4), not a measured instruction count; the driver
+may already eliminate common operations. Float32 reassociation can differ.
+QA-only ?vfxSharedLighting=1 or explicit sharedParticleLighting constructor
+option; default off; reported in VFX stats. No runtime variant switching.
+Three isolated scalar-node tests passed on Node v22.16.0 for endpoints,
+fractional mixes, HDR inputs and one loop construction; helper and test
+must match their tested blobs. Added candidate to existing WGSL material
+build test; dependency-backed generation and native A/B remain pending.
+Noise fetch gating and transparent fragment rejection remain separate:
+implicit derivative uniformity and additive RGB with zero output alpha
+must be preserved before those experiments.
