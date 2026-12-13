@@ -1703,3 +1703,8 @@ other families remain unchanged. Candidate independent of matrix-free mode.
 QA-only ?ambientDiscBillboards=1, default off; report discBillboard and
 trianglesPerInstance in existing ambient state. Native pilot acceptance and
 measured cost/visual comparison are required before promotion or expansion.
+
+Eight isolated Node v22.16.0 tests passed (disc geometry plus existing
+mocked analytic mesh regression tests), with all four tested file blob
+hashes matching commit 6fdce30c. Actual Three.js disc geometry integration
+test added; dependency-backed integration and GPU captures not run.

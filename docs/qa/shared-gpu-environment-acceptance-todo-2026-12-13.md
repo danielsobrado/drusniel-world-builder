@@ -398,7 +398,8 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 
 ## P9.2a — Conservative disc billboard candidate
 
-- [ ] Run `node --test test/disc-billboard-geometry.test.js test/analytic-particle-mesh.test.js test/analytic-particle-mesh-three.test.js`.
+- [x] Isolated `node --test test/disc-billboard-geometry.test.js test/analytic-particle-mesh.test.js`: 8/8 passed on Node v22.16.0; exact four blob hashes matched 6fdce30c.
+- [ ] Run `node --test test/analytic-particle-mesh-three.test.js` with repository dependencies; disc integration case added but not executed.
 - [ ] Native fixed-clock A/B using `?ambientDiscBillboards=1` vs default,
   with matrix-free off and on independently. Use identical map, seed, camera,
   quality, weather, warmup and backend. Include soft, glint, firefly, fluff,
