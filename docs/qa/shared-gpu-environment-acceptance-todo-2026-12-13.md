@@ -495,3 +495,19 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   off until acceptance; no GPU filter justified by these source counts.
   TODO: queue exact matched invocation after core native gates and explicit
   user approval. P10.2+ remain research-only until measured need.
+
+## P10.1b — Padded source neighbour resolution candidate
+
+- [x] Isolated `node --test test/terrain-bake-neighbor-resolver.test.js`:
+  5/5 passed on Node v22.16.0; all 256 neighbour masks, tiny chunks,
+  missing-page and next-capture freshness, 1,064-to-8 lookup counts.
+- [ ] Run `node --test test/terrain-material-bake-source-pad.test.js test/terrain-material-bake-runtime-halo.test.js test/terrain-material-bake-cpu.test.js test/terrain-material-bake-water-halo.test.js`
+  with repo dependencies. Check all packed channels and float height bytes,
+  optional-channel fallback, negative coordinates, border seams and edits.
+- [ ] Matched native chunk-cross and edited-world captures: control,
+  ?terrainMemoizePadNeighbors=1, ?terrainChunkWaterHalo=1, both enabled.
+  Record variant counters, source-capture attempts/deferred/CPU ms and nested
+  water-halo CPU ms, worker bake, GPU upload, frame p95/p99 and visual parity.
+  Normalize by matching demand and cache behavior. Keep defaults off until
+  evidence. TODO: queue exact invocation after core native gates and explicit
+  user approval. No new GPU filtering, erosion or other P10 work promoted.

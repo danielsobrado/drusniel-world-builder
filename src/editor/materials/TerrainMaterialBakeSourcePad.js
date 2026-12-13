@@ -13,6 +13,7 @@
  * halo's pages, which cover these, are resident, so that is the edge case.
  */
 import { ENV_CHANNEL_COUNT } from '../world/EnvironmentalField.js';
+import { createTerrainBakeNeighborResolver } from './TerrainBakeNeighborResolver.js';
 
 export const BAKE_SOURCE_PAD = 2;
 
@@ -43,7 +44,7 @@ function extrapolate(get, local, limit) {
  *   surfaceMaskPixels: Uint8Array, snowBiomeCover: Uint8Array|null, heights: Float32Array }}
  *   cells `size × size` (`chunkSize + 2·pad`), heights `(size + 1)²` vertices
  */
-export function padTerrainMaterialBakeSource({ page, chunkSize, pageAt = null }) {
+export function padTerrainMaterialBakeSource({ page, chunkSize, pageAt = null, memoizeNeighbors = false }) {
   const pad = BAKE_SOURCE_PAD;
   const size = chunkSize + pad * 2;
   const chunkX = Math.floor(page.originX / chunkSize);
@@ -55,7 +56,9 @@ export function padTerrainMaterialBakeSource({ page, chunkSize, pageAt = null })
    * else the one across the axis that still has a neighbour, else this page.
    * Returns the page and the point in its own local frame (possibly outside it).
    */
-  const resolve = (lx, lz) => {
+  const resolve = memoizeNeighbors
+    ? createTerrainBakeNeighborResolver({ page, chunkSize, pad, pageAt })
+    : (lx, lz) => {
     const ox = Math.floor(lx / chunkSize);
     const oz = Math.floor(lz / chunkSize);
     for (const [dx, dz] of [[ox, oz], [ox, 0], [0, oz]]) {

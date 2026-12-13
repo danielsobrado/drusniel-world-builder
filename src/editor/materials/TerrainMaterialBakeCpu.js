@@ -175,6 +175,7 @@ export function captureTerrainMaterialBakeSource({
   page,
   chunkSize = Math.round(Math.sqrt(page?.surfaceMaskPixels?.length / 4)),
   pageAt = null,
+  memoizeNeighbors = false,
   canopyPixels = null,
   canopySize = 0,
   waterHaloPixels = null,
@@ -190,7 +191,7 @@ export function captureTerrainMaterialBakeSource({
     originX: page.originX,
     originZ: page.originZ,
     // The neighbours' border cells, for an edge-aligned bake (TerrainMaterialBakeSourcePad.js).
-    padded: padTerrainMaterialBakeSource({ page, chunkSize, pageAt }),
+    padded: padTerrainMaterialBakeSource({ page, chunkSize, pageAt, memoizeNeighbors }),
     tilePixels: page.tilePixels.slice(),
     // Tile ids are the Azgaar biome ids: snow cover follows glacier and tundra.
     tiles: page.tiles ? Uint8Array.from(page.tiles) : null,

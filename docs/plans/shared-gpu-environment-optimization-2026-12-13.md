@@ -1801,3 +1801,22 @@ verified before publication. Added runtime integration case; dependencies
 not available here. No claim of frame-time savings; isolate capture CPU
 and worker/upload/render costs in matched native routes. P10 GPU compute,
 AO, erosion and crowds remain conditional on measured need and core gates.
+
+### P10.1b — Padded source neighbour resolution candidate
+
+The existing interior row copies remain untouched. Reuse resident lookup and
+fallback resolution by chunk offset in the synchronous padded-source capture
+only. Bounded offset grids retain positive and negative lookups (including
+missing pages); original diagonal / X-axis / Z-axis / center preference,
+fractional edge ownership, and quadratic height continuation are unchanged.
+No cross-capture caching, extra GPU allocation, canonical generation, halo
+width, cache-key or worker protocol changes. Full-residency 64-cell chunk,
+2-cell padding: 528 cell + 536 vertex border resolutions use 8 instead of
+1,064 pageAt calls; temporary fallback pair arrays no longer constructed per
+sample. Per-sample result objects and array copies remain. No measured CPU
+or GPU timing claim. QA-only ?terrainMemoizePadNeighbors=1, default off and
+independent of ?terrainChunkWaterHalo=1. Counter reports chosen variant.
+Five isolated resolver tests passed on Node v22.16.0, including all 256
+residency patterns, small chunks, missing pages and fresh captures; exact
+helper/test hashes verified. Added padded-array parity integration tests;
+repo dependencies unavailable here, not executed. Native acceptance pending.

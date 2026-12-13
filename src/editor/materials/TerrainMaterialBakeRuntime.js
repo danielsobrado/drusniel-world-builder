@@ -63,6 +63,8 @@ export class TerrainMaterialBakeRuntime {
     bakePage = bakeTerrainMaterialPage,
     chunkWaterHalo = typeof window !== 'undefined'
       && new URLSearchParams(window.location.search).get('terrainChunkWaterHalo') === '1',
+    memoizePadNeighbors = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('terrainMemoizePadNeighbors') === '1',
     onError = (error, context) => console.error('Terrain material bake failed.', context, error),
   }) {
     if (!terrainView || !revisionTracker) {
@@ -79,6 +81,7 @@ export class TerrainMaterialBakeRuntime {
     this.enabled = Boolean(config?.enabled);
     this.bakePage = bakePage;
     this.chunkWaterHalo = chunkWaterHalo === true;
+    this.memoizePadNeighbors = memoizePadNeighbors === true;
     this.onError = onError;
     this.cache = this.enabled
       ? cache ?? new TerrainMaterialBakeCache({
@@ -262,6 +265,7 @@ export class TerrainMaterialBakeRuntime {
       chunkSize: this.terrainView.chunkSize,
       // The neighbours' border cells, so both sides bake the same values on a shared edge.
       pageAt: (chunkX, chunkZ) => this.residentPages.get(`${chunkX}:${chunkZ}`) ?? null,
+      memoizeNeighbors: this.memoizePadNeighbors,
       canopyPixels: hasCanopy ? slot.forestFloorPixels : null,
       canopySize: hasCanopy ? slot.forestFloorSize : 0,
       waterHaloPixels: halo?.pixels ?? null,
@@ -378,6 +382,7 @@ export class TerrainMaterialBakeRuntime {
   publishCounters() {
     const stats = this.cache.getStats();
     PerfCounters.set('terrainMaterialBakeChunkWaterHalo', Number(this.chunkWaterHalo));
+    PerfCounters.set('terrainMaterialBakeMemoizePadNeighbors', Number(this.memoizePadNeighbors));
     PerfCounters.set('terrainMaterialBakeEntries', stats.entries);
     PerfCounters.set('terrainMaterialBakeResidentBytes', stats.residentBytes);
     PerfCounters.set('terrainMaterialBakeRetiredBytes', stats.retiredBytes ?? 0);
