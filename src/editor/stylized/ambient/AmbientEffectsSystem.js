@@ -110,6 +110,7 @@ export class AmbientEffectsSystem {
   }
 
   applyParticleBudget(particles) {
+    for (const extra of this.extras) extra.applyParticleBudget?.(particles);
     if (!particles) return;
     for (const field of this.fields) {
       if (field.current <= 0) continue;

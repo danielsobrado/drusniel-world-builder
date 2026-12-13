@@ -1187,3 +1187,37 @@ locally; CPU model covers exact dirty address uniqueness, repeated overlapping
 and disjoint updates, synchronized copies, capability and control fallback.
 Mocked Three.js runtime test added but not executed. Native fixture and exact
 RGBA parity pending. Sparse ping-pong and sparse relaxation remain TODO.
+
+### P4.4a — Spindrift budget integration and wake correctness
+
+GpuSnowComputeField currently initializes and steps 16,384 particles on GPU,
+samples LocalGroundHeight once per particle step, and uses an intensity/species
+cutoff that collapses inactive quads rather than reducing vertex submissions.
+The global compute scheduler already gates optional snow steps and banks at
+most 80 ms. The existing EnvironmentalParticleBudget covered regular ambient
+fields but not this extra. Added a constructor-only `budgetedDraw: true`
+candidate, routed through the existing ambient owner (including preparation
+deferrals). Requests full capacity, not the previously reduced draw count,
+and applies the shared budget factor to a deterministic instance prefix.
+Simulation still updates the full field, so budget recovery cannot expose
+frozen particle state. At a 0.25 factor, 4,096 rather than 16,384 instances
+are submitted (75% reduction in submitted instances, not simulation cost).
+No changes to species distribution, ground collision or particle shaders.
+Abrupt draw-prefix changes and near wake coverage require visual acceptance;
+no promise of proportional overdraw or frame-time reduction.
+
+Added gpuSnow.simulatedParticles and gpuSnow.drawInstances workload counters
+and drawCount/budgetedDraw state diagnostics. Default control remains
+unbudgeted; wake correctness fixes apply to both paths: reset when hidden
+or player absent/invalid, suppress velocity impulses on discontinuities
+at least one quarter of the 44 m particle volume, update the cached player
+uniform on rebase. No change to normal velocity integration.
+
+Four dependency-free wake-policy tests passed with Node v22.16.0 on isolated
+copies (valid movement, invalid/missing samples, invalid dt/teleport, rebase).
+Three.js-dependent mocked budget tests added but not run. Native comparison,
+full tests and production opt-in remain pending. Async compile integration
+is not yet implemented: shared ground/texture lifetime must be respected
+when WorldAmbience disposes while compilation is pending. Adaptive simulation
+count, distance tiers and ground-sampling reduction remain TODO; do not
+freeze inactive suffixes or skip collision checks without a parity fixture.

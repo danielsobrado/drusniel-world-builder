@@ -1,4 +1,7 @@
 import { admitCompute, cancelComputeWait } from '../../performance/gpu/GpuComputeBudget.js';
+import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js';
+import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { finiteSnowPosition, writeSnowWakeVelocity } from './snowWakeVelocity.js';
 import { markTransientRenderObject } from '../../../render/visibility/RenderPassParticipation.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -29,6 +32,8 @@ import { snowLightUniforms } from '../sky/skyLight.js';
 export const GPU_SNOW_PARTICLE_COUNT = 16384;
 const BOX_EXTENT = 44;
 const BOX_HEIGHT = 18;
+const MAX_WAKE_TRAVEL = BOX_EXTENT * 0.25;
+const NO_PLAYER_HEIGHT = -1e5;
 const MIE_G = 0.55;
 const TWO_PI = Math.PI * 2;
 
@@ -39,17 +44,17 @@ function cornetteShanks(mu) {
 }
 
 export class GpuSnowComputeField {
-  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT }) {
+  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT, budgetedDraw = false }) {
     this.name = 'gpu-snow-compute';
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.ground = ground;
     this.count = count;
+    this.budgetedDraw = budgetedDraw;
     this.initialized = false;
     this.pendingDelta = 0;
     this.current = 0;
     this.lastPlayerPos = null;
-    this.playerVelScratch = new THREE.Vector3();
 
     this.uniforms = {
       intensity: frameUniform(0),
@@ -58,7 +63,7 @@ export class GpuSnowComputeField {
       focus: frameUniform(new THREE.Vector3()),
       shift: frameUniform(new THREE.Vector3()),
       wind: frameUniform(new THREE.Vector3(2.5, 0, 1.2)),
-      playerPos: frameUniform(new THREE.Vector3(0, -1e5, 0)),
+      playerPos: frameUniform(new THREE.Vector3(0, NO_PLAYER_HEIGHT, 0)),
       playerVel: frameUniform(new THREE.Vector3()),
     };
 
@@ -283,7 +288,12 @@ export class GpuSnowComputeField {
     this.current = next < 0.006 ? 0 : next;
     this.uniforms.intensity.value = this.current;
     this.mesh.visible = this.current > 0 && this.ground.ready;
-    if (!this.mesh.visible) { this.pendingDelta = 0; cancelComputeWait(this.renderer, this); return; }
+    if (!this.mesh.visible) {
+      this.pendingDelta = 0;
+      this.clearPlayerWake();
+      cancelComputeWait(this.renderer, this);
+      return;
+    }
 
     const elapsed = Math.min(Math.max(Number(delta) || 0.016, 0.001), 0.08);
     const dt = Math.min(this.pendingDelta + elapsed, 0.08);
@@ -315,24 +325,37 @@ export class GpuSnowComputeField {
     const dirZ = axis ? axis.z : wz;
     this.uniforms.wind.value.set(dirX * speed, 0, dirZ * speed);
 
-    if (player?.position) {
-      const px = player.position.x;
-      const py = player.position.y;
-      const pz = player.position.z;
-      if (this.lastPlayerPos) {
-        this.playerVelScratch.set(
-          (px - this.lastPlayerPos.x) / dt,
-          (py - this.lastPlayerPos.y) / dt,
-          (pz - this.lastPlayerPos.z) / dt,
-        );
-        this.uniforms.playerVel.value.copy(this.playerVelScratch);
-      }
-      this.lastPlayerPos = this.lastPlayerPos ?? new THREE.Vector3();
-      this.lastPlayerPos.set(px, py, pz);
-      this.uniforms.playerPos.value.set(px, py, pz);
-    }
-
+    this.updatePlayerWake(player?.position, dt);
     this.renderer.compute(this.stepCompute);
+    PerfCounters.inc('gpuSnow.simulatedParticles', this.count);
+  }
+
+  clearPlayerWake() {
+    this.lastPlayerPos = null;
+    this.uniforms.playerVel.value.set(0, 0, 0);
+    this.uniforms.playerPos.value.set(0, NO_PLAYER_HEIGHT, 0);
+  }
+
+  updatePlayerWake(position, dt) {
+    if (!finiteSnowPosition(position)) {
+      this.clearPlayerWake();
+      return;
+    }
+    writeSnowWakeVelocity(this.uniforms.playerVel.value, this.lastPlayerPos, position, dt, MAX_WAKE_TRAVEL);
+    this.lastPlayerPos ??= new THREE.Vector3();
+    this.lastPlayerPos.set(position.x, position.y, position.z);
+    this.uniforms.playerPos.value.copy(this.lastPlayerPos);
+  }
+
+  /** Render-only budget; keep simulation resident so restored particles are current. */
+  applyParticleBudget(particles) {
+    const ready = this.supported && this.initialized && this.current > 0 && this.ground.ready;
+    if (this.budgetedDraw) {
+      const factor = ready ? (particles?.request('ambient', this.count) ?? 1) : 0;
+      this.mesh.count = particlePrefix(this.count, factor);
+      this.mesh.visible = ready && this.mesh.count > 0;
+    }
+    PerfCounters.inc('gpuSnow.drawInstances', this.mesh.visible ? this.mesh.count : 0);
   }
 
   shiftWorld(shiftX, shiftZ) {
@@ -341,6 +364,7 @@ export class GpuSnowComputeField {
     if (this.lastPlayerPos) {
       this.lastPlayerPos.x -= shiftX;
       this.lastPlayerPos.z -= shiftZ;
+      this.uniforms.playerPos.value.copy(this.lastPlayerPos);
     }
   }
 
@@ -349,6 +373,8 @@ export class GpuSnowComputeField {
       supported: this.supported,
       intensity: Number(this.current.toFixed(3)),
       count: this.count,
+      drawCount: this.mesh.visible ? this.mesh.count : 0,
+      budgetedDraw: this.budgetedDraw,
       visible: this.mesh.visible,
     };
   }

@@ -146,3 +146,20 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   building, uploads, native GPU duration, memory and frame tails. Two passes
   remain; do not infer FPS from invocation counts. Native fixture and
   invocation still TODO. No sparse decay/relaxation or production promotion.
+
+## P4.4a — Spindrift draw budget and wake correctness
+
+- [ ] Run `node --test test/snow-wake-velocity.test.js test/snow-compute-field-budget.test.js`.
+- [ ] Add isolated/world native QA opt-in for `budgetedDraw: true` without
+  promoting the default. Compare full/unbudgeted and factors 0, 0.25, 0.5, 1,
+  budget pressure and recovery, cold snow arrival, calm/storm/clear transitions,
+  ground preparation deferrals, player enter/exit, teleport and rebase.
+  Verify count/visibility, finite positions and velocities, no stale wake,
+  stable species/near-contact coverage, no objectionable popping. Include
+  gpuSnow.simulatedParticles and gpuSnow.drawInstances, GPU step/render
+  duration, overdraw and frame p95/p99. Full simulation remains unchanged;
+  count reduction is render-only and may trade visible density for performance.
+- [ ] Async compile pilot remains TODO: resolve shared ground/puff texture
+  disposal ordering, device loss and fallback before invoking the P1 adapter.
+  No native run without explicit permission; record tested SHA, settings,
+  adapter, commands and evidence. Adaptive simulation count remains separate.
