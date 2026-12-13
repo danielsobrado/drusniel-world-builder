@@ -245,3 +245,48 @@ test('idle geometry stops dispatching after cold warmup and republishes at the s
     assert.equal(runtime.output.geometry.geometrySlope, undefined);
   } finally { runtime.dispose(); }
 });
+
+test('device replacement invalidates an unchanged FFT tick before the skip path', async () => {
+  const { runtime, renderer, gpu } = await activeRuntime();
+  try {
+    runtime.prepare(1);
+    await runtime.settled();
+    renderer.backend.device = {};
+    assert.equal(runtime.prepare(1), false);
+    assert.equal(runtime.state, S.FAILED);
+    assert.equal(runtime.output, null);
+    assert.equal(gpu.live.size, 0);
+    assert.equal(renderer.computes, 1);
+    assert.equal(runtime.counters.skipped, 0);
+  } finally { runtime.dispose(); }
+});
+
+test('device replacement during warmup cannot publish the old texture', async () => {
+  for (const prepareAgain of [false, true]) {
+    const { runtime, renderer, gpu } = await activeRuntime();
+    try {
+      runtime.prepare(1);
+      const pending = runtime.warming;
+      renderer.backend.device = {};
+      if (prepareAgain) assert.equal(runtime.prepare(1), false);
+      await pending;
+      assert.equal(runtime.state, S.FAILED);
+      assert.equal(runtime.output, null);
+      assert.equal(runtime.geometrySnapshot, null);
+      assert.equal(gpu.live.size, 0);
+      assert.equal(renderer.computes, 1);
+    } finally { runtime.dispose(); }
+  }
+});
+
+test('warmup never pops an error scope that it did not push', async () => {
+  const { runtime, device } = await activeRuntime();
+  try {
+    delete device.pushErrorScope;
+    let pops = 0;
+    device.popErrorScope = async () => { pops++; return { message: 'unrelated error' }; };
+    runtime.prepare(1);
+    assert.equal(await runtime.settled(), S.ACTIVE);
+    assert.equal(pops, 0);
+  } finally { runtime.dispose(); }
+});

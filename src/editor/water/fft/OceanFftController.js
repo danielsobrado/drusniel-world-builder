@@ -113,8 +113,8 @@ export class OceanFftController {
 
   warmSurfaceTransform(timeSeconds) {
     const runtime = this.runtime;
-    if (runtime.state !== OCEAN_FFT_STATE.READY || runtime.warming
-        || runtime.renderer.backend.device !== runtime.device || !Number.isFinite(timeSeconds)) return false;
+    if (runtime.state !== OCEAN_FFT_STATE.READY || !runtime.validateDevice()
+        || runtime.warming || !Number.isFinite(timeSeconds)) return false;
     if (!admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, false)) {
       cancelComputeWait(runtime.renderer, this);
       return false;
@@ -140,6 +140,9 @@ export class OceanFftController {
   /** Once per frame before the main draw, with the shared water clock. */
   prepare(timeSeconds, nowMs = performance.now()) {
     const runtime = this.runtime;
+    if (runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.ACTIVE) {
+      runtime.validateDevice();
+    }
     // The experimental cold transform waits for deferred admission.
     if (this.binding.geometryFields && (runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.SUSPENDED)) {
       this.binding.update(null);
@@ -147,14 +150,20 @@ export class OceanFftController {
     }
     if (runtime.state === OCEAN_FFT_STATE.SUSPENDED && !this.prepareSurfaceResources()) return;
     const ready = runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.ACTIVE;
-    const currentDevice = runtime.renderer.backend.device === runtime.device;
+    if (!ready) {
+      cancelComputeWait(runtime.renderer, this);
+      this.binding.update(null);
+      PerfCounters.set('oceanFftActive', 0);
+      PerfCounters.set('oceanFftBytes', 0);
+      return;
+    }
     const seek = this.lastPreparedTime === null || timeSeconds < this.lastPreparedTime || timeSeconds - this.lastPreparedTime > MAX_STEP_SECONDS;
-    const mandatory = !runtime.output || this.forceNextPrepare || seek || !currentDevice;
-    if (ready && !runtime.warming && !admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, mandatory)) {
+    const mandatory = !runtime.output || this.forceNextPrepare || seek;
+    if (!runtime.warming && !admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, mandatory)) {
       this.binding.update(runtime.output);
       return;
     }
-    if (!ready || runtime.warming) cancelComputeWait(runtime.renderer, this);
+    if (runtime.warming) cancelComputeWait(runtime.renderer, this);
     const dt = this.lastMs === null ? 0 : Math.min(MAX_STEP_SECONDS, Math.max(0, (nowMs - this.lastMs) / 1000));
     this.lastMs = nowMs;
     const spectra = this.spectrum.update(dt, this.wind);

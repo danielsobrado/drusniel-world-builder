@@ -81,6 +81,8 @@ Production short-wave geometry now allocates only its level-zero height texture;
 
 The CPU contact mode layout and inverse-transform roots are built lazily on first query, not on render capture or every weather upload. Only modes in the retained band are enumerated, zero coefficients are skipped, spatial Fourier terms use a small root table instead of per-texel trigonometry, and caches are invalidated on the exact upload/tick pair. Zero-weight triangle vertices and zero-envelope queries do not evaluate the spectrum. These are structural reductions, not measured frame-time savings. Native shader and end-to-end rendering acceptance remains required.
 
+A subsequent lifecycle review moves GPU device identity validation ahead of the same-tick skip and pending warmup paths, also validating identity when asynchronous warmup completes. The controller stops weather and compute work when the runtime is no longer usable, and validation scopes are only popped when owned. Regression coverage is added for device replacement with unchanged time, pending validation, and unmatched error scopes. Native execution and the local suite remain unverified.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

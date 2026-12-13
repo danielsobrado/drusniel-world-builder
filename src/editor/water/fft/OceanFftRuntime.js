@@ -146,13 +146,19 @@ export class OceanFftRuntime {
     return base * (1 + extras) + this.kernels.outputQuads.length * (extras + foamPasses);
   }
 
+  validateDevice() {
+    if (this.renderer.backend.device === this.device) return true;
+    this.fail('renderer device changed since configure');
+    return false;
+  }
+
   /**
    * Run the transform for absolute water time `timeSeconds` (any order; seeks are exact).
    * Returns true when GPU work was issued. Unchanged time, spectrum and field issue nothing.
    */
   prepare(timeSeconds) {
     if (this.state !== S.READY && this.state !== S.ACTIVE) return false;
-    if (this.warming) return false;
+    if (!this.validateDevice() || this.warming) return false;
     const tick = waterTimeTick(timeSeconds);
     const key = { tick, spectrumRevision: this.spectrumRevision, field: this.field, timeSeconds,
       geometryUpload: this.geometryUpload, geometry: this.geometryDispatchRequired };
@@ -163,14 +169,11 @@ export class OceanFftRuntime {
       this.counters.skipped++;
       return false;
     }
-    if (this.renderer.backend.device !== this.device) {
-      this.fail('renderer device changed since configure');
-      return false;
-    }
     const firstRun = this.state === S.READY;
     let scopePushed = false;
     try {
-      if (firstRun && typeof this.device.pushErrorScope === 'function') {
+      if (firstRun && typeof this.device.pushErrorScope === 'function'
+          && typeof this.device.popErrorScope === 'function') {
         this.device.pushErrorScope('validation');
         scopePushed = true;
       }
@@ -181,9 +184,10 @@ export class OceanFftRuntime {
         return true;
       }
       const generation = this.configGeneration;
+      const validation = scopePushed ? this.device.popErrorScope() : undefined;
       scopePushed = false;
-      this.warming = Promise.resolve(this.device.popErrorScope?.()).then((error) => {
-        if (generation !== this.configGeneration || this.state !== S.READY) return;
+      this.warming = Promise.resolve(validation).then((error) => {
+        if (generation !== this.configGeneration || this.state !== S.READY || !this.validateDevice()) return;
         this.warming = null;
         if (error) this.fail(`GPU validation error: ${error.message}`);
         else { this.state = S.ACTIVE; this.publish(key); }
