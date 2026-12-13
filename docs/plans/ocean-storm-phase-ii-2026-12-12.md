@@ -101,6 +101,12 @@ The candidate evolves the complex spectrum once per dispatched frame and derives
 
 The native QA gate compares both shared and shared-plus-fused variants against the control across every published field, foam history, weather revision, backward seek and primary f32 buffer. Existing geometry/contact and breaker oracle cases also run with candidate settings. A four-way multifield benchmark compares both flags independently and together in forward/reverse order. TODO: execute the full test suite and native QA; promote only on measured total cost and numerical parity.
 
+## Precomputed butterfly roots (QA only)
+
+The candidate stores N positive-sign complex roots of unity in one read-only f32 storage buffer. Stage sub addresses root (i mod sub) * N/sub; both axes, all cascades and every field reuse it, including fused butterflies. The table costs 8N bytes (1 KiB at 128²), is initialized once per configuration, never uploaded on a weather change, and is disposed with FFT resources. Dispatch count is unchanged. The candidate substitutes a buffer lookup for each explicit butterfly sine/cosine pair, not the time-dependent spectral phase. Cache behavior and compiler common-subexpression elimination mean source-level counts are not measured instruction savings.
+
+The existing oracle sweep now also exercises the table-only candidate. Multifield comparisons exercise the combined three flags, including foam history and backward seeks; timing runs six variants in forward/reverse order. The CLI reports candidate pass/fail and multifield timings. TODO: run native QA and compare GPU time before promotion. No production config changes.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

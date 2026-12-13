@@ -165,7 +165,7 @@ export async function benchmarkButterflyFusion(ctx, { iterations = 60, throughpu
   } finally { ctx.runtime = new OceanFftRuntime(renderer); }
 }
 
-/** Four-way multifield comparison with identical inputs and optional fusion. */
+/** Multifield comparison with identical inputs, including the combined candidate. */
 export async function benchmarkSharedEvolution(ctx, { iterations = 60, throughputCount = 120 } = {}) {
   const { renderer, device } = ctx;
   const size = 128, spectra = realSpectra(size);
@@ -175,6 +175,8 @@ export async function benchmarkSharedEvolution(ctx, { iterations = 60, throughpu
     { shareEvolution: true, fuseButterflies: false },
     { shareEvolution: false, fuseButterflies: true },
     { shareEvolution: true, fuseButterflies: true },
+    { shareEvolution: false, fuseButterflies: false, precomputeTwiddles: true },
+    { shareEvolution: true, fuseButterflies: true, precomputeTwiddles: true },
   ];
   const results = [];
   ctx.runtime.dispose();

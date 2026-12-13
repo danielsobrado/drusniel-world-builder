@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { oceanFftByteBudget } from './OceanFftGpuLayout.js';
 import { OCEAN_GEOMETRY_FIELD, resolveOceanGeometrySpacing } from './OceanGeometrySpectrum.js';
 import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
+import { createOceanFftTwiddles } from './OceanFftTwiddles.js';
 
 /**
  * Every GPU allocation of one FFT configuration (PR I phase I.2), sized by
@@ -14,7 +15,7 @@ import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
  * wrapped, trilinear with a full mip chain.
  */
 export class OceanFftGpuResources {
-  constructor(topology, { breakers = null, geometrySpacingMeters = null, geometryGradient = false, shareEvolution = false } = {}) {
+  constructor(topology, { breakers = null, geometrySpacingMeters = null, geometryGradient = false, shareEvolution = false, precomputeTwiddles = false } = {}) {
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     const { size, cascades, total } = topology;
     this.topology = topology;
@@ -41,6 +42,12 @@ export class OceanFftGpuResources {
       const sharedSpectrum = this.sharedSpectrum.array.byteLength;
       this.bytes = Object.freeze({ ...this.bytes, sharedSpectrum, total: this.bytes.total + sharedSpectrum });
     }
+    this.twiddles = precomputeTwiddles
+      ? named(new THREE.StorageBufferAttribute(createOceanFftTwiddles(size), 2), 'ocean-fft-twiddles') : null;
+    if (this.twiddles) {
+      const twiddles = this.twiddles.array.byteLength;
+      this.bytes = Object.freeze({ ...this.bytes, twiddles, total: this.bytes.total + twiddles });
+    }
     this.disposed = false;
   }
 
@@ -61,6 +68,7 @@ export class OceanFftGpuResources {
     // r187 BufferAttribute.dispose() makes the renderer destroy the GPU buffer.
     for (const buffer of [this.h0, this.cycles, this.ping, this.pong]) buffer.dispose();
     this.sharedSpectrum?.dispose();
+    this.twiddles?.dispose();
   }
 }
 

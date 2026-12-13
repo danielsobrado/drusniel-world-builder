@@ -46,8 +46,9 @@ export async function sharedEvolutionCase(ctx) {
     const control = await capture(ctx, {});
     const shared = await capture(ctx, { shareEvolution: true });
     const combined = await capture(ctx, { shareEvolution: true, fuseButterflies: true });
+    const all = await capture(ctx, { shareEvolution: true, fuseButterflies: true, precomputeTwiddles: true });
     const comparisons = [];
-    for (const [variant, frames] of [['shared', shared], ['combined', combined]]) {
+    for (const [variant, frames] of [['shared', shared], ['combined', combined], ['all', all]]) {
       for (let i = 0; i < frames.length; i++) {
         const { result, layers } = frames[i], expected = control[i];
         comparisons.push({ variant, frame: i, field: 'f32', ...compare(result, expected.result, F32_TOLERANCE) });

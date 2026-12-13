@@ -1,12 +1,13 @@
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, cos, float, instanceIndex, ivec2, screenCoordinate, select, sin, smoothstep, sqrt, storage, uint, uniform,
+  Fn, If, float, instanceIndex, ivec2, screenCoordinate, select, smoothstep, sqrt, storage, uint, uniform,
   uniformArray, vec2, vec4,
 } from 'three/tsl';
 import { TAU } from './OceanFftConstants.js';
 import { OCEAN_GEOMETRY_BAND, OCEAN_GEOMETRY_QA_SPACING_METERS } from './OceanGeometrySpectrum.js';
 import { oceanEvolvedMode } from './OceanFftEvolutionNodes.js';
 import { createOceanFftFusedStage, oceanButterflyPlan } from './OceanFftButterflies.js';
+import { createOceanFftTwiddleSampler } from './OceanFftTwiddleNodes.js';
 
 /**
  * TSL kernels of the GPU FFT (PR I phase I.2), built once per topology. A new
@@ -89,6 +90,7 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
   const evolve = makeEvolve(fieldMode, 'ocean-fft-evolve');
 
   const buffers = [resources.ping, resources.pong];
+  const twiddle = createOceanFftTwiddleSampler(resources);
   const stage = (horizontal, s, from, to) => {
     const sub = 1 << s, half = sub >> 1;
     const source = read(buffers[from], 'vec2'), target = write(buffers[to], 'vec2');
@@ -100,8 +102,7 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
       const even = i.div(sub).mul(half).add(i.mod(half));
       const pe = horizontal ? base.add(z.mul(N)).add(even) : base.add(even.mul(N)).add(x);
       const po = pe.add(horizontal ? N / 2 : M / 2);
-      const angle = float(i.mod(sub)).mul(TAU / sub);
-      target.element(g).assign(source.element(pe).add(cmul(source.element(po), vec2(cos(angle), sin(angle)))));
+      target.element(g).assign(source.element(pe).add(cmul(source.element(po), twiddle(i, sub))));
     }), `ocean-fft-${horizontal ? 'row' : 'column'}-${s}`);
   };
   const rows = [], columns = [];
@@ -109,7 +110,7 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
   for (const [horizontal, list] of [[true, rows], [false, columns]]) {
     for (const { first, count } of oceanButterflyPlan(log2Size, fuseButterflies)) {
       list.push(count === 2 ? createOceanFftFusedStage({
-        horizontal, first, size: N, modes: M,
+        horizontal, first, size: N, modes: M, twiddle,
         source: read(buffers[from], 'vec2'), target: write(buffers[1 - from], 'vec2'), compute,
       }) : stage(horizontal, first, from, 1 - from));
       from = 1 - from;

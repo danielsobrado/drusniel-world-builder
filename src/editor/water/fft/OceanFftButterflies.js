@@ -1,5 +1,4 @@
-import { Fn, cos, float, instanceIndex, sin, vec2 } from 'three/tsl';
-import { TAU } from './OceanFftConstants.js';
+import { Fn, instanceIndex, vec2 } from 'three/tsl';
 
 /** Pair adjacent stages within each axis, never across an axis boundary. */
 export function oceanButterflyPlan(log2Size, fused = false) {
@@ -13,16 +12,12 @@ export function oceanButterflyPlan(log2Size, fused = false) {
 }
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
-const twiddle = (i, sub) => {
-  const angle = float(i.mod(sub)).mul(TAU / sub);
-  return vec2(cos(angle), sin(angle));
-};
 const evenIndex = (i, sub) => i.div(sub).mul(sub / 2).add(i.mod(sub / 2));
 
 /** Two Stockham stages in one invocation: four source reads, one final write.
  * Intermediate values stay local; no inter-invocation synchronization.
  */
-export function createOceanFftFusedStage({ horizontal, first, size, modes, source, target, compute }) {
+export function createOceanFftFusedStage({ horizontal, first, size, modes, source, target, compute, twiddle }) {
   const sub = 1 << first;
   return compute(Fn(() => {
     const g = instanceIndex;

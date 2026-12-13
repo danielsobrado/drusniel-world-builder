@@ -163,3 +163,23 @@ test('shared evolution allocates one complex buffer only for multifield candidat
     assert.equal(kernels.dispatchCount, 9);
   } finally { kernels.dispose(); slopeOnly.dispose(); control.dispose(); shared.dispose(); }
 });
+
+test('twiddle candidate allocates one immutable-size table independent of cascade count', () => {
+  const topology = candidate(), base = oceanFftByteBudget(topology);
+  const control = new OceanFftGpuResources(topology);
+  const resources = new OceanFftGpuResources(topology, { precomputeTwiddles: true });
+  const kernels = createOceanFftKernels(resources, { fuseButterflies: true });
+  const original = resources.twiddles.array.slice();
+  let disposed = 0;
+  resources.twiddles.addEventListener('dispose', () => disposed++);
+  try {
+    assert.equal(control.twiddles, null);
+    assert.equal(resources.twiddles.count, topology.size);
+    assert.equal(resources.bytes.twiddles, 8 * topology.size);
+    assert.equal(resources.bytes.total, base.total + 8 * topology.size);
+    resources.upload({ h0: new Float32Array(4 * topology.total), cycles: new Float32Array(topology.total) });
+    assert.deepEqual(resources.twiddles.array, original);
+    assert.equal(kernels.dispatchCount, 9);
+  } finally { kernels.dispose(); resources.dispose(); resources.dispose(); control.dispose(); }
+  assert.equal(disposed, 1);
+});

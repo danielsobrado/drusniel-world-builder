@@ -36,12 +36,13 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false, precomputeTwiddles = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     this.geometryGradient = geometryGradient;
     this.fuseButterflies = fuseButterflies;
     this.shareEvolution = shareEvolution;
+    this.precomputeTwiddles = precomputeTwiddles;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
@@ -89,7 +90,7 @@ export class OceanFftRuntime {
     try {
       const topology = resolveFftTopology({ size, tileSizes });
       const upload = packCascadeSpectra(spectra, topology);
-      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient, shareEvolution: this.shareEvolution });
+      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient, shareEvolution: this.shareEvolution, precomputeTwiddles: this.precomputeTwiddles });
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
       this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies });
@@ -314,6 +315,7 @@ export class OceanFftRuntime {
       bytes: this.resources?.bytes ?? null, dispatchesPerTransform: this.kernels?.dispatchCount ?? 0,
       dispatchUnits: this.kernels ? this.dispatchUnits : 0,
       sharedEvolution: Boolean(this.kernels?.sharedEvolution),
+      precomputedTwiddles: Boolean(this.resources?.twiddles),
       outputPasses: this.kernels?.outputQuads.length ?? 0, spectrumRevision: this.spectrumRevision,
       configGeneration: this.configGeneration, ...this.counters,
     };
