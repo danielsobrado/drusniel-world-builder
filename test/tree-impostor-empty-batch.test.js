@@ -9,7 +9,7 @@ import { InstancePublicationPlan } from '../src/editor/stylized/lod/InstancePubl
 import { completeIterator } from '../src/editor/stylized/ResumableIterator.js';
 import { initialComputeDraw } from '../src/render/preparation/InitialInstancePreparation.js';
 
-function createFixture(Batch, capacity = 4, initialUploadSlicing = false) {
+function createFixture(Batch, capacity = 4, initialUploadSlicing = false, options = {}) {
   const scene = new THREE.Scene();
   const atlas = {
     width: 4, height: 8, columns: 8, rows: 2, tileSize: 128,
@@ -19,7 +19,11 @@ function createFixture(Batch, capacity = 4, initialUploadSlicing = false) {
   const computes = [];
   const batch = new Batch({
     scene, atlas, capacity, name: 'test tree impostors', initialUploadSlicing,
-    renderer: { backend: { isWebGPUBackend: true }, compute: (...args) => computes.push(args) },
+    renderer: { backend: { isWebGPUBackend: true, device: { limits: {
+      maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256,
+      maxComputeWorkgroupStorageSize: 16384, maxComputeWorkgroupsPerDimension: 65535,
+    } } }, compute: (...args) => computes.push(args) },
+    ...options,
   });
   const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
   camera.updateMatrixWorld();
@@ -278,4 +282,27 @@ test('opt-in GPU impostor prewarm never dispatches live records or exposes the r
     assert.equal(initialComputeDraw(batch.mesh), undefined);
     atlas.albedo.dispose(); atlas.normal.dispose();
   }
+});
+
+test('workgroup candidate keeps reset/cull batching and rounds dispatch size for partial groups', () => {
+  const { batch, camera, atlas, computes } = createFixture(GpuTreeImpostorBatch, 129, true, { workgroupCompaction: true });
+  try {
+    assert.equal(batch.compactionPlan.width, 64);
+    assert.equal(batch.computeCull.count, null, 'no implicit early-return guard before barriers');
+    initialComputeDraw(batch.mesh).prepare();
+    assert.deepEqual(batch.computeCull.dispatchSize, [1, 1, 1]);
+    batch.setRecords(Array.from({ length: 65 }, () => record));
+    const queue = [];
+    batch.update(camera, { x: 0, z: 0 }, 0, queue);
+    assert.deepEqual(queue, batch.cullPass);
+    assert.deepEqual(batch.computeCull.dispatchSize, [2, 1, 1]);
+    assert.equal(computes.length, 1);
+    batch.setRecords([]);
+    const reset = [];
+    batch.update(camera, { x: 0, z: 0 }, 16, reset);
+    assert.deepEqual(reset, [batch.computeReset]);
+    batch.setRecords([record]);
+    batch.update(camera, { x: 0, z: 0 }, 32);
+    assert.deepEqual(batch.computeCull.dispatchSize, [1, 1, 1]);
+  } finally { batch.dispose(); atlas.albedo.dispose(); atlas.normal.dispose(); }
 });

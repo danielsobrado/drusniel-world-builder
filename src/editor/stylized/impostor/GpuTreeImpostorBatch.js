@@ -5,11 +5,7 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn,
-  If,
-  atomicAdd,
   atomicStore,
-  dot,
-  float,
   instanceIndex,
   storage,
   struct,
@@ -26,7 +22,8 @@ import {
 } from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
 
-const WORKGROUP_SIZE = 64;
+import { impostorCompactionPlan, impostorCullDispatch } from './ImpostorCompactionPlan.js';
+import { createImpostorCullNodes } from './ImpostorCullNodes.js';
 const DEFAULT_APPEARANCE = Object.freeze([1, 1, 1, 1]);
 // View matrix, projection matrix, origin x and z.
 const VIEW_STATE_SIZE = 34;
@@ -53,7 +50,7 @@ function createGeometry() {
 }
 
 export class GpuTreeImpostorBatch {
-  constructor({ renderer, scene, atlas, capacity, name, ambientEffects = null, initialUploadSlicing = false, getSharedMaterial = null }) {
+  constructor({ renderer, scene, atlas, capacity, name, ambientEffects = null, initialUploadSlicing = false, getSharedMaterial = null, workgroupCompaction = false }) {
     if (!renderer.backend?.isWebGPUBackend) {
       throw new Error('GPU impostor culling requires the WebGPU backend.');
     }
@@ -61,6 +58,7 @@ export class GpuTreeImpostorBatch {
     this.scene = scene;
     this.atlas = atlas;
     this.capacity = capacity;
+    this.compactionPlan = workgroupCompaction ? impostorCompactionPlan(capacity, renderer.backend.device?.limits) : null;
     this.recordCount = 0;
     this.computePending = null;
     this.indirectNeedsReset = false;
@@ -103,25 +101,10 @@ export class GpuTreeImpostorBatch {
       drawStorage.element(0).get('offset').assign(uint(0));
     })().compute(1).setName(`${name} reset indirect draw`);
 
-    const computeCull = Fn(() => {
-      const sourceIndex = uint(instanceIndex).toVar('sourceIndex');
-      If(sourceIndex.lessThan(countUniform), () => {
-        const transform = transformRead.element(sourceIndex);
-        const parameters = parameterRead.element(sourceIndex);
-        const renderPosition = transform.xyz.sub(originUniform).toVar('renderPosition');
-        const visible = float(1).toVar('visible');
-        for (let planeIndex = 0; planeIndex < 6; planeIndex += 1) {
-          const plane = planeRead.element(planeIndex);
-          If(dot(plane.xyz, renderPosition).add(plane.w).lessThan(parameters.w.negate()), () => {
-            visible.assign(0);
-          });
-        }
-        If(visible.greaterThan(0.5), () => {
-          const outputIndex = atomicAdd(drawStorage.element(0).get('instanceCount'), uint(1));
-          visibleWrite.element(outputIndex).assign(sourceIndex);
-        });
-      });
-    })().compute(capacity, [WORKGROUP_SIZE]).setName(`${name} frustum cull`);
+    const computeCull = createImpostorCullNodes({ countUniform, transformRead, parameterRead,
+      planeRead, originUniform, drawStorage, visibleWrite }, capacity, this.compactionPlan)
+      .setName(`${name} frustum cull${this.compactionPlan ? ' workgroup' : ''}`);
+    computeCull.dispatchSize = impostorCullDispatch(capacity, this.compactionPlan);
 
     geometry.setIndirect(drawBuffer);
     const sharedBuilt = getSharedMaterial?.({
@@ -193,7 +176,7 @@ export class GpuTreeImpostorBatch {
   prepareInitialCompute() {
     if (this.disposed || this.initialComputePrepared || this.recordCount !== 0) return;
     // Both pipelines are prepared with zero live records. Never reset a published draw here.
-    this.computeCull.dispatchSize = 1;
+    this.computeCull.dispatchSize = impostorCullDispatch(0, this.compactionPlan);
     admitCompute(this.renderer, this, 'impostor', this.cullPass.length, true);
     this.renderer.compute(this.cullPass);
     this.initialComputePrepared = true;
@@ -324,7 +307,7 @@ export class GpuTreeImpostorBatch {
     this.viewChanged(camera, origin);
     if (this.recordCount > 0) {
       this.updatePlanes(camera, cameraView);
-      this.computeCull.dispatchSize = this.recordCount;
+      this.computeCull.dispatchSize = impostorCullDispatch(this.recordCount, this.compactionPlan);
     }
     const nodes = this.recordCount > 0 ? this.cullPass : this.computeReset;
     if (!this.submitComputes(nodes, null)) return false;
@@ -356,7 +339,7 @@ export class GpuTreeImpostorBatch {
     if (!this.viewChanged(camera, origin) && !this.cullStale) return null;
     this.updatePlanes(camera, cameraView);
     // One array shares a command encoder; two calls would cost one encoder each.
-    this.computeCull.dispatchSize = this.recordCount;
+    this.computeCull.dispatchSize = impostorCullDispatch(this.recordCount, this.compactionPlan);
     this.cullStale = !this.submitComputes(this.cullPass, computeQueue);
     return null;
   }
@@ -366,6 +349,8 @@ export class GpuTreeImpostorBatch {
     cancelInitialInstanceDraw(this.mesh);
     this.disposed = true;
     this.scene.remove(this.mesh);
+    this.computeReset.dispose();
+    this.computeCull.dispose();
     this.geometry.dispose();
     if (this.ownsMaterial) this.material.dispose();
     for (const resource of [

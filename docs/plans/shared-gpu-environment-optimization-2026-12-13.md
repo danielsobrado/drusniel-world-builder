@@ -1028,3 +1028,23 @@ scheduling and particles. Kept terrain erosion and crowds as conditional
 research. No implementation or hardware tests performed as part of this
 planning commit. All new flags, module extractions and thresholds in this
 document are proposals, not existing configuration or validated results.
+
+### First implementation tranche
+
+- P0.1 partial: reviewed actual FFT QA imports, runtime field counts and candidate
+  activation; shared-evolution comparisons now require identical field sets and
+  expected candidate activation, use sequential layer readbacks and derive packed
+  credit savings from actual dispatch count. Full repository audit remains open.
+- P1.1 partial: async compute adapter serializes overlapping compile requests per
+  renderer, coalesces shared node jobs and checks device identity before/after
+  compilation. All requested dependencies settle before returning a failure so
+  caller-owned retirement cannot race a queued compile. Render-compile coordination
+  and pilot integration are still pending; no new visible-frame warmup.
+- P2.1: portable power-of-two workgroup plan and CPU scan/compaction tests.
+  P2.2: constructor-only GPU candidate with complete-group dispatch, one range
+  reservation per nonempty group, 516 bytes of workgroup memory at width 64,
+  unchanged indirect layout and shared reset/cull encoder. No production plumbing.
+- Six dependency-free Node tests passed on isolated copies of the adapter and
+  compaction policy/test files. Full repository test suite, TSL construction
+  tests and native shader compilation/readback/timings are not yet executed.
+  Hardware acceptance remains blocked until user authorizes the GPU.

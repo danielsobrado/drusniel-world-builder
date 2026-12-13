@@ -32,10 +32,13 @@ async function capture(ctx, options) {
         foam: runtime.resources.breakers.history[runtime.resources.breakers.index] };
       const layers = {};
       for (const [name, target] of Object.entries(fields)) {
-        layers[name] = await Promise.all(spectra.map((_, layer) => readOutputLayer(renderer, runtime, layer, target)));
+        layers[name] = [];
+        for (let layer = 0; layer < spectra.length; layer++) layers[name].push(await readOutputLayer(renderer, runtime, layer, target));
       }
       frames.push({ result: await readResult(renderer, runtime), layers, dispatchUnits: runtime.dispatchUnits,
-        geometry: Boolean(runtime.output.geometry), packed: Boolean(runtime.kernels.packedFields) });
+        geometry: Boolean(runtime.output.geometry), packed: Boolean(runtime.kernels.packedFields),
+        shared: Boolean(runtime.kernels.sharedEvolution), local: Boolean(runtime.kernels.localPlan),
+        twiddles: Boolean(runtime.resources.twiddles), dispatchCount: runtime.kernels.dispatchCount });
     }
     return frames;
   } finally { runtime.dispose(); }
@@ -59,16 +62,22 @@ export async function sharedEvolutionCase(ctx) {
         const { result, layers } = frames[i], expected = control[i];
         comparisons.push({ variant, frame: i, field: 'geometry-demand', pass: frames[i].geometry === expected.geometry });
         comparisons.push({ variant, frame: i, field: 'f32', ...compare(result, expected.result, F32_TOLERANCE) });
+        const flags = { shared: variant !== 'packed', local: variant === 'local' || variant === 'packedLocal',
+          twiddles: ['all', 'local', 'packedLocal'].includes(variant), packed: ['packed', 'packedLocal'].includes(variant) };
+        comparisons.push({ variant, frame: i, field: 'candidate-activation',
+          pass: Object.entries(flags).every(([key, enabled]) => frames[i][key] === enabled) });
+        comparisons.push({ variant, frame: i, field: 'field-set',
+          pass: Object.keys(layers).sort().join(',') === Object.keys(expected.layers).sort().join(',') });
         for (const [name, arrays] of Object.entries(layers)) {
           arrays.forEach((array, layer) => comparisons.push({ variant, frame: i, field: name, layer,
-            ...compare(array, expected.layers[name][layer], HALF_TOLERANCE) }));
+            ...(expected.layers[name]?.[layer] ? compare(array, expected.layers[name][layer], HALF_TOLERANCE) : { pass: false }) }));
         }
       }
     }
     const packing = packed.map((frame, i) => ({
       geometry: frame.geometry, active: frame.packed,
       savedCredits: control[i].dispatchUnits - frame.dispatchUnits,
-      pass: frame.packed && control[i].dispatchUnits - frame.dispatchUnits === (frame.geometry ? 9 : 0),
+      pass: frame.packed && control[i].dispatchUnits - frame.dispatchUnits === (frame.geometry ? control[i].dispatchCount : 0),
     }));
     return { breakers, geometry, comparisons, packing,
       pass: breakers.pass && geometry.pass && comparisons.every(row => row.pass) && packing.every(row => row.pass) };
