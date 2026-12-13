@@ -36,3 +36,9 @@ test('control does not change its draw count or request additional budget', () =
   assert.equal(snow.mesh.count, 16384);
   assert.equal(snow.mesh.visible, true);
 });
+
+test('pending preparation cannot publish a draw even with an initialized particle field', () => {
+  const snow = Object.assign(field(false), { preparation: { ready: () => false } });
+  snow.applyParticleBudget(null);
+  assert.equal(snow.mesh.visible, false);
+});

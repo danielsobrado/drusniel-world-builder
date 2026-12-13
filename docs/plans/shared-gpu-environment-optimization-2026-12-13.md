@@ -1221,3 +1221,30 @@ is not yet implemented: shared ground/texture lifetime must be respected
 when WorldAmbience disposes while compilation is pending. Adaptive simulation
 count, distance tiers and ground-sampling reduction remain TODO; do not
 freeze inactive suffixes or skip collision checks without a parity fixture.
+
+### P4.4b — Compile-only spindrift preparation pilot
+
+Constructor-only `asyncPrepare: true` uses shared AsyncComputePipelines via
+ComputePreparation, a small owner lifecycle that coalesces requests, rejects
+stale devices, and delays retirement until compilation settles. Explicit
+precompileCompute() can be invoked after ground readiness; otherwise first
+active snow update requests preparation and hides the field until ready.
+No init/step dispatch during compilation, no accumulated catch-up or player
+wake while hidden. Unsupported API/lease retains synchronous control; actual
+compile failure or changed device hides the candidate rather than dispatching
+a possibly failed pipeline. No automatic retry or world flag.
+
+LocalGroundHeight now supports counted, idempotent texture leases. Ambient
+owner disposal still cancels CPU patch work immediately but actual texture
+disposal waits for all leases; field retirement removes the mesh immediately
+and defers kernel/material/geometry disposal until compilation settles.
+Puff texture is a render-only dependency, not used by the compile-only
+kernels. Whole-renderer teardown ordering remains a native acceptance gate;
+this does not retain or own the renderer/device itself.
+
+Five isolated dependency-free lifecycle tests passed using an injected mock
+compiler (not native compilation): coalescing, retirement during compile,
+cancellation before work begins, rejection, device replacement. Added
+dependency-backed ground retention and publication tests, not run.
+No shader math/count changes. No measured cold-entry improvement yet.
+Predictive world warmup, real GPU fixture and adaptive simulation remain TODO.

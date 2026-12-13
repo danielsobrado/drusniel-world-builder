@@ -50,6 +50,8 @@ export class LocalGroundHeight {
     this.rebuilds = 0;
     this.ready = false;
     this.job = null;
+    this.textureRetainers = 0;
+    this.disposed = false;
   }
 
   /** Ground height (metres, render space) under a render-space point. */
@@ -144,8 +146,23 @@ export class LocalGroundHeight {
     this.rebuilds += 1;
   }
 
+  retainTexture() {
+    if (this.disposed) throw new Error('Cannot retain a disposed ground height texture.');
+    this.textureRetainers++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      this.textureRetainers--;
+      if (this.disposed && this.textureRetainers === 0) this.texture.dispose();
+    };
+  }
+
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.ready = false;
     this.job?.return(); this.job = null;
-    this.texture.dispose();
+    if (this.textureRetainers === 0) this.texture.dispose();
   }
 }

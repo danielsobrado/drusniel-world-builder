@@ -3,6 +3,7 @@ import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { finiteSnowPosition, writeSnowWakeVelocity } from './snowWakeVelocity.js';
 import { markTransientRenderObject } from '../../../render/visibility/RenderPassParticipation.js';
+import { ComputePreparation } from '../../../render/preparation/ComputePreparation.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, abs, atan, cameraPosition, cameraWorldMatrix, clamp, cos, dot, float, floor, fract, hash, instancedArray,
@@ -44,13 +45,14 @@ function cornetteShanks(mu) {
 }
 
 export class GpuSnowComputeField {
-  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT, budgetedDraw = false }) {
+  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT, budgetedDraw = false, asyncPrepare = false }) {
     this.name = 'gpu-snow-compute';
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.ground = ground;
     this.count = count;
     this.budgetedDraw = budgetedDraw;
+    this.disposed = false;
     this.initialized = false;
     this.pendingDelta = 0;
     this.current = 0;
@@ -73,6 +75,13 @@ export class GpuSnowComputeField {
 
     this.initCompute = this.supported ? this.buildInitCompute() : null;
     this.stepCompute = this.supported ? this.buildStepCompute(ground) : null;
+    this.preparation = this.supported && asyncPrepare
+      && typeof renderer.compileComputeAsync === 'function' && typeof ground.retainTexture === 'function'
+      ? new ComputePreparation({
+        renderer, nodes: [this.initCompute, this.stepCompute],
+        retain: () => ground.retainTexture(),
+        onError: error => console.warn('[gpu-snow-compute] Pipeline preparation failed.', error),
+      }) : null;
 
     this.geometry = new THREE.PlaneGeometry(1, 1);
     this.material = this.createMaterial({ light, sun, puffTexture });
@@ -279,8 +288,13 @@ export class GpuSnowComputeField {
     return material;
   }
 
+  precompileCompute() {
+    if (this.disposed || !this.preparation || !this.ground.ready) return Promise.resolve(false);
+    return this.preparation.prepare();
+  }
+
   update(delta, state) {
-    if (!this.supported) return;
+    if (!this.supported || this.disposed) return;
     const { focus, weights, windiness, axis, step, player } = state;
     const snowWeight = Math.max(0, Math.min(1, Number(weights?.snow) || 0));
     const target = snowWeight > 0.12 ? Math.min(1, snowWeight * (0.55 + Math.min(1, windiness * 0.45))) : 0;
@@ -292,6 +306,17 @@ export class GpuSnowComputeField {
       this.pendingDelta = 0;
       this.clearPlayerWake();
       cancelComputeWait(this.renderer, this);
+      return;
+    }
+
+    if (this.preparation && !this.preparation.ready()) {
+      this.mesh.visible = false;
+      this.pendingDelta = 0;
+      this.clearPlayerWake();
+      cancelComputeWait(this.renderer, this);
+      if (this.preparation.state === 'idle') {
+        this.precompileCompute().catch(error => console.warn('[gpu-snow-compute] Preparation cleanup failed.', error));
+      }
       return;
     }
 
@@ -349,7 +374,9 @@ export class GpuSnowComputeField {
 
   /** Render-only budget; keep simulation resident so restored particles are current. */
   applyParticleBudget(particles) {
-    const ready = this.supported && this.initialized && this.current > 0 && this.ground.ready;
+    const ready = !this.disposed && this.supported && this.initialized && this.current > 0 && this.ground.ready
+      && (!this.preparation || this.preparation.ready());
+    if (this.preparation && !ready) this.mesh.visible = false;
     if (this.budgetedDraw) {
       const factor = ready ? (particles?.request('ambient', this.count) ?? 1) : 0;
       this.mesh.count = particlePrefix(this.count, factor);
@@ -375,16 +402,25 @@ export class GpuSnowComputeField {
       count: this.count,
       drawCount: this.mesh.visible ? this.mesh.count : 0,
       budgetedDraw: this.budgetedDraw,
+      computePreparation: this.preparation?.state ?? 'control',
       visible: this.mesh.visible,
     };
   }
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     cancelComputeWait(this.renderer, this);
-    this.initCompute?.dispose?.();
-    this.stepCompute?.dispose?.();
+    this.mesh.visible = false;
     this.mesh.removeFromParent();
-    this.geometry.dispose();
-    this.material.dispose();
+    const retire = () => {
+      this.initCompute?.dispose?.();
+      this.stepCompute?.dispose?.();
+      this.geometry.dispose();
+      this.material.dispose();
+    };
+    if (this.preparation) {
+      this.preparation.dispose(retire)?.catch(error => console.warn('[gpu-snow-compute] Deferred disposal failed.', error));
+    } else retire();
   }
 }
