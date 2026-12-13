@@ -1776,3 +1776,28 @@ helper and test blobs checked before publication. Added actual ambient
 TSL WGSL build test for control/candidate and both mesh types, not run.
 Native acceptance still blocked; do not promote or extend to P10 without
 measured need and previous programme gates.
+
+### P10.1a — Terrain bake source-capture audit and CPU candidate
+
+The December 2 critical-path report measures terrain submission (1.58 ms
+per frame for 18.4 terrain-slot draws on its historical grassland route),
+not compute shader cost. The November 30 memory report identifies padded
+source arrays on the capture path; historical bog logs include worker bake
+and GPU upload counters. Neither proves that a new GPU filter is warranted.
+Current runtime already uses workers, exact resident cache hits, revision
+keys and halos; bridge already budgets uploads. Preserve these owners.
+Instrument cache-miss source capture attempts/deferred/CPU ms and the
+nested water-halo CPU ms separately (not additive). No timing on exact
+resident hits. Add a default-off ?terrainChunkWaterHalo=1 CPU candidate
+which copies intersections of resident chunks, after the existing complete
+halo availability gate. In the configured 64-cell chunk / 4-cell halo,
+the copy loop performs 9 instead of 5,184 map lookups; both paths retain
+9 availability checks and copy identical 5,184 channel bytes. No change
+to output allocation size, canonical cells, water levels, bake recipe,
+revision tracking, cache keys, GPU resources or shader quality.
+Five isolated Node v22.16.0 tests passed, including 48 reference fixtures,
+missing pages, fresh edits and lookup count. Exact helper/test hashes
+verified before publication. Added runtime integration case; dependencies
+not available here. No claim of frame-time savings; isolate capture CPU
+and worker/upload/render costs in matched native routes. P10 GPU compute,
+AO, erosion and crowds remain conditional on measured need and core gates.

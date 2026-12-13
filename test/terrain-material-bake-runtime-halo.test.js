@@ -141,3 +141,28 @@ test('an exact cached bake publishes without source copies or resident halo page
     assert.equal(runtime.getStats().activeLeases, 1);
   } finally { runtime.dispose(); }
 });
+
+test('chunk-intersection halo candidate matches control and retains residency gate', () => {
+  const center = slot(0, -1, 0);
+  const slots = [center];
+  for (let z = -1; z <= 1; z++) for (let x = -2; x <= 0; x++) {
+    if (x !== -1 || z !== 0) slots.push(slot(slots.length, x, z));
+  }
+  for (const item of slots) {
+    for (let i = 0; i < CHUNK_SIZE ** 2; i++) {
+      item.page.surfaceMaskPixels[i * 4 + 2] = (item.slotIndex * 17 + i) & 255;
+    }
+  }
+  const terrainView = { slots, chunkSize: CHUNK_SIZE, worldStore: { tileSize: 2 } };
+  const runtime = new TerrainMaterialBakeRuntime({ terrainView, revisionTracker: tracker(), config: config(), chunkWaterHalo: true });
+  try {
+    runtime.rebuildResidentPageIndex();
+    const candidate = runtime.captureWaterHalo(center);
+    runtime.chunkWaterHalo = false;
+    assert.deepEqual(runtime.captureWaterHalo(center), candidate);
+    runtime.chunkWaterHalo = true;
+    slots[1].mesh.visible = false;
+    runtime.rebuildResidentPageIndex();
+    assert.equal(runtime.captureWaterHalo(center), null);
+  } finally { runtime.dispose(); }
+});

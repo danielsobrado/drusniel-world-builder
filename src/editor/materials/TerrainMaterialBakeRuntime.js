@@ -14,6 +14,7 @@ import {
   uploadTerrainMaterialProvisionalFarColor,
 } from './TerrainMaterialBakeGpu.js';
 import { encodeProvisionalFarColor } from './TerrainProvisionalFarColor.js';
+import { captureTerrainWaterHalo } from './TerrainMaterialWaterHalo.js';
 
 // About 0.3 ms each at 64 texels: enough to cover a streamed ring within a few frames.
 const PROVISIONAL_PER_UPDATE = 4;
@@ -60,6 +61,8 @@ export class TerrainMaterialBakeRuntime {
     config,
     cache = null,
     bakePage = bakeTerrainMaterialPage,
+    chunkWaterHalo = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('terrainChunkWaterHalo') === '1',
     onError = (error, context) => console.error('Terrain material bake failed.', context, error),
   }) {
     if (!terrainView || !revisionTracker) {
@@ -75,6 +78,7 @@ export class TerrainMaterialBakeRuntime {
     this.recipeFingerprint=terrainMaterialRecipeFingerprint(config,this.materialStyle());
     this.enabled = Boolean(config?.enabled);
     this.bakePage = bakePage;
+    this.chunkWaterHalo = chunkWaterHalo === true;
     this.onError = onError;
     this.cache = this.enabled
       ? cache ?? new TerrainMaterialBakeCache({
@@ -223,6 +227,10 @@ export class TerrainMaterialBakeRuntime {
     if (!this.hasWaterHaloPages(slot, radius)) return null;
 
     const chunkSize = this.terrainView.chunkSize;
+    if (this.chunkWaterHalo) return captureTerrainWaterHalo({
+      originX: slot.page.originX, originZ: slot.page.originZ, chunkSize, radius,
+      pageAt: (x, z) => this.residentPages.get(`${x}:${z}`),
+    });
     const size = chunkSize + radius * 2;
     const pixels = new Uint8Array(size * size);
     for (let z = 0; z < size; z += 1) {
@@ -244,7 +252,9 @@ export class TerrainMaterialBakeRuntime {
 
   captureSource(slot) {
     const radius = this.waterHaloRadius();
+    const haloStarted = clockNow();
     const halo = this.captureWaterHalo(slot);
+    PerfCounters.inc('terrainMaterialBakeWaterHaloCpuMs', clockNow() - haloStarted);
     if (radius > 0 && !halo) return null;
     const hasCanopy = Boolean(validForestFloorKey(slot));
     return captureTerrainMaterialBakeSource({
@@ -310,8 +320,17 @@ export class TerrainMaterialBakeRuntime {
 
   requestSlot(slot, state, descriptor) {
     const resident = this.cache.isResident(descriptor);
-    const source = resident ? null : this.captureSource(slot);
-    if (!resident && !source) return false;
+    let source = null;
+    if (!resident) {
+      const started = clockNow();
+      source = this.captureSource(slot);
+      PerfCounters.inc('terrainMaterialBakeSourceCaptureCpuMs', clockNow() - started);
+      PerfCounters.inc('terrainMaterialBakeSourceCaptureAttempts');
+      if (!source) {
+        PerfCounters.inc('terrainMaterialBakeSourceCaptureDeferred');
+        return false;
+      }
+    }
     const generation = state.generation + 1;
     state.generation = generation;
     state.pendingKey = descriptor.key;
@@ -358,6 +377,7 @@ export class TerrainMaterialBakeRuntime {
 
   publishCounters() {
     const stats = this.cache.getStats();
+    PerfCounters.set('terrainMaterialBakeChunkWaterHalo', Number(this.chunkWaterHalo));
     PerfCounters.set('terrainMaterialBakeEntries', stats.entries);
     PerfCounters.set('terrainMaterialBakeResidentBytes', stats.residentBytes);
     PerfCounters.set('terrainMaterialBakeRetiredBytes', stats.retiredBytes ?? 0);

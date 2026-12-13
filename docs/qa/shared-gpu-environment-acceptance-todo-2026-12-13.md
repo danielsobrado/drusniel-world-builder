@@ -475,3 +475,23 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   counters. Keep default off if visually inferior or not faster.
   TODO: queue exact matched native capture invocation after P9.1 gate
   and explicit approval; no native run yet.
+
+## P10.1a — Terrain bake source-capture audit
+
+- [x] Isolated `node --test test/terrain-material-water-halo-copy.test.js`:
+  5/5 passed on Node v22.16.0. Byte parity including signed coordinates,
+  large halo, missing page, fresh edits, and 5,184-to-9 copy lookups.
+- [ ] Run `node --test test/terrain-material-bake-runtime-halo.test.js test/terrain-material-bake-water-halo.test.js test/terrain-material-bake-cpu.test.js`
+  with repo dependencies. Confirm exact-cache hit skips capture, halo
+  residency deferral, byte parity, edits and seam behavior.
+- [ ] Matched native chunk-cross and edited-world/coastal routes, control
+  vs ?terrainChunkWaterHalo=1. Record terrainMaterialBakeChunkWaterHalo,
+  terrainMaterialBakeSourceCaptureAttempts/Deferred/CpuMs and nested
+  terrainMaterialBakeWaterHaloCpuMs; normalize by attempts and compare
+  matching workload. Compare worker/CPU bake duration and GPU upload
+  counts/bytes separately from render submission/GPU render timings.
+- [ ] Verify deterministic pages, shared seams, negative chunks, map edits,
+  cold/warm cache, streaming, missing neighbors and fallback. Keep candidate
+  off until acceptance; no GPU filter justified by these source counts.
+  TODO: queue exact matched invocation after core native gates and explicit
+  user approval. P10.2+ remain research-only until measured need.
