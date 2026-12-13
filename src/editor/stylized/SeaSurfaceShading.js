@@ -16,7 +16,6 @@ import {
   oneMinus,
   positionWorld,
   pow,
-  select,
   sin,
   smoothstep,
   sqrt,
@@ -32,13 +31,8 @@ import { createOceanSwellNodes } from './OceanSwellNodes.js';
 import { createOceanStormNodes, oceanStormFaceSlope } from './OceanStormNodes.js';
 import { oceanStormEnabled, resolveOceanStorm } from '../water/OceanStormConfig.js';
 import { sampleOceanBreakerFoam } from '../water/fft/OceanFftSampling.js';
+import { oceanCarrierSurfaceSlope } from '../water/fft/OceanGeometryNodes.js';
 
-/** Nearshore normals follow the rendered depth contours and amplitude envelope. */
-function displacedSurfaceSlope() {
-  const normal = positionWorld.dFdx().cross(positionWorld.dFdy()).toVar('seaDisplacedNormal');
-  const vertical = normal.y.abs().max(1e-8).mul(select(normal.y.lessThan(0), -1, 1));
-  return vec2(normal.x, normal.z).negate().div(vertical);
-}
 
 /**
  * The open-sea swell on a water chunk: how far the sheet rises and falls, and
@@ -92,6 +86,7 @@ export function createSeaSurfaceNodes({
   // Long swell (PR I.6): this chunk's four vec4 mode phase origins, or null. Real
   // wave height; only with a real ocean mask, like the FFT normals.
   oceanSwellOrigin = null,
+  shortWaveHeight = null,
   // Shared tileable `WORLD_NOISE_LAYERS.water` `(uv) => vec3` (R vein, G voronoi, B perlin).
   waterNoise = null,
   qualityTier = 'medium',
@@ -143,9 +138,12 @@ export function createSeaSurfaceNodes({
   })() : null;
   const swellSlope = (longSwell ? swell.slope.mul(amplitude).add(longSwell.slope) : swell.slope.mul(amplitude))
     .toVarying('seaSwellSlope');
-  const baseSlope = surf ? mix(displacedSurfaceSlope(), swellSlope, surf.offshore) : swellSlope;
-  // Preserve the established surf normals; offshore, follow the displaced triangles.
-  const slope = longSwell?.horizontal ? mix(baseSlope, displacedSurfaceSlope(), longWeight) : baseSlope;
+  // Triangle normals already contain the short FFT height. Recover the carrier-only
+  // slope before adding the filtered FFT detail, including under horizontal chop.
+  const carrierSlope = surf || longSwell?.horizontal ? oceanCarrierSurfaceSlope(positionWorld, shortWaveHeight) : null;
+  const baseSlope = surf ? mix(carrierSlope, swellSlope, surf.offshore) : swellSlope;
+  // Preserve the established surf normals; offshore, follow the displaced carriers.
+  const slope = longSwell?.horizontal ? mix(baseSlope, carrierSlope, longWeight) : baseSlope;
   // Wind chop: a storm roughly doubles the short waves riding the swell.
   const stormGain = storm.mul(1.2).add(1);
   const offshoreDetail = detail && oceanFft && oceanMask ? composeOffshoreDetail({

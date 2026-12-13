@@ -229,7 +229,22 @@ export function createStylizedWaterMaterial({
   // reused across sea surf, beach swash, whitecaps, and rock wakes at zero extra sampler cost.
   const waterNoise = (sampleUv) => texture(acquireWorldNoise().texture, sampleUv)
     .depth(int(WORLD_NOISE_LAYERS.water)).rgb;
-  const sea = oceanEnabled && water.sea?.enabled && quality.flow && seaPhaseOrigin && sunDirection
+  const ice = iceEnabled ? createFrozenWaterNodes({ appearance, patterns: surfacePatterns, localXZ, waterDepth, currentStrength, shoreDistance, sunDirection }) : null;
+  const open = ice ? ice.open : float(1);
+  // No wave displacement at the waterline or under ice.
+  const swing = smoothstep(0.25, 1.2, waterDepth);
+  const seaEnabled = oceanEnabled && water.sea?.enabled && quality.flow && seaPhaseOrigin && sunDirection;
+  let shortWaveHeight = null;
+  if (seaEnabled && appearance && oceanFft?.geometryFields && oceanFftOrigin && oceanRefinementWeight) {
+    const settings = resolveOffshoreFft(water.sea.offshoreFft);
+    const offshoreWeight = offshoreFftWeight({ waterDepth, shoreDistance, exposure: appearance.exposure,
+      oceanMask: appearance.ocean, waterCoverage, available: oceanFft.geometryAvailable, blend: settings.blend });
+    shortWaveHeight = createOceanGeometryHeight({ binding: oceanFft, origin: oceanFftOrigin,
+      localXZ, terrainUv, segments: waterFieldSize - 1, refinementWeight: oceanRefinementWeight,
+      envelope: offshoreWeight.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open),
+      maxHeightMeters: settings.mesh.shortWaveMaxHeightMeters });
+  }
+  const sea = seaEnabled
     ? createSeaSurfaceNodes({
       terrainUv,
       patternXZ: surfacePatterns.latticePoint('riverDetail', localXZ),
@@ -250,6 +265,7 @@ export function createStylizedWaterMaterial({
       oceanFft: oceanFft && oceanFftOrigin && appearance
         ? { binding: oceanFft, origin: oceanFftOrigin, settings: resolveOffshoreFft(water.sea.offshoreFft) } : null,
       oceanSwellOrigin: appearance ? oceanSwellOrigin : null,
+      shortWaveHeight: shortWaveHeight?.toVarying('oceanShortWaveHeight') ?? null,
       qualityTier: water.qualityTier,
       waterNoise,
     })
@@ -764,32 +780,18 @@ export function createStylizedWaterMaterial({
   // the sheet down onto the bed exactly at the waterline, so the terrain
   // occludes the rest per pixel and the bank follows the contour, not the grid.
   // Lakes in glacier and tundra country lie frozen: ice over the body, no waves.
-  const ice = iceEnabled ? createFrozenWaterNodes({ appearance, patterns: surfacePatterns, localXZ, waterDepth, currentStrength, shoreDistance, sunDirection }) : null;
   if (ice) {
     color = ice.color(color);
     alpha = ice.alpha(alpha, waterlineFade.mul(waterCoverage), fade);
     foamAmount = foamAmount.mul(ice.open);
   }
-  const open = ice ? ice.open : float(1);
   let surfaceHeight = waterField.g.add(waterSurfaceOrigin)
     .add(float(water.heightOffset).mul(waterlineFade));
-  // Waves die out over the last metre of depth. A vertex just off the bank
-  // otherwise bobbed while its dry neighbour sat at water level, and the flat
-  // triangle between them rose over the sand as a pale, straight-edged wedge.
-  const swing = smoothstep(0.25, 1.2, waterDepth);
   // The sea flattens toward the resident rim, so the sheet's last edge is a level line.
   const rim = waterRimWeight();
   if (sea) surfaceHeight = surfaceHeight.add(mix(sea.displacement, sea.crestLevel.mul(WATER_RIM_CREST_LEVEL),
     waterRimFlattenWeight()).mul(swing).mul(open));
-  if (sea && appearance && oceanFft?.geometryFields && oceanFftOrigin && oceanRefinementWeight) {
-    const settings = resolveOffshoreFft(water.sea.offshoreFft);
-    const offshoreWeight = offshoreFftWeight({ waterDepth, shoreDistance, exposure: appearance.exposure,
-      oceanMask: appearance.ocean, waterCoverage, available: oceanFft.geometryAvailable, blend: settings.blend });
-    surfaceHeight = surfaceHeight.add(createOceanGeometryHeight({ binding: oceanFft, origin: oceanFftOrigin,
-      localXZ, terrainUv, segments: waterFieldSize - 1, refinementWeight: oceanRefinementWeight,
-      envelope: offshoreWeight.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open),
-      maxHeightMeters: settings.mesh.shortWaveMaxHeightMeters }));
-  }
+  if (shortWaveHeight) surfaceHeight = surfaceHeight.add(shortWaveHeight);
   if (inlandEnabled && water.riverSurface?.enabled && quality.flow) {
     const phases = LAKE_WAVES.map((_, i) => surfacePatterns.wavePhase(`lakeWave${i}`, localXZ));
     surfaceHeight = surfaceHeight.add(lakeWaveRise(phases, time)

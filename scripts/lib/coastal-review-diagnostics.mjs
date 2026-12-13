@@ -59,8 +59,8 @@ const qaWire = segments => {
       body = replace(body, '    alpha = foamed.opacity;', '    alpha = qaIs("no-foam").select(alpha, foamed.opacity);');
       body = replace(body, '    color = foamed.color;', '    color = qaIs("no-foam").select(color, foamed.color);');
     } else if (file === 'SeaSurfaceShading.js') {
-      body = replace(body, 'mix(displacedSurfaceSlope(), swellSlope, surf.offshore)',
-        'mix(displacedSurfaceSlope(), swellSlope, qaIs("swell-normal").select(1, surf.offshore))');
+      body = replace(body, 'mix(carrierSlope, swellSlope, surf.offshore)',
+        'mix(carrierSlope, swellSlope, qaIs("swell-normal").select(1, surf.offshore))');
       body = replace(body, '    surfFoam: surf?.foam.mul(seaMask),', '    surfFoam: surf?.foam.mul(seaMask), qaBreaking: surf?.breaking,');
     } else if (file === 'CoastSwashShading.js') {
       body = replace(body, '      return { color: result, roughness: resultRoughness };',

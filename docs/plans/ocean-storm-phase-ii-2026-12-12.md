@@ -51,6 +51,12 @@ The opt-in `offshoreFft.mesh.shortWaveGeometry` now connects the filtered height
 
 Both mesh refinement and short-wave geometry are disabled in shipped YAML. This is a visual-only candidate: residual normals, gameplay height parity, temporal LOD morphing, and native rendered acceptance remain mandatory. GPU transforms currently run for visible ocean whenever the experimental runtime is allocated, even if no refined slot is admitted; optimize admission before promotion. The cap and envelope also modify the analytic slope and must be considered in residual correction. No tests or GPU timings have been executed in this connector environment.
 
+## Short-wave normal ownership candidate
+
+The refined mesh's exact short-wave vertex height is now also a varying. The triangle-based carrier normal subtracts its screen derivatives from the displaced world derivatives before taking the cross product; the existing footprint-filtered FFT slope then supplies the short-wave band exactly once. This is equivalent to removing the already-present geometric contribution from the residual, without assuming the spectral gradient equals the rasterized triangle gradient. It covers height clamps, edge/depth/exposure/ice/rim envelopes, horizontal swell chop and interpolation; the analytic carrier path is unchanged. Existing cubic reconstruction, slope strength and unresolved roughness remain the normal target. No extra texture sampling is required in the fragment stage. The published spectral gradient remains a QA/reference field; its cost should be revisited before promotion.
+
+The native QA fixture draws a clamped, spatially faded short-wave height on a horizontally deformed carrier of known world slope and checks correction from both sides with displacement on/off. A separate full-scene A/B remains required, including grazing angles, cap behavior, seams, specular energy and rebase. The technique intentionally preserves the smooth filtered FFT normal target rather than exposing triangle faceting. It does not yet solve gameplay height parity, temporal LOD or the accuracy of the desired normal at very large slopes. No tests or GPU timings have been executed here.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.
