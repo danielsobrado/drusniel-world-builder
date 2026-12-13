@@ -159,7 +159,22 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   gpuSnow.simulatedParticles and gpuSnow.drawInstances, GPU step/render
   duration, overdraw and frame p95/p99. Full simulation remains unchanged;
   count reduction is render-only and may trade visible density for performance.
-- [ ] Async compile pilot remains TODO: resolve shared ground/puff texture
-  disposal ordering, device loss and fallback before invoking the P1 adapter.
+- [ ] Async compile pilot implemented; validate the P4.4b acceptance gates below.
   No native run without explicit permission; record tested SHA, settings,
   adapter, commands and evidence. Adaptive simulation count remains separate.
+
+## P4.4b — Spindrift asynchronous compute preparation
+
+- [ ] Run `node --test test/compute-preparation.test.js test/local-ground-texture-retention.test.js test/snow-compute-field-budget.test.js`
+  and existing AsyncComputePipelines tests.
+- [ ] Add native QA opt-in for `asyncPrepare: true` with control, cold entry
+  and explicit precompileCompute after ground readiness; verify no dispatch
+  or draw while pending, exact first initialized particle state, no catch-up
+  spike, no synchronous compile on first step, correct rejection behavior,
+  and no repeated compilation or stale publication after device replacement.
+- [ ] Exercise world replacement/disposal before and during pending compile,
+  concurrent shared adapter users, ground patch publication while pending,
+  resource/lease release, renderer teardown and device loss. Validate actual
+  shader/pipeline errors, GPU memory, compilation latency and frame p95/p99;
+  async completion is not proof of a hitch-free frame. Render pipeline
+  warmup and predictive integration are still separate TODOs.
