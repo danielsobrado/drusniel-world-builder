@@ -5,6 +5,7 @@ import { OCEAN_FFT_FIELD } from '../src/editor/water/fft/OceanFftGpuKernels.js';
 import { buildCascadeSpectra } from '../src/editor/water/fft/OceanFftGpuLayout.js';
 import { OCEAN_FFT_STATE as S, OceanFftRuntime } from '../src/editor/water/fft/OceanFftRuntime.js';
 import { fakeGpu, fakeRenderer, WINDY } from './helpers/oceanFftFixtures.js';
+import { OceanFftController } from '../src/editor/water/fft/OceanFftController.js';
 
 // PR I phase I.2 runtime lifecycle with a fake renderer and fake GPU objects:
 // states, zero work when off or unchanged, publish-only-complete, failure and disposal.
@@ -289,4 +290,22 @@ test('warmup never pops an error scope that it did not push', async () => {
     assert.equal(await runtime.settled(), S.ACTIVE);
     assert.equal(pops, 0);
   } finally { runtime.dispose(); }
+});
+
+test('optional geometry warmup is scheduled only while cold or suspended', () => {
+  const controller = Object.create(OceanFftController.prototype);
+  controller.binding = { geometryFields: {} };
+  controller.runtime = { state: S.READY, warming: null };
+  assert.equal(controller.geometryWarmupNeeded, true);
+  controller.runtime.warming = Promise.resolve();
+  assert.equal(controller.geometryWarmupNeeded, false);
+  controller.runtime.warming = null;
+  for (const state of [S.ACTIVE, S.FAILED, S.DISPOSED, S.DISABLED, S.UNSUPPORTED]) {
+    controller.runtime.state = state;
+    assert.equal(controller.geometryWarmupNeeded, false);
+  }
+  controller.runtime.state = S.SUSPENDED;
+  assert.equal(controller.geometryWarmupNeeded, true);
+  controller.binding.geometryFields = null;
+  assert.equal(controller.geometryWarmupNeeded, false);
 });

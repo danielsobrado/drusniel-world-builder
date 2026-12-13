@@ -81,7 +81,8 @@ export class OceanGeometryContactSampler {
     x &= mask; z &= mask;
     this.evolve(layer);
     const key = z * size + x;
-    if (layer.cache.has(key)) return layer.cache.get(key);
+    const cached = layer.cache.get(key);
+    if (cached !== undefined) return cached;
     let value = 0;
     for (const mode of layer.active) {
       const index = (mode.p * x + mode.q * z) & mask;
@@ -103,8 +104,11 @@ export class OceanGeometryContactSampler {
       const u = positiveMod(x, layer.tile) / layer.tile * size - 0.5;
       const v = positiveMod(z, layer.tile) / layer.tile * size - 0.5;
       const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j;
-      const top = this.texel(layer, i, j) * (1 - a) + this.texel(layer, i + 1, j) * a;
-      const bottom = this.texel(layer, i, j + 1) * (1 - a) + this.texel(layer, i + 1, j + 1) * a;
+      const top = this.texel(layer, i, j) * (1 - a)
+        + (a === 0 ? 0 : this.texel(layer, i + 1, j) * a);
+      if (b === 0) { height += top; continue; }
+      const bottom = this.texel(layer, i, j + 1) * (1 - a)
+        + (a === 0 ? 0 : this.texel(layer, i + 1, j + 1) * a);
       height += top * (1 - b) + bottom * b;
     }
     return height;

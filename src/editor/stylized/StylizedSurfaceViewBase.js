@@ -1042,7 +1042,7 @@ export class StylizedSurfaceView {
       slot.update(timestamp, this.publicationBudget);
       this.reflections?.residency.update(slot);
     }
-    if (this.oceanFft?.binding.geometryFields && this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)
+    if (this.oceanFft?.geometryWarmupNeeded && this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)
         && !this.shouldYieldWork?.()) {
       const warm = () => this.oceanFft.prewarmGeometry(waterVisualClock.value);
       if (this.runDeferredWork) this.runDeferredWork(warm);

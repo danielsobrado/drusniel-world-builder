@@ -78,3 +78,16 @@ test('contact preparation is lazy, reuses layout, and invalidates coefficients o
   sampler.update({ topology, upload, spacingMeters, tick });
   close(sampler.sample(3.5, 5.5), first);
 });
+
+test('contact bilinear sampling skips texels with zero interpolation weight', () => {
+  const sampler = new OceanGeometryContactSampler();
+  sampler.update({ topology, upload, spacingMeters, tick: waterTimeTick(3.7) });
+  const original = sampler.texel.bind(sampler);
+  let calls = 0;
+  sampler.texel = (...args) => { calls++; return original(...args); };
+  for (const [x, z, expected] of [[3.5, 5.5, 1], [4, 5.5, 2], [3.5, 6, 2], [4, 6, 4]]) {
+    calls = 0;
+    assert.ok(Number.isFinite(sampler.sample(x, z)));
+    assert.equal(calls, expected);
+  }
+});

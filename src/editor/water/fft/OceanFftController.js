@@ -123,11 +123,17 @@ export class OceanFftController {
     return runtime.prepare(timeSeconds);
   }
 
-  /** Optional candidate first use, admitted in the existing deferred work phase. */
   setGeometryDemand(wanted) { this.runtime.setGeometryDemand(wanted); }
 
+  get geometryWarmupNeeded() {
+    const { state, warming } = this.runtime;
+    return Boolean(this.binding.geometryFields && (state === OCEAN_FFT_STATE.SUSPENDED
+      || (state === OCEAN_FFT_STATE.READY && !warming)));
+  }
+
+  /** Optional candidate first use, admitted in the existing deferred work phase. */
   prewarmGeometry(timeSeconds) {
-    if (!this.binding.geometryFields) return false;
+    if (!this.geometryWarmupNeeded) return false;
     const renderer = this.runtime.renderer;
     if (renderer._isDeviceLost || renderer.getRenderTarget?.() != null || renderer.getMRT?.() != null
       || renderer.xr?.isPresenting === true) return false;
