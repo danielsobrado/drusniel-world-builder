@@ -1940,3 +1940,10 @@ implies budgeted draw. Add actual step-variant and offered workgroup counters.
 12 isolated exact-source JS regression checks passed (local assertions and
 URL parser stub); real Node/Three integration and native correctness remain
 required. No new default enabled, no claim of driver validation.
+
+The consolidated CPU preflight (`npm run qa:environment:cpu`) and
+[ordered environmental run queue](../qa/shared-gpu-environment-run-queue-2026-12-13.md)
+now collect the existing phase checks, without renaming or modifying the
+historical general queue. All 60 test paths exist in the reviewed Git tree.
+The queue includes concrete isolated and full-world ABBA commands, explicitly
+marks missing fixtures and avoids promoting unmeasured variants.

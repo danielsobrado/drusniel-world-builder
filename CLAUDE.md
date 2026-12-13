@@ -103,6 +103,9 @@ and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
 Use existing owners and keep candidates off until measured native acceptance.
 Run headed/long tests only with explicit user approval under the existing queue rules.
+The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-13.md)
+is the dedicated supplement to the general long-run queue; use
+`npm run qa:environment:cpu` for the focused non-browser preflight.
 
 ## Pending ocean GPU acceptance
 

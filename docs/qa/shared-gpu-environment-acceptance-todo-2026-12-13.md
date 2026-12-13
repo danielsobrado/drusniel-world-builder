@@ -611,3 +611,12 @@ no native evidence justifies new passes or simulation changes.
   nonzero intended variant and native correctness before timing. Spindrift
   actual preparation state, live/target/draw count must match selected arm.
   Exercise device loss/recovery, first activation, failure and world teardown.
+
+## Consolidated preflight and execution order
+
+Use [ordered environmental acceptance queue](shared-gpu-environment-run-queue-2026-12-13.md).
+The new `npm run qa:environment:cpu` command covers all 60 distinct test
+files named in this TODO; all paths were verified in the reviewed Git tree.
+The script does not invoke browsers. It has not been run with the complete
+checkout/dependencies here. Existing phase gates and general queue rules
+remain binding. No native captures were executed or accepted.
