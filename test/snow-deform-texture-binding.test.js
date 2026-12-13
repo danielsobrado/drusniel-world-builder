@@ -69,3 +69,42 @@ test('failed submission hides the field and retains the queued brush for retry',
     sim.dispose();
   }
 });
+
+test('tiled relaxation selects the correct direction while brush-only steps stay direct', () => {
+  const calls = [];
+  const renderer = {
+    backend: { isWebGPUBackend: true, device: { limits: {
+      maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256,
+      maxComputeWorkgroupStorageSize: 16384, maxComputeWorkgroupsPerDimension: 65535,
+    } } },
+    compute: node => calls.push(node),
+  };
+  const sim = new GpuSnowDeformSim({ renderer, pingPong: true, tiledStencil: true });
+  const player = { x: 0, z: 0 };
+  try {
+    assert.ok(sim.tilePlan);
+    sim.brush({ ...player, seed: 1 });
+    sim.update(0.01, player, player);
+    assert.deepEqual(calls, [sim.stepCompute]);
+    for (let i = 0; i < 3; i++) sim.update(0.15, player, player);
+    assert.deepEqual(calls, [sim.stepCompute, sim.tiledReverseCompute]);
+    assert.equal(gpuSnowDeformTextureNode.value, gpuSnowDeformTexture);
+    for (let i = 0; i < 3; i++) sim.update(0.15, player, player);
+    assert.deepEqual(calls, [sim.stepCompute, sim.tiledReverseCompute, sim.tiledStepCompute]);
+  } finally {
+    sim.dispose();
+  }
+});
+
+test('missing device limits disable the tiled candidate without disabling snow', () => {
+  const renderer = { backend: { isWebGPUBackend: true }, compute() {} };
+  const sim = new GpuSnowDeformSim({ renderer, tiledStencil: true });
+  try {
+    assert.equal(sim.tilePlan, null);
+    assert.equal(sim.tiledStepCompute, null);
+    assert.ok(sim.stepCompute);
+    assert.ok(sim.copyCompute);
+  } finally {
+    sim.dispose();
+  }
+});

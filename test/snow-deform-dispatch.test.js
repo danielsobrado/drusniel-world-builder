@@ -50,3 +50,17 @@ test('rejects ambiguous or incomplete kernel sets', () => {
     assert.throws(() => new SnowDeformDispatch(kernels), /requires/);
   }
 });
+
+test('alternate kernel preserves publication and copy semantics', () => {
+  const tile = { name: 'tile' };
+  const calls = [];
+  const renderer = { compute: node => calls.push(node) };
+  const control = new SnowDeformDispatch({ forward, copy });
+  assert.equal(control.step(renderer, tile), 0);
+  assert.deepEqual(calls, [tile, copy]);
+  calls.length = 0;
+  const pingPong = new SnowDeformDispatch({ forward, reverse });
+  assert.equal(pingPong.step(renderer, tile), 1);
+  assert.equal(pingPong.step(renderer), 0);
+  assert.deepEqual(calls, [tile, reverse]);
+});

@@ -1121,3 +1121,12 @@ For a fully valid relaxing field the logical source loads are 144 per tile
 instead of 384, a 62.5% reduction before texture caches and workgroup overhead.
 Partial/invalid windows may be worse. No timing or shader acceptance yet.
 The tiled option is independent of ping-pong and disabled in world construction.
+
+Validation: four dependency-free Node v22.16.0 tests passed on isolated copies
+of SnowStencilPlan.js and snow-stencil-plan.test.js; both Git blob hashes
+match commit `5a4030cd1441be0a9388739457a1a13940d0d595`. Coverage: exact 512² group layout, missing/insufficient
+limits, 360 normalized wind headings and invalid inputs, cooperative-load
+coverage and all 25 offsets at all cells of a 16² toroidal reference field.
+These are addressing/policy tests, not WGSL execution or numerical relaxation
+parity. Added mocked runtime-selection tests; full dependency-backed tests,
+actual native shader compilation, readback and timing remain pending.
