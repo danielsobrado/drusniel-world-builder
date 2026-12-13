@@ -1,8 +1,17 @@
+import { createDiscBillboardGeometry } from './DiscBillboardGeometry.js';
+
 /** Analytic particles derive their position from instanceIndex, not a transform buffer. */
-export function createAnalyticParticleMesh(three, material, capacity, matrixFree = false) {
+export function createAnalyticParticleMesh(three, material, capacity, matrixFree = false, discBillboard = false) {
   if (!Number.isSafeInteger(capacity) || capacity < 1) throw new RangeError('Invalid particle capacity');
-  const quad = new three.PlaneGeometry(1, 1);
-  if (!matrixFree) return new three.InstancedMesh(quad, material, capacity);
+  const quad = discBillboard ? createDiscBillboardGeometry(three) : new three.PlaneGeometry(1, 1);
+  if (!matrixFree) {
+    try {
+      return new three.InstancedMesh(quad, material, capacity);
+    } catch (error) {
+      quad.dispose();
+      throw error;
+    }
+  }
   const geometry = new three.InstancedBufferGeometry();
   try {
     geometry.copy(quad);

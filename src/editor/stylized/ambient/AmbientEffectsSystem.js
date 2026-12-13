@@ -52,7 +52,7 @@ export class AmbientEffectsSystem {
    * @param {object | null} [options.sunDirection] live sun direction node
    * @param {string} [options.quality]
    */
-  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null, matrixFreeParticles = false }) {
+  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null, matrixFreeParticles = false, discBillboards = false }) {
     this.settings = settings;
     this.enabled = settings.enabled;
     this.particleTelemetry = particleTelemetryRequested();
@@ -88,6 +88,7 @@ export class AmbientEffectsSystem {
         sun: this.sun,
         puffTexture: this.puffTexture,
         matrixFree: matrixFreeParticles,
+        discBillboards,
       });
       this.fields.push(field);
       this.root.add(field.mesh);
@@ -297,6 +298,8 @@ export class AmbientEffectsSystem {
         capacity: field.settings.count,
         matrixFree: field.geometry.isInstancedBufferGeometry === true,
         matrixBytes: field.mesh.instanceMatrix?.array.byteLength ?? 0,
+        discBillboard: field.discBillboard,
+        trianglesPerInstance: field.geometry.index.count / 3,
       }])),
       extras: Object.fromEntries(this.extras.map((extra) => [extra.name, extra.getState?.() ?? null])),
       surface: {

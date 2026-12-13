@@ -1687,3 +1687,19 @@ per-family GPU render costs require separate matched captures.
 Four isolated Node v22.16.0 tests passed for telemetry helper and
 counter behavior; helper and test source are independently hash checked.
 Full integration and native measurement remain pending.
+
+### P9.2a — Conservative disc billboard candidate
+
+The soft, glint, firefly and fluff ambient masks multiply by a disc that is
+exactly zero at local radius >= 1. The square includes invisible corners.
+An opt-in WebGPU-only octagon retains the entire radius-0.5 geometry disc
+(with Float32 margin), the original affine UVs and +Z winding. It removes
+16.82% of local square area while increasing geometry from 4 vertices / 2
+triangles to 8 / 6. This is potential raster area reduction, not a measured
+fragment or GPU time saving; small projected sprites may lose to vertex cost.
+No alpha threshold, shader changes, density, sorting or gameplay changes.
+Puffs (including texture-free fallback), streaks, shafts, spells and all
+other families remain unchanged. Candidate independent of matrix-free mode.
+QA-only ?ambientDiscBillboards=1, default off; report discBillboard and
+trianglesPerInstance in existing ambient state. Native pilot acceptance and
+measured cost/visual comparison are required before promotion or expansion.

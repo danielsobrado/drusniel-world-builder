@@ -42,6 +42,9 @@ export class WorldAmbience {
       matrixFreeParticles: terrainView.renderer?.backend?.isWebGPUBackend === true
         && (settings.matrixFreeParticles === true || (typeof window !== 'undefined'
           && new URLSearchParams(window.location.search).get('ambientMatrixFree') === '1')),
+      discBillboards: terrainView.renderer?.backend?.isWebGPUBackend === true
+        && typeof window !== 'undefined'
+        && new URLSearchParams(window.location.search).get('ambientDiscBillboards') === '1',
       scene: terrainView.scene,
       settings,
       getTile,

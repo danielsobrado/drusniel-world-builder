@@ -8,6 +8,7 @@ import {
 } from 'three/tsl';
 
 import { ambientParticleShapeAlpha } from './AmbientParticleShapes.js';
+import { usesDiscBillboard } from './DiscBillboardGeometry.js';
 import { createAnalyticParticleMesh, particleDrawCount, setParticleDrawCount } from './AnalyticParticleMesh.js';
 import { particleWaterDepthMask } from './ParticleWaterDepth.js';
 import { stylizedFbm2 } from '../StylizedNoiseNodes.js';
@@ -83,7 +84,7 @@ function cornetteShanks(mu) {
  * direction node.
  */
 export class AmbientParticleField {
-  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false }) {
+  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false }) {
     this.name = name;
     this.settings = settings;
     this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : globalTime);
@@ -96,7 +97,8 @@ export class AmbientParticleField {
     this.windAxis = frameUniform(new THREE.Vector3(1, 0, 0));
     this.drift = { x: 0, z: 0 };
     this.material = this.createMaterial({ ground, levels, light, sun, puffTexture });
-    this.mesh = createAnalyticParticleMesh(THREE, this.material, settings.count, matrixFree);
+    this.discBillboard = usesDiscBillboard(settings.shape, discBillboards);
+    this.mesh = createAnalyticParticleMesh(THREE, this.material, settings.count, matrixFree, this.discBillboard);
     this.geometry = this.mesh.geometry;
     this.mesh.name = `ambient-${name}`;
     markTransientRenderObject(this.mesh);

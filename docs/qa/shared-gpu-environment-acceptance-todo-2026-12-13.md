@@ -395,3 +395,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   compare GPU overdraw, render costs and overhead before choosing P9.2
   candidates. Existing GPU snow and spray counters remain independent.
   Waterfall, extras, decals and water blobs are not covered by this tranche.
+
+## P9.2a — Conservative disc billboard candidate
+
+- [ ] Run `node --test test/disc-billboard-geometry.test.js test/analytic-particle-mesh.test.js test/analytic-particle-mesh-three.test.js`.
+- [ ] Native fixed-clock A/B using `?ambientDiscBillboards=1` vs default,
+  with matrix-free off and on independently. Use identical map, seed, camera,
+  quality, weather, warmup and backend. Include soft, glint, firefly, fluff,
+  close/large and distant/subpixel coverage, additive and normal blending,
+  orbit/walking, rebase, budget recovery, cold draw and teardown. Check
+  identical visible coverage and UVs, no seams or clipping, untouched puffs,
+  streaks, shafts and spell VFX; WebGL must remain control. Check field
+  discBillboard and trianglesPerInstance diagnostics.
+- [ ] Compare native GPU render cost, p95/p99, pipeline misses and actual
+  fragment/vertex workload if supported. Theoretical local area reduction
+  is 16.82%; vertex count doubles and triangles triple. Do not equate area
+  with measured overdraw or promote if vertex cost offsets the gain.
+  TODO: add matched disc-heavy native fixture and queue its exact invocation
+  after P9.1 native pilot and user approval; no headed run yet.
