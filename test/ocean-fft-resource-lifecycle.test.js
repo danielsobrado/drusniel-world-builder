@@ -159,3 +159,45 @@ test('suspension releases active FFT resources and reconfiguration regenerates a
   runtime.dispose();
   assert.equal(gpu.live.size, 0);
 });
+
+test('optional geometry fields share one runtime and are charged, published and reclaimed together', async () => {
+  const { renderer } = fakeRenderer();
+  const gpu = fakeGpu();
+  const runtime = new OceanFftRuntime(renderer, { gpu, log: silent, geometrySpacingMeters: 0.75 });
+  try {
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+    assert.equal(runtime.dispatchUnits, 14);
+    runtime.prepare(1);
+    assert.equal(runtime.output, null);
+    await runtime.settled();
+    assert.equal(runtime.output.geometry.spacingMeters, 0.75);
+    assert.equal(runtime.output.geometry.geometryHeight, runtime.resources.geometryFields.geometryHeight.texture);
+    assert.equal(runtime.output.geometry.geometrySlope, runtime.resources.geometryFields.geometrySlope.texture);
+    assert.equal(renderer.computes, 3);
+    assert.equal(renderer.renders, 3);
+    assert.equal(runtime.prepare(1), false);
+    runtime.setField(OCEAN_FFT_FIELD.HEIGHT);
+    assert.equal(runtime.dispatchUnits, 4);
+    runtime.prepare(1);
+    assert.equal(runtime.output.geometry, null);
+    runtime.setField(OCEAN_FFT_FIELD.SLOPE);
+    runtime.prepare(1);
+    assert.ok(runtime.output.geometry);
+    assert.equal(runtime.suspend(), true);
+    assert.equal(runtime.output, null);
+    assert.equal(gpu.live.size, 0);
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+    runtime.prepare(2);
+    await runtime.settled();
+    assert.equal(runtime.output.geometry.spacingMeters, 0.75);
+  } finally { runtime.dispose(); }
+  assert.equal(gpu.live.size, 0);
+});
+
+test('invalid optional geometry spacing is rejected without taking renderer ownership', () => {
+  const { renderer } = fakeRenderer();
+  for (const spacing of [0, -1, NaN, Infinity, '1']) {
+    assert.throws(() => new OceanFftRuntime(renderer, { geometrySpacingMeters: spacing }), RangeError);
+  }
+  new OceanFftRuntime(renderer, { gpu: fakeGpu() }).dispose();
+});

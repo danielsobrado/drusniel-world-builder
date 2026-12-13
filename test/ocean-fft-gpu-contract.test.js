@@ -100,3 +100,18 @@ test('kernels build once per topology: evolve + 2·log2N stages, one output pass
   kernels.dispose();
   resources.dispose();
 });
+
+test('optional geometry allocates two RG16F mip chains and reuses the FFT stages', () => {
+  const topology = candidate(), base = oceanFftByteBudget(topology);
+  const resources = new OceanFftGpuResources(topology, { geometrySpacingMeters: 0.75 });
+  const kernels = createOceanFftKernels(resources);
+  try {
+    assert.equal(resources.bytes.geometry, 2 * base.output);
+    assert.equal(resources.bytes.total, base.total + 2 * base.output);
+    assert.equal(resources.geometryFields.geometryHeight.texture.image.depth, 2);
+    assert.equal(kernels.geometry.geometryHeight.length, kernels.dispatchCount);
+    assert.equal(kernels.geometry.geometryHeight[1], kernels.rows[0]);
+    assert.equal(kernels.geometry.geometrySlope[1], kernels.rows[0]);
+    assert.notEqual(kernels.geometry.geometryHeight[0], kernels.geometry.geometrySlope[0]);
+  } finally { kernels.dispose(); resources.dispose(); }
+});

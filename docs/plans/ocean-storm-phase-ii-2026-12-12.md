@@ -39,6 +39,12 @@ Added independent CPU reference and native GPU QA field modes for mesh-band heig
 
 Next: derive admissible spacing from actual base/refined topology including boundary fans, evaluate retained height energy on real weather spectra, and publish filtered height only if it yields a measurable visual benefit. Use a matching residual slope to avoid counting the geometry gradient twice; reconcile floating-origin coordinates, LOD morphing, physics queries and culling bounds before opt-in. The QA filter is deliberately not yet a production geometry implementation.
 
+## Short-wave runtime field publication candidate
+
+The runtime now accepts an optional allocation-time mesh interval (null by default). It publishes filtered height and matching slope textures with the same tick and spectrum revision as the primary slope, using two supplemental transforms on the existing scratch buffers. The optional fields cost 349,520 bytes at 128² × 2 (two RG16F mip chains), plus 34 dispatch/output credits per production transform. No extra buffers or per-chunk textures. Alternate QA field modes do not publish these supplemental textures. Each target initializes its mip chain on first use, including after a field-mode switch. Suspension, failure and disposal withdraw publication and release both targets. The existing controller budget sees the supplemental cost via dispatchUnits if a future consumer requests the allocation.
+
+Only the isolated QA harness requests the runtime option; production controller, shader, geometry and gameplay are intentionally unchanged. Native QA uses a 0.75 m interval, independent CPU reference, seek, repeated-time skip, pipeline stability, alternate field publication and suspend/reconfigure checks. Unit tests cover resource bytes, shared stages, admission credits and lifecycle. Tests and hardware measurements remain pending.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

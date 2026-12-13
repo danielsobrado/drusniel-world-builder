@@ -7,6 +7,13 @@ export const OCEAN_GEOMETRY_BAND = Object.freeze({ full: 0.25, stop: 0.5 });
 export const OCEAN_GEOMETRY_QA_SPACING_METERS = 1;
 export const OCEAN_GEOMETRY_FIELD = Object.freeze({ HEIGHT: 'geometryHeight', SLOPE: 'geometrySlope' });
 
+/** Null disables supplemental GPU fields; spacing is fixed for the allocation's lifetime. */
+export function resolveOceanGeometrySpacing(spacingMeters = null) {
+  if (spacingMeters === null) return null;
+  if (!Number.isFinite(spacingMeters) || spacingMeters <= 0) throw new RangeError('ocean geometry: invalid mesh spacing.');
+  return spacingMeters;
+}
+
 export function oceanGeometryBandWeight(waveNumber, spacingMeters) {
   if (!Number.isFinite(waveNumber) || waveNumber < 0 || !Number.isFinite(spacingMeters) || spacingMeters <= 0) {
     throw new RangeError('ocean geometry: invalid wave number or mesh spacing.');

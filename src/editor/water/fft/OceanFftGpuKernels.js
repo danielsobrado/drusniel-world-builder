@@ -45,7 +45,7 @@ export function createOceanFftKernels(resources) {
   const h0 = read(resources.h0, 'vec4');
   const cycles = read(resources.cycles, 'float');
   const evolved = write(resources.ping, 'vec2');
-  const makeEvolve = (modeField, name) => compute(Fn(() => {
+  const makeEvolve = (modeField, name, spacing = OCEAN_GEOMETRY_QA_SPACING_METERS) => compute(Fn(() => {
     const g = instanceIndex;
     const local = g.mod(M);
     const signed = (index) => float(index.add(N / 2).mod(N)).sub(N / 2);
@@ -73,7 +73,7 @@ export function createOceanFftKernels(resources) {
       const diagonal = vec2(xx.mul(re).sub(zz.mul(im)), xx.mul(im).add(zz.mul(re)));
       const cross = vec2(re.mul(xz), im.mul(xz));
       If(modeField.greaterThan(4.5), () => {
-        const cyclesPerInterval = k.mul(OCEAN_GEOMETRY_QA_SPACING_METERS / TAU);
+        const cyclesPerInterval = k.mul(spacing / TAU);
         const gain = float(1).sub(smoothstep(OCEAN_GEOMETRY_BAND.full, OCEAN_GEOMETRY_BAND.stop, cyclesPerInterval));
         const filtered = select(modeField.greaterThan(5.5), slope, vec2(re, im)).mul(gain);
         output.assign(select(valid, filtered, vec2(0)));
@@ -128,12 +128,15 @@ export function createOceanFftKernels(resources) {
     ['gradientDiagonal', OCEAN_FFT_FIELD.GRADIENT_DIAGONAL],
     ['gradientCross', OCEAN_FFT_FIELD.GRADIENT_CROSS],
   ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`), ...rows, ...columns]])) : null;
+  const geometry = resources.geometryFields ? Object.fromEntries([
+    ['geometryHeight', OCEAN_FFT_FIELD.GEOMETRY_HEIGHT], ['geometrySlope', OCEAN_FFT_FIELD.GEOMETRY_SLOPE],
+  ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`, resources.geometrySpacingMeters), ...rows, ...columns]])) : null;
   return {
-    tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental,
+    tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry,
     dispatchCount: transform.length,
     dispose() {
       for (const kernel of transform) kernel.dispose();
-      for (const stages of Object.values(supplemental ?? {})) stages[0].dispose();
+      for (const stages of [...Object.values(supplemental ?? {}), ...Object.values(geometry ?? {})]) stages[0].dispose();
       for (const quad of outputQuads) quad.material.dispose(); // QuadMesh geometry is shared.
     },
   };

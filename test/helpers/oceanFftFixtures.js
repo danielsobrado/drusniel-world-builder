@@ -49,11 +49,14 @@ export function fakeGpu() {
   const live = new Set();
   return {
     live,
-    createResources(topology) {
+    createResources(topology, { geometrySpacingMeters = null } = {}) {
       const resources = {
         topology, bytes: { total: 1 }, uploads: 0, output: { texture: { name: 'out' } },
         upload() { this.uploads++; }, dispose() { live.delete(this); },
       };
+      if (geometrySpacingMeters !== null) {
+        resources.geometryFields = { geometryHeight: { texture: {} }, geometrySlope: { texture: {} } };
+      }
       live.add(resources);
       return resources;
     },
@@ -63,6 +66,7 @@ export function fakeGpu() {
         outputQuads: resources.topology.tileSizes.map(() => ({ render: (r) => { r.renders++; } })),
         dispose() { live.delete(this); },
       };
+      if (resources.geometryFields) kernels.geometry = { geometryHeight: [], geometrySlope: [] };
       live.add(kernels);
       return kernels;
     },
