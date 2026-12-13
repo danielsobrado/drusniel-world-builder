@@ -62,3 +62,32 @@ test('recentering during a redraw keeps the old bitmap coordinates until each re
   assert.equal(ui.minimapRequest, null);
   assert.deepEqual(published, [{ x: 0, z: 0 }, { x: 40, z: -20 }]);
 });
+
+test('changing the base terrain revision invalidates retained minimap samples', () => {
+  let heightCalls = 0;
+  const store = { generator: {}, revision: 0, baseTerrainRevision: 0 };
+  const raster = new MinimapRaster({
+    size: 8,
+    heightField: { getCellHeight: () => { heightCalls++; return store.baseTerrainRevision * 20; } },
+    tileMap: { get: () => 4, getTileDefinition: () => ({ color: '#77aa33', terrainClass: 'land' }) },
+    objectMap: { revision: 0, queryBounds: () => [] },
+    objectByKey: new Map(),
+  });
+  // This fixture isolates cache invalidation from the world sampling worker.
+  raster.heightField.worldStore = store;
+  const context = { createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }) };
+  const build = () => {
+    const job = raster.build({ x: 0, z: 0 }, 8, context);
+    let step;
+    do { step = job.next(); } while (!step.done);
+    return step.value;
+  };
+  build();
+  const calls = heightCalls;
+  build();
+  assert.equal(heightCalls, calls);
+  store.baseTerrainRevision++;
+  build();
+  assert.equal(heightCalls, calls * 2);
+  raster.dispose();
+});
