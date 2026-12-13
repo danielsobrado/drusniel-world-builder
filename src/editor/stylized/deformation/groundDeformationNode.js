@@ -16,6 +16,9 @@ import {
   WINDOW_ID_PERIOD,
 } from './groundDeformationState.js';
 
+import { PRINT_FADE_START } from './groundContactSampling.js';
+import { sampleGroundContactNode } from './groundContactSamplingNode.js';
+
 /** Floored modulo, whatever the sign: WGSL's float % truncates toward zero. */
 function floorMod(value, period) {
   return value.sub(floor(value.div(period)).mul(period));
@@ -31,11 +34,12 @@ function floorMod(value, period) {
  * @param {object} originMeters vec2: chunk origin corner, whole metres, cell axes
  * @param {object} localMeters vec2: metres from that corner, cell axes
  */
-export function groundDeformationNode(originMeters, localMeters) {
+export function groundDeformationNode(originMeters, localMeters, { metadataAware = false } = {}) {
   const window = DEFORMATION_WINDOW_METRES;
   // Canonical z runs against cell z; the field is addressed in canonical axes.
   const originCanonical = vec2(originMeters.x, originMeters.y.negate());
   const localCanonical = vec2(localMeters.x, localMeters.y.negate());
+  if (metadataAware) return sampleGroundContactNode(originCanonical, localCanonical);
   const inWindow = floorMod(originCanonical, window).add(localCanonical);
   const uv = fract(inWindow.div(window));
   const texel = texture(groundDeformationTexture, uv);
@@ -46,6 +50,6 @@ export function groundDeformationNode(originMeters, localMeters) {
   const sameWindow = step(abs(texel.b.sub(windowId.x)), 0.5).mul(step(abs(texel.a.sub(windowId.y)), 0.5));
   const age = floorMod(groundDeformationUniforms.time.sub(texel.g), TIME_PERIOD);
   const lifetime = groundDeformationUniforms.lifetime;
-  const fade = float(1).sub(smoothstep(lifetime.mul(0.4), lifetime, age));
+  const fade = float(1).sub(smoothstep(lifetime.mul(PRINT_FADE_START), lifetime, age));
   return texel.r.mul(fade).mul(sameWindow);
 }

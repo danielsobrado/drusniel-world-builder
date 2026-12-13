@@ -30,15 +30,16 @@ const BEACH_TOP = 1.8;
  * @param {object} options.groundHeight world height of the ground
  * @param {object} options.snow 0..1 baked snow weight
  * @param {object} [options.ground] 0..1 dry ground in a biome that takes prints
+ * @param {boolean} [options.metadataAware] experimental per-tap contact validation
  */
-export function createFootprintShading({ terrainUv, chunkWorldSize, chunkCenter, groundHeight, snow, ground = float(0) }) {
+export function createFootprintShading({ terrainUv, chunkWorldSize, chunkCenter, groundHeight, snow, ground = float(0), metadataAware = false }) {
   const localMeters = vec2(terrainUv.x, terrainUv.y).mul(chunkWorldSize);
   // The chunk's corner in whole metres on cell axes (canonical z runs the other way).
   const originMeters = vec2(
     chunkCenter.x.sub(chunkWorldSize * 0.5),
     chunkCenter.y.negate().sub(chunkWorldSize * 0.5),
   ).round();
-  const depth = groundDeformationNode(originMeters, localMeters);
+  const depth = groundDeformationNode(originMeters, localMeters, { metadataAware });
   const above = groundHeight.sub(seaStateUniforms.seaLevel);
   const beach = smoothstep(-0.2, 0.1, above).mul(oneMinus(smoothstep(BEACH_TOP - 0.4, BEACH_TOP, above)));
   const surface = max(max(snow, beach), ground.mul(groundDeformationUniforms.ground));

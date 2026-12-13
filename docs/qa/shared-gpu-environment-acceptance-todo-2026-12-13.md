@@ -196,3 +196,18 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   and draw duration, frame tails and memory on matched routes. No claim
   of visual parity for a reduced density candidate. Keep disabled until
   accepted; native fixture/commands still TODO.
+
+## P5 prerequisite — Metadata-aware shared contact sampling
+
+- [ ] Run `node --test test/ground-contact-sampling.test.js test/ground-deformation.test.js test/biome-surface-response.test.js`.
+- [ ] Add isolated native shader fixture for metadataAware true vs control;
+  compare CPU oracle for valid/stale neighbouring tags, negative coordinates,
+  true seam, 255/0 tag wrap, clock rollover and mixed ages. Confirm correct
+  terrain cell-to-canonical Z conversion, WebGPU and WebGL construction,
+  no new sampler or binding limit regression and no derivative artifact.
+- [ ] Compare beach, desert, bog and snow contact shading, grass and wake
+  consumers separately. Measure full material cost, not just texture load
+  counts. Native fixture and exact invocation TODO. Existing clock jumps,
+  4096 m tag alias and material ownership remain open; do not promote.
+- [ ] P5.1/P5.2 new GPU deformation fields remain blocked until P4 parity
+  and lifecycle gates pass; P6 independent static analysis can proceed.

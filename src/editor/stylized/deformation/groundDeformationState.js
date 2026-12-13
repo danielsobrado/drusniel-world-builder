@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
+import { DEFORMATION_WINDOW_METRES, DEFORMATION_TEXELS, TIME_PERIOD, WINDOW_ID_PERIOD } from './groundContactSampling.js';
+export { DEFORMATION_WINDOW_METRES, DEFORMATION_TEXELS, TIME_PERIOD, WINDOW_ID_PERIOD } from './groundContactSampling.js';
 
 /**
  * Footprints in snow and sand (after grass-test's snow deformation field).
@@ -22,12 +24,7 @@ import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
  * it are built before anything stamps.
  */
 
-export const DEFORMATION_WINDOW_METRES = 16;
-export const DEFORMATION_TEXELS = 256;
 export const DEFORMATION_TEXEL_METRES = DEFORMATION_WINDOW_METRES / DEFORMATION_TEXELS;
-/** Stamp times wrap at this many seconds; half floats hold whole seconds this far. */
-export const TIME_PERIOD = 2048;
-export const WINDOW_ID_PERIOD = 256;
 /** A print is gone this many seconds after it was made, unless the biome says otherwise. */
 export const PRINT_LIFETIME_SECONDS = 90;
 /** The longest lifetime a biome may ask for (BiomeSurfaceLooks): well inside TIME_PERIOD. */

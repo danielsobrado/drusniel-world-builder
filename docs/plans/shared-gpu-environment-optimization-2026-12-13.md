@@ -1283,3 +1283,30 @@ TSL/WGSL compilation, actual dynamic count updates, native state/visual
 acceptance, device-loss handling and profiling remain pending. No world
 opt-in. Future spatial/distance tiers only if measured workload justifies
 their complexity.
+
+### P5 prerequisite — Shared contact field sampling correctness
+
+P4 native acceptance is still outstanding; do not extend unvalidated snow
+compute kernels to sand or mud yet. Audit found that groundDeformationState
+already owns a 256² RGBA16F CPU-authored contact field consumed by footprints,
+snow wake and grass. Sand and bog mud already share FootprintShading and the
+biome surface print response. The existing filtered RGBA lookup interpolates
+window tags and cyclic stamp times along with depth. A blend can reject valid
+contact at a seam, invent a valid tag, or apply the wrong age near clock wrap.
+
+Added opt-in metadataAware sampling in groundDeformationNode and
+createFootprintShading. The candidate reads four exact texels, validates each
+against its own toroidal window ID and age, then interpolates only faded depth.
+Existing canonical origin split, lifetime, texture format, stamp writer,
+material masks and control path are unchanged. No new texture, compute
+dispatch, sampler, material profile or world flag. Costs four logical loads
+instead of one filtered sample, so correctness and performance must be
+measured before use. The 256-window ID alias and long clock-jump limitations
+of the existing writer remain; per-material contact persistence is not solved.
+
+Five isolated Node CPU reference tests passed (ordinary interpolation, false
+tag blend, signed seams, clock wrap, planet-scale origin). Shader execution,
+WebGL compatibility, dependency-backed tests, GPU profiling and terrain QA
+remain pending. This is a prerequisite candidate, not P5.1 completion.
+Sand-specific granular deformation and P5.2 moisture-dependent mud remain
+blocked by P4 acceptance; P6 may proceed independently as planned.
