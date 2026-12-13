@@ -224,3 +224,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 - [ ] Verify snow/sand and wetness keep distinct grids and cadences.
   Shared slope/hollow derivation and spatial revision invalidation remain
   separate profiling-driven tasks. No default promotion before acceptance.
+
+## P6.1b — Revisioned static wetness terrain analysis
+
+- [ ] Run `node --test test/revisioned-ground-analysis.test.js` and existing
+  wetness field/model tests with repository dependencies.
+- [ ] Native A/B default vs `?wetnessStaticAnalysis=1`: read back both
+  static gradient/hollow and final RGBA8 output on flat, sloped, hollow,
+  steep, asymmetric and edge terrain. Verify orientation, signed channels,
+  float render target support, and declare output tolerance (start at
+  one RGBA8 LSB). Include terrain edits, rebase, moving patch, dry/wet
+  transitions, sun/clock redraw, deferred publication, renderer state
+  restoration, async GPU validation and device loss. No promotion on
+  mismatch. Native fixture and exact invocation TODO.
+- [ ] Measure static pass GPU and CPU cost, dynamic draws, number of
+  dynamic redraws per ground revision, memory and cold pipeline cost;
+  compare total GPU time and frame p95/p99, including one-draw-per-revision
+  cases. No extra pass during inactive dry frames. Keep snow/sand separate
+  until their own compatible stencil/precision candidate is justified.

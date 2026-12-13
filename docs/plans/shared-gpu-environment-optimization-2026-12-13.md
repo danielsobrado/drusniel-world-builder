@@ -1345,3 +1345,32 @@ texture yet; existing stale-patch policy unchanged.
 Four isolated Node cache policy tests passed (exact keys, reuse, LRU,
 world isolation). Two dependency-backed LocalGroundHeight integration
 tests added, not run. Native/world A/B still required; no default opt-in.
+
+### P6.1b — Revisioned static wetness terrain analysis candidate
+
+Wetness currently evaluates a 13-logical-height-load stencil (four
+gradient neighbours, centre and eight ring neighbours) on each dynamic
+redraw. Extracted the unchanged stencil into WetnessGroundAnalysis.js.
+The opt-in WebGPU candidate (?wetnessStaticAnalysis=1) renders the signed
+gradient (R/G, m/m) and ring mean minus centre (B, m; A=1) into a 128²
+RGBA32F target (256 KiB logical allocation), nearest/textureLoad only,
+no mips, depth or blending. The dynamic wetness pass reads that single
+texel instead of repeating the stencil. Full float avoids introducing
+half-float gradient/hollow quantization; native output parity is not
+yet verified. Static pass runs inside the existing admitted wetness
+draw only when ground.rebuilds changes; dry/unchanged weather retains
+its original skip conditions. Synchronous failure invalidates the
+analysis revision and restores render target/MRT. Disposal is idempotent.
+No global field owner or change to wetness cadence, masks or clocks.
+
+For N dynamic draws on one ground publication, logical stencil/analysis
+reads per pixel change from 13N to 13+N; at N=10 that is 130 to 23
+(82.3% fewer), excluding other dynamic inputs. One draw alone costs
+more; the extra full-screen pass, storage traffic and cold compilation
+must be included in native timings. Snow/sand keep their separate
+cell-centred stencil; sharing that output with wetness is not valid.
+No default promotion, device-loss recovery proof or native shader
+parity yet. Three isolated Node tests actually executed and passed
+for revision reuse, synchronous failure/state restoration, invalid
+revision and idempotent disposal. Native WGSL, orientation, full tests
+and output tolerance remain pending. No claim of measured speedup.
