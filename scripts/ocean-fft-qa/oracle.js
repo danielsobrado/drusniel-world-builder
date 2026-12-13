@@ -3,6 +3,7 @@ import { evolveSpectrum, packedSlopeSpectrum, synthesize2d } from '../../src/edi
 import { mirrorIndex } from '../../src/editor/water/fft/OceanSpectrum.js';
 import { DISPLACEMENT_FIELD, oceanDisplacementSpectrum } from '../../src/editor/water/fft/OceanDisplacementReference.js';
 import { tickTimeSeconds } from '../../src/editor/water/fft/OceanFftGpuLayout.js';
+import { OCEAN_GEOMETRY_FIELD, OCEAN_GEOMETRY_QA_SPACING_METERS, oceanGeometrySpectrum } from '../../src/editor/water/fft/OceanGeometrySpectrum.js';
 
 /**
  * CPU oracle and error statistics for the PR I phase I.2 GPU FFT QA. Pure; the
@@ -14,6 +15,9 @@ import { tickTimeSeconds } from '../../src/editor/water/fft/OceanFftGpuLayout.js
 export function fieldSpectrum({ h0, cycles, tileSizeMeters }, size, tick, field) {
   const evolved = evolveSpectrum(h0, { cycles, periodSeconds: WAVE_REPEAT_PERIOD_SECONDS }, size, tickTimeSeconds(tick));
   if (field === 'height') return evolved;
+  if (Object.values(OCEAN_GEOMETRY_FIELD).includes(field)) {
+    return oceanGeometrySpectrum(evolved, size, tileSizeMeters, OCEAN_GEOMETRY_QA_SPACING_METERS, field);
+  }
   if (Object.values(DISPLACEMENT_FIELD).includes(field)) return oceanDisplacementSpectrum(evolved, size, tileSizeMeters, field);
   if (field !== 'slope') throw new RangeError(`Unknown FFT QA field ${field}.`);
   return packedSlopeSpectrum(evolved, size, tileSizeMeters);

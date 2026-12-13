@@ -1,9 +1,10 @@
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, cos, float, instanceIndex, ivec2, screenCoordinate, select, sin, sqrt, storage, uint, uniform,
+  Fn, If, cos, float, instanceIndex, ivec2, screenCoordinate, select, sin, smoothstep, sqrt, storage, uint, uniform,
   uniformArray, vec2, vec4,
 } from 'three/tsl';
 import { TAU } from './OceanFftConstants.js';
+import { OCEAN_GEOMETRY_BAND, OCEAN_GEOMETRY_QA_SPACING_METERS } from './OceanGeometrySpectrum.js';
 import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
 
 /**
@@ -24,8 +25,11 @@ import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
  */
 
 export const OCEAN_FFT_WORKGROUP_SIZE = 64;
-/** Displacement and gradient modes are QA only until the shared geometry contract is ready. */
-export const OCEAN_FFT_FIELD = Object.freeze({ SLOPE: 0, HEIGHT: 1, DISPLACEMENT: 2, GRADIENT_DIAGONAL: 3, GRADIENT_CROSS: 4 });
+/** Alternate field modes are QA probes; production publishes packed slopes and optional breaker fields. */
+export const OCEAN_FFT_FIELD = Object.freeze({
+  SLOPE: 0, HEIGHT: 1, DISPLACEMENT: 2, GRADIENT_DIAGONAL: 3, GRADIENT_CROSS: 4,
+  GEOMETRY_HEIGHT: 5, GEOMETRY_SLOPE: 6,
+});
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
 
@@ -68,8 +72,15 @@ export function createOceanFftKernels(resources) {
       const xx = kx.mul(ux).negate(), zz = kz.mul(uz).negate(), xz = kx.mul(uz).negate();
       const diagonal = vec2(xx.mul(re).sub(zz.mul(im)), xx.mul(im).add(zz.mul(re)));
       const cross = vec2(re.mul(xz), im.mul(xz));
-      output.assign(select(modeField.greaterThan(3.5), cross,
-        select(modeField.greaterThan(2.5), diagonal, displacement)));
+      If(modeField.greaterThan(4.5), () => {
+        const cyclesPerInterval = k.mul(OCEAN_GEOMETRY_QA_SPACING_METERS / TAU);
+        const gain = float(1).sub(smoothstep(OCEAN_GEOMETRY_BAND.full, OCEAN_GEOMETRY_BAND.stop, cyclesPerInterval));
+        const filtered = select(modeField.greaterThan(5.5), slope, vec2(re, im)).mul(gain);
+        output.assign(select(valid, filtered, vec2(0)));
+      }).Else(() => {
+        output.assign(select(modeField.greaterThan(3.5), cross,
+          select(modeField.greaterThan(2.5), diagonal, displacement)));
+      });
     }).Else(() => {
       output.assign(select(modeField.greaterThan(0.5), vec2(re, im), slope));
     });

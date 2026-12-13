@@ -29,6 +29,7 @@ const FIELD_MODES = Object.freeze({
   height: OCEAN_FFT_FIELD.HEIGHT, slope: OCEAN_FFT_FIELD.SLOPE,
   displacement: OCEAN_FFT_FIELD.DISPLACEMENT, gradientDiagonal: OCEAN_FFT_FIELD.GRADIENT_DIAGONAL,
   gradientCross: OCEAN_FFT_FIELD.GRADIENT_CROSS,
+  geometryHeight: OCEAN_FFT_FIELD.GEOMETRY_HEIGHT, geometrySlope: OCEAN_FFT_FIELD.GEOMETRY_SLOPE,
 });
 const field = (name) => {
   if (!Object.hasOwn(FIELD_MODES, name)) throw new RangeError(`Unknown FFT QA field ${name}.`);
@@ -89,7 +90,8 @@ async function checkOutput(ctx, { name, size, spectra, fieldName, sampled, real,
     const expectedRms = parsevalRms(spectrum);
     const rmsRelative = expectedRms > 0 ? Math.abs(grid.rms - expectedRms) / expectedRms : grid.rms;
     // Hermitian height spectra synthesise a real field: the imaginary part is FFT rounding only.
-    const residualOk = !(real && fieldName === 'height') || grid.maxImag <= F32_TOLERANCE.relative * f32.maxExpected + F32_TOLERANCE.absolute;
+    const residualOk = !(real && ['height', 'geometryHeight'].includes(fieldName))
+      || grid.maxImag <= F32_TOLERANCE.relative * f32.maxExpected + F32_TOLERANCE.absolute;
     results.push({
       name, size, cascade: c, field: fieldName, time: out.timeSeconds, tick: out.tick, sampled: !!sampled,
       f32, half: { ...half, vsOracle: halfVsOracle }, grid: { ...grid, expectedRms, rmsRelative },
@@ -128,6 +130,12 @@ export async function smallGridCases(ctx) {
       ['seeded I.1 fixture', realSpectra(size, 1234, I1_FIXTURE)],
     ];
     for (const [name, spectra] of cases) results.push(...await sweep(ctx, { name, size, spectra, times: SHORT_TIMES }));
+    if (size === 16) {
+      for (const [name, p, q] of [['geometry passband', 4, 0], ['geometry transition', 6, 0], ['geometry radial stopband', 6, 6]]) {
+        results.push(...await sweep(ctx, { name, size, spectra: [singleModeSpectrum(size, tile, p, q)],
+          fields: ['geometryHeight', 'geometrySlope'], times: SHORT_TIMES }));
+      }
+    }
     // Arbitrary complex input on every bin (DC and Nyquist included): checks the transform itself.
     const random = [randomSpectrum(size, tile, 99 + size)];
     results.push(...await sweep(ctx, { name: 'random complex', size, spectra: random, times: SHORT_TIMES, real: false }));
