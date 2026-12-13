@@ -96,6 +96,14 @@ the task. Run the queue only when the user says in chat that the PC is free
 Afterwards record each result there, rename the file to the new date and update
 this link.
 
+## Shared GPU environmental optimization
+
+Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
+and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-13.md)
+when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
+Use existing owners and keep candidates off until measured native acceptance.
+Run headed/long tests only with explicit user approval under the existing queue rules.
+
 ## Pending ocean GPU acceptance
 
 The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-13.md)

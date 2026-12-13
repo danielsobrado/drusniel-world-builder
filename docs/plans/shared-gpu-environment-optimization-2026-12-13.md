@@ -1048,3 +1048,13 @@ document are proposals, not existing configuration or validated results.
   compaction policy/test files. Full repository test suite, TSL construction
   tests and native shader compilation/readback/timings are not yet executed.
   Hardware acceptance remains blocked until user authorizes the GPU.
+
+### Native QA fixture added
+
+P2 isolated correctness/timing fixture now exercises actual GpuTreeImpostorBatch
+control and workgroup candidate with exact expected visible IDs, partial groups,
+empty reset and 65,536-record capacity. Timing is optional and uses ABBA cull
+runs. It tests compute only, not the real impostor material draw or world
+performance. See the [native acceptance TODO](../qa/shared-gpu-environment-acceptance-todo-2026-12-13.md).
+All hardware runs are pending. Full-world opt-in plumbing and async pilot
+integration remain TODO.

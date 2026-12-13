@@ -1,0 +1,67 @@
+# Shared GPU environmental optimization — native acceptance TODO
+
+Status: OPEN, awaiting PC/GPU authorization. See
+[roadmap](../plans/shared-gpu-environment-optimization-2026-12-13.md),
+[general long-run queue](../long-run-queue-2026-12-11.md) and
+[performance QA guide](../perf-qa.md). This is separate from the
+[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-13.md).
+
+Implementation reference: `1d16fd3f8b2c8fa033c33a71751434dc1db10906`; test the current clean main including
+the commit adding this fixture. Do not mix snapshots. No new hardware run
+has been executed. Six focused dependency-free Node tests passed on isolated
+copies; the full repo suite and TSL/GPU tests remain pending.
+
+## P0 / P1 — Source and compile adapter
+
+- [ ] Pull main, review candidate and run npm test, npm run lint, npm run build.
+- [ ] Run focused tests:
+
+```sh
+node --test test/async-compute-pipelines.test.js test/impostor-workgroup-compaction.test.js test/tree-impostor-empty-batch.test.js test/tree-impostor-preparation.test.js
+```
+
+- [ ] Check the existing ocean async compile and shared-evolution gates from
+  its TODO. The shared adapter coalesces overlapping requests and serializes
+  compile-only requests; it does not yet coordinate with render compilation
+  or integrate into normal vegetation/snow warmup. Never dispose requested
+  resources before every requested job settles.
+
+## P2 — Isolated native vegetation compaction
+
+Only run after explicit user permission, quiet GPU/CPU, no other checkout
+edits, clean source and compatible native WebGPU. RTX 4080 reference hardware.
+Start `npm run dev -- --host 127.0.0.1 --port 5174 --strictPort` in a separate
+terminal. Use distinct output directories per run, retain failed reports.
+
+- [ ] Correctness first, no timing:
+
+```sh
+node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --out tmp/impostor-compaction-qa/run-01/correctness.json
+```
+
+- [ ] Require both control and candidate actually active as requested, exact
+  visible IDs/indirect count, zero duplicate/out-of-range IDs, zero shader
+  errors, partial/empty/full groups and empty reset. Native fixture calls the
+  actual batch and uses QA readbacks, but does not draw the full material.
+- [ ] After correctness passes, run the timing option in at least three
+  isolated sessions with unique output paths:
+
+```sh
+node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --timing --out tmp/impostor-compaction-qa/run-01/timing.json
+```
+
+- [ ] Compare 65,536-record culls at 0/1/50/100% visibility in ABBA order.
+  Report CPU submission, compute timestamps when supported and queue-drained
+  throughput separately; missing GPU timestamp is unknown, not zero.
+  Do not equate these isolated cull measurements with frame performance.
+- [ ] Add actual world QA opt-in plumbing (constructor-only candidate today)
+  and run matched dense forest/flight/reversal/rebase/settlement views through
+  existing vegetation LOD and perf harnesses. Verify no coverage, reflection,
+  shadow, LOD rank, memory or cold-entry regression. No default promotion
+  without full material/world acceptance.
+- [ ] Record tested SHA, driver/adapter, browser, exact commands, outputs,
+  pass/fail, timing distributions and rollback decision. Stop task-owned
+  browser/server after each authorized batch. Update dated links and roadmap.
+
+Later phases must add their own exact test commands and gates as implemented.
+No GitHub Actions. Keep all unaccepted candidates disabled.
