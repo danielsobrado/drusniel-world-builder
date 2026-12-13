@@ -118,7 +118,7 @@ export class WetnessFieldPass {
    */
   render(renderer, nowSeconds, sunValue, origin, scheduler = null, budget = null) {
     if (!this.ground.ready) {
-      scheduler?.cancel('wetness');
+      scheduler?.cancel?.('wetness');
       return false;
     }
     const now = {
@@ -131,7 +131,7 @@ export class WetnessFieldPass {
       if (this.inputAware && wetnessFieldNeedsRender(this.last, now, since, this.config.intervalSeconds)) {
         PerfCounters.inc('wetnessInputAwareSkippedRequests');
       }
-      scheduler?.cancel('wetness');
+      scheduler?.cancel?.('wetness');
       return false;
     }
     const urgent = this.force || !this.last || this.last.window !== now.window;

@@ -47,7 +47,6 @@ export class EnvironmentalPassScheduler {
     if (!this.settings.deadlineHygiene) return;
     const state = this.passes.get(key);
     if (state) state.due = null;
-    this.preparations.delete(key);
   }
 
   suspend() {

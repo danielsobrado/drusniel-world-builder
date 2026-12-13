@@ -84,3 +84,17 @@ test('control retains existing deferral and cancellation does not affect a diffe
     assert.equal(s.run('snow-sand', denied, () => {}), !enabled);
   }
 });
+
+test('canceling a render request does not reset independent preparation progress', () => {
+  let time = 0, progress = 0;
+  const s = new EnvironmentalPassScheduler({ deadlineHygiene: true }, () => time);
+  const prepare = gate => { if (!gate()) progress++; };
+  s.prepare('wetness', denied, prepare);
+  s.cancel('wetness');
+  time = 50;
+  s.prepare('wetness', denied, prepare);
+  assert.equal(progress, 1);
+  time = 100;
+  s.prepare('wetness', denied, prepare);
+  assert.equal(progress, 2);
+});

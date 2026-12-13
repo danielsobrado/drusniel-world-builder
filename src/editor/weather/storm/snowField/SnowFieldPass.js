@@ -195,12 +195,12 @@ export class SnowFieldPass {
   render(renderer, scheduler = null, budget = null) {
     if (!(this.cover > 0 || this.sandCover > 0)) {
       snowFieldUniforms.active.value = 0;
-      scheduler?.cancel('snow-sand');
+      scheduler?.cancel?.('snow-sand');
       return false;
     }
     if (!this.ground.ready || !this.nextCenter || (!this.forceRender && this.nextKey === this.renderKey
         && snowFieldUniforms.active.value > 0)) {
-      scheduler?.cancel('snow-sand');
+      scheduler?.cancel?.('snow-sand');
       return false;
     }
     const urgent = this.forceRender || !this.renderedCenter || this.renderedGroundRevision !== this.ground.rebuilds
