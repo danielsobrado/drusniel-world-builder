@@ -1842,7 +1842,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
     finishWaterPrewarm?.();
   }
   const deferredWork = new DeferredWorkBudget(config.exploration.frameBudget);
-  const environmentPasses = new EnvironmentalPassScheduler(config.exploration.environmentPasses);
+  const environmentPassSettings = config.exploration.environmentPasses;
+  const environmentPasses = new EnvironmentalPassScheduler({
+    ...environmentPassSettings,
+    deadlineHygiene: environmentPassSettings.deadlineHygiene === true
+      || new URLSearchParams(window.location.search).get('environmentDeadlineHygiene') === '1',
+  });
   const particleSettings = terrainView.stylizedConfig?.enhancements;
   const environmentalParticles = particleSettings?.environmentalParticleAdmission
     ? new EnvironmentalParticleBudget(particleSettings.environmentalParticleBudget) : null;
@@ -2196,6 +2201,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     // Inside an instanced location the world is not drawn or advanced; it resumes where it stopped.
     if (locations.runtime.active) {
       gpuComputeBudget?.suspend();
+      environmentPasses.suspend();
       if (auxiliaryGpuFeedback && auxiliaryGpuFeedback.scope !== null) auxiliaryGpuFeedback.reset();
       stylizedSurface.auxiliaryGpuPressure = null;
       spatialOverlay?.update(frameTimestamp, true);

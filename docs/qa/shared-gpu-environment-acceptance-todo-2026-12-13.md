@@ -328,3 +328,15 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   their sum to GPU wall time. Compare timestamp-off frame pacing.
 - [ ] Native GPU validation remains required before using compute timings
   in adaptive admission. No runtime quality or scheduler changes yet.
+
+## P8.2a — Deadline ownership and inactive requests
+
+- [ ] Run `node --test test/environment-deadline-hygiene.test.js test/environmental-pass-scheduler.test.js`
+  and dependency-backed `test/gpu-compute-budget.test.js`.
+- [ ] Native mixed weather/world/location transitions with compute admission
+  enabled, and render scheduler control vs `?environmentDeadlineHygiene=1`.
+  Verify urgent first publication, contacts, window changes and deadlines;
+  inactive or clean requests must not force stale work on return.
+  Compare frame tails, per-kind deferral/overflow and visible field age.
+- [ ] P8.2b measured adaptive quality remains gated on P8.1 acceptance;
+  no threshold calibration or automatic reductions introduced here.

@@ -117,7 +117,10 @@ export class WetnessFieldPass {
    * @param {{ x: number, z: number }} origin floating origin
    */
   render(renderer, nowSeconds, sunValue, origin, scheduler = null, budget = null) {
-    if (!this.ground.ready) return false;
+    if (!this.ground.ready) {
+      scheduler?.cancel('wetness');
+      return false;
+    }
     const now = {
       clocks: groundWetnessClocksUniform.value.toArray(),
       sun: sunValue ? sunValue.toArray() : [0, 1, 0],
@@ -128,6 +131,7 @@ export class WetnessFieldPass {
       if (this.inputAware && wetnessFieldNeedsRender(this.last, now, since, this.config.intervalSeconds)) {
         PerfCounters.inc('wetnessInputAwareSkippedRequests');
       }
+      scheduler?.cancel('wetness');
       return false;
     }
     const urgent = this.force || !this.last || this.last.window !== now.window;

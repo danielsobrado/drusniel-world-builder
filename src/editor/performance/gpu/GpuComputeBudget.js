@@ -32,8 +32,10 @@ export class GpuComputeBudget {
     const reserve = Math.max(0, this.settings.mandatoryReserveCredits - this.mandatory);
     const fits = this.used + cost + reserve <= maximum;
     if (!mandatory && !fits) {
-      const since = this.waits.get(owner) ?? this.now;
-      this.waits.set(owner, since);
+      let waits = this.waits.get(owner);
+      if (!waits) this.waits.set(owner, waits = new Map());
+      const since = waits.get(kind) ?? this.now;
+      waits.set(kind, since);
       if (this.now - since < this.settings.maxDeferralMs[kind]) {
         this.deferred++;
         PerfCounters.inc(`gpuCompute.${kind}.deferred`);
@@ -42,7 +44,7 @@ export class GpuComputeBudget {
       this.forced++;
       PerfCounters.inc(`gpuCompute.${kind}.deadline`);
     }
-    this.waits.delete(owner);
+    this.cancel(owner, kind);
     this.used += cost;
     if (mandatory) this.mandatory += cost;
     else this.optional += cost;
@@ -51,7 +53,13 @@ export class GpuComputeBudget {
     return true;
   }
 
-  cancel(owner) { this.waits.delete(owner); }
+  cancel(owner, kind) {
+    if (kind === undefined) { this.waits.delete(owner); return; }
+    const waits = this.waits.get(owner);
+    if (!waits) return;
+    waits.delete(kind);
+    if (waits.size === 0) this.waits.delete(owner);
+  }
 
   endFrame() {
     if (!this.active) return;
@@ -83,6 +91,6 @@ export function admitCompute(renderer, owner, kind, units = 1, mandatory = false
   return bindings.get(renderer)?.admit(owner, kind, units, mandatory) ?? true;
 }
 
-export function cancelComputeWait(renderer, owner) {
-  bindings.get(renderer)?.cancel(owner);
+export function cancelComputeWait(renderer, owner, kind) {
+  bindings.get(renderer)?.cancel(owner, kind);
 }

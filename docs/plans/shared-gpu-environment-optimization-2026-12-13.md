@@ -1544,3 +1544,27 @@ separation). All four tested source/test blobs match 4eb09af.
 Full profiler integration suite remains pending.
 Native timestamps, full coverage, actual submission overhead and
 representative bottleneck evidence remain acceptance gates.
+
+### P8.2a — Deadline ownership and inactive-request hygiene
+
+Existing compute admission is opt-in. Its waits were keyed solely by
+owner, so a second workload kind could inherit an older deadline or
+clear another kind's pending request when admitted. Track deadlines
+per owner and kind instead; successful admission clears only its kind.
+Explicit owner cancellation remains backwards compatible, with optional
+kind cancellation for finer ownership. No change to weights, reserve,
+mandatory protection, max deferral or compute dispatch behavior otherwise.
+
+The existing EnvironmentalPassScheduler gains an opt-in
+deadlineHygiene setting (YAML default false, QA override
+?environmentDeadlineHygiene=1). Snow/sand and wetness cancel obsolete
+refresh requests when inactive, not ready or no longer dirty; the
+scheduler forgets pending deadline/preparation state when the world
+is suspended in an instanced location. Published textures remain
+untouched, mandatory requests still bypass CPU reservation and the
+original simulation clocks and cadence remain unchanged. No new
+scheduler or GPU credit consumption for CPU work.
+
+No adaptive thresholds are calibrated yet. P8.2b should design a
+non-controlling evidence policy and only wire quality changes after
+P8.1 native acceptance. No runtime use of compute timestamps here.

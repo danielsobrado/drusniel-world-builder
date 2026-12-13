@@ -1,6 +1,6 @@
 import { PerfCounters } from './qa/PerfCounters.js';
 
-const DEFAULTS = Object.freeze({ enabled: true, windIntervalMs: 13.8, windMaxDeferralMs: 14,
+const DEFAULTS = Object.freeze({ enabled: true, deadlineHygiene: false, windIntervalMs: 13.8, windMaxDeferralMs: 14,
   fieldMaxDeferralMs: 100, preparationSliceMs: 1, initialPassMs: 0.25 });
 
 /** Schedule visual field refreshes without slowing their simulation clocks. */
@@ -40,6 +40,23 @@ export class EnvironmentalPassScheduler {
     }
     reservation.run(execute);
     return true;
+  }
+
+  /** Cancel a request that no longer has work, not the last published field. */
+  cancel(key) {
+    if (!this.settings.deadlineHygiene) return;
+    const state = this.passes.get(key);
+    if (state) state.due = null;
+    this.preparations.delete(key);
+  }
+
+  suspend() {
+    if (!this.settings.deadlineHygiene) return;
+    for (const state of this.passes.values()) {
+      state.due = null;
+      state.last = -Infinity;
+    }
+    this.preparations.clear();
   }
 
   prepare(key, budget, work) {

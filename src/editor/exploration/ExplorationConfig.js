@@ -5,7 +5,7 @@ const DEFAULTS = {
     preparedHighWatermark: 32, preparedLowWatermark: 16, agingIntervalMs: 250, starvationMs: 2000 },
   drawPreparation: { enabled: true, meshesPerFrame: 2, loadingMeshesPerFrame: 16, loadingMaxSeconds: 60,
     warmFamilies: [], warmLeases: 2, warmTimeoutMs: 30000 },
-  environmentPasses: { enabled: true, windIntervalMs: 13.8, windMaxDeferralMs: 14,
+  environmentPasses: { enabled: true, deadlineHygiene: false, windIntervalMs: 13.8, windMaxDeferralMs: 14,
     fieldMaxDeferralMs: 100, preparationSliceMs: 1, initialPassMs: 0.25 },
   residents: { enabled: true, radiusMeters: 220, maxResidents: 24, maxPerSettlement: 8,
     wanderRadius: 18, refreshSeconds: 0.5 },
