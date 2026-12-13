@@ -114,7 +114,7 @@ export class GpuSnowComputeField {
       const age = hash(idx.add(131.07));
       posBuf.element(instanceIndex).assign(vec4(rx, ry, rz, age));
       velBuf.element(instanceIndex).assign(vec4(0, -0.8, 0, species));
-    })().compute(this.count, [64]);
+    })().compute(this.count, [64]).setName('snow-particles-init');
   }
 
   buildStepCompute(ground) {
@@ -223,7 +223,7 @@ export class GpuSnowComputeField {
       p.w.assign(fract(p.w.add(u.dt.mul(select(isSpindrift, float(0.24), float(0.16))))));
       posBuf.element(instanceIndex).assign(p);
       velBuf.element(instanceIndex).assign(v);
-    })().compute(this.count, [64]);
+    })().compute(this.count, [64]).setName('snow-particles-step');
   }
 
   createMaterial({ light, sun, puffTexture }) {

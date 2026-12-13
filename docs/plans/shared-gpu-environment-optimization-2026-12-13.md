@@ -1477,3 +1477,37 @@ tests passed for lattice alignment, retention, discontinuities and invalid
 focus. Native WGSL, texture orientation/format, sky alignment, shader
 binding limits, lifecycle, full suite and visual/performance acceptance
 remain TODO. P7.2 must verify the pilot before expanding consumers.
+
+### P8.1a — Separate sampled compute timestamp evidence
+
+Reviewed pinned Three.js r187 WebGPUBackend.beginCompute/finishCompute,
+Backend.updateTimeStampUID/_getQueryPool and WebGPUTimestampQueryPool:
+compute IDs use c:<frameCalls>:<node IDs>:f<frame>; one pair per submitted
+compute group, including an array of kernels. Durations are nanoseconds
+divided by 1e6. Separate render and compute query pools. No per-kernel
+attribution within grouped submissions, and direct custom WebGPU work
+bypassing Renderer.compute is not covered.
+
+Extend the existing GpuPassProfiler (no new owner) with opt-in
+ComputeTimestampCapture begin/finish hooks. Capture only the active
+sample window; reject missing/invalid/unfinished/duplicate coverage.
+Report expected/measured group counts, completeness, timestamp,
+scope, frame/generation and named group durations separately under
+gpuRender.compute. Incomplete/empty totals are null; summaries only
+aggregate complete samples. Render totals and admission logic are not
+changed by compute measurements. Named snow particle init/step and
+snow deformation step/copy; existing named nodes retained, unnamed
+groups explicitly reported. Resolve render then compute sequentially
+inside one pending async batch, with tracking enabled only at resolve
+invocation, no awaited frame or concurrent new sampling. Reset rejects
+old generation, renderer/backend/device replacement and loss prevent
+publication; restore hooks at disposal. QA-only flag ?gpuComputeTimings=1
+requires existing perf QA GPU timestamp capability (gpuTimings).
+The runtime late-render-only sampler is deliberately not extended.
+
+Four isolated Node capture tests passed on exact source/test blobs.
+Two profiler integration tests added; native query availability,
+pool exhaustion, backend swallowed map failures, timestamp overhead,
+full harness, all named ocean/vegetation attribution and direct GPU
+coverage remain outstanding. Do not use these samples for adaptive
+admission until native validation. No credits or quality changes.

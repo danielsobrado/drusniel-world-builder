@@ -296,3 +296,17 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   meadow, forest, settlement and rapid travel. Native fixture and
   invocation TODO. No expansion to terrain/tree or default promotion
   without positive matched native evidence and layout review.
+
+## P8.1a — Sampled compute timing coverage
+
+- [ ] Run `node --test test/compute-timestamp-capture.test.js test/gpu-compute-profiler.test.js test/gpu-pass-feedback.test.js`.
+- [ ] Native perf QA with existing GPU timings enabled and
+  `gpuComputeTimings=1` in the page query. Confirm group UIDs, render then
+  compute resolution, coverage counts, ms units, named snow and existing
+  cull/ocean groups, incomplete and empty totals, no double counting or
+  frame await; exact harness invocation and native fixture TODO.
+- [ ] Test unsupported timestamps, repeated IDs/pool exhaustion, swallowed
+  query-map failure, reset, device loss, path switch, frame error and
+  disposal. Compare timestamp-on/off pacing and overhead; verify old
+  render-only reports and admission remain unchanged. No promotion to
+  feedback/quality control until measured valid representative coverage.

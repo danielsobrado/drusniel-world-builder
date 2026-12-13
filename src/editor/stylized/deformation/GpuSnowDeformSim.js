@@ -200,7 +200,7 @@ function buildStepCompute(source, target, applyBrushes, tilePlan = null, brushBi
   if (sparse) return kernel.computeKernel([sparse.plan.lanes]).setName('snow-deform-sparse-step');
   return tilePlan
     ? kernel.compute([tilePlan.groups, 1, 1], [tilePlan.lanes]).setName('snow-deform-tiled')
-    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
+    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]).setName('snow-deform-step');
 }
 
 function copyBackCompute(source, target, sparse = null) {
@@ -214,7 +214,7 @@ function copyBackCompute(source, target, sparse = null) {
   })();
   return sparse
     ? kernel.computeKernel([sparse.plan.lanes]).setName('snow-deform-sparse-copy')
-    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
+    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]).setName('snow-deform-copy');
 }
 
 /**

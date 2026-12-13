@@ -55,7 +55,8 @@ export class PerfQaHarness {
     this.editorConfig = editorConfig;
     this.profiler = new FrameProfiler({ hitchMs: config.hitchMs });
     this.loafObserver = new LongAnimationFrameObserver();
-    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings });
+    this.gpuProfiler = new GpuPassProfiler(terrainView?.renderer, { requested: config.gpuTimings,
+      computeTimings: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gpuComputeTimings') === '1' });
     this.status = 'idle';
     this.phaseIndex = -1;
     this.phaseStartedAt = 0;
@@ -229,6 +230,7 @@ export class PerfQaHarness {
     }
     const recording = this.profiler.beginFrame(timestamp);
     this.gpuProfiler.beginFrame(timestamp);
+    if (this.gpuProfiler.computeRequested) this.gpuProfiler.markScope('world');
     if (this.config.scenarioId === 'edited-world' && timestamp >= this.nextTerrainEditAt) {
       this.nextTerrainEditAt = timestamp + 3000;
       const world = this.terrainView.worldStore;
