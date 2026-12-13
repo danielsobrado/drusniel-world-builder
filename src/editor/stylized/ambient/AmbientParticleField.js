@@ -8,6 +8,7 @@ import {
 } from 'three/tsl';
 
 import { ambientParticleShapeAlpha } from './AmbientParticleShapes.js';
+import { createAnalyticParticleMesh, particleDrawCount, setParticleDrawCount } from './AnalyticParticleMesh.js';
 import { particleWaterDepthMask } from './ParticleWaterDepth.js';
 import { stylizedFbm2 } from '../StylizedNoiseNodes.js';
 import { particleBurstNodes } from './ParticleBurst.js';
@@ -82,7 +83,7 @@ function cornetteShanks(mu) {
  * direction node.
  */
 export class AmbientParticleField {
-  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null }) {
+  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false }) {
     this.name = name;
     this.settings = settings;
     this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : globalTime);
@@ -94,19 +95,16 @@ export class AmbientParticleField {
     this.wrap = frameUniform(new THREE.Vector2());
     this.windAxis = frameUniform(new THREE.Vector3(1, 0, 0));
     this.drift = { x: 0, z: 0 };
-    this.geometry = new THREE.PlaneGeometry(1, 1);
     this.material = this.createMaterial({ ground, levels, light, sun, puffTexture });
-    this.mesh = new THREE.InstancedMesh(this.geometry, this.material, settings.count);
+    this.mesh = createAnalyticParticleMesh(THREE, this.material, settings.count, matrixFree);
+    this.geometry = this.mesh.geometry;
     this.mesh.name = `ambient-${name}`;
     markTransientRenderObject(this.mesh);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
     this.mesh.castShadow = false;
     this.mesh.receiveShadow = false;
-    // Every particle is placed by positionNode; instance transforms stay identity.
-    const identity = new THREE.Matrix4();
-    for (let index = 0; index < settings.count; index += 1) this.mesh.setMatrixAt(index, identity);
-    this.mesh.instanceMatrix.needsUpdate = true;
+    // Three.js initializes the control mesh's instance transforms to identity.
   }
 
   levelNode(name, levels) {
@@ -287,8 +285,14 @@ export class AmbientParticleField {
     return material;
   }
 
+  get drawCount() { return particleDrawCount(this.mesh); }
+
+  setDrawCount(count) {
+    return setParticleDrawCount(this.mesh, count, this.settings.count);
+  }
+
   setCount(count) {
-    this.mesh.count = Math.max(1, Math.min(this.settings.count, Math.round(count)));
+    this.setDrawCount(Math.max(1, Math.min(this.settings.count, Math.round(count))));
   }
 
   setIntensity(value) {
@@ -323,6 +327,7 @@ export class AmbientParticleField {
 
   dispose() {
     this.mesh.removeFromParent();
+    this.mesh.dispose?.();
     this.geometry.dispose();
     this.material.dispose();
   }

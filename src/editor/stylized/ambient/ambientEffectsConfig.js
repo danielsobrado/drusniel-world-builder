@@ -154,6 +154,9 @@ function resolveWeighted(source, name, defaults) {
  */
 export function resolveAmbientEffectsConfig(config) {
   if (!isRecord(config) || config.enabled === false) return { enabled: false };
+  if (config.matrixFreeParticles !== undefined && typeof config.matrixFreeParticles !== 'boolean') {
+    throw new TypeError(`${PREFIX}.matrixFreeParticles must be boolean.`);
+  }
   const quality = { ...DEFAULT_QUALITY };
   for (const name of QUALITY_NAMES) {
     if (config.quality?.[name] !== undefined) {
@@ -191,6 +194,7 @@ export function resolveAmbientEffectsConfig(config) {
   } : { enabled: false };
   return {
     enabled: true,
+    matrixFreeParticles: config.matrixFreeParticles === true,
     fadeRate: finiteNumber(config.fadeRate ?? 0.8, `${PREFIX}.fadeRate`, { min: 0, exclusiveMin: true }),
     regionInterval: finiteNumber(config.regionInterval ?? 0.2, `${PREFIX}.regionInterval`, { min: 0 }),
     windReference: finiteNumber(config.windReference ?? 2.4, `${PREFIX}.windReference`, { min: 0, exclusiveMin: true }),

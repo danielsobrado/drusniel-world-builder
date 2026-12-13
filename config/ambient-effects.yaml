@@ -19,6 +19,7 @@
 # the terrain's snow line.
 ambientEffects:
   enabled: true
+  matrixFreeParticles: false  # experimental WebGPU analytic instancing
   fadeRate: 0.8
   regionInterval: 0.2
   windReference: 0.6

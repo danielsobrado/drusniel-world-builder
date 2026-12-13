@@ -1615,3 +1615,45 @@ Seven isolated Node v22.16.0 policy tests passed and the replay script
 passed syntax checking. The CLI itself requires installed js-yaml
 and has not been run with a real QA report. Full repository and native
 acceptance remain pending.
+
+### P9.1a — Matrix-free analytic ambient particles
+
+Inventory: ambient fields are already stateless GPU animation from
+instanceIndex and time, and rain/snow/dust/waterfall variants already
+use analytic instancing. Do not migrate these to persistent compute
+state just to reuse the snow pilot. CPU spell VFX uses dense SoA,
+sub-emitter/collision logic and back-to-front packing into five vec4
+streams (80 logical upload bytes per visible written particle).
+Keep those semantics, sorting and ownership untouched. Stateful GPU
+spindrift already has a P4 acceptance queue; P9.1a does not enable it.
+
+AmbientParticleField used InstancedMesh with identity transforms even
+though the TSL positionNode places each particle by its index. The
+pinned r187 InstancedMesh constructor already fills identity matrices;
+remove the duplicate setMatrixAt loop. The experimental path uses a
+Mesh over InstancedBufferGeometry with explicit instanceCount and
+no per-instance attributes. The quad, material, index-derived random
+seeds, order, blend, clocks, ground/wind and budget prefix remain
+unchanged. Verified pinned r187 RenderObject.getDrawParameters takes
+geometry.instanceCount for InstancedBufferGeometry, NodeMaterial
+setupPosition applies an instance transform only to InstancedMesh
+then assigns positionNode. Native shader parity still requires testing.
+
+New small helper AnalyticParticleMesh.js handles creation and bounded
+draw count for both mesh types. AmbientEffectsSystem uses field
+drawCount instead of assuming mesh.count and reports capacity,
+matrixFree and logical matrixBytes in its existing state snapshot.
+The candidate is WebGPU-only via ?ambientMatrixFree=1 or
+ambientEffects.matrixFreeParticles (YAML default false). No changes
+to spells, rain, sandstorm, waterfall, snow compute, alpha sorting
+or particle count settings. A 6,000-particle field avoids 384,000
+bytes of identity transform array, and the associated potential GPU
+buffer; actual GPU allocation/upload and frame cost unmeasured.
+
+Four isolated mocked-constructor CPU tests passed on Node v22.16.0
+(quad/material preservation, control, bounded prefix, failure cleanup).
+Exact helper/test blob hashes verified on main. Added actual Three.js
+geometry/identity integration test, not executed. Native WGSL,
+instance-index parity, transient render participation, first draw,
+GPU storage/upload and visual acceptance pending. Further compute
+migration only after profiling demonstrates a benefit.

@@ -39,6 +39,9 @@ export class WorldAmbience {
     this.queryRadius = settings.plumes?.enabled ? 1200 : 160;
     this.system = new AmbientEffectsSystem({
       patchCache: terrainView.groundPatchCache,
+      matrixFreeParticles: terrainView.renderer?.backend?.isWebGPUBackend === true
+        && (settings.matrixFreeParticles === true || (typeof window !== 'undefined'
+          && new URLSearchParams(window.location.search).get('ambientMatrixFree') === '1')),
       scene: terrainView.scene,
       settings,
       getTile,

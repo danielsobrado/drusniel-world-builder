@@ -51,7 +51,7 @@ export class AmbientEffectsSystem {
    * @param {object | null} [options.sunDirection] live sun direction node
    * @param {string} [options.quality]
    */
-  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null }) {
+  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null, matrixFreeParticles = false }) {
     this.settings = settings;
     this.enabled = settings.enabled;
     this.fields = [];
@@ -85,6 +85,7 @@ export class AmbientEffectsSystem {
         light: this.light,
         sun: this.sun,
         puffTexture: this.puffTexture,
+        matrixFree: matrixFreeParticles,
       });
       this.fields.push(field);
       this.root.add(field.mesh);
@@ -105,7 +106,7 @@ export class AmbientEffectsSystem {
     const share = this.settings.quality[name] ?? 1;
     for (const field of this.fields) {
       field.setCount(field.settings.count * share);
-      field.requestedCount = field.mesh.count;
+      field.requestedCount = field.drawCount;
     }
   }
 
@@ -115,8 +116,8 @@ export class AmbientEffectsSystem {
     for (const field of this.fields) {
       if (field.current <= 0) continue;
       const count = field.requestedCount;
-      field.mesh.count = particlePrefix(count, particles.request('ambient', count));
-      field.mesh.visible = field.mesh.count > 0;
+      field.setDrawCount(particlePrefix(count, particles.request('ambient', count)));
+      field.mesh.visible = field.drawCount > 0;
     }
   }
 
@@ -285,7 +286,10 @@ export class AmbientEffectsSystem {
       fields: Object.fromEntries(this.fields.map((field) => [field.name, {
         intensity: Number(field.current.toFixed(3)),
         target: Number(field.target.toFixed(3)),
-        count: field.mesh.count,
+        count: field.drawCount,
+        capacity: field.settings.count,
+        matrixFree: field.geometry.isInstancedBufferGeometry === true,
+        matrixBytes: field.mesh.instanceMatrix?.array.byteLength ?? 0,
       }])),
       extras: Object.fromEntries(this.extras.map((extra) => [extra.name, extra.getState?.() ?? null])),
       surface: {

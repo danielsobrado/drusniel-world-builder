@@ -360,3 +360,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   Ocean retains separate acceptance gates. Render-domain adaptation
   and runtime actuator integration remain TODO; do not enable anything
   based on offline recommendation traces.
+
+## P9.1a — Matrix-free ambient instancing
+
+- [x] Isolated `node --test test/analytic-particle-mesh.test.js`:
+  4/4 passed on Node v22.16.0, exact helper/test blobs.
+- [ ] Run `node --test test/analytic-particle-mesh-three.test.js` and
+  existing ambient/particle budget tests with dependencies.
+- [ ] Native A/B default vs `?ambientMatrixFree=1` with ambient effects
+  enabled: compare instance IDs, geometry, material variants, positions,
+  alpha and silhouettes in fixed-clock identical scenes across biomes.
+  Include quality-tier changes, zero budget and recovery, camera motion,
+  rebase, preparation deferral, teardown/recovery, and WebGL fallback.
+  Verify transient pass exclusion and no changes to spell VFX or
+  GPU spindrift. Native fixture and invocation TODO.
+- [ ] Measure allocation and upload bytes, cold creation/compilation,
+  GPU draw/overdraw and p95/p99; inspect actual matrix resource removal.
+  Keep default off until accepted. P4 spindrift and any subsequent
+  stateful particle expansion remain separately gated.
