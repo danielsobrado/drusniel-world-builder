@@ -14,7 +14,7 @@ import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
  * wrapped, trilinear with a full mip chain.
  */
 export class OceanFftGpuResources {
-  constructor(topology, { breakers = null, geometrySpacingMeters = null, geometryGradient = false } = {}) {
+  constructor(topology, { breakers = null, geometrySpacingMeters = null, geometryGradient = false, shareEvolution = false } = {}) {
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     const { size, cascades, total } = topology;
     this.topology = topology;
@@ -35,6 +35,12 @@ export class OceanFftGpuResources {
     this.breakers = breakers?.enabled ? new OceanFftBreakerResources(topology, breakers) : null;
     if (this.breakers) this.bytes = Object.freeze({ ...this.bytes, breakers: this.breakers.bytes,
       total: this.bytes.total + this.breakers.bytes });
+    this.sharedSpectrum = shareEvolution && (this.breakers || this.geometryFields)
+      ? named(new THREE.StorageBufferAttribute(new Float32Array(2 * total), 2), 'ocean-fft-shared-spectrum') : null;
+    if (this.sharedSpectrum) {
+      const sharedSpectrum = this.sharedSpectrum.array.byteLength;
+      this.bytes = Object.freeze({ ...this.bytes, sharedSpectrum, total: this.bytes.total + sharedSpectrum });
+    }
     this.disposed = false;
   }
 
@@ -54,6 +60,7 @@ export class OceanFftGpuResources {
     this.breakers?.dispose();
     // r187 BufferAttribute.dispose() makes the renderer destroy the GPU buffer.
     for (const buffer of [this.h0, this.cycles, this.ping, this.pong]) buffer.dispose();
+    this.sharedSpectrum?.dispose();
   }
 }
 

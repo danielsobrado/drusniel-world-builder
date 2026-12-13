@@ -5,7 +5,7 @@ import {
 } from 'three/tsl';
 import { TAU } from './OceanFftConstants.js';
 import { OCEAN_GEOMETRY_BAND, OCEAN_GEOMETRY_QA_SPACING_METERS } from './OceanGeometrySpectrum.js';
-import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
+import { oceanEvolvedMode } from './OceanFftEvolutionNodes.js';
 import { createOceanFftFusedStage, oceanButterflyPlan } from './OceanFftButterflies.js';
 
 /**
@@ -46,6 +46,12 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
   const h0 = read(resources.h0, 'vec4');
   const cycles = read(resources.cycles, 'float');
   const evolved = write(resources.ping, 'vec2');
+  const sharedInput = resources.sharedSpectrum ? read(resources.sharedSpectrum, 'vec2') : null;
+  const sharedOutput = resources.sharedSpectrum ? write(resources.sharedSpectrum, 'vec2') : null;
+  const sharedEvolution = sharedOutput ? compute(Fn(() => {
+    const g = instanceIndex;
+    sharedOutput.element(g).assign(oceanEvolvedMode(h0, cycles, tick, g));
+  }), 'ocean-fft-shared-evolution') : null;
   const makeEvolve = (modeField, name, spacing = OCEAN_GEOMETRY_QA_SPACING_METERS) => compute(Fn(() => {
     const g = instanceIndex;
     const local = g.mod(M);
@@ -53,14 +59,8 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
     const dk = deltaKs.element(g.div(M));
     const kx = signed(local.mod(N)).mul(dk).toVar();
     const kz = signed(local.div(N)).mul(dk).toVar();
-    const mode = h0.element(g).toVar();
-    // Exact: u32 multiply wraps mod 2³², and 2²² divides 2³² (OceanFftGpuLayout.OCEAN_FFT_TIME_TICKS).
-    const turns = uint(cycles.element(g)).mul(tick).bitAnd(OCEAN_FFT_TIME_TICKS - 1);
-    const phase = float(turns).mul(TAU / OCEAN_FFT_TIME_TICKS);
-    const c = cos(phase).toVar(), s = sin(phase).toVar();
-    // h0·(c − is) + conjMirror·(c + is); conjMirror is already conjugated on upload.
-    const re = mode.x.mul(c).add(mode.y.mul(s)).add(mode.z.mul(c)).sub(mode.w.mul(s)).toVar();
-    const im = mode.y.mul(c).sub(mode.x.mul(s)).add(mode.w.mul(c)).add(mode.z.mul(s)).toVar();
+    const complex = (sharedInput ? sharedInput.element(g) : oceanEvolvedMode(h0, cycles, tick, g)).toVar();
+    const re = complex.x, im = complex.y;
     const slope = vec2(kx.mul(im).add(kz.mul(re)).negate(), kx.mul(re).sub(kz.mul(im)));
     const output = evolved.element(g);
     If(modeField.greaterThan(1.5), () => {
@@ -136,9 +136,10 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
     ['geometryHeight', OCEAN_FFT_FIELD.GEOMETRY_HEIGHT], ['geometrySlope', OCEAN_FFT_FIELD.GEOMETRY_SLOPE],
   ].filter(([name]) => resources.geometryFields[name]).map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`, resources.geometrySpacingMeters), ...rows, ...columns]])) : null;
   return {
-    tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry,
+    tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry, sharedEvolution,
     dispatchCount: transform.length,
     dispose() {
+      sharedEvolution?.dispose();
       for (const kernel of transform) kernel.dispose();
       for (const stages of [...Object.values(supplemental ?? {}), ...Object.values(geometry ?? {})]) stages[0].dispose();
       for (const quad of outputQuads) quad.material.dispose(); // QuadMesh geometry is shared.

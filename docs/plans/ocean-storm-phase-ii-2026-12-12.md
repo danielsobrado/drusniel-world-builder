@@ -95,6 +95,12 @@ Adjacent Stockham stages can now be fused into a single invocation by recomputin
 
 The runtime constructor exposes the QA-only candidate, with the control unchanged by default. The native harness now runs the same small-grid and 128² CPU oracle, seek and cascade isolation checks on the candidate and compares timings in control/candidate/candidate/control order. CPU addressing parity and kernel topology tests are added. TODO: run the full suite and native WebGPU validation, including optional breaker and geometry publication paths, before considering production enablement. Promotion requires a measured improvement rather than dispatch count alone.
 
+## Shared spectral evolution candidate (QA only)
+
+The candidate evolves the complex spectrum once per dispatched frame and derives the primary slope, breaker fields and optional geometry from one read-only complex buffer. The same absolute tick and packed conjugate spectrum are used by both implementations. At 128² × 2, the extra vec2<f32> buffer costs 262,144 bytes; slope-only configurations do not allocate it. A five-field transform evaluates the phase once rather than five times per mode (80% fewer phase evaluations), but adds one dispatch and extra buffer traffic. No speedup is assumed. The first dispatch validates the shared pass together with all output passes; disposal and suspension release the buffer. This candidate is intentionally not exposed to production config.
+
+The native QA gate compares both shared and shared-plus-fused variants against the control across every published field, foam history, weather revision, backward seek and primary f32 buffer. Existing geometry/contact and breaker oracle cases also run with candidate settings. A four-way multifield benchmark compares both flags independently and together in forward/reverse order. TODO: execute the full test suite and native QA; promote only on measured total cost and numerical parity.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

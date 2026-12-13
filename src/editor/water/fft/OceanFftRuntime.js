@@ -36,11 +36,12 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     this.geometryGradient = geometryGradient;
     this.fuseButterflies = fuseButterflies;
+    this.shareEvolution = shareEvolution;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
@@ -88,7 +89,7 @@ export class OceanFftRuntime {
     try {
       const topology = resolveFftTopology({ size, tileSizes });
       const upload = packCascadeSpectra(spectra, topology);
-      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient });
+      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient, shareEvolution: this.shareEvolution });
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
       this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies });
@@ -140,11 +141,12 @@ export class OceanFftRuntime {
   get dispatchUnits() {
     if (!this.kernels) return 1;
     const base = this.kernels.dispatchCount + this.kernels.outputQuads.length;
-    if (this.field !== OCEAN_FFT_FIELD.SLOPE) return base;
+    const evolution = this.kernels.sharedEvolution ? 1 : 0;
+    if (this.field !== OCEAN_FFT_FIELD.SLOPE) return base + evolution;
     const extras = Object.keys(this.kernels.supplemental ?? {}).length
       + (this.geometryDispatchRequired ? Object.keys(this.kernels.geometry ?? {}).length : 0);
     const foamPasses = this.resources?.breakers ? this.resources.breakers.warmed ? 1 : 3 : 0;
-    return base * (1 + extras) + this.kernels.outputQuads.length * foamPasses;
+    return evolution + base * (1 + extras) + this.kernels.outputQuads.length * foamPasses;
   }
 
   validateDevice() {
@@ -226,6 +228,7 @@ export class OceanFftRuntime {
       this.renderedTargets.add(target);
     };
     try {
+      if (kernels.sharedEvolution) renderer.compute(kernels.sharedEvolution);
       if (resources.breakers && this.field === OCEAN_FFT_FIELD.SLOPE) {
         for (const [name, transform] of Object.entries(kernels.supplemental)) {
           renderField(transform, resources.breakers.fields[name]);
@@ -310,6 +313,7 @@ export class OceanFftRuntime {
       state: this.state, reason: this.reason, size: topology?.size ?? 0, cascades: topology?.cascades ?? 0,
       bytes: this.resources?.bytes ?? null, dispatchesPerTransform: this.kernels?.dispatchCount ?? 0,
       dispatchUnits: this.kernels ? this.dispatchUnits : 0,
+      sharedEvolution: Boolean(this.kernels?.sharedEvolution),
       outputPasses: this.kernels?.outputQuads.length ?? 0, spectrumRevision: this.spectrumRevision,
       configGeneration: this.configGeneration, ...this.counters,
     };

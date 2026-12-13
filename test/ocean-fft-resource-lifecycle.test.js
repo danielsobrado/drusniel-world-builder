@@ -322,3 +322,40 @@ test('deferred geometry restoration separates resource allocation from first tra
   assert.equal(controller.prewarmGeometry(2), true);
   assert.deepEqual(calls, ['allocate', 2]);
 });
+
+test('shared spectral evolution runs once before all fields and is charged once', async () => {
+  const { renderer } = fakeRenderer();
+  const gpu = fakeGpu(), calls = [];
+  renderer.compute = node => calls.push(node);
+  const runtime = new OceanFftRuntime(renderer, { gpu, log: silent, shareEvolution: true,
+    geometrySpacingMeters: 1, geometryGradient: true });
+  try {
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+    assert.equal(runtime.dispatchUnits, 16);
+    const shared = runtime.kernels.sharedEvolution;
+    runtime.prepare(1);
+    await runtime.settled();
+    assert.equal(calls.length, 4);
+    assert.equal(calls[0], shared);
+    assert.equal(calls.filter(node => node === shared).length, 1);
+    assert.equal(runtime.prepare(1), false);
+    assert.equal(calls.length, 4);
+    runtime.setField(OCEAN_FFT_FIELD.HEIGHT);
+    assert.equal(runtime.dispatchUnits, 6);
+    runtime.prepare(1);
+    assert.equal(calls.length, 6);
+    assert.equal(calls[4], shared);
+    runtime.setSpectrum(spectra(2));
+    runtime.prepare(1);
+    assert.equal(calls.length, 8);
+    assert.equal(calls[6], shared);
+    assert.equal(runtime.suspend(), true);
+    assert.equal(gpu.live.size, 0);
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+    runtime.prepare(2);
+    await runtime.settled();
+    assert.notEqual(runtime.kernels.sharedEvolution, shared);
+    assert.equal(calls[8], runtime.kernels.sharedEvolution);
+  } finally { runtime.dispose(); }
+  assert.equal(gpu.live.size, 0);
+});

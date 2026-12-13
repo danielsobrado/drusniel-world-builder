@@ -49,7 +49,7 @@ export function fakeGpu() {
   const live = new Set();
   return {
     live,
-    createResources(topology, { geometrySpacingMeters = null, geometryGradient = false } = {}) {
+    createResources(topology, { geometrySpacingMeters = null, geometryGradient = false, shareEvolution = false } = {}) {
       const resources = {
         topology, bytes: { total: 1 }, uploads: 0, output: { texture: { name: 'out' } },
         upload() { this.uploads++; }, dispose() { live.delete(this); },
@@ -58,6 +58,7 @@ export function fakeGpu() {
         resources.geometryFields = { geometryHeight: { texture: {} } };
         if (geometryGradient) resources.geometryFields.geometrySlope = { texture: {} };
       }
+      resources.sharedSpectrum = shareEvolution && resources.geometryFields ? {} : null;
       live.add(resources);
       return resources;
     },
@@ -67,6 +68,7 @@ export function fakeGpu() {
         outputQuads: resources.topology.tileSizes.map(() => ({ render: (r) => { r.renders++; } })),
         dispose() { live.delete(this); },
       };
+      if (resources.sharedSpectrum) kernels.sharedEvolution = { name: 'shared-evolution' };
       if (resources.geometryFields) kernels.geometry = Object.fromEntries(Object.keys(resources.geometryFields).map(name => [name, []]));
       live.add(kernels);
       return kernels;

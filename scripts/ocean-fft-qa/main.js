@@ -1,7 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { OceanFftRuntime } from '../../src/editor/water/fft/OceanFftRuntime.js';
 import { CASCADE_CANDIDATES } from '../../src/editor/water/fft/OceanFftConstants.js';
-import { benchmarkClockStates, benchmarkDisabled, benchmarkTopologies, benchmarkButterflyFusion } from './bench.js';
+import { benchmarkClockStates, benchmarkDisabled, benchmarkTopologies, benchmarkButterflyFusion, benchmarkSharedEvolution } from './bench.js';
+import { sharedEvolutionCase } from './sharedEvolution.js';
 import { fusedButterflyCase } from './fused.js';
 import {
   candidate128Cases, cascadeIsolationCase, directionCase, F32_TOLERANCE, HALF_TOLERANCE, i1TableCase,
@@ -203,19 +204,21 @@ async function run({ benchmark = true } = {}) {
   await step('geometryNormals', () => geometryNormalCase(ctx));
   await step('offshoreSpray', () => offshoreSprayCase(ctx));
   await step('fusedButterflies', () => fusedButterflyCase(ctx));
+  await step('sharedEvolution', () => sharedEvolutionCase(ctx));
   await step('lifecycle', () => lifecycleChecks(ctx));
   await step('disabled', () => benchmarkDisabled(createRenderer));
   if (benchmark) {
     await step('clockStates', () => benchmarkClockStates(ctx));
     await step('topologies', () => benchmarkTopologies(ctx));
     await step('butterflyFusionTiming', () => benchmarkButterflyFusion(ctx));
+    await step('sharedEvolutionTiming', () => benchmarkSharedEvolution(ctx));
     await step('restart', () => restartTiming());
   }
   report.validationErrors = ctx.stats.errors;
   report.pipelines = { compute: ctx.stats.computePipelines, render: ctx.stats.renderPipelines, shaderModules: ctx.stats.shaderModules };
   const caseLists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128'].map((key) => report[key]);
   report.pass = caseLists.every((list) => list.every((row) => row.pass))
-    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies'].every((key) => report[key].pass)
+    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies', 'sharedEvolution'].every((key) => report[key].pass)
     && report.orientation.every((row) => row.pass)
     && report.validationErrors.length === 0;
   ctx.runtime.dispose();

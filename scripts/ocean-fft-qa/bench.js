@@ -164,3 +164,37 @@ export async function benchmarkButterflyFusion(ctx, { iterations = 60, throughpu
     return results;
   } finally { ctx.runtime = new OceanFftRuntime(renderer); }
 }
+
+/** Four-way multifield comparison with identical inputs and optional fusion. */
+export async function benchmarkSharedEvolution(ctx, { iterations = 60, throughputCount = 120 } = {}) {
+  const { renderer, device } = ctx;
+  const size = 128, spectra = realSpectra(size);
+  const tileSizes = spectra.map(spectrum => spectrum.tileSizeMeters);
+  const variants = [
+    { shareEvolution: false, fuseButterflies: false },
+    { shareEvolution: true, fuseButterflies: false },
+    { shareEvolution: false, fuseButterflies: true },
+    { shareEvolution: true, fuseButterflies: true },
+  ];
+  const results = [];
+  ctx.runtime.dispose();
+  try {
+    for (const options of [...variants, ...[...variants].reverse()]) {
+      const runtime = new OceanFftRuntime(renderer, { ...options, breakers: { enabled: true }, geometrySpacingMeters: 1 });
+      try {
+        if (!runtime.configure({ size, tileSizes, spectra })) throw new Error(runtime.reason);
+        const started = performance.now();
+        runtime.prepare(0);
+        if (await runtime.settled() !== 'active') throw new Error(runtime.reason);
+        await device.queue.onSubmittedWorkDone();
+        const firstTransformMs = performance.now() - started;
+        for (let i = 0; i < 30; i++) runtime.prepare(1 + i / 60);
+        await device.queue.onSubmittedWorkDone();
+        results.push({ ...options, dispatchUnits: runtime.dispatchUnits, bytes: runtime.resources.bytes, firstTransformMs,
+          ...await timeTransforms(renderer, runtime, iterations, 100),
+          throughputMsPerTransform: await throughput(device, runtime, throughputCount, 1000) });
+      } finally { runtime.dispose(); }
+    }
+    return results;
+  } finally { ctx.runtime = new OceanFftRuntime(renderer); }
+}

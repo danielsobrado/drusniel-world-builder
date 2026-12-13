@@ -8,11 +8,11 @@ import { readOutputLayer } from './instrument.js';
 const TOLERANCE = 0.003;
 const maxError = (actual, expected) => actual.reduce((worst, value, i) => Math.max(worst, Math.abs(value - expected[i])), 0);
 
-export async function breakerHistoryCase(ctx) {
+export async function breakerHistoryCase(ctx, options = {}) {
   const { renderer } = ctx;
   ctx.runtime.dispose();
   const settings = resolveOceanBreakers({ enabled: true, windDriftFraction: 0 });
-  const runtime = new OceanFftRuntime(renderer, { breakers: settings });
+  const runtime = new OceanFftRuntime(renderer, { ...options, breakers: settings });
   const size = 16, tileSizes = [16, 8];
   const binding = new OceanFftBinding({ size, tileSizes, breakers: true });
   const spectra = tileSizes.map((tile, layer) => singleModeSpectrum(size, tile, 1, 0,

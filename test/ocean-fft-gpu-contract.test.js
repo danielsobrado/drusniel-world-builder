@@ -145,3 +145,21 @@ test('fused butterfly candidate preserves final ping parity and reduces dispatch
     } finally { control.dispose(); candidate.dispose(); resources.dispose(); }
   }
 });
+
+test('shared evolution allocates one complex buffer only for multifield candidates', () => {
+  const topology = candidate(), base = oceanFftByteBudget(topology);
+  const slopeOnly = new OceanFftGpuResources(topology, { shareEvolution: true });
+  const control = new OceanFftGpuResources(topology, { geometrySpacingMeters: 1 });
+  const shared = new OceanFftGpuResources(topology, { geometrySpacingMeters: 1, shareEvolution: true });
+  const kernels = createOceanFftKernels(shared, { fuseButterflies: true });
+  try {
+    assert.equal(slopeOnly.sharedSpectrum, null);
+    assert.equal(slopeOnly.bytes.total, base.total);
+    assert.equal(control.sharedSpectrum, null);
+    assert.equal(shared.sharedSpectrum.array.byteLength, topology.total * 8);
+    assert.equal(shared.bytes.sharedSpectrum, topology.total * 8);
+    assert.equal(shared.bytes.total, control.bytes.total + topology.total * 8);
+    assert.ok(kernels.sharedEvolution);
+    assert.equal(kernels.dispatchCount, 9);
+  } finally { kernels.dispose(); slopeOnly.dispose(); control.dispose(); shared.dispose(); }
+});
