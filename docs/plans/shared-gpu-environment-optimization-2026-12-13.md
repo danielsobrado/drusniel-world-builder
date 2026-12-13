@@ -1573,3 +1573,45 @@ P8.2a validation at d3d8717: Node v22.16.0, 9/9 isolated tests passed
 (seven deadline tests and two existing scheduler tests). All five source,
 dependency and test blobs matched main. Render-request cancellation leaves
 independent preparation deadlines intact. No native or full-suite results.
+
+### P8.2b — Offline adaptive workload advice
+
+Add EnvironmentalGpuAdvice and a QA report replay script, without any
+runtime binding or new scheduler. Reuse P8.1b's named compute samples.
+Only explicitly budgeted and eligible snow-particles and ocean-fft
+families are reviewable; the latter still requires its separate ocean
+acceptance gates before any actuator. Snow contact/deformation,
+vegetation visibility, ripple and coastal swash are excluded. There
+is no inference of near-player safety from a timing report. An
+eligibility list in the offline replay is a reviewer-supplied scenario
+assumption, not live gameplay permission.
+
+Require complete measured Renderer.compute groups, valid scope/frame/
+generation, monotonic distinct observations and no reported mixed,
+unclassified or direct untracked groups. Missing family evidence,
+staleness, clock/generation/scope changes and revoked eligibility clear
+advice. Separate per-family high/low thresholds, consecutive samples,
+minimum dwell and one recommendation at a time; choose greatest ratio
+to configured high threshold, and clear after sustained low observations.
+No total GPU wall-time estimate or FPS-based pressure inference. The
+hypothetical recommendation means investigate an optional knob, not
+reduce quality or assume a bottleneck. A drop in cost is not proof of
+recovery caused by an adjustment because nothing is applied.
+
+Use the existing js-yaml dependency. Copy
+config/environment-gpu-advice.example.yaml to a local scenario policy,
+set explicit high/low budgets from accepted hardware evidence, and run:
+
+    node scripts/replay-environment-gpu-advice.mjs tmp/perf-qa-latest.json path/to/policy.yaml
+
+The example has no eligible workload or active thresholds. Replay uses
+recorded timestamps as its historical clock; no claim that saved
+evidence is fresh today. Output is diagnostic JSON with observations,
+transition reasons and explicit policy. Native GPU calibration, live
+eligibility, render-domain advice, visual age bounds and actual
+quality actuators remain pending. No new runtime config or dependencies.
+
+Seven isolated Node v22.16.0 policy tests passed and the replay script
+passed syntax checking. The CLI itself requires installed js-yaml
+and has not been run with a real QA report. Full repository and native
+acceptance remain pending.

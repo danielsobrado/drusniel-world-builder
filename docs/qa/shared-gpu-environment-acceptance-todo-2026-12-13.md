@@ -342,3 +342,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   Compare frame tails, per-kind deferral/overflow and visible field age.
 - [ ] P8.2b measured adaptive quality remains gated on P8.1 acceptance;
   no threshold calibration or automatic reductions introduced here.
+
+## P8.2b — Offline adaptive workload advice
+
+- [x] Isolated `node --test test/environmental-gpu-advice.test.js`:
+  7/7 passed on Node v22.16.0; replay CLI syntax checked.
+- [ ] Run replay with dependencies and a real P8.1 accepted QA report:
+  `node scripts/replay-environment-gpu-advice.mjs tmp/perf-qa-latest.json path/to/policy.yaml`.
+  Record settings, source SHA/adapter/scenario and transition trace.
+  Example YAML deliberately has no active eligibility or thresholds.
+- [ ] Test CPU-only load, GPU-only pressure, frame cap, missing/duplicate/
+  stale timestamps, unknown/mixed/direct work, generation/scope changes
+  and protection changes. Validate no false workload advice; a lower
+  frame rate alone is not evidence.
+- [ ] Calibrate per-family thresholds and visual age limits using native
+  evidence. Define actual optional work and near-player protection.
+  Ocean retains separate acceptance gates. Render-domain adaptation
+  and runtime actuator integration remain TODO; do not enable anything
+  based on offline recommendation traces.

@@ -1,0 +1,13 @@
+# Offline replay only. Timing values here are illustrative, not calibrated.
+scope: world
+maxAgeMs: 1500
+minimumDwellMs: 2000
+pressureSamples: 3
+recoverySamples: 8
+# Explicitly select workloads only for a reviewed scenario. Empty means no advice.
+eligible: []
+workloadBudgets: {}
+# Example syntax (not an approved GPU budget):
+# eligible: [snow-particles]
+# workloadBudgets:
+#   snow-particles: { highMs: 2, lowMs: 1 }
