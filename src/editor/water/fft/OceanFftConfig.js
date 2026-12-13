@@ -2,6 +2,7 @@ import { OCEAN_BREAKER_DEFAULTS, resolveOceanBreakers } from './OceanBreakerConf
 import { OCEAN_SWELL_CHOP_DEFAULTS } from '../OceanSwellChop.js';
 import { OCEAN_MESH_DEFAULTS, resolveOceanMesh } from '../OceanMeshPolicy.js';
 import { OCEAN_FFT_RECONSTRUCTION_DEFAULTS, resolveOceanFftReconstruction } from './OceanFftCubic.js';
+import { OCEAN_FFT_ADAPTIVE_DEFAULTS, resolveOceanFftAdaptive } from './OceanFftAdaptiveConfig.js';
 
 /**
  * `water.sea.offshoreFft` (PR I phase I.4): the opt-in offshore FFT normal detail.
@@ -19,6 +20,7 @@ export const OFFSHORE_FFT_DEFAULTS = Object.freeze({
   slopeStrength: 1,
   breakers: OCEAN_BREAKER_DEFAULTS,
   reconstruction: OCEAN_FFT_RECONSTRUCTION_DEFAULTS,
+  adaptive: OCEAN_FFT_ADAPTIVE_DEFAULTS,
   mesh: OCEAN_MESH_DEFAULTS,
   blend: Object.freeze({ depthStartMeters: 7, depthEndMeters: 14, shoreStartMeters: 24, shoreEndMeters: 40 }),
   weather: Object.freeze({ referenceWindSpeed: 10, transitionSeconds: 2 }),
@@ -48,7 +50,8 @@ export function resolveOffshoreFft(source = {}) {
   const breakers = resolveOceanBreakers(source.breakers);
   const reconstruction = resolveOceanFftReconstruction(source.reconstruction);
   const mesh = resolveOceanMesh(source.mesh);
-  const result = { ...OFFSHORE_FFT_DEFAULTS, ...source, blend, weather, geometry, caustics, breakers, reconstruction, mesh };
+  const adaptive = resolveOceanFftAdaptive(source.adaptive);
+  const result = { ...OFFSHORE_FFT_DEFAULTS, ...source, blend, weather, geometry, caustics, breakers, reconstruction, mesh, adaptive };
   if (typeof result.enabled !== 'boolean') throw new Error(`${field('enabled')} must be a boolean.`);
   finiteIn(result.slopeStrength, 'slopeStrength', 0, 2);
   finiteIn(blend.depthStartMeters, 'blend.depthStartMeters', 0, 100);

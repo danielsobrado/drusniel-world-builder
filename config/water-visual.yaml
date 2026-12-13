@@ -245,6 +245,19 @@ water:
     offshoreFft:
       enabled: true
       slopeStrength: 1
+      # Candidate cadence throttling only during sustained frame pressure in elevated views.
+      # Keep off until native motion, foam and caustics A/B acceptance.
+      adaptive:
+        enabled: false
+        enterHeightMeters: 60
+        exitHeightMeters: 40
+        enterFrameMs: 22
+        exitFrameMs: 18
+        pressureHoldMs: 500
+        recoveryHoldMs: 1000
+        maxSampleGapMs: 250
+        reducedUpdateHz: 20
+        protectedWindSpeed: 18
       # Four-tap cubic reconstruction for resolved near-field slopes only.
       reconstruction:
         enabled: false

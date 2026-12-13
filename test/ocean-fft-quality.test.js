@@ -95,3 +95,24 @@ test('offshore wind default blows along the primary swell', () => {
   assert.ok(Math.abs(Math.cos(OFFSHORE_FFT_WIND.windDirection) - wave.x) < 1e-12);
   assert.ok(Math.abs(Math.sin(OFFSHORE_FFT_WIND.windDirection) - wave.z) < 1e-12);
 });
+
+test('adaptive cadence holds the published texture and immediately resumes near water', async () => {
+  const { renderer } = fakeRenderer();
+  const controller = OceanFftController.create({ renderer, qualityTier: 'high', requested: true, gpu: fakeGpu(),
+    log: quiet().log, adaptive: { enabled: true, pressureHoldMs: 50 } });
+  try {
+    controller.prepare(0, 0, 100);
+    await controller.runtime.settled();
+    controller.prepare(0.025, 25, 100);
+    controller.prepare(0.05, 50, 100);
+    const before = renderer.computes;
+    const generation = controller.runtime.output.generation;
+    controller.prepare(0.075, 75, 100);
+    assert.equal(renderer.computes, before);
+    assert.equal(controller.binding.generation, generation);
+    controller.prepare(0.08, 80, 5);
+    assert.equal(renderer.computes, before + 1);
+    controller.oceanHidden();
+    assert.equal(controller.adaptive.reduced, false);
+  } finally { controller.dispose(); }
+});

@@ -7,6 +7,8 @@ import { admitCompute, cancelComputeWait } from '../../performance/gpu/GpuComput
 import { OceanFftBinding } from './OceanFftSampling.js';
 import { OceanFftSpectrumState } from './OceanFftSpectrumState.js';
 import { resolveFftWind } from './OceanFftWeather.js';
+import { resolveOceanFftAdaptive } from './OceanFftAdaptiveConfig.js';
+import { OceanFftAdaptiveCadence } from './OceanFftAdaptiveCadence.js';
 
 /** Longest real-time step a transition takes from one frame (a stall must not skip it). */
 const MAX_STEP_SECONDS = 0.25;
@@ -24,7 +26,7 @@ const MAX_STEP_SECONDS = 0.25;
  */
 export class OceanFftController {
   /** The controller for this view, or null when the profile is off (reason logged once). */
-  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers, reconstruction, geometrySpacingMeters = null }) {
+  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers, reconstruction, adaptive, geometrySpacingMeters = null }) {
     const profile = resolveOceanFftProfile({
       qualityTier, requested, unsupportedReason: requested ? oceanFftUnsupportedReason(renderer) : null,
     });
@@ -32,7 +34,7 @@ export class OceanFftController {
       if (requested) log.warn?.(`[ocean-fft] off: ${profile.reason}.`);
       return null;
     }
-    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers, reconstruction, geometrySpacingMeters });
+    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers, reconstruction, adaptive, geometrySpacingMeters });
   }
 
   /**
@@ -40,10 +42,13 @@ export class OceanFftController {
    * @param {object} [options.weather] resolved `offshoreFft.weather`
    */
   constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather, breakers = OFFSHORE_FFT_DEFAULTS.breakers,
-    reconstruction = OFFSHORE_FFT_DEFAULTS.reconstruction, geometrySpacingMeters = null } = {}) {
+    reconstruction = OFFSHORE_FFT_DEFAULTS.reconstruction, adaptive = OFFSHORE_FFT_DEFAULTS.adaptive,
+    geometrySpacingMeters = null } = {}) {
     this.profile = profile;
     this.log = log;
     this.weatherSettings = weather;
+    const adaptiveSettings = resolveOceanFftAdaptive(adaptive);
+    this.adaptive = adaptiveSettings.enabled ? new OceanFftAdaptiveCadence(adaptiveSettings) : null;
     this.runtime = new OceanFftRuntime(renderer, { log, gpu, breakers, geometrySpacingMeters });
     this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled, reconstruction, geometrySpacingMeters });
     this.wind = resolveFftWind(null, weather);
@@ -97,6 +102,8 @@ export class OceanFftController {
     this.lastMs = null;
     this.lastPreparedTime = null;
     this.forceNextPrepare = true;
+    this.adaptive?.reset();
+    PerfCounters.set('oceanFftAdaptiveReduced', 0);
     PerfCounters.set('oceanFftActive', 0);
     PerfCounters.set('oceanFftBytes', 0);
     return true;
@@ -151,8 +158,16 @@ export class OceanFftController {
     return issued;
   }
 
+  oceanHidden() {
+    if (this.adaptive?.lastMs !== null && this.adaptive) {
+      this.adaptive.reset();
+      PerfCounters.set('oceanFftAdaptiveReduced', 0);
+    }
+    cancelComputeWait(this.runtime.renderer, this);
+  }
+
   /** Once per frame before the main draw, with the shared water clock. */
-  prepare(timeSeconds, nowMs = performance.now()) {
+  prepare(timeSeconds, nowMs = performance.now(), cameraAltitudeMeters = null) {
     const runtime = this.runtime;
     if (runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.ACTIVE) {
       runtime.validateDevice();
@@ -172,7 +187,25 @@ export class OceanFftController {
       return;
     }
     const seek = this.lastPreparedTime === null || timeSeconds < this.lastPreparedTime || timeSeconds - this.lastPreparedTime > MAX_STEP_SECONDS;
-    const mandatory = !runtime.output || this.forceNextPrepare || seek;
+    const output = runtime.output;
+    const geometryChanged = Boolean(this.binding.geometryFields && output
+      && Boolean(output.geometry) !== runtime.geometryDispatchRequired);
+    const mandatory = !output || this.forceNextPrepare || seek || geometryChanged;
+    if (this.adaptive) {
+      const protectedView = Boolean(this.binding.geometryFields && runtime.geometryDemand)
+        || this.wind.windSpeed >= this.adaptive.settings.protectedWindSpeed
+        || runtime.state !== OCEAN_FFT_STATE.ACTIVE || Boolean(runtime.warming || runtime.compiling);
+      const reduced = this.adaptive.observe(nowMs, cameraAltitudeMeters, protectedView);
+      PerfCounters.set('oceanFftAdaptiveReduced', Number(reduced));
+      if (this.adaptive.shouldDefer({ nowMs, timeSeconds, lastMs: this.lastMs,
+        lastTimeSeconds: output?.timeSeconds, mandatory,
+        maxWaterGapSeconds: runtime.resources?.breakers ? runtime.breakerSettings.maxHistoryGapSeconds : Infinity })) {
+        cancelComputeWait(runtime.renderer, this);
+        this.binding.update(output);
+        PerfCounters.inc('oceanFftAdaptiveDeferred');
+        return;
+      }
+    }
     if (!runtime.warming && !admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, mandatory)) {
       this.binding.update(runtime.output);
       return;
@@ -209,6 +242,8 @@ export class OceanFftController {
     cancelComputeWait(this.runtime.renderer, this);
     this.binding.dispose();
     this.runtime.dispose();
+    this.adaptive?.reset();
+    PerfCounters.set('oceanFftAdaptiveReduced', 0);
     PerfCounters.set('oceanFftActive', 0);
     PerfCounters.set('oceanFftBytes', 0);
   }

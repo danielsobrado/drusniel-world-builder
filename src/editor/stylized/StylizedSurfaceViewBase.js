@@ -43,6 +43,7 @@ import { OceanFftController } from '../water/fft/OceanFftController.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { oceanShortGeometrySpacing } from '../water/OceanMeshPolicy.js';
 import { waterVisualClock } from '../water/WaterVisualClock.js';
+import { seaStateUniforms } from '../water/seaState.js';
 import { createAquaticFloraPrototypes } from './aquaticFloraPrototypes.js';
 import { advancePlantSway } from './plantSway.js';
 import { paintContactShade, resolveContactShade } from './contactShade.js';
@@ -472,6 +473,7 @@ export class StylizedSurfaceView {
         weather: resolveOffshoreFft(config.water.sea.offshoreFft).weather,
         breakers: resolveOffshoreFft(config.water.sea.offshoreFft).breakers,
         reconstruction: resolveOffshoreFft(config.water.sea.offshoreFft).reconstruction,
+        adaptive: resolveOffshoreFft(config.water.sea.offshoreFft).adaptive,
         geometrySpacingMeters: oceanShortGeometrySpacing(resolveOffshoreFft(config.water.sea.offshoreFft),
           config.water.qualityTier, terrainView.chunkSize, terrainView.chunkWorldSize),
       })
@@ -484,8 +486,10 @@ export class StylizedSurfaceView {
     this.reflectionAdmission = this.reflections && config.enhancements?.reflectionAdmission ? new ReflectionAdmission(config.enhancements.auxiliaryPassBudget) : null;
     terrainView.beforeMainRender = camera => {
       // Only ocean water slots read the offshore FFT: inland it would step and transform for nothing.
-      if (this.oceanFft && this.waterSlots.some((slot) => slot.hasOceanWater && slot.mesh.visible)) {
-        this.oceanFft.prepare(waterVisualClock.value);
+      if (this.oceanFft) {
+        if (this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)) {
+          this.oceanFft.prepare(waterVisualClock.value, performance.now(), camera?.position.y - seaStateUniforms.seaLevel.value);
+        } else this.oceanFft.oceanHidden();
       }
       this.shortWaveContact?.capture(this.oceanFft, this.oceanMeshRefinement?.active, camera);
       this.skyView?.cascades?.prepare(camera);
