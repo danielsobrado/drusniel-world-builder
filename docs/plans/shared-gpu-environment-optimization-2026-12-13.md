@@ -1902,3 +1902,22 @@ Exact-source isolated JS regression checks pass for 12 size/iteration
 combinations plus direct old-source parity on a 32x32 fixture. Full regional
 bake and native/profile acceptance pending. Default off; no GPU erosion
 solver justified by current evidence.
+
+### December 13 follow-up CPU bake verification
+
+At source revision `e41fe087ba0b6c8b3455352c9707bd1313486c92`,
+all 10 tests from `test/terrain-material-bake-cpu.test.js` passed in an
+isolated V8 source runner. The runner fetched the exact committed CPU
+baker and its pure JS dependencies; it extracted the two EnvironmentalField
+constant declarations and substituted Node's test/assert harness with
+equivalent local assertions (including raw typed-array byte comparison).
+This verified all seven material channels for the high-tier shape reuse
+and compact-source/uniform-water candidate fixtures, deterministic output,
+original border curvature and shared-edge fixtures, snapshot ownership,
+material-aware far colour and configured channel size. This is stronger
+than synthetic intermediate-only parity but is not a full Node repository
+test run, worker transport check, native GPU run or measured speedup.
+The compact-source fixture's logical payload was 201,624 -> 106,900 bytes
+for 64-cell chunks with all optional arrays, excluding halo/canopy.
+P10.2 shared-memory AO and GPU crowd/erosion algorithms remain deferred:
+no native evidence justifies new passes or simulation changes.
