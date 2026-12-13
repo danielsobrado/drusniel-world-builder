@@ -4,6 +4,7 @@ import { frameUniform as uniform } from '../../render/FrameUniforms.js';
 
 import { cloudMotionCoordinatesNode } from './AtmosphereMotion.js';
 import { cloudFbm2 } from './sky/cloudNoise.js';
+import { cachedCloudFbm2, cloudNoiseCacheRequested } from './sky/cloudNoiseCacheState.js';
 
 /**
  * Cloud units the sky's canonical sampling position wraps at. The cloud noise
@@ -93,7 +94,7 @@ export function cloudSunGeometry(sun, sky) {
  * octaves of the dome's four: the fine ones only fray edges a shadow softens
  * anyway.
  */
-function cloudSunlightNode(sky) {
+function cloudSunlightNode(sky, cachedNoise = false) {
   const u = cloudShadowUniforms;
   const uv = cloudMotionCoordinatesNode({
     projected: u.sunProjected,
@@ -108,7 +109,7 @@ function cloudSunlightNode(sky) {
   const cover = smoothstep(
     u.cloudDensity.sub(u.cloudSharpness.mul(CLOUD_SHADOW_PENUMBRA)),
     u.cloudDensity.add(u.cloudSharpness.mul(1 + CLOUD_SHADOW_PENUMBRA)),
-    cloudFbm2(uv),
+    cachedNoise ? cachedCloudFbm2(uv) : cloudFbm2(uv),
   );
   return float(1).sub(cover.mul(u.sunBand).mul(u.strength));
 }
@@ -118,9 +119,9 @@ function cloudSunlightNode(sky) {
  * scaled, so ambient light is untouched, as under a real cloud. Built only when
  * `sky.cloudShadows.enabled`; a disabled world compiles no cloud nodes.
  */
-export function applyCloudShadow(material, sky) {
+export function applyCloudShadow(material, sky, { cacheNoise = false } = {}) {
   if (!sky?.cloudShadows?.enabled || material.userData.cloudShadow) return material;
-  const sunlight = cloudSunlightNode(sky);
+  const sunlight = cloudSunlightNode(sky, cacheNoise && cloudNoiseCacheRequested());
   const previous = material.receivedShadowNode;
   material.receivedShadowNode = (shadow) => (previous ? previous(shadow) : shadow).mul(sunlight);
   material.userData.cloudShadow = true;

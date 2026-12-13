@@ -1437,3 +1437,43 @@ parity and performance remain pending. No new GPU deformation fields;
 P5 still requires P4 acceptance. Continue with P7 after P6 candidate
 validation queue is documented; further packing/local revision work
 requires measured justification.
+
+### P7.1a — Static low-frequency cloud noise cache pilot
+
+Audit: CloudShadow uses two octaves of procedural noise with the same
+projected sun, wrapped canonical world position and evolving cloud-motion
+transform as the sky. Consumers include near/medium/far terrain, meadow,
+trees, impostors, bushes, flowers and winter vegetation. Buildings/water
+were not confirmed as users of this function; do not broaden coverage.
+Terrain is at a sampler limit, so only meadow blade/card explicitly opt
+in for this pilot. All existing sky and other surface consumers remain
+procedural. No volumetric cloud changes.
+
+Candidate ?cloudNoiseCache=1 samples a static tile in *post-motion noise
+coordinates*, not a time-frozen world shadow. Generate cloudFbm2 with the
+original GPU function into one 256² R16F target (128 KiB logical), spanning
+16 noise units at 1/16 unit per texel. At 180 m/world unit this is 2.88 km
+nominal extent and 11.25 m sampling (before motion warp). A 4-unit snapped
+grid keeps overlapping samples aligned. Recenter only when the transformed
+camera focus moves at least 4 units from the cached center; no redraw for
+density, sharpness, strength or sun band alone. Live motion/projection and
+penumbra remain unchanged, so cloud evolution is not frozen. Fade noise
+to the original procedural path across the outer 0.5-unit margin; exact
+procedural fallback outside, inactive or failed cache. Cache uses one
+additional texture/sampler binding on opted-in meadow materials, explicit
+LOD zero; the graph still contains fallback noise. Do not infer native
+speedup from replacing eight lattice hashes with one filtered sample in
+the interior. Divergence, interpolation, bind limits and compile costs
+must be measured. No viewport textures, no full-scene copies.
+
+Sky owner updates after existing cloud uniforms, lazy stable module target
+binding for early material construction (same single-world assumption as
+cloudShadowUniforms), synchronous failure disables cache and restores target
+and MRT, owner/device checks, disposal on sky teardown. Only WebGPU fills
+the cache; if the QA flag is requested on a non-WebGPU backend the meadow
+graph still contains the extra binding and uses analytic fallback. Default
+off everywhere. No automatic device recovery. Three isolated Node policy
+tests passed for lattice alignment, retention, discontinuities and invalid
+focus. Native WGSL, texture orientation/format, sky alignment, shader
+binding limits, lifecycle, full suite and visual/performance acceptance
+remain TODO. P7.2 must verify the pilot before expanding consumers.

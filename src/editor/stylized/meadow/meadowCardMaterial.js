@@ -165,7 +165,7 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
   applyPublicationFade(material, { instance: card, time: uniforms.time });
   // Under the crowns the grass takes the floor's leaf-filtered sun (terrainMaterial.js).
   applyCanopyGatedLeafShadowTransmittance(material, { canopy });
-  applyCloudShadow(material, config.sky);
+  applyCloudShadow(material, config.sky, { cacheNoise: true });
   applyJungleMist(material, config.ambientEffects);
   return assignGrassMaterialData(material);
 }

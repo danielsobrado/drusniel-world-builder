@@ -15,11 +15,13 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { cloudMotionCoordinatesNode } from './AtmosphereMotion.js';
+import { cloudMotionCoordinatesNode, cloudMotionCoordinatesReference } from './AtmosphereMotion.js';
+import { CloudNoiseCache } from './sky/CloudNoiseCache.js';
+import { cloudNoiseCacheRequested } from './sky/cloudNoiseCacheState.js';
 import { directionFromAngles } from './StylizedGodRaysPostProcess.js';
 import { cloudFbmBands } from './sky/cloudNoise.js';
 import { cloudEdgeDetail } from './sky/cloudEdgeDetail.js';
-import { updateCloudShadows, wrapCloudCoordinate } from './CloudShadow.js';
+import { cloudShadowUniforms, updateCloudShadows, wrapCloudCoordinate } from './CloudShadow.js';
 import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { createSkyLookUniforms, resolveSkyLook, writeSkyLookUniforms } from './sky/SkyLook.js';
 import { createHeatShimmerNodes, resolveHeatShimmerConfig } from './ambient/HeatShimmer.js';
@@ -273,6 +275,7 @@ export class StylizedSkyView {
   constructor({ terrainView, config }) {
     this.terrainView = terrainView;
     this.config = config;
+    this.cloudNoiseCache = config.sky.cloudShadows?.enabled && cloudNoiseCacheRequested() ? new CloudNoiseCache() : null;
     this.time = frameUniform(0);
     this.cameraWorldPosition = uniform(new THREE.Vector2());
     /** Sunlight a cloud takes away; each look sets it (setCloudShadowStrength). */
@@ -514,6 +517,17 @@ export class StylizedSkyView {
       cloudDensity: this.look.cloudDensity,
       cloudSharpness: this.look.cloudSharpness,
     });
+    if (this.cloudNoiseCache) {
+      const projected = cloudShadowUniforms.sunProjected.value;
+      const wrapped = this.cameraWorldPosition.value;
+      const focus = cloudMotionCoordinatesReference({
+        projectedX: projected.x, projectedY: projected.y,
+        cameraWorldX: wrapped.x, cameraWorldZ: wrapped.y,
+        timeSeconds, scale: this.config.sky.cloudScale, speed: this.config.sky.cloudSpeed, worldScale,
+      });
+      this.cloudNoiseCache.update(this.terrainView.renderer, focus,
+        this.cloudShadowStrength > 0 && cloudShadowUniforms.sunBand.value > 0);
+    }
     this.sunHazeFog?.sync({
       sunPresence: Math.min(1, this.look.sunEmission / Math.max(1e-4, this.config.sky.sunEmission))
         * (1 - (1 - MOONLIGHT_SHARE) * (this.look.nightness ?? (this.look.night ? 1 : 0))),
@@ -530,6 +544,7 @@ export class StylizedSkyView {
   }
 
   dispose() {
+    this.cloudNoiseCache?.dispose();
     this.cascades?.dispose();
     this.environment?.dispose();
     this.terrainView.scene.remove(

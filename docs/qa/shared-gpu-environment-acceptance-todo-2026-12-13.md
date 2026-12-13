@@ -277,3 +277,22 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   localGroundCanceledPreparations, CPU/GPU timings and frame tails.
   Request counter is not a render count. Native commands/fixture and
   output tolerances remain TODO. Keep disabled until accepted.
+
+## P7.1a — Cloud noise coordinate-space cache
+
+- [ ] Run `node --test test/cloud-noise-cache-policy.test.js` and existing
+  cloud shadow, atmosphere motion and meadow material tests.
+- [ ] Native A/B default vs `?cloudNoiseCache=1` on meadow blade/card.
+  Validate R16F renderability/filterability, exact Y orientation and
+  interpolation error vs procedural cloudFbm2 at pixel centres and
+  off-grid, signed/wrapped coordinates, low/overhead sun, variable wind
+  and time, sharpness/density, lightning, frozen QA clock, rebases,
+  teleports, window edge and recenter. Inspect coherence with terrain,
+  trees and sky, no sampler/binding overflow, no double shadow.
+- [ ] Test disabled cloud shadows, non-WebGPU fallback, cold boot, sky
+  replacement and renderer teardown, synchronous/async errors and
+  device loss. Validate actual build count (cloudNoiseCacheBuilds),
+  extra pass cost, meadow shader GPU cost and total p95/p99 in dense
+  meadow, forest, settlement and rapid travel. Native fixture and
+  invocation TODO. No expansion to terrain/tree or default promotion
+  without positive matched native evidence and layout review.
