@@ -277,3 +277,29 @@ test('the overlay never puts a compositing filter over the live canvas', () => {
     'loadingOverlay.css declares backdrop-filter',
   );
 });
+
+test('regressing a stage resets later steps and leaves exactly one active step', () => {
+  const { instance } = tracker();
+  const session = instance.begin({ title: 'Loading', steps: ['World', 'Assets', 'GPU'] });
+  session.start('GPU').units(3, 5);
+  session.start('World').units(1, 4);
+  const state = instance.getState();
+  assert.deepEqual(state.steps.map(step => step.state), ['active', 'pending', 'pending']);
+  assert.equal(state.steps[2].units, null);
+  assert.equal(state.ratio, 1 / 12);
+  session.start('Assets');
+  assert.equal(instance.getState().ratio, 1 / 3);
+});
+
+test('unchanged progress does not notify loading overlay listeners again', () => {
+  const { instance } = tracker();
+  let emissions = 0;
+  instance.subscribe(() => emissions++);
+  const session = instance.begin({ title: 'Loading', steps: ['World'] });
+  session.start('World').units(1, 4).detail('Waiting');
+  const before = emissions;
+  for (let i = 0; i < 10; i++) session.units(1, 4).detail('Waiting');
+  assert.equal(emissions, before);
+  session.units(2, 4);
+  assert.equal(emissions, before + 1);
+});
