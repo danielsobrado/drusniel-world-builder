@@ -201,3 +201,24 @@ test('workgroup-local FFT uses exactly two axis kernels and falls back when limi
     assert.equal(fallback.dispatchCount, 15);
   } finally { local.dispose(); fallback.dispose(); resources.dispose(); }
 });
+
+test('real-field packing is allocated only when both breaker cross-gradient and geometry height exist', () => {
+  const topology = candidate();
+  for (const [breakers, geometrySpacingMeters, expected] of [
+    [{ enabled: true }, 1, true], [{ enabled: true }, null, false], [null, 1, false],
+  ]) {
+    const resources = new OceanFftGpuResources(topology, { breakers, geometrySpacingMeters });
+    const control = createOceanFftKernels(resources);
+    const packed = createOceanFftKernels(resources, { packRealFields: true });
+    try {
+      assert.equal(Boolean(packed.packedFields), expected);
+      assert.equal(control.packedFields, null);
+      assert.equal(packed.dispatchCount, control.dispatchCount);
+      if (expected) {
+        assert.equal(packed.packedFields.crossQuads.length, topology.cascades);
+        assert.equal(packed.packedFields.heightQuads.length, topology.cascades);
+        assert.equal(packed.packedFields.enabled.value, 0);
+      }
+    } finally { packed.dispose(); control.dispose(); resources.dispose(); }
+  }
+});

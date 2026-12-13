@@ -113,6 +113,12 @@ The candidate assigns one full row or column to each workgroup, one lane per out
 
 The QA gate exercises the standalone candidate against the direct oracle, the combined local/shared/twiddle variant across geometry and multifield histories, plus control/candidate timings. CPU tests check device admission and complete-axis addressing across cascades. TODO: run compiled shader validation and native GPU timings including strided column loads, occupancy, barriers and queue submits. No production config changes.
 
+## Packed real spectral fields (QA only)
+
+The candidate exploits Hermitian symmetry: cross-gradient and filtered geometry height each synthesize to a real scalar. Transforming cross + i·height therefore produces both in one existing complex IFFT. The cross and height output passes select R and G respectively and write a zero imaginary channel. This changes neither texture formats nor persistent storage allocation; the existing primary slope is still transformed last for diagnostics. When geometry demand is false, a uniform disables the height contribution, the same cross kernel and cross output pass remain usable, and height is not published. Alternate QA field modes remain independent. Production defaults stay unchanged.
+
+With five spectral fields, active packing reduces five transforms to four (75 to 60 compute dispatches at 128² with global stages; 16 to 13 with local axes and shared evolution). Output and foam passes are unchanged. Extra arithmetic and two extra output material variants are possible tradeoffs; cancellation between fields of different magnitudes must pass native error bounds. CPU tests verify the real-field identity using the existing independent field references. Native comparisons cover all output layers, geometry demand off/on, same-tick behavior through existing QA, spectrum revisions and history seeks; multifield timing includes packed standalone and packed local/shared/twiddle variants. TODO: run compiled shader, memory and performance acceptance before promotion.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

@@ -53,7 +53,7 @@ for (const [label, row] of Object.entries(report.topologies ?? {})) {
   console.log(`${label}: compute ${row.computeMs.median?.toFixed(4)} ms, output ${row.outputPassesMs.median?.toFixed(4)} ms, throughput ${row.throughputMsPerTransform.toFixed(4)} ms/transform`);
 }
 for (const row of report.sharedEvolutionTiming ?? []) {
-  console.log(`multifield shared=${row.shareEvolution} fused=${row.fuseButterflies} twiddles=${Boolean(row.precomputeTwiddles)} local=${row.workgroupLocalActive}: compute ${row.computeMs.median?.toFixed(4)} ms, throughput ${row.throughputMsPerTransform.toFixed(4)} ms/transform, bytes ${row.bytes.total}`);
+  console.log(`multifield shared=${row.shareEvolution} fused=${row.fuseButterflies} twiddles=${Boolean(row.precomputeTwiddles)} local=${row.workgroupLocalActive} packed=${row.packedRealFieldsActive}: compute ${row.computeMs.median?.toFixed(4)} ms, throughput ${row.throughputMsPerTransform.toFixed(4)} ms/transform, bytes ${row.bytes.total}`);
 }
 console.log(`validation errors ${report.validationErrors.length}, console errors ${consoleErrors.length}; report ${out}`);
 console.log(report.pass ? 'PASS' : 'FAIL');

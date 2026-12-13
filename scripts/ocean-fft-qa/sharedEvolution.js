@@ -22,17 +22,20 @@ async function capture(ctx, options) {
     const size = 16, spectra = realSpectra(size);
     if (!runtime.configure({ size, tileSizes: spectra.map(s => s.tileSizeMeters), spectra })) throw new Error(runtime.reason);
     const frames = [];
-    for (const [i, time] of [1, 1.125, 1.25, 0.5].entries()) {
+    for (const [i, time] of [1, 1.125, 1.25, 0.5, 0.625].entries()) {
+      runtime.setGeometryDemand(i !== 3);
       if (i === 2) runtime.setSpectrum(realSpectra(size, 4321));
       runtime.prepare(time);
       if (await runtime.settled() !== 'active') throw new Error(runtime.reason);
       const fields = { slope: runtime.resources.output, ...runtime.resources.breakers.fields,
-        ...runtime.resources.geometryFields, foam: runtime.resources.breakers.history[runtime.resources.breakers.index] };
+        ...(runtime.output.geometry ? runtime.resources.geometryFields : {}),
+        foam: runtime.resources.breakers.history[runtime.resources.breakers.index] };
       const layers = {};
       for (const [name, target] of Object.entries(fields)) {
         layers[name] = await Promise.all(spectra.map((_, layer) => readOutputLayer(renderer, runtime, layer, target)));
       }
-      frames.push({ result: await readResult(renderer, runtime), layers });
+      frames.push({ result: await readResult(renderer, runtime), layers, dispatchUnits: runtime.dispatchUnits,
+        geometry: Boolean(runtime.output.geometry), packed: Boolean(runtime.kernels.packedFields) });
     }
     return frames;
   } finally { runtime.dispose(); }
@@ -48,10 +51,13 @@ export async function sharedEvolutionCase(ctx) {
     const combined = await capture(ctx, { shareEvolution: true, fuseButterflies: true });
     const all = await capture(ctx, { shareEvolution: true, fuseButterflies: true, precomputeTwiddles: true });
     const local = await capture(ctx, { shareEvolution: true, workgroupLocal: true, precomputeTwiddles: true });
+    const packed = await capture(ctx, { packRealFields: true });
+    const packedLocal = await capture(ctx, { packRealFields: true, shareEvolution: true, workgroupLocal: true, precomputeTwiddles: true });
     const comparisons = [];
-    for (const [variant, frames] of [['shared', shared], ['combined', combined], ['all', all], ['local', local]]) {
+    for (const [variant, frames] of [['shared', shared], ['combined', combined], ['all', all], ['local', local], ['packed', packed], ['packedLocal', packedLocal]]) {
       for (let i = 0; i < frames.length; i++) {
         const { result, layers } = frames[i], expected = control[i];
+        comparisons.push({ variant, frame: i, field: 'geometry-demand', pass: frames[i].geometry === expected.geometry });
         comparisons.push({ variant, frame: i, field: 'f32', ...compare(result, expected.result, F32_TOLERANCE) });
         for (const [name, arrays] of Object.entries(layers)) {
           arrays.forEach((array, layer) => comparisons.push({ variant, frame: i, field: name, layer,
@@ -59,6 +65,12 @@ export async function sharedEvolutionCase(ctx) {
         }
       }
     }
-    return { breakers, geometry, comparisons, pass: breakers.pass && geometry.pass && comparisons.every(row => row.pass) };
+    const packing = packed.map((frame, i) => ({
+      geometry: frame.geometry, active: frame.packed,
+      savedCredits: control[i].dispatchUnits - frame.dispatchUnits,
+      pass: frame.packed && control[i].dispatchUnits - frame.dispatchUnits === (frame.geometry ? 9 : 0),
+    }));
+    return { breakers, geometry, comparisons, packing,
+      pass: breakers.pass && geometry.pass && comparisons.every(row => row.pass) && packing.every(row => row.pass) };
   } finally { ctx.runtime = new OceanFftRuntime(ctx.renderer); }
 }

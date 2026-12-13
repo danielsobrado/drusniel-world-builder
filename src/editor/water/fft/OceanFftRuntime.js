@@ -36,7 +36,7 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false, precomputeTwiddles = false, workgroupLocal = false } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false, precomputeTwiddles = false, workgroupLocal = false, packRealFields = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     this.geometryGradient = geometryGradient;
@@ -44,6 +44,7 @@ export class OceanFftRuntime {
     this.shareEvolution = shareEvolution;
     this.precomputeTwiddles = precomputeTwiddles;
     this.workgroupLocal = workgroupLocal;
+    this.packRealFields = packRealFields;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
@@ -95,7 +96,8 @@ export class OceanFftRuntime {
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
       this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies,
-        workgroupLocal: this.workgroupLocal, deviceLimits: this.renderer.backend.device.limits });
+        workgroupLocal: this.workgroupLocal, deviceLimits: this.renderer.backend.device.limits,
+        packRealFields: this.packRealFields });
       this.kernels.fieldMode.value = this.field;
       this.device = this.renderer.backend.device;
       const device = this.device;
@@ -149,7 +151,8 @@ export class OceanFftRuntime {
     const extras = Object.keys(this.kernels.supplemental ?? {}).length
       + (this.geometryDispatchRequired ? Object.keys(this.kernels.geometry ?? {}).length : 0);
     const foamPasses = this.resources?.breakers ? this.resources.breakers.warmed ? 1 : 3 : 0;
-    return evolution + base * (1 + extras) + this.kernels.outputQuads.length * foamPasses;
+    const packedSavings = this.geometryDispatchRequired && this.kernels.packedFields ? this.kernels.dispatchCount : 0;
+    return evolution + base * (1 + extras) + this.kernels.outputQuads.length * foamPasses - packedSavings;
   }
 
   validateDevice() {
@@ -221,28 +224,42 @@ export class OceanFftRuntime {
     kernels.tick.value = tick;
     const previous = renderer.getRenderTarget();
     const last = kernels.outputQuads.length - 1;
-    const renderField = (transform, target, mipmaps = true) => {
+    const runTransform = transform => {
       if (kernels.localPlan) {
         renderer.compute(transform[0]);
         renderer.compute(kernels.axes, kernels.localPlan.dispatch);
       } else renderer.compute(transform);
-      kernels.outputQuads.forEach((quad, layer) => {
+    };
+    const writeField = (target, mipmaps = true, quads = kernels.outputQuads) => {
+      quads.forEach((quad, layer) => {
         target.texture.generateMipmaps = mipmaps && (layer === last || !this.renderedTargets.has(target));
         renderer.setRenderTarget(target, layer);
         quad.render(renderer);
       });
       this.renderedTargets.add(target);
     };
+    const renderField = (transform, target, mipmaps = true) => {
+      runTransform(transform);
+      writeField(target, mipmaps);
+    };
+    const packed = kernels.packedFields;
+    const packGeometry = Boolean(packed && geometry && this.field === OCEAN_FFT_FIELD.SLOPE);
+    if (packed) packed.enabled.value = packGeometry ? 1 : 0;
     try {
       if (kernels.sharedEvolution) renderer.compute(kernels.sharedEvolution);
       if (resources.breakers && this.field === OCEAN_FFT_FIELD.SLOPE) {
         for (const [name, transform] of Object.entries(kernels.supplemental)) {
-          renderField(transform, resources.breakers.fields[name]);
+          if (packed && name === 'gradientCross') {
+            runTransform(transform);
+            writeField(resources.breakers.fields[name], true, packed.crossQuads);
+            if (packGeometry) writeField(resources.geometryFields.geometryHeight, false, packed.heightQuads);
+          } else renderField(transform, resources.breakers.fields[name]);
         }
         resources.breakers.update(renderer, timeSeconds, this.foamWind);
       }
       if (geometry) {
         for (const [name, transform] of Object.entries(kernels.geometry)) {
+          if (packGeometry && name === 'geometryHeight') continue;
           renderField(transform, resources.geometryFields[name], false);
         }
       }
@@ -321,6 +338,7 @@ export class OceanFftRuntime {
       dispatchUnits: this.kernels ? this.dispatchUnits : 0,
       sharedEvolution: Boolean(this.kernels?.sharedEvolution),
       precomputedTwiddles: Boolean(this.resources?.twiddles),
+      packedRealFields: Boolean(this.kernels?.packedFields),
       workgroupLocal: Boolean(this.kernels?.localPlan),
       workgroupSharedBytes: this.kernels?.localPlan?.sharedBytes ?? 0,
       outputPasses: this.kernels?.outputQuads.length ?? 0, spectrumRevision: this.spectrumRevision,

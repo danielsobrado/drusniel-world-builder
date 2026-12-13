@@ -37,7 +37,7 @@ export const OCEAN_FFT_FIELD = Object.freeze({
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
 
-export function createOceanFftKernels(resources, { fuseButterflies = false, workgroupLocal = false, deviceLimits = null } = {}) {
+export function createOceanFftKernels(resources, { fuseButterflies = false, workgroupLocal = false, deviceLimits = null, packRealFields = false } = {}) {
   const { size: N, modes: M, total, log2Size, deltaK, tileSizes } = resources.topology;
   const tick = uniform(0, 'uint').setName('oceanFftTick');
   const fieldMode = uniform(OCEAN_FFT_FIELD.SLOPE).setName('oceanFftField');
@@ -55,7 +55,9 @@ export function createOceanFftKernels(resources, { fuseButterflies = false, work
     const g = instanceIndex;
     sharedOutput.element(g).assign(oceanEvolvedMode(h0, cycles, tick, g));
   }), 'ocean-fft-shared-evolution') : null;
-  const makeEvolve = (modeField, name, spacing = OCEAN_GEOMETRY_QA_SPACING_METERS) => compute(Fn(() => {
+  const packHeight = packRealFields && resources.breakers && resources.geometryFields?.geometryHeight
+    ? uniform(0).setName('oceanFftPackHeight') : null;
+  const makeEvolve = (modeField, name, spacing = OCEAN_GEOMETRY_QA_SPACING_METERS, packed = false) => compute(Fn(() => {
     const g = instanceIndex;
     const local = g.mod(M);
     const signed = (index) => float(index.add(N / 2).mod(N)).sub(N / 2);
@@ -76,7 +78,13 @@ export function createOceanFftKernels(resources, { fuseButterflies = false, work
       const xx = kx.mul(ux).negate(), zz = kz.mul(uz).negate(), xz = kx.mul(uz).negate();
       const diagonal = vec2(xx.mul(re).sub(zz.mul(im)), xx.mul(im).add(zz.mul(re)));
       const cross = vec2(re.mul(xz), im.mul(xz));
-      If(modeField.greaterThan(4.5), () => {
+      if (packed) {
+        const cyclesPerInterval = k.mul(spacing / TAU);
+        const gain = float(1).sub(smoothstep(OCEAN_GEOMETRY_BAND.full, OCEAN_GEOMETRY_BAND.stop, cyclesPerInterval));
+        const height = select(valid, vec2(re, im).mul(gain), vec2(0));
+        // IFFT(cross + i * height) stores the two real fields in separate channels.
+        output.assign(cross.add(vec2(height.y.negate(), height.x).mul(packHeight)));
+      } else If(modeField.greaterThan(4.5), () => {
         const cyclesPerInterval = k.mul(spacing / TAU);
         const gain = float(1).sub(smoothstep(OCEAN_GEOMETRY_BAND.full, OCEAN_GEOMETRY_BAND.stop, cyclesPerInterval));
         const filtered = select(modeField.greaterThan(5.5), slope, vec2(re, im)).mul(gain);
@@ -128,33 +136,46 @@ export function createOceanFftKernels(resources, { fuseButterflies = false, work
 
   // One full-screen quad per cascade layer copies the f32 result into the RG16F target.
   const result = read(resources.ping, 'vec2');
-  const outputQuads = tileSizes.map((_, cascade) => {
+  const makeOutputQuads = (name, channels = value => value) => tileSizes.map((_, cascade) => {
     const material = new THREE.NodeMaterial();
     const pixel = ivec2(screenCoordinate.xy);
-    material.fragmentNode = vec4(result.element(uint(pixel.y.mul(N).add(pixel.x)).add(cascade * M)), 0, 1);
-    material.name = `ocean-fft-output-${cascade}`;
+    const value = result.element(uint(pixel.y.mul(N).add(pixel.x)).add(cascade * M));
+    material.fragmentNode = vec4(channels(value), 0, 1);
+    material.name = `ocean-fft-output-${name}-${cascade}`;
     return new THREE.QuadMesh(material);
   });
 
+  const outputQuads = makeOutputQuads('complex');
+  const packedFields = packHeight ? {
+    enabled: packHeight,
+    crossQuads: makeOutputQuads('cross-real', value => vec2(value.x, 0)),
+    heightQuads: makeOutputQuads('height-real', value => vec2(value.y, 0)),
+  } : null;
   const axes = [...rows, ...columns];
   const transform = [evolve, ...axes];
   const supplemental = resources.breakers ? Object.fromEntries([
     ['displacement', OCEAN_FFT_FIELD.DISPLACEMENT],
     ['gradientDiagonal', OCEAN_FFT_FIELD.GRADIENT_DIAGONAL],
     ['gradientCross', OCEAN_FFT_FIELD.GRADIENT_CROSS],
-  ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`), ...rows, ...columns]])) : null;
+  ].map(([name, field]) => {
+    const packed = Boolean(packedFields && name === 'gradientCross');
+    return [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`,
+      packed ? resources.geometrySpacingMeters : OCEAN_GEOMETRY_QA_SPACING_METERS, packed), ...axes]];
+  })) : null;
   const geometry = resources.geometryFields ? Object.fromEntries([
     ['geometryHeight', OCEAN_FFT_FIELD.GEOMETRY_HEIGHT], ['geometrySlope', OCEAN_FFT_FIELD.GEOMETRY_SLOPE],
   ].filter(([name]) => resources.geometryFields[name]).map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`, resources.geometrySpacingMeters), ...rows, ...columns]])) : null;
   return {
     tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry, sharedEvolution,
     dispatchCount: transform.length,
-    localPlan, axes,
+    localPlan, axes, packedFields,
     dispose() {
       sharedEvolution?.dispose();
       for (const kernel of transform) kernel.dispose();
       for (const stages of [...Object.values(supplemental ?? {}), ...Object.values(geometry ?? {})]) stages[0].dispose();
-      for (const quad of outputQuads) quad.material.dispose(); // QuadMesh geometry is shared.
+      for (const quad of [...outputQuads, ...(packedFields?.crossQuads ?? []), ...(packedFields?.heightQuads ?? [])]) {
+        quad.material.dispose(); // QuadMesh geometry is shared.
+      }
     },
   };
 }
