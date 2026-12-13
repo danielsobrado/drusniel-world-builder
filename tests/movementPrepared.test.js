@@ -385,3 +385,36 @@ test('local revision rejects a late prepared response without invalidating dista
   assert.ok(store.get(10, 10));
   store.dispose(); revisions.dispose();
 });
+
+test('prepared distance fields reuse the last page but never retain an evicted page', () => {
+  const world = new InfiniteWorldStore({ generator: new ProceduralWorldGenerator(), chunkSize: 8, tileSize: 2 });
+  const revisions = new StylizedChunkRevisionTracker({ worldStore: world });
+  const store = new PreparedPlacementStore({ worldStore: world, revisionTracker: revisions, limit: 1,
+    config: { trees: { habitat: {} }, water: {}, path: {} } });
+  const page = { fields: { water: { distances: new Uint8Array([2]) } }, arrayBytes: 1 };
+  store.entries.set('0:0', { page, signature: store.signature(0, 0), used: 0 });
+  store.arrayBytes = 1;
+  assert.equal(store.field('water', 0, 0), page.fields.water);
+  const clock = store.clock;
+  for (let i = 0; i < 100; i++) assert.equal(store.field('water', 0, 0), page.fields.water);
+  assert.equal(store.clock, clock, 'consecutive field reads need no LRU or signature work');
+  store.entries.set('1:0', { page: { fields: {}, arrayBytes: 1 }, signature: store.signature(1, 0), used: 0 });
+  store.arrayBytes++;
+  store.evictIfNeeded();
+  assert.equal(store.field('water', 0, 0), null);
+  assert.equal(store.lastPage, null);
+  store.dispose(); revisions.dispose();
+});
+
+test('prepared page memo rejects a base terrain replacement before the next flush', () => {
+  const world = new InfiniteWorldStore({ generator: new ProceduralWorldGenerator(), chunkSize: 8, tileSize: 2 });
+  const revisions = new StylizedChunkRevisionTracker({ worldStore: world });
+  const store = new PreparedPlacementStore({ worldStore: world, revisionTracker: revisions,
+    config: { trees: { habitat: {} }, water: {}, path: {} } });
+  const page = { fields: { water: {} } };
+  store.entries.set('0:0', { page, signature: store.signature(0, 0), used: 0 });
+  assert.equal(store.pageAt(0, 0), page);
+  world.baseTerrainRevision++;
+  assert.equal(store.pageAt(0, 0), null);
+  store.dispose(); revisions.dispose();
+});
