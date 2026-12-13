@@ -78,10 +78,20 @@ export class LoadingSession {
    */
   start(id, detail = '') {
     const target = this.#find(id);
+    let afterTarget = false;
     for (const step of this.steps) {
-      if (step === target) break;
-      if (step.state === PENDING || step.state === ACTIVE) step.state = DONE;
+      if (step === target) {
+        afterTarget = true;
+        continue;
+      }
+      if (afterTarget) {
+        step.state = PENDING;
+        step.units = null;
+      } else if (step.state === PENDING || step.state === ACTIVE) {
+        step.state = DONE;
+      }
     }
+    if (target.state !== ACTIVE) target.units = null;
     target.state = ACTIVE;
     if (detail) this.detailText = detail;
     this.tracker.emit();
@@ -90,7 +100,9 @@ export class LoadingSession {
 
   /** Free-text line under the bar: the file, chunk or record being worked on. */
   detail(text) {
-    this.detailText = text ?? '';
+    const next = text ?? '';
+    if (this.detailText === next) return this;
+    this.detailText = next;
     this.tracker.emit();
     return this;
   }
@@ -99,9 +111,11 @@ export class LoadingSession {
   units(done, total) {
     const active = this.steps.find((step) => step.state === ACTIVE);
     if (!active) return this;
-    active.units = total > 0
+    const next = total > 0
       ? { done: Math.max(0, Math.min(done, total)), total }
       : null;
+    if (active.units?.done === next?.done && active.units?.total === next?.total) return this;
+    active.units = next;
     this.tracker.emit();
     return this;
   }
@@ -216,6 +230,7 @@ export class LoadingTracker {
   }
 
   emit() {
+    if (this.listeners.size === 0) return;
     const state = this.getState();
     for (const listener of this.listeners) {
       try {
