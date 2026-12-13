@@ -1,5 +1,6 @@
 import { vegetationVisualTimeOverride } from '../VegetationVisualClock.js';
 import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js';
+import { offeredParticleInstances, particleTelemetryRequested, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import * as THREE from 'three/webgpu';
 import { vec3 } from 'three/tsl';
@@ -54,6 +55,7 @@ export class AmbientEffectsSystem {
   constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null, matrixFreeParticles = false }) {
     this.settings = settings;
     this.enabled = settings.enabled;
+    this.particleTelemetry = particleTelemetryRequested();
     this.fields = [];
     this.extras = [];
     this.weights = null;
@@ -112,12 +114,17 @@ export class AmbientEffectsSystem {
 
   applyParticleBudget(particles) {
     for (const extra of this.extras) extra.applyParticleBudget?.(particles);
-    if (!particles) return;
+    if (!particles && !this.particleTelemetry) return;
     for (const field of this.fields) {
-      if (field.current <= 0) continue;
-      const count = field.requestedCount;
-      field.setDrawCount(particlePrefix(count, particles.request('ambient', count)));
-      field.mesh.visible = field.drawCount > 0;
+      if (particles && field.current > 0) {
+        const count = field.requestedCount;
+        field.setDrawCount(particlePrefix(count, particles.request('ambient', count)));
+        field.mesh.visible = field.drawCount > 0;
+      }
+      if (this.particleTelemetry) recordParticleWork(`ambient.${field.name}`, {
+        updates: 1, offeredInstances: offeredParticleInstances(field.mesh, this.root.visible),
+        requestedInstances: field.current > 0 ? field.requestedCount : 0,
+      });
     }
   }
 

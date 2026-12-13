@@ -378,3 +378,20 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   GPU draw/overdraw and p95/p99; inspect actual matrix resource removal.
   Keep default off until accepted. P4 spindrift and any subsequent
   stateful particle expansion remain separately gated.
+
+## P9.1b — Particle workload telemetry
+
+- [x] Isolated `node --test test/particle-work-telemetry.test.js`:
+  4/4 passed on Node v22.16.0.
+- [ ] Run repository particle budget, ambient, weather and spell VFX
+  integration tests. Confirm no change to simulation, sorting or alpha.
+- [ ] Native matched captures with/without `?particleTelemetry=1`,
+  including `ambientMatrixFree=1` independently. Inspect particleWork.*
+  frame deltas and totals: offered prefixes, authored requests, VFX
+  simulation/sort/pack CPU times and logical upload bytes. Cross-check
+  actual draw and upload instrumentation; counters are update-side
+  observations, not GPU timings or actual transfer bytes.
+- [ ] Add representative rain, snow, dust, forest and mixed VFX routes;
+  compare GPU overdraw, render costs and overhead before choosing P9.2
+  candidates. Existing GPU snow and spray counters remain independent.
+  Waterfall, extras, decals and water blobs are not covered by this tranche.

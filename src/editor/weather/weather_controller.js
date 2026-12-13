@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { offeredParticleInstances, particleTelemetryRequested, recordParticleWork } from '../performance/qa/ParticleWorkTelemetry.js';
 import {
   MEADOW_MODE_VISUAL_AMOUNT,
   MEADOW_MODE_VISIBILITY_GAIN,
@@ -203,6 +204,7 @@ function installWarmupProbe(scene, precompile) {
  * this controller owns precipitation, airborne particles, wind and lightning.
  */
 export function createWeatherController(deps) {
+  const telemetry = particleTelemetryRequested();
   let settings = sanitizeWeatherSettings({
     ...DEFAULT_SETTINGS,
     ...(deps.getSettings?.() ?? {}),
@@ -406,6 +408,15 @@ export function createWeatherController(deps) {
       sandstormWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, particles);
       lightning.step(deltaSeconds, storm.frame.lightning);
       stormWeather.update(deltaSeconds, elapsedSeconds, cameraPosition, lightning.bolt, lightning.boltFlash);
+      if (telemetry) {
+        const offered = (system, mesh) => offeredParticleInstances(mesh, system.group.visible);
+        recordParticleWork('rain', { updates: 1, offeredInstances: offered(rainWeather, rainWeather.rainMesh) });
+        recordParticleWork('rain-splash', { updates: 1, offeredInstances: offered(rainWeather, rainWeather.hardSplashMesh) + offered(rainWeather, rainWeather.waterSplashMesh) });
+        recordParticleWork('snowfall', { updates: 1, offeredInstances: offered(snowWeather, snowWeather.snowMesh) });
+        recordParticleWork('sandstorm', { updates: 1, offeredInstances: offered(sandstormWeather, sandstormWeather.sandMesh) });
+        recordParticleWork('wind-ribbons', { updates: 1, offeredInstances: offered(windWeather, windWeather.mesh) });
+        recordParticleWork('meadow-motes', { updates: 1, offeredInstances: offered(meadowWeather, meadowWeather.meadowMesh) });
+      }
     },
     getStats() {
       return Object.freeze({

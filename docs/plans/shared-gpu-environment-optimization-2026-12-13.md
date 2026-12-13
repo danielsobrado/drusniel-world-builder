@@ -1657,3 +1657,33 @@ geometry/identity integration test, not executed. Native WGSL,
 instance-index parity, transient render participation, first draw,
 GPU storage/upload and visual acceptance pending. Further compute
 migration only after profiling demonstrates a benefit.
+
+### P9.1b — Particle work telemetry
+
+Opt-in ?particleTelemetry=1, no runtime quality changes. Reuse
+PerfCounters and its existing frame deltas; record cumulative observations
+per update, not gauges or actual renderer draws. Ambient fields report
+authored active requests and offered instance prefixes, independently
+of admission and matrix-free choice. Weather controller reports offered
+mesh instances for rain, rain splashes, snowfall, sandstorm, wind
+ribbons and meadow motes, respecting local mesh/group visibility.
+These are not the number of fragments, actually visible particles or
+overdraw; analytic vertex masking can hide offered instances. Existing
+offshore spray and GPU snow counters remain separate.
+
+Spell VFX records simulator input/output counts and CPU time (excluding
+director and light-pool emission), depth preparation/sort CPU time,
+packing CPU time, writer input/rejected instances, offered instances
+and logical marked upload prefix bytes (5 vec4 Float32 streams = 80
+bytes per written instance). At 12,288 written instances the logical
+prefix is 983,040 bytes, not measured bus traffic; backend allocation,
+range alignment, repeated updates before draw, and initial full buffer
+uploads can differ. No per-particle instrumentation, no GPU readback,
+no sorting or simulation changes. Telemetry counts exclude decals,
+water blobs, waterfall slots, extra ambient effects and unknown particle
+families; no claim of total particle workload. Native GPU overdraw and
+per-family GPU render costs require separate matched captures.
+
+Four isolated Node v22.16.0 tests passed for telemetry helper and
+counter behavior; helper and test source are independently hash checked.
+Full integration and native measurement remain pending.

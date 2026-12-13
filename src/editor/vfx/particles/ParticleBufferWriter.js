@@ -1,3 +1,5 @@
+import { recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
+
 /**
  * Packs live particles into five vec4 instance streams, sorted back to front
  * so alpha-blended smoke composites correctly over the additive fire it
@@ -13,7 +15,7 @@
  */
 export const PARTICLE_STREAMS = Object.freeze(['vfxA', 'vfxB', 'vfxC', 'vfxD', 'vfxE']);
 
-export function createParticleBufferWriter(capacity) {
+export function createParticleBufferWriter(capacity, telemetry = false) {
   const streams = Object.fromEntries(PARTICLE_STREAMS.map((name) => [name, new Float32Array(capacity * 4)]));
   const depth = new Float32Array(capacity);
   const order = new Uint32Array(capacity);
@@ -28,6 +30,7 @@ export function createParticleBufferWriter(capacity) {
   const write = (simulator, cameraPosition, cameraForward) => {
     const { state } = simulator;
     const count = simulator.count;
+    const sortStarted = telemetry ? performance.now() : 0;
     for (let i = 0; i < count; i += 1) {
       order[i] = i;
       depth[i] = (state.px[i] - cameraPosition.x) * cameraForward.x
@@ -36,6 +39,7 @@ export function createParticleBufferWriter(capacity) {
     }
     const sorted = order.subarray(0, count);
     sorted.sort((a, b) => depth[b] - depth[a]);
+    const packStarted = telemetry ? performance.now() : 0;
 
     const { vfxA, vfxB, vfxC, vfxD, vfxE } = streams;
     let written = 0;
@@ -64,6 +68,10 @@ export function createParticleBufferWriter(capacity) {
       vfxE[o + 3] = look.lifeT;
       written += 1;
     }
+    if (telemetry) recordParticleWork('vfx', {
+      writerInputInstances: count, depthSortCpuMs: packStarted - sortStarted,
+      packCpuMs: performance.now() - packStarted, rejectedInstances: count - written,
+    });
     return written;
   };
 

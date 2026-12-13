@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createParticleBufferWriter, PARTICLE_STREAMS } from '../particles/ParticleBufferWriter.js';
 import { createParticleMaterial } from './ParticleMaterial.js';
+import { particleUploadBytes, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 
 const RENDER_ORDER = 4500;
 
@@ -8,13 +9,13 @@ const RENDER_ORDER = 4500;
  * Owns the instanced quad mesh that draws the simulator's particles and
  * keeps the shared camera uniforms current.
  */
-export function createParticleRenderer({ scene, atlas, lighting, capacity }) {
+export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false }) {
   const quad = new THREE.PlaneGeometry(1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = quad.index;
   geometry.setAttribute('position', quad.getAttribute('position'));
   geometry.setAttribute('uv', quad.getAttribute('uv'));
-  const writer = createParticleBufferWriter(capacity);
+  const writer = createParticleBufferWriter(capacity, telemetry);
   const attributes = PARTICLE_STREAMS.map((name) => {
     const attribute = new THREE.InstancedBufferAttribute(writer.streams[name], 4);
     attribute.setUsage(THREE.DynamicDrawUsage);
@@ -58,6 +59,9 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity }) {
           attribute.needsUpdate = true;
         }
       }
+      if (telemetry) recordParticleWork('vfx', {
+        updates: 1, offeredInstances: written, logicalUploadBytes: particleUploadBytes(written, attributes.length),
+      });
       return written;
     },
     /** Shows one dummy instance so the pipeline compiles before first cast. */

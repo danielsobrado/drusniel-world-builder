@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { particleTelemetryRequested, recordParticleWork } from '../performance/qa/ParticleWorkTelemetry.js';
 import { bakeParticleAtlas, createParticleAtlasTexture } from './atlas/ParticleAtlasBaker.js';
 import { createEffectDirector } from './effects/EffectDirector.js';
 import { createParticleSimulator, createSpawnParams } from './particles/ParticleSimulator.js';
@@ -52,8 +53,9 @@ export function createVfxSystem(deps) {
   const lighting = createVfxLightingUniforms();
   const types = createSpellParticleTypes();
   const capacity = deps.capacity ?? 12288;
+  const telemetry = particleTelemetryRequested();
   const simulator = createParticleSimulator({ types, groundHeight, capacity });
-  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity });
+  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight });
   const blobs = createWaterBlobLayer({ scene, lighting });
   // No real scene lights by default: one costs every lit pixel every frame,
@@ -164,7 +166,13 @@ export function createVfxSystem(deps) {
       camera.getWorldPosition(listener);
       updateSceneLighting(dt);
       director.update(dt);
+      const simulationStarted = telemetry ? performance.now() : 0;
+      const simulationInput = telemetry ? simulator.count : 0;
       simulator.update(dt);
+      if (telemetry) recordParticleWork('vfx', {
+        simulationInputInstances: simulationInput, simulationOutputInstances: simulator.count,
+        simulationCpuMs: performance.now() - simulationStarted,
+      });
       lights.update(dt, time);
       emitLightPools();
       decals.update(dt);
