@@ -49,7 +49,8 @@ export class PlayerEntryTransition {
   /** Starts (or restarts, superseding any running one) an entry. Returns false when nothing needed holding. */
   begin(reason = 'enter') {
     const player = this.playerController;
-    this.#end();
+    // CameraCutCoordinator has already installed the new destination pose.
+    this.#end({ restorePose: reason !== 'teleport' });
     this.generation += 1;
     if (!this.settings.enabled || player.harnessActive || player.groundOverride) return false;
     const readiness = this.#validSpawn() ? this.readReadiness() : null;
@@ -127,6 +128,7 @@ export class PlayerEntryTransition {
       this.#progress(stage, readiness);
       return;
     }
+    if (player.cutBlocked) return;
     if (this.state !== S.STABILIZING) { this.#go(S.STABILIZING); this.stabilizeStartedAt = now; }
     this.#stabilize(frameMs, now);
   }
@@ -233,8 +235,9 @@ export class PlayerEntryTransition {
     this.basePose = null;
   }
 
-  #end() {
-    this.#restoreSweepPose();
+  #end({ restorePose = true } = {}) {
+    if (restorePose) this.#restoreSweepPose();
+    else this.basePose = null;
     this.lastReadiness = null;
     this.unstable = false;
     this.playerController.entryBlocked = false;
