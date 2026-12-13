@@ -52,8 +52,11 @@ export class PlayerEntryTransition {
     this.#end();
     this.generation += 1;
     if (!this.settings.enabled || player.harnessActive || player.groundOverride) return false;
-    const readiness = this.readReadiness();
-    if (readiness.ready) {
+    const readiness = this.#validSpawn() ? this.readReadiness() : null;
+    this.lastReadiness = readiness;
+    this.unstable = false;
+    this.reason = reason;
+    if (readiness?.ready && !readiness.errors.length) {
       // Already resident (walking back over visited ground): no curtain.
       this.state = S.PLAYING;
       return false;
@@ -99,8 +102,7 @@ export class PlayerEntryTransition {
     const frameMs = this.lastFrameAt === null ? 0 : now - this.lastFrameAt;
     this.lastFrameAt = now;
     if (this.state === S.VALIDATING_SPAWN) {
-      const { position } = player.getStatus();
-      if (![position.x, position.y, position.z].every(Number.isFinite)) {
+      if (!this.#validSpawn()) {
         this.#fail('The spawn point is outside the world.', false);
         return;
       }
@@ -132,6 +134,11 @@ export class PlayerEntryTransition {
   dispose() {
     this.#end();
     this.stopFrames?.();
+  }
+
+  #validSpawn() {
+    const position = this.playerController.getStatus().position;
+    return Boolean(position && [position.x, position.y, position.z].every(Number.isFinite));
   }
 
   #stabilize(frameMs, now) {
@@ -180,7 +187,10 @@ export class PlayerEntryTransition {
   }
 
   #actions(actions) {
-    this.session?.setActions?.(actions);
+    const session = this.session;
+    session?.setActions?.(actions.map(action => ({ ...action, run: () => {
+      if (this.session === session) action.run();
+    } })));
   }
 
   #fail(message, recoverable) {
@@ -189,7 +199,7 @@ export class PlayerEntryTransition {
     this.log.warn?.(`Player entry failed (${this.reason}): ${message}`);
     this.#actions([
       ...(recoverable ? [{ id: 'retry', label: 'Keep waiting', run: () => this.#retry() }] : []),
-      { id: 'enter', label: 'Enter anyway', run: () => this.#enterAnyway() },
+      ...(recoverable ? [{ id: 'enter', label: 'Enter anyway', run: () => this.#enterAnyway() }] : []),
       { id: 'cancel', label: 'Back to editor', run: () => this.cancel() },
     ]);
   }
@@ -209,6 +219,7 @@ export class PlayerEntryTransition {
   }
 
   #release() {
+    this.#restoreSweepPose();
     this.playerController.entryBlocked = false;
     this.playerController.resetInput?.();
     const session = this.session;
@@ -217,9 +228,15 @@ export class PlayerEntryTransition {
     session?.finish();
   }
 
-  #end() {
+  #restoreSweepPose() {
     if (this.basePose && this.heading < (this.settings.lookSweepSteps ?? 0)) this.playerController.setPose?.(this.basePose);
     this.basePose = null;
+  }
+
+  #end() {
+    this.#restoreSweepPose();
+    this.lastReadiness = null;
+    this.unstable = false;
     this.playerController.entryBlocked = false;
     const session = this.session;
     this.session = null;
