@@ -1248,3 +1248,38 @@ cancellation before work begins, rejection, device replacement. Added
 dependency-backed ground retention and publication tests, not run.
 No shader math/count changes. No measured cold-entry improvement yet.
 Predictive world warmup, real GPU fixture and adaptive simulation remain TODO.
+
+### P4.4c — Adaptive spindrift simulation prefix candidate
+
+Constructor-only `adaptiveSimulation: true` implies budgeted drawing and
+uses the previous budget publication to size the next compute step. A
+bounded live prefix is tracked separately from desired capacity. Shrink
+retires the suffix immediately; even if demand recovers before the next
+step, retired slots remain invalid until initialized by the step kernel.
+Growth is limited to approximately full capacity per simulated second
+(rounded up per step, existing 80 ms bound); new particles spawn relative
+to current focus at zero age and run the existing motion/collision logic
+before publication. Retained particles alone receive the focus shift.
+Zero count dispatches nothing and continues requesting full demand for
+recovery. Hidden biome/ground resets the live prefix. A synchronous step
+failure invalidates the prefix and hides the mesh. No CPU readback or
+additional dispatch for respawn. Async preparation compiles only the step
+kernel for this variant. Default still initializes/steps full capacity.
+
+Reviewed pinned r187 ComputeNode.count uniform and WebGPUBackend dynamic
+dispatch count cache. For 4,096 live particles (25% capacity), the step
+submits 64 rather than 256 groups, nominally 75% fewer particle updates
+and ground samples; allocation remains full. Material and per-particle
+collision/lighting equations unchanged. Ground height is explicitly
+materialized once per step invocation. The prefix is not a spatial near
+tier; reduced density, abrupt shrink and visual recovery still need native
+acceptance, especially near-player powder. No ground-sampling skipping
+per live particle or claimed FPS gain.
+
+Four isolated Node v22.16.0 population-policy tests passed, including
+retirement before compute, bounded recovery, zero and invalid inputs.
+Added mocked budget publication regression test (not run). Full repository,
+TSL/WGSL compilation, actual dynamic count updates, native state/visual
+acceptance, device-loss handling and profiling remain pending. No world
+opt-in. Future spatial/distance tiers only if measured workload justifies
+their complexity.

@@ -2,13 +2,14 @@ import { admitCompute, cancelComputeWait } from '../../performance/gpu/GpuComput
 import { particlePrefix } from '../../performance/EnvironmentalParticleBudget.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { finiteSnowPosition, writeSnowWakeVelocity } from './snowWakeVelocity.js';
+import { SnowParticlePopulation } from './SnowParticlePopulation.js';
 import { markTransientRenderObject } from '../../../render/visibility/RenderPassParticipation.js';
 import { ComputePreparation } from '../../../render/preparation/ComputePreparation.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, abs, atan, cameraPosition, cameraWorldMatrix, clamp, cos, dot, float, floor, fract, hash, instancedArray,
   instanceIndex, length, max, mix, normalize, positionGeometry, positionWorld, select, sin, smoothstep, texture,
-  time as globalTime, uv, vec2, vec3, vec4,
+  time as globalTime, uniform, uv, vec2, vec3, vec4,
 } from 'three/tsl';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { worldWindUniforms } from '../../weather/wind/worldWindState.js';
@@ -45,13 +46,14 @@ function cornetteShanks(mu) {
 }
 
 export class GpuSnowComputeField {
-  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT, budgetedDraw = false, asyncPrepare = false }) {
+  constructor({ renderer, ground, light, sun, puffTexture, count = GPU_SNOW_PARTICLE_COUNT, budgetedDraw = false, asyncPrepare = false, adaptiveSimulation = false }) {
     this.name = 'gpu-snow-compute';
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.ground = ground;
     this.count = count;
-    this.budgetedDraw = budgetedDraw;
+    this.population = this.supported && adaptiveSimulation ? new SnowParticlePopulation(count) : null;
+    this.budgetedDraw = budgetedDraw || Boolean(this.population);
     this.disposed = false;
     this.initialized = false;
     this.pendingDelta = 0;
@@ -60,6 +62,7 @@ export class GpuSnowComputeField {
 
     this.uniforms = {
       intensity: frameUniform(0),
+      liveBefore: uniform(0, 'uint'),
       stormBoost: frameUniform(0),
       dt: frameUniform(0.016),
       focus: frameUniform(new THREE.Vector3()),
@@ -73,12 +76,12 @@ export class GpuSnowComputeField {
     this.posBuffer = instancedArray(count, 'vec4');
     this.velBuffer = instancedArray(count, 'vec4');
 
-    this.initCompute = this.supported ? this.buildInitCompute() : null;
+    this.initCompute = this.supported && !this.population ? this.buildInitCompute() : null;
     this.stepCompute = this.supported ? this.buildStepCompute(ground) : null;
     this.preparation = this.supported && asyncPrepare
       && typeof renderer.compileComputeAsync === 'function' && typeof ground.retainTexture === 'function'
       ? new ComputePreparation({
-        renderer, nodes: [this.initCompute, this.stepCompute],
+        renderer, nodes: [this.initCompute, this.stepCompute].filter(Boolean),
         retain: () => ground.retainTexture(),
         onError: error => console.warn('[gpu-snow-compute] Pipeline preparation failed.', error),
       }) : null;
@@ -121,14 +124,30 @@ export class GpuSnowComputeField {
     const halfBox = float(BOX_EXTENT * 0.5);
     return Fn(() => {
       const idx = instanceIndex.toFloat();
-      const p = posBuf.element(instanceIndex).toVar();
-      const v = velBuf.element(instanceIndex).toVar();
+      const adaptive = Boolean(this.population);
+      const p = adaptive ? vec4(0).toVar() : posBuf.element(instanceIndex).toVar();
+      const v = adaptive ? vec4(0).toVar() : velBuf.element(instanceIndex).toVar();
+      if (adaptive) {
+        If(instanceIndex.greaterThanEqual(u.liveBefore), () => {
+          const speciesSeed = hash(idx.add(91.73));
+          const rx = hash(idx.add(11.31)).sub(0.5).mul(BOX_EXTENT);
+          const rz = hash(idx.add(57.17)).sub(0.5).mul(BOX_EXTENT);
+          const ry = speciesSeed.lessThan(0.28)
+            .select(hash(idx.add(23.91)).pow(2.0).mul(1.8), hash(idx.add(23.91)).mul(BOX_HEIGHT).sub(2.0));
+          // Fresh particles start at zero opacity and current focus, not their retired position.
+          p.assign(vec4(rx, ry, rz, 0));
+          v.assign(vec4(0, -0.8, 0, speciesSeed));
+        }).Else(() => {
+          p.assign(posBuf.element(instanceIndex));
+          v.assign(velBuf.element(instanceIndex));
+          p.xyz.subAssign(u.shift);
+        });
+      } else {
+        p.xyz.subAssign(u.shift);
+      }
       const species = v.w;
       const isSpindrift = species.lessThan(0.28);
       const isDiamond = species.greaterThanEqual(0.28).and(species.lessThan(0.54));
-
-      // Shift particle position opposite camera motion so particles live in world space on a camera torus.
-      p.xyz.subAssign(u.shift);
 
       // 3D divergence-free curl-like wind turbulence from world-anchored phase.
       const worldP = u.focus.add(p.xyz);
@@ -170,7 +189,7 @@ export class GpuSnowComputeField {
       // Sample LocalGroundHeight directly in compute: spindrift hugs ridges; flakes bounce/saltate!
       const wx = u.focus.x.add(p.x);
       const wz = u.focus.z.add(p.z);
-      const groundY = ground.heightNode(wx, wz);
+      const groundY = ground.heightNode(wx, wz).toVar();
       const relGround = groundY.sub(u.focus.y);
 
       If(isSpindrift, () => {
@@ -303,6 +322,11 @@ export class GpuSnowComputeField {
     this.uniforms.intensity.value = this.current;
     this.mesh.visible = this.current > 0 && this.ground.ready;
     if (!this.mesh.visible) {
+      if (this.population) {
+        this.population.reset();
+        this.initialized = false;
+        this.mesh.count = 0;
+      }
       this.pendingDelta = 0;
       this.clearPlayerWake();
       cancelComputeWait(this.renderer, this);
@@ -322,9 +346,20 @@ export class GpuSnowComputeField {
 
     const elapsed = Math.min(Math.max(Number(delta) || 0.016, 0.001), 0.08);
     const dt = Math.min(this.pendingDelta + elapsed, 0.08);
+    const activeCount = this.population ? this.population.next(dt) : this.count;
+    if (activeCount === 0) {
+      this.mesh.visible = false;
+      this.mesh.count = 0;
+      this.initialized = false;
+      this.pendingDelta = 0;
+      this.clearPlayerWake();
+      cancelComputeWait(this.renderer, this);
+      return;
+    }
+    if (this.population) this.mesh.visible = this.initialized && this.population.live > 0;
     const prevFocus = this.uniforms.focus.value;
     const movedFar = Math.hypot(focus.x - prevFocus.x, focus.y - prevFocus.y, focus.z - prevFocus.z) >= BOX_EXTENT * 0.25;
-    if (!admitCompute(this.renderer, this, 'snow', this.initialized ? 1 : 2, !this.initialized || movedFar || dt >= 0.08)) {
+    if (!admitCompute(this.renderer, this, 'snow', this.initialized || this.population ? 1 : 2, !this.initialized || movedFar || dt >= 0.08)) {
       this.pendingDelta = dt;
       return;
     }
@@ -335,8 +370,10 @@ export class GpuSnowComputeField {
     if (!this.initialized) {
       this.uniforms.focus.value.set(focus.x, focus.y, focus.z);
       this.uniforms.shift.value.set(0, 0, 0);
-      this.renderer.compute(this.initCompute);
-      this.initialized = true;
+      if (this.initCompute) {
+        this.renderer.compute(this.initCompute);
+        this.initialized = true;
+      }
     } else {
       const prev = this.uniforms.focus.value;
       this.uniforms.shift.value.set(focus.x - prev.x, focus.y - prev.y, focus.z - prev.z);
@@ -351,8 +388,29 @@ export class GpuSnowComputeField {
     this.uniforms.wind.value.set(dirX * speed, 0, dirZ * speed);
 
     this.updatePlayerWake(player?.position, dt);
-    this.renderer.compute(this.stepCompute);
-    PerfCounters.inc('gpuSnow.simulatedParticles', this.count);
+    if (this.population) {
+      this.uniforms.liveBefore.value = this.population.live;
+      this.stepCompute.count = activeCount;
+    }
+    try {
+      this.renderer.compute(this.stepCompute);
+    } catch (error) {
+      if (this.population) {
+        this.population.reset();
+        this.initialized = false;
+        this.mesh.visible = false;
+        this.mesh.count = 0;
+        this.clearPlayerWake();
+      }
+      throw error;
+    }
+    if (this.population) {
+      this.population.publish(activeCount);
+      this.initialized = true;
+      this.mesh.count = this.population.live;
+      this.mesh.visible = this.mesh.count > 0;
+    }
+    PerfCounters.inc('gpuSnow.simulatedParticles', activeCount);
   }
 
   clearPlayerWake() {
@@ -372,14 +430,18 @@ export class GpuSnowComputeField {
     this.uniforms.playerPos.value.copy(this.lastPlayerPos);
   }
 
-  /** Render-only budget; keep simulation resident so restored particles are current. */
+  /** Demand is independent of the last admitted or simulated count. */
   applyParticleBudget(particles) {
-    const ready = !this.disposed && this.supported && this.initialized && this.current > 0 && this.ground.ready
+    const available = !this.disposed && this.supported && this.current > 0 && this.ground.ready
       && (!this.preparation || this.preparation.ready());
+    const ready = available && this.initialized;
     if (this.preparation && !ready) this.mesh.visible = false;
     if (this.budgetedDraw) {
-      const factor = ready ? (particles?.request('ambient', this.count) ?? 1) : 0;
-      this.mesh.count = particlePrefix(this.count, factor);
+      const demand = this.population ? available : ready;
+      const factor = demand ? (particles?.request('ambient', this.count) ?? 1) : 0;
+      const target = particlePrefix(this.count, factor);
+      if (this.population) this.population.request(target);
+      this.mesh.count = this.population ? this.population.live : target;
       this.mesh.visible = ready && this.mesh.count > 0;
     }
     PerfCounters.inc('gpuSnow.drawInstances', this.mesh.visible ? this.mesh.count : 0);
@@ -402,6 +464,9 @@ export class GpuSnowComputeField {
       count: this.count,
       drawCount: this.mesh.visible ? this.mesh.count : 0,
       budgetedDraw: this.budgetedDraw,
+      adaptiveSimulation: Boolean(this.population),
+      liveCount: this.population?.live ?? (this.initialized ? this.count : 0),
+      targetCount: this.population?.target ?? this.count,
       computePreparation: this.preparation?.state ?? 'control',
       visible: this.mesh.visible,
     };

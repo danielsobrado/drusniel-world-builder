@@ -178,3 +178,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   shader/pipeline errors, GPU memory, compilation latency and frame p95/p99;
   async completion is not proof of a hitch-free frame. Render pipeline
   warmup and predictive integration are still separate TODOs.
+
+## P4.4c — Adaptive spindrift simulation prefix
+
+- [ ] Run `node --test test/snow-particle-population.test.js test/snow-compute-field-budget.test.js test/compute-preparation.test.js`.
+- [ ] Native fixture: control, render-only budget and adaptiveSimulation
+  separately, then adaptive+async. Verify actual dynamic count and guard
+  for partial groups, zero/one/nonmultiple/maximum counts, zero dispatch
+  under zero budget, full demand recovery, repeated shrink/grow before
+  next step, finite fresh particle state and no stale suffix after budget
+  deferral, focus shift, terrain changes, rebase or biome reentry.
+  Inspect first-step ground collisions and no draw before live publication.
+  Include synchronous failure and async validation/device loss.
+- [ ] Compare near-player wake coverage, species distribution, density and
+  temporal transitions in calm/storm/clear, moving/teleport and pressure
+  recovery. Measure actual step invocations, ground samples, GPU compute
+  and draw duration, frame tails and memory on matched routes. No claim
+  of visual parity for a reduced density candidate. Keep disabled until
+  accepted; native fixture/commands still TODO.
