@@ -313,7 +313,10 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 
 ## P8.1b — Compute workload attribution and explicit untracked work
 
-- [ ] Run `node --test test/compute-workload-attribution.test.js test/compute-timestamp-capture.test.js test/gpu-compute-profiler.test.js`.
+- [x] Isolated Node workload attribution and timestamp capture tests: 9/9
+  passed at 4eb09af, exact source and test blob hashes verified.
+  Command: `node --test test/compute-workload-attribution.test.js test/compute-timestamp-capture.test.js`.
+- [ ] Run the full repository integration suite including `test/gpu-compute-profiler.test.js`.
 - [ ] On native GPU, verify named FFT (grouped/fused/workgroup), snow
   step/copy and particle, ripple, swash and mixed impostor submissions.
   Confirm family aggregation matches actual group timestamps, unknown

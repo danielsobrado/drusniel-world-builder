@@ -1538,8 +1538,9 @@ coverage. No additional queries, readback or scheduler. Wind, ground,
 wetness and cloud fields are render passes, not compute; use the existing
 render target labels. No changes to dispatch size, order, quality or credits.
 
-Four isolated Node workload attribution tests executed and passed.
-Added capture integration assertions for untracked owner isolation and
-CPU/GPU separation; run these with the profiler integration suite.
+Nine isolated Node tests executed and passed (four workload attribution,
+five timestamp capture including untracked owner isolation and CPU/GPU
+separation). All four tested source/test blobs match 4eb09af.
+Full profiler integration suite remains pending.
 Native timestamps, full coverage, actual submission overhead and
 representative bottleneck evidence remain acceptance gates.
