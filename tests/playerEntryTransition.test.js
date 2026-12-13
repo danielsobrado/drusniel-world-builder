@@ -205,3 +205,30 @@ test('entering anyway during a failed look sweep restores the original heading',
   assert.equal(r.player.pitch, 0.2);
   assert.equal(r.player.entryBlocked, false);
 });
+
+test('a teleport superseding a look sweep preserves the new camera heading', () => {
+  let readiness = notReady('world', ['terrain:loading']);
+  const r = rig({ readiness: () => readiness });
+  r.entry.begin();
+  readiness = READY;
+  r.step(4);
+  r.player.setPose({ yaw: 2.5, pitch: 0.4 });
+  readiness = notReady('gpu', ['gpu:draws']);
+  r.entry.begin('teleport');
+  assert.equal(r.player.yaw, 2.5);
+  assert.equal(r.player.pitch, 0.4);
+});
+
+test('a look sweep does not begin before camera cut hands over the destination', () => {
+  let readiness = notReady('world', ['terrain:loading']);
+  const r = rig({ readiness: () => readiness });
+  r.player.cutBlocked = true;
+  r.entry.begin('teleport');
+  readiness = READY;
+  r.step(20);
+  assert.equal(r.poses.length, 0);
+  assert.equal(r.player.entryBlocked, true);
+  r.player.cutBlocked = false;
+  r.step();
+  assert.equal(r.poses.length, 1);
+});
