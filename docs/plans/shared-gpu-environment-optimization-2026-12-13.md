@@ -1076,3 +1076,32 @@ Source review on `0f9984553103000c7d4637b4e158a006d76436c5` confirms that a new 
 | Ocean | OceanFftWeather, OceanSwellState, seaState: resolved prevailing direction/intensity, ocean-specific speed/smoothing | Do not drive FFT spectral rebuilds from every local gust |
 
 Implemented the reuse-first slice: wind refresh urgency now compares circular direction distance, gust-shape thresholds and fixed visual-clock entry/seek/exit against the last published field. Ordinary live time still uses the existing scheduler. Camera-only CPU sampling omits the unused flutter noise lookup; default CPU samples retain it. No shader, texture, YAML setting, extra wind field or gameplay velocity changes. The new gust-shape urgency tolerance is an internal scheduler policy (0.01), not an authoring knob; validate its cost against control. Four pure policy tests passed on isolated Node copies. The Three.js-dependent CPU parity test, pass integration, full tests and visual/native gates remain pending. The broad consumer audit is partial (settlement smoke, fallback paths, clocks and actual shader readback remain to verify). P3.2 remains proposed: measure existing field/consumer cost and float32 precision at planet scale before committing near/far textures or spectral turbulence.
+
+### P4.1 — Snow deformation ping-pong candidate (third tranche)
+
+Implemented constructor-only `pingPong: true` in GpuSnowDeformSim; main's
+normal world construction remains on copy-back. Both variants use the original
+stencil and brushes. The reverse kernel is created only for the candidate;
+there are still two 512² RGBA16F textures (4 MiB level-zero total). The candidate
+charges one compute unit instead of two per submitted step. It removes one
+full-field dispatch, 2 MiB of logical reads and 2 MiB of logical writes per step
+(not measured memory bandwidth or time).
+
+All known material readers route through GpuSnowDeformNodes. Reviewed pinned
+[TextureNode](https://github.com/mrdoob/three.js/blob/r187/src/nodes/accessors/TextureNode.js)
+and [NodeSampledTexture](https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/nodes/NodeSampledTexture.js):
+`uniformTexture` is non-mergeable and textureLoad clones reference its base;
+NodeSampledTexture.update detects changed texture identity. The shared material
+binding now uses this node in both control and candidate, preserving sampler-free
+bilinear loads. Publish texture and matching centre after ordered synchronous
+submission; no per-frame GPU readback. A first step clears invalid old data,
+and a synchronous submission exception hides the field, invalidates the centre
+and retains brushes for retry. This does not detect asynchronous WebGPU errors;
+world/device recovery and renderer binding behaviour still need native tests.
+The existing module-level textures/uniforms retain their single-world ownership.
+
+Five dependency-free dispatch tests passed on isolated Node copies. Added
+Three.js-dependent binding/runtime tests but did not execute them. The world
+material binding change affects the default path too and requires regression
+coverage. Full repository tests, shader validation, exact RGBA readback and
+native timings are still open. No production flag or world QA opt-in yet.

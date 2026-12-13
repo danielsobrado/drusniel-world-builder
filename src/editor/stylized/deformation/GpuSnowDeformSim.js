@@ -2,11 +2,12 @@ import { admitCompute } from '../../performance/gpu/GpuComputeBudget.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, Loop, abs, atan, clamp, cos, exp, float, instanceIndex, int, ivec2, length, max, min, mix, round,
-  sin, smoothstep, textureLoad, textureStore, uniformArray, vec2, vec4,
+  sin, smoothstep, textureLoad, textureStore, uniformArray, uniformTexture, vec2, vec4,
 } from 'three/tsl';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { noise2 } from '../SnowNoiseNodes.js';
+import { SnowDeformDispatch } from './SnowDeformDispatch.js';
 
 /**
  * WebGPU Compute 4-channel toroidal snow deformation simulation
@@ -41,9 +42,11 @@ function makeStorageTarget(name) {
   return tex;
 }
 
-/** Module-level GPU texture sampled by terrain materials (follows RippleField pattern). */
+/** Physical field A; material readers use the stable published texture node below. */
 export const gpuSnowDeformTexture = makeStorageTarget('gpu-snow-deform-a');
 const scratchTexture = makeStorageTarget('gpu-snow-deform-b');
+/** Non-mergeable binding keeps its identity when the published field changes. */
+export const gpuSnowDeformTextureNode = uniformTexture(gpuSnowDeformTexture);
 
 export const gpuSnowDeformUniforms = Object.freeze({
   /** 1 while WebGPU compute sim has active snow deformation; 0 skips terrain branch cleanly. */
@@ -201,7 +204,7 @@ function copyBackCompute(source, target) {
  * Runtime controller for GPU snow deformation. Zero work on WebGL or when quiet/snowless.
  */
 export class GpuSnowDeformSim {
-  constructor({ renderer }) {
+  constructor({ renderer, pingPong = false }) {
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.queue = [];
@@ -209,7 +212,16 @@ export class GpuSnowDeformSim {
     this.relaxBank = 0;
     this.activeSeconds = 0;
     this.stepCompute = this.supported ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true) : null;
-    this.copyCompute = this.supported ? copyBackCompute(scratchTexture, gpuSnowDeformTexture) : null;
+    // TODO: native field and material acceptance before enabling pingPong in the world.
+    this.reverseCompute = this.supported && pingPong
+      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true) : null;
+    this.copyCompute = this.supported && !pingPong
+      ? copyBackCompute(scratchTexture, gpuSnowDeformTexture) : null;
+    this.dispatch = this.supported ? new SnowDeformDispatch({
+      forward: this.stepCompute, reverse: this.reverseCompute, copy: this.copyCompute,
+    }) : null;
+    gpuSnowDeformTextureNode.value = gpuSnowDeformTexture;
+    gpuSnowDeformUniforms.active.value = 0;
   }
 
   /**
@@ -255,7 +267,6 @@ export class GpuSnowDeformSim {
     const prevX = this.center ? this.center.x : nextX;
     const prevZ = this.center ? this.center.z : nextZ;
     const moved = !this.center || nextX !== prevX || nextZ !== prevZ;
-    this.center = { x: nextX, z: nextZ };
 
     // Keep wrap-space coordinates bounded near zero so float32 stays exact at Azgaar planet scale!
     const period = SNOW_DEFORM_WINDOW_METRES;
@@ -267,19 +278,17 @@ export class GpuSnowDeformSim {
     this.relaxBank += dt;
     const shouldRelax = this.relaxBank >= BANKED_RELAX_STEP_SECONDS;
     const relaxDt = shouldRelax ? this.relaxBank : 0;
-    if (shouldRelax) this.relaxBank = 0;
-
-    gpuSnowDeformUniforms.centerCanonical.value.set(wrapCenterX, wrapCenterZ);
-    gpuSnowDeformUniforms.centerRender.value.set(
-      renderPlayer.x + (nextX - canonicalPlayer.x),
-      renderPlayer.z + (nextZ - canonicalPlayer.z),
-    );
-    gpuSnowDeformUniforms.active.value = 1;
-
-    if (!hasBrushes && !moved && !shouldRelax) return;
+    if (!hasBrushes && !moved && !shouldRelax) {
+      this.publishWindow(wrapCenterX, wrapCenterZ, nextX, nextZ, canonicalPlayer, renderPlayer);
+      return;
+    }
 
     simUniforms.center.value.set(wrapCenterX, wrapCenterZ);
-    simUniforms.prevCenter.value.set(wrapCenterX - shiftX, wrapCenterZ - shiftZ);
+    // A new owner or failed submission has no valid previous field.
+    simUniforms.prevCenter.value.set(
+      this.center ? wrapCenterX - shiftX : wrapCenterX - period * 2,
+      wrapCenterZ - shiftZ,
+    );
     simUniforms.relaxDt.value = relaxDt;
     simUniforms.refillRate.value = refillRate;
     simUniforms.brushCount.value = this.queue.length;
@@ -289,17 +298,37 @@ export class GpuSnowDeformSim {
       simUniforms.brushB.array[i].set(Math.cos(b.yaw), Math.sin(b.yaw), b.depression, b.berm);
       simUniforms.brushC.array[i].set(b.compression, b.ice, b.roughness, b.seed);
     }
+    admitCompute(this.renderer, this, 'deformation', this.dispatch.units, true);
+    let front;
+    try {
+      front = this.dispatch.step(this.renderer);
+    } catch (error) {
+      this.center = null;
+      gpuSnowDeformUniforms.active.value = 0;
+      throw error;
+    }
+    gpuSnowDeformTextureNode.value = front === 0 ? gpuSnowDeformTexture : scratchTexture;
+    this.center = { x: nextX, z: nextZ };
     this.queue.length = 0;
+    if (shouldRelax) this.relaxBank = 0;
+    this.publishWindow(wrapCenterX, wrapCenterZ, nextX, nextZ, canonicalPlayer, renderPlayer);
+  }
 
-    admitCompute(this.renderer, this, 'deformation', 2, true);
-    this.renderer.compute(this.stepCompute);
-    this.renderer.compute(this.copyCompute);
+  publishWindow(wrapCenterX, wrapCenterZ, nextX, nextZ, canonicalPlayer, renderPlayer) {
+    gpuSnowDeformUniforms.centerCanonical.value.set(wrapCenterX, wrapCenterZ);
+    gpuSnowDeformUniforms.centerRender.value.set(
+      renderPlayer.x + (nextX - canonicalPlayer.x),
+      renderPlayer.z + (nextZ - canonicalPlayer.z),
+    );
+    gpuSnowDeformUniforms.active.value = 1;
   }
 
   dispose() {
     this.stepCompute?.dispose?.();
+    this.reverseCompute?.dispose?.();
     this.copyCompute?.dispose?.();
     this.queue.length = 0;
     gpuSnowDeformUniforms.active.value = 0;
+    gpuSnowDeformTextureNode.value = gpuSnowDeformTexture;
   }
 }

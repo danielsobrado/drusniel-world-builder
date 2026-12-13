@@ -76,3 +76,30 @@ node --test test/wind-refresh-policy.test.js test/world-wind-field.test.js test/
 
 - [ ] Confirm ordinary live time remains cadence-limited, equivalent directions near ±180° do not force refresh, and gust-shape changes plus fixed-clock entry/seek/exit publish promptly. Compare last published centre and shape after scheduler deferral, rebase and teleport. Verify control and candidate under calm/storm/return-to-calm; record wind render/defer counts, CPU submission, GPU cost and frame tails using the existing perf QA route.
 - [ ] Compare grass, tree/impostor, rain, snow, sand and water motion at matched world pose/time. Check material samples against CPU oracle at known texels, negative/planet-scale positions and long times; record tolerances before GPU comparison. Actual multiscale candidate, additional consumer integration and dedicated native wind readback fixture are TODO. No new wind field enabled.
+
+## P4.1 — Snow deformation copy-back removal
+
+- [ ] Run CPU/TSL construction and mocked dispatch tests:
+
+```sh
+node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.test.js tests/snowIceUpgrade.test.js
+```
+
+- [ ] Add isolated native fixture with actual GpuSnowDeformSim and deterministic
+  brushes, control and constructor-only `pingPong: true` in separate runs (shared
+  module textures/uniforms; never run two owners concurrently). Read back the
+  published node's value, not always physical A. Compare complete RGBA16F fields
+  after every odd/even step, empty idle, refill, window shifts, seam crossing,
+  rebase, teleport and new owner. Confirm zero out-of-range/NaN values and no
+  unexpected validation errors; record numerical tolerance before comparison.
+- [ ] Add full-world QA opt-in plumbing without enabling the default. Verify
+  both vertex displacement and fragment colour/roughness/normal/AO read the
+  same latest field in main, shadow and reflection passes, including already
+  compiled materials. Confirm no sampler increase, stale binding, missing
+  draw or new visible shader compilation. Inspect actual binding/cache behaviour
+  in r187 and device recovery, including asynchronous errors and reset.
+- [ ] Run matching control/candidate native A/B only after correctness. Require
+  actual one-versus-two dispatch counts, exact credit accounting, GPU duration
+  and frame-tail measurements, same texture memory and no visual regression.
+  Capture snow contact sequences and report the exact SHA/adapter/config/commands
+  in the dated QA record. Native fixture and its exact invocation remain TODO.

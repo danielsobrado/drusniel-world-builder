@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { ivec2, textureLoad } from 'three/tsl';
+import {
+  GpuSnowDeformSim, gpuSnowDeformTexture, gpuSnowDeformTextureNode, gpuSnowDeformUniforms,
+} from '../src/editor/stylized/deformation/GpuSnowDeformSim.js';
+
+test('existing sampler-free texture loads follow the stable binding across texture swaps', () => {
+  const alternate = gpuSnowDeformTexture.clone();
+  const load = textureLoad(gpuSnowDeformTextureNode, ivec2(0, 0));
+  try {
+    assert.equal(load.sampler, false);
+    assert.equal(gpuSnowDeformTextureNode.mergeable, false);
+    assert.equal(load.value, gpuSnowDeformTexture);
+    gpuSnowDeformTextureNode.value = alternate;
+    assert.equal(load.value, alternate);
+  } finally {
+    gpuSnowDeformTextureNode.value = gpuSnowDeformTexture;
+    alternate.dispose();
+  }
+});
+
+test('opt-in simulation alternates published fields and retains control and WebGL fallback', () => {
+  const player = { x: 0, z: 0 };
+  for (const pingPong of [false, true]) {
+    const calls = [];
+    const renderer = { backend: { isWebGPUBackend: true }, compute: node => calls.push(node) };
+    const sim = new GpuSnowDeformSim({ renderer, pingPong });
+    try {
+      assert.equal(gpuSnowDeformUniforms.active.value, 0);
+      sim.brush({ ...player, seed: 1 });
+      sim.update(0.01, player, player);
+      assert.equal(calls.length, pingPong ? 1 : 2);
+      assert.equal(gpuSnowDeformTextureNode.value === gpuSnowDeformTexture, !pingPong);
+      assert.equal(gpuSnowDeformUniforms.active.value, 1);
+      sim.update(0.01, player, player);
+      assert.equal(calls.length, pingPong ? 1 : 2);
+      sim.brush({ ...player, seed: 2 });
+      sim.update(0.01, player, player);
+      assert.equal(calls.length, pingPong ? 2 : 4);
+      assert.equal(gpuSnowDeformTextureNode.value, gpuSnowDeformTexture);
+    } finally {
+      sim.dispose();
+    }
+  }
+  const fallback = new GpuSnowDeformSim({ renderer: { backend: { isWebGPUBackend: false } }, pingPong: true });
+  fallback.brush({ ...player, seed: 1 });
+  fallback.update(0.01, player, player);
+  assert.equal(fallback.queue.length, 0);
+  assert.equal(gpuSnowDeformUniforms.active.value, 0);
+  fallback.dispose();
+});
+
+test('failed submission hides the field and retains the queued brush for retry', () => {
+  const renderer = { backend: { isWebGPUBackend: true }, compute: () => { throw new Error('failed'); } };
+  const sim = new GpuSnowDeformSim({ renderer, pingPong: true });
+  const player = { x: 0, z: 0 };
+  try {
+    sim.brush({ ...player, seed: 1 });
+    assert.throws(() => sim.update(0.01, player, player), /failed/);
+    assert.equal(gpuSnowDeformUniforms.active.value, 0);
+    assert.equal(sim.queue.length, 1);
+    assert.equal(sim.center, null);
+    renderer.compute = () => {};
+    sim.update(0.01, player, player);
+    assert.equal(sim.queue.length, 0);
+    assert.equal(gpuSnowDeformUniforms.active.value, 1);
+  } finally {
+    sim.dispose();
+  }
+});
