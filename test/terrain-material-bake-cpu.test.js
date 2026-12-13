@@ -261,3 +261,26 @@ test('neighbouring chunks bake the same texels along their shared edge', async (
     }
   }
 });
+
+test('oversampled terrain shape reuse preserves all seven baked channels and yield cadence', async () => {
+  const chunkSize = 64;
+  const live = page(chunkSize);
+  live.envField = Uint8Array.from({ length: chunkSize ** 2 * 8 }, (_, i) => (i * 13 + 19) & 255);
+  live.aridEcotone = Uint8Array.from({ length: chunkSize ** 2 }, (_, i) => i & 255);
+  live.snowBiomeCover = Uint8Array.from({ length: chunkSize ** 2 }, (_, i) => (i * 7) & 255);
+  for (let z = 0; z <= chunkSize; z++) for (let x = 0; x <= chunkSize; x++) {
+    live.heights[z * (chunkSize + 1) + x] = 28 + Math.sin(x / 4) * 9 + Math.cos(z / 3) * 7;
+  }
+  const source = captureTerrainMaterialBakeSource({ page: live });
+  for (const resolution of [32, 64, 128]) {
+    const request = { ...options(source), chunkSize, config: bakeConfig(resolution) };
+    let controlYields = 0, candidateYields = 0;
+    const control = await bakeTerrainMaterialPage({ ...request, yieldControl: async () => { controlYields++; } });
+    const candidate = await bakeTerrainMaterialPage({ ...request, reuseCellShape: true, yieldControl: async () => { candidateYields++; } });
+    assert.deepEqual(candidate.value.channels, control.value.channels);
+    assert.equal(candidate.byteLength, control.byteLength);
+    assert.equal(candidateYields, controlYields);
+    assert.equal(candidate.value.shapeEvaluations, resolution === 128 ? 65 ** 2 : resolution ** 2);
+    assert.equal(candidate.value.shapeReusedTexels, resolution ** 2 - candidate.value.shapeEvaluations);
+  }
+});

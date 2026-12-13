@@ -65,6 +65,8 @@ export class TerrainMaterialBakeRuntime {
       && new URLSearchParams(window.location.search).get('terrainChunkWaterHalo') === '1',
     memoizePadNeighbors = typeof window !== 'undefined'
       && new URLSearchParams(window.location.search).get('terrainMemoizePadNeighbors') === '1',
+    reuseCellShape = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('terrainReuseCellShape') === '1',
     onError = (error, context) => console.error('Terrain material bake failed.', context, error),
   }) {
     if (!terrainView || !revisionTracker) {
@@ -82,6 +84,7 @@ export class TerrainMaterialBakeRuntime {
     this.bakePage = bakePage;
     this.chunkWaterHalo = chunkWaterHalo === true;
     this.memoizePadNeighbors = memoizePadNeighbors === true;
+    this.reuseCellShape = reuseCellShape === true;
     this.onError = onError;
     this.cache = this.enabled
       ? cache ?? new TerrainMaterialBakeCache({
@@ -347,6 +350,7 @@ export class TerrainMaterialBakeRuntime {
         tileSize: this.terrainView.worldStore.tileSize,
         worldSeed: this.worldSeed(),
         materialStyle: this.materialStyle(),
+        reuseCellShape: this.reuseCellShape,
       };
       const worker = this.terrainView.worldStore.chunkWorker;
       const offThread = worker?.workerCount > 0 && this.bakePage === bakeTerrainMaterialPage;
@@ -358,6 +362,10 @@ export class TerrainMaterialBakeRuntime {
         ? await this.labCache.build(request, bake)
         : await bake();
       PerfCounters.inc(offThread ? 'terrainMaterialBakeWorkerWallMs' : 'terrainMaterialBakeCpuMs', result.value.durationMs ?? 0);
+      if (Number.isFinite(result.value.shapeEvaluations)) {
+        PerfCounters.inc('terrainMaterialBakeShapeEvaluations', result.value.shapeEvaluations);
+        PerfCounters.inc('terrainMaterialBakeShapeReusedTexels', result.value.shapeReusedTexels);
+      }
       return result;
     };
 
@@ -383,6 +391,7 @@ export class TerrainMaterialBakeRuntime {
     const stats = this.cache.getStats();
     PerfCounters.set('terrainMaterialBakeChunkWaterHalo', Number(this.chunkWaterHalo));
     PerfCounters.set('terrainMaterialBakeMemoizePadNeighbors', Number(this.memoizePadNeighbors));
+    PerfCounters.set('terrainMaterialBakeReuseCellShape', Number(this.reuseCellShape));
     PerfCounters.set('terrainMaterialBakeEntries', stats.entries);
     PerfCounters.set('terrainMaterialBakeResidentBytes', stats.residentBytes);
     PerfCounters.set('terrainMaterialBakeRetiredBytes', stats.retiredBytes ?? 0);

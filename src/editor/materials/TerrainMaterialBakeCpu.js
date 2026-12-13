@@ -9,6 +9,7 @@ import { encodeTerrainMaterialWeights } from './TerrainMaterialBakePacking.js';
 import { snowAtPoint } from './SnowAccumulation.js';
 import { terrainBakeMacroSeed, terrainBakeValueNoise as valueNoise } from './TerrainBakeNoise.js';
 import { padTerrainMaterialBakeSource } from './TerrainMaterialBakeSourcePad.js';
+import { reuseTerrainShapeTexel } from './TerrainBakeShapeReuse.js';
 import { ENV_CHANNELS, ENV_CHANNEL_COUNT } from '../world/EnvironmentalField.js';
 
 const DISTANCE_INFINITY = 1e9;
@@ -228,6 +229,7 @@ export async function bakeTerrainMaterialPage({
   tileSize,
   worldSeed = 0,
   materialStyle = null,
+  reuseCellShape = false,
   yieldControl = yieldTerrainMaterialBake,
 }) {
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -246,6 +248,10 @@ export async function bakeTerrainMaterialPage({
   const gradientsZ = new Float32Array(texelCount);
   const curvatures = new Float32Array(texelCount);
   const sourceIndices = new Uint32Array(texelCount);
+  const shapeBuffers = reuseCellShape && resolution > chunkSize + 1
+    ? { sourceIndices, heights, slopes, gradientsX, gradientsZ, curvatures, terrainShapePixels, farNormal }
+    : null;
+  let shapeReusedTexels = 0;
   const waterSource = waterDistanceSource(source, chunkSize);
   // Cell arrays with the neighbours' border; a source captured without one pads by clamping.
   const padded = source.padded ?? padTerrainMaterialBakeSource({ page: source, chunkSize });
@@ -260,8 +266,12 @@ export async function bakeTerrainMaterialPage({
       const sourceX = texelSourceCell(texelCellPosition(x, resolution, chunkSize), chunkSize, pad);
       const index = z * resolution + x;
       const sourceIndex = sourceZ * paddedSize + sourceX;
-      const shape = terrainShape(padded.heights, paddedSize, tileSize, sourceX, sourceZ);
       sourceIndices[index] = sourceIndex;
+      if (shapeBuffers && reuseTerrainShapeTexel(index, x, resolution, sourceIndex, shapeBuffers)) {
+        shapeReusedTexels += 1;
+        continue;
+      }
+      const shape = terrainShape(padded.heights, paddedSize, tileSize, sourceX, sourceZ);
       heights[index] = shape.center;
       slopes[index] = shape.slope;
       gradientsX[index] = shape.dx;
@@ -442,6 +452,8 @@ export async function bakeTerrainMaterialPage({
       resolution,
       channels,
       durationMs: Math.max(0, finishedAt - startedAt),
+      shapeEvaluations: texelCount - shapeReusedTexels,
+      shapeReusedTexels,
     }),
     byteLength,
   });

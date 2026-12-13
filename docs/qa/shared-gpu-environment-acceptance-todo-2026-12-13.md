@@ -511,3 +511,22 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   Normalize by matching demand and cache behavior. Keep defaults off until
   evidence. TODO: queue exact invocation after core native gates and explicit
   user approval. No new GPU filtering, erosion or other P10 work promoted.
+
+## P10.1c — Oversampled terrain shape reuse candidate
+
+- [x] Isolated `node --test test/terrain-bake-shape-reuse.test.js`: 4/4
+  passed on Node v22.16.0; 24 chunk/resolution combinations with identical
+  synthetic intermediate/packed buffers, exact operation counts and row
+  boundary guards. Not a complete bake test.
+- [ ] Run `node --test test/terrain-material-bake-cpu.test.js test/terrain-material-bake-runtime-halo.test.js`
+  with repo dependencies. Confirm all seven channels byte-identical at all
+  quality tiers, yields, edge parity, worker/fallback request behavior,
+  cache hits and invalidation. Exercise worker transport with option on.
+- [ ] Native matched high-tier route control vs ?terrainReuseCellShape=1,
+  record terrainMaterialBakeReuseCellShape, terrainMaterialBakeShapeEvaluations,
+  terrainMaterialBakeShapeReusedTexels, existing worker/CPU bake duration,
+  upload counts and frame p95/p99. Low/balanced should report no reuse.
+  Compare equal cache misses; isolate other candidate switches. Confirm
+  edited-world, snow/water borders and near/far visual parity. TODO: queue
+  exact invocation after core native gates and explicit approval. Keep
+  candidate off; no measured CPU or GPU gain claimed.

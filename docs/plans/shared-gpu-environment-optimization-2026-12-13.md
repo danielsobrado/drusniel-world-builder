@@ -1820,3 +1820,25 @@ Five isolated resolver tests passed on Node v22.16.0, including all 256
 residency patterns, small chunks, missing pages and fresh captures; exact
 helper/test hashes verified. Added padded-array parity integration tests;
 repo dependencies unavailable here, not executed. Native acceptance pending.
+
+### P10.1c — Oversampled terrain shape reuse candidate
+
+The configured 64-cell chunks use 32/64/128 material texels per axis.
+Only the high tier repeats source cells; at 128, 16,384 texels address
+4,225 distinct cells including the far edge. Reuse an already encoded
+shape from the preceding column or preceding row when its sourceIndex
+matches. Reuse all five Float32 intermediates, two half-float shape
+channels and two signed normal bytes. No extra per-cell array or cross-
+bake cache; keep world-coordinate macro noise, snow, grass, canopy and
+other texel-dependent classification per texel and preserve row yields.
+Bypass reuse when resolution <= chunkSize + 1. QA-only
+?terrainReuseCellShape=1, default off, independently combinable with
+source-capture candidates. Worker request carries the same option; no
+recipe/cache-key change because output is intended to be byte-identical.
+Report shapeEvaluations and shapeReusedTexels for actual bakes (not
+persistent cache hits without metrics). High-tier synthetic operation
+counts: 16,384 to 4,225 shape/normal evaluations (74.21% fewer), no claim
+of timing improvement. Four isolated Node v22.16.0 tests passed using
+synthetic shape values, including 24 chunk/resolution pairs; helper/test
+blob hashes checked. Full seven-channel CPU bake parity and worker
+integration pending repository dependencies; native QA remains gated.
