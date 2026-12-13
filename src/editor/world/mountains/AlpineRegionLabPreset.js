@@ -60,6 +60,7 @@ export function bakeMountainLabRegion({
   seed = 918273,
   sizeMeters = ALPINE_LAB_REGION_METERS,
   spacingMeters = ALPINE_LAB_SPACING_METERS,
+  reuseDrainageWorkspace = false,
 } = {}) {
   const baseProfile = profileCatalog?.profiles?.[profileName] ?? profileCatalog?.[profileName];
   if (!baseProfile) {
@@ -128,6 +129,7 @@ export function bakeMountainLabRegion({
   ];
 
   return bakeRegionalMorphology({
+    reuseDrainageWorkspace,
     originX: 0,
     originZ: 0,
     sizeMeters,

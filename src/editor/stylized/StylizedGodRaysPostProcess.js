@@ -454,6 +454,10 @@ export class StylizedGodRaysPostProcess {
     const contact = this.config.volumetric.contactOcclusion;
     this.cinematicOcclusion?.applyAtmosphericBudget(contact, ao);
     this.volumetricOcclusion?.applyAtmosphericBudget(contact, ao);
+    const activeAo = this.pipeline && this.pipeline === this.cinematicPipeline ? this.cinematicOcclusion
+      : this.pipeline && this.pipeline === this.volumetricPipeline ? this.volumetricOcclusion : null;
+    PerfCounters.set('atmosphericAdmission.godRays.aoScale', activeAo?.resolutionScale ?? 0);
+    PerfCounters.set('atmosphericAdmission.godRays.aoSamples', activeAo?.sampleCount ?? 0);
     PerfCounters.set('atmosphericAdmission.godRays.screenSamples', this.activeScreenSamples.value);
     PerfCounters.set('atmosphericAdmission.godRays.volumetricSteps', this.volumetricRays?.raymarchSteps.value ?? 0);
     PerfCounters.set('atmosphericAdmission.godRays.cinematicSamples', this.cinematicShafts?.activeSamples?.value ?? 0);

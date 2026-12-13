@@ -99,6 +99,7 @@ export function bakeRegionalMorphology({
   isWater = null,
   fluvialIterations = 8,
   thermalIterations = 10,
+  reuseDrainageWorkspace = false,
 }) {
   if (!profile) throw new Error('bakeRegionalMorphology requires a resolved mountain profile.');
   const gridSize = Math.max(16, Math.round(sizeMeters / spacingMeters) + 1);
@@ -291,6 +292,7 @@ export function bakeRegionalMorphology({
     upliftMask,
     catchmentPrior,
     catchmentIncisionGain,
+    reuseDrainageWorkspace,
   });
 
   // Stage 5: Thermal erosion (relaxes steep cliffs & accumulates scree/talus aprons).

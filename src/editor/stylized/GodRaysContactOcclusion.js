@@ -31,6 +31,8 @@ export function createContactOcclusion({ depth, camera, settings }) {
   const intensity = uniform(settings.intensity ?? 0.6);
   return {
     intensity,
+    get resolutionScale() { return trace.resolutionScale; },
+    get sampleCount() { return trace.samples.value; },
     applyAtmosphericBudget(settings, atmosphere) {
       const scale = settings?.resolutionScale ?? 0.5;
       trace.resolutionScale = atmosphere ? reducedResolution(scale, atmosphere.aoResolutionFactor, atmosphere.aoMinimumResolution) : scale;

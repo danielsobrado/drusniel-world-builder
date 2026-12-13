@@ -62,6 +62,10 @@ export class AmbientOcclusionNode {
     return this.aoPass.resolutionScale;
   }
 
+  get sampleCount() {
+    return this.aoPass.samples.value;
+  }
+
   applySettings(settings) {
     this.settings = settings;
     // GTAO recompiles its own material when the sample count changes.

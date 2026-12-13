@@ -11,6 +11,15 @@ const DX = [-1, 0, 1, -1, 1, -1, 0, 1];
 const DZ = [-1, -1, -1, 0, 0, 1, 1, 1];
 const DIST_FACTOR = [Math.SQRT2, 1, Math.SQRT2, 1, 1, Math.SQRT2, 1, Math.SQRT2];
 
+function createDrainageWorkspace(length) {
+  return {
+    receiver: new Int32Array(length).fill(-1),
+    receiverSlope: new Float32Array(length),
+    order: new Int32Array(length),
+    area: new Float32Array(length).fill(1),
+  };
+}
+
 function clamp(value, minimum, maximum) {
   return Math.max(minimum, Math.min(maximum, value));
 }
@@ -20,11 +29,14 @@ function clamp(value, minimum, maximum) {
  * area (in cell units). Cells on the grid border or marked in `riverMask` act
  * as drainage outlets so imported Azgaar rivers stay preserved.
  */
-export function computeDrainageNetwork(heights, width, height, spacingMeters, riverMask = null) {
+export function computeDrainageNetwork(heights, width, height, spacingMeters, riverMask = null, workspace = null) {
   const length = width * height;
-  const receiver = new Int32Array(length).fill(-1);
-  const receiverSlope = new Float32Array(length);
-  const order = new Int32Array(length);
+  const { receiver, receiverSlope, order, area } = workspace ?? createDrainageWorkspace(length);
+  if (workspace) {
+    receiver.fill(-1);
+    receiverSlope.fill(0);
+    area.fill(1);
+  }
 
   for (let z = 0; z < height; z += 1) {
     const row = z * width;
@@ -63,7 +75,6 @@ export function computeDrainageNetwork(heights, width, height, spacingMeters, ri
 
   // Sort highest to lowest so upstream area accumulates in one linear pass.
   order.sort((a, b) => heights[b] - heights[a]);
-  const area = new Float32Array(length).fill(1);
   for (let i = 0; i < length; i += 1) {
     const idx = order[i];
     const target = receiver[idx];
@@ -95,6 +106,7 @@ export function applyStreamPowerErosion(
     upliftMask = null,
     catchmentPrior = null,
     catchmentIncisionGain = 0,
+    reuseDrainageWorkspace = false,
   } = {},
 ) {
   const length = width * height;
@@ -105,6 +117,7 @@ export function applyStreamPowerErosion(
   const valleyUShape = profile.valleyUShape ?? 0;
   const valleyWidthFactor = profile.valleyWidthFactor ?? 0.5;
   const next = new Float32Array(length);
+  const workspace = reuseDrainageWorkspace ? createDrainageWorkspace(length) : null;
 
   for (let iter = 0; iter < iterations; iter += 1) {
     const { receiver, receiverSlope, area } = computeDrainageNetwork(
@@ -113,6 +126,7 @@ export function applyStreamPowerErosion(
       height,
       spacingMeters,
       riverMask,
+      workspace,
     );
     next.set(heights);
     const stepScale = (erodibility * spacingMeters * 0.28) / Math.max(1, Math.sqrt(iterations));
@@ -169,7 +183,7 @@ export function applyStreamPowerErosion(
     heights.set(next);
   }
 
-  return computeDrainageNetwork(heights, width, height, spacingMeters, riverMask);
+  return computeDrainageNetwork(heights, width, height, spacingMeters, riverMask, workspace);
 }
 
 /**

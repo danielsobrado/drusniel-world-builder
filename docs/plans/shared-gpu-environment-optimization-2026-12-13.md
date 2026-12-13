@@ -1863,3 +1863,42 @@ cache parity from persistent keys. Exact source-level isolated JS checks
 passed three water/byte tests plus real padded snapshot parity and byte count;
 full seven-channel bake, worker integration and native performance pending.
 Both candidates off by default; preserve canonical terrain and DDC recipe.
+
+### P10.2–P10.4 — AO attribution, resident animation and offline erosion
+
+P10.2: world/location GTAO already shares existing depth/normal MRT, uses
+half-resolution trace by default, and has scoped measured pass admission.
+God-ray contact AO reconstructs normals from existing depth and rebuilds on
+camera identity change. Do not duplicate GTAO or add speculative filters.
+Add effective AO sample-count gauges to world/location admission and effective
+scale/sample gauges to the *active* cinematic/volumetric pipeline only; cached
+inactive pipelines must not contribute. The existing GPU profiler measures
+named pass contexts. No new shader, resolution change, targets or GPU copies.
+A real shared-memory filter remains blocked until measured repeat reads and
+native acceptance establish a need.
+
+P10.3: resident NPCs are individual skinned meshes with four geometry LODs;
+GPU compaction is not applicable without redesigning skinning/batching.
+?residentAnimationTelemetry=1 adds mixer time/update counters, eligible
+cosmetic far resident gauge and held frame counter. Independent opt-in
+?residentFarAnimationLod=1 samples only unnamed, non-route cosmetic villagers
+at LOD3 and >=70 m; stagger by existing seed on four-frame cadence, flush at
+0.1 s accumulated time or on near approach, flush old clip before transition
+and keep full-rate updates through crossfade. Does not alter CPU wandering,
+path checks, named people, paladins, IDs or placement. Pose hold is not
+interpolation; shadow/foot sliding/camera-cut acceptance is required.
+Five exact-source isolated JS tests pass (cadence, accumulated time, fade,
+near return and eligibility). Default off; integration and native pending.
+
+P10.4: existing regional morphology baker already uses deterministic D8
+receivers, stream-power, talus, pins and derived masks. Add optional
+reuseDrainageWorkspace to the offline/worker baker and Alpine lab function;
+reuse four typed arrays across fluvial iterations and final drainage solve,
+reset receiver, slope, area and rebuild sorted order each iteration. No
+canonical runtime opt-in, no new erosion model, no changes to sorting,
+incision, talus or pin handling. At 512x512 eight iterations avoid eight
+reallocations of the 4 MiB workspace (32 MiB cumulative, not peak savings).
+Exact-source isolated JS regression checks pass for 12 size/iteration
+combinations plus direct old-source parity on a 32x32 fixture. Full regional
+bake and native/profile acceptance pending. Default off; no GPU erosion
+solver justified by current evidence.

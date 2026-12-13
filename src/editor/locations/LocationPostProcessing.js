@@ -238,6 +238,7 @@ export class LocationPostProcessing {
 
     if (this.atmosphericAdmission) {
       PerfCounters.set('atmosphericAdmission.location.aoScale', this.ambientOcclusion?.resolutionScale ?? 0);
+      PerfCounters.set('atmosphericAdmission.location.aoSamples', this.ambientOcclusion?.sampleCount ?? 0);
       PerfCounters.set('atmosphericAdmission.location.ssrSteps', this.ssr?.maxSteps.value ?? 0);
       PerfCounters.set('atmosphericAdmission.location.bloomDownsampleTaps', this.bloom ? (this.bloom.reducedFilter?.value ? 5 : 13) : 0);
     }

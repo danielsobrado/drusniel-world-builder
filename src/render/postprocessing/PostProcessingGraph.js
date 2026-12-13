@@ -310,6 +310,7 @@ export class PostProcessingGraph {
     this.grain?.updateUniforms(frameState, settings?.grain);
     if (this.adaptiveAtmosphere) {
       PerfCounters.set('atmosphericAdmission.world.aoScale', this.ambientOcclusion?.resolutionScale ?? 0);
+      PerfCounters.set('atmosphericAdmission.world.aoSamples', this.ambientOcclusion?.sampleCount ?? 0);
       PerfCounters.set('atmosphericAdmission.world.ssrSteps', this.ssr?.maxSteps.value ?? 0);
       PerfCounters.set('atmosphericAdmission.world.shaftSamples', this.screenSpaceShafts?.activeSamples?.value ?? 0);
       PerfCounters.set('atmosphericAdmission.world.bloomDownsampleTaps', this.bloom ? (this.bloom.reducedFilter?.value ? 5 : 13) : 0);

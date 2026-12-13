@@ -545,3 +545,28 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   capture/worker time, upload counts, frame p95/p99, memory and edited seams.
   No transfer-list change; do not mistake logical bytes for peak heap.
   TODO: queue exact invocation after core gates and explicit approval.
+
+## P10.2–P10.4 — Conditional follow-up acceptance
+
+- [ ] AO: use existing measuredGpuAdmission and atmosphericPassAdmission
+  with native world, location, cinematic and volumetric fixtures. Inspect
+  atmosphericAdmission.{world,location,godRays}.aoScale/aoSamples and
+  gpuAdmission.ao.ms; check disabled and inactive pipeline gauges, camera
+  switch, resize, history, visual contact and FPS. No new filter promoted.
+- [x] NPC isolated exact-source JS checks: 5/5 passed, phase conservation,
+  cadence, near approach, crossfade and eligible/protected records.
+- [ ] Run `node --test test/resident-animation-clock.test.js` with checkout;
+  add/run native dense settlement route control vs ?residentFarAnimationLod=1
+  with ?residentAnimationTelemetry=1. Compare mixer CPU time/updates,
+  residentAnimationEligible/HeldFrames, frame p95/p99, pose/cast shadows,
+  walking, fade, near approach, teleport, floating origin, named interactions
+  and manifest unload. Do not claim GPU culling or visual parity yet.
+- [x] Drainage exact-source JS regression: 12 fixtures plus direct old-source
+  parity; unchanged heights, receiver/order/area/slope and pins.
+- [ ] Run `node --test test/drainage-workspace.test.js test/mountain-hydrology.test.js test/mountain-morphology-system.test.js`
+  with repo dependencies. Offline Alpine lab control/candidate with
+  reuseDrainageWorkspace true: compare all output bytes, memory/time and
+  deterministic seams, rivers, lakes, roads, settlements; no canonical
+  runtime flag. GPU erosion remains conditional on measured art/perf need.
+- [ ] TODO: queue exact native invocations after core gates and user approval;
+  do not start native/long work merely because candidates exist.

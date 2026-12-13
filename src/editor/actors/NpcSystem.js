@@ -5,14 +5,20 @@ import { createStandingClip } from '../character/glb/standingPose.js';
 import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
+import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
 
 const ARRIVE_DISTANCE = 1.5, CLIP_FADE = 0.35, TURN_RATE = 6;
 const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
 /** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
 export class NpcSystem {
-  constructor({ scene, terrainView, assets, onInstalled, canStand = () => true }) {
+  constructor({ scene, terrainView, assets, onInstalled, canStand = () => true,
+    farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
+    animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
     Object.assign(this, { scene, terrainView, assets, onInstalled, canStand });
+    this.farAnimationLod = farAnimationLod === true;
+    this.animationTelemetry = animationTelemetry === true;
+    this.animationFrame = 0;
     this.entries = new Map(); this.pending = new Map(); this.desired = new Map();
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
@@ -67,12 +73,14 @@ export class NpcSystem {
     const entry = { record, model, root, mixer, actions, meshes, lodLevel: 0, current: null,
       x: record.x, z: record.z, random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0,
       definition, target: { x: record.x, z: record.z }, speed: definition.targetHeight * 0.75 };
+    if (this.farAnimationLod) entry.animationClock = createResidentAnimationClock();
     this.entries.set(record.id, entry); this.fade(entry, 'idle'); this.place(entry);
     this.onInstalled?.(root);
   }
   fade(entry, name) {
     const next = entry.actions[name];
     if (!next || entry.current === next) return;
+    if (entry.animationClock) beginResidentAnimationFade(entry.animationClock, CLIP_FADE, dt => this.updateMixer(entry, dt));
     next.reset().fadeIn(CLIP_FADE).play(); entry.current?.fadeOut(CLIP_FADE); entry.current = next;
   }
   /** Dry ground clear of buildings the whole way, sampled at least every three metres. */
@@ -107,8 +115,17 @@ export class NpcSystem {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
     entry.root.position.set(position.x, this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
   }
+  updateMixer(entry, dt) {
+    if (!this.animationTelemetry) { entry.mixer.update(dt); return; }
+    const started = performance.now();
+    entry.mixer.update(dt);
+    PerfCounters.inc('residentAnimationMixerCpuMs', performance.now() - started);
+    PerfCounters.inc('residentAnimationMixerUpdates');
+  }
   update(dt, camera) {
     const step = Math.min(Math.max(dt, 0), 0.1);
+    const frame = this.animationFrame++;
+    let eligible = 0, held = 0;
     for (const entry of this.entries.values()) {
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
       if (distance <= ARRIVE_DISTANCE) {
@@ -127,9 +144,20 @@ export class NpcSystem {
       while (level + 1 < LOD_DISTANCES.length && range >= LOD_DISTANCES[level + 1]) level++;
       if (level < entry.lodLevel && range >= LOD_DISTANCES[entry.lodLevel] * LOD_HYSTERESIS) level = entry.lodLevel;
       if (entry.lodLevel !== level) { entry.lodLevel = level; for (const { mesh, stages } of entry.meshes) mesh.geometry = stages[level]; }
-      entry.mixer.update(step);
+      const reduce = (entry.animationClock || this.animationTelemetry)
+        && canReduceResidentAnimation(entry.record, level, range, LOD_DISTANCES[3]);
+      if (reduce) eligible++;
+      if (entry.animationClock) {
+        if (!advanceResidentAnimation(entry.animationClock, step, reduce, frame, entry.record.seed,
+          dt => this.updateMixer(entry, dt))) held++;
+      } else this.updateMixer(entry, step);
     }
     PerfCounters.set('residentNpcCount', this.entries.size);
+    if (this.animationTelemetry) {
+      PerfCounters.set('residentAnimationLodEnabled', Number(this.farAnimationLod));
+      PerfCounters.set('residentAnimationEligible', eligible);
+      PerfCounters.inc('residentAnimationHeldFrames', held);
+    }
   }
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
   clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); }
