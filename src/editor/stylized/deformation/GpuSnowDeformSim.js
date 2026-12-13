@@ -8,6 +8,8 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import { worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { noise2 } from '../SnowNoiseNodes.js';
 import { SnowDeformDispatch } from './SnowDeformDispatch.js';
+import { SNOW_UPWIND_SCALE, snowStencilEligible, snowStencilPlan } from './SnowStencilPlan.js';
+import { createSnowStencilTile } from './SnowStencilTile.js';
 
 /**
  * WebGPU Compute 4-channel toroidal snow deformation simulation
@@ -76,11 +78,13 @@ export function snapDeformCenter(value) {
   return Math.round(value / SNOW_DEFORM_TEXEL_METRES) * SNOW_DEFORM_TEXEL_METRES;
 }
 
-function buildStepCompute(source, target, applyBrushes) {
-  return Fn(() => {
+function buildStepCompute(source, target, applyBrushes, tilePlan = null) {
+  const prepareTile = tilePlan ? createSnowStencilTile(source, tilePlan) : null;
+  const kernel = Fn(() => {
     const n = int(SNOW_DEFORM_TEXELS);
-    const ix = int(instanceIndex).mod(n);
-    const iz = int(instanceIndex).div(n);
+    const tile = prepareTile?.();
+    const ix = tile ? tile.ix : int(instanceIndex).mod(n);
+    const iz = tile ? tile.iz : int(instanceIndex).div(n);
     const size = float(SNOW_DEFORM_WINDOW_METRES);
     const uv = vec2(float(ix).add(0.5), float(iz).add(0.5)).div(float(SNOW_DEFORM_TEXELS));
 
@@ -96,9 +100,9 @@ function buildStepCompute(source, target, applyBrushes) {
     const ice = float(0).toVar();
 
     If(wasInside, () => {
-      const at = (dx, dz) => textureLoad(
+      const at = tile ? tile.at : (dx, dz) => textureLoad(
         source,
-        ivec2(ix.add(dx + SNOW_DEFORM_TEXELS).mod(n), iz.add(dz + SNOW_DEFORM_TEXELS).mod(n)),
+        ivec2(ix.add(dx).add(SNOW_DEFORM_TEXELS).mod(n), iz.add(dz).add(SNOW_DEFORM_TEXELS).mod(n)),
       );
       const c = at(0, 0);
       dep.assign(c.r);
@@ -120,12 +124,9 @@ function buildStepCompute(source, target, applyBrushes) {
 
         // Directional upwind snow infill along prevailing wind (weather, not isotropic blur).
         const wind = worldWindUniforms.prevailing;
-        const ux = int(round(wind.x.negate().mul(1.6)));
-        const uz = int(round(wind.y.negate().mul(1.6)));
-        const uw = textureLoad(
-          source,
-          ivec2(ix.add(ux).add(SNOW_DEFORM_TEXELS).mod(n), iz.add(uz).add(SNOW_DEFORM_TEXELS).mod(n)),
-        );
+        const ux = int(round(wind.x.negate().mul(SNOW_UPWIND_SCALE)));
+        const uz = int(round(wind.y.negate().mul(SNOW_UPWIND_SCALE)));
+        const uw = at(ux, uz);
         const kAdv = min(float(0.18), k.mul(0.0025));
         dep.assign(mix(dep, uw.r, kAdv.mul(0.6)));
         berm.assign(mix(berm, uw.g, kAdv));
@@ -189,7 +190,10 @@ function buildStepCompute(source, target, applyBrushes) {
         clamp(ice, 0, 1),
       ),
     );
-  })().compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
+  })();
+  return tilePlan
+    ? kernel.compute([tilePlan.groups, 1, 1], [tilePlan.lanes]).setName('snow-deform-tiled')
+    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
 }
 
 function copyBackCompute(source, target) {
@@ -204,7 +208,7 @@ function copyBackCompute(source, target) {
  * Runtime controller for GPU snow deformation. Zero work on WebGL or when quiet/snowless.
  */
 export class GpuSnowDeformSim {
-  constructor({ renderer, pingPong = false }) {
+  constructor({ renderer, pingPong = false, tiledStencil = false }) {
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.queue = [];
@@ -217,6 +221,12 @@ export class GpuSnowDeformSim {
       ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true) : null;
     this.copyCompute = this.supported && !pingPong
       ? copyBackCompute(scratchTexture, gpuSnowDeformTexture) : null;
+    this.tilePlan = this.supported && tiledStencil
+      ? snowStencilPlan(SNOW_DEFORM_TEXELS, renderer.backend.device?.limits) : null;
+    this.tiledStepCompute = this.tilePlan
+      ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, this.tilePlan) : null;
+    this.tiledReverseCompute = this.tilePlan && pingPong
+      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true, this.tilePlan) : null;
     this.dispatch = this.supported ? new SnowDeformDispatch({
       forward: this.stepCompute, reverse: this.reverseCompute, copy: this.copyCompute,
     }) : null;
@@ -301,7 +311,11 @@ export class GpuSnowDeformSim {
     admitCompute(this.renderer, this, 'deformation', this.dispatch.units, true);
     let front;
     try {
-      front = this.dispatch.step(this.renderer);
+      const wind = worldWindUniforms.prevailing.value;
+      const useTile = snowStencilEligible(this.tilePlan, relaxDt, wind.x, wind.y);
+      const alternate = useTile
+        ? (this.dispatch.front === 0 ? this.tiledStepCompute : this.tiledReverseCompute) : null;
+      front = this.dispatch.step(this.renderer, alternate);
     } catch (error) {
       this.center = null;
       gpuSnowDeformUniforms.active.value = 0;
@@ -326,6 +340,8 @@ export class GpuSnowDeformSim {
   dispose() {
     this.stepCompute?.dispose?.();
     this.reverseCompute?.dispose?.();
+    this.tiledStepCompute?.dispose?.();
+    this.tiledReverseCompute?.dispose?.();
     this.copyCompute?.dispose?.();
     this.queue.length = 0;
     gpuSnowDeformUniforms.active.value = 0;

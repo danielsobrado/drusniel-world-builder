@@ -13,8 +13,8 @@ export class SnowDeformDispatch {
     return this.reverse ? 1 : 2;
   }
 
-  step(renderer) {
-    renderer.compute(this.front === 0 ? this.forward : this.reverse);
+  step(renderer, alternate = null) {
+    renderer.compute(alternate ?? (this.front === 0 ? this.forward : this.reverse));
     if (this.copy) renderer.compute(this.copy);
     else this.front = 1 - this.front;
     return this.front;

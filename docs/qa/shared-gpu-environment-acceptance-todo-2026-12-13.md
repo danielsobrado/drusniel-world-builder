@@ -103,3 +103,17 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   and frame-tail measurements, same texture memory and no visual regression.
   Capture snow contact sequences and report the exact SHA/adapter/config/commands
   in the dated QA record. Native fixture and its exact invocation remain TODO.
+
+## P4.2 — Tiled snow stencil
+
+- [ ] Run `node --test test/snow-stencil-plan.test.js test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.test.js`.
+- [ ] Extend the pending P4.1 native fixture to all four arms: direct/copy,
+  direct/ping-pong, tiled/copy, tiled/ping-pong. Require explicit evidence
+  of actual tiled relaxation dispatch (not just requested flag), correct group
+  count, unsupported-limit and out-of-halo fallback, direct brush-only steps,
+  exact or predeclared format-derived RGBA tolerance on impulse/flat/edge fields,
+  seam shifts, all wind directions, first publication, teleport and long decay.
+  Verify shader uniformity and no out-of-bounds workgroup access. Measure
+  complete step cost and native frame tails; the 62.5% source-load reduction
+  is theoretical, not DRAM bandwidth. Fixture/commands still TODO; do not
+  enable before native acceptance.

@@ -1105,3 +1105,19 @@ Three.js-dependent binding/runtime tests but did not execute them. The world
 material binding change affects the default path too and requires regression
 coverage. Full repository tests, shader validation, exact RGBA readback and
 native timings are still open. No production flag or world QA opt-in yet.
+
+### P4.2 — Tiled relaxation stencil candidate
+
+Constructor-only `tiledStencil: true` selects an 8×8 tile with a two-texel
+halo, 64 lanes and 144 vec4 entries (2,304 bytes of workgroup memory). The
+512² field uses 4,096 complete workgroups. Capability checks reject unsupported
+limits; direct sampling remains the fallback. Only banked relaxation uses the
+tile, since ordinary brush/movement steps need at most one source load per
+texel. Out-of-halo or nonfinite wind selects direct sampling. The same stencil
+math, brush order, previous-window centre mask and texture output are shared
+by both paths; neighbour validity semantics are unchanged. Explicit group
+counts avoid r187's automatic per-invocation early return before the barrier.
+For a fully valid relaxing field the logical source loads are 144 per tile
+instead of 384, a 62.5% reduction before texture caches and workgroup overhead.
+Partial/invalid windows may be worse. No timing or shader acceptance yet.
+The tiled option is independent of ping-pong and disabled in world construction.
