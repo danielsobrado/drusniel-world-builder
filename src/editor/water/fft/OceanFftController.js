@@ -124,6 +124,8 @@ export class OceanFftController {
   }
 
   /** Optional candidate first use, admitted in the existing deferred work phase. */
+  setGeometryDemand(wanted) { this.runtime.setGeometryDemand(wanted); }
+
   prewarmGeometry(timeSeconds) {
     if (!this.binding.geometryFields) return false;
     const renderer = this.runtime.renderer;

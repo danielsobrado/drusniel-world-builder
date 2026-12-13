@@ -26,7 +26,7 @@ export function sampleRefinedOceanHeight(u, v, segments, vertexHeight, weight = 
     const w0 = 1 - w1 - w2;
     if (Math.min(w0, w1, w2) < -1e-10) continue;
     const at = point => vertexHeight((i + point[0]) / segments, (j + point[1]) / segments);
-    return w0 * at(center) + w1 * at(first) + w2 * at(second);
+    return (w0 > 0 ? w0 * at(center) : 0) + (w1 > 0 ? w1 * at(first) : 0) + (w2 > 0 ? w2 * at(second) : 0);
   }
   return 0;
 }

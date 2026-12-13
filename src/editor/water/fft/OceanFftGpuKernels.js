@@ -130,7 +130,7 @@ export function createOceanFftKernels(resources) {
   ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`), ...rows, ...columns]])) : null;
   const geometry = resources.geometryFields ? Object.fromEntries([
     ['geometryHeight', OCEAN_FFT_FIELD.GEOMETRY_HEIGHT], ['geometrySlope', OCEAN_FFT_FIELD.GEOMETRY_SLOPE],
-  ].map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`, resources.geometrySpacingMeters), ...rows, ...columns]])) : null;
+  ].filter(([name]) => resources.geometryFields[name]).map(([name, field]) => [name, [makeEvolve(float(field), `ocean-fft-evolve-${name}`, resources.geometrySpacingMeters), ...rows, ...columns]])) : null;
   return {
     tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry,
     dispatchCount: transform.length,

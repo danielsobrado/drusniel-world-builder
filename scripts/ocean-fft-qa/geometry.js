@@ -14,7 +14,7 @@ const TOLERANCE = 0.003;
 export async function geometryPublicationCase(ctx) {
   const { renderer, stats } = ctx;
   ctx.runtime.dispose();
-  const runtime = new OceanFftRuntime(renderer, { geometrySpacingMeters: SPACING });
+  const runtime = new OceanFftRuntime(renderer, { geometrySpacingMeters: SPACING, geometryGradient: true });
   const size = 16, tileSizes = [16, 8];
   const spectra = tileSizes.map((tile, layer) => singleModeSpectrum(size, tile, layer === 0 ? 6 : 1, 0));
   const configure = () => runtime.configure({ size, tileSizes, spectra });
@@ -66,7 +66,7 @@ export async function geometryPublicationCase(ctx) {
     const recovered = runtime.output?.geometry?.spacingMeters === SPACING;
     return { fields, contactRows, unpublished, noNewPipelines, skipped, dispatchUnits, bytes, alternateUnpublished,
       republished, suspended, recovered, pass: fields.every(f => f.finite && f.published && f.maxError < TOLERANCE)
-        && contactRows.every(row => row.pass) && unpublished && noNewPipelines && skipped && dispatchUnits === 31 && bytes.geometry === 5456
+        && contactRows.every(row => row.pass) && unpublished && noNewPipelines && skipped && dispatchUnits === 31 && bytes.geometry === 4096
         && alternateUnpublished && republished && suspended && recovered };
   } finally {
     runtime.dispose();

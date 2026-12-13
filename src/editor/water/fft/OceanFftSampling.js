@@ -35,14 +35,15 @@ export class OceanFftBinding {
     this.breakerAvailable = uniform(0).setName('oceanBreakerAvailable');
     this.geometrySpacingMeters = geometrySpacingMeters;
     this.geometryFields = geometrySpacingMeters === null ? null : {
-      geometryHeight: texture(this.fallback), geometrySlope: texture(this.fallback),
+      geometryHeight: texture(this.fallback),
     };
     this.geometryAvailable = uniform(0).setName('oceanGeometryAvailable');
   }
 
   /** Point the shared texture at the runtime's completed output, or back at the fallback. */
   update(output) {
-    const ready = !!output && output.size === this.size && output.tileSizes.length === this.tileSizes.length;
+    const ready = !!output?.texture && output.size === this.size && output.tileSizes?.length === this.tileSizes.length
+      && output.tileSizes.every((tile, c) => tile === this.tileSizes[c]);
     this.texture.value = ready ? output.texture : this.fallback;
     this.available.value = ready ? 1 : 0;
     this.generation = ready ? output.generation : -1;

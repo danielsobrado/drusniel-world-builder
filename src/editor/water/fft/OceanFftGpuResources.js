@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { mipChainTexels, oceanFftByteBudget } from './OceanFftGpuLayout.js';
+import { oceanFftByteBudget } from './OceanFftGpuLayout.js';
 import { OCEAN_GEOMETRY_FIELD, resolveOceanGeometrySpacing } from './OceanGeometrySpectrum.js';
 import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
 
@@ -14,7 +14,7 @@ import { OceanFftBreakerResources } from './OceanFftBreakerResources.js';
  * wrapped, trilinear with a full mip chain.
  */
 export class OceanFftGpuResources {
-  constructor(topology, { breakers = null, geometrySpacingMeters = null } = {}) {
+  constructor(topology, { breakers = null, geometrySpacingMeters = null, geometryGradient = false } = {}) {
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     const { size, cascades, total } = topology;
     this.topology = topology;
@@ -24,10 +24,12 @@ export class OceanFftGpuResources {
     this.ping = named(new THREE.StorageBufferAttribute(new Float32Array(2 * total), 2), 'ocean-fft-ping');
     this.pong = named(new THREE.StorageBufferAttribute(new Float32Array(2 * total), 2), 'ocean-fft-pong');
     this.output = createFieldTarget(size, cascades, 'slope');
+    // Vertex displacement samples level zero only. The spectral gradient is QA-only.
+    const fields = geometryGradient ? Object.values(OCEAN_GEOMETRY_FIELD) : [OCEAN_GEOMETRY_FIELD.HEIGHT];
     this.geometryFields = this.geometrySpacingMeters === null ? null : Object.fromEntries(
-      Object.values(OCEAN_GEOMETRY_FIELD).map(name => [name, createFieldTarget(size, cascades, name)]));
+      fields.map(name => [name, createFieldTarget(size, cascades, name, false)]));
     if (this.geometryFields) {
-      const geometry = mipChainTexels(size) * cascades * 4 * Object.keys(this.geometryFields).length;
+      const geometry = size * size * cascades * 4 * Object.keys(this.geometryFields).length;
       this.bytes = Object.freeze({ ...this.bytes, geometry, total: this.bytes.total + geometry });
     }
     this.breakers = breakers?.enabled ? new OceanFftBreakerResources(topology, breakers) : null;
@@ -60,10 +62,10 @@ function named(attribute, name) {
   return attribute;
 }
 
-function createFieldTarget(size, cascades, name) {
+function createFieldTarget(size, cascades, name, mipmaps = true) {
   const target = new THREE.RenderTarget(size, size, {
     depth: cascades, type: THREE.HalfFloatType, format: THREE.RGFormat, colorSpace: THREE.NoColorSpace,
-    generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter,
+    generateMipmaps: mipmaps, minFilter: mipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, magFilter: THREE.LinearFilter,
     wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, stencilBuffer: false,
   });
   target.texture.name = `ocean-fft-${name}`;

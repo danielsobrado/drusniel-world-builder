@@ -30,6 +30,7 @@ export class OceanShortWaveContact {
     for (const slot of active) {
       const descriptor = slot.seaPhaseDescriptor;
       if (!descriptor || !slot.mesh.visible || !slot.oceanRefined || !slot.oceanRefinementEligible
+        || slot.oceanRefinementWeight.value <= 0
         || slot.uploadedPage !== slot.terrainSlot.page || descriptor !== slot.terrainSlot.descriptor) continue;
       this.pages.push({ slot, descriptor, page: slot.uploadedPage, revision: slot.uploadedFieldRevision,
         weight: slot.oceanRefinementWeight.value, halfExtent, cache: new Map(),
@@ -62,6 +63,7 @@ export class OceanShortWaveContact {
     const dx = (u - 0.5) * size, dz = (0.5 - v) * size;
     const rim = 1 - waterRimFlattenAmount(Math.hypot(dx - entry.cameraX, dz - entry.cameraZ), entry.halfExtent);
     const exposure = sampleOceanContactExposure(entry.slot.waterAppearancePixels, segments, u, v);
+    if (rim <= 0 || exposure <= 0 || entry.weight <= 0) return 0;
     const limit = this.settings.shortWaveMaxHeightMeters;
     const height = this.sampler.sample(entry.descriptor.centerWorldX + dx, entry.descriptor.centerWorldZ + dz);
     const result = Math.max(-limit, Math.min(limit, height)) * edge * rim * exposure * entry.weight;

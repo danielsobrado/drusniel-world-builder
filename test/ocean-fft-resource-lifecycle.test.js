@@ -163,7 +163,7 @@ test('suspension releases active FFT resources and reconfiguration regenerates a
 test('optional geometry fields share one runtime and are charged, published and reclaimed together', async () => {
   const { renderer } = fakeRenderer();
   const gpu = fakeGpu();
-  const runtime = new OceanFftRuntime(renderer, { gpu, log: silent, geometrySpacingMeters: 0.75 });
+  const runtime = new OceanFftRuntime(renderer, { gpu, log: silent, geometrySpacingMeters: 0.75, geometryGradient: true });
   try {
     assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
     assert.equal(runtime.dispatchUnits, 14);
@@ -220,5 +220,28 @@ test('contact snapshot stays on the validated dispatch revision even when spectr
     assert.equal(runtime.geometrySnapshot.spectrumRevision, runtime.spectrumRevision);
     runtime.suspend();
     assert.equal(runtime.geometrySnapshot, null);
+  } finally { runtime.dispose(); }
+});
+
+test('idle geometry stops dispatching after cold warmup and republishes at the same tick on demand', async () => {
+  const { renderer } = fakeRenderer();
+  const runtime = new OceanFftRuntime(renderer, { gpu: fakeGpu(), log: silent, geometrySpacingMeters: 1 });
+  try {
+    runtime.configure({ ...CONFIG, spectra: spectra() });
+    runtime.setGeometryDemand(false);
+    assert.equal(runtime.dispatchUnits, 9);
+    runtime.prepare(1);
+    await runtime.settled();
+    assert.ok(runtime.output.geometry);
+    assert.equal(runtime.dispatchUnits, 4);
+    assert.equal(runtime.prepare(1), true);
+    assert.equal(runtime.output.geometry, null);
+    assert.equal(runtime.geometrySnapshot, null);
+    assert.equal(runtime.prepare(1), false);
+    runtime.setGeometryDemand(true);
+    assert.equal(runtime.dispatchUnits, 9);
+    assert.equal(runtime.prepare(1), true);
+    assert.ok(runtime.output.geometry.geometryHeight);
+    assert.equal(runtime.output.geometry.geometrySlope, undefined);
   } finally { runtime.dispose(); }
 });

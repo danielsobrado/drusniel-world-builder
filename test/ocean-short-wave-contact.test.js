@@ -61,3 +61,20 @@ test('candidate rejects horizontal chop and overly fine contact grids', () => {
   assert.equal(oceanShortGeometrySpacing({ ...fft, geometry: { ...fft.geometry, horizontalChop: 1 } }, 'high', 64, 128), null);
   assert.ok(oceanShortGeometrySpacing(fft, 'high', 64, 128));
 });
+
+test('contact preparation is lazy, reuses layout, and invalidates coefficients on the same tick', () => {
+  const sampler = new OceanGeometryContactSampler();
+  const tick = waterTimeTick(3.7);
+  sampler.update({ topology, upload, spacingMeters, tick });
+  assert.equal(sampler.layers.length, 0, 'capture does not build contact modes');
+  const first = sampler.sample(3.5, 5.5);
+  const layout = sampler.layers;
+  const next = { ...upload, h0: new Float32Array(upload.h0.length) };
+  sampler.update({ topology, upload: next, spacingMeters, tick });
+  assert.equal(sampler.layers, layout);
+  assert.notEqual(first, 0);
+  assert.equal(sampler.sample(3.5, 5.5), 0);
+  assert.equal(sampler.layers, layout);
+  sampler.update({ topology, upload, spacingMeters, tick });
+  close(sampler.sample(3.5, 5.5), first);
+});

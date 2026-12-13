@@ -36,9 +36,11 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
+    this.geometryGradient = geometryGradient;
+    this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
     owners.set(renderer, this);
@@ -85,7 +87,7 @@ export class OceanFftRuntime {
     try {
       const topology = resolveFftTopology({ size, tileSizes });
       const upload = packCascadeSpectra(spectra, topology);
-      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters });
+      this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient });
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
       this.kernels = this.gpu.createKernels(this.resources);
@@ -127,11 +129,19 @@ export class OceanFftRuntime {
     if (Number.isFinite(wind?.windSpeed) && wind.windSpeed >= 0 && Number.isFinite(wind.windDirection)) this.foamWind = wind;
   }
 
+  setGeometryDemand(wanted) { this.geometryDemand = Boolean(wanted); }
+
+  get geometryDispatchRequired() {
+    return Boolean(this.resources?.geometryFields && this.field === OCEAN_FFT_FIELD.SLOPE
+      && (this.geometryDemand || this.state === S.READY));
+  }
+
   get dispatchUnits() {
     if (!this.kernels) return 1;
     const base = this.kernels.dispatchCount;
     if (this.field !== OCEAN_FFT_FIELD.SLOPE) return base;
-    const extras = Object.keys(this.kernels.supplemental ?? {}).length + Object.keys(this.kernels.geometry ?? {}).length;
+    const extras = Object.keys(this.kernels.supplemental ?? {}).length
+      + (this.geometryDispatchRequired ? Object.keys(this.kernels.geometry ?? {}).length : 0);
     const foamPasses = this.resources?.breakers ? this.resources.breakers.warmed ? 1 : 3 : 0;
     return base * (1 + extras) + this.kernels.outputQuads.length * (extras + foamPasses);
   }
@@ -145,11 +155,11 @@ export class OceanFftRuntime {
     if (this.warming) return false;
     const tick = waterTimeTick(timeSeconds);
     const key = { tick, spectrumRevision: this.spectrumRevision, field: this.field, timeSeconds,
-      geometryUpload: this.geometryUpload };
+      geometryUpload: this.geometryUpload, geometry: this.geometryDispatchRequired };
     const applied = this.applied;
     const historySeek = this.resources?.breakers && oceanBreakerStep(applied?.timeSeconds, timeSeconds,
       this.breakerSettings.maxHistoryGapSeconds).reset;
-    if (!historySeek && applied && applied.tick === tick && applied.spectrumRevision === key.spectrumRevision && applied.field === key.field) {
+    if (!historySeek && applied && applied.tick === tick && applied.spectrumRevision === key.spectrumRevision && applied.field === key.field && applied.geometry === key.geometry) {
       this.counters.skipped++;
       return false;
     }
@@ -164,7 +174,7 @@ export class OceanFftRuntime {
         this.device.pushErrorScope('validation');
         scopePushed = true;
       }
-      this.dispatch(tick, timeSeconds);
+      this.dispatch(tick, timeSeconds, key.geometry);
       this.applied = key;
       if (!firstRun) {
         this.publish(key);
@@ -196,15 +206,15 @@ export class OceanFftRuntime {
     return this.state;
   }
 
-  dispatch(tick, timeSeconds) {
+  dispatch(tick, timeSeconds, geometry) {
     const { renderer, kernels, resources } = this;
     kernels.tick.value = tick;
     const previous = renderer.getRenderTarget();
     const last = kernels.outputQuads.length - 1;
-    const renderField = (transform, target) => {
+    const renderField = (transform, target, mipmaps = true) => {
       renderer.compute(transform);
       kernels.outputQuads.forEach((quad, layer) => {
-        target.texture.generateMipmaps = layer === last || !this.renderedTargets.has(target);
+        target.texture.generateMipmaps = mipmaps && (layer === last || !this.renderedTargets.has(target));
         renderer.setRenderTarget(target, layer);
         quad.render(renderer);
       });
@@ -217,9 +227,9 @@ export class OceanFftRuntime {
         }
         resources.breakers.update(renderer, timeSeconds, this.foamWind);
       }
-      if (resources.geometryFields && this.field === OCEAN_FFT_FIELD.SLOPE) {
+      if (geometry) {
         for (const [name, transform] of Object.entries(kernels.geometry)) {
-          renderField(transform, resources.geometryFields[name]);
+          renderField(transform, resources.geometryFields[name], false);
         }
       }
       // Preserve the primary field in ping for existing readback diagnostics.
@@ -231,11 +241,11 @@ export class OceanFftRuntime {
     this.counters.outputs++;
   }
 
-  publish({ tick, spectrumRevision, timeSeconds, field, geometryUpload }) {
+  publish({ tick, spectrumRevision, timeSeconds, field, geometryUpload, geometry }) {
     this.published = Object.freeze({
       texture: this.resources.output.texture, size: this.resources.topology.size,
       breakers: field === OCEAN_FFT_FIELD.SLOPE ? this.resources.breakers?.textures ?? null : null,
-      geometry: field === OCEAN_FFT_FIELD.SLOPE && this.resources.geometryFields ? Object.freeze({
+      geometry: geometry ? Object.freeze({
         spacingMeters: this.geometrySpacingMeters,
         ...Object.fromEntries(Object.entries(this.resources.geometryFields).map(([name, target]) => [name, target.texture])),
       }) : null,

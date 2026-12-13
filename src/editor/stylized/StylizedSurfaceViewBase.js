@@ -1049,6 +1049,8 @@ export class StylizedSurfaceView {
       else warm();
     }
     this.oceanMeshRefinement?.update(timestamp, camera, this.waterSlots, this.shouldYieldWork);
+    if (this.oceanFft?.binding.geometryFields) this.oceanFft.setGeometryDemand(Boolean(
+      this.oceanMeshRefinement?.active.size || this.oceanMeshRefinement?.preparing));
     if (this.reflections) this.reflections.residencyReady = true;
     if (this.offshoreSpray) this.offshoreSpray.update(camera,
       this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible));

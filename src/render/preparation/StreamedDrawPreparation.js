@@ -284,8 +284,8 @@ export class StreamedDrawPreparation {
   }
   requestGeometry(mesh, material, geometry) {
     if (this.geometryStatus(mesh, material, geometry) !== 'idle' || !mesh.parent
-      || this.pending.has(mesh) || !this.isMaterialReady(mesh, mesh.material)
-      || !this.isMaterialReady(mesh, material)) return false;
+      || this.pending.has(mesh) || !this.isMaterialPrepared(mesh, mesh.material)
+      || !this.isMaterialPrepared(mesh, material)) return false;
     this.geometryVariants.request(mesh, material, geometry);
     this.setPriority(mesh, DRAW_PRIORITY.SPECULATIVE);
     this.stagedMaterials.set(mesh, material);
@@ -294,6 +294,9 @@ export class StreamedDrawPreparation {
   }
   cancelGeometry(mesh) {
     if (this.geometryVariants.pending.has(mesh)) this.cancel(mesh);
+  }
+  isMaterialPrepared(mesh, material) {
+    return this.preparedVariants.get(mesh)?.has(material) === true;
   }
   isMaterialReady(mesh, material) {
     return !this.settings.enabled || this.preparedVariants.get(mesh)?.has(material) === true

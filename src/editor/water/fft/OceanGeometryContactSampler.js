@@ -2,7 +2,6 @@ import { TAU } from './OceanFftConstants.js';
 import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
 import { oceanGeometryBandWeight } from './OceanGeometrySpectrum.js';
 import { positiveMod } from './OceanFftCoordinates.js';
-import { signedIndex } from './OceanSpectrum.js';
 import { floatToHalf, halfToFloat } from '../WaterField.js';
 
 const MAX_CACHED_TEXELS = 256;
@@ -18,62 +17,75 @@ export class OceanGeometryContactSampler {
   clear() {
     this.snapshot = null;
     this.layers = [];
+    this.layout = null;
+    this.roots = null;
   }
 
   update(snapshot) {
     if (!snapshot) { this.clear(); return; }
     if (snapshot === this.snapshot) return;
-    const previous = this.snapshot;
     this.snapshot = snapshot;
-    if (!previous || previous.upload !== snapshot.upload || previous.topology !== snapshot.topology
-      || previous.spacingMeters !== snapshot.spacingMeters) {
-      this.layers = snapshot.topology.tileSizes.map((tile, c) => this.buildLayer(tile, c));
-    }
-    for (const layer of this.layers) {
-      layer.evolvedTick = null;
-      layer.cache.clear();
-    }
+  }
+
+  ensureLayout() {
+    const { topology, spacingMeters } = this.snapshot;
+    if (this.layout?.topology === topology && this.layout.spacingMeters === spacingMeters) return;
+    this.layout = { topology, spacingMeters };
+    const { size } = topology;
+    this.roots = {
+      cos: Float64Array.from({ length: size }, (_, i) => Math.cos(TAU * i / size)),
+      sin: Float64Array.from({ length: size }, (_, i) => Math.sin(TAU * i / size)),
+    };
+    this.layers = topology.tileSizes.map((tile, c) => this.buildLayer(tile, c));
   }
 
   buildLayer(tile, cascade) {
-    const { topology: { size, modes }, upload, spacingMeters } = this.snapshot;
+    const { topology: { size, modes }, spacingMeters } = this.snapshot;
     const list = [];
-    for (let q = 0; q < size; q++) for (let p = 0; p < size; p++) {
-      if ((p === 0 && q === 0) || p === size / 2 || q === size / 2) continue;
-      const gain = oceanGeometryBandWeight(TAU / tile * Math.hypot(signedIndex(p, size), signedIndex(q, size)), spacingMeters);
+    // Only the retained band can contribute. Its topology does not change with weather.
+    const radius = Math.min(size / 2 - 1, Math.ceil(tile * 0.5 / spacingMeters));
+    for (let z = -radius; z <= radius; z++) for (let x = -radius; x <= radius; x++) {
+      if (x === 0 && z === 0) continue;
+      const gain = oceanGeometryBandWeight(TAU / tile * Math.hypot(x, z), spacingMeters);
       if (gain === 0) continue;
-      const i = cascade * modes + q * size + p, at = 4 * i;
-      const [a, b, c, d] = upload.h0.subarray(at, at + 4);
-      if (a === 0 && b === 0 && c === 0 && d === 0) continue;
-      list.push({ p, q, a: a * gain, b: b * gain, c: c * gain, d: d * gain,
-        cycles: upload.cycles[i], re: 0, im: 0 });
+      const p = x & (size - 1), q = z & (size - 1);
+      const i = cascade * modes + q * size + p;
+      list.push({ p, q, i, gain, re: 0, im: 0 });
     }
-    return { tile, list, evolvedTick: null, cache: new Map() };
+    return { tile, list, active: [], evolvedTick: null, evolvedUpload: null, cache: new Map() };
   }
 
   evolve(layer) {
-    const { tick } = this.snapshot;
-    if (layer.evolvedTick === tick) return;
+    const { tick, upload } = this.snapshot;
+    if (layer.evolvedTick === tick && layer.evolvedUpload === upload) return;
+    layer.cache.clear();
+    layer.active.length = 0;
     for (const mode of layer.list) {
-      const turns = (Math.imul(mode.cycles, tick) >>> 0) & (OCEAN_FFT_TIME_TICKS - 1);
+      const i = mode.i, offset = 4 * i;
+      const a = upload.h0[offset], b = upload.h0[offset + 1], c0 = upload.h0[offset + 2], d = upload.h0[offset + 3];
+      if (a === 0 && b === 0 && c0 === 0 && d === 0) continue;
+      const turns = (Math.imul(upload.cycles[i], tick) >>> 0) & (OCEAN_FFT_TIME_TICKS - 1);
       const phase = TAU * turns / OCEAN_FFT_TIME_TICKS;
       const c = Math.cos(phase), s = Math.sin(phase);
-      mode.re = mode.a * c + mode.b * s + mode.c * c - mode.d * s;
-      mode.im = mode.b * c - mode.a * s + mode.d * c + mode.c * s;
+      mode.re = (a * c + b * s + c0 * c - d * s) * mode.gain;
+      mode.im = (b * c - a * s + d * c + c0 * s) * mode.gain;
+      layer.active.push(mode);
     }
     layer.evolvedTick = tick;
+    layer.evolvedUpload = upload;
   }
 
   texel(layer, x, z) {
     const { size } = this.snapshot.topology;
-    x = positiveMod(x, size); z = positiveMod(z, size);
+    const mask = size - 1;
+    x &= mask; z &= mask;
+    this.evolve(layer);
     const key = z * size + x;
     if (layer.cache.has(key)) return layer.cache.get(key);
-    this.evolve(layer);
     let value = 0;
-    for (const mode of layer.list) {
-      const angle = TAU * ((mode.p * x + mode.q * z) % size) / size;
-      value += mode.re * Math.cos(angle) - mode.im * Math.sin(angle);
+    for (const mode of layer.active) {
+      const index = (mode.p * x + mode.q * z) & mask;
+      value += mode.re * this.roots.cos[index] - mode.im * this.roots.sin[index];
     }
     // GPU attachment rounding can differ by one half-float ulp.
     value = halfToFloat(floatToHalf(value));
@@ -84,6 +96,7 @@ export class OceanGeometryContactSampler {
 
   sample(x, z) {
     if (!this.snapshot || !Number.isFinite(x) || !Number.isFinite(z)) return 0;
+    this.ensureLayout();
     const { size } = this.snapshot.topology;
     let height = 0;
     for (const layer of this.layers) {
