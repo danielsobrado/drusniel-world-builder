@@ -130,7 +130,7 @@ function makeCompute(source, target, inputs, patterns, coast, settings, diffract
     const result = vec4(wetness, film, mobile.sub(deposit), stranded)
       .mul(coastGate);
     textureStore(target, ivec2(x, z), result);
-  })().compute(size * size, [64]);
+  })().compute(size * size, [64]).setName(forward ? 'coastal-swash-forward' : 'coastal-swash-backward');
 }
 
 /** Persistent, single-view coastal state; no per-chunk simulation or readback. */

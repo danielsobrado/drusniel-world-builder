@@ -1511,3 +1511,35 @@ pool exhaustion, backend swallowed map failures, timestamp overhead,
 full harness, all named ocean/vegetation attribution and direct GPU
 coverage remain outstanding. Do not use these samples for adaptive
 admission until native validation. No credits or quality changes.
+
+### P8.1b — Stable workload attribution and explicit coverage gaps
+
+Add stable workload-family aggregation for known named compute groups:
+snow deformation, snow particles, vegetation impostor culling, ocean FFT,
+water ripple and coastal swash (name the two previously unnamed ripple
+and swash stages). Keep the original per-group labels for inspection.
+Grouped kernels share one timestamp: mixed or unclassified groups are
+reported separately, never split into guessed per-kernel durations.
+Report per-family observed/measured group counts, GPU duration (null if
+any group in the family lacks a valid sample), and separate CPU
+backend begin-to-finish duration. This CPU interval includes encoding
+and submission but excludes earlier renderer/terrain preparation and
+does not measure GPU execution or queue drain. Summary distributions
+use only complete Renderer.compute samples. No feedback consumes them.
+
+Hi-Z occlusion directly submits WebGPU commands outside Three.js. Record
+its successful command submissions and number of compute passes under
+untracked (per backend, only during active QA samples), with no duration
+assigned. Its raw GPU work is not included in the Renderer.compute totals.
+Sliced instance publication also directly submits buffer copies; existing
+upload counters cover that activity but compute timestamps do not.
+Other unknown/direct work may remain; complete does not mean full GPU
+coverage. No additional queries, readback or scheduler. Wind, ground,
+wetness and cloud fields are render passes, not compute; use the existing
+render target labels. No changes to dispatch size, order, quality or credits.
+
+Four isolated Node workload attribution tests executed and passed.
+Added capture integration assertions for untracked owner isolation and
+CPU/GPU separation; run these with the profiler integration suite.
+Native timestamps, full coverage, actual submission overhead and
+representative bottleneck evidence remain acceptance gates.

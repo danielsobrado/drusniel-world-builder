@@ -7,6 +7,7 @@ import {
 import { isSolidOccluder, occlusionDrawRange, projectOcclusionBounds } from './occlusionBounds.js';
 import { skipsOcclusionCollection } from '../visibility/RenderPassParticipation.js';
 import { PerfCounters } from '../../editor/performance/qa/PerfCounters.js';
+import { recordUntrackedCompute } from '../../editor/performance/qa/ComputeTimestampCapture.js';
 import { depthCopyShader, depthReduceShader, visibilityShader } from './occlusionShaders.js';
 
 const nextPowerOfTwo = (value) => 2 ** Math.ceil(Math.log2(Math.max(1, value)));
@@ -464,6 +465,7 @@ export class GpuOcclusion {
     const readStats = this.readback && !this.reading && count <= 8192 && this.frame++ % 30 === 0;
     if (readStats) encoder.copyBufferToBuffer(this.output, 0, this.readback, 0, count * 20);
     this.device.queue.submit([encoder.finish()]);
+    recordUntrackedCompute(this.renderer.backend, 'hi-z-occlusion', this.reduceGroups.length + 2);
     if (readStats) {
       const prepareMs = Math.max(0, performance.now() - prepareStarted);
       this.#readStats(entries.map(({ draw }) => draw.count * draw.instances / 3), prepareMs);

@@ -162,9 +162,14 @@ export class GpuPassProfiler {
     for (const sample of this.samples) for (const [name, value] of Object.entries(sample.passes)) {
       (passes[name] ??= []).push(value);
     }
-    const computePasses = {};
+    const computePasses = {}, computeWorkloads = {};
     for (const sample of this.computeSamples.filter(sample => sample.complete)) {
       for (const [name, value] of Object.entries(sample.passes)) (computePasses[name] ??= []).push(value);
+      for (const [name, workload] of Object.entries(sample.workloads ?? {})) {
+        const values = computeWorkloads[name] ??= { gpu: [], cpu: [] };
+        if (Number.isFinite(workload.gpuMs)) values.gpu.push(workload.gpuMs);
+        if (Number.isFinite(workload.cpuMs)) values.cpu.push(workload.cpuMs);
+      }
     }
     return { supported: this.enabled, error: this.error,
       source: 'WebGPU timestamp queries', sampleEvery: this.sampleEvery,
@@ -175,8 +180,11 @@ export class GpuPassProfiler {
         supported: Boolean(this.computeCapture),
         total: stats(this.computeSamples.filter(sample => sample.complete).map(sample => sample.totalMs)),
         passes: Object.fromEntries(Object.entries(computePasses).map(([name, values]) => [name, stats(values)])),
+        workloads: Object.fromEntries(Object.entries(computeWorkloads).map(([name, value]) => [name, {
+          gpu: stats(value.gpu), cpuSubmission: stats(value.cpu),
+        }])),
         frames: this.computeSamples.slice(),
-        scope: 'Submitted compute-group durations, separate from render; excludes untracked custom GPU work and queue idle time.',
+        scope: 'Submitted Renderer.compute group durations; CPU submission measures backend begin-to-finish only. Known direct compute submissions are counted but untimed; not whole-GPU coverage.',
       } } : {}),
       scope: 'Sampled render passes; excludes CPU submission, uploads and compute work.' };
   }

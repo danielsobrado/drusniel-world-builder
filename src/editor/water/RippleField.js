@@ -121,7 +121,7 @@ function waveStep(source, target, inject) {
     const fromPlayer = torus(texel.sub(step.player)).length().mul(RIPPLE_TEXEL_METRES);
     height.mulAssign(float(1).sub(smoothstep(RIPPLE_REACH_METRES[1], RIPPLE_WINDOW_METRES * 0.49, fromPlayer)));
     textureStore(target, ivec2(x, z), vec4(height.clamp(-MAX_HEIGHT, MAX_HEIGHT), here.r, 0, 1));
-  })().compute(RIPPLE_TEXELS * RIPPLE_TEXELS, [64]);
+  })().compute(RIPPLE_TEXELS * RIPPLE_TEXELS, [64]).setName(inject ? 'water-ripple-forward' : 'water-ripple-backward');
 }
 
 export class RippleField {

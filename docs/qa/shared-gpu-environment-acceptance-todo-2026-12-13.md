@@ -310,3 +310,18 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   disposal. Compare timestamp-on/off pacing and overhead; verify old
   render-only reports and admission remain unchanged. No promotion to
   feedback/quality control until measured valid representative coverage.
+
+## P8.1b — Compute workload attribution and explicit untracked work
+
+- [ ] Run `node --test test/compute-workload-attribution.test.js test/compute-timestamp-capture.test.js test/gpu-compute-profiler.test.js`.
+- [ ] On native GPU, verify named FFT (grouped/fused/workgroup), snow
+  step/copy and particle, ripple, swash and mixed impostor submissions.
+  Confirm family aggregation matches actual group timestamps, unknown
+  families and incomplete samples are not interpreted as zero.
+- [ ] Enable Hi-Z occlusion and confirm untracked submissions/pass counts
+  appear separately from measured Renderer.compute groups. Confirm CPU
+  backend begin-to-finish interval, direct upload/copy counters, render
+  timings and compute timings are reported distinctly. Do not equate
+  their sum to GPU wall time. Compare timestamp-off frame pacing.
+- [ ] Native GPU validation remains required before using compute timings
+  in adaptive admission. No runtime quality or scheduler changes yet.
