@@ -73,7 +73,7 @@ export class StreamingPublicationScheduler {
     this.frameStats = IDLE_FRAME_STATS;
     this.rankedScratch = [];
     this.rankPool = [];
-    this.staleKeysScratch = [];
+    this.staleTasksScratch = [];
     this.starvedDeadline = null;
     this.starvedYield = () => this.clock() >= this.starvedDeadline;
     this.sliceArg = {
@@ -166,8 +166,19 @@ export class StreamingPublicationScheduler {
   cancel(key) {
     const task = this.tasks.get(key);
     if (!task) return false;
-    this.tasks.delete(key);
-    task.cancel?.();
+    return this.#removeTask(task, true);
+  }
+
+  #removeTask(task, cancel = false) {
+    if (this.tasks.get(task.key) !== task) return false;
+    this.tasks.delete(task.key);
+    if (cancel) {
+      try {
+        task.cancel?.();
+      } catch (error) {
+        this.logger.error('Streaming publication cancellation failed.', { key: task.key, error });
+      }
+    }
     return true;
   }
 
@@ -234,11 +245,11 @@ export class StreamingPublicationScheduler {
     }
 
     if (this.tasks.size > 0) {
-      const stale = this.staleKeysScratch;
+      const stale = this.staleTasksScratch;
       stale.length = 0;
       for (const task of this.tasks.values()) {
         if (task.isCurrent && !task.isCurrent()) {
-          stale.push(task.key);
+          stale.push(task);
           continue;
         }
         const slot = this.acquireRankSlot(ranked.length, task, now);
@@ -246,7 +257,7 @@ export class StreamingPublicationScheduler {
         ranked.push(slot);
       }
       for (let i = 0; i < stale.length; i += 1) {
-        this.tasks.delete(stale[i]);
+        this.#removeTask(stale[i], true);
       }
       stale.length = 0;
     }
@@ -274,10 +285,11 @@ export class StreamingPublicationScheduler {
       // The reservation debited the shared allowance, so shouldYield is already true for its owner.
       if (budget.shouldYield() && !item.starved && !item.reserved) break;
       const { entry } = item;
-      if (!entry.persistent && this.tasks.get(entry.key) !== entry) continue;
+      const registry = entry.persistent ? this.lanes : this.tasks;
+      if (registry.get(entry.key) !== entry) continue;
       if (entry.isCurrent && !entry.isCurrent()) {
         if (entry.persistent) entry.waitingSince = null;
-        else this.tasks.delete(entry.key);
+        else this.#removeTask(entry, true);
         continue;
       }
 
@@ -325,16 +337,16 @@ export class StreamingPublicationScheduler {
             entry.waitingSince = this.clock();
           }
         } else if (result === StreamingTaskResult.DONE) {
-          this.tasks.delete(entry.key);
+          this.#removeTask(entry);
           completed += 1;
         } else if (result === StreamingTaskResult.BLOCKED) {
-          this.tasks.delete(entry.key);
+          this.#removeTask(entry);
         } else {
           entry.waitingSince = this.clock();
         }
       } catch (error) {
         if (entry.persistent) entry.waitingSince = null;
-        else this.tasks.delete(entry.key);
+        else this.#removeTask(entry, true);
         this.logger.error('Streaming publication task failed.', {
           key: entry.key,
           kind: entry.kind,
