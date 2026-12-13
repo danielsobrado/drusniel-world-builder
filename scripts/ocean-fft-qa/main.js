@@ -206,6 +206,8 @@ async function run({ benchmark = true } = {}) {
   await step('fusedButterflies', () => fusedButterflyCase(ctx));
   await step('sharedEvolution', () => sharedEvolutionCase(ctx));
   await step('precomputedTwiddles', () => fusedButterflyCase(ctx, { precomputeTwiddles: true }));
+  await step('workgroupLocal', () => fusedButterflyCase(ctx, { workgroupLocal: true }));
+  await step('workgroupGeometry', () => geometryPublicationCase(ctx, { workgroupLocal: true, shareEvolution: true, precomputeTwiddles: true }));
   await step('lifecycle', () => lifecycleChecks(ctx));
   await step('disabled', () => benchmarkDisabled(createRenderer));
   if (benchmark) {
@@ -219,7 +221,7 @@ async function run({ benchmark = true } = {}) {
   report.pipelines = { compute: ctx.stats.computePipelines, render: ctx.stats.renderPipelines, shaderModules: ctx.stats.shaderModules };
   const caseLists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128'].map((key) => report[key]);
   report.pass = caseLists.every((list) => list.every((row) => row.pass))
-    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles'].every((key) => report[key].pass)
+    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles', 'workgroupLocal', 'workgroupGeometry'].every((key) => report[key].pass)
     && report.orientation.every((row) => row.pass)
     && report.validationErrors.length === 0;
   ctx.runtime.dispose();

@@ -183,3 +183,21 @@ test('twiddle candidate allocates one immutable-size table independent of cascad
   } finally { kernels.dispose(); resources.dispose(); resources.dispose(); control.dispose(); }
   assert.equal(disposed, 1);
 });
+
+test('workgroup-local FFT uses exactly two axis kernels and falls back when limits are insufficient', () => {
+  const topology = candidate(), resources = new OceanFftGpuResources(topology, { geometrySpacingMeters: 1 });
+  const deviceLimits = { maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256,
+    maxComputeWorkgroupStorageSize: 16384, maxComputeWorkgroupsPerDimension: 65535 };
+  const local = createOceanFftKernels(resources, { workgroupLocal: true, deviceLimits });
+  const fallback = createOceanFftKernels(resources, { workgroupLocal: true,
+    deviceLimits: { ...deviceLimits, maxComputeInvocationsPerWorkgroup: 64 } });
+  try {
+    assert.equal(local.dispatchCount, 3);
+    assert.deepEqual(local.localPlan.dispatch, [256, 1, 1]);
+    assert.equal(local.localPlan.sharedBytes, 2048);
+    assert.equal(local.geometry.geometryHeight[1], local.rows[0]);
+    assert.equal(local.geometry.geometryHeight[2], local.columns[0]);
+    assert.equal(fallback.localPlan, null);
+    assert.equal(fallback.dispatchCount, 15);
+  } finally { local.dispose(); fallback.dispose(); resources.dispose(); }
+});

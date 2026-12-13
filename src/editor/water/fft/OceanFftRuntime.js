@@ -36,13 +36,14 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false, precomputeTwiddles = false } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false, shareEvolution = false, precomputeTwiddles = false, workgroupLocal = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     this.geometryGradient = geometryGradient;
     this.fuseButterflies = fuseButterflies;
     this.shareEvolution = shareEvolution;
     this.precomputeTwiddles = precomputeTwiddles;
+    this.workgroupLocal = workgroupLocal;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
@@ -93,7 +94,8 @@ export class OceanFftRuntime {
       this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient, shareEvolution: this.shareEvolution, precomputeTwiddles: this.precomputeTwiddles });
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
-      this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies });
+      this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies,
+        workgroupLocal: this.workgroupLocal, deviceLimits: this.renderer.backend.device.limits });
       this.kernels.fieldMode.value = this.field;
       this.device = this.renderer.backend.device;
       const device = this.device;
@@ -220,7 +222,10 @@ export class OceanFftRuntime {
     const previous = renderer.getRenderTarget();
     const last = kernels.outputQuads.length - 1;
     const renderField = (transform, target, mipmaps = true) => {
-      renderer.compute(transform);
+      if (kernels.localPlan) {
+        renderer.compute(transform[0]);
+        renderer.compute(kernels.axes, kernels.localPlan.dispatch);
+      } else renderer.compute(transform);
       kernels.outputQuads.forEach((quad, layer) => {
         target.texture.generateMipmaps = mipmaps && (layer === last || !this.renderedTargets.has(target));
         renderer.setRenderTarget(target, layer);
@@ -316,6 +321,8 @@ export class OceanFftRuntime {
       dispatchUnits: this.kernels ? this.dispatchUnits : 0,
       sharedEvolution: Boolean(this.kernels?.sharedEvolution),
       precomputedTwiddles: Boolean(this.resources?.twiddles),
+      workgroupLocal: Boolean(this.kernels?.localPlan),
+      workgroupSharedBytes: this.kernels?.localPlan?.sharedBytes ?? 0,
       outputPasses: this.kernels?.outputQuads.length ?? 0, spectrumRevision: this.spectrumRevision,
       configGeneration: this.configGeneration, ...this.counters,
     };

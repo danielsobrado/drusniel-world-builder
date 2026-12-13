@@ -13,7 +13,7 @@ export async function fusedButterflyCase(ctx, options = { fuseButterflies: true 
     const isolation = await cascadeIsolationCase(ctx);
     const dispatchCount = runtime.kernels.dispatchCount;
     return { small, candidate, time, isolation, dispatchCount,
-      pass: [...small, ...candidate].every(row => row.pass) && time.pass && isolation.pass && dispatchCount === (options.fuseButterflies ? 9 : 15) };
+      pass: [...small, ...candidate].every(row => row.pass) && time.pass && isolation.pass && dispatchCount === (options.workgroupLocal ? 3 : options.fuseButterflies ? 9 : 15) };
   } finally {
     runtime.dispose();
     ctx.runtime = new OceanFftRuntime(ctx.renderer);

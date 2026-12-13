@@ -52,7 +52,7 @@ export async function geometryPublicationCase(ctx, options = {}) {
     const noNewPipelines = before === stats.computePipelines + stats.renderPipelines;
     const skipped = !runtime.prepare(1);
     const dispatchUnits = runtime.dispatchUnits;
-    const expectedUnits = (options.fuseButterflies ? 7 : 11) * 3 + (options.shareEvolution ? 1 : 0);
+    const expectedUnits = (options.workgroupLocal ? 5 : options.fuseButterflies ? 7 : 11) * 3 + (options.shareEvolution ? 1 : 0);
     const bytes = runtime.resources.bytes;
     runtime.setField(OCEAN_FFT_FIELD.HEIGHT);
     runtime.prepare(1);

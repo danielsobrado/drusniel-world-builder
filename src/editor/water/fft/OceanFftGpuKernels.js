@@ -8,6 +8,8 @@ import { OCEAN_GEOMETRY_BAND, OCEAN_GEOMETRY_QA_SPACING_METERS } from './OceanGe
 import { oceanEvolvedMode } from './OceanFftEvolutionNodes.js';
 import { createOceanFftFusedStage, oceanButterflyPlan } from './OceanFftButterflies.js';
 import { createOceanFftTwiddleSampler } from './OceanFftTwiddleNodes.js';
+import { createOceanFftWorkgroupAxis } from './OceanFftWorkgroup.js';
+import { oceanFftWorkgroupPlan } from './OceanFftWorkgroupPolicy.js';
 
 /**
  * TSL kernels of the GPU FFT (PR I phase I.2), built once per topology. A new
@@ -35,7 +37,7 @@ export const OCEAN_FFT_FIELD = Object.freeze({
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
 
-export function createOceanFftKernels(resources, { fuseButterflies = false } = {}) {
+export function createOceanFftKernels(resources, { fuseButterflies = false, workgroupLocal = false, deviceLimits = null } = {}) {
   const { size: N, modes: M, total, log2Size, deltaK, tileSizes } = resources.topology;
   const tick = uniform(0, 'uint').setName('oceanFftTick');
   const fieldMode = uniform(OCEAN_FFT_FIELD.SLOPE).setName('oceanFftField');
@@ -106,8 +108,15 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
     }), `ocean-fft-${horizontal ? 'row' : 'column'}-${s}`);
   };
   const rows = [], columns = [];
+  const localPlan = workgroupLocal ? oceanFftWorkgroupPlan(resources.topology, deviceLimits) : null;
   let from = 0;
   for (const [horizontal, list] of [[true, rows], [false, columns]]) {
+    if (localPlan) {
+      list.push(createOceanFftWorkgroupAxis({ horizontal, size: N, modes: M, log2Size, twiddle,
+        source: read(buffers[from], 'vec2'), target: write(buffers[1 - from], 'vec2') }));
+      from = 1 - from;
+      continue;
+    }
     for (const { first, count } of oceanButterflyPlan(log2Size, fuseButterflies)) {
       list.push(count === 2 ? createOceanFftFusedStage({
         horizontal, first, size: N, modes: M, twiddle,
@@ -127,7 +136,8 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
     return new THREE.QuadMesh(material);
   });
 
-  const transform = [evolve, ...rows, ...columns];
+  const axes = [...rows, ...columns];
+  const transform = [evolve, ...axes];
   const supplemental = resources.breakers ? Object.fromEntries([
     ['displacement', OCEAN_FFT_FIELD.DISPLACEMENT],
     ['gradientDiagonal', OCEAN_FFT_FIELD.GRADIENT_DIAGONAL],
@@ -139,6 +149,7 @@ export function createOceanFftKernels(resources, { fuseButterflies = false } = {
   return {
     tick, fieldMode, evolve, rows, columns, transform, outputQuads, supplemental, geometry, sharedEvolution,
     dispatchCount: transform.length,
+    localPlan, axes,
     dispose() {
       sharedEvolution?.dispose();
       for (const kernel of transform) kernel.dispose();

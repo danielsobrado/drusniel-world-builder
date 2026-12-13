@@ -33,7 +33,11 @@ async function timePhases(renderer, runtime, iterations) {
   for (let i = 0; i < iterations; i++) {
     kernels.tick.value = (i * 4099) % (2 ** 22);
     for (const phase of ['evolve', 'rows', 'columns']) {
-      renderer.compute(kernels[phase]);
+      if (kernels.localPlan && phase !== 'evolve') renderer.compute(kernels[phase], kernels.localPlan.dispatch);
+      else {
+        if (phase === 'evolve' && kernels.sharedEvolution) renderer.compute(kernels.sharedEvolution);
+        renderer.compute(kernels[phase]);
+      }
       phases[phase].push(await renderer.resolveTimestampsAsync('compute'));
     }
     const previous = renderer.getRenderTarget();
@@ -177,6 +181,8 @@ export async function benchmarkSharedEvolution(ctx, { iterations = 60, throughpu
     { shareEvolution: true, fuseButterflies: true },
     { shareEvolution: false, fuseButterflies: false, precomputeTwiddles: true },
     { shareEvolution: true, fuseButterflies: true, precomputeTwiddles: true },
+    { workgroupLocal: true, shareEvolution: false, fuseButterflies: false },
+    { workgroupLocal: true, shareEvolution: true, fuseButterflies: false, precomputeTwiddles: true },
   ];
   const results = [];
   ctx.runtime.dispose();
@@ -192,7 +198,8 @@ export async function benchmarkSharedEvolution(ctx, { iterations = 60, throughpu
         const firstTransformMs = performance.now() - started;
         for (let i = 0; i < 30; i++) runtime.prepare(1 + i / 60);
         await device.queue.onSubmittedWorkDone();
-        results.push({ ...options, dispatchUnits: runtime.dispatchUnits, bytes: runtime.resources.bytes, firstTransformMs,
+        results.push({ ...options, workgroupLocalActive: Boolean(runtime.kernels.localPlan),
+          dispatchUnits: runtime.dispatchUnits, bytes: runtime.resources.bytes, firstTransformMs,
           ...await timeTransforms(renderer, runtime, iterations, 100),
           throughputMsPerTransform: await throughput(device, runtime, throughputCount, 1000) });
       } finally { runtime.dispose(); }

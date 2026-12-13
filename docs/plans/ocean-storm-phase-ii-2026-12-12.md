@@ -107,6 +107,12 @@ The candidate stores N positive-sign complex roots of unity in one read-only f32
 
 The existing oracle sweep now also exercises the table-only candidate. Multifield comparisons exercise the combined three flags, including foam history and backward seeks; timing runs six variants in forward/reverse order. The CLI reports candidate pass/fail and multifield timings. TODO: run native QA and compare GPU time before promotion. No production config changes.
 
+## Workgroup-local axis FFT (QA only)
+
+The candidate assigns one full row or column to each workgroup, one lane per output element. It loads a line from global storage, alternates two workgroup vec2 arrays between Stockham stages with uniform barriers, and writes the last stage directly to the other global buffer. Row and column dispatches preserve the primary result in ping. Explicit computeKernel dispatch avoids partial workgroups and implicit count guards. The pinned r187 TSL workgroupArray/workgroupBarrier and computeKernel APIs are documented at https://threejs.org/docs/pages/TSL.html. Device limits gate group width, total invocations, shared bytes and group count; unsupported topologies fall back to the existing global stages (or fused stages if requested). At 128² this requires 2 KiB shared memory per workgroup, no additional persistent GPU buffer, and reduces 14 butterfly dispatches to 2. Nominal global complex accesses for butterfly data fall from 42 to 4 per output (90.5%); twiddle reads, evolution, output and foam passes are excluded. Explicit local dispatch uses two renderer.compute calls per field rather than one batched call, which must be measured.
+
+The QA gate exercises the standalone candidate against the direct oracle, the combined local/shared/twiddle variant across geometry and multifield histories, plus control/candidate timings. CPU tests check device admission and complete-axis addressing across cascades. TODO: run compiled shader validation and native GPU timings including strided column loads, occupancy, barriers and queue submits. No production config changes.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.
