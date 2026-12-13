@@ -3,6 +3,7 @@ import { packCascadeSpectra, resolveFftTopology, tickTimeSeconds, waterTimeTick 
 import { OceanFftGpuResources } from './OceanFftGpuResources.js';
 import { resolveOceanBreakers, oceanBreakerStep } from './OceanBreakerConfig.js';
 import { resolveOceanGeometrySpacing } from './OceanGeometrySpectrum.js';
+import { precompileOceanFft } from './OceanFftPrecompile.js';
 
 /**
  * The one GPU FFT of a renderer (PR I phase I.2). Not wired into the scene yet:
@@ -47,7 +48,7 @@ export class OceanFftRuntime {
     this.packRealFields = packRealFields;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
-    if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
+    if (owner && (owner.state !== S.DISPOSED || owner.compiling)) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
     owners.set(renderer, this);
     this.renderer = renderer;
     this.gpu = gpu;
@@ -70,6 +71,9 @@ export class OceanFftRuntime {
     this.geometrySnapshot = null;
     this.applied = null; // { tick, spectrumRevision, field } of the last dispatched transform
     this.warming = null;
+    this.compiling = null;
+    this.computePrecompiled = false;
+    this.retiredGpu = null;
     this.counters = { transforms: 0, skipped: 0, outputs: 0 };
   }
 
@@ -79,7 +83,7 @@ export class OceanFftRuntime {
    * (new size or cascade count) releases the previous allocation first.
    */
   configure({ size, tileSizes, spectra }) {
-    if (![S.INITIALIZING, S.READY, S.ACTIVE, S.SUSPENDED, S.FAILED].includes(this.state)) return false;
+    if (this.compiling || ![S.INITIALIZING, S.READY, S.ACTIVE, S.SUSPENDED, S.FAILED].includes(this.state)) return false;
     this.releaseGpu();
     const unsupported = oceanFftUnsupportedReason(this.renderer);
     if (unsupported) {
@@ -113,6 +117,35 @@ export class OceanFftRuntime {
       this.fail(`configure failed: ${error.message}`, error);
       return false;
     }
+  }
+
+  /** Optional compile-only warmup. No dispatch or publication until prepare(). */
+  precompileCompute() {
+    if (this.compiling) return this.compiling;
+    if (this.state !== S.READY || this.warming || !this.validateDevice()) return Promise.resolve(false);
+    if (this.computePrecompiled) return Promise.resolve(true);
+    if (typeof this.renderer.compileComputeAsync !== 'function') return Promise.resolve(false);
+    const kernels = this.kernels;
+    const generation = this.configGeneration;
+    this.compiling = Promise.resolve().then(() => {
+      if (this.state !== S.READY || this.kernels !== kernels) return false;
+      return precompileOceanFft(this.renderer, kernels).then(() => true);
+    }).then(compiled => {
+      if (!compiled || this.state !== S.READY || generation !== this.configGeneration || !this.validateDevice()) return false;
+      this.computePrecompiled = true;
+      return true;
+    }).catch(error => {
+      if (this.state === S.READY && this.kernels === kernels) this.fail(`compute precompile failed: ${error.message}`, error);
+      return false;
+    }).finally(() => {
+      this.compiling = null;
+      const retired = this.retiredGpu;
+      this.retiredGpu = null;
+      retired?.kernels?.dispose();
+      retired?.resources?.dispose();
+      if (this.state === S.DISPOSED && owners.get(this.renderer) === this) owners.delete(this.renderer);
+    });
+    return this.compiling;
   }
 
   /** Upload a new spectrum without recompiling. Invalid tables throw and leave the old one live. */
@@ -167,7 +200,7 @@ export class OceanFftRuntime {
    */
   prepare(timeSeconds) {
     if (this.state !== S.READY && this.state !== S.ACTIVE) return false;
-    if (!this.validateDevice() || this.warming) return false;
+    if (!this.validateDevice() || this.warming || this.compiling) return false;
     const tick = waterTimeTick(timeSeconds);
     const key = { tick, spectrumRevision: this.spectrumRevision, field: this.field, timeSeconds,
       geometryUpload: this.geometryUpload, geometry: this.geometryDispatchRequired };
@@ -215,6 +248,7 @@ export class OceanFftRuntime {
 
   /** Resolves once a pending first-dispatch validation has settled (QA and tests). */
   async settled() {
+    await this.compiling;
     await this.warming;
     return this.state;
   }
@@ -316,8 +350,14 @@ export class OceanFftRuntime {
   }
 
   releaseGpu() {
-    this.kernels?.dispose();
-    this.resources?.dispose();
+    // Three can still be building node bindings after the asynchronous call yields.
+    if (this.compiling && (this.kernels || this.resources)) {
+      this.retiredGpu = { kernels: this.kernels, resources: this.resources };
+    } else {
+      this.kernels?.dispose();
+      this.resources?.dispose();
+    }
+    this.computePrecompiled = false;
     this.kernels = null;
     this.resources = null;
     this.renderedTargets = new WeakSet();
@@ -334,6 +374,7 @@ export class OceanFftRuntime {
     const topology = this.resources?.topology;
     return {
       state: this.state, reason: this.reason, size: topology?.size ?? 0, cascades: topology?.cascades ?? 0,
+      computeCompiling: Boolean(this.compiling), computePrecompiled: this.computePrecompiled,
       bytes: this.resources?.bytes ?? null, dispatchesPerTransform: this.kernels?.dispatchCount ?? 0,
       dispatchUnits: this.kernels ? this.dispatchUnits : 0,
       sharedEvolution: Boolean(this.kernels?.sharedEvolution),
@@ -351,6 +392,6 @@ export class OceanFftRuntime {
     this.releaseGpu();
     this.state = S.DISPOSED;
     this.reason = 'disposed';
-    if (owners.get(this.renderer) === this) owners.delete(this.renderer);
+    if (!this.compiling && owners.get(this.renderer) === this) owners.delete(this.renderer);
   }
 }

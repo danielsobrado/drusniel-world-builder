@@ -47,13 +47,16 @@ const failed = (list) => list.filter((row) => !row.pass).length;
 const lists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128', 'orientation'];
 console.log(`adapter ${report.adapter.vendor} ${report.adapter.architecture} (${report.adapter.backend}, three r${report.adapter.three})`);
 for (const key of lists) console.log(`${key}: ${report[key].length - failed(report[key])}/${report[key].length} pass`);
-for (const key of ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'lifecycle', 'disabled', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles', 'workgroupLocal', 'workgroupGeometry']) console.log(`${key}: ${report[key].pass ? 'pass' : 'FAIL'}`);
+for (const key of ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'lifecycle', 'disabled', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles', 'workgroupLocal', 'workgroupGeometry', 'asyncComputeCompile']) console.log(`${key}: ${report[key].pass ? 'pass' : 'FAIL'}`);
 for (const row of report.fftCaustics?.stats ?? []) console.log(`  caustics depth ${row.depth} m: fft mean ${row.fftMean.toFixed(4)} p99 ${row.fftP99.toFixed(3)} lit ${(100 * row.fftLitShare).toFixed(1)}%, web mean ${row.webMean.toFixed(4)}`);
 for (const [label, row] of Object.entries(report.topologies ?? {})) {
   console.log(`${label}: compute ${row.computeMs.median?.toFixed(4)} ms, output ${row.outputPassesMs.median?.toFixed(4)} ms, throughput ${row.throughputMsPerTransform.toFixed(4)} ms/transform`);
 }
 for (const row of report.sharedEvolutionTiming ?? []) {
   console.log(`multifield shared=${row.shareEvolution} fused=${row.fuseButterflies} twiddles=${Boolean(row.precomputeTwiddles)} local=${row.workgroupLocalActive} packed=${row.packedRealFieldsActive}: compute ${row.computeMs.median?.toFixed(4)} ms, throughput ${row.throughputMsPerTransform.toFixed(4)} ms/transform, bytes ${row.bytes.total}`);
+}
+for (const row of report.asyncComputeCompile?.variants ?? []) {
+  console.log(`compute precompile=${row.precompile}: compile ${row.compileMs.toFixed(2)} ms, first dispatch ${row.firstTransformMs.toFixed(2)} ms, async pipelines ${row.asyncCreated}, sync on dispatch ${row.syncOnDispatch}`);
 }
 console.log(`validation errors ${report.validationErrors.length}, console errors ${consoleErrors.length}; report ${out}`);
 console.log(report.pass ? 'PASS' : 'FAIL');

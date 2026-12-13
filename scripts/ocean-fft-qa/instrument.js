@@ -10,7 +10,7 @@ const FORMAT_BYTES = { rg16float: 4, rgba16float: 8, r32float: 4, rg32float: 8, 
 
 export function instrumentDevice(device) {
   const stats = {
-    computePipelines: 0, renderPipelines: 0, shaderModules: 0, submits: 0,
+    computePipelines: 0, syncComputePipelines: 0, asyncComputePipelines: 0, renderPipelines: 0, shaderModules: 0, submits: 0,
     liveBuffers: new Map(), liveTextures: new Map(), errors: [],
   };
   const wrap = (name, after) => {
@@ -18,8 +18,9 @@ export function instrumentDevice(device) {
     device[name] = (...args) => after(original(...args), ...args);
   };
   const count = (key) => (result) => { stats[key]++; return result; };
-  wrap('createComputePipeline', count('computePipelines'));
-  wrap('createComputePipelineAsync', count('computePipelines'));
+  const computeCount = key => result => { stats.computePipelines++; stats[key]++; return result; };
+  wrap('createComputePipeline', computeCount('syncComputePipelines'));
+  wrap('createComputePipelineAsync', computeCount('asyncComputePipelines'));
   wrap('createRenderPipeline', count('renderPipelines'));
   wrap('createRenderPipelineAsync', count('renderPipelines'));
   wrap('createShaderModule', count('shaderModules'));

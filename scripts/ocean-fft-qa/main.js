@@ -3,6 +3,7 @@ import { OceanFftRuntime } from '../../src/editor/water/fft/OceanFftRuntime.js';
 import { CASCADE_CANDIDATES } from '../../src/editor/water/fft/OceanFftConstants.js';
 import { benchmarkClockStates, benchmarkDisabled, benchmarkTopologies, benchmarkButterflyFusion, benchmarkSharedEvolution } from './bench.js';
 import { sharedEvolutionCase } from './sharedEvolution.js';
+import { asyncComputeCompileCase } from './asyncCompile.js';
 import { fusedButterflyCase } from './fused.js';
 import {
   candidate128Cases, cascadeIsolationCase, directionCase, F32_TOLERANCE, HALF_TOLERANCE, i1TableCase,
@@ -208,6 +209,7 @@ async function run({ benchmark = true } = {}) {
   await step('precomputedTwiddles', () => fusedButterflyCase(ctx, { precomputeTwiddles: true }));
   await step('workgroupLocal', () => fusedButterflyCase(ctx, { workgroupLocal: true }));
   await step('workgroupGeometry', () => geometryPublicationCase(ctx, { workgroupLocal: true, shareEvolution: true, precomputeTwiddles: true }));
+  await step('asyncComputeCompile', () => asyncComputeCompileCase(createRenderer));
   await step('lifecycle', () => lifecycleChecks(ctx));
   await step('disabled', () => benchmarkDisabled(createRenderer));
   if (benchmark) {
@@ -221,7 +223,7 @@ async function run({ benchmark = true } = {}) {
   report.pipelines = { compute: ctx.stats.computePipelines, render: ctx.stats.renderPipelines, shaderModules: ctx.stats.shaderModules };
   const caseLists = ['smallGrids', 'i1Table', 'direction', 'proof64', 'candidate128'].map((key) => report[key]);
   report.pass = caseLists.every((list) => list.every((row) => row.pass))
-    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles', 'workgroupLocal', 'workgroupGeometry'].every((key) => report[key].pass)
+    && ['timeContract', 'cascadeIsolation', 'spectrumRebuild', 'lifecycle', 'disabled', 'seams', 'mips', 'scene', 'blendWeight', 'rippleSplit', 'swellParity', 'fftCaustics', 'breakerHistory', 'geometryPublication', 'geometryNormals', 'offshoreSpray', 'cubicReconstruction', 'oceanMeshSeam', 'fusedButterflies', 'sharedEvolution', 'precomputedTwiddles', 'workgroupLocal', 'workgroupGeometry', 'asyncComputeCompile'].every((key) => report[key].pass)
     && report.orientation.every((row) => row.pass)
     && report.validationErrors.length === 0;
   ctx.runtime.dispose();

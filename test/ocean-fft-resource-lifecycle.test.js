@@ -359,3 +359,89 @@ test('shared spectral evolution runs once before all fields and is charged once'
   } finally { runtime.dispose(); }
   assert.equal(gpu.live.size, 0);
 });
+
+function compileFixture() {
+  const { renderer } = fakeRenderer();
+  const gpu = fakeGpu();
+  const node = { name: 'test-compute' }, pipeline = {}, data = { pipeline: {} };
+  const createKernels = gpu.createKernels;
+  gpu.createKernels = resources => {
+    const kernels = createKernels(resources);
+    kernels.transform = [node];
+    return kernels;
+  };
+  renderer._pipelines = new Map([[node, { pipeline }]]);
+  renderer.backend.get = () => data;
+  let finish;
+  let calls = 0;
+  renderer.compileComputeAsync = async nodes => {
+    assert.deepEqual(nodes, [node]);
+    calls++;
+    await new Promise(resolve => { finish = resolve; });
+  };
+  const runtime = new OceanFftRuntime(renderer, { gpu, log: silent });
+  assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+  return { runtime, renderer, gpu, data, finish: () => finish(), calls: () => calls };
+}
+
+test('compute precompile gates dispatch, deduplicates requests and does not publish', async () => {
+  const f = compileFixture(), { runtime, renderer } = f;
+  try {
+    const pending = runtime.precompileCompute();
+    assert.equal(runtime.precompileCompute(), pending);
+    await Promise.resolve();
+    assert.equal(f.calls(), 1);
+    assert.equal(runtime.prepare(1), false);
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), false);
+    assert.equal(runtime.output, null);
+    f.finish();
+    assert.equal(await pending, true);
+    assert.equal(runtime.state, S.READY);
+    assert.equal(renderer.computes, 0);
+    assert.equal(await runtime.precompileCompute(), true);
+    assert.equal(f.calls(), 1);
+    assert.equal(runtime.prepare(1), true);
+    assert.equal(await runtime.settled(), S.ACTIVE);
+  } finally { runtime.dispose(); }
+});
+
+test('compute precompile detects backend errors even if Three resolves', async () => {
+  const f = compileFixture();
+  const pending = f.runtime.precompileCompute();
+  await Promise.resolve();
+  f.data.error = true;
+  f.finish();
+  assert.equal(await pending, false);
+  assert.equal(f.runtime.state, S.FAILED);
+  assert.equal(f.runtime.output, null);
+  assert.equal(f.gpu.live.size, 0);
+  f.runtime.dispose();
+});
+
+test('disposing during compile retains GPU ownership until compilation settles', async () => {
+  const f = compileFixture();
+  const pending = f.runtime.precompileCompute();
+  await Promise.resolve();
+  f.runtime.dispose();
+  assert.equal(f.runtime.output, null);
+  assert.equal(f.gpu.live.size, 2);
+  assert.throws(() => new OceanFftRuntime(f.renderer), /already owns/);
+  f.finish();
+  assert.equal(await pending, false);
+  assert.equal(f.gpu.live.size, 0);
+  new OceanFftRuntime(f.renderer, { gpu: f.gpu }).dispose();
+});
+
+test('device replacement during compile cannot publish or reuse old resources', async () => {
+  const f = compileFixture();
+  const pending = f.runtime.precompileCompute();
+  await Promise.resolve();
+  f.renderer.backend.device = {};
+  assert.equal(f.runtime.prepare(1), false);
+  assert.equal(f.runtime.state, S.FAILED);
+  assert.equal(f.gpu.live.size, 2);
+  f.finish();
+  assert.equal(await pending, false);
+  assert.equal(f.gpu.live.size, 0);
+  f.runtime.dispose();
+});
