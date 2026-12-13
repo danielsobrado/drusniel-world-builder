@@ -643,3 +643,38 @@ test('a lane holding a frame reservation runs every frame though the reservation
   }
   assert.deepEqual(order, ['draws', 'draws', 'draws']);
 });
+
+test('stale publication tasks cancel their resources without running', () => {
+  const scheduler = new StreamingPublicationScheduler({ clock: () => 0 });
+  let cancelled = 0;
+  scheduler.enqueue({ key: 'stale', isCurrent: () => false, cancel: () => cancelled++,
+    runSlice: () => assert.fail('stale task ran') });
+  scheduler.runFrame({ budget: createStubBudget() });
+  assert.equal(cancelled, 1);
+  assert.equal(scheduler.tasks.size, 0);
+});
+
+test('completing a publication task does not delete a replacement enqueued during its slice', () => {
+  const scheduler = new StreamingPublicationScheduler({ clock: () => 0 });
+  let ran = 0;
+  scheduler.enqueue({ key: 'same', runSlice: () => {
+    scheduler.enqueue({ key: 'same', runSlice: () => { ran++; return StreamingTaskResult.DONE; } });
+    return StreamingTaskResult.DONE;
+  } });
+  scheduler.runFrame({ budget: createStubBudget() });
+  assert.equal(scheduler.tasks.size, 1);
+  assert.equal(ran, 0);
+  scheduler.runFrame({ budget: createStubBudget() });
+  assert.equal(ran, 1);
+  assert.equal(scheduler.tasks.size, 0);
+});
+
+test('a lane removed by earlier work in the same frame cannot publish stale resources', () => {
+  const scheduler = new StreamingPublicationScheduler({ clock: () => 0 });
+  scheduler.registerLane({ key: 'remove', basePriority: 0, runSlice: () => {
+    scheduler.unregisterLane('removed');
+    return StreamingTaskResult.DONE;
+  } });
+  scheduler.registerLane({ key: 'removed', basePriority: 1, runSlice: () => assert.fail('removed lane ran') });
+  assert.equal(scheduler.runFrame({ budget: createStubBudget() }).slices, 1);
+});
