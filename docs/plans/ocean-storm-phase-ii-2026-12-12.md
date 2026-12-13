@@ -89,6 +89,12 @@ The refinement policy now cancels pending geometry preparation when the draw sch
 
 Cold FFT admission now retains the existing compute-budget deadline instead of cancelling it on every denial; leaving visible ocean cancels the optional wait. Deferred restoration separates CPU resource configuration from the first transform. New CPU timing counters distinguish those two phases; they do not measure GPU execution or prove asynchronous compilation. FFT workload credits now include primary output quads consistently with supplemental fields. Regression tests and the native geometry QA expectation follow the corrected accounting.
 
+## Butterfly fusion candidate (QA only)
+
+Adjacent Stockham stages can now be fused into a single invocation by recomputing the two intermediate butterflies from their four inputs. Each axis uses the same pairing, so the final buffer is still ping, including odd log2 sizes. No new GPU allocations or workgroup barriers are required. At 128² this changes 14 butterfly dispatches to 8, or 15 total compute dispatches to 9 per transformed field. Nominal butterfly storage accesses fall from 42 to 36 complex values per output over the full 2D transform (14.3%); repeated intermediate arithmetic and possible register pressure can offset the gain. This is not a measured bandwidth or timing improvement.
+
+The runtime constructor exposes the QA-only candidate, with the control unchanged by default. The native harness now runs the same small-grid and 128² CPU oracle, seek and cascade isolation checks on the candidate and compares timings in control/candidate/candidate/control order. CPU addressing parity and kernel topology tests are added. TODO: run the full suite and native WebGPU validation, including optional breaker and geometry publication paths, before considering production enablement. Promotion requires a measured improvement rather than dispatch count alone.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

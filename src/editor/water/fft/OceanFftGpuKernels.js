@@ -6,6 +6,7 @@ import {
 import { TAU } from './OceanFftConstants.js';
 import { OCEAN_GEOMETRY_BAND, OCEAN_GEOMETRY_QA_SPACING_METERS } from './OceanGeometrySpectrum.js';
 import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
+import { createOceanFftFusedStage, oceanButterflyPlan } from './OceanFftButterflies.js';
 
 /**
  * TSL kernels of the GPU FFT (PR I phase I.2), built once per topology. A new
@@ -19,9 +20,9 @@ import { OCEAN_FFT_TIME_TICKS } from './OceanFftGpuLayout.js';
  * The inverse FFT is a radix-2 Stockham autosort, one thread per output element
  * per stage (the scheme of Ponlai OceanFFT.ts, MIT, pinned cca90564), with the
  * twiddle angle reduced to i mod sub so f32 sin/cos stay in [0, 2π).
- * Every stage is its own dispatch: WebGPU makes a dispatch's storage writes
- * visible to the next one, so there are no workgroup barriers to get wrong.
- * 2·log2(N) stages (even) leave the result in `ping`.
+ * The control uses one dispatch per stage. The optional QA candidate pairs
+ * adjacent stages by recomputing their dependencies without workgroup barriers.
+ * Both axes use the same plan, leaving the final result in `ping`.
  */
 
 export const OCEAN_FFT_WORKGROUP_SIZE = 64;
@@ -33,7 +34,7 @@ export const OCEAN_FFT_FIELD = Object.freeze({
 
 const cmul = (a, b) => vec2(a.x.mul(b.x).sub(a.y.mul(b.y)), a.x.mul(b.y).add(a.y.mul(b.x)));
 
-export function createOceanFftKernels(resources) {
+export function createOceanFftKernels(resources, { fuseButterflies = false } = {}) {
   const { size: N, modes: M, total, log2Size, deltaK, tileSizes } = resources.topology;
   const tick = uniform(0, 'uint').setName('oceanFftTick');
   const fieldMode = uniform(OCEAN_FFT_FIELD.SLOPE).setName('oceanFftField');
@@ -106,8 +107,11 @@ export function createOceanFftKernels(resources) {
   const rows = [], columns = [];
   let from = 0;
   for (const [horizontal, list] of [[true, rows], [false, columns]]) {
-    for (let s = 1; s <= log2Size; s++) {
-      list.push(stage(horizontal, s, from, 1 - from));
+    for (const { first, count } of oceanButterflyPlan(log2Size, fuseButterflies)) {
+      list.push(count === 2 ? createOceanFftFusedStage({
+        horizontal, first, size: N, modes: M,
+        source: read(buffers[from], 'vec2'), target: write(buffers[1 - from], 'vec2'), compute,
+      }) : stage(horizontal, first, from, 1 - from));
       from = 1 - from;
     }
   }

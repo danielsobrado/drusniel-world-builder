@@ -36,10 +36,11 @@ export function oceanFftUnsupportedReason(renderer) {
 }
 
 export class OceanFftRuntime {
-  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false } = {}) {
+  constructor(renderer, { enabled = true, gpu = DEFAULT_GPU, log = console, breakers, geometrySpacingMeters = null, geometryGradient = false, fuseButterflies = false } = {}) {
     const breakerSettings = resolveOceanBreakers(breakers);
     this.geometrySpacingMeters = resolveOceanGeometrySpacing(geometrySpacingMeters);
     this.geometryGradient = geometryGradient;
+    this.fuseButterflies = fuseButterflies;
     this.geometryDemand = true;
     const owner = owners.get(renderer);
     if (owner && owner.state !== S.DISPOSED) throw new Error(`${LOG_PREFIX} this renderer already owns an FFT runtime.`);
@@ -90,7 +91,7 @@ export class OceanFftRuntime {
       this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters, geometryGradient: this.geometryGradient });
       this.resources.upload(upload);
       if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
-      this.kernels = this.gpu.createKernels(this.resources);
+      this.kernels = this.gpu.createKernels(this.resources, { fuseButterflies: this.fuseButterflies });
       this.kernels.fieldMode.value = this.field;
       this.device = this.renderer.backend.device;
       const device = this.device;

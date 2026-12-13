@@ -127,3 +127,21 @@ test('production geometry allocates only the level-zero height field', () => {
     assert.equal(resources.bytes.total, base.total + topology.total * 4);
   } finally { kernels.dispose(); resources.dispose(); }
 });
+
+test('fused butterfly candidate preserves final ping parity and reduces dispatches', () => {
+  for (const size of [8, 16, 64, 128, 256]) {
+    const topology = resolveFftTopology({ size, tileSizes: [16, 32] });
+    const resources = new OceanFftGpuResources(topology, { geometrySpacingMeters: 1 });
+    const control = createOceanFftKernels(resources);
+    const candidate = createOceanFftKernels(resources, { fuseButterflies: true });
+    try {
+      const perAxis = Math.ceil(Math.log2(size) / 2);
+      assert.equal(candidate.rows.length, perAxis);
+      assert.equal(candidate.columns.length, perAxis);
+      assert.equal(candidate.dispatchCount, 1 + 2 * perAxis);
+      assert.equal(control.dispatchCount, 1 + 2 * Math.log2(size));
+      assert.equal(candidate.geometry.geometryHeight.length, candidate.dispatchCount);
+      assert.equal(candidate.geometry.geometryHeight[1], candidate.rows[0]);
+    } finally { control.dispose(); candidate.dispose(); resources.dispose(); }
+  }
+});

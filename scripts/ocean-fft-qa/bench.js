@@ -135,3 +135,32 @@ export async function benchmarkDisabled(createRenderer) {
   renderer.dispose();
   return result;
 }
+
+/** Compare the same spectrum, topology and clock sequence without changing the app default. */
+export async function benchmarkButterflyFusion(ctx, { iterations = 60, throughputCount = 120 } = {}) {
+  const { renderer, device } = ctx;
+  const size = 128, spectra = realSpectra(size);
+  const tileSizes = spectra.map(spectrum => spectrum.tileSizeMeters);
+  const results = [];
+  ctx.runtime.dispose();
+  try {
+    // Reverse the order on the second round to expose order-dependent warm-cache effects.
+    for (const fused of [false, true, true, false]) {
+      const runtime = new OceanFftRuntime(renderer, { fuseButterflies: fused });
+      try {
+        if (!runtime.configure({ size, tileSizes, spectra })) throw new Error(runtime.reason);
+        const started = performance.now();
+        runtime.prepare(0);
+        if (await runtime.settled() !== 'active') throw new Error(runtime.reason);
+        await device.queue.onSubmittedWorkDone();
+        const firstTransformMs = performance.now() - started;
+        for (let i = 0; i < 30; i++) runtime.prepare(1 + i / 60);
+        await device.queue.onSubmittedWorkDone();
+        results.push({ fused, dispatchCount: runtime.kernels.dispatchCount, firstTransformMs,
+          ...await timeTransforms(renderer, runtime, iterations, 100),
+          throughputMsPerTransform: await throughput(device, runtime, throughputCount, 1000) });
+      } finally { runtime.dispose(); }
+    }
+    return results;
+  } finally { ctx.runtime = new OceanFftRuntime(renderer); }
+}
