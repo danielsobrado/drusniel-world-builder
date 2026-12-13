@@ -1130,3 +1130,32 @@ coverage and all 25 offsets at all cells of a 16² toroidal reference field.
 These are addressing/policy tests, not WGSL execution or numerical relaxation
 parity. Added mocked runtime-selection tests; full dependency-backed tests,
 actual native shader compilation, readback and timing remain pending.
+
+### P4.3a — Spatial brush binning candidate
+
+Constructor-only `binnedBrushes: true`, independently combinable with both
+P4.1 and P4.2. The 512² field uses 16×16 bins, each 32² texels (2×2 m).
+Each bin packs up to 16 queue-order brush indices into two uint words, count
+in the third word, with 4 KiB total padded uniform buffer. The original
+conservative reach, float32 relative brush coordinates, one-texel safety
+margin and wrapped bin bounds cover seams. Oversized/full-axis, nonfinite,
+far-relative or unsupported inputs use the original complete brush loop.
+No capacity or brush math changes. No brush means original zero-count loop.
+One typical radius-0.24 m elongation-1.6 brush at the center of a bin touches
+one bin: 1,024 rather than 262,144 logical brush iterations (99.609375% fewer
+for that placement), excluding bin lookup, CPU and uniform upload costs.
+A seam/corner footprint may touch four bins. All texels still update.
+
+Four isolated Node CPU tests passed: packed order of 16 overlapping brushes,
+exhaustive eligibility coverage for three 512² fields including seam and
+planet-scale coordinates, fallback, and stale-bin clearing. Added mocked
+runtime integration test (not run). Reviewed r187 UniformArrayNode for uvec4
+padding and Uint32Array backing. Native shader validation, exact RGBA field
+parity, timings and full repository tests remain open. No world opt-in.
+
+P4.3b sparse dispatch remains TODO. Do not skip full-field relaxation,
+window shifts or the first clear. A safe initial sparse control may update
+and copy only touched bins when both textures are known identical, the
+window is stationary and relaxDt is zero. Ping-pong requires synchronization
+of previous dirty regions or separate proven per-tile generations. Do not
+promote either without native parity across alternating odd/even updates.

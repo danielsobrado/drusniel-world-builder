@@ -10,6 +10,8 @@ import { noise2 } from '../SnowNoiseNodes.js';
 import { SnowDeformDispatch } from './SnowDeformDispatch.js';
 import { SNOW_UPWIND_SCALE, snowStencilEligible, snowStencilPlan } from './SnowStencilPlan.js';
 import { createSnowStencilTile } from './SnowStencilTile.js';
+import { SNOW_DEFORM_BRUSH_CAPACITY, SNOW_BRUSH_REACH_SCALE } from './SnowBrushBins.js';
+import { createSnowBrushBinState } from './SnowBrushBinNodes.js';
 
 /**
  * WebGPU Compute 4-channel toroidal snow deformation simulation
@@ -25,7 +27,7 @@ import { createSnowStencilTile } from './SnowStencilTile.js';
 export const SNOW_DEFORM_TEXELS = 512;
 export const SNOW_DEFORM_WINDOW_METRES = 32;
 export const SNOW_DEFORM_TEXEL_METRES = SNOW_DEFORM_WINDOW_METRES / SNOW_DEFORM_TEXELS;
-export const SNOW_DEFORM_BRUSH_CAPACITY = 16;
+export { SNOW_DEFORM_BRUSH_CAPACITY } from './SnowBrushBins.js';
 const BANKED_RELAX_STEP_SECONDS = 0.4;
 const MAX_DEPTH_METRES = 0.36;
 const MAX_BERM_METRES = 0.24;
@@ -78,7 +80,7 @@ export function snapDeformCenter(value) {
   return Math.round(value / SNOW_DEFORM_TEXEL_METRES) * SNOW_DEFORM_TEXEL_METRES;
 }
 
-function buildStepCompute(source, target, applyBrushes, tilePlan = null) {
+function buildStepCompute(source, target, applyBrushes, tilePlan = null, brushBins = null) {
   const prepareTile = tilePlan ? createSnowStencilTile(source, tilePlan) : null;
   const kernel = Fn(() => {
     const n = int(SNOW_DEFORM_TEXELS);
@@ -146,15 +148,17 @@ function buildStepCompute(source, target, applyBrushes, tilePlan = null) {
     });
 
     if (applyBrushes) {
-      Loop(simUniforms.brushCount, ({ i }) => {
-        const a = simUniforms.brushA.element(i);
-        const b = simUniforms.brushB.element(i);
-        const c = simUniforms.brushC.element(i);
+      const selection = brushBins?.selection(ix, iz, simUniforms.brushCount);
+      Loop(selection?.count ?? simUniforms.brushCount, ({ i }) => {
+        const index = selection ? selection.index(i).toVar() : i;
+        const a = simUniforms.brushA.element(index);
+        const b = simUniforms.brushB.element(index);
+        const c = simUniforms.brushC.element(index);
         const radius = a.z;
         If(radius.greaterThan(0.001), () => {
           const offset = world.sub(simUniforms.center).sub(a.xy);
           const p = offset.sub(round(offset.div(size)).mul(size));
-          const reach = radius.mul(max(a.w, float(1))).mul(1.65);
+          const reach = radius.mul(max(a.w, float(1))).mul(SNOW_BRUSH_REACH_SCALE);
           If(abs(p.x).lessThanEqual(reach).and(abs(p.y).lessThanEqual(reach)), () => {
             const q = vec2(
               p.x.mul(b.x).add(p.y.mul(b.y)).div(radius.mul(max(a.w, float(0.2)))),
@@ -208,25 +212,27 @@ function copyBackCompute(source, target) {
  * Runtime controller for GPU snow deformation. Zero work on WebGL or when quiet/snowless.
  */
 export class GpuSnowDeformSim {
-  constructor({ renderer, pingPong = false, tiledStencil = false }) {
+  constructor({ renderer, pingPong = false, tiledStencil = false, binnedBrushes = false }) {
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.queue = [];
     this.center = null;
     this.relaxBank = 0;
     this.activeSeconds = 0;
-    this.stepCompute = this.supported ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true) : null;
+    this.brushBins = this.supported && binnedBrushes
+      ? createSnowBrushBinState(SNOW_DEFORM_TEXELS, SNOW_DEFORM_WINDOW_METRES, renderer.backend.device?.limits) : null;
+    this.stepCompute = this.supported ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, null, this.brushBins) : null;
     // TODO: native field and material acceptance before enabling pingPong in the world.
     this.reverseCompute = this.supported && pingPong
-      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true) : null;
+      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true, null, this.brushBins) : null;
     this.copyCompute = this.supported && !pingPong
       ? copyBackCompute(scratchTexture, gpuSnowDeformTexture) : null;
     this.tilePlan = this.supported && tiledStencil
       ? snowStencilPlan(SNOW_DEFORM_TEXELS, renderer.backend.device?.limits) : null;
     this.tiledStepCompute = this.tilePlan
-      ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, this.tilePlan) : null;
+      ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, this.tilePlan, this.brushBins) : null;
     this.tiledReverseCompute = this.tilePlan && pingPong
-      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true, this.tilePlan) : null;
+      ? buildStepCompute(scratchTexture, gpuSnowDeformTexture, true, this.tilePlan, this.brushBins) : null;
     this.dispatch = this.supported ? new SnowDeformDispatch({
       forward: this.stepCompute, reverse: this.reverseCompute, copy: this.copyCompute,
     }) : null;
@@ -308,6 +314,7 @@ export class GpuSnowDeformSim {
       simUniforms.brushB.array[i].set(Math.cos(b.yaw), Math.sin(b.yaw), b.depression, b.berm);
       simUniforms.brushC.array[i].set(b.compression, b.ice, b.roughness, b.seed);
     }
+    this.brushBins?.prepare(this.queue, nextX, nextZ);
     admitCompute(this.renderer, this, 'deformation', this.dispatch.units, true);
     let front;
     try {

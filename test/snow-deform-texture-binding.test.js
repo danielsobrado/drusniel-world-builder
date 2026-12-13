@@ -108,3 +108,22 @@ test('missing device limits disable the tiled candidate without disabling snow',
     sim.dispose();
   }
 });
+
+test('binned brush selection is opt-in and resets to direct fallback for oversized brushes', () => {
+  const renderer = { backend: { isWebGPUBackend: true, device: { limits: {
+    maxUniformBufferBindingSize: 65536,
+  } } }, compute() {} };
+  const sim = new GpuSnowDeformSim({ renderer, binnedBrushes: true });
+  const player = { x: 0, z: 0 };
+  try {
+    assert.ok(sim.brushBins);
+    sim.brush({ ...player, seed: 1 });
+    sim.update(0.01, player, player);
+    assert.equal(sim.brushBins.enabled.value, 1);
+    sim.brush({ ...player, radius: 20, seed: 2 });
+    sim.update(0.01, player, player);
+    assert.equal(sim.brushBins.enabled.value, 0);
+  } finally {
+    sim.dispose();
+  }
+});

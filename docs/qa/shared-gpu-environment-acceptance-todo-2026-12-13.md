@@ -117,3 +117,17 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   complete step cost and native frame tails; the 62.5% source-load reduction
   is theoretical, not DRAM bandwidth. Fixture/commands still TODO; do not
   enable before native acceptance.
+
+## P4.3a — Spatial brush binning
+
+- [ ] Run `node --test test/snow-brush-bins.test.js test/snow-deform-texture-binding.test.js`.
+- [ ] Extend the native snow fixture to compare binned/direct separately and
+  with tiled/ping-pong; include zero/one/sixteen overlapping brushes, seam and
+  bin boundaries, tiny/elongated/rotated brushes, queue order, wide/invalid
+  fallback, planet-scale relative coordinates, shifts and empty relaxation.
+  Verify packed uint indices, dynamic uniform updates, exact/predeclared
+  RGBA16F tolerance and no shader or binding errors. Measure CPU bin building,
+  uniform upload, logical iteration counts, GPU duration and frame tails.
+- [ ] Keep sparse dispatch disabled/unimplemented until an exact texture
+  synchronization invariant and native dirty-region parity fixture exist.
+  No arbitrary decay cutoff or dropped dirty cells. No default promotion.
