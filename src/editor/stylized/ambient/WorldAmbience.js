@@ -45,6 +45,9 @@ export class WorldAmbience {
       discBillboards: terrainView.renderer?.backend?.isWebGPUBackend === true
         && typeof window !== 'undefined'
         && new URLSearchParams(window.location.search).get('ambientDiscBillboards') === '1',
+      screenLod: terrainView.renderer?.backend?.isWebGPUBackend === true
+        && typeof window !== 'undefined'
+        && new URLSearchParams(window.location.search).get('ambientScreenLod') === '1' ? settings.screenLod : null,
       scene: terrainView.scene,
       settings,
       getTile,

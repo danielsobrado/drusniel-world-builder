@@ -1753,3 +1753,26 @@ Three isolated writer tests passed on Node v22.16.0 with repository source
 copies; exact blobs to be checked before branch publication. New sampler
 helper passes syntax check, not TSL generation. Added WGSL candidate and
 combined-variant build assertions; dependency-backed tests not run.
+
+### P9.2d — Subpixel ambient particle LOD candidate
+
+Pilot only the explicitly opted-in pollen and spores fields (normal-blended
+sun-lit soft billboards, no swarms, bursts, water masks or hopping).
+Estimate maximum projected quad width/height in physical viewport pixels
+from the render camera projection scales, clip W, and the original size.
+For standard perspective/orthographic cameras, this uses view depth rather
+than radial distance; invalid/zero viewport or nonpositive/near-zero clip W
+retains control. Fade opacity smoothly from zero at <=0.15 pixels to full
+at >=0.75 pixels (YAML-configured, restricted to [0,1]); collapse geometry
+only at zero weight, with vertex-to-fragment varying for the fade. No
+particle count or budget changes, no per-instance CPU work or readback.
+Potentially fewer subpixel rasterized fragments but vertex overhead is
+higher; changes visible subpixel density and may not improve GPU time.
+Glints, emissive particles, swarms, streaks, spray, mist, precipitation and
+spells retain control. Opt-in WebGPU-only ?ambientScreenLod=1, independent
+of matrix-free and disc geometry flags. Existing state reports per-field
+thresholds or null. Five isolated scalar-node tests passed on Node v22.16.0;
+helper and test blobs checked before publication. Added actual ambient
+TSL WGSL build test for control/candidate and both mesh types, not run.
+Native acceptance still blocked; do not promote or extend to P10 without
+measured need and previous programme gates.

@@ -6,6 +6,7 @@
  */
 import {resolveParticleWaterDepth} from './ParticleWaterDepth.js';
 import { resolveParticleBurst } from './ParticleBurst.js';
+import { resolveAmbientScreenLod } from './AmbientScreenLod.js';
 const PREFIX = 'ambientEffects';
 const SHAPES = new Set(['soft', 'glint', 'streak', 'firefly', 'fluff', 'shaft', 'puff']);
 const REGIONS = new Set(['any', 'snow', 'sand', 'surf', 'jungle', 'wetland', 'water', 'lake', 'meadow']);
@@ -52,6 +53,9 @@ function level(value, name) {
 function resolveField(source, name) {
   const path = `${PREFIX}.fields.${name}`;
   if (!isRecord(source)) throw new Error(`${path} must be an object.`);
+  if (source.screenLod !== undefined && typeof source.screenLod !== 'boolean') {
+    throw new TypeError(`${path}.screenLod must be boolean.`);
+  }
   const shape = source.shape ?? 'soft';
   if (!SHAPES.has(shape)) throw new Error(`${path}.shape "${shape}" is not one of ${[...SHAPES].join(', ')}.`);
   const regions = [].concat(source.region ?? 'any');
@@ -116,6 +120,7 @@ function resolveField(source, name) {
     stretch: finiteNumber(source.stretch ?? 6, `${path}.stretch`, { min: 1 }),
     length: finiteNumber(source.length ?? 20, `${path}.length`, { min: 0, exclusiveMin: true }),
     shape,
+    screenLod: source.screenLod === true,
     color: typeof source.color === 'string' && source.color ? source.color : '#ffffff',
     toneVariation: finiteNumber(source.toneVariation ?? 0.1, `${path}.toneVariation`, { min: 0, max: 1 }),
     brightness: finiteNumber(source.brightness ?? 1, `${path}.brightness`, { min: 0, max: 8 }),
@@ -195,6 +200,7 @@ export function resolveAmbientEffectsConfig(config) {
   return {
     enabled: true,
     matrixFreeParticles: config.matrixFreeParticles === true,
+    screenLod: resolveAmbientScreenLod(config.screenLod),
     fadeRate: finiteNumber(config.fadeRate ?? 0.8, `${PREFIX}.fadeRate`, { min: 0, exclusiveMin: true }),
     regionInterval: finiteNumber(config.regionInterval ?? 0.2, `${PREFIX}.regionInterval`, { min: 0 }),
     windReference: finiteNumber(config.windReference ?? 2.4, `${PREFIX}.windReference`, { min: 0, exclusiveMin: true }),

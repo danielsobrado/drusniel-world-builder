@@ -455,3 +455,23 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   packed instances, not actual rasterized fragments or saved fetches. Keep
   disabled pending native evidence. TODO: queue matched capture invocation
   after native pilot acceptance and explicit GPU permission.
+
+## P9.2d — Subpixel ambient particle LOD candidate
+
+- [x] Isolated `node --test test/ambient-screen-lod.test.js`: 5/5 passed on
+  Node v22.16.0, scalar node stand-in; config, eligibility, projection,
+  monotonic fade and invalid/near-zero clip/viewport fallback verified.
+- [ ] Run `node --test test/ambient-screen-lod-three.test.js` with repository
+  dependencies; inspect generated WGSL and viewport uniform updates.
+- [ ] Native fixed-clock A/B ?ambientScreenLod=1 vs control; verify pollen
+  and spores only, projected size and stable count, viewport size and
+  render-scale changes, perspective and orthographic cameras, camera zoom,
+  rebase/teleport, near/far and budget recovery, mixed biomes. Include
+  independently toggled disc geometry and matrix-free variants. Inspect
+  subpixel shimmer, density loss, sudden disappearance, HDR highlights,
+  and native pipeline first use. Check per-field screenLod state.
+- [ ] Measure GPU render times, fragment workload if available, vertex
+  overhead and frame p95/p99; no inferred savings from unchanged instance
+  counters. Keep default off if visually inferior or not faster.
+  TODO: queue exact matched native capture invocation after P9.1 gate
+  and explicit approval; no native run yet.

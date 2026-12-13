@@ -20,6 +20,9 @@
 ambientEffects:
   enabled: true
   matrixFreeParticles: false  # experimental WebGPU analytic instancing
+  screenLod:  # QA-only; ?ambientScreenLod=1 enables explicitly opted-in fields
+    fadeStartPixels: 0.15
+    fadeEndPixels: 0.75
   fadeRate: 0.8
   regionInterval: 0.2
   windReference: 0.6
@@ -185,6 +188,7 @@ ambientEffects:
       nearFade: 1.4286
       soft: 0.12
     pollen:
+      screenLod: true
       region: meadow
       presets:
         goldenHour: 0.8
@@ -278,6 +282,7 @@ ambientEffects:
         sharpness: 5
       nearFade: 1.2
     spores:
+      screenLod: true
       region:
       - jungle
       - wetland

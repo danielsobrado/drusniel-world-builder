@@ -4,11 +4,12 @@ import * as THREE from 'three/webgpu';
 import {
   abs, cameraPosition, cameraWorldMatrix, color, cos, cross, dot, float, floor, fract, hash,
   instanceIndex, max, mix, normalize, positionGeometry, positionWorld, sin, smoothstep, time as globalTime,
-  uv, vec2, vec3,
+  cameraProjectionMatrix, cameraViewMatrix, uv, varying, vec2, vec3, vec4, viewportSize,
 } from 'three/tsl';
 
 import { ambientParticleShapeAlpha } from './AmbientParticleShapes.js';
 import { usesDiscBillboard } from './DiscBillboardGeometry.js';
+import { screenLodWeight, selectAmbientScreenLod } from './AmbientScreenLod.js';
 import { createAnalyticParticleMesh, particleDrawCount, setParticleDrawCount } from './AnalyticParticleMesh.js';
 import { particleWaterDepthMask } from './ParticleWaterDepth.js';
 import { stylizedFbm2 } from '../StylizedNoiseNodes.js';
@@ -84,7 +85,7 @@ function cornetteShanks(mu) {
  * direction node.
  */
 export class AmbientParticleField {
-  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false }) {
+  constructor({ name, settings, ground, levels, light, sun, puffTexture = null, clock = null, matrixFree = false, discBillboards = false, screenLod = null }) {
     this.name = name;
     this.settings = settings;
     this.clock = clock ?? (settings.burst && settings.waterDepth ? waterVisualClock : globalTime);
@@ -96,6 +97,7 @@ export class AmbientParticleField {
     this.wrap = frameUniform(new THREE.Vector2());
     this.windAxis = frameUniform(new THREE.Vector3(1, 0, 0));
     this.drift = { x: 0, z: 0 };
+    this.screenLod = selectAmbientScreenLod(settings, screenLod);
     this.material = this.createMaterial({ ground, levels, light, sun, puffTexture });
     this.discBillboard = usesDiscBillboard(settings.shape, discBillboards);
     this.mesh = createAnalyticParticleMesh(THREE, this.material, settings.count, matrixFree, this.discBillboard);
@@ -208,9 +210,21 @@ export class AmbientParticleField {
       const gust = signedNoise(point).add(signedNoise(point.mul(2.3).add(vec2(5.1, -2.7))).mul(0.4));
       weight = weight.mul(smoothstep(s.gusts.threshold, s.gusts.threshold + 0.35, gust));
     }
-    const size = mix(float(s.size[0]), float(s.size[1]), random('size'))
+    const baseSize = mix(float(s.size[0]), float(s.size[1]), random('size'))
       .mul(burst?.scale ?? 1)
       .mul(weight.greaterThan(PARTICLE_CUTOFF).select(float(1), float(0)));
+    let size = baseSize;
+    let lod = null;
+    if (this.screenLod) {
+      const clip = cameraProjectionMatrix.mul(cameraViewMatrix.mul(vec4(center, 1)));
+      lod = screenLodWeight({
+        size: baseSize, clipW: clip.w,
+        projectionX: cameraProjectionMatrix.element(0).x,
+        projectionY: cameraProjectionMatrix.element(1).y,
+        viewportWidth: viewportSize.x, viewportHeight: viewportSize.y,
+      }, this.screenLod);
+      size = baseSize.mul(lod.greaterThan(0).select(float(1), float(0)));
+    }
 
     const toParticle = center.sub(cameraPosition);
     const view = normalize(toParticle);
@@ -284,6 +298,7 @@ export class AmbientParticleField {
       material.colorNode = albedo.mul(light.sun.mul(phase.mul(s.scatter).add(SUN_BASE)).add(light.sky.mul(SKY_GAIN)));
     }
     material.opacityNode = alpha.mul(s.opacity).mul(weight);
+    if (lod) material.opacityNode = material.opacityNode.mul(varying(lod));
     return material;
   }
 
