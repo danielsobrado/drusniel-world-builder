@@ -69,8 +69,9 @@ export class SnowFieldPass {
    * @param {object} [options.sunDirection] TSL vec3 toward the sun
    * @param {object} [options.sand] resolved `weatherEffects.sandField`; off or absent draws no sand
    */
-  constructor({ config, getHeight, prepareBounds, getRevision, sunDirection = null, sand = null, staticAnalysis = false }) {
+  constructor({ config, getHeight, prepareBounds, getRevision, sunDirection = null, sand = null, staticAnalysis = false, inputAware = false }) {
     this.config = config;
+    this.inputAware = inputAware;
     this.sand = sand?.enabled ? sand : null;
     this.sandCover = 0;
     const texel = config.windowMetres / config.resolution;
@@ -158,6 +159,8 @@ export class SnowFieldPass {
       const prepare = shouldYield => this.ground.update(this.focus, origin, shouldYield, budget);
       if (scheduler) scheduler.prepare('snow-ground', budget, prepare);
       else prepare(yieldAfter(1));
+    } else if (this.inputAware) {
+      this.ground.cancelPreparation();
     }
     if (this.renderedCenter) this.publishWindow(this.renderedCenter);
     const step = Math.min(Math.max(Number.isFinite(dt) ? dt : 0, 0), MAX_STEP_SECONDS);
@@ -170,6 +173,7 @@ export class SnowFieldPass {
     }
     this.uniforms.melting.value = melting;
     this.uniforms.direction.value.set(wind.x, wind.y);
+    if (this.inputAware && !(this.cover > 0 || this.sandCover > 0) && !this.forceRender) return;
     const center = this.ground.center;
     if (!center) return;
     const snapped = snapWindowCenter(center.x, center.z, this.texel);
@@ -262,6 +266,7 @@ export function createSnowFieldPass({ config, sand = null, terrainView, sunDirec
     config,
     sand,
     sunDirection,
+    inputAware: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('weatherInputAware') === '1',
     staticAnalysis: terrainView.renderer?.backend?.isWebGPUBackend === true
       && typeof window !== 'undefined'
       && new URLSearchParams(window.location.search).get('snowSandStaticAnalysis') === '1',

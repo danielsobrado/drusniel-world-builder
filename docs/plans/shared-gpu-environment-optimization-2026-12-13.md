@@ -1405,3 +1405,35 @@ replacement/loss and uninitialized cases. Native WGSL compilation,
 control/candidate output parity, actual cost and full tests remain
 pending. No new P5 deformation work. P6.2 dynamic packing should not
 merge wetness with snow/sand because grids and cadences differ.
+
+### P6.2a — Input-aware dynamic weather redraws and inactive preparation
+
+Candidate enabled only with ?weatherInputAware=1. Wetness's existing
+redraw predicate is extracted to a pure policy with unchanged default
+behavior. When all three clocks are exactly unchanged, sun-only motion
+cannot affect film/puddle output if fast clock is 1 (drying=0), or if
+fast=slow and puddle clock is at/below its threshold (retention does
+not affect equal-clock film and puddle=0). Skip only those requests;
+do not approximate near equality or change clock evolution, output
+formats, thresholds, cadence or ground revision/force refreshes.
+Ensure a final all-zero redraw after the existing interval when last
+published clocks were nonzero, even if the change is below threshold.
+This prevents a stale terminal state; visible error may be sub-LSB.
+
+Cancel unfinished ground jobs when snow/sand has no cover or when
+wetness is dry and last publication is dry (no force). Preserve the
+last published texture, independent texture ownership, ground readiness
+checks and rebase handling. Skip inactive snow/sand key derivation
+after integrating the original clocks and drift; resume on activation.
+No extra texture or render pass. Track wetnessInputAwareSkippedRequests
+(requests, not unique GPU renders) and localGroundCanceledPreparations.
+No change to the default path. No merging of wetness and snow/sand
+outputs: their grids, precision and cadences are incompatible.
+
+Five isolated Node policy tests passed, including sensitivity, small
+clock changes, final dry redraw, cadence and ground revision. Added
+dependency-backed shader-model regression coverage, not run. Native
+parity and performance remain pending. No new GPU deformation fields;
+P5 still requires P4 acceptance. Continue with P7 after P6 candidate
+validation queue is documented; further packing/local revision work
+requires measured justification.

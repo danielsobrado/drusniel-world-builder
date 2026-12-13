@@ -92,3 +92,13 @@ test('with the field off, ground wetness is the global value; on, it samples the
   assert.ok(wetnessFieldEnabled() && build().field?.film && build().field?.puddleClock);
   registerWetnessField({ enabled: false });
 });
+
+test('input-aware sun-only skip follows the shader model', () => {
+  for (const clocks of [[1, 0.8, 1], [1, 1, 1], [0.4, 0.4, 0.45]]) {
+    for (const ground of [{}, { slope: 0.3, hollow: 0.4, patches: 0.8, mottle: 0.2 }, { slope: 1.2, hollow: -1 }]) {
+      const a = texel({ ...ground, sun: 0 }, clocks);
+      const b = texel({ ...ground, sun: 1 }, clocks);
+      a.forEach((value, i) => assert.ok(Math.abs(value - b[i]) < 1e-8));
+    }
+  }
+});

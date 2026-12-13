@@ -23,28 +23,11 @@ import { WORLD_NOISE_LAYERS, WORLD_NOISE_METERS } from '../../stylized/worldNois
 import { groundWetnessClocksUniform } from '../surfaceWetness.js';
 import { WETNESS_FIELD_METRES, WETNESS_FIELD_SIZE, wetnessFieldTarget, wetnessFieldUniforms } from './wetnessField.js';
 import { wetnessTexel } from './wetnessFieldModel.js';
+import { wetnessClocksDry, wetnessFieldNeedsRender } from './wetnessRedrawPolicy.js';
 
 const SIZE = WETNESS_FIELD_SIZE;
 const STEP = WETNESS_FIELD_METRES / (SIZE - 1);
-/** Clock or sun change that is worth a new render: half an 8-bit step. */
-const CHANGE = 0.5 / 255;
-
-/**
- * Whether the field must be drawn again.
- * @param {object} last what the last render used (null before the first)
- * @param {object} now  `{ clocks: number[], sun: number[], window: number }`
- * @param {number} sinceSeconds since the last render
- * @param {number} intervalSeconds cadence cap while the clocks move
- */
-export function wetnessFieldNeedsRender(last, now, sinceSeconds, intervalSeconds) {
-  const dry = now.clocks.every((value) => value === 0);
-  if (!last) return !dry;
-  if (dry && last.clocks.every((value) => value === 0)) return false;
-  if (now.window !== last.window) return true;
-  if (sinceSeconds < intervalSeconds) return false;
-  const moved = (a, b) => a.some((value, i) => Math.abs(value - b[i]) > CHANGE);
-  return moved(now.clocks, last.clocks) || moved(now.sun, last.sun);
-}
+export { wetnessFieldNeedsRender } from './wetnessRedrawPolicy.js';
 
 export class WetnessFieldPass {
   /**
@@ -55,8 +38,9 @@ export class WetnessFieldPass {
    * @param {Node} options.sunDirection vec3 uniform toward the sun
    * @param {{ intervalSeconds: number }} options.config resolved `wetness.field`
    */
-  constructor({ getHeight, prepareBounds, getRevision, sunDirection, config, staticAnalysis = false }) {
+  constructor({ getHeight, prepareBounds, getRevision, sunDirection, config, staticAnalysis = false, inputAware = false }) {
     this.config = config;
+    this.inputAware = inputAware;
     this.ground = new LocalGroundHeight({ getHeight, prepareBounds, getRevision, resolution: SIZE, extent: WETNESS_FIELD_METRES });
     this.analysis = staticAnalysis ? createWetnessGroundAnalysis(this.ground) : null;
     this.origins = new PatternOrigins({
@@ -104,12 +88,14 @@ export class WetnessFieldPass {
    * @param {object} [budget] DeferredWorkBudget: the height patch builds under it
    */
   update(focus, origin, budget = null, scheduler = null) {
-    const dry = groundWetnessClocksUniform.value.toArray().every(value => value === 0);
-    const wasDry = !this.last || this.last.clocks.every(value => value === 0);
+    const dry = wetnessClocksDry(groundWetnessClocksUniform.value.toArray());
+    const wasDry = !this.last || wetnessClocksDry(this.last.clocks);
     if (!dry || !wasDry || this.force) {
       const prepare = shouldYield => this.ground.update(focus, origin, shouldYield, budget);
       if (scheduler) scheduler.prepare('wetness-ground', budget, prepare);
       else (budget?.runner ?? ((run) => run()))(() => prepare(budget?.shouldYield));
+    } else if (this.inputAware) {
+      this.ground.cancelPreparation();
     }
     // Every frame, so a floating-origin rebase moves the window with the ground.
     if (this.renderedCenter) {
@@ -138,7 +124,12 @@ export class WetnessFieldPass {
       window: this.ground.rebuilds,
     };
     const since = nowSeconds - this.lastRenderSeconds;
-    if (!this.force && !wetnessFieldNeedsRender(this.last, now, since, this.config.intervalSeconds)) return false;
+    if (!this.force && !wetnessFieldNeedsRender(this.last, now, since, this.config.intervalSeconds, this.inputAware)) {
+      if (this.inputAware && wetnessFieldNeedsRender(this.last, now, since, this.config.intervalSeconds)) {
+        PerfCounters.inc('wetnessInputAwareSkippedRequests');
+      }
+      return false;
+    }
     const urgent = this.force || !this.last || this.last.window !== now.window;
     if (scheduler) return scheduler.run('wetness', budget, () => this.draw(renderer, nowSeconds, now, origin), { urgent });
     return this.draw(renderer, nowSeconds, now, origin);
@@ -190,6 +181,7 @@ export class WetnessFieldPass {
       getRevision: () => `${store.baseTerrainRevision}:${store.revision}`,
       sunDirection: skyView?.sunDirection ?? uniform(new THREE.Vector3(0, 1, 0)),
       config,
+      inputAware: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('weatherInputAware') === '1',
       staticAnalysis: terrainView.renderer?.backend?.isWebGPUBackend === true
         && typeof window !== 'undefined'
         && new URLSearchParams(window.location.search).get('wetnessStaticAnalysis') === '1',

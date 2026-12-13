@@ -1,7 +1,7 @@
 import { clamp, float, mix, oneMinus, smoothstep, vec2 } from 'three/tsl';
 
-/** Puddle clock below which no water stands (the global path's PUDDLE_WETNESS). */
-export const PUDDLE_CLOCK_START = 0.45;
+import { PUDDLE_CLOCK_START } from './wetnessRedrawPolicy.js';
+export { PUDDLE_CLOCK_START } from './wetnessRedrawPolicy.js';
 /** Puddle clock at which every basin that can hold water is full. */
 const PUDDLE_CLOCK_FULL = 0.9;
 

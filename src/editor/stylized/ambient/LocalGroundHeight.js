@@ -166,6 +166,14 @@ export class LocalGroundHeight {
     this.rebuilds += 1;
   }
 
+  cancelPreparation() {
+    if (!this.job) return false;
+    this.job.return();
+    this.job = null;
+    PerfCounters.inc('localGroundCanceledPreparations');
+    return true;
+  }
+
   retainTexture() {
     if (this.disposed) throw new Error('Cannot retain a disposed ground height texture.');
     this.textureRetainers++;

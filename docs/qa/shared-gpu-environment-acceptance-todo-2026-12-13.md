@@ -259,3 +259,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   pass time, texture memory at each resolution, cold shader time and
   p95/p99 including fast motion. No default promotion or merged wetness
   outputs until evidence demonstrates benefit.
+
+## P6.2a — Input-aware dynamic weather redraws
+
+- [ ] Run `node --test test/wetness-redraw-policy.test.js test/wetness-field.test.js`
+  and existing snow/sand, local ground and environmental scheduler tests.
+- [ ] Native A/B default vs `?weatherInputAware=1`, alone and with P6.1
+  candidates. Compare RGBA8 wetness under stationary saturated rain,
+  equal clocks below puddle threshold, active puddles, slow/fast clock
+  divergence, tiny final dry transition, forced QA refresh, terrain
+  changes and moving sun. Verify final dry output and first wet recovery.
+- [ ] Exercise partial ground preparation canceled by inactive weather,
+  repeated reactivation, rebase, teleport, world replacement and deferred
+  publication. Preserve clocks, last valid textures and material masks;
+  inspect no stale job publication, no new work on inactive frames.
+- [ ] Measure actual dynamic draws, wetnessInputAwareSkippedRequests,
+  localGroundCanceledPreparations, CPU/GPU timings and frame tails.
+  Request counter is not a render count. Native commands/fixture and
+  output tolerances remain TODO. Keep disabled until accepted.
