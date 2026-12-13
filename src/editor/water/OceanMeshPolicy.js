@@ -1,11 +1,11 @@
 export const OCEAN_MESH_DEFAULTS = Object.freeze({
   enabled: false, shortWaveGeometry: false, shortWaveMaxHeightMeters: 0.5,
   enterMeters: 80, exitMeters: 112, cameraHeightLimitMeters: 30,
-  highMaxChunks: 2, ultraMaxChunks: 4, updateHz: 5, maxPromotionsPerStep: 1,
+  highMaxChunks: 2, ultraMaxChunks: 4, updateHz: 5, maxPromotionsPerStep: 1, morphSeconds: 0.4,
 });
 
 const RANGES = Object.freeze({
-  shortWaveMaxHeightMeters: [0.05, 0.5],
+  shortWaveMaxHeightMeters: [0.05, 0.5], morphSeconds: [0.15, 2],
   enterMeters: [16, 160], exitMeters: [32, 240], cameraHeightLimitMeters: [4, 80],
   highMaxChunks: [0, 4], ultraMaxChunks: [0, 8], updateHz: [1, 10], maxPromotionsPerStep: [1, 2],
 });

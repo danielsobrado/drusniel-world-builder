@@ -51,22 +51,22 @@ export function updateWaterResidentRim({ focusChunk, chunkSize, tileSize, loadRa
 }
 
 // From the geometry, not positionWorld: the vertex stage displaces by these weights.
-const undisplacedWorldXZ = () => modelWorldMatrix.mul(vec4(positionGeometry, 1)).xz;
+const undisplacedWorldXZ = (local = positionGeometry) => modelWorldMatrix.mul(vec4(local, 1)).xz;
 
-const residentOffset = () => {
-  const offset = abs(undisplacedWorldXZ().sub(waterResidentCenter));
+const residentOffset = (local) => {
+  const offset = abs(undisplacedWorldXZ(local).sub(waterResidentCenter));
   return max(offset.x, offset.y);
 };
 
 /** 0 inside, 1 on the edge of the resident square. Valid in either shader stage. */
-export function waterRimWeight(start = WATER_RIM_START) {
-  return smoothstep(waterResidentHalfExtent.mul(start), waterResidentHalfExtent, residentOffset());
+export function waterRimWeight(start = WATER_RIM_START, local = positionGeometry) {
+  return smoothstep(waterResidentHalfExtent.mul(start), waterResidentHalfExtent, residentOffset(local));
 }
 
 /** 0 near the camera, 1 wherever the resident edge could be: the swell's share left out. */
-export function waterRimFlattenWeight() {
+export function waterRimFlattenWeight(local = positionGeometry) {
   return smoothstep(waterResidentHalfExtent.mul(WATER_RIM_FLATTEN[0]), waterResidentHalfExtent.mul(WATER_RIM_FLATTEN[1]),
-    length(undisplacedWorldXZ().sub(cameraPosition.xz)));
+    length(undisplacedWorldXZ(local).sub(cameraPosition.xz)));
 }
 
 /** CPU mirror of `waterRimFlattenWeight`. */

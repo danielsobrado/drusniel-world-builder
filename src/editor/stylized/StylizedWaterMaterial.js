@@ -55,6 +55,7 @@ import { SWASH_FOAM_BREAKUP } from '../water/SeaSurfMath.js';
 import { createSeaOpticsNodes } from './SeaOpticsShading.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { createOceanGeometryHeight } from '../water/fft/OceanGeometryNodes.js';
+import { oceanMorphUvNode } from './OceanMeshMorphNodes.js';
 import { offshoreFftWeight } from '../water/fft/OceanFftBlendNodes.js';
 import { createCoastSwashNodes, DEFAULT_COAST_SWASH } from './CoastSwashShading.js';
 import { erodeFoamLace } from './CoastalFoamPatterns.js';
@@ -135,6 +136,7 @@ export function createStylizedWaterMaterial({
   oceanFft = null,
   oceanFftOrigin = null,
   oceanRefinementWeight = null,
+  oceanMorphEnabled = false,
   // Long swell (PR I.6): four vec4 per-chunk mode phase origins (StylizedWaterSlot).
   oceanSwellOrigin = null,
   sampleTexture = (_name, value, uvNode) => texture(value, uvNode),
@@ -146,7 +148,13 @@ export function createStylizedWaterMaterial({
   const fallEnabled = Boolean(features & WATER_FEATURES.FALL);
   const iceEnabled = Boolean(features & WATER_FEATURES.ICE);
   const quality = resolveWaterQualityFeatures(water);
-  const terrainUv = uv();
+  const originalUv = uv();
+  const morphUv = oceanEnabled && oceanMorphEnabled && oceanRefinementWeight
+    ? oceanMorphUvNode(originalUv, waterFieldSize - 1, oceanRefinementWeight) : null;
+  const terrainUv = morphUv ? morphUv.toVarying('oceanMorphUv') : originalUv;
+  const meshPosition = morphUv ? positionLocal.add(vec3(morphUv.sub(originalUv).mul(chunkWorldSize), 0)) : positionLocal;
+  const rimPosition = morphUv ? vec3(terrainUv.sub(0.5).mul(chunkWorldSize), 0) : undefined;
+  const flatten = () => waterRimFlattenWeight(rimPosition);
   const fieldUv = terrainUv
     .mul((waterFieldSize - 1) / waterFieldSize)
     .add(0.5 / waterFieldSize);
@@ -241,7 +249,7 @@ export function createStylizedWaterMaterial({
       oceanMask: appearance.ocean, waterCoverage, available: oceanFft.geometryAvailable, blend: settings.blend });
     shortWaveHeight = createOceanGeometryHeight({ binding: oceanFft, origin: oceanFftOrigin,
       localXZ, terrainUv, segments: waterFieldSize - 1, refinementWeight: oceanRefinementWeight,
-      envelope: offshoreWeight.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open),
+      envelope: offshoreWeight.mul(oneMinus(flatten())).mul(swing).mul(open),
       maxHeightMeters: settings.mesh.shortWaveMaxHeightMeters });
   }
   const sea = seaEnabled
@@ -788,9 +796,9 @@ export function createStylizedWaterMaterial({
   let surfaceHeight = waterField.g.add(waterSurfaceOrigin)
     .add(float(water.heightOffset).mul(waterlineFade));
   // The sea flattens toward the resident rim, so the sheet's last edge is a level line.
-  const rim = waterRimWeight();
+  const rim = waterRimWeight(undefined, rimPosition);
   if (sea) surfaceHeight = surfaceHeight.add(mix(sea.displacement, sea.crestLevel.mul(WATER_RIM_CREST_LEVEL),
-    waterRimFlattenWeight()).mul(swing).mul(open));
+    flatten()).mul(swing).mul(open));
   if (shortWaveHeight) surfaceHeight = surfaceHeight.add(shortWaveHeight);
   if (inlandEnabled && water.riverSurface?.enabled && quality.flow) {
     const phases = LAKE_WAVES.map((_, i) => surfacePatterns.wavePhase(`lakeWave${i}`, localXZ));
@@ -815,10 +823,10 @@ export function createStylizedWaterMaterial({
     material.addEventListener('dispose', dispose);
   }
   // The water plane is local XY, rotated −90° about X: canonical +Z is local −Y.
-  material.positionNode = positionLocal.add(vec3(0, 0, surfaceHeight));
+  material.positionNode = meshPosition.add(vec3(0, 0, surfaceHeight));
   if (sea?.horizontalDisplacement) {
-    const horizontal = sea.horizontalDisplacement.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open);
-    material.positionNode = positionLocal.add(vec3(horizontal.x, horizontal.y.negate(), surfaceHeight));
+    const horizontal = sea.horizontalDisplacement.mul(oneMinus(flatten())).mul(swing).mul(open);
+    material.positionNode = meshPosition.add(vec3(horizontal.x, horizontal.y.negate(), surfaceHeight));
   }
   // Unlit, so it dims with the sky's light itself.
   let lit = color.mul(skyLightUniforms.brightness);

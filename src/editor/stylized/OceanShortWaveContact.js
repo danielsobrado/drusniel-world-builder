@@ -49,13 +49,13 @@ export class OceanShortWaveContact {
       const u = (x - descriptor.centerWorldX) / size + 0.5;
       const v = 0.5 - (z - descriptor.centerWorldZ) / size;
       if (u < 0 || u > 1 || v < 0 || v > 1) continue;
-      return sampleRefinedOceanHeight(u, v, segments, (a, b) => this.vertexHeight(entry, a, b, size, segments));
+      return sampleRefinedOceanHeight(u, v, segments, (a, b) => this.vertexHeight(entry, a, b, size, segments), entry.weight);
     }
     return 0;
   }
 
   vertexHeight(entry, u, v, size, segments) {
-    const key = Math.round(v * segments * 2) * (segments * 2 + 1) + Math.round(u * segments * 2);
+    const key = `${u}:${v}`;
     if (entry.cache.has(key)) return entry.cache.get(key);
     const edge = oceanGeometryEdgeWeight(u, v, segments);
     if (edge === 0) return 0;

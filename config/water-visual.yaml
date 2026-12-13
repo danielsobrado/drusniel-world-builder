@@ -263,6 +263,7 @@ water:
         ultraMaxChunks: 4
         updateHz: 5
         maxPromotionsPerStep: 1
+        morphSeconds: 0.4
       # Native GPU and material A/B acceptance required before enabling.
       breakers:
         enabled: false

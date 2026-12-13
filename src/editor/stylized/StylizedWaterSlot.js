@@ -124,6 +124,7 @@ export class StylizedWaterSlot {
       patternOrigin: this.patternOrigin,
       oceanFftOrigin: this.oceanFftOrigin,
       oceanRefinementWeight: this.oceanRefinementWeight,
+      oceanMorphEnabled: adaptiveMesh !== null,
       oceanSwellOrigin: this.oceanSwellOrigin,
       surfacePatterns: this.surfacePatterns,
       sunDirection,
@@ -253,7 +254,8 @@ export class StylizedWaterSlot {
     return true;
   }
 
-  setOceanRefinement(source) {
+  setOceanRefinement(source, weight = 1) {
+    this.oceanRefinementWeight.value = source ? weight : 0;
     if (Boolean(source) === this.oceanRefined) return;
     const old = this.mesh.geometry;
     if (source && !this.refinedGeometry) this.refinedGeometry = createSlotGeometry(source);
@@ -263,7 +265,6 @@ export class StylizedWaterSlot {
     next.userData.boundsVersion = (old.userData.boundsVersion ?? 0) + 1;
     this.mesh.geometry = next;
     this.oceanRefined = Boolean(source);
-    this.oceanRefinementWeight.value = source ? 1 : 0;
   }
 
   update(timestamp, publicationBudget = null) {

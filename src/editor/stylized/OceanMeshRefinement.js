@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { oceanMeshCapacity, selectOceanRefinement } from '../water/OceanMeshPolicy.js';
 import { buildRefinedOceanMesh } from '../water/OceanMeshTopology.js';
+import { advanceOceanMorph, oceanMorphWeight } from '../water/OceanMeshMorph.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
 import { seaStateUniforms } from '../water/seaState.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -35,66 +36,80 @@ export class OceanMeshRefinement {
     this.nextUpdate = -Infinity;
     this.lastTimestamp = -Infinity;
     this.active = new Set();
+    this.progress = new Map();
+    this.wanted = [];
   }
 
   update(timestamp, camera, slots, shouldYield = null) {
     if (!Number.isFinite(timestamp)) return;
-    if (timestamp < this.lastTimestamp) this.nextUpdate = -Infinity;
+    const elapsed = Number.isFinite(this.lastTimestamp) ? (timestamp - this.lastTimestamp) / 1000 : 0;
+    if (elapsed < 0) this.nextUpdate = -Infinity;
     this.lastTimestamp = timestamp;
-    // A recycled or hidden slot releases its admission even between policy ticks.
+    // Hidden or recycled slots cannot retain the previous page's geometry.
     for (const slot of this.active) {
-      if (!slot.oceanRefinementEligible || !slot.mesh.visible || !slot.oceanRefined) {
-        slot.setOceanRefinement(null);
-        this.active.delete(slot);
-      }
+      if (!slot.oceanRefinementEligible || !slot.mesh.visible || !slot.oceanRefined) this.release(slot);
     }
     const altitude = camera?.position.y - seaStateUniforms.seaLevel.value;
-    if (!camera || !Number.isFinite(altitude) || altitude > this.settings.cameraHeightLimitMeters || altitude < -2) {
-      for (const slot of this.active) slot.setOceanRefinement(null);
-      this.active.clear();
-      this.publishCounters();
-      return;
+    const admissible = camera && Number.isFinite(altitude)
+      && altitude <= this.settings.cameraHeightLimitMeters && altitude >= -2;
+    const policyDue = timestamp >= this.nextUpdate;
+    if (!admissible) {
+      this.wanted = [];
+      this.nextUpdate = -Infinity;
+    } else if (policyDue) {
+      this.nextUpdate = timestamp + 1000 / this.settings.updateHz;
+      const half = this.terrainView.chunkWorldSize / 2;
+      const candidates = [];
+      for (let id = 0; id < slots.length; id++) {
+        const slot = slots[id];
+        if (!slot.oceanRefinementEligible || !slot.mesh.visible) continue;
+        const position = slot.mesh.position;
+        const dx = Math.max(0, Math.abs(camera.position.x - position.x) - half);
+        const dz = Math.max(0, Math.abs(camera.position.z - position.z) - half);
+        candidates.push({ id, eligible: true, refined: this.active.has(slot), distance: Math.hypot(dx, dz) });
+      }
+      this.wanted = selectOceanRefinement(candidates, this.settings, this.capacity)
+        .map(id => ({ slot: slots[id], descriptor: slots[id].terrainSlot.descriptor }));
     }
-    if (timestamp < this.nextUpdate) { this.publishCounters(); return; }
-    this.nextUpdate = timestamp + 1000 / this.settings.updateHz;
-    const half = this.terrainView.chunkWorldSize / 2;
-    const candidates = [];
-    for (let id = 0; id < slots.length; id++) {
-      const slot = slots[id];
-      if (!slot.oceanRefinementEligible || !slot.mesh.visible) continue;
-      const position = slot.mesh.position;
-      const dx = Math.max(0, Math.abs(camera.position.x - position.x) - half);
-      const dz = Math.max(0, Math.abs(camera.position.z - position.z) - half);
-      candidates.push({ id, eligible: true, refined: slot.oceanRefined, distance: Math.hypot(dx, dz) });
-    }
-    const selected = selectOceanRefinement(candidates, this.settings, this.capacity).map(id => slots[id]);
+    const selected = this.wanted.filter(({ slot, descriptor }) => slot.terrainSlot.descriptor === descriptor
+      && slot.oceanRefinementEligible && slot.mesh.visible).map(({ slot }) => slot);
     const wanted = new Set(selected);
-    for (const slot of this.active) if (!wanted.has(slot)) {
-      slot.setOceanRefinement(null);
-      this.active.delete(slot);
+    for (const slot of this.active) {
+      const progress = advanceOceanMorph(this.progress.get(slot), wanted.has(slot), elapsed, this.settings.morphSeconds);
+      this.progress.set(slot, progress);
+      slot.oceanRefinementWeight.value = oceanMorphWeight(progress);
+      if (progress === 0 && !wanted.has(slot)) this.release(slot);
     }
     let promoted = 0;
-    for (const slot of selected) {
+    if (admissible && policyDue) for (const slot of selected) {
       if (this.active.has(slot)) continue;
-      if (promoted >= this.settings.maxPromotionsPerStep || shouldYield?.()) break;
+      if (this.active.size >= this.capacity || promoted >= this.settings.maxPromotionsPerStep || shouldYield?.()) break;
       this.source ??= createRefinedOceanGeometry(this.terrainView.chunkSize, this.terrainView.chunkWorldSize);
-      slot.setOceanRefinement(this.source);
+      slot.setOceanRefinement(this.source, 0);
       this.active.add(slot);
+      this.progress.set(slot, 0);
       promoted++;
     }
     PerfCounters.inc('oceanMeshPromotions', promoted);
     this.publishCounters();
   }
 
+  release(slot) {
+    slot.setOceanRefinement(null);
+    this.active.delete(slot);
+    this.progress.delete(slot);
+  }
+
   publishCounters() {
+    PerfCounters.set('oceanMeshMorphingChunks', [...this.progress.values()].filter(value => value > 0 && value < 1).length);
     PerfCounters.set('oceanMeshRefinedChunks', this.active.size);
     PerfCounters.set('oceanMeshExtraTriangles', this.active.size * Math.max(0, (this.source?.index.count ?? 0) / 3
       - this.terrainView.chunkSize ** 2 * 2));
   }
 
   dispose() {
-    for (const slot of this.active) slot.setOceanRefinement(null);
-    this.active.clear();
+    for (const slot of this.active) this.release(slot);
+    this.wanted = [];
     this.source?.dispose();
     this.source = null;
     this.publishCounters();
