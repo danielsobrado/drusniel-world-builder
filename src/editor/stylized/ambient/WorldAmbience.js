@@ -38,6 +38,7 @@ export class WorldAmbience {
     terrainView.worldAmbience = this;
     this.queryRadius = settings.plumes?.enabled ? 1200 : 160;
     this.system = new AmbientEffectsSystem({
+      patchCache: terrainView.groundPatchCache,
       scene: terrainView.scene,
       settings,
       getTile,

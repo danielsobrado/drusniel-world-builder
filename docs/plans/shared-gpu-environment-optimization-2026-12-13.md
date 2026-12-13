@@ -1310,3 +1310,38 @@ WebGL compatibility, dependency-backed tests, GPU profiling and terrain QA
 remain pending. This is a prerequisite candidate, not P5.1 completion.
 Sand-specific granular deformation and P5.2 moisture-dependent mud remain
 blocked by P4 acceptance; P6 may proceed independently as planned.
+
+### P6.1a — Exact-descriptor shared ground snapshots
+
+Inventory: ambient and valley fog both construct LocalGroundHeight at
+64×64/128 m (8 KiB R16F each, endpoint samples, step 128/63 m).
+Both call the same terrain view canonical height source and revision
+(baseTerrainRevision:revision); focus can differ in orbit mode. Storm
+snow/sand share a 129×129/512 m ground patch at default configuration
+(4 m step; their output is 128² cell-centred). Wetness is 128×128/256 m,
+step 256/127 m, with a different three-texel hollow stencil. EnvironmentalField
+uses per-chunk halo topography and packed 8-byte climate cells; terrain
+material analysis already packs two RG channels into RGBA8. None of these
+other descriptors are interchangeable.
+
+Added a world-local bounded four-entry LRU for completed CPU R16F snapshots,
+opt-in through ?sharedGroundPatches=1. Only ambient and valley fog receive
+the same cache. Exact revision, resolution, extent and snapped lattice
+indices form the key; no cross-world sharing. Dependencies are still
+prepared independently and every owner still admits its own GPU publication.
+On a hit, reuse completed data/base; partially built matching work checks
+the cache at existing cooperative yields and can stop once another owner
+finishes. No shared GPU texture, no new sampling precision, no changes
+to dynamic field clocks. Published arrays are read-only by convention;
+owners retain references independently of cache eviction. Clear cache at
+terrain view disposal. Maximum cached payload 32 KiB at default dimensions
+(excluding live consumer references). A complete matching hit avoids
+4,097 canonical height evaluations, not upload bytes. New counter
+localGroundCacheSavedSamples tracks avoided sample calls. Cache misses
+and nonmatching orbit targets still build independently. No in-flight
+job coalescing, no localized revision invalidation, no packed gradient
+texture yet; existing stale-patch policy unchanged.
+
+Four isolated Node cache policy tests passed (exact keys, reuse, LRU,
+world isolation). Two dependency-backed LocalGroundHeight integration
+tests added, not run. Native/world A/B still required; no default opt-in.

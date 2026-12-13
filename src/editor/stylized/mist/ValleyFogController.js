@@ -31,7 +31,7 @@ export class ValleyFogController {
    * @param {number} [options.resolution] patch texels per side
    * @param {number} [options.extent] patch metres per side
    */
-  constructor({ getHeight, config, quality = 1, resolution = 64, extent = 128, prepareBounds, getRevision, fragmentBudget = null } = {}) {
+  constructor({ getHeight, config, quality = 1, resolution = 64, extent = 128, prepareBounds, getRevision, fragmentBudget = null, patchCache = null } = {}) {
     // The project's rule is stricter than the module's: a material built with no
     // valleyFog block at all keeps its plain shading, rather than compiling the
     // default mist in. A world that wants it says so in `sky.valleyFog`.
@@ -41,7 +41,7 @@ export class ValleyFogController {
     // The patch's extent bounds the march; the config validator keeps maxDistance
     // inside half of it, so the README contract (the march never reads terrain the
     // patch does not hold) is a config error rather than a visual one.
-    this.patch = new LocalGroundHeight({ getHeight, resolution, extent, prepareBounds, getRevision });
+    this.patch = new LocalGroundHeight({ getHeight, resolution, extent, prepareBounds, getRevision, patchCache });
     this.quality = quality;
     this.fragmentBudget = fragmentBudget;
     this.stepAdmission = fragmentBudget ? new FogStepAdmission(this.settings.steps, fragmentBudget) : null;

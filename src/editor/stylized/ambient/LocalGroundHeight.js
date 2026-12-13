@@ -20,10 +20,11 @@ export class LocalGroundHeight {
    * @param {number} [options.resolution] texels per side
    * @param {number} [options.extent] metres per side
    */
-  constructor({ getHeight, resolution = 64, extent = 128, prepareBounds = () => true, getRevision = () => 0 }) {
+  constructor({ getHeight, resolution = 64, extent = 128, prepareBounds = () => true, getRevision = () => 0, patchCache = null }) {
     this.getHeight = getHeight;
     this.prepareBounds = prepareBounds;
     this.getRevision = getRevision;
+    this.patchCache = patchCache;
     this.resolution = resolution;
     this.extent = extent;
     this.data = new Uint16Array(resolution * resolution);
@@ -116,24 +117,43 @@ export class LocalGroundHeight {
     const { resolution, extent } = this;
     const step = extent / (resolution - 1);
     // Snapped so a patch rebuilt nearby samples the same ground at the same texels.
-    const centerX = Math.round(focus.x / step) * step;
-    const centerZ = Math.round(focus.z / step) * step;
+    const gridX = Math.round(focus.x / step);
+    const gridZ = Math.round(focus.z / step);
+    const centerX = gridX * step;
+    const centerZ = gridZ * step;
     const cornerX = centerX - extent / 2;
     const cornerZ = centerZ - extent / 2;
     while (!this.prepareBounds({ minX: cornerX, maxX: cornerX + extent, minZ: cornerZ, maxZ: cornerZ + extent }, shouldYield)) {
       yield 'wait-ground-dependencies';
     }
-    const data = new Uint16Array(resolution * resolution);
-    const base = this.getHeight(centerX, centerZ);
-    for (let row = 0; row < resolution; row += 1) {
-      for (let column = 0; column < resolution; column += 1) {
+    const descriptor = { revision, resolution, extent, gridX, gridZ };
+    let snapshot = this.patchCache?.get(descriptor);
+    if (snapshot) PerfCounters.inc('localGroundCacheSavedSamples', resolution * resolution + 1);
+    else {
+      const data = new Uint16Array(resolution * resolution);
+      const base = this.getHeight(centerX, centerZ);
+      let cacheHit = null;
+      for (let index = 0; index < data.length; index += 1) {
+        const row = Math.floor(index / resolution), column = index % resolution;
         const height = this.getHeight(cornerX + column * step, cornerZ + row * step);
-        data[row * resolution + column] = THREE.DataUtils.toHalfFloat(
+        data[index] = THREE.DataUtils.toHalfFloat(
           Number.isFinite(height) && Number.isFinite(base) ? height - base : 0,
         );
-        if ((row * resolution + column) % 64 === 63) yield;
+        if (index % 64 === 63) {
+          yield;
+          cacheHit = this.patchCache?.get(descriptor);
+          if (cacheHit) {
+            PerfCounters.inc('localGroundCacheSavedSamples', data.length - index - 1);
+            break;
+          }
+        }
+      }
+      snapshot = cacheHit ?? { data, base: Number.isFinite(base) ? base : 0 };
+      if (this.patchCache && !cacheHit && this.getRevision() === revision) {
+        snapshot = this.patchCache.put(descriptor, snapshot);
       }
     }
+    const { data, base } = snapshot;
     while (budgetProvider()?.canPublish?.(data.byteLength) === false) yield 'wait-publication-budget';
     this.data = data;
     this.texture.image.data = data;

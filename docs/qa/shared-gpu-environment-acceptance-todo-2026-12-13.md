@@ -211,3 +211,16 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   4096 m tag alias and material ownership remain open; do not promote.
 - [ ] P5.1/P5.2 new GPU deformation fields remain blocked until P4 parity
   and lifecycle gates pass; P6 independent static analysis can proceed.
+
+## P6.1a — Exact-descriptor shared ground snapshots
+
+- [ ] Run `node --test test/ground-patch-cache.test.js test/local-ground-patch-sharing.test.js test/local-ground-texture-retention.test.js`.
+- [ ] Compare default vs `?sharedGroundPatches=1` on matched walking and
+  orbit routes, terrain edit, teleport, floating origin, world replacement,
+  and constrained deferred preparation/publication. Confirm same R16F
+  samples/base, correct independent corners, revision misses and no texture
+  disposal regressions. Record localGroundCacheSavedSamples, CPU preparation
+  time, upload bytes, cache memory and frame tails; no claim of GPU savings.
+- [ ] Verify snow/sand and wetness keep distinct grids and cadences.
+  Shared slope/hollow derivation and spatial revision invalidation remain
+  separate profiling-driven tasks. No default promotion before acceptance.

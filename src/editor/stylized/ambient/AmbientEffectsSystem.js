@@ -51,7 +51,7 @@ export class AmbientEffectsSystem {
    * @param {object | null} [options.sunDirection] live sun direction node
    * @param {string} [options.quality]
    */
-  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high' }) {
+  constructor({ scene, settings, getTile, getTileSize, getWater, getGroundHeight, prepareGround, getGroundRevision, sunDirection = null, quality = 'high', patchCache = null }) {
     this.settings = settings;
     this.enabled = settings.enabled;
     this.fields = [];
@@ -63,7 +63,7 @@ export class AmbientEffectsSystem {
     this.getTileSize = getTileSize;
     this.getWater = getWater;
     this.getGroundHeight = getGroundHeight;
-    this.ground = new LocalGroundHeight({ getHeight: getGroundHeight, prepareBounds: prepareGround, getRevision: getGroundRevision });
+    this.ground = new LocalGroundHeight({ getHeight: getGroundHeight, prepareBounds: prepareGround, getRevision: getGroundRevision, patchCache });
     this.levels = { sea: frameUniform(0), lake: frameUniform(-1e5), desert: frameUniform(0) };
     this.light = { sun: frameUniform(new THREE.Color(1, 1, 1)), sky: frameUniform(new THREE.Color(0.5, 0.6, 0.7)) };
     this.sun = sunDirection ?? vec3(0.35, 0.85, 0.25).normalize();

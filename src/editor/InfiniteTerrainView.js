@@ -31,6 +31,7 @@ import { createTerrainTransitionPatterns } from './materials/TerrainTransitionNo
 import { resolveBlownStreaks } from './stylized/ambient/BlownStreaks.js';
 import { resolveFrost } from './stylized/ambient/FrostShading.js';
 import { ValleyFogController } from './stylized/mist/ValleyFogController.js';
+import { GroundPatchCache } from './stylized/ambient/GroundPatchCache.js';
 import { SettlementSamplingPreparation } from './world/settlements/SettlementSamplingPreparation.js';
 import {
   attachTerrainMaterialBakeGpuState,
@@ -473,8 +474,11 @@ export class InfiniteTerrainView {
     // The valley mist's height patch and uniforms, built here because one terrain
     // material is shared by every slot and has to hold them from construction. The
     // surface view (or main) drives it once a frame — see updateValleyFog.
+    this.groundPatchCache = new URLSearchParams(window.location.search).get('sharedGroundPatches') === '1'
+      ? new GroundPatchCache() : null;
     this.valleyFogSampling = new SettlementSamplingPreparation(worldStore);
     this.valleyFog = new ValleyFogController({
+      patchCache: this.groundPatchCache,
       getHeight: (x, z) => this.getCanonicalHeight(x, z),
       prepareBounds: (bounds, shouldYield) => this.valleyFogSampling.prepare({
         minX: bounds.minX / worldStore.tileSize, maxX: bounds.maxX / worldStore.tileSize,
@@ -1522,6 +1526,7 @@ export class InfiniteTerrainView {
     this.coastalSwash?.dispose();
     this.valleyFog?.dispose();
     this.valleyFogSampling?.dispose();
+    this.groundPatchCache?.clear();
     this.valleyFog = null;
     for (const slot of this.slots) {
       this.scene.remove(slot.mesh);
