@@ -45,13 +45,15 @@ export function readWorldReadiness({ terrainView, surface, playerController, cam
   const gpu = critical.filter(name => GPU_SCENERY_BLOCKERS.has(name)).map(name => `gpu:${name}`);
   if (!reflections.ready) gpu.push('reflections');
 
+  const errors = scenery.errors ?? [];
+  if (errors.length) assets.push('scenery:errors');
   const stages = { world: world.length === 0, assets: assets.length === 0, gpu: gpu.length === 0 };
   return {
     ready: stages.world && stages.assets && stages.gpu,
     stages,
     blockers: [...world, ...assets, ...gpu],
     optional,
-    errors: scenery.errors ?? [],
+    errors,
     terrain: { resident: terrain.resident, loading: terrain.loading, capacity: terrain.capacity, pendingCommits: terrain.pendingCommits },
     worldPartition: terrain.worldPartition ?? null,
     destination: { key: destinationKey, published: destinationPublished },
