@@ -242,3 +242,20 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   compare total GPU time and frame p95/p99, including one-draw-per-revision
   cases. No extra pass during inactive dry frames. Keep snow/sand separate
   until their own compatible stencil/precision candidate is justified.
+
+## P6.1c — Revisioned static snow/sand analysis
+
+- [ ] Run `node --test test/revisioned-ground-analysis.test.js` and existing
+  snow and sand field tests with repository dependencies.
+- [ ] Native A/B default vs `?snowSandStaticAnalysis=1`, separately and
+  together with wetness static analysis. Compare full RGBA16F outputs and
+  intermediate signed gradient/hollow on asymmetric slopes, flat,
+  crest, hollow, clamp edges, large canonical coordinates and rebase.
+  Verify exact output grid and render-target Y orientation, snow-only,
+  sand-only, simultaneous cover, drift, thaw, dry skip, terrain revision,
+  world replacement, renderer/device loss and deferred draw. Declare
+  output tolerances before acceptance; no fixture execution yet.
+- [ ] Measure snowSandStaticAnalysisBuilds, dynamic redraws/revision, extra
+  pass time, texture memory at each resolution, cold shader time and
+  p95/p99 including fast motion. No default promotion or merged wetness
+  outputs until evidence demonstrates benefit.

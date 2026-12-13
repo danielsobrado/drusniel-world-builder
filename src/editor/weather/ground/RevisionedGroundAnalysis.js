@@ -5,11 +5,19 @@ export class RevisionedGroundAnalysis {
     this.quad = quad;
     this.revision = null;
     this.disposed = false;
+    this.owner = null;
   }
 
   ensure(renderer, revision) {
     if (this.disposed) throw new Error('Ground analysis is disposed.');
     if (!Number.isSafeInteger(revision) || revision < 1) throw new RangeError('Invalid ground publication revision.');
+    const backend = renderer.backend, device = backend?.device;
+    if (renderer._isDeviceLost || renderer.hasInitialized?.() === false
+        || (this.owner && (this.owner.renderer !== renderer || this.owner.backend !== backend || this.owner.device !== device))) {
+      this.revision = null;
+      throw new Error('Ground analysis renderer is unavailable or changed.');
+    }
+    this.owner ??= { renderer, backend, device };
     if (this.revision === revision) return false;
     const previousTarget = renderer.getRenderTarget();
     const previousMrt = renderer.getMRT?.() ?? null;
@@ -30,6 +38,7 @@ export class RevisionedGroundAnalysis {
     if (this.disposed) return;
     this.disposed = true;
     this.revision = null;
+    this.owner = null;
     try { this.quad.material.dispose(); } finally { this.target.dispose(); }
   }
 }

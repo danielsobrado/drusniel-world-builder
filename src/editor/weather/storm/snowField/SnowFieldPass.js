@@ -18,7 +18,9 @@
  */
 
 import * as THREE from 'three/webgpu';
-import { clamp, dot, float, max, mix, normalize, smoothstep, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { clamp, dot, float, ivec2, max, mix, normalize, smoothstep, textureLoad, uniform, uv, vec2, vec3, vec4 } from 'three/tsl';
+import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
+import { createSnowFieldGroundAnalysis, snowFieldGroundTerms } from './SnowFieldGroundAnalysis.js';
 import { LocalGroundHeight } from '../../../stylized/ambient/LocalGroundHeight.js';
 import { PATTERN_PERIOD, wrapPeriodic } from '../../../stylized/PatternOrigins.js';
 import { periodicFbm2 } from '../../../stylized/PeriodicNoiseNodes.js';
@@ -26,8 +28,6 @@ import { SettlementSamplingPreparation } from '../../../world/settlements/Settle
 import { worldWindCamera, worldWindUniforms } from '../../wind/worldWindState.js';
 import { snapWindowCenter, snowFieldTarget, snowFieldUniforms } from './snowFieldState.js';
 
-/** Laplacian (1/m) that counts as a full hollow or crest. */
-const HOLLOW_PER_LAPLACIAN = 10;
 const MAX_STEP_SECONDS = 0.25;
 /**
  * Metres the creeping drift moves between redraws. A twelfth of a 4 m texel is
@@ -69,7 +69,7 @@ export class SnowFieldPass {
    * @param {object} [options.sunDirection] TSL vec3 toward the sun
    * @param {object} [options.sand] resolved `weatherEffects.sandField`; off or absent draws no sand
    */
-  constructor({ config, getHeight, prepareBounds, getRevision, sunDirection = null, sand = null }) {
+  constructor({ config, getHeight, prepareBounds, getRevision, sunDirection = null, sand = null, staticAnalysis = false }) {
     this.config = config;
     this.sand = sand?.enabled ? sand : null;
     this.sandCover = 0;
@@ -98,17 +98,17 @@ export class SnowFieldPass {
 
     const local = uv().sub(0.5).mul(config.windowMetres);
     const render = this.uniforms.windowCenter.add(local);
-    const height = (dx, dz) => this.ground.heightNode(render.x.add(dx), render.y.add(dz));
-    const centre = height(0, 0);
-    const east = height(texel, 0), west = height(-texel, 0), north = height(0, texel), south = height(0, -texel);
-    const gradient = vec2(east.sub(west), north.sub(south)).div(2 * texel);
+    this.analysis = staticAnalysis ? createSnowFieldGroundAnalysis(this.ground, this.uniforms.windowCenter, config) : null;
+    const pixel = ivec2(uv().mul(config.resolution).floor());
+    const cached = this.analysis ? textureLoad(this.analysis.target.texture, pixel).toVar() : null;
+    const { gradient, hollow } = cached
+      ? { gradient: cached.xy, hollow: cached.z }
+      : snowFieldGroundTerms(this.ground, render, texel);
     const slope = gradient.length();
     const downhill = gradient.negate().div(max(slope, 1e-4));
     const tilted = smoothstep(0.05, 0.3, slope);
     const lee = dot(downhill, worldWindUniforms.prevailing).mul(tilted);
     const steep = smoothstep(0.7, 1.2, slope);
-    const laplacian = east.add(west).add(north).add(south).sub(centre.mul(4)).div(texel * texel);
-    const hollow = clamp(laplacian.mul(HOLLOW_PER_LAPLACIAN), -1, 1);
 
     const { direction } = this.uniforms;
     const along = dot(local, direction).div(config.driftAlongMetres);
@@ -204,6 +204,9 @@ export class SnowFieldPass {
 
   draw(renderer) {
     this.uniforms.windowCenter.value.set(this.nextCenter.x - this.origin.x, this.nextCenter.z - this.origin.z);
+    if (this.analysis?.ensure(renderer, this.ground.rebuilds)) {
+      PerfCounters.inc('snowSandStaticAnalysisBuilds');
+    }
     const previousTarget = renderer.getRenderTarget();
     const previousMrt = renderer.getMRT?.() ?? null;
     renderer.setMRT?.(null);
@@ -232,6 +235,7 @@ export class SnowFieldPass {
     this.sampling?.dispose();
     this.sampling = null;
     snowFieldUniforms.active.value = 0;
+    this.analysis?.dispose();
     this.ground.dispose();
     this.material.dispose();
   }
@@ -258,6 +262,9 @@ export function createSnowFieldPass({ config, sand = null, terrainView, sunDirec
     config,
     sand,
     sunDirection,
+    staticAnalysis: terrainView.renderer?.backend?.isWebGPUBackend === true
+      && typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('snowSandStaticAnalysis') === '1',
     getHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
     // As the valley mist's patch: tiles are prepared in tile units, z flipped.
     prepareBounds: (bounds, shouldYield) => sampling.prepare({

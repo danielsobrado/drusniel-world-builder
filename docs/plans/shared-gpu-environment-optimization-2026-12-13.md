@@ -1374,3 +1374,34 @@ parity yet. Three isolated Node tests actually executed and passed
 for revision reuse, synchronous failure/state restoration, invalid
 revision and idempotent disposal. Native WGSL, orientation, full tests
 and output tolerance remain pending. No claim of measured speedup.
+
+### P6.1c — Revisioned static snow/sand analysis candidate
+
+Extracted the original five-height-sample, cell-centred stencil into
+SnowFieldGroundAnalysis.js. Preserve the endpoint-sampled height input,
+clamped edges, base height, output window, gradient and clamped Laplacian
+formula. Candidate stores signed gradient (RG m/m), hollow factor (B,
+dimensionless [-1,1]), A=1 in one RGBA32F output-resolution target.
+Snow and sand still use their original shared dynamic pass and clocks.
+Each dynamic redraw reads one analysis texel. Analysis runs inside the
+existing admitted draw after setting its window centre, only when
+ground.rebuilds changes. No separate dynamic snow/sand owner, extra
+terrain material sampler or readback. Rebase is mathematically invariant;
+float32 differences and render-target orientation need native verification.
+
+Reused the same target factory and revision lifecycle for wetness and
+snow/sand; moved the lifecycle into weather/ground. Added checks against
+uninitialized/lost/replaced renderer/backend/device before cache reuse,
+with synchronous error invalidation and no automatic device recovery.
+The candidate is off by default, WebGPU QA opt-in ?snowSandStaticAnalysis=1.
+Default 128² target adds 256 KiB logical memory (4 MiB at 512²).
+For N dynamic draws per ground publication, logical height/analysis
+reads per pixel change from 5N to 5+N; ten draws: 50 to 15 (70% fewer).
+One draw costs more; actual bandwidth, extra writes, GPU time and cold
+compile are not implied. Wetness's own stencil remains distinct.
+
+Five isolated Node v22.16.0 lifecycle tests passed, including new renderer
+replacement/loss and uninitialized cases. Native WGSL compilation,
+control/candidate output parity, actual cost and full tests remain
+pending. No new P5 deformation work. P6.2 dynamic packing should not
+merge wetness with snow/sand because grids and cadences differ.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { RevisionedGroundAnalysis } from '../src/editor/weather/wetness/RevisionedGroundAnalysis.js';
+import { RevisionedGroundAnalysis } from '../src/editor/weather/ground/RevisionedGroundAnalysis.js';
 
 function fixture() {
   const original = {}, mrt = {};
@@ -48,4 +48,30 @@ test('invalid revisions do not draw and disposal is idempotent', () => {
   analysis.dispose();
   assert.throws(() => analysis.ensure(renderer, 1), /disposed/);
   assert.deepEqual(events, ['material disposed', 'target disposed']);
+});
+
+test('a cached revision cannot be reused after a renderer or device replacement', () => {
+  for (const change of ['renderer', 'backend', 'device', 'lost']) {
+    const { analysis, renderer, events } = fixture();
+    renderer.backend = { device: {} };
+    analysis.ensure(renderer, 1);
+    let next = renderer;
+    if (change === 'renderer') next = { ...renderer };
+    if (change === 'backend') renderer.backend = { device: renderer.backend.device };
+    if (change === 'device') renderer.backend.device = {};
+    if (change === 'lost') renderer._isDeviceLost = true;
+    assert.throws(() => analysis.ensure(next, 1), /unavailable or changed/);
+    assert.equal(analysis.revision, null);
+    assert.deepEqual(events, ['draw']);
+  }
+});
+
+test('an uninitialized renderer cannot publish an analysis', () => {
+  const { analysis, renderer, events } = fixture();
+  renderer.hasInitialized = () => false;
+  assert.throws(() => analysis.ensure(renderer, 1), /unavailable or changed/);
+  assert.equal(analysis.revision, null);
+  assert.deepEqual(events, []);
+  renderer.hasInitialized = () => true;
+  assert.equal(analysis.ensure(renderer, 1), true);
 });
