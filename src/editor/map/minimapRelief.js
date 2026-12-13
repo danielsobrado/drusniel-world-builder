@@ -65,12 +65,18 @@ export function contourDarkening(height, interval) {
  * @param {number} options.spacing metres between samples
  * @param {number} [options.contourInterval] metres
  * @param {number} [options.exaggeration]
- * @returns {number[]} 0..255
+ * @param {number[]|Uint8ClampedArray} [out] optional destination buffer
+ * @param {number} [offset] first output channel
+ * @returns {number[]|Uint8ClampedArray} output buffer
  */
-export function shadeMinimapPixel(rgb, { water, height, neighbours, spacing, contourInterval = 20, exaggeration = 1 }) {
+export function shadeMinimapPixel(rgb, { water, height, neighbours, spacing, contourInterval = 20, exaggeration = 1 },
+  out = new Array(3), offset = 0) {
   const luminance = rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11;
-  const settled = rgb.map((channel) => channel + (luminance - channel) * SETTLE);
-  if (water) return settled.map((channel) => Math.round(channel * 0.92));
-  const shade = reliefShade(neighbours, spacing, exaggeration) * (1 - contourDarkening(height, contourInterval));
-  return settled.map((channel) => Math.max(0, Math.min(255, Math.round(channel * shade))));
+  const shade = water ? 0.92 : reliefShade(neighbours, spacing, exaggeration) * (1 - contourDarkening(height, contourInterval));
+  for (let channel = 0; channel < 3; channel++) {
+    const settled = rgb[channel] + (luminance - rgb[channel]) * SETTLE;
+    const value = Math.round(settled * shade);
+    out[offset + channel] = water ? value : Math.max(0, Math.min(255, value));
+  }
+  return out;
 }
