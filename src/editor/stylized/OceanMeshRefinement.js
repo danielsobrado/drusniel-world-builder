@@ -3,6 +3,7 @@ import { oceanMeshCapacity, selectOceanRefinement } from '../water/OceanMeshPoli
 import { buildRefinedOceanMesh } from '../water/OceanMeshTopology.js';
 import { advanceOceanMorph, oceanMorphWeight } from '../water/OceanMeshMorph.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
+import { OCEAN_FFT_STATE } from '../water/fft/OceanFftRuntime.js';
 import { seaStateUniforms } from '../water/seaState.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 
@@ -41,6 +42,15 @@ export class OceanMeshRefinement {
     this.preparing = null;
   }
 
+  canRefine() {
+    const preparation = this.terrainView.drawPreparation;
+    if (!preparation?.geometryStatus || preparation.disposed || !preparation.settings.enabled) return false;
+    const fft = this.terrainView.stylizedSurface?.oceanFft;
+    if (!fft?.binding.geometryFields) return true;
+    const state = fft.runtime.state;
+    return state === OCEAN_FFT_STATE.READY || state === OCEAN_FFT_STATE.ACTIVE || state === OCEAN_FFT_STATE.SUSPENDED;
+  }
+
   update(timestamp, camera, slots, shouldYield = null) {
     if (!Number.isFinite(timestamp)) return;
     const elapsed = Number.isFinite(this.lastTimestamp) ? (timestamp - this.lastTimestamp) / 1000 : 0;
@@ -51,7 +61,7 @@ export class OceanMeshRefinement {
       if (!slot.oceanRefinementEligible || !slot.mesh.visible || !slot.oceanRefined) this.release(slot);
     }
     const altitude = camera?.position.y - seaStateUniforms.seaLevel.value;
-    const admissible = camera && Number.isFinite(altitude)
+    const admissible = this.canRefine() && camera && Number.isFinite(altitude)
       && altitude <= this.settings.cameraHeightLimitMeters && altitude >= -2;
     const policyDue = timestamp >= this.nextUpdate;
     if (!admissible) {
@@ -87,8 +97,6 @@ export class OceanMeshRefinement {
     if (admissible && policyDue) for (const slot of selected) {
       if (this.active.has(slot)) continue;
       if (this.active.size >= this.capacity || promoted >= this.settings.maxPromotionsPerStep || shouldYield?.()) break;
-      const preparation = this.terrainView.drawPreparation;
-      if (!preparation?.geometryStatus || preparation.disposed || !preparation.settings.enabled) break;
       this.source ??= createRefinedOceanGeometry(this.terrainView.chunkSize, this.terrainView.chunkWorldSize);
       if (!this.prepareSlot(slot)) {
         if (this.preparationFailed(slot)) { this.cancelPreparation(); continue; }
@@ -105,8 +113,8 @@ export class OceanMeshRefinement {
   }
 
   prepareSlot(slot) {
+    if (!this.canRefine()) return false;
     const preparation = this.terrainView.drawPreparation;
-    if (!preparation?.geometryStatus) return false;
     if (this.preparing && this.preparing.slot !== slot) this.cancelPreparation();
     this.preparing = { slot, descriptor: slot.terrainSlot.descriptor };
     const geometry = slot.prepareOceanRefinement(this.source);

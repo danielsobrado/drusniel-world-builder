@@ -44,3 +44,36 @@ test('queued draws publish under sustained earlier work without granting another
     preparation.dispose(); geometry.dispose(); material.dispose();
   }
 });
+
+test('aged alternate geometry reserves staged upload bytes and restores the original geometry', () => {
+  const scene = new Scene(), base = new PlaneGeometry(), refined = new PlaneGeometry(1, 1, 2, 2);
+  const material = new MeshBasicMaterial(), mesh = new Mesh(base, material);
+  scene.add(mesh);
+  const preparation = new StreamedDrawPreparation({ scene, renderer: {},
+    settings: { enabled: true, meshesPerFrame: 1 } });
+  let reserved = 0;
+  const budget = {
+    reserve: () => ({ cancel() {} }),
+    reserveUpload: bytes => { reserved = bytes; return () => {}; },
+  };
+  try {
+    preparation.markInitialScene();
+    assert.equal(preparation.requestGeometry(mesh, material, refined), true);
+    // Stand in for a supported backend, without allocating GPU buffers.
+    Object.defineProperty(preparation.geometryUploads, 'supported', { value: true });
+    preparation.geometryUploads.entries = target => {
+      assert.equal(target.geometry, refined);
+      return [{ attribute: refined.attributes.position }];
+    };
+    preparation.uploadEstimate.estimate = (target, _planned, excluded) => {
+      assert.equal(target.geometry, refined);
+      assert.ok(excluded.includes(refined.attributes.position));
+      return { bytes: 64 };
+    };
+    for (let frame = 0; frame < 4; frame++) preparation.beginFrame(budget);
+    assert.equal(reserved, preparation.uploadSliceBytes + 64);
+    assert.equal(mesh.geometry, base);
+  } finally {
+    preparation.dispose(); base.dispose(); refined.dispose(); material.dispose();
+  }
+});

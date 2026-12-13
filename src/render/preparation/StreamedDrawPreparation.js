@@ -127,13 +127,16 @@ export class StreamedDrawPreparation {
         const attributes = this.initialUploadAttributes.get(mesh);
         const sliced = attributes && this.attributeInitialization.supported;
         const excluded = sliced ? [...attributes] : [];
-        const estimate = this.geometryVariants.withGeometry(mesh, () => {
-          const staging = this.initialInstanceBudget && this.geometryUploads.supported && !this.geometryUploads.fallbacks.has(mesh)
+        const { estimate, staged } = this.geometryVariants.withGeometry(mesh, () => {
+          const staging = this.geometryUploads.supported && !this.geometryUploads.fallbacks.has(mesh)
             ? this.geometryUploads.entries(mesh).map(entry => entry.attribute) : [];
-          return this.uploadEstimate.estimate(mesh, new Set(), [...excluded, ...staging]);
+          return {
+            estimate: this.uploadEstimate.estimate(mesh, new Set(), [...excluded, ...staging]),
+            staged: staging.length > 0,
+          };
         });
         const initial = this.initialUploadBytes.get(mesh) ?? 0;
-        const bytes = sliced || staging.length ? this.uploadSliceBytes + estimate.bytes : Math.max(initial, estimate.bytes);
+        const bytes = sliced || staged ? this.uploadSliceBytes + estimate.bytes : Math.max(initial, estimate.bytes);
         this.releaseUpload = budget.reserveUpload?.(bytes);
       }
     }

@@ -85,6 +85,8 @@ A subsequent lifecycle review moves GPU device identity validation ahead of the 
 
 Steady-state surface updates no longer enqueue deferred FFT warmup after activation or during pending validation. The CPU height sampler avoids evaluating neighbours whose bilinear weight is zero and uses a single cache lookup. Exact texel centres now require one rather than four texel lookups per cascade; axis-aligned samples require two. These are operation-count reductions, not measured frame-time gains. Regression coverage is added for both changes.
 
+The refinement policy now cancels pending geometry preparation when the draw scheduler is unavailable or the optional FFT enters a terminal state, and morphs existing refined slots back to coarse geometry. READY and SUSPENDED remain recoverable states. The shared scheduler's aged reservation path also fixes a block-scoped staging reference and accounts for sliced geometry even without the optional initial-instance budget. Regression tests cover the fallback, recovery eligibility and reservation against alternate geometry. Native execution remains a TODO.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

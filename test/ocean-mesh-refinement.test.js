@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { buildRefinedOceanMesh } from '../src/editor/water/OceanMeshTopology.js';
 import { oceanMeshCapacity, resolveOceanMesh, selectOceanRefinement } from '../src/editor/water/OceanMeshPolicy.js';
+import { OceanMeshRefinement } from '../src/editor/stylized/OceanMeshRefinement.js';
+import { OCEAN_FFT_STATE } from '../src/editor/water/fft/OceanFftRuntime.js';
+import { seaStateUniforms } from '../src/editor/water/seaState.js';
 
 test('refinement covers the plane with positive triangles and exact coarse boundary edges', () => {
   for (const n of [1, 2, 8, 64]) {
@@ -68,4 +71,67 @@ test('selection has entry and exit hysteresis, deterministic ranking and hard ca
   assert.deepEqual(selectOceanRefinement(candidates, settings, 2), [5, 2]);
   assert.throws(() => resolveOceanMesh({ exitMeters: 80 }));
   assert.throws(() => resolveOceanMesh({ highMaxChunks: 4, ultraMaxChunks: 2 }));
+});
+
+function refinementFixture() {
+  const descriptor = {};
+  const slot = {
+    oceanRefinementEligible: true, oceanRefined: true, oceanRefinementWeight: { value: 1 },
+    terrainSlot: { descriptor }, mesh: { visible: true, position: { x: 0, z: 0 } },
+    setOceanRefinement(source, weight = 1) {
+      this.oceanRefined = Boolean(source);
+      this.oceanRefinementWeight.value = source ? weight : 0;
+    },
+  };
+  const runtime = { state: OCEAN_FFT_STATE.ACTIVE };
+  const cancelled = [];
+  const drawPreparation = {
+    settings: { enabled: true }, disposed: false,
+    geometryStatus: () => 'idle', cancelGeometry: mesh => cancelled.push(mesh),
+  };
+  const terrainView = { chunkSize: 8, chunkWorldSize: 16, drawPreparation,
+    stylizedSurface: { oceanFft: { runtime, binding: { geometryFields: {}, geometryAvailable: { value: 0 } } } } };
+  const refinement = new OceanMeshRefinement(terrainView, resolveOceanMesh({ enabled: true }), {}, 2);
+  refinement.active.add(slot);
+  refinement.progress.set(slot, 1);
+  refinement.wanted = [{ slot, descriptor }];
+  refinement.preparing = { slot, descriptor };
+  refinement.lastTimestamp = 0;
+  const camera = { position: { x: 0, y: seaStateUniforms.seaLevel.value, z: 0 } };
+  return { refinement, slot, runtime, drawPreparation, cancelled, camera };
+}
+
+test('terminal FFT failure cancels preparation and returns active ocean meshes to coarse topology', () => {
+  const { refinement, slot, runtime, cancelled, camera } = refinementFixture();
+  try {
+    runtime.state = OCEAN_FFT_STATE.FAILED;
+    refinement.update(100, camera, [slot]);
+    assert.deepEqual(cancelled, [slot.mesh]);
+    assert.equal(refinement.preparing, null);
+    assert.deepEqual(refinement.wanted, []);
+    assert.ok(slot.oceanRefinementWeight.value < 1);
+    for (let time = 200; time <= 600; time += 100) refinement.update(time, camera, [slot]);
+    assert.equal(slot.oceanRefined, false);
+    assert.equal(refinement.active.size, 0);
+    assert.equal(refinement.source, null);
+    runtime.state = OCEAN_FFT_STATE.READY;
+    assert.equal(refinement.canRefine(), true);
+  } finally { refinement.dispose(); }
+});
+
+test('refinement waits through recoverable FFT suspension but not a disabled draw scheduler', () => {
+  const { refinement, runtime, drawPreparation, slot, cancelled, camera } = refinementFixture();
+  try {
+    runtime.state = OCEAN_FFT_STATE.SUSPENDED;
+    assert.equal(refinement.canRefine(), true);
+    drawPreparation.settings.enabled = false;
+    refinement.update(100, camera, [slot]);
+    assert.equal(refinement.canRefine(), false);
+    assert.deepEqual(cancelled, [slot.mesh]);
+    assert.equal(refinement.preparing, null);
+    drawPreparation.settings.enabled = true;
+    assert.equal(refinement.canRefine(), true);
+    drawPreparation.disposed = true;
+    assert.equal(refinement.canRefine(), false);
+  } finally { refinement.dispose(); }
 });
