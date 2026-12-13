@@ -167,7 +167,7 @@ test('optional geometry fields share one runtime and are charged, published and 
   const runtime = new OceanFftRuntime(renderer, { gpu, log: silent, geometrySpacingMeters: 0.75, geometryGradient: true });
   try {
     assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
-    assert.equal(runtime.dispatchUnits, 14);
+    assert.equal(runtime.dispatchUnits, 15);
     runtime.prepare(1);
     assert.equal(runtime.output, null);
     await runtime.settled();
@@ -178,7 +178,7 @@ test('optional geometry fields share one runtime and are charged, published and 
     assert.equal(renderer.renders, 3);
     assert.equal(runtime.prepare(1), false);
     runtime.setField(OCEAN_FFT_FIELD.HEIGHT);
-    assert.equal(runtime.dispatchUnits, 4);
+    assert.equal(runtime.dispatchUnits, 5);
     runtime.prepare(1);
     assert.equal(runtime.output.geometry, null);
     runtime.setField(OCEAN_FFT_FIELD.SLOPE);
@@ -230,17 +230,17 @@ test('idle geometry stops dispatching after cold warmup and republishes at the s
   try {
     runtime.configure({ ...CONFIG, spectra: spectra() });
     runtime.setGeometryDemand(false);
-    assert.equal(runtime.dispatchUnits, 9);
+    assert.equal(runtime.dispatchUnits, 10);
     runtime.prepare(1);
     await runtime.settled();
     assert.ok(runtime.output.geometry);
-    assert.equal(runtime.dispatchUnits, 4);
+    assert.equal(runtime.dispatchUnits, 5);
     assert.equal(runtime.prepare(1), true);
     assert.equal(runtime.output.geometry, null);
     assert.equal(runtime.geometrySnapshot, null);
     assert.equal(runtime.prepare(1), false);
     runtime.setGeometryDemand(true);
-    assert.equal(runtime.dispatchUnits, 9);
+    assert.equal(runtime.dispatchUnits, 10);
     assert.equal(runtime.prepare(1), true);
     assert.ok(runtime.output.geometry.geometryHeight);
     assert.equal(runtime.output.geometry.geometrySlope, undefined);
@@ -308,4 +308,17 @@ test('optional geometry warmup is scheduled only while cold or suspended', () =>
   assert.equal(controller.geometryWarmupNeeded, true);
   controller.binding.geometryFields = null;
   assert.equal(controller.geometryWarmupNeeded, false);
+});
+
+test('deferred geometry restoration separates resource allocation from first transform', () => {
+  const controller = Object.create(OceanFftController.prototype);
+  const calls = [];
+  controller.binding = { geometryFields: {} };
+  controller.runtime = { state: S.SUSPENDED, renderer: {}, warming: null };
+  controller.prepareSurfaceResources = () => { calls.push('allocate'); controller.runtime.state = S.READY; return true; };
+  controller.warmSurfaceTransform = time => { calls.push(time); return true; };
+  assert.equal(controller.prewarmGeometry(1), false);
+  assert.deepEqual(calls, ['allocate']);
+  assert.equal(controller.prewarmGeometry(2), true);
+  assert.deepEqual(calls, ['allocate', 2]);
 });

@@ -60,13 +60,13 @@ test('renderer bindings do not affect standalones or another renderer', () => {
   const releaseSecond = bindComputeBudget(a, second);
   releaseFirst();
   second.beginFrame(0);
-  assert.equal(admitCompute(a, owner, 'fft', 20), false);
-  assert.equal(admitCompute(b, owner, 'fft', 20), true);
-  cancelComputeWait(a, owner);
-  second.beginFrame(34);
-  assert.equal(admitCompute(a, owner, 'fft', 20), false);
-  releaseSecond();
   assert.equal(admitCompute(a, owner, 'fft', 20), true);
+  assert.equal(admitCompute(b, owner, 'fft', 20), false);
+  cancelComputeWait(b, owner);
+  second.beginFrame(34);
+  assert.equal(admitCompute(b, owner, 'fft', 20), false);
+  releaseSecond();
+  assert.equal(admitCompute(b, owner, 'fft', 20), true);
 });
 
 test('configuration is opt-in, nested and validated', () => {
@@ -84,7 +84,7 @@ test('FFT keeps its published output and spectrum while waiting and seeks at abs
   const controller = Object.create(OceanFftController.prototype);
   const calls = [], output = {}, elapsed = [];
   Object.assign(controller, { lastMs: null, lastPreparedTime: null, forceNextPrepare: true,
-    runtime: { state: 'active', renderer, device, kernels: { dispatchCount: 20 },
+    runtime: { state: 'active', renderer, device, dispatchUnits: 20, validateDevice: () => true,
       output, counters: { transforms: 0 }, prepare: time => calls.push(time) },
     binding: { available: { value: 1 }, update(value) { assert.equal(value, output); } },
     spectrum: { wind: { windSpeed: 1 }, update(dt) { elapsed.push(dt); return null; } },
@@ -137,5 +137,29 @@ test('deferred cosmetic snow preserves submitted focus and integrates accumulate
     assert.equal(snow.pendingDelta, 0);
     assert.equal(snow.uniforms.shift.value.x, 20);
     assert.deepEqual(calls, ['init', 'step', 'step', 'step']);
+  } finally { release(); }
+});
+
+test('cold FFT warmup retains its admission deadline until explicitly cancelled', () => {
+  const renderer = {}, budget = fixture(), calls = [];
+  const release = bindComputeBudget(renderer, budget);
+  const controller = Object.create(OceanFftController.prototype);
+  controller.runtime = { state: 'ready', renderer, dispatchUnits: 20,
+    validateDevice: () => true, prepare: time => { calls.push(time); return true; } };
+  try {
+    budget.beginFrame(0);
+    assert.equal(controller.warmSurfaceTransform(1), false);
+    budget.beginFrame(20);
+    assert.equal(controller.warmSurfaceTransform(2), false);
+    budget.beginFrame(34);
+    assert.equal(controller.warmSurfaceTransform(3), true);
+    assert.deepEqual(calls, [3]);
+    assert.equal(budget.forced, 1);
+    budget.beginFrame(40);
+    assert.equal(controller.warmSurfaceTransform(4), false);
+    controller.cancelWarmupWait();
+    budget.beginFrame(80);
+    assert.equal(controller.warmSurfaceTransform(5), false);
+    assert.deepEqual(calls, [3]);
   } finally { release(); }
 });

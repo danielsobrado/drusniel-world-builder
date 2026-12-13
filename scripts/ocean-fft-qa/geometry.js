@@ -66,7 +66,7 @@ export async function geometryPublicationCase(ctx) {
     const recovered = runtime.output?.geometry?.spacingMeters === SPACING;
     return { fields, contactRows, unpublished, noNewPipelines, skipped, dispatchUnits, bytes, alternateUnpublished,
       republished, suspended, recovered, pass: fields.every(f => f.finite && f.published && f.maxError < TOLERANCE)
-        && contactRows.every(row => row.pass) && unpublished && noNewPipelines && skipped && dispatchUnits === 31 && bytes.geometry === 4096
+        && contactRows.every(row => row.pass) && unpublished && noNewPipelines && skipped && dispatchUnits === 33 && bytes.geometry === 4096
         && alternateUnpublished && republished && suspended && recovered };
   } finally {
     runtime.dispose();

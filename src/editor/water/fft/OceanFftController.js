@@ -115,15 +115,14 @@ export class OceanFftController {
     const runtime = this.runtime;
     if (runtime.state !== OCEAN_FFT_STATE.READY || !runtime.validateDevice()
         || runtime.warming || !Number.isFinite(timeSeconds)) return false;
-    if (!admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, false)) {
-      cancelComputeWait(runtime.renderer, this);
-      return false;
-    }
+    if (!admitCompute(runtime.renderer, this, 'fft', runtime.dispatchUnits, false)) return false;
     // The normal surface prepare owns publication to water materials.
     return runtime.prepare(timeSeconds);
   }
 
   setGeometryDemand(wanted) { this.runtime.setGeometryDemand(wanted); }
+
+  cancelWarmupWait() { cancelComputeWait(this.runtime.renderer, this); }
 
   get geometryWarmupNeeded() {
     const { state, warming } = this.runtime;
@@ -137,9 +136,18 @@ export class OceanFftController {
     const renderer = this.runtime.renderer;
     if (renderer._isDeviceLost || renderer.getRenderTarget?.() != null || renderer.getMRT?.() != null
       || renderer.xr?.isPresenting === true) return false;
-    if (this.runtime.state === OCEAN_FFT_STATE.SUSPENDED && !this.prepareSurfaceResources()) return false;
+    if (this.runtime.state === OCEAN_FFT_STATE.SUSPENDED) {
+      const started = performance.now();
+      if (this.prepareSurfaceResources()) PerfCounters.inc('oceanGeometryWarmupPreparations');
+      PerfCounters.inc('oceanGeometryWarmupPreparationCpuMs', performance.now() - started);
+      return false;
+    }
+    const started = performance.now();
     const issued = this.warmSurfaceTransform(timeSeconds);
-    if (issued) PerfCounters.inc('oceanGeometryWarmupTransforms');
+    if (issued) {
+      PerfCounters.inc('oceanGeometryWarmupTransforms');
+      PerfCounters.inc('oceanGeometryWarmupDispatchCpuMs', performance.now() - started);
+    }
     return issued;
   }
 

@@ -87,6 +87,8 @@ Steady-state surface updates no longer enqueue deferred FFT warmup after activat
 
 The refinement policy now cancels pending geometry preparation when the draw scheduler is unavailable or the optional FFT enters a terminal state, and morphs existing refined slots back to coarse geometry. READY and SUSPENDED remain recoverable states. The shared scheduler's aged reservation path also fixes a block-scoped staging reference and accounts for sliced geometry even without the optional initial-instance budget. Regression tests cover the fallback, recovery eligibility and reservation against alternate geometry. Native execution remains a TODO.
 
+Cold FFT admission now retains the existing compute-budget deadline instead of cancelling it on every denial; leaving visible ocean cancels the optional wait. Deferred restoration separates CPU resource configuration from the first transform. New CPU timing counters distinguish those two phases; they do not measure GPU execution or prove asynchronous compilation. FFT workload credits now include primary output quads consistently with supplemental fields. Regression tests and the native geometry QA expectation follow the corrected accounting.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

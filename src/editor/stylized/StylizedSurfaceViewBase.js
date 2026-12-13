@@ -1042,11 +1042,14 @@ export class StylizedSurfaceView {
       slot.update(timestamp, this.publicationBudget);
       this.reflections?.residency.update(slot);
     }
-    if (this.oceanFft?.geometryWarmupNeeded && this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)
-        && !this.shouldYieldWork?.()) {
-      const warm = () => this.oceanFft.prewarmGeometry(waterVisualClock.value);
-      if (this.runDeferredWork) this.runDeferredWork(warm);
-      else warm();
+    if (this.oceanFft?.geometryWarmupNeeded) {
+      if (!this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)) {
+        this.oceanFft.cancelWarmupWait();
+      } else if (!this.shouldYieldWork?.()) {
+        const warm = () => this.oceanFft.prewarmGeometry(waterVisualClock.value);
+        if (this.runDeferredWork) this.runDeferredWork(warm);
+        else warm();
+      }
     }
     this.oceanMeshRefinement?.update(timestamp, camera, this.waterSlots, this.shouldYieldWork);
     if (this.oceanFft?.binding.geometryFields) this.oceanFft.setGeometryDemand(Boolean(

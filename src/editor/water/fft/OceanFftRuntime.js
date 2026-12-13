@@ -138,12 +138,12 @@ export class OceanFftRuntime {
 
   get dispatchUnits() {
     if (!this.kernels) return 1;
-    const base = this.kernels.dispatchCount;
+    const base = this.kernels.dispatchCount + this.kernels.outputQuads.length;
     if (this.field !== OCEAN_FFT_FIELD.SLOPE) return base;
     const extras = Object.keys(this.kernels.supplemental ?? {}).length
       + (this.geometryDispatchRequired ? Object.keys(this.kernels.geometry ?? {}).length : 0);
     const foamPasses = this.resources?.breakers ? this.resources.breakers.warmed ? 1 : 3 : 0;
-    return base * (1 + extras) + this.kernels.outputQuads.length * (extras + foamPasses);
+    return base * (1 + extras) + this.kernels.outputQuads.length * foamPasses;
   }
 
   validateDevice() {
