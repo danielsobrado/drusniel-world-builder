@@ -64,3 +64,28 @@ test('alternate kernel preserves publication and copy semantics', () => {
   assert.equal(pingPong.step(renderer), 0);
   assert.deepEqual(calls, [tile, reverse]);
 });
+
+test('uninitialized or lost renderer cannot publish a ping-pong destination', () => {
+  const dispatch = new SnowDeformDispatch({ forward, reverse });
+  let calls = 0;
+  for (const change of [{ hasInitialized: () => false }, { _isDeviceLost: true }]) {
+    assert.throws(() => dispatch.step({ compute: () => { calls++; }, ...change }), /not ready/);
+    assert.equal(dispatch.front, 0);
+  }
+  assert.equal(calls, 0);
+});
+
+test('device loss during the first dispatch prevents copy and publication', () => {
+  const dispatch = new SnowDeformDispatch({ forward, copy });
+  const calls = [];
+  const renderer = { compute(node) { calls.push(node); this._isDeviceLost = true; } };
+  assert.throws(() => dispatch.step(renderer), /changed/);
+  assert.deepEqual(calls, [forward]);
+  assert.equal(dispatch.front, 0);
+});
+
+test('unexpected asynchronous compute cannot advance the published index', () => {
+  const dispatch = new SnowDeformDispatch({ forward, reverse });
+  assert.throws(() => dispatch.step({ compute: () => Promise.resolve() }), /promise/);
+  assert.equal(dispatch.front, 0);
+});

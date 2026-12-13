@@ -124,6 +124,7 @@ import {
   updateGroundDeformation,
 } from './editor/stylized/deformation/groundDeformationState.js';
 import { GpuSnowDeformSim } from './editor/stylized/deformation/GpuSnowDeformSim.js';
+import { environmentalQaFlag } from './editor/performance/EnvironmentalQaFlags.js';
 import { snowWakeRecorder } from './editor/stylized/deformation/SnowWakeRecorder.js';
 import { PLAYER_WATER_DRY } from './editor/player/PlayerWaterState.js';
 import { SwitchableCharacterView } from './editor/character/SwitchableCharacterView.js';
@@ -1354,7 +1355,13 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const waterInteraction = resources.own(new WaterInteractionSurface({ terrainView,
     player: playerController, config: config.stylizedSurface.water,
     rippleField: new RippleField({ renderer: terrainView.renderer }) }));
-  const gpuSnowDeform = new GpuSnowDeformSim({ renderer: terrainView.renderer });
+  const gpuSnowDeform = new GpuSnowDeformSim({
+    renderer: terrainView.renderer,
+    pingPong: environmentalQaFlag(terrainView.renderer, 'snowDeformationPingPong'),
+    tiledStencil: environmentalQaFlag(terrainView.renderer, 'snowDeformationTiledStencil'),
+    binnedBrushes: environmentalQaFlag(terrainView.renderer, 'snowDeformationBinnedBrushes'),
+    sparseBrushes: environmentalQaFlag(terrainView.renderer, 'snowDeformationSparseTiles'),
+  });
   setDeformationBrushSink((brush) => gpuSnowDeform.brush(brush));
   resources.own({ dispose() { setDeformationBrushSink(null); gpuSnowDeform.dispose(); } });
   // How the region's water ripples and its ground takes prints (biome-looks `ripples`, `prints`).

@@ -1,4 +1,6 @@
 import { admitCompute } from '../../performance/gpu/GpuComputeBudget.js';
+import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { canSubmitSynchronousCompute } from '../../../render/preparation/SynchronousComputeSubmission.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, Loop, abs, atan, clamp, cos, exp, float, instanceIndex, int, ivec2, length, max, min, mix, round,
@@ -285,6 +287,12 @@ export class GpuSnowDeformSim {
       gpuSnowDeformUniforms.active.value = 0;
       return;
     }
+    if (!canSubmitSynchronousCompute(this.renderer)) {
+      this.center = null;
+      this.relaxBank = 0;
+      gpuSnowDeformUniforms.active.value = 0;
+      return;
+    }
     const dt = Math.min(Math.max(Number(dtSeconds) || 0, 0), 0.15);
     const hasBrushes = this.queue.length > 0;
     if (hasBrushes) this.activeSeconds = 420;
@@ -340,9 +348,11 @@ export class GpuSnowDeformSim {
     }) ?? 0;
     admitCompute(this.renderer, this, 'deformation', this.dispatch.units, true);
     let front;
+    let tiled = false;
     try {
       const wind = worldWindUniforms.prevailing.value;
       const useTile = snowStencilEligible(this.tilePlan, relaxDt, wind.x, wind.y);
+      tiled = useTile && sparseGroups === 0;
       const alternate = useTile
         ? (this.dispatch.front === 0 ? this.tiledStepCompute : this.tiledReverseCompute) : null;
       if (sparseGroups > 0) {
@@ -357,6 +367,10 @@ export class GpuSnowDeformSim {
       gpuSnowDeformUniforms.active.value = 0;
       throw error;
     }
+    PerfCounters.inc('snowDeform.dispatches', this.dispatch.units);
+    PerfCounters.inc(`snowDeform.${sparseGroups > 0 ? 'sparse' : tiled ? 'tiled' : 'direct'}Steps`);
+    PerfCounters.set('snowDeform.pingPong', Number(Boolean(this.reverseCompute)));
+    PerfCounters.set('snowDeform.binned', Number(Boolean(this.brushBins)));
     gpuSnowDeformTextureNode.value = front === 0 ? gpuSnowDeformTexture : scratchTexture;
     this.center = { x: nextX, z: nextZ };
     this.queue.length = 0;

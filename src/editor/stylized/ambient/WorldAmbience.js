@@ -3,6 +3,7 @@ import { BreathPuffs } from './BreathPuffs.js';
 import { RidgePlumes } from './RidgePlumes.js';
 import { AlpineSnowShellField } from '../snow/AlpineSnowShellField.js';
 import { GpuSnowComputeField } from '../snow/GpuSnowComputeField.js';
+import { environmentalQaFlag } from '../../performance/EnvironmentalQaFlags.js';
 import { ambientPresetName } from './ambientPresets.js';
 import { SettlementSamplingPreparation } from '../../world/settlements/SettlementSamplingPreparation.js';
 
@@ -78,6 +79,9 @@ export class WorldAmbience {
     system.addExtra(new AlpineSnowShellField({ ground: system.ground, light: system.light, sun: system.sun }));
     system.addExtra(new GpuSnowComputeField({
       renderer: this.terrainView.renderer,
+      budgetedDraw: environmentalQaFlag(this.terrainView.renderer, 'snowSpindriftBudget'),
+      asyncPrepare: environmentalQaFlag(this.terrainView.renderer, 'snowSpindriftAsyncPrepare'),
+      adaptiveSimulation: environmentalQaFlag(this.terrainView.renderer, 'snowSpindriftAdaptiveSimulation'),
       ground: system.ground,
       light: system.light,
       sun: system.sun,

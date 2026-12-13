@@ -160,6 +160,7 @@ export class GpuTreeImpostorBatch {
     this.computeReset = computeReset;
     this.computeCull = computeCull;
     this.cullPass = [computeReset, computeCull];
+    if (this.compactionPlan) PerfCounters.inc('treeImpostorWorkgroupBatchesCreated');
     this.initialComputePrepared = false;
     if (initialUploadSlicing && typeof renderer.compute === 'function') {
       mesh.visible = false;
@@ -341,6 +342,7 @@ export class GpuTreeImpostorBatch {
     // One array shares a command encoder; two calls would cost one encoder each.
     this.computeCull.dispatchSize = impostorCullDispatch(this.recordCount, this.compactionPlan);
     this.cullStale = !this.submitComputes(this.cullPass, computeQueue);
+    if (!this.cullStale && this.compactionPlan) PerfCounters.inc('treeImpostorWorkgroupCullsOffered');
     return null;
   }
 

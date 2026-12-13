@@ -1921,3 +1921,22 @@ The compact-source fixture's logical payload was 201,624 -> 106,900 bytes
 for 64-cell chunks with all optional arrays, excluding halo/canopy.
 P10.2 shared-memory AO and GPU crowd/erosion algorithms remain deferred:
 no native evidence justifies new passes or simulation changes.
+
+### Cross-phase review — world QA switches and synchronous compute publication
+
+Reviewed pinned r187 ComputeNode, WebGPUBackend, Renderer, ScreenNode and
+MathNode source. Numeric count drives dispatch and bounds checks; array
+dispatch is workgroup count, viewportSize is physical pixels, chained
+smoothstep takes value as receiver. Renderer.compute returns early on device
+loss and may return an async initialization promise. Guard snow deformation
+and spindrift against this contract before publishing; fail closed on changed
+device or unexpected promise. On spindrift init/step failure invalidate all
+modes, not just adaptive; retry initialization instead of publishing stale
+state. Dispose the instanced mesh with the deferred compute resources.
+Add independent WebGPU-only world QA flags for existing impostor, snow
+ping-pong/tile/bin/sparse and spindrift budget/prepare/population candidates.
+Sparse is intentionally unavailable with ping-pong; adaptive population
+implies budgeted draw. Add actual step-variant and offered workgroup counters.
+12 isolated exact-source JS regression checks passed (local assertions and
+URL parser stub); real Node/Three integration and native correctness remain
+required. No new default enabled, no claim of driver validation.

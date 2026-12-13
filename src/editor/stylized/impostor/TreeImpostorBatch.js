@@ -1,6 +1,7 @@
 import { CpuTreeImpostorBatch } from './CpuTreeImpostorBatch.js';
 import { GpuTreeImpostorBatch } from './GpuTreeImpostorBatch.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { environmentalQaFlag } from '../../performance/EnvironmentalQaFlags.js';
 
 export class TreeImpostorBatch {
   constructor({ renderer, scene, atlas, capacity, name, gpuCulling, auxiliaryViews = false, ambientEffects = null, initialUploadSlicing = false, sharedMaterials = null }) {
@@ -18,6 +19,7 @@ export class TreeImpostorBatch {
           ambientEffects,
           initialUploadSlicing,
           getSharedMaterial: sharedMaterials?.getGpu ?? null,
+          workgroupCompaction: environmentalQaFlag(renderer, 'impostorWorkgroupCompaction'),
         });
         this.mode = 'gpu';
       } catch (error) {

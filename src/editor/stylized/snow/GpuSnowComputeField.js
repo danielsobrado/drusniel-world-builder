@@ -5,6 +5,7 @@ import { finiteSnowPosition, writeSnowWakeVelocity } from './snowWakeVelocity.js
 import { SnowParticlePopulation } from './SnowParticlePopulation.js';
 import { markTransientRenderObject } from '../../../render/visibility/RenderPassParticipation.js';
 import { ComputePreparation } from '../../../render/preparation/ComputePreparation.js';
+import { canSubmitSynchronousCompute, submitSynchronousCompute } from '../../../render/preparation/SynchronousComputeSubmission.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, abs, atan, cameraPosition, cameraWorldMatrix, clamp, cos, dot, float, floor, fract, hash, instancedArray,
@@ -314,6 +315,11 @@ export class GpuSnowComputeField {
 
   update(delta, state) {
     if (!this.supported || this.disposed) return;
+    if (!canSubmitSynchronousCompute(this.renderer)) {
+      this.invalidateSimulation();
+      cancelComputeWait(this.renderer, this);
+      return;
+    }
     const { focus, weights, windiness, axis, step, player } = state;
     const snowWeight = Math.max(0, Math.min(1, Number(weights?.snow) || 0));
     const target = snowWeight > 0.12 ? Math.min(1, snowWeight * (0.55 + Math.min(1, windiness * 0.45))) : 0;
@@ -370,10 +376,6 @@ export class GpuSnowComputeField {
     if (!this.initialized) {
       this.uniforms.focus.value.set(focus.x, focus.y, focus.z);
       this.uniforms.shift.value.set(0, 0, 0);
-      if (this.initCompute) {
-        this.renderer.compute(this.initCompute);
-        this.initialized = true;
-      }
     } else {
       const prev = this.uniforms.focus.value;
       this.uniforms.shift.value.set(focus.x - prev.x, focus.y - prev.y, focus.z - prev.z);
@@ -393,24 +395,28 @@ export class GpuSnowComputeField {
       this.stepCompute.count = activeCount;
     }
     try {
-      this.renderer.compute(this.stepCompute);
+      if (!this.initialized && this.initCompute) submitSynchronousCompute(this.renderer, this.initCompute);
+      submitSynchronousCompute(this.renderer, this.stepCompute);
     } catch (error) {
-      if (this.population) {
-        this.population.reset();
-        this.initialized = false;
-        this.mesh.visible = false;
-        this.mesh.count = 0;
-        this.clearPlayerWake();
-      }
+      this.invalidateSimulation();
       throw error;
     }
+    this.initialized = true;
     if (this.population) {
       this.population.publish(activeCount);
-      this.initialized = true;
       this.mesh.count = this.population.live;
       this.mesh.visible = this.mesh.count > 0;
     }
     PerfCounters.inc('gpuSnow.simulatedParticles', activeCount);
+  }
+
+  invalidateSimulation() {
+    this.population?.reset();
+    this.initialized = false;
+    this.pendingDelta = 0;
+    this.mesh.visible = false;
+    if (this.population) this.mesh.count = 0;
+    this.clearPlayerWake();
   }
 
   clearPlayerWake() {
@@ -433,9 +439,10 @@ export class GpuSnowComputeField {
   /** Demand is independent of the last admitted or simulated count. */
   applyParticleBudget(particles) {
     const available = !this.disposed && this.supported && this.current > 0 && this.ground.ready
+      && (!this.renderer || canSubmitSynchronousCompute(this.renderer))
       && (!this.preparation || this.preparation.ready());
     const ready = available && this.initialized;
-    if (this.preparation && !ready) this.mesh.visible = false;
+    if (!ready) this.mesh.visible = false;
     if (this.budgetedDraw) {
       const demand = this.population ? available : ready;
       const factor = demand ? (particles?.request('ambient', this.count) ?? 1) : 0;
@@ -481,6 +488,7 @@ export class GpuSnowComputeField {
     const retire = () => {
       this.initCompute?.dispose?.();
       this.stepCompute?.dispose?.();
+      this.mesh.dispose?.();
       this.geometry.dispose();
       this.material.dispose();
     };

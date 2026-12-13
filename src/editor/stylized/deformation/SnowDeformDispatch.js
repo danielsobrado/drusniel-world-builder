@@ -1,3 +1,5 @@
+import { submitSynchronousCompute } from '../../../render/preparation/SynchronousComputeSubmission.js';
+
 export class SnowDeformDispatch {
   constructor({ forward, reverse = null, copy = null }) {
     if (!forward || Boolean(reverse) === Boolean(copy)) {
@@ -17,8 +19,8 @@ export class SnowDeformDispatch {
     if (alternateCopy && (!this.copy || !alternate)) {
       throw new Error('Sparse copy requires matching forward and copy kernels');
     }
-    renderer.compute(alternate ?? (this.front === 0 ? this.forward : this.reverse));
-    if (this.copy) renderer.compute(alternateCopy ?? this.copy);
+    submitSynchronousCompute(renderer, alternate ?? (this.front === 0 ? this.forward : this.reverse));
+    if (this.copy) submitSynchronousCompute(renderer, alternateCopy ?? this.copy);
     else this.front = 1 - this.front;
     return this.front;
   }

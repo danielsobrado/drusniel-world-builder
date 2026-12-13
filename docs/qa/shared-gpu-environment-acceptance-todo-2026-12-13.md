@@ -54,8 +54,8 @@ node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --timing
   Report CPU submission, compute timestamps when supported and queue-drained
   throughput separately; missing GPU timestamp is unknown, not zero.
   Do not equate these isolated cull measurements with frame performance.
-- [ ] Add actual world QA opt-in plumbing (constructor-only candidate today)
-  and run matched dense forest/flight/reversal/rebase/settlement views through
+- [x] World opt-in plumbing: `?impostorWorkgroupCompaction=1` (WebGPU only).
+- [ ] Run matched dense forest/flight/reversal/rebase/settlement views through
   existing vegetation LOD and perf harnesses. Verify no coverage, reflection,
   shadow, LOD rank, memory or cold-entry regression. No default promotion
   without full material/world acceptance.
@@ -92,7 +92,8 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   after every odd/even step, empty idle, refill, window shifts, seam crossing,
   rebase, teleport and new owner. Confirm zero out-of-range/NaN values and no
   unexpected validation errors; record numerical tolerance before comparison.
-- [ ] Add full-world QA opt-in plumbing without enabling the default. Verify
+- [x] World opt-in plumbing: `?snowDeformationPingPong=1` (WebGPU only).
+- [ ] Verify
   both vertex displacement and fragment colour/roughness/normal/AO read the
   same latest field in main, shadow and reflection passes, including already
   compiled materials. Confirm no sampler increase, stale binding, missing
@@ -150,7 +151,8 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 ## P4.4a — Spindrift draw budget and wake correctness
 
 - [ ] Run `node --test test/snow-wake-velocity.test.js test/snow-compute-field-budget.test.js`.
-- [ ] Add isolated/world native QA opt-in for `budgetedDraw: true` without
+- [x] World opt-in plumbing: `?snowSpindriftBudget=1` (WebGPU only).
+- [ ] Test `budgetedDraw: true` without
   promoting the default. Compare full/unbudgeted and factors 0, 0.25, 0.5, 1,
   budget pressure and recovery, cold snow arrival, calm/storm/clear transitions,
   ground preparation deferrals, player enter/exit, teleport and rebase.
@@ -167,7 +169,8 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 
 - [ ] Run `node --test test/compute-preparation.test.js test/local-ground-texture-retention.test.js test/snow-compute-field-budget.test.js`
   and existing AsyncComputePipelines tests.
-- [ ] Add native QA opt-in for `asyncPrepare: true` with control, cold entry
+- [x] World opt-in plumbing: `?snowSpindriftAsyncPrepare=1` (WebGPU only).
+- [ ] Test `asyncPrepare: true` with control, cold entry
   and explicit precompileCompute after ground readiness; verify no dispatch
   or draw while pending, exact first initialized particle state, no catch-up
   spike, no synchronous compile on first step, correct rejection behavior,
@@ -589,3 +592,22 @@ The compact-source fixture's logical payload was 201,624 -> 106,900 bytes
 for 64-cell chunks with all optional arrays, excluding halo/canopy.
 P10.2 shared-memory AO and GPU crowd/erosion algorithms remain deferred:
 no native evidence justifies new passes or simulation changes.
+
+## Cross-phase review: world switch and compute lifecycle regressions
+
+- [x] World opt-ins (WebGPU only, exact =1): impostorWorkgroupCompaction,
+  snowDeformationPingPong, snowDeformationTiledStencil,
+  snowDeformationBinnedBrushes, snowDeformationSparseTiles,
+  snowSpindriftBudget, snowSpindriftAsyncPrepare, snowSpindriftAdaptiveSimulation.
+  Sparse + ping-pong intentionally resolves to no sparse dispatch; adaptive
+  population implies budgeted draw. Verify actual path, not URL alone.
+- [x] Isolated exact-source JS checks: 12 passed including original snow
+  dispatch tests, lost/uninitialized/replaced renderer, unexpected Promise,
+  and independent opt-in selection. Node test/assert and URL parsing were
+  substituted locally; no GPU or Three integration run.
+- [ ] Run `node --test test/snow-deform-dispatch.test.js test/synchronous-compute-submission.test.js test/environmental-qa-flags.test.js test/snow-compute-field-budget.test.js test/compute-preparation.test.js test/tree-impostor-empty-batch.test.js`.
+- [ ] Native check snowDeform.dispatches/directSteps/tiledSteps/sparseSteps,
+  snowDeform.pingPong/binned and treeImpostorWorkgroupCullsOffered; ensure
+  nonzero intended variant and native correctness before timing. Spindrift
+  actual preparation state, live/target/draw count must match selected arm.
+  Exercise device loss/recovery, first activation, failure and world teardown.
