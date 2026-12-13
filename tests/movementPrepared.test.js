@@ -414,7 +414,7 @@ test('prepared page memo rejects a base terrain replacement before the next flus
   const page = { fields: { water: {} } };
   store.entries.set('0:0', { page, signature: store.signature(0, 0), used: 0 });
   assert.equal(store.pageAt(0, 0), page);
-  world.baseTerrainRevision++;
+  world.baseTerrainRevision = (world.baseTerrainRevision ?? 0) + 1;
   assert.equal(store.pageAt(0, 0), null);
   store.dispose(); revisions.dispose();
 });
