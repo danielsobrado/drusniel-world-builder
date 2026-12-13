@@ -38,6 +38,7 @@ export class OceanMeshRefinement {
     this.active = new Set();
     this.progress = new Map();
     this.wanted = [];
+    this.preparing = null;
   }
 
   update(timestamp, camera, slots, shouldYield = null) {
@@ -73,6 +74,8 @@ export class OceanMeshRefinement {
     }
     const selected = this.wanted.filter(({ slot, descriptor }) => slot.terrainSlot.descriptor === descriptor
       && slot.oceanRefinementEligible && slot.mesh.visible).map(({ slot }) => slot);
+    if (this.preparing && (!selected.includes(this.preparing.slot)
+      || this.preparing.descriptor !== this.preparing.slot.terrainSlot.descriptor)) this.cancelPreparation();
     const wanted = new Set(selected);
     for (const slot of this.active) {
       const progress = advanceOceanMorph(this.progress.get(slot), wanted.has(slot), elapsed, this.settings.morphSeconds);
@@ -85,6 +88,8 @@ export class OceanMeshRefinement {
       if (this.active.has(slot)) continue;
       if (this.active.size >= this.capacity || promoted >= this.settings.maxPromotionsPerStep || shouldYield?.()) break;
       this.source ??= createRefinedOceanGeometry(this.terrainView.chunkSize, this.terrainView.chunkWorldSize);
+      if (!this.prepareSlot(slot)) break;
+      this.preparing = null;
       slot.setOceanRefinement(this.source, 0);
       this.active.add(slot);
       this.progress.set(slot, 0);
@@ -92,6 +97,34 @@ export class OceanMeshRefinement {
     }
     PerfCounters.inc('oceanMeshPromotions', promoted);
     this.publishCounters();
+  }
+
+  prepareSlot(slot) {
+    const preparation = this.terrainView.drawPreparation;
+    if (!preparation?.geometryStatus) return false;
+    if (this.preparing && this.preparing.slot !== slot) this.cancelPreparation();
+    this.preparing = { slot, descriptor: slot.terrainSlot.descriptor };
+    const geometry = slot.prepareOceanRefinement(this.source);
+    // Warm both topologies before publishing either refraction variant.
+    for (const material of [slot.material, slot.ensureRefractiveMaterial()]) {
+      if (!preparation.isMaterialReady(slot.mesh, material)) {
+        preparation.requestMaterial(slot.mesh, material);
+        return false;
+      }
+      const status = preparation.geometryStatus(slot.mesh, material, geometry);
+      if (status === 'ready') continue;
+      if (status === 'idle' && preparation.requestGeometry(slot.mesh, material, geometry)) PerfCounters.inc('oceanMeshWarmupRequests');
+      PerfCounters.inc('oceanMeshWarmupDeferred');
+      return false;
+    }
+    PerfCounters.inc('oceanMeshWarmupReady');
+    return true;
+  }
+
+  cancelPreparation() {
+    if (!this.preparing) return;
+    this.terrainView.drawPreparation?.cancelGeometry?.(this.preparing.slot.mesh);
+    this.preparing = null;
   }
 
   release(slot) {
@@ -108,6 +141,7 @@ export class OceanMeshRefinement {
   }
 
   dispose() {
+    this.cancelPreparation();
     for (const slot of this.active) this.release(slot);
     this.wanted = [];
     this.source?.dispose();

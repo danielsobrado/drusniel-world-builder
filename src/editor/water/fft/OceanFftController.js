@@ -123,9 +123,26 @@ export class OceanFftController {
     return runtime.prepare(timeSeconds);
   }
 
+  /** Optional candidate first use, admitted in the existing deferred work phase. */
+  prewarmGeometry(timeSeconds) {
+    if (!this.binding.geometryFields) return false;
+    const renderer = this.runtime.renderer;
+    if (renderer._isDeviceLost || renderer.getRenderTarget?.() != null || renderer.getMRT?.() != null
+      || renderer.xr?.isPresenting === true) return false;
+    if (this.runtime.state === OCEAN_FFT_STATE.SUSPENDED && !this.prepareSurfaceResources()) return false;
+    const issued = this.warmSurfaceTransform(timeSeconds);
+    if (issued) PerfCounters.inc('oceanGeometryWarmupTransforms');
+    return issued;
+  }
+
   /** Once per frame before the main draw, with the shared water clock. */
   prepare(timeSeconds, nowMs = performance.now()) {
     const runtime = this.runtime;
+    // The experimental cold transform waits for deferred admission.
+    if (this.binding.geometryFields && (runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.SUSPENDED)) {
+      this.binding.update(null);
+      return;
+    }
     if (runtime.state === OCEAN_FFT_STATE.SUSPENDED && !this.prepareSurfaceResources()) return;
     const ready = runtime.state === OCEAN_FFT_STATE.READY || runtime.state === OCEAN_FFT_STATE.ACTIVE;
     const currentDevice = runtime.renderer.backend.device === runtime.device;

@@ -254,11 +254,16 @@ export class StylizedWaterSlot {
     return true;
   }
 
+  prepareOceanRefinement(source) {
+    if (!this.refinedGeometry) this.refinedGeometry = createSlotGeometry(source);
+    return this.refinedGeometry;
+  }
+
   setOceanRefinement(source, weight = 1) {
     this.oceanRefinementWeight.value = source ? weight : 0;
     if (Boolean(source) === this.oceanRefined) return;
     const old = this.mesh.geometry;
-    if (source && !this.refinedGeometry) this.refinedGeometry = createSlotGeometry(source);
+    if (source) this.prepareOceanRefinement(source);
     const next = source ? this.refinedGeometry : this.baseGeometry;
     next.boundingBox = old.boundingBox?.clone() ?? null;
     next.boundingSphere = old.boundingSphere?.clone() ?? null;

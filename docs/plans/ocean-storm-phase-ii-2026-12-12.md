@@ -69,6 +69,12 @@ Refinement now promotes at a collapsed endpoint and demotes only after a smooth,
 
 Added CPU topology, timing and contact-interpolation tests and extended the native mixed-resolution seam fixture across intermediate weights and collapsed endpoint comparisons. Existing adaptive mesh and short-wave geometry switches remain off. Tests, full material draw acceptance, actual timings and camera-transition observations remain pending. A teleport or page invalidation may still remove an unseen/invalid slot immediately by design. Native GPU pipeline preparation for refined topology is a separate next phase.
 
+## Refined ocean GPU preparation candidate
+
+The existing streamed-draw scheduler now accepts optional alternate geometry on the actual mesh/material pair. Geometry is temporarily installed for upload estimation, sliced uploads and the real nested preparation render, then restored even on exceptions. Readiness is distinct from ordinary material readiness, speculative requests do not hide the live coarse mesh or block loading, and ordinary material demand can cancel them. The ocean waits for both refractive and non-refractive materials on both topologies before promotion; failure or disabled preparation leaves coarse geometry. One selected slot is prepared at a time; recycled or no-longer-selected candidates cancel pending geometry jobs. The existing per-view shared refined source is reused.
+
+Experimental short-wave FFT first dispatch is now deferred through the existing surface work path and GPU compute admission; main rendering uses authored normals until validation settles. Existing location return warmup remains compatible. This is scheduling, not proof of asynchronous compute pipeline compilation: initial allocation/configuration and first compute dispatch can still have atomic costs. The scheduler's existing render pipeline adapter remains responsible for asynchronous compilation. No new scheduler or GitHub Actions. Native pass-specific pipeline identity, upload slices, first-entry hitches, failure behavior, and full test suite must still be verified before default promotion. Speculative preparation intentionally may lag in contended frames.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

@@ -8,6 +8,7 @@ import { isDirectInstanceMesh, bindDrawPreparation, bindInitialInstancePreparati
 import { StagedGeometryUploads } from './StagedGeometryUploads.js';
 import { DrawPreparationPriority, DRAW_PRIORITY } from './DrawPreparationPriority.js';
 import { StreamedTextureWarmup } from './StreamedTextureWarmup.js';
+import { StagedGeometryVariants } from './StagedGeometryVariants.js';
 
 const MAX_WAIT_FRAMES = 4;
 // Shader compilers share the CPU with gameplay, so only a few draws compile at once.
@@ -24,6 +25,7 @@ export class StreamedDrawPreparation {
     this.preparedVariants = new WeakMap();
     this.bypassedVariants = new WeakMap();
     this.stagedMaterials = new Map();
+    this.geometryVariants = new StagedGeometryVariants();
     this.pending = new Set();
     // Rendered draws whose pipelines are still compiling. They stay pending, so hidden.
     this.compiling = new Map();
@@ -125,9 +127,11 @@ export class StreamedDrawPreparation {
         const attributes = this.initialUploadAttributes.get(mesh);
         const sliced = attributes && this.attributeInitialization.supported;
         const excluded = sliced ? [...attributes] : [];
-        const staging = this.initialInstanceBudget && this.geometryUploads.supported && !this.geometryUploads.fallbacks.has(mesh)
-          ? this.geometryUploads.entries(mesh).map(entry => entry.attribute) : [];
-        const estimate = this.uploadEstimate.estimate(mesh, new Set(), [...excluded, ...staging]);
+        const estimate = this.geometryVariants.withGeometry(mesh, () => {
+          const staging = this.initialInstanceBudget && this.geometryUploads.supported && !this.geometryUploads.fallbacks.has(mesh)
+            ? this.geometryUploads.entries(mesh).map(entry => entry.attribute) : [];
+          return this.uploadEstimate.estimate(mesh, new Set(), [...excluded, ...staging]);
+        });
         const initial = this.initialUploadBytes.get(mesh) ?? 0;
         const bytes = sliced || staging.length ? this.uploadSliceBytes + estimate.bytes : Math.max(initial, estimate.bytes);
         this.releaseUpload = budget.reserveUpload?.(bytes);
@@ -268,16 +272,35 @@ export class StreamedDrawPreparation {
   }
   requestMaterial(mesh, material, priority = DRAW_PRIORITY.VISIBLE_SOON) {
     if (this.disposed || this.isMaterialReady(mesh, material)) return false;
+    if (this.geometryVariants.pending.has(mesh)) this.cancel(mesh);
     this.setPriority(mesh, priority);
     this.stagedMaterials.set(mesh, material);
     this.enqueue(mesh);
     return true;
+  }
+  geometryStatus(mesh, material, geometry) {
+    if (this.disposed || !this.settings.enabled) return 'unavailable';
+    return this.geometryVariants.status(mesh, material, geometry);
+  }
+  requestGeometry(mesh, material, geometry) {
+    if (this.geometryStatus(mesh, material, geometry) !== 'idle' || !mesh.parent
+      || this.pending.has(mesh) || !this.isMaterialReady(mesh, mesh.material)
+      || !this.isMaterialReady(mesh, material)) return false;
+    this.geometryVariants.request(mesh, material, geometry);
+    this.setPriority(mesh, DRAW_PRIORITY.SPECULATIVE);
+    this.stagedMaterials.set(mesh, material);
+    this.enqueue(mesh);
+    return true;
+  }
+  cancelGeometry(mesh) {
+    if (this.geometryVariants.pending.has(mesh)) this.cancel(mesh);
   }
   isMaterialReady(mesh, material) {
     return !this.settings.enabled || this.preparedVariants.get(mesh)?.has(material) === true
       || this.bypassedVariants.get(mesh)?.has(material) === true;
   }
   cancel(mesh) {
+    this.geometryVariants.cancel(mesh);
     this.firstUsePending.delete(mesh);
     this.critical.delete(mesh); this.speculative.delete(mesh);
     if (this.pending.delete(mesh)) {
@@ -307,6 +330,7 @@ export class StreamedDrawPreparation {
     if (this.disposed || !this.settings.enabled || !this.canPrepare) return;
     const targets = [];
     const materials = new Map();
+    const originalGeometries = new Map();
     const plannedBuffers = new Set();
     const started = performance.now();
     let uploadBytes = 0;
@@ -342,38 +366,42 @@ export class StreamedDrawPreparation {
           this.cancel(mesh);
           continue;
         }
-        const texture = this.textureWarmup.advance(mesh, this.stagedMaterials.get(mesh) ?? mesh.material,
-          byteLimit - uploadBytes, shouldYield, budget, uploadBytes);
-        uploadBytes += texture.bytes;
-        budgetedBytes += texture.bytes;
-        if (!texture.ready) break;
-        const attributes = this.initialUploadAttributes.get(mesh);
-        const budgeted = attributes && this.attributeInitialization.supported;
-        if (budgeted) {
-          const result = this.attributeInitialization.advance(attributes,
-            byteLimit - uploadBytes, shouldYield);
-          uploadBytes += result.bytes;
-          budgetedBytes += result.bytes;
-          meadowBytes += result.bytes;
-          if (!result.ready) break;
-        }
-        const staged = this.geometryUploads.advance(mesh, byteLimit - uploadBytes, shouldYield, budgeted ? attributes : []);
-        uploadBytes += staged.bytes;
-        budgetedBytes += staged.bytes;
-        if (!staged.ready) break;
-        const initial = this.initialUploadBytes.get(mesh) ?? 0;
-        const estimate = this.uploadEstimate.estimate(mesh, plannedBuffers, [...(budgeted ? attributes : []), ...staged.attributes]);
-        const bytes = budgeted || staged.attributes.length ? estimate.bytes : Math.max(initial, estimate.bytes);
-        // An indivisible upload may exceed the local slice only if the shared budget admits it.
-        if (uploadBytes + bytes > byteLimit && (targets.length || budgetedBytes > 0
-            || (budget ? !budget.canPublish(uploadBytes + bytes) : byteLimit < this.uploadSliceBytes))) break;
-        if (budget && bytes > budget.maxUploadBytes) PerfCounters.inc('streamedOversizedPublicationBytes', bytes);
-        if (!canDraw()) { PerfCounters.inc('streamedDrawCostDeferredFrames'); break; }
-        for (const buffer of estimate.buffers) plannedBuffers.add(buffer);
-        this.pending.delete(mesh);
-        uploadBytes += bytes;
-        targets.push(mesh);
-        if (isolated || (this.initialInstanceBudget && staged.attributes.length) || targets.length >= targetLimit || uploadBytes >= byteLimit) break;
+        const originalGeometry = mesh.geometry;
+        mesh.geometry = this.geometryVariants.pending.get(mesh)?.geometry ?? originalGeometry;
+        try {
+          const texture = this.textureWarmup.advance(mesh, this.stagedMaterials.get(mesh) ?? mesh.material,
+            byteLimit - uploadBytes, shouldYield, budget, uploadBytes);
+          uploadBytes += texture.bytes;
+          budgetedBytes += texture.bytes;
+          if (!texture.ready) break;
+          const attributes = this.initialUploadAttributes.get(mesh);
+          const budgeted = attributes && this.attributeInitialization.supported;
+          if (budgeted) {
+            const result = this.attributeInitialization.advance(attributes,
+              byteLimit - uploadBytes, shouldYield);
+            uploadBytes += result.bytes;
+            budgetedBytes += result.bytes;
+            meadowBytes += result.bytes;
+            if (!result.ready) break;
+          }
+          const staged = this.geometryUploads.advance(mesh, byteLimit - uploadBytes, shouldYield, budgeted ? attributes : []);
+          uploadBytes += staged.bytes;
+          budgetedBytes += staged.bytes;
+          if (!staged.ready) break;
+          const initial = this.initialUploadBytes.get(mesh) ?? 0;
+          const estimate = this.uploadEstimate.estimate(mesh, plannedBuffers, [...(budgeted ? attributes : []), ...staged.attributes]);
+          const bytes = budgeted || staged.attributes.length ? estimate.bytes : Math.max(initial, estimate.bytes);
+          // An indivisible upload may exceed the local slice only if the shared budget admits it.
+          if (uploadBytes + bytes > byteLimit && (targets.length || budgetedBytes > 0
+              || (budget ? !budget.canPublish(uploadBytes + bytes) : byteLimit < this.uploadSliceBytes))) break;
+          if (budget && bytes > budget.maxUploadBytes) PerfCounters.inc('streamedOversizedPublicationBytes', bytes);
+          if (!canDraw()) { PerfCounters.inc('streamedDrawCostDeferredFrames'); break; }
+          for (const buffer of estimate.buffers) plannedBuffers.add(buffer);
+          this.pending.delete(mesh);
+          uploadBytes += bytes;
+          targets.push(mesh);
+          if (isolated || (this.initialInstanceBudget && staged.attributes.length) || targets.length >= targetLimit || uploadBytes >= byteLimit) break;
+        } finally { mesh.geometry = originalGeometry; }
       }
       PerfCounters.inc('streamedInitialUploadCpuMs', performance.now() - uploadStarted);
       PerfCounters.set('meadowInitialGpuUploadMaxFrameBytes',
@@ -382,6 +410,8 @@ export class StreamedDrawPreparation {
       if (targets.length === 0) return;
       this.waitFrames = 0;
       for (const mesh of targets) {
+        const staged = this.geometryVariants.pending.get(mesh);
+        if (staged) { originalGeometries.set(mesh, mesh.geometry); mesh.geometry = staged.geometry; }
         this.geometryUploads.adopt(mesh);
         materials.set(mesh, mesh.material);
       }
@@ -418,7 +448,11 @@ export class StreamedDrawPreparation {
             }
           } else {
             const [target] = targets;
-            this.markBypassed(target, target.material);
+            if (this.geometryVariants.pending.has(target)) {
+              this.geometryVariants.finish(target, false);
+              this.critical.delete(target); this.speculative.delete(target);
+              this.cancelDiagnostics(target);
+            } else this.markBypassed(target, target.material);
             this.stagedMaterials.delete(target);
             this.initialUploadBytes.delete(target);
             this.attributeInitialization.release(this.initialUploadAttributes.get(target) ?? []);
@@ -447,6 +481,7 @@ export class StreamedDrawPreparation {
       if (!prepared) return;
       if (this.enqueuedAt) PerfCounters.inc('streamedDrawPassCpuMs', preparedAt - prepareStarted);
       for (const target of targets) {
+        this.uploadEstimate.mark(target);
         this.initialUploadBytes.delete(target);
         this.attributeInitialization.release(this.initialUploadAttributes.get(target) ?? []);
         this.initialUploadAttributes.delete(target);
@@ -461,7 +496,7 @@ export class StreamedDrawPreparation {
       this.pending.clear(); this.compiling.clear();
       for (const job of this.compileJobs) job.materials.clear();
       this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
-      this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+      this.stagedMaterials.clear(); this.geometryVariants.clear(); this.initialUploadBytes.clear();
       this.critical.clear(); this.speculative.clear();
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
@@ -472,11 +507,12 @@ export class StreamedDrawPreparation {
       console.warn('Streamed draw preparation unavailable.', error);
     } finally {
       for (const [mesh, material] of materials) mesh.material = material;
+      for (const [mesh, geometry] of originalGeometries) mesh.geometry = geometry;
       PerfCounters.inc('streamedDrawPreparationMs', performance.now() - started);
     }
   }
   waitForPipelines(targets, pipelines) {
-    const job = { materials: new Map(), ready: false };
+    const job = { materials: new Map(), ready: false, failed: false };
     for (const target of targets) {
       job.materials.set(target, target.material);
       this.pending.add(target);
@@ -484,7 +520,7 @@ export class StreamedDrawPreparation {
     }
     const tracked = [];
     for (const pipeline of pipelines) {
-      const settled = Promise.resolve(pipeline).catch(() => {});
+      const settled = Promise.resolve(pipeline).catch(() => { job.failed = true; });
       this.activePipelines.add(settled);
       settled.finally(() => this.activePipelines.delete(settled));
       tracked.push(settled);
@@ -512,19 +548,21 @@ export class StreamedDrawPreparation {
         // A material replaced meanwhile stays pending and is prepared again.
         if ((this.stagedMaterials.get(mesh) ?? mesh.material) !== material) continue;
         this.pending.delete(mesh);
-        this.publish(mesh, material);
+        this.publish(mesh, material, !job.failed);
       }
       job.materials.clear();
     }
   }
-  publish(mesh, material) {
+  publish(mesh, material, success = true) {
+    const geometryJob = this.geometryVariants.pending.has(mesh);
+    if (geometryJob) this.geometryVariants.finish(mesh, success);
     if (this.enqueuedAt) {
       const queuedAt = this.enqueuedAt.get(mesh);
       if (queuedAt !== undefined) PerfCounters.inc('streamedDrawReadyDelayMs', performance.now() - queuedAt);
       this.enqueuedAt.delete(mesh);
       PerfCounters.inc('streamedDrawJobsCompleted');
     }
-    this.markPrepared(mesh, material);
+    if (!geometryJob || success) this.markPrepared(mesh, material);
     this.stagedMaterials.delete(mesh);
     if (this.speculative.delete(mesh)) PerfCounters.inc('streamedDrawsWarmedSpeculatively');
     this.critical.delete(mesh);
@@ -563,7 +601,7 @@ export class StreamedDrawPreparation {
     this.compiling.clear();
     for (const job of this.compileJobs) job.materials.clear();
     this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
-    this.stagedMaterials.clear(); this.initialUploadBytes.clear();
+    this.stagedMaterials.clear(); this.geometryVariants.clear(); this.initialUploadBytes.clear();
     this.critical.clear(); this.speculative.clear();
     this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
     this.geometryUploads.dispose();
