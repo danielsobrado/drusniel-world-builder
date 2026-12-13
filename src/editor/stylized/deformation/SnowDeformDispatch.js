@@ -13,9 +13,12 @@ export class SnowDeformDispatch {
     return this.reverse ? 1 : 2;
   }
 
-  step(renderer, alternate = null) {
+  step(renderer, alternate = null, alternateCopy = null) {
+    if (alternateCopy && (!this.copy || !alternate)) {
+      throw new Error('Sparse copy requires matching forward and copy kernels');
+    }
     renderer.compute(alternate ?? (this.front === 0 ? this.forward : this.reverse));
-    if (this.copy) renderer.compute(this.copy);
+    if (this.copy) renderer.compute(alternateCopy ?? this.copy);
     else this.front = 1 - this.front;
     return this.front;
   }

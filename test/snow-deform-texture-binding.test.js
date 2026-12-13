@@ -127,3 +127,45 @@ test('binned brush selection is opt-in and resets to direct fallback for oversiz
     sim.dispose();
   }
 });
+
+test('sparse stationary brushes use matching dirty step and copy; movement and failure reset to full', () => {
+  const calls = [];
+  const renderer = { backend: { isWebGPUBackend: true, device: { limits: {
+    maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256,
+    maxUniformBufferBindingSize: 65536, maxComputeWorkgroupsPerDimension: 65535,
+  } } }, compute: node => calls.push(node) };
+  const sim = new GpuSnowDeformSim({ renderer, sparseBrushes: true });
+  const player = { x: 1, z: 1 };
+  try {
+    assert.ok(sim.sparse);
+    sim.brush({ ...player, seed: 1 });
+    sim.update(0.01, player, player);
+    assert.deepEqual(calls.splice(0), [sim.stepCompute, sim.copyCompute]);
+    sim.brush({ ...player, seed: 2 });
+    sim.update(0.01, player, player);
+    assert.deepEqual(calls.splice(0), [sim.sparseStepCompute, sim.sparseCopyCompute]);
+    assert.deepEqual(sim.sparseStepCompute.dispatchSize, [16, 1, 1]);
+    assert.deepEqual(sim.sparseCopyCompute.dispatchSize, [16, 1, 1]);
+    const moved = { x: 1.125, z: 1 };
+    sim.update(0.01, moved, moved);
+    assert.deepEqual(calls.splice(0), [sim.stepCompute, sim.copyCompute]);
+    sim.brush({ ...moved, seed: 3 });
+    renderer.compute = node => { if (node === sim.sparseCopyCompute) throw new Error('copy failed'); };
+    assert.throws(() => sim.update(0.01, moved, moved), /copy failed/);
+    assert.equal(sim.center, null);
+    renderer.compute = node => calls.push(node);
+    sim.update(0.01, moved, moved);
+    assert.deepEqual(calls.splice(0), [sim.stepCompute, sim.copyCompute]);
+    for (let i = 0; i < 3; i++) sim.update(0.15, moved, moved);
+    assert.deepEqual(calls.splice(0), [sim.stepCompute, sim.copyCompute]);
+  } finally {
+    sim.dispose();
+  }
+  const pingPong = new GpuSnowDeformSim({ renderer, sparseBrushes: true, pingPong: true });
+  try {
+    assert.equal(pingPong.sparse, null);
+    assert.equal(pingPong.brushBins, null);
+  } finally {
+    pingPong.dispose();
+  }
+});

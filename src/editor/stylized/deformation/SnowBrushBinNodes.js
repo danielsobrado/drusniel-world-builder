@@ -13,12 +13,13 @@ export function createSnowBrushBinState(size, window, limits) {
     enabled,
     prepare(brushes, x, z) {
       enabled.value = 0;
-      if (!brushes.length || !buildSnowBrushBins(brushes, x, z, size, window, packed)) return;
+      if (!brushes.length || !buildSnowBrushBins(brushes, x, z, size, window, packed)) return null;
       for (let i = 0; i < entries; i++) {
         const base = i * 4;
         bins.array[i].set(packed[base], packed[base + 1], packed[base + 2], 0);
       }
       enabled.value = 1;
+      return packed;
     },
     selection(ix, iz, fullCount) {
       const bin = bins.element(iz.div(SNOW_BRUSH_BIN_TEXELS).mul(axis).add(ix.div(SNOW_BRUSH_BIN_TEXELS))).toVar();

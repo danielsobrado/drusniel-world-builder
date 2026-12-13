@@ -128,6 +128,21 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   Verify packed uint indices, dynamic uniform updates, exact/predeclared
   RGBA16F tolerance and no shader or binding errors. Measure CPU bin building,
   uniform upload, logical iteration counts, GPU duration and frame tails.
-- [ ] Keep sparse dispatch disabled/unimplemented until an exact texture
-  synchronization invariant and native dirty-region parity fixture exist.
+- [ ] Keep all sparse variants disabled until native dirty-region parity passes.
   No arbitrary decay cutoff or dropped dirty cells. No default promotion.
+
+## P4.3b — Stationary sparse brush dispatch
+
+- [ ] Run `node --test test/snow-sparse-plan.test.js test/snow-brush-bins.test.js test/snow-deform-texture-binding.test.js test/snow-deform-dispatch.test.js`.
+- [ ] Add sparse/copy candidate to native fixture against binned/copy and
+  original control. Read back both A and B in the fixture after each step;
+  require equality between buffers and parity against control after repeated
+  odd/even localized, overlapping, disjoint, seam-crossing and large brushes,
+  movement, rebase, relaxation, teleport, disable/re-enable and failure/retry.
+  Verify actual group counts and identical dirty lists for step/copy. Confirm
+  nonfinite/oversized fallback and no sparse ping-pong. Check asynchronous
+  validation/device loss explicitly; synchronous exceptions are not sufficient.
+- [ ] Measure matched stationary and moving brush workloads, CPU bin/list
+  building, uploads, native GPU duration, memory and frame tails. Two passes
+  remain; do not infer FPS from invocation counts. Native fixture and
+  invocation still TODO. No sparse decay/relaxation or production promotion.

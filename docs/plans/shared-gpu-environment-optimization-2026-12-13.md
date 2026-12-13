@@ -1159,3 +1159,31 @@ and copy only touched bins when both textures are known identical, the
 window is stationary and relaxDt is zero. Ping-pong requires synchronization
 of previous dirty regions or separate proven per-tile generations. Do not
 promote either without native parity across alternating odd/even updates.
+
+### P4.3b — Stationary sparse brush dispatch candidate
+
+Constructor-only `sparseBrushes: true` implies brush binning and requires
+copy-back mode; ping-pong explicitly excludes sparse dispatch. Capability
+checks cover workgroup count/size and the 4 KiB dirty-bin uniform array.
+The list reuses conservative P4.3a packed bins, emits unique ordered bin IDs,
+and maps each 32² bin to sixteen 64-lane workgroups. Both step and copy use
+the same list. No extra field textures. Full initialization/copy establishes
+A=B; stationary zero-relaxation brush steps modify only included bins, then
+copy exactly those bins back to A, preserving equality by induction. Full
+field updates/copy remain mandatory for new owner, movement, relaxation,
+empty/all-dirty or invalid bins, changed device and unsupported capabilities.
+A synchronous exception invalidates the centre, so retry clears and copies
+the full field. No async GPU error/device recovery proof; native validation
+is required before promotion. No decay cutoff or sparse relaxation.
+
+One dirty bin executes 1,024 rather than 262,144 invocations per pass (99.609375%
+fewer), or 2,048 rather than 524,288 across step and copy; dispatch count stays
+two. Four dirty bins execute 8,192 invocations across both passes (98.4375%
+fewer). These are theoretical workload counts, not frame timings.
+
+Four isolated Node v22.16.0 tests passed on SnowSparsePlan.js and
+snow-sparse-plan.test.js with the existing bin-width constant reproduced
+locally; CPU model covers exact dirty address uniqueness, repeated overlapping
+and disjoint updates, synchronized copies, capability and control fallback.
+Mocked Three.js runtime test added but not executed. Native fixture and exact
+RGBA parity pending. Sparse ping-pong and sparse relaxation remain TODO.

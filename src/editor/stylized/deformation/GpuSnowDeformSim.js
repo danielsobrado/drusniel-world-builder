@@ -12,6 +12,7 @@ import { SNOW_UPWIND_SCALE, snowStencilEligible, snowStencilPlan } from './SnowS
 import { createSnowStencilTile } from './SnowStencilTile.js';
 import { SNOW_DEFORM_BRUSH_CAPACITY, SNOW_BRUSH_REACH_SCALE } from './SnowBrushBins.js';
 import { createSnowBrushBinState } from './SnowBrushBinNodes.js';
+import { createSnowSparseState } from './SnowSparseNodes.js';
 
 /**
  * WebGPU Compute 4-channel toroidal snow deformation simulation
@@ -80,13 +81,14 @@ export function snapDeformCenter(value) {
   return Math.round(value / SNOW_DEFORM_TEXEL_METRES) * SNOW_DEFORM_TEXEL_METRES;
 }
 
-function buildStepCompute(source, target, applyBrushes, tilePlan = null, brushBins = null) {
+function buildStepCompute(source, target, applyBrushes, tilePlan = null, brushBins = null, sparse = null) {
   const prepareTile = tilePlan ? createSnowStencilTile(source, tilePlan) : null;
   const kernel = Fn(() => {
     const n = int(SNOW_DEFORM_TEXELS);
     const tile = prepareTile?.();
-    const ix = tile ? tile.ix : int(instanceIndex).mod(n);
-    const iz = tile ? tile.iz : int(instanceIndex).div(n);
+    const coordinates = tile ?? sparse?.coordinates();
+    const ix = coordinates ? coordinates.ix : int(instanceIndex).mod(n);
+    const iz = coordinates ? coordinates.iz : int(instanceIndex).div(n);
     const size = float(SNOW_DEFORM_WINDOW_METRES);
     const uv = vec2(float(ix).add(0.5), float(iz).add(0.5)).div(float(SNOW_DEFORM_TEXELS));
 
@@ -195,32 +197,47 @@ function buildStepCompute(source, target, applyBrushes, tilePlan = null, brushBi
       ),
     );
   })();
+  if (sparse) return kernel.computeKernel([sparse.plan.lanes]).setName('snow-deform-sparse-step');
   return tilePlan
     ? kernel.compute([tilePlan.groups, 1, 1], [tilePlan.lanes]).setName('snow-deform-tiled')
     : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
 }
 
-function copyBackCompute(source, target) {
-  return Fn(() => {
+function copyBackCompute(source, target, sparse = null) {
+  const kernel = Fn(() => {
     const n = int(SNOW_DEFORM_TEXELS);
-    const pos = ivec2(int(instanceIndex).mod(n), int(instanceIndex).div(n));
+    const coordinates = sparse?.coordinates();
+    const pos = coordinates
+      ? ivec2(coordinates.ix, coordinates.iz)
+      : ivec2(int(instanceIndex).mod(n), int(instanceIndex).div(n));
     textureStore(target, pos, textureLoad(source, pos));
-  })().compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
+  })();
+  return sparse
+    ? kernel.computeKernel([sparse.plan.lanes]).setName('snow-deform-sparse-copy')
+    : kernel.compute(SNOW_DEFORM_TEXELS * SNOW_DEFORM_TEXELS, [64]);
 }
 
 /**
  * Runtime controller for GPU snow deformation. Zero work on WebGL or when quiet/snowless.
  */
 export class GpuSnowDeformSim {
-  constructor({ renderer, pingPong = false, tiledStencil = false, binnedBrushes = false }) {
+  constructor({ renderer, pingPong = false, tiledStencil = false, binnedBrushes = false, sparseBrushes = false }) {
     this.renderer = renderer;
     this.supported = Boolean(renderer?.backend?.isWebGPUBackend);
     this.queue = [];
     this.center = null;
     this.relaxBank = 0;
     this.activeSeconds = 0;
-    this.brushBins = this.supported && binnedBrushes
+    this.sparseDevice = this.supported && sparseBrushes && !pingPong ? renderer.backend.device : null;
+    this.sparse = this.sparseDevice
+      ? createSnowSparseState(SNOW_DEFORM_TEXELS, this.sparseDevice.limits) : null;
+    this.brushBins = this.supported && (binnedBrushes || this.sparse)
       ? createSnowBrushBinState(SNOW_DEFORM_TEXELS, SNOW_DEFORM_WINDOW_METRES, renderer.backend.device?.limits) : null;
+    if (!this.brushBins) this.sparse = null;
+    this.sparseStepCompute = this.sparse
+      ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, null, this.brushBins, this.sparse) : null;
+    this.sparseCopyCompute = this.sparse
+      ? copyBackCompute(scratchTexture, gpuSnowDeformTexture, this.sparse) : null;
     this.stepCompute = this.supported ? buildStepCompute(gpuSnowDeformTexture, scratchTexture, true, null, this.brushBins) : null;
     // TODO: native field and material acceptance before enabling pingPong in the world.
     this.reverseCompute = this.supported && pingPong
@@ -314,7 +331,13 @@ export class GpuSnowDeformSim {
       simUniforms.brushB.array[i].set(Math.cos(b.yaw), Math.sin(b.yaw), b.depression, b.berm);
       simUniforms.brushC.array[i].set(b.compression, b.ice, b.roughness, b.seed);
     }
-    this.brushBins?.prepare(this.queue, nextX, nextZ);
+    const packed = this.brushBins?.prepare(this.queue, nextX, nextZ);
+    // Full copy-back establishes equality; sparse step and copy preserve it.
+    const sparseGroups = this.sparse?.prepare(packed, {
+      synchronized: Boolean(this.center) && this.renderer.backend.device === this.sparseDevice
+        && this.renderer.hasInitialized?.() !== false,
+      moved, relaxDt,
+    }) ?? 0;
     admitCompute(this.renderer, this, 'deformation', this.dispatch.units, true);
     let front;
     try {
@@ -322,7 +345,13 @@ export class GpuSnowDeformSim {
       const useTile = snowStencilEligible(this.tilePlan, relaxDt, wind.x, wind.y);
       const alternate = useTile
         ? (this.dispatch.front === 0 ? this.tiledStepCompute : this.tiledReverseCompute) : null;
-      front = this.dispatch.step(this.renderer, alternate);
+      if (sparseGroups > 0) {
+        this.sparseStepCompute.dispatchSize = [sparseGroups, 1, 1];
+        this.sparseCopyCompute.dispatchSize = [sparseGroups, 1, 1];
+        front = this.dispatch.step(this.renderer, this.sparseStepCompute, this.sparseCopyCompute);
+      } else {
+        front = this.dispatch.step(this.renderer, alternate);
+      }
     } catch (error) {
       this.center = null;
       gpuSnowDeformUniforms.active.value = 0;
@@ -350,6 +379,8 @@ export class GpuSnowDeformSim {
     this.tiledStepCompute?.dispose?.();
     this.tiledReverseCompute?.dispose?.();
     this.copyCompute?.dispose?.();
+    this.sparseStepCompute?.dispose?.();
+    this.sparseCopyCompute?.dispose?.();
     this.queue.length = 0;
     gpuSnowDeformUniforms.active.value = 0;
     gpuSnowDeformTextureNode.value = gpuSnowDeformTexture;
