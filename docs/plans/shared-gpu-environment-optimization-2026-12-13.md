@@ -1730,3 +1730,26 @@ build test; dependency-backed generation and native A/B remain pending.
 Noise fetch gating and transparent fragment rejection remain separate:
 implicit derivative uniformity and additive RGB with zero output alpha
 must be preserved before those experiments.
+
+### P9.2c — Conditional world-noise sampling candidate
+
+Non-billow spell particles have zero warpAmount, erosion and fireActivity;
+macro/sky noise contributions are multiplied by zero. Keep the existing
+texture path for billow particles and add an optional real TSL If around each
+of the two array texture samples. Materialize dFdx/dFdy of each original
+noise coordinate before its branch and sample with explicit gradients, not
+fixed mip 0 or implicit derivatives in divergent flow. The atlas samples
+remain outside the branch with their existing filtering. Preserve the final
+RGB and opacity expressions, including additive RGB at zero output alpha.
+No atlas, stream layout, sort, particle count, or simulation changes.
+QA-only ?vfxConditionalNoise=1 or conditionalParticleNoise constructor
+option; independently combinable with shared lighting, default off. Stats
+report active option; telemetry counts packed billow/nonBillow instances
+using the packed flag's shader threshold, after rejection. Two source-level
+noise samples may be avoided per non-billow fragment; no inference of actual
+fragment share or hardware fetches from instance counts. Branch divergence,
+derivative lowering, mip selection and compiler scheduling need native A/B.
+Three isolated writer tests passed on Node v22.16.0 with repository source
+copies; exact blobs to be checked before branch publication. New sampler
+helper passes syntax check, not TSL generation. Added WGSL candidate and
+combined-variant build assertions; dependency-backed tests not run.

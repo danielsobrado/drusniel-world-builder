@@ -41,6 +41,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   instanced.instanceCount = 1;
   const particleMat = createParticleMaterial({ atlas, lighting });
   const sharedParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true });
+  const noiseParticleMat = createParticleMaterial({ atlas, lighting, conditionalNoise: true });
+  const combinedParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true });
 
   // Location flames & rising embers
   const sampleFlames = [{ x: 0, y: 1, z: 0, width: 0.8, height: 1.4, speed: 1.1, core: [1, 0.94, 0.7], outer: [1, 0.32, 0.06] }];
@@ -61,6 +63,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   const targets = [
     ['vfx-particles', new THREE.Mesh(instanced, particleMat)],
     ['vfx-particles-shared-lighting', new THREE.Mesh(instanced, sharedParticleMat)],
+    ['vfx-particles-conditional-noise', new THREE.Mesh(instanced, noiseParticleMat)],
+    ['vfx-particles-combined', new THREE.Mesh(instanced, combinedParticleMat)],
     ['location-flames', locationFlames],
     ['location-flame-embers', locationEmbers],
     ['fire-spell-node', new THREE.Mesh(quad, fireMat)],
@@ -75,11 +79,17 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
     const built = buildShader(object);
     const textures = built.fragmentShader.match(/: texture_2d(_array)?</g) ?? [];
     assert.ok(textures.length <= 4, `${label}: expected <= 4 textures, got ${textures.length}`);
+    if (object.material === noiseParticleMat || object.material === combinedParticleMat) {
+      assert.ok((built.fragmentShader.match(/\btextureSampleGrad\s*\(/g) ?? []).length >= 2,
+        `${label}: both conditional noise layers need explicit gradients`);
+    }
   }
 
   atlas.dispose();
   particleMat.dispose();
   sharedParticleMat.dispose();
+  noiseParticleMat.dispose();
+  combinedParticleMat.dispose();
   locationFlames.material.dispose();
   locationEmbers.material.dispose();
   fireMat.dispose();

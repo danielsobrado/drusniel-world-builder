@@ -433,3 +433,25 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   removed is not a GPU speedup claim. Keep default off pending evidence.
   TODO: queue exact matched capture commands when native pilot passes and
   user explicitly authorizes GPU runs. No new noise or discard variant yet.
+
+## P9.2c — Conditional world-noise sampling candidate
+
+- [x] Isolated `node --test test/particle-noise-work.test.js`: 3/3 passed on
+  Node v22.16.0; verifies packed flag counters, rejection, sorting, additive
+  stream and telemetry-off parity, empty update. Sampler helper syntax checked.
+- [ ] Run `node --test test/fire-effects-shaders.test.js test/vfx-simulation.test.js`
+  with repo dependencies. Inspect generated WGSL control flow: derivatives
+  precede divergent If, both array samples use textureSampleGrad inside the
+  branch, atlas derivatives stay valid after reconvergence. Verify WebGL
+  fallback compilation and behavior if the option is explicitly requested.
+- [ ] Native fixed-clock A/B ?vfxConditionalNoise=1 vs control, then independent
+  2x2 matrix with ?vfxSharedLighting=1. Use ?particleTelemetry=1 to compare
+  particleWork.vfx.billowInstances/nonBillowInstances. Match near/far mixed
+  sprites, fire/smoke lifetimes, mip levels, high/low screen coverage, pure
+  additive sparks, HDR/bloom, overlap and first cast/precompile. Verify no
+  unexpected mip/edge seams, compile errors, missing effects or alpha changes.
+- [ ] Record GPU time, frame p95/p99, shader size and pipeline misses; compare
+  pure non-billow, pure billow and mixed cases for branch cost. Counts are
+  packed instances, not actual rasterized fragments or saved fetches. Keep
+  disabled pending native evidence. TODO: queue matched capture invocation
+  after native pilot acceptance and explicit GPU permission.

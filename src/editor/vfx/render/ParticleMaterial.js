@@ -13,7 +13,6 @@ import {
   min,
   mix,
   mod,
-  int,
   smoothstep,
   normalize,
   positionGeometry,
@@ -30,6 +29,7 @@ import {
   vec4,
 } from 'three/tsl';
 import { atlasTileUv, sampleRamp } from './atlasNodes.js';
+import { sampleParticleNoise } from './ParticleNoiseSampling.js';
 import { acquireWorldNoise } from '../../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../../stylized/worldNoiseLayout.js';
 import { shadeParticleBlend, shadeVfx, shadeVolume } from './VfxLightingUniforms.js';
@@ -43,7 +43,7 @@ import { shadeParticleBlend, shadeVfx, shadeVolume } from './VfxLightingUniforms
  * zeroes its alpha so it adds light, and as it cools toward 0 it starts
  * occluding — fire turns into smoke without changing draw calls.
  */
-export function createParticleMaterial({ atlas, lighting, sharedLighting = false }) {
+export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false }) {
   const a = attribute('vfxA', 'vec4');
   const b = attribute('vfxB', 'vec4');
   const c = attribute('vfxC', 'vec4');
@@ -124,8 +124,9 @@ export function createParticleMaterial({ atlas, lighting, sharedLighting = false
   const fireActivity = vBillow.mul(isFireRamp).mul(smoothstep(float(0.22), float(0.68), vHeat));
   const scrollY = mix(float(-0.12), float(-0.56), fireActivity);
   const warpScale = mix(float(0.55), float(0.78), fireActivity);
-  const warp = texture(noise, vLocalUv.mul(warpScale).add(patch).add(vec2(lighting.time.mul(0.03), lighting.time.mul(scrollY))))
-    .depth(int(WORLD_NOISE_LAYERS.macro)).rg.sub(0.5).mul(2.4);
+  const warpUv = vLocalUv.mul(warpScale).add(patch).add(vec2(lighting.time.mul(0.03), lighting.time.mul(scrollY)));
+  const warp = sampleParticleNoise(noise, warpUv, WORLD_NOISE_LAYERS.macro, vBillow, conditionalNoise)
+    .rg.sub(0.5).mul(2.4);
   const heightGain = mix(float(1), vLocalUv.y.mul(0.95).add(0.22), fireActivity);
   const warpAmount = vBillow.mul(vLife.mul(0.12).add(0.05).add(fireActivity.mul(0.055))).mul(heightGain);
   const boiled = vLocalUv.add(warp.mul(warpAmount));
@@ -140,8 +141,8 @@ export function createParticleMaterial({ atlas, lighting, sharedLighting = false
   // (G) and turbulent erosion (B). Smoke tears late in life; hot fire licks up
   // through its body and carves incandescent veins into the blackbody heat.
   const skyScroll = vec2(lighting.time.mul(0.05), lighting.time.mul(fireActivity.mul(-0.78)));
-  const skySample = texture(noise, vLocalUv.mul(mix(float(0.9), float(1.32), fireActivity)).sub(patch).add(skyScroll))
-    .depth(int(WORLD_NOISE_LAYERS.sky));
+  const skyUv = vLocalUv.mul(mix(float(0.9), float(1.32), fireActivity)).sub(patch).add(skyScroll);
+  const skySample = sampleParticleNoise(noise, skyUv, WORLD_NOISE_LAYERS.sky, vBillow, conditionalNoise);
   const tear = skySample.b;
   const flameLick = mix(skySample.g, skySample.b, 0.55);
   const erode = vBillow.mul(smoothstep(0.35, 1, vLife).mul(0.7).add(fireActivity.mul(vLocalUv.y).mul(0.32)));

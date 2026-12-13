@@ -43,6 +43,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
 
     const { vfxA, vfxB, vfxC, vfxD, vfxE } = streams;
     let written = 0;
+    let billowInstances = 0;
     for (let k = 0; k < count; k += 1) {
       const i = sorted[k];
       const type = simulator.evaluate(i, look);
@@ -66,11 +67,13 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
       vfxE[o + 1] = type.lit + (type.billow ? 2 : 0);
       vfxE[o + 2] = look.additive;
       vfxE[o + 3] = look.lifeT;
+      if (telemetry && vfxE[o + 1] >= 1.5) billowInstances += 1;
       written += 1;
     }
     if (telemetry) recordParticleWork('vfx', {
       writerInputInstances: count, depthSortCpuMs: packStarted - sortStarted,
       packCpuMs: performance.now() - packStarted, rejectedInstances: count - written,
+      billowInstances, nonBillowInstances: written - billowInstances,
     });
     return written;
   };
