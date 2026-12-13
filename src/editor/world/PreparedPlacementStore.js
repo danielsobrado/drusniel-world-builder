@@ -126,7 +126,7 @@ export class PreparedPlacementStore {
   get(x, z) {
     const key = `${x}:${z}`;
     const entry = this.entries.get(key);
-    if (entry?.signature !== this.signature(x, z)) return null;
+    if (!entry || entry.signature !== this.signature(x, z)) return null;
     entry.used = ++this.clock;
     this.entries.delete(key);
     this.entries.set(key, entry);
@@ -206,6 +206,7 @@ export class PreparedPlacementStore {
         continue;
       }
       this.arrayBytes -= entry.page.arrayBytes ?? 0;
+      if (this.lastPage?.page === entry.page) this.lastPage = null;
       this.entries.delete(key);
       pinnedScans = 0;
     }
@@ -322,7 +323,10 @@ export class PreparedPlacementStore {
       page.rockLookup = createSampleLookup(page.rockNodes);
       const previous = this.entries.get(key);
       this.arrayBytes += (page.arrayBytes ?? 0) - (previous?.page.arrayBytes ?? 0);
-      if (previous) this.entries.delete(key);
+      if (previous) {
+        if (this.lastPage?.page === previous.page) this.lastPage = null;
+        this.entries.delete(key);
+      }
       this.entries.set(key, { page, signature: token.signature, used: ++this.clock });
       this.world.installPreparedSamples(page);
       PerfCounters.inc('placementPreparedChunks');
@@ -372,6 +376,7 @@ export class PreparedPlacementStore {
   // Per-sample callers hit one chunk thousands of times in a row; every signature change bumps
   // `revisions.revision`, so the last valid page stays valid until it or the generator moves.
   pageAt(x, z) {
+    this.syncWorldState();
     const memo = this.lastPage;
     if (memo && memo.x === x && memo.z === z && memo.revision === this.revisions.revision
         && memo.generator === this.world.generator) return memo.page;
@@ -391,7 +396,7 @@ export class PreparedPlacementStore {
     return this.pageAt(Math.floor(x * spacing / size), Math.floor(-z * spacing / size))?.rockLookup?.get(`${x}:${z}`) ?? null;
   }
 
-  field(label, x, z) { return this.get(x, z)?.fields[label] ?? null; }
+  field(label, x, z) { return this.pageAt(x, z)?.fields[label] ?? null; }
 
   configureLabCache(transport) {
     if (this.disposed || this.world.generator?.constructor?.name !== 'ProceduralWorldGenerator') return false;
