@@ -26,7 +26,7 @@ export class SharedWaterMaterials {
     if (!this.bindings) {
       const read = object => object?.userData?.[WATER_SLOT_OPTIONS] ?? options;
       const bindings = { ...options };
-      for (const name of ['waterSurfaceOrigin', 'chunkCenter', 'time', 'rippleOrigin', 'patternOrigin', 'oceanFftOrigin']) {
+      for (const name of ['waterSurfaceOrigin', 'chunkCenter', 'time', 'rippleOrigin', 'patternOrigin', 'oceanFftOrigin', 'oceanRefinementWeight']) {
         const value = options[name]?.value;
         if (value === undefined) continue;
         bindings[name] = uniform(value.clone?.() ?? value)

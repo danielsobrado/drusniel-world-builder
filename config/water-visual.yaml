@@ -253,6 +253,9 @@ water:
       # Refine interiors only; chunk boundary vertices stay on the original grid.
       mesh:
         enabled: false
+        # Experimental visual-only vertex displacement; keep off until physics and normals agree.
+        shortWaveGeometry: false
+        shortWaveMaxHeightMeters: 0.5
         enterMeters: 80
         exitMeters: 112
         cameraHeightLimitMeters: 30

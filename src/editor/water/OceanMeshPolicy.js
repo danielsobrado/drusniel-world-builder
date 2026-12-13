@@ -1,9 +1,11 @@
 export const OCEAN_MESH_DEFAULTS = Object.freeze({
-  enabled: false, enterMeters: 80, exitMeters: 112, cameraHeightLimitMeters: 30,
+  enabled: false, shortWaveGeometry: false, shortWaveMaxHeightMeters: 0.5,
+  enterMeters: 80, exitMeters: 112, cameraHeightLimitMeters: 30,
   highMaxChunks: 2, ultraMaxChunks: 4, updateHz: 5, maxPromotionsPerStep: 1,
 });
 
 const RANGES = Object.freeze({
+  shortWaveMaxHeightMeters: [0.05, 0.5],
   enterMeters: [16, 160], exitMeters: [32, 240], cameraHeightLimitMeters: [4, 80],
   highMaxChunks: [0, 4], ultraMaxChunks: [0, 8], updateHz: [1, 10], maxPromotionsPerStep: [1, 2],
 });
@@ -15,7 +17,9 @@ export function resolveOceanMesh(source = {}) {
     if (!Object.hasOwn(OCEAN_MESH_DEFAULTS, key)) throw new RangeError(`offshoreFft.mesh.${key} is unknown.`);
   }
   const settings = { ...OCEAN_MESH_DEFAULTS, ...source };
-  if (typeof settings.enabled !== 'boolean') throw new TypeError('offshoreFft.mesh.enabled must be boolean.');
+  for (const key of ['enabled', 'shortWaveGeometry']) {
+    if (typeof settings[key] !== 'boolean') throw new TypeError(`offshoreFft.mesh.${key} must be boolean.`);
+  }
   for (const [key, [min, max]] of Object.entries(RANGES)) {
     if (!Number.isFinite(settings[key]) || settings[key] < min || settings[key] > max
       || (INTEGERS.includes(key) && !Number.isInteger(settings[key]))) throw new RangeError(`offshoreFft.mesh.${key} is out of range.`);
@@ -38,4 +42,19 @@ export function selectOceanRefinement(candidates, settings, capacity) {
     && c.distance <= (c.refined ? settings.exitMeters : settings.enterMeters))
     .sort((a, b) => (a.distance - (a.refined ? bias : 0)) - (b.distance - (b.refined ? bias : 0))
       || a.id - b.id).slice(0, capacity).map(c => c.id);
+}
+
+export const OCEAN_GEOMETRY_EDGE_CELLS = 2;
+
+/** Interior fan diagonals are sqrt(2) times the half-grid interval. */
+export function oceanShortGeometrySpacing(fft, tier, segments, worldSize) {
+  if (!fft?.enabled || !fft.geometry.enabled || !fft.mesh.shortWaveGeometry || !oceanMeshCapacity(fft.mesh, tier)
+    || !Number.isInteger(segments) || segments < 4 || segments > 128 || !Number.isFinite(worldSize) || worldSize <= 0) return null;
+  return worldSize / segments / Math.SQRT2;
+}
+
+export function oceanGeometryEdgeWeight(u, v, segments) {
+  const edgeCells = Math.min(u, v, 1 - u, 1 - v) * segments;
+  const t = Math.max(0, Math.min(1, (edgeCells - 1) / (OCEAN_GEOMETRY_EDGE_CELLS - 1)));
+  return t * t * (3 - 2 * t);
 }

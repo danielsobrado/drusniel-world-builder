@@ -54,6 +54,8 @@ import { surfFoamEnvelopeNode } from './SeaSurfNodes.js';
 import { SWASH_FOAM_BREAKUP } from '../water/SeaSurfMath.js';
 import { createSeaOpticsNodes } from './SeaOpticsShading.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
+import { createOceanGeometryHeight } from '../water/fft/OceanGeometryNodes.js';
+import { offshoreFftWeight } from '../water/fft/OceanFftBlendNodes.js';
 import { createCoastSwashNodes, DEFAULT_COAST_SWASH } from './CoastSwashShading.js';
 import { erodeFoamLace } from './CoastalFoamPatterns.js';
 import { acquireWorldNoise } from './worldNoise.js';
@@ -132,6 +134,7 @@ export function createStylizedWaterMaterial({
   // UV origins (vec4). Null when the feature is off: the graph is then the original.
   oceanFft = null,
   oceanFftOrigin = null,
+  oceanRefinementWeight = null,
   // Long swell (PR I.6): four vec4 per-chunk mode phase origins (StylizedWaterSlot).
   oceanSwellOrigin = null,
   sampleTexture = (_name, value, uvNode) => texture(value, uvNode),
@@ -778,6 +781,15 @@ export function createStylizedWaterMaterial({
   const rim = waterRimWeight();
   if (sea) surfaceHeight = surfaceHeight.add(mix(sea.displacement, sea.crestLevel.mul(WATER_RIM_CREST_LEVEL),
     waterRimFlattenWeight()).mul(swing).mul(open));
+  if (sea && appearance && oceanFft?.geometryFields && oceanFftOrigin && oceanRefinementWeight) {
+    const settings = resolveOffshoreFft(water.sea.offshoreFft);
+    const offshoreWeight = offshoreFftWeight({ waterDepth, shoreDistance, exposure: appearance.exposure,
+      oceanMask: appearance.ocean, waterCoverage, available: oceanFft.geometryAvailable, blend: settings.blend });
+    surfaceHeight = surfaceHeight.add(createOceanGeometryHeight({ binding: oceanFft, origin: oceanFftOrigin,
+      localXZ, terrainUv, segments: waterFieldSize - 1, refinementWeight: oceanRefinementWeight,
+      envelope: offshoreWeight.mul(oneMinus(waterRimFlattenWeight())).mul(swing).mul(open),
+      maxHeightMeters: settings.mesh.shortWaveMaxHeightMeters }));
+  }
   if (inlandEnabled && water.riverSurface?.enabled && quality.flow) {
     const phases = LAKE_WAVES.map((_, i) => surfacePatterns.wavePhase(`lakeWave${i}`, localXZ));
     surfaceHeight = surfaceHeight.add(lakeWaveRise(phases, time)

@@ -38,6 +38,7 @@ export class StylizedWaterSlot {
     this.adaptiveMesh = adaptiveMesh;
     this.oceanRefinementEligible = false;
     this.oceanRefined = false;
+    this.oceanRefinementWeight = uniform(0);
     this.time = uniform(0);
     this.surfaceOrigin = uniform(0);
     // Each swell component's phase at this chunk's centre, in double precision.
@@ -122,6 +123,7 @@ export class StylizedWaterSlot {
       rippleOrigin: this.rippleOrigin,
       patternOrigin: this.patternOrigin,
       oceanFftOrigin: this.oceanFftOrigin,
+      oceanRefinementWeight: this.oceanRefinementWeight,
       oceanSwellOrigin: this.oceanSwellOrigin,
       surfacePatterns: this.surfacePatterns,
       sunDirection,
@@ -232,7 +234,9 @@ export class StylizedWaterSlot {
       fitSlotBoundsToRange(
         this.mesh.geometry, range.min + origin, range.max + origin,
         // The long swell's storm-ceiling amplitude rides on top of the authored waves' 6 m.
-        this.terrainView.chunkWorldSize, 6 + oceanSwellHeadroom(),
+        this.terrainView.chunkWorldSize, 6 + oceanSwellHeadroom()
+          + (this.sharedMaterials?.oceanFft?.geometryFields && this.hasOceanWater
+            ? this.config.water.sea.offshoreFft.mesh.shortWaveMaxHeightMeters ?? 0.5 : 0),
         this.hasOceanWater ? oceanSwellHorizontalHeadroom() : 0,
       );
     }
@@ -259,6 +263,7 @@ export class StylizedWaterSlot {
     next.userData.boundsVersion = (old.userData.boundsVersion ?? 0) + 1;
     this.mesh.geometry = next;
     this.oceanRefined = Boolean(source);
+    this.oceanRefinementWeight.value = source ? 1 : 0;
   }
 
   update(timestamp, publicationBudget = null) {

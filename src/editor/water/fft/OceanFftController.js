@@ -24,7 +24,7 @@ const MAX_STEP_SECONDS = 0.25;
  */
 export class OceanFftController {
   /** The controller for this view, or null when the profile is off (reason logged once). */
-  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers, reconstruction }) {
+  static create({ renderer, qualityTier, requested, log = console, gpu, weather, breakers, reconstruction, geometrySpacingMeters = null }) {
     const profile = resolveOceanFftProfile({
       qualityTier, requested, unsupportedReason: requested ? oceanFftUnsupportedReason(renderer) : null,
     });
@@ -32,7 +32,7 @@ export class OceanFftController {
       if (requested) log.warn?.(`[ocean-fft] off: ${profile.reason}.`);
       return null;
     }
-    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers, reconstruction });
+    return new OceanFftController(renderer, profile, { log, gpu, weather, breakers, reconstruction, geometrySpacingMeters });
   }
 
   /**
@@ -40,12 +40,12 @@ export class OceanFftController {
    * @param {object} [options.weather] resolved `offshoreFft.weather`
    */
   constructor(renderer, profile, { log = console, gpu = undefined, weather = OFFSHORE_FFT_DEFAULTS.weather, breakers = OFFSHORE_FFT_DEFAULTS.breakers,
-    reconstruction = OFFSHORE_FFT_DEFAULTS.reconstruction } = {}) {
+    reconstruction = OFFSHORE_FFT_DEFAULTS.reconstruction, geometrySpacingMeters = null } = {}) {
     this.profile = profile;
     this.log = log;
     this.weatherSettings = weather;
-    this.runtime = new OceanFftRuntime(renderer, { log, gpu, breakers });
-    this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled, reconstruction });
+    this.runtime = new OceanFftRuntime(renderer, { log, gpu, breakers, geometrySpacingMeters });
+    this.binding = new OceanFftBinding({ ...profile, breakers: breakers.enabled, reconstruction, geometrySpacingMeters });
     this.wind = resolveFftWind(null, weather);
     this.runtime.setFoamWind(this.wind);
     this.spectrum = new OceanFftSpectrumState({

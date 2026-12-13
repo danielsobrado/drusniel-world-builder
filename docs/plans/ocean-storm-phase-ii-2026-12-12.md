@@ -45,6 +45,12 @@ The runtime now accepts an optional allocation-time mesh interval (null by defau
 
 Only the isolated QA harness requests the runtime option; production controller, shader, geometry and gameplay are intentionally unchanged. Native QA uses a 0.75 m interval, independent CPU reference, seek, repeated-time skip, pipeline stability, alternate field publication and suspend/reconfigure checks. Unit tests cover resource bytes, shared stages, admission credits and lifecycle. Tests and hardware measurements remain pending.
 
+## Short-wave vertex displacement candidate
+
+The opt-in `offshoreFft.mesh.shortWaveGeometry` now connects the filtered height field to the existing shared ocean material. It requires the FFT, long geometry, adaptive mesh, a supported tier/backend and valid terrain dimensions. The spectral interval is derived from the interior fan's longest edge (base interval / sqrt(2)); the outermost base cell remains unchanged, with a smooth fade across the second cell. Only refined slots sample explicit mip zero, using canonical cascade UV origins, offshore/depth/exposure coverage, rim and ice masks. Height is capped by the configured maximum and slot bounds reserve the same headroom. The shared binding returns to the zero texture during invalidation/suspension; slot reuse resets the refinement uniform. No additional per-slot texture or material variant.
+
+Both mesh refinement and short-wave geometry are disabled in shipped YAML. This is a visual-only candidate: residual normals, gameplay height parity, temporal LOD morphing, and native rendered acceptance remain mandatory. GPU transforms currently run for visible ocean whenever the experimental runtime is allocated, even if no refined slot is admitted; optimize admission before promotion. The cap and envelope also modify the analytic slope and must be considered in residual correction. No tests or GPU timings have been executed in this connector environment.
+
 ## TODO: remaining execution phases
 
 1. Establish native WebGPU A/B baseline (calm, windy, storm, low sun, lightning, player eye level, offshore/coast/lake/river/underwater, moving camera, floating-origin rebase); preserve identical time/pose/quality. Compare GPU timing, frame pacing, memory, compile warmup and visual evidence. Validate candidate before enabling by default.

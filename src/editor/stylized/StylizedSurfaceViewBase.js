@@ -41,6 +41,7 @@ import { createBiomeUnderstoryPrototypeStepper } from './flora/biomeUnderstoryPr
 import { createShoreLifePrototypes } from './shoreLifePrototypes.js';
 import { OceanFftController } from '../water/fft/OceanFftController.js';
 import { resolveOffshoreFft } from '../water/fft/OceanFftConfig.js';
+import { oceanShortGeometrySpacing } from '../water/OceanMeshPolicy.js';
 import { waterVisualClock } from '../water/WaterVisualClock.js';
 import { createAquaticFloraPrototypes } from './aquaticFloraPrototypes.js';
 import { advancePlantSway } from './plantSway.js';
@@ -470,6 +471,8 @@ export class StylizedSurfaceView {
         weather: resolveOffshoreFft(config.water.sea.offshoreFft).weather,
         breakers: resolveOffshoreFft(config.water.sea.offshoreFft).breakers,
         reconstruction: resolveOffshoreFft(config.water.sea.offshoreFft).reconstruction,
+        geometrySpacingMeters: oceanShortGeometrySpacing(resolveOffshoreFft(config.water.sea.offshoreFft),
+          config.water.qualityTier, terrainView.chunkSize, terrainView.chunkWorldSize),
       })
       : null;
     this.sharedWaterMaterials = new SharedWaterMaterials(this.reflections, this.oceanFft?.binding ?? null);

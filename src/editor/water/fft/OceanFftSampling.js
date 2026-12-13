@@ -16,7 +16,7 @@ import { sampleOceanCubic } from './OceanFftCubicNodes.js';
  * (2D-array, filterable float), so it never recompiles a material.
  */
 export class OceanFftBinding {
-  constructor({ size, tileSizes, breakers = false, reconstruction = null }) {
+  constructor({ size, tileSizes, breakers = false, reconstruction = null, geometrySpacingMeters = null }) {
     // One vec4 per slot carries the origins: two cascades at most.
     if (tileSizes.length < 1 || tileSizes.length > 2) throw new RangeError('ocean fft: the binding supports 1–2 cascades.');
     this.size = size;
@@ -33,6 +33,11 @@ export class OceanFftBinding {
     this.breakers = breakers ? Object.fromEntries(['displacement', 'gradientDiagonal', 'gradientCross', 'foam']
       .map(name => [name, texture(this.fallback)])) : null;
     this.breakerAvailable = uniform(0).setName('oceanBreakerAvailable');
+    this.geometrySpacingMeters = geometrySpacingMeters;
+    this.geometryFields = geometrySpacingMeters === null ? null : {
+      geometryHeight: texture(this.fallback), geometrySlope: texture(this.fallback),
+    };
+    this.geometryAvailable = uniform(0).setName('oceanGeometryAvailable');
   }
 
   /** Point the shared texture at the runtime's completed output, or back at the fallback. */
@@ -46,6 +51,12 @@ export class OceanFftBinding {
       node.value = complete ? output.breakers[name] : this.fallback;
     }
     this.breakerAvailable.value = complete ? 1 : 0;
+    const geometryReady = ready && this.geometryFields && output.geometry?.spacingMeters === this.geometrySpacingMeters
+      && Object.keys(this.geometryFields).every(name => output.geometry[name]);
+    if (this.geometryFields) for (const [name, node] of Object.entries(this.geometryFields)) {
+      node.value = geometryReady ? output.geometry[name] : this.fallback;
+    }
+    this.geometryAvailable.value = geometryReady ? 1 : 0;
   }
 
   /**
@@ -59,6 +70,8 @@ export class OceanFftBinding {
     this.available.value = ready ? 1 : 0;
     if (this.breakers) for (const node of Object.values(this.breakers)) node.value = this.fallback;
     this.breakerAvailable.value = 0;
+    if (this.geometryFields) for (const node of Object.values(this.geometryFields)) node.value = this.fallback;
+    this.geometryAvailable.value = 0;
   }
 
   /** Per-level unresolved slope variance of each cascade's spectrum (OceanFftFiltering). */
