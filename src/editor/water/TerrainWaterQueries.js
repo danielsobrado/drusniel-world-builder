@@ -107,19 +107,20 @@ export function sampleWorldStoreWaterSurface(world, cellX, cellZ) {
  * The water as the player meets it, in canonical space: flow turned to world
  * axes, and the open sea riding the same swell the water material draws.
  */
-function toCanonicalWorldSample(sample, worldX, worldZ, worldStore) {
+function toCanonicalWorldSample(sample, worldX, worldZ, worldStore, shortWaveContact = null) {
   if (sample.kind === WATER_KIND_NONE) return sample;
   const swell = sample.kind === WATER_KIND_OCEAN
     ? seaSurfaceOffset(worldX, worldZ, sample.depth, sample.shoreDistance,
       sampleWorldStoreSeaExposure(worldStore, worldX, worldZ, sample.shoreDistance),
       oceanSwellHasHorizontalChop() ? { coverage: sample.coverage, sampleGeography: (x, z) => oceanGeography(worldStore, x, z) } : null)
     : 0;
-  if (swell === 0 && sample.flowX === 0 && sample.flowZ === 0) return sample;
+  const short = sample.kind === WATER_KIND_OCEAN ? shortWaveContact?.sample(worldX, worldZ) ?? 0 : 0;
+  if (swell === 0 && short === 0 && sample.flowX === 0 && sample.flowZ === 0) return sample;
   return createWaterSample({
     kind: sample.kind,
     bodyId: sample.bodyId,
     coverage: sample.coverage,
-    surfaceHeight: sample.surfaceHeight + swell,
+    surfaceHeight: sample.surfaceHeight + swell + short,
     bedHeight: sample.bedHeight,
     shoreDistance: sample.shoreDistance,
     flowX: sample.flowX,
@@ -194,7 +195,7 @@ export function getCanonicalWater(terrainView, worldX, worldZ) {
     terrainView.worldStore,
     worldX / tileSize,
     -worldZ / tileSize,
-  ), worldX, worldZ, terrainView.worldStore);
+  ), worldX, worldZ, terrainView.worldStore, terrainView.stylizedSurface?.shortWaveContact);
 }
 
 /**

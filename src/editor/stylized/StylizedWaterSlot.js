@@ -246,7 +246,7 @@ export class StylizedWaterSlot {
     const { depthEndMeters, shoreEndMeters } = this.adaptiveMesh;
     for (let i = 0; i < this.waterFieldPixels.length; i += 4) {
       if (this.waterAppearancePixels[i] !== WATER_KIND_OCEAN || this.waterAppearancePixels[i + 2] !== 0
-        || halfToFloat(this.waterFieldPixels[i]) < 0.99
+        || halfToFloat(this.waterFieldPixels[i]) < (this.sharedMaterials?.oceanFft?.geometryFields ? 1 : 0.99)
         || halfToFloat(this.waterFieldPixels[i + 2]) < depthEndMeters
         || halfToFloat(this.waterFieldPixels[i + 3]) < shoreEndMeters) return false;
     }

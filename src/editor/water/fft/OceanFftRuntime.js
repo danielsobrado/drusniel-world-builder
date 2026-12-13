@@ -59,6 +59,8 @@ export class OceanFftRuntime {
     this.observedDevices = new WeakSet();
     this.spectrumRevision = 0;
     this.field = OCEAN_FFT_FIELD.SLOPE;
+    this.geometryUpload = null;
+    this.geometrySnapshot = null;
     this.applied = null; // { tick, spectrumRevision, field } of the last dispatched transform
     this.warming = null;
     this.counters = { transforms: 0, skipped: 0, outputs: 0 };
@@ -85,6 +87,7 @@ export class OceanFftRuntime {
       const upload = packCascadeSpectra(spectra, topology);
       this.resources = this.gpu.createResources(topology, { breakers: this.breakerSettings, geometrySpacingMeters: this.geometrySpacingMeters });
       this.resources.upload(upload);
+      if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
       this.kernels = this.gpu.createKernels(this.resources);
       this.kernels.fieldMode.value = this.field;
       this.device = this.renderer.backend.device;
@@ -106,7 +109,9 @@ export class OceanFftRuntime {
   /** Upload a new spectrum without recompiling. Invalid tables throw and leave the old one live. */
   setSpectrum(spectra) {
     if (!this.resources) throw new Error(`${LOG_PREFIX} setSpectrum before configure.`);
-    this.resources.upload(packCascadeSpectra(spectra, this.resources.topology));
+    const upload = packCascadeSpectra(spectra, this.resources.topology);
+    this.resources.upload(upload);
+    if (this.geometrySpacingMeters !== null) this.geometryUpload = upload;
     this.spectrumRevision++;
   }
 
@@ -139,7 +144,8 @@ export class OceanFftRuntime {
     if (this.state !== S.READY && this.state !== S.ACTIVE) return false;
     if (this.warming) return false;
     const tick = waterTimeTick(timeSeconds);
-    const key = { tick, spectrumRevision: this.spectrumRevision, field: this.field, timeSeconds };
+    const key = { tick, spectrumRevision: this.spectrumRevision, field: this.field, timeSeconds,
+      geometryUpload: this.geometryUpload };
     const applied = this.applied;
     const historySeek = this.resources?.breakers && oceanBreakerStep(applied?.timeSeconds, timeSeconds,
       this.breakerSettings.maxHistoryGapSeconds).reset;
@@ -225,7 +231,7 @@ export class OceanFftRuntime {
     this.counters.outputs++;
   }
 
-  publish({ tick, spectrumRevision, timeSeconds, field }) {
+  publish({ tick, spectrumRevision, timeSeconds, field, geometryUpload }) {
     this.published = Object.freeze({
       texture: this.resources.output.texture, size: this.resources.topology.size,
       breakers: field === OCEAN_FFT_FIELD.SLOPE ? this.resources.breakers?.textures ?? null : null,
@@ -236,6 +242,10 @@ export class OceanFftRuntime {
       tileSizes: this.resources.topology.tileSizes, configGeneration: this.configGeneration,
       spectrumRevision, tick, tickTimeSeconds: tickTimeSeconds(tick), timeSeconds, field, generation: this.counters.transforms,
     });
+    this.geometrySnapshot = this.published.geometry && geometryUpload ? Object.freeze({
+      upload: geometryUpload, topology: this.resources.topology, spacingMeters: this.geometrySpacingMeters,
+      tick, generation: this.published.generation, configGeneration: this.configGeneration, spectrumRevision,
+    }) : null;
   }
 
   /** The last completed output, or null when nothing valid is published. */
@@ -272,6 +282,8 @@ export class OceanFftRuntime {
     this.renderedTargets = new WeakSet();
     this.device = null;
     this.published = null;
+    this.geometryUpload = null;
+    this.geometrySnapshot = null;
     this.applied = null;
     this.warming = null;
     this.counters.outputs = 0;

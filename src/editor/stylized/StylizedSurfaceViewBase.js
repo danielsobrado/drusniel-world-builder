@@ -69,6 +69,7 @@ import { StylizedRockView } from './StylizedRockView.js';
 import { CoastalRockImpact } from './CoastalRockImpact.js';
 import { OffshoreSpray } from './OffshoreSpray.js';
 import { OceanMeshRefinement } from './OceanMeshRefinement.js';
+import { OceanShortWaveContact } from './OceanShortWaveContact.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
@@ -476,6 +477,8 @@ export class StylizedSurfaceView {
       })
       : null;
     this.sharedWaterMaterials = new SharedWaterMaterials(this.reflections, this.oceanFft?.binding ?? null);
+    this.shortWaveContact = this.oceanFft?.binding.geometryFields ? new OceanShortWaveContact(terrainView,
+      resolveOffshoreFft(config.water.sea.offshoreFft).mesh) : null;
     this.reflectionPrepared = null;
     this.farShadowAdmission = config.enhancements?.farShadowAdmission && terrainView.renderer?.backend?.isWebGPUBackend === true ? new FarCascadeAdmission(config.enhancements.auxiliaryPassBudget) : null;
     this.reflectionAdmission = this.reflections && config.enhancements?.reflectionAdmission ? new ReflectionAdmission(config.enhancements.auxiliaryPassBudget) : null;
@@ -484,6 +487,7 @@ export class StylizedSurfaceView {
       if (this.oceanFft && this.waterSlots.some((slot) => slot.hasOceanWater && slot.mesh.visible)) {
         this.oceanFft.prepare(waterVisualClock.value);
       }
+      this.shortWaveContact?.capture(this.oceanFft, this.oceanMeshRefinement?.active, camera);
       this.skyView?.cascades?.prepare(camera);
       const now = performance.now();
       const contended = (this.farShadowAdmission || this.reflectionAdmission) ? (this.hasPublicationPressure?.() ?? false) : false;
@@ -1446,6 +1450,7 @@ export class StylizedSurfaceView {
     this.rockBuildQueue.clear();
     this.bushBuildQueue.clear();
     this.detailBuildQueue.clear();
+    this.shortWaveContact?.clear();
     this.oceanMeshRefinement?.dispose();
     for (const slot of this.waterSlots) slot.dispose();
     this.waterObstacleUpdates.dispose();

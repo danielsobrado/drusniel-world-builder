@@ -201,3 +201,24 @@ test('invalid optional geometry spacing is rejected without taking renderer owne
   }
   new OceanFftRuntime(renderer, { gpu: fakeGpu() }).dispose();
 });
+
+test('contact snapshot stays on the validated dispatch revision even when spectrum changes while warming', async () => {
+  const { renderer } = fakeRenderer();
+  const runtime = new OceanFftRuntime(renderer, { gpu: fakeGpu(), log: silent, geometrySpacingMeters: 1 });
+  try {
+    assert.equal(runtime.configure({ ...CONFIG, spectra: spectra() }), true);
+    runtime.prepare(1);
+    const original = runtime.geometryUpload;
+    const revision = runtime.spectrumRevision;
+    runtime.setSpectrum(spectra(2));
+    assert.equal(runtime.geometrySnapshot, null);
+    await runtime.settled();
+    assert.equal(runtime.geometrySnapshot.upload, original);
+    assert.equal(runtime.geometrySnapshot.spectrumRevision, revision);
+    runtime.prepare(2);
+    assert.equal(runtime.geometrySnapshot.upload, runtime.geometryUpload);
+    assert.equal(runtime.geometrySnapshot.spectrumRevision, runtime.spectrumRevision);
+    runtime.suspend();
+    assert.equal(runtime.geometrySnapshot, null);
+  } finally { runtime.dispose(); }
+});

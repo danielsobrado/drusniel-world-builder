@@ -45,12 +45,16 @@ export function selectOceanRefinement(candidates, settings, capacity) {
 }
 
 export const OCEAN_GEOMETRY_EDGE_CELLS = 2;
+export const OCEAN_CONTACT_MIN_SPACING_METERS = 1;
 
 /** Interior fan diagonals are sqrt(2) times the half-grid interval. */
 export function oceanShortGeometrySpacing(fft, tier, segments, worldSize) {
-  if (!fft?.enabled || !fft.geometry.enabled || !fft.mesh.shortWaveGeometry || !oceanMeshCapacity(fft.mesh, tier)
+  if (!fft?.enabled || !fft.geometry.enabled || fft.geometry.horizontalChop > 0
+    || !fft.mesh.shortWaveGeometry || !oceanMeshCapacity(fft.mesh, tier)
     || !Number.isInteger(segments) || segments < 4 || segments > 128 || !Number.isFinite(worldSize) || worldSize <= 0) return null;
-  return worldSize / segments / Math.SQRT2;
+  const spacing = worldSize / segments / Math.SQRT2;
+  // Bound the CPU contact oracle's retained mode count until native timing is available.
+  return spacing >= OCEAN_CONTACT_MIN_SPACING_METERS ? spacing : null;
 }
 
 export function oceanGeometryEdgeWeight(u, v, segments) {
