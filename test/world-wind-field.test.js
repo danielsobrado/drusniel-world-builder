@@ -158,3 +158,14 @@ test('the storm wind lifts the field to the ceiling and sharpens gusts, and leav
   }
   assert.ok(stormGusts > calmGusts * 1.3, `gusty share ${calmGusts} → ${stormGusts}`);
 });
+
+test('envelope-only CPU samples skip flutter without changing shared wind', () => {
+  for (const [x, z, time, directionDegrees] of [
+    [0, 0, 0, 0], [-123.5, 245.75, 42, -179], [1.6e7, -8e6, 259200, 90],
+  ]) {
+    const options = { x, z, time, directionDegrees, intensity: 2, params };
+    const { flutter, ...expected } = sampleWindFieldCpu(options);
+    assert.ok(Number.isFinite(flutter));
+    assert.deepEqual(sampleWindFieldCpu({ ...options, includeFlutter: false }), expected);
+  }
+});

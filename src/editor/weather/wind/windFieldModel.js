@@ -95,10 +95,11 @@ function layerCpu(x, z, time, prevailingX, prevailingZ, layer, warpX, warpZ) {
  * @param {ReturnType<typeof resolveWindFieldConfig>} options.params
  * @param {number} [options.gustThreshold] live gust shape (storms); defaults to params.gust
  * @param {number} [options.gustPeak]
+ * @param {boolean} [options.includeFlutter] omit the fine-detail noise for envelope-only consumers
  */
 export function sampleWindFieldCpu({
   x, z, time, directionDegrees, intensity = 1, params,
-  gustThreshold = params.gust.threshold, gustPeak = params.gust.peak,
+  gustThreshold = params.gust.threshold, gustPeak = params.gust.peak, includeFlutter = true,
 }) {
   const radians = directionDegrees * DEG_TO_RAD;
   const px = Math.cos(radians);
@@ -128,7 +129,6 @@ export function sampleWindFieldCpu({
   const large = layerCpu(x, z, time, px, pz, params.large, warpX, warpZ);
   const previousLarge = layerCpu(x, z, time - params.gust.inertiaSeconds, px, pz, params.large, warpX, warpZ);
   const medium = layerCpu(x, z, time, px, pz, params.medium, warpX, warpZ) * 2 - 1;
-  const flutter = layerCpu(x, z, time, px, pz, params.flutter, warpX, warpZ) * 2 - 1;
 
   const { gust: gustParams } = params;
   const gust = smoothstepCpu(gustThreshold, gustPeak, large) ** gustParams.exponent;
@@ -140,14 +140,17 @@ export function sampleWindFieldCpu({
       + Math.abs(medium) * params.medium.strength
       + (gust - previousGust) * gustParams.inertiaGain,
   ));
-  return {
+  const result = {
     directionX: Math.cos(localAngle),
     directionZ: Math.sin(localAngle),
     strength: envelope * Math.max(0, intensity),
     gust,
     turbulence: medium,
-    flutter,
   };
+  if (includeFlutter) {
+    result.flutter = layerCpu(x, z, time, px, pz, params.flutter, warpX, warpZ) * 2 - 1;
+  }
+  return result;
 }
 
 // ---------------------------------------------------------------- TSL

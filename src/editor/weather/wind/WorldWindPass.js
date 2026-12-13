@@ -24,6 +24,7 @@ import {
   worldWindUniforms,
 } from './worldWindState.js';
 import { evaluateLevels, STORM_WIND } from '../storm/stormCurves.js';
+import { windRefreshRequired } from './windRefreshPolicy.js';
 
 const RAD_TO_DEG = 180 / Math.PI;
 /** Weather wind magnitude → field intensity: calm air still moves a little. */
@@ -77,6 +78,7 @@ export class WorldWindPass {
     this.params = resolveWindFieldConfig(config);
     this.defaultDirection = defaultDirection;
     this.time = 0;
+    this.fixedTime = false;
     this.directionDegrees = 0;
     this.intensity = 1;
     this.gustThreshold = this.params.gust.threshold;
@@ -124,7 +126,8 @@ export class WorldWindPass {
    */
   update(dt, cameraRender, origin, weather = null) {
     const fixedTime = vegetationVisualTimeOverride();
-    if (fixedTime !== null) {
+    this.fixedTime = fixedTime !== null;
+    if (this.fixedTime) {
       this.liveTime ??= this.time;
       this.time = fixedTime;
     } else {
@@ -157,7 +160,7 @@ export class WorldWindPass {
     worldWindUniforms.prevailing.value.set(Math.cos(radians), Math.sin(radians));
     worldWindUniforms.prevailingStrength.value = this.params.baseStrength * this.intensity;
     // One gust sample per frame that rain and snow share.
-    const here = this.sample(cameraRender.x, cameraRender.z);
+    const here = this.sample(cameraRender.x, cameraRender.z, false);
     worldWindCamera.directionX = here.directionX;
     worldWindCamera.directionZ = here.directionZ;
     worldWindCamera.envelope = here.strength / this.params.baseStrength;
@@ -172,10 +175,8 @@ export class WorldWindPass {
   /** Draw the current field, publishing its coordinates only after the draw. */
   render(renderer, scheduler = null, budget = null) {
     const changed = !this.renderedCenter || this.centerCanonical.x !== this.renderedCenter.x
-      || this.centerCanonical.z !== this.renderedCenter.z || !this.renderedWind
-      || Math.abs(this.directionDegrees - this.renderedWind.direction) > 2
-      || Math.abs(this.intensity - this.renderedWind.intensity) > 0.05
-      || (vegetationVisualTimeOverride() !== null && this.renderedWind.time !== this.time);
+      || this.centerCanonical.z !== this.renderedCenter.z
+      || windRefreshRequired(this, this.renderedWind);
     if (scheduler) return scheduler.run('wind', budget, () => this.draw(renderer), {
       urgent: changed, intervalMs: scheduler.settings.windIntervalMs,
       maxDeferralMs: scheduler.settings.windMaxDeferralMs,
@@ -197,10 +198,13 @@ export class WorldWindPass {
     }
     this.renderedCenter ??= { x: 0, z: 0 };
     Object.assign(this.renderedCenter, this.centerCanonical);
-    this.renderedWind ??= { direction: 0, intensity: 0 };
-    this.renderedWind.direction = this.directionDegrees;
+    this.renderedWind ??= {};
+    this.renderedWind.directionDegrees = this.directionDegrees;
     this.renderedWind.intensity = this.intensity;
+    this.renderedWind.gustThreshold = this.gustThreshold;
+    this.renderedWind.gustPeak = this.gustPeak;
     this.renderedWind.time = this.time;
+    this.renderedWind.fixedTime = this.fixedTime;
     this.publishWindow(this.renderedCenter);
   }
 
@@ -208,7 +212,7 @@ export class WorldWindPass {
    * The field at a render-space point, for CPU consumers (cloth, particles, audio).
    * @returns {ReturnType<typeof sampleWindFieldCpu>}
    */
-  sample(renderX, renderZ) {
+  sample(renderX, renderZ, includeFlutter = true) {
     return sampleWindFieldCpu({
       x: renderX + this.origin.x,
       z: renderZ + this.origin.z,
@@ -218,6 +222,7 @@ export class WorldWindPass {
       params: this.params,
       gustThreshold: this.gustThreshold,
       gustPeak: this.gustPeak,
+      includeFlutter,
     });
   }
 

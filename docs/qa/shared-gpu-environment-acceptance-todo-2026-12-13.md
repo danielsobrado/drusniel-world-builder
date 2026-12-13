@@ -65,3 +65,14 @@ node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --timing
 
 Later phases must add their own exact test commands and gates as implemented.
 No GitHub Actions. Keep all unaccepted candidates disabled.
+
+## P3 — Wind reuse and publication correctness
+
+- [ ] Run dependency-free policy and Three.js CPU wind tests:
+
+```sh
+node --test test/wind-refresh-policy.test.js test/world-wind-field.test.js test/snowfall-field.test.js
+```
+
+- [ ] Confirm ordinary live time remains cadence-limited, equivalent directions near ±180° do not force refresh, and gust-shape changes plus fixed-clock entry/seek/exit publish promptly. Compare last published centre and shape after scheduler deferral, rebase and teleport. Verify control and candidate under calm/storm/return-to-calm; record wind render/defer counts, CPU submission, GPU cost and frame tails using the existing perf QA route.
+- [ ] Compare grass, tree/impostor, rain, snow, sand and water motion at matched world pose/time. Check material samples against CPU oracle at known texels, negative/planet-scale positions and long times; record tolerances before GPU comparison. Actual multiscale candidate, additional consumer integration and dedicated native wind readback fixture are TODO. No new wind field enabled.

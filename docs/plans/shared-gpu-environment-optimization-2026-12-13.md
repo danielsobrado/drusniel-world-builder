@@ -1058,3 +1058,21 @@ runs. It tests compute only, not the real impostor material draw or world
 performance. See the [native acceptance TODO](../qa/shared-gpu-environment-acceptance-todo-2026-12-13.md).
 All hardware runs are pending. Full-world opt-in plumbing and async pilot
 integration remain TODO.
+
+### P3.1 — Existing wind reuse and refresh correctness (second tranche)
+
+Source review on `0f9984553103000c7d4637b4e158a006d76436c5` confirms that a new global wind manager would duplicate the current owner. The 128² RGBA16F field covers a snapped 384 m window (3 m/texel); the CPU oracle is canonical-space and the material samplers are explicit about coordinate space.
+
+| Consumer family | Current source and contract | Next action |
+| --- | --- | --- |
+| Grass, flowers, meadow blades/cards | StylizedGrassMaterial, StylizedFlowerMaterial, meadowBladeShape, meadowCardMaterial: canonical field; local wave and flutter | Preserve local motion; profile before replacing |
+| Trees, impostors, ground detail, plants | treeSway, TreeImpostorMaterial, groundDetailWind, PlantMotionNodes: render-space field and canonical phase | Check root versus vertex sampling and LOD motion parity |
+| Blown streaks and town kit | BlownStreaks: canonical; TownKitMaterial: render-space field | Keep shared gust; check phase and world transforms |
+| Rain, falling snow, sandstorm | rain_system, snow_system, sandstorm_system: shared CPU camera gust, effect-specific velocity/scale | Preserve authored response and integrated travel |
+| Snow/sand cover | SnowFieldPass: prevailing direction plus camera envelope | Preserve deposition authority and slope response |
+| Spindrift and deformation | GpuSnowComputeField: prevailing direction plus windiness and local eddies; GpuSnowDeformSim: prevailing direction for infill | Audit visual amplitude versus physical velocity before adding shared gust |
+| Garment wind | CharacterWind: weather settings and independent temporal sines, m/s | Potential local CPU-field adapter, not interchangeable with dimensionless envelope |
+| Wind ribbons | wind.js: prevailing direction and independent particle clock | Retain authored visualization; assess local gust benefit |
+| Ocean | OceanFftWeather, OceanSwellState, seaState: resolved prevailing direction/intensity, ocean-specific speed/smoothing | Do not drive FFT spectral rebuilds from every local gust |
+
+Implemented the reuse-first slice: wind refresh urgency now compares circular direction distance, gust-shape thresholds and fixed visual-clock entry/seek/exit against the last published field. Ordinary live time still uses the existing scheduler. Camera-only CPU sampling omits the unused flutter noise lookup; default CPU samples retain it. No shader, texture, YAML setting, extra wind field or gameplay velocity changes. The new gust-shape urgency tolerance is an internal scheduler policy (0.01), not an authoring knob; validate its cost against control. Four pure policy tests passed on isolated Node copies. The Three.js-dependent CPU parity test, pass integration, full tests and visual/native gates remain pending. The broad consumer audit is partial (settlement smoke, fallback paths, clocks and actual shader readback remain to verify). P3.2 remains proposed: measure existing field/consumer cost and float32 precision at planet scale before committing near/far textures or spectral turbulence.
