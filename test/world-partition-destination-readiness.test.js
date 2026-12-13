@@ -85,3 +85,14 @@ test('camera cut holds input until the actual destination publishes despite read
   assert.equal((await coordinator.cut({ x: -1, z: -65 })).cancelled, false);
   assert.equal(released, 2);
 });
+
+test('scenery errors remain a readiness blocker even when every queue is empty', () => {
+  const terrainView = { getStreamingStatus: () => ({ resident: 1, loading: 0, pendingCommits: 0, capacity: 1 }) };
+  const playerController = { getStatus: () => ({ collision: { ready: true } }) };
+  const surface = { getPreparationStatus: () => ({ ready: false, blockers: ['errors'], errors: ['failed'] }) };
+  const result = readWorldReadiness({ terrainView, playerController, surface });
+  assert.equal(result.ready, false);
+  assert.equal(result.stages.assets, false);
+  assert.ok(result.blockers.includes('scenery:errors'));
+  assert.deepEqual(result.errors, ['failed']);
+});
