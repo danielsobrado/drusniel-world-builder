@@ -146,7 +146,7 @@ test('an invalid spawn fails without offering to wait', () => {
   r.entry.begin();
   r.step();
   assert.equal(r.entry.state, ENTRY_STATES.FAILED);
-  assert.deepEqual(r.loading.getState().actions.map((action) => action.id), ['enter', 'cancel']);
+  assert.deepEqual(r.loading.getState().actions.map((action) => action.id), ['cancel']);
 });
 
 test('entry timeout does not start counting while cutBlocked is held by CameraCutCoordinator', () => {
@@ -161,4 +161,47 @@ test('entry timeout does not start counting while cutBlocked is held by CameraCu
   assert.equal(r.entry.state, ENTRY_STATES.PREPARING_GPU);
   r.step(1, 200);
   assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+});
+
+test('invalid spawn cannot bypass the gate even when all scenery is ready', () => {
+  const r = rig();
+  r.player.getStatus = () => ({ position: { x: Infinity, y: 0, z: 0 } });
+  assert.equal(r.entry.begin(), true);
+  r.step();
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+  assert.equal(r.player.entryBlocked, true);
+  assert.deepEqual(r.loading.getState().actions.map(action => action.id), ['cancel']);
+});
+
+test('scenery errors prevent the warm-entry shortcut', () => {
+  const r = rig({ readiness: () => ({ ...READY, errors: ['tree preparation failed'] }) });
+  assert.equal(r.entry.begin(), true);
+  r.step(2);
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED);
+  assert.equal(r.player.entryBlocked, true);
+});
+
+test('superseded loading actions cannot cancel a newer entry', () => {
+  const r = rig({ readiness: () => notReady('world', ['terrain:loading']) });
+  r.entry.begin();
+  const oldCancel = r.loading.getState().actions[0].run;
+  r.entry.begin('teleport');
+  oldCancel();
+  assert.equal(r.entry.active, true);
+  assert.equal(r.cancelled, 0);
+});
+
+test('entering anyway during a failed look sweep restores the original heading', () => {
+  let readiness = notReady('world', ['terrain:loading']);
+  const r = rig({ readiness: () => readiness });
+  r.entry.begin();
+  readiness = READY;
+  r.step(4);
+  assert.notEqual(r.player.yaw, 1);
+  readiness = { ...READY, errors: ['draw preparation failed'] };
+  r.step();
+  r.loading.getState().actions.find(action => action.id === 'enter').run();
+  assert.equal(r.player.yaw, 1);
+  assert.equal(r.player.pitch, 0.2);
+  assert.equal(r.player.entryBlocked, false);
 });
