@@ -1568,3 +1568,8 @@ scheduler or GPU credit consumption for CPU work.
 No adaptive thresholds are calibrated yet. P8.2b should design a
 non-controlling evidence policy and only wire quality changes after
 P8.1 native acceptance. No runtime use of compute timestamps here.
+
+P8.2a validation at d3d8717: Node v22.16.0, 9/9 isolated tests passed
+(seven deadline tests and two existing scheduler tests). All five source,
+dependency and test blobs matched main. Render-request cancellation leaves
+independent preparation deadlines intact. No native or full-suite results.

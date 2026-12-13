@@ -331,8 +331,10 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
 
 ## P8.2a — Deadline ownership and inactive requests
 
-- [ ] Run `node --test test/environment-deadline-hygiene.test.js test/environmental-pass-scheduler.test.js`
-  and dependency-backed `test/gpu-compute-budget.test.js`.
+- [x] Isolated `node --test test/environment-deadline-hygiene.test.js test/environmental-pass-scheduler.test.js`:
+  9/9 passed on Node v22.16.0 at d3d8717; all five source/dependency/test
+  blob hashes matched main.
+- [ ] Run dependency-backed `test/gpu-compute-budget.test.js` and full suite.
 - [ ] Native mixed weather/world/location transitions with compute admission
   enabled, and render scheduler control vs `?environmentDeadlineHygiene=1`.
   Verify urgent first publication, contacts, window changes and deadlines;
