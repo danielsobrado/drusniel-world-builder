@@ -15,6 +15,7 @@ import {
 } from './TerrainMaterialBakeGpu.js';
 import { encodeProvisionalFarColor } from './TerrainProvisionalFarColor.js';
 import { captureTerrainWaterHalo } from './TerrainMaterialWaterHalo.js';
+import { terrainBakeSourceBytes } from './TerrainBakeSourceBytes.js';
 
 // About 0.3 ms each at 64 texels: enough to cover a streamed ring within a few frames.
 const PROVISIONAL_PER_UPDATE = 4;
@@ -67,6 +68,10 @@ export class TerrainMaterialBakeRuntime {
       && new URLSearchParams(window.location.search).get('terrainMemoizePadNeighbors') === '1',
     reuseCellShape = typeof window !== 'undefined'
       && new URLSearchParams(window.location.search).get('terrainReuseCellShape') === '1',
+    compactBakeSource = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('terrainCompactBakeSource') === '1',
+    skipUniformWaterDistance = typeof window !== 'undefined'
+      && new URLSearchParams(window.location.search).get('terrainSkipUniformWaterDistance') === '1',
     onError = (error, context) => console.error('Terrain material bake failed.', context, error),
   }) {
     if (!terrainView || !revisionTracker) {
@@ -85,6 +90,8 @@ export class TerrainMaterialBakeRuntime {
     this.chunkWaterHalo = chunkWaterHalo === true;
     this.memoizePadNeighbors = memoizePadNeighbors === true;
     this.reuseCellShape = reuseCellShape === true;
+    this.compactBakeSource = compactBakeSource === true && bakePage === bakeTerrainMaterialPage;
+    this.skipUniformWaterDistance = skipUniformWaterDistance === true;
     this.onError = onError;
     this.cache = this.enabled
       ? cache ?? new TerrainMaterialBakeCache({
@@ -269,6 +276,7 @@ export class TerrainMaterialBakeRuntime {
       // The neighbours' border cells, so both sides bake the same values on a shared edge.
       pageAt: (chunkX, chunkZ) => this.residentPages.get(`${chunkX}:${chunkZ}`) ?? null,
       memoizeNeighbors: this.memoizePadNeighbors,
+      compactSource: this.compactBakeSource,
       canopyPixels: hasCanopy ? slot.forestFloorPixels : null,
       canopySize: hasCanopy ? slot.forestFloorSize : 0,
       waterHaloPixels: halo?.pixels ?? null,
@@ -333,6 +341,7 @@ export class TerrainMaterialBakeRuntime {
       source = this.captureSource(slot);
       PerfCounters.inc('terrainMaterialBakeSourceCaptureCpuMs', clockNow() - started);
       PerfCounters.inc('terrainMaterialBakeSourceCaptureAttempts');
+      if (source) PerfCounters.inc('terrainMaterialBakeSourceCaptureBytes', terrainBakeSourceBytes(source));
       if (!source) {
         PerfCounters.inc('terrainMaterialBakeSourceCaptureDeferred');
         return false;
@@ -351,6 +360,7 @@ export class TerrainMaterialBakeRuntime {
         worldSeed: this.worldSeed(),
         materialStyle: this.materialStyle(),
         reuseCellShape: this.reuseCellShape,
+        skipUniformWaterDistance: this.skipUniformWaterDistance,
       };
       const worker = this.terrainView.worldStore.chunkWorker;
       const offThread = worker?.workerCount > 0 && this.bakePage === bakeTerrainMaterialPage;
@@ -365,6 +375,9 @@ export class TerrainMaterialBakeRuntime {
       if (Number.isFinite(result.value.shapeEvaluations)) {
         PerfCounters.inc('terrainMaterialBakeShapeEvaluations', result.value.shapeEvaluations);
         PerfCounters.inc('terrainMaterialBakeShapeReusedTexels', result.value.shapeReusedTexels);
+      }
+      if (Number.isFinite(result.value.waterDistanceSkippedRelaxationCells)) {
+        PerfCounters.inc('terrainMaterialBakeWaterDistanceSkippedCells', result.value.waterDistanceSkippedRelaxationCells);
       }
       return result;
     };
@@ -392,6 +405,8 @@ export class TerrainMaterialBakeRuntime {
     PerfCounters.set('terrainMaterialBakeChunkWaterHalo', Number(this.chunkWaterHalo));
     PerfCounters.set('terrainMaterialBakeMemoizePadNeighbors', Number(this.memoizePadNeighbors));
     PerfCounters.set('terrainMaterialBakeReuseCellShape', Number(this.reuseCellShape));
+    PerfCounters.set('terrainMaterialBakeCompactSource', Number(this.compactBakeSource));
+    PerfCounters.set('terrainMaterialBakeSkipUniformWaterDistance', Number(this.skipUniformWaterDistance));
     PerfCounters.set('terrainMaterialBakeEntries', stats.entries);
     PerfCounters.set('terrainMaterialBakeResidentBytes', stats.residentBytes);
     PerfCounters.set('terrainMaterialBakeRetiredBytes', stats.retiredBytes ?? 0);

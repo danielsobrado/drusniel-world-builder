@@ -10,10 +10,8 @@ import { snowAtPoint } from './SnowAccumulation.js';
 import { terrainBakeMacroSeed, terrainBakeValueNoise as valueNoise } from './TerrainBakeNoise.js';
 import { padTerrainMaterialBakeSource } from './TerrainMaterialBakeSourcePad.js';
 import { reuseTerrainShapeTexel } from './TerrainBakeShapeReuse.js';
+import { waterDistanceSource } from './TerrainBakeWaterDistance.js';
 import { ENV_CHANNELS, ENV_CHANNEL_COUNT } from '../world/EnvironmentalField.js';
-
-const DISTANCE_INFINITY = 1e9;
-const SQRT_TWO = Math.SQRT2;
 
 function clamp(value, minimum, maximum) {
   return Math.max(minimum, Math.min(maximum, value));
@@ -100,63 +98,6 @@ function octNormal(dx, dz) {
   return [Math.round(clamp(x, -1, 1) * 127), Math.round(clamp(z, -1, 1) * 127)];
 }
 
-function distanceField(mask, size) {
-  const distance = new Float32Array(size * size);
-  for (let index = 0; index < distance.length; index += 1) {
-    distance[index] = mask[index] > 0 ? 0 : DISTANCE_INFINITY;
-  }
-  for (let z = 0; z < size; z += 1) {
-    for (let x = 0; x < size; x += 1) {
-      const index = z * size + x;
-      let value = distance[index];
-      if (x > 0) value = Math.min(value, distance[index - 1] + 1);
-      if (z > 0) value = Math.min(value, distance[index - size] + 1);
-      if (x > 0 && z > 0) value = Math.min(value, distance[index - size - 1] + SQRT_TWO);
-      if (x + 1 < size && z > 0) value = Math.min(value, distance[index - size + 1] + SQRT_TWO);
-      distance[index] = value;
-    }
-  }
-  for (let z = size - 1; z >= 0; z -= 1) {
-    for (let x = size - 1; x >= 0; x -= 1) {
-      const index = z * size + x;
-      let value = distance[index];
-      if (x + 1 < size) value = Math.min(value, distance[index + 1] + 1);
-      if (z + 1 < size) value = Math.min(value, distance[index + size] + 1);
-      if (x + 1 < size && z + 1 < size) value = Math.min(value, distance[index + size + 1] + SQRT_TWO);
-      if (x > 0 && z + 1 < size) value = Math.min(value, distance[index + size - 1] + SQRT_TWO);
-      distance[index] = value;
-    }
-  }
-  return distance;
-}
-
-function localWaterMask(surfaceMaskPixels, chunkSize) {
-  const water = new Uint8Array(chunkSize * chunkSize);
-  for (let index = 0; index < water.length; index += 1) {
-    water[index] = surfaceMaskPixels[index * 4 + 2];
-  }
-  return water;
-}
-
-function waterDistanceSource(source, chunkSize) {
-  if (source.waterHaloPixels instanceof Uint8Array
-      && Number.isInteger(source.waterHaloRadius)
-      && source.waterHaloRadius >= 0
-      && source.waterHaloSize === chunkSize + source.waterHaloRadius * 2
-      && source.waterHaloPixels.length === source.waterHaloSize ** 2) {
-    return {
-      distance: distanceField(source.waterHaloPixels, source.waterHaloSize),
-      size: source.waterHaloSize,
-      radius: source.waterHaloRadius,
-    };
-  }
-  return {
-    distance: distanceField(localWaterMask(source.surfaceMaskPixels, chunkSize), chunkSize),
-    size: chunkSize,
-    radius: 0,
-  };
-}
-
 function sampleCanopy(source, x, z, resolution) {
   const pixels = source.canopyPixels;
   const size = source.canopySize;
@@ -177,6 +118,7 @@ export function captureTerrainMaterialBakeSource({
   chunkSize = Math.round(Math.sqrt(page?.surfaceMaskPixels?.length / 4)),
   pageAt = null,
   memoizeNeighbors = false,
+  compactSource = false,
   canopyPixels = null,
   canopySize = 0,
   waterHaloPixels = null,
@@ -193,14 +135,16 @@ export function captureTerrainMaterialBakeSource({
     originZ: page.originZ,
     // The neighbours' border cells, for an edge-aligned bake (TerrainMaterialBakeSourcePad.js).
     padded: padTerrainMaterialBakeSource({ page, chunkSize, pageAt, memoizeNeighbors }),
-    tilePixels: page.tilePixels.slice(),
-    // Tile ids are the Azgaar biome ids: snow cover follows glacier and tundra.
-    tiles: page.tiles ? Uint8Array.from(page.tiles) : null,
-    snowBiomeCover: page.snowBiomeCover instanceof Uint8Array ? page.snowBiomeCover.slice() : null,
-    aridEcotone: page.aridEcotone instanceof Uint8Array ? page.aridEcotone.slice() : null,
-    envField: page.envField instanceof Uint8Array ? page.envField.slice() : null,
-    surfaceMaskPixels: page.surfaceMaskPixels.slice(),
-    heights: page.heights.slice(),
+    // The compact worker request needs only the already snapshotted padded arrays.
+    ...(compactSource ? {} : {
+      tilePixels: page.tilePixels.slice(),
+      tiles: page.tiles ? Uint8Array.from(page.tiles) : null,
+      snowBiomeCover: page.snowBiomeCover instanceof Uint8Array ? page.snowBiomeCover.slice() : null,
+      aridEcotone: page.aridEcotone instanceof Uint8Array ? page.aridEcotone.slice() : null,
+      envField: page.envField instanceof Uint8Array ? page.envField.slice() : null,
+      surfaceMaskPixels: page.surfaceMaskPixels.slice(),
+      heights: page.heights.slice(),
+    }),
     canopyPixels: canopyPixels instanceof Uint8Array ? canopyPixels.slice() : null,
     canopySize: Number.isInteger(canopySize) ? canopySize : 0,
     waterHaloPixels: waterHaloPixels instanceof Uint8Array ? waterHaloPixels.slice() : null,
@@ -230,6 +174,7 @@ export async function bakeTerrainMaterialPage({
   worldSeed = 0,
   materialStyle = null,
   reuseCellShape = false,
+  skipUniformWaterDistance = false,
   yieldControl = yieldTerrainMaterialBake,
 }) {
   const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -252,7 +197,7 @@ export async function bakeTerrainMaterialPage({
     ? { sourceIndices, heights, slopes, gradientsX, gradientsZ, curvatures, terrainShapePixels, farNormal }
     : null;
   let shapeReusedTexels = 0;
-  const waterSource = waterDistanceSource(source, chunkSize);
+  const waterSource = waterDistanceSource(source, chunkSize, skipUniformWaterDistance);
   // Cell arrays with the neighbours' border; a source captured without one pads by clamping.
   const padded = source.padded ?? padTerrainMaterialBakeSource({ page: source, chunkSize });
   const { pad, size: paddedSize } = padded;
@@ -454,6 +399,7 @@ export async function bakeTerrainMaterialPage({
       durationMs: Math.max(0, finishedAt - startedAt),
       shapeEvaluations: texelCount - shapeReusedTexels,
       shapeReusedTexels,
+      waterDistanceSkippedRelaxationCells: waterSource.skippedRelaxationCells,
     }),
     byteLength,
   });

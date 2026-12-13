@@ -530,3 +530,18 @@ node --test test/snow-deform-dispatch.test.js test/snow-deform-texture-binding.t
   edited-world, snow/water borders and near/far visual parity. TODO: queue
   exact invocation after core native gates and explicit approval. Keep
   candidate off; no measured CPU or GPU gain claimed.
+
+## P10.1d/e — Compact bake snapshots and water distance
+
+- [x] Three isolated JS checks of exact helper source: mixed/uniform distance
+  parity, padded central extraction and payload accounting; separate capture
+  check using real padding logic found 94,724 bytes removed at 64 cells.
+- [ ] Run `node --test test/terrain-bake-water-distance.test.js test/terrain-material-bake-cpu.test.js test/terrain-material-bake-runtime-halo.test.js test/terrain-bake-lab-cache.test.js`
+  with repo dependencies. Verify seven-channel parity, snapshot ownership,
+  worker fallback/retry, exact resident hits and cold persistent cache arms.
+- [ ] Native matched dry, flooded and coastal routes with ?terrainCompactBakeSource=1
+  and ?terrainSkipUniformWaterDistance=1 separately and combined. Record
+  terrainMaterialBakeSourceCaptureBytes, terrainMaterialBakeWaterDistanceSkippedCells,
+  capture/worker time, upload counts, frame p95/p99, memory and edited seams.
+  No transfer-list change; do not mistake logical bytes for peak heap.
+  TODO: queue exact invocation after core gates and explicit approval.

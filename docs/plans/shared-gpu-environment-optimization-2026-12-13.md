@@ -1842,3 +1842,24 @@ of timing improvement. Four isolated Node v22.16.0 tests passed using
 synthetic shape values, including 24 chunk/resolution pairs; helper/test
 blob hashes checked. Full seven-channel CPU bake parity and worker
 integration pending repository dependencies; native QA remains gated.
+
+### P10.1d/e — Compact bake snapshots and exact water-distance shortcuts
+
+Opt-in ?terrainCompactBakeSource=1 omits seven redundant central arrays
+from the default baker's request after the padded arrays have been copied.
+Custom bakers keep the original snapshot contract. If a valid water halo is
+absent, extract the central water channel from the padded snapshot; retain
+canopy/halo defensive copies and worker retry safety (no ownership transfer).
+For a 64-cell page with all optional arrays, 94,724 logical bytes are removed
+per capture, excluding halo/canopy; actual backing storage and transfer cost
+require measurement. ?terrainSkipUniformWaterDistance=1 returns exactly the
+initialized distance values for entirely wet/dry masks, skipping both
+relaxation sweeps (10,368 cell visits for a 72x72 halo). Mixed masks keep the
+existing chamfer algorithm. These are derived bake-local masks, not a shared
+cross-system hydrology cache: consumers have different distance semantics.
+Added capture byte and skipped-cell counters. Persistent lab cache hashes
+include request shape/flags, so compare cold/matched misses; do not infer
+cache parity from persistent keys. Exact source-level isolated JS checks
+passed three water/byte tests plus real padded snapshot parity and byte count;
+full seven-channel bake, worker integration and native performance pending.
+Both candidates off by default; preserve canonical terrain and DDC recipe.

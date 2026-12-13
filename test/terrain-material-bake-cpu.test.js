@@ -284,3 +284,25 @@ test('oversampled terrain shape reuse preserves all seven baked channels and yie
     assert.equal(candidate.value.shapeReusedTexels, resolution ** 2 - candidate.value.shapeEvaluations);
   }
 });
+
+test('compact snapshots and uniform water shortcut preserve the complete baked channels', async () => {
+  for (const water of ['dry', 'wet', 'mixed']) {
+    const live = page(8);
+    for (let i = 0; i < 64; i++) live.surfaceMaskPixels[i * 4 + 2] = water === 'wet' || (water === 'mixed' && i % 3 === 0) ? 127 : 0;
+    live.envField = new Uint8Array(64 * 8).fill(128);
+    live.tiles = new Uint8Array(64).fill(4);
+    live.aridEcotone = new Uint8Array(64).fill(90);
+    live.snowBiomeCover = new Uint8Array(64).fill(24);
+    const source = captureTerrainMaterialBakeSource({ page: live });
+    const compact = captureTerrainMaterialBakeSource({ page: live, compactSource: true });
+    assert.equal(compact.heights, undefined);
+    assert.deepEqual(compact.padded, source.padded);
+    live.heights.fill(99);
+    live.surfaceMaskPixels.fill(0);
+    const request = { ...options(source), chunkSize: 8, config: bakeConfig(16) };
+    const control = await bakeTerrainMaterialPage(request);
+    const candidate = await bakeTerrainMaterialPage({ ...request, source: compact, skipUniformWaterDistance: true });
+    assert.deepEqual(candidate.value.channels, control.value.channels);
+    assert.equal(candidate.byteLength, control.byteLength);
+  }
+});
