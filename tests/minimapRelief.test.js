@@ -20,3 +20,16 @@ test('contours darken a thin band every interval, and water stays flat', () => {
   assert.notDeepEqual(land, water, 'relief lights land only');
   assert.ok(water.every((channel) => channel >= 0 && channel <= 255));
 });
+
+test('direct RGBA-buffer shading matches the array API without touching adjacent channels', () => {
+  const neighbours = { left: 3, right: 15, up: -4, down: 12 };
+  const rgba = new Uint8ClampedArray(12).fill(17);
+  for (const water of [false, true]) {
+    const options = { water, height: -20, neighbours, spacing: 1.25 };
+    const rgb = [100, 160, 60];
+    assert.equal(shadeMinimapPixel(rgb, options, rgba, 4), rgba);
+    assert.deepEqual([...rgba.subarray(4, 7)], shadeMinimapPixel(rgb, options));
+    assert.deepEqual([...rgba.subarray(0, 4)], [17, 17, 17, 17]);
+    assert.deepEqual([...rgba.subarray(7)], [17, 17, 17, 17, 17]);
+  }
+});
