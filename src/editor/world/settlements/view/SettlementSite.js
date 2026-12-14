@@ -94,6 +94,7 @@ export class SettlementSite {
     loading.then((surfaces) => {
       if (!this.disposed) this.surfaces = Object.freeze({ ...surfaces, timberTint: TIMBER_TONES[this.dressing.timberTone] });
     }, (error) => {
+      if (this.disposed) return;
       this.surfaceError = error;
       console.warn(`Settlement ${this.id} could not load its surface textures.`, error);
     });

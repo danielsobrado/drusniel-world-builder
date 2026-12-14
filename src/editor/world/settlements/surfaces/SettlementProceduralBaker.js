@@ -1,6 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { dot, mix, mrt, output, positionLocal, smoothstep, texture, uv, vec2, vec3, vec4 } from 'three/tsl';
 import { ProceduralMaterial } from 'procedural-texture-lab';
+import { ResourceScope } from '../../../lifecycle/ResourceScope.js';
+import { createSettlementBakeQueue } from './SettlementBakeQueue.js';
 
 /** Edge length, in texels, of a generated set. */
 const SIZE = 512;
@@ -119,7 +121,7 @@ export class SettlementProceduralBaker {
   constructor(renderer) {
     this.renderer = renderer;
     this.quad = new THREE.QuadMesh();
-    this.queue = Promise.resolve();
+    this.queue = createSettlementBakeQueue();
   }
 
   /** Run `render` with `renderTarget` (and `outputs`, if several) bound, leaving the renderer as it was. */
@@ -143,68 +145,75 @@ export class SettlementProceduralBaker {
    * @returns {Promise<{ name: string, tileMetres: number, color: THREE.Texture,
    *   normal: THREE.Texture, arm: THREE.Texture, dispose: () => void }>}
    */
-  bake(recipe, set) {
-    // One at a time: bakes share the renderer's target and MRT state across awaits.
-    const result = this.queue.then(() => this.bakeNow(recipe, set));
-    this.queue = result.catch(() => {});
-    return result;
+  bake(recipe, set, isCurrent = () => true) {
+    const backend = this.renderer.backend;
+    const device = backend?.device;
+    return this.queue.enqueue(checkpoint => this.bakeNow(recipe, set, checkpoint),
+      () => isCurrent() && !this.renderer._isDeviceLost && this.renderer.backend === backend
+        && this.renderer.backend?.device === device);
   }
 
-  async bakeNow(recipe, set) {
+  async bakeNow(recipe, set, checkpoint = () => {}) {
     const started = performance.now();
-    const procedural = new ProceduralMaterial(recipe, { coordinateSpace: 'object', textureFieldSource: 'generated' });
-    const oversize = 1 + SEAM;
-    const extent = set.bakeMetres * oversize;
-    const geometry = new THREE.PlaneGeometry(extent, extent).translate(extent / 2, extent / 2, 0);
-    const scene = new THREE.Scene();
-    const camera = new THREE.OrthographicCamera(0, extent, extent, 0, -10, 10);
-    const raw = target(Math.round(SIZE * oversize), CHANNELS.length);
-    CHANNELS.forEach((channel, index) => { raw.textures[index].name = channel; });
-    const paint = new THREE.MeshBasicNodeMaterial();
-    // Two sets of accumulators: each stage reads one and writes the other.
-    const stages = [0, 1].map(() => {
-      const stage = target(Math.round(SIZE * oversize), STAGE_TARGETS.length);
-      STAGE_TARGETS.forEach((name, index) => { stage.textures[index].name = name; });
-      return stage;
-    });
-    const resolved = target(SIZE);
+    const scope = new ResourceScope();
     const finished = {};
     try {
+      checkpoint();
+      const procedural = scope.own(new ProceduralMaterial(recipe, { coordinateSpace: 'object', textureFieldSource: 'generated' }));
       await procedural.prepare();
+      checkpoint();
+      const oversize = 1 + SEAM;
+      const extent = set.bakeMetres * oversize;
+      const geometry = scope.own(new THREE.PlaneGeometry(extent, extent));
+      geometry.translate(extent / 2, extent / 2, 0);
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(0, extent, extent, 0, -10, 10);
+      const raw = scope.own(target(Math.round(SIZE * oversize), CHANNELS.length));
+      CHANNELS.forEach((channel, index) => { raw.textures[index].name = channel; });
+      const paint = scope.own(new THREE.MeshBasicNodeMaterial());
       const mesh = new THREE.Mesh(geometry, paint);
       scene.add(mesh);
       if (typeof procedural.createPhysicalNodes === 'function') {
-        await this.bakeStaged(procedural, { scene, camera, mesh, raw, stages });
+        const stages = [0, 1].map(() => {
+          const stage = scope.own(target(Math.round(SIZE * oversize), STAGE_TARGETS.length));
+          STAGE_TARGETS.forEach((name, index) => { stage.textures[index].name = name; });
+          return stage;
+        });
+        await this.bakeStaged(procedural, { scene, camera, mesh, raw, stages }, checkpoint);
       } else {
-        // A runtime without staged surfaces: its whole stack in one pass.
         const nodes = channelNodes(procedural, Math.max(procedural.displacementExtent, 1e-3));
         if (nodes.positionNode) paint.positionNode = nodes.positionNode;
         paint.colorNode = nodes.color;
         paint.mrtNode = mrt({ color: output, normal: nodes.normal, arm: nodes.arm });
         await this.draw(raw, null, () => this.renderer.compileAsync(scene, camera));
+        checkpoint();
         this.draw(raw, null, () => this.renderer.render(scene, camera));
       }
+      checkpoint();
+      const resolved = scope.own(target(SIZE));
       CHANNELS.forEach((channel, index) => {
+        checkpoint();
         const blend = new THREE.MeshBasicNodeMaterial();
-        blend.colorNode = this.resolveNode(raw.textures[index], channel === 'color' ? set.neutralGain : undefined);
-        // The packed map keeps its fourth channel: the height.
-        blend.opacityNode = blend.colorNode.a;
-        this.quad.material = blend;
-        this.draw(resolved, null, () => this.quad.render(this.renderer));
-        blend.dispose();
-        finished[channel] = this.keep(resolved);
-        finished[channel].repeat.set(set.repeat ?? 1, set.repeat ?? 1);
+        try {
+          blend.colorNode = this.resolveNode(raw.textures[index], channel === 'color' ? set.neutralGain : undefined);
+          blend.opacityNode = blend.colorNode.a;
+          this.quad.material = blend;
+          this.draw(resolved, null, () => this.quad.render(this.renderer));
+          finished[channel] = this.keep(resolved);
+          finished[channel].repeat.set(set.repeat ?? 1, set.repeat ?? 1);
+        } finally {
+          this.quad.material = null;
+          blend.dispose();
+        }
       });
+      checkpoint();
     } catch (error) {
-      for (const map of Object.values(finished)) map.dispose();
+      for (const map of Object.values(finished)) {
+        try { map.dispose(); } catch (cleanupError) { console.warn('Settlement texture cleanup failed.', cleanupError); }
+      }
       throw error;
     } finally {
-      geometry.dispose();
-      paint.dispose();
-      raw.dispose();
-      for (const stage of stages) stage.dispose();
-      resolved.dispose();
-      procedural.dispose();
+      scope.dispose();
     }
     return Object.freeze({
       name: set.name,
@@ -228,11 +237,12 @@ export class SettlementProceduralBaker {
    * compiled off the frame, then drawn; the last applies the stack's finishing
    * terms and writes the three channel groups.
    */
-  async bakeStaged(procedural, { scene, camera, mesh, raw, stages }) {
+  async bakeStaged(procedural, { scene, camera, mesh, raw, stages }, checkpoint = () => {}) {
     const normal = vec3(0, 0, 1);
     const layers = procedural.layerCount;
     let previous = null;
     for (let layer = 0; layer <= layers; layer += 1) {
+      checkpoint();
       const last = layer === layers;
       const surface = procedural.createSurfaceNodes(positionLocal, normal, {
         from: layer,
@@ -248,9 +258,10 @@ export class SettlementProceduralBaker {
       // time it yields to the main thread, so a renderer MRT bound for the
       // compile stayed on through ordinary frames, every post pass drew into the
       // stage targets, failed validation, and towns rendered nothing but terrain.
-      paint.mrtNode = last ? finishedOutputs(procedural, surface) : stageOutputs(surface);
       try {
+        paint.mrtNode = last ? finishedOutputs(procedural, surface) : stageOutputs(surface);
         await this.draw(into, null, () => this.renderer.compileAsync(scene, camera));
+        checkpoint();
         this.draw(into, null, () => this.renderer.render(scene, camera));
       } finally {
         paint.dispose();
@@ -275,9 +286,14 @@ export class SettlementProceduralBaker {
     const map = configure(new THREE.DataTexture(new Uint16Array(width * height * 4), width, height, THREE.RGBAFormat, THREE.HalfFloatType));
     map.generateMipmaps = true;
     map.needsUpdate = true;
-    this.renderer.initTexture(map);
-    this.renderer.copyTextureToTexture(renderTarget.texture, map);
-    return map;
+    try {
+      this.renderer.initTexture(map);
+      this.renderer.copyTextureToTexture(renderTarget.texture, map);
+      return map;
+    } catch (error) {
+      map.dispose();
+      throw error;
+    }
   }
 
   /**
@@ -299,6 +315,6 @@ export class SettlementProceduralBaker {
   }
 
   dispose() {
-    this.quad.material?.dispose?.();
+    this.queue.close();
   }
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { assertSettlementBakeCurrent } from './SettlementBakeQueue.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import {
   SETTLEMENT_ROLE_FALLBACK,
@@ -64,17 +65,18 @@ export class SettlementSurfaceLibrary {
     });
   }
 
-  async generateProcedural(name, config) {
+  async generateProcedural(name, config, isCurrent = () => !this.disposed) {
     const started = performance.now();
     const [response, { SettlementProceduralBaker }] = await Promise.all([
       fetch(this.base + surfaceSetRecipe(name)),
       import('./SettlementProceduralBaker.js'),
     ]);
+    assertSettlementBakeCurrent(isCurrent);
     if (!response.ok) throw new Error(`Settlement surface recipe ${name} answered ${response.status}.`);
     const recipe = await response.json();
-    if (this.disposed) throw new Error('Settlement surface library was disposed.');
+    assertSettlementBakeCurrent(isCurrent);
     this.baker ??= new SettlementProceduralBaker(this.renderer);
-    const baked = await this.baker.bake(recipe, { name, ...config });
+    const baked = await this.baker.bake(recipe, { name, ...config }, isCurrent);
     PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);
     PerfCounters.inc('settlementTexturesLoaded');
     return baked;
@@ -86,8 +88,11 @@ export class SettlementSurfaceLibrary {
     if (!entry) {
       const config = SETTLEMENT_SURFACE_SETS[name];
       if (!config) throw new Error(`Unknown settlement surface set: ${name}.`);
-      entry = { uses: 0, loading: config.ptl ? this.generateProcedural(name, config) : this.loadPhotographed(name, config) };
+      entry = { uses: 0, loading: null };
       this.sets.set(name, entry);
+      const currentEntry = entry;
+      const isCurrent = () => !this.disposed && this.sets.get(name) === currentEntry;
+      entry.loading = config.ptl ? this.generateProcedural(name, config, isCurrent) : this.loadPhotographed(name, config);
     }
     entry.uses += 1;
     return entry.loading;
