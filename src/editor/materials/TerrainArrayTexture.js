@@ -52,9 +52,10 @@ export class TerrainArrayTexture {
     if (!(maxBytes >= 0)) throw new RangeError('Invalid terrain array upload budget.');
     if (this.layers > device.limits.maxTextureArrayLayers) throw new RangeError('Terrain array exceeds GPU layer limit.');
     this.renderer = renderer;
+    this.device = device;
     const texture = this.texture;
-    const full = !this.initialized || !manager.has(texture)
-      || manager.get(texture).version !== texture.version;
+    const resident = manager.has(texture) ? manager.get(texture) : null;
+    const full = !this.initialized || !resident || resident.isDefaultTexture === true || resident.version !== texture.version;
     if (!full && this.dirty.size === 0) return { ready: true, bytes: 0, layers: 0 };
     const count = full ? this.layers : Math.min(this.dirty.size, Math.floor(maxBytes / this.layerBytes));
     const bytes = count * this.layerBytes;
@@ -69,7 +70,8 @@ export class TerrainArrayTexture {
     try {
       texture.needsUpdate = true;
       renderer.initTexture(texture);
-      if (!manager.has(texture) || manager.get(texture).version !== texture.version || texture.layerUpdates.size) {
+      const uploaded = manager.has(texture) ? manager.get(texture) : null;
+      if (!uploaded || uploaded.isDefaultTexture === true || uploaded.version !== texture.version || texture.layerUpdates.size) {
         throw new Error('Terrain array upload was not consumed by the WebGPU manager.');
       }
     } catch (error) {
@@ -77,7 +79,6 @@ export class TerrainArrayTexture {
       texture.clearLayerUpdates();
       throw error;
     }
-    this.device = device;
     this.initialized = true;
     if (full) this.dirty.clear();
     else for (const layer of selected) this.dirty.delete(layer);
