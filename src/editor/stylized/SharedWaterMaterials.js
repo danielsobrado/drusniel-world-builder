@@ -1,3 +1,4 @@
+import { instrumentMaterialBinding } from '../performance/qa/MaterialBindingTelemetry.js';
 import { pruneRegionalMaterials } from '../performance/RegionalMaterialCache.js';
 import { DoubleSide, MeshBasicMaterial } from 'three/webgpu';
 import { uniform } from 'three/tsl';
@@ -30,15 +31,15 @@ export class SharedWaterMaterials {
         const value = options[name]?.value;
         if (value === undefined) continue;
         bindings[name] = uniform(value.clone?.() ?? value)
-          .onObjectUpdate(({ object }) => read(object)[name].value);
+          .onObjectUpdate(instrumentMaterialBinding('water.uniform', ({ object }) => read(object)[name].value));
       }
       bindings.seaPhaseOrigin = options.seaPhaseOrigin?.map((node, index) => uniform(node.value)
-        .onObjectUpdate(({ object }) => read(object).seaPhaseOrigin[index].value));
+        .onObjectUpdate(instrumentMaterialBinding('water.uniform', ({ object }) => read(object).seaPhaseOrigin[index].value)));
       bindings.oceanSwellOrigin = options.oceanSwellOrigin?.map((node, index) => uniform(node.value.clone())
-        .onObjectUpdate(({ object }) => read(object).oceanSwellOrigin[index].value));
-      bindings.surfacePatterns = options.surfacePatterns.perObject(object => read(object).surfacePatterns);
-      bindings.sampleTexture = (name, template, uv) => perObjectTexture(template, uv, object => read(object)[name]);
-      bindings.loadTexture = (name, template, uv) => bilinearLoad(template, uv, object => read(object)[name]);
+        .onObjectUpdate(instrumentMaterialBinding('water.uniform', ({ object }) => read(object).oceanSwellOrigin[index].value)));
+      bindings.surfacePatterns = options.surfacePatterns.perObject(instrumentMaterialBinding('water.pattern', object => read(object).surfacePatterns));
+      bindings.sampleTexture = (name, template, uv) => perObjectTexture(template, uv, object => read(object)[name], undefined, 'water.texture');
+      bindings.loadTexture = (name, template, uv) => bilinearLoad(template, uv, object => read(object)[name], null, 'water.texture');
       this.bindings = bindings;
     }
     const material = createStylizedWaterMaterial({ ...this.bindings, enableRefraction, features, reflections: this.reflections, oceanFft: this.oceanFft });

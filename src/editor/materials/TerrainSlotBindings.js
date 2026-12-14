@@ -1,6 +1,7 @@
 import { Matrix3 } from 'three/webgpu';
 import { floor, fract, mix, texture, textureSize, uniform, vec2 } from 'three/tsl';
 
+import { instrumentMaterialBinding } from '../performance/qa/MaterialBindingTelemetry.js';
 import { getTerrainMaterialBakeGpuState } from './TerrainMaterialBakeGpu.js';
 
 /**
@@ -37,8 +38,8 @@ const OBJECT_UPDATE_MARKER = uniform(new Matrix3());
  * `setUpdateMatrix(true)`, which would add an identity mat3 per read: one more
  * uniform for every draw to check, and a multiply per sample.
  */
-export function perObjectTexture(template, uvNode, read, node = texture(template, uvNode)) {
-  node.setUpdateMatrix(false).onObjectUpdate(({ object }) => read(object) ?? template);
+export function perObjectTexture(template, uvNode, read, node = texture(template, uvNode), category = 'shared.texture') {
+  node.setUpdateMatrix(false).onObjectUpdate(instrumentMaterialBinding(category, ({ object }) => read(object) ?? template));
   node._matrixUniform = OBJECT_UPDATE_MARKER;
   return node;
 }
@@ -49,16 +50,16 @@ export function perObjectTexture(template, uvNode, read, node = texture(template
  * however many textures it may bind, and the terrain uses every one; a smooth
  * bake read this way frees one for the path dirt (stylized/path).
  */
-export function bilinearLoad(template, uvNode, read = null, transform = null) {
-  const { texels, blend } = bilinearTexels(template, uvNode, read);
+export function bilinearLoad(template, uvNode, read = null, transform = null, category = 'shared.texture') {
+  const { texels, blend } = bilinearTexels(template, uvNode, read, category);
   return blend(transform ? texels.map(transform) : texels).toVar();
 }
 
 /** Allows multiple decoded quantities to share their raw texture reads. */
-export function bilinearTexels(template, uvNode, read) {
+export function bilinearTexels(template, uvNode, read, category = 'shared.texture') {
   const node = (coords) => {
     const load = texture(template, coords).setSampler(false);
-    return read ? perObjectTexture(template, null, read, load) : load;
+    return read ? perObjectTexture(template, null, read, load, category) : load;
   };
   // Only its size is read; without `setSampler(false)` it would still bind one.
   const size = vec2(textureSize(node(null)));
@@ -75,30 +76,30 @@ export function bilinearTexels(template, uvNode, read) {
 
 /** `bilinearLoad` of the drawn slot's own texture `name`, each texel decoded by `transform` before filtering. */
 export function slotBilinearLoad(name, template, uvNode, transform) {
-  return bilinearLoad(template, uvNode, (object) => slotData(object)?.[name], transform);
+  return bilinearLoad(template, uvNode, (object) => slotData(object)?.[name], transform, 'terrain.texture');
 }
 
 /** A texture node that samples the drawn slot's own texture `name`. */
 export function slotTexture(name, template, uvNode) {
-  return perObjectTexture(template, uvNode, (object) => slotData(object)?.[name]);
+  return perObjectTexture(template, uvNode, (object) => slotData(object)?.[name], undefined, 'terrain.texture');
 }
 
 /** The drawn slot's texel of texture `name` holding `uvNode`, read without a sampler. */
 export function slotTexel(name, template, uvNode, size) {
   const coords = floor(uvNode.mul(size)).clamp(vec2(0), vec2(size - 1));
   return perObjectTexture(template, null, (object) => slotData(object)?.[name],
-    texture(template, coords).setSampler(false));
+    texture(template, coords).setSampler(false), 'terrain.texture');
 }
 
 /** A vec2 uniform following the drawn slot's own uniform `name`. */
 export function slotVector2(name, template) {
   return uniform(template.value.clone())
-    .onObjectUpdate(({ object }) => slotData(object)?.[name]?.value ?? template.value);
+    .onObjectUpdate(instrumentMaterialBinding('terrain.uniform', ({ object }) => slotData(object)?.[name]?.value ?? template.value));
 }
 
 /** The drawn slot's own PatternOrigins `name`, as the shared material reads it. */
 export function slotPatternOrigins(name, template) {
-  return template.perObject((object) => slotData(object)?.[name]);
+  return template.perObject(instrumentMaterialBinding('terrain.pattern', (object) => slotData(object)?.[name]));
 }
 
 /**
@@ -109,7 +110,7 @@ export function slotPatternOrigins(name, template) {
 export function createSlotBakeGpuState(template) {
   if (!template) return null;
   const perObject = (field) => uniform(0)
-    .onObjectUpdate(({ object }) => getTerrainMaterialBakeGpuState(object)?.[field]?.value ?? 0);
+    .onObjectUpdate(instrumentMaterialBinding('terrain.bakeUniform', ({ object }) => getTerrainMaterialBakeGpuState(object)?.[field]?.value ?? 0));
   return {
     resolution: template.resolution,
     textures: template.textures,
@@ -123,6 +124,7 @@ export function createSlotBakeGpuState(template) {
         template.textures[name],
         uvNode,
         (object) => getTerrainMaterialBakeGpuState(object)?.textures?.[name],
+        null, 'terrain.bakeTexture',
       );
     },
     sampleTexture(name, uvNode) {
@@ -130,6 +132,7 @@ export function createSlotBakeGpuState(template) {
         template.textures[name],
         uvNode,
         (object) => getTerrainMaterialBakeGpuState(object)?.textures?.[name],
+        undefined, 'terrain.bakeTexture',
       );
     },
   };
