@@ -46,12 +46,14 @@ export class TerrainArrayTexture {
     if (!renderer?.backend?.isWebGPUBackend || !device || !manager?.has || !manager?.get || !renderer.initTexture) {
       throw new Error('Terrain array upload requires the pinned WebGPU texture manager.');
     }
-    if (this.renderer && this.renderer !== renderer) throw new Error('Create a new terrain array after renderer replacement.');
+    if ((this.renderer && this.renderer !== renderer) || (this.device && this.device !== device)) {
+      throw new Error('Create a new terrain array after renderer or device replacement.');
+    }
     if (!(maxBytes >= 0)) throw new RangeError('Invalid terrain array upload budget.');
     if (this.layers > device.limits.maxTextureArrayLayers) throw new RangeError('Terrain array exceeds GPU layer limit.');
     this.renderer = renderer;
     const texture = this.texture;
-    const full = !this.initialized || this.device !== device || !manager.has(texture)
+    const full = !this.initialized || !manager.has(texture)
       || manager.get(texture).version !== texture.version;
     if (!full && this.dirty.size === 0) return { ready: true, bytes: 0, layers: 0 };
     const count = full ? this.layers : Math.min(this.dirty.size, Math.floor(maxBytes / this.layerBytes));
