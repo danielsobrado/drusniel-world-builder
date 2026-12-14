@@ -148,3 +148,5 @@ Next: streaming queue and publication measurements, particle vertex
 orientation specialization, shared render pipeline first-use attribution,
 and exact dirty-span VFX uploads if ownership and pending-range safety
 can be demonstrated. Preserve visual fidelity and existing readiness gates.
+
+Continued in [tranche 11](critical-path-review-tranche-11-2026-12-14.md).
