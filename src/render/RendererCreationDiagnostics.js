@@ -1,11 +1,11 @@
 import { LodDirectSubmissionDiagnostics } from './LodDirectSubmissionDiagnostics.js';
 import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
-import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX } from '../editor/performance/qa/renderSpikeReport.js';
+import { RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS } from '../editor/performance/qa/renderSpikeReport.js';
 import { isPreparingDraws } from './preparation/DrawPreparation.js';
 import { drawFamily } from './preparation/DrawFamily.js';
+import { createPipelineMissRecorder } from './PipelineMissRecorder.js';
 
 const FAMILIES = ['terrain', 'water', 'tree', 'meadow', 'snow', 'rain', 'character', 'construction', 'tropical'];
-const MAX_MISS_KEYS = 64;
 function family(object) {
   const name = `${object?.name ?? ''} ${object?.material?.name ?? ''}`.toLowerCase();
   return FAMILIES.find(value => name.includes(value)) ?? 'other';
@@ -128,17 +128,15 @@ export class RendererCreationDiagnostics {
     });
     creation(renderer._objects, 'createRenderObject', RENDER_CREATION_COUNTERS.objects);
     // Both backends take `promises` for parallel compilation; without it the frame waits for the compiler.
-    const missKeys = new Set();
+    const misses = createPipelineMissRecorder({ counters: PerfCounters, clock });
     if (typeof renderer.backend?.createRenderPipeline === 'function') wrap(renderer.backend, 'createRenderPipeline', function (original, args) {
       const [renderObject, promises] = args;
       const verdict = classifyPipelineCreation({ promises, preparing: isPreparingDraws(), object: renderObject?.object, preparation });
       PerfCounters.inc(verdict.kind === 'async' ? 'renderPipelinesAsync'
         : verdict.kind === 'preparationSync' ? 'renderPipelinesSyncPreparation' : RENDER_CREATION_COUNTERS.syncPipelines);
       if (verdict.kind === 'gameplaySync') {
-        let key = `${PIPELINE_MISS_PREFIX}${adapter.sceneRender?.name ?? 'direct'}:${drawFamily(renderObject?.object)}:${verdict.reason}`;
-        if (missKeys.size < MAX_MISS_KEYS || missKeys.has(key)) missKeys.add(key);
-        else key = `${PIPELINE_MISS_PREFIX}overflow`;
-        PerfCounters.inc(key);
+        return misses.measure(adapter.sceneRender?.name ?? 'direct', drawFamily(renderObject?.object),
+          verdict.reason, original, this, args);
       }
       return original.apply(this, args);
     });

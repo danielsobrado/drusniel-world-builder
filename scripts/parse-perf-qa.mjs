@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DRAW_FIRST_USE_PREFIX } from '../src/render/preparation/DrawFamily.js';
-import { renderSpikeReport, RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX } from '../src/editor/performance/qa/renderSpikeReport.js';
+import { renderSpikeReport, RENDER_CREATION_COUNTERS, RENDER_REFRESH_COUNTERS, PIPELINE_MISS_PREFIX, PIPELINE_MISS_CPU_PREFIX } from '../src/editor/performance/qa/renderSpikeReport.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -63,6 +63,14 @@ const syncGameplay = counters[RENDER_CREATION_COUNTERS.syncPipelines] ?? 0;
 console.log(`precache gate (sync gameplay pipelines == 0): ${syncGameplay === 0 ? 'PASS' : 'FAIL'} (${syncGameplay})`);
 const firstUses = Object.entries(counters).filter(([name, value]) => name.startsWith(DRAW_FIRST_USE_PREFIX) && value > 0);
 if (firstUses.length) console.log(`deferred first uses: ${firstUses.map(([name, value]) => `${name.slice(DRAW_FIRST_USE_PREFIX.length)}=${value}`).join(', ')}`);
+const missDurations = Object.entries(counters)
+  .filter(([name, value]) => name.startsWith(PIPELINE_MISS_CPU_PREFIX) && value > 0)
+  .sort((a, b) => b[1] - a[1]);
+if (missDurations.length) console.table(missDurations.map(([name, cpuMs]) => ({
+  pipeline: name.slice(PIPELINE_MISS_CPU_PREFIX.length),
+  calls: counters[PIPELINE_MISS_PREFIX + name.slice(PIPELINE_MISS_CPU_PREFIX.length)] ?? 0,
+  cpuMs: Number(cpuMs.toFixed(3)),
+})));
 const renderSpikes = renderSpikeReport(data);
 console.log('--- render spikes: render p50 + 5 ms ---');
 if (!renderSpikes.available) console.log(renderSpikes.reason);
