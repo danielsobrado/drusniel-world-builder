@@ -51,6 +51,9 @@ export const MEADOW_GRASS_DEFAULTS = Object.freeze({
     groundOcclusion: 0,
     canopyDepth: 0.3,
     valueJitter: 0.35,
+    bladeTwist: 0.85,
+    bladeRelief: 0.85,
+    heightSpread: 0.18,
     backlight: 1.1,
     fill: 0.06,
     /** 1/m (donor 0.035 per unit): the cool/warm meadow colour patches. */
@@ -198,8 +201,8 @@ export function resolveMeadowGrassConfig(source) {
   for (const key of ['rootBrightness', 'gradientPower', 'groundTipMix', 'canopyDepth', 'valueJitter', 'backlight', 'fill', 'patchScale', 'lodThinning', 'lodCompensation', 'lodWidenMax', 'dryPatchScale']) {
     finite(appearance[key], d.appearance[key], `${path}.appearance.${key}`, { min: 0 });
   }
-  for (const key of ['canopyTipMix', 'canopyStrength', 'meltFlatten', 'dryStart', 'dryEnd', 'dryStrength', 'groundStyle']) {
-    finite(appearance[key], d.appearance[key], `${path}.appearance.${key}`, { min: 0, max: 1 });
+  for (const key of ['bladeTwist', 'bladeRelief', 'heightSpread', 'canopyTipMix', 'canopyStrength', 'meltFlatten', 'dryStart', 'dryEnd', 'dryStrength', 'groundStyle']) {
+    appearance[key] = finite(appearance[key], d.appearance[key], `${path}.appearance.${key}`, { min: 0, max: 1 });
   }
   finite(appearance.meltStart, d.appearance.meltStart, `${path}.appearance.meltStart`, { min: 0 });
   finite(appearance.meltEnd, d.appearance.meltEnd, `${path}.appearance.meltEnd`, { min: 0 });

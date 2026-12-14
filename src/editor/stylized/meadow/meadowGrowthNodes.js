@@ -47,7 +47,7 @@ export function meadowGrowthNodes(uniforms,instance,cards=false) {
   // Storm snow (SnowCover) weighs a stand down, as biome frost does (applyBiomeLooks SNOW_FLATTEN).
   const stormSettle=stormSnowCoverAtCanonical(instance.canonical).mul(-.4).add(1);
   return {height:mix(dimensions.x.mul(MEADOW_SHORT_FLOOR),dimensions.y,share).mul(stand).mul(areaHeight).mul(gap).mul(stormSettle),
-    tallHeight:dimensions.y,tuft,micro,plant,
+    tallHeight:dimensions.y,tuft,micro,plant,seedStem:species?.seedStem,
     width:dimensions.z.mul(micro.width),density:response.x,
     wind:motion.x.mul(micro.wind),rest:motion.y,curve:motion.z,
     speciesWidth:cards?1:species.width,speciesRest:cards?1:species.rest,speciesCurve:cards?1:species.curve};

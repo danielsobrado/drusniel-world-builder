@@ -51,14 +51,13 @@ export class MeadowGrassField {
    * @param {object} options.config stylizedSurface
    * @param {object} options.settings resolveMeadowGrassConfig()
    * @param {object} options.tuning GrassTuning
-   * @param {object} options.sunDirection live sun direction node
    * @param {() => object | null} [options.forestFieldProvider]
    * @param {() => object[]} [options.rockPlacementsProvider] canonical rock placements
-   * @param {object | null} [options.skyView] for the sun and sky light
+   * @param {object | null} [options.skyView] for ambient sky fill
    * @param {string} [options.baseUrl]
    */
   constructor({
-    scene, terrainView, config, settings, tuning, sunDirection, forestFieldProvider, skyView = null, baseUrl = '/',
+    scene, terrainView, config, settings, tuning, forestFieldProvider, skyView = null, baseUrl = '/',
     rockPlacementsProvider = () => [], treePlacementsProvider = null, bushPlacementsProvider = null,
     debrisPlacementsProvider = null, debrisFootprintsProvider = null,
   }) {
@@ -132,7 +131,6 @@ export class MeadowGrassField {
       uniforms: this.uniforms,
       tuning: tuning.uniforms,
       config,
-      sunDirection,
       // With cards taking over, the last band's stems are dissolved, not retired.
       bandCount: far ? LOD_ORDER.length - 1 : LOD_ORDER.length,
       handoff: Boolean(far),
@@ -164,7 +162,7 @@ export class MeadowGrassField {
     if (far) {
       this.atlas = loadMeadowCardAtlas(`${baseUrl}${CARD_ATLAS}`);
       this.cardMaterial = createMeadowCardMaterial({
-        uniforms: this.uniforms, tuning: tuning.uniforms, config, sunDirection, atlas: this.atlas,
+        uniforms: this.uniforms, tuning: tuning.uniforms, config, atlas: this.atlas,
       });
       const cardTemplate = createMeadowTemplate({
         detail: 1, count: bandStemCount(far.tileSize, far.density), tileSize: far.tileSize, cards: true,
@@ -241,8 +239,7 @@ export class MeadowGrassField {
 
   syncLight() {
     const sky = this.skyView;
-    if (!sky?.directional || !sky?.hemisphere) return;
-    this.uniforms.sunColor.value.copy(sky.directional.color).multiplyScalar(sky.directional.intensity / Math.PI);
+    if (!sky?.hemisphere) return;
     this.uniforms.skyColor.value.copy(sky.hemisphere.color).multiplyScalar(sky.hemisphere.intensity / Math.PI);
   }
 

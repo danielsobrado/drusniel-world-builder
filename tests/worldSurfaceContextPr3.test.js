@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import * as THREE from 'three/webgpu';
-import { uniform, vec3 } from 'three/tsl';
+import { vec3 } from 'three/tsl';
 import { FOREST_FLOOR_FILL, foliageSkyFill, syncFoliageLight } from '../src/editor/stylized/forest/foliageLight.js';
 import {
   WorldSurfaceContextField,
@@ -18,7 +18,7 @@ import { createMeadowUniforms } from '../src/editor/stylized/meadow/meadowUnifor
 import { resolveMeadowGrassConfig } from '../src/editor/stylized/meadow/meadowGrassConfig.js';
 import { createMeadowTemplate } from '../src/editor/stylized/meadow/meadowGrassGeometry.js';
 import { GrassTuning } from '../src/editor/stylized/GrassTuning.js';
-import { buildShader } from '../test/helpers/buildShader.js';
+import { buildShader, shaderTestRenderer } from '../test/helpers/buildShader.js';
 import { evaluateShaderNode as evaluate } from '../test/helpers/evaluateShaderNode.js';
 
 function loadStylizedConfig() {
@@ -107,19 +107,34 @@ test('PR 3 WSC eco.a publishes ecological vegetation coverage attenuated by fore
   }
 });
 
-test('PR 3 near blade and far card materials compile cleanly to WGSL with WSC textureLoad and shared canopy fill', () => {
+test('PR 3 shadowed blades and far cards generate WGSL and GLSL with world surface context', () => {
   const stylized = loadStylizedConfig();
   const meadowSettings = resolveMeadowGrassConfig(stylized.grass.meadow);
   const uniforms = createMeadowUniforms(meadowSettings);
   const tuning = new GrassTuning(stylized);
-  const sunDirection = uniform(new THREE.Vector3(0.4, 0.8, 0.3));
+  function shadowedShader(geometry, material) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.receiveShadow = true;
+    const sun = new THREE.DirectionalLight();
+    sun.castShadow = true;
+    const renderer = shaderTestRenderer();
+    renderer.shadowMap.enabled = true;
+    const shader = buildShader(mesh, renderer, sun);
+    assert.match(shader.fragmentShader, /textureSampleCompare/);
+    const gl = shaderTestRenderer({ forceWebGL: true });
+    gl.shadowMap.enabled = true;
+    const glsl = buildShader(mesh, gl, sun);
+    assert.doesNotMatch(glsl.vertexShader, /\b(?:NaN|undefined)\b/);
+    assert.equal(material.clone().meadowTransmissionNode, material.meadowTransmissionNode);
+    assert.equal(material.meadowPowerNode, tuning.uniforms.translucencyPower);
+    return shader;
+  }
 
   // 1. Near blade material WGSL compilation.
   const bladeMat = createMeadowBladeMaterial({
     uniforms,
     tuning: tuning.uniforms,
     config: stylized,
-    sunDirection,
     bandCount: 3,
     handoff: true,
     tileSize: meadowSettings.tileSize,
@@ -132,7 +147,7 @@ test('PR 3 near blade and far card materials compile cleanly to WGSL with WSC te
   bladeGeo.setAttribute('instanceTile', new THREE.InstancedBufferAttribute(new Float32Array(16), 4));
   bladeGeo.index = bladeTemplate.index;
   bladeGeo.instanceCount = 4;
-  const bladeShader = buildShader(new THREE.Mesh(bladeGeo, bladeMat));
+  const bladeShader = shadowedShader(bladeGeo, bladeMat);
   assert.ok(bladeShader.vertexShader.includes('textureLoad'));
   assert.ok(bladeShader.fragmentShader.length > 0);
 
@@ -143,7 +158,6 @@ test('PR 3 near blade and far card materials compile cleanly to WGSL with WSC te
     uniforms,
     tuning: tuning.uniforms,
     config: stylized,
-    sunDirection,
     atlas: cardAtlas,
   });
   const cardTemplate = createMeadowTemplate({ detail: 1, count: 4, tileSize: 64, cards: true });
@@ -154,7 +168,7 @@ test('PR 3 near blade and far card materials compile cleanly to WGSL with WSC te
   cardGeo.setAttribute('instanceTile', new THREE.InstancedBufferAttribute(new Float32Array(16), 4));
   cardGeo.index = cardTemplate.index;
   cardGeo.instanceCount = 4;
-  const cardShader = buildShader(new THREE.Mesh(cardGeo, cardMat));
+  const cardShader = shadowedShader(cardGeo, cardMat);
   assert.ok(cardShader.vertexShader.includes('textureLoad'));
   assert.ok(cardShader.fragmentShader.length > 0);
 });

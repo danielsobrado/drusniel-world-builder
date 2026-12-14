@@ -89,7 +89,6 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
     )),
     cardWidth: uniform(settings.far?.width ?? 1.2),
     cardHeight: uniform(settings.far?.height ?? 0.72),
-    sunColor: uniform(new THREE.Color(1, 1, 1)),
     skyColor: uniform(new THREE.Color(0.5, 0.6, 0.7)),
     appearance: {
       rootBrightness: uniform(appearance.rootBrightness),
@@ -97,6 +96,9 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
       groundTipMix: uniform(appearance.groundTipMix),
       canopyDepth: uniform(appearance.canopyDepth),
       valueJitter: uniform(appearance.valueJitter),
+      bladeTwist: uniform(appearance.bladeTwist),
+      bladeRelief: uniform(appearance.bladeRelief),
+      heightSpread: uniform(appearance.heightSpread),
       backlight: uniform(appearance.backlight),
       fill: uniform(appearance.fill),
       patchScale: uniform(appearance.patchScale),

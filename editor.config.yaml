@@ -1948,9 +1948,9 @@ stylizedSurface:
         # Sparse roots approach the substrate value; dense stands keep depth
         # through persistent coverage-weighted ground shading. Both near and
         # far substrate use groundOcclusion, so this adds no distance ring.
-        rootBrightness: 0.83
-        canopyDepth: 0.26
-        gradientPower: 1.4
+        rootBrightness: 0.56
+        canopyDepth: 0.64
+        gradientPower: 1.65
         groundTipMix: 0.08
         groundOcclusion: 0.14
         fill: 0.025
@@ -1980,7 +1980,11 @@ stylizedSurface:
         # Lush hollows, pale dry sward and worn earth by area, on the terrain and
         # the stems alike (meadow/meadowGroundStyle.js). 0 compiles it out.
         groundStyle: 1
-        valueJitter: 0.5
+        valueJitter: 0.34
+        # Near blades turn along the stem, catch light on a fold and vary in stature (0..1).
+        bladeTwist: 0.85
+        bladeRelief: 0.85
+        heightSpread: 0.18
       # Plants and gaps inside a stand (meadow/meadowTuftField.js): sub-metre
       # tufts share height, lean and value; short stems narrow with their height
       # instead of standing as broad wedges. Reshapes stems only — population,
@@ -1988,14 +1992,14 @@ stylizedSurface:
       # the untufted stand for A/B.
       tufts:
         height: 0.32
-        lean: 0.55
-        bendIsolated: 4
-        bendCore: 1.25
+        lean: 0.37
+        bendIsolated: 3.35
+        bendCore: 1.35
         widthFloor: 0.4
         widthPower: 0.6
         windShort: 0.6
         rootLift: 0.60
-        valueSpread: 0.16
+        valueSpread: 0.12
         # Share of a short stand's stragglers that drop out between tufts, so a
         # forest floor grows plants over litter rather than an even speckle.
         gapCut: 0.75
@@ -2003,7 +2007,7 @@ stylizedSurface:
         # Slender grass stands use these; reeds and broadleaf plants retain their posture.
         moundHeight: 0.42
         moundSplay: 0.4
-        moundFlow: 0.55
+        moundFlow: 0.32
       # Local response to the existing shared world-wind texture. Fronts move
       # downwind in canonical metres, with only small per-stem phase differences.
       # No additional wind simulation, samples, instances or draw calls.

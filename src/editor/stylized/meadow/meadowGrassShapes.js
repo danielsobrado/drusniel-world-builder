@@ -24,8 +24,15 @@ export const MEADOW_GRASS_SHAPES = Object.freeze({
  * Every silhouette stays at or below the donor fill-rate envelope (~1.35x slender).
  */
 export const MEADOW_BLADE_SHAPE_TUNING = Object.freeze({
-  slenderTaperMin: 0.86,
-  slenderTaperMax: 1.32,
+  sheathWidth: 0.58,
+  shoulderHeight: 0.3,
+  slenderTaperMin: 0.64,
+  slenderTaperMax: 1.0,
+  sedgeTaperMin: 1.65,
+  sedgeTaperMax: 3.2,
+  sedgeWidthMin: 0.52,
+  sedgeWidthMax: 0.64,
+  sedgeSplay: 2.2,
   seedHeadStalkBase: 0.16,
   seedHeadStalkTop: 0.10,
   seedHeadPeakMin: 0.74,
@@ -64,7 +71,9 @@ export function evaluateBladeSilhouette(shapeId, r, variation = 0.5, primaryShap
   const v = clamp01(variation);
   const t = MEADOW_BLADE_SHAPE_TUNING;
   if (shapeId < 0.5) {
-    return (1 - ratio) ** lerp(t.slenderTaperMin, t.slenderTaperMax, v);
+    const shoulder = clamp01(ratio / t.shoulderHeight);
+    const sheath = lerp(t.sheathWidth, 1, shoulder * shoulder * (3 - 2 * shoulder));
+    return sheath * (1 - ratio) ** lerp(t.slenderTaperMin, t.slenderTaperMax, v);
   }
   if (shapeId < 1.5) {
     if (primaryShapeId < 0.5) {
@@ -76,8 +85,8 @@ export function evaluateBladeSilhouette(shapeId, r, variation = 0.5, primaryShap
       const tipFade = Math.max(0, 1 - Math.max(0, (ratio - 0.90) / 0.10));
       return (stalk + head) * (0.2 + 0.8 * tipFade);
     }
-    const reedPower = lerp(4.2, 5.8, v);
-    return (1 - ratio ** reedPower) * lerp(0.50, 0.58, v);
+    const reedPower = lerp(t.sedgeTaperMin, t.sedgeTaperMax, v);
+    return (1 - ratio ** reedPower) * lerp(t.sedgeWidthMin, t.sedgeWidthMax, v);
   }
   if (shapeId < 2.5) {
     const tipPower = lerp(1.05, 1.38, v);

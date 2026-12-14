@@ -3,32 +3,28 @@ import {
   attribute,
   cameraPosition,
   cameraViewMatrix,
-  dot,
   mix,
-  normalize,
   positionWorld,
-  pow,
   smoothstep,
-  vec3,
   vec4,
   varyingProperty,
 } from 'three/tsl';
 
 import { assignGrassMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
-import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
-import { groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
+import { groundAirEmission, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
+import { meadowBladeDetail, meadowBladeRelief } from './meadowBladeForm.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
-import { createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
+import { applyMeadowSun, createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
 export { meadowBladeWorldNormal } from './meadowBladeNormals.js';
 
-const BLADE_ROUGHNESS = 0.9;
+const BLADE_ROUGHNESS = 0.78;
 
 /**
  * One material for every band's batch.
@@ -37,13 +33,12 @@ const BLADE_ROUGHNESS = 0.9;
  * @param {object} options.uniforms createMeadowUniforms()
  * @param {object} options.tuning GrassTuning uniforms
  * @param {object} options.config stylizedSurface
- * @param {object} options.sunDirection live sun direction node
  * @param {number} options.bandCount bands that retire stems
  * @param {boolean} [options.handoff] dissolve into the far cards past uniforms.handoff
  * @param {number} options.tileSize metres
  */
 export function createMeadowBladeMaterial({
-  uniforms, tuning, config, sunDirection, bandCount = 4, handoff = false, tileSize,
+  uniforms, tuning, config, bandCount = 4, handoff = false, tileSize,
 }) {
   // Use MeshStandardNodeMaterial (matching terrainMaterial.js) so blades receive the
   // exact same `scene.environment` IBL sky fill under overcast clouds, rain, and canopy
@@ -65,7 +60,7 @@ export function createMeadowBladeMaterial({
   material.positionNode = position;
 
   const blade = meadowInstance(uniforms.origin, { clumped: uniforms.clumped });
-  const { pigment, bladeValue, rootShade, canopy, color: dryAlbedo, height } = meadowPigment({
+  const { pigment, rootShade, canopy, color: dryAlbedo, height } = meadowPigment({
     uniforms, tuning, config, blade, marks: true, height: profileHeight,
   });
   const wet = meadowWetCoat(dryAlbedo, canopy, config, BLADE_ROUGHNESS);
@@ -77,30 +72,19 @@ export function createMeadowBladeMaterial({
   const side = attribute('bladeProfile', 'vec4').x.clamp(-1, 1).toVarying();
   const worldNormal = bentNormal.normalize();
   material.normalNode = cameraViewMatrix.mul(vec4(worldNormal, 0)).xyz.normalize();
-  const detailReach = cameraPosition.distance(blade.base).smoothstep(6, 14).oneMinus().toVarying('meadowBladeDetailReach');
-  const edge = side.abs();
-  const rib = blade.shape.greaterThan(.5).select(
-    edge.smoothstep(.04, .18).mul(.06).add(.94), edge.mul(.04).add(.98));
-  material.colorNode = albedo.mul(mix(1, rib, detailReach));
+  const detailReach = meadowBladeDetail(cameraPosition.xz.distance(blade.base.xz)).toVarying('meadowBladeDetailReach');
+  material.colorNode = albedo.mul(meadowBladeRelief(side, height, detailReach, uniforms.appearance.bladeRelief));
 
   // Sun through the thin tip, carrying the blade's own colour, and a small shared
   // fill so roots and terrain stay together without bleaching the field.
-  const view = normalize(cameraPosition.sub(positionWorld));
-  const transmission = pow(dot(view.negate(), normalize(sunDirection)).max(0), tuning.translucencyPower);
-  // Gust fronts crossing the meadow (grass-test's gust sheen): where the travelling
-  // wave bends the tips over, their paler side turns up and catches the light.
-  // Computed per stem in the vertex stage; the ambient layer sets how much shows.
-  const sheen = mix(pigment, vec3(1, 1, 0.86), 0.55)
-    .mul(uniforms.sunColor.add(uniforms.skyColor.mul(0.5)))
-    .mul(gust).mul(height.mul(height)).mul(grassGustSheenUniforms.weight);
+  const skySheen = applyMeadowSun(material, {
+    uniforms, tuning, pigment, height, gust, exposure: smoothstep(0.18, 0.95, height),
+  });
   const floorFill = groundFillLight(albedo, canopy);
-  const emissive = pigment.mul(bladeValue).mul(uniforms.sunColor)
-    .mul(transmission).mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength).mul(leafTransmissionShare)
-    .mul(smoothstep(0.35, 1, height))
-    .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade)))
+  const emissive = albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade))
     .add(floorFill)
     .add(groundAirEmission(config.sky?.groundAir ?? 1).toVarying('meadowBladeAir'))
-    .add(sheen);
+    .add(skySheen);
   // A spell's light warming the meadow round it (one uniform light, no scene light).
   // Evaluated per vertex: blades are thin, and the meadow's overdraw makes a
   // per-fragment term cost far more than it shows.

@@ -6,11 +6,9 @@ import {
   cameraPosition,
   cameraViewMatrix,
   cos,
-  dot,
   float,
   floor,
   mix,
-  normalize,
   positionLocal,
   positionWorld,
   pow,
@@ -29,16 +27,15 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
-import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundFillLight, leafSkyFillShare, leafTransmissionShare } from '../forest/foliageLight.js';
+import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
-import { grassGustSheenUniforms } from '../ambient/GrassGustSheen.js';
 import { meadowInstance } from './meadowBladeShape.js';
 import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
-import { createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
+import { applyMeadowSun, createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
 import { meadowWindFrontNodes } from './meadowWindNodes.js';
 
 /** The card atlas: three silhouettes side by side, each a 2 × 2 block of clumps. */
@@ -59,10 +56,9 @@ const HIDDEN = 1e9;
  * @param {object} options.uniforms createMeadowUniforms()
  * @param {object} options.tuning GrassTuning uniforms
  * @param {object} options.config stylizedSurface
- * @param {object} options.sunDirection
  * @param {THREE.Texture} options.atlas meadow-grass-cards.webp
  */
-export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirection, atlas }) {
+export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   // Match terrain and near blades' MeshStandardNodeMaterial lighting & IBL response (WSC PR 3).
   const material = createMeadowFoliageMaterial({
     metalness: 0,
@@ -134,24 +130,20 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, sunDirectio
   material.roughnessNode = wet.roughness;
   material.colorNode = albedo;
   material.normalNode = cameraViewMatrix.mul(vec4(0, 1, 0, 0)).xyz.normalize();
-  const view = normalize(cameraPosition.sub(positionWorld));
-  const transmission = pow(dot(view.negate(), normalize(sunDirection)).max(0), tuning.translucencyPower);
   // Gust fronts rolling across the far meadow, as the blades' sheen: shading moves,
   // the alpha cut does not.
   const wind = sampleWorldWindCanonical(card.canonical);
   const { pressure } = meadowWindFrontNodes(card, uniforms, tuning, wind);
   const gust = pressure.clamp(0, 1)
     .mul(wind.envelope.clamp(0, 2).mul(0.5)).toVarying('meadowCardGust');
-  const sheen = mix(pigment, vec3(1, 1, 0.86), 0.55)
-    .mul(uniforms.sunColor.add(uniforms.skyColor.mul(0.5)))
-    .mul(gust).mul(height.mul(height)).mul(grassGustSheenUniforms.weight);
+  const skySheen = applyMeadowSun(material, {
+    uniforms, tuning, pigment, height, gust, exposure: height.mul(0.85),
+  });
   const floorFill = groundFillLight(albedo, canopy);
-  const emissive = pigment.mul(uniforms.sunColor).mul(transmission)
-    .mul(uniforms.appearance.backlight).mul(tuning.translucencyStrength).mul(leafTransmissionShare).mul(0.85).mul(height)
-    .add(albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare))
+  const emissive = albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare)
     .add(floorFill)
     .add(groundAirEmission(config.sky?.groundAir ?? 1).toVarying('meadowCardAir'))
-    .add(sheen);
+    .add(skySheen);
   material.emissiveNode = spellWorldEnabled
     ? emissive.add(albedo.mul(spellLightIrradiance(positionWorld, vec3(0, 1, 0))))
     : emissive;

@@ -1,3 +1,4 @@
+import { MEADOW_SEED_STEP } from '../../src/editor/stylized/meadow/meadowStandNodes.js';
 import { meadowAccentRows, MEADOW_PLANT_FIELD, MEADOW_PLANT_SHAPES } from '../../src/editor/stylized/meadow/meadowGrassShapes.js';
 import { meadowGrowthShare, meadowNoiseNumber, meadowTuftOccupancy } from '../../src/editor/stylized/meadow/meadowGrowthMath.js';
 import { meadowMicrohabitatNumber } from '../../src/editor/stylized/meadow/meadowMicrohabitat.js';
@@ -42,7 +43,7 @@ export function meadowSpeciesHeightReference(x, z, rank, weights = MEADOW_STAND_
   const rye = clamp((1 - smooth(0.3, 0.42, drift)) * weights.rye);
   const fescue = clamp(smooth(0.58, 0.7, drift) * weights.fescue);
   const clover = clamp(smooth(0.66, 0.76, cover) * (1 - rye) * weights.cover);
-  const phase = rank * 0.754877;
+  const phase = rank * MEADOW_SEED_STEP;
   const seedRank = phase - Math.floor(phase) + (weights.seeds - 1) * 0.05;
   const seeds = smooth(0.93, 0.95, seedRank) * rye * clamp(weights.seeds);
   return {

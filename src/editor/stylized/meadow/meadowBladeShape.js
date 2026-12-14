@@ -1,7 +1,6 @@
 import {
   Fn,
   If,
-  abs,
   attribute,
   cameraPosition,
   clamp,
@@ -32,6 +31,7 @@ import { stylizedDirtMask, stylizedPathWearMask } from '../StylizedNoiseNodes.js
 import { MEADOW_BLADE_SHAPE_TUNING, MEADOW_SHAPE_COUNT } from './meadowGrassShapes.js';
 import { MAX_MEADOW_PALETTES } from './meadowPalettes.js';
 import { MEADOW_MAX_BODY_BEND } from './meadowInteractionBend.js';
+import { meadowBladeArc, meadowBladeDetail, meadowBladeSeeds, meadowRibbonRotation } from './meadowBladeForm.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowBentNormalNode, meadowBladeWorldNormal } from './meadowBladeNormals.js';
 import { meadowTipFlutterNode, meadowWindFrontNodes } from './meadowWindNodes.js';
@@ -119,9 +119,10 @@ export function meadowTrodden(blade, originUniform, tileSize) {
 }
 
 /** The silhouette's half-width factor at height ratio r (meadowGrassShapes.js, in TSL). */
-function silhouette(shape, primaryShape, r, taperSeed) {
+function silhouette(shape, primaryShape, r, taperSeed, seedStem) {
   const t = MEADOW_BLADE_SHAPE_TUNING;
-  const slender = pow(oneMinus(r), mix(float(t.slenderTaperMin), float(t.slenderTaperMax), taperSeed));
+  const sheath = mix(t.sheathWidth, 1, smoothstep(0, t.shoulderHeight, r));
+  const slender = sheath.mul(pow(oneMinus(r), mix(float(t.slenderTaperMin), float(t.slenderTaperMax), taperSeed)));
   // Slender-biome tall reed accents read as delicate stalks with fusiform seed heads;
   // wetland primary reeds keep their upright sedge silhouette with varied taper.
   const stalk = mix(float(t.seedHeadStalkBase), float(t.seedHeadStalkTop), r);
@@ -131,8 +132,8 @@ function silhouette(shape, primaryShape, r, taperSeed) {
     .mul(mix(float(t.seedHeadWidthMin), float(t.seedHeadWidthMax), taperSeed));
   const seedTipFade = oneMinus(r.sub(0.90).div(0.10).clamp(0, 1));
   const seedHead = stalk.add(seedHeadBody).mul(seedTipFade.mul(0.8).add(0.2));
-  const wetReed = oneMinus(pow(r, mix(float(4.2), float(5.8), taperSeed)))
-    .mul(mix(float(0.50), float(0.58), taperSeed));
+  const wetReed = oneMinus(pow(r, mix(float(t.sedgeTaperMin), float(t.sedgeTaperMax), taperSeed)))
+    .mul(mix(float(t.sedgeWidthMin), float(t.sedgeWidthMax), taperSeed));
   const reed = primaryShape.lessThan(0.5).select(seedHead, wetReed);
 
   const broadleafTip = pow(oneMinus(r.mul(0.22)), mix(float(1.05), float(1.38), taperSeed));
@@ -150,7 +151,7 @@ function silhouette(shape, primaryShape, r, taperSeed) {
 
   const strap = oneMinus(pow(r, mix(float(2.2), float(3.6), taperSeed)))
     .mul(mix(float(0.56), float(0.72), taperSeed));
-  return shape.lessThan(0.5).select(slender, shape.lessThan(1.5).select(reed,
+  return shape.lessThan(0.5).select(mix(slender, seedHead, seedStem), shape.lessThan(1.5).select(reed,
     shape.lessThan(2.5).select(broadleaf, shape.lessThan(3.5).select(lance, strap))));
 }
 
@@ -290,14 +291,19 @@ export function createMeadowBladePosition({
       const tufts = uniforms.tufts;
       const occupancy = profile.tuft.occupancy.toVar();
       const plant = profile.plant;
-      const height = profile.height.mul(mix(float(0.62), float(1), growth)).mul(plant.height).toVar();
+      const seeds = meadowBladeSeeds(blade);
+      const taperSeed = seeds.taper.toVar();
+      const curveSeed = seeds.curve.toVar();
+      const detail = meadowBladeDetail(distance);
+      const slender = plant.shape.lessThan(0.5);
+      const sedge = blade.shape.greaterThan(0.5).and(blade.shape.lessThan(1.5));
+      const leaf = slender.select(oneMinus(profile.seedStem), sedge.select(1, 0.4));
+      const stagger = oneMinus(detail.mul(leaf).mul(uniforms.appearance.heightSpread).mul(taperSeed));
+      const height = profile.height.mul(mix(float(0.62), float(1), growth)).mul(plant.height).mul(stagger).toVar();
       // A short plant is a narrow one: width follows the stem's own height, so
       // short growth and worn ground read as slender blades, not broad wedges.
       const stature = height.div(profile.tallHeight.max(1e-3)).clamp(0, 1).toVar();
       const proportion = pow(stature, tufts.widthPower).max(tufts.widthFloor);
-      // Deterministic per-stem taper and curvature seeds (rebase-invariant).
-      const taperSeed = fract(blade.phase.mul(1.371).add(blade.variation.mul(2.13))).toVar();
-      const curveSeed = fract(blade.phase.mul(2.193).add(blade.variation.mul(1.61))).toVar();
       const isSlenderBiome = blade.shape.lessThan(0.5);
       const isSeedAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(0.5)).and(plant.shape.lessThan(1.5)).toVar();
       const isFineLeafAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(2.5)).and(plant.shape.lessThan(3.5)).toVar();
@@ -312,15 +318,14 @@ export function createMeadowBladePosition({
         .mul(mix(0.88, 1.12, blade.variation))
         .mul(plant.width)
         .mul(profile.speciesWidth)
-        .mul(silhouette(plant.shape, blade.shape, r, taperSeed))
+        .mul(silhouette(plant.shape, blade.shape, r, taperSeed, profile.seedStem))
         .mul(lod.width);
       const t = MEADOW_BLADE_SHAPE_TUNING;
       const lateralSweep = isBroadleafCluster.select(
         r.mul(r).mul(height).mul(curveSeed.sub(0.5).mul(t.broadleafAsymmetry)),
         isFineLeafAccent.select(r.mul(r).mul(height).mul(curveSeed.sub(0.5).mul(0.14)), float(0)),
       );
-      local.x.assign(positionLocal.x.mul(width).add(lateralSweep));
-      const baseCurve = r.mul(r).mul(height).mul(uniforms.curve).mul(profile.curve)
+      const baseCurve = uniforms.curve.mul(profile.curve)
         .mul(profile.speciesCurve).mul(mix(0.65, 1.45, curveSeed));
       const accentNod = isSeedAccent.select(
         pow(r, 2.4).mul(height).mul(mix(0.08, 0.22, curveSeed)),
@@ -330,7 +335,7 @@ export function createMeadowBladePosition({
         pow(r, 2.05).mul(height).mul(mix(float(t.broadleafReachMin), float(t.broadleafReachMax), curveSeed)),
         float(0),
       );
-      local.z.assign(baseCurve.add(accentNod).add(broadleafReach));
+      const reach = accentNod.add(broadleafReach);
       const tipDroop = isBroadleafCluster.select(
         pow(r, 2.65).mul(height).mul(mix(float(t.broadleafDroopMin), float(t.broadleafDroopMax), curveSeed)),
         isSeedAccent.select(
@@ -338,43 +343,31 @@ export function createMeadowBladePosition({
           isFineLeafAccent.select(pow(r, 2.4).mul(height).mul(mix(0.05, 0.13, curveSeed)), float(0)),
         ),
       );
-      local.y.assign(max(r.mul(height).mul(0.28), r.mul(height).sub(tipDroop)));
-      // Face the blade. Snapshot both components: `local.x` is a live reference,
-      // and reading it after the first assignment would rotate the rotated value.
-      const x = local.x.toVar();
-      const z = local.z.toVar();
-      local.x.assign(x.mul(blade.rotation.y).sub(z.mul(blade.rotation.x)));
-      local.z.assign(x.mul(blade.rotation.x).add(z.mul(blade.rotation.y)));
-
-      const ribbon = vec3(positionLocal.x.mul(width).mul(blade.rotation.y),0,
-        positionLocal.x.mul(width).mul(blade.rotation.x)).toVar();
-
-      // A resting bend toward the stem's own random side.
+      const turn = taperSeed.mul(2).sub(1).mul(uniforms.appearance.bladeTwist).mul(detail).mul(leaf);
+      const rotation = meadowRibbonRotation(blade.rotation, r, turn).toVar();
+      const ribbon = vec3(rotation.y, 0, rotation.x).mul(positionLocal.x.mul(width)).toVar();
+      const facing = vec2(blade.rotation.x.negate(), blade.rotation.y);
+      const sweep = blade.rotation.yx.mul(lateralSweep).add(facing.mul(reach));
       const bendPower = pow(r, uniforms.stiffness);
       // A tuft's stems share a lean and splay together; stragglers and broadleaf clusters arch asymmetrically.
-      const shoulder = profile.tuft.shoulder.mul(plant.shape.lessThan(.5).or(isBroadleafCluster).select(1, 0));
+      const shoulder = profile.tuft.shoulder.mul(plant.shape.lessThan(0.5).or(isBroadleafCluster).select(1, 0));
       const flowWeight = tufts.lean.add(tufts.moundFlow.mul(shoulder).mul(oneMinus(tufts.lean))).clamp(0, 1);
-      const stemSide = isBroadleafCluster.select(
-        vec2(cos(blade.phase.add(curveSeed.mul(2.4))), sin(blade.phase.add(curveSeed.mul(2.4)))),
-        vec2(cos(blade.phase), sin(blade.phase)),
-      );
+      const phaseOffset = isBroadleafCluster.select(curveSeed.mul(2.4), float(0));
+      const stemSide = slender.or(sedge).select(facing, vec2(cos(blade.phase.add(phaseOffset)), sin(blade.phase.add(phaseOffset))));
       const restMix = mix(stemSide, profile.tuft.lean, isBroadleafCluster.select(flowWeight.mul(0.45), flowWeight)).toVar();
       const restDirection = restMix.div(restMix.length().max(1e-3));
       // Keep a gentle resting splay even on shaded woodland stems so short blades
       // arch naturally instead of standing vertically like little pointed spikes.
       const strengthArch = blade.strength.mul(0.35).add(0.65);
+      const splay = mix(float(0.56), float(1.36), curveSeed).mul(sedge.select(t.sedgeSplay, 1));
       const shapeBendScale = isBroadleafCluster.select(
         mix(float(1.18), float(1.62), curveSeed),
-        isSeedAccent.or(isFineLeafAccent).select(mix(float(0.88), float(1.42), taperSeed), mix(float(0.88), float(1.14), curveSeed)),
+        isSeedAccent.or(isFineLeafAccent).select(mix(float(0.88), float(1.42), taperSeed), splay),
       );
-      const restAngle = uniforms.baseBend.mul(strengthArch).mul(HALF_PI).mul(bendPower)
+      const restAngle = uniforms.baseBend.mul(strengthArch).mul(HALF_PI)
         .mul(mix(tufts.bendIsolated, tufts.bendCore, occupancy)).mul(profile.rest)
         .mul(float(1).add(tufts.moundSplay.mul(shoulder))).mul(profile.speciesRest)
         .mul(shapeBendScale).clamp(0, HALF_PI);
-      local.x.addAssign(restDirection.x.mul(height.mul(sin(restAngle)).mul(r)));
-      local.z.addAssign(restDirection.y.mul(height.mul(sin(restAngle)).mul(r)));
-      local.y.subAssign(abs(height.mul(cos(restAngle).sub(1)).mul(r)));
-
       // The weather's advected field determines the local direction and strength.
       // Coherent fronts travel downwind; an independent high-frequency tip flutter
       // avoids forcing every blade in a tuft to move in lockstep.
@@ -397,12 +390,11 @@ export function createMeadowBladePosition({
       const compliance = oneMinus(blade.variation.mul(tuning.windStiffnessRange))
         .mul(mix(tufts.windShort, float(1), stature)).mul(profile.wind);
       const windAngle = tuning.windLean.add(waveLean.mul(tuning.windStrength))
-        .mul(compliance).mul(gust).mul(blade.strength).mul(2).clamp(-1.3, 1.3)
-        .mul(bendPower);
-      const windReach = height.mul(sin(windAngle)).mul(r);
-      local.x.addAssign(direction.x.mul(windReach));
-      local.z.addAssign(direction.y.mul(windReach));
-      local.y.subAssign(abs(height.mul(cos(windAngle).sub(1)).mul(r)));
+        .mul(compliance).mul(gust).mul(blade.strength).mul(2).clamp(-1.3, 1.3);
+      const bend = restDirection.mul(restAngle).add(direction.mul(windAngle)).add(facing.mul(baseCurve));
+      const arc = meadowBladeArc(bend, bendPower, height.mul(r));
+      local.assign(arc.add(vec3(sweep.x, tipDroop.negate(), sweep.y)).add(ribbon));
+      local.y.assign(local.y.max(0));
 
       const flutter = meadowTipFlutterNode({
         blade, wave, uniforms, tuning, wind,
@@ -421,7 +413,7 @@ export function createMeadowBladePosition({
       // Sample the final deformed centreline before LOD shrink/world translation.
       if (normalOutput) {
         const baseline = meadowBladeWorldNormal(
-          blade.rotation, attribute('bladeProfile', 'vec4').x.clamp(-1, 1), r, groundContact.normal,
+          rotation, attribute('bladeProfile', 'vec4').x.clamp(-1, 1), r, groundContact.normal,
         );
         normalOutput.assign(meadowBentNormalNode({
           baseline, centerline: local.sub(ribbon), ratio: r,

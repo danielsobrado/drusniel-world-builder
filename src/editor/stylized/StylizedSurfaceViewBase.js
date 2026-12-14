@@ -437,7 +437,6 @@ export class StylizedSurfaceView {
         config,
         settings: meadowSettings,
         tuning: this.grassTuning,
-        sunDirection,
         forestFieldProvider: () => this.treeView?.manifestStore?.forestField ?? null,
         skyView: this.skyView,
         baseUrl,
