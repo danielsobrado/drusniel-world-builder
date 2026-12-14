@@ -132,7 +132,8 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
   };
 
   const update = (dt) => {
-    let anyActive = false;
+    let firstActive = slots;
+    let lastActive = -1;
     for (let slot = 0; slot < slots; slot += 1) {
       const decal = decals[slot];
       if (!decal.active) continue;
@@ -145,7 +146,8 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
         collapse(slot);
         continue;
       }
-      anyActive = true;
+      firstActive = Math.min(firstActive, slot);
+      lastActive = slot;
       const alpha = spec.opacity
         * ease('outQuad', decal.age / Math.max(1e-3, spec.fadeIn))
         * (1 - smoothstep(spec.fadeIn + spec.hold, total, decal.age));
@@ -153,7 +155,13 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
       slotLookValues[slot].set(spec.tile, spec.ramp, alpha, heat);
       slotTintValues[slot].set(spec.tint[0], spec.tint[1], spec.tint[2], spec.emissive);
     }
-    mesh.visible = anyActive;
+    mesh.visible = lastActive >= 0;
+    // Keep the full range while hidden for the existing compile-only proxy.
+    const start = mesh.visible ? firstActive * INDICES_PER_SLOT : 0;
+    const count = mesh.visible ? (lastActive - firstActive + 1) * INDICES_PER_SLOT : indices.length;
+    if (geometry.drawRange.start !== start || geometry.drawRange.count !== count) {
+      geometry.setDrawRange(start, count);
+    }
   };
 
   const shiftOrigin = (shiftX, shiftZ) => {

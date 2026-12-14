@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as THREE from 'three';
+import { createDecalLayer } from '../src/editor/vfx/render/DecalLayer.js';
+import { createVfxLightingUniforms } from '../src/editor/vfx/render/VfxLightingUniforms.js';
+
+test('decal draw range trims inactive edges without changing slot order', () => {
+  const scene = new THREE.Scene();
+  const atlas = new THREE.Texture();
+  const layer = createDecalLayer({ scene, atlas, lighting: createVfxLightingUniforms(), groundHeight: () => 0, slots: 4 });
+  const { geometry } = layer.mesh;
+  const perSlot = geometry.index.count / 4;
+  const spawn = hold => layer.spawn({ x: 0, z: 0, radius: 1, tile: 0, ramp: 0, tint: [1, 1, 1], fadeIn: 0.1, hold, fadeOut: 0.1, rotation: 0 });
+  try {
+    layer.update(0);
+    assert.equal(layer.mesh.visible, false);
+    assert.deepEqual(geometry.drawRange, { start: 0, count: perSlot * 4 });
+    spawn(0.1);
+    spawn(10);
+    spawn(0.1);
+    spawn(10);
+    layer.update(0.4);
+    assert.equal(layer.mesh.visible, true);
+    assert.deepEqual(geometry.drawRange, { start: perSlot, count: perSlot * 3 });
+    assert.equal(layer.activeCount, 2);
+    spawn(10); // wrap to slot 0; index order is unchanged.
+    layer.update(0.1);
+    assert.deepEqual(geometry.drawRange, { start: 0, count: perSlot * 4 });
+    layer.update(11);
+    assert.equal(layer.mesh.visible, false);
+    assert.deepEqual(geometry.drawRange, { start: 0, count: perSlot * 4 });
+    spawn(10); // reuse slot 1 after all previous decals expired.
+    layer.update(0.1);
+    assert.deepEqual(geometry.drawRange, { start: perSlot, count: perSlot });
+  } finally {
+    layer.dispose();
+    atlas.dispose();
+  }
+});
