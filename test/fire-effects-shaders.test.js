@@ -44,6 +44,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   const noiseParticleMat = createParticleMaterial({ atlas, lighting, conditionalNoise: true });
   const combinedParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true });
   const atlasParticleMat = createParticleMaterial({ atlas, lighting, conditionalAtlas: true });
+  const lightParticleMat = createParticleMaterial({ atlas, lighting, conditionalLighting: true });
+  const fullParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true, conditionalAtlas: true, conditionalLighting: true });
   const allParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true, conditionalAtlas: true });
 
   // Location flames & rising embers
@@ -69,6 +71,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
     ['vfx-particles-combined', new THREE.Mesh(instanced, combinedParticleMat)],
     ['vfx-particles-conditional-atlas', new THREE.Mesh(instanced, atlasParticleMat)],
     ['vfx-particles-all-candidates', new THREE.Mesh(instanced, allParticleMat)],
+    ['vfx-particles-conditional-lighting', new THREE.Mesh(instanced, lightParticleMat)],
+    ['vfx-particles-full-candidate', new THREE.Mesh(instanced, fullParticleMat)],
     ['location-flames', locationFlames],
     ['location-flame-embers', locationEmbers],
     ['fire-spell-node', new THREE.Mesh(quad, fireMat)],
@@ -81,14 +85,18 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
 
   for (const [label, object] of targets) {
     const built = buildShader(object);
+    if (object.material === lightParticleMat || object.material === fullParticleMat) {
+      assert.match(built.fragmentShader, /\bif\s*\(/, `${label}: expected conditional lighting`);
+      assert.doesNotMatch(built.fragmentShader, /\bdiscard\s*;/, `${label}: must preserve additive blending and depth behavior`);
+    }
     const textures = built.fragmentShader.match(/: texture_2d(_array)?</g) ?? [];
     assert.ok(textures.length <= 4, `${label}: expected <= 4 textures, got ${textures.length}`);
-    if (object.material === noiseParticleMat || object.material === combinedParticleMat || object.material === allParticleMat) {
+    if (object.material === noiseParticleMat || object.material === combinedParticleMat || object.material === allParticleMat || object.material === fullParticleMat) {
       assert.ok((built.fragmentShader.match(/\btextureSampleGrad\s*\(/g) ?? []).length >= 2,
         `${label}: both conditional noise layers need explicit gradients`);
     }
-    if (object.material === atlasParticleMat || object.material === allParticleMat) {
-      const expected = object.material === allParticleMat ? 3 : 1;
+    if (object.material === atlasParticleMat || object.material === allParticleMat || object.material === fullParticleMat) {
+      const expected = object.material === atlasParticleMat ? 1 : 3;
       assert.ok((built.fragmentShader.match(/\btextureSampleGrad\s*\(/g) ?? []).length >= expected,
         `${label}: conditional atlas sampling needs explicit gradients`);
     }
@@ -101,6 +109,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   combinedParticleMat.dispose();
   atlasParticleMat.dispose();
   allParticleMat.dispose();
+  lightParticleMat.dispose();
+  fullParticleMat.dispose();
   locationFlames.material.dispose();
   locationEmbers.material.dispose();
   fireMat.dispose();

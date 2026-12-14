@@ -31,7 +31,7 @@ import { sampleRamp } from './atlasNodes.js';
 import { sampleParticleNoise } from './ParticleNoiseSampling.js';
 import { acquireWorldNoise } from '../../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../../stylized/worldNoiseLayout.js';
-import { shadeParticleBlend, shadeVfx, shadeVolume } from './VfxLightingUniforms.js';
+import { particleLightContribution } from './ParticleLightContribution.js';
 
 /**
  * The one particle material. Every sprite — flash, fireball puff, spark,
@@ -42,7 +42,7 @@ import { shadeParticleBlend, shadeVfx, shadeVolume } from './VfxLightingUniforms
  * zeroes its alpha so it adds light, and as it cools toward 0 it starts
  * occluding — fire turns into smoke without changing draw calls.
  */
-export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false }) {
+export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false }) {
   const a = attribute('vfxA', 'vec4');
   const b = attribute('vfxB', 'vec4');
   const c = attribute('vfxC', 'vec4');
@@ -170,15 +170,12 @@ export function createParticleMaterial({ atlas, lighting, sharedLighting = false
   const varied = vTint.mul(vec3(float(1).add(hue), 1, float(1).sub(hue)));
   const crevices = mix(float(1), detail.mul(0.3).add(0.7), density.mul(vBillow));
   const albedo = varied.mul(crevices);
-  const lit = sharedLighting
-    ? shadeParticleBlend(lighting, positionWorld, normal, density, vBillow)
-    : mix(
-      shadeVfx(lighting, positionWorld, normal, 0.62),
-      shadeVolume(lighting, positionWorld, normal, density),
-      vBillow,
-    );
-  const reflected = albedo.mul(lit).mul(vLit).mul(float(1).sub(clamp(heat.mul(1.3), 0, 1)));
   const alpha = clamp(coverage.mul(vAlpha), 0, 1);
+  const lit = particleLightContribution({
+    lighting, worldPosition: positionWorld, normal, density, billow: vBillow,
+    litWeight: vLit, alpha, sharedLighting, conditional: conditionalLighting,
+  });
+  const reflected = albedo.mul(lit).mul(vLit).mul(float(1).sub(clamp(heat.mul(1.3), 0, 1)));
 
   const material = new MeshBasicNodeMaterial();
   material.name = 'vfx-particles';

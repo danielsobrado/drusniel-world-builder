@@ -11,7 +11,7 @@ const RENDER_ORDER = 4500;
  * Owns the instanced quad mesh that draws the simulator's particles and
  * keeps the shared camera uniforms current.
  */
-export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, coverageTelemetry = false, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false }) {
+export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, coverageTelemetry = false, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false }) {
   const quad = new THREE.PlaneGeometry(1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = quad.index;
@@ -27,7 +27,7 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
   geometry.instanceCount = 0;
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
 
-  const material = createParticleMaterial({ atlas, lighting, sharedLighting, conditionalNoise, conditionalAtlas });
+  const material = createParticleMaterial({ atlas, lighting, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting });
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'vfx-particles';
   mesh.frustumCulled = false;
