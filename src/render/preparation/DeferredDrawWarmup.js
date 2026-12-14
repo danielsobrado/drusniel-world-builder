@@ -12,6 +12,7 @@ export class DeferredDrawWarmup {
     Object.assign(this, { scene, preparation, maxLeases, timeoutMs, now });
     this.families = new Set(families);
     this.queue = [];
+    this.queueHead = 0;
     this.leases = new Map();
     this.started = false;
   }
@@ -35,8 +36,11 @@ export class DeferredDrawWarmup {
       this.leases.delete(mesh);
     }
     if (paused) return;
-    while (this.leases.size < this.maxLeases && this.queue.length) {
-      const mesh = this.queue.shift();
+    // Non-lease registrations and stale candidates also consume a bounded turn.
+    const available = this.maxLeases - this.leases.size;
+    for (let visited = 0; visited < available && this.queueHead < this.queue.length; visited++) {
+      const mesh = this.queue[this.queueHead];
+      this.queue[this.queueHead++] = null;
       // Already populated (and registered by its view) or removed: nothing to warm.
       if (!mesh.parent || !mesh.userData.deferInitialPreparation
         || this.preparation.isMaterialReady(mesh, mesh.material)) continue;
@@ -45,11 +49,16 @@ export class DeferredDrawWarmup {
       else this.preparation.register(mesh, { priority: DRAW_PRIORITY.SPECULATIVE });
       PerfCounters.inc('deferredWarmupRequests');
     }
+    if (this.queueHead === this.queue.length) {
+      this.queue.length = 0;
+      this.queueHead = 0;
+    }
   }
 
   dispose() {
     for (const lease of this.leases.values()) lease.release();
     this.leases.clear();
     this.queue.length = 0;
+    this.queueHead = 0;
   }
 }
