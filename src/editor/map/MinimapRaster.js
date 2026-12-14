@@ -1,9 +1,21 @@
 import { MINIMAP_SIZE } from '../constants.js';
 import { hexToRgbBytes } from '../tileCatalog.js';
 import { shadeMinimapPixel } from './minimapRelief.js';
+import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { SettlementSamplingPreparation } from '../world/settlements/SettlementSamplingPreparation.js';
 
 export const WAIT_FOR_MINIMAP = 'wait-for-minimap';
+
+function alignedOverlap(previous, minimumX, minimumZ, cells, size, spacing) {
+  if (!previous || previous.cells !== cells || previous.size !== size || previous.spacing !== spacing
+      || !Number.isSafeInteger(cells) || cells <= 0) return null;
+  const x = (minimumX - previous.minimumX) * size;
+  const y = (previous.minimumZ - minimumZ) * size;
+  if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || x % cells !== 0 || y % cells !== 0) return null;
+  const dx = x / cells, dy = y / cells;
+  if (Math.abs(dx) >= size || Math.abs(dy) >= size) return null;
+  return { dx, dy, start: Math.max(0, -dx), end: Math.min(size, size - dx) };
+}
 
 /** Builds a complete bitmap off the published canvas, retaining only one window
  * of exact terrain samples between redraws. The caller atomically adopts it.
@@ -12,6 +24,7 @@ export class MinimapRaster {
   constructor({ tileMap, heightField, objectMap, objectByKey, size = MINIMAP_SIZE }) {
     Object.assign(this, { tileMap, heightField, objectMap, objectByKey, size });
     this.heights = new Map(); this.tiles = new Map();
+    this.previousRaster = null;
     const store = heightField.worldStore;
     this.sampling = store ? new SettlementSamplingPreparation(store) : null;
   }
@@ -33,6 +46,7 @@ export class MinimapRaster {
     if (store?.generator !== this.generator || store?.revision !== this.terrainRevision
         || store?.baseTerrainRevision !== this.baseTerrainRevision) {
       this.heights.clear(); this.tiles.clear();
+      this.previousRaster = null;
       this.generator = store?.generator; this.terrainRevision = store?.revision;
       this.baseTerrainRevision = store?.baseTerrainRevision;
     }
@@ -50,26 +64,46 @@ export class MinimapRaster {
     const spacing = cells / size * (tileMap.tileSize ?? 1);
     const neighbours = { left: 0, right: 0, up: 0, down: 0 };
     const shadeOptions = { water: false, height: 0, neighbours, spacing };
-    for (let row = 0; row < size; row++) for (let column = 0; column < size; column++) {
-      const x = cellAt(column, minimumX), z = zOfRow(row), key = `${x}:${z}`;
-      let id = nextTiles.get(key) ?? this.tiles.get(key);
-      if (id === undefined) id = tileMap.get(x, z);
-      nextTiles.set(key, id);
-      const tile = tileMap.getTileDefinition(id);
-      if (!colors.has(tile.color)) colors.set(tile.color, hexToRgbBytes(tile.color));
-      const at = (row + 1) * span + column + 1;
-      neighbours.left = heights[at - 1]; neighbours.right = heights[at + 1];
-      neighbours.up = heights[at - span]; neighbours.down = heights[at + span];
-      shadeOptions.water = tile.terrainClass === 'water';
-      shadeOptions.height = heights[at];
-      const offset = (row * size + column) * 4;
-      shadeMinimapPixel(colors.get(tile.color), shadeOptions, image.data, offset);
-      image.data[offset + 3] = 255;
-      if (++units % 256 === 0) yield;
+    const previous = this.previousRaster;
+    const overlap = alignedOverlap(previous, minimumX, minimumZ, cells, size, spacing);
+    let reusedPixels = 0;
+    for (let row = 0; row < size; row++) {
+      const oldRow = overlap ? row + overlap.dy : -1;
+      const reuseRow = oldRow >= 0 && oldRow < size;
+      if (reuseRow) {
+        const source = (oldRow * size + overlap.start + overlap.dx) * 4;
+        const length = (overlap.end - overlap.start) * 4;
+        image.data.set(previous.image.data.subarray(source, source + length), (row * size + overlap.start) * 4);
+        reusedPixels += overlap.end - overlap.start;
+      }
+      for (let column = 0; column < size; column++) {
+        const x = cellAt(column, minimumX), z = zOfRow(row), key = `${x}:${z}`;
+        let id = nextTiles.get(key) ?? this.tiles.get(key);
+        if (id === undefined) id = tileMap.get(x, z);
+        nextTiles.set(key, id);
+        if (reuseRow && column >= overlap.start && column < overlap.end) {
+          if (++units % 256 === 0) yield;
+          continue;
+        }
+        const tile = tileMap.getTileDefinition(id);
+        if (!colors.has(tile.color)) colors.set(tile.color, hexToRgbBytes(tile.color));
+        const at = (row + 1) * span + column + 1;
+        neighbours.left = heights[at - 1]; neighbours.right = heights[at + 1];
+        neighbours.up = heights[at - span]; neighbours.down = heights[at + span];
+        shadeOptions.water = tile.terrainClass === 'water';
+        shadeOptions.height = heights[at];
+        const offset = (row * size + column) * 4;
+        shadeMinimapPixel(colors.get(tile.color), shadeOptions, image.data, offset);
+        image.data[offset + 3] = 255;
+        if (++units % 256 === 0) yield;
+      }
     }
     const rectangle = { minX: minimumX, minZ: minimumZ, maxX: minimumX + cells - 1, maxZ: minimumZ + cells - 1 };
     const objects = this.objectMap.queryBounds(rectangle);
     this.heights = nextHeights; this.tiles = nextTiles;
+    this.previousRaster = { image, minimumX, minimumZ, cells, size, spacing };
+    PerfCounters.inc('minimapPixelsReused', reusedPixels);
+    PerfCounters.inc('minimapPixelsShaded', size * size - reusedPixels);
     return { image, center: { ...center }, cells, objects, minimumX, minimumZ };
   }
 
@@ -87,5 +121,8 @@ export class MinimapRaster {
     }
   }
 
-  dispose() { this.sampling?.dispose(); this.heights.clear(); this.tiles.clear(); }
+  dispose() {
+    this.sampling?.dispose(); this.heights.clear(); this.tiles.clear();
+    this.previousRaster = null;
+  }
 }
