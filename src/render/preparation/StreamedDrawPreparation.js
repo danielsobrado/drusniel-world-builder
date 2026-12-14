@@ -507,7 +507,7 @@ export class StreamedDrawPreparation {
       this.attributeInitialization.cancel(); this.initialUploadAttributes.clear();
       this.geometryUploads.dispose();
       this.releaseDrawPreparationBinding?.();
-    this.releaseInitialInstanceBinding?.();
+      this.releaseInitialInstanceBinding?.();
       this.textureWarmup.dispose();
       PerfCounters.inc('streamedDrawPreparationFailures');
       console.warn('Streamed draw preparation unavailable.', error);
@@ -526,7 +526,11 @@ export class StreamedDrawPreparation {
     }
     const tracked = [];
     for (const pipeline of pipelines) {
-      const settled = Promise.resolve(pipeline).catch(() => { job.failed = true; });
+      const settled = Promise.resolve(pipeline).catch(error => {
+        job.failed = true;
+        PerfCounters.inc('streamedDrawAsyncPipelineRejections');
+        console.warn('Asynchronous draw pipeline preparation failed.', error);
+      });
       this.activePipelines.add(settled);
       settled.finally(() => this.activePipelines.delete(settled));
       tracked.push(settled);
@@ -562,13 +566,25 @@ export class StreamedDrawPreparation {
   publish(mesh, material, success = true) {
     const geometryJob = this.geometryVariants.pending.has(mesh);
     if (geometryJob) this.geometryVariants.finish(mesh, success);
+    if (!success) {
+      // Preserve the established material bypass policy, but never certify a
+      // rejected compilation or a speculative geometry as prepared.
+      if (geometryJob) this.cancelDiagnostics(mesh);
+      else this.markBypassed(mesh, material);
+      this.stagedMaterials.delete(mesh);
+      this.speculative.delete(mesh);
+      this.critical.delete(mesh);
+      PerfCounters.inc('streamedDrawPreparationFailures');
+      PerfCounters.inc('streamedDrawAsyncFailedDraws');
+      return;
+    }
     if (this.enqueuedAt) {
       const queuedAt = this.enqueuedAt.get(mesh);
       if (queuedAt !== undefined) PerfCounters.inc('streamedDrawReadyDelayMs', performance.now() - queuedAt);
       this.enqueuedAt.delete(mesh);
       PerfCounters.inc('streamedDrawJobsCompleted');
     }
-    if (!geometryJob || success) this.markPrepared(mesh, material);
+    this.markPrepared(mesh, material);
     this.stagedMaterials.delete(mesh);
     if (this.speculative.delete(mesh)) PerfCounters.inc('streamedDrawsWarmedSpeculatively');
     this.critical.delete(mesh);
