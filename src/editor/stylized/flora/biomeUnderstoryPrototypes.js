@@ -8,6 +8,7 @@ import {
   float,
   mix,
   normalGeometry,
+  normalViewGeometry,
   normalWorld,
   positionGeometry,
   positionWorld,
@@ -20,13 +21,15 @@ import {
 import { LOOK_SNOW_STEPS } from '../../biomes/BiomeLooks.js';
 import { surfaceWetnessUniform } from '../../weather/surfaceWetness.js';
 import { applyPlantMotion } from '../PlantMotionNodes.js';
-import { biomeUnderstoryColor, UNDERSTORY_FOOT_FILL, understoryFootShade } from '../AuthoredFoliageMaterial.js';
-import { barkBumpNormal, barkPackedNormal } from '../forest/TreeBarkMaterial.js';
+import { biomeUnderstoryColor } from '../AuthoredFoliageMaterial.js';
+import { applyCloudShadow } from '../CloudShadow.js';
+import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
+import { perturbByHeight } from '../../../render/materials/surfaceLayers/PbrCoatBlend.js';
+import { barkPackedNormal } from '../forest/TreeBarkMaterial.js';
 import { acquireDeadwoodNoise } from '../forest/deadwoodNoise.js';
 import { authoredGreenMask, gradePlantPart, resolveFoliagePalette } from '../forest/foliagePalette.js';
-import { understoryShadeEmission } from '../forest/foliageLight.js';
+import { growthTint, lightUnderstory, understoryFootShade, understorySettings } from '../forest/UnderstorySurface.js';
 import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
-import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
 import { assignBushFoliageMaterialData } from '../../../render/postprocessing/PostProcessingMaterialData.js';
 import { createProceduralBarkTextures } from '../forest/ProceduralBarkTextures.js';
 import { deadwoodMaterial } from '../forest/forestDebrisPrototypes.js';
@@ -63,11 +66,25 @@ function triplanarSample(map, point, weights) {
 }
 
 function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNoise = null) {
+  const height = entry.height ?? 0.5;
+  const settings = understorySettings(config);
+  const material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({
+    roughness: 0.78, metalness: 0, side: THREE.DoubleSide,
+  });
+  applyPlantMotion(material, {
+    wind: config?.wind, height, profile: entry.motionProfile ?? 'woody-shrub', groundConform: true,
+  });
   const sample = attribute('color', 'vec3');
-  const graded = gradePlantPart(sample, resolveFoliagePalette(config, entry.paletteTileId), 'auto');
+  const palette = resolveFoliagePalette(config, entry.paletteTileId);
+  const blossom = entry.kind === 'blossom';
+  const base = gradePlantPart(sample, palette, 'auto');
   const plantGreen = authoredGreenMask(sample);
+  const graded = blossom
+    ? mix(base, gradePlantPart(sample, palette, 'petal'), smoothstep(0.15, 0.42, sample.r.max(sample.b)).mul(plantGreen.oneMinus()))
+    : base;
   const patched = meadowPatchOnPlant(graded, config);
-  const local = mix(graded, patched, plantGreen);
+  const growth = growthTint(positionGeometry.y.div(height), float(1), plantGreen, settings.newGrowth);
+  const local = biomeUnderstoryColor(mix(graded, patched, plantGreen).mul(growth));
 
   // Sample packed CC0 noise textures (deadwood-noise + world-noise micro) for real PBR surface detail.
   const uvCoord = uv();
@@ -79,10 +96,9 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
 
   // Normal relief from vein height + organic noise texture before WSC contact blending.
   const reliefHeight = mix(grainSample.r, veinRib, plantGreen.mul(0.45)).mul(0.01);
-  const bumpNormal = barkBumpNormal(reliefHeight);
+  const bumpNormal = perturbByHeight(material.normalNode ?? normalViewGeometry, reliefHeight, 0.32);
 
   // Spatially varying PBR roughness: soft matte-waxy leaves, matte soil/woody base.
-  const blossom = entry.kind === 'blossom';
   const baseRoughness = blossom
     ? mix(float(0.66), float(0.78), grainSample.g)
     : mix(float(0.86), mix(float(0.56), float(0.74), microField.r), plantGreen);
@@ -99,47 +115,20 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
     noiseOffset: microField.g.sub(0.5),
     applyAo: false,
   });
-  const baseRamp = smoothstep(0.0, 0.24, contact.heightAbove);
+  const baseRamp = smoothstep(0.0, Math.min(0.24, height * 0.30), contact.heightAbove);
   const contactAO = understoryFootShade(baseRamp, groundContact);
   const groundedColor = contact.color.mul(contactAO);
 
-  const finalColor = biomeUnderstoryColor(groundedColor);
-  const fill = contact.groundLight(
-    understoryShadeEmission(finalColor, { blossom }).mul(mix(float(UNDERSTORY_FOOT_FILL), float(1.0), baseRamp)),
-    finalColor,
-  );
-
-  // Keep subtle skyward softness on green foliage tips on top of WSC contact-blended base normal.
   const groundUpView = cameraViewMatrix.mul(vec4(groundContact.normal, 0)).xyz.normalize();
-  const blendedNormal = mix(contact.normal, groundUpView, plantGreen.mul(0.45)).normalize();
-  const dryRoughness = contact.roughness.clamp(0.38, 1);
-  const roughnessNode = mix(dryRoughness, dryRoughness.min(0.28), surfaceWetnessUniform.mul(0.6));
-
-  const material = new (foliageMaterialClass(THREE.MeshStandardNodeMaterial))({
-    vertexColors: false,
-    roughness: 0.78,
-    metalness: 0,
-    side: THREE.DoubleSide,
-    colorNode: finalColor,
-    normalNode: blendedNormal,
-    roughnessNode,
-    emissiveNode: fill,
+  const dryRoughness = contact.roughness.clamp(0.48, 1);
+  material.normalNode = mix(contact.normal, groundUpView, plantGreen.mul(0.36)).normalize();
+  material.roughnessNode = mix(dryRoughness, dryRoughness.min(0.28), surfaceWetnessUniform.mul(0.6));
+  material.colorNode = environmentSurface('understory', groundedColor).color;
+  lightUnderstory(material, {
+    color: groundedColor, leaf: plantGreen, blossom, baseRamp, ground: groundContact,
+    contact, height: contact.heightAbove, settings,
   });
-  material.foliageTransmissionNode = (blossom
-    ? float(0.16)
-    : mix(float(0.02), float(0.22), plantGreen)).mul(mix(float(0.30), float(1.0), baseRamp));
-  if (!blossom) {
-    material.foliageWrapDiffuseNode = mix(float(0.08), float(0.30), plantGreen);
-    material.foliageRimGlowNode = mix(float(0), float(0.14), plantGreen).mul(baseRamp);
-    applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: contact.heightAbove });
-  }
-
-  applyPlantMotion(material, {
-    wind: config?.wind,
-    height: entry.height ?? 0.5,
-    profile: entry.motionProfile ?? 'woody-shrub',
-    groundConform: true,
-  });
+  applyCloudShadow(material, config.sky);
   return assignBushFoliageMaterialData(material);
 }
 

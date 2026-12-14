@@ -39,3 +39,38 @@ test('only listed meshes take card proxies, and they wear the near material', ()
   assert.equal(proxy.instanceBiomeLook, true);
   assert.equal(proxy.geometry.getAttribute('position').count, 6);
 });
+
+test('curved sprays keep their atlas rectangles, near material and source bounds within the triangle budget', () => {
+  const geometry = new THREE.BufferGeometry();
+  const positions = [], uvs = [], indices = [];
+  for (let k = 0; k < 70; k++) {
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 3; col++) {
+        const i = positions.length / 3;
+        positions.push(k % 10 + col / 3, Math.floor(k / 10) + row / 3, row === 1 ? 0.2 : 0);
+        uvs.push(0.25 + col / 8, row / 2);
+        if (row && col) indices.push(i - 4, i - 3, i, i, i - 1, i - 4);
+      }
+    }
+  }
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingBox();
+  const material = new THREE.MeshLambertNodeMaterial({ map: new THREE.Texture() });
+  const make = () => createBushProxyPrototype({
+    geometry, material, height: 7, prototypeId: 'grid', proxyLobes: [], instanceBiomeLook: true,
+  });
+  const a = make(), b = make();
+  assert.equal(a.material, material);
+  assert.equal(a.geometry.userData.proxyKind, 'leaf-cards');
+  assert.equal(a.geometry.index.count, 300);
+  assert.equal(a.geometry.attributes.position.count, 200);
+  assert.deepEqual(a.geometry.attributes.position.array, b.geometry.attributes.position.array);
+  assert.ok(geometry.boundingBox.containsBox(a.geometry.boundingBox));
+  assert.deepEqual([...a.geometry.attributes.uv.array.slice(0, 8)], [0.25, 0, 0.5, 0, 0.25, 1, 0.5, 1]);
+  assert.ok(a.geometry.attributes.position.getZ(0) > 0, 'flat cards retain the original curved blade centre');
+  assert.deepEqual([...geometry.attributes.position.array], positions.map(Math.fround));
+  for (const asset of [geometry, a.geometry, b.geometry, material.map, material]) asset.dispose();
+});

@@ -6,6 +6,7 @@ import {
 } from '../shared/meshDetailRefine.js';
 
 const SCRATCH_COLOR = new THREE.Color();
+const MIDRIB_COLOR = new THREE.Color();
 
 export function createSeededRng(seed) {
   let state = seed >>> 0;
@@ -146,6 +147,7 @@ export class OrganicMeshBuilder {
     colorBase,
     colorTip,
   }) {
+    this.hasFoliage = true;
     const cy = Math.cos(yaw);
     const sy = Math.sin(yaw);
     const cp = Math.cos(pitch);
@@ -168,30 +170,28 @@ export class OrganicMeshBuilder {
       ];
     };
 
-    const rowVerts = [];
+    const first = this.positions.length / 3;
     for (let i = 0; i <= segments; i += 1) {
       const t = i / segments;
       const along = t * length;
-      const drop = Math.sin(t * Math.PI) * arch - t * t * arch * 1.45;
-      const profile = Math.sin(Math.pow(t, 0.72) * Math.PI);
+      const drop = arch * (Math.sin(t * Math.PI) - t * t * 0.65);
+      const profile = Math.sin(Math.pow(t, 0.95) * Math.PI) ** 0.72;
       const ser = serration > 0 && i > 0 && i < segments ? (1 + (i % 2 === 0 ? serration : -serration * 0.5)) : 1;
-      const halfW = Math.max(0.002, width * 0.5 * profile * ser);
+      const halfW = width * 0.5 * (0.035 + 0.965 * profile) * ser;
+      const crease = Math.min(cup, width * 0.16) * profile;
+      const curl = halfW * Math.sin(yaw + t * Math.PI) * 0.16;
       SCRATCH_COLOR.copy(colorBase).lerp(colorTip ?? colorBase, t);
-      const midColor = SCRATCH_COLOR.clone().multiplyScalar(0.88);
-      const lIdx = this.vertex(...toWorld(along, drop + cup, -halfW), SCRATCH_COLOR, 0, t);
-      const mIdx = this.vertex(...toWorld(along, drop - cup * 0.4, 0), midColor, 0.5, t);
-      const rIdx = this.vertex(...toWorld(along, drop + cup, halfW), SCRATCH_COLOR, 1, t);
-      rowVerts.push([lIdx, mIdx, rIdx]);
-    }
-    for (let i = 0; i < segments; i += 1) {
-      const [l0, m0, r0] = rowVerts[i];
-      const [l1, m1, r1] = rowVerts[i + 1];
-      this.quad(l0, l1, m1, m0);
-      this.quad(m0, m1, r1, r0);
+      this.vertex(...toWorld(along, drop + crease - curl, -halfW), SCRATCH_COLOR, 0, t);
+      this.vertex(...toWorld(along, drop, 0), MIDRIB_COLOR.copy(SCRATCH_COLOR).multiplyScalar(1.12), 0.5, t);
+      this.vertex(...toWorld(along, drop + crease + curl, halfW), SCRATCH_COLOR, 1, t);
+      if (i === 0) continue;
+      const prev = first + (i - 1) * 3;
+      this.quad(prev, prev + 1, prev + 4, prev + 3);
+      this.quad(prev + 1, prev + 2, prev + 5, prev + 4);
     }
   }
 
-  /** Appends a multi-whorl cupped 3D blossom with raised staminal crown. */
+  /** Rounded petals with a cupped base and a raised centre. */
   addBlossom({
     center = [0, 0.3, 0],
     radius = 0.08,
@@ -231,29 +231,20 @@ export class OrganicMeshBuilder {
       this.tri(coreApex, innerRing[pNext], innerRing[p]);
       this.quad(baseRing[p], innerRing[p], innerRing[pNext], baseRing[pNext]);
       const a = (p / ringCount) * Math.PI * 2;
-      const da = (Math.PI / ringCount) * 0.85;
-      const tipColor = SCRATCH_COLOR.copy(colorPetal);
-      const midA = this.vertex(
-        ...toWorld(Math.cos(a - da) * radius * 0.72, cupDepth * 0.7, Math.sin(a - da) * radius * 0.72),
-        tipColor,
-        0.2,
-        0.6,
+      const spread = Math.PI / ringCount;
+      const petal = (angle, distance, height, u, shade) => this.vertex(
+        ...toWorld(Math.cos(angle) * radius * distance, cupDepth * height, Math.sin(angle) * radius * distance),
+        SCRATCH_COLOR.copy(colorPetal).multiplyScalar(shade), u, distance,
       );
-      const midB = this.vertex(
-        ...toWorld(Math.cos(a + da) * radius * 0.72, cupDepth * 0.7, Math.sin(a + da) * radius * 0.72),
-        tipColor,
-        0.8,
-        0.6,
-      );
-      const outer = this.vertex(
-        ...toWorld(Math.cos(a) * radius, cupDepth, Math.sin(a) * radius),
-        tipColor.clone().multiplyScalar(1.14),
-        0.5,
-        1,
-      );
-      this.tri(baseRing[p], midA, outer);
-      this.tri(baseRing[p], outer, midB);
-      this.tri(baseRing[p], midB, baseRing[pNext]);
+      const left = petal(a - spread, 0.72, 0.68, 0, 0.96);
+      const right = petal(a + spread, 0.72, 0.68, 1, 0.96);
+      const tipL = petal(a - spread * 0.52, 0.97, 1, 0.22, 1.14);
+      const tipR = petal(a + spread * 0.52, 0.97, 1, 0.78, 1.14);
+      const mid = petal(a, 0.79, 0.45, 0.5, 1.04);
+      this.quad(baseRing[p], right, mid, left);
+      this.quad(mid, right, tipR, tipL);
+      this.tri(mid, tipL, left);
+      this.tri(baseRing[p], baseRing[pNext], right);
     }
   }
 
@@ -374,7 +365,7 @@ export class OrganicMeshBuilder {
   }
 
   build({ minTriangles = 15200, maxTriangles = 28000 } = {}) {
-    if (!this.hasRootCollar && this.positions.length >= 9) {
+    if (!this.hasRootCollar && !this.hasFoliage && this.positions.length >= 9) {
       let minX = Infinity, maxX = -Infinity;
       let minZ = Infinity, maxZ = -Infinity;
       let sumR = 0, sumG = 0, sumB = 0, count = 0;

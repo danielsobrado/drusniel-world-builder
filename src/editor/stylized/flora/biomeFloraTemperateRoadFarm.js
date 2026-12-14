@@ -1,3 +1,4 @@
+import { createDeciduousBrambleArch, createDeciduousFoxgloveSpire, createDeciduousRhododendronClump } from './woodlandPlants.js';
 import * as THREE from 'three/webgpu';
 import { OrganicMeshBuilder, createSeededRng } from './floraMeshPrimitives.js';
 
@@ -142,75 +143,6 @@ function createDeciduousCoppiceStool() {
     const tip = [Math.cos(a) * 0.34, 0.88 + (i % 2) * 0.14, Math.sin(a) * 0.34];
     b.addTube([[Math.cos(a) * 0.08, 0.08, Math.sin(a) * 0.08], mid, tip], [0.048, 0.03, 0.012], 6, { colorBase: moss, colorTip: bark });
     addLeafSpray(b, tip, 7, 0.18, 0.068, leafB, leafT, rng);
-  }
-  return b.build();
-}
-
-function createDeciduousBrambleArch() {
-  const b = new OrganicMeshBuilder();
-  const rng = createSeededRng(602);
-  const cane = C('#6a3c3c');
-  const leafB = C('#456a30');
-  const leafT = C('#6c9446');
-  const berry = C('#261e2c');
-  for (let i = 0; i < 4; i += 1) {
-    const a = (i / 4) * Math.PI * 2 + 0.3;
-    const pts = [];
-    for (let s = 0; s <= 4; s += 1) {
-      const t = s / 4;
-      const dist = t * 0.62;
-      pts.push([Math.cos(a) * dist, Math.sin(t * Math.PI) * 0.38 + (1 - t) * 0.04, Math.sin(a) * dist]);
-    }
-    b.addTube(pts, [0.018, 0.015, 0.013, 0.01, 0.006], 5, { colorBase: cane, colorTip: leafB });
-    for (let k = 1; k < 4; k += 1) {
-      addLeafSpray(b, pts[k], 4, 0.14, 0.055, leafB, leafT, rng, 0.1);
-    }
-    b.addBlob({ center: pts[2], radiusX: 0.025, radiusY: 0.028, radiusZ: 0.025, rings: 3, sides: 6, colorBase: berry, colorTop: C('#4a2d4c') });
-  }
-  return b.build();
-}
-
-function createDeciduousRhododendronClump() {
-  const b = new OrganicMeshBuilder();
-  const rng = createSeededRng(603);
-  const bark = C('#5b4a3a');
-  const leafB = C('#385a2c');
-  const leafT = C('#567e3e');
-  const bloom = C('#d478b6');
-  for (let i = 0; i < 5; i += 1) {
-    const a = (i / 5) * Math.PI * 2;
-    const tip = [Math.cos(a) * 0.28, 0.42 + (i % 2) * 0.1, Math.sin(a) * 0.28];
-    b.addTube([[0, -0.02, 0], [tip[0] * 0.5, 0.22, tip[2] * 0.5], tip], [0.032, 0.02, 0.012], 5, { colorBase: bark, colorTip: leafB });
-    addLeafSpray(b, tip, 7, 0.22, 0.072, leafB, leafT, rng, 0.18);
-    b.addBlossom({ center: [tip[0], tip[1] + 0.05, tip[2]], radius: 0.068, petals: 6, colorPetal: bloom, colorCore: C('#edd4eb'), cupDepth: 0.024 });
-  }
-  return b.build();
-}
-
-function createDeciduousFoxgloveSpire() {
-  const b = new OrganicMeshBuilder();
-  const rng = createSeededRng(604);
-  const leafB = C('#456832');
-  const leafT = C('#6a924a');
-  const magenta = C('#c84e94');
-  addLeafSpray(b, [0, 0.02, 0], 8, 0.24, 0.078, leafB, leafT, rng, 0.18);
-  for (let s = 0; s < 2; s += 1) {
-    const ox = (s - 0.5) * 0.1;
-    const h = 0.72 - s * 0.12;
-    b.addTube([[ox, 0, 0], [ox * 1.2, h * 0.5, 0.03], [ox * 1.4, h, 0.06]], [0.015, 0.011, 0.006], 5, { colorBase: leafB, colorTip: leafT });
-    for (let k = 0; k < 6; k += 1) {
-      const f = 0.42 + (k / 5) * 0.5;
-      const ba = k * 0.9;
-      b.addBlossom({
-        center: [ox + Math.cos(ba) * 0.032, h * f, 0.03 + Math.sin(ba) * 0.032],
-        radius: 0.036,
-        petals: 5,
-        tilt: [1.1, ba, 0],
-        colorPetal: magenta,
-        colorCore: C('#edd8e6'),
-        cupDepth: 0.026,
-      });
-    }
   }
   return b.build();
 }

@@ -47,3 +47,19 @@ test('a root collar (a blob) is wound outward too', () => {
   // The collar's blob sits a quarter of its height below the given centre.
   assert.ok(allFacesOutward(builder, [0, -0.02, 0]));
 });
+
+test('leaf faces point toward the sky and taper at both ends of the midrib', () => {
+  const b = new OrganicMeshBuilder();
+  b.addSculptedLeaf({ colorBase: color, pitch: 0, arch: 0, width: 0.12, segments: 6 });
+  const vertex = i => new THREE.Vector3().fromArray(b.positions, i * 3);
+  assert.equal(vertex(1).length(), 0);
+  assert.ok(vertex(2).distanceTo(vertex(0)) < 0.01);
+  assert.ok(vertex(20).distanceTo(vertex(18)) < 0.01);
+  for (let i = 0; i < b.indices.length; i += 3) {
+    const [a, left, right] = b.indices.slice(i, i + 3).map(vertex);
+    assert.ok(left.sub(a).cross(right.sub(a)).y > 0);
+  }
+  const count = b.positions.length;
+  b.build({ minTriangles: 0 }).dispose();
+  assert.equal(b.positions.length, count, 'a leaf spray should not generate its own soil platform');
+});

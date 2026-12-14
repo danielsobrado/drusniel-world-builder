@@ -90,10 +90,13 @@ function bushAppearance(placement, terrainView, config, rules) {
   };
 }
 
-function disposePrototype(prototype) {
-  releaseAuthoredCollisionProxy(prototype.geometry);
-  prototype.geometry.dispose();
-  prototype.material.dispose();
+function disposeBushPair(near, proxy) {
+  for (const { geometry } of [near, proxy]) {
+    releaseAuthoredCollisionProxy(geometry);
+    geometry.dispose();
+  }
+  near.material.dispose();
+  if (proxy.material !== near.material) proxy.material.dispose();
 }
 
 /**
@@ -317,6 +320,7 @@ export class StylizedBushView {
         material: cloneBushMaterial(materialList(authored.source)[0], {
           config: this.config,
           motion: extracted[index].motion,
+          profile: prototype.proxyProfile,
           height: prototype.height,
           bounds: {min: prototype.geometry.boundingBox.min.toArray(), max: prototype.geometry.boundingBox.max.toArray()},
           tileId: rule?.paletteTileId ?? rule?.tileIds?.[0],
@@ -364,8 +368,7 @@ export class StylizedBushView {
     for (let index = 0; index < this.prototypes.length; index += 1) {
       if (retired.has(index)) {
         disposeInstancedRenderers(this.root, [this.meshes[index], this.proxyMeshes[index]]);
-        disposePrototype(this.prototypes[index]);
-        disposePrototype(this.proxyPrototypes[index]);
+        disposeBushPair(this.prototypes[index], this.proxyPrototypes[index]);
       } else {
         remap.set(index, next++);
       }
@@ -834,10 +837,9 @@ export class StylizedBushView {
     this.terrainView.scene.remove(this.root);
     disposeInstancedRenderers(this.root, this.meshes);
     disposeInstancedRenderers(this.root, this.proxyMeshes);
-    for (const prototypes of [this.prototypes, this.proxyPrototypes]) {
-      prototypes.forEach(disposePrototype);
-      prototypes.length = 0;
-    }
+    this.prototypes.forEach((near, index) => disposeBushPair(near, this.proxyPrototypes[index]));
+    this.prototypes.length = 0;
+    this.proxyPrototypes.length = 0;
     this.prototypeIndicesByAsset.clear();
     this.placements.length = 0;
     this.manifestCache.clear();

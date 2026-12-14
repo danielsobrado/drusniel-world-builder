@@ -264,6 +264,11 @@ terrain:
 stylizedSurface:
   # Live foliage fringe intensity, from 0 to 0.75. QA sweep in config/qa/foliage-cutout-edge-sweep.yaml.
   foliageCutoutEdgeAir: 0
+  # Forest-floor leaf colour, sky fill and outward normal blend (0..1).
+  understory:
+    newGrowth: 0.55
+    skyLift: 0.64
+    softness: 0.83
   # Live tree lighting, shared by mesh, proxy and atlas draws.
   crownLighting:
     wrap: 0.44

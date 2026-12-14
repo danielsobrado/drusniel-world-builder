@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { dot, float, max, mix, normalWorld, positionGeometry, smoothstep, vec3 } from 'three/tsl';
+import { dot, float, max, mix, normalWorld, smoothstep, vec3 } from 'three/tsl';
 import { resolveCanopyGrade } from './canopyGrade.js';
 
 /** Brightest channel a petal keeps: hue survives, only its value is lifted. */
@@ -77,15 +77,9 @@ function understoryRamp(sample, palette) {
   return mix(vec3(...palette.base.toArray()), vec3(...palette.tip.toArray()), t);
 }
 
-/**
- * The rocks' surface finish on plants: dust on what faces the sky and a little
- * contact shade at the foot, so they sit into the ground as the stones do.
- */
+/** Sun-facing dust only. The shared terrain contact pass seats the plant's foot. */
 function applyUnderstoryWeathering(color) {
-  const skyFacing = smoothstep(0.15, 0.88, normalWorld.y);
-  const foot = smoothstep(0, 0.32, positionGeometry.y);
-  const grounded = color.mul(mix(float(0.86), float(1.0), foot));
-  return mix(grounded, bleached(color), skyFacing.mul(0.04));
+  return mix(color, bleached(color), smoothstep(0.15, 0.88, normalWorld.y).mul(0.04));
 }
 
 /**

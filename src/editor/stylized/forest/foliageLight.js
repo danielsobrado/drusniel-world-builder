@@ -239,7 +239,7 @@ export function foliageSkyFill(color, amount) {
  * Call after applyPlantMotion, which may replace `normalNode`.
  */
 export function applySkywardNormal(material, atlasSample = null) {
-  const authored = material.normalNode ?? normalViewGeometry.mul(faceDirection);
+  const authored = material.normalNode ?? (material.foliageShapeNormalNode ? normalViewGeometry : normalViewGeometry.mul(faceDirection));
   // Materials with 3D GPU puff normals already carry smooth volumetric shading;
   // double-bending them straight up aims every sunlit shrub into the noon sun.
   if (material.foliageShapeNormalNode) {
@@ -429,17 +429,22 @@ export function rockShadeEmission(stone, { snowCover = null, ambient = true } = 
  * floor's light, and its contact's `groundLight` caps the fill at the floor's under a
  * canopy. Dimming it as well left shrubs at a fifth of the floor's fill, black blots.
  */
-export function understoryShadeEmission(plant, { blossom = false, airRim = null, ambient = true } = {}) {
+export function understorySurfaceEmission(plant, {
+  blossom = false, ambient = true, ground = null, leaf = float(1), skyLift = 0,
+} = {}) {
   const fill = visual.understoryFill.mul(blossom ? BLOSSOM_FILL : foliageCalibration.leafSkyFill);
   const bounce = visual.understoryBounce.mul(blossom ? BLOSSOM_BOUNCE : UNDERSTORY_BOUNCE);
   const facing = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1);
-  const edge = airRim ?? float(0);
-  const rimColor = mix(foliageLight.airColor, foliageLight.skyColor, smoothstep(0.1, 0.85, normalWorld.y));
-  const { groundBounce } = receiverAmbient(ambient, 'understoryAmbient');
-  return foliageSkyFill(plant, fill)
-    .add(plant.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounce))
-    .add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()))
-    .add(rimColor.mul(foliageLight.fill).mul(edge));
+  const { groundBounce } = ground
+    ? worldSurfaceAmbient(ground, foliageLight.groundColor)
+    : receiverAmbient(ambient, 'understoryAmbient');
+  const sky = blossom ? float(1) : mix(float(1), crownSkyGain().add(skyLift), leaf);
+  return foliageSkyFill(plant, fill).mul(sky)
+    .add(plant.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounce));
+}
+
+export function understoryShadeEmission(plant, options = {}) {
+  return understorySurfaceEmission(plant, options).add(treeFoliageAtmosphereEmission(options.airRim));
 }
 
 /**

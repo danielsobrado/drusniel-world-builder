@@ -6,40 +6,30 @@ import {
   float,
   mix,
   positionGeometry,
-  positionWorld,
-  smoothstep,
   texture,
   uv,
   vec3,
 } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { assignBushFoliageMaterialData } from '../../render/postprocessing/PostProcessingMaterialData.js';
 import {
   applyUnderstoryPalette,
   authoredFoliageColor,
   biomeUnderstoryColor,
   cloneAuthoredNodeMaterial,
-  crownInteriorFloor,
-  seatPlantNormal,
-  UNDERSTORY_FOOT_FILL,
-  understoryFootShade,
 } from './AuthoredFoliageMaterial.js';
+import { applyUnderstorySurface } from './forest/UnderstorySurface.js';
 import { applyPlantMotion } from './PlantMotionNodes.js';
 import { authoredGreenMask, gradeUnderstory, resolveFoliagePalette } from './forest/foliagePalette.js';
 import { applySkywardNormal, applyUnderstoryCutoutFringe, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, understoryShadeEmission } from './forest/foliageLight.js';
 import { foliageMaterialClass } from './forest/FoliageNodeMaterial.js';
-import { applyCanopyGatedLeafShadowTransmittance } from './forest/understoryShadowTransmittance.js';
-import { crownInteriorVisibilityNode, crownPuffNormalNode } from './forest/TreeFoliageSurface.js';
 import { applyCloudShadow } from './CloudShadow.js';
-import { shadeUnderstoryVolume } from './forest/authoredCrownShade.js';
 import { FITTED_BUSH_PROXY_LOBES } from './lod/bushProxyLobes.js';
+import { createBushSprayProxy } from './lod/bushSprayProxy.js';
 import { createBushCardProxyGeometry, usesCardProxy } from './lod/bushCardProxy.js';
 import { resolveBushProxyProfile, shrubFamilyProfile } from './flora/shrubFamilyProfiles.js';
 
 export { resolveBushProxyProfile };
-import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
-import { applyWorldSurfaceContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 
 export const BUSH_CAST_SHADOW = false;
 export const BUSH_PROXY_TRIANGLES = 100;
@@ -47,6 +37,7 @@ export const BUSH_PROXY_TRIANGLES = 100;
 const DEFAULT_PROXY_COLOR = '#6d8a58';
 const MIN_PROXY_EXTENT = 0.05;
 const PROXY_FIT_MARGIN = 2e-7;
+const DRY_SHRUB_ROUGHNESS = 0.82;
 const WHITE_THRESHOLD = 0.92;
 const WHITE_SPREAD = 0.05;
 /** The lobes fitted offline to this shrub mesh's leaf cards, or null for a hand-made profile. */
@@ -78,13 +69,11 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   }
   const cutout = usesCutout(material);
   if (config) {
+    if ('roughness' in material) material.roughness = Math.max(DRY_SHRUB_ROUGHNESS, material.roughness);
+    const family = shrubFamilyProfile(profile);
     applyUnderstoryPalette(material, config, tileId, 'auto', {
-      biomeLook, bounds, softEdges: cutout, volumeWeight: shrubFamilyProfile(profile).volume,
+      biomeLook, bounds, softEdges: cutout, volumeWeight: family.volume, normalWeight: family.crownNormal,
     });
-    const weight = shrubFamilyProfile(profile).crownNormal;
-    if (weight !== 1 && material.foliageNormalBlendNode) {
-      material.foliageNormalBlendNode = material.foliageNormalBlendNode.mul(weight);
-    }
   } else {
     material.colorNode = authoredFoliageColor(material);
     material.emissiveNode = understoryShadeEmission(material.colorNode);
@@ -265,69 +254,27 @@ export function createBushProxyMaterial(sourceMaterial, {
   const proxySample = proxyTexel?.rgb.mul(vec3(material.color.r, material.color.g, material.color.b));
   const proxyGreen = proxySample ? authoredGreenMask(proxySample) : null;
   const bands = sourceMaterial?.userData?.proxyBands;
-  const shadedColor = texturedCutout
-    ? (() => {
-      const graded = palette ? gradeUnderstory(proxySample, palette, proxyGreen) : proxySample;
-      const local = config ? mix(graded, meadowPatchOnPlant(graded, config), proxyGreen) : graded;
-      return biomeLook ? biomeUnderstoryColor(local) : local;
-    })()
-    : (() => {
-      const local = palette && bands
-        ? gradedProxyBands(bands, palette, config)
-        : (config ? meadowPatchOnPlant(ramp, config) : ramp);
-      return biomeLook ? biomeUnderstoryColor(local) : local;
-    })();
-  // The same crown interior shade as the near bush, so the LOD swap keeps its depth:
-  // in the light (AO, sun visibility, fill), not in the albedo.
-  const nearInterior = sourceMaterial?.foliageVisibilityNode;
-  // Both representations use prototype-space bounds, so the near crown nodes work on the fitted proxy.
-  const floor = crownInteriorFloor(height);
-  const interior = nearInterior ?? (bounds && floor < 1 ? crownInteriorVisibilityNode(bounds, floor) : float(1));
-  // The near bush's crown tone at the same height and visibility (leaves only, as there).
-  const volumeWeight = shrubFamilyProfile(profile).volume * (1 - floor) / 0.55;
-  const volumeColor = bounds
-    ? mix(shadedColor, shadeUnderstoryVolume(shadedColor, { normalizedHeight: heightMix, visibility: interior, weight: volumeWeight }), proxyGreen ?? float(1))
-    : shadedColor;
-  const groundContact = sampleWorldSurfaceContextVarying(positionWorld.xz, 'bushProxy');
-  const localHeightM = positionGeometry.y.sub(float(minimumHeight));
-  const worldHeightT = positionWorld.y.sub(groundContact.height).div(Math.max(0.35, height)).clamp(0, 1);
-  const baseT = mix(heightMix, worldHeightT, groundContact.validity);
-  const baseRamp = smoothstep(0.0, 0.30, baseT);
-  const baseAo = understoryFootShade(baseRamp, groundContact);
-  const contact = applyWorldSurfaceContact({
-    surface: { color: volumeColor },
-    wsc: groundContact,
-    profile: 'bushProxy',
-    fallbackHeight: localHeightM,
-    ...(proxyGreen ? { mask: mix(float(1), float(0.62), proxyGreen) } : {}),
-    applyAo: false,
-  });
-  const groundedProxy = contact.color.mul(baseAo);
-  material.colorNode = config ? environmentSurface('understory', groundedProxy).color : groundedProxy;
-  material.emissiveNode = contact.groundLight(understoryShadeEmission(groundedProxy)
-    .mul(mix(float(UNDERSTORY_FOOT_FILL), float(1.0), baseRamp)).mul(interior), groundedProxy);
-  material.aoNode = interior;
-  material.foliageVisibilityNode = interior;
-  const leaf = proxyGreen ?? float(1);
-  material.foliageTransmissionNode = mix(float(0.02), float(0.22), leaf).mul(mix(float(0.28), float(1.0), baseRamp));
-  material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), leaf);
-  material.foliageRimGlowNode = leaf.mul(0.14).mul(baseRamp);
-  applyCanopyGatedLeafShadowTransmittance(material, groundContact, null, { height: localHeightM });
-  seatPlantNormal(material, baseT, groundContact);
-  if (nearInterior) {
-    material.foliageShapeNormalNode = sourceMaterial.foliageShapeNormalNode;
-    material.foliageNormalBlendNode = sourceMaterial.foliageNormalBlendNode;
-  } else if (bounds && floor < 1) {
-    material.foliageShapeNormalNode = crownPuffNormalNode(bounds, 0.34, 0.12);
-    const crownShare = (1 - floor) / 0.55;
-    material.foliageNormalBlendNode = mix(float(0.22), float(0.76), smoothstep(0.06, 0.38, heightMix))
-      .mul(crownShare * shrubFamilyProfile(profile).crownNormal);
+  let shadedColor;
+  if (texturedCutout) {
+    const graded = palette ? gradeUnderstory(proxySample, palette, proxyGreen) : proxySample;
+    shadedColor = config ? mix(graded, meadowPatchOnPlant(graded, config), proxyGreen) : graded;
+  } else {
+    shadedColor = palette && bands ? gradedProxyBands(bands, palette, config)
+      : (config ? meadowPatchOnPlant(ramp, config) : ramp);
   }
   if (texturedCutout) {
     material.opacityNode = proxyTexel.a;
     material.alphaTest = Math.min(0.9, Math.max(0.24, (sourceMaterial.alphaTest ?? 0.35) * PROXY_ALPHA_TEST_SCALE));
+  }
+  const family = shrubFamilyProfile(profile);
+  applyUnderstorySurface(material, {
+    config, color: shadedColor, leaf: proxyGreen ?? float(1), bounds, cutoutAlpha: proxyTexel?.a,
+    biomeGrade: biomeLook ? biomeUnderstoryColor : null,
+    profile: 'bushProxy', near: sourceMaterial, volumeWeight: family.volume, normalWeight: family.crownNormal,
+  });
+  if (texturedCutout) {
     if (foliageCutoutEdgeEnabled()) {
-      const fringe = cutoutFringe(proxyTexel.a, material.alphaTest).mul(proxyGreen).mul(interior);
+      const fringe = cutoutFringe(proxyTexel.a, material.alphaTest).mul(proxyGreen).mul(material.foliageVisibilityNode);
       material.colorNode = material.colorNode.mul(fringe.oneMinus());
       material.emissiveNode = material.emissiveNode.add(foliageFringeLight(fringe));
     }
@@ -354,8 +301,12 @@ export function createBushProxyPrototype(prototype, options = {}) {
     height: prototype.height,
     prototypeId: `${prototype.prototypeId ?? prototype.id}-proxy`,
   };
-  if (usesCardProxy(prototype.scenePath)) return {
-    geometry: createBushCardProxyGeometry(prototype.geometry, BUSH_PROXY_TRIANGLES),
+  const keepCards = usesCardProxy(prototype.scenePath);
+  const sprays = !keepCards && prototype.material.map && prototype.proxyLobes
+    ? createBushSprayProxy(prototype.geometry, BUSH_PROXY_TRIANGLES)
+    : null;
+  if (sprays || keepCards) return {
+    geometry: sprays ?? createBushCardProxyGeometry(prototype.geometry, BUSH_PROXY_TRIANGLES),
     material: prototype.material,
     kind: 'bush-proxy',
     instanceBiomeLook: Boolean(prototype.instanceBiomeLook),
