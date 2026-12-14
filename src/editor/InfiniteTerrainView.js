@@ -1,7 +1,6 @@
 import { pruneRegionalMaterials } from './performance/RegionalMaterialCache.js';
 import { DRAW_PRIORITY } from '../render/preparation/DrawPreparationPriority.js';
-import { FULL_TERRAIN_FEATURES, terrainRegionalFeatures } from './materials/TerrainRegionalFeatures.js';
-import { waterFieldHasCoverage } from './water/WaterField.js';
+import { FULL_TERRAIN_FEATURES, terrainSlotRegionalProfile } from './materials/TerrainRegionalFeatures.js';
 import * as THREE from 'three/webgpu';
 import { installCompressedTextureAccounting } from '../render/compressedTextureAccounting.js';
 import { installUnusedSamplerPruning } from '../render/UnusedSamplerBindings.js';
@@ -1066,6 +1065,7 @@ export class InfiniteTerrainView {
     slot.surfaceMaskTexture.needsUpdate = true;
     slot.heightTexture.needsUpdate = true;
     slot.page = ready;
+    slot.regionalProfile = null;
     slot.pageRevision = ready.revision;
     slot.activeDescriptor = slot.descriptor;
     this.positionSlot(slot);
@@ -1230,8 +1230,7 @@ export class InfiniteTerrainView {
     } else if ((chunkDistance === 2 || this.progressiveStartupTerrain) && this.sharedTerrainMaterial.medium) {
       desired = this.sharedTerrainMaterial.medium(slotData, bakeState);
     } else if (this.stylizedConfig.enhancements?.regionalTerrainProfiles) {
-      const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
-      const features = terrainRegionalFeatures(page, this.stylizedConfig, wet);
+      const { wet, features } = terrainSlotRegionalProfile(slot, this.stylizedConfig);
       desired = this.sharedTerrainMaterial(slotData, bakeState, wet, features);
     } else {
       desired = this.sharedTerrainMaterial(slotData, bakeState, true, FULL_TERRAIN_FEATURES);
