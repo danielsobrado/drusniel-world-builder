@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { StreamedDrawPreparation } from '../src/render/preparation/StreamedDrawPreparation.js';
+import { DeferredDrawWarmup } from '../src/render/preparation/DeferredDrawWarmup.js';
 import { StagedGeometryVariants } from '../src/render/preparation/StagedGeometryVariants.js';
 import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
 
@@ -81,4 +82,31 @@ test('rejected async preparation is recorded and never classified as prepared', 
   assert.equal(preparation.isMaterialReady(mesh, mesh.material), true);
   assert.equal(preparation.pending.has(mesh), false);
   assert.equal(PerfCounters.get('streamedDrawAsyncPipelineRejections'), rejected + 1);
+});
+
+test('speculative warmup bounds non-lease registrations and stale scans per frame', () => {
+  const registered = [];
+  let checked = 0;
+  const preparation = { settings: { enabled: true },
+    isMaterialReady: () => { checked++; return false; },
+    acquireInitialInstanceHandoff: () => null,
+    register: mesh => registered.push(mesh),
+  };
+  const warmup = new DeferredDrawWarmup({ scene: {}, preparation, maxLeases: 2, now: () => 0 });
+  for (let i = 0; i < 10; i++) warmup.queue.push({ parent: {}, material: {},
+    userData: { deferInitialPreparation: true } });
+  warmup.queue[0].parent = null;
+  warmup.update();
+  assert.equal(registered.length, 1);
+  assert.equal(checked, 1);
+  assert.equal(warmup.queueHead, 2);
+  assert.equal(warmup.queue[0], null);
+  assert.equal(warmup.queue[1], null);
+  warmup.update({ paused: true });
+  assert.equal(warmup.queueHead, 2);
+  for (let i = 0; i < 4; i++) warmup.update();
+  assert.equal(registered.length, 9);
+  assert.equal(warmup.queue.length, 0);
+  assert.equal(warmup.queueHead, 0);
+  warmup.dispose();
 });
