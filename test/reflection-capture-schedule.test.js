@@ -4,6 +4,7 @@ import { ReflectionCaptureSchedule } from '../src/render/reflections/ReflectionC
 import { RENDER_ENHANCEMENT_DEFAULTS } from '../src/config/RenderEnhancements.js';
 import { FrameSlack } from '../src/editor/performance/FrameSlack.js';
 import { DeferredWorkBudget } from '../src/editor/performance/DeferredWorkBudget.js';
+import { setUnderwaterBlend } from '../src/editor/water/underwaterState.js';
 import { StylizedSurfaceView } from '../src/editor/stylized/StylizedSurfaceViewBase.js';
 
 test('reflection scheduling keeps the default cadence and honors custom strides', () => {
@@ -88,4 +89,21 @@ test('an overdue capture reserves before other queues spend every frame', () => 
   StylizedSurfaceView.prototype.reserveOverdueReflection.call(surface, now);
   surface.reflectionReservation?.run(() => { captured = true; });
   assert.equal(captured, false, 'a busy GPU queue takes no reservation');
+});
+
+test('overdue reservation does not debit the budget before a future capture or under water', () => {
+  let reservations = 0;
+  const surface = { reflectionReservation: null, reserveDeferredWork: () => { reservations++; return {}; },
+    reflections: { captureSchedule: { overdue: () => true }, captureBudgetMs: 5,
+      gpuPressure: { busy: false }, nextCapture: 100 } };
+  try {
+    StylizedSurfaceView.prototype.reserveOverdueReflection.call(surface, 99);
+    assert.equal(reservations, 0);
+    setUnderwaterBlend(1);
+    StylizedSurfaceView.prototype.reserveOverdueReflection.call(surface, 100);
+    assert.equal(reservations, 0);
+    setUnderwaterBlend(0);
+    StylizedSurfaceView.prototype.reserveOverdueReflection.call(surface, 100);
+    assert.equal(reservations, 1);
+  } finally { setUnderwaterBlend(0); }
 });
