@@ -49,3 +49,47 @@ test('empty updates do not replay previous billow counts', () => {
   assert.equal(PerfCounters.get('particleWork.vfx.nonBillowInstances'), previous['particleWork.vfx.nonBillowInstances']);
   PerfCounters.reset();
 });
+
+test('already ordered particles preserve stable ties without calling the sort', () => {
+  PerfCounters.reset();
+  const writer = createParticleBufferWriter(4, true), source = simulator();
+  source.state.pz = [-4, -4, -2, -1];
+  source.state.rot = [10, 20, 30, 40];
+  const evaluate = source.evaluate;
+  source.evaluate = (i, out) => {
+    const type = evaluate(i, out);
+    out.alpha = 1;
+    return type;
+  };
+  assert.equal(writer.write(source, camera, forward), 4);
+  assert.deepEqual([0, 1, 2, 3].map(i => writer.streams.vfxB[i * 4]), [10, 20, 30, 40]);
+  assert.equal(PerfCounters.get('particleWork.vfx.depthSortCalls'), 0);
+  assert.equal(PerfCounters.get('particleWork.vfx.depthSortSkipped'), 1);
+  source.state.pz = [-2, -4, -4, -1];
+  writer.write(source, camera, forward);
+  assert.deepEqual([0, 1, 2, 3].map(i => writer.streams.vfxB[i * 4]), [20, 30, 10, 40]);
+  assert.equal(PerfCounters.get('particleWork.vfx.depthSortCalls'), 1);
+  PerfCounters.reset();
+});
+
+test('depth ordering uses the same float32 keys as the stable reference sort', () => {
+  const count = 4096;
+  const source = simulator();
+  source.count = count;
+  source.state.px = new Float32Array(count);
+  source.state.py = new Float32Array(count);
+  source.state.pz = Float64Array.from({ length: count }, (_, i) => -((i * 997) % 103) - i * 1e-10);
+  source.state.rot = Float32Array.from({ length: count }, (_, i) => i);
+  source.state.emissive = new Float32Array(count);
+  const evaluate = source.evaluate;
+  source.evaluate = (i, out) => {
+    const type = evaluate(i, out);
+    out.alpha = 1;
+    return type;
+  };
+  const writer = createParticleBufferWriter(count);
+  assert.equal(writer.write(source, camera, forward), count);
+  const expected = Uint32Array.from({ length: count }, (_, i) => i);
+  expected.sort((a, b) => Math.fround(-source.state.pz[b]) - Math.fround(-source.state.pz[a]));
+  assert.deepEqual(Array.from({ length: count }, (_, i) => writer.streams.vfxB[i * 4]), [...expected]);
+});

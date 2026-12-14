@@ -20,6 +20,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
   const depth = new Float32Array(capacity);
   const order = new Uint32Array(capacity);
   const look = {};
+  const backToFront = (a, b) => depth[b] - depth[a];
 
   /**
    * @param {ReturnType<import('./ParticleSimulator.js').createParticleSimulator>} simulator
@@ -31,21 +32,22 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
     const { state } = simulator;
     const count = simulator.count;
     const sortStarted = telemetry ? performance.now() : 0;
+    let ordered = true;
     for (let i = 0; i < count; i += 1) {
       order[i] = i;
       depth[i] = (state.px[i] - cameraPosition.x) * cameraForward.x
         + (state.py[i] - cameraPosition.y) * cameraForward.y
         + (state.pz[i] - cameraPosition.z) * cameraForward.z;
+      if (i > 0 && !(depth[i - 1] >= depth[i])) ordered = false;
     }
-    const sorted = order.subarray(0, count);
-    sorted.sort((a, b) => depth[b] - depth[a]);
+    if (!ordered) order.subarray(0, count).sort(backToFront);
     const packStarted = telemetry ? performance.now() : 0;
 
     const { vfxA, vfxB, vfxC, vfxD, vfxE } = streams;
     let written = 0;
     let billowInstances = 0;
     for (let k = 0; k < count; k += 1) {
-      const i = sorted[k];
+      const i = order[k];
       const type = simulator.evaluate(i, look);
       let alpha = look.alpha;
       if (type.cameraFade) {
@@ -72,6 +74,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
     }
     if (telemetry) recordParticleWork('vfx', {
       writerInputInstances: count, depthSortCpuMs: packStarted - sortStarted,
+      depthSortCalls: Number(!ordered), depthSortSkipped: Number(ordered),
       packCpuMs: performance.now() - packStarted, rejectedInstances: count - written,
       billowInstances, nonBillowInstances: written - billowInstances,
     });

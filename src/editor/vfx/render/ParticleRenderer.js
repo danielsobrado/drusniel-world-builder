@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createParticleBufferWriter, PARTICLE_STREAMS } from '../particles/ParticleBufferWriter.js';
 import { createParticleMaterial } from './ParticleMaterial.js';
+import { updateParticleCamera } from './ParticleCameraState.js';
 import { particleUploadBytes, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 
 const RENDER_ORDER = 4500;
@@ -42,13 +43,7 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
     mesh,
     /** Writes this frame's particles; returns the instance count drawn. */
     update(simulator, camera) {
-      camera.updateMatrixWorld();
-      const elements = camera.matrixWorld.elements;
-      lighting.cameraRight.value.set(elements[0], elements[1], elements[2]).normalize();
-      lighting.cameraUp.value.set(elements[4], elements[5], elements[6]).normalize();
-      camera.getWorldPosition(cameraPosition);
-      lighting.cameraPosition.value.copy(cameraPosition);
-      camera.getWorldDirection(forward);
+      updateParticleCamera(camera, lighting, cameraPosition, forward);
       const written = writer.write(simulator, cameraPosition, forward);
       geometry.instanceCount = written;
       mesh.visible = written > 0;
