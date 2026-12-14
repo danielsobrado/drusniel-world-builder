@@ -60,31 +60,35 @@ export function* publishSettlementRows(view, key, changes, budget = null) {
   }
   if (!isCurrent()) return false;
   const publication = new InstancePublicationPlan();
-  for (const { tier, instances, dirty } of changed) {
-    yield* iterateInstanceWrites([tier.meshes], [instances], proposed, dirty, publication);
+  try {
+    for (const { tier, instances, dirty } of changed) {
+      yield* iterateInstanceWrites([tier.meshes], [instances], proposed, dirty, publication);
+      if (!isCurrent()) return false;
+    }
+    const uploaded = yield* budget.slicedInstanceUploads.stage(publication, () => budget, isCurrent);
     if (!isCurrent()) return false;
-  }
-  const uploaded = yield* budget.slicedInstanceUploads.stage(publication, () => budget, isCurrent);
-  if (!isCurrent()) return false;
-  if (!uploaded) yield* admitSceneryPublication(() => isCurrent() ? budget : null, () => publication.bytes());
-  if (!isCurrent()) return false;
-  const commitStarted = performance.now();
-  publication.commit(uploaded);
-  if (uploaded) {
-    for (const { tier } of changed) {
-      for (const mesh of tier.meshes) {
-        mesh.userData.groupRevision = (mesh.userData.groupRevision ?? 0) + 1;
+    if (!uploaded) yield* admitSceneryPublication(() => isCurrent() ? budget : null, () => publication.bytes());
+    if (!isCurrent()) return false;
+    const commitStarted = performance.now();
+    publication.commit(uploaded);
+    if (uploaded) {
+      for (const { tier } of changed) {
+        for (const mesh of tier.meshes) {
+          mesh.userData.groupRevision = (mesh.userData.groupRevision ?? 0) + 1;
+        }
       }
     }
+    rows.anchor.x = proposed.x; rows.anchor.z = proposed.z;
+    for (const { band, tier, changed: dirty } of selections) {
+      if (dirty) markPublished(rows, band, tier, plan.signatures[band], proposed, view.origin);
+      else for (const mesh of tier.meshes) rows.tiers.get(tier).place(mesh, view.origin);
+    }
+    for (const { tier } of selections) view.pool.publications?.completeRows(tier);
+    PerfCounters.inc('settlementInstancePublishMs', performance.now() - commitStarted);
+    PerfCounters.inc('settlementRowPublicationCommits');
+    if (uploaded) PerfCounters.inc('settlementSlicedPublicationCommits');
+    return true;
+  } finally {
+    publication.discard();
   }
-  rows.anchor.x = proposed.x; rows.anchor.z = proposed.z;
-  for (const { band, tier, changed: dirty } of selections) {
-    if (dirty) markPublished(rows, band, tier, plan.signatures[band], proposed, view.origin);
-    else for (const mesh of tier.meshes) rows.tiers.get(tier).place(mesh, view.origin);
-  }
-  for (const { tier } of selections) view.pool.publications?.completeRows(tier);
-  PerfCounters.inc('settlementInstancePublishMs', performance.now() - commitStarted);
-  PerfCounters.inc('settlementRowPublicationCommits');
-  if (uploaded) PerfCounters.inc('settlementSlicedPublicationCommits');
-  return true;
 }

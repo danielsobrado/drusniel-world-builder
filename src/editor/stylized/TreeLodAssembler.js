@@ -421,21 +421,25 @@ function* assembleTreeLod({
   if (staged) {
     const proposed = getPublicationAnchor();
     const publication = new InstancePublicationPlan();
-    nearCount = yield* iterateInstanceWrites(renderers, near, proposed, null, publication);
-    proxyCount = yield* iterateInstanceWrites(proxyRenderers, proxy, proposed, null, publication);
-    fallbackCount = yield* iterateInstanceWrites(fallbackGrowth.renderers, fallback, proposed, null, publication);
-    clusterCount = yield* iterateInstanceWrites(clusterRenderers, clusters, proposed, null, publication);
-    understoryCount = yield* iterateInstanceWrites(understoryRenderers, understory, proposed, null, publication);
-    for (let index = 0; index < impostorBatches.length; index++) {
-      const batch = impostorBatches[index];
-      if (batch) preparedImpostors.set(index, yield* batch.prepareRecords(impostors[index] ?? [], publication));
-      yield;
+    try {
+      nearCount = yield* iterateInstanceWrites(renderers, near, proposed, null, publication);
+      proxyCount = yield* iterateInstanceWrites(proxyRenderers, proxy, proposed, null, publication);
+      fallbackCount = yield* iterateInstanceWrites(fallbackGrowth.renderers, fallback, proposed, null, publication);
+      clusterCount = yield* iterateInstanceWrites(clusterRenderers, clusters, proposed, null, publication);
+      understoryCount = yield* iterateInstanceWrites(understoryRenderers, understory, proposed, null, publication);
+      for (let index = 0; index < impostorBatches.length; index++) {
+        const batch = impostorBatches[index];
+        if (batch) preparedImpostors.set(index, yield* batch.prepareRecords(impostors[index] ?? [], publication));
+        yield;
+      }
+      yield* publication.publish(getPublicationBudget, () => {
+        beforePublish?.(proposed);
+        retainManifests(active);
+        fallbackGrowth.commit();
+      });
+    } finally {
+      publication.discard();
     }
-    yield* publication.publish(getPublicationBudget, () => {
-      beforePublish?.(proposed);
-      retainManifests(active);
-      fallbackGrowth.commit();
-    });
   } else {
     beforePublish?.();
     retainManifests(active);

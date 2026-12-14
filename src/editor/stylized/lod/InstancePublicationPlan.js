@@ -7,7 +7,8 @@ import { instancePatchPagePool } from './InstancePatchPagePool.js';
 
 /** CPU-only dirty rows. Live attributes and draw counts remain untouched until commit. */
 export class InstancePublicationPlan {
-  constructor() {
+  constructor(pagePool = instancePatchPagePool) {
+    this.pagePool = pagePool;
     this.patches = new Map();
     this.spans = new Map();
     this.finalizers = [];
@@ -21,7 +22,7 @@ export class InstancePublicationPlan {
     const { itemSize } = attribute;
     let page = patch.at(-1);
     if (!page || page.count === page.rows.length) {
-      page = instancePatchPagePool.acquire(itemSize);
+      page = this.pagePool.acquire(itemSize);
       patch.push(page);
     }
     const offset = page.count * itemSize;
@@ -48,48 +49,60 @@ export class InstancePublicationPlan {
   }
 
   *publish(getBudget, beforeCommit = null) {
-    yield* waitForInitialInstanceDraws(this.replacementDraws);
-    const budget = getBudget();
-    const uploaded = budget?.slicedInstanceUploads ? yield* budget.slicedInstanceUploads.stage(this, getBudget) : false;
-    if (!uploaded) yield* admitSceneryPublication(getBudget, () => this.bytes());
-    beforeCommit?.();
-    return this.commit(uploaded);
+    try {
+      yield* waitForInitialInstanceDraws(this.replacementDraws);
+      const budget = getBudget();
+      const uploaded = budget?.slicedInstanceUploads ? yield* budget.slicedInstanceUploads.stage(this, getBudget) : false;
+      if (!uploaded) yield* admitSceneryPublication(getBudget, () => this.bytes());
+      beforeCommit?.();
+      return this.commit(uploaded);
+    } finally {
+      this.discard();
+    }
   }
 
   commit(uploaded = false) {
-    for (const [attribute, pages] of this.patches) {
-      const { array, itemSize } = attribute;
-      for (const page of pages) {
-        let start = 0;
-        while (start < page.count) {
-          let end = start + 1;
-          while (end < page.count && page.rows[end] === page.rows[end - 1] + 1) end++;
-          array.set(page.values.subarray(start * itemSize, end * itemSize), page.rows[start] * itemSize);
-          start = end;
+    try {
+      for (const [attribute, pages] of this.patches) {
+        const { array, itemSize } = attribute;
+        for (const page of pages) {
+          let start = 0;
+          while (start < page.count) {
+            let end = start + 1;
+            while (end < page.count && page.rows[end] === page.rows[end - 1] + 1) end++;
+            array.set(page.values.subarray(start * itemSize, end * itemSize), page.rows[start] * itemSize);
+            start = end;
+          }
         }
       }
+      let bytes = 0;
+      if (!uploaded) for (const span of this.spans.values()) {
+        const dither = span.counter === 'sceneryDitherQueuedBytes';
+        const queued = markAttributeSubrangeUpdated(span.attribute, span.min, span.max,
+          { counter: dither ? 'attributeBytesUploaded' : span.counter });
+        if (dither) PerfCounters.inc(span.counter, queued);
+        bytes += queued;
+      }
+      for (const finalize of this.finalizers) finalize();
+      PerfCounters.inc('sceneryPublicationCommits');
+      PerfCounters.inc('sceneryPublicationQueuedBytes', bytes);
+      PerfCounters.inc('sceneryPublicationStagedAttributeRows', this.stagedRows);
+      return bytes;
+    } finally {
+      this.discard();
     }
-    let bytes = 0;
-    if (!uploaded) for (const span of this.spans.values()) {
-      const dither = span.counter === 'sceneryDitherQueuedBytes';
-      const queued = markAttributeSubrangeUpdated(span.attribute, span.min, span.max,
-        { counter: dither ? 'attributeBytesUploaded' : span.counter });
-      if (dither) PerfCounters.inc(span.counter, queued);
-      bytes += queued;
-    }
-    for (const finalize of this.finalizers) finalize();
+  }
+
+  /** Release CPU staging without changing live attributes or running finalizers. */
+  discard() {
     for (const [attribute, pages] of this.patches) {
-      for (const page of pages) instancePatchPagePool.release(attribute.itemSize, page);
+      for (const page of pages) this.pagePool.release(attribute.itemSize, page);
     }
     this.patches.clear();
     this.spans.clear();
     this.finalizers.length = 0;
     this.replacementDraws.clear();
-    PerfCounters.inc('sceneryPublicationCommits');
-    PerfCounters.inc('sceneryPublicationQueuedBytes', bytes);
-    PerfCounters.inc('sceneryPublicationStagedAttributeRows', this.stagedRows);
     this.stagedRows = 0;
-    return bytes;
   }
 }
 

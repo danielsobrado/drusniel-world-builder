@@ -4,6 +4,7 @@ import { Sphere, Vector3 } from 'three/webgpu';
 import { prepareInstanceBounds } from '../src/editor/stylized/lod/InstanceBoundsUpdate.js';
 import { estimateAttributeSubrangeBytes, markAttributeSubrangeUpdated } from '../src/editor/stylized/attributeUpload.js';
 import { InstancePublicationPlan, admitSceneryPublication } from '../src/editor/stylized/lod/InstancePublicationPlan.js';
+import { InstancePatchPagePool } from '../src/editor/stylized/lod/InstancePatchPagePool.js';
 import { iterateInstanceWrites, writeInstances } from '../src/editor/stylized/lod/StylizedLodRuntime.js';
 import { ScatterInstanceRows } from '../src/editor/stylized/lod/ScatterInstanceRows.js';
 import { InstanceAnchor } from '../src/editor/stylized/lod/InstanceAnchor.js';
@@ -129,6 +130,8 @@ test('scatter storage and both LOD tiers remain unchanged when a staged plan is 
   assert.equal(rows.chunks, oldChunks);
   assert.deepEqual(snapshot(a), oldA);
   assert.deepEqual(snapshot(b), oldB);
+  abandoned.discard();
+  assert.equal(abandoned.bytes(), 0);
   const third = rows.begin();
   completeIterator(rows.stageChunk(third, '0:0', manifest, [
     { band: 'near', fade: 0.5, ditherDirection: 1 }, { band: 'proxy', fade: 0.5, ditherDirection: -1 },
@@ -237,4 +240,31 @@ test('staged bounds match anchor-relative geometry and do not mutate the old sph
   assert.equal(target.boundsCalls, 0);
   assert.equal(target.boundingSphere.center.x, 54.5);
   assert.equal(target.boundingSphere.radius, 65.5);
+});
+
+test('cancelled publication returns staging pages without exposing rows or finalizers', () => {
+  const pool = new InstancePatchPagePool(2048);
+  const a = attribute(3);
+  const plan = new InstancePublicationPlan(pool);
+  plan.record(a, 0, [1, 2, 3]);
+  plan.span(a, { min: 0, max: 0 });
+  const page = plan.patches.get(a)[0];
+  let finalized = false;
+  plan.finalizers.push(() => { finalized = true; });
+  const publishing = plan.publish(() => ({ canPublish: () => false }));
+  assert.equal(publishing.next().value, ITERATOR_PENDING);
+  publishing.return();
+  assert.equal(pool.retainedBytes, 1024);
+  assert.equal(plan.bytes(), 0);
+  assert.equal(plan.stagedRows, 0);
+  assert.equal(finalized, false);
+  assert.deepEqual([...a.array.subarray(0, 3)], [0, 0, 0]);
+  assert.equal(a.updateRanges.length, 0);
+  plan.discard();
+  assert.equal(pool.retainedBytes, 1024);
+  const next = new InstancePublicationPlan(pool);
+  next.record(a, 1, [4, 5, 6]);
+  assert.equal(next.patches.get(a)[0], page);
+  assert.equal(page.count, 1);
+  next.discard();
 });
