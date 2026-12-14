@@ -47,8 +47,31 @@ export class WorkerPriorityQueue {
   reprioritize(job, priority) {
     const index = this.indices.get(job.id);
     if (index === undefined) return false;
-    job.priority = priority;
-    this.down(this.up(index));
+    if (job.priority !== priority) {
+      job.priority = priority;
+      this.down(this.up(index));
+    }
     return true;
+  }
+
+  /** Re-score a batch, rebuilding the heap once in linear time if needed. */
+  reprioritizeAll(jobs, score) {
+    let visited = 0;
+    let changed = false;
+    try {
+      for (const job of jobs) {
+        const priority = score(job);
+        if (priority === undefined) continue;
+        visited++;
+        if (job.priority === priority) continue;
+        job.priority = priority;
+        changed = true;
+      }
+    } finally {
+      if (changed) {
+        for (let index = Math.floor(this.length / 2) - 1; index >= 0; index--) this.down(index);
+      }
+    }
+    return visited;
   }
 }

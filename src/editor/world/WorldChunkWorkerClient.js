@@ -295,20 +295,16 @@ export class WorldChunkWorkerClient {
   /** Re-score all queued terrain chunk requests (e.g. after focus or heading changes). */
   reprioritizeQueuedChunks(scoreChunk) {
     if (typeof scoreChunk !== 'function' || this.queue.length < 2) return 0;
-    let updated = 0;
-    for (const job of this.queuedByKey.values()) {
+    const updated = this.queue.reprioritizeAll(this.queuedByKey.values(), job => {
       const req = job.request;
       if (!req || !Number.isInteger(req.chunkX) || !Number.isInteger(req.chunkZ)
           || req.placementSamplingConfig || req.materialBakeRequest
           || req.settlementPlanId != null || req.settlementRegistry || req.sourcePreparation) {
-        continue;
+        return undefined;
       }
       const next = scoreChunk(req.chunkX, req.chunkZ);
-      const priority = Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
-      if (this.queue.reprioritize(job, priority)) {
-        updated += 1;
-      }
-    }
+      return Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
+    });
     if (updated > 0) {
       this.pump();
     }
