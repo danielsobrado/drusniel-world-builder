@@ -149,3 +149,19 @@ test('overlapping pipeline jobs retain shared material until every referencing j
   await Promise.resolve();
   assert.equal(preparation.compilingMaterials.has(mesh.material), false);
 });
+
+test('a later draw waiting on a rejected shared pipeline is not certified as prepared', async () => {
+  const { preparation, mesh } = preparationFixture();
+  let reject;
+  preparation.waitForPipelines([mesh], [new Promise((_resolve, fail) => { reject = fail; })]);
+  const dependent = { material: {} };
+  preparation.waitForPipelines([dependent], []);
+  reject(new Error('shared pipeline rejected'));
+  await Promise.all([...preparation.activePipelines]);
+  await Promise.resolve();
+  preparation.publishCompiled();
+  assert.equal(preparation.isMaterialPrepared(mesh, mesh.material), false);
+  assert.equal(preparation.isMaterialPrepared(dependent, dependent.material), false);
+  assert.equal(preparation.isMaterialReady(dependent, dependent.material), true);
+  assert.equal(preparation.compilingMaterials.size, 0);
+});
