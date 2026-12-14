@@ -31,12 +31,18 @@ export function surfaceMaskTextureUv(uvNode, texture) {
 export function padSurfaceMaskByClamping(pixels, chunkSize, out = null) {
   const size = chunkSize + SURFACE_MASK_TEXTURE_PAD * 2;
   const padded = out ?? new Uint8Array(size * size * 4);
+  const rowBytes = chunkSize * 4;
+  const stride = size * 4;
+  const borderBytes = SURFACE_MASK_TEXTURE_PAD * 4;
   for (let z = 0; z < size; z += 1) {
     const sz = Math.max(0, Math.min(chunkSize - 1, z - SURFACE_MASK_TEXTURE_PAD));
-    for (let x = 0; x < size; x += 1) {
-      const sx = Math.max(0, Math.min(chunkSize - 1, x - SURFACE_MASK_TEXTURE_PAD));
-      const from = (sz * chunkSize + sx) * 4;
-      padded.set(pixels.subarray(from, from + 4), (z * size + x) * 4);
+    const from = sz * rowBytes;
+    const to = z * stride;
+    padded.set(pixels.subarray(from, from + rowBytes), to + borderBytes);
+    for (let x = 0; x < borderBytes; x += 4) {
+      padded.copyWithin(to + x, to + borderBytes, to + borderBytes + 4);
+      const last = to + borderBytes + rowBytes - 4;
+      padded.copyWithin(to + borderBytes + rowBytes + x, last, last + 4);
     }
   }
   return padded;
