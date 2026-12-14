@@ -31,6 +31,7 @@ export class StreamedDrawPreparation {
     this.compiling = new Map();
     this.compileJobs = new Set();
     this.activePipelines = new Set();
+    this.compilingMaterials = new Map();
     this.inFlightPipelineDraws = 0;
     this.firstUsePending = new WeakSet();
     this.handoffRequests = new WeakMap();
@@ -524,6 +525,11 @@ export class StreamedDrawPreparation {
       this.pending.add(target);
       this.compiling.set(target, job);
     }
+    // Cancellation removes a draw from the publication queue, not its GPU work.
+    const materials = new Set(job.materials.values());
+    for (const material of materials) {
+      this.compilingMaterials.set(material, (this.compilingMaterials.get(material) ?? 0) + 1);
+    }
     const tracked = [];
     for (const pipeline of pipelines) {
       const settled = Promise.resolve(pipeline).catch(error => {
@@ -546,6 +552,11 @@ export class StreamedDrawPreparation {
     Promise.all([...this.activePipelines]).then(() => {
       job.ready = true;
       if (job.materials.size === 0) this.compileJobs.delete(job);
+      for (const material of materials) {
+        const users = this.compilingMaterials.get(material) ?? 0;
+        if (users <= 1) this.compilingMaterials.delete(material);
+        else this.compilingMaterials.set(material, users - 1);
+      }
     });
   }
   publishCompiled() {
