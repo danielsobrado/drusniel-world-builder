@@ -22,6 +22,8 @@ import { resolveSettlementLabPoses } from './SettlementVisualLabPoses.js';
 // Preparation CPU, queue wait and compile wait (ready delay), pipelines by path, and uploads.
 const SETTLE_TIMING_COUNTERS=['streamedDrawPreparationMs','streamedDrawPassCpuMs','streamedInitialUploadCpuMs','streamedDrawsPrepared',
   'streamedDrawQueueWaitMs','streamedDrawReadyDelayMs','streamedDrawCostDeferredFrames','streamedDrawAtomicOverrunMs',
+  'streamedDrawPreparationFailures','streamedDrawAsyncPipelineRejections','streamedDrawAsyncFailedDraws',
+  'minimapPixelsShaded','minimapPixelsReused',
   'renderPipelinesAsync','renderPipelinesSyncPreparation','renderPipelinesSyncGameplay','renderPipelinesCreatedCpuMs',
   'streamedDrawInitialUploadBytes','textureBytesUploaded','attributeBytesUploaded'];
 import { getArchitectureGrammarHash } from '../../world/settlements/SettlementArchitectureGrammar.js';
