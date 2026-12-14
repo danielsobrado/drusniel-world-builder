@@ -150,7 +150,8 @@ test('prepared ecology matches exact habitat and rock nodes with overrides and f
   for (let index = 0; index < page.forestSamples.size; index++) {
     const x = page.forestSamples.coordinates[index * 2], z = page.forestSamples.coordinates[index * 2 + 1];
     const key = `${x}:${z}`;
-    const sample = forestLookup.get(key);
+    const sample = forestLookup.getAt(x, z);
+    assert.strictEqual(sample, forestLookup.get(key));
     assert.deepEqual(sample, forest.sample(x, z), `habitat ${key}`);
   }
   const cluster = new ScatterClusterField({ kind: 'rock', seed: 1337, seedOffset: 0xa7, heightAt, config: rocks });
@@ -158,7 +159,8 @@ test('prepared ecology matches exact habitat and rock nodes with overrides and f
   for (let index = 0; index < page.rockNodes.size; index++) {
     const x = page.rockNodes.coordinates[index * 2], z = page.rockNodes.coordinates[index * 2 + 1];
     const key = `${x}:${z}`;
-    const sample = rockLookup.get(key);
+    const sample = rockLookup.getAt(x, z);
+    assert.strictEqual(sample, rockLookup.get(key));
     assert.deepEqual(sample, cluster.nodeAt(x, z), `rock node ${key}`);
   }
 });

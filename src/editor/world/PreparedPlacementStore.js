@@ -1,5 +1,5 @@
 import { PreparedPlacementLabCache } from './PreparedPlacementLabCache.js';
-import { createSampleLookup } from './PreparedSampleTable.js';
+import { createSampleLookup, getPreparedSample } from './PreparedSampleTable.js';
 import { resolveForestSeed } from '../stylized/forest/ForestRuntimeConfig.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { withinPreparationWindow } from './PlacementPreparationWindow.js';
@@ -388,12 +388,12 @@ export class PreparedPlacementStore {
 
   forestSample(x, z) {
     const size = this.world.chunkSize * this.world.tileSize;
-    return this.pageAt(Math.floor(x / size), Math.floor(-z / size))?.forestLookup?.get(`${x}:${z}`) ?? null;
+    return getPreparedSample(this.pageAt(Math.floor(x / size), Math.floor(-z / size))?.forestLookup, x, z);
   }
 
   rockNode(x, z, spacing) {
     const size = this.world.chunkSize * this.world.tileSize;
-    return this.pageAt(Math.floor(x * spacing / size), Math.floor(-z * spacing / size))?.rockLookup?.get(`${x}:${z}`) ?? null;
+    return getPreparedSample(this.pageAt(Math.floor(x * spacing / size), Math.floor(-z * spacing / size))?.rockLookup, x, z);
   }
 
   field(label, x, z) { return this.pageAt(x, z)?.fields[label] ?? null; }
