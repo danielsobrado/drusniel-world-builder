@@ -136,7 +136,7 @@ export class TerrainCommitQueue {
 
   /** Re-score queued jobs when focus chunk or movement heading changes. */
   reprioritize(scoreJob) {
-    if (typeof scoreJob !== 'function' || this.queue.length < 2) return 0;
+    if (typeof scoreJob !== 'function' || this.queue.length === 0) return 0;
     let updated = 0;
     for (const entry of this.entriesBySlot.values()) {
       const next = scoreJob(entry);
