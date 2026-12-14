@@ -54,6 +54,7 @@ import {
   TerrainCommitQueue,
   commitPriority,
   createTerrainCommitJob,
+  terrainPageUploadBytes,
 } from './world/TerrainCommitQueue.js';
 import {
   createSurfaceMaskConfig,
@@ -1118,9 +1119,7 @@ export class InfiniteTerrainView {
         PerfCounters.set('flowerScatter', timings.flowerScatterMs);
       }
     }
-    const bytes = (ready.tilePixels.byteLength ?? 0)
-      + (ready.surfaceMaskPixels.byteLength ?? 0)
-      + (ready.heights.byteLength ?? 0);
+    const bytes = terrainPageUploadBytes(slot, ready);
     PerfCounters.inc('textureBytesUploaded', bytes);
   }
 
