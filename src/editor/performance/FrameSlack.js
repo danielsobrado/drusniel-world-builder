@@ -42,6 +42,8 @@ export class FrameSlack {
 
   /** Clear smoothed fixed-frame history after a hidden-tab pause or discontinuity. */
   reset() {
+    // Existing CPU and upload reservations must not debit the reset frame.
+    this.frameId = (this.frameId ?? 0) + 1;
     this.fixedMs = null;
     this.peakFixedMs = null;
     this.maxDeferredUnitMs = 0;
