@@ -59,7 +59,7 @@ test('terrain array requires full initialization then publishes only budgeted di
   } finally { array.dispose(); template.dispose(); }
 });
 
-test('eviction or device replacement requires a complete texture-array upload again', () => {
+test('eviction requires a complete upload and a replacement device requires a new array owner', () => {
   const template = new DataTexture(new Uint8Array(16), 2, 2);
   const array = new TerrainArrayTexture(template, 3);
   const { renderer, allocations, writes } = rendererFixture();
@@ -70,8 +70,8 @@ test('eviction or device replacement requires a complete texture-array upload ag
     assert.equal(array.flush(renderer, 16).ready, false);
     assert.equal(array.flush(renderer, 48).bytes, 48);
     renderer.backend.device = { limits: { maxTextureArrayLayers: 64 } };
-    assert.equal(array.flush(renderer, 48).bytes, 48);
-    assert.deepEqual(writes, [null, null, null]);
+    assert.throws(() => array.flush(renderer, 48), /replacement/);
+    assert.deepEqual(writes, [null, null]);
     assert.throws(() => array.flush(rendererFixture().renderer), /replacement/);
     array.dispose();
     assert.throws(() => array.flush(renderer), /disposed/);
