@@ -51,5 +51,6 @@ export function summarizeVegetationCensus(raw) {
       + 'projected as a disc and clipped to the viewport, summed and divided by viewport pixels. An upper '
       + 'bound on alpha-tested fragment layers (cutouts, depth rejection and card orientation are ignored).',
     gpuPerFamily: PER_FAMILY_GPU_TIME,
+    ...(raw.terrainBatching ? { terrainBatching: raw.terrainBatching } : {}),
   };
 }
