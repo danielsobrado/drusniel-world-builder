@@ -96,3 +96,22 @@ test('failed array uploads retain dirty data and require a complete retry', () =
     assert.deepEqual(writes, [null, null]);
   } finally { array.dispose(); template.dispose(); }
 });
+
+test('a placeholder array is not accepted as a completed GPU upload', () => {
+  const template = new DataTexture(new Uint8Array(16), 2, 2);
+  const array = new TerrainArrayTexture(template, 2);
+  const { renderer, allocations } = rendererFixture();
+  try {
+    array.writeLayer(0, new Uint8Array(16).fill(5));
+    const upload = renderer.initTexture;
+    renderer.initTexture = texture => {
+      upload.call(renderer, texture);
+      allocations.get(texture).isDefaultTexture = true;
+    };
+    assert.throws(() => array.flush(renderer), /not consumed/);
+    assert.equal(array.initialized, false);
+    assert.equal(array.dirty.has(0), true);
+    renderer.initTexture = upload;
+    assert.equal(array.flush(renderer).ready, true);
+  } finally { array.dispose(); template.dispose(); }
+});
