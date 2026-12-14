@@ -63,3 +63,20 @@ test('snowfall keeps camera position per render while its clock joins the frame 
     assert.deepEqual(field.uniforms.center.value.toArray(), [10, 20, 30]);
   } finally { field.dispose(); }
 });
+
+test('tree impostor CPU and GPU culling share the exact same camera frustum', () => {
+  const camera = new THREE.PerspectiveCamera(60, 1.5, 0.1, 1000);
+  const view = new TreeImpostorCamera();
+  for (const x of [0, 100]) {
+    camera.position.x = x;
+    view.prepare(camera);
+    const packed = view.gpuPlaneValues;
+    const frustum = view.cpuFrustum;
+    for (let index = 0; index < 6; index++) {
+      const { normal, constant } = frustum.planes[index];
+      assert.deepEqual([...packed.subarray(index * 4, index * 4 + 4)],
+        [normal.x, normal.y, normal.z, constant].map(Math.fround));
+    }
+    assert.equal(view.gpuPlaneValues, packed);
+  }
+});

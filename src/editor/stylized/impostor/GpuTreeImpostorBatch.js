@@ -21,6 +21,7 @@ import {
   createImpostorCameraUniforms,
 } from './TreeImpostorMaterial.js';
 import { TreeImpostorCamera } from './TreeImpostorCamera.js';
+import { publishImpostorPlanes } from './ImpostorPlanePublication.js';
 
 import { impostorCompactionPlan, impostorCullDispatch } from './ImpostorCompactionPlan.js';
 import { createImpostorCullNodes } from './ImpostorCullNodes.js';
@@ -239,12 +240,7 @@ export class GpuTreeImpostorBatch {
   }
 
   updatePlanes(camera, cameraView = (this.cameraView ??= new TreeImpostorCamera()).prepare(camera)) {
-    this.planeBuffer.array.set(cameraView.gpuPlaneValues);
-    markAttributeRangeUpdated(
-      this.planeBuffer,
-      6,
-      { counter: 'treeImpostorAttributeBytesUploaded' },
-    );
+    publishImpostorPlanes(this.planeBuffer, cameraView.gpuPlaneValues, this.surfaceCullInvalid);
   }
 
   /** @returns {boolean} false when the work was dropped and must be submitted again */
