@@ -53,6 +53,11 @@ export class WorkPriorityHeap {
     if (index !== undefined) this.down(this.up(index));
   }
 
+  /** Repair all keys in linear time after a batch update; indices follow swaps. */
+  rebuild() {
+    for (let index = Math.floor(this.items.length / 2) - 1; index >= 0; index--) this.down(index);
+  }
+
   remove(item) {
     const index = this.indices.get(item);
     if (index === undefined) return false;

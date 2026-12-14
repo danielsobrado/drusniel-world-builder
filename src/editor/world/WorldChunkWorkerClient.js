@@ -294,7 +294,7 @@ export class WorldChunkWorkerClient {
 
   /** Re-score all queued terrain chunk requests (e.g. after focus or heading changes). */
   reprioritizeQueuedChunks(scoreChunk) {
-    if (typeof scoreChunk !== 'function' || this.queue.length < 2) return 0;
+    if (typeof scoreChunk !== 'function' || this.queue.length === 0) return 0;
     const updated = this.queue.reprioritizeAll(this.queuedByKey.values(), job => {
       const req = job.request;
       if (!req || !Number.isInteger(req.chunkX) || !Number.isInteger(req.chunkZ)

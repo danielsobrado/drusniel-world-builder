@@ -138,15 +138,20 @@ export class TerrainCommitQueue {
   reprioritize(scoreJob) {
     if (typeof scoreJob !== 'function' || this.queue.length === 0) return 0;
     let updated = 0;
-    for (const entry of this.entriesBySlot.values()) {
-      const next = scoreJob(entry);
-      const priority = Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
-      if (priority !== entry.queuePriority) {
+    let lastChanged = null;
+    try {
+      for (const entry of this.entriesBySlot.values()) {
+        const next = scoreJob(entry);
+        const priority = Number.isFinite(next) ? next : Number.POSITIVE_INFINITY;
+        if (priority === entry.queuePriority) continue;
         entry.priority = priority;
         entry.queuePriority = priority;
-        this.heap.changed(entry);
+        lastChanged = entry;
         updated += 1;
       }
+    } finally {
+      if (updated === 1) this.heap.changed(lastChanged);
+      else if (updated > 1) this.heap.rebuild();
     }
     return updated;
   }
