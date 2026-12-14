@@ -129,16 +129,23 @@ export function createEffectLightPool({ scene, lighting, count = VFX_SHADER_LIGH
   /** The world's lights follow the brightest slots this frame. */
   const assignWorldLights = () => {
     ranked.length = 0;
-    for (const slot of slots) if (slot.spec && slot.power > 0) ranked.push(slot);
-    ranked.sort((a, b) => b.power - a.power);
+    let top = null;
+    const needsRanking = worldLights.length > 1;
+    for (const slot of slots) {
+      if (!slot.spec || !(slot.power > 0)) continue;
+      if (!top || slot.power > top.power) top = slot;
+      if (needsRanking) ranked.push(slot);
+    }
+    if (needsRanking) ranked.sort((a, b) => b.power - a.power);
     // Terrain and grass see the brightest one through the shader-level world light.
-    const top = ranked[0];
     if (top) {
-      Object.assign(brightest, { x: top.x, y: top.y, z: top.z, power: top.power, range: top.spec.range, r: top.r, g: top.g, b: top.b });
+      brightest.x = top.x; brightest.y = top.y; brightest.z = top.z;
+      brightest.power = top.power; brightest.range = top.spec.range;
+      brightest.r = top.r; brightest.g = top.g; brightest.b = top.b;
     }
     setSpellWorldLight(top ? brightest : null);
     worldLights.forEach((light, index) => {
-      const slot = ranked[index];
+      const slot = needsRanking ? ranked[index] : top;
       if (!slot) {
         light.intensity = 0;
         return;
