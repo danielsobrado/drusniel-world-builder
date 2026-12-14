@@ -47,6 +47,7 @@ export class SettlementMaterialCanon {
   constructor() {
     /** signature → { material, users: Set } */
     this.entries = new Map();
+    this.claims = new Map();
   }
 
   /**
@@ -66,22 +67,36 @@ export class SettlementMaterialCanon {
       const signature = workshopMaterialSignature(material, slot, plastered);
       const known = signature === null ? null : this.entries.get(signature);
       if (known) {
-        known.users.add(owner);
+        this.claim(owner, signature, known);
         shared[slot] = known.material;
-        material.dispose();
+        if (material !== known.material) material.dispose();
         continue;
       }
-      if (signature !== null) this.entries.set(signature, { material, users: new Set([owner]) });
-      else unshared.push(material);
+      if (signature !== null) {
+        const entry = { material, users: new Set() };
+        this.entries.set(signature, entry);
+        this.claim(owner, signature, entry);
+      } else unshared.push(material);
       shared[slot] = material;
       fresh[slot] = material;
     }
     return { materials: shared, fresh, unshared };
   }
 
+  claim(owner, signature, entry) {
+    entry.users.add(owner);
+    let signatures = this.claims.get(owner);
+    if (!signatures) this.claims.set(owner, signatures = new Set());
+    signatures.add(signature);
+  }
+
   release(owner) {
-    for (const [signature, entry] of this.entries) {
-      if (entry.users.delete(owner) && entry.users.size === 0) {
+    const signatures = this.claims.get(owner);
+    if (!signatures) return;
+    this.claims.delete(owner);
+    for (const signature of signatures) {
+      const entry = this.entries.get(signature);
+      if (entry?.users.delete(owner) && entry.users.size === 0) {
         this.entries.delete(signature);
         entry.material.dispose?.();
       }
@@ -91,5 +106,6 @@ export class SettlementMaterialCanon {
   clear() {
     for (const entry of this.entries.values()) entry.material.dispose?.();
     this.entries.clear();
+    this.claims.clear();
   }
 }
