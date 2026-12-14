@@ -51,7 +51,7 @@ export const cloudShadowUniforms = {
  * `cloudDensity` follow the current look.
  */
 export function updateCloudShadows({
-  timeSeconds, cameraRender, cameraCanonical, worldScale, strength, sunDirection, sky, cloudDensity, cloudSharpness,
+  timeSeconds, cameraRender, cameraCanonical, worldScale, strength, sunDirection, sky, cloudDensity, cloudSharpness, sharedMotion = false,
 }) {
   if (Number.isFinite(cloudSharpness)) cloudShadowUniforms.cloudSharpness.value = cloudSharpness;
   if (sunDirection && sky) {
@@ -61,7 +61,7 @@ export function updateCloudShadows({
   }
   if (Number.isFinite(cloudDensity)) cloudShadowUniforms.cloudDensity.value = cloudDensity;
   cloudShadowUniforms.time.value = timeSeconds;
-  if (Number.isFinite(sky?.cloudSpeed)) {
+  if (sharedMotion && Number.isFinite(sky?.cloudSpeed)) {
     const { drift, driftY, phase, phaseY } = cloudMotionPhase(timeSeconds, sky.cloudSpeed);
     cloudShadowUniforms.motionPhase.value.set(drift, driftY, phase, phaseY);
   }

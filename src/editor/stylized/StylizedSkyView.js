@@ -276,6 +276,7 @@ export class StylizedSkyView {
   constructor({ terrainView, config }) {
     this.terrainView = terrainView;
     this.config = config;
+    this.sharedCloudMotion = sharedCloudMotionRequested();
     this.cloudNoiseCache = config.sky.cloudShadows?.enabled && cloudNoiseCacheRequested() ? new CloudNoiseCache() : null;
     this.time = frameUniform(0);
     this.cameraWorldPosition = uniform(new THREE.Vector2());
@@ -517,6 +518,7 @@ export class StylizedSkyView {
       sky: this.config.sky,
       cloudDensity: this.look.cloudDensity,
       cloudSharpness: this.look.cloudSharpness,
+      sharedMotion: this.sharedCloudMotion,
     });
     if (this.cloudNoiseCache) {
       const projected = cloudShadowUniforms.sunProjected.value;

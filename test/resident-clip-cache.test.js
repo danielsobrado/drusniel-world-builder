@@ -28,3 +28,12 @@ test('authored idle is retained and failures do not poison a template', () => {
   fail = false;
   assert.equal(cache.get(a, {}).idle, a.gltf.animations[2]);
 });
+
+test('disabled sharing derives the original per-resident clips', () => {
+  const a = template();
+  let poses = 0;
+  const cache = createResidentClipCache({ enabled: false, calibrate: clip => ({ ...clip }),
+    standing() { poses++; return {}; } });
+  assert.notEqual(cache.get(a, {}), cache.get(a, {}));
+  assert.equal(poses, 2);
+});

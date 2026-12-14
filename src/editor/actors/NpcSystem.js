@@ -15,12 +15,13 @@ const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 export class NpcSystem {
   constructor({ scene, terrainView, assets, onInstalled, canStand = () => true,
     farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
+    sharedClips = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentSharedClips') === '1',
     animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
     Object.assign(this, { scene, terrainView, assets, onInstalled, canStand });
     this.farAnimationLod = farAnimationLod === true;
     this.animationTelemetry = animationTelemetry === true;
     this.animationFrame = 0;
-    this.clipCache = createResidentClipCache({ calibrate: calibrateLocomotionClip, standing: createStandingClip });
+    this.clipCache = createResidentClipCache({ calibrate: calibrateLocomotionClip, standing: createStandingClip, enabled: sharedClips === true });
     this.entries = new Map(); this.pending = new Map(); this.desired = new Map();
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);

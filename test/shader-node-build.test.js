@@ -36,7 +36,7 @@ test('cloud attenuation uniform early-out generates alongside the existing shado
   sun.castShadow = true;
   const material = new (foliageMaterialClass(THREE.MeshLambertNodeMaterial))();
   material.foliageTransmissionNode = float(0.8);
-  applyCloudShadow(material, { cloudShadows: { enabled: true }, cloudScale: 1, cloudSpeed: 0.1, cloudWorldScale: 0.01 }, { skipZero: true });
+  applyCloudShadow(material, { cloudShadows: { enabled: true }, cloudScale: 1, cloudSpeed: 0.1, cloudWorldScale: 0.01 }, { skipZero: true, sharedMotion: true });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
   mesh.receiveShadow = true;
   try {

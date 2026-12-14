@@ -30,7 +30,9 @@ export class ResidentAssets {
             geometries.push(object.geometry);
           }
         });
-        const stages = await resolveStages(await this.preprocessing, definition.scene, geometries,
+        const preprocessing = await this.preprocessing;
+        if (this.disposed) throw new Error('Residents disposed.');
+        const stages = await resolveStages(preprocessing, definition.scene, geometries,
           NPC_LOD_RATIOS.filter(ratio => ratio < 1).map(ratio => [npcStageKey(ratio), { ratio }]));
         const lods = new Map(geometries.map((geometry, index) => [geometry,
           [geometry, ...NPC_LOD_RATIOS.slice(1).map(ratio => stages[index][npcStageKey(ratio)])]]));

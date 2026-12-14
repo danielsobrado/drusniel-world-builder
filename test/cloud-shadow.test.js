@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three/webgpu';
+import { cloudMotionPhase } from '../src/editor/stylized/AtmosphereMotion.js';
 
 import {
   CLOUD_WRAP_UNITS,
@@ -67,4 +68,14 @@ test('cloud shadow early-out is opt-in and the sun band reaches exact zero', () 
   assert.equal(cloudSunGeometry({ x: 0, y: -1, z: 0 }, SKY).band, 0);
   assert.equal(cloudSunGeometry({ x: 0, y: 1, z: 0 }, SKY).band, 0);
   assert.equal(cloudSunGeometry({ x: 0, y: 0.4, z: 0 }, SKY).band, 1);
+});
+
+test('shared motion is published once by the sky update and control leaves it untouched', () => {
+  const options = { timeSeconds: 12.345, cameraRender: { x: 0, z: 0 },
+    cameraCanonical: { x: 0, z: 0 }, worldScale: SKY.cloudWorldScale, strength: 0.45, sky: SKY };
+  updateCloudShadows({ ...options, sharedMotion: true });
+  const expected = cloudMotionPhase(options.timeSeconds, SKY.cloudSpeed);
+  assert.deepEqual(cloudShadowUniforms.motionPhase.value.toArray(), [expected.drift, expected.driftY, expected.phase, expected.phaseY]);
+  updateCloudShadows({ ...options, timeSeconds: 20 });
+  assert.deepEqual(cloudShadowUniforms.motionPhase.value.toArray(), [expected.drift, expected.driftY, expected.phase, expected.phaseY]);
 });
