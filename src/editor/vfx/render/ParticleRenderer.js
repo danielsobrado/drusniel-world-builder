@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { createParticleBufferWriter, PARTICLE_STREAMS } from '../particles/ParticleBufferWriter.js';
 import { createParticleMaterial } from './ParticleMaterial.js';
+import { createParticleUploadTracker } from './ParticleUploadTracker.js';
 import { updateParticleCamera } from './ParticleCameraState.js';
 import { estimateParticleScreenCoverage } from './ParticleScreenCoverage.js';
 import { particleUploadBytes, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
@@ -11,7 +12,7 @@ const RENDER_ORDER = 4500;
  * Owns the instanced quad mesh that draws the simulator's particles and
  * keeps the shared camera uniforms current.
  */
-export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, coverageTelemetry = false, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false }) {
+export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, coverageTelemetry = false, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false, dirtyUploads = false }) {
   const quad = new THREE.PlaneGeometry(1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = quad.index;
@@ -24,6 +25,7 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
     geometry.setAttribute(name, attribute);
     return attribute;
   });
+  const uploads = dirtyUploads ? createParticleUploadTracker(attributes) : null;
   geometry.instanceCount = 0;
   geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
 
@@ -49,7 +51,12 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
       const written = writer.write(simulator, cameraPosition, forward);
       geometry.instanceCount = written;
       mesh.visible = written > 0;
-      if (written > 0) {
+      const fullBytes = particleUploadBytes(written, attributes.length);
+      const uploadStarted = telemetry && uploads ? performance.now() : 0;
+      let offeredBytes = fullBytes;
+      if (uploads) {
+        offeredBytes = uploads.publish(written);
+      } else if (written > 0) {
         for (const attribute of attributes) {
           attribute.clearUpdateRanges();
           attribute.addUpdateRange(0, written * 4);
@@ -57,7 +64,8 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
         }
       }
       if (telemetry) recordParticleWork('vfx', {
-        updates: 1, offeredInstances: written, logicalUploadBytes: particleUploadBytes(written, attributes.length),
+        updates: 1, offeredInstances: written, logicalUploadBytes: fullBytes,
+        offeredUploadBytes: offeredBytes, dirtyUploadCpuMs: uploads ? performance.now() - uploadStarted : 0,
       });
       if (coverageMatrix) {
         const started = performance.now();

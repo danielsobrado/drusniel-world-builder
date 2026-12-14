@@ -65,10 +65,12 @@ export function createVfxSystem(deps) {
     && new URLSearchParams(window.location.search).get('vfxConditionalAtlas') === '1');
   const conditionalLighting = deps.conditionalParticleLighting ?? (typeof window !== 'undefined'
     && new URLSearchParams(window.location.search).get('vfxConditionalLighting') === '1');
+  const dirtyUploads = deps.dirtyParticleUploads ?? (typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('vfxDirtyUploads') === '1');
   const trimDecalDrawRange = deps.trimDecalDrawRange ?? (typeof window !== 'undefined'
     && new URLSearchParams(window.location.search).get('vfxDecalDrawRange') === '1');
   const simulator = createParticleSimulator({ types, groundHeight, capacity });
-  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting });
+  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting, dirtyUploads });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight, trimDrawRange: trimDecalDrawRange, telemetry });
   const blobs = createWaterBlobLayer({ scene, lighting });
   const compileMeshes = [renderer.mesh, decals.mesh, blobs.mesh];
@@ -240,6 +242,7 @@ export function createVfxSystem(deps) {
         conditionalParticleAtlas: conditionalAtlas,
         conditionalParticleLighting: conditionalLighting,
         trimDecalDrawRange,
+        dirtyParticleUploads: dirtyUploads,
         trauma: shake.trauma,
         cpuMs: Math.round(cpuMs * 100) / 100,
       };
