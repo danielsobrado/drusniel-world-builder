@@ -24,11 +24,17 @@ function assertBudgetMs(value, { allowInfinity = false } = {}) {
   }
 }
 
+/** Logical upload bytes of the actual slot textures, including the mask halo. */
+export function terrainPageUploadBytes(slot, page) {
+  if (!page) return 0;
+  return (slot?.texturePixels?.byteLength ?? page.tilePixels?.byteLength ?? 0)
+    + (slot?.surfaceMaskTexturePixels?.byteLength ?? page.surfaceMaskTexturePixels?.byteLength
+      ?? page.surfaceMaskPixels?.byteLength ?? 0)
+    + (slot?.heightPixels?.byteLength ?? page.heights?.byteLength ?? 0);
+}
+
 function terrainJobUploadBytes(job) {
-  if (!job?.page) return 0;
-  return (job.page.tilePixels?.byteLength ?? 0)
-    + (job.page.surfaceMaskPixels?.byteLength ?? 0)
-    + (job.page.heights?.byteLength ?? 0);
+  return terrainPageUploadBytes(job?.slot, job?.page);
 }
 
 export function createTerrainCommitJob({
