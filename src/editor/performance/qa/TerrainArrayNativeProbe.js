@@ -12,7 +12,7 @@ const CASES = [
     colorSpace: NoColorSpace, gpuFormat: 'r32float' },
 ];
 
-async function verifyReadback(device, gpuTexture, array, size) {
+async function verifyReadback(device, gpuTexture, array, size, expected = new Uint8Array(array.data.buffer)) {
   const rowBytes = array.layerBytes / size;
   const stride = Math.ceil(rowBytes / ROW_ALIGNMENT) * ROW_ALIGNMENT;
   const buffer = device.createBuffer({ size: stride * size * LAYERS,
@@ -24,7 +24,6 @@ async function verifyReadback(device, gpuTexture, array, size) {
     device.queue.submit([encoder.finish()]);
     await buffer.mapAsync(globalThis.GPUMapMode.READ);
     const actual = new Uint8Array(buffer.getMappedRange());
-    const expected = new Uint8Array(array.data.buffer);
     for (let row = 0; row < size * LAYERS; row++) {
       for (let byte = 0; byte < rowBytes; byte++) {
         if (actual[row * stride + byte] !== expected[row * rowBytes + byte]) {
@@ -48,10 +47,14 @@ async function probeFormat(renderer, device, spec) {
     const gpuTexture = renderer.backend.get(array.texture).texture;
     if (gpuTexture?.format !== spec.gpuFormat) throw new Error(`Unexpected ${spec.name} GPU texture format: ${gpuTexture?.format}`);
     await verifyReadback(device, gpuTexture, array, spec.size);
+    const expectedAfterFirst = new Uint8Array(array.data.buffer).slice();
     const value = spec.ArrayType === Float32Array ? -1234.125 : 127;
     array.writeLayer(3, new spec.ArrayType(array.layerElements).fill(value));
     array.writeLayer(1, new spec.ArrayType(array.layerElements).fill(value));
     const first = array.flush(renderer, array.layerBytes);
+    const changed = new Uint8Array(array.data.buffer, 3 * array.layerBytes, array.layerBytes);
+    expectedAfterFirst.set(changed, 3 * array.layerBytes);
+    await verifyReadback(device, gpuTexture, array, spec.size, expectedAfterFirst);
     const second = array.flush(renderer, array.layerBytes);
     if (first.ready || !second.ready || first.layers !== 1 || second.layers !== 1) {
       throw new Error('Terrain dirty layer upload did not honor its budget.');
