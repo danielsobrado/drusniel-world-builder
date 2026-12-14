@@ -33,7 +33,11 @@ export function withReflectionCapture(renderer, scene, hidden, operation, scratc
     } finally {
       renderer.autoClear = autoClear;
       for (const [object, visible] of states) object.visible = visible;
-      for (const [shadow, update, dirty] of shadows) { shadow.autoUpdate = update; shadow.needsUpdate = dirty; }
+      // Several owners can reference the same shadow. Unwind in reverse order.
+      for (let index = shadows.length - 1; index >= 0; index--) {
+        const [shadow, update, dirty] = shadows[index];
+        shadow.autoUpdate = update; shadow.needsUpdate = dirty;
+      }
       states.length = 0;
       shadows.length = 0;
     }
