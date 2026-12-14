@@ -91,12 +91,14 @@ export function withDrawPreparation(scene, targets, render, lightOwners = null) 
   const geometries = new Map();
   const keep = new Set();
   let prepared = 0;
+  let preparesCaster = false;
   for (const target of targets) {
     if (!target || !isInScene(target, scene)) continue;
     prepared += 1;
     keepBranch(target, keep);
     target.traverse((child) => {
       keep.add(child);
+      if (child.geometry && child.castShadow) preparesCaster = true;
       if (child.geometry && !geometries.has(child.geometry)) {
         geometries.set(child.geometry, {
           drawRange: { ...child.geometry.drawRange },
@@ -150,6 +152,11 @@ export function withDrawPreparation(scene, targets, render, lightOwners = null) 
         geometry.instanceCount = 1;
       }
       geometry.setDrawRange(0, 0);
+    }
+    // A cached shadow can otherwise skip the new caster's first pipeline.
+    // The existing restore path invalidates the empty preparation shadow.
+    if (preparesCaster) for (const light of activeLights) {
+      if (light.castShadow && light.shadow) light.shadow.needsUpdate = true;
     }
     render();
     return { prepared, revealed: keep.size, geometries: geometries.size, objects: objects.size };
