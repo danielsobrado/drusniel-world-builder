@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { uniformArray } from 'three/tsl';
 import { ease, smoothstep } from '../math/vfxRandom.js';
+import { recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 import { createDecalMaterial } from './DecalMaterial.js';
 
 const GRID = 12;
@@ -14,7 +15,7 @@ const RENDER_ORDER = 4400;
  * terrain heightfield when they spawn. One mesh, one draw call; a decal's
  * fade, cooling embers and tint live in uniform arrays indexed by slot.
  */
-export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots = 32 }) {
+export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots = 32, trimDrawRange = false, telemetry = false }) {
   const slotLookValues = Array.from({ length: slots }, () => new THREE.Vector4());
   const slotTintValues = Array.from({ length: slots }, () => new THREE.Vector4());
   const slotLook = uniformArray(slotLookValues, 'vec4');
@@ -134,6 +135,7 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
   const update = (dt) => {
     let firstActive = slots;
     let lastActive = -1;
+    let activeCount = 0;
     for (let slot = 0; slot < slots; slot += 1) {
       const decal = decals[slot];
       if (!decal.active) continue;
@@ -148,6 +150,7 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
       }
       firstActive = Math.min(firstActive, slot);
       lastActive = slot;
+      activeCount += 1;
       const alpha = spec.opacity
         * ease('outQuad', decal.age / Math.max(1e-3, spec.fadeIn))
         * (1 - smoothstep(spec.fadeIn + spec.hold, total, decal.age));
@@ -157,11 +160,16 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
     }
     mesh.visible = lastActive >= 0;
     // Keep the full range while hidden for the existing compile-only proxy.
-    const start = mesh.visible ? firstActive * INDICES_PER_SLOT : 0;
-    const count = mesh.visible ? (lastActive - firstActive + 1) * INDICES_PER_SLOT : indices.length;
-    if (geometry.drawRange.start !== start || geometry.drawRange.count !== count) {
+    const trim = trimDrawRange && mesh.visible;
+    const start = trim ? firstActive * INDICES_PER_SLOT : 0;
+    const count = trim ? (lastActive - firstActive + 1) * INDICES_PER_SLOT : indices.length;
+    if (trimDrawRange && (geometry.drawRange.start !== start || geometry.drawRange.count !== count)) {
       geometry.setDrawRange(start, count);
     }
+    if (telemetry) recordParticleWork('decal', {
+      updates: 1, activeSlots: activeCount, offeredIndices: mesh.visible ? count : 0,
+      controlOfferedIndices: mesh.visible ? indices.length : 0,
+    });
   };
 
   const shiftOrigin = (shiftX, shiftZ) => {
