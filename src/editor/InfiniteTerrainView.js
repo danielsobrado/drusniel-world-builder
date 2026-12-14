@@ -1255,7 +1255,7 @@ export class InfiniteTerrainView {
   }
 
   retireRegionalMaterials(now, idleMs, limit) {
-    const active = new Set();
+    const active = new Set(this.drawPreparation?.compilingMaterials?.keys());
     for (const slot of this.slots) {
       if (slot.mesh.material) active.add(slot.mesh.material);
       if (slot.desiredMaterial) active.add(slot.desiredMaterial);
