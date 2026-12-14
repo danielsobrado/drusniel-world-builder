@@ -213,13 +213,15 @@ export class StreamingScheduler {
   refreshPriorities(cellLookup) {
     if (typeof cellLookup !== 'function') return;
     const updateList = (heap) => {
+      let changed = false;
       for (const task of heap.items) {
         const cell = cellLookup(task.cellKey);
-        if (!cell) continue;
+        if (!cell || (task.priorityTier === cell.priorityTier && task.score === cell.score)) continue;
         task.priorityTier = cell.priorityTier;
         task.score = cell.score;
+        changed = true;
       }
-      heap.rebuild();
+      if (changed) heap.rebuild();
     };
     updateList(this.workerQueue);
     updateList(this.mainThreadQueue);
@@ -267,32 +269,41 @@ export class StreamingScheduler {
     const maxConcurrency = Math.max(1, this.config.workerConcurrency);
     const reserved = Math.min(maxConcurrency - 1, Math.max(0, this.config.reservedCriticalWorkerSlots));
     let dispatched = 0;
-    const deferred = [];
-
     while (this.workerQueue.length > 0 && this.activeWorkers.size < maxConcurrency) {
-      const task = this.workerQueue.pop();
+      const task = this.workerQueue.peek();
       const dedupeKey = this.taskDedupeKey(task);
-      this.queuedTaskKeys.delete(dedupeKey);
-
       if (!this.isTaskCurrent(task)) {
+        this.workerQueue.pop();
+        this.queuedTaskKeys.delete(dedupeKey);
         this.metrics?.recordStaleResultRejected();
         task.onStale?.(task);
         continue;
       }
 
-      const isSpeculative = task.priorityTier > PRIORITY_TIER.NEAR;
-      if (isSpeculative && (pauseSpeculativeWorkers || this.activeWorkers.size >= maxConcurrency - reserved)) {
-        deferred.push(task);
-        continue;
+      // Heap order guarantees that all remaining tasks are also speculative.
+      // Prune stale entries without repeatedly removing/reinserting valid jobs.
+      if (task.priorityTier > PRIORITY_TIER.NEAR
+          && (pauseSpeculativeWorkers || this.activeWorkers.size >= maxConcurrency - reserved)) {
+        this.pruneStaleWorkers();
+        break;
       }
 
+      this.workerQueue.pop();
+      this.queuedTaskKeys.delete(dedupeKey);
       const activeKey = `${dedupeKey}#${task.generation}`;
       this.activeWorkers.set(activeKey, task);
       this.metrics?.recordWorkerQueueLatency(this.now() - task.enqueuedAt);
       dispatched += 1;
 
       Promise.resolve()
-        .then(() => task.run(task))
+        .then(() => {
+          if (!this.isTaskCurrent(task) || task.abortController?.signal?.aborted) {
+            this.metrics?.recordStaleResultRejected();
+            task.onStale?.(task);
+            return;
+          }
+          return task.run(task);
+        })
         .catch((error) => {
           task.onError?.(error, task);
         })
@@ -301,12 +312,28 @@ export class StreamingScheduler {
         });
     }
 
-    for (const task of deferred) {
-      this.queuedTaskKeys.add(this.taskDedupeKey(task));
-      this.workerQueue.push(task);
-    }
-
     return dispatched;
+  }
+
+  pruneStaleWorkers() {
+    const items = this.workerQueue.items;
+    let stale = null;
+    let kept = 0;
+    for (const task of items) {
+      if (this.isTaskCurrent(task)) {
+        items[kept++] = task;
+      } else {
+        (stale ??= []).push(task);
+        this.queuedTaskKeys.delete(this.taskDedupeKey(task));
+      }
+    }
+    if (!stale) return;
+    items.length = kept;
+    this.workerQueue.rebuild();
+    for (const task of stale) {
+      this.metrics?.recordStaleResultRejected();
+      task.onStale?.(task);
+    }
   }
 
   /**
@@ -355,9 +382,8 @@ export class StreamingScheduler {
 
       const task = this.mainThreadQueue.pop();
       const dedupeKey = this.taskDedupeKey(task);
-      this.queuedTaskKeys.delete(dedupeKey);
-
       if (!this.isTaskCurrent(task)) {
+        this.queuedTaskKeys.delete(dedupeKey);
         rejectedStale += 1;
         this.metrics?.recordStaleResultRejected();
         task.onStale?.(task);
@@ -370,6 +396,7 @@ export class StreamingScheduler {
         continue;
       }
 
+      this.queuedTaskKeys.delete(dedupeKey);
       try {
         task.run(task);
         executedMainThread += 1;
@@ -380,8 +407,7 @@ export class StreamingScheduler {
     }
 
     for (const task of deferredGpu) {
-      this.queuedTaskKeys.add(this.taskDedupeKey(task));
-      this.mainThreadQueue.push(task);
+      if (this.queuedTaskKeys.has(this.taskDedupeKey(task))) this.mainThreadQueue.push(task);
     }
 
     const elapsedMs = this.now() - frameStart;
@@ -401,6 +427,7 @@ export class StreamingScheduler {
   clear() {
     for (const task of this.workerQueue.items) task.abortController?.abort?.();
     for (const task of this.mainThreadQueue.items) task.abortController?.abort?.();
+    for (const task of this.activeWorkers.values()) task.abortController?.abort?.();
     this.workerQueue.clear();
     this.mainThreadQueue.clear();
     this.queuedTaskKeys.clear();
