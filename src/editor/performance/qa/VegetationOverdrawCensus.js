@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { summarizeTerrainBatchCandidates } from './TerrainBatchCensus.js';
+import { isPreparingDraws } from '../../../render/preparation/DrawPreparation.js';
 
 // Diagnostic only: wraps the renderer's per-draw hook for a short window after measurement.
 const TIER_RULES = Object.freeze({
@@ -163,7 +164,8 @@ export async function vegetationOverdrawCensus(editor, { frames = 30 } = {}) {
   };
   const original = renderer._renderObjectDirect;
   renderer._renderObjectDirect = function (object, material, scene, camera, ...rest) {
-    if (camera === mainCamera && object.name?.startsWith('terrain-slot-')) {
+    if (camera === mainCamera && object.name?.startsWith('terrain-slot-') && !isPreparingDraws()
+        && object.geometry?.drawRange?.count !== 0) {
       terrainDraws.push({ object, material, target: renderer.getRenderTarget() });
     }
     const key = classify(object, material);
