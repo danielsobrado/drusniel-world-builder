@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import { frameGroup, objectGroup } from 'three/tsl';
+import { createVfxLightingUniforms } from '../src/editor/vfx/render/VfxLightingUniforms.js';
 import { GrassTuning } from '../src/editor/stylized/GrassTuning.js';
 import { blownStreakUniforms } from '../src/editor/stylized/ambient/BlownStreaks.js';
 import { jungleMistUniforms } from '../src/editor/stylized/ambient/JungleMist.js';
@@ -79,4 +80,16 @@ test('tree impostor CPU and GPU culling share the exact same camera frustum', ()
     }
     assert.equal(view.gpuPlaneValues, packed);
   }
+});
+
+test('spell lighting and animation share frame groups without moving camera state', () => {
+  const lighting = createVfxLightingUniforms();
+  for (const key of ['sunDirection', 'sunColor', 'ambientSky', 'ambientGround', 'emissionScale', 'time', 'lightPositions', 'lightColors']) {
+    assert.equal(lighting[key].groupNode, frameGroup, key);
+  }
+  for (const key of ['cameraPosition', 'cameraRight', 'cameraUp']) {
+    assert.equal(lighting[key].groupNode, objectGroup, key);
+  }
+  assert.equal(lighting.lightPositions.array, lighting.lightPositionValues);
+  assert.equal(lighting.lightColors.array, lighting.lightColorValues);
 });

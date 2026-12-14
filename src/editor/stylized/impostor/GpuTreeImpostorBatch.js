@@ -11,7 +11,7 @@ import {
   struct,
   uint,
   } from 'three/tsl';
-import { markAttributeRangeUpdated, markAttributeSubrangeUpdated } from '../attributeUpload.js';
+import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { completeIterator } from '../ResumableIterator.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
 import {

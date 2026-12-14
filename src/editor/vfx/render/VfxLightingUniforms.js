@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { frameUniform, frameUniformArray } from '../../../render/FrameUniforms.js';
 import { blendParticleLighting } from './ParticleLightingBlend.js';
-import { clamp, dot, float, length, max, mix, normalize, pow, uniform, uniformArray, vec3 } from 'three/tsl';
+import { clamp, dot, float, length, max, mix, normalize, pow, uniform, vec3 } from 'three/tsl';
 
 /** Effect lights the particle shader sees; the scene sees the same lights. */
 export const VFX_SHADER_LIGHT_COUNT = 4;
@@ -15,20 +16,20 @@ export function createVfxLightingUniforms() {
   const lightPositions = Array.from({ length: VFX_SHADER_LIGHT_COUNT }, () => new THREE.Vector4(0, -1e6, 0, 1));
   const lightColors = Array.from({ length: VFX_SHADER_LIGHT_COUNT }, () => new THREE.Vector4(0, 0, 0, 0));
   const uniforms = {
-    sunDirection: uniform(new THREE.Vector3(0.3, 0.8, 0.2).normalize()),
-    sunColor: uniform(new THREE.Color(1, 0.95, 0.85)),
+    sunDirection: frameUniform(new THREE.Vector3(0.3, 0.8, 0.2).normalize()),
+    sunColor: frameUniform(new THREE.Color(1, 0.95, 0.85)),
     /** Hemisphere ambient: what an upward face sees, and a downward one. */
-    ambientSky: uniform(new THREE.Color(0.4, 0.46, 0.56)),
-    ambientGround: uniform(new THREE.Color(0.22, 0.2, 0.16)),
+    ambientSky: frameUniform(new THREE.Color(0.4, 0.46, 0.56)),
+    ambientGround: frameUniform(new THREE.Color(0.22, 0.2, 0.16)),
     /** Overall HDR scale of particle and decal emission (bloom threshold is ~2). */
-    emissionScale: uniform(0.5),
+    emissionScale: frameUniform(0.5),
     /** Seconds, for shader animation (smoke boiling). */
-    time: uniform(0),
+    time: frameUniform(0),
     cameraPosition: uniform(new THREE.Vector3()),
     cameraRight: uniform(new THREE.Vector3(1, 0, 0)),
     cameraUp: uniform(new THREE.Vector3(0, 1, 0)),
-    lightPositions: uniformArray(lightPositions, 'vec4'),
-    lightColors: uniformArray(lightColors, 'vec4'),
+    lightPositions: frameUniformArray(lightPositions, 'vec4'),
+    lightColors: frameUniformArray(lightColors, 'vec4'),
     lightPositionValues: lightPositions,
     lightColorValues: lightColors,
   };
