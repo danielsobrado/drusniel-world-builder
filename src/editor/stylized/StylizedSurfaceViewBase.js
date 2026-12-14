@@ -970,7 +970,8 @@ export class StylizedSurfaceView {
     this.reflectionReservation?.cancel();
     this.reflectionReservation = null;
     const reflections = this.reflections;
-    if (!reflections?.captureSchedule.overdue(now) || reflections.gpuPressure.busy) return;
+    if (!reflections?.captureSchedule.overdue(now) || reflections.gpuPressure.busy
+        || reflections.nextCapture > now || isLandStreamingSuspended()) return;
     this.reflectionReservation = this.reserveDeferredWork?.(reflections.captureBudgetMs) ?? null;
     if (this.reflectionReservation) PerfCounters.inc('reflectionCaptureOverdueReservations');
   }
