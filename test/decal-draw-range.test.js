@@ -60,3 +60,38 @@ test('decal trimming is opt-in and default submission retains the full index buf
     atlas.dispose();
   }
 });
+
+test('version-controlled decal positions retain pending edits and do not republish during fades', () => {
+  const scene = new THREE.Scene();
+  const atlas = new THREE.Texture();
+  const layer = createDecalLayer({ scene, atlas, lighting: createVfxLightingUniforms(), groundHeight: () => 0,
+    slots: 4, versionUploads: true });
+  const position = layer.mesh.geometry.getAttribute('position');
+  const slotSize = position.array.length / 4;
+  const spawn = () => layer.spawn({ x: 0, z: 0, radius: 1, tile: 0, ramp: 0, tint: [1, 1, 1],
+    fadeIn: 0.1, hold: 1, fadeOut: 0.1, rotation: 0 });
+  try {
+    assert.equal(position.usage, THREE.StreamDrawUsage);
+    assert.deepEqual(position.updateRanges, [{ start: 0, count: slotSize * 4 }]);
+    position.clearUpdateRanges();
+    spawn();
+    spawn();
+    assert.deepEqual(position.updateRanges, [{ start: 0, count: slotSize * 2 }]);
+    const version = position.version;
+    layer.update(0.2);
+    layer.update(0.2);
+    assert.equal(position.version, version);
+    position.clearUpdateRanges();
+    layer.shiftOrigin(1, 2);
+    assert.deepEqual(position.updateRanges, [{ start: 0, count: slotSize * 2 }]);
+    position.clearUpdateRanges();
+    layer.update(2);
+    assert.equal(layer.mesh.visible, false);
+    assert.deepEqual(position.updateRanges, [{ start: 0, count: slotSize * 2 }]);
+    spawn();
+    assert.deepEqual(position.updateRanges, [{ start: 0, count: slotSize * 3 }]);
+  } finally {
+    layer.dispose();
+    atlas.dispose();
+  }
+});

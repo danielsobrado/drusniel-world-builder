@@ -15,7 +15,7 @@ const RENDER_ORDER = 4400;
  * terrain heightfield when they spawn. One mesh, one draw call; a decal's
  * fade, cooling embers and tint live in uniform arrays indexed by slot.
  */
-export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots = 32, trimDrawRange = false, telemetry = false }) {
+export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots = 32, trimDrawRange = false, telemetry = false, versionUploads = false }) {
   const slotLookValues = Array.from({ length: slots }, () => new THREE.Vector4());
   const slotTintValues = Array.from({ length: slots }, () => new THREE.Vector4());
   const slotLook = uniformArray(slotLookValues, 'vec4');
@@ -48,7 +48,7 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
   }
   const geometry = new THREE.BufferGeometry();
   const positionAttribute = new THREE.BufferAttribute(positions, 3);
-  positionAttribute.setUsage(THREE.DynamicDrawUsage);
+  positionAttribute.setUsage(versionUploads ? THREE.StreamDrawUsage : THREE.DynamicDrawUsage);
   geometry.setAttribute('position', positionAttribute);
   geometry.setAttribute('decalUv', new THREE.BufferAttribute(decalUv, 4));
   geometry.setIndex(new THREE.BufferAttribute(indices, 1));
@@ -66,6 +66,21 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
 
   const decals = Array.from({ length: slots }, () => ({ active: false, age: 0, spec: null, x: 0, z: 0 }));
   let cursor = 0;
+
+  const publishPositions = (start, count) => {
+    if (versionUploads) {
+      // Retain pending slots even when the mesh has not drawn since the last edit.
+      let end = start + count;
+      for (const range of positionAttribute.updateRanges) {
+        start = Math.min(start, range.start);
+        end = Math.max(end, range.start + range.count);
+      }
+      positionAttribute.clearUpdateRanges();
+      count = end - start;
+    }
+    positionAttribute.addUpdateRange(start, count);
+    positionAttribute.needsUpdate = true;
+  };
 
   const drape = (slot) => {
     const decal = decals[slot];
@@ -85,16 +100,14 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
         positions[offset + 2] = z;
       }
     }
-    positionAttribute.addUpdateRange(base * 3, VERTICES_PER_SLOT * 3);
-    positionAttribute.needsUpdate = true;
+    publishPositions(base * 3, VERTICES_PER_SLOT * 3);
   };
 
   const collapse = (slot) => {
     const base = slot * VERTICES_PER_SLOT * 3;
     positions.fill(0, base, base + VERTICES_PER_SLOT * 3);
     for (let offset = base + 1; offset < base + VERTICES_PER_SLOT * 3; offset += 3) positions[offset] = -1e5;
-    positionAttribute.addUpdateRange(base, VERTICES_PER_SLOT * 3);
-    positionAttribute.needsUpdate = true;
+    publishPositions(base, VERTICES_PER_SLOT * 3);
   };
 
   for (let slot = 0; slot < slots; slot += 1) collapse(slot);
