@@ -99,11 +99,6 @@ export function createWaterBlobLayer({ scene, lighting }) {
       if (!active) return;
       for (const point of [active.from, active.center]) { point.x -= shiftX; point.z -= shiftZ; }
     },
-    prepareForCompile() {
-      const wasVisible = mesh.visible;
-      mesh.visible = true;
-      return () => { mesh.visible = wasVisible; };
-    },
     dispose() {
       scene.remove(mesh);
       mesh.geometry.dispose();

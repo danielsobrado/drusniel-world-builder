@@ -8,6 +8,7 @@ import { createCameraShake } from './render/CameraShake.js';
 import { createDecalLayer } from './render/DecalLayer.js';
 import { createEffectLightPool } from './render/EffectLightPool.js';
 import { createParticleRenderer } from './render/ParticleRenderer.js';
+import { createVfxPrecompiler } from './render/VfxPrecompiler.js';
 import { createVfxLightingUniforms } from './render/VfxLightingUniforms.js';
 import { createWaterBlobLayer } from './render/WaterBlobLayer.js';
 import { createSpellParticleTypes } from './types/index.js';
@@ -68,6 +69,24 @@ export function createVfxSystem(deps) {
   const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight, trimDrawRange: trimDecalDrawRange, telemetry });
   const blobs = createWaterBlobLayer({ scene, lighting });
+  const compileMeshes = [renderer.mesh, decals.mesh, blobs.mesh];
+  const precompiler = createVfxPrecompiler({
+    meshes: compileMeshes,
+    createScene: () => new THREE.Scene(),
+    createProxy(mesh) {
+      const geometry = mesh.geometry.clone();
+      try {
+        if (geometry.isInstancedBufferGeometry) geometry.instanceCount = 1;
+        geometry.setDrawRange(0, Infinity);
+        const proxy = new THREE.Mesh(geometry, mesh.material);
+        proxy.frustumCulled = false;
+        return proxy;
+      } catch (error) {
+        geometry.dispose();
+        throw error;
+      }
+    },
+  });
   // No real scene lights by default: one costs every lit pixel every frame,
   // even dimmed (see EffectLightPool). Light pools on the ground stand in.
   const lights = createEffectLightPool({ scene, lighting, sceneLights: deps.sceneLights ?? 0 });
@@ -204,36 +223,8 @@ export function createVfxSystem(deps) {
       blobs.shiftOrigin(shiftX, shiftZ);
       lights.shiftOrigin(shiftX, shiftZ);
     },
-    /** Compiles the particle and decal pipelines so the first cast never hitches. */
-    async precompile(webgpuRenderer, camera) {
-      const compile = webgpuRenderer?.compileAsync;
-      if (typeof compile !== 'function') return false;
-      const compileScene = new THREE.Scene();
-      const restoreParticles = renderer.prepareForCompile();
-      const restoreDecals = decals.prepareForCompile();
-      const restoreBlobs = blobs.prepareForCompile();
-      const particleProxy = new THREE.Mesh(renderer.mesh.geometry, renderer.mesh.material);
-      const decalProxy = new THREE.Mesh(decals.mesh.geometry, decals.mesh.material);
-      const blobProxy = new THREE.Mesh(blobs.mesh.geometry, blobs.mesh.material);
-      particleProxy.frustumCulled = false;
-      decalProxy.frustumCulled = false;
-      blobProxy.frustumCulled = false;
-      compileScene.add(particleProxy, decalProxy, blobProxy);
-      try {
-        await compile.call(webgpuRenderer, compileScene, camera);
-        return true;
-      } catch (error) {
-        console.warn('[vfx] Particle pipeline precompile failed; first cast may hitch.', error);
-        return false;
-      } finally {
-        particleProxy.dispatchEvent({ type: 'dispose' });
-        decalProxy.dispatchEvent({ type: 'dispose' });
-        blobProxy.dispatchEvent({ type: 'dispose' });
-        restoreParticles();
-        restoreDecals();
-        restoreBlobs();
-      }
-    },
+    /** Compile private proxies without changing the live effects. */
+    precompile: precompiler.compile,
     stats() {
       return {
         particles: simulator.count,
@@ -257,11 +248,14 @@ export function createVfxSystem(deps) {
       disposed = true;
       director.clear();
       simulator.clear();
-      renderer.dispose();
-      decals.dispose();
-      blobs.dispose();
+      for (const mesh of compileMeshes) scene.remove(mesh);
       lights.dispose();
-      atlas.dispose();
+      precompiler.close(() => {
+        renderer.dispose();
+        decals.dispose();
+        blobs.dispose();
+        atlas.dispose();
+      });
     },
   };
 }

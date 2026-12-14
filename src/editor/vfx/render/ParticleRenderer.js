@@ -67,15 +67,6 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
       }
       return written;
     },
-    /** Shows one dummy instance so the pipeline compiles before first cast. */
-    prepareForCompile() {
-      geometry.instanceCount = 1;
-      mesh.visible = true;
-      return () => {
-        geometry.instanceCount = 0;
-        mesh.visible = false;
-      };
-    },
     dispose() {
       scene.remove(mesh);
       geometry.dispose();

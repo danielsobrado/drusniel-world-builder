@@ -159,7 +159,7 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
       slotTintValues[slot].set(spec.tint[0], spec.tint[1], spec.tint[2], spec.emissive);
     }
     mesh.visible = lastActive >= 0;
-    // Keep the full range while hidden for the existing compile-only proxy.
+    // Reset the hidden range so the next live update starts from a known state.
     const trim = trimDrawRange && mesh.visible;
     const start = trim ? firstActive * INDICES_PER_SLOT : 0;
     const count = trim ? (lastActive - firstActive + 1) * INDICES_PER_SLOT : indices.length;
@@ -189,11 +189,6 @@ export function createDecalLayer({ scene, atlas, lighting, groundHeight, slots =
     shiftOrigin,
     get activeCount() {
       return decals.filter((decal) => decal.active).length;
-    },
-    prepareForCompile() {
-      const wasVisible = mesh.visible;
-      mesh.visible = true;
-      return () => { mesh.visible = wasVisible; };
     },
     dispose() {
       scene.remove(mesh);
