@@ -15,7 +15,7 @@ import {
   uniform,
   vec3,
 } from 'three/tsl';
-import { cloudMotionCoordinatesNode, cloudMotionCoordinatesReference } from './AtmosphereMotion.js';
+import { cloudMotionCoordinatesNode, cloudMotionCoordinatesReference, sharedCloudMotionRequested } from './AtmosphereMotion.js';
 import { CloudNoiseCache } from './sky/CloudNoiseCache.js';
 import { cloudNoiseCacheRequested } from './sky/cloudNoiseCacheState.js';
 import { directionFromAngles } from './StylizedGodRaysPostProcess.js';
@@ -59,6 +59,7 @@ function cloudCoverageNode({
     scale: config.sky.cloudScale,
     speed: config.sky.cloudSpeed,
     worldScale: config.sky.cloudWorldScale,
+    sharedPhase: sharedCloudMotionRequested() ? cloudShadowUniforms.motionPhase : null,
   });
   // The look weights the ragged detail octaves: below 1 the field is rounded
   // masses (cumulus), above 1 broken wisps. At 1 it is the plain fbm.

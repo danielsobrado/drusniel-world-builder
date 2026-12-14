@@ -2,7 +2,7 @@ import * as THREE from 'three/webgpu';
 import { Fn, If, float, positionWorld, smoothstep } from 'three/tsl';
 import { frameUniform as uniform } from '../../render/FrameUniforms.js';
 
-import { cloudMotionCoordinatesNode } from './AtmosphereMotion.js';
+import { cloudMotionCoordinatesNode, cloudMotionPhase, sharedCloudMotionRequested } from './AtmosphereMotion.js';
 import { cloudFbm2 } from './sky/cloudNoise.js';
 import { cachedCloudFbm2, cloudNoiseCacheRequested } from './sky/cloudNoiseCacheState.js';
 
@@ -33,6 +33,7 @@ export function wrapCloudCoordinate(canonicalMeters, worldScale) {
  */
 export const cloudShadowUniforms = {
   time: uniform(0),
+  motionPhase: uniform(new THREE.Vector4()),
   origin: uniform(new THREE.Vector2()),
   strength: uniform(0),
   /** The sun's direction as the dome projects it (see cloudSunGeometry). */
@@ -60,6 +61,10 @@ export function updateCloudShadows({
   }
   if (Number.isFinite(cloudDensity)) cloudShadowUniforms.cloudDensity.value = cloudDensity;
   cloudShadowUniforms.time.value = timeSeconds;
+  if (Number.isFinite(sky?.cloudSpeed)) {
+    const { drift, driftY, phase, phaseY } = cloudMotionPhase(timeSeconds, sky.cloudSpeed);
+    cloudShadowUniforms.motionPhase.value.set(drift, driftY, phase, phaseY);
+  }
   cloudShadowUniforms.origin.value.set(
     wrapCloudCoordinate(cameraCanonical.x, worldScale) - cameraRender.x,
     wrapCloudCoordinate(cameraCanonical.z, worldScale) - cameraRender.z,
@@ -94,7 +99,7 @@ export function cloudSunGeometry(sun, sky) {
  * octaves of the dome's four: the fine ones only fray edges a shadow softens
  * anyway.
  */
-function cloudSunlightNode(sky, cachedNoise = false, skipZero = false) {
+function cloudSunlightNode(sky, cachedNoise = false, skipZero = false, sharedMotion = false) {
   const u = cloudShadowUniforms;
   const uv = cloudMotionCoordinatesNode({
     projected: u.sunProjected,
@@ -103,6 +108,7 @@ function cloudSunlightNode(sky, cachedNoise = false, skipZero = false) {
     scale: sky.cloudScale,
     speed: sky.cloudSpeed,
     worldScale: sky.cloudWorldScale,
+    sharedPhase: sharedMotion ? u.motionPhase : null,
   });
   // A cloud's edge is crisp in the sky, but its shadow is a wide penumbra on the
   // ground: at the dome's width it drew hard lobes across the meadow.
@@ -134,9 +140,9 @@ export function cloudShadowZeroWorkRequested(search = typeof window !== 'undefin
  * scaled, so ambient light is untouched, as under a real cloud. Built only when
  * `sky.cloudShadows.enabled`; a disabled world compiles no cloud nodes.
  */
-export function applyCloudShadow(material, sky, { cacheNoise = false, skipZero = cloudShadowZeroWorkRequested() } = {}) {
+export function applyCloudShadow(material, sky, { cacheNoise = false, skipZero = cloudShadowZeroWorkRequested(), sharedMotion = sharedCloudMotionRequested() } = {}) {
   if (!sky?.cloudShadows?.enabled || material.userData.cloudShadow) return material;
-  const sunlight = cloudSunlightNode(sky, cacheNoise && cloudNoiseCacheRequested(), skipZero);
+  const sunlight = cloudSunlightNode(sky, cacheNoise && cloudNoiseCacheRequested(), skipZero, sharedMotion);
   const previous = material.receivedShadowNode;
   material.receivedShadowNode = (shadow) => (previous ? previous(shadow) : shadow).mul(sunlight);
   material.userData.cloudShadow = true;

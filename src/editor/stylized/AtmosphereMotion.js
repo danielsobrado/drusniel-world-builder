@@ -5,6 +5,19 @@ const CLOUD_EVOLUTION_RATE = 2.4;
 const CLOUD_EVOLUTION_Y_RATE = 0.71;
 const CLOUD_EVOLUTION_STRENGTH = 0.24;
 
+/** Match the shader's float32 uniform arithmetic before publishing shared phases. */
+export function cloudMotionPhase(timeSeconds, speed) {
+  const f = Math.fround;
+  const drift = f(f(timeSeconds) * f(speed));
+  const phase = f(drift * f(CLOUD_EVOLUTION_RATE));
+  return { drift, driftY: f(drift * f(CLOUD_DRIFT_Y_RATIO)),
+    phase, phaseY: f(phase * f(CLOUD_EVOLUTION_Y_RATE)) };
+}
+
+export function sharedCloudMotionRequested(search = typeof window !== 'undefined' ? window.location.search : '') {
+  return new URLSearchParams(search).get('sharedCloudMotion') === '1';
+}
+
 export function cloudMotionCoordinatesReference({
   projectedX,
   projectedY,
@@ -46,9 +59,12 @@ export function cloudMotionCoordinatesNode({
   scale,
   speed,
   worldScale,
+  sharedPhase = null,
 }) {
-  const drift = timeNode.mul(speed);
-  const phase = drift.mul(CLOUD_EVOLUTION_RATE);
+  const drift = sharedPhase ? sharedPhase.x : timeNode.mul(speed);
+  const driftY = sharedPhase ? sharedPhase.y : drift.mul(CLOUD_DRIFT_Y_RATIO);
+  const phase = sharedPhase ? sharedPhase.z : drift.mul(CLOUD_EVOLUTION_RATE);
+  const phaseY = sharedPhase ? sharedPhase.w : phase.mul(CLOUD_EVOLUTION_Y_RATE);
   const worldBase = projected
     .mul(scale)
     .add(cameraWorldPosition.div(worldScale));
@@ -57,11 +73,11 @@ export function cloudMotionCoordinatesNode({
   const evolution = vec2(
     warpBaseX.add(phase).sin().sub(warpBaseX.sin()),
     warpBaseY
-      .sub(phase.mul(CLOUD_EVOLUTION_Y_RATE))
+      .sub(phaseY)
       .sin()
       .sub(warpBaseY.sin()),
   ).mul(CLOUD_EVOLUTION_STRENGTH);
   return worldBase
-    .add(vec2(drift, drift.mul(CLOUD_DRIFT_Y_RATIO)))
+    .add(vec2(drift, driftY))
     .add(evolution);
 }
