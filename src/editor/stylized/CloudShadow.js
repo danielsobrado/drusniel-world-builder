@@ -125,15 +125,15 @@ function cloudSunlightNode(sky, cachedNoise = false, skipZero = false) {
   })();
 }
 
+export function cloudShadowZeroWorkRequested(search = typeof window !== 'undefined' ? window.location.search : '') {
+  return new URLSearchParams(search).get('cloudShadowZeroWork') === '1';
+}
+
 /**
  * Let the clouds shade this material's sunlight: the sun's shadow term is
  * scaled, so ambient light is untouched, as under a real cloud. Built only when
  * `sky.cloudShadows.enabled`; a disabled world compiles no cloud nodes.
  */
-export function cloudShadowZeroWorkRequested(search = typeof window !== 'undefined' ? window.location.search : '') {
-  return new URLSearchParams(search).get('cloudShadowZeroWork') === '1';
-}
-
 export function applyCloudShadow(material, sky, { cacheNoise = false, skipZero = cloudShadowZeroWorkRequested() } = {}) {
   if (!sky?.cloudShadows?.enabled || material.userData.cloudShadow) return material;
   const sunlight = cloudSunlightNode(sky, cacheNoise && cloudNoiseCacheRequested(), skipZero);

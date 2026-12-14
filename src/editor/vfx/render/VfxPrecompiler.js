@@ -3,11 +3,15 @@ export function createVfxPrecompiler({ meshes, createScene, createProxy, warn = 
   let pending = null;
   let closed = false;
 
+  const isCurrent = (renderer, backend, device) => !closed && !renderer._isDeviceLost
+    && (!backend || renderer.backend === backend)
+    && (!device || renderer.backend?.device === device);
+
   async function run(renderer, camera, backend, device) {
     const proxies = [];
     let compileScene;
     try {
-      if (closed) return false;
+      if (!isCurrent(renderer, backend, device)) return false;
       compileScene = createScene();
       for (const mesh of meshes) {
         const proxy = createProxy(mesh);
@@ -15,9 +19,7 @@ export function createVfxPrecompiler({ meshes, createScene, createProxy, warn = 
         compileScene.add(proxy);
       }
       await renderer.compileAsync(compileScene, camera);
-      return !closed && !renderer._isDeviceLost
-        && (!backend || renderer.backend === backend)
-        && (!device || renderer.backend?.device === device);
+      return isCurrent(renderer, backend, device);
     } catch (error) {
       warn('[vfx] Particle pipeline precompile failed; first cast may hitch.', error);
       return false;

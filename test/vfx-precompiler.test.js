@@ -81,3 +81,11 @@ test('close before scheduled compilation performs no GPU work', async () => {
   assert.equal(await pending, false);
   assert.deepEqual(f.events, ['retire']);
 });
+
+test('device replacement before the scheduled work never starts compilation', async () => {
+  const f = fixture();
+  const pending = f.precompiler.compile(f.renderer, f.camera);
+  f.renderer.backend.device = {};
+  assert.equal(await pending, false);
+  assert.deepEqual(f.events, []);
+});

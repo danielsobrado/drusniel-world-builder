@@ -47,6 +47,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
     let written = 0;
     let billowInstances = 0;
     let atlasIntegerTileInstances = 0;
+    let unlitInstances = 0;
     for (let k = 0; k < count; k += 1) {
       const i = order[k];
       const type = simulator.evaluate(i, look);
@@ -73,6 +74,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
       if (telemetry) {
         if (vfxE[o + 1] >= 1.5) billowInstances += 1;
         if (Number.isInteger(vfxB[o + 1])) atlasIntegerTileInstances += 1;
+        if (vfxE[o + 1] % 2 === 0) unlitInstances += 1;
       }
       written += 1;
     }
@@ -82,6 +84,7 @@ export function createParticleBufferWriter(capacity, telemetry = false) {
       packCpuMs: performance.now() - packStarted, rejectedInstances: count - written,
       billowInstances, nonBillowInstances: written - billowInstances,
       atlasIntegerTileInstances, atlasFractionalTileInstances: written - atlasIntegerTileInstances,
+      unlitInstances, litInstances: written - unlitInstances,
     });
     return written;
   };

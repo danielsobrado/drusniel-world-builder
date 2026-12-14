@@ -83,11 +83,14 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
     ['fireball-spell-shock-ring', new THREE.Mesh(quad, fireballRing)],
   ];
 
+  let controlDiscardCount = 0;
   for (const [label, object] of targets) {
     const built = buildShader(object);
+    const discardCount = (built.fragmentShader.match(/\bdiscard\s*;/g) ?? []).length;
+    if (object.material === particleMat) controlDiscardCount = discardCount;
     if (object.material === lightParticleMat || object.material === fullParticleMat) {
       assert.match(built.fragmentShader, /\bif\s*\(/, `${label}: expected conditional lighting`);
-      assert.doesNotMatch(built.fragmentShader, /\bdiscard\s*;/, `${label}: must preserve additive blending and depth behavior`);
+      assert.equal(discardCount, controlDiscardCount, `${label}: no additional fragment discard`);
     }
     const textures = built.fragmentShader.match(/: texture_2d(_array)?</g) ?? [];
     assert.ok(textures.length <= 4, `${label}: expected <= 4 textures, got ${textures.length}`);

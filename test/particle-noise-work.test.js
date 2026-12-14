@@ -109,3 +109,14 @@ test('atlas workload distinguishes integer and blended tiles after packing and r
   assert.equal(PerfCounters.get('particleWork.vfx.atlasFractionalTileInstances'), 2);
   PerfCounters.reset();
 });
+
+test('lighting counters follow packed flags and preserve emissive unlit particles', () => {
+  PerfCounters.reset();
+  const writer = createParticleBufferWriter(4, true);
+  assert.equal(writer.write(simulator(), camera, forward), 3);
+  assert.equal(PerfCounters.get('particleWork.vfx.unlitInstances'), 2);
+  assert.equal(PerfCounters.get('particleWork.vfx.litInstances'), 1);
+  assert.equal(writer.streams.vfxD[7], 1);
+  assert.equal(writer.streams.vfxE[6], 1);
+  PerfCounters.reset();
+});
