@@ -120,7 +120,7 @@ function finishedOutputs(procedural, surface) {
 export class SettlementProceduralBaker {
   constructor(renderer) {
     this.renderer = renderer;
-    this.quad = new THREE.QuadMesh();
+    this.quad = new THREE.QuadMesh(null);
     this.queue = createSettlementBakeQueue();
   }
 

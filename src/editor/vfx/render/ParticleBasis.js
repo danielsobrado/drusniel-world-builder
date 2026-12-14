@@ -5,7 +5,7 @@ export function particleBasis({ lighting, center, size, rotation, axisData: c, o
   if (!conditional) {
     const cosR = cos(rotation);
     const sinR = sin(rotation);
-  
+
     // Camera-facing, rotated.
     const camX = vec3(lighting.cameraRight).mul(cosR).add(vec3(lighting.cameraUp).mul(sinR));
     const camY = vec3(lighting.cameraUp).mul(cosR).sub(vec3(lighting.cameraRight).mul(sinR));
@@ -19,14 +19,14 @@ export function particleBasis({ lighting, center, size, rotation, axisData: c, o
     const planeB = cross(axis, planeT);
     const planeX = planeT.mul(cosR).add(planeB.mul(sinR));
     const planeY = planeB.mul(cosR).sub(planeT.mul(sinR));
-  
+
     const wCamera = float(1).sub(step(0.5, orient));
     const wAxis = step(0.5, orient).sub(step(1.5, orient));
     const wPlane = step(1.5, orient);
     const basisX = camX.mul(wCamera).add(axisSide.mul(wAxis)).add(planeX.mul(wPlane));
     const basisY = camY.mul(wCamera).add(axis.mul(wAxis)).add(planeY.mul(wPlane));
     const extentY = mix(size, c.w, wAxis);
-  
+
     return { basisX, basisY, extentY };
   }
   const basis = Fn(() => {

@@ -8,6 +8,7 @@ import { createCameraShake } from './render/CameraShake.js';
 import { createDecalLayer } from './render/DecalLayer.js';
 import { createEffectLightPool } from './render/EffectLightPool.js';
 import { createParticleRenderer } from './render/ParticleRenderer.js';
+import { createVfxCompileProxy } from './render/VfxCompileProxy.js';
 import { createVfxPrecompiler } from './render/VfxPrecompiler.js';
 import { createVfxLightingUniforms } from './render/VfxLightingUniforms.js';
 import { createWaterBlobLayer } from './render/WaterBlobLayer.js';
@@ -77,23 +78,13 @@ export function createVfxSystem(deps) {
   const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting, dirtyUploads, conditionalOrientation });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight, trimDrawRange: trimDecalDrawRange, telemetry, versionUploads: decalVersionUploads });
   const blobs = createWaterBlobLayer({ scene, lighting });
+  const compactCompileProxy = deps.compactCompileProxy ?? (typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('vfxCompactCompileProxy') === '1');
   const compileMeshes = [renderer.mesh, decals.mesh, blobs.mesh];
   const precompiler = createVfxPrecompiler({
     meshes: compileMeshes,
     createScene: () => new THREE.Scene(),
-    createProxy(mesh) {
-      const geometry = mesh.geometry.clone();
-      try {
-        if (geometry.isInstancedBufferGeometry) geometry.instanceCount = 1;
-        geometry.setDrawRange(0, Infinity);
-        const proxy = new THREE.Mesh(geometry, mesh.material);
-        proxy.frustumCulled = false;
-        return proxy;
-      } catch (error) {
-        geometry.dispose();
-        throw error;
-      }
-    },
+    createProxy: mesh => createVfxCompileProxy(mesh, compactCompileProxy && mesh === renderer.mesh),
   });
   // No real scene lights by default: one costs every lit pixel every frame,
   // even dimmed (see EffectLightPool). Light pools on the ground stand in.
@@ -249,6 +240,7 @@ export function createVfxSystem(deps) {
         trimDecalDrawRange,
         dirtyParticleUploads: dirtyUploads,
         decalVersionUploads,
+        compactCompileProxy,
         trauma: shake.trauma,
         cpuMs: Math.round(cpuMs * 100) / 100,
       };
