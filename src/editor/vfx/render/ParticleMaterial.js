@@ -10,7 +10,6 @@ import {
   float,
   floor,
   max,
-  min,
   mix,
   mod,
   smoothstep,
@@ -21,14 +20,14 @@ import {
   sin,
   sqrt,
   step,
-  texture,
   uv,
   varying,
   vec2,
   vec3,
   vec4,
 } from 'three/tsl';
-import { atlasTileUv, sampleRamp } from './atlasNodes.js';
+import { sampleParticleAtlas } from './ParticleAtlasSampling.js';
+import { sampleRamp } from './atlasNodes.js';
 import { sampleParticleNoise } from './ParticleNoiseSampling.js';
 import { acquireWorldNoise } from '../../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../../stylized/worldNoiseLayout.js';
@@ -43,7 +42,7 @@ import { shadeParticleBlend, shadeVfx, shadeVolume } from './VfxLightingUniforms
  * zeroes its alpha so it adds light, and as it cools toward 0 it starts
  * occluding — fire turns into smoke without changing draw calls.
  */
-export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false }) {
+export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false }) {
   const a = attribute('vfxA', 'vec4');
   const b = attribute('vfxB', 'vec4');
   const c = attribute('vfxC', 'vec4');
@@ -132,11 +131,7 @@ export function createParticleMaterial({ atlas, lighting, sharedLighting = false
   const boiled = vLocalUv.add(warp.mul(warpAmount));
   // Keep the warp inside the tile so it never samples a neighbour.
   const localUv = clamp(boiled, 0.02, 0.98);
-  const texel = mix(
-    texture(atlas, atlasTileUv(vTileA, localUv)),
-    texture(atlas, atlasTileUv(min(vTileA.add(1), float(63)), localUv)),
-    vFrac,
-  );
+  const texel = sampleParticleAtlas(atlas, vTileA, vFrac, localUv, conditionalAtlas);
   // Erosion & fire filaments: one sky-layer tap yields Voronoi cells (R), wisps
   // (G) and turbulent erosion (B). Smoke tears late in life; hot fire licks up
   // through its body and carves incandescent veins into the blackbody heat.

@@ -93,3 +93,19 @@ test('depth ordering uses the same float32 keys as the stable reference sort', (
   expected.sort((a, b) => Math.fround(-source.state.pz[b]) - Math.fround(-source.state.pz[a]));
   assert.deepEqual(Array.from({ length: count }, (_, i) => writer.streams.vfxB[i * 4]), [...expected]);
 });
+
+test('atlas workload distinguishes integer and blended tiles after packing and rejection', () => {
+  PerfCounters.reset();
+  const writer = createParticleBufferWriter(4, true);
+  const source = simulator();
+  const evaluate = source.evaluate;
+  source.evaluate = (i, out) => {
+    const type = evaluate(i, out);
+    out.tile = [3, 5, 6.25, 7.9999][i];
+    return type;
+  };
+  assert.equal(writer.write(source, camera, forward), 3);
+  assert.equal(PerfCounters.get('particleWork.vfx.atlasIntegerTileInstances'), 1);
+  assert.equal(PerfCounters.get('particleWork.vfx.atlasFractionalTileInstances'), 2);
+  PerfCounters.reset();
+});
