@@ -16,6 +16,7 @@ function preparationFixture() {
     compiling: new Map(),
     compileJobs: new Set(),
     activePipelines: new Set(),
+    compilingMaterials: new Map(),
     inFlightPipelineDraws: 0,
     geometryVariants: new StagedGeometryVariants(),
     stagedMaterials: new Map(),
@@ -109,4 +110,42 @@ test('speculative warmup bounds non-lease registrations and stale scans per fram
   assert.equal(warmup.queue.length, 0);
   assert.equal(warmup.queueHead, 0);
   warmup.dispose();
+});
+
+test('cancelled pipeline jobs retain their material lease until outstanding work settles', async () => {
+  const { preparation, mesh } = preparationFixture();
+  let resolve;
+  const pipeline = new Promise(done => { resolve = done; });
+  preparation.waitForPipelines([mesh], [pipeline]);
+  const material = mesh.material;
+  const job = preparation.compiling.get(mesh);
+  // Model cancel's removal of publication state without a renderer fixture.
+  preparation.pending.delete(mesh);
+  preparation.compiling.delete(mesh);
+  job.materials.delete(mesh);
+  preparation.compileJobs.delete(job);
+  assert.equal(preparation.compilingMaterials.get(material), 1);
+  resolve();
+  await Promise.all([...preparation.activePipelines]);
+  await Promise.resolve();
+  assert.equal(preparation.compilingMaterials.has(material), false);
+});
+
+test('overlapping pipeline jobs retain shared material until every referencing job settles', async () => {
+  const { preparation, mesh } = preparationFixture();
+  const second = { material: mesh.material };
+  let releaseFirst, releaseSecond;
+  preparation.waitForPipelines([mesh], [new Promise(resolve => { releaseFirst = resolve; })]);
+  preparation.waitForPipelines([second], [new Promise(resolve => { releaseSecond = resolve; })]);
+  assert.equal(preparation.compilingMaterials.get(mesh.material), 2);
+  releaseFirst();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(preparation.compilingMaterials.get(mesh.material), 1);
+  releaseSecond();
+  await Promise.all([...preparation.activePipelines]);
+  await Promise.resolve();
+  assert.equal(preparation.compilingMaterials.has(mesh.material), false);
 });
