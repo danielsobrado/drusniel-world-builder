@@ -121,6 +121,7 @@ export class StreamingScheduler {
     this.activeWorkers = new Map(); // `${dedupeKey}#${generation}` -> task
     this.queuedTaskKeys = new Set(); // deduplicate pending tasks by `${stage}:${providerId}:${cellKey}`
     this.sequence = 0;
+    this.clearVersion = 0;
     this.paused = false;
   }
 
@@ -284,7 +285,7 @@ export class StreamingScheduler {
       // Prune stale entries without repeatedly removing/reinserting valid jobs.
       if (task.priorityTier > PRIORITY_TIER.NEAR
           && (pauseSpeculativeWorkers || this.activeWorkers.size >= maxConcurrency - reserved)) {
-        this.pruneStaleWorkers();
+        this.#pruneStaleWorkers();
         break;
       }
 
@@ -292,12 +293,13 @@ export class StreamingScheduler {
       this.queuedTaskKeys.delete(dedupeKey);
       const activeKey = `${dedupeKey}#${task.generation}`;
       this.activeWorkers.set(activeKey, task);
+      const clearVersion = this.clearVersion;
       this.metrics?.recordWorkerQueueLatency(this.now() - task.enqueuedAt);
       dispatched += 1;
 
       Promise.resolve()
         .then(() => {
-          if (!this.isTaskCurrent(task) || task.abortController?.signal?.aborted) {
+          if (clearVersion !== this.clearVersion || !this.isTaskCurrent(task) || task.abortController?.signal?.aborted) {
             this.metrics?.recordStaleResultRejected();
             task.onStale?.(task);
             return;
@@ -315,7 +317,7 @@ export class StreamingScheduler {
     return dispatched;
   }
 
-  pruneStaleWorkers() {
+  #pruneStaleWorkers() {
     const items = this.workerQueue.items;
     let stale = null;
     let kept = 0;
@@ -371,12 +373,13 @@ export class StreamingScheduler {
     const dispatchedWorkers = this.dispatchWorkers({ pauseSpeculativeWorkers });
 
     const frameStart = this.now();
+    const clearVersion = this.clearVersion;
     let executedMainThread = 0;
     let gpuCommits = 0;
     let rejectedStale = 0;
     const deferredGpu = [];
 
-    while (this.mainThreadQueue.length > 0) {
+    while (this.mainThreadQueue.length > 0 && clearVersion === this.clearVersion) {
       const elapsed = this.now() - frameStart;
       if (elapsed >= effectiveBudgetMs) break;
 
@@ -407,7 +410,8 @@ export class StreamingScheduler {
     }
 
     for (const task of deferredGpu) {
-      if (this.queuedTaskKeys.has(this.taskDedupeKey(task))) this.mainThreadQueue.push(task);
+      if (clearVersion === this.clearVersion) this.mainThreadQueue.push(task);
+      else task.abortController?.abort?.();
     }
 
     const elapsedMs = this.now() - frameStart;
@@ -425,6 +429,7 @@ export class StreamingScheduler {
   }
 
   clear() {
+    this.clearVersion += 1;
     for (const task of this.workerQueue.items) task.abortController?.abort?.();
     for (const task of this.mainThreadQueue.items) task.abortController?.abort?.();
     for (const task of this.activeWorkers.values()) task.abortController?.abort?.();
