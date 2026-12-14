@@ -282,3 +282,65 @@ test('disposal during staging retires scratch and prevents subsequent GPU copies
   assert.ok(gpu.values.every(value => value === 0));
   assert.equal(f.scratch[0].destroyed, true);
 });
+
+test('ordered queue copies remain correct when GPU execution lags two CPU publications', () => {
+  const f = fixture(), first = f.attribute(), second = f.attribute();
+  const commands = [];
+  const queue = f.renderer.backend.device.queue;
+  queue.writeBuffer = (target, offset, values, start, count) => {
+    const snapshot = values.slice(start, start + count);
+    f.writes.push({ frame: f.budget.slack.frameId, bytes: count * 4 });
+    commands.push(() => target.values.set(snapshot, offset / 4));
+  };
+  queue.submit = batches => {
+    f.submissions.push(batches);
+    commands.push(() => {
+      for (const command of batches.flat()) {
+        command.destination.values.set(
+          command.source.values.subarray(command.start / 4, (command.start + command.size) / 4),
+          command.offset / 4);
+      }
+    });
+  };
+
+  drain(publication(first.a).publish(() => f.budget), f.budget);
+  drain(publication(second.a, [2, 3, 5, 6, 8]).publish(() => f.budget), f.budget);
+  assert.equal(f.scratch.length, 1);
+  assert.equal(f.submissions.length, 2);
+  assert.ok(first.gpu.values.every(value => value === 0));
+  assert.ok(second.gpu.values.every(value => value === 0));
+  for (const command of commands) command();
+  assert.deepEqual(first.gpu.values, first.a.array);
+  assert.deepEqual(second.gpu.values, second.a.array);
+  f.adapter.dispose();
+});
+
+test('queue replacement during staged writes retires old scratch and abandons the GPU copy', () => {
+  const f = fixture(), { a, gpu } = f.attribute();
+  const task = publication(a).publish(() => f.budget);
+  while (task.next().value !== ITERATOR_PENDING) {}
+  const previous = f.renderer.backend.device.queue;
+  f.renderer.backend.device.queue = { ...previous };
+  drain(task, f.budget);
+  assert.equal(f.scratch[0].destroyed, true);
+  assert.equal(f.submissions.length, 0);
+  assert.ok(gpu.values.every(value => value === 0));
+  assert.ok(a.updateRanges.length > 0);
+  f.adapter.dispose();
+});
+
+test('a synchronous upload failure retires scratch and disables further sliced writes', () => {
+  const f = fixture(), { a, gpu } = f.attribute();
+  f.renderer.backend.device.queue.writeBuffer = () => { throw new Error('test upload failure'); };
+  drain(publication(a).publish(() => f.budget), f.budget);
+  assert.equal(f.scratch[0].destroyed, true);
+  assert.equal(f.adapter.failed, true);
+  assert.equal(f.adapter.owner, null);
+  assert.equal(f.submissions.length, 0);
+  assert.ok(gpu.values.every(value => value === 0));
+  const next = f.attribute();
+  drain(publication(next.a).publish(() => f.budget), f.budget);
+  assert.equal(f.scratch.length, 1);
+  assert.ok(next.a.updateRanges.length > 0);
+  f.adapter.dispose();
+});
