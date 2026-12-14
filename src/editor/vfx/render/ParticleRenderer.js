@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { createParticleBufferWriter, PARTICLE_STREAMS } from '../particles/ParticleBufferWriter.js';
 import { createParticleMaterial } from './ParticleMaterial.js';
 import { updateParticleCamera } from './ParticleCameraState.js';
+import { estimateParticleScreenCoverage } from './ParticleScreenCoverage.js';
 import { particleUploadBytes, recordParticleWork } from '../../performance/qa/ParticleWorkTelemetry.js';
 
 const RENDER_ORDER = 4500;
@@ -10,7 +11,7 @@ const RENDER_ORDER = 4500;
  * Owns the instanced quad mesh that draws the simulator's particles and
  * keeps the shared camera uniforms current.
  */
-export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, sharedLighting = false, conditionalNoise = false }) {
+export function createParticleRenderer({ scene, atlas, lighting, capacity, telemetry = false, coverageTelemetry = false, sharedLighting = false, conditionalNoise = false }) {
   const quad = new THREE.PlaneGeometry(1, 1);
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.index = quad.index;
@@ -38,6 +39,7 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
 
   const forward = new THREE.Vector3();
   const cameraPosition = new THREE.Vector3();
+  const coverageMatrix = coverageTelemetry ? new THREE.Matrix4() : null;
 
   return {
     mesh,
@@ -57,6 +59,12 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
       if (telemetry) recordParticleWork('vfx', {
         updates: 1, offeredInstances: written, logicalUploadBytes: particleUploadBytes(written, attributes.length),
       });
+      if (coverageMatrix) {
+        const started = performance.now();
+        coverageMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+        const coverage = estimateParticleScreenCoverage(writer.streams, written, coverageMatrix);
+        recordParticleWork('vfx', { ...coverage, coverageCpuMs: performance.now() - started });
+      }
       return written;
     },
     /** Shows one dummy instance so the pipeline compiles before first cast. */
