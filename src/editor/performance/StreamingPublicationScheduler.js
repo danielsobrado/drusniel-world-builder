@@ -144,7 +144,6 @@ export class StreamingPublicationScheduler {
       throw new Error('A publication task requires key and runSlice.');
     }
     const previous = this.tasks.get(task.key);
-    previous?.cancel?.();
     const entry = {
       key: task.key,
       kind: task.kind ?? 'task',
@@ -160,6 +159,7 @@ export class StreamingPublicationScheduler {
       sequence: this.sequence++,
     };
     this.tasks.set(entry.key, entry);
+    if (previous) this.#cancelTask(previous);
     return entry;
   }
 
@@ -172,14 +172,16 @@ export class StreamingPublicationScheduler {
   #removeTask(task, cancel = false) {
     if (this.tasks.get(task.key) !== task) return false;
     this.tasks.delete(task.key);
-    if (cancel) {
-      try {
-        task.cancel?.();
-      } catch (error) {
-        this.logger.error('Streaming publication cancellation failed.', { key: task.key, error });
-      }
-    }
+    if (cancel) this.#cancelTask(task);
     return true;
+  }
+
+  #cancelTask(task) {
+    try {
+      task.cancel?.();
+    } catch (error) {
+      this.logger.error('Streaming publication cancellation failed.', { key: task.key, error });
+    }
   }
 
   /** Reset waiting timestamps after a background-tab pause so idle wall time does not trigger starvation. */
@@ -195,11 +197,11 @@ export class StreamingPublicationScheduler {
 
   /** Cancel queued one-shot tasks and reset lane wait timers on a camera cut / teleport. */
   invalidateGeneration() {
-    for (const task of this.tasks.values()) {
-      task.cancel?.();
-    }
-    this.tasks.clear();
+    // Detach the old generation before callbacks can enqueue replacement work.
+    const obsolete = this.tasks;
+    this.tasks = new Map();
     this.resetWaitTimers();
+    for (const task of obsolete.values()) this.#cancelTask(task);
   }
 
   acquireRankSlot(index, entry, now) {
