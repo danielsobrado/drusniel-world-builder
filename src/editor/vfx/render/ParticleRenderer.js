@@ -21,7 +21,8 @@ export function createParticleRenderer({ scene, atlas, lighting, capacity, telem
   const writer = createParticleBufferWriter(capacity, telemetry);
   const attributes = PARTICLE_STREAMS.map((name) => {
     const attribute = new THREE.InstancedBufferAttribute(writer.streams[name], 4);
-    attribute.setUsage(THREE.DynamicDrawUsage);
+    // r187 forces uploads for DynamicDrawUsage even without a new version.
+    attribute.setUsage(dirtyUploads ? THREE.StreamDrawUsage : THREE.DynamicDrawUsage);
     geometry.setAttribute(name, attribute);
     return attribute;
   });
