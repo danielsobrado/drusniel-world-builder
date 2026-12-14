@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  abs,
   attribute,
   clamp,
-  cos,
   cross,
   dot,
   float,
@@ -31,6 +29,7 @@ import { sampleRamp } from './atlasNodes.js';
 import { sampleParticleNoise } from './ParticleNoiseSampling.js';
 import { acquireWorldNoise } from '../../stylized/worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../../stylized/worldNoiseLayout.js';
+import { particleBasis } from './ParticleBasis.js';
 import { particleLightContribution } from './ParticleLightContribution.js';
 
 /**
@@ -42,7 +41,7 @@ import { particleLightContribution } from './ParticleLightContribution.js';
  * zeroes its alpha so it adds light, and as it cools toward 0 it starts
  * occluding — fire turns into smoke without changing draw calls.
  */
-export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false }) {
+export function createParticleMaterial({ atlas, lighting, sharedLighting = false, conditionalNoise = false, conditionalAtlas = false, conditionalLighting = false, conditionalOrientation = false }) {
   const a = attribute('vfxA', 'vec4');
   const b = attribute('vfxB', 'vec4');
   const c = attribute('vfxC', 'vec4');
@@ -58,29 +57,9 @@ export function createParticleMaterial({ atlas, lighting, sharedLighting = false
   const rampIndex = floor(rampAndOrient.div(4));
   const seed = packed.sub(rampAndOrient).div(0.9);
   const corner = positionGeometry.xy;
-  const cosR = cos(rotation);
-  const sinR = sin(rotation);
-
-  // Camera-facing, rotated.
-  const camX = vec3(lighting.cameraRight).mul(cosR).add(vec3(lighting.cameraUp).mul(sinR));
-  const camY = vec3(lighting.cameraUp).mul(cosR).sub(vec3(lighting.cameraRight).mul(sinR));
-  // Axial: long side on the axis, broad side turned toward the camera.
-  const axis = normalize(c.xyz);
-  const toCamera = normalize(vec3(lighting.cameraPosition).sub(center));
-  const axisSide = normalize(cross(axis, toCamera).add(vec3(lighting.cameraRight).mul(1e-4)));
-  // Planar: lies in the plane whose normal is the axis (ground rings, decals in air).
-  const reference = mix(vec3(0, 0, 1), vec3(1, 0, 0), step(0.99, abs(axis.z)));
-  const planeT = normalize(cross(reference, axis));
-  const planeB = cross(axis, planeT);
-  const planeX = planeT.mul(cosR).add(planeB.mul(sinR));
-  const planeY = planeB.mul(cosR).sub(planeT.mul(sinR));
-
-  const wCamera = float(1).sub(step(0.5, orient));
-  const wAxis = step(0.5, orient).sub(step(1.5, orient));
-  const wPlane = step(1.5, orient);
-  const basisX = camX.mul(wCamera).add(axisSide.mul(wAxis)).add(planeX.mul(wPlane));
-  const basisY = camY.mul(wCamera).add(axis.mul(wAxis)).add(planeY.mul(wPlane));
-  const extentY = mix(size, c.w, wAxis);
+  const { basisX, basisY, extentY } = particleBasis({
+    lighting, center, size, rotation, axisData: c, orient, conditional: conditionalOrientation,
+  });
 
   const worldPosition = center
     .add(basisX.mul(corner.x.mul(size)))

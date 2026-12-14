@@ -45,7 +45,8 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   const combinedParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true });
   const atlasParticleMat = createParticleMaterial({ atlas, lighting, conditionalAtlas: true });
   const lightParticleMat = createParticleMaterial({ atlas, lighting, conditionalLighting: true });
-  const fullParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true, conditionalAtlas: true, conditionalLighting: true });
+  const orientationParticleMat = createParticleMaterial({ atlas, lighting, conditionalOrientation: true });
+  const fullParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true, conditionalAtlas: true, conditionalLighting: true, conditionalOrientation: true });
   const allParticleMat = createParticleMaterial({ atlas, lighting, sharedLighting: true, conditionalNoise: true, conditionalAtlas: true });
 
   // Location flames & rising embers
@@ -72,6 +73,7 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
     ['vfx-particles-conditional-atlas', new THREE.Mesh(instanced, atlasParticleMat)],
     ['vfx-particles-all-candidates', new THREE.Mesh(instanced, allParticleMat)],
     ['vfx-particles-conditional-lighting', new THREE.Mesh(instanced, lightParticleMat)],
+    ['vfx-particles-conditional-orientation', new THREE.Mesh(instanced, orientationParticleMat)],
     ['vfx-particles-full-candidate', new THREE.Mesh(instanced, fullParticleMat)],
     ['location-flames', locationFlames],
     ['location-flame-embers', locationEmbers],
@@ -86,6 +88,9 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   let controlDiscardCount = 0;
   for (const [label, object] of targets) {
     const built = buildShader(object);
+    if (object.material === orientationParticleMat || object.material === fullParticleMat) {
+      assert.match(built.vertexShader, /\bif\s*\(/, `${label}: expected vertex orientation branch`);
+    }
     const discardCount = (built.fragmentShader.match(/\bdiscard\s*;/g) ?? []).length;
     if (object.material === particleMat) controlDiscardCount = discardCount;
     if (object.material === lightParticleMat || object.material === fullParticleMat) {
@@ -114,6 +119,7 @@ test('all fire TSL materials compile cleanly to WGSL within texture limits', () 
   allParticleMat.dispose();
   lightParticleMat.dispose();
   fullParticleMat.dispose();
+  orientationParticleMat.dispose();
   locationFlames.material.dispose();
   locationEmbers.material.dispose();
   fireMat.dispose();

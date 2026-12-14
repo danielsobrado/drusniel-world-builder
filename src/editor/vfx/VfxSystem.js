@@ -65,6 +65,8 @@ export function createVfxSystem(deps) {
     && new URLSearchParams(window.location.search).get('vfxConditionalAtlas') === '1');
   const conditionalLighting = deps.conditionalParticleLighting ?? (typeof window !== 'undefined'
     && new URLSearchParams(window.location.search).get('vfxConditionalLighting') === '1');
+  const conditionalOrientation = deps.conditionalParticleOrientation ?? (typeof window !== 'undefined'
+    && new URLSearchParams(window.location.search).get('vfxConditionalOrientation') === '1');
   const dirtyUploads = deps.dirtyParticleUploads ?? (typeof window !== 'undefined'
     && new URLSearchParams(window.location.search).get('vfxDirtyUploads') === '1');
   const decalVersionUploads = deps.decalVersionUploads ?? (typeof window !== 'undefined'
@@ -72,7 +74,7 @@ export function createVfxSystem(deps) {
   const trimDecalDrawRange = deps.trimDecalDrawRange ?? (typeof window !== 'undefined'
     && new URLSearchParams(window.location.search).get('vfxDecalDrawRange') === '1');
   const simulator = createParticleSimulator({ types, groundHeight, capacity });
-  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting, dirtyUploads });
+  const renderer = createParticleRenderer({ scene, atlas, lighting, capacity, telemetry, coverageTelemetry, sharedLighting, conditionalNoise, conditionalAtlas, conditionalLighting, dirtyUploads, conditionalOrientation });
   const decals = createDecalLayer({ scene, atlas, lighting, groundHeight, trimDrawRange: trimDecalDrawRange, telemetry, versionUploads: decalVersionUploads });
   const blobs = createWaterBlobLayer({ scene, lighting });
   const compileMeshes = [renderer.mesh, decals.mesh, blobs.mesh];
@@ -243,6 +245,7 @@ export function createVfxSystem(deps) {
         conditionalParticleNoise: conditionalNoise,
         conditionalParticleAtlas: conditionalAtlas,
         conditionalParticleLighting: conditionalLighting,
+        conditionalParticleOrientation: conditionalOrientation,
         trimDecalDrawRange,
         dirtyParticleUploads: dirtyUploads,
         decalVersionUploads,
