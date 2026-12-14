@@ -2,7 +2,8 @@ import { StaticDrawUsage } from 'three/webgpu';
 import { ITERATOR_PENDING } from '../ResumableIterator.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 
-const COPY_SRC = 4;
+import { InstanceStagingBuffer } from './InstanceStagingBuffer.js';
+
 const COPY_DST = 8;
 
 /** Only already resident, unpadded, CPU-owned float attributes may bypass normal upload. */
@@ -58,7 +59,7 @@ export function* prepareInstanceCopyPlan(renderer, publication, settings) {
   return bytes ? { pages, copies, targets, bytes, ditherBytes } : null;
 }
 
-/** One scratch allocation at a time. Live GPU/CPU rows are unchanged until the final copy. */
+/** One staging owner at a time. Live GPU/CPU rows are unchanged until the final copy. */
 export class SlicedInstanceUploads {
   constructor(renderer, settings) {
     this.renderer = renderer;
@@ -68,12 +69,21 @@ export class SlicedInstanceUploads {
     this.frameBytes = 0;
     this.frameWrites = 0;
     this.failed = false;
+    this.disposed = false;
+    this.scratch = new InstanceStagingBuffer(settings.maxStagingBytes);
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.scratch.clear();
   }
 
   *stage(publication, getBudget, isCurrent = () => true) {
     const budget = getBudget();
     const device = this.renderer?.backend?.device;
-    if (!isCurrent() || this.failed || !device || !budget?.settings?.enabled || publication.bytes() <= this.settings.sliceBytes) return false;
+    if (this.disposed || !isCurrent() || this.failed || !device || !budget?.settings?.enabled || publication.bytes() <= this.settings.sliceBytes) return false;
+    const queue = device.queue;
+    const deviceCurrent = () => !this.disposed && this.renderer?.backend?.device === device && device.queue === queue;
     const plan = yield* prepareInstanceCopyPlan(this.renderer, publication, this.settings);
     if (!isCurrent()) return false;
     if (!plan || plan.bytes > (device.limits?.maxBufferSize ?? Infinity)) {
@@ -81,22 +91,22 @@ export class SlicedInstanceUploads {
       return false;
     }
     while (this.owner) {
-      if (!isCurrent() || getBudget() !== budget || this.failed) return false;
+      if (!isCurrent() || !deviceCurrent() || getBudget() !== budget || this.failed) return false;
       yield ITERATOR_PENDING;
     }
-    if (!isCurrent() || getBudget() !== budget || !budget.settings.enabled || this.renderer.backend.device !== device
+    if (!isCurrent() || !deviceCurrent() || getBudget() !== budget || !budget.settings.enabled || this.failed
       || !plan.targets.every(target => sameTarget(this.renderer, target))) return false;
     const token = {};
     this.owner = token;
     let scratch = null;
     let submitted = false;
     try {
-      scratch = device.createBuffer({ label: 'Scenery publication staging', size: plan.bytes, usage: COPY_SRC | COPY_DST });
+      scratch = this.scratch.acquire(device, plan.bytes);
       PerfCounters.set('scenerySliceStagingBytes', plan.bytes);
       for (const page of plan.pages) {
         let offset = 0;
         while (offset < page.elements) {
-          if (!isCurrent() || getBudget() !== budget || !budget.settings.enabled || this.renderer.backend.device !== device) return false;
+          if (!isCurrent() || !deviceCurrent() || getBudget() !== budget || !budget.settings.enabled) return false;
           const frame = budget.slack.frameId;
           if (frame !== this.frameId) {
             this.frameId = frame;
@@ -111,7 +121,7 @@ export class SlicedInstanceUploads {
             continue;
           }
           const bytes = elements * 4;
-          device.queue.writeBuffer(scratch, page.offset + offset * 4, page.values, offset, elements);
+          queue.writeBuffer(scratch, page.offset + offset * 4, page.values, offset, elements);
           this.frameBytes += bytes;
           this.frameWrites++;
           offset += elements;
@@ -120,13 +130,13 @@ export class SlicedInstanceUploads {
           yield;
         }
       }
-      if (!isCurrent() || getBudget() !== budget || !budget.settings.enabled || !plan.targets.every(target => sameTarget(this.renderer, target)) || this.renderer.backend.device !== device) {
+      if (!isCurrent() || getBudget() !== budget || !budget.settings.enabled || !plan.targets.every(target => sameTarget(this.renderer, target)) || !deviceCurrent()) {
         PerfCounters.inc('scenerySliceInvalidated');
         return false;
       }
       const encoder = device.createCommandEncoder({ label: 'Scenery publication copy' });
       for (const copy of plan.copies) encoder.copyBufferToBuffer(scratch, copy.source, copy.buffer, copy.destination, copy.size);
-      device.queue.submit([encoder.finish()]);
+      queue.submit([encoder.finish()]);
       submitted = true;
       PerfCounters.inc('scenerySliceCommits');
       PerfCounters.inc('scenerySliceGpuCopyBytes', plan.bytes);
@@ -139,10 +149,14 @@ export class SlicedInstanceUploads {
       PerfCounters.inc('scenerySliceFailures');
       return false;
     } finally {
-      scratch?.destroy();
-      if (this.owner === token) this.owner = null;
-      PerfCounters.set('scenerySliceStagingBytes', 0);
-      if (!submitted) PerfCounters.inc('scenerySliceAbandoned');
+      try {
+        // Later writes on the same queue follow all previously submitted copies.
+        if (this.failed || !deviceCurrent()) this.scratch.clear();
+      } finally {
+        if (this.owner === token) this.owner = null;
+        PerfCounters.set('scenerySliceStagingBytes', 0);
+        if (!submitted) PerfCounters.inc('scenerySliceAbandoned');
+      }
     }
   }
 }

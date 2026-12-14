@@ -170,6 +170,11 @@ export class DeferredWorkBudget {
       : Boolean(previousGate?.call(queue));
   }
 
+  dispose() {
+    this.slicedInstanceUploads?.dispose();
+    this.slicedInstanceUploads = null;
+  }
+
   attachSurface(surface) {
     if (!surface) return;
     this.preparationSurface = surface;
@@ -186,9 +191,13 @@ export class DeferredWorkBudget {
     surface.hasPublicationPressure = () => this.remainingUploadBytes() < this.maxUploadBytes / 2;
     surface.publicationBudget = this;
     const enhancements = surface.config?.enhancements;
-    if (enhancements?.slicedInstancePublication && surface.terrainView.renderer?.backend?.isWebGPUBackend) {
-      this.slicedInstanceUploads ??= new SlicedInstanceUploads(surface.terrainView.renderer, enhancements.instanceSliceBudget);
+    const renderer = surface.terrainView.renderer;
+    const slicing = enhancements?.slicedInstancePublication && renderer?.backend?.isWebGPUBackend;
+    if (this.slicedInstanceUploads && (!slicing || this.slicedInstanceUploads.renderer !== renderer)) {
+      this.slicedInstanceUploads.dispose();
+      this.slicedInstanceUploads = null;
     }
+    if (slicing) this.slicedInstanceUploads ??= new SlicedInstanceUploads(renderer, enhancements.instanceSliceBudget);
     if (surface.meadowGrass) {
       surface.meadowGrass.workRunner = this.runner;
       for (const layer of [surface.meadowGrass.blades, surface.meadowGrass.cards]) {

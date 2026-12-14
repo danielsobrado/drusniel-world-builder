@@ -90,6 +90,8 @@ test('exact packed rows are uploaded in bounded slices before atomic GPU and CPU
   assert.equal(a.updateRanges.length, 0);
   assert.equal(finalized, 1);
   assert.equal(f.submissions.length, 1);
+  assert.equal(f.scratch[0].destroyed, false);
+  f.adapter.dispose();
   assert.equal(f.scratch[0].destroyed, true);
 });
 
@@ -116,11 +118,13 @@ test('resident eligibility fails closed for uninitialized, dynamic, pending and 
   assert.equal(residentInstanceTarget(f.renderer, a), null);
 });
 
-test('cancellation destroys staging and never publishes CPU or GPU rows', () => {
+test('cancellation retains reusable staging and never publishes CPU or GPU rows', () => {
   const f = fixture(), { a, gpu } = f.attribute(), plan = publication(a);
   const iterator = plan.publish(() => f.budget);
   while (iterator.next().value !== ITERATOR_PENDING) {}
   iterator.return();
+  assert.equal(f.scratch[0].destroyed, false);
+  f.adapter.dispose();
   assert.equal(f.scratch[0].destroyed, true);
   assert.equal(f.adapter.owner, null);
   assert.equal(f.submissions.length, 0);
@@ -137,6 +141,8 @@ test('changed destination version invalidates staging before copy and uses norma
   assert.equal(a.array[0], 1);
   assert.equal(gpu.values[0], 0);
   assert.ok(a.updateRanges.length > 0);
+  assert.equal(f.scratch[0].destroyed, false);
+  f.adapter.dispose();
   assert.equal(f.scratch[0].destroyed, true);
 });
 
@@ -158,8 +164,10 @@ test('shared ownership serializes staging and enforces the shared frame byte all
   assert.equal(f.scratch.length, 1);
   a.return();
   drain(b, f.budget);
-  assert.equal(f.scratch.length, 2);
+  assert.equal(f.scratch.length, 1);
   assert.equal(f.submissions.length, 1);
+  assert.ok(f.scratch.every(s => !s.destroyed));
+  f.adapter.dispose();
   assert.ok(f.scratch.every(s => s.destroyed));
   for (const frame of new Set(f.writes.map(w => w.frame))) assert.ok(f.writes.filter(w => w.frame === frame).reduce((sum, w) => sum + w.bytes, 0) <= 32);
 });
@@ -232,6 +240,8 @@ test('stale town selection abandons scratch without publishing either tier or GP
   assert.equal(mesh.count, 8);
   assert.ok(matrix.a.array.every(v => v === 0) && matrix.gpu.values.every(v => v === 0));
   assert.equal(f.submissions.length, 0);
+  assert.equal(f.scratch[0].destroyed, false);
+  f.adapter.dispose();
   assert.equal(f.scratch[0].destroyed, true);
   assert.equal(f.adapter.owner, null);
 });
@@ -246,4 +256,29 @@ test('town fallback retains the original sparse dirty range and animated modules
     assert.deepEqual(matrix.a.updateRanges, [{ start: 0, count: 32 }]);
     assert.equal(f.submissions.length, 0);
   }
+});
+
+test('successive publications reuse one scratch while preserving previous destination data', () => {
+  const f = fixture(), first = f.attribute(), second = f.attribute();
+  drain(publication(first.a).publish(() => f.budget), f.budget);
+  drain(publication(second.a, [2, 3, 5, 6, 8]).publish(() => f.budget), f.budget);
+  assert.equal(f.scratch.length, 1);
+  assert.equal(f.submissions.length, 2);
+  assert.deepEqual(first.gpu.values, first.a.array);
+  assert.deepEqual(second.gpu.values, second.a.array);
+  f.adapter.dispose();
+  assert.equal(f.scratch[0].destroyed, true);
+});
+
+test('disposal during staging retires scratch and prevents subsequent GPU copies', () => {
+  const f = fixture(), { a, gpu } = f.attribute();
+  const task = publication(a).publish(() => f.budget);
+  while (task.next().value !== ITERATOR_PENDING) {}
+  f.adapter.dispose();
+  const writes = f.writes.length;
+  drain(task, f.budget);
+  assert.equal(f.writes.length, writes);
+  assert.equal(f.submissions.length, 0);
+  assert.ok(gpu.values.every(value => value === 0));
+  assert.equal(f.scratch[0].destroyed, true);
 });

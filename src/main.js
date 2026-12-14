@@ -1848,7 +1848,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   } finally {
     finishWaterPrewarm?.();
   }
-  const deferredWork = new DeferredWorkBudget(config.exploration.frameBudget);
+  const deferredWork = resources.own(new DeferredWorkBudget(config.exploration.frameBudget));
   const environmentPassSettings = config.exploration.environmentPasses;
   const environmentPasses = new EnvironmentalPassScheduler({
     ...environmentPassSettings,
