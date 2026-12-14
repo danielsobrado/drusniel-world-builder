@@ -1,0 +1,84 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { StreamedDrawPreparation } from '../src/render/preparation/StreamedDrawPreparation.js';
+import { StagedGeometryVariants } from '../src/render/preparation/StagedGeometryVariants.js';
+import { PerfCounters } from '../src/editor/performance/qa/PerfCounters.js';
+
+function preparationFixture() {
+  const preparation = Object.assign(Object.create(StreamedDrawPreparation.prototype), {
+    settings: { enabled: true },
+    prepared: new WeakSet(),
+    preparedVariants: new WeakMap(),
+    bypassedVariants: new WeakMap(),
+    firstUsePending: new WeakSet(),
+    pending: new Set(),
+    compiling: new Map(),
+    compileJobs: new Set(),
+    activePipelines: new Set(),
+    inFlightPipelineDraws: 0,
+    geometryVariants: new StagedGeometryVariants(),
+    stagedMaterials: new Map(),
+    critical: new Set(),
+    speculative: new Set(),
+    uploadEstimate: { mark() {} },
+    enqueuedAt: null,
+  });
+  const mesh = { material: {}, geometry: {} };
+  return { preparation, mesh };
+}
+
+test('rejected material compilation uses bypass without claiming prepared or speculative success', () => {
+  const { preparation, mesh } = preparationFixture();
+  const material = {};
+  preparation.stagedMaterials.set(mesh, material);
+  preparation.speculative.add(mesh);
+  const completed = PerfCounters.get('streamedDrawsPrepared');
+  const warmed = PerfCounters.get('streamedDrawsWarmedSpeculatively');
+  const failed = PerfCounters.get('streamedDrawAsyncFailedDraws');
+  preparation.publish(mesh, material, false);
+  assert.equal(preparation.isMaterialReady(mesh, material), true, 'preserve explicit fallback policy');
+  assert.equal(preparation.isMaterialPrepared(mesh, material), false);
+  assert.equal(preparation.stagedMaterials.has(mesh), false);
+  assert.equal(preparation.speculative.has(mesh), false);
+  assert.equal(PerfCounters.get('streamedDrawsPrepared'), completed);
+  assert.equal(PerfCounters.get('streamedDrawsWarmedSpeculatively'), warmed);
+  assert.equal(PerfCounters.get('streamedDrawAsyncFailedDraws'), failed + 1);
+});
+
+test('failed geometry preparation never promotes the alternate geometry or bypasses its material', () => {
+  const { preparation, mesh } = preparationFixture();
+  const material = mesh.material, geometry = {};
+  preparation.markPrepared(mesh, material);
+  preparation.geometryVariants.request(mesh, material, geometry);
+  preparation.stagedMaterials.set(mesh, material);
+  preparation.publish(mesh, material, false);
+  assert.equal(preparation.geometryVariants.status(mesh, material, geometry), 'failed');
+  assert.equal(preparation.isMaterialPrepared(mesh, material), true, 'keep previously valid material');
+  assert.equal(preparation.bypassedVariants.get(mesh), undefined);
+  assert.equal(preparation.stagedMaterials.has(mesh), false);
+});
+
+test('successful async preparation still publishes and increments the success counter', async () => {
+  const { preparation, mesh } = preparationFixture();
+  const completed = PerfCounters.get('streamedDrawsPrepared');
+  preparation.waitForPipelines([mesh], [Promise.resolve()]);
+  await Promise.all([...preparation.activePipelines]);
+  await Promise.resolve();
+  preparation.publishCompiled();
+  assert.equal(preparation.isMaterialPrepared(mesh, mesh.material), true);
+  assert.equal(preparation.pending.has(mesh), false);
+  assert.equal(PerfCounters.get('streamedDrawsPrepared'), completed + 1);
+});
+
+test('rejected async preparation is recorded and never classified as prepared', async () => {
+  const { preparation, mesh } = preparationFixture();
+  const rejected = PerfCounters.get('streamedDrawAsyncPipelineRejections');
+  preparation.waitForPipelines([mesh], [Promise.reject(new Error('test pipeline rejection'))]);
+  await Promise.all([...preparation.activePipelines]);
+  await Promise.resolve();
+  preparation.publishCompiled();
+  assert.equal(preparation.isMaterialPrepared(mesh, mesh.material), false);
+  assert.equal(preparation.isMaterialReady(mesh, mesh.material), true);
+  assert.equal(preparation.pending.has(mesh), false);
+  assert.equal(PerfCounters.get('streamedDrawAsyncPipelineRejections'), rejected + 1);
+});
