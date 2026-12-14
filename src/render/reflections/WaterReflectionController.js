@@ -10,13 +10,23 @@ import { WaterReflectionResidency, nearestWaterSlots } from './WaterReflectionRe
 import { preparePlanarCamera } from './PlanarCamera.js';
 import { PlanarReprojection } from './PlanarReprojection.js';
 import { withAuxiliaryScene } from './ReflectionScene.js';
-import { appendReflectionExclusions } from '../visibility/RenderPassParticipation.js';
+import { appendReflectionExclusions, excludesReflection } from '../visibility/RenderPassParticipation.js';
 import { isLandStreamingSuspended } from '../../editor/water/underwaterState.js';
 import { filteredWaterCube, filteredWaterPlanar } from './WaterReflectionFilter.js';
 import { staticWaterAt } from '../../editor/water/StaticWaterSample.js';
 
 const OVERLAY_REFRESH_OBJECTS = 64;
 const CUBE_TARGET = { type: HalfFloatType, minFilter: LinearFilter, generateMipmaps: false };
+
+/** A streamed draw may be nested below a scenery root, not its direct child. */
+export function isReflectionPreparationDraw(draw, roots, layerIsolation = false) {
+  let matches = false;
+  for (let node = draw; node; node = node.parent) {
+    if (layerIsolation && excludesReflection(node, 'cube')) return false;
+    if (roots.includes(node)) matches = true;
+  }
+  return matches;
+}
 
 /** Fixed-size local capture pool, owned by the scene rather than by water chunks. */
 export class WaterReflectionController {
@@ -66,6 +76,7 @@ export class WaterReflectionController {
     this.shadowRegistryLease = terrainView.scene ? acquireReflectionShadowRegistry(terrainView.scene) : null;
     this.shadowRegistry = this.shadowRegistryLease?.registry ?? null;
     this.captureScratch = { states: [], shadows: [], shadowOwners: this.shadowRegistry?.owners };
+    this.preparationScratch = { states: [], shadows: [], shadowOwners: this.shadowRegistry?.owners };
     this.originScratch = { x: 0, z: 0 };
     this.lastCaptureCpuMs = 0;
     this.captureSchedule = new ReflectionCaptureSchedule(config);
@@ -396,7 +407,7 @@ export class WaterReflectionController {
    * Call inside withDrawPreparation, which reveals only the draws being prepared.
    */
   prepareDraws(draws, sceneryRoots) {
-    if (this.disposed || this.capturing || !draws.some(draw => sceneryRoots.includes(draw.parent))) return;
+    if (this.disposed || this.capturing || !draws.some(draw => isReflectionPreparationDraw(draw, sceneryRoots, this.layerIsolation))) return;
     this.renderPreparation([]);
     PerfCounters.inc('waterReflectionDrawPreparations');
   }
@@ -438,7 +449,7 @@ export class WaterReflectionController {
     this.withReflectionTerrainMaterial(() => withReflectionCapture(renderer, scene, hidden, () => {
       renderer.setRenderTarget(this.preparationTarget, 0);
       renderer.render(scene, this.cubeCamera.children[0]);
-    }));
+    }, this.preparationScratch));
   }
 
   prewarm(camera, surface) {
