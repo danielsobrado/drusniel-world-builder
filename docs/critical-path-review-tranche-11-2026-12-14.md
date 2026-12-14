@@ -137,3 +137,5 @@ Next: particle vertex orientation specialization (preserve the single
 sorted draw and compare actual generated shader), settlement material
 and animation work, native upload attribution, and first-use misses
 selected from real captures.
+
+Continued in [tranche 12 — P0 implementation](critical-path-review-tranche-12-p0-2026-12-14.md).

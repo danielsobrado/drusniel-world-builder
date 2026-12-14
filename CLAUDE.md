@@ -106,6 +106,9 @@ Run headed/long tests only with explicit user approval under the existing queue 
 The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-13.md)
 is the dedicated supplement to the general long-run queue; use
 `npm run qa:environment:cpu` for the focused non-browser preflight.
+The [tranche 12 P0 report](docs/critical-path-review-tranche-12-p0-2026-12-14.md)
+records the pending native acceptance for particle orientation, settlement
+materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
