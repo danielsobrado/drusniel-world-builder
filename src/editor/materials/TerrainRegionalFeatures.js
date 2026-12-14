@@ -1,3 +1,5 @@
+import { waterFieldHasCoverage } from '../water/WaterField.js';
+
 export const TERRAIN_FEATURES = Object.freeze({ WATER: 1, GRASS: 2, ARID: 4, GLACIER: 8 });
 export const FULL_TERRAIN_FEATURES = 15;
 
@@ -18,6 +20,19 @@ export function terrainRegionalFeatures(page, config, wet) {
   for (const id of page.tiles) {
     if (aridIds.has(id)) features |= F.ARID;
     if (glacier?.[id] > 0) features |= F.GLACIER;
+    if ((features & (F.ARID | F.GLACIER)) === (F.ARID | F.GLACIER)) break;
   }
   return features;
+}
+
+/** A slot's published page is immutable until its next commit, including in-place edits. */
+export function terrainSlotRegionalProfile(slot, config) {
+  const page = slot.page;
+  const cached = slot.regionalProfile;
+  if (cached?.page === page && cached.revision === page.revision && cached.config === config) return cached;
+  const wet = !page.waterFieldPixels || waterFieldHasCoverage(page.waterFieldPixels);
+  const features = terrainRegionalFeatures(page, config, wet);
+  const profile = { page, revision: page.revision, config, wet, features };
+  slot.regionalProfile = profile;
+  return profile;
 }
