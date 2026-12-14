@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { summarizeTerrainBatchCandidates } from './TerrainBatchCensus.js';
 
 // Diagnostic only: wraps the renderer's per-draw hook for a short window after measurement.
 const TIER_RULES = Object.freeze({
@@ -145,6 +146,7 @@ export async function vegetationOverdrawCensus(editor, { frames = 30 } = {}) {
   const passes = { main: {}, shadow: {}, other: {} };
   let current = new Map();
   let last = current;
+  let terrainDraws = [], lastTerrainDraws = terrainDraws;
   const classify = (object, material) => {
     if (classified.has(object)) return classified.get(object);
     const names = [];
@@ -161,6 +163,9 @@ export async function vegetationOverdrawCensus(editor, { frames = 30 } = {}) {
   };
   const original = renderer._renderObjectDirect;
   renderer._renderObjectDirect = function (object, material, scene, camera, ...rest) {
+    if (camera === mainCamera && object.name?.startsWith('terrain-slot-')) {
+      terrainDraws.push({ object, material, target: renderer.getRenderTarget() });
+    }
     const key = classify(object, material);
     if (key) {
       const target = renderer.getRenderTarget();
@@ -180,6 +185,8 @@ export async function vegetationOverdrawCensus(editor, { frames = 30 } = {}) {
       await new Promise(resolve => requestAnimationFrame(resolve));
       last = current;
       current = new Map();
+      lastTerrainDraws = terrainDraws;
+      terrainDraws = [];
     }
   } finally {
     renderer._renderObjectDirect = original;
@@ -192,5 +199,6 @@ export async function vegetationOverdrawCensus(editor, { frames = 30 } = {}) {
     camera: { x: position.x, y: position.y, z: position.z, fov: mainCamera.fov },
     passes,
     area: screenArea(last, mainCamera, canvas.width, canvas.height),
+    terrainBatching: summarizeTerrainBatchCandidates(lastTerrainDraws),
   };
 }
