@@ -8,14 +8,24 @@ export class CascadedSunShadows {
     this.node = new CSMShadowNode(light, { cascades: 2, maxFar: distance, lightMargin: distance, mode: 'practical' });
     this.node.fade = true;
     light.shadow.shadowNode = this.node;
-    this.signature = '';
+    this.projection = new Float64Array(16);
+    this.cameraId = null;
+    this.near = null;
+    this.far = null;
   }
 
   prepare(camera) {
     if (!this.node.mainFrustum) return; // Three initializes on the first actual pass.
-    const signature = [camera.uuid, camera.near, camera.far, ...camera.projectionMatrix.elements].join(',');
+    const elements = camera.projectionMatrix.elements;
     this.node.camera = camera;
-    if (signature !== this.signature) { this.node.updateFrustums(); this.signature = signature; }
+    let changed = this.cameraId !== camera.uuid || this.near !== camera.near || this.far !== camera.far;
+    for (let i = 0; !changed && i < elements.length; i++) changed = this.projection[i] !== elements[i];
+    if (!changed) return;
+    this.node.updateFrustums();
+    this.cameraId = camera.uuid;
+    this.near = camera.near;
+    this.far = camera.far;
+    this.projection.set(elements);
   }
 
   dispose() {
