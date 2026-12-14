@@ -264,6 +264,15 @@ terrain:
 stylizedSurface:
   # Live foliage fringe intensity, from 0 to 0.75. QA sweep in config/qa/foliage-cutout-edge-sweep.yaml.
   foliageCutoutEdgeAir: 0
+  # Live tree lighting, shared by mesh, proxy and atlas draws.
+  crownLighting:
+    wrap: 0.44
+    transmission: 0.68
+    rim: 0.54
+    skyScatter: 0.28
+    skyGradient: 0.44
+    clusterContrast: 0.55
+    atlasSoftness: 0.32
   enabled: true
   # Gods' End's powder/compaction response. Appearance only: Azgaar terrain IDs
   # and the material bake still decide where snow lies.

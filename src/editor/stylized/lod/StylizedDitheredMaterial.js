@@ -12,14 +12,11 @@ import {
   sin,
   step,
   smoothstep,
-  varying,
-  vec2,
   vec3,
 } from 'three/tsl';
 import { authoredTexture } from '../AuthoredTextureNode.js';
-import { canopyPainterlyHarmony, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight } from '../forest/foliageLight.js';
-import { worldNoiseField } from '../worldNoise.js';
-import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
+import { balanceCrownLight, crownClusterTint } from '../forest/crownLighting.js';
+import { canopyPainterlyHarmony, crownSkyLight, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight } from '../forest/foliageLight.js';
 import { canonicalFromRender } from '../../weather/wind/worldWindState.js';
 import { orientedScreenDitherThreshold } from './screenDither.js';
 import { timedFadeNode } from './timedFade.js';
@@ -138,24 +135,15 @@ export function createDitheredMaterial(sourceMaterial, {
     const leafTint = tinted ? attribute('instanceLeafTint', 'vec4') : null;
     let variation = leafTint ? leafTint.xyz.mul(colorVariation) : colorVariation;
     if (kind === 'leaf') {
+      balanceCrownLight(material);
       variation = variation.mul(canopyPainterlyHarmony({
         canonicalXZ: canonicalFromRender(positionWorld.xz),
         worldPos: positionWorld,
         seed,
         label: 'crown',
-      }));
+      })).mul(crownClusterTint(seed));
     }
-    // One mesh, many crowns: each tree reads its own patch of the world noise
-    // (by its seed) as warm-lit vs cool-shaded leaf masses a couple of metres across.
-    // Per vertex and mild; per-pixel noise on textured crowns paints camouflage.
-    const clump = kind === 'leaf'
-      ? mix(
-        vec3(0.94, 0.96, 0.97),
-        vec3(1.05, 1.04, 0.98),
-        varying(worldNoiseField(WORLD_NOISE_LAYERS.macro)(positionGeometry.xz.mul(0.045).add(vec2(seed.mul(17.3), seed.mul(5.1)))).b, 'crownClump'),
-      )
-      : null;
-    material.colorNode = material.colorNode.mul(clump ? variation.mul(clump) : variation);
+    material.colorNode = material.colorNode.mul(variation);
     if (material.emissiveNode) material.emissiveNode = material.emissiveNode.mul(variation);
     if (leafTint) {
       // Snow on the crown's upward faces; w is the tree's canopy snow.
@@ -195,6 +183,10 @@ export function createDitheredMaterial(sourceMaterial, {
     }
     // Untinted atmosphere (distance air in-scatter & sky-edge dissolve) is composed
     // AFTER per-instance leaf/autumn tinting so horizon haze stays true to the sky.
+    if (kind === 'leaf' && material.foliageVisibilityNode) {
+      const sky = crownSkyLight(material.foliageVisibilityNode, material.foliageSnowNode ?? float(0));
+      material.emissiveNode = material.emissiveNode?.add(sky) ?? sky;
+    }
     if (material.foliageAtmosphereNode) {
       material.emissiveNode = material.emissiveNode
         ? material.emissiveNode.add(material.foliageAtmosphereNode)

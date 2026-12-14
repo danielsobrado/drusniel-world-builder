@@ -73,6 +73,7 @@ import { OceanMeshRefinement } from './OceanMeshRefinement.js';
 import { OceanShortWaveContact } from './OceanShortWaveContact.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
+import { configureCrownLighting } from './forest/crownLighting.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
 import { StylizedSkyView } from './StylizedSkyView.js';
@@ -104,6 +105,7 @@ export class StylizedSurfaceView {
     this.objectMap = objectMap;
     this.config = config;
     configureFoliageCalibration(config.trees?.foliageCalibration);
+    configureCrownLighting(config.crownLighting);
     const foliageLab = import.meta.env?.DEV && new URLSearchParams(globalThis.location?.search).has('qaVisual', '1');
     configureFoliageCutoutEdgeAir(config.foliageCutoutEdgeAir, foliageLab);
     this.regionalResources = config.enhancements?.regionalResourceBudget ? new RegionalResourceBudget(config.enhancements.regionalBudget) : null;

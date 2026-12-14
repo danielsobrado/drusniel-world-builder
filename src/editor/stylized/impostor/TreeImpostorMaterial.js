@@ -1,7 +1,11 @@
 import { environmentSurface } from '../../environment/EnvironmentLookNodes.js';
 import { frameUniform } from '../../../render/FrameUniforms.js';
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
-import { canopyPainterlyHarmony, crownLocalGroundBounce, cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, treeBarkEmission, treeFoliageEmission } from '../forest/foliageLight.js';
+import { balanceCrownLight, crownAtlasNormal } from '../forest/crownLighting.js';
+import {
+  canopyPainterlyHarmony, crownSkyLight, crownLocalGroundBounce, cutoutFringe, foliageCutoutEdgeEnabled,
+  foliageFringeLight, treeBarkEmission, treeFoliageAtmosphereEmission, treeFoliageSurfaceEmission,
+} from '../forest/foliageLight.js';
 import { decodeTreeCanopyVisibilityNode, decodeTreeFoliageMaskNode } from './TreeImpostorNormalEncoding.js';
 import { perObjectTexture } from '../../materials/TerrainSlotBindings.js';
 import * as THREE from 'three/webgpu';
@@ -226,11 +230,12 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const column1 = mod(column0.add(1), atlasColumns);
   const columnBlend = fract(columnPosition);
   const elevation = atan(viewDelta.y, length(viewDelta.xz));
-  const rowPosition = clamp(
+  const overhead = clamp(
     elevation.sub(lowElevation).div(elevationSpan),
     0,
     1,
-  ).mul(atlasMaxRow);
+  );
+  const rowPosition = overhead.mul(atlasMaxRow);
   const row0 = floor(rowPosition);
   const row1 = min(row0.add(1), atlasMaxRow);
   const rowBlend = fract(rowPosition);
@@ -263,7 +268,10 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     rowBlend,
   );
   const foliageMask = decodeTreeFoliageMaskNode(normalSample.a);
-  const viewNormal = normalSample.rgb.mul(2).sub(1);
+  const decoded = normalSample.rgb.mul(2).sub(1);
+  const viewNormal = atlas.foliageLighting
+    ? crownAtlasNormal(decoded, uv(), foliageMask, atlas.foliageSurface?.crownProfile === 'conifer', overhead)
+    : decoded;
   const worldNormal = normalize(
     right.mul(viewNormal.x)
       .add(normalUp.mul(viewNormal.y))
@@ -311,7 +319,7 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
   const snowed = applyCanopySnow({
     color: crown,
     emissive: atlas.foliageLighting
-      ? treeFoliageEmission(crown, null, surface.visibility, localGroundBounce).mul(foliageMask)
+      ? treeFoliageSurfaceEmission(crown, surface.visibility, localGroundBounce).mul(foliageMask)
       : null,
     cap,
   });
@@ -319,12 +327,20 @@ function createMaterial({ atlas, readTransform, readParameters, readAppearance, 
     const barkFill = treeImpostorBarkEmission(crown, foliageMask, worldNormal, { height: atlasHeight, centerY: atlasCenterY });
     snowed.emissive = snowed.emissive ? snowed.emissive.add(barkFill) : barkFill;
   }
-  if (atlas.foliageLighting) material.foliageTransmissionNode = foliageMask.mul(canopySnowTransmission(material.foliageTransmissionNode ?? float(0.8), cap));
+  if (atlas.foliageLighting) {
+    balanceCrownLight(material, foliageMask);
+    material.foliageTransmissionNode = foliageMask.mul(canopySnowTransmission(material.foliageTransmissionNode ?? float(0.8), cap));
+    const air = treeFoliageAtmosphereEmission().mul(foliageMask);
+    snowed.emissive = snowed.emissive.add(air).add(crownSkyLight(surface.visibility, cap, foliageMask));
+  }
   if (material.foliageWetnessNode) material.foliageWetnessNode = material.foliageWetnessNode.mul(foliageMask);
   if (material.foliageNeedleSpecularNode) material.foliageNeedleSpecularNode = material.foliageNeedleSpecularNode.mul(foliageMask);
   applyTreeFoliageSnowSurface(material, cap);
   // Canopy AO belongs only to foliage; bark uses its own baked material grade.
-  if (material.aoNode) material.aoNode = mix(float(1), surface.visibility, foliageMask);
+  if (material.foliageVisibilityNode) {
+    material.foliageVisibilityNode = mix(float(1), surface.visibility, foliageMask);
+    material.aoNode = material.foliageVisibilityNode;
+  }
   if (barkSurface.enabled) material.roughnessNode = mix(
     wetSurfaceRoughness(float(barkSurface.roughness), barkWet, barkSurface), material.roughnessNode ?? float(0.9), foliageMask,
   );

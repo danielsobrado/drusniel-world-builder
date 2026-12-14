@@ -8,7 +8,7 @@ import { foliageMaterialClass } from '../forest/FoliageNodeMaterial.js';
 import { configureTreeFoliageSurface } from '../forest/TreeFoliageSurface.js';
 import { resolveTreeFoliageSettings, resolveTreeBarkSettings } from '../forest/treeSurfaceSettings.js';
 import { bakeCanopyVisibility } from '../forest/CanopyVisibility.js';
-import { treeFoliageEmission, treeBarkEmission } from '../forest/foliageLight.js';
+import { treeFoliageAtmosphereEmission, treeFoliageSurfaceEmission, treeBarkEmission } from '../forest/foliageLight.js';
 import { gradeCanopy, resolveCanopyGrade } from '../forest/canopyGrade.js';
 import { gradeBarkRgb, resolveBarkGrade } from '../forest/barkGrade.js';
 import { shadeAuthoredCrown } from '../forest/authoredCrownShade.js';
@@ -141,7 +141,8 @@ function makeTreeLeafMaterial(
         visibility: surface.visibility,
       });
     }
-    material.emissiveNode = treeFoliageEmission(material.colorNode, null, surface.visibility);
+    material.emissiveNode = treeFoliageSurfaceEmission(material.colorNode, surface.visibility);
+    material.foliageAtmosphereNode = treeFoliageAtmosphereEmission();
   }
   const wind = config.wind;
   const time = treeWindTimeFor(config);

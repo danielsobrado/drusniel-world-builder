@@ -1,3 +1,4 @@
+import { crownSkyGain, crownSkyWeight } from './crownLighting.js';
 import { normalizeFoliageVisualOverride } from './FoliageVisualParameters.js';
 import { foliageVisualUniforms as visual, syncFoliageVisualUniforms, foliageVisualUniformValues } from './FoliageVisualUniforms.js';
 import { BASELINE_FOLIAGE_CALIBRATION, splitFoliageCalibration } from './foliageCalibrationParameters.js';
@@ -18,6 +19,7 @@ import {
   normalWorld,
   positionGeometry,
   positionView,
+  positionViewDirection,
   positionWorld,
   smoothstep,
   varying,
@@ -299,12 +301,14 @@ export function crownLocalGroundBounce(wscAlbedo, wscValidity, share = 0.7) {
 export function treeFoliageSurfaceEmission(crown, visibility = float(1), localGround = null) {
   const ground = localGround ?? foliageLight.groundColor;
   // Ground bounce lifts lower and underside puffs toward the local floor beneath the tree.
-  const underside = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1).pow(1.6);
+  const skyFacing = normalWorld.y.mul(0.5).add(0.5).clamp(0, 1);
+  const underside = skyFacing.oneMinus().pow(1.6);
   // Restrained sky-fill floor preserves deep mossy interior shadows without washing into artificial cyan.
   const skyVis = mix(visual.crownSkyFloor.mul(0.28).clamp(0, 1), float(1), visibility);
   const coreTint = mix(vec3(1), vec3(0.86, 0.96, 1.02), visual.crownCoreTint);
   const coreTemp = mix(coreTint, vec3(1), visibility);
-  const skyTerm = foliageSkyFill(crown.mul(coreTemp), visual.crownFill.mul(foliageCalibration.leafSkyFill)).mul(skyVis);
+  const skyTerm = foliageSkyFill(crown.mul(coreTemp), visual.crownFill.mul(foliageCalibration.leafSkyFill)).mul(skyVis)
+    .mul(crownSkyGain());
   return skyTerm
     .add(crown.mul(ground).mul(foliageLight.fill).mul(underside).mul(visual.crownBounce.mul(CROWN_BOUNCE)).mul(mix(visual.crownBounceFloor.mul(0.35).clamp(0, 1), float(1), visibility)));
 }
@@ -332,7 +336,7 @@ export function canopyPainterlyHarmony({
   const mesoB = worldNoiseField(WORLD_NOISE_LAYERS.meso)(strokeUv.div(11.5).add(0.41));
   const stroke = mesoA.r.mul(0.55).add(mesoB.g.mul(0.45));
   const strokeTemp = mix(vec3(0.965, 0.995, 1.025), vec3(1.035, 1.015, 0.96), stroke);
-  const strokeWeight = smoothstep(50, 18, positionView.length());
+  const strokeWeight = smoothstep(18, 50, positionView.length()).oneMinus();
   return treeTemp.mul(landscapeHarmony).mul(mix(vec3(1), strokeTemp, strokeWeight));
 }
 
@@ -354,13 +358,10 @@ export function foliageFringeLight(weight, skyShare = float(0)) {
     .mul(foliageLight.fill).mul(weight);
 }
 
-/**
- * Combined sky fill, ground bounce, and atmospheric in-scatter for paths that
- * already carry their final tinted crown albedo (such as impostors).
- */
-export function treeFoliageEmission(crown, skyEdge = null, visibility = float(1), localGround = null) {
-  return treeFoliageSurfaceEmission(crown, visibility, localGround)
-    .add(treeFoliageAtmosphereEmission(skyEdge));
+/** The second view-matrix column is world up in view space, independent of camera tilt. */
+export function crownSkyLight(visibility, snow, mask = float(1)) {
+  const elevation = positionViewDirection.dot(cameraViewMatrix.element(1).xyz).negate();
+  return foliageFringeLight(crownSkyWeight(visibility, snow, mask, elevation), smoothstep(0, 0.7, elevation));
 }
 
 /**
