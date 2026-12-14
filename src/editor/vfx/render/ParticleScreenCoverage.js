@@ -21,7 +21,7 @@ export function estimateParticleScreenCoverage(streams, count, matrix) {
     const x = vfxA[o], y = vfxA[o + 1], z = vfxA[o + 2], size = Math.abs(vfxA[o + 3]);
     const orientation = Math.floor(vfxE[o]) % 4;
     const extentY = orientation === 1 ? Math.abs(vfxC[o + 3]) : size;
-    // Both basis vectors have unit length; L1 radius also covers nonorthogonal axial sprites.
+    // For ordinary normalized camera axes, this L1 radius also covers nonorthogonal axial sprites.
     const radius = (size + extentY) * 0.5;
     const cx = e[0] * x + e[4] * y + e[8] * z + e[12];
     const cy = e[1] * x + e[5] * y + e[9] * z + e[13];
