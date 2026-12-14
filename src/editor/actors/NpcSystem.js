@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { calibrateLocomotionClip } from '../character/glb/locomotionCalibration.js';
 import { createStandingClip } from '../character/glb/standingPose.js';
+import { createResidentClipCache } from './ResidentClipCache.js';
 import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
@@ -19,6 +20,7 @@ export class NpcSystem {
     this.farAnimationLod = farAnimationLod === true;
     this.animationTelemetry = animationTelemetry === true;
     this.animationFrame = 0;
+    this.clipCache = createResidentClipCache({ calibrate: calibrateLocomotionClip, standing: createStandingClip });
     this.entries = new Map(); this.pending = new Map(); this.desired = new Map();
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
@@ -46,7 +48,8 @@ export class NpcSystem {
       this.pending.set(record.id, task);
     }
   }
-  spawn(record, { gltf, definition, lods }) {
+  spawn(record, template) {
+    const { gltf, definition, lods } = template;
     const model = clone(gltf.scene), meshes = [];
     model.traverse(object => {
       if (!object.isMesh) return;
@@ -64,23 +67,23 @@ export class NpcSystem {
     model.position.y -= skinnedBounds(model).min.y;
     const root = new THREE.Group(); root.name = record.id; root.add(model); this.root.add(root);
     const mixer = new THREE.AnimationMixer(model);
-    const clips = gltf.animations.map(clip => clip.name === definition.clips.walk || clip.name === definition.clips.run
-      ? calibrateLocomotionClip(clip, definition.rootMotion) : clip);
-    const walk = clips.find(clip => clip.name === definition.clips.walk);
-    const idle = definition.clips.idle ? clips.find(clip => clip.name === definition.clips.idle) : walk && createStandingClip(model, walk);
+    const { clips, idle } = this.clipCache.get(template, model);
     const actions = Object.fromEntries(clips.map(clip => [clip.name, mixer.clipAction(clip)]));
     if (idle) actions.idle = mixer.clipAction(idle);
     const entry = { record, model, root, mixer, actions, meshes, lodLevel: 0, current: null,
       x: record.x, z: record.z, random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0,
       definition, target: { x: record.x, z: record.z }, speed: definition.targetHeight * 0.75 };
-    if (this.farAnimationLod) entry.animationClock = createResidentAnimationClock();
+    if (this.farAnimationLod) {
+      entry.animationClock = createResidentAnimationClock();
+      entry.advanceMixer = dt => this.updateMixer(entry, dt);
+    }
     this.entries.set(record.id, entry); this.fade(entry, 'idle'); this.place(entry);
     this.onInstalled?.(root);
   }
   fade(entry, name) {
     const next = entry.actions[name];
     if (!next || entry.current === next) return;
-    if (entry.animationClock) beginResidentAnimationFade(entry.animationClock, CLIP_FADE, dt => this.updateMixer(entry, dt));
+    if (entry.animationClock) beginResidentAnimationFade(entry.animationClock, CLIP_FADE, entry.advanceMixer);
     next.reset().fadeIn(CLIP_FADE).play(); entry.current?.fadeOut(CLIP_FADE); entry.current = next;
   }
   /** Dry ground clear of buildings the whole way, sampled at least every three metres. */
@@ -149,7 +152,7 @@ export class NpcSystem {
       if (reduce) eligible++;
       if (entry.animationClock) {
         if (!advanceResidentAnimation(entry.animationClock, step, reduce, frame, entry.record.seed,
-          dt => this.updateMixer(entry, dt))) held++;
+          entry.advanceMixer)) held++;
       } else this.updateMixer(entry, step);
     }
     PerfCounters.set('residentNpcCount', this.entries.size);
