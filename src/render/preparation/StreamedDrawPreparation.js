@@ -532,10 +532,11 @@ export class StreamedDrawPreparation {
     }
     const tracked = [];
     for (const pipeline of pipelines) {
-      const settled = Promise.resolve(pipeline).catch(error => {
+      const settled = Promise.resolve(pipeline).then(() => true, error => {
         job.failed = true;
         PerfCounters.inc('streamedDrawAsyncPipelineRejections');
         console.warn('Asynchronous draw pipeline preparation failed.', error);
+        return false;
       });
       this.activePipelines.add(settled);
       settled.finally(() => this.activePipelines.delete(settled));
@@ -549,7 +550,10 @@ export class StreamedDrawPreparation {
       });
     }
     this.compileJobs.add(job);
-    Promise.all([...this.activePipelines]).then(() => {
+    Promise.all([...this.activePipelines]).then(results => {
+      // Three may reuse an earlier pending pipeline without reporting a new
+      // promise. Do not certify any draw that waited on a rejected dependency.
+      job.failed ||= results.includes(false);
       job.ready = true;
       if (job.materials.size === 0) this.compileJobs.delete(job);
       for (const material of materials) {
@@ -632,6 +636,7 @@ export class StreamedDrawPreparation {
     this.hierarchyLease?.release(); this.hierarchyLease = null; this.hierarchy = null;
     this.revealPending(); this.disposed = true; this.pending.clear();
     this.compiling.clear();
+    this.compilingMaterials.clear();
     for (const job of this.compileJobs) job.materials.clear();
     this.compileJobs.clear(); this.activePipelines.clear(); this.inFlightPipelineDraws = 0;
     this.stagedMaterials.clear(); this.geometryVariants.clear(); this.initialUploadBytes.clear();
