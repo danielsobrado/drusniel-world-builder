@@ -1051,7 +1051,7 @@ export class StylizedTreeView {
       : {
         entries: this.createNearOnlyPlan(focus, radius),
         signature: `near:${focus.chunkX}:${focus.chunkZ}:${radius}`,
-      });
+      }, camera);
     if (this.previousPlan !== plan) pruneStateMap(this.chunkLodStates, plan.entries);
     const revision = this.revisionTracker.windowSignature(focus, radius + 1, 1);
     // Per-chunk rock blockers live in TreeManifestStore — do not use a global

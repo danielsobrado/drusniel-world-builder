@@ -484,7 +484,7 @@ export class StylizedRockView {
       : {
         entries: this.createNearOnlyPlan(focus, renderRadius),
         signature: `near:${focus.chunkX}:${focus.chunkZ}:${renderRadius}`,
-      });
+      }, camera);
     if (this.previousPlan !== plan) {
       pruneStateMap(this.chunkLodStates, plan.entries);
       this.previousPlan = plan;
