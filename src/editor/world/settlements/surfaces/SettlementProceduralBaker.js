@@ -129,13 +129,13 @@ export class SettlementProceduralBaker {
     const { renderer } = this;
     const previousTarget = renderer.getRenderTarget();
     const previousMrt = renderer.getMRT?.() ?? null;
-    renderer.setMRT?.(outputs);
-    renderer.setRenderTarget(renderTarget);
     try {
+      renderer.setMRT?.(outputs);
+      renderer.setRenderTarget(renderTarget);
       return render();
     } finally {
-      renderer.setRenderTarget(previousTarget);
-      renderer.setMRT?.(previousMrt);
+      try { renderer.setRenderTarget(previousTarget); }
+      finally { renderer.setMRT?.(previousMrt); }
     }
   }
 

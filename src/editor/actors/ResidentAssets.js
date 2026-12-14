@@ -15,6 +15,7 @@ export class ResidentAssets {
     this.preprocessing = null;
   }
   load(kind) {
+    if (this.disposed) return Promise.reject(new Error('Residents disposed.'));
     if (this.templates.has(kind)) return this.templates.get(kind);
     const definition = this.roster[kind];
     if (!definition) return Promise.reject(new Error(`No resident character ${kind}.`));
@@ -37,7 +38,10 @@ export class ResidentAssets {
           for (const [source, levels] of lods) for (const stage of new Set(levels)) if (stage !== source) stage.dispose();
           disposeScene(gltf.scene);
         };
-        if (this.disposed) { dispose(); throw new Error('Residents disposed.'); }
+        if (this.disposed) {
+          for (const [source, levels] of lods) for (const stage of new Set(levels)) if (stage !== source) stage.dispose();
+          throw new Error('Residents disposed.');
+        }
         return { gltf, definition, lods, dispose };
       } catch (error) { disposeScene(gltf.scene); throw error; }
     });

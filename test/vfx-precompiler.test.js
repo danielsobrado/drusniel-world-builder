@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createVfxPrecompiler } from '../src/editor/vfx/render/VfxPrecompiler.js';
 
-function fixture() {
+function fixture({ failCleanup = false } = {}) {
   const events = [];
   const meshes = [{ visible: false, geometry: { instanceCount: 0 } }, { visible: true }];
   let resolve, reject;
@@ -22,7 +22,7 @@ function fixture() {
     }),
     createProxy(mesh) {
       return { geometry: { dispose() { events.push('geometry'); } },
-        dispatchEvent(event) { events.push(event.type); }, source: mesh };
+        dispatchEvent(event) { events.push(event.type); if (failCleanup) throw Error('dispose listener'); }, source: mesh };
     },
     warn() { events.push('warn'); },
   });
@@ -88,4 +88,14 @@ test('device replacement before the scheduled work never starts compilation', as
   f.renderer.backend.device = {};
   assert.equal(await pending, false);
   assert.deepEqual(f.events, []);
+});
+
+test('a failed proxy disposal listener does not leak other geometries or block retirement', async () => {
+  const f = fixture({ failCleanup: true });
+  const pending = f.precompiler.compile(f.renderer, f.camera);
+  await Promise.resolve();
+  f.precompiler.close(() => f.events.push('retire'));
+  f.resolve();
+  assert.equal(await pending, false);
+  assert.deepEqual(f.events.slice(1), ['dispose', 'warn', 'geometry', 'dispose', 'warn', 'geometry', 'retire']);
 });

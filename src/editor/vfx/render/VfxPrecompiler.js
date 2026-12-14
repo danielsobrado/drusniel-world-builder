@@ -25,9 +25,14 @@ export function createVfxPrecompiler({ meshes, createScene, createProxy, warn = 
       return false;
     } finally {
       for (const proxy of proxies) {
-        compileScene.remove(proxy);
-        proxy.dispatchEvent({ type: 'dispose' });
-        proxy.geometry.dispose();
+        for (const cleanup of [
+          () => compileScene.remove(proxy),
+          () => proxy.dispatchEvent({ type: 'dispose' }),
+          () => proxy.geometry.dispose(),
+        ]) {
+          try { cleanup(); }
+          catch (error) { warn('[vfx] Compile proxy cleanup failed.', error); }
+        }
       }
     }
   }
