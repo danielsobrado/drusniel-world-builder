@@ -95,8 +95,8 @@ export class PreparedPlacementStore {
         this.pending.delete(key);
         PerfCounters.inc('placementCancelledRequests');
       } else {
-        const priority = 100 + Math.max(Math.abs(cx - x), Math.abs(cz - z));
-        this.world.chunkWorker.reprioritize?.(cx, cz, priority, 'placement:');
+        token.workerPriority = 100 + Math.max(Math.abs(cx - x), Math.abs(cz - z));
+        this.world.chunkWorker.reprioritize?.(cx, cz, token.workerPriority, 'placement:');
       }
     }
     this.purgeCompleted(item => !withinPreparationWindow(item.x, item.z, this.window));
@@ -222,7 +222,7 @@ export class PreparedPlacementStore {
     if (existing?.signature === signature && existing?.generator === generator) return;
     this.world.chunkWorker.cancel?.(x, z, 'placement:');
     this.purgeCompleted(item => item.key === key);
-    const token = { signature, generator, started: performance.now(), x, z };
+    const token = { signature, generator, started: performance.now(), x, z, workerPriority: priority + 100 };
     this.pending.set(key, token);
     const margin = this.halo * this.world.chunkSize;
     const placementSamplingConfig = {
@@ -234,7 +234,7 @@ export class PreparedPlacementStore {
     const current = () => !this.disposed && this.pending.get(key) === token
       && this.world.generator === generator && this.signature(x, z) === signature
       && withinPreparationWindow(x, z, this.window);
-    const bake = () => this.world.chunkWorker.request(x, z, { priority: priority + 100, placementSamplingConfig });
+    const bake = () => this.world.chunkWorker.request(x, z, { priority: token.workerPriority, placementSamplingConfig });
     const result = this.labCache?.active && generator?.constructor?.name === 'ProceduralWorldGenerator'
       ? this.labCache.build({ chunkX: x, chunkZ: z, chunkSize: this.world.chunkSize,
         generator: generator.toMetadata(), placementSamplingConfig }, bake, current)

@@ -127,3 +127,33 @@ test('per-sample page memo serves repeat lookups and drops on revision, generato
   assert.equal(f.store.lastPage, null);
   f.dispose();
 });
+
+test('placement cache miss dispatches with the current focus priority', async () => {
+  const f = fixture();
+  let resolveLookup;
+  const lookup = new Promise(resolve => { resolveLookup = resolve; });
+  let markStarted;
+  const started = new Promise(resolve => { markStarted = resolve; });
+  try {
+    assert.equal(f.store.configureLabCache(async message => {
+      if (message.operation === 'get') {
+        markStarted();
+        return lookup;
+      }
+      return false;
+    }), true);
+    f.store.setWindow(0, 0, 1);
+    f.store.request(1, 0, 7);
+    await started;
+    assert.equal(f.requests.length, 0);
+    f.store.setWindow(1, 0, 1);
+    resolveLookup(null);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(f.requests.length, 1);
+    assert.equal(f.requests[0].options.priority, 100);
+    await f.complete();
+  } finally {
+    resolveLookup(null);
+    f.dispose();
+  }
+});
