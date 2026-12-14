@@ -29,6 +29,26 @@ test('foliage lighting generates with material shadows and cloud attenuation', (
   assert.match(shader.fragmentShader, /textureSampleCompare/);
 });
 
+test('cloud attenuation uniform early-out generates alongside the existing shadow sampler', () => {
+  const device = renderer();
+  device.shadowMap.enabled = true;
+  const sun = new THREE.DirectionalLight();
+  sun.castShadow = true;
+  const material = new (foliageMaterialClass(THREE.MeshLambertNodeMaterial))();
+  material.foliageTransmissionNode = float(0.8);
+  applyCloudShadow(material, { cloudShadows: { enabled: true }, cloudScale: 1, cloudSpeed: 0.1, cloudWorldScale: 0.01 }, { skipZero: true });
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(), material);
+  mesh.receiveShadow = true;
+  try {
+    const shader = build(mesh, device, sun);
+    assert.match(shader.fragmentShader, /textureSampleCompare/);
+    assert.match(shader.fragmentShader, /\bif\s*\(/);
+  } finally {
+    mesh.geometry.dispose();
+    material.dispose();
+  }
+});
+
 test('wet workshop and instanced town materials generate with filtered normal detail', () => {
   const normalMap = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
   const workshop = new THREE.MeshStandardNodeMaterial({ normalMap });

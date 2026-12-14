@@ -6,6 +6,8 @@ import {
   CLOUD_WRAP_UNITS,
   applyCloudShadow,
   cloudShadowUniforms,
+  cloudShadowZeroWorkRequested,
+  cloudSunGeometry,
   updateCloudShadows,
   wrapCloudCoordinate,
 } from '../src/editor/stylized/CloudShadow.js';
@@ -55,4 +57,14 @@ test('cloud shadows scale the sun shadow term once, and only when enabled', () =
   applyCloudShadow(material, SKY);
   assert.equal(material.receivedShadowNode, hook, 'applying twice does not chain the shadow');
   assert.equal(material.clone().receivedShadowNode, hook, 'LOD clones inherit it');
+});
+
+test('cloud shadow early-out is opt-in and the sun band reaches exact zero', () => {
+  for (const search of ['', '?cloudShadowZeroWork=0', '?cloudShadowZeroWork=true']) {
+    assert.equal(cloudShadowZeroWorkRequested(search), false);
+  }
+  assert.equal(cloudShadowZeroWorkRequested('?cloudShadowZeroWork=1'), true);
+  assert.equal(cloudSunGeometry({ x: 0, y: -1, z: 0 }, SKY).band, 0);
+  assert.equal(cloudSunGeometry({ x: 0, y: 1, z: 0 }, SKY).band, 0);
+  assert.equal(cloudSunGeometry({ x: 0, y: 0.4, z: 0 }, SKY).band, 1);
 });
