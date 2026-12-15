@@ -13,9 +13,10 @@ export class InteriorNumericBuffer {
     this.sealed = false;
   }
 
-  push(a, b, c) {
+  push(a, b, c, d) {
     if (this.sealed) throw new Error('Cannot append to a finalized interior buffer.');
-    const count = c !== undefined ? 3 : b !== undefined ? 2 : 1;
+    const count = arguments.length;
+    if (count < 1 || count > 4 || count > this.pageElements) throw new RangeError('Interior buffer write exceeds its supported width.');
     let page = this.current;
     if (!page || page.length + count > this.pageElements) {
       page = { array: new this.Type(this.pageElements), length: 0 };
@@ -25,6 +26,7 @@ export class InteriorNumericBuffer {
     page.array[page.length++] = a;
     if (count > 1) page.array[page.length++] = b;
     if (count > 2) page.array[page.length++] = c;
+    if (count > 3) page.array[page.length++] = d;
     this.length += count;
   }
 

@@ -1,11 +1,12 @@
 import { drainJob } from '../../SettlementArrayJobs.js';
+import { writeWindowFrame } from './WindowFrame.js';
 import { packOpenings, roomAngle } from './OpeningBake.js';
 import { InteriorBatchStore } from './InteriorBatchStore.js';
 /**
  * Gathers a town's rooms into bounded spatial/material batches with baked light.
  *
  * A room has a fire, a few candles and a window or two. Real lights for every
- * room of a town would not scale, and the sun must not reach indoors at all, so
+ * room of a town would not scale, and direct sunlight enters only through openings, so
  * each vertex records what its room's lights give it: `fire` (warm, RGB) and
  * `sky` (three opening weights and room yaw).
  * Large faces are cut into cells so that light falls off across them.
@@ -60,9 +61,12 @@ export class InteriorBuilder {
    * shaded by `occlusion(point, n)` (RoomOcclusion) and kept from a light by
    * `shadow(point, n, at)` (RoomShadow) where given.
    */
-  enter(building, lights = [], occlusion = null, shadow = null) {
+  enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
+    this.windows = windows;
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
-    this.angle = roomAngle(building.yaw);
+    const angle = roomAngle(building.yaw);
+    this.angle = angle >> 6;
+    this.angleDetail = (angle & 63) << 2;
     this.sin = Math.sin(building.yaw);
     this.cos = Math.cos(building.yaw);
     this.originX = building.x;
@@ -91,6 +95,7 @@ export class InteriorBuilder {
    * millions of vertices, and fresh arrays for each pushed its tab past Chrome's memory limit.
    */
   lightAt(point, n) {
+    this.windowMask = this.windows ? 3 : 0;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
     for (const source of this.lights) {
@@ -110,7 +115,10 @@ export class InteriorBuilder {
         reach *= source.fill + (1 - source.fill) * along ** source.focus;
       }
       // Behind furniture only what bounces off the room reaches.
-      if (this.shadow && reach > SHADOW_FLOOR && this.shadow(point, n, source.at)) reach *= SHADOWED;
+      if (this.shadow && reach > SHADOW_FLOOR && this.shadow(point, n, source.at)) {
+        reach *= SHADOWED;
+        if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
+      }
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else for (let channel = 0; channel < 3; channel += 1) light[channel] += source.color[channel] * reach;
     }
@@ -122,7 +130,7 @@ export class InteriorBuilder {
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
     this.store(point, n, color, open, u, v, light[0], light[1], light[2],
-      packOpenings(light[3], light[4], light[5], this.angle));
+      this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }
 
   /** One vertex as given, frame → settlement-local: no light is gathered for it. */
@@ -131,7 +139,14 @@ export class InteriorBuilder {
     const [x, y, z] = point;
     group.positions.push(this.originX + cos * x + sin * z, y, -(this.originZ - sin * x + cos * z));
     group.normals.push(cos * n[0] + sin * n[2], n[1], -(-sin * n[0] + cos * n[2]));
-    group.colors.push(color[0] * open, color[1] * open, color[2] * open);
+    if (group.windowFrame) {
+      // Four tint bytes and eight frame bytes replace three float tint channels.
+      const scale = 255 * open;
+      group.colors.push(color[0] * scale, color[1] * scale, color[2] * scale, this.angleDetail | this.windowMask);
+      writeWindowFrame(group.windowFrame, this.windows, x, y, z);
+    } else {
+      group.colors.push(color[0] * open, color[1] * open, color[2] * open);
+    }
     group.uvs.push(u, v);
     group.fire.push(fireR, fireG, fireB);
     group.sky.push(sky);
@@ -154,7 +169,8 @@ export class InteriorBuilder {
     for (let index = 0; index < 4; index += 1) {
       this.store(corners[index], n, color, 1, CARD_UV[index * 2], CARD_UV[index * 2 + 1], glow, 0, 0, tag);
     }
-    this.group.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    this.group.indices.push(base, base + 1, base + 2);
+    this.group.indices.push(base, base + 2, base + 3);
   }
 
   /**

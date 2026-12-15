@@ -41,3 +41,12 @@ test('production interior pages cap copies at 48 KiB and preserve uint32 indices
   assert.deepEqual(drainJob(indices.toArrayJob()), new Uint32Array([65534, 65535, 65536, 262137, 262138, 262139]));
   assert.deepEqual(drainJob(new InteriorNumericBuffer().toArrayJob()), new Float32Array());
 });
+
+test('a window frame stays together across page boundaries and excess arguments cannot be dropped', () => {
+  const frame = new InteriorNumericBuffer(Uint16Array, 7);
+  frame.push(1, 2, 3, 4);
+  frame.push(5, 6, 7, 65535);
+  assert.throws(() => frame.push(1, 2, 3, 1, 3, 4), RangeError);
+  assert.throws(() => new InteriorNumericBuffer(Uint16Array, 3).push(1, 2, 3, 4), RangeError);
+  assert.deepEqual(drainJob(frame.toArrayJob()), new Uint16Array([1, 2, 3, 4, 5, 6, 7, 65535]));
+});

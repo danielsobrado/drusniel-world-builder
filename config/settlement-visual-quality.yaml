@@ -9,8 +9,12 @@ lighting:
   # Diffuse dome and projected direct light through room openings.
   roomSkyGain: 2.4
   roomSunGain: 0.65
+  # Direct light through leaded panes relative to the diffuse opening response.
+  roomWindowGain: 1.45
   # Fire is already exposed by the night look. Limit the second lift inside a room.
   roomNightGain: 0.58
+  # Diffuse moonlit fill for rooms with few practical lights.
+  roomNightBounce: 0.52
   lampFadeSeconds: 0.12
   buildingFill: 0.68
   buildingBounce: 0.72

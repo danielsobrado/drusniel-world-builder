@@ -914,7 +914,7 @@ const kitTowns = kitTownsEnabled();
     sunlightProvider: () => {
       const sky = stylizedSurface?.skyView;
       return sky ? { direction: sky.sunDirectionValue, color: sky.directional.color, intensity: sky.directional.intensity,
-        hemisphere: sky.hemisphere, nightness: sky.look.nightness } : null;
+        hemisphere: sky.hemisphere, nightness: sky.look.nightness, look: sky.look } : null;
     } });
   resources.own(settlementView);
   terrainView.settlementView = settlementView;
@@ -1656,9 +1656,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
       return position ? floatingOrigin.toCanonical(position.x, position.z) : null;
     },
     duskProvider: () => duskFromSky(stylizedSurface?.skyView),
+    canInteract: () => !viewModeController.paused && !gameplayOverlayController.isWorldInputBlocked(),
     getWalkerCanonical: () => {
-      if (viewModeController.mode !== PLAYER_MODE_WALK || viewModeController.paused) return null;
-      if (gameplayOverlayController.isWorldInputBlocked()) return null;
+      if (viewModeController.mode !== PLAYER_MODE_WALK) return null;
       const footing = playerController.readFooting(townWalkerFooting);
       const canonical = floatingOrigin.toCanonical(footing.x, footing.z);
       townWalker.x = canonical.x;

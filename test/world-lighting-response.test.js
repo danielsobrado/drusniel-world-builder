@@ -14,7 +14,7 @@ import { settlementInteriorArrays } from '../src/editor/world/settlements/view/S
 import { updateSettlementSunlight } from '../src/editor/world/settlements/view/SettlementWindowLight.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
 import {
-  openingKey, openingFill, roomFireGain, updateOpeningLight,
+  openingKey, openingFill, nightBounce, roomFireGain, updateOpeningLight, windowGain,
 } from '../src/editor/world/settlements/view/interior/OpeningLight.js';
 import { LocationScene } from '../src/editor/locations/LocationScene.js';
 import { LocationLightPool } from '../src/editor/locations/LocationLightPool.js';
@@ -80,8 +80,14 @@ test('room uniforms contain linear colour values and the moon cannot act as dire
   updateOpeningLight(hemi, 0);
   for (const colour of [openingFill, openingKey]) assert.ok(colour.value.toArray().every(v => Number.isFinite(v) && v > 0));
   assert.ok(openingKey.value.r > openingKey.value.b);
+  assert.ok(windowGain.value > 0);
+  assert.equal(nightBounce.value.b, 0);
+  updateOpeningLight(hemi, 0, 0);
+  assert.equal(windowGain.value, 0);
+  assert.ok(openingFill.value.g > 0);
   updateOpeningLight(hemi, 1);
   assert.equal(openingKey.value.r, 0);
+  assert.ok(nightBounce.value.b > nightBounce.value.r && nightBounce.value.g < 0.13);
   assert.ok(roomFireGain.value > 0 && roomFireGain.value < 1);
 });
 
@@ -104,6 +110,8 @@ test('a tavern packs three opening weights and yaw into four bytes and keeps flo
     buildShader(flame, shaderTestRenderer({ forceWebGL }));
     const shader = buildShader(mesh, shaderTestRenderer({ forceWebGL }));
     assert.match(shader.vertexShader, /cos\(/);
+    assert.match(shader.vertexShader, /windowFrame/);
+    assert.match(shader.fragmentShader, /fwidth/);
     assert.doesNotMatch(shader.vertexShader, /\b(?:NaN|undefined)\b/);
   }
 });
@@ -154,4 +162,23 @@ test('the carried light follows the right shoulder and starts under cover in a c
   location.update(camera);
   assert.ok(locationLight.carriedPosition.value.distanceTo(new THREE.Vector3(1, 1.65, 2.72)) < 1e-6);
   location.dispose();
+});
+
+test('a full street lamp pool starts the closest hearth on the doorway frame', () => {
+  const scene = new THREE.Scene();
+  const pool = new TownLampPool(scene);
+  const lamps = [1, 2, 3, 5].map(x => ({ position: [x, 1, 0], energy: 10 }));
+  const hearth = { interiorId: 'hall', position: [2, 1, 0], energy: 90 };
+  const origin = { x: 0, z: 0 };
+  const towns = [{ layout: { anchor: origin, lights: [...lamps, hearth] } }];
+  const walker = { ...origin, y: 1 };
+  pool.update(towns, walker, null, origin, 1, 1);
+  assert.equal(pool.slots.filter(slot => slot.light.intensity > 0).length, 4);
+  pool.update(towns, walker, 'hall', origin, 1, 1 / 60);
+  const incoming = pool.slots.find(slot => slot.source === hearth);
+  assert.ok(incoming.light.intensity > 0 && incoming.light.intensity < 1);
+  assert.equal(pool.slots.filter(slot => slot.source === lamps[3]).length, 0);
+  assert.equal(pool.slots.filter(slot => slot.light.intensity > 1).length, 3);
+  assert.equal(scene.children.length, 4);
+  pool.dispose();
 });

@@ -22,6 +22,7 @@ export const TOWN_INTERACT_CODE = 'KeyE';
  * @param {() => {x:number,z:number}|null} options.getFocusCanonical what the view looks at
  * @param {() => {x:number,y:number,z:number}|null} options.getWalkerCanonical the walking
  *   player's feet, or null while not walking
+ * @param {() => boolean} [options.canInteract] whether door prompts and input are active
  * @param {() => number} [options.duskProvider] continuous evening blend, 0 to 1
  * @param {(x:number, z:number, height:number, tileId:number|null) => number} [options.sampleSnow]
  *   ground snow 0..1 at a canonical point, matching the terrain's snow
@@ -34,6 +35,7 @@ export function createTownRuntime({
   getFocusCanonical,
   getWalkerCanonical,
   getCameraCanonical = null,
+  canInteract = () => true,
   duskProvider = () => 0,
   sampleSnow = null,
 }) {
@@ -102,7 +104,7 @@ export function createTownRuntime({
         }
       }
       if (!decorationSettings) walker = getWalkerCanonical();
-      const focused = doors.focus(walker);
+      const focused = doors.focus(canInteract() ? walker : null);
       prompt.show(focused ? (doors.isOpen(focused) ? 'Close door' : 'Open door') : '');
       doors.update(Math.min(delta, 0.1));
       atmosphere.update(walker, townKitShared.dusk.value, delta);
@@ -114,7 +116,7 @@ export function createTownRuntime({
     },
     /** Capture-phase key handler; returns true when it consumed the key. */
     handleKey(event) {
-      if (event.code !== TOWN_INTERACT_CODE || event.repeat || !walker) return false;
+      if (event.code !== TOWN_INTERACT_CODE || event.repeat || !walker || !canInteract()) return false;
       return doors.toggle();
     },
     dispose() {

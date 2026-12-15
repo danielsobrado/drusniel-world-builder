@@ -5,6 +5,7 @@ import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { SettlementSurfaceLibrary } from '../surfaces/SettlementSurfaceLibrary.js';
 import { SettlementPrototypePool } from './SettlementPrototypePool.js';
 import { settlementDusk } from './SettlementDusk.js';
+import { clearSkyShare } from '../../../stylized/sky/skyBounce.js';
 import { updateOpeningLight } from './interior/OpeningLight.js';
 import { updateSettlementSunlight } from './SettlementWindowLight.js';
 import { SettlementSite } from './SettlementSite.js';
@@ -70,7 +71,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
 export class SettlementView {
   /**
    * @param {() => number} [options.duskProvider] how far into evening the sky is, 0–1 (SettlementDusk)
-   * @param {() => ?{ direction: object, color: object, intensity: number, hemisphere?: object, nightness?: number }} [options.sunlightProvider]
+   * @param {() => ?{ direction: object, color: object, intensity: number, hemisphere?: object, nightness?: number, look?: object }} [options.sunlightProvider]
    *   the sky's key light (sun by day, moon by night), for the light through the rooms' windows
    */
   constructor({
@@ -358,7 +359,7 @@ export class SettlementView {
     const sunlight = this.sunlightProvider();
     if (sunlight) {
       updateSettlementSunlight(sunlight);
-      updateOpeningLight(sunlight.hemisphere, sunlight.nightness);
+      updateOpeningLight(sunlight.hemisphere, sunlight.nightness, clearSkyShare(sunlight.look));
     }
 
     if (timestamp >= this.nextRefresh) {

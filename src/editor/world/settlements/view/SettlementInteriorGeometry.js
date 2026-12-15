@@ -1,4 +1,5 @@
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
+import { SIDE_PANE, roomWindowFrame } from './interior/WindowFrame.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
 import { plankFloor } from './interior/PlankFloor.js';
@@ -133,8 +134,8 @@ function framedWall(b, ax, az, bx, bz, facing, floor, top, clear = null) {
 /** A window in a side wall, from inside: daylight behind a diamond-lattice leaded frame, over a deep eared sill. */
 function sideWindow(b, x, facing, shell, sill) {
   const middle = (shell.back + shell.inner) / 2;
-  const inset = x + facing * 0.07;
-  b.use('sky').wall(inset, middle - 0.45, inset, middle + 0.45, sill, sill + 0.8, [facing, 0], GLASS);
+  const inset = x + facing * SIDE_PANE.inset;
+  b.use('sky').wall(inset, middle - SIDE_PANE.halfWidth, inset, middle + SIDE_PANE.halfWidth, sill, sill + SIDE_PANE.height, [facing, 0], GLASS);
   b.use('wood');
   const frame = inset + facing * 0.015;
   for (const [z0, z1, bottom, top] of [[-0.55, -0.44, -0.09, 0.89], [0.44, 0.55, -0.09, 0.89], [-0.62, 0.62, 0.8, 0.92], [-0.03, 0.03, 0, 0.8], [-0.45, 0.45, 0.37, 0.43]]) {
@@ -173,7 +174,8 @@ function addHouse(b, building, shell, props) {
   const doorTop = Math.min(top - 0.25, building.pad + building.door.height);
   const plan = planRoom(building, shell, height);
   const lights = plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
-  b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces));
+  b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
+    plan.windows ? roomWindowFrame(shell, floor) : null);
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
   // Feet wear a path from the door to the fire, or to the back of the room.
@@ -209,8 +211,8 @@ function addHouse(b, building, shell, props) {
   b.use('sky').wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, floor, horizon, [0, -1], STREET);
   b.wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, horizon, doorTop, [0, -1], SKY);
   if (plan.windows) {
-    sideWindow(b, x0, 1, shell, floor + 1.05);
-    sideWindow(b, x1, -1, shell, floor + 1.05);
+    sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill);
+    sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill);
   }
   for (const piece of plan.pieces) drawPiece(b, piece, floor, height, props);
 

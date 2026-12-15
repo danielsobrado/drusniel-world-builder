@@ -103,6 +103,6 @@ export function emberMaterial(lit) {
   const breath = smoothstep(0.45, 0.8, billow(p.mul(0.3).add(vec2(time.mul(0.05), time.mul(-0.035)))).r);
   const glow = vec3(1.0, 0.28, 0.04).mul(lines.mul(breath.mul(1.4).add(0.08))).mul(flicker());
   const material = new THREE.MeshBasicNodeMaterial();
-  material.colorNode = lit(attribute('color', 'vec3')).add(glow);
+  material.colorNode = lit(attribute('color', 'vec4').rgb).add(glow);
   return material;
 }

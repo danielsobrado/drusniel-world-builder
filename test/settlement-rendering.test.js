@@ -22,7 +22,7 @@ import { residentManifest } from '../src/editor/actors/ResidentManifest.js';
 import { isTrimKind, SETTLEMENT_TRIM, WALL_STAIR } from '../src/editor/world/settlements/SettlementTrim.js';
 import { murmurLevel, settlementPresence } from '../src/editor/audio/settlement_ambience.js';
 import { houseShell, roomSolids, settlementInteriorArrays } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
-import { INTERIOR_BATCH_MAX_VERTICES, INTERIOR_VERTEX_ATTRIBUTES } from '../src/editor/world/settlements/view/interior/InteriorBatchStore.js';
+import { INTERIOR_BATCH_MAX_VERTICES, interiorAttributes } from '../src/editor/world/settlements/view/interior/InteriorBatchStore.js';
 import { floorFootprint, planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
 import { ROOM_PIECE_TYPES } from '../src/editor/world/settlements/view/interior/RoomFurnitureMesh.js';
 import { buildingDoor, buildingRecipe, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
@@ -348,11 +348,13 @@ test('a town has rooms behind its doors', () => {
     assert.ok(group.indices instanceof Uint32Array && group.indices.length % 3 === 0);
     assert.ok(group.indices.every(index => index < vertices));
     assert.equal(group.normals.length, vertices * 3);
-    assert.equal(group.colors.length, vertices * 3);
+    const attributes = interiorAttributes(key);
+    assert.equal(group.colors.length, vertices * attributes.colors);
+    if (attributes.windowFrame) assert.equal(group.windowFrame.length, vertices * 4);
     assert.equal(group.fire.length, vertices * 3);
     assert.equal(group.uvs.length, vertices * 2);
     assert.equal(group.sky.length, vertices);
-    for (const name of Object.keys(INTERIOR_VERTEX_ATTRIBUTES)) assert.ok(group[name].every(Number.isFinite), `${key} ${name} has a hole in it`);
+    for (const name of Object.keys(attributes)) assert.ok(group[name].every(Number.isFinite), `${key} ${name} has a hole in it`);
     for (let index = 0; index < group.normals.length; index += 3) {
       assert.ok(Math.abs(Math.hypot(group.normals[index], group.normals[index + 1], group.normals[index + 2]) - 1) < 1e-6);
     }

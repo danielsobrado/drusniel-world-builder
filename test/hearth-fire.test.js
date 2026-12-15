@@ -27,6 +27,20 @@ test('a hearth fire is logs on coals, flame cards and sparks, laid the same ever
   assert.deepEqual([...again.sparks.sky], [...fire.sparks.sky]);
 });
 
+test('each flame and spark uses two triangles confined to its own four corners', () => {
+  const batches = built(b => {
+    hearthFire(b, 0, 0, 1);
+    candleFlame(b, 2, 1, -3);
+  });
+  for (const { positions, indices } of [batches.flame, batches.sparks]) {
+    assert.equal(indices.length, positions.length / 12 * 6);
+    for (let first = 0; first < positions.length / 3; first += 4) {
+      const offset = first / 4 * 6;
+      assert.deepEqual([...indices.subarray(offset, offset + 6)], [first, first + 1, first + 2, first, first + 2, first + 3]);
+    }
+  }
+});
+
 test('a candle flame is two crossed cards standing on its wick', () => {
   const { flame } = built((b) => candleFlame(b, 0, 1, 0));
   assert.equal(flame.positions.length / 3, 8);

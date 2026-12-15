@@ -44,7 +44,7 @@ const CONTRAST = Object.freeze({ plaster: 0.3 });
 
 function litMaterial(set, contrast = 1) {
   const material = new THREE.MeshBasicNodeMaterial();
-  const tint = attribute('color', 'vec3');
+  const tint = attribute('color', 'vec4').rgb;
   if (!set) {
     material.colorNode = lit(tint);
     return material;
@@ -64,7 +64,7 @@ function clothMaterial() {
   const material = new THREE.MeshBasicNodeMaterial();
   const grit = worldNoiseField(WORLD_NOISE_LAYERS.micro)(uv().mul(1.7)).r;
   const weave = sin(uv().x.mul(260)).mul(sin(uv().y.mul(260))).mul(0.06).add(0.97);
-  material.colorNode = lit(attribute('color', 'vec3').mul(grit.mul(0.5).add(0.75)).mul(weave));
+  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave));
   return material;
 }
 
@@ -137,7 +137,13 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map()) {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(group.positions, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(group.normals, 3));
-    geometry.setAttribute('color', new THREE.BufferAttribute(group.colors, 3));
+    if (group.windowFrame) {
+      geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(
+        group.colors.buffer, group.colors.byteOffset, group.colors.byteLength), 4, true));
+      geometry.setAttribute('windowFrame', new THREE.BufferAttribute(group.windowFrame, 4, true));
+    } else {
+      geometry.setAttribute('color', new THREE.BufferAttribute(group.colors, 3));
+    }
     geometry.setAttribute('uv', new THREE.BufferAttribute(group.uvs, 2));
     geometry.setAttribute('fire', new THREE.BufferAttribute(group.fire, 3));
     const sky = group.sky;

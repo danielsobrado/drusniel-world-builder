@@ -8,6 +8,11 @@ export const INTERIOR_BATCH_CELL_METRES = 256;
 export const INTERIOR_BATCH_MAX_VERTICES = 262140;
 export const INTERIOR_VERTEX_ATTRIBUTES = Object.freeze({ positions: 3, normals: 3, colors: 3, uvs: 2, fire: 3, sky: 1 });
 
+const LIT_ATTRIBUTES = Object.freeze({ ...INTERIOR_VERTEX_ATTRIBUTES, colors: 4, windowFrame: 4 });
+export const interiorAttributes = role => usesOpeningBake(role) ? LIT_ATTRIBUTES : INTERIOR_VERTEX_ATTRIBUTES;
+
+const LIT_FORMAT = Object.freeze({ colors: Uint8ClampedArray, windowFrame: Uint16Array, sky: Uint32Array });
+
 function recordCopy(bytes) {
   PerfCounters.inc('settlementInteriorBufferCopyBytes', bytes);
   PerfCounters.set('settlementInteriorBufferMaxCopyBytes', Math.max(PerfCounters.get('settlementInteriorBufferMaxCopyBytes'), bytes));
@@ -39,9 +44,9 @@ export class InteriorBatchStore {
     const { cell } = this;
     let batch = cell.materials.get(materialKey);
     if (!batch || batch.vertexCount + vertices > this.maxVertices) {
-      const skyType = usesOpeningBake(materialKey) ? Uint32Array : Float32Array;
-      const buffers = Object.fromEntries(Object.entries(INTERIOR_VERTEX_ATTRIBUTES)
-        .map(([name, size]) => [name, new InteriorNumericBuffer(name === 'sky' ? skyType : Float32Array,
+      const format = usesOpeningBake(materialKey) ? LIT_FORMAT : null;
+      const buffers = Object.fromEntries(Object.entries(interiorAttributes(materialKey))
+        .map(([name, size]) => [name, new InteriorNumericBuffer(format?.[name] ?? Float32Array,
           Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * size))]));
       buffers.indices = new InteriorNumericBuffer(Uint32Array, Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * 2));
       batch = { materialKey, cellX: cell.cellX, cellZ: cell.cellZ,
@@ -58,7 +63,7 @@ export class InteriorBatchStore {
     for (const batch of this.batches) {
       const { materialKey, cellX, cellZ, part, vertexCount } = batch;
       const arrays = { materialKey, cellX, cellZ, part };
-      for (const name of [...Object.keys(INTERIOR_VERTEX_ATTRIBUTES), 'indices']) {
+      for (const name of [...Object.keys(interiorAttributes(materialKey)), 'indices']) {
         arrays[name] = yield* batch[name].toArrayJob(recordCopy);
       }
       result.push(arrays);

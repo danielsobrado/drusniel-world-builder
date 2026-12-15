@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Frustum, Group, Matrix4, PerspectiveCamera, Scene } from 'three/webgpu';
 import { InteriorBuilder, INTERIOR_MATERIALS } from '../src/editor/world/settlements/view/interior/InteriorBuilder.js';
-import { INTERIOR_BATCH_CELL_METRES, INTERIOR_BATCH_MAX_VERTICES, INTERIOR_VERTEX_ATTRIBUTES } from '../src/editor/world/settlements/view/interior/InteriorBatchStore.js';
+import { INTERIOR_BATCH_CELL_METRES, INTERIOR_BATCH_MAX_VERTICES, interiorAttributes } from '../src/editor/world/settlements/view/interior/InteriorBatchStore.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
 import { prepareSurfaceJob } from '../src/editor/world/settlements/view/SettlementPreparationJobs.js';
 import { SettlementSite } from '../src/editor/world/settlements/view/SettlementSite.js';
@@ -64,17 +64,18 @@ function expandedAttributes(batches) {
   const grouped = new Map();
   for (const batch of batches) {
     const key = `${batch.materialKey}:${batch.cellX}:${batch.cellZ}`;
-    if (!grouped.has(key)) grouped.set(key, Object.fromEntries(Object.keys(INTERIOR_VERTEX_ATTRIBUTES).map(name => [name, []])));
+    const attributes = interiorAttributes(batch.materialKey);
+    if (!grouped.has(key)) grouped.set(key, Object.fromEntries(Object.keys(attributes).map(name => [name, []])));
     const target = grouped.get(key);
-    for (const index of batch.indices) for (const [name, size] of Object.entries(INTERIOR_VERTEX_ATTRIBUTES)) {
+    for (const index of batch.indices) for (const [name, size] of Object.entries(attributes)) {
       for (let channel = 0; channel < size; channel++) target[name].push(batch[name][index * size + channel]);
     }
   }
   return new Map([...grouped].map(([key, values]) => [key, Object.fromEntries(Object.entries(values)
-    .map(([name, floats]) => [name, new Uint32Array(new Float32Array(floats).buffer)]))]));
+    .map(([name, floats]) => [name, new Float64Array(floats)]))]));
 }
 
-test('indexed spatial batches preserve every expanded float32 attribute and triangle order', () => {
+test('indexed spatial batches preserve every expanded attribute and triangle order', () => {
   const reference = drawFixture(new TriangleInteriorBuilder());
   const indexed = drawFixture(new InteriorBuilder({ maxVertices: 17 }));
   assert.deepEqual(expandedAttributes(indexed), expandedAttributes(reference));

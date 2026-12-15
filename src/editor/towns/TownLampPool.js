@@ -7,8 +7,10 @@ const HEARTH_ENERGY = 80;
 const WARM = new Color(1, 0.66, 0.36);
 const RETAIN = 0.8;
 const RELEASE = 0.01;
+const isRetained = slot => slot.source && slot.retained;
+const hasSource = pick => pick.source;
 
-/** Keep the light count fixed. Only move a lamp once its old pool has faded. */
+/** Crossfade within a fixed light count, reserving a handoff when every lamp is leaving. */
 export class TownLampPool {
   constructor(scene) {
     this.slots = Array.from({ length: COUNT }, () => {
@@ -50,6 +52,9 @@ export class TownLampPool {
     this.select(towns, position, interiorId);
     const settings = getSettlementVisualQualityConfig().lighting;
     const ease = 1 - Math.exp(-Math.max(0, delta) / settings.lampFadeSeconds);
+    let weakest = null;
+    let weakestEnergy = Infinity;
+    let active = 0;
     for (const slot of this.slots) {
       if (!slot.source) continue;
       let retained = false;
@@ -64,9 +69,23 @@ export class TownLampPool {
         if (slot.light.intensity < RELEASE) {
           slot.source = null;
           slot.light.intensity = 0;
+        } else {
+          const distanceSq = (slot.x - position.x) ** 2 + (slot.z - position.z) ** 2
+            + (slot.source.position[1] - position.y) ** 2;
+          const energy = slot.light.intensity / Math.max(distanceSq, 1);
+          if (energy < weakestEnergy) {
+            weakestEnergy = energy;
+            weakest = slot;
+          }
         }
       }
+      if (slot.source) active++;
       slot.retained = retained;
+    }
+    // At a doorway keep the strongest old pools fading while the nearest new one starts now.
+    if (active === COUNT && weakest && !this.slots.some(isRetained) && this.selected.some(hasSource)) {
+      weakest.source = null;
+      weakest.light.intensity = 0;
     }
     for (const slot of this.slots) {
       if (!slot.source) {
