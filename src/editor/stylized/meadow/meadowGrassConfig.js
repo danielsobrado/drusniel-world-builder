@@ -232,6 +232,17 @@ export function resolveMeadowGrassConfig(source) {
     transitionStart: finite(farSource.transitionStart, d.far.transitionStart, `${path}.far.transitionStart`, { min: 0, max: 1 }),
     fadeStart: finite(farSource.fadeStart, d.far.fadeStart, `${path}.far.fadeStart`, { min: 0, max: 1 }),
   };
+  if (far && farSource.sparseStart != null) {
+    far.sparseStart = finite(farSource.sparseStart, 90, `${path}.far.sparseStart`, { min: 1 });
+    far.sparseDensity = finite(farSource.sparseDensity, far.density * 0.4,
+      `${path}.far.sparseDensity`, { min: 1 / far.tileSize, max: far.density });
+  }
+  const geometry = source.geometry;
+  if (geometry !== undefined && (!geometry || typeof geometry !== 'object' || Array.isArray(geometry)
+      || Object.keys(geometry).some(key => !['maxTrianglesPerStem', 'splitTips'].includes(key))
+      || typeof (geometry.splitTips ?? false) !== 'boolean')) {
+    throw new Error(`Invalid editor configuration: ${path}.geometry`);
+  }
   const growth = resolveMeadowGrowth(source.growth, undefined, source.shapes == null ? null : shapes);
   const palette = resolveMeadowPalettes(source.palette ?? d.palette, `${path}.palette`);
   const interactionSource = { ...d.interaction, ...(source.interaction ?? {}) };
@@ -257,6 +268,13 @@ export function resolveMeadowGrassConfig(source) {
   return {
     enabled: true,
     growth,
+    trailHalfLife: finite(source.trailHalfLife, 0, `${path}.trailHalfLife`, { min: 0, max: 30 }),
+    seasonDays: finite(source.seasonDays, 0, `${path}.seasonDays`, { min: 0, max: 4096 }),
+    geometry: geometry && {
+      splitTips: geometry.splitTips ?? false,
+      maxTrianglesPerStem: finite(geometry.maxTrianglesPerStem, 10, `${path}.geometry.maxTrianglesPerStem`,
+        { min: 2 * lod.medium.detail - 1, max: 30 }),
+    },
     tileSize: finite(source.tileSize, d.tileSize, `${path}.tileSize`, { min: 2, max: 64 }),
     maxDistance: finite(source.maxDistance, d.maxDistance, `${path}.maxDistance`, { min: 4, max: 400 }),
     bladeHeight: finite(source.bladeHeight, d.bladeHeight, `${path}.bladeHeight`, { min: 0.01, max: 4 }),

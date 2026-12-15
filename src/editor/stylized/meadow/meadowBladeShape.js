@@ -32,6 +32,8 @@ import { MEADOW_BLADE_SHAPE_TUNING, MEADOW_SHAPE_COUNT } from './meadowGrassShap
 import { MAX_MEADOW_PALETTES } from './meadowPalettes.js';
 import { MEADOW_MAX_BODY_BEND } from './meadowInteractionBend.js';
 import { meadowBladeArc, meadowBladeDetail, meadowBladeSeeds, meadowRibbonRotation } from './meadowBladeForm.js';
+import { meadowSectionFade, meadowSectionOffset, meadowFan } from './meadowSectionNodes.js';
+import { meadowBloom } from './meadowSeasons.js';
 import { meadowGrowthNodes } from './meadowGrowthNodes.js';
 import { meadowBentNormalNode, meadowBladeWorldNormal } from './meadowBladeNormals.js';
 import { meadowTipFlutterNode, meadowWindFrontNodes } from './meadowWindNodes.js';
@@ -163,6 +165,7 @@ function silhouette(shape, primaryShape, r, taperSeed, seedStem) {
  * count drops without the meadow going bald.
  */
 function lodCoverage({ bands, bandCount, distance, rank, appearance, ratio }) {
+  if (!bandCount) return { coverage: float(1), width: float(1), shrink: float(1) };
   const coverage = float(1).toVar();
   const standing = bands.element(bandCount - 1).z.toVar();
   const targets = attribute('bladeProfile', 'vec4').yzw;
@@ -213,9 +216,11 @@ function pressAt(base, map) {
 }
 
 function foldUnderBody(blade, local, ribbon, height, ratio, uniforms, interaction) {
-  const press = (uniforms.spellGround
+  const contact = (uniforms.spellGround
     ? max(pressAt(blade.base,interaction),pressAt(blade.base,uniforms.spellGround))
     : pressAt(blade.base,interaction)).clamp(0,1);
+  const recovery = uniforms.growth.forms.element(blade.growth.toInt().add(16)).y;
+  const press = pow(contact, recovery);
   const angle = press.mul(MEADOW_MAX_BODY_BEND);
   const safeAngle = angle.max(1e-4);
   const upright = angle.lessThan(1e-4);
@@ -244,7 +249,7 @@ function foldUnderBody(blade, local, ribbon, height, ratio, uniforms, interactio
  */
 export function createMeadowBladePosition({
   uniforms, tuning, config, bandCount, tileSize, interaction = null,
-  normalOutput = null, gustOutput = null, heightOutput = null,
+  normalOutput = null, sideOutput = null, gustOutput = null, heightOutput = null,
 }) {
   return Fn(() => {
     const blade = meadowInstance(uniforms.origin, { clumped: uniforms.clumped });
@@ -252,6 +257,7 @@ export function createMeadowBladePosition({
     const r = bladeUv.y.clamp(0, 1).toVar();
     const local = vec3(0).toVar();
     if (normalOutput) normalOutput.assign(vec3(0, 1, 0));
+    if (sideOutput) sideOutput.assign(float(0));
     if (gustOutput) gustOutput.assign(float(0));
     const distance = blade.base.xz.sub(cameraPosition.xz).length();
     const lod = lodCoverage({
@@ -309,7 +315,7 @@ export function createMeadowBladePosition({
       const isFineLeafAccent = isSlenderBiome.and(plant.shape.greaterThanEqual(2.5)).and(plant.shape.lessThan(3.5)).toVar();
       const isBroadleafCluster = blade.shape.greaterThan(1.5)
         .or(plant.shape.greaterThan(1.5).and(plant.shape.lessThan(2.5))).toVar();
-      const width = profile.width
+      const fullWidth = profile.width
         .mul(proportion)
         .mul(tuning.widthScale)
         .mul(sqrt(blade.strength))
@@ -318,8 +324,10 @@ export function createMeadowBladePosition({
         .mul(mix(0.88, 1.12, blade.variation))
         .mul(plant.width)
         .mul(profile.speciesWidth)
-        .mul(silhouette(plant.shape, blade.shape, r, taperSeed, profile.seedStem))
         .mul(lod.width);
+      const bloom = meadowBloom(blade.rank, uniforms.growth.forms.element(blade.growth.toInt().add(16)).w, uniforms.season.x);
+      const flare = bloom.mul(smoothstep(0.6, 0.8, r)).mul(detail).mul(0.38);
+      const width = fullWidth.mul(silhouette(plant.shape, blade.shape, r, taperSeed, profile.seedStem).add(flare));
       const t = MEADOW_BLADE_SHAPE_TUNING;
       const lateralSweep = isBroadleafCluster.select(
         r.mul(r).mul(height).mul(curveSeed.sub(0.5).mul(t.broadleafAsymmetry)),
@@ -345,7 +353,12 @@ export function createMeadowBladePosition({
       );
       const turn = taperSeed.mul(2).sub(1).mul(uniforms.appearance.bladeTwist).mul(detail).mul(leaf);
       const rotation = meadowRibbonRotation(blade.rotation, r, turn).toVar();
-      const ribbon = vec3(rotation.y, 0, rotation.x).mul(positionLocal.x.mul(width)).toVar();
+      const section = meadowSectionOffset({
+        position: positionLocal, rotation, width, fullWidth, ratio: r, form: profile.form, fold: profile.fold,
+        ...meadowSectionFade(uniforms.lodBands, distance),
+      });
+      if (sideOutput) sideOutput.assign(section.side);
+      const ribbon = section.ribbon.toVar();
       const facing = vec2(blade.rotation.x.negate(), blade.rotation.y);
       const sweep = blade.rotation.yx.mul(lateralSweep).add(facing.mul(reach));
       const bendPower = pow(r, uniforms.stiffness);
@@ -354,7 +367,8 @@ export function createMeadowBladePosition({
       const flowWeight = tufts.lean.add(tufts.moundFlow.mul(shoulder).mul(oneMinus(tufts.lean))).clamp(0, 1);
       const phaseOffset = isBroadleafCluster.select(curveSeed.mul(2.4), float(0));
       const stemSide = slender.or(sedge).select(facing, vec2(cos(blade.phase.add(phaseOffset)), sin(blade.phase.add(phaseOffset))));
-      const restMix = mix(stemSide, profile.tuft.lean, isBroadleafCluster.select(flowWeight.mul(0.45), flowWeight)).toVar();
+      const fan = meadowFan(blade, profile.form, facing, stemSide);
+      const restMix = mix(fan.side, profile.tuft.lean, isBroadleafCluster.select(flowWeight.mul(0.45), flowWeight).mul(fan.flow)).toVar();
       const restDirection = restMix.div(restMix.length().max(1e-3));
       // Keep a gentle resting splay even on shaded woodland stems so short blades
       // arch naturally instead of standing vertically like little pointed spikes.
@@ -367,7 +381,7 @@ export function createMeadowBladePosition({
       const restAngle = uniforms.baseBend.mul(strengthArch).mul(HALF_PI)
         .mul(mix(tufts.bendIsolated, tufts.bendCore, occupancy)).mul(profile.rest)
         .mul(float(1).add(tufts.moundSplay.mul(shoulder))).mul(profile.speciesRest)
-        .mul(shapeBendScale).clamp(0, HALF_PI);
+        .mul(shapeBendScale).mul(fan.bend).clamp(0, HALF_PI);
       // The weather's advected field determines the local direction and strength.
       // Coherent fronts travel downwind; an independent high-frequency tip flutter
       // avoids forcing every blade in a tuft to move in lockstep.
@@ -413,7 +427,7 @@ export function createMeadowBladePosition({
       // Sample the final deformed centreline before LOD shrink/world translation.
       if (normalOutput) {
         const baseline = meadowBladeWorldNormal(
-          rotation, attribute('bladeProfile', 'vec4').x.clamp(-1, 1), r, groundContact.normal,
+          rotation, section.side, r, groundContact.normal,
         );
         normalOutput.assign(meadowBentNormalNode({
           baseline, centerline: local.sub(ribbon), ratio: r,

@@ -64,8 +64,11 @@ export function createMeadowGroundSample(snapshot, { forest = null, paths = null
     if(!acceptsMeadowHabitat(x,z,worldSeed,coverage,density))return false;
     let strength=.30+.70*coverage;
     let path = 0;
+    let water = 0;
+    let shade = 0;
     if (mask) {
-      strength *= 1 - smoothstep(0.15, 0.6, sampleMask(mask, chunkSize, localX, localZ, 2));
+      water = sampleMask(mask, chunkSize, localX, localZ, 2);
+      strength *= 1 - smoothstep(0.15, 0.6, water);
       path = sampleMask(mask, chunkSize, localX, localZ, 0);
     }
     const pathSample=paths.sample(x,z,coverage,path,pathResult);
@@ -79,6 +82,7 @@ export function createMeadowGroundSample(snapshot, { forest = null, paths = null
     // Canopy grass gathers into its own islands instead of an even speckle.
     if (forest) {
       const floor = forest(x - descriptor.centerWorldX, z - descriptor.centerWorldZ);
+      shade = 1 - floor;
       if (floor < 1) {
         const keep = canopyFloorCover(x / tileSize, -z / tileSize, floor, worldSeed ^ CANOPY_FLOOR_PATCH_SALT)
           * grassStandDensity(x, z, floor, worldSeed ^ CANOPY_FLOOR_PATCH_SALT);
@@ -180,10 +184,29 @@ export function createMeadowGroundSample(snapshot, { forest = null, paths = null
       if (hash2d(rank, 93) >= keep) return false;
       strength *= 0.55 + 0.45 * keep;
     }
+    let look = shapeTable[tile];
+    const profile = growth?.profiles[growth.table[tile]];
+    if (profile?.form) {
+      const row = chunkSize + 1;
+      const i = Math.floor(localZ) * row + Math.floor(localX);
+      const h = page.heights;
+      const dx = (h[i + 1] - h[i]) / tileSize;
+      const dz = (h[i + row] - h[i]) / tileSize;
+      const slope = smoothstep(0.06, 0.55, dx * dx + dz * dz);
+      const exposure = slope * (1 - shade);
+      strength *= 1 - 0.36 * exposure - 0.17 * shade;
+      // Preserve palette and growth index. Both cards and blades consume this look.
+      if (profile.shape === 'slender') {
+        const bank = smoothstep(0.005, 0.16, water) * (1 - slope);
+        const roll = hash2d(rank, 117);
+        if (roll < bank * 0.82) look += 1;
+        else if (roll > 1 - shade * 0.38 && !slope) look += 2;
+      }
+    }
     if (strength < MIN_GRASS_STRENGTH) return false;
     out.height = sampleHeight(page, localX, localZ, chunkSize);
     out.strength = strength;
-    out.shape = shapeTable[tile];
+    out.shape = look;
     out.path = path;
     return true;
   };

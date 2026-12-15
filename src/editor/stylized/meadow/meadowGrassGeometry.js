@@ -1,16 +1,15 @@
+import { createMeadowSection, createSectionSelector, SECTION } from './meadowSections.js';
 import * as THREE from 'three/webgpu';
 
 /**
  * Meadow grass templates, ported from grass-test's `GrassGeometry.js`.
  *
- * One template per LOD band, shared by every tile: tile-local stems in a stable
+ * Mesh variants share tile-local stems within each LOD band in a stable
  * low-discrepancy order (an R2 sequence), so *every prefix covers the tile* and a
  * lower band — which keeps the first N stems — keeps the same stems a nearer band
  * drew. That is what lets bands retire stems by rank without anything popping.
  *
- * Blades are built at unit width, profile-free; the vertex shader applies the
- * blade's own silhouette (see meadowGrassShapes.js), so one template draws every
- * shape.
+ * The vertex shader applies each stem’s silhouette to the page mesh.
  *
  * Instance layout (tile-local metres):
  *  - `instancePosition` vec4: x, ground height, z, grass strength (0..1). The
@@ -55,26 +54,7 @@ function gradientNoise2d(x, y) {
 /** A blade of `detail` segments sharing vertices: 2·detail − 1 triangles. */
 function createBladeTemplate(detail) {
   const segments = Math.max(1, Math.round(detail));
-  const positions = [];
-  const uvs = [];
-  const sides = [];
-  const indices = [];
-  for (let ring = 0; ring < segments; ring += 1) {
-    const ratio = ring / segments;
-    positions.push(-0.5, ratio, 0, 0.5, ratio, 0);
-    uvs.push(0, ratio, 1, ratio);
-    sides.push(-1, 1);
-  }
-  positions.push(0, 1, 0);
-  uvs.push(0.5, 1);
-  sides.push(0);
-  for (let segment = 0; segment < segments - 1; segment += 1) {
-    const vertex = segment * 2;
-    indices.push(vertex, vertex + 1, vertex + 2, vertex + 1, vertex + 3, vertex + 2);
-  }
-  const last = (segments - 1) * 2;
-  indices.push(last, last + 1, last + 2);
-  return { positions, uvs, sides, indices };
+  return createMeadowSection(segments, 'ribbon');
 }
 
 /** Golden-angle step: spreads a clump's blades and facings evenly without a lattice. */
@@ -150,20 +130,26 @@ export function createStableInstances({ count, tileSize, cards = false }) {
  * @param {{ blades: number, radius: number } | null} [options.clump] blades per stem (ignored for cards)
  */
 export function createMeadowTemplate({
-  detail, count, tileSize, cards = false, lodDetails = [], lodIndex = 0, clump = null,
+  detail, count, tileSize, cards = false, lodDetails = [], lodIndex = 0, clump = null, section = null, shared = null,
 }) {
   const blades = !cards && clump?.blades > 1 ? clump.blades : 1;
   const mesh = cards ? createCardTemplate()
-    : blades > 1 ? createClumpTemplate(detail, blades, clump.radius) : createBladeTemplate(detail);
-  const instances = createStableInstances({ count, tileSize, cards });
+    : blades > 1 ? createClumpTemplate(detail, blades, clump.radius) : section ? createMeadowSection(detail, section) : createBladeTemplate(detail);
+
   const geometry = new THREE.InstancedBufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(mesh.positions, 3));
   geometry.setAttribute('uv', new THREE.Float32BufferAttribute(mesh.uvs, 2));
   // Pack the side and three target ring ratios in one vertex buffer.
   const profile = new Float32Array(mesh.sides.length * 4);
   for (let vertex = 0; vertex < mesh.sides.length; vertex++) {
-    profile[vertex * 4] = mesh.sides[vertex];
+    const tag = mesh.positions[vertex * 3 + 2];
+    // Profile records the collapsed silhouette at the handoff.
+    profile[vertex * 4] = tag === SECTION.fork ? 0
+      : tag === SECTION.spine ? -1 : mesh.sides[vertex];
     let ratio = mesh.uvs[vertex * 2 + 1];
+    if (tag === SECTION.leaflet || tag === SECTION.joint) {
+      ratio = Math.ceil(ratio * detail) / detail;
+    }
     for (let band = 0; band < 3; band++) {
       const segments = lodDetails[band];
       // Side vertices collapse onto lower side rings. Only the tip has a centre vertex.
@@ -176,10 +162,31 @@ export function createMeadowTemplate({
   geometry.setAttribute('bladeProfile', new THREE.BufferAttribute(profile, 4));
   if (mesh.members) geometry.setAttribute('clumpBlade', new THREE.Float32BufferAttribute(mesh.members, 4));
   geometry.setIndex(mesh.indices);
-  geometry.setAttribute('instancePosition', new THREE.InstancedBufferAttribute(instances.position, 4));
-  geometry.setAttribute('instanceRotation', new THREE.InstancedBufferAttribute(instances.rotation, 2));
-  geometry.setAttribute('instanceData', new THREE.InstancedBufferAttribute(instances.data, 4));
+  if (shared) {
+    for (const name of ['instancePosition', 'instanceRotation', 'instanceData']) {
+      geometry.setAttribute(name, shared.getAttribute(name));
+    }
+  } else {
+    const instances = createStableInstances({ count, tileSize, cards });
+    geometry.setAttribute('instancePosition', new THREE.InstancedBufferAttribute(instances.position, 4));
+    geometry.setAttribute('instanceRotation', new THREE.InstancedBufferAttribute(instances.rotation, 2));
+    geometry.setAttribute('instanceData', new THREE.InstancedBufferAttribute(instances.data, 4));
+  }
   geometry.instanceCount = count;
-  geometry.userData.meadow = { detail, count, tileSize, cards, blades, triangles: mesh.indices.length / 3 };
+  geometry.userData.meadow = { detail, count, tileSize, cards, blades, section: section ?? 'ribbon', triangles: mesh.indices.length / 3 };
   return geometry;
+}
+
+/** Keep worker input and prefix storage independent of the visible cross-section. */
+export function createMeadowBandTemplate(settings, band, options) {
+  if (!settings.geometry || settings.clump?.blades > 1) return createMeadowTemplate(options);
+  if ((band === 'low' || band === 'veryLow') && settings.geometry.splitTips && options.detail >= 2) {
+    return createMeadowTemplate({ ...options, section: 'fork' });
+  }
+  const template = createMeadowTemplate(options);
+  if (band === 'high') {
+    template.selectSection = createSectionSelector(settings, (section, detail) =>
+      createMeadowTemplate({ ...options, section, detail, shared: template }), template);
+  }
+  return template;
 }

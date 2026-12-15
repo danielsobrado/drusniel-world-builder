@@ -30,6 +30,7 @@ const INSTANCE_ATTRIBUTES = Object.freeze([
 export class MeadowBandBatch {
   constructor({ scene, template, material, name, renderOrder = 0, boundsPadding = null, getDrawPreparation = () => null }) {
     this.getDrawPreparation = getDrawPreparation;
+    this.template = template;
     this.stride = Math.max(1, template.instanceCount);
     this.slotCapacity = meadowPageTileCapacity(this.stride);
     this.slots = new Map();
@@ -74,6 +75,7 @@ export class MeadowBandBatch {
   }
 
   setTemplate(template) {
+    this.template = template;
     for (const name of TEMPLATE_ATTRIBUTES) {
       const attribute = template.getAttribute(name);
       if (attribute) this.geometry.setAttribute(name, attribute); // clumpBlade only in clump mode
@@ -123,6 +125,8 @@ export class MeadowBandBatch {
       PerfCounters.inc('meadowPageCommitsDeferred');
       return this.geometry.instanceCount;
     }
+    // Keep the published mesh intact while a replacement waits for upload budget.
+    if (this.section && this.section !== this.template) this.setTemplate(this.section);
     this.pending = false;
     this.present = plan.present;
     this.order = plan.order;

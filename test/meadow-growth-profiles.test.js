@@ -24,6 +24,8 @@ const record=values=>Object.fromEntries(['shortHeight','tallHeight','width','den
 test('all thirteen shipped growth rows match their exact specification and custom IDs use grassland',()=>{
  const g=resolveMeadowGrowth(surface.grass.meadow.growth);
  const configured={
+  1:{shortHeight:.09,tallHeight:.33,width:.054,density:.085,patchMeters:9,areaStyle:.15},
+  2:{shortHeight:.055,tallHeight:.2,width:.036,density:.12,patchMeters:7,areaStyle:.25},
   5:{tallHeight:.54,width:.064,density:.36,patchMeters:13,areaStyle:.55},
   6:{shortHeight:.14,tallHeight:.44,width:.048,density:.42,patchMeters:12,shape:'broadleaf',areaStyle:.75},
   7:{shortHeight:.18,tallHeight:.58,width:.08,density:.54,patchMeters:9},
@@ -31,7 +33,7 @@ test('all thirteen shipped growth rows match their exact specification and custo
   9:{shortHeight:.12,tallHeight:.34,width:.044,density:.22,patchMeters:10,areaStyle:.65},
  };
  // Accent plants ride on a row without changing its stand (covered below).
- const plain=({accents,stand,microhabitat,...rest})=>rest;
+ const plain=({accents,stand,microhabitat,form,...rest})=>rest;
  for(let id=0;id<13;id++) {
   assert.deepEqual(MEADOW_GROWTH_DEFAULTS[id],record(rows[id]));
   assert.deepEqual(plain(g.profiles[g.table[id]]),{...record(rows[id]),...configured[id]});

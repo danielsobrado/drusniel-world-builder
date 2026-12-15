@@ -1,3 +1,4 @@
+import { meadowSeason, seasonalPigment } from './meadowSeasons.js';
 import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import * as THREE from 'three/webgpu';
@@ -10,7 +11,7 @@ import { applyMeadowGroundStyle, meadowGroundStyle } from './meadowGroundStyle.j
 
 /**
  * Read biome pigment from tile alpha; no new terrain sampler or instance attribute.
- * Rows: 0 root, 1 tip + lush share (meadowPalettes.js), 2 litter colour + amount, 3 moss / soil / streaks
+ * Rows: 0 root + seasonal response, 1 tip + lush share (meadowPalettes.js), 2 litter colour + amount, 3 moss / soil / streaks
  * (meadowGroundDetailConfig.js), 4 canopy colour + strength (meadowCanopy.js),
  * 5 floor scan layers (terrainGroundLayers.js) + area style share.
  * The map is float and nearest-filtered, so it binds no sampler.
@@ -29,6 +30,7 @@ export function createMeadowGroundShading(config, tileSample, worldXZ, noiseFiel
       data[(256 + id) * 4 + channel] = palette.tips[id * 3 + channel];
     }
     data[(256 + id) * 4 + 3] = palette.lush[id];
+    data[id * 4 + 3] = palette.season[id];
   }
   if (detail) {
     data.set(detail.litter, 512 * 4);
@@ -61,9 +63,11 @@ export function createMeadowGroundShading(config, tileSample, worldXZ, noiseFiel
     ({ root: soilRoot, tip } = applyMeadowGroundStyle(soilRoot, tip, style));
     ({ root: canopyColor } = applyMeadowGroundStyle(canopyColor, tip, style));
   }
+  const season = meadowSeason(config.grass.meadow);
+  const response = row(0).a;
   return {
-    root: mix(soilRoot, canopyColor, meadowCanopyView(canopy.a)),
-    tip,
+    root: seasonalPigment(mix(soilRoot, canopyColor, meadowCanopyView(canopy.a)), season, response),
+    tip: seasonalPigment(tip, season, response),
     detail: detail ? { litter: row(2), amounts: row(3), settings: detail } : null,
     floor: detail ? { layers: row(5), blend: floorBlend } : null,
     map,

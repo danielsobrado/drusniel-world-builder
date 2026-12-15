@@ -14,6 +14,8 @@ export function meadowShortStand(tallHeight) {
 }
 /** Combine patch, tuft, species and microhabitat responses within the stand envelope. */
 export function meadowGrowthNodes(uniforms,instance,cards=false) {
+  const form=uniforms.growth.forms.element(instance.growth.toInt());
+  const responseRow=uniforms.growth.forms.element(instance.growth.toInt().add(16));
   const dimensions=uniforms.growth.dimensions.element(instance.growth.toInt());
   const noise=meadowNoise(instance.canonical.div(dimensions.w)).clamp(0,1);
   const tuft=meadowTuftNodes(instance.canonical);
@@ -21,11 +23,12 @@ export function meadowGrowthNodes(uniforms,instance,cards=false) {
   const weight=uniforms.tufts.height.mul(ramp.mul(-MEADOW_TALL_TUFT_RELIEF).add(1));
   const stemShare=mix(ramp,tuft.occupancy,weight).clamp(0,1);
   const area=uniforms.groundStyle
-    ? meadowGroundStyle(instance.canonical,uniforms.groundStyle.mul(uniforms.growth.areaStyle.element(instance.growth.toInt())))
+    ? meadowGroundStyle(instance.canonical,uniforms.groundStyle.mul(form.x))
     : null;
   const micro=meadowMicrohabitatNodes(
     area,uniforms.growth.accents.element(instance.growth.toInt().add(48)),
   );
+  micro.wind=micro.wind.mul(responseRow.x);
   const plant=meadowPlantNodes(uniforms,instance,micro);
   // Accent reeds and broad leaves retain their shape even inside grass tufts.
   const moundStrength=plant.shape.lessThan(.5).select(uniforms.tufts.moundHeight,0);
@@ -33,7 +36,7 @@ export function meadowGrowthNodes(uniforms,instance,cards=false) {
   const microShare=meadowMicrohabitatShare(crowned,micro);
   const share=cards?microShare.sub(.5).mul(MEADOW_CARD_HEIGHT_CONTRAST).add(.5):microShare;
   const response=uniforms.growth.density.element(instance.growth.toInt());
-  const motion=plant.shape.equal(instance.shape)
+  const motion=plant.shape.equal(instance.shape).and(instance.shape.equal(form.w))
     .select(response.yzw,meadowPlantMotionNodes(plant.shape));
   const species=cards?null:meadowStandNodes(
     instance.canonical,instance.rank,uniforms.growth.accents.element(instance.growth.toInt().add(32)),
@@ -46,7 +49,8 @@ export function meadowGrowthNodes(uniforms,instance,cards=false) {
   const gap=mix(1,smoothstep(MEADOW_GAP_RAMP[0],MEADOW_GAP_RAMP[1],tuft.occupancy),uniforms.tufts.gapCut.mul(meadowShortStand(dimensions.y)));
   // Storm snow (SnowCover) weighs a stand down, as biome frost does (applyBiomeLooks SNOW_FLATTEN).
   const stormSettle=stormSnowCoverAtCanonical(instance.canonical).mul(-.4).add(1);
-  return {height:mix(dimensions.x.mul(MEADOW_SHORT_FLOOR),dimensions.y,share).mul(stand).mul(areaHeight).mul(gap).mul(stormSettle),
+  const dormancy=uniforms.season.z.mul(.38).add(uniforms.season.y.mul(.10)).mul(responseRow.z);
+  return {share,stand,primaryShape:form.w,form:form.y,fold:form.z,height:mix(dimensions.x.mul(MEADOW_SHORT_FLOOR),dimensions.y,share).mul(stand).mul(areaHeight).mul(gap).mul(stormSettle).mul(dormancy.oneMinus()),
     tallHeight:dimensions.y,tuft,micro,plant,seedStem:species?.seedStem,
     width:dimensions.z.mul(micro.width),density:response.x,
     wind:motion.x.mul(micro.wind),rest:motion.y,curve:motion.z,

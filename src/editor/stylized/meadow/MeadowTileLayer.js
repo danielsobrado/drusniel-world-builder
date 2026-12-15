@@ -506,6 +506,7 @@ export class MeadowTileLayer {
         tile.revealRank = previousCapacity;
       }
     }
+    tile.section = this.templates[band].selectSection?.(output);
     tile.output = output;
     tile.builtBand = band;
     tile.builtRevision = revision;

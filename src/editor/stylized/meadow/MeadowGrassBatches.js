@@ -29,6 +29,7 @@ class MeadowBandPages {
       name: `${this.options.name}-${this.pages.length}` });
     page.members = [];
     page.memberCount = 0;
+    page.section = this.options.template;
     this.pages.push(page);
     return page;
   }
@@ -39,19 +40,21 @@ class MeadowBandPages {
     if (!page) return;
     previous.slots.delete(tile);
     this.takePageFrom(previous, page);
+    page.section = tile.section ?? this.options.template;
     this.slots.set(tile, page);
   }
 
   takePageFrom(previous, page) {
     previous.pages.splice(previous.pages.indexOf(page), 1);
-    page.setTemplate(this.options.template);
+    page.section = this.options.template;
     page.mesh.name = `${this.options.name}-${page.geometry.id}`;
     this.pages.push(page);
     return page;
   }
 
-  availablePage() {
-    const own = this.pages.find(page => page.memberCount < this.pageTileCapacity);
+  availablePage(section) {
+    const own = this.pages.find(page => page.section === section && page.memberCount < this.pageTileCapacity)
+      ?? this.pages.find(page => !page.memberCount);
     if (own) return own;
     for (const peer of this.peers) {
       const empty = peer.pages.find(page => page.memberCount === 0);
@@ -68,7 +71,7 @@ class MeadowBandPages {
       for (const tile of tiles) this.present.add(tile);
     }
     for (const [tile, page] of this.slots) {
-      if (this.present.has(tile)) continue;
+      if (this.present.has(tile) && page.section === (tile.section ?? this.options.template)) continue;
       page.memberCount -= 1;
       this.slots.delete(tile);
     }
@@ -82,7 +85,9 @@ class MeadowBandPages {
     for (const tile of tiles) {
       let page = this.slots.get(tile);
       if (!page) {
-        page = this.availablePage();
+        const section = tile.section ?? this.options.template;
+        page = this.availablePage(section);
+        page.section = section;
         this.slots.set(tile, page);
         page.memberCount += 1;
       }

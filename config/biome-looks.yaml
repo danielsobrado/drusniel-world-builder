@@ -83,6 +83,8 @@ biomeLooks:
     # far and slow. Prints blow back in within half a minute.
     1:
       name: hot desert
+      soil: '#c6a779'
+      canopy: '#a19454'
       footsteps: sand
       calls: { day: [desert-lark], night: [jackal] }
       arid: sand

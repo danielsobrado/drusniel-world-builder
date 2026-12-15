@@ -1,6 +1,5 @@
 import * as THREE from 'three/webgpu';
 import {
-  attribute,
   cameraPosition,
   cameraViewMatrix,
   mix,
@@ -51,11 +50,12 @@ export function createMeadowBladeMaterial({
   material.name = 'meadow-grass-blades';
   // Shadow receivers interpolate positionWorld so these varying assignments stay in the vertex stage.
   const bentNormal = varyingProperty('vec3', 'meadowBentNormal');
+  const side = varyingProperty('float', 'meadowBladeSide');
   const gust = varyingProperty('float', 'meadowGust');
   const profileHeight = varyingProperty('float', 'meadowProfileHeight');
   const position = createMeadowBladePosition({
     uniforms, tuning, config, bandCount, tileSize,
-    interaction: uniforms.interaction, normalOutput: bentNormal, gustOutput: gust, heightOutput: profileHeight,
+    interaction: uniforms.interaction, normalOutput: bentNormal, sideOutput: side, gustOutput: gust, heightOutput: profileHeight,
   });
   material.positionNode = position;
 
@@ -69,7 +69,6 @@ export function createMeadowBladeMaterial({
 
   // Deformation-aware shading uses the normal computed with the vertex position.
   // Interpolation adds no second wind, tuft or interaction-map evaluation.
-  const side = attribute('bladeProfile', 'vec4').x.clamp(-1, 1).toVarying();
   const worldNormal = bentNormal.normalize();
   material.normalNode = cameraViewMatrix.mul(vec4(worldNormal, 0)).xyz.normalize();
   const detailReach = meadowBladeDetail(cameraPosition.xz.distance(blade.base.xz)).toVarying('meadowBladeDetailReach');

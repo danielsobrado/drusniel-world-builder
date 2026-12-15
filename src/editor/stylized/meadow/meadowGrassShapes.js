@@ -1,17 +1,4 @@
-/**
- * Grass silhouettes, ported from grass-test's `grassShapes.js`.
- *
- * The donor bakes one silhouette per field into its blade template. Here every
- * blade carries its shape as an id and the vertex shader applies the profile, so
- * one template per LOD band draws every biome's grass in a single batch — reeds
- * in the wetland, broadleaves in the tropics — without a draw per shape.
- *
- * Grass is fill-rate bound long before it is triangle bound: every shape draws
- * the same vertices, so the only cost that varies is how many pixels a blade
- * covers — the integral of width(r) × widthScale. The donor measured broadleaf
- * at widthScale 1.6 costing 44% frame time at the same triangle count, and keeps
- * every shape within ~1.35× of slender's 0.5; these are its values.
- */
+/** Per-stem silhouettes share a mesh within each page. Width also controls raster coverage. */
 export const MEADOW_GRASS_SHAPES = Object.freeze({
   slender: Object.freeze({ id: 0, label: 'Slender', wind: 1, rest: 1, curve: 1, widthScale: 1, width: (r) => 1 - r }),
   reed: Object.freeze({ id: 1, label: 'Reed', wind: .45, rest: .28, curve: .35, widthScale: 0.55, width: (r) => 1 - r ** 5 }),

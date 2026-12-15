@@ -54,11 +54,12 @@ export class MeadowInteractionMap {
    */
   constructor({
     resolution = 256, worldSize = 27, recoverySpeed = 0.94, strength = 1, bodyRadius = 0.26,
-    uploadIntervalFrames = 1, getHeight,
+    uploadIntervalFrames = 1, getHeight, trailHalfLife = 0,
   }) {
     this.resolution = resolution;
     this.worldSize = worldSize;
     this.recoverySpeed = recoverySpeed;
+    this.trailHalfLife = trailHalfLife;
     this.markFrame = 0;
     this.strength = strength;
     this.bodyRadius = bodyRadius;
@@ -128,9 +129,18 @@ export class MeadowInteractionMap {
         this.lastCenter.set(body.x, body.z);
         this.started = true;
       }
-      if (this.hasMarksOrPress()) this.scroll(body.x - this.lastCenter.x, body.z - this.lastCenter.y);
-      this.lastCenter.set(body.x, body.z);
-      this.center.set(body.x, body.z);
+      if (this.hasMarksOrPress()) {
+        // Keep sub-texel movement in the world-to-window offset until a whole texel is crossed.
+        const cell = this.worldSize / this.resolution;
+        const dx = Math.round((body.x - this.lastCenter.x) / cell);
+        const dz = Math.round((body.z - this.lastCenter.y) / cell);
+        this.scroll(dx * cell, dz * cell, dx, dz);
+        this.lastCenter.x += dx * cell;
+        this.lastCenter.y += dz * cell;
+      } else {
+        this.lastCenter.set(body.x, body.z);
+      }
+      this.center.copy(this.lastCenter);
     }
     this.recover(dtSeconds);
     if (body && stamp) this.paintSphere(body.x, body.y, body.z, this.bodyRadius, this.strength);
@@ -160,6 +170,7 @@ export class MeadowInteractionMap {
     const frame = this.markFrame;
     this.markFrame += 1;
     const factor = meadowPressRecoveryFactor(dtSeconds,this.recoverySpeed);
+    const residual = this.trailHalfLife > 0 ? 2 ** (-Math.max(0, dtSeconds) / this.trailHalfLife) : factor;
     let pressPeak = 0;
     let markPeak = 0;
     for (let y = minY; y <= maxY; y += 1) {
@@ -167,7 +178,8 @@ export class MeadowInteractionMap {
         const index = y * stride + x * 4;
         if (pressing) {
           const cell=y*this.resolution+x;
-          const value=this.press[cell]*factor;
+          const depth = this.press[cell];
+          const value = depth * (depth <= 64 ? residual : factor);
           this.press[cell]=value;
           const byte = Math.round(value);
           if (this.pixels[index] !== byte) this.textureDirty = true;
@@ -192,11 +204,11 @@ export class MeadowInteractionMap {
   }
 
   /** Scrolls the ink so it stays put in the world as the window follows the player. */
-  scroll(deltaX, deltaZ) {
+  scroll(deltaX, deltaZ, cellsX, cellsY) {
     const { resolution, pixelWords, press } = this;
     const perMetre = resolution / this.worldSize;
-    const shiftX = Math.trunc(deltaX * perMetre);
-    const shiftY = Math.trunc(deltaZ * perMetre);
+    const shiftX = cellsX ?? Math.trunc(deltaX * perMetre);
+    const shiftY = cellsY ?? Math.trunc(deltaZ * perMetre);
     if ((shiftX === 0 && shiftY === 0) || !this.hasInk()) return;
     this.textureDirty = true;
     const { minX: oldMinX, minY: oldMinY, maxX: oldMaxX, maxY: oldMaxY } = this.ink;

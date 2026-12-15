@@ -430,6 +430,7 @@ export class StylizedSkyView {
    * @param {{ moon: { elevation: number, azimuth: number }, moonIllumination?: number }} state
    */
   setCelestial(state) {
+    if (Number.isFinite(state?.dayCount)) this.dayCount = state.dayCount;
     if (!state?.moon) return;
     this.moonDirectionValue.copy(directionFromAngles(state.moon.elevation, state.moon.azimuth));
     this.moonDirection.value.copy(this.moonDirectionValue);

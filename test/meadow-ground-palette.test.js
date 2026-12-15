@@ -3,7 +3,7 @@ import test from 'node:test';
 import { Color } from 'three/webgpu';
 import { createMeadowGroundPalette } from '../src/editor/stylized/meadow/meadowGroundPalette.js';
 import { resolveMeadowGrassConfig } from '../src/editor/stylized/meadow/meadowGrassConfig.js';
-import { resolveMeadowPalettes } from '../src/editor/stylized/meadow/meadowPalettes.js';
+import { resolveMeadowPalettes, MAX_MEADOW_PALETTES } from '../src/editor/stylized/meadow/meadowPalettes.js';
 import { createTerrainMaterialFarStyle, encodeTerrainMaterialFarColor } from '../src/editor/materials/TerrainMaterialBakeFarColor.js';
 
 const config = {
@@ -67,17 +67,19 @@ test('dry-patch settings reject invalid colors, reversed thresholds and unbounde
   assert.equal(resolveMeadowGrassConfig({ appearance: { dryStrength: 0 } }).appearance.dryStrength, 0);
 });
 
-test('shipped woodland and tundra pigments remain distinct within the eight-palette limit',async()=>{
+test('desert, woodland and tundra pigments remain distinct within the packed palette limit',async()=>{
  const {readFileSync}=await import('node:fs');const {load}=await import('js-yaml');
  const surface=load(readFileSync(new URL('../editor.config.yaml',import.meta.url),'utf8')).stylizedSurface;
  const settings=resolveMeadowGrassConfig(surface.grass.meadow),colors=createMeadowGroundPalette(surface);
- const index=id=>Math.floor(settings.shapeTable[id]/3)%8;
+ const index=id=>Math.floor(settings.shapeTable[id]/3)%MAX_MEADOW_PALETTES;
  assert.equal(index(5),index(6));
  assert.notEqual(index(5),index(4));
  assert.notEqual(index(7),index(5));
  assert.notEqual(index(8),index(7));
  assert.deepEqual(settings.palette.palettes[index(10)],{base:'#666746',tip:'#a3a07a',lush:1});
- assert.equal(settings.palette.palettes.length,8);
+ assert.equal(settings.palette.palettes.length,10);
+ assert.notEqual(index(1),index(2));
+ assert.notEqual(index(2),index(10));
  assert.notDeepEqual(colors.roots.subarray(10*3,11*3),colors.roots.subarray(9*3,10*3));
 });
 

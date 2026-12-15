@@ -1,7 +1,9 @@
+import { meadowSeason } from './meadowSeasons.js';
+import { meadowFormRow } from './meadowBotany.js';
 import * as THREE from 'three/webgpu';
 import { vec3 } from 'three/tsl';
 import { frameUniform as uniform, frameUniformArray as uniformArray } from '../../../render/FrameUniforms.js';
-import { lodBandVectors, meadowCardFadeRange } from './meadowGrassLayout.js';
+import { bandStemCount, lodBandVectors, meadowCardFadeRange } from './meadowGrassLayout.js';
 import { MEADOW_TUFT_DEFAULTS } from './meadowTuftField.js';
 import { meadowStandWeights } from './meadowStandProfiles.js';
 import { meadowAccentRows, meadowGrowthResponse } from './meadowGrassShapes.js';
@@ -28,8 +30,9 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
         return new THREE.Vector4(p.shortHeight,p.tallHeight,p.width,p.patchMeters);
       }),'vec4'),
       density: uniformArray(Array.from({length:16},(_,i)=>new THREE.Vector4(...meadowGrowthResponse(growth.profiles[i] ?? growth.profiles[0]))),'vec4'),
-      // How much of the area field each biome wears: a rainforest stays lush.
-      areaStyle: uniformArray(Array.from({length:16},(_,i)=>(growth.profiles[i] ?? growth.profiles[0]).areaStyle),'float'),
+      // Ground style and form share one binding with motion and seasonal response.
+      forms: uniformArray(Array.from({ length: 32 }, (_, i) =>
+        new THREE.Vector4(...meadowFormRow(growth.profiles[i % 16] ?? growth.profiles[0], i >= 16))), 'vec4'),
       // Shared buffer: accent-high, accent-low, species, microhabitat.
       // Packing into one array keeps the WebGPU uniform-binding count unchanged.
       accents: uniformArray(Array.from({length:64},(_,i)=>{
@@ -63,6 +66,7 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
     // Null compiles the area field out of the blades and cards entirely.
     groundStyle: appearance.groundStyle > 0 ? uniform(appearance.groundStyle) : null,
     time: uniform(0),
+    season: meadowSeason(settings),
     origin: uniform(new THREE.Vector2()),
     maxDistance: uniform(settings.maxDistance),
     bladeHeight: uniform(settings.bladeHeight),
@@ -87,6 +91,11 @@ export function createMeadowUniforms(settings, interaction = null, spellGround =
       (settings.far?.distance ?? 0) * (settings.far?.fadeStart ?? 0.9),
       settings.far?.distance ?? 0,
     )),
+    sparseCards: settings.far?.sparseStart < settings.far?.distance ? {
+      start: settings.far.sparseStart,
+      count: bandStemCount(settings.far.tileSize, settings.far.sparseDensity),
+      total: bandStemCount(settings.far.tileSize, settings.far.density),
+    } : null,
     cardWidth: uniform(settings.far?.width ?? 1.2),
     cardHeight: uniform(settings.far?.height ?? 0.72),
     skyColor: uniform(new THREE.Color(0.5, 0.6, 0.7)),

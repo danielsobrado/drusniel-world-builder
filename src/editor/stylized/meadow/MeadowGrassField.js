@@ -1,3 +1,4 @@
+import { meadowSeason, setMeadowDay } from './meadowSeasons.js';
 import { vegetationVisualTime } from '../VegetationVisualClock.js';
 import { applyMeadowGrowth } from './MeadowGrowthUpdates.js';
 import { resolveMeadowGrowth } from './meadowGrowthProfiles.js';
@@ -5,9 +6,9 @@ import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { Vector3 } from 'three/webgpu';
 import { createMeadowBladeMaterial } from './meadowBladeMaterial.js';
 import { createMeadowCardMaterial, loadMeadowCardAtlas } from './meadowCardMaterial.js';
-import { createMeadowTemplate } from './meadowGrassGeometry.js';
+import { createMeadowBandTemplate, createMeadowTemplate } from './meadowGrassGeometry.js';
 import {
-  LOD_ORDER, bandStemCount, grassTrianglesPerBlade, lodThresholds, selectLod,
+  LOD_ORDER, bandStemCount, lodThresholds, selectLod,
 } from './meadowGrassLayout.js';
 import { MeadowGroundSampler } from './MeadowGroundSampler.js';
 import { MeadowInteractionMap } from './MeadowInteractionMap.js';
@@ -29,9 +30,7 @@ const CARD_ATLAS = 'assets/ground/meadow/meadow-grass-cards.webp';
  *
  *  - *Blades* to `maxDistance`: individual blades at the meadow's real scale on
  *    chunk-aligned tiles, four LOD bands that cut segments and thin the stand,
- *    bounded packed pages per band. The donor measured
- *    its whole near meadow at 0.29 M
- *    triangles.
+ *    with pages grouped by band and cross-section.
  *  - *Cards* beyond, to `far.distance`: billboard clumps of ~180 stems at two
  *    triangles each, handed over by a screen-door dissolve so neither layer is
  *    blended.
@@ -82,6 +81,7 @@ export class MeadowGrassField {
         recoverySpeed: settings.interaction.recoverySpeed,
         strength: settings.interaction.strength,
         bodyRadius: settings.interaction.bodyRadius,
+        trailHalfLife: settings.trailHalfLife,
         uploadIntervalFrames: settings.interaction.uploadIntervalFrames,
         getHeight: (x, z) => terrainView.getCanonicalHeight(
           x + this.interactionOrigin.x,
@@ -102,6 +102,7 @@ export class MeadowGrassField {
       })
       : null;
     this.uniforms = createMeadowUniforms(settings, this.interaction, this.spellGround);
+    this.uniforms.season = meadowSeason(config.grass.meadow ?? settings);
     this.ground = new MeadowGroundSampler({
       terrainView,
       tileIds: config.grass.tileIds,
@@ -119,7 +120,7 @@ export class MeadowGrassField {
     });
     const far = settings.far;
     const lodDetails = LOD_ORDER.slice(1).map(band => settings.lod[band].detail);
-    const bladeTemplates = Object.fromEntries(LOD_ORDER.map((band, lodIndex) => [band, createMeadowTemplate({
+    const bladeTemplates = Object.fromEntries(LOD_ORDER.map((band, lodIndex) => [band, createMeadowBandTemplate(settings, band, {
       detail: settings.lod[band].detail,
       count: bandStemCount(settings.tileSize, settings.lod[band].density, settings.clump?.blades ?? 1),
       tileSize: settings.tileSize,
@@ -167,6 +168,12 @@ export class MeadowGrassField {
       const cardTemplate = createMeadowTemplate({
         detail: 1, count: bandStemCount(far.tileSize, far.density), tileSize: far.tileSize, cards: true,
       });
+      const templates = { cards: cardTemplate };
+      if (far.sparseStart < far.distance) {
+        templates.horizon = createMeadowTemplate({
+          detail: 1, count: bandStemCount(far.tileSize, far.sparseDensity), tileSize: far.tileSize, cards: true,
+        });
+      }
       const start = this.uniforms.cardFadeIn.value.x;
       this.cardDistance = far.distance;
       this.baseCardDistance = far.distance;
@@ -178,11 +185,14 @@ export class MeadowGrassField {
         getDrawPreparation: () => this.terrainView.drawPreparation,
         lazyPages: config.enhancements?.regionalResourceBudget === true,
         tileSize: far.tileSize,
-        templates: { cards: cardTemplate },
+        templates,
         material: this.cardMaterial,
         // Include tiles in the incoming overlap, including small card tiles
         // entirely inside the blade range.
-        selectBand: (nearest, farthest) => (nearest < this.cardDistance ** 2 && farthest > start ** 2 ? 'cards' : null),
+        selectBand: (nearest, farthest) => {
+          if (nearest >= this.cardDistance ** 2 || farthest <= start ** 2) return null;
+          return templates.horizon && nearest >= far.sparseStart ** 2 ? 'horizon' : 'cards';
+        },
         reach: far.distance,
         ground: this.ground,
         preparer: this.preparer,
@@ -280,6 +290,7 @@ export class MeadowGrassField {
         viewCone.tangent = Math.tan((camera.fov ?? 60) * Math.PI / 360) * (camera.aspect ?? 1);
       }
     }
+    if (this.uniforms.season) setMeadowDay(this.uniforms.season.value, this.skyView?.dayCount ?? 0, this.settings.seasonDays);
     this.uniforms.time.value = vegetationVisualTime(timestamp / 1000);
     this.uniforms.origin.value.set(origin.x, origin.z);
     this.syncLight();
@@ -347,9 +358,10 @@ export class MeadowGrassField {
   getState() {
     const blades = this.blades.getState();
     const cards = this.cards?.getState() ?? null;
-    const bladeTriangles = LOD_ORDER.reduce(
-      (sum, band) => sum + (blades.bands[band] ?? 0) * (this.settings.clump?.blades ?? 1) * grassTrianglesPerBlade(this.settings.lod[band].detail), 0,
-    );
+    let bladeTriangles = 0;
+    for (const page of this.blades.batches.surfaceResidencyPages()) {
+      bladeTriangles += page.geometry.instanceCount * page.geometry.index.count / 3;
+    }
     const cardTriangles = (cards?.stems ?? 0) * 2;
     return {
       blades,

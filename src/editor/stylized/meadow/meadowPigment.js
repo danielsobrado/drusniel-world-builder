@@ -1,3 +1,4 @@
+import { seasonalPigment, meadowBloom } from './meadowSeasons.js';
 import { cameraPosition, color, dot, float, fract, mix, pow, smoothstep, uv, vec2, vec3, vec4 } from 'three/tsl';
 
 import { stormSnowCoverAtCanonical } from '../../weather/storm/snowField/snowFieldState.js';
@@ -84,9 +85,12 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   root = root.mul(stand.rootTone);
   tip = mix(tip.mul(stand.tipTone), color(STRAW_SEED).mul(dot(tip, vec3(0.3, 0.59, 0.11)).mul(1.1).add(0.45)), stand.seedStem.mul(0.75));
   if (uniforms.groundStyle) {
-    const style = meadowGroundStyle(blade.canonical, uniforms.groundStyle.mul(uniforms.growth.areaStyle.element(blade.growth.toInt())));
+    const style = meadowGroundStyle(blade.canonical, uniforms.groundStyle.mul(uniforms.growth.forms.element(blade.growth.toInt()).x));
     ({ root, tip } = applyMeadowGroundStyle(root, tip, { ...style, lush: style.lush.mul(lush) }));
   }
+  const response = uniforms.growth.forms.element(blade.growth.toInt().add(16));
+  root = seasonalPigment(root, uniforms.season, response.z);
+  tip = seasonalPigment(tip, uniforms.season, response.z);
   const tufts = uniforms.tufts;
   const occupancy = meadowTuftNodes(blade.canonical).occupancy;
   const melt = melted ? float(1) : smoothstep(appearance.meltStart, appearance.meltEnd, cameraPosition.distance(blade.base));
@@ -94,6 +98,7 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   root = root.mul(tuftValue);
   tip = tip.mul(tuftValue);
   if (marks && uniforms.spellGround) ({ root, tip } = applyGrassMarks(uniforms.spellGround, blade.base, root, tip));
+  const flowering = melted ? float(0) : meadowBloom(blade.rank, response.w, uniforms.season.x);
   const stormCover = stormSnowCoverAtCanonical(blade.canonical);
   // Apply palette brightness + shared terrain world-noise reflectance harmony
   // BEFORE WSC surface anchoring so wsc.albedo is never double-scaled and far
@@ -140,7 +145,9 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
   // most of it as root is what turned it into a black spike on sunlit ground.
   const short = meadowShortStand(uniforms.growth.dimensions.element(blade.growth.toInt()).y).toVarying('meadowShortStand');
   const gradient = mix(pow(height, appearance.gradientPower), height.sqrt(), short);
-  const pigment = mix(mix(root, tip, gradient), canopyColor, melting.mul(appearance.meltFlatten));
+  const flower = melted ? tip : mix(tip, color('#f1d89c'), flowering.mul(stormCover.oneMinus()).mul(melt.oneMinus())
+    .toVarying('meadowBloom').mul(smoothstep(0.68, 0.82, height)));
+  const pigment = mix(mix(root, flower, gradient), canopyColor, melting.mul(appearance.meltFlatten));
   // Self-occlusion inside dense tufts only: sparse woodland blades (`1 - vegetationCoverage`)
   // and isolated tuft stragglers lift toward 1 so they never punch dark dots into litter.
   const sparseLift = float(1).sub(wscEco.y).mul(footSurface.w).mul(0.75);

@@ -1852,62 +1852,82 @@ stylizedSurface:
   grass:
     # Which grass draws. `meadow` is grass-test's meadow (stylized/meadow/): single
     # blades at the meadow's real scale on 8 m tiles, four LOD bands out to 50 m,
-    # one draw per band — about 50x fewer triangles than the clump slots. `clumps`
+    # batched by band and mesh type. `clumps`
     # keeps the per-chunk clump slots below, for A/B.
     system: meadow
     meadow:
       tileSize: 8
       maxDistance: 50
+      # Days per year, starting in late spring. Zero disables seasonal variation.
+      seasonDays: 96
+      # Residual trampling in the player contact window, seconds.
+      trailHalfLife: 2.4
+      # Per-tile triangle limit equals candidate stems times this allowance.
+      geometry:
+        maxTrianglesPerStem: 10
+        splitTips: true
       growth:
         # Species weights: rye-like stems, fine fescue, low cover and seed heads
         # (0..2). Microhabitat responses (0..1) follow the same terrain area
         # masks that already drive dry, lush and worn ground, per biome.
-        # Each biome retains its existing accents, colour and shape overrides.
+        # Form controls the near cross-section, wind compliance, spring-back speed,
+        # seasonal response and the fraction of flowering stems during bloom.
         byTileId:
           0: {shortHeight: 0, tallHeight: 0, width: 0, density: 0, patchMeters: 12, shape: slender}
-          1: {shortHeight: 0, tallHeight: 0, width: 0, density: 0, patchMeters: 12, shape: slender}
-          2: {shortHeight: 0, tallHeight: 0, width: 0, density: 0, patchMeters: 12, shape: slender}
+          1: {form: {kind: rosette, segments: 3, fold: 0.24, wind: 0.35, recovery: 0.5, season: 0.15, bloom: 0.035},
+              shortHeight: 0.09, tallHeight: 0.33, width: 0.054, density: 0.085, patchMeters: 9, shape: slender, areaStyle: 0.15, accents: [{shape: strap, share: 0.23, height: 1.24, width: 1.6}]}
+          2: {form: {kind: cushion, segments: 3, fold: 0, wind: 0.28, recovery: 0.45, season: 0.45, bloom: 0.02},
+              shortHeight: 0.055, tallHeight: 0.2, width: 0.036, density: 0.12, patchMeters: 7, shape: slender, areaStyle: 0.25}
           # Savanna: tussocks over bare laterite, not an even sward.
           # `accents`: up to two other plants mixed into the stand as clumps
           # (meadow/meadowPlantNodes.js): a silhouette, the share of stems, and
           # height and width against the stand's own. Same draw, same pigment:
           # a biome reads as several plants of one hue family.
-          3: {shortHeight: 0.25, tallHeight: 0.85, width: 0.05, density: 0.62, patchMeters: 8, shape: slender,
+          3: {form: {kind: folded, segments: 5, fold: 0.19, wind: 1.1, recovery: 0.78, season: 0.85, bloom: 0.045},
+              shortHeight: 0.25, tallHeight: 0.85, width: 0.05, density: 0.62, patchMeters: 8, shape: slender,
               stand: {rye: 1.45, fescue: 0.2, cover: 0.0, seeds: 1.75},
               microhabitat: {lushLift: 0.28, drySettle: 0.55, shelter: 0.10, accentBias: 0.65},
               accents: [{shape: reed, share: 0.15, height: 1.3, width: 0.8}, {shape: strap, share: 0.12, height: 0.5, width: 1.8}]}
-          4: {shortHeight: 0.24, tallHeight: 0.82, width: 0.045, density: 0.92, patchMeters: 17, shape: slender,
+          4: {form: {kind: folded, segments: 5, fold: 0.22, wind: 1, recovery: 1, season: 1, bloom: 0.08},
+              shortHeight: 0.24, tallHeight: 0.82, width: 0.045, density: 0.92, patchMeters: 17, shape: slender,
               stand: {rye: 1.0, fescue: 1.15, cover: 1.0, seeds: 1.0},
               microhabitat: {lushLift: 0.58, drySettle: 0.42, shelter: 0.34, accentBias: 0.55},
               accents: [{shape: reed, share: 0.12, height: 1.3, width: 0.8}, {shape: lance, share: 0.14, height: 0.45, width: 2.4}]}
-          5: {shortHeight: 0.16, tallHeight: 0.54, width: 0.064, density: 0.36, patchMeters: 13, shape: broadleaf, areaStyle: 0.55,
+          5: {form: {kind: strap, segments: 5, fold: 0.28, wind: 0.72, recovery: 0.74, season: 0.5, bloom: 0.055},
+              shortHeight: 0.16, tallHeight: 0.54, width: 0.064, density: 0.36, patchMeters: 13, shape: broadleaf, areaStyle: 0.55,
               stand: {rye: 0, fescue: 0, cover: 0.25, seeds: 0},
               microhabitat: {lushLift: 0.42, drySettle: 0.24, shelter: 0.70, accentBias: 0.63},
               accents: [{shape: strap, share: 0.24, height: 1.45, width: 1.35}, {shape: lance, share: 0.22, height: 0.9, width: 1.75}]}
-          6: {shortHeight: 0.14, tallHeight: 0.44, width: 0.048, density: 0.42, patchMeters: 12, shape: broadleaf, areaStyle: 0.75,
+          6: {form: {kind: rosette, segments: 4, fold: 0.23, wind: 0.78, recovery: 0.85, season: 0.95, bloom: 0.1},
+              shortHeight: 0.14, tallHeight: 0.44, width: 0.048, density: 0.42, patchMeters: 12, shape: broadleaf, areaStyle: 0.75,
               stand: {rye: 0, fescue: 0, cover: 0.3, seeds: 0},
               microhabitat: {lushLift: 0.65, drySettle: 0.32, shelter: 0.75, accentBias: 0.66},
               accents: [{shape: lance, share: 0.28, height: 1.0, width: 2.3}, {shape: strap, share: 0.20, height: 1.35, width: 1.4}]}
           # Rainforest floor keeps leafy broad/strap cover at patchy woodland density so scanned
           # calathea, anthurium and ferns stay prominent instead of a meadow turf carpet.
-          7: {shortHeight: 0.18, tallHeight: 0.58, width: 0.08, density: 0.54, patchMeters: 9, shape: broadleaf, areaStyle: 0.25,
+          7: {form: {kind: ridge, segments: 6, fold: 0.34, wind: 0.64, recovery: 0.65, season: 0.1, bloom: 0.07},
+              shortHeight: 0.18, tallHeight: 0.58, width: 0.08, density: 0.54, patchMeters: 9, shape: broadleaf, areaStyle: 0.25,
               stand: {rye: 0, fescue: 0, cover: 0.1, seeds: 0},
               microhabitat: {lushLift: 0.75, drySettle: 0.16, shelter: 0.92, accentBias: 0.75},
               accents: [{shape: strap, share: 0.28, height: 1.6, width: 1.45}, {shape: lance, share: 0.22, height: 1.0, width: 1.9}]}
-          8: {shortHeight: 0.15, tallHeight: 0.48, width: 0.058, density: 0.34, patchMeters: 11, shape: broadleaf, areaStyle: 0.3,
+          8: {form: {kind: fern, segments: 6, fold: 0.27, wind: 0.68, recovery: 0.72, season: 0.65, bloom: 0.025},
+              shortHeight: 0.15, tallHeight: 0.48, width: 0.058, density: 0.34, patchMeters: 11, shape: broadleaf, areaStyle: 0.3,
               stand: {rye: 0, fescue: 0, cover: 0.45, seeds: 0},
               microhabitat: {lushLift: 0.68, drySettle: 0.20, shelter: 0.82, accentBias: 0.72},
               accents: [{shape: strap, share: 0.22, height: 1.4, width: 1.4}, {shape: lance, share: 0.24, height: 0.85, width: 1.8}]}
-          9: {shortHeight: 0.12, tallHeight: 0.34, width: 0.044, density: 0.22, patchMeters: 10, shape: slender, areaStyle: 0.65,
+          9: {form: {kind: ribbon, segments: 3, fold: 0, wind: 0.54, recovery: 0.75, season: 0.9, bloom: 0.025},
+              shortHeight: 0.12, tallHeight: 0.34, width: 0.044, density: 0.22, patchMeters: 10, shape: slender, areaStyle: 0.65,
               stand: {rye: 0.1, fescue: 1.65, cover: 0.3, seeds: 0.15},
               microhabitat: {lushLift: 0.35, drySettle: 0.32, shelter: 0.65, accentBias: 0.44},
               accents: [{shape: broadleaf, share: 0.26, height: 0.72, width: 1.55}, {shape: lance, share: 0.22, height: 0.85, width: 2.2}]}
-          10: {shortHeight: 0.06, tallHeight: 0.16, width: 0.028, density: 0.28, patchMeters: 7, shape: slender, areaStyle: 0.8,
+          10: {form: {kind: cushion, segments: 3, fold: 0, wind: 0.4, recovery: 0.55, season: 1, bloom: 0.12},
+              shortHeight: 0.06, tallHeight: 0.16, width: 0.028, density: 0.28, patchMeters: 7, shape: slender, areaStyle: 0.8,
                stand: {rye: 0, fescue: 1.4, cover: 0.75, seeds: 0},
                microhabitat: {lushLift: 0.22, drySettle: 0.42, shelter: 0.30, accentBias: 0}}
           11: {shortHeight: 0, tallHeight: 0, width: 0, density: 0, patchMeters: 12, shape: slender}
           # Bog: sedge tussocks on the islands, patchy over moss rather than a field.
-          12: {shortHeight: 0.14, tallHeight: 0.6, width: 0.045, density: 0.5, patchMeters: 5, shape: reed, areaStyle: 0.2,
+          12: {form: {kind: reed, segments: 4, fold: 0.32, wind: 0.88, recovery: 1.28, season: 0.6, bloom: 0.035},
+              shortHeight: 0.14, tallHeight: 0.6, width: 0.045, density: 0.5, patchMeters: 5, shape: reed, areaStyle: 0.2,
                stand: {rye: 0, fescue: 0, cover: 0, seeds: 0},
                microhabitat: {lushLift: 0.75, drySettle: 0.17, shelter: 0.80, accentBias: 0.72},
                accents: [{shape: strap, share: 0.2, height: 0.8, width: 1.6}]}
@@ -1933,6 +1953,8 @@ stylizedSurface:
         # per biome, 2026-12-04): tips 30 % and roots 15 % toward biome-looks `canopy`, in
         # linear light. Taiga's tip went h95 -> h103 under h134 spruce.
         byTileId:
+          1: { base: '#79613d', tip: '#c4ac71', lush: 0 }
+          2: { base: '#696145', tip: '#b5aa87', lush: 0.08 }
           # lush 0: the green patch and hollow tints turned the tawny root olive.
           3: { base: '#755b35', tip: '#d1b77f', lush: 0 }   # savanna: sun-bleached straw
           5: { base: '#4d6839', tip: '#9ab477' }   # open woodland: shared forest pigment
@@ -2077,11 +2099,13 @@ stylizedSurface:
         uploadIntervalFrames: 2
       # Billboard clumps on 64 m tiles fill the first blade density reduction
       # (9.2-14 m). Blades remain until their 40-50 m dissolve; cards fade out by
-      # 90 m where the terrain's grass volume (groundCover.volume) has taken over.
+      # 90 m to a sparse rank prefix, then dissolve into terrain at 180 m.
       far:
         tileSize: 64
         density: 1.3
-        distance: 90
+        sparseStart: 90
+        sparseDensity: 0.46
+        distance: 180
         width: 1.2
         height: 0.72
         transitionStart: 0.8
@@ -2148,7 +2172,7 @@ stylizedSurface:
         # half-width a blade costs more in fill than the instances it replaced.
         compensation: 1
         maximumWiden: 1.35
-    tileIds: [3, 4, 5, 6, 7, 8, 9, 10, 12, 14]
+    tileIds: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14]
     # Blade silhouette, matched to grass-test's meadow (2026-09-28): its blades are
     # 1.5 × 0.2 donor units, about 0.54 × 0.07 m, and together they read as one
     # knee-high field rather than a short sward of separate blades. The earlier

@@ -1,3 +1,4 @@
+import { resolveMeadowForm } from './meadowBotany.js';
 import {
   DEFAULT_MEADOW_SHAPE,
   MEADOW_PLANT_SHAPES,
@@ -10,11 +11,11 @@ export const MAX_MEADOW_GROWTH_PROFILES = 16;
 export const meadowGrowthSignature = profile => JSON.stringify([
   profile.shortHeight, profile.tallHeight, profile.width, profile.density,
   profile.patchMeters, profile.shape, profile.areaStyle,
-  profile.accents, profile.stand, profile.microhabitat,
+  profile.accents, profile.stand, profile.microhabitat, profile.form,
 ]);
 const GROWTH_KEYS = new Set([
   'shortHeight', 'tallHeight', 'width', 'density', 'patchMeters',
-  'shape', 'areaStyle', 'accents', 'stand', 'microhabitat',
+  'shape', 'areaStyle', 'accents', 'stand', 'microhabitat', 'form',
 ]);
 const ACCENT_KEYS = new Set(['shape', 'share', 'height', 'width']);
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -44,6 +45,7 @@ function validate(source,path) {
   if(p.density>0 && p.width<=0)throw new Error(`Invalid editor configuration: ${path}.width must be positive for nonzero density.`);
   if(p.patchMeters<2||p.patchMeters>64)throw new Error(`Invalid editor configuration: ${path}.patchMeters must be in [2,64].`);
   if(!['slender','reed','broadleaf'].includes(p.shape))throw new Error(`Invalid editor configuration: ${path}.shape is unknown.`);
+  if (p.form !== undefined) p.form = resolveMeadowForm(p.form, `${path}.form`);
   if (p.stand !== undefined) p.stand = resolveMeadowStand(p.stand, `${path}.stand`);
   if (p.microhabitat !== undefined) {
     p.microhabitat = resolveMeadowMicrohabitat(p.microhabitat, `${path}.microhabitat`);

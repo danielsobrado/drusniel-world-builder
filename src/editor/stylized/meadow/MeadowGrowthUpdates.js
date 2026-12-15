@@ -1,3 +1,4 @@
+import { meadowFormRow } from './meadowBotany.js';
 import { encodeLookTable, MAX_MEADOW_PALETTES } from './meadowPalettes.js';
 import { MEADOW_SHAPE_COUNT } from './meadowGrassShapes.js';
 import { MAX_MEADOW_GROWTH_PROFILES, meadowGrowthSignature } from './meadowGrowthProfiles.js';
@@ -39,8 +40,9 @@ export function applyMeadowGrowth(field,next) {
   for(let i=0;i<MAX_MEADOW_GROWTH_PROFILES;i++) {
     const p=growth.profiles[i];
     field.uniforms.growth.dimensions.array[i].set(p.shortHeight,p.tallHeight,p.width,p.patchMeters);
-    field.uniforms.growth.areaStyle.array[i]=p.areaStyle;
-field.uniforms.growth.density.array[i].set(...meadowGrowthResponse(p));
+    field.uniforms.growth.forms.array[i].set(...meadowFormRow(p));
+    field.uniforms.growth.forms.array[i+16].set(...meadowFormRow(p, true));
+    field.uniforms.growth.density.array[i].set(...meadowGrowthResponse(p));
     const accents=meadowAccentRows(p);
     field.uniforms.growth.accents.array[i].set(...accents.high);
     field.uniforms.growth.accents.array[i+16].set(...accents.low);

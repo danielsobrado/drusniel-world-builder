@@ -77,6 +77,13 @@ node --test test/wind-refresh-policy.test.js test/world-wind-field.test.js test/
 - [ ] Confirm ordinary live time remains cadence-limited, equivalent directions near ±180° do not force refresh, and gust-shape changes plus fixed-clock entry/seek/exit publish promptly. Compare last published centre and shape after scheduler deferral, rebase and teleport. Verify control and candidate under calm/storm/return-to-calm; record wind render/defer counts, CPU submission, GPU cost and frame tails using the existing perf QA route.
 - [ ] Compare grass, tree/impostor, rain, snow, sand and water motion at matched world pose/time. Check material samples against CPU oracle at known texels, negative/planet-scale positions and long times; record tolerances before GPU comparison. Actual multiscale candidate, additional consumer integration and dedicated native wind readback fixture are TODO. No new wind field enabled.
 
+### Meadow biome geometry and seasons
+
+- [ ] On native WebGPU, compare the same world seed and route against `81932c6`. Record adapter, settings, draw calls, submitted triangles, GPU time and p95/p99 frame times. Include dense grassland, mixed rainforest edges and wetlands.
+- [ ] Walk the 6, 14, 30, 50, 90 and 180 m handoffs in both directions. Check for silhouette pops, holes, seams at tile edges, and any delayed page swaps after a floating origin change.
+- [ ] Check terrain and plant colour together on days 0, 42 and 71. Cross a bank and a shaded slope, then verify that flattened stems stay in place as the player moves and recover after departure.
+- [ ] Compare against [isolated biome samples](../../artifacts/qa/foliage-lighting/comparisons/meadow-biomes-2026-12-15.jpg) for shape only. The samples use software WebGL, flat ground and a camera scaled to each stand.
+
 ## P4.1 — Snow deformation copy-back removal
 
 - [ ] Run CPU/TSL construction and mocked dispatch tests:

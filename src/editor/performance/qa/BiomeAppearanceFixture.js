@@ -10,7 +10,7 @@ import { raiseDeviceLimits } from '../../../render/deviceLimits.js';
 import { GrassTuning } from '../../stylized/GrassTuning.js';
 import { createMeadowUniforms } from '../../stylized/meadow/meadowUniforms.js';
 import { resolveMeadowGrassConfig } from '../../stylized/meadow/meadowGrassConfig.js';
-import { createMeadowTemplate } from '../../stylized/meadow/meadowGrassGeometry.js';
+import { createMeadowBandTemplate, createMeadowTemplate } from '../../stylized/meadow/meadowGrassGeometry.js';
 import { acceptsMeadowHabitat } from '../../stylized/meadow/meadowHabitat.js';
 import { createCompaction } from '../../stylized/meadow/meadowGrassCompaction.js';
 import { MeadowGrassBatches } from '../../stylized/meadow/MeadowGrassBatches.js';
@@ -86,7 +86,9 @@ try {
       sunDirection: uniform(sun.position.clone().normalize()), bandCount: 0, tileSize: 8 };
     const blades = createMeadowBladeMaterial(materialOptions);
     const cards = createMeadowCardMaterial({ ...materialOptions, atlas });
-    const template = createMeadowTemplate({ detail: 5, count: 6400, tileSize: 8 });
+    const template = createMeadowBandTemplate(settings, 'high', {
+      detail: settings.lod.high.detail, count: 6400, tileSize: 8, lodDetails: [settings.lod.medium.detail],
+    });
     const batches = new MeadowGrassBatches({ scene, templates: { high: template }, material: blades, name: 'biome-qa' });
     batches.begin();
     let stems = 0;
@@ -97,7 +99,7 @@ try {
         return out.strength > 0.25 && acceptsMeadowHabitat(px,pz,918273,1,settings.growth.profiles[settings.growth.table[id]].density);
       } });
       job.advance(); stems += job.output.count;
-      batches.add('high', { buildId: 1, renderX: x, renderZ: z, output: job.output });
+      batches.add('high', { section: template.selectSection?.(job.output), buildId: 1, renderX: x, renderZ: z, output: job.output });
     }
     batches.commit();
     try {

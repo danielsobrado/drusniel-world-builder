@@ -1,3 +1,4 @@
+import { MEADOW_FORMS } from './meadowBotany.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn,
@@ -7,7 +8,6 @@ import {
   cameraViewMatrix,
   cos,
   float,
-  floor,
   mix,
   positionLocal,
   positionWorld,
@@ -38,11 +38,18 @@ import { meadowWetCoat } from './meadowWetness.js';
 import { applyMeadowSun, createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
 import { meadowWindFrontNodes } from './meadowWindNodes.js';
 
-/** The card atlas: three silhouettes side by side, each a 2 × 2 block of clumps. */
-const ATLAS_COLUMNS = 6;
-const ATLAS_ROWS = 2;
-/** Atlas-uv inset per cell so mip filtering never bleeds a neighbour in. */
-const ATLAS_PADDING = vec2(0.01, 0.03);
+const ATLAS_CELL = vec2(1 / Object.keys(MEADOW_FORMS).length, 1 / 4);
+const ATLAS_INSET = 4 / 128;
+
+/** Finish retiring non-prefix cards before a tile can switch to its sparse buffer. */
+export function meadowCardScale(rank, distance, sparse) {
+  if (!sparse || sparse.total <= sparse.count) return float(1);
+  const progress = smoothstep(sparse.start * 0.6, sparse.start, distance);
+  const order = rank.sub(sparse.count).div(sparse.total - sparse.count);
+  const retire = smoothstep(order.mul(0.75), order.mul(0.75).add(0.25), progress);
+  return rank.lessThan(sparse.count).select(float(1), retire.oneMinus());
+}
+
 const ALPHA_TEST = 0.5;
 const HIDDEN = 1e9;
 
@@ -81,14 +88,17 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
       const toward = dist.greaterThan(1e-4).select(delta.div(dist), vec2(0, 1));
       // Clumps stand patchier than single blades (the donor's 0.5..1.25).
       const profile = meadowGrowthNodes(uniforms,card,true);
-      cardPlant.assign(profile.plant.shape.greaterThan(3.5)
-        .select(float(1), profile.plant.shape.min(2)).round());
+      const accent = profile.plant.shape.greaterThan(3.5).select(MEADOW_FORMS.strap,
+        profile.plant.shape.greaterThan(1.5).select(MEADOW_FORMS.ridge,
+          profile.plant.shape.lessThan(0.5).select(MEADOW_FORMS.folded, MEADOW_FORMS.reed)));
+      cardPlant.assign(profile.plant.shape.equal(profile.primaryShape).select(profile.form, accent));
+      const scale = meadowCardScale(card.rank, dist, uniforms.sparseCards);
       // The clump is whichever plant grows at its foot (the blades' accents).
       // Cards rise out of the stand across their incoming range rather than
       // arriving at full height: the dissolve alone shows as a moving ring.
       const arrival = smoothstep(uniforms.cardFadeIn.x, uniforms.cardFadeIn.y, card.base.xz.sub(cameraPosition.xz).length());
       const height = profile.height.mul(card.strength).mul(profile.plant.height).mul(mix(0.4, 1, arrival));
-      const width = uniforms.cardWidth.mul(sqrt(card.strength));
+      const width = uniforms.cardWidth.mul(sqrt(card.strength)).mul(scale);
       local.x.assign(positionLocal.x.mul(toward.y).mul(width));
       local.z.assign(positionLocal.x.mul(toward.x.negate()).mul(width));
       local.y.assign(positionLocal.y.mul(height));
@@ -109,16 +119,9 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   material.positionNode = position;
 
   const card = meadowInstance(uniforms.origin, { cards: true });
-  const variant = card.cell.sub(floor(card.cell.div(4)).mul(4));
-  // The atlas has art for the three stand silhouettes only: a strap clump
-  // borrows the reed's, a lance clump the broadleaf's. Chosen per card in the
-  // vertex stage, so the fragment stage reads no growth tables.
-  const shape = cardPlant;
-  const column = shape.mul(2).add(variant.mod(2));
-  const row = floor(variant.div(2));
-  const cell = vec2(1 / ATLAS_COLUMNS, 1 / ATLAS_ROWS);
-  const atlasUv = uv().mul(cell.sub(ATLAS_PADDING.mul(2)))
-    .add(vec2(column.mul(cell.x), row.mul(cell.y)).add(ATLAS_PADDING));
+  const variant = card.cell.mod(4);
+  const atlasUv = uv().mul(1 - 2 * ATLAS_INSET).add(ATLAS_INSET)
+    .add(vec2(cardPlant, variant)).mul(ATLAS_CELL);
   material.opacityNode = texture(atlas, atlasUv).a;
   material.alphaTest = ALPHA_TEST;
   material.transparent = false;

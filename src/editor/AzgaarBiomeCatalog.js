@@ -9,8 +9,8 @@ export function getAzgaarBiomeMetadata(document) {
 
 const STANDARD_DEFINITIONS = [
   ['Marine', '#466eab', '🌊', 'water', false, false],
-  ['Hot desert', '#fbe79f', '🏜️', 'desert', false, false],
-  ['Cold desert', '#b5b887', '🏜️', 'desert', false, false],
+  ['Hot desert', '#fbe79f', '🏜️', 'desert', true, false],
+  ['Cold desert', '#b5b887', '🏜️', 'desert', true, false],
   ['Savanna', '#d2d082', '🌾', 'plains', true, true],
   ['Grassland', '#c8d68f', '🌿', 'plains', true, false],
   ['Tropical seasonal forest', '#b6d95d', '🌴', 'forest', true, true],
@@ -18,7 +18,7 @@ const STANDARD_DEFINITIONS = [
   ['Tropical rainforest', '#7dcb35', '🌴', 'forest', true, true],
   ['Temperate rainforest', '#409c43', '🌲', 'forest', true, true],
   ['Taiga', '#4b6b32', '🌲', 'forest', true, true],
-  ['Tundra', '#96784b', '🌱', 'snow', false, false],
+  ['Tundra', '#96784b', '🌱', 'snow', true, false],
   ['Glacier', '#d5e7eb', '🧊', 'snow', false, false],
   ['Wetland', '#0b9131', '🪷', 'swamp', true, true],
 ];
