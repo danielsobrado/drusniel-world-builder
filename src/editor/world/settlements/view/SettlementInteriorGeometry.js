@@ -208,7 +208,7 @@ export function addHouse(b, building, shell, props, layout = null) {
   b.wall(doorLeft, inner, doorLeft, reveal, floor, doorTop, [1, 0], BEAM, 0.9);
   b.wall(doorRight, inner, doorRight, reveal, floor, doorTop, [-1, 0], BEAM, 0.9);
   b.slab(doorLeft, doorRight, inner, reveal, doorTop, false, BEAM, 0.9);
-  b.use('stone').slab(doorLeft, doorRight, inner, front + 0.3, floor, true, HEARTH_FLAGS, 0.5);
+  b.use(plan.thresholdMaterial ?? 'stone').slab(doorLeft, doorRight, inner, front + 0.3, floor, true, HEARTH_FLAGS, 0.5);
   if (!plan.openEntrance) {
     // From inside: daylight in the doorway. The shell's masonry runs unbroken
     // behind where its door hung, so the opening cannot simply be looked through.

@@ -42,7 +42,7 @@ function relief(set) {
  */
 const CONTRAST = Object.freeze({ plaster: 0.3 });
 
-function litMaterial(set, contrast = 1) {
+export function litMaterial(set, contrast = 1) {
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
   if (!set) {

@@ -1,3 +1,4 @@
+import { drawCup } from './TavernCup.js';
 import { addHouse, HOUSE_SHELL } from '../../../world/settlements/view/SettlementInteriorGeometry.js';
 import { InteriorBuilder } from '../../../world/settlements/view/interior/InteriorBuilder.js';
 import { drawPiece } from '../../../world/settlements/view/interior/RoomFurnitureMesh.js';
@@ -85,17 +86,19 @@ function store(b, room, floor, props) {
   for (const piece of stock) drawPiece(b, piece, floor, height, props);
 }
 
-export function tavernBatches(room, props = null) {
+export function tavernBatches(room, props = null, study = null) {
   const { hall, building, pieces, lights } = room;
   const floor = building.pad + HOUSE_SHELL.floorOffset;
   const b = new HallBuilder();
   b.storeFace = room.far;
   addHouse(b, building, hall, props, { pieces, lights, windows: true, openEntrance: true,
+    thresholdMaterial: study ? 'wet' : 'stone',
     partition: (builder, bottom, top) => partition(builder, room, bottom, top) });
   b.enter(building);
   b.use('stone').wall(hall.doorLeft, hall.inner, hall.doorRight, hall.inner,
     floor - PLANK_FLOOR.void, floor, [0, -1], STONE);
-  samples(b, room.settings, floor);
+  if (study) drawCup(b, room.settings.metal, floor, study.cup);
+  else samples(b, room.settings, floor);
   store(b, room, floor, props);
   return b.arrays();
 }

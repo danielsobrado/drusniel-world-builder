@@ -1,3 +1,5 @@
+import { cupMaterial } from './TavernCup.js';
+import { thresholdMaterial } from './TavernThreshold.js';
 import { Mesh, MeshStandardNodeMaterial } from 'three/webgpu';
 import { disposeModelParts } from '../../../assets/modelParts.js';
 import { createProceduralWorkshopComponentParts } from '../../../workshop/ProceduralWorkshopComponentParts.js';
@@ -38,12 +40,14 @@ function tavernShell(room, style, surfaces) {
   }
 }
 
-function interior(room, props, surfaces) {
+function interior(room, props, surfaces, study) {
   const { metal, wet } = room.settings;
-  const batches = tavernBatches(room, props);
+  const batches = tavernBatches(room, props, study);
   const materials = new Map([
-    ['polished', new MeshStandardNodeMaterial({ color: '#b79366', roughness: metal.roughness, metalness: metal.metalness })],
-    ['wet', new MeshStandardNodeMaterial({ color: '#493c30', roughness: wet.roughness, metalness: 0 })],
+    ['polished', study ? cupMaterial(room, study.cup)
+      : new MeshStandardNodeMaterial({ color: '#b79366', roughness: metal.roughness, metalness: metal.metalness })],
+    ['wet', study ? thresholdMaterial(room, surfaces.stone, study.film)
+      : new MeshStandardNodeMaterial({ color: '#493c30', roughness: wet.roughness, metalness: 0 })],
   ]);
   for (const [key, material] of materials) material.name = 'tavern-' + key;
   const meshes = createInteriorMeshes(batches, { ...surfaces, props: props?.surface }, materials);
@@ -53,7 +57,7 @@ function interior(room, props, surfaces) {
   return meshes;
 }
 
-export function createTavernReview(control, settings, state) {
+export function createTavernReview(control, settings, state, study = null) {
   const match = matchTavern(control, settings, state);
   return (entry, plan) => {
     const candidate = match(entry, plan);
@@ -61,10 +65,13 @@ export function createTavernReview(control, settings, state) {
     const { room, index, solids } = candidate;
     let shell = [];
     return {
-      index, solids,
+      index, solids, study,
       meshes(props, surfaces) {
+        if (study && (!surfaces?.stone?.color || !surfaces.stone.arm || !surfaces.stone.normal)) {
+          throw new Error('Wet threshold requires the complete stone surface');
+        }
         shell = tavernShell(room, plan.profile.style, surfaces);
-        return [...shell, ...interior(room, props, surfaces)];
+        return [...shell, ...interior(room, props, surfaces, study)];
       },
       dispose() {
         disposeModelParts(shell);

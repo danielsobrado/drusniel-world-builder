@@ -1,3 +1,4 @@
+import surfaces from '../../../../../config/qa/marlne-surfaces.yaml?compiled';
 import control from '../../../../../docs/plans/interior-hybrid-gi/fixtures/marlne.json';
 import settings from '../../../../../config/qa/marlne-tavern.yaml?compiled';
 import walk from '../../../../../config/qa/marlne-walk.yaml?compiled';
@@ -10,8 +11,9 @@ import { tavernRoute, TavernWalk } from './TavernWalk.js';
 export async function prepareTavernWalk(deps, variant) {
   const { terrainView } = deps;
   const route = tavernRoute(control, settings, variant);
-  const state = variant === 'store' ? 'open' : variant;
-  const review = state === 'control' ? null : createTavernReview(control, settings, state);
+  const study = variant === 'surfaces' ? surfaces : null;
+  const state = ['surfaces', 'store'].includes(variant) ? 'open' : variant;
+  const review = state === 'control' ? null : createTavernReview(control, settings, state, study);
   const { settlementFixture } = await loadSettlementApproach({ ...deps, burgId: route.burgId }, review);
   const lighting = { preset: control.skies[0].preset, hour: 12, weather: 'off' };
   await setReviewLighting(deps, lighting);
@@ -21,13 +23,13 @@ export async function prepareTavernWalk(deps, variant) {
   }
   const { approach } = route;
   const spawn = terrainView.floatingOrigin.toRender(approach.x, approach.z);
-  let currentSite, shell, cup;
+  let currentSite, shell, cup, threshold;
   const { index } = control.rooms.find(room => room.building.kind === 'tavern');
   return {
     spawn, yawDegrees: approach.yaw * 180 / Math.PI, pitchDegrees: approach.pitch * 180 / Math.PI,
     settlementFixture: { map: settlementFixture.map, name: settlementFixture.name, burgId: route.burgId,
       canonicalX: approach.x, canonicalZ: approach.z, variant, index,
-      path: route.path, walk, fov: approach.fov, lighting },
+      path: route.path, walk, study, fov: approach.fov, lighting },
     indoorWalk: {
       create: () => new TavernWalk(route, walk),
       lightingStable: state => stepLightingSettle(state, staticLightingComponents(deps)) >= 60,
@@ -42,9 +44,11 @@ export async function prepareTavernWalk(deps, variant) {
         if (site !== currentSite) {
           currentSite = site;
           shell = site.paving.children.find(m => m.userData.reviewShell);
+          threshold = site.interiorMeshes.find(m => m.userData.interiorKey === 'wet');
           cup = site.interiorMeshes.find(m => m.userData.interiorKey === 'polished');
         }
-        return site.review?.index === index && shell?.visible === true && cup?.visible === true;
+        return site.review?.index === index && site.review.study === study
+          && shell?.visible === true && cup?.visible === true && threshold?.visible === true;
       },
     },
   };

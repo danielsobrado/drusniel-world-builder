@@ -4,7 +4,7 @@
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next task P0.4b** — Verify [mantel clipping, cup reflections and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
+**Next task P0.4b** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
 [Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-11.md)
 
@@ -35,6 +35,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-15 | P0.3 · control 5b637f0 | [Two-room tavern and 12 isolated WebGPU views](fixtures/tavern.md) · PASS on 201 focused tests, targeted lint, build and full map checks. Fixed a blocked aisle, floor gaps, overlapping trim and light leaking onto the partition. | P0.4 NOT RUN. Review the exterior bank, dark metal, wet stone and stock visibility. CPU, GPU and memory costs unmeasured. |
 | 2026-12-15 | P0.4a · control ce368ab | [Six comparisons](fixtures/cycles/comparison-2026-12-15.md) · PASS on 13 camera projections, 204 focused tests, targeted lint, full map checks and production build. Increased preview samples from 8 to 32 after heavy noise. Repeated reverse view matched pixel for pixel. | P0.4b NOT RUN. Emitter calibration, noise, visible fire clipping, full game reflections and native costs remain open. |
 | 2026-12-15 | P0.4b preflight · control 107ef73 | [Walk and HDR evidence](fixtures/walk-2026-12-15.md) · PASS on 12 full-map physics replays, 251 focused tests, targeted lint and build. Fixed an early turn in the narrow aisle. Configured HDR restores some brass detail. | Isolated mantel clipping at 0.50 m, missing candle reflection and flat wet patch. Native traversal, timing, memory and calibrated reference NOT RUN. |
+| 2026-12-15 | P0.4b material study · control 83343e9 | [Brass and threshold evidence](fixtures/surfaces/README.md) · PASS on 256 focused tests, 15 full-map physics checks, lint, build and frozen reference export. Added opt-in daylight and moonrise comparisons. | One extra draw from the front of the cup. Dark lower body and approximate sky reflection. Native timing, motion, memory, matched candidate reference and artistic acceptance NOT RUN. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -128,6 +129,7 @@ node --test test/{hearth-fire,interior-*,plank-floor,room-*,settlement-interior-
 - [ ] **P0.4** Capture the [matched reference and native baseline](acceptance.md) after the GPU queue is approved. Record corner, doorway, reverse view, tabletop, hearth and walk-through. Match a Cycles reference to the same geometry, camera and light state. Identify defects by crop.
   - [x] **P0.4a** Export the generated scene, test the camera transform and inspect [six paired CPU Cycles and software WebGPU previews](fixtures/cycles/comparison-2026-12-15.md).
   - [x] **P0.4b preflight** Check the configured HDR, compare clipping planes and validate [four routes at three simulation rates](fixtures/walk-2026-12-15.md).
+  - [x] **P0.4b material study** Compare an [open brass cup and a wet threshold](fixtures/surfaces/README.md) with the frozen room. Keep both versions available.
   - [ ] **P0.4b** Capture calibrated high-sample references, native stills and the full movement baseline. Keep the [acceptance gates](acceptance.md) unchanged.
 
 **Exit** — Another developer can reproduce the scene, camera route, counts, quality scores and baseline timings. Missing assets or an isolated room-only render leave the corresponding gates open.

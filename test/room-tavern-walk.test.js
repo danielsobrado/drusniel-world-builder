@@ -25,6 +25,7 @@ test('Marlne requires the frozen route and normal walking with a settled start',
   assert.throws(() => new TavernWalk(route, { ...spec, arrivalMetres: 4 }), /settings/);
   assert.deepEqual(tavernRoute(control, settings, 'control').path, route.path);
   assert.deepEqual(tavernRoute(control, settings, 'closed').path, route.path);
+  assert.deepEqual(tavernRoute(control, settings, 'surfaces').path, route.path);
 });
 
 test('a blocked or discontinuous walk fails without advancing past the obstacle', () => {
@@ -93,7 +94,7 @@ function simulation(variant, ready = true) {
 }
 
 test('perf harness traverses every waypoint across origin shifts and irregular frames', () => {
-  for (const variant of ['control', 'closed', 'open', 'store']) {
+  for (const variant of ['control', 'closed', 'open', 'surfaces', 'store']) {
     const report = simulation(variant);
     const { tavern } = report;
     assert.equal(tavern.complete, true, tavern.failure);
