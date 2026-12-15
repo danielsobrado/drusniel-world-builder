@@ -1,6 +1,6 @@
 # Candidate phases and worker prompting
 
-These are suggestions to Astra, not an approved sequence or mandatory solution. Merge, split, replace or reorder after inspecting current main and researching alternatives. All phases NOT RUN. The goal is the best playable visual result, not completion of a checklist.
+These are suggestions to Astra, not an approved sequence or mandatory solution. Merge, split, replace or reorder after inspecting current main and researching alternatives. See the [implementation tracker](implementation-tracker.md) for current phase IDs, progress and evidence. The goal is the best playable visual result, not completion of a checklist.
 
 | Candidate | Possible outcome | Evidence |
 | --- | --- | --- |

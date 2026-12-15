@@ -1,6 +1,8 @@
 # AAA interior lighting programme — start here
 
-Owner: Daniel. Date: 2026-12-12. Status: PLANNING / P0 not executed. Baseline source 9695c9df649ae90a991568360325c4de308a98a2.
+**Start with the [implementation plan and progress tracker](implementation-tracker.md).** It holds the live phase, checklists, evidence, decisions and next action.
+
+Daniel owns the programme. The original research used `9695c9df` on 12 December 2026. The implementation tracker records the newer control and subsequent results.
 
 Goal: approach the supplied browser GI reference's visual quality in playable medieval fantasy rooms, without replacing our Three.js/WebGPU world renderer or regressing exterior performance. A beautiful tavern is a suggested first fixture; Astra may choose a stronger approach. Target comparable or better perceptual fidelity to the reference, with sustained 60 FPS or better at 1440p on the RTX 4080 as the proposed flagship benchmark. The user wants Astra to act as architect/planner and reviewer; another coding AI executes one approved phase at a time. No GitHub Actions, feature branches, worktrees or uncontrolled GPU runs. Avoid a wholesale renderer rewrite or unnecessary dependencies unless Astra makes a compelling evidence-based case.
 
@@ -18,6 +20,6 @@ Existing AGENTS.md, CLAUDE.md, canonical skills, docs/perf-qa.md and long-run qu
 ## Operating loop
 Astra: inspect -> plan -> issue a single worker prompt with exact input commit, file scope, tests, acceptance and rollback -> worker implements and reports -> Astra independently audits diff/evidence -> owner approves visual/hardware gate -> next phase. If agents cannot run each other, produce copy-ready prompts and wait for actual worker evidence; do not simulate tool execution. Parallel research or review is fine; avoid overlapping writes to shared main. Baseline and candidate captures should be frozen from exact revisions using approved QA procedure, not new worktrees.
 
-Track phases in a new status/evidence log under this directory when P0 begins. Each phase records source commit, worker commit, evidence paths, PASS/FAIL/BLOCKED/NOT RUN for each gate, open defects, owner decision and next permitted phase. Astra is free to challenge and redesign the architecture, phase sequence, technical choices and evaluation approach. Treat our technical suggestions as hypotheses, not mandates; explain significant changes and never lower the flagship quality bar merely to claim success.
+Update the [shared progress tracker](implementation-tracker.md) with each phase. Keep one evidence log. Each phase records source commit, worker commit, evidence paths, PASS/FAIL/BLOCKED/NOT RUN for each gate, open defects, owner decision and next permitted phase. Astra is free to challenge and redesign the architecture, phase sequence, technical choices and evaluation approach. Treat our technical suggestions as hypotheses, not mandates; explain significant changes and never lower the flagship quality bar merely to claim success.
 
 Non-goals: global real-time path tracing, all buildings receiving unique GI immediately, replacing the whole game, industrial scene reproduction, new gameplay systems, or adding expensive effects just for screenshots. Art assets must be original or documented compatible licensed sources.

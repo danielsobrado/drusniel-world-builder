@@ -1,0 +1,276 @@
+# Interior realism implementation plan and progress tracker
+
+**Updated 15 December 2026 · Owner Daniel · Branch `main` · Current phase P0**
+
+Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
+
+**Next task P0.2** — Freeze the playable tavern and its camera route. The existing isolated renders cannot show a street-to-room transition. Keep the current room as the comparison throughout.
+
+[Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-11.md)
+
+## Live status
+
+| Phase | Deliverable | State | Evidence or next action |
+| --- | --- | --- | --- |
+| P0 | Baseline and matched reference | In progress | P0.1 verified. Freeze P0.2 fixture and establish hardware baseline. |
+| P1 | Constructed shapes and contact details | Planned | Compare a joined tabletop, bench and beam against the original. |
+| P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
+| P3 | Visibility, residency and entry | Planned | Isolate one upgraded room without drawing its old copy. |
+| P4 | Indirect light and grounding | Planned | Compare baked vertex lighting with a bounded probe experiment. |
+| P5 | Local reflections and atmosphere | Planned | Test reflections, shafts and dust independently before combining. |
+| P6 | Distinct layouts and lived-in rooms | Planned | Reuse the P0 fixture set to measure meaningful diversity. |
+| P7 | World rollout and acceptance | Planned | Expand only after the flagship room clears the visual and hardware gates. |
+
+**Progress rule.** Update this file in the same change as the work. Check a task when its stated outcome has evidence. Use Planned, In progress, In review, Blocked or Accepted for a phase. A merged implementation can remain In review. Record failed attempts and unresolved defects. Keep prior evidence when replacing a candidate. The original [phase ideas](phases.md) remain available for design alternatives.
+
+### Evidence log
+
+| Date | Scope and revision | Verified | Outstanding |
+| --- | --- | --- | --- |
+| 2026-12-15 | [580b682](https://github.com/danielsobrado/drusniel-world-builder/commit/580b682940c09ad7a4f9e2c5f54b297fd0ff292a) | Sky and weather response, opening weights, town lamps and cave lighting landed. | Native performance and outdoor continuity. |
+| 2026-12-15 | [0b888e7](https://github.com/danielsobrado/drusniel-world-builder/commit/0b888e747e405f625489aa01239428fe97f71460) | Side-window projection, moonlit fill, flame indices and lamp handoff. [Isolated software WebGPU chapel and WebGL tavern](../../qa/world-lighting-2026-12-15/README.md). 180 regression tests, lint and build passed in that implementation run. | Full gameplay, matched reference, RTX 4080 timings and owner review. |
+| 2026-12-15 | P0.1 · 0b888e7 | Repeated the four layout samples and geometry counts below. Focused Node suite passed 38/38. | P0.2–P0.4. No production quality approval yet. |
+
+For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
+
+## Starting point and investment priorities
+
+The default path is [SettlementSite](../../../src/editor/world/settlements/view/SettlementSite.js) → [SettlementInteriorGeometry](../../../src/editor/world/settlements/view/SettlementInteriorGeometry.js) → [interior builders and shaders](../../../src/editor/world/settlements/view/interior/). The optional [kit towns](../../../src/editor/towns/TownRuntime.js) have a separate renderer. Test both. Paths in the tasks below are relative to the interior directory unless linked elsewhere.
+
+| Priority for visual return | Change | Expected incremental runtime cost |
+| --- | --- | --- |
+| Highest | Directional normals, roughness and material-specific highlights | Low to moderate shader cost |
+| Highest | Edge bevels, joined furniture, believable silhouettes | Low if restricted to visible edges and nearby rooms |
+| Highest | Baked colour bounce and precise contact shading | Low sampling cost, preparation and storage must be measured |
+| Highest | Deterministic room composition and motivated wear | Mostly generation time |
+| Next | Interior textures, cloth, reflection environments, window shafts | Texture residency, shading and overdraw depend on coverage |
+| Selective | Dust, hero assets and animated details | Apply only where the effect reads in motion |
+| Research | Full real-time global illumination | Defer unless cheaper approaches miss a documented visual requirement |
+
+### Reproducible baseline
+
+Granite-slate variant 0, fixed yaw, 20 coordinate samples per building type. Geometry is one room at the origin, including its doorway, with the procedural prop fallback. Batch counts are generated groups, not measured GPU draws.
+
+| Building | Distinct placement signatures / 20 | Vertices | Triangles | Groups |
+| --- | ---: | ---: | ---: | ---: |
+| Tavern | 1 | 14,401 | 6,985 | 13 |
+| House | 18 | 14,275 | 6,933 | 13 |
+| Shop | 17 | 17,680 | 8,724 | 10 |
+| Chapel | 1 | 12,114 | 6,042 | 11 |
+
+The signature includes ordered object types, positions, longitudinal extents and facing. Moving a cup can change the count. P6 adds a second measure for major furniture and circulation. Repeat the geometry comparison with the scanned pack before budgeting production rooms.
+
+| Tavern furniture | Triangles |
+| --- | ---: |
+| Hearth | 1,102 |
+| Four casks | 816 |
+| Cooking pot | 322 |
+| Two tables | 152 |
+| Three benches | 120 |
+| Counter | 50 |
+
+The casks alone use more than twice the triangles of the tables, benches and counter together. Prioritize silhouettes and contact edges in the foreground. Test a **10,000–18,000 triangle** nearby tavern as an experiment after P3. A cheaper result with equal quality wins. Keep the original cost for distant rooms.
+
+<details>
+<summary>Reproduce the CPU survey from the repository root with installed dependencies</summary>
+
+```bash
+node --input-type=module <<'JS'
+import { buildingDoor } from './src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { houseShell, settlementInteriorArrays } from './src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+import { planRoom } from './src/editor/world/settlements/view/interior/RoomPlan.js';
+import { InteriorBuilder } from './src/editor/world/settlements/view/interior/InteriorBuilder.js';
+import { drawPiece } from './src/editor/world/settlements/view/interior/RoomFurnitureMesh.js';
+
+const triangles = groups => groups.reduce((n, g) => n + g.indices.length / 3, 0);
+for (const kind of ['tavern', 'house', 'shop', 'chapel']) {
+  const door = buildingDoor('granite-slate', kind, 0);
+  const building = { kind, variant: 0, x: 0, z: 0, pad: 0, yaw: 0, door };
+  const shell = houseShell(building);
+  const plans = Array.from({ length: 20 }, (_, i) =>
+    planRoom({ ...building, x: 19 * i, z: 13 * i }, shell, Math.min((door.ceiling ?? 2.7) - 0.11, 2.7)));
+  const layouts = plans.map(({ pieces }) => JSON.stringify(
+    pieces.map(p => [p.type, p.x, p.z, p.z0, p.z1, p.facing])));
+  const groups = settlementInteriorArrays({ buildings: [building] });
+  const vertices = groups.reduce((n, g) => n + g.positions.length / 3, 0);
+  console.log(kind, new Set(layouts).size, vertices, triangles(groups), groups.length);
+  if (kind !== 'tavern') continue;
+  const byType = {};
+  for (const piece of planRoom(building, shell, 2.59).pieces) {
+    const builder = new InteriorBuilder();
+    builder.enter(building);
+    drawPiece(builder, piece, 0.05, 2.59, null);
+    byType[piece.type] = (byType[piece.type] ?? 0) + triangles(builder.arrays());
+  }
+  console.log(byType);
+}
+JS
+```
+
+Focused regression check in Bash
+
+```bash
+node --test test/{hearth-fire,interior-*,plank-floor,room-*,settlement-interior-*,world-lighting-response}.test.js
+```
+
+</details>
+
+## P0 · Freeze the control
+
+- [x] **P0.1** Record source revision, existing images, geometry counts and repeatability. Keep the pre-upgrade results above unchanged.
+- [ ] **P0.2** Pick a reproducible Azgaar burg, tavern, chapel and house. Save map hash, canonical IDs, seed, floor height, yaw, eye height, camera transforms, FOV, pack versions, material set, renderer and exact sky/exposure settings. Record procedural and scanned variants separately.
+- [ ] **P0.3** Build the flagship fixture with a street-facing entrance, adjoining dark store, hearth, reflective metal, cloth, coloured matte swatches and a small wet surface. The current doorway uses street and sky cards behind masonry. Provide a real opening or an equivalent verified view through the shell before judging exterior continuity. Preserve canonical movement and collision.
+- [ ] **P0.4** Capture the [matched reference and native baseline](acceptance.md) after the GPU queue is approved. Record corner, doorway, reverse view, tabletop, hearth and walk-through. Match a Cycles reference to the same geometry, camera and light state. Identify defects by crop.
+
+**Exit** — Another developer can reproduce the scene, camera route, counts, quality scores and baseline timings. Missing assets or an isolated room-only render leave the corresponding gates open.
+
+## P1 · Replace box silhouettes with believable construction
+
+- [ ] **P1.1** Extend `InteriorBuilder.js` with reusable profiled edge and board primitives. Reuse `ChippedStone.js` and `PlankFloor.js`. Split out `BevelledTimber.js`, `WeatheredPlank.js`, `HandCutStone.js`, `ForgedMetal.js` or `SoftFurniture.js` only when a distinct recipe warrants it. Continue emitting into existing indexed material batches.
+- [ ] **P1.2** Start with a single bevel segment and face-weighted normals. Clamp radius against the shortest incident edge. Preserve hard face boundaries, UV scale, mirrored winding and clean end caps. Skip hidden edges. Test split batches, negative coordinates and grazing sunlight.
+- [ ] **P1.3** In `RoomFurnitureMesh.js`, build tables from joined boards with pegs, end grain, braces and a worn lip. Give benches supported seats, door planks hinges and straps, and counters recessed joints. Keep load-bearing connections aligned. Add underside detail only where a player can see it.
+- [ ] **P1.4** In `SettlementInteriorGeometry.js`, vary whole-member bow, taper, twist and tool marks with a stable component seed. Anchor beam ends and post feet. Recess plaster beside timber, stagger stone faces, deepen mortar and expose plausible roof joints. Let cloth drape and rugs curl at selected corners. Keep walking surfaces, headroom and portal bounds invariant.
+
+Proposed starting ranges in millimetres. Validate at gameplay resolution before assigning defaults.
+
+| Edge | Radius | Edge | Radius |
+| --- | ---: | --- | ---: |
+| Tabletop | 4–9 | Bench | 5–12 |
+| Structural timber | 8–22 | Door frame | 5–14 |
+| Stone | 10–35 | Metal fittings | 1–3 |
+| Shelf | 3–6 | Fine cuts and scratches | Normal or roughness map |
+
+**Exit** — A neutral grey material pass reveals plausible joinery and highlights. No broken joints, visible repetition of identical chips, warped supports, invalid normals or new collision failures. Log triangles and generation time by object family.
+
+## P2 · Recover the material information already available
+
+`InteriorMeshes.js` currently uses `MeshBasicNodeMaterial` for the room. Its relief term samples normal blue and packed AO red. The scanned pack in `RoomProps.js` exposes an albedo atlas. A new light alone cannot give those surfaces directional highlights.
+
+- [ ] **P2.1** Create one shared TSL surface evaluator for lit room roles. Decode albedo as sRGB and normal/ARM as linear data. Verify channels against the actual recipes. Build an orthonormal tangent frame from UV and position derivatives or authored tangents. Check mirrored UVs, handedness and degenerate UV fallback.
+- [ ] **P2.2** Split diffuse fill, directional opening light, fire and specular terms in `OpeningLight.js` and `InteriorMeshes.js`. Reuse `WindowProjection.js` for aperture visibility. Separate the existing cosine term before applying a BRDF to avoid counting it twice. Compare one dominant local direction per receiver against the current RGB fire bake. Preserve a diffuse fallback where no direction is reliable.
+- [ ] **P2.3** Evaluate filtered GGX highlights, Fresnel and energy-conserving diffuse response for direct sources. Apply roughness floors and normal variance filtering to prevent sparkle. Keep AO on indirect light and local contacts. Current occlusion is multiplied into vertex tint, so separate or replace that term before adding another AO contribution.
+- [ ] **P2.4** Add close-range processing in [settlement surface recipes](../../../src/editor/world/settlements/surfaces/SettlementDressing.js) and [the texture loader](../../../src/editor/world/settlements/surfaces/SettlementSurfaceLibrary.js). Retain the exterior palette. Compare less-filtered interior normals and roughness against the existing 1K, seven-pixel median treatment. Align grain to construction, match metres per tile and pad atlas mips.
+- [ ] **P2.5** Extend [the Blender pack builder](../../../tools/blender/interior_props/build_interior_props.py) and `RoomProps.js` with matching normal and ARM atlases. Validate UV correspondence, mesh scale, provenance, licences, atlas bleed and missing-map fallbacks. Keep shared ownership and procedural fallbacks. Test with the pack present, missing and corrupt.
+
+| Material | What should change as the viewer moves |
+| --- | --- |
+| Old oak and structural timber | Dry cross-grain relief, worn edges and softer highlights where hands touch |
+| Waxed tabletops | Broad reflections interrupted by scratches and joins |
+| Limestone, damp stone and plaster | Chalky pores, localized wet sheen and gentle trowel relief |
+| Iron and copper | Worn metallic edges, blackening, coloured reflection and localized oxidation |
+| Ceramic | Glazed highlights over a rougher unglazed foot |
+| Leather and wool | Broad creased highlights and restrained grazing fibre sheen |
+
+**Exit** — Moving a lamp or camera changes the highlights correctly. Metal, wood and cloth remain distinguishable in greyscale. No seams, duplicate irradiance or global exterior material changes. Compare shader compilation, texture bytes and GPU time before enabling more rooms.
+
+## P3 · Spend detail only where it can be seen
+
+The existing `InteriorBatchStore.js` groups rooms by material and 256 m cell. `SettlementSite.cullInteriors` checks batch bounds. Turning a whole batch off for one room can remove neighbouring rooms. Drawing an upgraded room on top of it can cause flicker and double shading.
+
+- [ ] **P3.1** Compare a room-to-index-range table with a small independently batched doorway neighbourhood. Measure extra draws, index updates and culling time. Preserve shared material and texture ownership. Exclude exactly the replaced geometry at publication.
+- [ ] **P3.2** Predict entry using camera direction, walker velocity, portal proximity and visibility from the street. Use separate enter/leave thresholds. Keep the occupied room, visible adjacent spaces and necessary shadow and reflection contributors. Avoid one GPU light, material or draw per object.
+- [ ] **P3.3** Schedule decoding, mesh generation, uploads and warmup with [existing draw preparation](../../../src/render/preparation/) and `SettlementSite.js`. Keep the old collidable room ready until candidate resources and pipelines are complete. Publish atomically. Use a generation token and renderer epoch to reject stale results.
+- [ ] **P3.4** Release evicted geometry, textures and probe references exactly once. Exercise rapid reversal, rebase, teleport, late worker completion, memory pressure and device loss. Record peak overlap of control and candidate assets.
+
+| Feature | Distant | Approaching or visible through a door | Occupied |
+| --- | --- | --- | --- |
+| Geometry and décor | Simplified shell and essential silhouettes | Standard furnishings, high detail preparing | Selected detailed meshes and dressing |
+| Materials and indirect light | Existing inexpensive treatment | Hybrid response and baked fill | Directional response and local bounce |
+| Reflection and contact | Shared environment, basic grounding | Shared environment, baked contact | Local environment and refined contact |
+| Atmosphere | Off | Limited to visible openings | Budgeted local effects |
+
+**Exit** — No duplicate rooms, holes, late material changes, blocked exits, first-visible compilation stalls or retained resources after eviction. Pass cold and warm routes before increasing the default triangle budget.
+
+## P4 · Bake indirect light and ground objects
+
+- [ ] **P4.1** Compare the existing vertex bake, directional vertex coefficients and a room-local 6 × 4 × 6 grid (144 sample points). Begin with one diffuse bounce. Choose the simplest approach that improves matched reference crops within budget. Keep direct window patterns separate.
+- [ ] **P4.2** Bake independent sky, sun, hearth and candle transport in a bounded worker job. A static sunlight coefficient cannot follow an arbitrary sun. Test a small set of directional bases against a cheaper diffuse approximation. Relight from shared weather, clock and emitter strengths. Preserve coloured bounce from timber, rugs and stone without multiplying receiver albedo twice.
+- [ ] **P4.3** Reject samples through solid walls and across unrelated rooms. Compare visibility-weighted interpolation and per-room boundaries. Include a closed dark store and an open doorway. Limit high-frequency fire flicker in bounced light.
+- [ ] **P4.4** Extend `RoomOcclusion.js` and `RoomShadow.js` with visual contact proxies independent of gameplay solids. Use foot-sized shapes for table legs, a base ring for barrels, narrow contact under cups and plates, and localized shading at shelf, beam, mortar and rug joins. Split receiver faces only where vertex spacing misses the gradient. Compare small shared masks on broad surfaces.
+- [ ] **P4.5** Cache portable bake data by map and building identity, layout and geometry digest, relevant material reflectance, emitter and aperture layout, bake schema and quality. Exclude instantaneous clock values and floating-origin offsets. Test cold/warm parity, edits, corrupt entries, quota limits, cancellation and eviction. Rebuild GPU resources after device loss.
+
+**Exit** — A lit hearth warms the floor and nearby undersides. The closed store stays dark. Shadowed furniture remains readable, cups sit on the table and thin walls block unrelated sources. Pass the energy, leakage and cost checks in [acceptance](acceptance.md).
+
+## P5 · Match reflections and atmosphere to the room
+
+- [ ] **P5.1** Start with shared prefiltered environments for taverns, chapels, noble residences, forges, timber dwellings, stone rooms and underground halls. Select by room and tint to actual illumination. Sample by roughness, blend near openings and suppress outdoor sky in closed rooms. Compare a local baked probe only for important locations. Avoid per-frame cubemap captures.
+- [ ] **P5.2** Prototype an inexpensive shaft volume clipped to the opening, receiver depth and room bounds. Share direction, visibility and cloud attenuation with `WindowProjection.js`. Fade it at grazing angles and occluders. Reuse an existing depth source where available. Do not introduce a whole-scene copy solely for shafts.
+- [ ] **P5.3** Limit dust to lit volumes and use shared particle budgets. Differentiate kitchen smoke, clean chapel air and a busy tavern. Test shafts without dust and dust without shafts. Reject particles visible through walls, excessive bloom and flat fog.
+- [ ] **P5.4** Compare fixed exposure before evaluating adaptation. Retain the outdoor clock, sky colour and exposure owner. Test walking into sunlight, facing a dark wall, turning back and extinguishing the hearth.
+
+**Exit** — A metal mug reflects the room. Glazed ceramic, cloth and damp stone stay distinct. Shafts start at the pane and end at geometry. No reflection jump, pulsing exposure or visible particle boundary during traversal.
+
+## P6 · Give each room a purpose and history
+
+- [ ] **P6.1** In `RoomPlan.js`, derive persistent sub-seeds from world identity, stable settlement/building IDs and component role. Use available culture, trade, wealth and occupation data with documented deterministic defaults. Separate layout, finish and clutter streams so adding a mug never moves a door or bed.
+- [ ] **P6.2** Author alternative functional layouts. For a tavern test a hearth-centred common room, side counter with a service aisle and communal long table. For a chapel preserve ritual orientation while varying seating banks, side shrines and aisle structure. Score doorway views, focal hierarchy, daylight use, circulation and empty space.
+- [ ] **P6.3** Validate placement as groups. Reserve the entrance, door swing, routes to work surfaces and return path before placing loose items. Require supporting surfaces, stable heights, sane overhang and non-intersection. Share the resolved solids with `roomSolids` and collision. Reject invalid candidates deterministically and retain a tested fallback.
+- [ ] **P6.4** Tie wear to use. Polish paths and handles, darken hearth stone with soot, concentrate dampness at the threshold after rain and put repairs at plausible breaks. Vary completeness of a meal, the position of a chair, stacked deliveries, folded cloth, merchant ledger and firewood as activity groups.
+- [ ] **P6.5** Compare the 20-building series below and review side-by-side doorway views. Record rejected layouts and fallback frequency. Repeat with a second cultural style and a narrower shell.
+
+| Tavern identity | Construction and furniture | Light and objects |
+| --- | --- | --- |
+| Roadside inn | Patched plaster, worn floor, mismatched repaired benches | Hearth, sparse candles, clay bowl and a half-finished meal |
+| Merchant tavern | Maintained boards, substantial counter and clear service route | Lanterns, glazed ceramics, ledger and deliveries |
+| Noble establishment | Joined and carved timber, rugs, textiles and polished edges | Chandelier, sconces, fine metal and glass, cleaner air |
+
+### Asset production split
+
+| Generate or assemble in the engine | Author once and reuse |
+| --- | --- |
+| Beams, planks, plaster, wall courses and structural joints | Trim sheets, carvings, hinges and fasteners |
+| Parametric tables, fitted counters, shelves and modular casks | Chair families, selected barrels, food, bottles, ceramics and chandeliers |
+| Deterministic placement, tint, wear, support and contact masks | Pre-draped curtains, blankets, rugs, statues and distinctive trophies |
+
+Use original or documented compatible assets. Record licence and source per pack. Reuse atlases and batch or instance compatible pieces. Avoid a new asset download at startup for a room the player may never visit.
+
+**Exit** — A reviewer can distinguish activities and room identities without labels. Meaningful layouts vary while replaying the same seed reproduces the same geometry, wear and collision.
+
+## P7 · Roll out in controlled steps
+
+- [ ] **P7.1** Review the flagship tavern against the matched reference at gameplay distance and during traversal. Record the owner decision in the log.
+- [ ] **P7.2** Validate chapel, house, shop, forge and noble residence. Then test a second cultural or racial architecture, underground halls and cave thresholds. Preserve the 13 canonical Azgaar biomes and local material palettes.
+- [ ] **P7.3** Test procedural settlements and the optional kit-town route independently. Check WebGPU and WebGL fallback, low and high tiers, offline assets, long travel, edits, save/reload and eviction. Check nearby terrain, vegetation, water reflections and shadow casters.
+- [ ] **P7.4** Record accepted settings, performance evidence, known limitations and rollback instructions. Promote only tiers with evidence. Keep a working fallback for unsupported hardware.
+
+## Configuration and rollback
+
+Use [settlement-visual-quality.yaml](../../../config/settlement-visual-quality.yaml) and [SettlementVisualQualityConfig.js](../../../src/config/SettlementVisualQualityConfig.js). Preserve the current `lighting.roomSkyGain`, `roomSunGain`, `roomWindowGain`, `roomNightGain`, `roomNightBounce` and `lampFadeSeconds` controls.
+
+Proposed keys below are a design example. Add them with the relevant implementations, defaults, range and unit validation, profile hashing and tests. Do not copy unimplemented keys into production YAML.
+
+```yaml
+interiors:
+  craftsmanship:
+    enabled: false
+    tabletopBevelMm: [4, 9]
+    beamBevelMm: [8, 22]
+  directionalMaterials: false
+  nearRoomDetail: false
+  indirect:
+    enabled: false
+    probeGrid: [6, 4, 6]
+  contactDetail: false
+  localReflections: false
+  windowShafts: false
+  dust: false
+  layoutVersion: 1
+```
+
+Keep tuning values in YAML and shader structure in code. Reject reversed ranges, non-finite gains, unsupported tiers and excessive grid allocations. Keep shading toggles independent of persistent layout version. Disabling a visual feature must restore the control and release its resources. Preserve the saved layout and collision when reverting rendering. Version layout changes separately and test old saves before any migration.
+
+## Cost envelope and release decision
+
+These are proposed incremental GPU allocations for the same occupied-room view at 2560 × 1440 on the RTX 4080. No row is a measured saving or guarantee.
+
+| Component | Working allocation |
+| --- | ---: |
+| Materials | 0.65 ms |
+| Baked indirect sampling | 0.35 ms |
+| Additional geometry | 0.25 ms |
+| Contact shading | 0.15 ms |
+| Reflections | 0.30 ms |
+| Shafts and dust | 0.30 ms |
+| **Combined target** | **2.00 ms** |
+
+Measure the combined candidate directly. The individual allocations guide trade-offs. Use the tighter limit when the baseline has less spare frame time. The 60 FPS floor, entry stability, exterior checks and [acceptance protocol](acceptance.md) still apply. If the combined candidate misses, isolate the expensive term, reduce visible coverage or residency first, and compare again. Do not conceal a regression by changing resolution, exposure or the camera route.
