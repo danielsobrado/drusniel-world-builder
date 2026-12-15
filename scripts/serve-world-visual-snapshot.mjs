@@ -43,6 +43,12 @@ if(edgeOverride!==undefined) {
  const bytes=Buffer.from(original.replace(field,`  foliageCutoutEdgeAir: ${value}`));
  files.set(key,bytes);fileHashes[filename]=createHash('sha256').update(bytes).digest('hex');
 }
+const interiorControl='docs/plans/interior-hybrid-gi/fixtures/marlne.json';
+if(execFileSync('git',['ls-tree','--name-only',revision,'--',interiorControl],{encoding:'utf8'}).trim()) {
+ const bytes=execFileSync('git',['show',revision+':'+interiorControl]);
+ files.set(normalize(interiorControl),bytes);
+ fileHashes[interiorControl]=createHash('sha256').update(bytes).digest('hex');
+}
 const scanDirectory='public/assets/textures/bark/scans';
 if(execFileSync('git',['ls-tree','-r','--name-only',revision,'--',scanDirectory],{encoding:'utf8'}).trim())readArchive(revision,[scanDirectory],()=>true);
 const runtimeAssets=JSON.parse(files.get(normalize('assets/runtime-asset-manifest.json')));

@@ -1,0 +1,11 @@
+# Small CPU previews. Final reference renders require a separate hardware run.
+preview: { width: 640, height: 360, samples: 32, bounces: 4, seed: 11 }
+sky: { preset: highfield, cover: 0 }
+store: open
+# Only the one-metre ground grid around the entrance and the warehouse used in the control.
+ground: { width: 64, depth: 46, offset: 13, repeat: [28, 20], tint: '#bbbbbb' }
+warehouse: { x: -29.87634, z: 136.03564 }
+surfaces: { roof: roof-slate, rubble: stone-rubble, cobble: cobble-old }
+roughness: { wood: 0.62, plaster: 0.84, stone: 0.78, plain: 0.76, props: 0.64, cloth: 0.91, ember: 0.9 }
+# Map the authored fill and source sizes to soft point emitters for Cycles.
+light: { gain: 0.32, softRadius: 0.22, paneEmission: 1.8, flameEmission: 7, emberEmission: 0.45 }

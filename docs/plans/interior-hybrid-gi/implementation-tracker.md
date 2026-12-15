@@ -4,7 +4,7 @@
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next task P0.4** — Compare the [two-room Marlne fixture](fixtures/tavern.md) with a matched reference and capture the native baseline once the hardware queue is approved. Preserve the [paired controls](fixtures/README.md).
+**Next task P0.4** — Use the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) to check the cup, hearth and wet stone in the full game. Calibrate the final reference and record the native walkthrough after hardware approval.
 
 [Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-11.md)
 
@@ -12,7 +12,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 
 | Phase | Deliverable | State | Evidence or next action |
 | --- | --- | --- | --- |
-| P0 | Baseline and matched reference | In progress | P0.1–P0.3 fixture checks passed. Matched reference, full-game walkthrough and native hardware baseline pending. |
+| P0 | Baseline and matched reference | In progress | P0.1–P0.3 passed. P0.4 camera and geometry checks passed. Lighting calibration and native review pending. |
 | P1 | Constructed shapes and contact details | Planned | Compare a joined tabletop, bench and beam against the original. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | Planned | Isolate one upgraded room without drawing its old copy. |
@@ -33,6 +33,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-15 | P0.2 · control c35a2f1 | [Marlne](fixtures/README.md) · PASS on two full imports, 16 cameras, 556 round-trip movement samples, 186 tests, targeted lint, production build and isolated software WebGPU geometry parity. | Native and visual acceptance NOT RUN. Investigate the clipped tavern ornament. P0.3 is next. |
 | 2026-12-15 | Hearth correction · control 48bfc20 | [Matched isolated captures](fixtures/README.md#hearth-correction) · PASS on 188 tests, targeted lint, production build and full Marlne check. Initial vertex test caught a double translation. Fixed and rerendered. House fallback lost 4 triangles, all other counts stable. | Motion and native timing NOT RUN. Preserve original controls for P0.3. |
 | 2026-12-15 | P0.3 · control 5b637f0 | [Two-room tavern and 12 isolated WebGPU views](fixtures/tavern.md) · PASS on 201 focused tests, targeted lint, build and full map checks. Fixed a blocked aisle, floor gaps, overlapping trim and light leaking onto the partition. | P0.4 NOT RUN. Review the exterior bank, dark metal, wet stone and stock visibility. CPU, GPU and memory costs unmeasured. |
+| 2026-12-15 | P0.4a · control ce368ab | [Six comparisons](fixtures/cycles/comparison-2026-12-15.md) · PASS on 13 camera projections, 204 focused tests, targeted lint, full map checks and production build. Increased preview samples from 8 to 32 after heavy noise. Repeated reverse view matched pixel for pixel. | P0.4b NOT RUN. Emitter calibration, noise, visible fire clipping, full game reflections and native costs remain open. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -124,6 +125,8 @@ node --test test/{hearth-fire,interior-*,plank-floor,room-*,settlement-interior-
 - [x] **P0.2** [Marlne controls](fixtures/README.md) · Pick a reproducible Azgaar burg, tavern, chapel and house. Save map hash, canonical IDs, seed, floor height, yaw, eye height, camera transforms, FOV, pack versions, material set, renderer and exact sky/exposure settings. Record procedural and scanned variants separately.
 - [x] **P0.3** [Fixture and evidence](fixtures/tavern.md) · Build the flagship fixture with a street-facing entrance, adjoining dark store, hearth, reflective metal, cloth, coloured matte swatches and a small wet surface. The original control uses street and sky cards behind masonry. Provide a real opening or an equivalent verified view through the shell before judging exterior continuity. Preserve canonical movement and collision.
 - [ ] **P0.4** Capture the [matched reference and native baseline](acceptance.md) after the GPU queue is approved. Record corner, doorway, reverse view, tabletop, hearth and walk-through. Match a Cycles reference to the same geometry, camera and light state. Identify defects by crop.
+  - [x] **P0.4a** Export the generated scene, test the camera transform and inspect [six paired CPU Cycles and software WebGPU previews](fixtures/cycles/comparison-2026-12-15.md).
+  - [ ] **P0.4b** Capture calibrated high-sample references, native stills and the full movement baseline. Keep the [acceptance gates](acceptance.md) unchanged.
 
 **Exit** — Another developer can reproduce the scene, camera route, counts, quality scores and baseline timings. Missing assets or an isolated room-only render leave the corresponding gates open.
 

@@ -1676,6 +1676,13 @@ were trimmed and levelled offline but not heard in game.
   of x = 0 has one tone (it was red-brown beside grey-olive).
 - Preconditions: the PC is free; no LM Studio model holding VRAM; nothing takes window focus.
 
+### 56. Marlne P0.4b · full-game interior reference and movement baseline — queued
+
+- Added 2026-12-15. Requires explicit PC availability and approval for this item, the queue preconditions above, a focused native RTX 4080 browser and an uncontended GPU. Keep offline renders separate from performance runs.
+- Control `ce368abec7cac050ecbdd2d0d064f98814ffa710`. Freeze the full SHA containing the [P0.4a report](plans/interior-hybrid-gi/fixtures/cycles/comparison-2026-12-15.md) before running and record it with the evidence. Run `npm run qa:interiors:check` and `npm run qa:interiors:export` first. Use the report's Blender check and calibrate the high-sample reference separately.
+- Serve the frozen revision with `node scripts/serve-world-visual-snapshot.mjs <full-sha> 5195`. Verify the source endpoint first. Use `http://localhost:5195/?qaVisual=1` and the [Marlne loading commands](plans/interior-hybrid-gi/fixtures/tavern.md#reproduce) for control, open and closed stills. Verify the served snapshot includes the fixture JSON, YAML and map. Reject fallback devices, focus loss and unsettled frames.
+- Record the actual walk from the street through the hall and back in both states, and the open branch into storage. Follow the [acceptance matrix](plans/interior-hybrid-gi/acceptance.md) and [performance guide](perf-qa.md). A dedicated timed route through this fixture still needs validation. Do not substitute ordinary town timings or camera cuts for the traversal.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

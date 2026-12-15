@@ -10,13 +10,18 @@ import { checkEntrance, reviewCamera, roomPoint, routeColliders, walkRoute } fro
 
 const packPath = 'public/' + INTERIOR_PROP_PACK;
 
-async function readProps() {
+export async function readProps(onAtlas) {
   // Node has no image decoder. Hash the entire GLB and use the runtime mesh extraction.
   const loader = new GLTFLoader().register(() => ({
     name: 'geometry-only', loadMaterial: async () => new MeshBasicMaterial(),
   }));
   const data = readFileSync(packPath);
-  const { scene } = await loader.parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
+  const { scene, parser } = await loader.parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '');
+  if (onAtlas) {
+    const [image] = parser.json.images;
+    if (image?.mimeType !== 'image/jpeg' || parser.json.images.length !== 1) throw new Error('Expected one JPEG prop atlas');
+    onAtlas(new Uint8Array(await parser.getDependency('bufferView', image.bufferView)));
+  }
   const pack = interiorPropPack(scene);
   if (!pack.props.size) throw new Error('Empty interior scan pack');
   return pack;
