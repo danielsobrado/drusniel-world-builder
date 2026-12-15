@@ -163,18 +163,18 @@ function shade(color, factor) {
 }
 
 /** As high as the shell is clear: a ceiling above its upper floor would be hidden behind it. */
-function roomHeight(building) {
+export function roomHeight(building) {
   const clearTo = (building.door.ceiling ?? HOUSE_SHELL.ceiling) - HOUSE_SHELL.ceilingClearance - HOUSE_SHELL.floorOffset;
   return Math.min(clearTo, buildingEntry(building.kind, building.variant).height - 0.2);
 }
 
-function addHouse(b, building, shell, props) {
+export function addHouse(b, building, shell, props, layout = null) {
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
   const floor = building.pad + HOUSE_SHELL.floorOffset;
   const height = roomHeight(building);
   const top = floor + height;
   const doorTop = Math.min(top - 0.25, building.pad + building.door.height);
-  const plan = planRoom(building, shell, height);
+  const plan = layout ?? planRoom(building, shell, height);
   const lights = plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
   b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
     plan.windows ? roomWindowFrame(shell, floor) : null);
@@ -195,7 +195,8 @@ function addHouse(b, building, shell, props) {
   // The hearth's jambs and mantel span ±0.96 of its middle.
   framedWall(b, x0, back, x1, back, [0, 1], floor, top, hearth ? [hearth.x - x0 - 1.06, hearth.x - x0 + 1.06] : null);
   framedWall(b, x0, inner, x0, back, [1, 0], floor, top);
-  framedWall(b, x1, back, x1, inner, [-1, 0], floor, top);
+  if (plan.partition) plan.partition(b, floor, top);
+  else framedWall(b, x1, back, x1, inner, [-1, 0], floor, top);
   // The front wall, either side of the doorway, and the lintel over it.
   framedWall(b, x0, inner, doorLeft, inner, [0, -1], floor, top);
   framedWall(b, doorRight, inner, x1, inner, [0, -1], floor, top);
@@ -203,18 +204,21 @@ function addHouse(b, building, shell, props) {
   b.use('wood');
   b.wall(doorLeft, inner - 0.05, doorRight, inner - 0.05, doorTop, doorTop + 0.16, [0, -1], BEAM, 0.9);
   // The thickness of the wall in the doorway: both reveals, the soffit and the threshold.
-  b.wall(doorLeft, inner, doorLeft, front, floor, doorTop, [1, 0], BEAM, 0.9);
-  b.wall(doorRight, inner, doorRight, front, floor, doorTop, [-1, 0], BEAM, 0.9);
-  b.slab(doorLeft, doorRight, inner, front, doorTop, false, BEAM, 0.9);
+  const reveal = plan.openEntrance ? front + 0.08 : front;
+  b.wall(doorLeft, inner, doorLeft, reveal, floor, doorTop, [1, 0], BEAM, 0.9);
+  b.wall(doorRight, inner, doorRight, reveal, floor, doorTop, [-1, 0], BEAM, 0.9);
+  b.slab(doorLeft, doorRight, inner, reveal, doorTop, false, BEAM, 0.9);
   b.use('stone').slab(doorLeft, doorRight, inner, front + 0.3, floor, true, HEARTH_FLAGS, 0.5);
-  // From inside: daylight in the doorway. The shell's masonry runs unbroken
-  // behind where its door hung, so the opening cannot simply be looked through.
-  const horizon = floor + (doorTop - floor) * 0.36;
-  b.use('sky').wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, floor, horizon, [0, -1], STREET);
-  b.wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, horizon, doorTop, [0, -1], SKY);
+  if (!plan.openEntrance) {
+    // From inside: daylight in the doorway. The shell's masonry runs unbroken
+    // behind where its door hung, so the opening cannot simply be looked through.
+    const horizon = floor + (doorTop - floor) * 0.36;
+    b.use('sky').wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, floor, horizon, [0, -1], STREET);
+    b.wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, horizon, doorTop, [0, -1], SKY);
+  }
   if (plan.windows) {
     sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill);
-    sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill);
+    if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill);
   }
   for (const piece of plan.pieces) drawPiece(b, piece, floor, height, props);
 
@@ -222,7 +226,7 @@ function addHouse(b, building, shell, props) {
   // void, stone threshold, corbelled timber portal frame and planked open leaf.
   // Lit by the scene, so neither the room's baked light nor its corner occlusion reaches it.
   b.enter(building);
-  buildExteriorDoorway(b, building, shell, floor, doorTop);
+  buildExteriorDoorway(b, building, shell, floor, doorTop, plan.openEntrance);
 }
 
 /**

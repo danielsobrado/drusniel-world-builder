@@ -40,6 +40,7 @@ function buildCells(placements, cellSize) {
   const byKey = new Map();
   for (let index = 0; index < placements.length; index += 1) {
     const placement = placements[index];
+    if (placement.standalone) continue;
     const cx = Math.floor(placement.x / cellSize);
     const cz = Math.floor(placement.z / cellSize);
     const key = `${cx},${cz}`;

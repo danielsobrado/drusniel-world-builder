@@ -190,7 +190,7 @@ function chapel(room) {
 }
 
 /** Fire, candles and daylight a room is lit by, from what stands in it and where its openings are. */
-function lightsOf(room, pieces, ceiling) {
+export function lightsOf(room, pieces, ceiling) {
   // Daylight falls in through each opening, into the room and down onto the floor in front of it.
   const lights = [{ sky: true, opening: OPENING.door, at: [(room.doorLeft + room.doorRight) / 2, 1.5, room.inner - 0.1], dir: [0, -0.5, -0.87], ...DAYLIGHT, strength: 1.5 }];
   if (room.depth >= WINDOW.depth) {

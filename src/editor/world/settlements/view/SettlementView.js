@@ -203,7 +203,8 @@ export class SettlementView {
       }
       if (!ready) continue;
       if (this.sites.has(id)) continue;
-      const site = new SettlementSite({ entry, plan, generator: this.generator, tileSize,
+      const review = this.terrainView.interiorReview?.(entry, plan);
+      const site = new SettlementSite({ entry, plan, review, generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
         snowGroundByTile: this.snowGroundByTile });
       this.pavingRoot.add(site.paving);

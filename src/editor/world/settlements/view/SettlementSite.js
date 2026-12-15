@@ -76,11 +76,12 @@ const WAIT_FOR_PROPS = Symbol('wait for interior props');
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, getDrawPreparation = () => null, snowGroundByTile = [] }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
     this.plan = plan;
+    this.review = review;
     const preference = plan.profile.hasRegionalIdentity ? plan.profile.recipe?.architecture?.dressingPreference : null;
     this.dressing = dressingFor(entry.settlement, plan.profile.style, preference);
     const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
@@ -134,6 +135,7 @@ export class SettlementSite {
       keyCounts.set(placement.key, (keyCounts.get(placement.key) ?? 0) + 1);
       if (index % 16 === 15) yield;
     }
+    if (this.review) placements[this.review.index].standalone = true;
     this.keyCounts = keyCounts;
     this.placements = placements;
     this.smithies = placements.filter(placement => placement.kind === 'smithy');
@@ -144,7 +146,10 @@ export class SettlementSite {
     if (haze) this.paving.add(haze);
     // Rooms wear the town's own timber, plaster and stone: built once those are in.
     while (this.props === undefined) yield WAIT_FOR_PROPS;
-    this.interiorArrays = yield* settlementInteriorJob(this.plan, this.props);
+    const rooms = this.review
+      ? { buildings: this.plan.buildings.filter((_, index) => index !== this.review.index) }
+      : this.plan;
+    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
     yield;
@@ -219,6 +224,10 @@ export class SettlementSite {
       this.stagedMeshes.push(mesh);
       yield;
     }
+    if (this.review) {
+      this.stagedMeshes.push(...this.review.meshes(this.props, this.surfaces));
+      yield;
+    }
     yield* stagedDrawPublication(this.paving, this.stagedMeshes, this.getDrawPreparation());
     this.paving.add(...this.stagedMeshes);
     // Rooms are seen only through their openings; the street's doorways always draw.
@@ -264,7 +273,9 @@ export class SettlementSite {
     this.job = null;
     this.installJob = null;
     const materials = new Set();
+    this.review?.dispose();
     for (const child of new Set([...(this.stagedMeshes ?? []), ...this.paving.children])) {
+      if (child.userData?.reviewShell) continue;
       // A sprite's quad is three's own, shared by every sprite there is.
       if (!child.isSprite) child.geometry.dispose();
       for (const material of Array.isArray(child.material) ? child.material : [child.material]) materials.add(material);

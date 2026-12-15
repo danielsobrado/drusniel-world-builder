@@ -173,13 +173,12 @@ function buildOpenDoorLeaf(b, hingeX, zStart, length, bottom, top) {
  * shadowed opening, dressed stone threshold, heavy corbelled timber portal frame
  * with iron tie-straps, and the swung-open Skyrim-style planked door leaf.
  */
-export function buildExteriorDoorway(b, building, shell, floor, doorTop) {
+export function buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance = false) {
   const { doorLeft, doorRight, front } = shell;
   const proud = front + 0.1;
 
   // Shadowed interior opening void.
-  b.use('exterior');
-  b.wall(doorLeft, proud, doorRight, proud, floor, doorTop, [0, 1], DARK);
+  if (!openEntrance) b.use('exterior').wall(doorLeft, proud, doorRight, proud, floor, doorTop, [0, 1], DARK);
 
   // Dressed stone threshold step protruding onto the street.
   b.use('exteriorStone');

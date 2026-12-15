@@ -1,8 +1,8 @@
 import { CharacterMotor } from '../../../src/editor/collision/character/CharacterMotor.js';
 import { TerrainCollisionProvider } from '../../../src/editor/collision/providers/TerrainCollisionProvider.js';
 import { collisionChunkForCanonical } from '../../../src/editor/collision/colliders/ColliderBounds.js';
-import { HOUSE_SHELL, houseShell } from '../../../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
-import { planToWorld } from '../../../src/editor/world/settlements/view/SettlementPlacements.js';
+import { houseShell } from '../../../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+export { reviewCamera, roomPoint } from '../../../src/editor/performance/qa/tavern/TavernCameras.js';
 
 const TOLERANCE = 1e-5;
 
@@ -18,19 +18,6 @@ export function checkEntrance({ kind, variant, path, views }, building, capsule)
       && endX > shell.x0 && endX < shell.x1 && endZ > shell.back && endZ < shell.inner)) {
     throw new Error('Invalid entrance for ' + kind);
   }
-}
-
-export function roomPoint({ building, settlement, tileSize }, [x, z]) {
-  const c = Math.cos(building.yaw), s = Math.sin(building.yaw);
-  return planToWorld(settlement, tileSize, building.x + c * x + s * z, building.z - s * x + c * z);
-}
-
-export function reviewCamera(frame, feet, [x, height, z], player) {
-  if (!feet || ![x, height, z].every(Number.isFinite)) throw new Error('Invalid camera anchor or target');
-  const target = roomPoint(frame, [x, z]);
-  const dx = feet.x - target.x, dz = feet.z - target.z;
-  return { mode: 'player', x: feet.x, z: feet.z, heightAboveGround: player.eyeHeight, fov: player.fovDegrees,
-    yaw: Math.atan2(dx, dz), pitch: Math.atan2(frame.building.pad + HOUSE_SHELL.floorOffset + height - feet.y - player.eyeHeight, Math.hypot(dx, dz)) };
 }
 
 // Settlement boxes are owned by their centres. Include neighbours across chunk seams.

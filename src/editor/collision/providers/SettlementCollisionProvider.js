@@ -140,6 +140,7 @@ export class SettlementCollisionProvider {
   solidsOf(entry, plan, tileSize, field) {
     const cached = this.solids.get(plan);
     if (cached) return cached;
+    const review = this.terrainView.interiorReview?.(entry, plan);
     const solids = [];
     this.solids.set(plan, solids);
     const { settlement } = entry;
@@ -163,7 +164,8 @@ export class SettlementCollisionProvider {
       if (!shell) return;
       const sin = Math.sin(building.yaw);
       const cos = Math.cos(building.yaw);
-      roomSolids(building, shell).forEach(([x0, x1, z0, z1, height], piece) => {
+      const interior = index === review?.index ? review.solids : roomSolids(building, shell);
+      interior.forEach(([x0, x1, z0, z1, height], piece) => {
         const [localX, localZ] = [(x0 + x1) / 2, (z0 + z1) / 2];
         const world = planToWorld(settlement, tileSize, building.x + cos * localX + sin * localZ, building.z - sin * localX + cos * localZ);
         solids.push({ id: `r${index}.${piece}`, ...world, y: building.pad, yaw: building.yaw, width: x1 - x0, depth: z1 - z0, height });

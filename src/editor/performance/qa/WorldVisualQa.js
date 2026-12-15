@@ -74,9 +74,35 @@ export class WorldVisualQa {
     await this.settle({minimumMs:8000});
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
   }
-  async loadStillmeadow(burgId=18) {
+  async loadMarlneTavern(state = 'closed') {
+    if (!['open', 'closed'].includes(state)) throw new Error('Expected open or closed store');
+    const [{ createTavernReview }, { tavernCameras }, { default: control }, { default: settings }] = await Promise.all([
+      import('./tavern/TavernFixture.js'),
+      import('./tavern/TavernCameras.js'),
+      import('../../../../docs/plans/interior-hybrid-gi/fixtures/marlne.json'),
+      import('../../../../config/qa/marlne-tavern.yaml?compiled'),
+    ]);
+    const review = createTavernReview(control, settings, state);
+    const result = await this.loadStillmeadow(control.town.burgId, review);
+    const cameras = tavernCameras(control, settings);
+    await this.cut(cameras.approach);
+    return { state, cameras, settlement: result.settlementFixture };
+  }
+  async loadStillmeadow(burgId=18, review = null) {
     const {prepareSettlementApproach}=await import('./SettlementApproachFixture.js');
-    return prepareSettlementApproach({controller:this.editor.controller,terrainView:this.editor.terrainView,config:this.editor.config,burgId});
+    const { terrainView, controller, config } = this.editor;
+    terrainView.interiorReview = review;
+    try {
+      const result = await prepareSettlementApproach({ controller, terrainView, config, burgId });
+      if (review) {
+        const generator = terrainView.worldStore.generator;
+        terrainView.interiorReview = (entry, plan) => terrainView.worldStore.generator === generator ? review(entry, plan) : null;
+      }
+      return result;
+    } catch (error) {
+      terrainView.interiorReview = null;
+      throw error;
+    }
   }
   setDiagnosticMode(mode='D00') { return this.visualDiagnostics.setMode(mode); }
   getDiagnosticMode() { return this.visualDiagnostics.getMode(); }
