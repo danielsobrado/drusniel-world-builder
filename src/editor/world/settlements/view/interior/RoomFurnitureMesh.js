@@ -7,6 +7,7 @@
  */
 
 import { chippedStone } from './ChippedStone.js';
+import { CHIMNEY_DEPTH, MANTEL_TOP } from './HearthLayout.js';
 import { candleFlame, hearthFire } from './HearthFire.js';
 import { drawPropPiece } from './RoomProps.js';
 
@@ -53,7 +54,7 @@ const DRAW = {
     }
     // Heavy multi-block stone mantel/lintel course.
     chippedStone(b, x - 0.96, x - 0.26, z, z + 0.68, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.08), { underside: true });
-    chippedStone(b, x - 0.26, x + 0.26, z, z + 0.72, floor + 1.23, floor + 1.62, shade(HEARTH_STONE, 1.14), { underside: true });
+    chippedStone(b, x - 0.26, x + 0.26, z, z + 0.72, floor + 1.23, floor + MANTEL_TOP, shade(HEARTH_STONE, 1.14), { underside: true });
     chippedStone(b, x + 0.26, x + 0.96, z, z + 0.67, floor + 1.25, floor + 1.58, shade(HEARTH_STONE, 1.04), { underside: true });
     // Stepped irregular stone courses up the chimney breast to the ceiling.
     let breastY = 1.6;
@@ -61,7 +62,7 @@ const DRAW = {
     while (breastY < ceiling - 0.05) {
       const courseH = Math.min(ceiling - breastY, 0.32 + (row % 3) * 0.06);
       const halfW = Math.max(0.54, 0.76 - row * 0.035);
-      const depth = Math.max(0.38, 0.52 - row * 0.02);
+      const depth = Math.max(0.38, CHIMNEY_DEPTH - row * 0.02);
       const splitX = x + ((row % 2 === 0 ? -1 : 1) * 0.14);
       chippedStone(b, x - halfW, splitX, z, z + depth, floor + breastY, floor + breastY + courseH, shade(HEARTH_STONE, 0.92 + (row % 2) * 0.08));
       chippedStone(b, splitX, x + halfW, z, z + depth - 0.02, floor + breastY, floor + breastY + courseH, shade(HEARTH_STONE, 1.0 - (row % 2) * 0.07));
@@ -90,12 +91,13 @@ const DRAW = {
     }
   },
   shield(b, p, floor) {
-    b.use('wood').disc(p.x, floor + p.y, p.z, 0.36, p.facing, shade(OAK, 0.9));
-    b.use('plain').disc(p.x, floor + p.y, p.z + p.facing[1] * 0.02 + p.facing[0] * 0.02, 0.1, p.facing, IRON, 8);
-    // Crossed over it, two hafts.
+    const { x, z, scale = 1, facing } = p;
+    const y = floor + p.y;
+    b.use('wood').disc(x, y, z, 0.36 * scale, facing, shade(OAK, 0.9));
+    b.use('plain').disc(x, y, z + 0.02 * scale, 0.1 * scale, facing, IRON, 8);
     for (const lean of [-1, 1]) {
-      b.use('wood').quad([p.x - 0.5 * lean, floor + p.y - 0.42, p.z + 0.015], [p.x - 0.44 * lean, floor + p.y - 0.46, p.z + 0.015],
-        [p.x + 0.5 * lean, floor + p.y + 0.42, p.z + 0.015], [p.x + 0.44 * lean, floor + p.y + 0.46, p.z + 0.015], [p.facing[0], 0, p.facing[1]], DARK_OAK);
+      const point = (dx, dy) => [x + dx * lean * scale, y + dy * scale, z + 0.015 * scale];
+      b.use('wood').quad(point(-0.5, -0.42), point(-0.44, -0.46), point(0.5, 0.42), point(0.44, 0.46), [0, 0, 1], DARK_OAK);
     }
   },
   table(b, p, floor) {
@@ -232,17 +234,19 @@ const DRAW = {
   },
   /** Antlers on a plaque, hung on the back wall. */
   trophy(b, p, floor) {
+    const { x, scale = 1 } = p;
     const y = floor + p.y;
-    const z = p.z + 0.02;
-    b.use('wood').disc(p.x, y, p.z, 0.2, [0, 1], DARK_OAK, 8);
-    b.use('plain').box(p.x - 0.07, p.x + 0.07, p.z, p.z + 0.1, y - 0.06, y + 0.1, BONE, { underside: true });
-    // Each antler a beam sweeping out and up, and the tines standing off it.
-    const limb = (ax, ay, bx, by, width) => b.quad([ax, ay, z], [ax + width, ay - width * 0.4, z], [bx + width * 0.4, by, z], [bx, by, z], [0, 0, 1], BONE);
+    const z = p.z + 0.02 * scale;
+    b.use('wood').disc(x, y, p.z, 0.2 * scale, [0, 1], DARK_OAK, 8);
+    b.use('plain').box(x - 0.07 * scale, x + 0.07 * scale, p.z, p.z + 0.1 * scale, y - 0.06 * scale, y + 0.1 * scale, BONE, { underside: true });
+    const point = (dx, dy) => [x + dx * scale, y + dy * scale, z];
+    const limb = (ax, ay, bx, by, width) => b.quad(point(ax, ay), point(ax + width, ay - width * 0.4),
+      point(bx + width * 0.4, by), point(bx, by), [0, 0, 1], BONE);
     for (const side of [-1, 1]) {
-      limb(p.x + side * 0.05, y + 0.1, p.x + side * 0.5, y + 0.38, side * 0.05);
-      limb(p.x + side * 0.2, y + 0.19, p.x + side * 0.16, y + 0.5, side * 0.035);
-      limb(p.x + side * 0.34, y + 0.28, p.x + side * 0.36, y + 0.62, side * 0.035);
-      limb(p.x + side * 0.5, y + 0.38, p.x + side * 0.6, y + 0.66, side * 0.03);
+      limb(side * 0.05, 0.1, side * 0.5, 0.38, side * 0.05);
+      limb(side * 0.2, 0.19, side * 0.16, 0.5, side * 0.035);
+      limb(side * 0.34, 0.28, side * 0.36, 0.62, side * 0.035);
+      limb(side * 0.5, 0.38, side * 0.6, 0.66, side * 0.03);
     }
   },
   tableware(b, p, floor) {

@@ -1,3 +1,4 @@
+import { hearthOrnament } from './HearthLayout.js';
 import { OPENING } from './OpeningBake.js';
 
 /**
@@ -47,8 +48,7 @@ export function seeded(seed) {
 const solid = (x0, x1, z0, z1, height) => [Math.min(x0, x1), Math.max(x0, x1), Math.min(z0, z1), Math.max(z0, z1), height];
 
 function hearth(room, x, { trophy = false } = {}) {
-  // What hangs on the chimney breast sits between the lintel and the ceiling, however low that is.
-  const hung = Math.min(2.05, (1.6 + room.ceiling) / 2);
+  const ornament = hearthOrnament(room, x, trophy);
   // A candle in a bracket either side of the chimney breast, where the wall is long enough to carry them.
   const sconces = room.width >= 4.6
     ? [-1, 1].map((side) => ({ type: 'sconce', x: x + side * Math.min(1.9, room.width / 2 - 0.5), z: room.back + 0.05, y: 1.65, facing: [0, 1] }))
@@ -59,7 +59,7 @@ function hearth(room, x, { trophy = false } = {}) {
     { type: 'pot', x, z: room.back + 0.34 },
     { type: 'bucket', x: x - 1.3, z: room.back + 0.3 },
     { type: 'firewood', x: x + 1.25, z: room.back + 0.3, solid: solid(x + 0.95, x + 1.55, room.back, room.back + 0.5, 0.5) },
-    trophy ? { type: 'trophy', x, z: room.back + 0.43, y: hung - 0.1 } : { type: 'shield', x, z: room.back + 0.43, y: hung, facing: [0, 1] },
+    ...(ornament ? [ornament] : []),
   ];
 }
 

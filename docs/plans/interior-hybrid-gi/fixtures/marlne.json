@@ -584,10 +584,10 @@
       "solidsSha256": "d6dde90bb65d730a6de1969f21e9a2b144322230c1b0d2d61c742820f5a14a8e",
       "procedural": {
         "groups": 13,
-        "vertices": 15299,
-        "triangles": 7445,
+        "vertices": 15291,
+        "triangles": 7441,
         "scanTriangles": 0,
-        "bytes": 1007280
+        "bytes": 1006752
       },
       "scanned": {
         "groups": 14,

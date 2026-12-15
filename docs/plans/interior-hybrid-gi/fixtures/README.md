@@ -1,6 +1,6 @@
 # Marlne interior controls · 15 December 2026
 
-**P0.2 PASS for fixture repeatability and static route checks.** Gameplay continuity, native timing, reference matching and owner approval remain open. Source control [c35a2f1](https://github.com/danielsobrado/drusniel-world-builder/commit/c35a2f16e4f7c6b92b45a21ba6569b7cdc0a66e1). [Tracker](../implementation-tracker.md) · [Acceptance](../acceptance.md) · [Frozen manifest](marlne.json) · [Route definitions](../../../../config/qa/interior-review.yaml).
+**P0.2 PASS for fixture repeatability and static route checks.** Gameplay continuity, native timing, reference matching and owner approval remain open. Source control [c35a2f1](https://github.com/danielsobrado/drusniel-world-builder/commit/c35a2f16e4f7c6b92b45a21ba6569b7cdc0a66e1). [Tracker](../implementation-tracker.md) · [Acceptance](../acceptance.md) · [Original manifest](https://github.com/danielsobrado/drusniel-world-builder/blob/48bfc20194d6b04becc33a9a5a36c1db10e3079b/docs/plans/interior-hybrid-gi/fixtures/marlne.json) · [Current check](marlne.json) · [Route definitions](../../../../config/qa/interior-review.yaml).
 
 Astalor seed `550306385`, world seed `918273`, burg **11**, Marlne. This generated plan has all three enterable roles. Burg 18 lacked an enterable tavern in the inspected plan and remains the separate performance workload. Keep the original granite-slate synthetic series for diversity comparisons. This town uses limestone-slate with old-market dressing.
 
@@ -16,6 +16,18 @@ These are isolated **640 × 360** headless Chromium WebGPU captures on Google Sw
 | House | ![House control](review-house-room-procedural.jpg) | ![House with scans](review-house-room-scanned.jpg) |
 
 **Review notes.** Tableware reads more clearly with the scans. The edge of the tabletop is still a straight slab. The beam spacing and bright, blank windows repeat across rooms. The chapel loses timber detail above the pews. A small pale block appears above the tavern fire where the antlers should be. Inspect the chimney mount against the stepped stone and low ceiling. Preserve these images when fixing defects.
+
+## Hearth correction
+
+The old wall mount sat 43 cm from the wall while the chimney projected up to 52 cm. The new placement fits wall art between the mantel and first joist, accounts for the back of a scan and omits the decoration when it cannot fit. The antlers now read against the stone. Their thin edges still need review in motion.
+
+| Camera | Original at [48bfc20](https://github.com/danielsobrado/drusniel-world-builder/commit/48bfc20194d6b04becc33a9a5a36c1db10e3079b) | Corrected |
+| --- | --- | --- |
+| Tavern with scans | ![Before](review-tavern-room-scanned.jpg) | ![Antlers visible](corrected-tavern-room-scanned.jpg) |
+| House with scans | ![Before](review-house-room-scanned.jpg) | ![House wall art visible](corrected-house-room-scanned.jpg) |
+| House fallback | ![Before](review-house-room-procedural.jpg) | ![House procedural wall art visible](corrected-house-room-procedural.jpg) |
+
+**Reviewed drift.** The checker rejected the first comparison. Only the procedural house payload changed. Shortening two decorative strips put each below the builder’s 1.1 m subdivision limit. The current check records 15,291 vertices (−8), 7,441 triangles (−4) and 1,006,752 bytes (−528). The original counts below stay pinned to the earlier commit. The tavern, chapel and scanned house retain their counts. No groups, lights or passes were added. Static solids, input hashes, cameras and route stops are unchanged.
 
 ## Measured CPU controls
 

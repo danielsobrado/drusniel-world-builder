@@ -1,4 +1,5 @@
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
+import { JOIST_DROP } from './interior/HearthLayout.js';
 import { SIDE_PANE, roomWindowFrame } from './interior/WindowFrame.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
@@ -187,7 +188,7 @@ function addHouse(b, building, shell, props) {
   // The ceiling's boards, and the joists that carry them across the room.
   b.slab(x0, x1, back, inner, top, false, shade(PLANKS, 0.7), 0.7);
   for (let z = back + FRAME.joists / 2; z < inner; z += FRAME.joists) {
-    b.box(x0, x1, z - 0.08, z + 0.08, top - 0.2, top, BEAM, { underside: true, density: 0.9 });
+    b.box(x0, x1, z - 0.08, z + 0.08, top - JOIST_DROP, top, BEAM, { underside: true, density: 0.9 });
   }
   if (hearth) b.use('stone').slab(hearth.x - 1.2, hearth.x + 1.2, back, Math.min(inner, back + 1.5), floor + 0.012, true, HEARTH_FLAGS, 0.5);
 

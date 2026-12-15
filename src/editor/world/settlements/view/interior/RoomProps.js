@@ -49,7 +49,7 @@ function propOf(mesh) {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
   const size = [max.x - min.x, max.y - min.y, max.z - min.z];
-  return { positions, normals, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
+  return { positions, normals, minZ: min.z, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
 }
 
 export function interiorPropPack(scene) {
@@ -130,8 +130,14 @@ const STAND_IN = {
     return true;
   },
   shield(b, p, floor, props) {
+    const key = 'shield-kite-01';
+    const prop = props.get(key);
+    if (!prop) return false;
     const [fx, fz] = p.facing;
-    return place(b, props, 'shield-kite-01', p.x + fx * 0.04, floor + p.y - 0.45, p.z + fz * 0.04, { yaw: facingYaw(fx, fz), height: 0.9 }) !== null;
+    const height = 0.9 * (p.scale ?? 1);
+    const offset = -(prop.minZ ?? -prop.size[2] / 2) * height / prop.size[1];
+    return place(b, props, key, p.x + fx * offset, floor + p.y - height / 2, p.z + fz * offset,
+      { yaw: facingYaw(fx, fz), height }) !== null;
   },
   shelves(b, p, floor, props) {
     const prop = props.get('bookshelf-01');
