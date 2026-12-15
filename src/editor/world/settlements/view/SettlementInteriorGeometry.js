@@ -29,6 +29,7 @@ import { drainJob } from '../SettlementArrayJobs.js';
 export const HOUSE_SHELL = Object.freeze({
   /** A plot is its mesh plus a hand's breadth; the wall is inside it. */
   plotMargin: 0.5,
+  floorOffset: 0.05,
   wallThickness: 0.55,
   /** Clear width left for the character either side of the door's own. */
   doorwayEase: 0.3,
@@ -162,13 +163,13 @@ function shade(color, factor) {
 
 /** As high as the shell is clear: a ceiling above its upper floor would be hidden behind it. */
 function roomHeight(building) {
-  const clearTo = (building.door.ceiling ?? HOUSE_SHELL.ceiling) - HOUSE_SHELL.ceilingClearance - 0.05;
+  const clearTo = (building.door.ceiling ?? HOUSE_SHELL.ceiling) - HOUSE_SHELL.ceilingClearance - HOUSE_SHELL.floorOffset;
   return Math.min(clearTo, buildingEntry(building.kind, building.variant).height - 0.2);
 }
 
 function addHouse(b, building, shell, props) {
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
-  const floor = building.pad + 0.05;
+  const floor = building.pad + HOUSE_SHELL.floorOffset;
   const height = roomHeight(building);
   const top = floor + height;
   const doorTop = Math.min(top - 0.25, building.pad + building.door.height);

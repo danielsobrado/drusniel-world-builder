@@ -1,0 +1,43 @@
+map: maps/Astalor Full 2026-07-23-20-37.json
+burgId: 11
+name: Marlne
+sampleSpacing: 0.1
+resolution: [1920, 1080]
+skies:
+  - { preset: highfield, cover: 0 }
+  - { preset: highfield, cover: 1 }
+  - { preset: emberfall, cover: 0 }
+  - { preset: moonrise, cover: 0 }
+# Points are floor-local [x, z]. Targets are [x, height above floor, z].
+rooms:
+  - kind: tavern
+    index: 102
+    variant: 0
+    path: [[0, 5.2], [0, 2.95], [0, 1.65], [0.9, 1.55], [0.9, -1.42], [-0.12, -1.42]]
+    views:
+      approach: { at: 0, target: [0, 1.25, 2.6] }
+      threshold: { at: 1, target: [0, 1.1, -2.35] }
+      room: { at: 2, target: [-0.45, 1.04, -1.95] }
+      tabletop: { at: 3, target: [-0.35, 0.82, 0.08] }
+      hearth: { at: 4, target: [0, 0.53, -2.17] }
+      reverse: { at: 5, target: [0, 1.32, 2.9] }
+  - kind: chapel
+    index: 18
+    variant: 0
+    path: [[0, 7.5], [0, 5.1], [0, 3.65], [0, -1.85], [0, -3.4]]
+    views:
+      approach: { at: 0, target: [0, 1.5, 5] }
+      threshold: { at: 1, target: [0, 1.3, -4.25] }
+      room: { at: 2, target: [0.2, 1, -3.6] }
+      window: { at: 3, target: [1.65, 1.23, -0.1] }
+      reverse: { at: 4, target: [0, 1.35, 4.8] }
+  - kind: house
+    index: 8
+    variant: 0
+    path: [[-0.84, 5.4], [-0.84, 3.15], [-0.84, 1.98], [-0.84, -1.4], [0.3, -1.4]]
+    views:
+      approach: { at: 0, target: [-0.84, 1.3, 3] }
+      threshold: { at: 1, target: [0, 1.1, -2.2] }
+      room: { at: 2, target: [0.4, 1, -2.3] }
+      hearth: { at: 3, target: [0, 0.5, -2.55] }
+      reverse: { at: 4, target: [-0.84, 1.24, 3] }

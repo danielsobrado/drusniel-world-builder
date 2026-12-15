@@ -1,0 +1,601 @@
+{
+  "town": {
+    "map": "maps/Astalor Full 2026-07-23-20-37.json",
+    "azgaarSeed": "550306385",
+    "worldSeed": 918273,
+    "tileSize": 2,
+    "burgId": 11,
+    "name": "Marlne",
+    "centre": {
+      "x": -173246.7334194,
+      "z": -35990.03590115
+    },
+    "style": "limestone-slate",
+    "dressing": "old-market",
+    "materials": {
+      "timber": "timber-beam",
+      "stone": "stone-rock",
+      "plaster": "plaster-painted"
+    }
+  },
+  "sha256": {
+    "config/qa/interior-review.yaml": "62740a5804f8b94dad2c03ad09d91bc3995fb523d231014a36f040d63e5ba14c",
+    "editor.config.yaml": "65985dc897136be34204543c142993c8817b2101a5989c7f4101dd5248f8e6d6",
+    "config/collision.yaml": "90749fdd402628631e133cdaae4c8912ac7c8b7097a3c04316f2d701bcf254f0",
+    "config/world-scale.yaml": "cf7ab621442322ad3591f16bbc10b8c3c9f7422dfa3587635b24afad969cf1c2",
+    "config/water-domain.yaml": "24d151ad26dffae2c5f9255d8e06da0bcd5e7a5d36afa262431f9edb37eeedf2",
+    "config/azgaar-guidance.yaml": "9e5eebf40b91ce2231501e96db87c3c2fbaf07f99b4c2d2f34b2815e2d82814e",
+    "config/mountain-profiles.yaml": "8c5bf5cb335ba9f058ecb286942807213be2f74fa4dfe8550dfc5c1223e19d63",
+    "config/settlement-architecture-grammar.yaml": "3824766482da40495b7b6015f5e1b85a0d0bb47393652d937b1f95b3345e3709",
+    "config/settlement-visual-quality.yaml": "1f7ed5b86a13a4e74f0738fe237e8270442d789c144f77594e55637ce9773498",
+    "maps/Astalor Full 2026-07-23-20-37.json": "c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+    "public/assets/settlement-props/interior-props.glb": "c7fa0524a886df8ec2e54d3c9c17b864b6ff07b32747976942df30457e136d45",
+    "public/assets/textures/noise/world-noise.png": "fbdee650ed8c2ab6fc962cb963d27370a5571c5d321868af81a361265abcaf3c",
+    "public/assets/textures/settlement/timber-beam-color.webp": "ea5d959ffa99ce8529e042bb823f9d12db33863455871aae1e2225cfad055125",
+    "public/assets/textures/settlement/timber-beam-normal.webp": "7b8263d2343fc140772cc8677aa088d8f2afc96daa3778ec066f2804d6858387",
+    "public/assets/textures/settlement/timber-beam-arm.webp": "14cb2be32831b17616a07d430056687b628e2bb70d060c7bdc0e30ce868e3785",
+    "public/assets/textures/settlement/stone-rock-color.webp": "0883fda7218989448066ff287e8e8e4a0ce8d26c9efff5c2831ccd904031cf86",
+    "public/assets/textures/settlement/stone-rock-normal.webp": "cbeb8df3aa68cf2dafceeeebe24ef5b240f5731f2a2d6975454131c75f7c08a4",
+    "public/assets/textures/settlement/stone-rock-arm.webp": "0ffc1fe94b4f55ec506a03b13a764413be7106f00d8143f64ac8cd220890a318",
+    "public/assets/textures/settlement/plaster-painted-color.webp": "147e9ac5467889693d421d3d8ce9f697517226352f8dca7dc7180cf2848b8412",
+    "public/assets/textures/settlement/plaster-painted-normal.webp": "c38d77f1444d3d2e8d4cff06804d1ecbb63e9846415f2df9cb3750510397c3a8",
+    "public/assets/textures/settlement/plaster-painted-arm.webp": "98734f31733aa24472a089973862d01d7b64ce71e5151164373059e6d1aa5c2c"
+  },
+  "renderer": {
+    "three": "187",
+    "backend": "WebGPU",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "antialias": false,
+    "toneMapping": "ACESFilmic",
+    "toneMappingExposure": 1.12,
+    "shadows": {
+      "overcastShadowRatio": 0.42,
+      "shadows": true,
+      "shadowMapSize": 2048,
+      "shadowDistance": 120,
+      "shadowBias": -0.0002,
+      "shadowNormalBias": 0.02,
+      "shadowRadius": 2.4,
+      "shadowIntensity": 0.45
+    }
+  },
+  "skies": [
+    {
+      "preset": "highfield",
+      "cover": 0,
+      "look": {
+        "night": false,
+        "lowColor": "#b4ced8",
+        "highColor": "#527faa",
+        "sunColor": "#fff9dc",
+        "sunGlowColor": "#ffd77d",
+        "cloudCore": "#8e9db0",
+        "cloudEdge": "#f7fbff",
+        "cloudRim": "#fff3dc",
+        "fogColor": "#a5bdc8",
+        "groundLightColor": "#696b53",
+        "directionalColor": "#fff0d5",
+        "sunElevation": 42,
+        "sunAzimuth": 235,
+        "sunEmission": 1.4,
+        "sunGlowIntensity": 0.3,
+        "cloudOpacity": 0.62,
+        "cloudDensity": 0.58,
+        "ambientIntensity": 1.25,
+        "ambientSaturation": 0.3,
+        "directionalIntensity": 3,
+        "fogDensityScale": 0.85,
+        "cloudShadowStrength": 0.45,
+        "shadowRadius": 1.8,
+        "cloudSharpness": 0.24,
+        "cloudDetail": 1,
+        "mist": 0,
+        "snowBrightness": 0.82,
+        "snowShade": 0.35,
+        "snowBlue": 0.6,
+        "nightness": 0,
+        "dusk": 0,
+        "exposure": 0.96,
+        "skyFog": 0,
+        "whiteout": 0
+      },
+      "exposure": 1.0752
+    },
+    {
+      "preset": "highfield",
+      "cover": 1,
+      "look": {
+        "night": false,
+        "lowColor": "#bac1c6",
+        "highColor": "#636c79",
+        "sunColor": "#ededea",
+        "sunGlowColor": "#d9d1c4",
+        "cloudCore": "#7b7f84",
+        "cloudEdge": "#d5d7db",
+        "cloudRim": "#c8c7c6",
+        "fogColor": "#abb2b7",
+        "groundLightColor": "#636461",
+        "directionalColor": "#e8e6e3",
+        "sunElevation": 42,
+        "sunAzimuth": 235,
+        "sunEmission": 0.28,
+        "sunGlowIntensity": 0.06,
+        "cloudOpacity": 0.92,
+        "cloudDensity": -0.25,
+        "ambientIntensity": 2,
+        "ambientSaturation": 0.3,
+        "directionalIntensity": 0.45,
+        "fogDensityScale": 1.36,
+        "cloudShadowStrength": 0,
+        "shadowRadius": 4.5,
+        "cloudSharpness": 0.44,
+        "cloudDetail": 0.6,
+        "mist": 0.3,
+        "snowBrightness": 0.82,
+        "snowShade": 0.175,
+        "snowBlue": 0.6,
+        "nightness": 0,
+        "dusk": 0,
+        "exposure": 0.96,
+        "skyFog": 0,
+        "whiteout": 0,
+        "overcastAmount": 1,
+        "stormAmount": 0
+      },
+      "exposure": 1.0752
+    },
+    {
+      "preset": "emberfall",
+      "cover": 0,
+      "look": {
+        "night": false,
+        "lowColor": "#dfad84",
+        "highColor": "#60738e",
+        "sunColor": "#fff0c0",
+        "sunGlowColor": "#ffb35c",
+        "cloudCore": "#b98a86",
+        "cloudEdge": "#ffd2b0",
+        "cloudRim": "#ffb35c",
+        "fogColor": "#b9a6a0",
+        "groundLightColor": "#514538",
+        "directionalColor": "#ffc284",
+        "sunElevation": 7,
+        "sunAzimuth": 262,
+        "sunEmission": 1.4,
+        "sunGlowIntensity": 0.45,
+        "cloudOpacity": 0.62,
+        "cloudDensity": 0.58,
+        "ambientIntensity": 1.2,
+        "ambientSaturation": 0.35,
+        "directionalIntensity": 1.95,
+        "fogDensityScale": 1.15,
+        "cloudShadowStrength": 0.45,
+        "shadowRadius": 2.8,
+        "cloudSharpness": 0.24,
+        "cloudDetail": 1,
+        "mist": 0,
+        "snowBrightness": 0.82,
+        "snowShade": 0.35,
+        "snowBlue": 0.6,
+        "nightness": 0,
+        "dusk": 0.76498939,
+        "exposure": 0.94,
+        "skyFog": 0,
+        "whiteout": 0
+      },
+      "exposure": 1.0528
+    },
+    {
+      "preset": "moonrise",
+      "cover": 0,
+      "look": {
+        "night": true,
+        "lowColor": "#526f8c",
+        "highColor": "#050b1c",
+        "sunColor": "#ffffff",
+        "sunGlowColor": "#9fc9ff",
+        "cloudCore": "#243247",
+        "cloudEdge": "#4a6384",
+        "cloudRim": "#9fc9ff",
+        "fogColor": "#263d52",
+        "groundLightColor": "#151c1b",
+        "directionalColor": "#8eafff",
+        "sunElevation": 24,
+        "sunAzimuth": 140,
+        "sunEmission": 1.1,
+        "sunGlowIntensity": 0.2,
+        "cloudOpacity": 0.5,
+        "cloudDensity": 0.58,
+        "ambientIntensity": 0.55,
+        "ambientSaturation": 0.45,
+        "directionalIntensity": 0.9,
+        "fogDensityScale": 1,
+        "cloudShadowStrength": 0.25,
+        "shadowRadius": 2.4,
+        "cloudSharpness": 0.24,
+        "cloudDetail": 1,
+        "mist": 0,
+        "snowBrightness": 0.82,
+        "snowShade": 0.35,
+        "snowBlue": 0.6,
+        "nightness": 1,
+        "dusk": 1,
+        "exposure": 1.6,
+        "skyFog": 0,
+        "whiteout": 0
+      },
+      "exposure": 1.792
+    }
+  ],
+  "sampleSpacing": 0.1,
+  "rooms": [
+    {
+      "index": 102,
+      "building": {
+        "kind": "tavern",
+        "variant": 0,
+        "x": -36.87634072,
+        "z": 155.62830564,
+        "pad": 14.12148862,
+        "yaw": 3.14159265,
+        "door": {
+          "id": "door-1",
+          "x": 0,
+          "z": 2.63,
+          "face": 3.23,
+          "width": 1.3,
+          "height": 2.1,
+          "room": [
+            -3.25,
+            3.25,
+            -2.57,
+            2.33
+          ],
+          "ceiling": 2.47
+        }
+      },
+      "floor": 14.17148862,
+      "samples": 174,
+      "stops": [
+        {
+          "x": -173283.60976012,
+          "z": -36140.46420679,
+          "y": 14.14095061
+        },
+        {
+          "x": -173283.60976012,
+          "z": -36142.71420679,
+          "y": 14.12148862
+        },
+        {
+          "x": -173283.60976012,
+          "z": -36144.01420679,
+          "y": 14.12148862
+        },
+        {
+          "x": -173284.50976012,
+          "z": -36144.11420679,
+          "y": 14.12148862
+        },
+        {
+          "x": -173284.50976012,
+          "z": -36147.08420679,
+          "y": 14.12148862
+        },
+        {
+          "x": -173283.48976012,
+          "z": -36147.08420679,
+          "y": 14.12148862
+        }
+      ],
+      "cameras": {
+        "approach": {
+          "mode": "player",
+          "x": -173283.60976012,
+          "z": -36140.46420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 0,
+          "pitch": -0.15995329
+        },
+        "threshold": {
+          "mode": "player",
+          "x": -173283.60976012,
+          "z": -36142.71420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 0,
+          "pitch": -0.10340346
+        },
+        "room": {
+          "mode": "player",
+          "x": -173283.60976012,
+          "z": -36144.01420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -0.12435499,
+          "pitch": -0.16657793
+        },
+        "tabletop": {
+          "mode": "player",
+          "x": -173284.50976012,
+          "z": -36144.11420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -0.7046915,
+          "pitch": -0.40621488
+        },
+        "hearth": {
+          "mode": "player",
+          "x": -173284.50976012,
+          "z": -36147.08420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -0.87605805,
+          "pitch": -0.76291162
+        },
+        "reverse": {
+          "mode": "player",
+          "x": -173283.48976012,
+          "z": -36147.08420679,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 3.11382202,
+          "pitch": -0.07621154
+        }
+      },
+      "solidsSha256": "e3fc652b2756f41de8de41ad87c9b438c5bd941c6949d54f6e8377e6a31775f6",
+      "procedural": {
+        "groups": 13,
+        "vertices": 14421,
+        "triangles": 6995,
+        "scanTriangles": 0,
+        "bytes": 949200
+      },
+      "scanned": {
+        "groups": 14,
+        "vertices": 15269,
+        "triangles": 7675,
+        "scanTriangles": 838,
+        "bytes": 1008240
+      }
+    },
+    {
+      "index": 18,
+      "building": {
+        "kind": "chapel",
+        "variant": 0,
+        "x": -80.82516314,
+        "z": -21.4178987,
+        "pad": 21.07271283,
+        "yaw": 1.57079633,
+        "door": {
+          "id": "door-1",
+          "x": 0,
+          "z": 5.11,
+          "face": 5.49,
+          "width": 1.4,
+          "height": 2.8,
+          "room": [
+            -2.55,
+            2.55,
+            -4.89,
+            4.71
+          ],
+          "ceiling": 3.3
+        }
+      },
+      "floor": 21.12271283,
+      "samples": 220,
+      "stops": [
+        {
+          "x": -173320.05858254,
+          "z": -35968.61800245,
+          "y": 21.07408712
+        },
+        {
+          "x": -173322.45858254,
+          "z": -35968.61800245,
+          "y": 21.07271283
+        },
+        {
+          "x": -173323.90858254,
+          "z": -35968.61800245,
+          "y": 21.07271283
+        },
+        {
+          "x": -173329.40858254,
+          "z": -35968.61800245,
+          "y": 21.07271283
+        },
+        {
+          "x": -173330.95858254,
+          "z": -35968.61800245,
+          "y": 21.07271283
+        }
+      ],
+      "cameras": {
+        "approach": {
+          "mode": "player",
+          "x": -173320.05858254,
+          "z": -35968.61800245,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.57079633,
+          "pitch": -0.06047588
+        },
+        "threshold": {
+          "mode": "player",
+          "x": -173322.45858254,
+          "z": -35968.61800245,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.57079633,
+          "pitch": -0.03741569
+        },
+        "room": {
+          "mode": "player",
+          "x": -173323.90858254,
+          "z": -35968.61800245,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.59837554,
+          "pitch": -0.08938228
+        },
+        "window": {
+          "mode": "player",
+          "x": -173329.40858254,
+          "z": -35968.61800245,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -2.3267912,
+          "pitch": -0.17287835
+        },
+        "reverse": {
+          "mode": "player",
+          "x": -173330.95858254,
+          "z": -35968.61800245,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -1.57079633,
+          "pitch": -0.03656906
+        }
+      },
+      "solidsSha256": "29e0ba3b3e49af7a55b44ff18ead738d3ec8fe6600fd9fc93cbeef3c38c9f327",
+      "procedural": {
+        "groups": 11,
+        "vertices": 12126,
+        "triangles": 6048,
+        "scanTriangles": 0,
+        "bytes": 800136
+      },
+      "scanned": {
+        "groups": 11,
+        "vertices": 12126,
+        "triangles": 6048,
+        "scanTriangles": 0,
+        "bytes": 800136
+      }
+    },
+    {
+      "index": 8,
+      "building": {
+        "kind": "house",
+        "variant": 0,
+        "x": -9.24858058,
+        "z": -45.08347636,
+        "pad": 5.29980766,
+        "yaw": 1.56181823,
+        "door": {
+          "id": "door-1",
+          "x": -0.84,
+          "z": 3.06,
+          "face": 3.39,
+          "width": 1,
+          "height": 2.1,
+          "room": [
+            -3.89,
+            3.91,
+            -2.94,
+            2.96
+          ],
+          "ceiling": 2.63
+        }
+      },
+      "floor": 5.34980766,
+      "samples": 162,
+      "stops": [
+        {
+          "x": -173250.58975911,
+          "z": -35945.84087199,
+          "y": 5.08129501
+        },
+        {
+          "x": -173252.83966842,
+          "z": -35945.82067155,
+          "y": 5.29980766
+        },
+        {
+          "x": -173254.00962127,
+          "z": -35945.81016732,
+          "y": 5.29980766
+        },
+        {
+          "x": -173257.38948505,
+          "z": -35945.77982177,
+          "y": 5.29980766
+        },
+        {
+          "x": -173257.37925016,
+          "z": -35944.63986771,
+          "y": 5.29980766
+        }
+      ],
+      "cameras": {
+        "approach": {
+          "mode": "player",
+          "x": -173250.58975911,
+          "z": -35945.84087199,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.57977442,
+          "pitch": -0.05473168
+        },
+        "threshold": {
+          "mode": "player",
+          "x": -173252.83966842,
+          "z": -35945.82067155,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.73551233,
+          "pitch": -0.10121251
+        },
+        "room": {
+          "mode": "player",
+          "x": -173254.00962127,
+          "z": -35945.81016732,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 1.8617732,
+          "pitch": -0.14484889
+        },
+        "hearth": {
+          "mode": "player",
+          "x": -173257.38948505,
+          "z": -35945.77982177,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": 2.21063575,
+          "pitch": -0.67930937
+        },
+        "reverse": {
+          "mode": "player",
+          "x": -173257.37925016,
+          "z": -35944.63986771,
+          "heightAboveGround": 1.7,
+          "fov": 68,
+          "yaw": -1.30830189,
+          "pitch": -0.08995994
+        }
+      },
+      "solidsSha256": "d6dde90bb65d730a6de1969f21e9a2b144322230c1b0d2d61c742820f5a14a8e",
+      "procedural": {
+        "groups": 13,
+        "vertices": 15299,
+        "triangles": 7445,
+        "scanTriangles": 0,
+        "bytes": 1007280
+      },
+      "scanned": {
+        "groups": 14,
+        "vertices": 16424,
+        "triangles": 8501,
+        "scanTriangles": 1466,
+        "bytes": 1087452
+      }
+    }
+  ]
+}

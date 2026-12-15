@@ -4,7 +4,7 @@
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next task P0.2** — Freeze the playable tavern and its camera route. The existing isolated renders cannot show a street-to-room transition. Keep the current room as the comparison throughout.
+**Next task P0.3** — Build the adjoining storeroom and a genuine exterior sightline for the flagship tavern. Keep the [Marlne route and paired controls](fixtures/README.md) unchanged for comparisons.
 
 [Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-11.md)
 
@@ -12,7 +12,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 
 | Phase | Deliverable | State | Evidence or next action |
 | --- | --- | --- | --- |
-| P0 | Baseline and matched reference | In progress | P0.1 verified. Freeze P0.2 fixture and establish hardware baseline. |
+| P0 | Baseline and matched reference | In progress | P0.1 and P0.2 verified. Flagship fixture and matched hardware baseline pending. |
 | P1 | Constructed shapes and contact details | Planned | Compare a joined tabletop, bench and beam against the original. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | Planned | Isolate one upgraded room without drawing its old copy. |
@@ -30,6 +30,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-15 | [580b682](https://github.com/danielsobrado/drusniel-world-builder/commit/580b682940c09ad7a4f9e2c5f54b297fd0ff292a) | Sky and weather response, opening weights, town lamps and cave lighting landed. | Native performance and outdoor continuity. |
 | 2026-12-15 | [0b888e7](https://github.com/danielsobrado/drusniel-world-builder/commit/0b888e747e405f625489aa01239428fe97f71460) | Side-window projection, moonlit fill, flame indices and lamp handoff. [Isolated software WebGPU chapel and WebGL tavern](../../qa/world-lighting-2026-12-15/README.md). 180 regression tests, lint and build passed in that implementation run. | Full gameplay, matched reference, RTX 4080 timings and owner review. |
 | 2026-12-15 | P0.1 · 0b888e7 | Repeated the four layout samples and geometry counts below. Focused Node suite passed 38/38. | P0.2–P0.4. No production quality approval yet. |
+| 2026-12-15 | P0.2 · control c35a2f1 | [Marlne](fixtures/README.md) · PASS on two full imports, 16 cameras, 556 round-trip movement samples, 186 tests, targeted lint, production build and isolated software WebGPU geometry parity. | Native and visual acceptance NOT RUN. Investigate the clipped tavern ornament. P0.3 is next. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -118,7 +119,7 @@ node --test test/{hearth-fire,interior-*,plank-floor,room-*,settlement-interior-
 ## P0 · Freeze the control
 
 - [x] **P0.1** Record source revision, existing images, geometry counts and repeatability. Keep the pre-upgrade results above unchanged.
-- [ ] **P0.2** Pick a reproducible Azgaar burg, tavern, chapel and house. Save map hash, canonical IDs, seed, floor height, yaw, eye height, camera transforms, FOV, pack versions, material set, renderer and exact sky/exposure settings. Record procedural and scanned variants separately.
+- [x] **P0.2** [Marlne controls](fixtures/README.md) · Pick a reproducible Azgaar burg, tavern, chapel and house. Save map hash, canonical IDs, seed, floor height, yaw, eye height, camera transforms, FOV, pack versions, material set, renderer and exact sky/exposure settings. Record procedural and scanned variants separately.
 - [ ] **P0.3** Build the flagship fixture with a street-facing entrance, adjoining dark store, hearth, reflective metal, cloth, coloured matte swatches and a small wet surface. The current doorway uses street and sky cards behind masonry. Provide a real opening or an equivalent verified view through the shell before judging exterior continuity. Preserve canonical movement and collision.
 - [ ] **P0.4** Capture the [matched reference and native baseline](acceptance.md) after the GPU queue is approved. Record corner, doorway, reverse view, tabletop, hearth and walk-through. Match a Cycles reference to the same geometry, camera and light state. Identify defects by crop.
 

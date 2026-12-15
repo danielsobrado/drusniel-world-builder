@@ -11,7 +11,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
  * no draw of its own. Without the pack, rooms keep their procedural pieces.
  */
 
-const PACK = 'assets/settlement-props/interior-props.glb';
+export const INTERIOR_PROP_PACK = 'assets/settlement-props/interior-props.glb';
 const WHITE = Object.freeze([1, 1, 1]);
 
 let loading = null;
@@ -52,23 +52,27 @@ function propOf(mesh) {
   return { positions, normals, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
 }
 
+export function interiorPropPack(scene) {
+  const props = new Map();
+  let color = null;
+  scene.traverse((node) => {
+    if (!node.isMesh) return;
+    props.set(node.name, propOf(node));
+    color ??= node.material.map;
+  });
+  if (color) color.anisotropy = 8;
+  return { props, surface: color ? { color } : null };
+}
+
 /** The pack, `{ props: Map<key, prop>, surface: { color } }`, or null when it is not built. */
 export function loadInteriorProps(baseUrl = '/') {
-  loading ??= new GLTFLoader().loadAsync(`${baseUrl.replace(/\/?$/, '/')}${PACK}`).then((gltf) => {
-    const props = new Map();
-    let color = null;
-    gltf.scene.traverse((node) => {
-      if (!node.isMesh) return;
-      props.set(node.name, propOf(node));
-      color ??= node.material.map;
+  loading ??= new GLTFLoader().loadAsync(`${baseUrl.replace(/\/?$/, '/')}${INTERIOR_PROP_PACK}`)
+    .then(({ scene }) => interiorPropPack(scene))
+    .catch((error) => {
+      // A pack that loads but will not parse falls back too: a rejection would leave towns waiting on it forever.
+      console.warn('Interior props are not built; rooms keep their procedural pieces.', error);
+      return null;
     });
-    if (color) color.anisotropy = 8;
-    return { props, surface: color ? { color } : null };
-  }).catch((error) => {
-    // A pack that loads but will not parse falls back too: a rejection would leave towns waiting on it forever.
-    console.warn('Interior props are not built; rooms keep their procedural pieces.', error);
-    return null;
-  });
   return loading;
 }
 
