@@ -95,7 +95,7 @@ export class PerfQaHarness {
       return null;
     }
     // Routes on the frozen Azgaar import: their spawn is only known once it is loaded.
-    if (config.scenarioId === 'settlement-approach' || config.scenarioId === 'bog-cross') {
+    if (['settlement-approach', 'bog-cross', 'marlne-tavern'].includes(config.scenarioId)) {
       if (!deps.terrainView.settlementQaRoute) throw new Error(`${config.scenarioId} QA route was not prepared.`);
       config = Object.freeze({ ...config, ...deps.terrainView.settlementQaRoute });
     }
@@ -180,11 +180,14 @@ export class PerfQaHarness {
     this.phaseFrameCount = 0;
 
     this.playerController.setHarnessActive(true);
-    this.playerController.speedMode?.pinSpeeds(QA_MOVEMENT_SPEEDS);
+    this.indoorWalk = this.config.indoorWalk?.create();
+    if (this.indoorWalk) this.indoorLighting = { frames: 0 };
+    this.playerController.speedMode?.pinSpeeds(this.indoorWalk ? { walkSpeed: this.indoorWalk.spec.walkSpeed } : QA_MOVEMENT_SPEEDS);
     this.playerController.speedMode?.setActive(this.config.explorationBoost);
     this.viewModeController.enterWalkMode(spawn, {
       requestPointerLock: false,
     });
+    if (this.indoorWalk && this.viewModeController.isThirdPerson) this.viewModeController.toggleCameraView();
     this.playerController.setPose({
       x: spawn.x,
       z: spawn.z,
@@ -286,6 +289,7 @@ export class PerfQaHarness {
     });
 
     if (frame) {
+      if (this.indoorWalk) frame.player.indoorSection = this.indoorWalk.section;
       this.lodBaseline?.sample(this.stylizedSurface ?? this.terrainView?.stylizedSurface, frame.timestamp, frame.index);
       this.live.lastDtMs = frame.dt;
       if (frame.hitch) {
@@ -342,6 +346,18 @@ export class PerfQaHarness {
       });
     }
 
+    if (phase.record && this.indoorWalk) {
+      if (!this.config.indoorWalk.ready() || this.viewModeController.isThirdPerson
+        || this.playerController.camera.fov !== this.config.settlementFixture.fov) {
+        this.indoorWalk.fail('Lost the first-person tavern fixture');
+      } else {
+        this.indoorWalk.steer(this.playerController, this.terrainView, timestamp);
+      }
+      if (this.indoorWalk.done) {
+        this.finish();
+        return;
+      }
+    }
     if (phase.record && this.routeWalker && !this.routeFrozen) this.steerRoute(timestamp);
 
     const elapsedSeconds = (timestamp - this.phaseStartedAt) / 1000;
@@ -377,6 +393,11 @@ export class PerfQaHarness {
     this.phaseFrameCount = 0;
     const next = this.plan.phases[this.phaseIndex];
     if (next.record && !this.profiler.recording) {
+      if (this.indoorWalk) {
+        const { near, far, fov, aspect } = this.playerController.camera;
+        this.indoorCameraStart = { near, far, fov, aspect };
+        this.indoorLightingStart = this.config.indoorWalk.lightingStatus();
+      }
       this.profiler.start();
       this.loafObserver.start();
       this.lodBaseline?.reset();
@@ -397,6 +418,8 @@ export class PerfQaHarness {
     const collision = collisionStatus(this.playerController, { lightweight: true });
     const streaming = this.terrainView?.getStreamingStatus?.() ?? null;
     return {
+      ...(this.indoorWalk ? { tavern: this.config.indoorWalk.ready(),
+        lighting: this.config.indoorWalk.lightingStable(this.indoorLighting) } : {}),
       collision: collision ? Boolean(collision.ready) : true,
       streaming: streaming ? streaming.loading === 0 : true,
       construction: !(PerfCounters.get('constructionQueueDepth') > 0),
@@ -485,6 +508,7 @@ export class PerfQaHarness {
     this.playerController.setHarnessActive(false);
     this.profiler.stop();
     this.loafObserver.stop();
+    if (this.indoorWalk) this.playerController.speedMode.pinSpeeds({ walkSpeed: this.indoorWalk.spec.walkSpeed });
     const collision = collisionStatus(this.playerController);
     this.report = buildPerfReport({
       config: this.config,
@@ -523,6 +547,11 @@ export class PerfQaHarness {
     if (this.lodBaseline) {
       this.report.lodBaseline = this.lodBaseline.report(this.profiler.getFrames());
       this.report.lodBaseline.settleSamples = this.settleSamples;
+    }
+    if (this.indoorWalk) {
+      this.report.tavern = this.indoorWalk.report(this.profiler.getFrames());
+      this.report.tavern.lighting = this.indoorLightingStart;
+      this.report.tavern.camera = this.indoorCameraStart;
     }
     this.report.samplingMisses = [...this.samplingMisses];
     this.report.gpuRender = this.gpuProfiler.report();

@@ -8,7 +8,7 @@ import { QA_MOVEMENT_SPEEDS } from './qaMovementSpeeds.js';
 import { staticLightingComponents,stepLightingSettle } from './WorldVisualLighting.js';
 import { worldVisualPreparation } from './WorldVisualPreparation.js';
 import { PerfCounters } from './PerfCounters.js';
-import { presetWeights } from '../../stylized/sky/dayNightCycle.js';
+import { setReviewLighting } from './ReviewLighting.js';
 import { trackedWorldResources } from './WorldVisualResources.js';
 import { treeImpostorIntegrity } from '../../stylized/impostor/TreeImpostorIntegrity.js';
 import { worldVisualNeighborhood } from './WorldVisualNeighborhood.js';
@@ -32,9 +32,6 @@ import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/gr
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
 import { formatWorldVisualStamp, worldVisualSource, worldVisualStamp, WorldVisualStampOverlay } from './WorldVisualStamp.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
-
-/** First-quarter moon: half lit and high through the evening, the same for every capture. */
-const QA_MOON_DAY = 7.4;
 
 /** Dev-only browser adapter. Navigation uses the engine's transaction, never private predictor fields. */
 export class WorldVisualQa {
@@ -89,20 +86,9 @@ export class WorldVisualQa {
     return { state, cameras, settlement: result.settlementFixture };
   }
   async loadStillmeadow(burgId=18, review = null) {
-    const {prepareSettlementApproach}=await import('./SettlementApproachFixture.js');
+    const { loadSettlementApproach } = await import('./SettlementApproachFixture.js');
     const { terrainView, controller, config } = this.editor;
-    terrainView.interiorReview = review;
-    try {
-      const result = await prepareSettlementApproach({ controller, terrainView, config, burgId });
-      if (review) {
-        const generator = terrainView.worldStore.generator;
-        terrainView.interiorReview = (entry, plan) => terrainView.worldStore.generator === generator ? review(entry, plan) : null;
-      }
-      return result;
-    } catch (error) {
-      terrainView.interiorReview = null;
-      throw error;
-    }
+    return loadSettlementApproach({ controller, terrainView, config, burgId }, review);
   }
   setDiagnosticMode(mode='D00') { return this.visualDiagnostics.setMode(mode); }
   getDiagnosticMode() { return this.visualDiagnostics.getMode(); }
@@ -351,21 +337,7 @@ export class WorldVisualQa {
     }
     throw new Error(`Visual scenery did not settle: ${JSON.stringify({ ...last, firstReadyMs, timing: timing(performance.now()-start) })}`);
   }
-  async setLighting({preset=null,hour=12,day=QA_MOON_DAY,weather='off',weatherIntensity=1}={}) {
-    const e=this.editor;
-    // The day fixes the moon's phase and rise: the clock ran during load, so night shots
-    // swung between moonless and moonlit (forest-off-21: 22 vs 46, same commit).
-    e.dayNightCycle?.setPaused(true);e.dayNightCycle?.setDayCount(day);e.dayNightCycle?.setHour(hour);
-    // Captures hold the storm still: squalls would change every shot (StormState.squallFrozen).
-    e.weatherController?.setSquallFrozen?.(true);
-    // Without a named preset the sky takes the hour's blend; a paused clock never writes it.
-    if(preset)e.skyLooks?.setPreset(preset);else e.skyLooks?.setTimeBlend(presetWeights(hour));
-    e.weatherSettings.weatherMode=weather;e.weatherSettings.weatherIntensity=weather==='off'?0:weatherIntensity;
-    e.weatherController?.applySettings({ snap: true });
-    // A snapped storm shows the ground it leaves at steady state, not after minutes of fall.
-    if(e.weatherController)e.snowCover?.snap(e.weatherController.storm.snow);
-    await e.stylizedSurface.skyView.environment.ready;
-  }
+  setLighting(options) { return setReviewLighting(this.editor, options); }
   setWaterTime(seconds = null) { setWaterTimeOverride(seconds); }
   findBiomeSurfacePose(tileId, options) {
     const store=this.editor.terrainView.worldStore;

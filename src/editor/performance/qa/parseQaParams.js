@@ -61,6 +61,10 @@ const SCENARIOS = Object.freeze({
     keys: ({ running }) => (running ? ['KeyW', 'ShiftLeft'] : ['KeyW']),
     defaults: { duration: 14, speed: 'run', warmup: 8 },
   },
+  'marlne-tavern': {
+    id: 'marlne-tavern', label: 'Marlne tavern round trip',
+    keys: () => [], defaults: { warmup: 8, duration: 40, speed: 'walk' },
+  },
   'settlement-approach': {
     id: 'settlement-approach', label: 'Frozen Azgaar burg approach',
     keys: ({ running }) => running ? ['KeyW', 'ShiftLeft'] : ['KeyW'],
@@ -227,6 +231,9 @@ export function parseQaParams(search = '') {
     : qaRaw;
   const scenario = SCENARIOS[scenarioId] ?? SCENARIOS.move;
   const defaults = scenario.defaults ?? {};
+  const indoor = scenario.id === 'marlne-tavern';
+  if (indoor && ['x', 'z', 'yaw', 'pitch', 'measureFrames', 'warmupFrames', 'capture', 'ppCapture', 'burg']
+    .some(key => params.has(key))) throw new Error('Marlne requires its frozen spawn and a time budget');
   const speed = params.get('speed') === 'walk' ? 'walk' : (defaults.speed ?? 'run');
   const running = speed === 'run';
   const captureId = params.get('ppCapture') || params.get('capture') || null;
@@ -265,7 +272,7 @@ export function parseQaParams(search = '') {
     warmupSeconds: Math.max(0, readNumber(params, 'warmup', defaults.warmup ?? 2)),
     // Keep warming up past `warmup` until streaming, collision and wall builds
     // have settled (PerfQaSettleGate), for at most `settleTimeout` seconds.
-    settle: readBoolean(params, 'settle', false),
+    settle: indoor || readBoolean(params, 'settle', false),
     settleTimeoutSeconds: Math.max(1, readNumber(params, 'settleTimeout', 120)),
     durationSeconds: Math.max(0.5, readNumber(params, 'duration', defaults.duration ?? 12)),
     warmupFrames: useFrameBudget ? Math.max(0, Math.floor(warmupFramesRaw)) : null,
@@ -279,7 +286,7 @@ export function parseQaParams(search = '') {
     captureSpell: Boolean(capture?.spell) || readBoolean(params, 'spell', false),
     speed,
     running,
-    explorationBoost: readBoolean(params, 'explorationBoost', false),
+    explorationBoost: !indoor && readBoolean(params, 'explorationBoost', false),
     seaPolish: readBoolean(params, 'seaPolish', true),
     contactOcclusion: params.has('contactOcclusion') ? readBoolean(params, 'contactOcclusion', true) : null,
     // `wsc=0` keeps the World Surface Context window unbuilt: the A/B for its budgets.

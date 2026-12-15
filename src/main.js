@@ -1913,6 +1913,13 @@ const settlementGroundBounce = new SettlementGroundBounce(
   if (import.meta.env.DEV && window.__editor) window.__editor.locations = locations.runtime;
   void locations.runtime.restore(window.location.search);
 
+  if (import.meta.env.DEV && perfQaConfig?.scenarioId === 'marlne-tavern') {
+    const { prepareTavernWalk } = await import('./editor/performance/qa/tavern/TavernApproach.js');
+    const variant = new URLSearchParams(window.location.search).get('tavern') ?? 'open';
+    terrainView.settlementQaRoute = await prepareTavernWalk({
+      controller, terrainView, config, skyLooks, dayNightCycle, weatherController, weatherSettings, snowCover, stylizedSurface,
+    }, variant);
+  }
   if (perfQaConfig?.scenarioId === 'settlement-approach') {
     const { prepareSettlementApproach } = await import('./editor/performance/qa/SettlementApproachFixture.js');
     const burgId = Number(new URLSearchParams(window.location.search).get('burg')) || 18;

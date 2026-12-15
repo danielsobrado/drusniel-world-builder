@@ -1,0 +1,6 @@
+# Allow only numerical drift at a turn. The control aisle has 20 mm clearance per side.
+walkSpeed: 1.6
+arrivalMetres: 0.003
+turnDegreesPerSecond: 135
+stuckSeconds: 1.5
+holdSeconds: 3

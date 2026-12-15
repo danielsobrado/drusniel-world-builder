@@ -36,16 +36,20 @@ export function routeColliders(provider, path) {
     aabb.minX <= x1 && aabb.maxX >= x0 && aabb.minZ <= z1 && aabb.maxZ >= z0);
 }
 
-export function walkRoute({ path, colliders, getHeight, player, capsule, spacing }) {
-  if (!(spacing > 0 && spacing <= capsule.maxSubstepDistance) || path.length < 2) throw new Error('Invalid review path or spacing');
+export function routeMotor({ colliders, getHeight, player, capsule }) {
   const terrainProvider = new TerrainCollisionProvider({ getHeight, sampleDistance: capsule.radius });
-  const motor = new CharacterMotor({
+  return new CharacterMotor({
     collisionRuntime: {
       checkMovementReadiness: () => ({ ready: true }),
       querySweptCapsule: () => colliders,
     },
     terrainProvider, config: capsule, stepHeight: player.stepHeight, groundSnapDistance: player.groundSnapDistance,
   });
+}
+
+export function walkRoute({ path, colliders, getHeight, player, capsule, spacing }) {
+  if (!(spacing > 0 && spacing <= capsule.maxSubstepDistance) || path.length < 2) throw new Error('Invalid review path or spacing');
+  const motor = routeMotor({ colliders, getHeight, player, capsule });
   let start = { ...path[0], y: getHeight(path[0].x, path[0].z) };
   if (!Number.isFinite(start.y)) throw new Error('Missing terrain at route start');
   motor.reset(start);

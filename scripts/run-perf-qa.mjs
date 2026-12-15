@@ -47,9 +47,11 @@ function setOptionalQuery(query, key, value) {
 
 const baseUrl = readArg('url', 'http://localhost:5173');
 const scenario = readArg('qa', 'chunk-cross');
-const duration = readArg('duration', '12');
+const indoor = scenario === 'marlne-tavern';
+if (indoor && hasFlag('turn-on-revisit')) throw new Error('The tavern route already turns at the end of the aisle.');
+const duration = readArg('duration', indoor ? '40' : '12');
 const warmup = readArg('warmup', '2');
-const speed = readArg('speed', 'run');
+const speed = readArg('speed', indoor ? 'walk' : 'run');
 const hitchMs = readArg('hitchMs', '33.3');
 const buildings = readArg('buildings');
 const density = readArg('density');
@@ -118,6 +120,7 @@ setOptionalQuery(query, 'collisionDebug', collisionDebug);
 setOptionalQuery(query, 'constructionStyle', constructionStyle);
 // settlement-approach only: visit another Astalor burg (looking at a realm's town, not the perf gate).
 setOptionalQuery(query, 'burg', readArg('burg'));
+if (indoor) query.set('tavern', readArg('tavern', 'open'));
 if (hasFlag('settle')) query.set('settle', '1');
 setOptionalQuery(query, 'settleTimeout', readArg('settleTimeout'));
 for (const key of ['warmupFrames', 'measureFrames', 'originThreshold', 'explorationBoost']) {
@@ -516,7 +519,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
     }).catch(() => null);
     fs.writeFileSync(${JSON.stringify(outPath.replace(/\\/g, '/'))}, JSON.stringify(report, null, 2) + '\\n');
     const { perfPreparationFailures, perfMeasurementFailures } = await import(${JSON.stringify(pathToFileURL(path.join(root, 'scripts/lib/perf-preparation-gates.mjs')).href)});
-    for (const failure of [...perfPreparationFailures(report, ${hasFlag('settle')}), ...perfMeasurementFailures(report)]) {
+    for (const failure of [...perfPreparationFailures(report, ${hasFlag('settle')}), ...perfMeasurementFailures(report, ${JSON.stringify(query.get('tavern'))})]) {
       console.error('Perf QA invalid: ' + failure + '; inspect the saved report.');
       process.exitCode = 1;
     }

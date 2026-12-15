@@ -51,3 +51,19 @@ export function approachTownEdgeForward(buildings, endpoint) {
   const edge = Number.isFinite(reach(true)) ? reach(true) : reach(false);
   return Number.isFinite(edge) ? length + SPAWN_BEYOND_STREET_M - edge : null;
 }
+
+/** Limit a private review shell to the world loaded for this capture. */
+export async function loadSettlementApproach({ controller, terrainView, config, burgId }, review = null) {
+  terrainView.interiorReview = review;
+  try {
+    const result = await prepareSettlementApproach({ controller, terrainView, config, burgId });
+    if (review) {
+      const generator = terrainView.worldStore.generator;
+      terrainView.interiorReview = (entry, plan) => terrainView.worldStore.generator === generator ? review(entry, plan) : null;
+    }
+    return result;
+  } catch (error) {
+    terrainView.interiorReview = null;
+    throw error;
+  }
+}
