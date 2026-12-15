@@ -3482,6 +3482,10 @@ stylizedSurface:
     # saturated than the zenith; the zenith colour turned every face out of the
     # sun slate blue. Looks may override it.
     ambientSaturation: 0.45
+    # Lower hemisphere share tinted by incident daylight, at constant luminance.
+    groundLightResponse: 0.32
+    # Remaining shadow contrast under a closed cloud deck.
+    overcastShadowRatio: 0.42
     directionalColor: '#fff3dc'
     directionalIntensity: 3.0
     lightDistance: 220

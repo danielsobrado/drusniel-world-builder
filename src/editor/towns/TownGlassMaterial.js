@@ -28,8 +28,7 @@ export function createTownGlassMaterial(source) {
     side: THREE.DoubleSide,
   });
   const map = source?.map ?? null;
-  // 0 in full day, 1 once the sun is a few degrees under the horizon.
-  const dusk = smoothstep(0.35, -0.05, townKitShared.sunElevation);
+  const { dusk } = townKitShared;
   const lit = smoothstep(0.32, 0.36, varying(hash(instanceIndex)));
   const pane = map ? texture(map, uv()).rgb : vec3(1);
   // After dark the pane's own pale colour gives way to the light behind it.

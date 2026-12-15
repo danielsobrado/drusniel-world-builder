@@ -1,3 +1,4 @@
+import { antialiasSpecularRoughness } from '../../materials/TerrainMaterialSurfaceGradientNodes.js';
 import * as THREE from 'three/webgpu';
 import {
   abs, attribute, cameraPosition, clamp, cross, dFdx, dFdy, dot, float, length, max, mix, normalWorldGeometry,
@@ -38,6 +39,32 @@ export const bakedLight = attribute('bakeLight', 'vec3');
 export const bakedDirection = attribute('bakeDir', 'vec3');
 /** x: ambient occlusion, y: metres of solid behind the surface, z: open to the sky, w: 3D seam clearance (see `gen/LightBake.js`). */
 export const bakedShade = attribute('bakeShade', 'vec4');
+
+const BAKED_LUMA = vec3(0.2126, 0.7152, 0.0722);
+const LAMP_VISIBILITY = 0.12;
+const CARRIED_ROLLOFF = 0.55;
+
+/** The animated lamps reinforce their shadowed bake. Keep the carried lamp strongest between light pools. */
+export function localLampResponse(localAO) {
+  const energy = dot(bakedLight, BAKED_LUMA);
+  return {
+    practical: localAO.mul(smoothstep(0, LAMP_VISIBILITY, energy)),
+    carried: localAO.div(energy.mul(CARRIED_ROLLOFF).add(1)),
+  };
+}
+
+export function practicalLight(slot, visibility) {
+  const toLamp = slot.position.sub(positionWorld);
+  const distSq = dot(toLamp, toLamp);
+  const direction = toLamp.div(distSq.max(1e-6).sqrt());
+  const range = max(slot.params.x, 1e-3);
+  const radius = max(slot.params.y, 0.75);
+  const fade = distSq.div(range.mul(range)).oneMinus().max(0);
+  const scaled = distSq.div(radius.mul(radius));
+  const core = float(0.60).div(scaled.add(1));
+  const scatter = float(0.40).div(scaled.div(2.4 ** 2).add(1));
+  return { direction, radiance: slot.color.mul(fade.mul(fade)).mul(core.add(scatter)).mul(visibility) };
+}
 
 /** Projection weights for world-space texturing; `sharpness` narrows the seams. */
 export function triplanarWeights(normal, sharpness = 5) {
@@ -98,8 +125,9 @@ export function shadeSurface({
   albedo, normal, roughness, f0 = 0.04, metalness = 0, wrap = 0.12, emissive = vec3(0), sheen = 0,
 }) {
   const wrapped = (n, l) => clamp(dot(n, l).add(wrap).div(float(1).add(wrap)), 0, 1);
-  const directionality = length(bakedDirection);
-  const toLight = normalize(bakedDirection.add(vec3(0, 1e-4, 0)));
+  const lampsRoughness = antialiasSpecularRoughness(float(roughness), normal).min(1);
+  const directionality = length(bakedDirection).min(1);
+  const toLight = bakedDirection.div(length(bakedDirection).max(1e-5));
   // The bake shaded the vertex normal; move that to the detail normal where the light had a direction.
   const relight = mix(float(1), clamp(wrapped(normal, toLight).div(max(wrapped(geometryNormal, toLight), 0.22)), 0.35, 1.28),
     directionality);
@@ -113,6 +141,7 @@ export function shadeSurface({
   const specAO = occlusion.mul(occlusion).mul(float(1).sub(seamContact.mul(0.72)));
   const ambient = mix(locationLight.ambientDown, locationLight.ambientUp, normal.y.mul(0.5).add(0.5)).mul(ambientAO);
 
+  const response = localLampResponse(localAO);
   const toCarried = locationLight.carriedPosition.sub(positionWorld);
   const carriedDistance = length(toCarried);
   const carriedDirection = toCarried.div(carriedDistance.max(1e-3));
@@ -120,7 +149,7 @@ export function shadeSurface({
   const carried = locationLight.carriedColor
     .mul(carriedFade.mul(carriedFade))
     .div(carriedDistance.mul(carriedDistance).mul(0.18).add(1))
-    .mul(localAO);
+    .mul(response.carried);
 
   const metallic = float(metalness);
   const gloss = clamp(float(1).sub(roughness), 0, 1);
@@ -140,21 +169,12 @@ export function shadeSurface({
     .mul(fresnel).mul(specTint).mul(specResponse).mul(specAO).mul(mix(float(0.45), float(2.8), metallic));
   // Kept below 1: past it the lobe's exponent turns negative and a glancing highlight is infinite.
   const broad = clamp(float(roughness).mul(3), 0.4, 0.9);
-  const lobes = (toSource) => highlight(normal, toSource, roughness).add(highlight(normal, toSource, broad).mul(sheen));
+  const lobes = (toSource) => highlight(normal, toSource, lampsRoughness).add(highlight(normal, toSource, broad).mul(sheen));
 
   let dynDiffuse = vec3(0);
   let dynSpecular = vec3(0);
   for (const slot of locationLight.dynamicLights) {
-    const toDyn = slot.position.sub(positionWorld);
-    const dynDist = length(toDyn);
-    const dynDir = toDyn.div(dynDist.max(1e-3));
-    const dynRange = max(slot.params.x, 1e-3);
-    const dynRadius = max(slot.params.y, 0.75);
-    const dynFade = clamp(float(1).sub(pow(dynDist.div(dynRange), 2)), 0, 1);
-    const dynCore = float(1).div(float(1).add(pow(dynDist.div(dynRadius), 2)));
-    const dynScatter = float(1).div(float(1).add(pow(dynDist.div(dynRadius.mul(2.4)), 2)));
-    const dynAtten = dynFade.mul(dynFade).mul(dynCore.mul(0.60).add(dynScatter.mul(0.40)));
-    const dynIrrad = slot.color.mul(dynAtten).mul(localAO);
+    const { direction: dynDir, radiance: dynIrrad } = practicalLight(slot, response.practical);
     const dynSpecFace = clamp(dot(normal, dynDir).add(0.1), 0, 1);
     dynDiffuse = dynDiffuse.add(dynIrrad.mul(wrapped(normal, dynDir)));
     dynSpecular = dynSpecular.add(dynIrrad.mul(dynSpecFace).mul(lobes(dynDir)));

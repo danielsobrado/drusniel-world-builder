@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { clearSkyShare } from '../../../stylized/sky/skyBounce.js';
 import { getSettlementVisualQualityConfig } from '../../../../config/SettlementVisualQualityConfig.js';
 
 /**
@@ -59,7 +60,9 @@ export class SettlementGroundBounce {
   }
 
   /** @param {?{ distance: number, radius: number }} town */
-  update(town) {
+  update(town, look = null) {
+    const daylight = 1 - (look?.nightness ?? Number(Boolean(look?.night)));
+    const direct = clearSkyShare(look) * daylight;
     const weight = townBounceWeight(town);
     const light = this.getLight();
     if (light) {
@@ -73,7 +76,7 @@ export class SettlementGroundBounce {
       const level = Math.min(1, luminance(this.base) / DAY_GROUND_LUMINANCE);
       this.target.copy(TOWN_BOUNCE).multiplyScalar(level);
       const localBounce = getSettlementVisualQualityConfig().lighting.spatialGroundBounce.enabled;
-      this.written.copy(this.base).lerp(this.target, localBounce ? 0 : weight);
+      this.written.copy(this.base).lerp(this.target, localBounce ? 0 : weight * daylight);
       ground.copy(this.written);
     }
 
@@ -88,13 +91,11 @@ export class SettlementGroundBounce {
         this.directional = directional;
         this.baseShadowIntensity = current;
       }
-      const urbanShare = weight / STRENGTH;
       const { urbanShadowIntensity, urbanShadowMinBase } = getSettlementVisualQualityConfig().lighting;
-      // Only boost directional shadow contrast when direct sun shadows are active (not overcast/night).
-      const targetShadow = this.baseShadowIntensity >= urbanShadowMinBase
-        ? Math.max(this.baseShadowIntensity, urbanShadowIntensity)
-        : this.baseShadowIntensity;
-      const next = this.baseShadowIntensity + (targetShadow - this.baseShadowIntensity) * urbanShare;
+      const base = this.baseShadowIntensity;
+      const contrast = Math.max(0, urbanShadowIntensity - base);
+      const active = smoothstep(urbanShadowMinBase, urbanShadowMinBase + 0.1, base);
+      const next = base + contrast * active * direct * weight / STRENGTH;
       this.writtenShadowIntensity = next;
       directional.shadow.intensity = next;
     }

@@ -1,5 +1,6 @@
 import { MAX_DYNAMIC_LIGHTS, locationLight } from './materials/LocationShading.js';
 
+const REFERENCE_FPS = 60;
 const DEFAULT_EASE = 0.11;
 const HYSTERESIS_BONUS = 1.28;
 const MAX_CULL_MARGIN = 9;
@@ -67,7 +68,7 @@ export class LocationLightPool {
     this.slots = new Array(MAX_DYNAMIC_LIGHTS).fill(null);
     this.#selected = new Array(MAX_DYNAMIC_LIGHTS).fill(null);
     this.#selectedAssigned = new Uint8Array(MAX_DYNAMIC_LIGHTS);
-    this.#clearUniforms();
+    this.lastSeconds = null;
   }
 
   #clearUniforms() {
@@ -123,7 +124,12 @@ export class LocationLightPool {
       this.#selectedAssigned[k] = 0;
     }
 
-    const immediate = this.ease >= 0.99;
+    // A prepared location starts fully lit at the actual spawn, even on a return through a side exit.
+    const immediate = this.lastSeconds === null || this.ease >= 0.99;
+    const frames = Math.max(0, elapsedSeconds - this.lastSeconds) * REFERENCE_FPS;
+    this.lastSeconds = elapsedSeconds;
+    const ease = immediate ? 1 : 1 - (1 - this.ease) ** frames;
+    const fadeEase = immediate ? 1 : 1 - (1 - Math.min(1, this.ease * 1.65)) ** frames;
 
     // Preserve active slot indices; allow displaced slots to fade smoothly before release.
     for (let s = 0; s < MAX_DYNAMIC_LIGHTS; s += 1) {
@@ -164,7 +170,6 @@ export class LocationLightPool {
       }
     }
 
-    const fadeEase = Math.min(1, this.ease * 1.65);
     for (let i = 0; i < this.candidates.length; i += 1) {
       const item = this.candidates[i];
       if (!item.slotted) {
@@ -173,7 +178,7 @@ export class LocationLightPool {
         continue;
       }
       if (item.active) {
-        item.weight += (1 - item.weight) * this.ease;
+        item.weight += (1 - item.weight) * ease;
       } else {
         item.weight += (0 - item.weight) * fadeEase;
         if (item.weight <= SLOT_RELEASE_THRESHOLD && !immediate) {
@@ -219,6 +224,7 @@ export class LocationLightPool {
     }
     this.slots.fill(null);
     this.#selected.fill(null);
-    this.#clearUniforms();
+    if (this.lastSeconds !== null) this.#clearUniforms();
+    this.lastSeconds = null;
   }
 }

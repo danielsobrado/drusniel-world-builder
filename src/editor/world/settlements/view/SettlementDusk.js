@@ -16,15 +16,16 @@ function smooth(edge0, edge1, value) {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Dusk from the sky as it is drawn: the sun low on the horizon, or the key
- * light dimmed (a moonlit look keeps its "sun" high and turns it down).
- *
- * @param {?{ sunDirectionValue?: { y: number }, directional?: { intensity: number } }} skyView
- */
+/** Use the continuous clock blend when the key is the moon. A storm can dim the sun at noon. */
 export function duskFromSky(skyView) {
   if (!skyView) return 0;
+  if (Number.isFinite(skyView.look?.dusk)) return skyView.look.dusk;
   const low = 1 - smooth(0.04, 0.3, skyView.sunDirectionValue?.y ?? 1);
+  const look = skyView.look;
+  if (look) {
+    const night = look.nightness ?? Number(Boolean(look.night));
+    return night + (1 - night) * low;
+  }
   const dim = 1 - smooth(0.15, 0.7, skyView.directional?.intensity ?? 1);
   return Math.max(low, dim);
 }

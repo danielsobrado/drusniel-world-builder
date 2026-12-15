@@ -6,6 +6,12 @@ lighting:
   urbanShadowIntensity: 0.82
   # Minimum base shadow intensity required before urban boost applies (preserves soft overcast/night).
   urbanShadowMinBase: 0.25
+  # Diffuse dome and projected direct light through room openings.
+  roomSkyGain: 2.4
+  roomSunGain: 0.65
+  # Fire is already exposed by the night look. Limit the second lift inside a room.
+  roomNightGain: 0.58
+  lampFadeSeconds: 0.12
   buildingFill: 0.68
   buildingBounce: 0.72
   pavingFill: 0.46

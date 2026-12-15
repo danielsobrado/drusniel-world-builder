@@ -146,8 +146,6 @@ export class LocationScene {
       location.exits = builder.exits;
 
       await progress('prepare-shaders');
-      location.applyLighting();
-      location.lightPool?.update(builder.spawns.entry, 0);
       if (enableLocationPost) {
         location.postProcessing = new LocationPostProcessing({
           renderer,
@@ -178,6 +176,8 @@ export class LocationScene {
     this.scene.fog = new THREE.FogExp2(site.lighting.fog.color, site.lighting.fog.density);
     this.materials = null;
     this.lightPool = null;
+    this.lightingActive = false;
+    this.lampRight = new THREE.Vector3();
     this.postProcessing = null;
     this.sky = null;
     this.breath = null;
@@ -190,14 +190,14 @@ export class LocationScene {
   }
 
   /** Points the shared lighting uniforms at this location's profile. */
-  applyLighting() {
+  applyLighting(position) {
     const { ambientUp, ambientDown, carried } = this.site.lighting;
     locationLight.ambientUp.value.set(ambientUp);
     locationLight.ambientDown.value.set(ambientDown);
     locationLight.carriedColor.value.set(carried.color).multiplyScalar(carried.intensity);
     locationLight.carriedRange.value = carried.range;
-    locationLight.outdoors.value = 1;
-    this.lightPool?.update(locationLight.carriedPosition.value, 0);
+    locationLight.outdoors.value = Number(this.skyAbove(position));
+    this.lightingActive = true;
   }
 
   /** The carried lamp sits just below the eye so it lights what is looked at without flattening it. */
@@ -205,8 +205,12 @@ export class LocationScene {
     this.portalVisibility?.update(camera);
     this.structureResidency?.update(camera);
     this.decorationAdmission?.update(camera.position);
-    locationLight.carriedPosition.value.copy(camera.position);
-    locationLight.carriedPosition.value.y -= 0.35;
+    // Compilation can overlap a different active location. Only the drawing scene owns the uniforms.
+    if (!this.lightingActive) this.applyLighting(camera.position);
+    const offset = this.site.lighting.carried.sideOffset ?? 0;
+    const lamp = locationLight.carriedPosition.value.copy(camera.position);
+    if (offset) lamp.addScaledVector(this.lampRight.set(1, 0, 0).applyQuaternion(camera.quaternion), offset);
+    lamp.y -= 0.35;
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const seconds = (nowMs - this.clockStartMs) * 0.001;
     this.lightPool?.update(camera.position, seconds);

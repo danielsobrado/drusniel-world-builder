@@ -163,7 +163,9 @@ export class TownLayoutBuilder {
       }));
     });
     for (const light of prefab.lights) {
-      this.lights.push(Object.freeze({ position: frame.point(light.p), energy: light.energy }));
+      const inside = prefab.kind === 'building' && Math.abs(light.p[0]) < prefab.size[0] / 2
+        && Math.abs(light.p[2]) < prefab.size[1] / 2;
+      this.lights.push(Object.freeze({ position: frame.point(light.p), energy: light.energy, interiorId: inside ? key : null }));
     }
     if (prefab.kind === 'building') {
       this.interiors.push(Object.freeze({

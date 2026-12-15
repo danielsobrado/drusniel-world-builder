@@ -1,4 +1,5 @@
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
+import { usesOpeningBake } from './OpeningBake.js';
 import { InteriorNumericBuffer, INTERIOR_BUFFER_PAGE_ELEMENTS } from './InteriorNumericBuffer.js';
 
 /** Settlement-local metres. Whole rooms share a cell; no faces are clipped or moved. */
@@ -38,8 +39,9 @@ export class InteriorBatchStore {
     const { cell } = this;
     let batch = cell.materials.get(materialKey);
     if (!batch || batch.vertexCount + vertices > this.maxVertices) {
+      const skyType = usesOpeningBake(materialKey) ? Uint32Array : Float32Array;
       const buffers = Object.fromEntries(Object.entries(INTERIOR_VERTEX_ATTRIBUTES)
-        .map(([name, size]) => [name, new InteriorNumericBuffer(Float32Array,
+        .map(([name, size]) => [name, new InteriorNumericBuffer(name === 'sky' ? skyType : Float32Array,
           Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * size))]));
       buffers.indices = new InteriorNumericBuffer(Uint32Array, Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * 2));
       batch = { materialKey, cellX: cell.cellX, cellZ: cell.cellZ,

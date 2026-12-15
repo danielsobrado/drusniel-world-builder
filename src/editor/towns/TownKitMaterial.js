@@ -63,8 +63,8 @@ const PLAIN_SNOW_ROUGHNESS = 0.62;
 const THIN_LIFT = 0.4;
 
 export const townKitShared = Object.freeze({
-  /** Sun elevation in radians, written each frame by the town runtime. */
-  sunElevation: uniform(0.7),
+  /** Evening blend shared with procedural settlements. */
+  dusk: uniform(0),
   /** Albedo grade over the scans: brightness lift, saturation, crevice depth, relief. */
   albedoLift: uniform(1.18),
   // Neutral: a town's own render, timber and roof colours are its character.

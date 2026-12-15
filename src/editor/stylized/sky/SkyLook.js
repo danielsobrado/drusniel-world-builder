@@ -18,7 +18,7 @@ export const SKY_LOOK_NUMBERS = Object.freeze([
   'cloudOpacity', 'cloudDensity',
   'ambientIntensity', 'ambientSaturation', 'directionalIntensity', 'fogDensityScale',
   'cloudShadowStrength', 'shadowRadius',
-  'cloudSharpness', 'cloudDetail', 'mist', 'snowBrightness', 'snowShade', 'snowBlue', 'nightness',
+  'cloudSharpness', 'cloudDetail', 'mist', 'snowBrightness', 'snowShade', 'snowBlue', 'nightness', 'dusk',
   'exposure', 'skyFog', 'whiteout',
 ]);
 /**
@@ -56,6 +56,9 @@ export function resolveSkyLook(sky, presetName = DEFAULT_SKY_PRESET) {
   // `night` flips halfway through a blend; `nightness` eases with it, for
   // anything that must not pop at dusk (stars, moonlit clouds).
   look.nightness = preset.night ? 1 : 0;
+  // Blend evening light before the key rotates from a low sun to a high moon.
+  const elevation = Math.sin(THREE.MathUtils.degToRad(look.sunElevation ?? 90));
+  look.dusk = preset.night ? 1 : 1 - THREE.MathUtils.smoothstep(elevation, 0.04, 0.3);
   look.ambientSaturation = preset.ambientSaturation ?? sky.ambientSaturation ?? 1;
   look.shadowRadius = preset.shadowRadius ?? sky.shadowRadius ?? 2.4;
   look.fogDensityScale = preset.fogDensityScale ?? 1;

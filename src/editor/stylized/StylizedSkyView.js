@@ -26,6 +26,7 @@ import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { createSkyLookUniforms, resolveSkyLook, writeSkyLookUniforms } from './sky/SkyLook.js';
 import { createHeatShimmerNodes, resolveHeatShimmerConfig } from './ambient/HeatShimmer.js';
 import { createMoonDiscNode, createStarFieldNode, STAR_FIELD_DEFAULTS } from './sky/starField.js';
+import { groundBounceColor, clearSkyShare } from './sky/skyBounce.js';
 import { skyAmbientColor } from './sky/skyAmbient.js';
 import { updateSkyLight, updateSnowLight } from './sky/skyLight.js';
 import { applySceneEnvironment, environmentLightScale } from './sky/sceneEnvironment.js';
@@ -468,7 +469,10 @@ export class StylizedSkyView {
       look.directionalIntensity / Math.max(1e-4, this.configuredLook.directionalIntensity),
     );
     skyAmbientColor(look, this.hemisphere.color);
-    this.hemisphere.groundColor.set(look.groundLightColor);
+    const sky = this.config.sky;
+    groundBounceColor(look, this.hemisphere.color, sky.groundLightResponse, this.hemisphere.groundColor);
+    this.directional.shadow.intensity = (sky.shadowIntensity ?? 1)
+      * THREE.MathUtils.lerp(sky.overcastShadowRatio ?? 1, 1, clearSkyShare(look));
     this.hemisphere.intensity = look.ambientIntensity * this.isolation.ambient;
     this.directional.color.set(look.directionalColor);
     this.directional.intensity = look.directionalIntensity * this.isolation.sun;

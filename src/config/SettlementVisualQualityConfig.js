@@ -40,6 +40,10 @@ export const DEFAULT_SETTLEMENT_VISUAL_QUALITY = Object.freeze({
   lighting: Object.freeze({
     urbanShadowIntensity: 0.82,
     urbanShadowMinBase: 0.25,
+    roomSkyGain: 2.4,
+    roomSunGain: 0.65,
+    roomNightGain: 0.58,
+    lampFadeSeconds: 0.12,
     buildingFill: 0.68,
     buildingBounce: 0.72,
     pavingFill: 0.46,
@@ -116,6 +120,10 @@ export function resolveSettlementVisualQualityConfig(source) {
     lighting: Object.freeze({
       urbanShadowIntensity: assertRange(lighting.urbanShadowIntensity, 0, 1, 'lighting.urbanShadowIntensity'),
       urbanShadowMinBase: assertRange(lighting.urbanShadowMinBase, 0, 1, 'lighting.urbanShadowMinBase'),
+      roomSkyGain: assertRange(lighting.roomSkyGain ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.lighting.roomSkyGain, 0, 5, 'lighting.roomSkyGain'),
+      roomSunGain: assertRange(lighting.roomSunGain ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.lighting.roomSunGain, 0, 2, 'lighting.roomSunGain'),
+      roomNightGain: assertRange(lighting.roomNightGain ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.lighting.roomNightGain, 0, 1, 'lighting.roomNightGain'),
+      lampFadeSeconds: assertRange(lighting.lampFadeSeconds ?? DEFAULT_SETTLEMENT_VISUAL_QUALITY.lighting.lampFadeSeconds, 0.01, 1, 'lighting.lampFadeSeconds'),
       buildingFill: assertRange(lighting.buildingFill, 0, 3, 'lighting.buildingFill'),
       buildingBounce: assertRange(lighting.buildingBounce, 0, 3, 'lighting.buildingBounce'),
       pavingFill: assertRange(lighting.pavingFill, 0, 3, 'lighting.pavingFill'),

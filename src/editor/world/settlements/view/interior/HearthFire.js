@@ -22,14 +22,14 @@ const hash = (x, z, salt) => {
 };
 
 /** `planes` cards crossed about an upright axis at (x, z), from `y` up `height`, `width` across. */
-function flame(b, x, y, z, width, height, brightness, seed, planes) {
+function flame(b, x, y, z, width, height, brightness, seed, planes, glow = 0) {
   b.use('flame');
   for (let plane = 0; plane < planes; plane += 1) {
     const angle = Math.PI * (plane / planes + seed);
     const dx = Math.cos(angle) * width / 2;
     const dz = Math.sin(angle) * width / 2;
     b.card([x - dx, y, z - dz], [x + dx, y, z + dz], [x + dx, y + height, z + dz], [x - dx, y + height, z - dz],
-      brightness, (seed + plane * 0.37) % 1);
+      brightness, (seed + plane * 0.37) % 1, glow);
   }
 }
 
@@ -91,5 +91,5 @@ export function hearthFire(b, x, z, floor) {
 
 /** A candle's flame on a wick standing at (x, y, z). */
 export function candleFlame(b, x, y, z) {
-  flame(b, x, y, z, 0.04, 0.1, CANDLE_FLAME, hash(x, z, 1), 2);
+  flame(b, x, y, z, 0.12, 0.1, CANDLE_FLAME, hash(x, z, 1), 2, 0.38);
 }

@@ -1,4 +1,5 @@
 import { drainJob } from '../../SettlementArrayJobs.js';
+import { packOpenings, roomAngle } from './OpeningBake.js';
 import { InteriorBatchStore } from './InteriorBatchStore.js';
 /**
  * Gathers a town's rooms into bounded spatial/material batches with baked light.
@@ -6,7 +7,7 @@ import { InteriorBatchStore } from './InteriorBatchStore.js';
  * A room has a fire, a few candles and a window or two. Real lights for every
  * room of a town would not scale, and the sun must not reach indoors at all, so
  * each vertex records what its room's lights give it: `fire` (warm, RGB) and
- * `sky` (daylight through openings, a scalar the material fades at dusk).
+ * `sky` (three opening weights and room yaw).
  * Large faces are cut into cells so that light falls off across them.
  *
  * Everything is given in the footprint frame of the building last `enter`ed —
@@ -61,6 +62,7 @@ export class InteriorBuilder {
    */
   enter(building, lights = [], occlusion = null, shadow = null) {
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
+    this.angle = roomAngle(building.yaw);
     this.sin = Math.sin(building.yaw);
     this.cos = Math.cos(building.yaw);
     this.originX = building.x;
@@ -84,13 +86,13 @@ export class InteriorBuilder {
   }
 
   /**
-   * What the room's lights give a point with normal `n`: `[fireR, fireG, fireB, sky]`,
+   * What the room's lights give a point with normal `n`: `[fireR, fireG, fireB, door, left, right]`,
    * in one scratch array reused for every vertex. A city's rooms run to tens of
    * millions of vertices, and fresh arrays for each pushed its tab past Chrome's memory limit.
    */
   lightAt(point, n) {
-    const light = this.light ??= [0, 0, 0, 0];
-    light[0] = 0; light[1] = 0; light[2] = 0; light[3] = 0;
+    const light = this.light ??= [0, 0, 0, 0, 0, 0];
+    light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
     for (const source of this.lights) {
       const dx = source.at[0] - point[0];
       const dy = source.at[1] - point[1];
@@ -109,7 +111,7 @@ export class InteriorBuilder {
       }
       // Behind furniture only what bounces off the room reaches.
       if (this.shadow && reach > SHADOW_FLOOR && this.shadow(point, n, source.at)) reach *= SHADOWED;
-      if (source.sky) light[3] += reach;
+      if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else for (let channel = 0; channel < 3; channel += 1) light[channel] += source.color[channel] * reach;
     }
     return light;
@@ -119,7 +121,8 @@ export class InteriorBuilder {
     const light = this.lightAt(point, n);
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
-    this.store(point, n, color, open, u, v, light[0], light[1], light[2], light[3]);
+    this.store(point, n, color, open, u, v, light[0], light[1], light[2],
+      packOpenings(light[3], light[4], light[5], this.angle));
   }
 
   /** One vertex as given, frame → settlement-local: no light is gathered for it. */
@@ -139,7 +142,7 @@ export class InteriorBuilder {
    * fire materials: nothing is baked into it, and `tag` rides in `sky` for the
    * material to read (a spark's seed).
    */
-  card(a, b, c, d, color, tag = 0) {
+  card(a, b, c, d, color, tag = 0, glow = 0) {
     const base = this.reserveVertices(4);
     const n = this.cardNormal ??= [0, 0, 0];
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
@@ -149,7 +152,7 @@ export class InteriorBuilder {
     n[0] /= length; n[1] /= length; n[2] /= length;
     const corners = [a, b, c, d];
     for (let index = 0; index < 4; index += 1) {
-      this.store(corners[index], n, color, 1, CARD_UV[index * 2], CARD_UV[index * 2 + 1], 0, 0, 0, tag);
+      this.store(corners[index], n, color, 1, CARD_UV[index * 2], CARD_UV[index * 2 + 1], glow, 0, 0, tag);
     }
     this.group.indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }

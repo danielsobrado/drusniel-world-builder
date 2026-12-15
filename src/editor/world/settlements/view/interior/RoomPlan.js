@@ -1,3 +1,5 @@
+import { OPENING } from './OpeningBake.js';
+
 /**
  * What stands in a settlement's rooms, and what lights them.
  *
@@ -190,10 +192,10 @@ function chapel(room) {
 /** Fire, candles and daylight a room is lit by, from what stands in it and where its openings are. */
 function lightsOf(room, pieces, ceiling) {
   // Daylight falls in through each opening, into the room and down onto the floor in front of it.
-  const lights = [{ sky: true, at: [(room.doorLeft + room.doorRight) / 2, 1.5, room.inner - 0.1], dir: [0, -0.5, -0.87], ...DAYLIGHT, strength: 1.5 }];
-  if (room.depth >= 3) {
-    lights.push({ sky: true, at: [room.x0 + 0.1, 1.6, room.middleZ], dir: [0.8, -0.6, 0], ...DAYLIGHT });
-    lights.push({ sky: true, at: [room.x1 - 0.1, 1.6, room.middleZ], dir: [-0.8, -0.6, 0], ...DAYLIGHT });
+  const lights = [{ sky: true, opening: OPENING.door, at: [(room.doorLeft + room.doorRight) / 2, 1.5, room.inner - 0.1], dir: [0, -0.5, -0.87], ...DAYLIGHT, strength: 1.5 }];
+  if (room.depth >= WINDOW.depth) {
+    lights.push({ sky: true, opening: OPENING.left, at: [room.x0 + 0.1, 1.6, room.middleZ], dir: [0.8, -0.6, 0], ...DAYLIGHT });
+    lights.push({ sky: true, opening: OPENING.right, at: [room.x1 - 0.1, 1.6, room.middleZ], dir: [-0.8, -0.6, 0], ...DAYLIGHT });
   }
   for (const piece of pieces) {
     if (piece.type === 'hearth') {

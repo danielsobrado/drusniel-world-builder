@@ -909,14 +909,12 @@ const kitTowns = kitTownsEnabled();
     horizonCuller: hlodHorizonCuller,
     // Towns in snow country wear snow on every face turned up (SettlementSnow).
     snowGroundByTile: config.stylizedSurface.biomeLooks?.snow?.ground ?? [],
-    // A night look keeps its "sun" high as moonlight, so the sky alone never reads as dusk:
-    // the look's own night flag lights the windows, as it does for the kit towns.
-    // (`skyLooks` is declared further down; the view first asks once the frame loop runs.)
-    duskProvider: () => (skyLooks?.night ? 1 : duskFromSky(stylizedSurface?.skyView)),
+    duskProvider: () => duskFromSky(stylizedSurface?.skyView),
     // The key light, sun or moon, that falls through the rooms' windows (SettlementWindowLight).
     sunlightProvider: () => {
       const sky = stylizedSurface?.skyView;
-      return sky ? { direction: sky.sunDirectionValue, color: sky.directional.color, intensity: sky.directional.intensity } : null;
+      return sky ? { direction: sky.sunDirectionValue, color: sky.directional.color, intensity: sky.directional.intensity,
+        hemisphere: sky.hemisphere, nightness: sky.look.nightness } : null;
     } });
   resources.own(settlementView);
   terrainView.settlementView = settlementView;
@@ -1657,8 +1655,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       const position = viewModeController.camera?.position;
       return position ? floatingOrigin.toCanonical(position.x, position.z) : null;
     },
-    // Night skies light the world with the moon; windows still need to know it is night.
-    isNight: () => Boolean(skyLooks?.night),
+    duskProvider: () => duskFromSky(stylizedSurface?.skyView),
     getWalkerCanonical: () => {
       if (viewModeController.mode !== PLAYER_MODE_WALK || viewModeController.paused) return null;
       if (gameplayOverlayController.isWorldInputBlocked()) return null;
@@ -2424,7 +2421,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
     hlodCoordinator.publishToPerfCounters();
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;
     settlementAmbience.update(frameTimestamp / 1000, nearestTown, Boolean(skyLooks?.night));
-    settlementGroundBounce.update(nearestTown ?? townRuntime?.streamer.nearestTown(canonicalFocus) ?? null);
+    settlementGroundBounce.update(nearestTown ?? townRuntime?.streamer.nearestTown(canonicalFocus) ?? null,
+      stylizedSurface?.skyView?.look);
     if (profiling) perfQa.mark('stylized');
 
     if (weatherController) {

@@ -11,9 +11,6 @@ import { TownMaterialPalette } from './TownMaterialPalette.js';
 import { TownStreamer } from './TownStreamer.js';
 
 export const TOWN_INTERACT_CODE = 'KeyE';
-/** What window glow is told the sun's elevation is under a night sky (radians). */
-const NIGHT_ELEVATION = -0.2;
-
 /**
  * Composition root for playable towns: streaming, doors, interiors.
  *
@@ -25,7 +22,7 @@ const NIGHT_ELEVATION = -0.2;
  * @param {() => {x:number,z:number}|null} options.getFocusCanonical what the view looks at
  * @param {() => {x:number,y:number,z:number}|null} options.getWalkerCanonical the walking
  *   player's feet, or null while not walking
- * @param {() => boolean} [options.isNight] whether the sky is a night look (its light is the moon)
+ * @param {() => number} [options.duskProvider] continuous evening blend, 0 to 1
  * @param {(x:number, z:number, height:number, tileId:number|null) => number} [options.sampleSnow]
  *   ground snow 0..1 at a canonical point, matching the terrain's snow
  */
@@ -37,7 +34,7 @@ export function createTownRuntime({
   getFocusCanonical,
   getWalkerCanonical,
   getCameraCanonical = null,
-  isNight = () => false,
+  duskProvider = () => 0,
   sampleSnow = null,
 }) {
   const assets = new TownKitAssets({ baseUrl });
@@ -45,7 +42,6 @@ export function createTownRuntime({
     createKit: createTownKitMaterial,
     createGlass: createTownGlassMaterial,
   });
-  const sun = sunElevationReader(terrainView.scene);
   const regional = terrainView.stylizedConfig?.enhancements;
   const decorationSettings = regional?.townDecorationAdmission ? regional.townDecorationBudget : null;
   const streamer = new TownStreamer({
@@ -92,7 +88,7 @@ export function createTownRuntime({
       const delta = lastTimestamp === null ? 0 : (timestamp - lastTimestamp) / 1000;
       lastTimestamp = timestamp;
       setTimedFadeTime(timestamp);
-      townKitShared.sunElevation.value = isNight() ? NIGHT_ELEVATION : sun();
+      townKitShared.dusk.value = duskProvider();
       if (decorationSettings) walker = getWalkerCanonical();
       streamer.update(timestamp, getFocusCanonical(), budget, decorationSettings ? [getCameraCanonical?.(), walker] : []);
       if (streamer.towns.size || streamer.pending.size || streamer.buildJob || !assets.ready) idleSince = null;
@@ -109,7 +105,7 @@ export function createTownRuntime({
       const focused = doors.focus(walker);
       prompt.show(focused ? (doors.isOpen(focused) ? 'Close door' : 'Open door') : '');
       doors.update(Math.min(delta, 0.1));
-      atmosphere.update(walker);
+      atmosphere.update(walker, townKitShared.dusk.value, delta);
       PerfCounters.set('townsResident', streamer.stats.resident);
       PerfCounters.set('townInstances', streamer.stats.instances);
     },
@@ -128,30 +124,5 @@ export function createTownRuntime({
       palette.dispose();
       assets.dispose();
     },
-  };
-}
-
-/**
- * Reads the sky rig's sun elevation (radians) for window glow. The rig's
- * directional light is found lazily: it is built after the town runtime.
- */
-function sunElevationReader(scene) {
-  let light = null;
-  let searchIn = 0;
-  const direction = { x: 0, y: 1, z: 0 };
-  return () => {
-    if ((!light || !light.parent) && searchIn-- <= 0) {
-      light = null;
-      searchIn = 120;
-      for (const object of scene.children) {
-        if (object.isDirectionalLight && object.castShadow) light = object;
-      }
-    }
-    if (!light) return 0.7;
-    direction.x = light.position.x - light.target.position.x;
-    direction.y = light.position.y - light.target.position.y;
-    direction.z = light.position.z - light.target.position.z;
-    const length = Math.hypot(direction.x, direction.y, direction.z) || 1;
-    return Math.asin(Math.max(-1, Math.min(1, direction.y / length)));
   };
 }

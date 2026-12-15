@@ -1,10 +1,5 @@
-import * as THREE from 'three/webgpu';
-
 import { interiorContains } from './TownLayout.js';
-
-const LIGHT_POOL = 4;
-const LIGHT_RANGE = 28;
-const WARM = new THREE.Color(1.0, 0.66, 0.36);
+import { TownLampPool } from './TownLampPool.js';
 
 /**
  * What changes when you step indoors.
@@ -22,12 +17,7 @@ export class TownInteriorAtmosphere {
     this.floatingOrigin = floatingOrigin;
     this.inside = null;
     this.saved = null;
-    this.lights = Array.from({ length: LIGHT_POOL }, () => {
-      const light = new THREE.PointLight(WARM, 0, 9, 2);
-      light.castShadow = false;
-      scene.add(light);
-      return light;
-    });
+    this.lamps = new TownLampPool(scene);
   }
 
   findInterior(position) {
@@ -41,11 +31,11 @@ export class TownInteriorAtmosphere {
     return null;
   }
 
-  update(position) {
+  update(position, dusk, delta) {
     const interior = position ? this.findInterior(position) : null;
     if (Boolean(interior) !== Boolean(this.inside)) this.setIndoors(Boolean(interior));
     this.inside = interior;
-    this.placeLights(position);
+    this.lamps.update(this.streamer.towns.values(), position, interior?.id, this.floatingOrigin.getState(), dusk, delta);
   }
 
   setIndoors(indoors) {
@@ -60,34 +50,8 @@ export class TownInteriorAtmosphere {
     }
   }
 
-  placeLights(position) {
-    const candidates = [];
-    if (position) {
-      for (const town of this.streamer.towns.values()) {
-        const { anchor } = town.layout;
-        for (const light of town.layout.lights) {
-          const x = anchor.x + light.position[0];
-          const z = anchor.z + light.position[2];
-          const distance = Math.hypot(x - position.x, light.position[1] - position.y, z - position.z);
-          if (distance < LIGHT_RANGE) candidates.push({ x, y: light.position[1], z, distance, light });
-        }
-      }
-      candidates.sort((left, right) => left.distance - right.distance);
-    }
-    const origin = this.floatingOrigin.getState();
-    this.lights.forEach((light, index) => {
-      const candidate = candidates[index];
-      // Never toggle `visible`: a change in light count recompiles every lit material,
-      // which froze the walk up to a town gate for seconds per lantern.
-      if (!candidate) { light.intensity = 0; return; }
-      light.position.set(candidate.x - origin.x, candidate.y, candidate.z - origin.z);
-      light.intensity = candidate.light.energy >= 80 ? 6 : 3;
-      light.distance = candidate.light.energy >= 80 ? 10 : 7;
-    });
-  }
-
   dispose() {
     if (this.inside) this.setIndoors(false);
-    for (const light of this.lights) light.removeFromParent();
+    this.lamps.dispose();
   }
 }

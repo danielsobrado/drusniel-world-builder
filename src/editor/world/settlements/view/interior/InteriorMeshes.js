@@ -4,14 +4,11 @@ import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
 import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
-import { settlementDusk } from '../SettlementDusk.js';
+import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
 import { emberMaterial, flameMaterial, flicker, sparkMaterial } from './FireMaterials.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.035, 0.033, 0.042);
-/** Daylight through a window or a door, by day and once the sun is gone. */
-const DAY = vec3(0.95, 1.0, 1.08);
-const NIGHT = vec3(0.02, 0.03, 0.06);
 /** How deep a set's cavities shade, 0..1. */
 const RELIEF = 0.75;
 /** Which of a town's surface sets each textured interior material wears. */
@@ -23,8 +20,8 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  * candles, and the daylight of its openings, which goes with the day.
  */
 function lit(base) {
-  const daylight = mix(DAY, NIGHT, settlementDusk).mul(attribute('sky', 'float'));
-  return base.mul(AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).add(daylight));
+  const local = AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).mul(roomFireGain);
+  return base.mul(local.add(openingLight()));
 }
 
 /**
@@ -74,8 +71,9 @@ function clothMaterial() {
 function skyMaterial() {
   const material = new THREE.MeshBasicNodeMaterial();
   // By night the glass goes dark and gives back a little of the room's firelight.
-  const night = vec3(0.004, 0.006, 0.012).add(attribute('fire', 'vec3').mul(0.1));
-  material.colorNode = mix(attribute('color', 'vec3'), night, settlementDusk);
+  const reflection = attribute('fire', 'vec3').mul(0.1).mul(openingNight);
+  const gradient = smoothstep(0, 0.48, uv().y).mul(0.52).add(0.72);
+  material.colorNode = attribute('color', 'vec3').mul(paneLight()).mul(gradient).add(reflection);
   return material;
 }
 
@@ -142,7 +140,10 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map()) {
     geometry.setAttribute('color', new THREE.BufferAttribute(group.colors, 3));
     geometry.setAttribute('uv', new THREE.BufferAttribute(group.uvs, 2));
     geometry.setAttribute('fire', new THREE.BufferAttribute(group.fire, 3));
-    geometry.setAttribute('sky', new THREE.BufferAttribute(group.sky, 1));
+    const sky = group.sky;
+    geometry.setAttribute('sky', sky instanceof Uint32Array
+      ? new THREE.BufferAttribute(new Uint8Array(sky.buffer, sky.byteOffset, sky.byteLength), 4, true)
+      : new THREE.BufferAttribute(sky, 1));
     geometry.setIndex(new THREE.BufferAttribute(group.indices, 1));
     if (group.boundingSphere) geometry.boundingSphere = group.boundingSphere;
     else geometry.computeBoundingSphere();

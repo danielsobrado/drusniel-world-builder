@@ -677,13 +677,14 @@ instancedLocations:
   # bakeGain scales every baked lamp in the profile (default 1).
   # Colours are linear-light ambient for up- and down-facing surfaces, the walker's
   # carried lamp, and fog. absorption: how the bake dims light crossing solid.
+  # sideOffset moves the carried lamp toward the right hand, in metres from the eye.
   lightingProfiles:
     mine_lanterns:
       background: '#040507'
       fog: { color: '#07090c', density: 0.018 }
       ambientUp: '#1c212b'
       ambientDown: '#101319'
-      carried: { color: '#ecd9c3', intensity: 0.42, range: 9.5 }
+      carried: { color: '#ecd9c3', intensity: 0.42, range: 9.5, sideOffset: 0.28 }
       exposure: 1.18
       bakeGain: 2.15
       dynamicGain: 0.26
@@ -695,7 +696,7 @@ instancedLocations:
       fog: { color: '#151e30', density: 0.005 }
       ambientUp: '#7d92b8'
       ambientDown: '#4d6082'
-      carried: { color: '#dce8ff', intensity: 1.25, range: 12 }
+      carried: { color: '#dce8ff', intensity: 1.25, range: 12, sideOffset: 0.28 }
       exposure: 2.1
       bakeGain: 2.6
       indirectBounce: { strength: 0.52, cellSize: 2.2, radius: 16.0, wrap: 0.58, maxEnergy: 2.2 }
@@ -706,7 +707,7 @@ instancedLocations:
       fog: { color: '#111216', density: 0.0058 }
       ambientUp: '#283142'
       ambientDown: '#1a181c'
-      carried: { color: '#ffebd2', intensity: 1.0, range: 13 }
+      carried: { color: '#ffebd2', intensity: 1.0, range: 13, sideOffset: 0.28 }
       exposure: 1.28
       bakeGain: 1.28
       dynamicGain: 0.30
@@ -718,7 +719,7 @@ instancedLocations:
       fog: { color: '#0d0c10', density: 0.0072 }
       ambientUp: '#232b3c'
       ambientDown: '#141214'
-      carried: { color: '#ffdfb8', intensity: 0.72, range: 12 }
+      carried: { color: '#ffdfb8', intensity: 0.72, range: 12, sideOffset: 0.28 }
       exposure: 1.26
       bakeGain: 1.42
       dynamicGain: 0.42
@@ -752,7 +753,7 @@ instancedLocations:
       fog: { color: '#0d2740', density: 0.011 }
       ambientUp: '#2c536e'
       ambientDown: '#14344f'
-      carried: { color: '#e4f1ff', intensity: 0.7, range: 9 }
+      carried: { color: '#e4f1ff', intensity: 0.7, range: 9, sideOffset: 0.28 }
       exposure: 1.15
       indirectBounce: { strength: 0.55, cellSize: 1.5, radius: 10, wrap: 0.6, maxEnergy: 2.2 }
       propShadows: { resolution: 0.2, minTransmit: 0.18, contactStrength: 0.72 }
@@ -787,7 +788,7 @@ instancedLocations:
       fog: { color: '#16233f', density: 0.006 }
       ambientUp: '#1d2b47'
       ambientDown: '#141d33'
-      carried: { color: '#ffe2bd', intensity: 0.45, range: 8 }
+      carried: { color: '#ffe2bd', intensity: 0.45, range: 8, sideOffset: 0.28 }
       exposure: 1.5
       indirectBounce: { strength: 0.55, cellSize: 1.5, radius: 10, wrap: 0.6, maxEnergy: 2.2 }
       absorption: { rock: [6, 6, 6], ice: [0.55, 0.085, 0.03] }

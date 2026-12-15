@@ -72,6 +72,10 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
     }
     if (!archetype.materials?.terrain) throw new Error(`Instanced locations: ${owner} has no terrain material.`);
     const lighting = need(root.lightingProfiles, archetype.lightingProfile, 'lighting profile', owner);
+    const offset = lighting.carried?.sideOffset ?? 0;
+    if (!Number.isFinite(offset) || Math.abs(offset) > 0.5) {
+      throw new Error(`Instanced locations: lighting profile "${archetype.lightingProfile}" has invalid carried.sideOffset.`);
+    }
     if (lighting.indirectBounce && !(lighting.indirectBounce.strength >= 0 && lighting.indirectBounce.cellSize > 0 && lighting.indirectBounce.radius > 0)) {
       throw new Error(`Instanced locations: lighting profile "${archetype.lightingProfile}" has invalid indirectBounce settings.`);
     }

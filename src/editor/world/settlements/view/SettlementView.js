@@ -5,6 +5,7 @@ import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import { SettlementSurfaceLibrary } from '../surfaces/SettlementSurfaceLibrary.js';
 import { SettlementPrototypePool } from './SettlementPrototypePool.js';
 import { settlementDusk } from './SettlementDusk.js';
+import { updateOpeningLight } from './interior/OpeningLight.js';
 import { updateSettlementSunlight } from './SettlementWindowLight.js';
 import { SettlementSite } from './SettlementSite.js';
 import { SettlementSkyline } from './SettlementSkyline.js';
@@ -69,7 +70,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
 export class SettlementView {
   /**
    * @param {() => number} [options.duskProvider] how far into evening the sky is, 0–1 (SettlementDusk)
-   * @param {() => ?{ direction: object, color: object, intensity: number }} [options.sunlightProvider]
+   * @param {() => ?{ direction: object, color: object, intensity: number, hemisphere?: object, nightness?: number }} [options.sunlightProvider]
    *   the sky's key light (sun by day, moon by night), for the light through the rooms' windows
    */
   constructor({
@@ -355,7 +356,10 @@ export class SettlementView {
     const origin = view.floatingOrigin.readState?.(this.origin) ?? Object.assign(this.origin, view.floatingOrigin.getState());
     settlementDusk.value = this.duskProvider();
     const sunlight = this.sunlightProvider();
-    if (sunlight) updateSettlementSunlight(sunlight);
+    if (sunlight) {
+      updateSettlementSunlight(sunlight);
+      updateOpeningLight(sunlight.hemisphere, sunlight.nightness);
+    }
 
     if (timestamp >= this.nextRefresh) {
       this.nextRefresh = timestamp + SETTLEMENT_VIEW.refreshMs;

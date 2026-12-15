@@ -1,8 +1,9 @@
+import { antialiasSpecularRoughness } from '../../../materials/TerrainMaterialSurfaceGradientNodes.js';
 import {
-  clamp, dot, float, length, max, mix, normalize, positionWorld, pow, reflect, smoothstep, vec3,
+  clamp, dot, float, length, max, mix, positionWorld, pow, reflect, smoothstep, vec3,
 } from 'three/tsl';
 import {
-  bakedDirection, bakedLight, bakedShade, geometryNormal, locationLight, viewDirection,
+  bakedDirection, bakedLight, bakedShade, geometryNormal, locationLight, viewDirection, localLampResponse, practicalLight,
 } from '../LocationShading.js';
 import {
   ICE_F0, iceDualSpecular, iceIridescence, iceSubsurfaceScatter, schlickFresnel,
@@ -36,7 +37,7 @@ export function shadeIceSurface({
 }) {
   const wrapped = (n, l) => clamp(dot(n, l).add(wrap).div(float(1).add(wrap)), 0, 1);
   const directionality = clamp(length(bakedDirection), 0, 1);
-  const toLight = normalize(bakedDirection.add(vec3(0, 1e-4, 0)));
+  const toLight = bakedDirection.div(length(bakedDirection).max(1e-5));
   const relight = mix(
     float(1),
     clamp(wrapped(normal, toLight).div(max(wrapped(geometryNormal, toLight), 0.22)), 0.35, 1.32),
@@ -52,6 +53,7 @@ export function shadeIceSurface({
   const ambient = mix(locationLight.ambientDown, locationLight.ambientUp, normal.y.mul(0.5).add(0.5)).mul(ambientAO);
 
   // Carried explorer lamp
+  const response = localLampResponse(localAO);
   const toCarried = locationLight.carriedPosition.sub(positionWorld);
   const carriedDistance = length(toCarried);
   const carriedDirection = toCarried.div(max(carriedDistance, 1e-3));
@@ -59,15 +61,16 @@ export function shadeIceSurface({
   const carried = locationLight.carriedColor
     .mul(carriedFade.mul(carriedFade))
     .div(carriedDistance.mul(carriedDistance).mul(0.18).add(1))
-    .mul(localAO);
+    .mul(response.carried);
 
   const ndv = clamp(dot(normal, viewDirection), 0.01, 1);
   const fresnel = schlickFresnel(ndv, f0);
   const coatWeight = clearcoat.mul(bare);
+  const filteredCoat = antialiasSpecularRoughness(float(coatRoughness), normal).min(1);
 
   // Baked directional GGX + wet clearcoat specular & backlit subsurface transport.
   const bakedSpec = bakedLight.mul(directionality).mul(specAO).mul(
-    iceDualSpecular({ normal, toLight, roughness, clearcoat: coatWeight, coatRoughness, f0 }),
+    iceDualSpecular({ normal, toLight, roughness, clearcoat: coatWeight, coatRoughness: filteredCoat, f0 }),
   );
   const bakedSss = bakedLight.mul(
     iceSubsurfaceScatter({ normal, toLight, thickness, scatter, absorption }),
@@ -75,7 +78,7 @@ export function shadeIceSurface({
 
   // Carried lamp GGX + clearcoat specular & local subsurface scatter.
   const carriedSpec = carried.mul(specAO).mul(
-    iceDualSpecular({ normal, toLight: carriedDirection, roughness, clearcoat: coatWeight, coatRoughness, f0 }),
+    iceDualSpecular({ normal, toLight: carriedDirection, roughness, clearcoat: coatWeight, coatRoughness: filteredCoat, f0 }),
   );
   const carriedSss = carried.mul(
     iceSubsurfaceScatter({ normal, toLight: carriedDirection, thickness, scatter, absorption }),
@@ -87,21 +90,11 @@ export function shadeIceSurface({
   let dynSpecular = vec3(0);
   let dynSss = vec3(0);
   for (const slot of locationLight.dynamicLights) {
-    const toDyn = slot.position.sub(positionWorld);
-    const dynDist = length(toDyn);
-    const dynDir = toDyn.div(max(dynDist, 1e-3));
-    const dynRange = max(slot.params.x, 1e-3);
-    const dynRadius = max(slot.params.y, 0.75);
-    const dynFade = clamp(float(1).sub(pow(dynDist.div(dynRange), 2)), 0, 1);
-    const dynCore = float(1).div(float(1).add(pow(dynDist.div(dynRadius), 2)));
-    const dynScatter = float(1).div(float(1).add(pow(dynDist.div(dynRadius.mul(2.4)), 2)));
-    const dynAtten = dynFade.mul(dynFade).mul(dynCore.mul(0.60).add(dynScatter.mul(0.40)));
-    const dynIrrad = slot.color.mul(dynAtten).mul(localAO);
-
+    const { direction: dynDir, radiance: dynIrrad } = practicalLight(slot, response.practical);
     dynDiffuse = dynDiffuse.add(dynIrrad.mul(wrapped(normal, dynDir)));
     dynSpecular = dynSpecular.add(
       dynIrrad.mul(specAO).mul(
-        iceDualSpecular({ normal, toLight: dynDir, roughness, clearcoat: coatWeight, coatRoughness, f0 }),
+        iceDualSpecular({ normal, toLight: dynDir, roughness, clearcoat: coatWeight, coatRoughness: filteredCoat, f0 }),
       ),
     );
     dynSss = dynSss.add(

@@ -538,6 +538,12 @@ function validateStylizedSurface(config) {
       || surface.sky.shadowMapSize > 4096) {
     throw new Error('Invalid editor configuration: stylized sky shadowMapSize must be an integer from 512 to 4096.');
   }
+  for (const key of ['groundLightResponse', 'overcastShadowRatio']) {
+    const value = surface.sky[key];
+    if (value !== undefined && (!Number.isFinite(value) || value < 0 || value > 1)) {
+      throw new Error(`Invalid editor configuration: stylizedSurface.sky.${key} must be within [0, 1].`);
+    }
+  }
   const ambientSaturation = surface.sky.ambientSaturation;
   if (ambientSaturation !== undefined
       && (!Number.isFinite(ambientSaturation) || ambientSaturation < 0 || ambientSaturation > 1)) {
