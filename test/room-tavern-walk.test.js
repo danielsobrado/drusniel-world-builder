@@ -26,6 +26,7 @@ test('Marlne requires the frozen route and normal walking with a settled start',
   assert.deepEqual(tavernRoute(control, settings, 'control').path, route.path);
   assert.deepEqual(tavernRoute(control, settings, 'closed').path, route.path);
   assert.deepEqual(tavernRoute(control, settings, 'surfaces').path, route.path);
+  assert.deepEqual(tavernRoute(control, settings, 'joinery').path, route.path);
 });
 
 test('a blocked or discontinuous walk fails without advancing past the obstacle', () => {
@@ -94,13 +95,13 @@ function simulation(variant, ready = true) {
 }
 
 test('perf harness traverses every waypoint across origin shifts and irregular frames', () => {
-  for (const variant of ['control', 'closed', 'open', 'surfaces', 'store']) {
+  for (const variant of ['control', 'closed', 'open', 'surfaces', 'joinery', 'store']) {
     const report = simulation(variant);
     const { tavern } = report;
     assert.equal(tavern.complete, true, tavern.failure);
     assert.equal(tavern.visits.length, variant === 'store' ? 13 : 11);
     assert.ok(tavern.sections.stationary.frames > 100);
-    assert.equal(tavern.sections.entry.maxMs, 65);
+    assert.ok(Math.abs(tavern.sections.entry.maxMs - 65) < 1e-9);
     assert.ok(tavern.sections.exit.over50ms > 0);
     assert.equal(report.scenario.settle.settled, true);
     assert.equal(report.scenario.settlementFixture.variant, variant);

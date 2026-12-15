@@ -1,4 +1,4 @@
-import surfaces from '../../../../../config/qa/marlne-surfaces.yaml?compiled';
+import { tavernStudy } from './TavernStudies.js';
 import control from '../../../../../docs/plans/interior-hybrid-gi/fixtures/marlne.json';
 import settings from '../../../../../config/qa/marlne-tavern.yaml?compiled';
 import walk from '../../../../../config/qa/marlne-walk.yaml?compiled';
@@ -11,8 +11,8 @@ import { tavernRoute, TavernWalk } from './TavernWalk.js';
 export async function prepareTavernWalk(deps, variant) {
   const { terrainView } = deps;
   const route = tavernRoute(control, settings, variant);
-  const study = variant === 'surfaces' ? surfaces : null;
-  const state = ['surfaces', 'store'].includes(variant) ? 'open' : variant;
+  const study = tavernStudy(['surfaces', 'joinery'].includes(variant) ? variant : null);
+  const state = (study || variant === 'store') ? 'open' : variant;
   const review = state === 'control' ? null : createTavernReview(control, settings, state, study);
   const { settlementFixture } = await loadSettlementApproach({ ...deps, burgId: route.burgId }, review);
   const lighting = { preset: control.skies[0].preset, hour: 12, weather: 'off' };

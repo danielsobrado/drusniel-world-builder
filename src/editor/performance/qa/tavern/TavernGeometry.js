@@ -1,6 +1,7 @@
 import { drawCup } from './TavernCup.js';
 import { addHouse, HOUSE_SHELL } from '../../../world/settlements/view/SettlementInteriorGeometry.js';
 import { InteriorBuilder } from '../../../world/settlements/view/interior/InteriorBuilder.js';
+import { drawTrestle } from '../../../world/settlements/view/interior/TrestleFurniture.js';
 import { drawPiece } from '../../../world/settlements/view/interior/RoomFurnitureMesh.js';
 import { plankFloor, PLANK_FLOOR } from '../../../world/settlements/view/interior/PlankFloor.js';
 import { roomOcclusion } from '../../../world/settlements/view/interior/RoomOcclusion.js';
@@ -91,7 +92,14 @@ export function tavernBatches(room, props = null, study = null) {
   const floor = building.pad + HOUSE_SHELL.floorOffset;
   const b = new HallBuilder();
   b.storeFace = room.far;
+  function drawFurniture(builder, piece, bottom, height, pack) {
+    if (study?.timber && (piece.type === 'table' || (piece.type === 'bench' && !piece.back))) {
+      const seed = room.settings.floorSeed ^ Math.round(piece.x * 1000) ^ (Math.round(piece.z * 1000) << 16);
+      drawTrestle(builder, piece, bottom, study.timber, seed);
+    } else drawPiece(builder, piece, bottom, height, pack);
+  }
   addHouse(b, building, hall, props, { pieces, lights, windows: true, openEntrance: true,
+    drawPiece: drawFurniture,
     thresholdMaterial: study ? 'wet' : 'stone',
     partition: (builder, bottom, top) => partition(builder, room, bottom, top) });
   b.enter(building);

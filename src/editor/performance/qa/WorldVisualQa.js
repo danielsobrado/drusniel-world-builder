@@ -72,7 +72,6 @@ export class WorldVisualQa {
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
   }
   async loadMarlneTavern(state = 'closed', study = null) {
-    if (study !== null && study !== 'surfaces') throw new Error('Unknown tavern study');
     if (!['open', 'closed'].includes(state)) throw new Error('Expected open or closed store');
     const [{ createTavernReview }, { tavernCameras }, { default: control }, { default: settings }] = await Promise.all([
       import('./tavern/TavernFixture.js'),
@@ -80,7 +79,8 @@ export class WorldVisualQa {
       import('../../../../docs/plans/interior-hybrid-gi/fixtures/marlne.json'),
       import('../../../../config/qa/marlne-tavern.yaml?compiled'),
     ]);
-    const surfaceSettings = study ? (await import('../../../../config/qa/marlne-surfaces.yaml?compiled')).default : null;
+    const { tavernStudy } = await import('./tavern/TavernStudies.js');
+    const surfaceSettings = tavernStudy(study);
     const review = createTavernReview(control, settings, state, surfaceSettings);
     const result = await this.loadStillmeadow(control.town.burgId, review);
     const cameras = tavernCameras(control, settings, surfaceSettings);

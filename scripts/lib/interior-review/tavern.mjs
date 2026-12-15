@@ -27,6 +27,7 @@ export function checkTavern(world, control) {
     const branch = [...anchor.path.slice(0, anchor.views.hearth.at), ...settings.storePath];
     if (state === 'open') {
       checkIndoorWalk(world, control, settings, source, 'surfaces');
+      checkIndoorWalk(world, control, settings, source, 'joinery');
       checkIndoorWalk(world, control, settings, source, 'store');
       console.log('Open store', walk(branch).samples, 'round-trip samples from street');
     } else {

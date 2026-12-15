@@ -1,0 +1,45 @@
+# Linear tints. All dimensions in metres.
+timber:
+  grainScale: 0.72
+  oak: [0.55, 0.36, 0.21]
+  frame: [0.39, 0.24, 0.13]
+  peg: [0.22, 0.12, 0.06]
+  boardTone: [0.87, 1.08]
+  endTone: 0.74
+  wornTone: 1.16
+  seamTone: 0.58
+  undersideTone: 0.58
+  gap: 0.002
+  endTrim: 0.009
+  edgeWear: 0.006
+  crown: 0.004
+  footSink: 0.012
+  pegWidth: 0.027
+  pegProud: 0.004
+  table:
+    height: 0.78
+    thickness: 0.071
+    widths: [0.21, 0.24, 0.28, 0.27]
+    bevel: 0.008
+    spans: 5
+    supportInset: 0.24
+    post: [0.132, 0.186]
+    shoe: [0.155, 0.61, 0.09]
+    cap: [0.144, 0.67, 0.087]
+    tie: [0.08, 0.11, 0.235]
+    tenon: 0.051
+  bench:
+    height: 0.46
+    thickness: 0.056
+    depth: 0.32
+    widths: [0.54, 0.46]
+    bevel: 0.006
+    spans: 3
+    supportInset: 0.16
+    post: [0.079, 0.255]
+    tie: [0.055, 0.07, 0.144]
+    tenon: 0.035
+views:
+  seat: { feet: [0.9, -1.42], target: [-0.35, 0.48, -0.55] }
+  edge: { feet: [0.9, 0.6], target: [-0.25, 0.76, 0.21], height: 1.02 }
+  supports: { feet: [0, 1.55], target: [-0.35, 0.32, 0.08], height: 0.49 }

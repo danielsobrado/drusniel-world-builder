@@ -220,7 +220,8 @@ export function addHouse(b, building, shell, props, layout = null) {
     sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill);
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill);
   }
-  for (const piece of plan.pieces) drawPiece(b, piece, floor, height, props);
+  const draw = layout?.drawPiece ?? drawPiece;
+  for (const piece of plan.pieces) draw(b, piece, floor, height, props);
 
   // From the street, in the sun like the rest of the house: shadowed doorway
   // void, stone threshold, corbelled timber portal frame and planked open leaf.
