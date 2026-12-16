@@ -142,7 +142,7 @@ export class InteriorBuilder {
         const along = Math.max(0, -(dx * dir[0] + dy * dir[1] + dz * dir[2]) / distance);
         reach *= source.fill + (1 - source.fill) * along ** source.focus;
       }
-      if (this.partition?.cast(px, py, pz, dx, dy, dz, 1)) {
+      if (this.partition?.cast(px, py, pz, dx, dy, dz, 1, true)) {
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
         continue;
       }

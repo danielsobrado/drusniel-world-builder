@@ -55,7 +55,11 @@ test('the tracer finds the same surfaces as three-mesh-bvh in a furnished room',
     assert.equal(found, Boolean(expected));
     if (!found) continue;
     hits += 1;
-    near(tracer.distance, expected.distance, 1e-6);
+    const { distance } = tracer, along = [...ray.origin.toArray(), ...ray.direction.toArray()];
+    near(distance, expected.distance, 1e-6);
+    // Asking only whether the way is clear stops early but never answers differently.
+    assert.equal(tracer.cast(...along, distance * 1.001, true), true);
+    assert.equal(tracer.cast(...along, distance * 0.999, true), false);
   }
   assert.ok(hits > 2900);
   assert.equal(new RoomTracer([], []).cast(0, 0, 0, 1, 0, 0), false);

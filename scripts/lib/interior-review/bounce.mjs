@@ -13,9 +13,8 @@ function frame([x, y, z]) {
 const turn = (axes, v) => [0, 1, 2].map(k => axes[0][k] * v[0] + axes[1][k] * v[1] + axes[2][k] * v[2]);
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-/** Points spread over a room by area, each with a normal tilted like a texture's. */
-export function receivers({ positions, normals, indices }, count, tilt, seed) {
-  const random = seeded(seed);
+/** Twice the area of the triangles up to and including each. */
+function runningArea({ positions, indices }) {
   const corner = (t, k) => positions.slice(indices[t * 3 + k] * 3, indices[t * 3 + k] * 3 + 3);
   const totals = [];
   let total = 0;
@@ -25,6 +24,16 @@ export function receivers({ positions, normals, indices }, count, tilt, seed) {
     total += Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]);
     totals.push(total);
   }
+  return totals;
+}
+
+/** Square metres of everything light can fall on. */
+export const surfaceArea = surfaces => runningArea(surfaces).at(-1) / 2;
+
+/** Points spread over a room by area, each with a normal tilted like a texture's. */
+export function receivers({ positions, normals, indices }, count, tilt, seed) {
+  const random = seeded(seed);
+  const totals = runningArea({ positions, indices }), total = totals.at(-1);
   return Array.from({ length: count }, () => {
     const pick = random() * total;
     const t = totals.findIndex(value => value >= pick);

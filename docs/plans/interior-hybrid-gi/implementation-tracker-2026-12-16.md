@@ -4,7 +4,7 @@
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next without the GPU · P4** — Profile the slowest cold rooms and compare live directional sunlight with the [revisitable room bake](fixtures/revisit/review-2026-12-16.md).
+**Next without the GPU · P4** — P4.3 leakage between adjacent rooms across several layouts, then P4.4 contact shapes for legs, casks and tableware. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
 
 **Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-16.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
@@ -18,7 +18,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | P1 | Constructed shapes and contact details | In progress | Shared framing, plinths, openings, tables and counters have an opt-in comparison. Check braces, door edges and contact in motion. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | In progress | [One nearby room](fixtures/residency/review-2026-12-16.md) shares standard batches. [Standard rooms by cell](fixtures/cells/review-2026-12-16.md) removes most up-front generation as a second QA mode. Detail now [dissolves in and out](fixtures/handoff/review-2026-12-16.md). Decide cell size against draws on native hardware, then judge the dissolve in motion. |
-| P4 | Indirect light and grounding | In progress | [P4.1 decided](fixtures/bounce/review-2026-12-16.md): a traced bounce shared by 0.2 m patches, in the existing vertex channels. The probe grid and directional coefficients are rejected. Its [mood differs by realm and building](fixtures/moods/review-2026-12-16.md). One approached room can now fade to traced lighting in QA. [Emitter controls, finer contacts and durable reuse](fixtures/revisit/review-2026-12-16.md) ready for review. |
+| P4 | Indirect light and grounding | In progress | [P4.1 decided](fixtures/bounce/review-2026-12-16.md): a traced bounce shared by 0.2 m patches, in the existing vertex channels. The probe grid and directional coefficients are rejected. Its [mood differs by realm and building](fixtures/moods/review-2026-12-16.md). One approached room can now fade to traced lighting in QA. [Emitter controls, finer contacts and durable reuse](fixtures/revisit/review-2026-12-16.md) ready for review. [Baked sun directions rejected](fixtures/sunlight/review-2026-12-16.md), cold rooms 18 % faster. |
 | P5 | Local reflections and atmosphere | Planned | Test reflections, shafts and dust independently before combining. |
 | P6 | Distinct layouts and lived-in rooms | Planned | Reuse the P0 fixture set to measure meaningful diversity. |
 | P7 | World rollout and acceptance | Planned | Expand only after the flagship room clears the visual and hardware gates. |
@@ -29,10 +29,10 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 
 | Needs the RTX 4080 or an owner decision | Can continue on the CPU |
 | --- | --- |
-| P0.4b native stills, movement baseline and calibrated references | P4.2 live daylight and emitter response |
-| P1 and P2 close-range review in motion | P4.3 adjacent-room leakage across multiple layouts |
-| P3 cell size against draws, dissolve in motion, uploads and first-visit compilation | P4.4 contact shapes for legs, casks and tableware, closer vertices on broad walls |
-| P4.1 look of the bounce and of each realm's mood under the game's exposure | P4.5 quota and interruption stress tests, P6.1–P6.3 layouts and their tests |
+| P0.4b native stills, movement baseline and calibrated references | P4.3 adjacent-room leakage across multiple layouts |
+| P1 and P2 close-range review in motion | P4.4 contact shapes for legs, casks and tableware, closer vertices on broad walls |
+| P3 cell size against draws, dissolve in motion, uploads and first-visit compilation | P6.1–P6.3 layouts and their tests |
+| P4.1 look of the bounce and of each realm's mood under the game's exposure | |
 
 ### Evidence log
 
@@ -57,6 +57,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-16 | P4.2 · control 7518aee | [Approach comparisons](fixtures/approach/review-2026-12-16.md) · Standard cells first, one worker trace per selected building, regional flame colour and reversible shared ranges. Missing regional identity falls back safely. 511/511 focused tests, changed-file lint, build with chunk warnings, frozen walks and standard cell simulation passed. | Software WebGPU only. Check dark pews, fast entry, upload traffic and cancellation under item 58. |
 | 2026-12-16 | P4.2–5 · control 41dc9be | [Transport and reuse](fixtures/transport/review-2026-12-16.md) · 515 focused tests, 134 catalog bakes, frozen walks, 23-room bounce comparison, lint and production build passed with build warnings. Six of six software revisits hit. | Cold tracing remains expensive. Live emitter response, small contacts, durable cache and native acceptance remain open. |
 | 2026-12-16 | P4.2–5 · control 2aa47b0 | [Revisit evidence](fixtures/revisit/review-2026-12-16.md) · 519 focused tests, 134 lighting and 134 detailed catalog checks, 23-room ray comparison, frozen walks, lint and build passed with build warnings. Six of six worker restarts restored from disk. Fixed stray sparks, empty shared ranges and an oversized unlit warehouse. | Cold outliers, native GPU uploads, dynamic sun and visual sign-off remain open. |
+| 2026-12-16 | P4.2, P4.5 · control 4180f8f | [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) · Sun-patch bounce scored against a traced, energy-balanced reference in 16 rooms and left out. Cold lighting 43.5 → 35.6 s for 161 rooms with identical bytes. Real IndexedDB survived kills, damage, two tabs, eviction and refusal. Full suite 7,015 of 7,031, the same 16 failures as before. | Device loss, native timing and owner review NOT RUN. Sun through an open door and paler materials not scored. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -228,14 +229,14 @@ The optional nearby mode covers the first P3.2–P3.4 prototype. The next checks
   - [x] Independently adjust the selected room’s candle and hearth classes including bounce, flame cards, ember glow and sparks without retracing.
   - [x] Independent daylight, hearth and candle bounce gains in the mood YAML. Warm contributions combine after tracing.
   - [x] [Single-room scheduling and fade](fixtures/approach/review-2026-12-16.md). Reuse P3 selection and timing for fire, sky and flame tint. Keep whole-cell tracing for stills.
-  - [ ] Bake independent sky, sun, hearth and candle transport in a bounded worker job. A static sunlight coefficient cannot follow an arbitrary sun. Test a small set of directional bases against a cheaper diffuse approximation. Relight from shared weather, clock and emitter strengths. Preserve coloured bounce from timber, rugs and stone without multiplying receiver albedo twice.
+  - [x] Sky by opening, hearth and candles are separate. [Sun directions measured and rejected](fixtures/sunlight/review-2026-12-16.md): the light a sunny patch sends back is 2.6 % of sunlit daylight, and 20 baked suns recover little of it. Sunlight keeps following the opening weights and the live sun. Native look remains under item 58.
 - [ ] **P4.3** Reject samples through solid walls and across unrelated rooms. Compare visibility-weighted interpolation and per-room boundaries. Include a closed dark store and an open doorway. Limit high-frequency fire flicker in bounced light.
   - [x] Trace through the actual partition openings, reject hidden corners and check patch visibility. Open and closed divider regression passed.
 - [ ] **P4.4** Extend `RoomOcclusion.js` and `RoomShadow.js` with visual contact proxies independent of gameplay solids. Use foot-sized shapes for table legs, a base ring for barrels, narrow contact under cups and plates, and localized shading at shelf, beam, mortar and rug joins. Split receiver faces only where vertex spacing misses the gradient. Compare small shared masks on broad surfaces.
   - [x] Finer receiver grid at joined tabletops and floor planks touching furniture footprints in nearby detail. Check finer-than-grid props at arm’s length.
   - [x] Reuse short hits from actual mesh geometry for local contact. Check receiver spacing before adding extra geometry.
 - [ ] **P4.5** Cache portable bake data by map and building identity, layout and geometry digest, relevant material reflectance, emitter and aperture layout, bake schema and quality. Exclude instantaneous clock values and floating-origin offsets. Test cold/warm parity, edits, corrupt entries, quota limits, cancellation and eviction. Rebuild GPU resources after device loss.
-  - [x] IndexedDB records for both modes with schema, input and prop digests, corruption fallback and a storage budget. Repeat the device-loss and real quota tests on hardware.
+  - [x] IndexedDB records for both modes with schema, input and prop digests, corruption fallback and a storage budget. [Killed workers, two tabs, damage, a small budget and a full disk](fixtures/sunlight/review-2026-12-16.md) passed in headless Chromium. Repeat device loss on hardware.
   - [x] Bounded worker-local cache of transferable bake results. Tested input edits, detached transfers, eviction and prop replacement.
 
 **Exit** — A lit hearth warms the floor and nearby undersides. The closed store stays dark. Shadowed furniture remains readable, cups sit on the table and thin walls block unrelated sources. Pass the energy, leakage and cost checks in [acceptance](acceptance.md).

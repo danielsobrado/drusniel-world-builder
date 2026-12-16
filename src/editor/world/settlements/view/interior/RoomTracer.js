@@ -115,23 +115,20 @@ export class RoomTracer {
     return middle;
   }
 
-  /** @returns {boolean} whether anything lies along the ray */
-  cast(ox, oy, oz, dx, dy, dz, limit = FAR) {
+  /**
+   * @param {number} limit ignore anything from this multiple of the direction on
+   * @param {boolean} any stop at the first hit, for callers that only ask whether the way is clear
+   * @returns {boolean} whether anything lies along the ray
+   */
+  cast(ox, oy, oz, dx, dy, dz, limit = FAR, any = false) {
     const { bounds, links, faces, stack, entries } = this;
     let nearest = limit, hit = -1, hitU = 0, hitV = 0;
     const ix = 1 / (dx || EPSILON), iy = 1 / (dy || EPSILON), iz = 1 / (dz || EPSILON);
-    /** Distance at which the ray enters a node's box, or FAR. */
-    const enter = node => {
-      const box = node * 6;
-      const ax = (bounds[box] - ox) * ix, bx = (bounds[box + 3] - ox) * ix;
-      const ay = (bounds[box + 1] - oy) * iy, by = (bounds[box + 4] - oy) * iy;
-      const az = (bounds[box + 2] - oz) * iz, bz = (bounds[box + 5] - oz) * iz;
-      const near = Math.max(ax < bx ? ax : bx, ay < by ? ay : by, az < bz ? az : bz, 0);
-      const far = Math.min(ax > bx ? ax : bx, ay > by ? ay : by, az > bz ? az : bz);
-      return near <= far ? near : FAR;
-    };
+    // Which side of a box the ray meets first on each axis. The box tests are written out: they run in the hot loop.
+    const x0 = ix < 0 ? 3 : 0, y0 = iy < 0 ? 4 : 1, z0 = iz < 0 ? 5 : 2;
+    const x1 = 3 - x0, y1 = 5 - y0, z1 = 7 - z0;
     let depth = 0;
-    if (this.nodes && enter(0) < FAR) {
+    if (this.nodes) {
       stack[0] = 0;
       entries[0] = 0;
       depth = 1;
@@ -141,7 +138,11 @@ export class RoomTracer {
       if (entries[depth] >= nearest) continue;
       const node = stack[depth], link = links[node * 2], count = links[node * 2 + 1];
       if (!count) {
-        const first = enter(node + 1), second = enter(link);
+        const one = (node + 1) * 6, two = link * 6;
+        let first = Math.max((bounds[one + x0] - ox) * ix, (bounds[one + y0] - oy) * iy, (bounds[one + z0] - oz) * iz, 0);
+        if (first > Math.min((bounds[one + x1] - ox) * ix, (bounds[one + y1] - oy) * iy, (bounds[one + z1] - oz) * iz)) first = FAR;
+        let second = Math.max((bounds[two + x0] - ox) * ix, (bounds[two + y0] - oy) * iy, (bounds[two + z0] - oz) * iz, 0);
+        if (second > Math.min((bounds[two + x1] - ox) * ix, (bounds[two + y1] - oy) * iy, (bounds[two + z1] - oz) * iz)) second = FAR;
         const swap = first < second;
         const far = swap ? second : first, near = swap ? first : second;
         if (far < nearest) {
@@ -174,6 +175,7 @@ export class RoomTracer {
         hit = i;
         hitU = u;
         hitV = v;
+        if (any) depth = 0;
       }
     }
     this.distance = nearest;

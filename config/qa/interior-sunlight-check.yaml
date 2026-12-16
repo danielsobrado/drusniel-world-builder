@@ -1,0 +1,15 @@
+# The light a sunlit window patch sends back into its room (scripts/check-interior-sunlight.mjs).
+kinds: [tavern, house, townhouse, farmhouse, shop, bakery, smithy, warehouse, chapel]
+roomsPerKind: 2
+# Random surface points per room, chosen by area.
+receivers: 120
+# Light samples across a pane and up it, for the reference.
+pane: [12, 12]
+# Sun to score, in degrees: away from straight through the window, and above the horizon.
+azimuths: [-52, -19, 11, 41]
+elevations: [14, 31, 53]
+# Baked suns, across and up, spread over a range. The scored suns fall between them.
+bakedRange: { azimuths: [-60, 60], elevations: [8, 62] }
+bases: [[2, 2], [3, 2], [3, 3], [5, 4]]
+# The patch as lights placed at runtime, across and up the pane.
+lights: [[1, 1], [2, 2]]

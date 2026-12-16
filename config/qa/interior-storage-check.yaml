@@ -1,0 +1,11 @@
+# The room worker against real IndexedDB (scripts/run-interior-storage-qa.mjs).
+rooms: 8
+seed: 0.3
+# When to terminate a worker, in milliseconds after asking for a room.
+killsMs: [0, 100, 200, 300, 400, 500, 600, 700]
+# The same after it replies, while it packs and writes the record.
+writeKillsMs: [0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40]
+# Average records that fit the small budget.
+smallBudgetRecords: 3.5
+# What the browser grants the origin in the last check.
+quotaBytes: 600000

@@ -5,6 +5,17 @@ const CHANNELS = 6;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const LUMA = [0.2126, 0.7152, 0.0722];
 const OFFSET = 0.01;
+/** Cells either way of the middle of a room that a patch key tells apart. */
+const REACH = 1024;
+
+/** One number for a cell of space and a coarse direction. It stays exact: three times 11 bits, then 125 directions. */
+function patchKey(point, n, size) {
+  let key = 0;
+  for (let axis = 0; axis < 3; axis++) key = key * REACH * 2 + Math.round(point[axis] / size) + REACH;
+  for (let axis = 0; axis < 3; axis++) key = key * 5 + Math.round(n[axis] * 2) + 2;
+  return key;
+}
+
 /** A patch that sees mostly the inside of other pieces is buried in them. */
 const BURIED = 0.5;
 
@@ -56,13 +67,12 @@ export class RoomBounce {
   /** Bounced light at a frame point, shared by everything on the same patch of surface. Do not modify it. */
   at(point, n, fine = false) {
     const patch = fine ? this.contact.spacing : this.patch;
-    const key = `${fine ? 1 : 0},${Math.round(point[0] / patch)},${Math.round(point[1] / patch)},${Math.round(point[2] / patch)},${
-      Math.round(n[0] * 2)},${Math.round(n[1] * 2)},${Math.round(n[2] * 2)}`;
+    const key = patchKey(point, n, patch) * 2 + (fine ? 1 : 0);
     const x = point[0] + n[0] * OFFSET, y = point[1] + n[1] * OFFSET, z = point[2] + n[2] * OFFSET;
     const sample = this.patches.get(key);
     // Opposite sides of a door can round to the same patch, even on a continuous floor.
     if (sample && ((sample.x === x && sample.y === y && sample.z === z)
-      || !this.tracer.cast(x, y, z, sample.x - x, sample.y - y, sample.z - z, 1))) {
+      || !this.tracer.cast(x, y, z, sample.x - x, sample.y - y, sample.z - z, 1, true))) {
       this.visibility = sample.visibility;
       return sample.light;
     }
@@ -109,7 +119,7 @@ export class RoomBounce {
       // A floor triangle may straddle a partition. Drop corners hidden from the receiver.
       if (this.partition) {
         const i = vertex * 3, p = this.positions;
-        if (this.partition.cast(x, y, z, p[i] - x, p[i + 1] - y, p[i + 2] - z, 1)) continue;
+        if (this.partition.cast(x, y, z, p[i] - x, p[i + 1] - y, p[i + 2] - z, 1, true)) continue;
       }
       if (!this.known[vertex]) this.illuminate(vertex);
       const weight = corner === 0 ? 1 - u - v : corner === 1 ? u : v;

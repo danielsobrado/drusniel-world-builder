@@ -126,6 +126,7 @@
     "qa:mountain:import": "node scripts/run-mountain-import-browser-qa.mjs",
     "qa:world:visual": "node scripts/run-world-visual-qa.mjs",
     "qa:look": "node scripts/run-environment-look-qa.mjs",
+    "qa:interiors:storage": "node scripts/run-interior-storage-qa.mjs",
     "qa:interiors:check": "node scripts/check-interior-review.mjs",
     "qa:interiors:export": "node scripts/export-interior-reference.mjs",
     "qa:settlement:lab": "node scripts/run-settlement-visual-lab.mjs",
