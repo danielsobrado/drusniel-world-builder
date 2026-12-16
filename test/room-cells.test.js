@@ -187,7 +187,7 @@ test('one detailed room works on a streamed cell and leaves with it', t => {
   step(at(near[0]));
   assert.equal(residency.state.room.building, near[0]);
   const { meshes } = cell(near[0]);
-  const standard = site.paving.children.length - residency.state.meshes.length;
+  const standard = site.paving.children.length - residency.state.meshes.length - residency.state.exchange.length;
   assert.equal(meshes.filter(mesh => Number.isFinite(mesh.geometry.drawRange.count)).length, 3);
   update(at(west));
   assert.equal(residency.state, null);

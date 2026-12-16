@@ -46,8 +46,13 @@ function setup(t) {
     const { worker, data } = call;
     worker.onmessage({ data: { token: data.token, groups: bakeFrame(data, null), ms: 1 } });
   }
+  /** Frames at 50 Hz with no work budget, as the render loop calls it. */
+  let clock = 0;
+  function play(p, seconds = 1) {
+    for (const end = clock + seconds * 1000; clock < end;) update(p, clock += 20, () => true);
+  }
   t.after(() => { site.dispose(); residency.reset(); });
-  return { site, view, residency, preparation, calls, pending, update, finish };
+  return { site, view, residency, preparation, calls, pending, update, finish, play };
 }
 
 test('a facing or approaching portal wins from the street, occupancy and hysteresis survive turns and rebase', t => {
@@ -71,14 +76,15 @@ test('a facing or approaching portal wins from the street, occupancy and hystere
 });
 
 test('staging shares materials, obeys budget and publishes only after preparation, eviction is exact', t => {
-  const { site, residency, preparation, calls, pending, update, finish } = setup(t);
+  const { site, residency, preparation, calls, pending, update, finish, play } = setup(t);
   const baseline = site.roomMeshes.map(m => m.geometry.index.array.slice());
   update(focus(first), 0, () => true);
   assert.equal(calls.length, 0);
   update();
   finish();
   update();
-  assert.equal(pending.size, 3);
+  const { ranges } = residency.state.room;
+  assert.equal(pending.size, 6 + ranges.length);
   assert.ok(site.roomMeshes.every(m => m.geometry.drawRange.count === Infinity));
   const { meshes } = residency.state;
   let geometry = 0, materials = 0;
@@ -95,7 +101,8 @@ test('staging shares materials, obeys budget and publishes only after preparatio
   assert.equal(site.roomMeshes.filter(m => Number.isFinite(m.geometry.drawRange.count)).length, 3);
   update();
   assert.equal(calls.length, 1);
-  update(far);
+  play(far);
+  assert.equal(residency.state, null);
   assert.equal(geometry, 3);
   assert.equal(materials, 0);
   assert.ok(site.roomMeshes.every(m => m.geometry.drawRange.count === Infinity));
@@ -105,8 +112,90 @@ test('staging shares materials, obeys budget and publishes only after preparatio
   assert.equal(materials, 3);
 });
 
+test('the rooms dissolve into each other, reverse from where they are and settle on ordinary materials', t => {
+  const { site, residency, preparation, update, finish, play } = setup(t);
+  const { seconds, maxStep } = settings.handoff;
+  const shown = meshes => meshes.filter(mesh => mesh.visible).length;
+  const standing = focus(first);
+  preparation.ready = true;
+  update();
+  finish();
+  update();
+  const { state, handoff } = residency;
+  const { coverage } = handoff;
+  const all = [...state.meshes, ...state.exchange];
+  assert.equal(coverage.value, 0);
+  assert.deepEqual([shown(state.meshes), shown(state.exchange)], [0, state.exchange.length]);
+  assert.ok(state.exchange.every(mesh => mesh.material.maskNode && mesh.material !== state.meshes[0].material));
+  assert.ok(state.meshes.every(mesh => !mesh.material.maskNode));
+  play(standing, seconds / 2);
+  const half = coverage.value;
+  assert.ok(half > 0.4 && half < 0.6);
+  play(far, 0.06);
+  assert.ok(coverage.value > 0 && coverage.value < half);
+  assert.equal(residency.state, state);
+  play(standing, seconds);
+  assert.equal(coverage.value, 1);
+  assert.deepEqual([shown(state.meshes), shown(state.exchange)], [3, 0]);
+  play(far, 0.02);
+  assert.deepEqual([shown(state.meshes), shown(state.exchange)], [0, state.exchange.length]);
+  const before = coverage.value;
+  update(far, 1e6);
+  assert.ok(Math.abs(before - coverage.value - maxStep / seconds) < 1e-6, 'a long frame moves one bounded step');
+  let disposed = 0;
+  const copies = state.exchange.filter(mesh => mesh.userData.handoff < 0);
+  for (const { geometry } of copies) geometry.addEventListener('dispose', () => disposed++);
+  for (let now = 1e6; residency.state; now += 20) update(far, now, () => true);
+  assert.equal(disposed, copies.length);
+  assert.ok(all.every(mesh => mesh.parent === null));
+  assert.ok(site.roomMeshes.every(m => m.geometry.drawRange.count === Infinity));
+  const materials = new Set(state.exchange.map(mesh => mesh.material));
+  update();
+  finish();
+  update();
+  assert.ok(residency.state.exchange.every(mesh => materials.has(mesh.material)), 'a revisit reuses the compiled materials');
+  let released = 0;
+  for (const material of materials) material.addEventListener('dispose', () => released++);
+  site.dispose();
+  assert.equal(released, materials.size);
+});
+
+test('walking into the next house dissolves the last room before preparing the new one', t => {
+  const { residency, preparation, calls, update, finish, play } = setup(t);
+  preparation.ready = true;
+  update();
+  finish();
+  update();
+  play(focus(first));
+  play(focus(second), settings.handoff.seconds / 2);
+  assert.equal(residency.state.room.building, first);
+  assert.equal(calls.length, 1);
+  play(focus(second));
+  assert.deepEqual([residency.state, residency.pending], [null, true]);
+  update(focus(second));
+  assert.equal(residency.state.room.building, second);
+  assert.equal(calls.length, 2);
+});
+
+test('the departing copy holds exactly the triangles taken out of the shared batch', t => {
+  const { site, residency, preparation, update, finish } = setup(t);
+  const corners = ({ geometry: { index, attributes } }, start, count) => Array.from(index.array.slice(start, start + count), vertex =>
+    Object.keys(attributes).sort().flatMap(name => {
+      const { array, itemSize } = attributes[name];
+      return [...array.slice(vertex * itemSize, (vertex + 1) * itemSize)];
+    }));
+  const room = site.roomIndex.rooms[0];
+  const expected = room.ranges.map(({ slot, start, count }) => corners(site.roomMeshes[slot], start, count));
+  preparation.ready = true;
+  update();
+  finish();
+  update();
+  const copies = residency.state.exchange.filter(mesh => mesh.userData.handoff < 0);
+  assert.deepEqual(copies.map(mesh => corners(mesh, 0, Infinity)), expected);
+});
+
 test('a player who stops at the door keeps the settlement lane open until the frame is published', t => {
-  const { residency, preparation, update, finish } = setup(t);
+  const { residency, preparation, update, finish, play } = setup(t);
   preparation.ready = true;
   update(focus(first), 0, () => true);
   assert.equal(residency.pending, true);
@@ -117,8 +206,10 @@ test('a player who stops at the door keeps the settlement lane open until the fr
   update();
   assert.ok(residency.state.patch);
   assert.equal(residency.pending, false);
-  update(far);
-  assert.equal(residency.pending, false);
+  play(focus(first));
+  assert.ok(residency.handoff.settled, 'the dissolve needs no budget');
+  play(far);
+  assert.deepEqual([residency.state, residency.pending], [null, false]);
 });
 
 test('a streamed cell takes the detailed frame of its rooms with it', t => {
@@ -144,7 +235,7 @@ test('reversal and device changes reject late worker responses and cancel staged
   assert.equal(residency.state.waiting, true);
   finish();
   update(focus(second));
-  assert.equal(pending.size, 3);
+  assert.equal(pending.size, 6 + residency.state.room.ranges.length);
   preparation.renderer.backend.device = {};
   update(focus(second));
   assert.equal(pending.size, 0);

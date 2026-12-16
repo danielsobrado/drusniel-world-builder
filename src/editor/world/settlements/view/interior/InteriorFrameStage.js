@@ -3,8 +3,18 @@ import { prepareSurfaceJob } from '../SettlementPreparationJobs.js';
 import { createInteriorMeshes } from './InteriorMeshes.js';
 import { excludeRoom, frameRole } from './InteriorRoomIndex.js';
 
-export function* stageFrame(state, groups, maxBytes) {
-  const { room, meshes, preparation } = state;
+function geometryBytes({ index, attributes }) {
+  return Object.values(attributes).reduce((sum, { array }) => sum + array.byteLength, index.array.byteLength);
+}
+
+/** The exchange draws its own pair of meshes. Outside it only the ordinary ones are visible. */
+export function showExchange(state, exchanging) {
+  for (const mesh of state.meshes) mesh.visible = !exchanging;
+  for (const mesh of state.exchange) mesh.visible = exchanging;
+}
+
+export function* stageFrame(state, groups, maxBytes, handoff) {
+  const { room, meshes, exchange, preparation } = state;
   const { site } = room;
   const materials = new Map();
   for (const { slot } of room.ranges) {
@@ -26,19 +36,28 @@ export function* stageFrame(state, groups, maxBytes) {
     meshes.push(...createInteriorMeshes([group], null, materials));
     yield;
   }
-  yield* stagedDrawPublication(site.paving, meshes, preparation);
-  if (meshes.some(mesh => !preparation.isMaterialPrepared(mesh, mesh.material))) {
+  for (const mesh of meshes) exchange.push(handoff.arriving(mesh, site.interiorMaterials));
+  for (const range of room.ranges) {
+    const mesh = handoff.departing(room.meshes[range.slot], range, site.interiorMaterials);
+    exchange.push(mesh);
+    state.standardBytes += geometryBytes(mesh.geometry);
+    yield;
+  }
+  const drawn = [...meshes, ...exchange];
+  yield* stagedDrawPublication(site.paving, drawn, preparation);
+  if (drawn.some(mesh => !preparation.isMaterialPrepared(mesh, mesh.material))) {
     throw new Error('Interior draw preparation bypassed');
   }
   state.patch = excludeRoom(room.meshes, room.ranges);
-  site.paving.add(...meshes);
+  showExchange(state, true);
+  site.paving.add(...drawn);
 }
 
 export function releaseFrame(state) {
   state.job?.return();
   state.patch?.restore();
-  for (const mesh of state.meshes) {
-    mesh.removeFromParent();
-    mesh.geometry.dispose();
-  }
+  const drawn = [...state.meshes, ...state.exchange];
+  for (const mesh of drawn) mesh.removeFromParent();
+  // Arriving meshes draw the detailed geometry itself.
+  for (const geometry of new Set(drawn.map(mesh => mesh.geometry))) geometry.dispose();
 }

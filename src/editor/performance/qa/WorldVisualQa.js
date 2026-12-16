@@ -124,10 +124,11 @@ export class WorldVisualQa {
     const room = state?.room;
     return {
       scope: 'nearby',
-      phase: !state ? 'idle' : state.patch ? 'visible' : state.waiting ? 'baking' : 'preparing',
+      phase: !state ? 'idle' : state.patch ? interiorResidency.handoff.settled ? 'visible' : 'exchanging' : state.waiting ? 'baking' : 'preparing',
       settlementId: room?.site.id,
       buildingIndex: room && room.site.plan.buildings.indexOf(room.building),
       frameBytes: state?.bytes ?? 0,
+      standardCopyBytes: state?.standardBytes ?? 0,
       backupBytes: state?.patch?.bytes ?? 0,
       fallbacks: PerfCounters.get('interiorFrameFallbacks'),
     };
@@ -342,8 +343,8 @@ export class WorldVisualQa {
     const collision=e.playerController.getStatus().collision.ready;
     const construction=!(PerfCounters.get('constructionQueueDepth')>0);
     const reflections=e.stylizedSurface.reflections?.getPreparationStatus?.(e.viewModeController.camera,e.stylizedSurface)??{ready:true,required:false};
-    const frame = e.terrainView.interiorResidency?.state;
-    return {ready:(!frame || Boolean(frame.patch)) && terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
+    const residency = e.terrainView.interiorResidency, frame = residency?.state;
+    return {ready:(!frame || Boolean(frame.patch && residency.handoff.settled)) && terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
       terrain,scenery,collision,construction,reflections};
   }
   setCaptureUi(hidden) {

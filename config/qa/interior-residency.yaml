@@ -9,3 +9,8 @@ residency:
   facingCos: 0.4
   timeoutMs: 12000
   maxBytes: 2097152
+
+# The dissolve between the standard and the detailed room, in seconds. `maxStep` bounds one frame's share.
+handoff:
+  seconds: 0.35
+  maxStep: 0.05

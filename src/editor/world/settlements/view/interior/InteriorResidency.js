@@ -3,7 +3,8 @@ import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/Sta
 import { interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
 import { InteriorRoomIndex } from './InteriorRoomIndex.js';
 import { selectPortal } from './InteriorPortal.js';
-import { stageFrame, releaseFrame } from './InteriorFrameStage.js';
+import { InteriorHandoff } from './InteriorHandoff.js';
+import { releaseFrame, showExchange, stageFrame } from './InteriorFrameStage.js';
 
 function createWorker() {
   return new Worker(new URL('./InteriorFrame.worker.js', import.meta.url), { type: 'module' });
@@ -18,6 +19,7 @@ export class InteriorResidency {
       .every(n => Number.isFinite(n) && n > 0) || !(r.immediate < r.enter && r.enter < r.leave)
       || !(r.facingCos >= 0 && r.facingCos <= 1)) throw new Error('Invalid interior residency settings');
     this.settings = settings;
+    this.handoff = new InteriorHandoff(settings.handoff);
     this.makeWorker = makeWorker;
     this.token = 0;
     /** A selected room still needs frame budget. */
@@ -74,7 +76,7 @@ export class InteriorResidency {
       return;
     }
     PerfCounters.inc('interiorFrameBakeMs', data.ms);
-    state.job = stageFrame(state, data.groups, this.settings.residency.maxBytes);
+    state.job = stageFrame(state, data.groups, this.settings.residency.maxBytes, this.handoff);
   }
 
   start(state) {
@@ -104,6 +106,14 @@ export class InteriorResidency {
     this.pending = Boolean(room && !room.failed && !this.state?.patch);
   }
 
+  /** Dissolve in while the room stays selected and out once it is not, then give the standard room back. */
+  exchange(state, wanted, now) {
+    if (wanted && this.handoff.settled) return;
+    const done = this.handoff.advance(wanted ? 1 : 0, now);
+    if (done && !wanted) this.release();
+    else showExchange(state, !done);
+  }
+
   /** Returns the selected room, or nothing where detail is unavailable. */
   advance(view, focus, camera, now, shouldYield) {
     const { drawPreparation: preparation, worldPartition } = view.terrainView;
@@ -117,11 +127,15 @@ export class InteriorResidency {
     const device = preparation.renderer?.backend?.device;
     const room = selectPortal(view.sites.values(), focus, camera, view.predictor, this.state?.room, rules);
     let state = this.state;
-    if (state && (state.room !== room || state.preparation !== preparation || state.device !== device)) {
+    if (state && (state.preparation !== preparation || state.device !== device || (state.room !== room && !state.patch))) {
       this.release();
       state = null;
     }
-    if (!room || state?.patch) return room;
+    if (state?.patch) {
+      this.exchange(state, state.room === room, now);
+      return room;
+    }
+    if (!room) return room;
     if (state && now - state.started > rules.timeoutMs) {
       this.fail(state, 'Frame preparation timed out');
       return room;
@@ -131,7 +145,7 @@ export class InteriorResidency {
     try {
       if (!state) {
         this.state = state = { room, token: ++this.token, preparation, device, started: now,
-          waiting: true, meshes: [], bytes: 0 };
+          waiting: true, meshes: [], exchange: [], bytes: 0, standardBytes: 0 };
         this.start(state);
         return room;
       }
@@ -139,9 +153,10 @@ export class InteriorResidency {
         const step = state.job.next();
         if (step.done) {
           state.job = null;
+          this.handoff.begin(now);
           PerfCounters.inc('interiorFramePublished');
           PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
-          PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.patch.bytes);
+          PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.standardBytes + state.patch.bytes);
           return room;
         }
         if (step.value === WAIT_FOR_DRAW_PREPARATION) return room;

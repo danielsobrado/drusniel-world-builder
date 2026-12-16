@@ -1692,6 +1692,7 @@ were trimmed and levelled offline but not heard in game.
 - A/B/A/B on the town route with `qa.setInteriorStreaming(false)` and `(true)`, settling after each switch. Record render CPU, GPU time, draw calls, frame p95/p99, settlement preparation and installation CPU, tracked resource bytes and peak memory. The gate is the town's render CPU: 256 m batches saved about 1.8 ms in November.
 - If 64 m costs too much, repeat with `cells.size` 96 and 128 before rejecting the mode.
 - Walk, sprint and gallop through Marlne. `interiorStreamingStatus().needed` must be 0 whenever a room is in view. Teleport into a tavern and check that control is not released before the room is there. Repeat once with the `nearby` detail mode, standing still at a doorway until it publishes.
+- Judge the [dissolve](plans/interior-hybrid-gi/fixtures/handoff/review-2026-12-16.md) into and out of the detailed room while walking and turning, with the game's antialiasing on. Look for crawling dither or ghosting, and check the first visit for `renderPipelineMiss` counters. Adjust `handoff.seconds` in `config/qa/interior-residency.yaml` if it draws the eye.
 - Check afterwards: zero fallbacks and failed cells, no open door on an empty shell, `residentBytes` back to 0 after leaving town.
 
 ### Owned elsewhere — not to be run from here
