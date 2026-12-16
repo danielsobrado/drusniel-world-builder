@@ -8,7 +8,7 @@ self.onmessage = ({ data }) => {
   try {
     if ('props' in data) props = data.props;
     const start = performance.now();
-    const baked = drainJob(interiorCellJob(buildings, props, cellMetres, lighting));
+    const baked = drainJob(interiorCellJob(buildings, props, cellMetres, lighting, data.refine));
     self.postMessage({ token, baked, ms: performance.now() - start }, batchBuffers(baked.groups));
   } catch (error) {
     self.postMessage({ token, error: String(error) });

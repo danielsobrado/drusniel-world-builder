@@ -77,7 +77,9 @@ export class WorldVisualQa {
     const review = enabled ? await import('./InteriorConstructionReview.js') : null;
     const nearby = enabled && scope === 'nearby';
     const { terrainView } = this.editor;
-    const residency = nearby ? terrainView.interiorResidency ?? await review.nearbyConstruction() : null;
+    const current = terrainView.interiorResidency;
+    const detail = nearby && (!current || current.settings.lightOnly) ? await review.nearbyConstruction() : current;
+    const residency = nearby ? detail : terrainView.interiorCells?.refinement ?? null;
     if (this.disposed || this.constructionRequest !== request) return;
     if (terrainView.interiorReview && enabled) throw new Error('Load an ordinary world before comparing interiors');
     const factory = enabled && !nearby ? review.reviewConstruction : null;
@@ -87,13 +89,13 @@ export class WorldVisualQa {
     terrainView.interiorResidency = residency;
     terrainView.interiorConstruction = factory;
   }
-  /** Standard rooms by cell on approach instead of the whole town up front. Combines with the 'nearby' scope. `bounce` bakes one traced bounce into them, in the mood of each area or of one `realm`. */
+  /** Traced bounce can cover every room for stills (true) or only the approached room ('nearby'). */
   async setInteriorStreaming(enabled, { bounce = false, realm = null } = {}) {
-    if (typeof enabled !== 'boolean' || typeof bounce !== 'boolean' || (realm !== null && !bounce)) throw new Error('Invalid interior streaming mode');
+    if (typeof enabled !== 'boolean' || ![true, false, 'nearby'].includes(bounce) || (realm !== null && !bounce)) throw new Error('Invalid interior streaming mode');
     const request = this.streamingRequest = Symbol();
     const { terrainView } = this.editor;
     const current = terrainView.interiorCells ?? null;
-    const cells = !enabled ? null : current && Boolean(current.lighting) === bounce && (current.lighting?.realm ?? null) === realm ? current
+    const cells = !enabled ? null : current && (current.refinement ? 'nearby' : Boolean(current.lighting)) === bounce && (current.lighting?.realm ?? null) === realm ? current
       : await (await import('./InteriorConstructionReview.js')).streamedCells(bounce, realm);
     if (this.disposed || this.streamingRequest !== request) return;
     if (enabled && (terrainView.interiorReview || terrainView.interiorConstruction)) {
@@ -101,6 +103,9 @@ export class WorldVisualQa {
     }
     if (current === cells) return;
     terrainView.settlementView?.reset();
+    if (!terrainView.interiorResidency || terrainView.interiorResidency.settings.lightOnly) {
+      terrainView.interiorResidency = cells?.refinement ?? null;
+    }
     terrainView.interiorCells = cells;
   }
   interiorStreamingStatus() {
@@ -110,7 +115,7 @@ export class WorldVisualQa {
     const { active, needed, residentBytes } = interiorCells;
     return {
       enabled: true,
-      bounce: Boolean(interiorCells.lighting),
+      bounce: interiorCells.refinement ? 'nearby' : Boolean(interiorCells.lighting),
       realm: interiorCells.lighting?.realm ?? null,
       phase: !active ? 'idle' : active.job ? 'preparing' : 'baking',
       cells: cells.length,
@@ -127,7 +132,8 @@ export class WorldVisualQa {
     const state = interiorResidency.state;
     const room = state?.room;
     return {
-      scope: 'nearby',
+      scope: interiorResidency.settings.lightOnly ? 'lighting' : 'nearby',
+      lightBytes: state?.light?.bytes ?? 0,
       phase: !state ? 'idle' : state.patch ? interiorResidency.handoff.settled ? 'visible' : 'exchanging' : state.waiting ? 'baking' : 'preparing',
       settlementId: room?.site.id,
       buildingIndex: room && room.site.plan.buildings.indexOf(room.building),

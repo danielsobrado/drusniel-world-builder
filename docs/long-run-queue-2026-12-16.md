@@ -1695,12 +1695,13 @@ were trimmed and levelled offline but not heard in game.
 - Judge the [dissolve](plans/interior-hybrid-gi/fixtures/handoff/review-2026-12-16.md) into and out of the detailed room while walking and turning, with the game's antialiasing on. Look for crawling dither or ghosting, and check the first visit for `renderPipelineMiss` counters. Adjust `handoff.seconds` in `config/qa/interior-residency.yaml` if it draws the eye.
 - Check afterwards: zero fallbacks and failed cells, no open door on an empty shell, `residentBytes` back to 0 after leaving town.
 
-### 58. Traced bounce in rooms · native stills — queued
+### 58. Traced bounce in rooms · native stills and nearby transitions — queued
 
-- Added 2026-12-16. Not approved to run. Stills only, same preconditions and snapshot server as item 56, at a SHA that contains the [bounce report](plans/interior-hybrid-gi/fixtures/bounce/review-2026-12-16.md). No walking runs: streamed cells arrive late with the bounce until P4.2.
+- Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains the [bounce report](plans/interior-hybrid-gi/fixtures/bounce/review-2026-12-16.md). Keep whole-cell tracing to stills because it delays cell publication.
 - Compare `qa.setInteriorStreaming(true)` with `qa.setInteriorStreaming(true, { bounce: true })` after `qa.settle()`, at noon, dusk and night, in a tavern, a house, the chapel and a store. Use the game's own exposure and grading.
 - Judge whether shadowed sides stay readable, furniture sits on the floor and stores stay dark. Then tune the [moods](plans/interior-hybrid-gi/fixtures/moods/review-2026-12-16.md): in one tavern, compare all nine realms with `{ bounce: true, realm: '…' }` and correct the rows in `config/interior-moods.yaml`.
 - Check afterwards: `interiorStreamingStatus()` reports `bounce: true` and no fallbacks, and draw calls and GPU time match the standard streamed rooms.
+- Separately compare [nearby lighting](plans/interior-hybrid-gi/fixtures/approach/review-2026-12-16.md) with standard streaming using `qa.setInteriorStreaming(true, { bounce: 'nearby' })`. Repeat with nearby construction. Record entry-to-light p95, worker overlap, late standard cells, fade CPU, upload bytes and draws. Check flame tint, chapel readability, rapid reversals, teleport, empty draws and exact restoration on eviction. Keep disabled pending approval.
 
 ### Owned elsewhere — not to be run from here
 

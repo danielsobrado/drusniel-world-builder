@@ -49,7 +49,7 @@ export class InteriorCellStreamer {
     if (!this.lighting) return null;
     const { bounce, moods, realm } = this.lighting;
     const { hasRegionalIdentity, identity } = site.plan.profile ?? {};
-    const area = realm ?? (hasRegionalIdentity ? identity.loreRealm : null);
+    const area = realm ?? (hasRegionalIdentity ? identity?.loreRealm : null);
     return { bounce, moods: buildings.map(({ kind }) => roomMood(moods, area, kind)) };
   }
 
@@ -72,6 +72,7 @@ export class InteriorCellStreamer {
   }
 
   reset() {
+    this.refinement?.reset();
     this.cancel();
     this.stopWorker();
     this.mainThread = false;
@@ -108,7 +109,7 @@ export class InteriorCellStreamer {
   }
 
   *mainThreadJob({ site, cell, preparation }) {
-    const baked = yield* interiorCellJob(cell.buildings, site.props, this.settings.size);
+    const baked = yield* interiorCellJob(cell.buildings, site.props, this.settings.size, null, Boolean(this.refinement));
     yield* stageCell(site, cell, baked, preparation);
   }
 
@@ -127,7 +128,7 @@ export class InteriorCellStreamer {
         };
       }
       const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size,
-        lighting: this.lightingOf(site, cell.buildings) };
+        refine: Boolean(this.refinement), lighting: this.refinement ? null : this.lightingOf(site, cell.buildings) };
       // Clone only the scan geometry once. Textures and GPU resources stay site-owned.
       if (this.props !== site.props) {
         this.props = site.props;

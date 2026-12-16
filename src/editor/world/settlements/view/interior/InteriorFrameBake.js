@@ -1,15 +1,22 @@
 import { drainJob } from '../../SettlementArrayJobs.js';
-import { addHouse, houseShell } from '../SettlementInteriorGeometry.js';
+import { addRoom, houseShell } from '../SettlementInteriorGeometry.js';
 import { InteriorBuilder } from './InteriorBuilder.js';
 import { fittedLayout } from './InteriorConstruction.js';
 import { frameRole } from './InteriorRoomIndex.js';
+import { lightChannels } from './InteriorLightRanges.js';
 
-/** The worker receives plain data. Only the changing roles leave it. */
-export function bakeFrame({ building, recipe, limits, lighting = null }, props) {
+/** Trace once against the geometry that will be visible at the end of the dissolve. */
+export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, refine }, props) {
   const shell = houseShell(building);
-  const layout = shell && fittedLayout(building, shell, recipe, limits);
-  if (!layout) return null;
+  const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits);
+  if (!shell || (!lightOnly && !layout)) return { groups: null };
   const builder = new InteriorBuilder({ bounce: lighting?.bounce });
-  addHouse(builder, building, shell, props, layout, lighting?.moods[0]);
-  return drainJob(builder.batches.arraysJob(frameRole));
+  addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);
+  const groups = lightOnly ? [] : drainJob(builder.batches.arraysJob(frameRole));
+  const channels = refine ? lightChannels(drainJob(builder.batches.arraysJob(key => lightOnly || !frameRole(key)))) : [];
+  return { groups, channels };
+}
+
+export function bakeFrame(message, props) {
+  return bakeRoomUpdate(message, props).groups;
 }

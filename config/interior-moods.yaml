@@ -6,7 +6,7 @@
 #             1 as bright as rooms without the bounce. Never ends above 1.
 #   bounce    Strength of the light that surfaces pass on, with their colour.
 #   fire      Strength and colour of hearths and candles on everything they light, as red, green, blue.
-#             Firelight starts at about [1, 0.5, 0.18], so a cold light needs a large blue. Flames keep their colour.
+#             Firelight starts at about [1, 0.5, 0.18], so a cold light needs a large blue. The same gain tints the flame cards.
 #   daylight  Strength of the door and windows.
 moods:
   default: { fill: 0.35, bounce: 1.25, fire: [1, 1, 1], daylight: 1 }

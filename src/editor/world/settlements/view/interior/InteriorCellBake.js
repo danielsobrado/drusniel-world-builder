@@ -1,4 +1,5 @@
 import { addRoom, houseShell } from '../SettlementInteriorGeometry.js';
+import { lightRanges } from './InteriorLightRanges.js';
 import { InteriorBuilder } from './InteriorBuilder.js';
 import { InteriorRoomIndex } from './InteriorRoomIndex.js';
 
@@ -25,12 +26,14 @@ export function batchBounds(positions) {
  * One cell's rooms, without their street doorways. `ranges` follows the order of `buildings`.
  * @param {?{ bounce: object, moods: object[] }} lighting a traced bounce and each building's mood, or null for the standard bake
  */
-export function* interiorCellJob(buildings, props, cellMetres, lighting = null) {
+export function* interiorCellJob(buildings, props, cellMetres, lighting = null, refine = false) {
+  const lights = refine ? [] : null, ends = [];
   const builder = new InteriorBuilder({ cellMetres, bounce: lighting?.bounce });
   const index = new InteriorRoomIndex();
   for (const [i, building] of buildings.entries()) {
     const shell = houseShell(building);
     addRoom(builder, building, shell, props, null, lighting?.moods[i]);
+    if (lights) lights.push(lightRanges(builder.batches.batches, ends));
     index.record(builder.batches, building, shell);
     yield;
   }
@@ -40,5 +43,5 @@ export function* interiorCellJob(buildings, props, cellMetres, lighting = null) 
     bounds.push(batchBounds(group.positions));
     yield;
   }
-  return { groups, bounds, ranges: index.rooms.map(room => room.ranges) };
+  return { groups, bounds, lights, ranges: index.rooms.map(room => room.ranges) };
 }

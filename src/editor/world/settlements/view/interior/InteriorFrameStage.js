@@ -55,6 +55,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
 
 export function releaseFrame(state) {
   state.job?.return();
+  state.light?.restore();
   state.patch?.restore();
   const drawn = [...state.meshes, ...state.exchange];
   for (const mesh of drawn) mesh.removeFromParent();

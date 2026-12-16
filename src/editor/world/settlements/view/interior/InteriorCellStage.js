@@ -5,7 +5,7 @@ import { createInteriorMeshes } from './InteriorMeshes.js';
 import { indexedRoom } from './InteriorRoomIndex.js';
 
 /** Prepare a cell's batches out of sight, then attach them all in one step. Abandoning the job frees them. */
-export function* stageCell(site, cell, { groups, bounds, ranges }, preparation) {
+export function* stageCell(site, cell, { groups, bounds, ranges, lights }, preparation) {
   const meshes = [];
   let published = false;
   try {
@@ -21,7 +21,7 @@ export function* stageCell(site, cell, { groups, bounds, ranges }, preparation) 
     if (!published) for (const mesh of meshes) mesh.geometry.dispose();
   }
   cell.meshes = meshes;
-  cell.rooms = cell.buildings.map((building, i) => Object.assign(indexedRoom(building, houseShell(building), ranges[i]), { site, meshes }));
+  cell.rooms = cell.buildings.map((building, i) => Object.assign(indexedRoom(building, houseShell(building), ranges[i]), { site, meshes, lightRanges: lights?.[i] }));
   site.paving.add(...meshes);
   site.interiorMeshes.push(...meshes);
   site.surfaceResidencyMeshes.push(...meshes);

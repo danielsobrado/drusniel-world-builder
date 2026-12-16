@@ -2,6 +2,7 @@ import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
 import { InteriorRoomIndex } from './InteriorRoomIndex.js';
+import { lightPatch } from './InteriorLightRanges.js';
 import { selectPortal } from './InteriorPortal.js';
 import { InteriorHandoff } from './InteriorHandoff.js';
 import { releaseFrame, showExchange, stageFrame } from './InteriorFrameStage.js';
@@ -76,13 +77,27 @@ export class InteriorResidency {
       return;
     }
     PerfCounters.inc('interiorFrameBakeMs', data.ms);
-    state.job = stageFrame(state, data.groups, this.settings.residency.maxBytes, this.handoff);
+    state.job = this.stage(state, data);
+  }
+
+  *stage(state, data) {
+    let budget = this.settings.residency.maxBytes;
+    if (state.room.site.cellStreamer?.refinement) {
+      state.light = lightPatch(state.room, data.channels, this.settings.lightOnly, budget);
+      budget -= state.light.bytes;
+    }
+    if (this.settings.lightOnly) {
+      state.patch = { bytes: 0, restore() {} };
+      return;
+    }
+    yield* stageFrame(state, data.groups, budget, this.handoff);
   }
 
   start(state) {
     const { building, site } = state.room;
     const message = { token: state.token, building, limits: this.settings.finish, lighting: site.cellStreamer?.lightingOf(site, [building]) ?? null,
-      recipe: interiorFinish(building, site.roomIndex.context, this.settings) };
+      refine: Boolean(site.cellStreamer?.refinement), lightOnly: Boolean(this.settings.lightOnly),
+      recipe: this.settings.lightOnly ? null : interiorFinish(building, site.roomIndex.context, this.settings) };
     if (!this.worker) {
       const worker = this.worker = this.makeWorker();
       worker.onmessage = event => this.receive(event.data);
@@ -110,6 +125,7 @@ export class InteriorResidency {
   exchange(state, wanted, now) {
     if (wanted && this.handoff.settled) return;
     const done = this.handoff.advance(wanted ? 1 : 0, now);
+    state.light?.apply(this.handoff.coverage.value);
     if (done && !wanted) this.release();
     else showExchange(state, !done);
   }
@@ -156,7 +172,7 @@ export class InteriorResidency {
           this.handoff.begin(now);
           PerfCounters.inc('interiorFramePublished');
           PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
-          PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.standardBytes + state.patch.bytes);
+          PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.standardBytes + state.patch.bytes + (state.light?.bytes ?? 0));
           return room;
         }
         if (step.value === WAIT_FOR_DRAW_PREPARATION) return room;

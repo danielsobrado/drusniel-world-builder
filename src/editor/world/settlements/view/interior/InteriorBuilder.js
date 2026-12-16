@@ -68,6 +68,7 @@ export class InteriorBuilder {
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
     this.bounce = null;
+    this.flameTint = null;
     this.wrap = WRAP;
     this.shadowed = SHADOWED;
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
@@ -85,7 +86,8 @@ export class InteriorBuilder {
   }
 
   /** Light what follows with a traced bounce, keeping only `fill` of the fixed shares it replaces (RoomMood). */
-  traceBounce(bounce, { fill, bounce: gain }) {
+  traceBounce(bounce, { fill, bounce: gain, fire }) {
+    this.flameTint = fire;
     this.bounce = bounce;
     this.bounceGain = gain;
     this.wrap = WRAP * fill;
@@ -178,6 +180,8 @@ export class InteriorBuilder {
       const scale = 255 * open;
       group.colors.push(color[0] * scale, color[1] * scale, color[2] * scale, this.angleDetail | this.windowMask);
       writeWindowFrame(group.windowFrame, this.windows, x, y, z);
+    } else if (this.flameTint && this.materialKey === 'flame') {
+      group.colors.push(color[0] * this.flameTint[0], color[1] * this.flameTint[1], color[2] * this.flameTint[2]);
     } else {
       group.colors.push(color[0] * open, color[1] * open, color[2] * open);
     }

@@ -15,10 +15,12 @@ export function reviewConstruction(site) {
 export async function streamedCells(bounced, realm) {
   if (realm !== null && !Object.hasOwn(moods.moods.realms, realm)) throw new Error(`No interior mood for realm ${realm}`);
   const { InteriorCellStreamer } = await import('../../world/settlements/view/interior/InteriorCellStreamer.js');
-  return new InteriorCellStreamer(cells, undefined, bounced ? { ...bounce, ...moods, realm } : null);
+  const streamer = new InteriorCellStreamer(cells, undefined, bounced ? { ...bounce, ...moods, realm } : null);
+  if (bounced === 'nearby') streamer.refinement = await nearbyConstruction(true);
+  return streamer;
 }
 
-export async function nearbyConstruction() {
+export async function nearbyConstruction(lightOnly = false) {
   const { InteriorResidency } = await import('../../world/settlements/view/interior/InteriorResidency.js');
-  return new InteriorResidency({ ...settings, ...nearby });
+  return new InteriorResidency({ ...settings, ...nearby, lightOnly });
 }
