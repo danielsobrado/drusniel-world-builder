@@ -1686,6 +1686,14 @@ were trimmed and levelled offline but not heard in game.
 - Added 2026-12-16 under the same approval. Compare [shared construction](plans/interior-hybrid-gi/fixtures/construction/review-2026-12-16.md) using `--tavern joinery` and `--tavern frame` at the same frozen revision. Inspect the store header, floor seams, sill and candle mounts in motion. Keep the low plinth pose outside the walk. Separately compare the normal settlement route with the documented construction toggle off and on in a disposable QA session. Reset and settle each time. Log cold generation, uploads, peak memory, draws and frame tails. Stop on memory pressure. Keep rollout disabled pending P3 and owner acceptance.
 - Under the same approval, compare the ordinary control with [one nearby frame](plans/interior-hybrid-gi/fixtures/residency/review-2026-12-16.md) on matched cold and warm routes. Confirm the building index, publication phase and fallback count. Include a doorway reversal, rebase, teleport and pressure recovery. Record worker startup and scan copy, renderer uploads, peak overlap, p95/p99 and visible geometry changes. Retain the standard room on failure. No native run or rollout approved by this addition.
 
+### 57. Standard rooms by cell · native draws, memory and arrival — queued
+
+- Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at one frozen SHA that contains the [cell streaming report](plans/interior-hybrid-gi/fixtures/cells/review-2026-12-16.md).
+- A/B/A/B on the town route with `qa.setInteriorStreaming(false)` and `(true)`, settling after each switch. Record render CPU, GPU time, draw calls, frame p95/p99, settlement preparation and installation CPU, tracked resource bytes and peak memory. The gate is the town's render CPU: 256 m batches saved about 1.8 ms in November.
+- If 64 m costs too much, repeat with `cells.size` 96 and 128 before rejecting the mode.
+- Walk, sprint and gallop through Marlne. `interiorStreamingStatus().needed` must be 0 whenever a room is in view. Teleport into a tavern and check that control is not released before the room is there. Repeat once with the `nearby` detail mode, standing still at a doorway until it publishes.
+- Check afterwards: zero fallbacks and failed cells, no open door on an empty shell, `residentBytes` back to 0 after leaving town.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

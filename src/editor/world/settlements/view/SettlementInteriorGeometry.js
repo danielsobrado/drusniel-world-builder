@@ -184,12 +184,18 @@ function standardFrame(b, shell, floor, top, doorTop, hearth, plan) {
   b.wall(doorLeft, inner - 0.05, doorRight, inner - 0.05, doorTop, doorTop + 0.16, [0, -1], BEAM, 0.9);
 }
 
-export function addHouse(b, building, shell, props, layout = null) {
-  const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
+/** Absolute heights of a room's floor, ceiling and door head. */
+function roomLevels(building) {
   const floor = building.pad + HOUSE_SHELL.floorOffset;
   const height = roomHeight(building);
   const top = floor + height;
-  const doorTop = Math.min(top - 0.25, building.pad + building.door.height);
+  return { floor, height, top, doorTop: Math.min(top - 0.25, building.pad + building.door.height) };
+}
+
+/** Everything seen from inside one house. Returns the plan it was drawn from. */
+export function addRoom(b, building, shell, props, layout = null) {
+  const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
+  const { floor, height, top, doorTop } = roomLevels(building);
   const plan = layout ?? planRoom(building, shell, height);
   const lights = plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
   b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
@@ -232,12 +238,23 @@ export function addHouse(b, building, shell, props, layout = null) {
   }
   const draw = layout?.drawPiece ?? drawPiece;
   for (const piece of plan.pieces) draw(b, piece, floor, height, props);
+  return plan;
+}
 
-  // From the street, in the sun like the rest of the house: shadowed doorway
-  // void, stone threshold, corbelled timber portal frame and planked open leaf.
-  // Lit by the scene, so neither the room's baked light nor its corner occlusion reaches it.
+/**
+ * From the street, in the sun like the rest of the house: shadowed doorway
+ * void, stone threshold, corbelled timber portal frame and planked open leaf.
+ * Lit by the scene, so neither the room's baked light nor its corner occlusion reaches it.
+ */
+export function addDoorway(b, building, shell, openEntrance) {
+  const { floor, doorTop } = roomLevels(building);
   b.enter(building);
-  buildExteriorDoorway(b, building, shell, floor, doorTop, plan.openEntrance);
+  buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance);
+}
+
+export function addHouse(b, building, shell, props, layout = null) {
+  const { openEntrance } = addRoom(b, building, shell, props, layout);
+  addDoorway(b, building, shell, openEntrance);
 }
 
 /**
@@ -270,4 +287,16 @@ export function* settlementInteriorJob(plan, props = null, construction = null, 
   }
   return rooms > 0 ? yield* builder.arraysJob() : null;
 }
+
+/** Only the street side of every open door; the rooms behind them arrive by cell (InteriorCellStreamer). */
+export function* settlementDoorwayJob(plan) {
+  const builder = new InteriorBuilder();
+  for (const building of plan.buildings) {
+    const shell = houseShell(building);
+    if (shell) addDoorway(builder, building, shell);
+    yield;
+  }
+  return yield* builder.arraysJob();
+}
+
 export function settlementInteriorArrays(plan) { return drainJob(settlementInteriorJob(plan)); }

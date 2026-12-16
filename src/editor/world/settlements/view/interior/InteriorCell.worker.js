@@ -1,0 +1,16 @@
+import { drainJob } from '../../SettlementArrayJobs.js';
+import { interiorCellJob } from './InteriorCellBake.js';
+import { batchBuffers } from './InteriorTransfer.js';
+
+let props = null;
+self.onmessage = ({ data }) => {
+  const { token, buildings, cellMetres } = data;
+  try {
+    if ('props' in data) props = data.props;
+    const start = performance.now();
+    const baked = drainJob(interiorCellJob(buildings, props, cellMetres));
+    self.postMessage({ token, baked, ms: performance.now() - start }, batchBuffers(baked.groups));
+  } catch (error) {
+    self.postMessage({ token, error: String(error) });
+  }
+};

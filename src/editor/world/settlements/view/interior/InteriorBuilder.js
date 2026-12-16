@@ -98,29 +98,40 @@ export class InteriorBuilder {
     this.windowMask = this.windows ? 3 : 0;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
-    for (const source of this.lights) {
-      const dx = source.at[0] - point[0];
-      const dy = source.at[1] - point[1];
-      const dz = source.at[2] - point[2];
-      const distance = Math.hypot(dx, dy, dz) || 1e-3;
-      const facing = Math.max(0, (n[0] * dx + n[1] * dy + n[2] * dz) / distance) * (1 - WRAP) + WRAP;
+    const { lights, shadow } = this;
+    const px = point[0], py = point[1], pz = point[2];
+    const nx = n[0], ny = n[1], nz = n[2];
+    for (let index = 0; index < lights.length; index += 1) {
+      const source = lights[index];
+      const { at, radius, dir, color } = source;
+      const dx = at[0] - px, dy = at[1] - py, dz = at[2] - pz;
+      const squared = dx * dx + dy * dy + dz * dz;
+      const limit = radius * RANGE;
+      if (squared >= limit * limit) continue;
+      const distance = Math.sqrt(squared) || 1e-3;
+      const facing = Math.max(0, (nx * dx + ny * dy + nz * dz) / distance) * (1 - WRAP) + WRAP;
       // Falloff windowed to zero at RANGE radii, so a fire lights its end of the room rather than all of it.
-      const end = distance / (source.radius * RANGE);
-      if (end >= 1) continue;
-      const fade = (1 - end ** 4) ** 2;
-      let reach = facing * fade * source.strength / (1 + (distance / source.radius) ** 2);
+      const end = distance / limit;
+      const end2 = end * end;
+      const fade = 1 - end2 * end2;
+      const spread = distance / radius;
+      let reach = facing * (fade * fade) * source.strength / (1 + spread * spread);
       // An opening throws its light one way: a beam along `dir`, over a little soft fill.
-      if (source.dir) {
-        const along = Math.max(0, -(dx * source.dir[0] + dy * source.dir[1] + dz * source.dir[2]) / distance);
+      if (dir) {
+        const along = Math.max(0, -(dx * dir[0] + dy * dir[1] + dz * dir[2]) / distance);
         reach *= source.fill + (1 - source.fill) * along ** source.focus;
       }
       // Behind furniture only what bounces off the room reaches.
-      if (this.shadow && reach > SHADOW_FLOOR && this.shadow(point, n, source.at)) {
+      if (shadow && reach > SHADOW_FLOOR && shadow(point, n, at)) {
         reach *= SHADOWED;
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
       }
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
-      else for (let channel = 0; channel < 3; channel += 1) light[channel] += source.color[channel] * reach;
+      else {
+        light[0] += color[0] * reach;
+        light[1] += color[1] * reach;
+        light[2] += color[2] * reach;
+      }
     }
     return light;
   }

@@ -81,10 +81,41 @@ export class WorldVisualQa {
     if (this.disposed || this.constructionRequest !== request) return;
     if (terrainView.interiorReview && enabled) throw new Error('Load an ordinary world before comparing interiors');
     const factory = enabled && !nearby ? review.reviewConstruction : null;
+    if (factory && terrainView.interiorCells) throw new Error('Turn interior streaming off before building the whole town in detail');
     if ((terrainView.interiorConstruction ?? null) === factory && (terrainView.interiorResidency ?? null) === residency) return;
     terrainView.settlementView?.reset();
     terrainView.interiorResidency = residency;
     terrainView.interiorConstruction = factory;
+  }
+  /** Standard rooms by cell on approach instead of the whole town up front. Combines with the 'nearby' scope. */
+  async setInteriorStreaming(enabled) {
+    if (typeof enabled !== 'boolean') throw new Error('Invalid interior streaming mode');
+    const request = this.streamingRequest = Symbol();
+    const { terrainView } = this.editor;
+    const cells = enabled ? terrainView.interiorCells ?? await (await import('./InteriorConstructionReview.js')).streamedCells() : null;
+    if (this.disposed || this.streamingRequest !== request) return;
+    if (enabled && (terrainView.interiorReview || terrainView.interiorConstruction)) {
+      throw new Error('Interior streaming needs an ordinary world with standard rooms');
+    }
+    if ((terrainView.interiorCells ?? null) === cells) return;
+    terrainView.settlementView?.reset();
+    terrainView.interiorCells = cells;
+  }
+  interiorStreamingStatus() {
+    const { interiorCells, settlementView } = this.editor.terrainView;
+    if (!interiorCells) return { enabled: false };
+    const cells = [...(settlementView?.sites.values() ?? [])].flatMap(site => site.interiorCells ?? []);
+    const { active, needed, residentBytes } = interiorCells;
+    return {
+      enabled: true,
+      phase: !active ? 'idle' : active.job ? 'preparing' : 'baking',
+      cells: cells.length,
+      resident: cells.filter(cell => cell.meshes).length,
+      failed: cells.filter(cell => cell.failed).length,
+      needed,
+      residentBytes,
+      fallbacks: PerfCounters.get('interiorCellFallbacks'),
+    };
   }
   interiorConstructionStatus() {
     const { interiorResidency, interiorConstruction } = this.editor.terrainView;
@@ -334,7 +365,7 @@ export class WorldVisualQa {
     return {canonical,origin:origin.getState(),camera:camera.position.toArray(),yaw:e.playerController.yaw,pitch:e.playerController.pitch,
       assetIntegrity:treeImpostorIntegrity(e.stylizedSurface.treeView),
       actualBiomeId:e.terrainView.worldStore.getTile(Math.floor(canonical.x/cell),Math.floor(-canonical.z/cell)),
-      readiness:this.readiness(),interiorConstruction:this.interiorConstructionStatus(),placements,preparationDetail:worldVisualPreparation(e),preparationJobs:Object.fromEntries([
+      readiness:this.readiness(),interiorConstruction:this.interiorConstructionStatus(),interiorStreaming:this.interiorStreamingStatus(),placements,preparationDetail:worldVisualPreparation(e),preparationJobs:Object.fromEntries([
         ...['grass','flower','tree','rock','bush','detail'].map(name=>[name,e.stylizedSurface[`${name}BuildQueue`]]),
         ['treeManifest',e.stylizedSurface.treeView?.manifestStore?.queue],['rockManifest',e.stylizedSurface.rockView?.manifestStore?.queue],
       ].map(([name,queue])=>[name,queue?.getDiagnostics({includeJobs:true})??null])),resources:trackedWorldResources(e),counters:PerfCounters.snapshot(),

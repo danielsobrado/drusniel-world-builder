@@ -44,21 +44,28 @@ export function roomOcclusion(room, floor, top, pieces, spec = ROOM_OCCLUSION) {
   const contactFar = spec.contactReach * 4;
   return (point, n) => {
     let open = 1;
-    for (const [axis, at, inward] of planes) {
-      const distance = (point[axis] - at) * inward;
+    for (let index = 0; index < planes.length; index += 1) {
+      const plane = planes[index];
+      const axis = plane[0];
+      const distance = (point[axis] - plane[1]) * plane[2];
+      if (!(distance > -0.05 && distance < edgeFar)) continue;
       // A surface lying along this one (the floor itself, a wall's own face) is not shadowed by it.
       const across = 1 - Math.abs(n[axis]);
-      if (distance > -0.05 && distance < edgeFar && across > 0.01) open *= 1 - spec.edge * across * Math.exp(-Math.max(0, distance) / spec.edgeReach);
+      if (across > 0.01) open *= 1 - spec.edge * across * Math.exp(-Math.max(0, distance) / spec.edgeReach);
     }
-    for (const box of boxes) {
-      const dx = Math.max(box[0] - point[0], 0, point[0] - box[1]);
-      const dy = Math.max(box[2] - point[1], 0, point[1] - box[3]);
-      const dz = Math.max(box[4] - point[2], 0, point[2] - box[5]);
-      if (dx > contactFar || dy > contactFar || dz > contactFar) continue;
+    const px = point[0], py = point[1], pz = point[2];
+    for (let index = 0; index < boxes.length; index += 1) {
+      const box = boxes[index];
+      const dx = Math.max(box[0] - px, 0, px - box[1]);
+      if (dx > contactFar) continue;
+      const dz = Math.max(box[4] - pz, 0, pz - box[5]);
+      if (dz > contactFar) continue;
+      const dy = Math.max(box[2] - py, 0, py - box[3]);
+      if (dy > contactFar) continue;
       // Only surfaces facing the piece are shaded by it; its own faces look away from its middle.
-      const facing = (box[6] - point[0]) * n[0] + (box[7] - point[1]) * n[1] + (box[8] - point[2]) * n[2];
+      const facing = (box[6] - px) * n[0] + (box[7] - py) * n[1] + (box[8] - pz) * n[2];
       if (facing <= 0) continue;
-      open *= 1 - spec.contact * Math.exp(-Math.hypot(dx, dy, dz) / spec.contactReach);
+      open *= 1 - spec.contact * Math.exp(-Math.sqrt(dx * dx + dy * dy + dz * dz) / spec.contactReach);
     }
     return Math.max(spec.floor, open);
   };

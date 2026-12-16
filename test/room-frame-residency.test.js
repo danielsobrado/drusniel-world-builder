@@ -105,6 +105,36 @@ test('staging shares materials, obeys budget and publishes only after preparatio
   assert.equal(materials, 3);
 });
 
+test('a player who stops at the door keeps the settlement lane open until the frame is published', t => {
+  const { residency, preparation, update, finish } = setup(t);
+  preparation.ready = true;
+  update(focus(first), 0, () => true);
+  assert.equal(residency.pending, true);
+  update();
+  finish();
+  update(focus(first), 1, () => true);
+  assert.equal(residency.pending, true);
+  update();
+  assert.ok(residency.state.patch);
+  assert.equal(residency.pending, false);
+  update(far);
+  assert.equal(residency.pending, false);
+});
+
+test('a streamed cell takes the detailed frame of its rooms with it', t => {
+  const { site, residency, preparation, update, finish } = setup(t);
+  preparation.ready = true;
+  update();
+  finish();
+  update();
+  const [a, b] = site.roomIndex.rooms;
+  residency.releaseRooms(new Set([b]));
+  assert.equal(residency.state.room, a);
+  residency.releaseRooms(new Set([a]));
+  assert.equal(residency.state, null);
+  assert.ok(site.roomMeshes.every(m => m.geometry.drawRange.count === Infinity));
+});
+
 test('reversal and device changes reject late worker responses and cancel staged draws', t => {
   const { site, residency, preparation, pending, calls, update, finish } = setup(t);
   update();

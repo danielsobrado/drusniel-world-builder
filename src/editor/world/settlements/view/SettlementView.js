@@ -59,6 +59,8 @@ export const SETTLEMENT_VIEW = Object.freeze({
   starvedSliceMs: 2,
 });
 
+const ROOM_DRAW = Object.freeze({ range: SETTLEMENT_VIEW.interiorRange, hysteresis: SETTLEMENT_VIEW.interiorHysteresis });
+
 /**
  * Draws planned settlements: every building and prop of the plans near the
  * camera as instances of pooled workshop meshes, over paved streets.
@@ -162,6 +164,7 @@ export class SettlementView {
 
   reset() {
     this.terrainView.interiorResidency?.reset();
+    this.terrainView.interiorCells?.reset();
     this.cancelSelection();
     this.plans.release(this);
     for (const site of this.sites.values()) site.dispose();
@@ -179,7 +182,8 @@ export class SettlementView {
 
   getPreparationStatus() { return settlementPreparationStatus(this); }
   hasPendingWork() {
-    return this.enabled && !this.disposed && (Boolean(this.selectionJob) || this.skyline.pending > 0 || this.registry.pending > 0 || this.plans.pending > 0 || this.pool.pending > 0 || [...this.sites.values()]
+    return this.enabled && !this.disposed && (Boolean(this.selectionJob) || this.skyline.pending > 0 || this.registry.pending > 0 || this.plans.pending > 0 || this.pool.pending > 0
+      || this.terrainView.interiorCells?.pending || this.terrainView.interiorResidency?.pending || [...this.sites.values()]
       .some(site => site.job || (site.surfaces && !site.pavingReady)));
   }
 
@@ -208,6 +212,7 @@ export class SettlementView {
       const site = new SettlementSite({ entry, plan, review,
         construction: this.terrainView.interiorReview ? null : this.terrainView.interiorConstruction,
         residency: this.terrainView.interiorReview ? null : this.terrainView.interiorResidency,
+        cellStreamer: this.terrainView.interiorReview ? null : this.terrainView.interiorCells,
         generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
         snowGroundByTile: this.snowGroundByTile });
@@ -220,7 +225,10 @@ export class SettlementView {
       if (keep.has(id)) continue;
       site.dispose();
       this.sites.delete(id);
-      if (!this.sites.size) this.terrainView.interiorResidency?.reset();
+      if (!this.sites.size) {
+        this.terrainView.interiorResidency?.reset();
+        this.terrainView.interiorCells?.reset();
+      }
       left = true;
     }
     if (!left) return;
@@ -417,6 +425,7 @@ export class SettlementView {
       this.cancelSelection();
       this.skyline.update(focus, origin, cameraY);
     }
+    view.interiorCells?.update(this, focus, timestamp, ROOM_DRAW, shouldYield);
     for (const site of this.sites.values()) {
       // Textures arrive between frames; the first frame that has them re-selects.
       if (site.surfaces && !site.dressed) {
@@ -426,7 +435,7 @@ export class SettlementView {
       }
       this.prewarmSiteVariants(site, this.predictedFocus ?? focus);
       site.paving.position.set(site.centre.x - origin.x, 0, site.centre.z - origin.z);
-      site.cullInteriors(focus, SETTLEMENT_VIEW.interiorRange, SETTLEMENT_VIEW.interiorHysteresis);
+      site.cullInteriors(focus, ROOM_DRAW.range, ROOM_DRAW.hysteresis);
     }
     if (!this.selectionJob && (this.dirty || (this.fading && timestamp >= this.fadeSettlesAt) || moved || turned)) {
       const fullPass = this.fullSelectionNeeded;

@@ -8,7 +8,7 @@ import { loadInteriorProps } from './interior/RoomProps.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
 import { createSettlementTerrainHeightSampler, settlementFoundationJob } from './SettlementFoundationGeometry.js';
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
-import { settlementInteriorJob } from './SettlementInteriorGeometry.js';
+import { settlementDoorwayJob, settlementInteriorJob } from './SettlementInteriorGeometry.js';
 import { settlementPlacementsJob } from './SettlementPlacements.js';
 import { prepareSurfaceJob } from './SettlementPreparationJobs.js';
 import { createSettlementHaze, createSettlementSmoke } from './SettlementSmoke.js';
@@ -76,7 +76,7 @@ const WAIT_FOR_PROPS = Symbol('wait for interior props');
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, cellStreamer = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
@@ -84,6 +84,8 @@ export class SettlementSite {
     this.review = review;
     this.residency = residency;
     this.roomIndex = residency?.index(this, generator, tileSize);
+    this.cellStreamer = cellStreamer;
+    cellStreamer?.attach(this);
     const preference = plan.profile.hasRegionalIdentity ? plan.profile.recipe?.architecture?.dressingPreference : null;
     this.dressing = dressingFor(entry.settlement, plan.profile.style, preference);
     const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
@@ -152,7 +154,9 @@ export class SettlementSite {
       ? { buildings: this.plan.buildings.filter((_, index) => index !== this.review.index) }
       : this.plan;
     const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
-    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
+    this.interiorArrays = this.cellStreamer
+      ? yield* settlementDoorwayJob(rooms)
+      : yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
     yield;
@@ -180,8 +184,8 @@ export class SettlementSite {
   /** Turns finished paving geometry into meshes, once the dressing's textures are in. */
   *installation() {
     this.stagedMeshes = [];
-    const interiorMaterials = new Map();
-    const interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null };
+    this.interiorMaterials = new Map();
+    this.interiorSurfaces = { ...this.surfaces, props: this.props?.surface ?? null };
     for (const arrays of this.pavingArrays) {
       const material = arrays.kind === SHADE_LAYER
         ? createShadeMaterial()
@@ -194,12 +198,12 @@ export class SettlementSite {
     }
     const firstRoom = this.stagedMeshes.length;
     for (const arrays of this.interiorArrays ?? []) {
-      this.stagedMeshes.push(...createInteriorMeshes([arrays], interiorSurfaces, interiorMaterials));
+      this.stagedMeshes.push(...createInteriorMeshes([arrays], this.interiorSurfaces, this.interiorMaterials));
       yield;
     }
     if (this.roomIndex) {
       this.roomMeshes = this.stagedMeshes.slice(firstRoom);
-      for (const room of this.roomIndex.rooms) room.site = this;
+      for (const room of this.roomIndex.rooms) Object.assign(room, { site: this, meshes: this.roomMeshes });
     }
     if (this.foundationArrays) {
       const stoneSet = this.surfaces?.stone ?? null;
@@ -277,12 +281,14 @@ export class SettlementSite {
     if (this.disposed) return;
     this.disposed = true;
     this.residency?.release(this);
+    this.cellStreamer?.release(this);
     this.roomIndex = this.roomMeshes = null;
     this.installJob?.return();
     this.job?.return();
     this.job = null;
     this.installJob = null;
-    const materials = new Set();
+    // A streamed cell's materials outlive its meshes.
+    const materials = new Set(this.interiorMaterials?.values());
     this.review?.dispose();
     for (const child of new Set([...(this.stagedMeshes ?? []), ...this.paving.children])) {
       if (child.userData?.reviewShell) continue;

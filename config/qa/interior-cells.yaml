@@ -1,0 +1,7 @@
+# Standard rooms by spatial cell. Horizontal distances in metres from the rooms of a cell.
+cells:
+  size: 64
+  load: 90
+  leave: 120
+  lookSeconds: 1.5
+  timeoutMs: 12000

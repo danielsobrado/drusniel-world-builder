@@ -20,6 +20,8 @@ export class InteriorResidency {
     this.settings = settings;
     this.makeWorker = makeWorker;
     this.token = 0;
+    /** A selected room still needs frame budget. */
+    this.pending = false;
   }
 
   index(site, generator, tileSize) {
@@ -38,6 +40,11 @@ export class InteriorResidency {
     PerfCounters.set('interiorFrameResidentBytes', 0);
   }
 
+  /** The standard batches behind these rooms are about to go. */
+  releaseRooms(rooms) {
+    if (rooms.has(this.state?.room)) this.release();
+  }
+
   stopWorker() {
     this.worker?.terminate();
     this.worker = null;
@@ -47,6 +54,7 @@ export class InteriorResidency {
   reset() {
     this.release();
     this.stopWorker();
+    this.pending = false;
   }
 
   fail(state, error) {
@@ -92,12 +100,18 @@ export class InteriorResidency {
   }
 
   update(view, focus, camera, now, shouldYield) {
+    const room = this.advance(view, focus, camera, now, shouldYield);
+    this.pending = Boolean(room && !room.failed && !this.state?.patch);
+  }
+
+  /** Returns the selected room, or nothing where detail is unavailable. */
+  advance(view, focus, camera, now, shouldYield) {
     const { drawPreparation: preparation, worldPartition } = view.terrainView;
     const pressure = worldPartition?.lastBudgetStatus;
     if (!preparation?.settings.enabled || preparation.disposed || preparation.renderer?._isDeviceLost
       || pressure?.overSoftMemory || pressure?.rendererPressure?.active) {
       this.reset();
-      return;
+      return null;
     }
     const rules = this.settings.residency;
     const device = preparation.renderer?.backend?.device;
@@ -107,18 +121,19 @@ export class InteriorResidency {
       this.release();
       state = null;
     }
-    if (!room || state?.patch) return;
+    if (!room || state?.patch) return room;
     if (state && now - state.started > rules.timeoutMs) {
       this.fail(state, 'Frame preparation timed out');
-      return;
+      return room;
     }
-    if (state?.waiting || (!state && pressure?.pauseSpeculativeWorkers) || shouldYield()) return;
+    if (!state && pressure?.pauseSpeculativeWorkers) return null;
+    if (state?.waiting || shouldYield()) return room;
     try {
       if (!state) {
         this.state = state = { room, token: ++this.token, preparation, device, started: now,
           waiting: true, meshes: [], bytes: 0 };
         this.start(state);
-        return;
+        return room;
       }
       do {
         const step = state.job.next();
@@ -127,12 +142,13 @@ export class InteriorResidency {
           PerfCounters.inc('interiorFramePublished');
           PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
           PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.patch.bytes);
-          return;
+          return room;
         }
-        if (step.value === WAIT_FOR_DRAW_PREPARATION) return;
+        if (step.value === WAIT_FOR_DRAW_PREPARATION) return room;
       } while (!shouldYield());
     } catch (error) {
       this.fail(state, error);
     }
+    return room;
   }
 }

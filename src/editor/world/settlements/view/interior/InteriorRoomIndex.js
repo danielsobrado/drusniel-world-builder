@@ -1,5 +1,9 @@
 export const frameRole = key => key === 'wood' || key === 'plaster' || key === 'stone';
 
+export function indexedRoom(building, shell, ranges) {
+  return { building, shell, cos: Math.cos(building.yaw), sin: Math.sin(building.yaw), ranges };
+}
+
 /** Record complete triangles after each house, including pages split in the middle of a room. */
 export class InteriorRoomIndex {
   rooms = [];
@@ -21,8 +25,7 @@ export class InteriorRoomIndex {
       if (store.cell.materials.get(batch.materialKey) === batch) next.push({ slot, start: end });
     }
     this.tails.set(store.cell, next);
-    const cos = Math.cos(building.yaw), sin = Math.sin(building.yaw);
-    this.rooms.push({ building, shell, cos, sin, ranges });
+    this.rooms.push(indexedRoom(building, shell, ranges));
   }
 }
 

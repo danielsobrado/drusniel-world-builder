@@ -8,7 +8,7 @@ export function* stageFrame(state, groups, maxBytes) {
   const { site } = room;
   const materials = new Map();
   for (const { slot } of room.ranges) {
-    const mesh = site.roomMeshes[slot];
+    const mesh = room.meshes[slot];
     materials.set(mesh.userData.interiorKey, mesh.material);
   }
   const supplied = new Set();
@@ -30,7 +30,7 @@ export function* stageFrame(state, groups, maxBytes) {
   if (meshes.some(mesh => !preparation.isMaterialPrepared(mesh, mesh.material))) {
     throw new Error('Interior draw preparation bypassed');
   }
-  state.patch = excludeRoom(site.roomMeshes, room.ranges);
+  state.patch = excludeRoom(room.meshes, room.ranges);
   site.paving.add(...meshes);
 }
 

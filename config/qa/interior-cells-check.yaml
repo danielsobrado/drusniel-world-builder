@@ -1,0 +1,7 @@
+# Simulated runs for scripts/check-interior-cells.mjs. Seconds, metres.
+step: 0.1
+# Worker time is measured on the checking host, then multiplied to stand in for a busy machine.
+workerSlowdown: [1, 4]
+# Metres between sampled positions in town, for resident memory and draws.
+grid: 10
+gridReach: 40
