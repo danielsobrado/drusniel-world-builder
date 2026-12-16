@@ -32,7 +32,7 @@ Rural people are not counted.
 | Grukmar | surface | goblin 48 %, orc 33 %, rakhnid 10 %, giant 4 %, dark elf 3 % |
 | Wyrmreach | surface | orc 57 %, goblin 17 %, giant 15 %, rakhnid 5 %, human 3 % |
 
-The shares are proposals. They start from each culture's weights and the
+The owner accepted these shares as a start on 16 December. They come from each culture's weights and the
 [map's populations](reference/astalor-local-cultures-populations.md), with neighbours added where that
 reference describes mixed towns.
 
@@ -44,10 +44,32 @@ reference describes mixed towns.
 - **Game.** Nothing yet. A test keeps `setting` and the game's own idea of which realms are underground or
   wooded in step.
 
+## Buildings: decided, not built
+
+Owner decisions, 16 December 2026.
+
+| Region | Decision | Today |
+| --- | --- | --- |
+| Umbra'kor | Only a guarded gate in the rock above ground. The city is below, entered through a loading screen. | 62 towns of ordinary surface houses |
+| Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | 66 towns of ordinary surface houses |
+
+Order of work:
+
+1. **Building shares to YAML.** Move the house, shop and hall mixes out of `SceneRecipeResolver` into a block per
+   region beside `towns`. Every town must plan exactly as before.
+2. **Entrances in the world.** Locations are reachable only as showcases. `config/instanced-locations.yaml`
+   reserves `source` and `entrances` for sites on the map, and nothing reads them yet. A gate needs a place, an
+   interaction, a site of its own seed and the way back, through `PlayerEntryTransition`.
+3. **Umbra'kor gates.** Only once a gate leads somewhere, plan its towns as a gate with no houses, streets or
+   farms. Check residents, the skyline, map markers, teleports and saves made inside a town.
+4. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
+   court, understory workshop, living market kiosk. Start with one home and one workshop in one town.
+
+Steps 1 to 3 change town plans or streaming, so they follow the [performance guide](perf-qa.md), and the result
+needs a native review.
+
 ## Not yet
 
-- Buildings. Towns in Elenoria and Umbra'kor are still drawn as ordinary surface houses. Building shares are
-  in code (`SceneRecipeResolver`), not in YAML.
 - Residents walking the game's streets carry a culture but no race.
 - The three pilot towns in `public/world-sim/` were exported before this file existed.
 - Races differ in name only in the simulator: lifespans, births and food are the same until
