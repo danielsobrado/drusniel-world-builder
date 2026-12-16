@@ -81,7 +81,7 @@ export class InteriorResidency {
 
   start(state) {
     const { building, site } = state.room;
-    const message = { token: state.token, building, limits: this.settings.finish, bounce: site.cellStreamer?.bounce ?? null,
+    const message = { token: state.token, building, limits: this.settings.finish, lighting: site.cellStreamer?.lightingOf(site, [building]) ?? null,
       recipe: interiorFinish(building, site.roomIndex.context, this.settings) };
     if (!this.worker) {
       const worker = this.worker = this.makeWorker();

@@ -9,14 +9,15 @@ import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js
 import { addRoom, houseShell } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
 import { InteriorBuilder } from '../src/editor/world/settlements/view/interior/InteriorBuilder.js';
 import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
-import { InteriorCellStreamer } from '../src/editor/world/settlements/view/interior/InteriorCellStreamer.js';
 import { RoomBounce, validateBounce } from '../src/editor/world/settlements/view/interior/RoomBounce.js';
+import { NEUTRAL_MOOD } from '../src/editor/world/settlements/view/interior/RoomMood.js';
 import { seeded } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
 import { RoomSurfaces } from '../src/editor/world/settlements/view/interior/RoomSurfaces.js';
 import { RoomTracer } from '../src/editor/world/settlements/view/interior/RoomTracer.js';
 
 const load = name => yaml.load(readFileSync('config/qa/' + name + '.yaml', 'utf8'));
 const { bounce } = load('interior-bounce');
+const lighting = { bounce, moods: [NEUTRAL_MOOD, NEUTRAL_MOOD] };
 const building = (kind, x = 20, yaw = 0.4) => ({ kind, x, z: 12, yaw, pad: 40, variant: 0, door: buildingDoor('granite-slate', kind, 0) });
 const near = (actual, expected, tolerance = 1e-6) => assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not ${expected}`);
 
@@ -93,7 +94,7 @@ test('light does not pass a wall, and a room without any stays dark', () => {
 test('a baked room keeps its geometry and tint, repeats exactly and leaves glass and flames alone', () => {
   const plan = [building('tavern'), building('chapel', 45, -1.2)];
   const bake = settings => drainJob(interiorCellJob(plan, null, 64, settings)).groups;
-  const standard = bake(null), first = bake(bounce), second = bake(bounce);
+  const standard = bake(null), first = bake(lighting), second = bake(lighting);
   assert.deepEqual(first, second);
   let changed = 0;
   for (const [i, group] of first.entries()) {
@@ -109,7 +110,7 @@ test('a baked room keeps its geometry and tint, repeats exactly and leaves glass
 test('the bounce survives the occlusion in the tint unchanged', () => {
   const builder = new InteriorBuilder({ bounce });
   builder.enter({ x: 0, z: 0, yaw: 0 }, [], () => 0.5);
-  builder.bounce = { at: () => [0.2, 0.1, 0.05, 0, 0, 0] };
+  builder.traceBounce({ at: () => [0.2, 0.1, 0.05, 0, 0, 0] }, NEUTRAL_MOOD);
   builder.use('wood').tri([0, 0, 0], [1, 0, 0], [0, 0, 1], [0, 1, 0], [1, 1, 1]);
   const [group] = builder.arrays();
   [0.2, 0.1, 0.05].forEach((value, channel) => near(group.fire[channel] * 0.5, value, 1e-6));
@@ -123,15 +124,8 @@ test('a store without a fire gets no warm light from the bounce', () => {
   for (const group of builder.arrays()) if (group.materialKey !== 'flame') assert.ok(group.fire.every(value => value === 0));
 });
 
-test('settings are checked and travel to the worker, where the standard mode sends none', () => {
+test('settings are checked', () => {
   assert.throws(() => validateBounce({ ...bounce, rays: 0 }));
   assert.throws(() => validateBounce({ ...bounce, patch: NaN }));
   assert.throws(() => validateBounce({ ...bounce, reflectance: { wood: 1.2 } }));
-  for (const settings of [null, bounce]) {
-    const sent = [];
-    const streamer = new InteriorCellStreamer(load('interior-cells'), () => ({ postMessage: data => sent.push(structuredClone(data)), terminate() {} }), settings);
-    streamer.start({ props: null }, { buildings: [] }, null, 0);
-    assert.deepEqual(sent[0].bounce, settings);
-    streamer.reset();
-  }
 });

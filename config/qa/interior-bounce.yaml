@@ -3,9 +3,6 @@ bounce:
   # Vertices this close with a similar normal share one gather.
   patch: 0.2
   rays: 16
-  # The fixed shares the standard bake adds where a light does not reach. The bounce replaces them.
-  wrap: 0
-  shadowed: 0
   # Mean linear reflectance of each material's texture, over which the vertex tint is laid.
   # Materials without an entry neither block nor reflect light.
   reflectance:

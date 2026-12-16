@@ -21,13 +21,16 @@ export function batchBounds(positions) {
   return { center, radius: Math.sqrt(squared) };
 }
 
-/** One cell's standard rooms, without their street doorways. `ranges` follows the order of `buildings`. */
-export function* interiorCellJob(buildings, props, cellMetres, bounce = null) {
-  const builder = new InteriorBuilder({ cellMetres, bounce });
+/**
+ * One cell's rooms, without their street doorways. `ranges` follows the order of `buildings`.
+ * @param {?{ bounce: object, moods: object[] }} lighting a traced bounce and each building's mood, or null for the standard bake
+ */
+export function* interiorCellJob(buildings, props, cellMetres, lighting = null) {
+  const builder = new InteriorBuilder({ cellMetres, bounce: lighting?.bounce });
   const index = new InteriorRoomIndex();
-  for (const building of buildings) {
+  for (const [i, building] of buildings.entries()) {
     const shell = houseShell(building);
-    addRoom(builder, building, shell, props);
+    addRoom(builder, building, shell, props, null, lighting?.moods[i]);
     index.record(builder.batches, building, shell);
     yield;
   }

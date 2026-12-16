@@ -2,6 +2,7 @@ import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { interiorCellJob } from './InteriorCellBake.js';
 import { validateBounce } from './RoomBounce.js';
+import { roomMood, validateMoods } from './RoomMood.js';
 import { cellGap, interiorCells } from './InteriorCells.js';
 import { cellBytes, evictCell, stageCell } from './InteriorCellStage.js';
 
@@ -14,15 +15,22 @@ function createWorker() {
  * cell at a time. A site keeps its street doorways, surfaces and collision whole.
  */
 export class InteriorCellStreamer {
-  /** @param {?object} bounce settings of the traced bounce (RoomBounce), or null for the standard bake */
-  constructor({ cells }, makeWorker = createWorker, bounce = null) {
+  /**
+   * @param {?{ bounce: object, moods: object, realm?: string }} lighting settings of the traced bounce
+   *   (RoomBounce) and its moods (RoomMood), or null for the standard bake. `realm` shows every
+   *   settlement in the mood of one realm.
+   */
+  constructor({ cells }, makeWorker = createWorker, lighting = null) {
     const { size, load, leave, lookSeconds, timeoutMs } = cells;
     if (![size, load, leave, lookSeconds, timeoutMs].every(n => Number.isFinite(n) && n > 0) || !(load < leave)) {
       throw new Error('Invalid interior cell settings');
     }
-    if (bounce) validateBounce(bounce);
+    if (lighting) {
+      validateBounce(lighting.bounce);
+      validateMoods(lighting.moods);
+    }
     this.settings = cells;
-    this.bounce = bounce;
+    this.lighting = lighting;
     this.makeWorker = makeWorker;
     this.token = 0;
     this.active = null;
@@ -34,6 +42,15 @@ export class InteriorCellStreamer {
 
   attach(site) {
     site.interiorCells = interiorCells(site.plan.buildings, this.settings.size);
+  }
+
+  /** What a worker needs to light these buildings: plain data, with one mood for each. */
+  lightingOf(site, buildings) {
+    if (!this.lighting) return null;
+    const { bounce, moods, realm } = this.lighting;
+    const { hasRegionalIdentity, identity } = site.plan.profile ?? {};
+    const area = realm ?? (hasRegionalIdentity ? identity.loreRealm : null);
+    return { bounce, moods: buildings.map(({ kind }) => roomMood(moods, area, kind)) };
   }
 
   /** The site is going away and disposes what it has attached. */
@@ -109,7 +126,8 @@ export class InteriorCellStreamer {
           if (worker === this.worker) this.fallBack(event.message ?? 'Interior cell worker failed');
         };
       }
-      const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size, bounce: this.bounce };
+      const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size,
+        lighting: this.lightingOf(site, cell.buildings) };
       // Clone only the scan geometry once. Textures and GPU resources stay site-owned.
       if (this.props !== site.props) {
         this.props = site.props;

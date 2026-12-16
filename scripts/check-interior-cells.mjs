@@ -12,6 +12,7 @@ import { SETTLEMENT_VIEW } from '../src/editor/world/settlements/view/Settlement
 import { settlementDoorwayJob, settlementInteriorJob } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
 import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
 import { interiorCells } from '../src/editor/world/settlements/view/interior/InteriorCells.js';
+import { NEUTRAL_MOOD } from '../src/editor/world/settlements/view/interior/RoomMood.js';
 import { InteriorCellStreamer } from '../src/editor/world/settlements/view/interior/InteriorCellStreamer.js';
 
 const load = name => yaml.load(readFileSync('config/qa/' + name + '.yaml', 'utf8'));
@@ -19,6 +20,7 @@ const settings = load('interior-cells');
 const check = load('interior-cells-check');
 /** `--bounce` streams the rooms with their traced bounce instead of proving them equal to the standard bake. */
 const bounce = process.argv.includes('--bounce') ? load('interior-bounce').bounce : null;
+const lighting = buildings => bounce && { bounce, moods: buildings.map(() => NEUTRAL_MOOD) };
 const draw = { range: SETTLEMENT_VIEW.interiorRange, hysteresis: SETTLEMENT_VIEW.interiorHysteresis };
 const props = await readProps();
 const { plan, town } = reviewWorld();
@@ -58,7 +60,7 @@ const [whole, wholeMs] = timed(() => drainJob(settlementInteriorJob(plan, props)
 const [doorways, doorwayMs] = timed(() => drainJob(settlementDoorwayJob(plan)));
 const cells = interiorCells(plan.buildings, size);
 const baked = new Map(cells.map(({ key, buildings }) => {
-  const [result, ms] = timed(() => drainJob(interiorCellJob(buildings, props, size, bounce)), bounce ? 1 : 3);
+  const [result, ms] = timed(() => drainJob(interiorCellJob(buildings, props, size, lighting(buildings))), bounce ? 1 : 3);
   return [key, { result, ms }];
 }));
 const rooms = [...baked.values()].flatMap(({ result }) => result.groups);

@@ -1,0 +1,44 @@
+# How rooms with the traced bounce are lit. A room's mood is `default`, times the row of
+# its settlement's lore realm, times the row of its building kind. A missing row or value
+# counts as 1, so a new area needs only what sets it apart.
+#
+#   fill      Light in the shadows that no surface explains. 0 is the traced light alone,
+#             1 as bright as rooms without the bounce. Never ends above 1.
+#   bounce    Strength of the light that surfaces pass on, with their colour.
+#   fire      Strength and colour of hearths and candles on everything they light, as red, green, blue.
+#             Firelight starts at about [1, 0.5, 0.18], so a cold light needs a large blue. Flames keep their colour.
+#   daylight  Strength of the door and windows.
+moods:
+  default: { fill: 0.35, bounce: 1.25, fire: [1, 1, 1], daylight: 1 }
+
+  realms:
+    # Pale stone and lime plaster in good order.
+    lumeshire: { fill: 1.2, daylight: 1.1 }
+    # Deep low roofs over heavy stone, a shared fire.
+    zuraldi: { fill: 0.8, fire: [1.08, 0.98, 0.88], daylight: 0.85 }
+    # Halls in the rock, lit by the forge.
+    stonehold: { fill: 0.35, bounce: 1.1, fire: [1.2, 0.92, 0.7], daylight: 0.6 }
+    # Smoke and fog round small fires.
+    grukmar: { fill: 0.55, fire: [0.92, 1, 0.5], daylight: 0.7 }
+    # Measured, glazed, sober.
+    contia: { fill: 1.5, fire: [0.9, 1.04, 1.5], daylight: 1.2 }
+    # Long winters around a great fire.
+    frostgard: { fill: 0.6, fire: [1.22, 1.02, 0.86], daylight: 0.8 }
+    # Daylight through a canopy, sap lanterns.
+    elenoria: { fill: 1.1, bounce: 1.2, fire: [0.88, 1.08, 0.82], daylight: 0.95 }
+    # Controlled pockets of pale light in the dark.
+    umbrakor: { fill: 0.1, bounce: 0.9, fire: [0.46, 0.8, 2.9], daylight: 0.4 }
+    # Few people, little oil, a storm outside.
+    wyrmreach: { fill: 0.3, bounce: 0.9, fire: [0.72, 0.8, 1.15], daylight: 0.6 }
+
+  kinds:
+    # Warm and shaded between the lights.
+    tavern: { fill: 0.8, fire: [1.12, 1.02, 0.92] }
+    # Still and dim around the altar.
+    chapel: { fill: 0.55, bounce: 1.1, daylight: 1.1 }
+    smithy: { fill: 0.4, fire: [1.2, 0.95, 0.8], daylight: 0.85 }
+    bakery: { fill: 1.1, fire: [1.08, 1, 0.94] }
+    # Goods have to be seen.
+    shop: { fill: 1.3, daylight: 1.1 }
+    markethall: { fill: 1.3, daylight: 1.15 }
+    warehouse: { fill: 0.5, daylight: 0.9 }

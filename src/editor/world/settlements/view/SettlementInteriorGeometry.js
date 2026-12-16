@@ -6,6 +6,7 @@ import { drawPiece } from './interior/RoomFurnitureMesh.js';
 import { plankFloor } from './interior/PlankFloor.js';
 import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { RoomBounce } from './interior/RoomBounce.js';
+import { NEUTRAL_MOOD, moodLights } from './interior/RoomMood.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
 import { planRoom } from './interior/RoomPlan.js';
@@ -194,18 +195,21 @@ function roomLevels(building) {
   return { floor, height, top, doorTop: Math.min(top - 0.25, building.pad + building.door.height) };
 }
 
-/** Everything seen from inside one house. Returns the plan it was drawn from. */
-export function addRoom(b, building, shell, props, layout = null) {
+/**
+ * Everything seen from inside one house. Returns the plan it was drawn from.
+ * `mood` (RoomMood) only applies to a builder that traces the bounce.
+ */
+export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL_MOOD) {
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
   const { floor, height, top, doorTop } = roomLevels(building);
   const plan = layout ?? planRoom(building, shell, height);
-  const lights = plan.lights.map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
+  const lights = (b.bounceSettings ? moodLights(plan.lights, mood) : plan.lights).map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
   b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
     plan.windows ? roomWindowFrame(shell, floor) : null);
   if (b.bounceSettings) {
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     addRoom(surfaces, building, shell, props, layout);
-    b.bounce = new RoomBounce(surfaces, (point, n) => b.lightAt(point, n), b.bounceSettings);
+    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n), b.bounceSettings), mood);
   }
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
@@ -259,8 +263,8 @@ export function addDoorway(b, building, shell, openEntrance) {
   buildExteriorDoorway(b, building, shell, floor, doorTop, openEntrance);
 }
 
-export function addHouse(b, building, shell, props, layout = null) {
-  const { openEntrance } = addRoom(b, building, shell, props, layout);
+export function addHouse(b, building, shell, props, layout = null, mood = undefined) {
+  const { openEntrance } = addRoom(b, building, shell, props, layout, mood);
   addDoorway(b, building, shell, openEntrance);
 }
 

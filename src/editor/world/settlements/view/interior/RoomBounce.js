@@ -17,9 +17,9 @@ function cosineDirections(count) {
   });
 }
 
-export function validateBounce({ patch, rays, wrap, shadowed, reflectance }) {
+export function validateBounce({ patch, rays, reflectance }) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
-  if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0) || !share(wrap) || !share(shadowed)
+  if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0) 
     || !Object.values(reflectance).every(share)) throw new Error('Invalid interior bounce settings');
 }
 

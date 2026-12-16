@@ -54,10 +54,10 @@ export class InteriorBuilder {
     this.batches = new InteriorBatchStore(options);
     this.materialKey = 'plain';
     this.lights = [];
-    /** Optional settings of a traced bounce (RoomBounce), which replaces the fixed shares. */
+    /** Optional settings of a traced bounce (RoomBounce). Each room turns it on with `traceBounce`. */
     this.bounceSettings = options.bounce ?? null;
-    this.wrap = options.bounce?.wrap ?? WRAP;
-    this.shadowed = options.bounce?.shadowed ?? SHADOWED;
+    this.wrap = WRAP;
+    this.shadowed = SHADOWED;
   }
 
   /**
@@ -68,6 +68,8 @@ export class InteriorBuilder {
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
     this.bounce = null;
+    this.wrap = WRAP;
+    this.shadowed = SHADOWED;
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
     const angle = roomAngle(building.yaw);
     this.angle = angle >> 6;
@@ -80,6 +82,14 @@ export class InteriorBuilder {
     this.occlusion = occlusion;
     this.shadow = shadow;
     this.batches.enter(building.x, -building.z);
+  }
+
+  /** Light what follows with a traced bounce, keeping only `fill` of the fixed shares it replaces (RoomMood). */
+  traceBounce(bounce, { fill, bounce: gain }) {
+    this.bounce = bounce;
+    this.bounceGain = gain;
+    this.wrap = WRAP * fill;
+    this.shadowed = SHADOWED * fill;
   }
 
   /** Which material what follows is made of. */
@@ -132,8 +142,9 @@ export class InteriorBuilder {
         reach *= shadowed;
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
       }
-      // Applied last: which windows a point can see does not depend on how its fill is made.
+      // Applied last: which windows a point can see does not depend on the room's mood.
       if (wrap !== WRAP) reach *= (cosine * (1 - wrap) + wrap) / facing;
+      if (source.gain !== undefined) reach *= source.gain;
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else {
         light[0] += color[0] * reach;
@@ -151,7 +162,7 @@ export class InteriorBuilder {
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
     // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
-    if (bounced) for (let channel = 0; channel < light.length; channel += 1) light[channel] += bounced[channel] / open;
+    if (bounced) for (let channel = 0; channel < light.length; channel += 1) light[channel] += bounced[channel] * this.bounceGain / open;
     this.store(point, n, color, open, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }
