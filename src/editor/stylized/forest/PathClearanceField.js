@@ -24,7 +24,8 @@ function anyRingProbe(worldX, worldZ, maxRadius, step, predicate) {
 }
 
 /**
- * Keeps trees, bushes and boulders off roads and their shoulders. Authored roads
+ * Keeps trees, bushes and boulders off roads and their shoulders, and off the fields,
+ * fences and furniture of towns, which `tileAt` reports as road. Authored roads
  * are measured from the canonical tile map; deterministic natural trails use the
  * same continuous field as the materials. Neither depends on resident chunks.
  */

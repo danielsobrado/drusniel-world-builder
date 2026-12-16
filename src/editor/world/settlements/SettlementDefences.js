@@ -35,7 +35,7 @@ export function wallLine(profile, random) {
  * few joints. Stretches over water or cliffs are left open. Pieces are workshop
  * castle archetypes, so they share the masonry pipeline.
  */
-export function planDefences({ profile, occupancy, streets, random }) {
+export function planDefences({ profile, occupancy, streets, roads = [], random }) {
   if (!profile.walled) return [];
   const radiusAt = wallLine(profile, random);
   const point = (angle) => [Math.sin(angle) * radiusAt(angle), Math.cos(angle) * radiusAt(angle)];
@@ -57,21 +57,27 @@ export function planDefences({ profile, occupancy, streets, random }) {
   }
   // The last length closes the ring; a short one would overlap the first.
   if (travelled < segment * 0.6) joints.pop();
-  const gates = streets
-    // An avenue stops short of the wall: the road beyond it carries the gate.
-    .filter(({ kind, avenue }) => kind === 'main' && !avenue)
-    .map((street) => {
-      const crossing = street.points.find(([x, z]) => Math.hypot(x, z) >= radiusAt(Math.atan2(x, z))) ?? street.points.at(-1);
-      return point(Math.atan2(crossing[0], crossing[1]));
-    });
-  const pieces = [];
-  for (const [x, z] of gates) {
-    // The gate passage faces out along the road.
-    const angle = Math.atan2(x, z);
-    pieces.push(piece('gatehouse', x, z, angle));
-    occupancy.claim(rect(x, z, ...buildingEntry('gatehouse', 0).footprint, angle));
+  const beyond = ([x, z]) => Math.hypot(x, z) >= radiusAt(Math.atan2(x, z));
+  // An avenue stops short of the wall: the road beyond it carries the gate.
+  const crossings = streets.filter(({ kind, avenue }) => kind === 'main' && !avenue)
+    .map((street) => street.points.find(beyond) ?? street.points.at(-1));
+  // The map's other roads through the wall get one too, where there is room for it beside the rest.
+  for (const { points } of roads) {
+    for (let index = 1; index < points.length; index += 1) if (beyond(points[index]) !== beyond(points[index - 1])) crossings.push(points[index]);
   }
-  const gateReach = buildingEntry('gatehouse', 0).footprint[0] / 2 + segment * 0.4;
+  const gateFootprint = buildingEntry('gatehouse', 0).footprint;
+  const gateReach = gateFootprint[0] / 2 + segment * 0.4;
+  const gates = [];
+  const pieces = [];
+  for (const [crossX, crossZ] of crossings) {
+    // The gate passage faces out along the road.
+    const angle = Math.atan2(crossX, crossZ), [x, z] = point(angle), box = rect(x, z, ...gateFootprint, angle);
+    if (!occupancy.isDry(box)) continue;
+    if (gates.some(([gx, gz]) => Math.hypot(gx - x, gz - z) < gateFootprint[0] + 1)) continue;
+    gates.push([x, z]);
+    pieces.push(piece('gatehouse', x, z, angle));
+    occupancy.claim(box);
+  }
   for (let index = 0; index < joints.length; index += 1) {
     const [ax, az] = joints[index];
     const [bx, bz] = joints[(index + 1) % joints.length];
@@ -91,7 +97,8 @@ export function planDefences({ profile, occupancy, streets, random }) {
     if (index % TOWER_EVERY === 0) {
       const joint = Math.atan2(ax, az);
       const tower = rect(ax, az, ...buildingEntry('tower', 0).footprint, joint);
-      if (occupancy.conflict(tower, { clearance: 0, ignoreStreets: true, ground: true }) === 'water') continue;
+      // A tower stands in the wall's own line, so only the ground can refuse it.
+      if (!occupancy.isDry(tower) || occupancy.onRoad(tower)) continue;
       occupancy.claim(rect(tower.x, tower.z, 1, 1, joint), { soft: true });
       pieces.push(piece('tower', tower.x, tower.z, joint));
     }

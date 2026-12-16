@@ -8,8 +8,6 @@ export const P = (x, y, z) => ({ x, y, z });
 /** Which way along its own across-axis a district looks onto the void, and how far in from the edge a road may land. */
 const FRONT = { homes: [1, 0, 0], compound: [-1, 0, 0], beds: [0, 0, 1] };
 const ALONG = { homes: [0, 0, 1], compound: [0, 0, 1], beds: [1, 0, 0] };
-/** Clear walking strip between a district's front edge and what stands in it, from its middle. */
-export const LANE = { homes: 2, compound: 6, beds: 6.6 };
 const FRONT_EDGE = 7.6;
 
 /** The turn that makes a district of `role` look along the plan direction (dx, dz). */

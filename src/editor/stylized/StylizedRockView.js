@@ -654,6 +654,7 @@ export class StylizedRockView {
       radiusForScale: options.radiusForScale,
       config: this.coastStoneConfig,
       coastalDistanceAt: (x, z) => this.oceanDistance.worldDistanceAt(x, z),
+      blocked: this.pathClearance?.enabled ? (x, z, r = 0) => this.pathClearance.blocks(x, z, r) : null,
     });
   }
 

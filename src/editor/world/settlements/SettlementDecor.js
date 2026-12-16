@@ -1,6 +1,6 @@
 import { buildingEntry } from './SettlementBuildingCatalog.js';
 import { rect } from './SettlementGeometry.js';
-import { marketHallReach } from './SettlementMarkets.js';
+import { marketHallReach, squareHeart } from './SettlementMarkets.js';
 import { hasTrait } from './SettlementSignature.js';
 import { STREET_WIDTH } from './SettlementStreets.js';
 
@@ -139,11 +139,23 @@ function tradeGoods({ buildings, occupancy, props, random }) {
  */
 function squareFurniture({ profile, signature, occupancy, square, props, random }) {
   const { x: cx, z: cz, radius: squareRadius, kind } = square;
-  const put = (propKind, variant, angle, distance, yaw) => props.push({
-    kind: propKind, variant, x: cx + Math.sin(angle) * distance, z: cz + Math.cos(angle) * distance, yaw,
-  });
+  // Off the road through the square, off the water at its edge and out of one another's way.
+  const put = (propKind, variant, angle, distance, yaw) => {
+    const x = cx + Math.sin(angle) * distance, z = cz + Math.cos(angle) * distance;
+    const box = rect(x, z, ...buildingEntry(propKind, variant).footprint, yaw);
+    if (!occupancy.fits(box, { clearance: 0.1, ignoreSquares: true, ignoreStreets: true, ignoreAccess: true })) return;
+    occupancy.claim(box, { soft: true });
+    props.push({ kind: propKind, variant, x, z, yaw });
+  };
   const fountain = kind === 'grand-square' || (kind === 'square' && cx === 0 && cz === 0 && hasTrait(signature, 'fountain-square'));
-  if (kind !== 'market-hall') props.push({ kind: fountain ? 'fountain' : 'well', variant: 0, x: cx, z: cz, yaw: random() * Math.PI * 2 });
+  if (kind !== 'market-hall') {
+    const heart = fountain ? 'fountain' : 'well', yaw = random() * Math.PI * 2;
+    const box = squareHeart(square, buildingEntry(heart, 0).footprint, yaw, occupancy);
+    if (box) {
+      occupancy.claim(box, { soft: true });
+      props.push({ kind: heart, variant: 0, x: box.x, z: box.z, yaw });
+    }
+  }
   const stalls = profile.market || kind !== 'square' ? 2 + profile.rank * 2 : 0;
   // Stall rings as [share of the radius, count]; round a hall, midway from its corners to the rim.
   const rings = {

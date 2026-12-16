@@ -32,8 +32,13 @@ const mixes = (table, owner) => Object.fromEntries(Object.entries(table).map(([k
 
 /** @param {object} regions from config/region-peoples.yaml */
 export function regionBuildings(regions) {
-  return Object.fromEntries(Object.entries(regions).map(([region, { setting, buildings }]) => {
+  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings }]) => {
     if (!SETTINGS.includes(setting)) throw new Error(`${region}.setting must be one of ${SETTINGS.join(', ')}`);
+    if (setting === 'underground') {
+      if (buildings) throw new Error(`${region}.buildings: an underground region shows no buildings above ground`);
+      if (!gate) throw new Error(`${region}.gate: an underground region needs the landmark its towns are entered by`);
+      return [region, { setting, gate }];
+    }
     const zones = buildings?.zones ?? {};
     if (ZONES.some(zone => !zones[zone]) || Object.keys(zones).length !== ZONES.length) throw new Error(`${region}.buildings.zones needs ${ZONES.join(', ')}`);
     return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null }];

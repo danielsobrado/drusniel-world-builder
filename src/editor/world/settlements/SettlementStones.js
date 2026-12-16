@@ -14,10 +14,15 @@ export const SETTLEMENT_STONES = Object.freeze({
   // Dressed blocks waiting by a smithy or a warehouse.
   quarryBlock: Object.freeze({ archetype: 'block', variants: 3, size: 0.95 }),
   // Field clearance: what the plough turned up, heaped at the corner of the field.
-  boulder: Object.freeze({ archetype: 'boulder', variants: 4, size: 1.35 }),
+  boulder: Object.freeze({ archetype: 'boulder', variants: 4, size: 1.35, rise: 0.65 }),
   fieldstone: Object.freeze({ archetype: 'pebble', variants: 3, size: 0.6 }),
   // Bare rock breaking the slopes round a hill town of the frontier and mountain peoples.
-  outcrop: Object.freeze({ archetype: 'boulder', variants: 4, size: 3.4 }),
+  outcrop: Object.freeze({ archetype: 'boulder', variants: 4, size: 3.4, rise: 0.65 }),
+  // Rock tall enough to stand a gate in (SettlementGatePost): a long back and a standing side.
+  // `rise` is its height as a share of its size.
+  // `uvDensity` keeps the stone's grain the size it has on the smaller kinds.
+  crag: Object.freeze({ archetype: 'outcrop', variants: 3, size: 10, uvDensity: 3, rise: 0.57 }),
+  spur: Object.freeze({ archetype: 'shard', variants: 3, size: 8, uvDensity: 2.4, rise: 0.95 }),
 });
 
 /** Peoples who build on rocky ground (the recipe's own kit family, TownPrefabCatalog). */

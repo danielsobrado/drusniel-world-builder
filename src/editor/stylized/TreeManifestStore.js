@@ -48,11 +48,13 @@ export function createPathClearanceField(terrainView, config) {
   const key = JSON.stringify(config.path ?? {});
   terrainView.placementPaths ??= new Map();
   if (terrainView.placementPaths.has(key)) return terrainView.placementPaths.get(key);
+  const roadTileId = config.path?.tileId ?? 13;
   const field = new PathClearanceField({
-    tileAt: (cellX, cellZ) => terrainView.tileMap.get(cellX, cellZ),
+    // What a town stands or sows beside its roads is kept clear like them (PreparedPlacementChunk does the same).
+    tileAt: (cellX, cellZ) => (terrainView.worldStore.generator?.keepsClear?.(cellX, cellZ) ? roadTileId : terrainView.tileMap.get(cellX, cellZ)),
     tileSize: terrainView.worldStore.tileSize,
     chunkSize: terrainView.worldStore.chunkSize,
-    roadTileId: config.path?.tileId ?? 13,
+    roadTileId,
     clearCells: config.path?.clearCells ?? 0,
     naturalTrail: config.path?.naturalTrail,
     revisionProvider: () => terrainView.worldStore.revision,

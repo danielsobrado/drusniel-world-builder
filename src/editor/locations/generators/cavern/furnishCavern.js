@@ -1,32 +1,14 @@
+import { CavernFloor } from './CavernFloor.js';
 import { LAKE, SHELVES } from './CavernRock.js';
-import { P, flat, lerp, outline, outside, spot } from './cavernGeometry.js';
+import { P, flat, lerp, outline, outside } from './cavernGeometry.js';
+import { cavernWays } from './cavernWays.js';
+import { settle } from './settleCavern.js';
 import { turnedPoint } from './TurnedBuilder.js';
 
 const TURN = Math.PI * 2;
-const RING_TURNS = 24;
+const HOUSES_PER_PERCH = 3;
 /** Rock a perch needs between its own floor and the roofs below it. */
 const ABOVE = 20;
-
-/** Houses and stalls round the market, evenly mixed. A pillar's houses are cut into it and its stalls stand out on the rim. */
-function ringOf({ ringHouses, ringStalls }, { core, radius }, turn, ends) {
-  const near = (angle, at, r) => ends.some(end => Math.hypot(end.x - at.x - Math.cos(angle) * r, end.z - at.z - Math.sin(angle) * r) < 5);
-  if (core === 'pillar') {
-    const houses = Array.from({ length: ringHouses }, (_, i) => ({ angle: turn + i / ringHouses * TURN, stall: false, radius: 13.4 }));
-    const stalls = Array.from({ length: 12 }, (_, i) => ({ angle: turn + (i + 0.5) / 12 * TURN, stall: true, radius: radius - 3.6 }))
-      .filter(({ angle, radius: r }) => !near(angle, ends.centre, r));
-    return [...houses, ...stalls.filter((_, i) => Math.floor(i * ringStalls / stalls.length) !== Math.floor((i + 1) * ringStalls / stalls.length))];
-  }
-  const total = ringHouses + ringStalls;
-  return Array.from({ length: total }, (_, i) => ({
-    angle: turn + i / total * TURN, stall: Math.floor(i * ringStalls / total) !== Math.floor((i + 1) * ringStalls / total),
-  }));
-}
-
-/** Crystals round the market: against the citadel or the square's middle, or in the rock between a pillar's houses. */
-function lampsOf({ core }, houses, gap) {
-  if (core === 'pillar') return { count: houses.length, radius: 14.6, turn: houses[0].angle + gap };
-  return core === 'square' ? { count: 4, radius: 3.6, turn: 0 } : { count: 6, radius: 8.4, turn: 0 };
-}
 
 /** Shelves high in the walls, clear of everything below them. */
 function perchesFor(count, places, r) {
@@ -78,27 +60,15 @@ function boatsFor(count, beds, places, r) {
 export function furnishCavern(layout, shared, programme, r) {
   const { ledge, market, districts, roads } = layout;
   const places = [ledge, market, ...districts];
-  const ends = roads.flatMap(({ from, to }) => [from, to]);
-  const clearOfRoads = (p, reach = 2.6) => ends.every(end => flat(end, p) > reach);
-  ends.centre = market.at;
-  const onMarket = (angle, radius) => P(market.at.x + Math.cos(angle) * radius, market.at.y, market.at.z + Math.sin(angle) * radius);
-  const radius = market.radius - (market.core === 'square' ? 5.6 : 7.5);
-  // Of many ways to turn the ring, the one that leaves the bridges the most open ground.
-  const ring = Array.from({ length: RING_TURNS }, () => ringOf(shared, market, r(0, TURN), ends))
-    .map(slots => [Math.min(...slots.flatMap(slot => ends.map(end => flat(end, onMarket(slot.angle, slot.radius ?? radius))))), slots])
-    .reduce((best, entry) => (entry[0] > best[0] ? entry : best))[1];
-  const between = ring.filter(({ stall }) => market.core !== 'pillar' || !stall);
-  const gap = between.length > 1 ? (between[1].angle - between[0].angle) / 2 : 1;
-  const inner = { citadel: 9.6, pillar: 17.4, square: 5.6 }[market.core];
-  const every = Math.max(1, Math.ceil(between.length / 4));
-  const rimRadius = market.radius - 3.3, rimStalls = ring.filter(({ stall }) => stall && market.core === 'pillar');
-  const perches = perchesFor(shared.perches, places, r);
+  const floor = new CavernFloor(places, cavernWays(layout));
+  const { unhoused, parasols, shrine, lampPosts, obelisk, censers, ...standing } = settle(floor, layout, shared, programme, r);
+  const perches = perchesFor(shared.perches + Math.ceil(unhoused / HOUSES_PER_PERCH), places, r);
   const beds = districts.find(({ role }) => role === 'beds');
   const spindleTip = P(market.at.x, market.at.y + (programme.crown && market.core === 'citadel' ? 26 : 19), market.at.z);
   return {
-    ...layout,
+    ...layout, ...standing,
+    floor, parasols, shrine, lampPosts, obelisk, censers, perches,
     gate: P(0, ledge.at.y, 7),
-    market: { ...market, ring, crown: programme.crown, ringRadius: radius, lamps: lampsOf(market, between, gap) },
     voids: [...layout.voids,
       { at: P(0, ledge.at.y + 6, ledge.at.z), rx: 15, ry: 15, rz: 13, smooth: 4 },
       { at: P(market.at.x, market.at.y + 8, market.at.z), rx: market.radius + 9, ry: 27, rz: market.radius + 9, smooth: 4 },
@@ -111,7 +81,6 @@ export function furnishCavern(layout, shared, programme, r) {
       ...roads.map(({ from, to, width }) => ({ from, to, halfWidth: width / 2 + 3, height: 9 })),
       { from: P(0, ledge.at.y, 7), to: P(0, ledge.at.y, -14), halfWidth: 3.6, height: 6 },
     ],
-    perches,
     pillars: [
       ...naturalPillars(Math.round(r(1, 4)), [...places, ...perches], roads, { from: ledge.at, to: market.at, width: 12 }, r),
       market.core === 'pillar'
@@ -120,18 +89,7 @@ export function furnishCavern(layout, shared, programme, r) {
     ],
     spindle: market.core === 'pillar' ? null : spindleTip,
     deep: deepFits(beds),
-    lampPosts: [
-      ...between.filter((_, i) => i % every === 0).map(({ angle }) => onMarket(angle + gap, inner)),
-      ...districts.flatMap(district => (district.role === 'homes' ? [-0.5, 0.5].map(t => spot(district, t * district.halfLength, 5))
-        : district.role === 'compound' ? [spot(district, 8, 4.6)] : [])),
-    ].filter(p => clearOfRoads(p, 2)),
-    marketGrowth: Array.from({ length: 10 }, (_, i) => i / 10 * TURN + 0.2)
-      .filter(angle => clearOfRoads(onMarket(angle, rimRadius), 3.2) && rimStalls.every(stall => flat(onMarket(stall.angle, stall.radius), onMarket(angle, rimRadius)) > 3.4)),
-    ledgeGrowth: [-1, 1].filter(side => clearOfRoads(P(side * 6.4, ledge.at.y, ledge.at.z - 4))),
     growth: [],
-    shrine: { at: P(-6.8, ledge.at.y, ledge.at.z + 2.5), yaw: 0.6 },
-    obelisk: programme.temple ? (market.core === 'square' ? market.at : onMarket(between[0].angle + gap, market.core === 'pillar' ? 19 : market.radius - 8)) : null,
-    censers: programme.temple && between.length > 2 ? [1, 2].map(i => ({ at: onMarket(between[i].angle + gap, market.core === 'pillar' ? 19 : market.radius - 8), yaw: r(0, TURN) })) : [],
     boats: boatsFor(programme.boats, beds, places, r),
   };
 }

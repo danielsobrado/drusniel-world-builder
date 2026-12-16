@@ -45,13 +45,13 @@ reference describes mixed towns.
   `npm run generate:region-peoples` compiles both into a module terrain workers can import, and a test fails when
   it is stale. Stored plans made from other shares are not reused.
 
-## Buildings: decided, not built
+## Buildings above ground
 
 Owner decisions, 16 December 2026.
 
 | Region | Decision | Today |
 | --- | --- | --- |
-| Umbra'kor | Only a guarded gate in the rock above ground. The city is below, entered through a loading screen. | 62 towns of ordinary surface houses |
+| Umbra'kor | Only a guarded gate in the rock above ground. The city is below, entered through a loading screen. | Built: a gate, its court and the rock round it |
 | Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | 66 towns of ordinary surface houses |
 
 Order of work:
@@ -60,14 +60,15 @@ Order of work:
    byte-identical to before.
 2. **Entrances in the world.** Built, waiting for a native run. Standing under the depth-warden gate of an
    Umbra'kor town offers `Enter <town> below`. `E` opens the town's own city through the loading screen, and its
-   tunnel leads back to the same spot. Every one of the 55 towns the game places has that gate. The rule is
+   tunnel leads back to the same spot. Every one of the 58 towns the game places has that gate. The rule is
    `settlementEntrances` in `config/instanced-locations.yaml`, so another underground region needs a row and no
    code ([SettlementEntrances](../src/editor/locations/SettlementEntrances.js)). A session saved in a city
    resumes in it.
 3. **A city for each town.** Built, waiting for the same native run. See [below](#cities-below-the-towns).
-4. **Umbra'kor gates.** Next. Plan its towns as a gate with no houses, streets or farms. Check residents, the
-   skyline, map markers, teleports and saves made inside a town. Sshanderi is one of the three towns with named
-   people, so they need a place to be.
+4. **Umbra'kor gates.** Built, waiting for the same native run. `gate` in the region's row names the landmark, and
+   the row has no `buildings`. The 55 towns placed then held 31,391 buildings. The 58 placed now are one gate each, on
+   dry land with a clear way in. See
+   [towns below the ground](settlement-rendering-2026-12-16.md#towns-below-the-ground).
 5. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
    court, understory workshop, living market kiosk. Start with one home and one workshop in one town.
 
@@ -89,8 +90,12 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   walls, terraces stepping down to the water, and a market round a pillar of rock. Sizes, heights, sides and
   bridges vary within each. A plan with overlapping places, or a road that is too steep or runs through something,
   is thrown away and drawn again ([cavern](../src/editor/locations/generators/cavern/)).
+- **Standing room.** Before anything is placed, the walkways are set aside: the tunnel's mouth, the bridges, the
+  street round the market, the street along each district and the steps between them. Every house, stall, lamp and
+  plant then asks the floor for its place (`CavernFloor`). It takes the nearest free spot to where it would like to
+  be, or is left out.
 - **Checked.** In all 62 cities every district can be walked to from the gate, and no two share a layout. Meshes
-  run from 309,000 to 740,000 triangles, against 643,000 in the showcase city, which is unchanged. The look was
+  run from 314,000 to 741,000 triangles, against 643,000 in the showcase city, which is unchanged. The look was
   judged from software renders, and frame times have not been measured.
 
 ## Not yet
@@ -99,7 +104,12 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   The towns' cities do not have this.
 - The cities use the numbers of the simulator's first day. A scenario that has moved on does not change the cities
   until the file is written again from it.
-- The people of a city are not shown in it yet.
+- The people of a city are not shown in it yet. Sshanderi has 27 named people, and only its watchman is seen, at
+  the gate.
+- The gate still uses the general gatehouse model. The depth-warden gate of the
+  [asset bible](asset-bible/regions/umbrakor.md) has not been made.
+- A game saved inside one of the old surface towns resumes on open ground, or beside the rock if it was near the
+  middle. This has not been tried in a running game.
 - Residents walking the game's streets carry a culture but no race.
 - The three pilot towns in `public/world-sim/` were exported before this file existed.
 - Races differ in name only in the simulator: lifespans, births and food are the same until

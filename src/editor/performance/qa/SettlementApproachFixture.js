@@ -1,15 +1,28 @@
 import { importAzgaarFullJson } from '../../import/AzgaarJsonImporter.js';
 import { streetRoute } from './QaRouteWalker.js';
 
+/** The town every settlement measurement is taken in. */
+const WORKLOAD_BURG = 18;
+
+/**
+ * Builds a burg above the ground whatever its region says. The workload town lies in
+ * Umbra'kor, whose towns show only a gate, and its streets and walls are what is measured.
+ */
+export function surfaceTown(document, burgId) {
+  document.world.baseTerrain.settlements.find(({ id }) => id === burgId).underground = false;
+}
+
 /**
  * A real frozen Azgaar burg; object-town remains a separate placed-object test.
  * `burgId` 18 is the measured perf workload; others (`?burg=` in the URL) are for looking at a
  * realm's town in game, e.g. Frostgard 287, Ironpeak/Stonehold 118, Grukmar 199.
  */
-export async function prepareSettlementApproach({ controller, terrainView, config, fetchMap = fetch, burgId = 18 }) {
+export async function prepareSettlementApproach({ controller, terrainView, config, fetchMap = fetch, burgId = WORKLOAD_BURG }) {
   const response = await fetchMap('/maps/Astalor%20Full%202026-07-23-20-37.json');
   if (!response.ok) throw new Error('Settlement QA could not load its frozen Azgaar map.');
-  await controller.loadDocument(importAzgaarFullJson(await response.json(), config));
+  const document = importAzgaarFullJson(await response.json(), config);
+  if (burgId === WORKLOAD_BURG) surfaceTown(document, burgId);
+  await controller.loadDocument(document);
   const generator = terrainView.worldStore.generator;
   const field = generator.ensureSettlementField();
   const entry = field.entries.find(item => Number(item.settlement.id) === burgId);

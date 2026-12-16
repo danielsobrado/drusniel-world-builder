@@ -138,7 +138,7 @@ When a run finishes, the report is available as:
 | `chunk-cross` | Long forward run intended to cross chunk boundaries |
 | `edited-world` | Authored biome/height patches, a distant override, and paint/sculpt every three seconds during diagonal movement |
 | `object-town` | Deterministic 64/256-building masonry town; set `buildings=64` or `256` |
-| `settlement-approach` | Frozen Astalor map, imported burg 18; approach its main street. `--revisit --turn-on-revisit` repeats in the same browser and turns the camera 180 degrees halfway through the return run. |
+| `settlement-approach` | Frozen Astalor map, imported burg 18; approach its main street. The burg is in Umbra'kor, whose towns show only a gate, so the fixture builds it above ground. Since 2026-12-16 it has 1,006 buildings instead of 983 and its main streets follow the map's roads: do not compare runs from before and after. `--revisit --turn-on-revisit` repeats in the same browser and turns the camera 180 degrees halfway through the return run. |
 | `construction-ring` | Twelve deterministic 96 m wall constructions around a clear movement corridor (see the note below before using it to measure walls) |
 | `water-acceptance` | External phase driver: dry → swim → dive → surface → dry |
 

@@ -5,8 +5,7 @@ import {
 } from '../world/worldConstants.js';
 import { createAzgaarCartographySource } from './AzgaarCartographySource.js';
 import { serializeWaterDomainConfig } from '../water/WaterConfig.js';
-import { AzgaarMacroWorldGenerator } from '../world/AzgaarMacroWorldGenerator.js';
-import { serializeSettlementRegistry } from '../world/settlements/SettlementRegistry.js';
+import { sourceSettlementRegistry } from '../world/settlements/SourceSettlementRegistry.js';
 import {
   buildAzgaarImportSummary,
   createAzgaarMacroWorldSource,
@@ -227,13 +226,18 @@ export function importAzgaarFullJson(document, config, options = {}) {
   const summary = buildAzgaarImportSummary(sourceDocument, config, options);
   assertSafeWorldBounds(summary, config);
   const baseTerrain = createAzgaarMacroWorldSource(sourceDocument, config, options);
+  const generator = {
+    seed: config.world.seed,
+    version: config.world.generatorVersion,
+    heightScale: config.world.heightScale,
+    seaLevel: config.world.seaLevel,
+    // A fresh import is generated under the active water domain, so it says
+    // so; the loader refuses a world whose water was built under another.
+    ...waterDomainMetadata(config),
+  };
   // The browser import runs in its import worker. Persist the cheap immutable
   // registry, not plans, so first terrain/view use never repeats coastline search.
-  if (baseTerrain.settlements?.length) {
-    const generator = new AzgaarMacroWorldGenerator(baseTerrain, { seed: config.world.seed,
-      version: config.world.generatorVersion, heightScale: config.world.heightScale, seaLevel: config.world.seaLevel });
-    baseTerrain.settlementRegistry = serializeSettlementRegistry(generator.ensureSettlementField(), generator.settlementRegistryKey);
-  }
+  if (baseTerrain.settlements?.length) baseTerrain.settlementRegistry = sourceSettlementRegistry(baseTerrain, generator);
   const cartography = Array.isArray(document.pack?.vertices)
     ? createAzgaarCartographySource(document)
     : null;
@@ -242,15 +246,7 @@ export function importAzgaarFullJson(document, config, options = {}) {
     world: {
       chunkSize,
       tileSize: config.map.tileSize,
-      generator: {
-        seed: config.world.seed,
-        version: config.world.generatorVersion,
-        heightScale: config.world.heightScale,
-        seaLevel: config.world.seaLevel,
-        // A fresh import is generated under the active water domain, so it says
-        // so; the loader refuses a world whose water was built under another.
-        ...waterDomainMetadata(config),
-      },
+      generator,
       baseTerrain,
     },
     chunks: [],

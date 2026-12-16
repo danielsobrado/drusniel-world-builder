@@ -1,5 +1,9 @@
 # Long-run queue
 
+**Burg 18 changed on 2026-12-16.** It lies in Umbra'kor, whose towns now show only a gate. The QA fixtures build it
+above ground, with 1,006 buildings instead of 983, its main streets on the map's roads. An A/B on it, or on any other
+town, needs both commits on the same side of that change.
+
 Work that needs the PC to itself: timed runs, test windows, or long headless
 captures. Claude does not start any of it until the user says the PC is free
 (for example "run the queue", at night or while they are away), and even then
@@ -1712,14 +1716,31 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/locations/generators/cavern/planCavern.js`.
-- In Astalor, walk under the warden gate of Kerarithalk (98115, -47939) and of Metasadhell (61932, -69537). Check the
+- Umbra'kor's towns show only a gate since this change, so look at the surface first: Kerarithalk (98069, -47919) on
+  nearly level ground, Buguall (burg 313) and Duskhynnocrin (burg 325) on slopes. Check that the rock has no floating
+  edges, the arch is closed behind, no tree grows through it, the guards stand clear, and nothing is left of the old
+  town: no streets, smoke, skyline or sound.
+- Walk under the gate of Kerarithalk and of Metasadhell (burg 6). Check the
   prompt, press `E`, walk from the gate to the market and back, and leave by the tunnel.
 - Look at one city of each shape, at eye level from the gate and from the homes: canyon Kerarithalk, pillar Metasadhell,
   island (burg 18, Cyvazin), terraces (burg 9, Narirethlas).
 - Check afterwards: the player stands at the gate again, the towns have different cities, reloading inside a city
   resumes there, the prompt does not flicker at the edge of the arch, and `E` still opens kit-town doors elsewhere.
 - Record the time to enter cold and warm, the frame-time p95 in the city, and memory before, inside and after.
-  Buguall (burg 313, 740,000 triangles) is the heaviest city; compare it with the showcase city.
+  Buguall (burg 313, 741,000 triangles) is the heaviest city; compare it with the showcase city.
+
+### 60. Placement rules · native walk and town streaming A/B — queued
+
+- Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
+  [placement rules](placement-rules-2026-12-16.md).
+- Walk into Persfordbu, Todtlin and Shiz along the map's road: it has to run open through the gate to the square, with
+  houses fronting it. Look at Thenarienor (was mostly in the sea), Jalfa (lake) and Vorkila (bog) from the water's edge.
+- At a farm belt, check that fields, fences and their margins are free of trees, bushes and rocks, and that the clear
+  strip does not read as a drawn line.
+- `npm run qa:perf -- --scenario settlement-approach --warmup 20 --duration 12 --settle`, A B A B against the commit
+  before, with the 1,006 to 983 buildings in mind. Compare the worker's placement and terrain page times too: both now
+  ask what a town has standing.
 
 ### Owned elsewhere — not to be run from here
 

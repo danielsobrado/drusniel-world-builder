@@ -1,7 +1,8 @@
 # Who lives in each region, where, and in what buildings. One source for the World Simulator and the game.
 #
 #   setting    How the region's own towns are built: surface, canopy (in and among the trees)
-#              or underground.
+#              or underground. An underground town shows only its `gate` (a landmark of the region)
+#              above ground and has no `buildings`; what stands below is the World Simulator's count.
 #   towns      Races in a town of each people found in that region, in percent. Each row adds up to 100.
 #   buildings  What the region's towns are built of. Numbers are parts, not percent: shop 2 beside
 #              house 4 is one shop for every two houses. `zones` run from the middle of a town outward
@@ -109,14 +110,10 @@ regions:
   # Dark elven, under the ground. Surface peoples are guests, debtors or traders.
   umbrakor:
     setting: underground
+    gate: umbrakor/depth-warden-gate
     towns:
       umbra-kori: { darkElf: 92, goblin: 3, rakhnid: 2, dwarf: 1, human: 1, other: 1 }
       elenori: { elf: 70, darkElf: 27, other: 3 }
-    buildings:
-      zones:
-        core: { townhouse: 5, shop: 2, warehouse: 2, keep: 1 }
-        mid: { townhouse: 4, warehouse: 2, house: 3 }
-        edge: { house: 4, barn: 2 }
 
   # Plural everywhere: no town is of one race.
   grukmar:

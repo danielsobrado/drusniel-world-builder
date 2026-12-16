@@ -7,13 +7,12 @@ import {
   buildDrowMarketStall, buildDrowSpireCrown, buildDrowWardenGate,
 } from '../umbraArchitecture.js';
 import { DEEP, PILLAR_REACH } from './CavernRock.js';
+import { bedsIn } from './placeDressing.js';
 import { turned } from './TurnedBuilder.js';
 
 const P = (x, y, z) => ({ x, y, z });
 const ALONG_Z = Math.PI / 2;
 const TEAL = '#79e3c4';
-/** Clear of houses either side of a stair that arrives between them. */
-const STAIR_GAP = 5.6;
 const GROWTH_TINTS = ['#79e3c4', '#9b7ef0', '#6fd0ff'];
 
 /**
@@ -41,34 +40,32 @@ export class CavernDistricts {
     b.nav.block(at, 0.8, 1.5);
   }
 
-  gate({ at }) {
-    const { b } = this;
-    buildDrowGatePortal(b, P(at.x, at.y, at.z + 8.5), this.crystalTint);
-    this.lamp(b, P(-5.5, at.y, at.z + 4), 1.1);
-    this.lamp(b, P(5.5, at.y, at.z + 4), 1.1);
-    this.lamp(b, P(-3.6, at.y, at.z - 6.5), 0.9);
-    this.lamp(b, P(3.6, at.y, at.z - 6.5), 0.9);
+  gate({ at, crystals }) {
+    buildDrowGatePortal(this.b, P(at.x, at.y, at.z + 8.5), this.crystalTint);
+    for (const crystal of crystals) this.lampIn(this.b, at, crystal);
+  }
+
+  /** A crystal given in the frame of the place it stands on. */
+  lampIn(b, at, { x, z, size, power }) {
+    this.lamp(b, P(at.x + x, at.y, at.z + z), size, power);
   }
 
   /** A citadel with a ring of houses and stalls round it, or the same ring cut into a pillar of the rock. */
-  market({ at, core, ring, ringRadius, crown, lamps }) {
+  market({ at, core, ring, crown, crystals }) {
     const { b, windowTint } = this;
     if (core === 'citadel') {
       house(b, at, 0, 7.5, 12.5, 7.5, { windowTint, windows: 3, floors: 4, light: 3.5 });
       if (crown) buildDrowSpireCrown(b, at, this.crystalTint);
     }
     if (core === 'pillar') b.nav.block(at, PILLAR_REACH, 30);
-    for (const { angle, stall, radius = ringRadius } of ring) {
+    for (const { angle, stall, radius } of ring) {
       const p = P(at.x + Math.cos(angle) * radius, at.y, at.z + Math.sin(angle) * radius);
       const inward = Math.atan2(-Math.cos(angle), -Math.sin(angle));
       const facing = core === 'citadel' || stall ? inward : inward + Math.PI;
       if (stall) buildDrowMarketStall(b, p, facing, windowTint);
       else house(b, p, facing, b.range(4.6, 5.8), b.range(4.2, 7.5), 4.4, { windowTint, windows: 2, floors: 2, light: 3 });
     }
-    for (let index = 0; index < lamps.count; index += 1) {
-      const angle = index / lamps.count * Math.PI * 2 + lamps.turn;
-      this.lamp(b, P(at.x + Math.cos(angle) * lamps.radius, at.y, at.z + Math.sin(angle) * lamps.radius), 0.9, 2);
-    }
+    for (const { angle, radius } of crystals) this.lamp(b, P(at.x + Math.cos(angle) * radius, at.y, at.z + Math.sin(angle) * radius), 0.9, 2);
   }
 
   /** Warm lamps where people trade and live: the only fire-coloured light in the city. */
@@ -92,25 +89,20 @@ export class CavernDistricts {
   }
 
   /** Houses cut back into the cliff, looking out (+X) over the void. */
-  homes(b, { at, halfLength, storeys: [low, high], gap = Infinity }) {
-    const reach = halfLength - 5;
-    for (let z = at.z - reach; z <= at.z + reach; z += 7.4) {
-      if (Math.abs(z - at.z - gap) < STAIR_GAP) continue;
-      const tall = b.range(low, high);
-      house(b, P(at.x - 5.4, at.y, z), ALONG_Z, 5.8, tall, 5, { windowTint: this.windowTint, windows: 2, floors: 3, light: 3 });
-      if (Math.round(z) % 2) this.lamp(b, P(at.x + 7, at.y, z + 3.6), 0.8, 1.8);
+  homes(b, { at, storeys: [low, high], houses, crystals }) {
+    for (const z of houses) {
+      house(b, P(at.x - 5.4, at.y, at.z + z), ALONG_Z, 5.8, b.range(low, high), 5, { windowTint: this.windowTint, windows: 2, floors: 3, light: 3 });
+      for (const crystal of crystals) if (crystal.beside === z) this.lampIn(b, at, crystal);
     }
   }
 
   /** A great house behind its own wall, its gate toward the void (-X). */
-  compound(b, { at }) {
+  compound(b, { at, crystals }) {
     buildDrowCompoundWallAndGate(b, at);
     for (const [dz, tall] of [[-15, 9], [-6, 12], [3, 7]]) {
       house(b, P(at.x + 3.6, at.y, at.z + dz), -ALONG_Z, 7, tall, 5.4, { windowTint: this.windowTint, windows: 3, floors: 4, light: 3 });
     }
-    this.lamp(b, P(at.x - 5.6, at.y, at.z + 9), 1, 2.4);
-    this.lamp(b, P(at.x - 5.6, at.y, at.z + 14.4), 1, 2.4);
-    this.lamp(b, P(at.x - 6.5, at.y, at.z - 14), 0.8, 1.8);
+    for (const crystal of crystals) this.lampIn(b, at, crystal);
   }
 
   /** Houses no bridge reaches, only seen. */
@@ -123,17 +115,11 @@ export class CavernDistricts {
   }
 
   /** Fungus beds by the water, an aqueduct along the rock behind them (-Z). */
-  beds(b, { at, rows }) {
+  beds(b, { at, rows, crystals }) {
     const range = (lo, hi) => b.range(lo, hi);
-    for (let row = 0; row < rows; row += 1) {
-      for (let x = -19; x <= 19; x += 7.6) {
-        if (Math.abs(x - 19) < 4 && row === 0) continue;
-        this.#bed(b, P(at.x + x, at.y, at.z - 5.4 + row * 4.6), range);
-      }
-    }
+    for (const { x, z } of bedsIn(rows)) this.#bed(b, P(at.x + x, at.y, at.z + z), range);
     buildDrowAqueduct(b, at, range);
-    this.lamp(b, P(at.x - 21, at.y, at.z + 6.5), 0.8, 1.6);
-    this.lamp(b, P(at.x + 12, at.y, at.z + 6.8), 0.8, 1.6);
+    for (const crystal of crystals) this.lampIn(b, at, crystal);
   }
 
   #bed(b, at, range) {
@@ -182,10 +168,9 @@ export class CavernDistricts {
     b.light(from(-45, 0, -15), '#6b4fb0', 1.3, 14, { halo: 2.2 });
   }
 
-  /** The growth that lines a district's edge, in the district's own frame. */
-  districtGrowth({ role, at, yaw, halfLength }) {
+  /** The growth that lines a place's edge, in the place's own frame. */
+  placeGrowth({ at, yaw = 0, growth }) {
     const b = turned(this.b, at, yaw);
-    if (role === 'homes') for (let z = at.z - halfLength + 7; z <= at.z + halfLength - 7; z += 8) this.growth(b, P(at.x + 6.8, at.y, z));
-    if (role === 'compound') for (let z = at.z - 18; z <= at.z + 6; z += 8) this.growth(b, P(at.x - 6.6, at.y, z));
+    for (const { x, z } of growth) this.growth(b, P(at.x + x, at.y, at.z + z));
   }
 }

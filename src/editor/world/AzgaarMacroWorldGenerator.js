@@ -567,6 +567,7 @@ export class AzgaarMacroWorldGenerator {
       routes: (this.source.routes ?? []).map((route) => route.points.map(toCell)),
       sampleGround: (cellX, cellZ) => this.sampleGroundHeight(cellX, cellZ),
       isBuildable: (cellX, cellZ) => this.isDryLand(cellX, cellZ),
+      tracksNear: (x, z, radius) => this.ensureTrailGrading()?.tracksNear(x, z, radius) ?? null,
       landSearchStepCells: bounds.widthCells / atlas.width,
     });
     return this.settlementField;
@@ -593,6 +594,7 @@ export class AzgaarMacroWorldGenerator {
       architectureGrammar: this.settlementArchitectureGrammar,
       sampleGround: (x, z) => this.sampleGroundHeight(x, z),
       isBuildable: (x, z) => this.isDryLand(x, z),
+      tracksNear: (x, z, radius) => this.ensureTrailGrading()?.tracksNear(x, z, radius) ?? null,
     });
     return this.settlementField;
   }
@@ -602,10 +604,28 @@ export class AzgaarMacroWorldGenerator {
     return this.ensureSettlementField()?.near(cellX, cellZ, radiusCells) ?? [];
   }
 
-  /** Inside the map, above the coast and off any river. */
+  /** Ground a town uses, beyond its roads and houses, where nothing wild may stand. */
+  keepsClear(cellX, cellZ) {
+    return this.ensureSettlementField()?.occupied(cellX + 0.5, cellZ + 0.5) ?? false;
+  }
+
+  /**
+   * Inside the map, above the coast and off any river or lake. The coast is drawn texel by texel
+   * (sampleTile), so ground the heights between texels lift out of the sea is still sea.
+   */
   isDryLand(cellX, cellZ) {
-    if (!this.isInside(cellX, cellZ)) return false;
-    return this.sampleRawHeight(cellX, cellZ) >= LAND_HEIGHT + 0.5 && !this.isRiver(Math.floor(cellX), Math.floor(cellZ));
+    const x = Math.floor(cellX), z = Math.floor(cellZ);
+    if (!this.isInside(cellX, cellZ) || !this.isInside(x + 0.5, z + 0.5)) return false;
+    const position = this.toAtlasPosition(x + 0.5, z + 0.5);
+    if (this.heights[this.atlasIndex(Math.floor(position.x), Math.floor(position.y))] < LAND_HEIGHT) return false;
+    return this.sampleRawHeight(cellX, cellZ) >= LAND_HEIGHT + 0.5
+      && !this.isRiver(x, z)
+      && (this.lakeBodies?.levelAt(cellX, cellZ) ?? null) === null;
+  }
+
+  /** 0..1: how far a cell lies in a town's own, drained ground. */
+  settledShare(cellX, cellZ) {
+    return this.ensureSettlementField()?.settledShare(cellX, cellZ) ?? 0;
   }
 
   /** Built on first use: indexing the routes is only worth it where heights are asked for. */

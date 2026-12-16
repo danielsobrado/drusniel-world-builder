@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "audit:placement": "node scripts/audit-placement.mjs",
     "build": "vite build",
     "build:qa": "vite build --mode qa --outDir tmp/qa-dist",
     "preview": "vite preview",

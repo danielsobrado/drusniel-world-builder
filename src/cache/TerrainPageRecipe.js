@@ -5,6 +5,7 @@ import {
   serializeCanonicalRecipe,
   sha256Hex,
 } from './DerivedCacheKey.js';
+import { SETTLEMENT_PLAN_VERSION } from '../editor/world/settlements/SettlementPlanVersion.js';
 
 function normalizeOverrides(entries) {
   if (!Array.isArray(entries) || entries.length === 0) return [];
@@ -78,6 +79,8 @@ export async function fingerprintBaseTerrain(baseTerrain) {
         ? await sha256Hex(serializeCanonicalRecipe(baseTerrain.routes))
         : null,
       settlementCount: baseTerrain.settlements?.length ?? 0,
+      // Towns level the ground, pave it and keep plants off it, so their rules are part of it.
+      settlementPlans: baseTerrain.settlements?.length ? SETTLEMENT_PLAN_VERSION : null,
       regionalMorphologyRevision: baseTerrain.regionalMorphology?.cacheKey
         ?? baseTerrain.regionalMorphology?.version
         ?? null,

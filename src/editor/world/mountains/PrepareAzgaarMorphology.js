@@ -1,5 +1,5 @@
 import { AzgaarMacroWorldGenerator } from '../AzgaarMacroWorldGenerator.js';
-import { serializeSettlementRegistry } from '../settlements/SettlementRegistry.js';
+import { sourceSettlementRegistry } from '../settlements/SourceSettlementRegistry.js';
 import { bakeConstrainedAzgaarRegion, computeMorphologyCacheKey, computeMorphologyWorldFingerprint } from './AzgaarConstrainedMorphology.js';
 import { encodeRegionalMorphologyTile } from './RegionalMorphologyCodec.js';
 
@@ -76,10 +76,7 @@ export async function prepareAzgaarMorphology(document, {
   };
   delete preparedSource.settlementRegistry;
   if (preparedSource.settlements?.length) {
-    const preparedGenerator = new AzgaarMacroWorldGenerator(preparedSource, metadata);
-    preparedSource.settlementRegistry = serializeSettlementRegistry(
-      preparedGenerator.ensureSettlementField(), preparedGenerator.settlementRegistryKey,
-    );
+    preparedSource.settlementRegistry = sourceSettlementRegistry(preparedSource, metadata);
   }
   return {
     ...document,

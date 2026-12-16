@@ -1,7 +1,8 @@
 import { rectContains } from './SettlementGeometry.js';
-import { gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
+import { STANDING_REACH, gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
 import { planSettlement } from './SettlementPlanner.js';
 import { settlementProfile } from './SettlementProfile.js';
+import { roadsInPlan } from './SettlementRoads.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import { SettlementPlanCache } from './SettlementPlanCache.js';
 
@@ -10,13 +11,15 @@ const FOOTPRINT_CLEAR = 0.8;
 /** The square is kept clear this far past its rim, up to the house fronts round it. */
 const SQUARE_PAVED_MARGIN = 2.5;
 const INDEX_BUCKET_METRES = 512;
+/** Width of the edge over which a town's drained ground gives way to the country round it. */
+const DRAINED_EDGE_METRES = 12;
 /**
  * Coastal burgs often sit in the sea on the coarse terrain atlas, whose pixels
  * are kilometres wide on a planet-scale world. Such a burg is moved to the
  * nearest dry land: first in atlas-pixel steps (as the minimap snaps markers),
  * then refined locally until its centre stands on solid ground.
  */
-const COARSE_LAND_RINGS = 3;
+const COARSE_LAND_RINGS = 4;
 const FINE_LAND_SHIFT_METRES = 320;
 const LAND_RING_METRES = 22;
 const LAND_SHARE = 0.75;
@@ -51,11 +54,11 @@ export function routeBearings(routes, center, radiusCells) {
  */
 export class SettlementField {
   /** Immutable registry data stays shared; only nearby entries get mutable plan state. */
-  static fromRegistry(registry, { sampleGround, isBuildable, architectureGrammar }) {
+  static fromRegistry(registry, { sampleGround, isBuildable, architectureGrammar, tracksNear = () => null }) {
     const field = Object.create(SettlementField.prototype);
     Object.assign(field, { tileSize: registry.tileSize, worldSeed: registry.worldSeed,
       routes: registry.routes, landSearchStepCells: registry.landSearchStepCells,
-      bucketCells: registry.bucketCells, registry, resolvedEntries: new Map(), sampleGround, isBuildable, architectureGrammar,
+      bucketCells: registry.bucketCells, registry, resolvedEntries: new Map(), sampleGround, isBuildable, architectureGrammar, tracksNear,
       planCache: new SettlementPlanCache() });
     const buckets = new Map();
     field.buckets = { get: key => {
@@ -83,13 +86,15 @@ export class SettlementField {
     return index === undefined ? null : this.entryAt(index);
   }
 
-  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, architectureGrammar, landSearchStepCells = 0 }) {
+  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, architectureGrammar, landSearchStepCells = 0, tracksNear = () => null }) {
     this.tileSize = tileSize;
     this.worldSeed = worldSeed;
     this.architectureGrammar = architectureGrammar;
     this.routes = routes;
     this.sampleGround = sampleGround;
     this.isBuildable = isBuildable;
+    /** The roads as they are laid and painted, or null in a world that does not grade them. */
+    this.tracksNear = tracksNear;
     this.landSearchStepCells = landSearchStepCells;
     this.planCache = new SettlementPlanCache();
     this.entries = settlements.flatMap((source) => {
@@ -190,6 +195,14 @@ export class SettlementField {
     return fine ? { ...settlement, cellX: fine.cellX, cellZ: fine.cellZ, shifted: true } : null;
   }
 
+  /** What a plan is told of the roads: themselves, or only their bearings where they are not graded. */
+  roadsOf(settlement) {
+    const { radius, reach } = settlementProfile(settlement);
+    const tracks = this.tracksNear(settlement.cellX, settlement.cellZ, reach / this.tileSize);
+    if (tracks) return { roads: roadsInPlan(tracks, settlement, this.tileSize) };
+    return { routeBearings: routeBearings(this.routes, settlement, radius * 1.15 / this.tileSize) };
+  }
+
   ensurePlan(entry) {
     if (entry.plan !== undefined) { this.planCache.retain(entry); return entry; }
     if (this.requirePreparedPlans) throw Object.assign(new Error('Settlement plan preparation required.'), {
@@ -203,7 +216,7 @@ export class SettlementField {
       worldSeed: this.worldSeed,
       architectureGrammar: this.architectureGrammar,
       tileSize: this.tileSize,
-      routeBearings: routeBearings(this.routes, settlement, settlementProfile(settlement).radius * 1.15 / this.tileSize),
+      ...this.roadsOf(settlement),
       sampleHeight: (x, z) => this.sampleGround(...toCell(x, z)),
       isBuildable: (x, z) => this.isBuildable(...toCell(x, z)),
     });
@@ -240,6 +253,28 @@ export class SettlementField {
       }
     }
     return 0;
+  }
+
+  /** 0..1: how far a cell lies in ground a town keeps, farms and all; it fades out just inside its reach. Plans nothing. */
+  settledShare(cellX, cellZ) {
+    let share = 0;
+    for (const { settlement, reachCells } of this.candidates(cellX, cellZ)) {
+      const inside = (reachCells - Math.hypot(cellX - settlement.cellX, cellZ - settlement.cellZ)) * this.tileSize;
+      share = Math.max(share, Math.min(1, inside / DRAINED_EDGE_METRES));
+    }
+    return share;
+  }
+
+  /** Whether a town has something standing or growing on a cell that is neither its road nor its house. */
+  occupied(cellX, cellZ) {
+    // Asked cell by cell, so a fence thinner than a cell still counts.
+    const margin = Math.min(STANDING_REACH, this.tileSize * Math.SQRT1_2);
+    for (const entry of this.candidates(cellX, cellZ)) {
+      const { index } = this.ensurePlan(entry);
+      const [x, z] = this.local(entry, cellX, cellZ);
+      if (index.standing.near(x, z, 0).some(({ box }) => rectContains(box, x, z, margin))) return true;
+    }
+    return false;
   }
 
   /** Blend `height` toward the pad of any footprint at or near this vertex. */

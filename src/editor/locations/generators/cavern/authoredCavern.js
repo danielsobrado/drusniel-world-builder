@@ -1,4 +1,7 @@
+import { LEDGE, PARASOLS, dressed } from './placeDressing.js';
+
 const P = (x, y, z) => ({ x, y, z });
+const TURN = Math.PI * 2;
 
 /**
  * The showcase city, laid out by hand: a market island with houses to the west, a compound
@@ -9,7 +12,7 @@ export function authoredCavern() {
   return {
     form: 'authored',
     gate: P(0, 16, 7),
-    ledge: { at: P(0, 16, -23), radius: 9.5 },
+    ledge: { at: P(0, 16, -23), radius: 9.5, crystals: LEDGE.crystals(), growth: LEDGE.growth() },
     voids: [
       { at: P(0, 20, -72), rx: 57, ry: 41, rz: 55, smooth: 0 },
       { at: P(28, 24, -52), rx: 31, ry: 31, rz: 31, smooth: 5 },
@@ -18,15 +21,18 @@ export function authoredCavern() {
     alcoves: [],
     headroom: [],
     market: {
-      at: market, radius: 21.5, core: 'citadel', crown: true, ringRadius: 14, lamps: { count: 6, radius: 8.6, turn: 0 },
-      ring: Array.from({ length: 9 }, (_, index) => ({ angle: index / 9 * Math.PI * 2 + 0.35, stall: index % 3 === 2 })),
+      at: market, radius: 21.5, core: 'citadel', crown: true, 
+      crystals: Array.from({ length: 6 }, (_, index) => ({ angle: index / 6 * TURN, radius: 8.6 })),
+      growth: Array.from({ length: 10 }, (_, index) => index / 10 * TURN + 0.2).map(angle => ({ x: Math.cos(angle) * 18.2, z: Math.sin(angle) * 18.2 })),
+      ring: Array.from({ length: 9 }, (_, index) => ({ angle: index / 9 * Math.PI * 2 + 0.35, stall: index % 3 === 2, radius: 14 })),
     },
     spindle: P(0, 29, -72),
     districts: [
       { role: 'homes', at: P(-41, 14, -72), yaw: 0, halfLength: 27, storeys: [5.5, 10] },
       { role: 'compound', at: P(41, 2, -78), yaw: 0, halfLength: 23 },
       { role: 'beds', at: P(0, -6, -113), yaw: 0, halfLength: 25, rows: 3 },
-    ],
+    ].map(dressed),
+    parasols: PARASOLS,
     perches: [
       { at: P(-46, 29, -58), half: 12 }, { at: P(46, 23, -50), half: 11 },
       { at: P(30, 31, -104), half: 10 }, { at: P(-38, 33, -100), half: 9 },
@@ -44,8 +50,6 @@ export function authoredCavern() {
     ],
     deep: true,
     lampPosts: [P(-6, 8, -62), P(7, 8, -80), P(-9, 8, -79), P(10, 8, -66), P(-36, 14, -58), P(-36, 14, -84), P(37, 2, -70)],
-    ledgeGrowth: [-1, 1],
-    marketGrowth: Array.from({ length: 10 }, (_, index) => index / 10 * Math.PI * 2 + 0.2),
     growth: [P(-17.5, 8, -72), P(-35.4, 14, -70), P(17.5, 8, -76), P(35.4, 2, -80), P(8, 8, -88), P(20, -6, -103)],
     shrine: { at: P(-6.8, 16, -24.5), yaw: 0.6 },
     obelisk: P(0, 8, -59.5),

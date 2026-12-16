@@ -70,14 +70,17 @@ function sameFootprint(box, other) {
 }
 
 /**
- * Everything already claimed in a plan: streets, the square and accepted
- * footprints. `fits` is the single rule every placement goes through, so
- * buildings, farms, fields, walls and props can never overlap one another or a
- * street, and nothing is put in water or on a cliff.
+ * Everything already claimed in a plan: the map's roads, streets, the square and
+ * accepted footprints. `fits` is the single rule every placement goes through, so
+ * buildings, farms, fields, walls and props can never overlap one another, a
+ * road or a street, and nothing is put in water or on a cliff.
  */
 export class SettlementOccupancy {
-  constructor({ streets, squares = [], isBuildable, sampleHeight, maxPadFall = MAX_PAD_FALL }) {
+  constructor({ streets, squares = [], roads = [], isBuildable, sampleHeight, maxPadFall = MAX_PAD_FALL }) {
     this.streets = streets;
+    /** The map's roads, which stay open whatever else a placement may stand on. */
+    this.roadGrid = roads.length ? indexStreets(roads) : null;
+    this.maxHalfRoad = roads.reduce((widest, road) => Math.max(widest, road.width / 2), 0);
     /** The town's squares ({ x, z, radius }), the market square at the origin first. */
     this.squares = squares;
     this.isBuildable = isBuildable;
@@ -97,7 +100,7 @@ export class SettlementOccupancy {
   }
 
   /** Why `box` cannot be placed, or null when it can. */
-  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null, ignoreFootprints = [], ignoreSquares = false, ignoreAccess = false } = {}) {
+  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null, ignoreFootprints = [], ignoreSquares = false, ignoreAccess = false, ignoreRoads = false } = {}) {
     // Nothing may reach into a square: its nearest edge must clear the rim.
     const reach = Math.min(box.halfWidth, box.halfDepth);
     if (!ignoreSquares && this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
@@ -108,16 +111,27 @@ export class SettlementOccupancy {
     if (!ignoreAccess) for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
       if (rectsOverlap(box, access, Math.max(0.3, clearance))) return 'access';
     }
+    if (!ignoreRoads && this.onRoad(box)) return 'road';
     if (!ignoreStreets) {
       const near = this.segmentsNear(box.x, box.z, box.radius + (streetClearance + this.maxHalfStreet) * Math.SQRT2);
       if (rectHitsStreets(box, near, streetClearance)) return 'street';
     }
     if (!ground) return null;
     const samples = [...rectCorners(box), [box.x, box.z]];
-    if (!samples.every(([x, z]) => this.isBuildable(x, z))) return 'water';
+    if (!this.isDry(box)) return 'water';
     const heights = samples.map(([x, z]) => this.sampleHeight(x, z));
     if (!heights.every(Number.isFinite) || Math.max(...heights) - Math.min(...heights) > this.maxPadFall) return 'slope';
     return null;
+  }
+
+  /** Whether a box reaches into one of the map's roads. */
+  onRoad(box) {
+    return this.roadGrid !== null && rectHitsStreets(box, this.roadGrid.near(box.x, box.z, box.radius + this.maxHalfRoad * Math.SQRT2), 0);
+  }
+
+  /** Whether the ground under a box can be built on, corners and middle. */
+  isDry(box) {
+    return [...rectCorners(box), [box.x, box.z]].every(([x, z]) => this.isBuildable(x, z));
   }
 
   fits(box, options) {

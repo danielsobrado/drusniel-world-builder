@@ -77,6 +77,8 @@ const SOLID_PROPS = Object.freeze({
   quarryBlock: [1, 1, 0.7],
   boulder: [1, 1, 0.55],
   outcrop: [1, 1, 0.6],
+  crag: [1, 1.3, 0.5],
+  spur: [1, 0.85, 0.85],
   wallButtress: [1.8, 2, 3.6],
 });
 
@@ -226,7 +228,7 @@ export class SettlementCollisionProvider {
       if (!shape) return;
       const scale = isStoneKind(prop.kind) ? prop.scale : 1;
       const world = planToWorld(settlement, tileSize, prop.x, prop.z);
-      const y = field.sampleGround(settlement.cellX + prop.x / tileSize, settlement.cellZ + prop.z / tileSize);
+      const y = field.sampleGround(settlement.cellX + prop.x / tileSize, settlement.cellZ + prop.z / tileSize) - (prop.sink ?? 0);
       solids.push({ id: `p${index}`, ...world, y, yaw: prop.yaw, width: shape[0] * scale, depth: shape[1] * scale, height: shape[2] * scale });
     });
     return solids;

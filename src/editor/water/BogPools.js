@@ -13,7 +13,8 @@ import { valueNoise } from './WaterNoise.js';
  *
  * The bog's own weight comes from the same lattice (is the node's tile a bog
  * tile?), so pools thin out and the ground returns to the base terrain over one
- * lattice step at the biome's edge rather than ending in a cliff.
+ * lattice step at the biome's edge rather than ending in a cliff. Towns drain
+ * their ground: the weight falls to nothing across their edge (`drainedAt`).
  */
 
 function clamp(value, minimum, maximum) {
@@ -29,12 +30,13 @@ function smoothstep(edge0, edge1, value) {
 const SHORE_RUN_PER_DEPTH = 12;
 
 export class BogPools {
-  constructor({ seed, config, cellSizeMeters, sampleBaseHeight, sampleBaseTile }) {
+  constructor({ seed, config, cellSizeMeters, sampleBaseHeight, sampleBaseTile, drainedAt = () => 0 }) {
     this.seed = seed | 0;
     this.config = config;
     this.cellSizeMeters = cellSizeMeters;
     this.sampleBaseHeight = sampleBaseHeight;
     this.sampleBaseTile = sampleBaseTile;
+    this.drainedAt = drainedAt;
     this.tileIds = new Set(config.tileIds);
     this.latticeCells = Math.max(1, Math.round(config.latticeMeters / cellSizeMeters));
     this.nodeWeights = new WaterCellCache({ ArrayType: Float32Array, blockSize: 16 });
@@ -68,7 +70,7 @@ export class BogPools {
   /** 0..1: how much of a bog this point is. */
   weight(cellX, cellZ) {
     const raw = this.lattice(cellX, cellZ, (x, z) => this.nodeWeight(x, z));
-    return raw <= 0 ? 0 : smoothstep(0.35, 0.95, raw);
+    return raw <= 0 ? 0 : smoothstep(0.35, 0.95, raw) * (1 - this.drainedAt(cellX, cellZ));
   }
 
   /** The water table: still water stands here wherever the ground is lower. */

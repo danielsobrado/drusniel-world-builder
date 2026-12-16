@@ -33,9 +33,10 @@ const CHUNK_REJECT_MARGIN = 12;
 /**
  * @param {object} options sink options (see createStonePlacementSink), plus:
  * @param {number} options.seaLevel
+ * @param {(x: number, z: number, radius?: number) => boolean} [options.blocked] e.g. path clearance
  * @param {object} [options.config] `rocks.coast`
  */
-export function* iterateCoastStones({ seaLevel, config = DEFAULT_COAST_STONES, coastalDistanceAt = null, ...sinkOptions }) {
+export function* iterateCoastStones({ seaLevel, config = DEFAULT_COAST_STONES, coastalDistanceAt = null, blocked = null, ...sinkOptions }) {
   if (!config.enabled) return [];
   const sink = createStonePlacementSink({ prefix: 'coast-rock', ...sinkOptions });
   const { tileSize, heightAt } = sinkOptions;
@@ -70,6 +71,7 @@ export function* iterateCoastStones({ seaLevel, config = DEFAULT_COAST_STONES, c
       const cluster = smoothstep(0.45, 0.8, clusterNoise(x, z, config.clusterMeters, 0x71));
       if (rolls[2] > config.keep * beach * cluster * 2) continue;
       const scale = config.minScale + rolls[3] * (config.maxScale - config.minScale);
+      if (blocked?.(x, z)) continue;
       sink.place(`${gx}:${gz}`, x, z, scale, rolls[4], rolls[5], rolls[6], height);
     }
   }

@@ -67,6 +67,23 @@ test('a city holds what the simulator says the town has', () => {
   assert.ok(bySize.at(-1).programme.storeys[1] > bySize[0].programme.storeys[1]);
 });
 
+/** Metres from a point to a way. */
+const toWay = ({ x, z }, { from, to }) => {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  const t = Math.max(0, Math.min(1, ((x - from.x) * dx + (z - from.z) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - from.x - dx * t, z - from.z - dz * t);
+};
+
+test('nothing solid stands in a way, in any city', () => {
+  for (const { id, plan: { floor, roads, market } } of cities) {
+    assert.ok(floor.ways.length > roads.length * 3 && floor.solids.length > 40, `town ${id}`);
+    for (const { at, radius } of floor.solids) {
+      for (const way of floor.ways) assert.ok(toWay(at, way) >= way.width / 2 + radius, `town ${id}: ${JSON.stringify(at)}`);
+    }
+    assert.ok(market.ring.length >= 4, `town ${id}`);
+  }
+});
+
 for (const form of ['canyon', 'island', 'pillar', 'terraces']) {
   test(`every place in a ${form} city can be walked to from the gate`, () => {
     const { site, plan } = cities.find(({ plan: { form: own } }) => own === form);

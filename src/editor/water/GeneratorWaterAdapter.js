@@ -3,6 +3,7 @@ import {
   resolveWaterDomainVersion,
   serializeWaterDomainConfig,
 } from './WaterConfig.js';
+import { learnLakes } from './GeneratorLakes.js';
 import { WaterTerrainModel } from './WaterTerrainModel.js';
 import { preparedWaterTerrain, waterPreparationKey } from './PreparedWaterTerrain.js';
 
@@ -16,7 +17,7 @@ function assertGenerator(generator) {
   }
 }
 
-function createModel({ generator, config, sampleBaseHeight, sampleBaseTile, riverSegments = null, riverReaches = null }) {
+function createModel({ generator, config, lakeBodies, sampleBaseHeight, sampleBaseTile, riverSegments = null, riverReaches = null }) {
   return new WaterTerrainModel({
     source: generator.source ?? null,
     seed: generator.seed,
@@ -29,9 +30,8 @@ function createModel({ generator, config, sampleBaseHeight, sampleBaseTile, rive
     isBaseRiverCell: typeof generator.isRiver === 'function'
       ? generator.isRiver.bind(generator)
       : null,
-    resolveLakeLevel: typeof generator.lakeSurfaceHeight === 'function'
-      ? generator.lakeSurfaceHeight.bind(generator)
-      : null,
+    lakeBodies,
+    drainedAt: generator.settledShare?.bind(generator),
   });
 }
 
@@ -60,16 +60,18 @@ export function ensureWaterDomainGenerator(generator, metadata = {}) {
   const baseToMetadata = generator.toMetadata.bind(generator);
   const baseMacroColumn = resolveBaseMacroColumn(generator);
   const prepared = preparedWaterTerrain(generator.source, metadata);
+  const lakeBodies = learnLakes(generator, config);
   const model = createModel({
     generator,
     config,
+    lakeBodies,
     sampleBaseHeight: baseSampleHeight,
     sampleBaseTile: baseSampleTile,
     riverSegments: prepared?.canonical,
     riverReaches: prepared?.canonicalReaches,
   });
   let macroModel = null;
-  const ensureMacroModel = () => macroModel ??= createModel({ generator, config,
+  const ensureMacroModel = () => macroModel ??= createModel({ generator, config, lakeBodies,
     sampleBaseHeight: (x, z) => baseMacroColumn(x, z).height, sampleBaseTile: baseSampleTile,
     riverSegments: prepared?.macro, riverReaches: prepared?.macroReaches });
 

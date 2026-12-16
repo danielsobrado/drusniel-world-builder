@@ -11,6 +11,7 @@
  */
 
 import { resolvePlaceIdentity } from '../../../worldIdentity/PlaceIdentityResolver.js';
+import { REGION_BUILDINGS } from '../../../worldIdentity/RegionBuildings.generated.js';
 import { resolveSceneRecipe } from '../../../worldIdentity/SceneRecipeResolver.js';
 
 export const SETTLEMENT_CLASSES = Object.freeze([
@@ -39,6 +40,9 @@ export function townSize(population, size = classFor(population)) {
   const farms = Math.min(MAX_FARMS, Math.max(size.farms, Math.round(buildings / 45)));
   return { buildings, radius, farms };
 }
+
+/** What shows above ground of a town that lives below it (SettlementGatePost), in metres. */
+export const GATE_POST = Object.freeze({ radius: 30, reach: 42, courtRadius: 9, distance: 15 });
 
 /** Farm belt, as a multiple of the town radius. */
 export const FARM_BELT = Object.freeze({ inner: 1.12, outer: 1.75 });
@@ -115,6 +119,20 @@ export function styleFor(settlement, recipe = null) {
   return CULTURE_STYLES[hashInts(culture, 0x5717e) % CULTURE_STYLES.length];
 }
 
+function gatePostProfile({ size, style, identity, recipe, gate }) {
+  return Object.freeze({
+    ...size, style, identity, recipe,
+    // The landmark that stands there.
+    gatePost: gate,
+    hasRegionalIdentity: true,
+    kitStyleKey: recipe.architecture.settlementStyleKey,
+    rank: 0, buildings: 1, farms: 0,
+    radius: GATE_POST.radius,
+    reach: GATE_POST.reach,
+    walled: false, keep: false, square: false, chapel: false, market: false, trade: false, port: false,
+  });
+}
+
 /**
  * Everything the planner needs to know about a burg beyond its position:
  * size class, the outer radius its plan may touch, its style, landmarks,
@@ -130,6 +148,9 @@ export function settlementProfile(settlement, options = {}) {
   const identity = resolvePlaceIdentity(settlement, options);
   const recipe = resolveSceneRecipe(identity, options);
   const style = hasRegionalIdentity ? styleFor(settlement, recipe) : styleFor(settlement);
+  // A people that lives below shows only its gate, whatever the size of the town under it.
+  const gate = hasRegionalIdentity && identity.geography.isUnderground ? REGION_BUILDINGS[identity.loreRealm]?.gate : null;
+  if (gate) return gatePostProfile({ size, style, identity, recipe, gate });
   const farms = hasRegionalIdentity && recipe.streetConfig.suppressSurfaceFarms ? 0 : scaled.farms;
   return Object.freeze({
     ...size,

@@ -1,6 +1,6 @@
 // Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
-export const REGION_BUILDINGS_KEY = 'd60fb6b4';
+export const REGION_BUILDINGS_KEY = '2ad39e9a';
 export const REGION_BUILDINGS = {
   "lumeshire": {
     "setting": "surface",
@@ -519,51 +519,7 @@ export const REGION_BUILDINGS = {
   },
   "umbrakor": {
     "setting": "underground",
-    "zones": {
-      "core": [
-        [
-          "townhouse",
-          5
-        ],
-        [
-          "shop",
-          2
-        ],
-        [
-          "warehouse",
-          2
-        ],
-        [
-          "keep",
-          1
-        ]
-      ],
-      "mid": [
-        [
-          "townhouse",
-          4
-        ],
-        [
-          "warehouse",
-          2
-        ],
-        [
-          "house",
-          3
-        ]
-      ],
-      "edge": [
-        [
-          "house",
-          4
-        ],
-        [
-          "barn",
-          2
-        ]
-      ]
-    },
-    "districts": null
+    "gate": "umbrakor/depth-warden-gate"
   },
   "grukmar": {
     "setting": "surface",

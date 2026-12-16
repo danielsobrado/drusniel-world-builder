@@ -207,8 +207,10 @@ export function resolveSceneRecipe(settlementOrIdentity, options = {}) {
     Boolean(options.warnOnFallback),
   );
 
-  const { zones: zoneMix, districts } = REGION_BUILDINGS[identity.loreRealm] ?? REGION_BUILDINGS.lumeshire;
-  const districtMix = districts ?? REGION_BUILDINGS.lumeshire.districts;
+  const { lumeshire } = REGION_BUILDINGS;
+  const region = REGION_BUILDINGS[identity.loreRealm];
+  const zoneMix = region?.zones ?? lumeshire.zones;
+  const districtMix = region?.districts ?? lumeshire.districts;
   const multiPeopleDistricts = resolveMultiPeopleDistricts(identity);
 
   // Street network parameters driven by regional streetGrammar & terrain

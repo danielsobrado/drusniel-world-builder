@@ -30,6 +30,8 @@ export class WaterTerrainModel {
     sampleBaseTile,
     isBaseRiverCell = null,
     resolveLakeLevel = null,
+    lakeBodies = undefined,
+    drainedAt = undefined,
     riverSegments = null,
     riverReaches = null,
   }) {
@@ -42,12 +44,12 @@ export class WaterTerrainModel {
     this.isBaseRiverCell = isBaseRiverCell;
     this.oceanCellCache = new WaterCellCache({ ArrayType: Uint8Array });
     this.vertexHeightCache = new WaterCellCache({ ArrayType: Float64Array });
-    const lakes = source?.lakes?.length && resolveLakeLevel
+    const lakes = lakeBodies ?? (source?.lakes?.length && resolveLakeLevel
       ? new LakeBodies({ source, resolveLevel: resolveLakeLevel, config })
-      : null;
+      : null);
     this.lakes = lakes?.size ? lakes : null;
     this.bog = config.bog?.enabled
-      ? new BogPools({ seed, config: config.bog, cellSizeMeters: config.cellSizeMeters, sampleBaseHeight, sampleBaseTile })
+      ? new BogPools({ seed, config: config.bog, cellSizeMeters: config.cellSizeMeters, sampleBaseHeight, sampleBaseTile, drainedAt })
       : null;
     this.riverChannel = source?.rivers?.length
       ? new RiverChannel({

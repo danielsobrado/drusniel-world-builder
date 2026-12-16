@@ -67,18 +67,14 @@ export function generate(b, params) {
   city.district(beds);
   if (plan.deep) city.deep(beds);
 
-  for (const side of plan.ledgeGrowth) city.growth(b, P(side * 6.4, ledge.at.y, ledge.at.z - 4));
-  const rim = market.radius - 3.3;
-  for (const angle of plan.marketGrowth) city.growth(b, P(market.at.x + Math.cos(angle) * rim, market.at.y, market.at.z + Math.sin(angle) * rim));
-  for (const district of districts) city.districtGrowth(district);
+  for (const place of [ledge, market, ...districts]) city.placeGrowth(place);
   for (const at of plan.growth) city.growth(b, at);
 
-  buildSpiderWebBalustradeShrine(b, plan.shrine.at, plan.shrine.yaw);
+  if (plan.shrine) buildSpiderWebBalustradeShrine(b, plan.shrine.at, plan.shrine.yaw);
   if (plan.obelisk) buildCrystalResonatorObelisk(b, plan.obelisk, 0);
   for (const { at, yaw } of plan.censers) buildHangingCenserSpire(b, at, yaw);
   const garden = turned(b, beds.at, beds.yaw);
-  buildVeilFungusParasol(garden, P(beds.at.x - 13.5, beds.at.y, beds.at.z - 3.5), 1.15);
-  buildVeilFungusParasol(garden, P(beds.at.x + 13.5, beds.at.y, beds.at.z - 3.5), 1.1);
+  for (const { x, z, size } of plan.parasols) buildVeilFungusParasol(garden, P(beds.at.x + x, beds.at.y, beds.at.z + z), size);
   for (const { at, yaw } of plan.boats) buildTideGondolaSkiff(b, at, yaw);
 
   b.spawn('entry', P(0, gate.y, 2), 0);

@@ -186,7 +186,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/settlement-rendering-2026-12-05.md). Surface textures are
+[settlement rendering](docs/settlement-rendering-2026-12-16.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
@@ -198,6 +198,13 @@ Residents are the World Simulator's named people wherever its export in
 [world-sim residents](docs/world-sim-residents-2026-11-24.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
+## Placement
+
+What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
+[placement rules](docs/placement-rules-2026-12-16.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
+and trees, bushes, rocks and undergrowth the one keep-clear field (`createPathClearanceField`). Give a new kind of
+thing to the rule that covers it, and run `npm run audit:placement` after changing any of them.
+
 ## Peoples and regions
 
 Who lives where is data: `config/region-peoples.yaml` gives each lore realm its setting
@@ -206,7 +213,8 @@ Who lives where is data: `config/region-peoples.yaml` gives each lore realm its 
 shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
 surface towns of ordinary houses when adding art.
 
-An underground town's city is planned, not authored: the World Simulator's `public/world-sim/underground-towns.json`
+A region whose `setting` is `underground` shows only its `gate` landmark in each town, set in rock
+(`SettlementGatePost`). An underground town's city is planned, not authored: the World Simulator's `public/world-sim/underground-towns.json`
 decides what it holds and the town's seed how it is arranged (`src/editor/locations/generators/cavern/`).
 
 ## Noise textures

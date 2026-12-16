@@ -1,5 +1,6 @@
 import { FARM_BELT } from './SettlementProfile.js';
 import { polylineDistance, walkStreet } from './SettlementGeometry.js';
+import { roadStreet } from './SettlementRoads.js';
 import { growLanes } from './SettlementLaneFill.js';
 
 /** A small deterministic generator; plans must not depend on Math.random. */
@@ -296,8 +297,10 @@ function layoutBearings(grammar, profile, routeBearings, random, quayBearing) {
  * Towns of rank 2 and up widen some main streets into avenues inside the town
  * (signature.avenues): the first — the quay or busiest road — or, in a capital or
  * a grid, every one.
+ *
+ * `ways` are the map's roads out of town (roadsOut): a main street on one's bearing is that road.
  */
-export function planStreets({ profile, signature = null, routeBearings, random, isBuildable }) {
+export function planStreets({ profile, signature = null, routeBearings, ways = [], random, isBuildable }) {
   const grammar = signature?.grammar ?? 'radial';
   const squareRadius = marketSquareRadius(profile, signature);
   const streets = [];
@@ -318,7 +321,10 @@ export function planStreets({ profile, signature = null, routeBearings, random, 
   const reach = profile.radius * FARM_BELT.outer;
   for (const bearing of bearings) {
     const start = [Math.sin(bearing) * squareRadius, Math.cos(bearing) * squareRadius];
-    const points = walkStreet({ start, bearing, length: reach, step: 12, drift: mainDrift, random, isBuildable });
+    const road = ways.find((way) => way.bearing === bearing);
+    const points = road
+      ? roadStreet(road, squareRadius, reach, isBuildable)
+      : walkStreet({ start, bearing, length: reach, step: 12, drift: mainDrift, random, isBuildable });
     if (points.length > 1) {
       streets.push({
         kind: 'main',

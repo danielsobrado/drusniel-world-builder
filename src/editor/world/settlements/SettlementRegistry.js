@@ -17,7 +17,7 @@ function digest(value) {
 export function settlementRegistryKey(source, seed) {
   const inputs = [SETTLEMENT_REGISTRY_VERSION, SETTLEMENT_PLAN_VERSION, getArchitectureGrammarHash(source.settlementArchitectureGrammar ?? DEFAULT_ARCHITECTURE_GRAMMAR), seed, source.settlements, source.bounds,
     source.physical, source.atlas.width, source.atlas.height, source.atlas.fields?.elevation ?? source.atlas.heightData,
-    source.rivers, source.routes];
+    source.rivers, source.lakes, source.routes];
   if (source.regionalMorphology?.length) {
     inputs.push(source.regionalMorphologyOptions?.edgeBlendMeters,
       source.regionalMorphology.map((tile) => tile.cacheKey).sort());

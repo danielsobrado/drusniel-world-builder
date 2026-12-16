@@ -25,7 +25,7 @@ export function generatePreparedPlacementChunk(request, generator) {
     const fieldTiles = new Uint8Array(width ** 2);
     for (let z = 0; z < width; z++) for (let x = 0; x < width; x++) {
       const cx = originX + x - margin, cz = originZ + z - margin;
-      const tile = tileAt(cx, cz);
+      const tile = target.keepsClear && generator.keepsClear?.(cx, cz) ? target.targetTileId : tileAt(cx, cz);
       fieldTiles[z * width + x] = target.oceanOnly && tile === 0
         ? oceanTile(tile, generator.sampleWater(cx + 0.5, cz + 0.5)) : target.oceanOnly ? 1 : tile;
     }

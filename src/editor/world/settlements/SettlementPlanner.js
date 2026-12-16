@@ -1,4 +1,3 @@
-import { REGION_BUILDINGS_KEY } from '../../../worldIdentity/RegionBuildings.generated.js';
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planEntranceAccess, reservePedestrianRoute, PEDESTRIAN_POLICY } from './SettlementPedestrianRoutes.js';
@@ -14,16 +13,18 @@ import { createSettlementTerrainHeightSampler, planBuildingFoundations } from '.
 import { gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
 import { planBuildings, planFarms } from './SettlementPlots.js';
+import { SETTLEMENT_PLAN_VERSION } from './SettlementPlanVersion.js';
 import { hashInts, settlementProfile } from './SettlementProfile.js';
 import { settlementSignature } from './SettlementSignature.js';
+import { roadsOut } from './SettlementRoads.js';
 import { planStones } from './SettlementStones.js';
+import { planGatePost } from './SettlementGatePost.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-/** The shares each region builds its towns in are part of it, so editing them invalidates stored plans. */
-export const SETTLEMENT_PLAN_VERSION = `27:${REGION_BUILDINGS_KEY}`;
-/** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
+export { SETTLEMENT_PLAN_VERSION };
+/** Part of every town's seed. Raising it redraws every town; the version only invalidates what was stored. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */
 const RNG_TAGS = Object.freeze({
@@ -41,11 +42,35 @@ const RNG_TAGS = Object.freeze({
   gates: 0x6a7e,
 });
 
+const NO_FOUNDATIONS = Object.freeze({ plinths: Object.freeze([]), steps: Object.freeze([]), unresolvedEntrances: Object.freeze([]) });
+
+/** The plan of a town that lives below the ground: only its gate. */
+function gatePostPlan({ settlement, profile, signature, roads, routeBearings, random, grammarRandom, sampleHeight, isBuildable, architectureGrammar }) {
+  const post = planGatePost({ profile, roads, routeBearings, random, sampleHeight, isBuildable });
+  return Object.freeze({
+    version: SETTLEMENT_PLAN_VERSION,
+    id: settlement.id,
+    name: settlement.name ?? '',
+    profile,
+    identity: profile.identity,
+    recipe: profile.recipe,
+    signature,
+    squareRadius: post.squares[0].radius,
+    ...post,
+    buildings: post.buildings.map((building) => ({ ...building, grammar: resolveBuildingGrammar(building, profile, grammarRandom, architectureGrammar) })),
+    courtyards: [],
+    unresolvedAccessRoutes: [],
+    foundationPlan: NO_FOUNDATIONS,
+    approaches: [],
+    fields: [],
+  });
+}
+
 /**
  * Plan one settlement: streets, market square, landmark and house plots,
  * defences, the farm belt, walkway decor and loose stone.
  *
- * Deterministic in its inputs — the world seed, the burg, the routes near it
+ * Deterministic in its inputs — the world seed, the burg, the roads near it
  * and the ground — so terrain workers and the main thread derive the same plan
  * independently, and nothing is stored with the world. Coordinates are plan
  * space (see SettlementGeometry); `sampleHeight` and `isBuildable` take plan
@@ -58,6 +83,7 @@ const RNG_TAGS = Object.freeze({
 export function planSettlement({
   settlement,
   worldSeed,
+  roads = [],
   routeBearings = [],
   sampleHeight = () => 12,
   isBuildable = () => true,
@@ -67,20 +93,26 @@ export function planSettlement({
 }) {
   const profile = settlementProfile(settlement, geography ? { geography } : {});
   const random = planRandom(hashInts(worldSeed, settlement.id, SETTLEMENT_LAYOUT_EPOCH));
-  const signature = settlementSignature(settlement, profile, worldSeed, routeBearings.length);
-  const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings, random, isBuildable });
+  const ways = roadsOut(roads, profile.radius);
+  const bearingsOut = roads.length ? ways.map(({ bearing }) => bearing) : routeBearings;
+  const signature = settlementSignature(settlement, profile, worldSeed, bearingsOut.length);
+  if (profile.gatePost) {
+    const grammarRandom = planRandom(hashInts(worldSeed, settlement.id, RNG_TAGS.grammar));
+    return gatePostPlan({ settlement, profile, signature, roads, routeBearings, random, grammarRandom, sampleHeight, isBuildable, architectureGrammar });
+  }
+  const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings: bearingsOut, ways, random, isBuildable });
   const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));
   const maxPadFall = profile.hasRegionalIdentity && profile.identity?.activeOverlays?.includes('mountain-pass') ? 5.2 : undefined;
   const squares = placeSquares({ profile, signature, streets: rawStreets, squareRadius, quayBearing, isBuildable });
   const contouredStreets = contourRefineLanes(rawStreets, sampleHeight, isBuildable);
   const alleys = planPedestrianAlleys({ streets: contouredStreets, squares, profile, isBuildable, random: stream(RNG_TAGS.morphology) });
   const streets = [...contouredStreets, ...alleys];
-  const occupancy = new SettlementOccupancy({ streets, squares, isBuildable, sampleHeight, maxPadFall });
+  const occupancy = new SettlementOccupancy({ streets, squares, roads, isBuildable, sampleHeight, maxPadFall });
   // A market hall stands in its square, where nothing else may: claimed before any plot is.
-  const halls = marketHalls(squares);
+  const halls = marketHalls(squares, occupancy);
   for (const hall of halls) occupancy.claim(rect(hall.x, hall.z, hall.width, hall.depth, hall.yaw));
   const buildings = [...halls, ...planBuildings({ profile, signature, occupancy, streets, bearings, quayBearing, random })];
-  const defences = planDefences({ profile, occupancy, streets, random });
+  const defences = planDefences({ profile, occupancy, streets, roads, random });
   const { farms, fields } = planFarms({ profile, signature, occupancy, streets, random });
   const styleKey = profile.style.key;
   const grammarRandom = stream(RNG_TAGS.grammar);

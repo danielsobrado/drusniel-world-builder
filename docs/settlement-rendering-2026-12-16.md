@@ -286,13 +286,20 @@ Adding a style or a pooled house regenerates the doors
   saturation at fetch time, so paving sits with the painted vegetation.
 - **Wall tops** are walkable colliders at the wall-walk's own height.
 
+## Roads and water
+
+A town is built round the roads the map already lays. Its main streets are those roads, its gates stand where they
+cross the wall, and nothing else may stand on them. It is built on what the finished map calls land, and bog pools
+end at its edge. The rules, and the command that checks them over the whole map, are in
+[placement rules](placement-rules-2026-12-16.md).
+
 ## Gate approaches
 
 `SettlementGateApproach` plans the ground in front of each wall gate, from the
 finished town and on a random stream of its own, so nothing in it can move a
 house. It is the first slice of the environment-art plan: every walled town gets
-it, and Cyvazin (burg 18, whose region the HUD calls Highfield) is the town to
-look at.
+it. Cyvazin (burg 18) was the town to look at until 2026-12-16; in the game it now
+shows only its gate (below), and the QA fixtures build it above ground.
 
 - **Sightline.** `plan.approaches` are 54 m of road out from each gate, tapering
   from 7.5 m to 4 m half-width. `SettlementPlanIndex` inserts them as street
@@ -326,6 +333,22 @@ side cannot rule out a small hitch increase.
 A regional asset may also be a building of kind `gatehouse`, stood on a street
 inside the town. Only the gatehouses from `planDefences` are wall gates (their
 `front` is null), so filter on that when reading a plan.
+
+## Towns below the ground
+
+A town in an underground region (`config/region-peoples.yaml`) shows one gate, whatever its size. `SettlementGatePost`
+plans it in place of the whole town: the region's `gate` landmark, a paved court where the road ends, lanterns, and
+up to 22 stones stacked into a tor round the gate. It has no houses, walls, farms or lanes.
+
+- **Where it stands.** The court is the burg's own point, so teleports and map markers lead to it. The gate takes a
+  side with room for it, and of those the one with the most hill behind it and the most level way to it.
+- **Room.** The gate, the rocks and the furniture go through `SettlementOccupancy` like everything in a town, with the
+  map's own roads in it. A stone rests on the ground or on the stones under it, and one that would stand in water, in
+  a road or in the way in is left out.
+- **Rock.** `crag` and `spur` are loose stones like the others, drawn as far as the gate is. `plan.rocks` lists those
+  on the ground, which keeps plants out of them and leaves the terrain's slope alone.
+- **People.** Only the guard: up to four, or the simulator's named people who work in security.
+- **The way down** is [the city below](region-peoples-2026-12-16.md#cities-below-the-towns).
 
 ## Trim, shade, sound and ways in
 

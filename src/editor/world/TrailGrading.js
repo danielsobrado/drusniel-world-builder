@@ -211,6 +211,51 @@ export class TrailGrading {
     return this.nearestRoutesFromSegments(entries, x, z);
   }
 
+  /**
+   * The paths crossing a circle, as the pieces of each that lie in it: its width in metres and points
+   * in cells, no more than `stepMeters` apart, one past the circle at each cut end. In route order.
+   */
+  tracksNear(x, z, radiusCells, stepMeters = 6) {
+    const size = this.cellsPerBucket;
+    const segments = new Map();
+    for (let bz = Math.floor((z - radiusCells) / size); bz <= Math.floor((z + radiusCells) / size); bz += 1) {
+      for (let bx = Math.floor((x - radiusCells) / size); bx <= Math.floor((x + radiusCells) / size); bx += 1) {
+        const bucket = this.buckets.get(this.bucketKey(bx, bz)) ?? [];
+        for (let i = 0; i < bucket.length; i += 2) {
+          if (!segments.has(bucket[i])) segments.set(bucket[i], new Set());
+          segments.get(bucket[i]).add(bucket[i + 1]);
+        }
+      }
+    }
+    const inside = (point) => Math.hypot(point.x - x, point.z - z) <= radiusCells;
+    const tracks = [];
+    for (const route of [...segments.keys()].sort((a, b) => a.index - b.index)) {
+      let piece = null;
+      let last = -2;
+      for (const segment of [...segments.get(route)].sort((a, b) => a - b)) {
+        const a = route.points[segment], b = route.points[segment + 1];
+        if (segment !== last + 1) piece = null;
+        last = segment;
+        const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) * this.metersPerCell / stepMeters));
+        for (let step = piece ? 1 : 0; step <= steps; step += 1) {
+          const at = (index) => ({ x: a.x + (b.x - a.x) * index / steps, z: a.z + (b.z - a.z) * index / steps });
+          const point = at(step);
+          if (inside(point)) {
+            if (!piece) {
+              piece = step > 0 ? [at(step - 1)] : [];
+              tracks.push({ width: route.halfWidth * 2, points: piece });
+            }
+            piece.push(point);
+          } else if (piece) {
+            piece.push(point);
+            piece = null;
+          }
+        }
+      }
+    }
+    return tracks.filter(({ points }) => points.length > 1);
+  }
+
   nearestRoutesFromSegments(entries, x, z) {
     const nearestByRoute = new Map();
     for (let i = 0; i < entries.length; i += 2) {

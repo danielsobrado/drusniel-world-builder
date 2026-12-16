@@ -7,7 +7,7 @@ Status: desk research and source inspection; no GPU measurements or implementati
 The user supplied three screenshots of a browser-based abandoned industrial interior and its author's description of a hybrid engine: pre-baked multi-bounce diffuse GI, irradiance lightmaps and volumetric probes; dynamic sunlight, filtered cached shadows, screen AO, shadowed ray-marched shafts, planar wet-surface reflections and HDR/exposure. The visible qualities are believable window-to-room contrast, bounce into shadow, material-specific roughness, grounded objects, atmosphere and fine geometry. The author claims a C++ bake and GLSL materials; neither source, frame rate nor bake cost was independently verified. Treat this as a visual benchmark, not an instruction to copy their assets, architecture or industrial style. Our target is a lived-in medieval fantasy tavern, not an abandoned swimming pool.
 
 ## Actual repository starting point
-Read AGENTS.md, CLAUDE.md, docs/perf-qa.md, docs/settlement-rendering-2026-12-05.md, docs/towns.md and the canonical .agents/skills/drusniel-interior-lighting/SKILL.md. The latter is the existing contract, not obsolete.
+Read AGENTS.md, CLAUDE.md, docs/perf-qa.md, docs/settlement-rendering-2026-12-16.md, docs/towns.md and the canonical .agents/skills/drusniel-interior-lighting/SKILL.md. The latter is the existing contract, not obsolete.
 
 | Evidence inspected at baseline | Implication |
 | --- | --- |

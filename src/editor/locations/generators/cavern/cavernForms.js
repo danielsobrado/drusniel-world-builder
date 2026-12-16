@@ -1,4 +1,5 @@
-import { P, facing, rim, spot, LANE } from './cavernGeometry.js';
+import { P, facing, rim, spot } from './cavernGeometry.js';
+import { LANE } from './cavernWays.js';
 
 /**
  * The shapes a cavern can take. Each form lays out the ledge, the market and the districts it is
@@ -90,7 +91,6 @@ function terraces(r, wanted) {
   const roads = [road(rim(ledge, head, 2.5), head, 4.4)];
   const stairZ = upper.at.z - r(4, 12);
   const from = spot(upper, alongTo(upper, stairZ)), to = spot(lower, alongTo(lower, stairZ), -7.4);
-  lower.gap = alongTo(lower, stairZ);
   roads.push(road(from, to));
   const down = spot(lower, alongTo(lower, market.at.z));
   roads.push(road(down, rim(market, down)));

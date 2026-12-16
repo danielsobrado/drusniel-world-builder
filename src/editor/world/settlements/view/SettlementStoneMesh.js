@@ -21,7 +21,7 @@ const UV_DENSITY = 0.9;
  * @returns {Array<{ geometry: THREE.BufferGeometry, material: THREE.Material, matrix: THREE.Matrix4 }>}
  */
 export function createSettlementStoneParts(entry) {
-  const { archetype } = SETTLEMENT_STONES[entry.kind];
+  const { archetype, uvDensity = UV_DENSITY } = SETTLEMENT_STONES[entry.kind];
   const { mesh } = generateStone({ archetype, seed: stoneSeed(entry.kind, entry.variant) });
   const palette = STONE_PALETTES[entry.style.style] ?? STONE_PALETTES.granite;
   const linearBase = new THREE.Color().setRGB(...palette.base.map(v => v / 255), THREE.SRGBColorSpace).toArray();
@@ -42,7 +42,7 @@ export function createSettlementStoneParts(entry) {
       colors[offset + channel] = Math.max(0, stone + (MOSS[channel] - stone) * moss);
     }
     projectedUvAt(uvs, vertex * 2, mesh.positions[offset], mesh.positions[offset + 1], mesh.positions[offset + 2],
-      mesh.normals[offset], mesh.normals[offset + 1], mesh.normals[offset + 2], UV_DENSITY);
+      mesh.normals[offset], mesh.normals[offset + 1], mesh.normals[offset + 2], uvDensity);
   }
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(mesh.positions), 3));

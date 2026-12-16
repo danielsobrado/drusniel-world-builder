@@ -169,19 +169,29 @@ export function placeSquares({ profile, signature, streets, squareRadius, quayBe
   return squares;
 }
 
+/** Where the heart of a square is tried: turn from its facing, and share of the square's radius. */
+const HEART_SPOTS = Object.freeze([[0, 0], ...[0.25, 0.4, 0.5].flatMap((share) => [Math.PI, Math.PI / 2, -Math.PI / 2, 0].map((angle) => [angle, share]))]);
+
+/** Footprint for what stands at the heart of a square: its middle, or beside the road where one runs through it. */
+export function squareHeart({ x, z, radius }, footprint, yaw, occupancy) {
+  return HEART_SPOTS.map(([turn, share]) => rect(x + Math.sin(yaw + turn) * radius * share, z + Math.cos(yaw + turn) * radius * share, ...footprint, yaw))
+    .find((box) => occupancy.fits(box, { clearance: 0, ignoreSquares: true, ignoreStreets: true })) ?? null;
+}
+
 /**
  * The market hall of every square that has one, standing in its middle, its
  * door to the square's town side. Returned as plan buildings; the caller claims them.
  */
-export function marketHalls(squares) {
+export function marketHalls(squares, occupancy) {
   const halls = [];
   for (const square of squares) {
     if (square.kind !== 'market-hall') continue;
     const [width, depth] = buildingEntry('markethall', 0).footprint;
     // Face the town's centre, or for the heart square, down its first main street's axis.
     const yaw = square.x === 0 && square.z === 0 ? 0 : Math.atan2(-square.x, -square.z);
-    const box = rect(square.x, square.z, width, depth, yaw);
-    const front = [square.x + Math.sin(yaw) * (depth / 2 + 1.5), square.z + Math.cos(yaw) * (depth / 2 + 1.5)];
+    const box = squareHeart(square, [width, depth], yaw, occupancy);
+    if (!box) continue;
+    const front = [box.x + Math.sin(yaw) * (depth / 2 + 1.5), box.z + Math.cos(yaw) * (depth / 2 + 1.5)];
     halls.push({ kind: 'markethall', variant: 0, x: box.x, z: box.z, yaw, width, depth, front });
   }
   return halls;

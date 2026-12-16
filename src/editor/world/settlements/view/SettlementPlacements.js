@@ -16,11 +16,11 @@ import { drainJob } from '../SettlementArrayJobs.js';
 /** Kinds drawn only from close by: street furniture a far tier would never show. */
 const SMALL_KINDS = new Set(['lantern', 'planter', 'shrine', 'signpost', 'bench', 'cart', 'barrels', 'fence', 'bollards', 'stall', 'well']);
 
-/** Crafted, but seen as part of the wall they hang on: they draw as far as it does. */
-const WALL_KINDS = new Set(['gateBanner', 'wallButtress', 'wallShoring', 'wallRepair', 'wallSpout']);
+/** Crafted, but seen as part of the wall they hang on or the gate they hold: they draw as far as it does. */
+const FAR_KINDS = new Set(['gateBanner', 'wallButtress', 'wallShoring', 'wallRepair', 'wallSpout', 'crag', 'spur']);
 
 export function isSmallKind(kind) {
-  return SMALL_KINDS.has(kind) || (isCraftedKind(kind) && !WALL_KINDS.has(kind));
+  return SMALL_KINDS.has(kind) || (isCraftedKind(kind) && !FAR_KINDS.has(kind));
 }
 
 export function planToWorld(settlement, tileSize, x, z) {
@@ -63,7 +63,7 @@ export function* settlementPlacementsJob(settlement, plan, tileSize, heightAt) {
     if (index % 16 === 15) yield;
   }
   for (const [index, prop] of plan.props.entries()) {
-    result.push(place(prop, plan.buildings.length + index, heightAt(prop.x, prop.z), isSmallKind(prop.kind)));
+    result.push(place(prop, plan.buildings.length + index, heightAt(prop.x, prop.z) - (prop.sink ?? 0), isSmallKind(prop.kind)));
     if (index % 16 === 15) yield;
   }
   return result;
