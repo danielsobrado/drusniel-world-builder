@@ -76,12 +76,14 @@ const WAIT_FOR_PROPS = Symbol('wait for interior props');
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, residency = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
     this.plan = plan;
     this.review = review;
+    this.residency = residency;
+    this.roomIndex = residency?.index(this, generator, tileSize);
     const preference = plan.profile.hasRegionalIdentity ? plan.profile.recipe?.architecture?.dressingPreference : null;
     this.dressing = dressingFor(entry.settlement, plan.profile.style, preference);
     const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
@@ -150,7 +152,7 @@ export class SettlementSite {
       ? { buildings: this.plan.buildings.filter((_, index) => index !== this.review.index) }
       : this.plan;
     const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
-    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props, buildRoom);
+    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props, buildRoom, this.roomIndex);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
     yield;
@@ -190,9 +192,14 @@ export class SettlementSite {
       this.stagedMeshes.push(mesh);
       yield;
     }
+    const firstRoom = this.stagedMeshes.length;
     for (const arrays of this.interiorArrays ?? []) {
       this.stagedMeshes.push(...createInteriorMeshes([arrays], interiorSurfaces, interiorMaterials));
       yield;
+    }
+    if (this.roomIndex) {
+      this.roomMeshes = this.stagedMeshes.slice(firstRoom);
+      for (const room of this.roomIndex.rooms) room.site = this;
     }
     if (this.foundationArrays) {
       const stoneSet = this.surfaces?.stone ?? null;
@@ -269,6 +276,8 @@ export class SettlementSite {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    this.residency?.release(this);
+    this.roomIndex = this.roomMeshes = null;
     this.installJob?.return();
     this.job?.return();
     this.job = null;

@@ -5,6 +5,7 @@ import { readProps } from './lib/interior-review/baseline.mjs';
 import { reviewWorld } from './lib/interior-review/world.mjs';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { houseShell, settlementInteriorJob } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+import { frameRole } from '../src/editor/world/settlements/view/interior/InteriorRoomIndex.js';
 import { interiorConstruction } from '../src/editor/world/settlements/view/interior/InteriorConstruction.js';
 import { tavernLayout } from '../src/editor/performance/qa/tavern/TavernLayout.js';
 import { tavernBatches } from '../src/editor/performance/qa/tavern/TavernGeometry.js';
@@ -75,6 +76,9 @@ for (const burg of [settlement, ...samples.values()]) {
     if (!shell) continue;
     if (!recipe(building, shell)) fallback++;
     const groups = drainJob(settlementInteriorJob({ buildings: [building] }, props, recipe));
+    const original = drainJob(settlementInteriorJob({ buildings: [building] }, props));
+    const retained = batches => batches.filter(group => !frameRole(group.materialKey));
+    assert.deepEqual(retained(groups), retained(original), 'Unexpected change outside the replaceable frame');
     for (const group of groups) assert.ok(group.positions.every(Number.isFinite) && group.uvs.every(Number.isFinite));
     const totals = count(groups);
     triangles += totals.triangles;

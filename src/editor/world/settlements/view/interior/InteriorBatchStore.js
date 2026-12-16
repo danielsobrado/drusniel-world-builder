@@ -58,10 +58,11 @@ export class InteriorBatchStore {
     return batch;
   }
 
-  *arraysJob() {
+  *arraysJob(include = null) {
     const result = [];
     for (const batch of this.batches) {
       const { materialKey, cellX, cellZ, part, vertexCount } = batch;
+      if (include && !include(materialKey)) continue;
       const arrays = { materialKey, cellX, cellZ, part };
       for (const name of [...Object.keys(interiorAttributes(materialKey)), 'indices']) {
         arrays[name] = yield* batch[name].toArrayJob(recordCopy);

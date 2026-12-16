@@ -15,7 +15,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | P0 | Baseline and matched reference | In progress | P0.1–P0.3 passed. Camera alignment and 18 CPU walks passed. A close-up clips the mantel at the player camera default. Lighting calibration and native review pending. |
 | P1 | Constructed shapes and contact details | In progress | Shared framing, plinths, openings, tables and counters have an opt-in comparison. Check braces, door edges and contact in motion. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
-| P3 | Visibility, residency and entry | Planned | Isolate one upgraded room without drawing its old copy. |
+| P3 | Visibility, residency and entry | In progress | [One nearby room](fixtures/residency/review-2026-12-16.md) shares standard batches. Validate the handoff in motion and measure peak residency. |
 | P4 | Indirect light and grounding | Planned | Compare baked vertex lighting with a bounded probe experiment. |
 | P5 | Local reflections and atmosphere | Planned | Test reflections, shafts and dust independently before combining. |
 | P6 | Distinct layouts and lived-in rooms | Planned | Reuse the P0 fixture set to measure meaningful diversity. |
@@ -38,6 +38,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-15 | P0.4b material study · control 83343e9 | [Brass and threshold evidence](fixtures/surfaces/README.md) · PASS on 256 focused tests, 15 full-map physics checks, lint, build and frozen reference export. Added opt-in daylight and moonrise comparisons. | One extra draw from the front of the cup. Dark lower body and approximate sky reflection. Native timing, motion, memory, matched candidate reference and artistic acceptance NOT RUN. |
 | 2026-12-15 | P0.4b construction study · control 4f255b0 | [Matched tavern and grey views](fixtures/joinery/README.md) · PASS on 261 focused tests, 18 full-map walk checks, lint, build and frozen reference export. The table and bench add 396 triangles with the same draw counts in eight daylight views. | Native performance, close-range shimmer in motion, calibrated comparison and owner review NOT RUN. Remains opt-in. |
 | 2026-12-16 | P0.4b procedural study · control 31a849a | [Evidence and reproduction](fixtures/construction/review-2026-12-16.md) · PASS on 467 tests, 134 catalog combinations, 354 generated interiors in four towns, 21 CPU walks, frozen export, lint and build. Fixed floor and plaster gaps, sconce conflicts and disposed surface cancellation. | Whole-town preparation is costly. Native GPU, independent review, second full map and rollout NOT RUN. |
+| 2026-12-16 | P3.1 · control a555517 | [Nearby construction](fixtures/residency/review-2026-12-16.md) · 478 tests, 161 room and threshold pairs, 354 unchanged-role checks, 21 CPU walks, frozen export, lint and build. Three extra draws in six software views. Incremental geometry arrays and backup 25.30 → 0.92 MB for one detailed tavern versus all 161 rooms. | QA only. No native peak memory, cold/warm gameplay test, second map or rollout. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -183,10 +184,13 @@ Proposed starting ranges in millimetres. Validate at gameplay resolution before 
 
 The existing `InteriorBatchStore.js` groups rooms by material and 256 m cell. `SettlementSite.cullInteriors` checks batch bounds. Turning a whole batch off for one room can remove neighbouring rooms. Drawing an upgraded room on top of it can cause flicker and double shading.
 
-- [ ] **P3.1** Compare a room-to-index-range table with a small independently batched doorway neighbourhood. Measure extra draws, index updates and culling time. Preserve shared material and texture ownership. Exclude exactly the replaced geometry at publication.
+- [x] **P3.1** Compare a room-to-index-range table with a small independently batched doorway neighbourhood. Measure extra draws, index updates and culling time. Preserve shared material and texture ownership. Exclude exactly the replaced geometry at publication.
+  - [x] Compare [shared ranges and independent batches](fixtures/residency/review-2026-12-16.md). Keep the standard room through worker completion and draw preparation. Test range restoration including page splits and zero-copy tail removal.
 - [ ] **P3.2** Predict entry using camera direction, walker velocity, portal proximity and visibility from the street. Use separate enter/leave thresholds. Keep the occupied room, visible adjacent spaces and necessary shadow and reflection contributors. Avoid one GPU light, material or draw per object.
 - [ ] **P3.3** Schedule decoding, mesh generation, uploads and warmup with [existing draw preparation](../../../src/render/preparation/) and `SettlementSite.js`. Keep the old collidable room ready until candidate resources and pipelines are complete. Publish atomically. Use a generation token and renderer epoch to reject stale results.
 - [ ] **P3.4** Release evicted geometry, textures and probe references exactly once. Exercise rapid reversal, rebase, teleport, late worker completion, memory pressure and device loss. Record peak overlap of control and candidate assets.
+
+The optional nearby mode covers the first P3.2–P3.4 prototype. The next checks are actual street visibility, pressure and re-entry with the full render pipeline. Measure any visible change during the transition and the worker's scan copy. The standard settlement bake still dominates initial CPU time.
 
 | Feature | Distant | Approaching or visible through a door | Occupied |
 | --- | --- | --- | --- |

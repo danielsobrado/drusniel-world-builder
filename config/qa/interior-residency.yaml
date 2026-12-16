@@ -1,0 +1,11 @@
+# One optional room across all active settlements. Horizontal distances in metres.
+residency:
+  enter: 7
+  leave: 10
+  immediate: 2
+  switchMargin: 1.5
+  lookSeconds: 0.6
+  maxLead: 3
+  facingCos: 0.4
+  timeoutMs: 12000
+  maxBytes: 2097152

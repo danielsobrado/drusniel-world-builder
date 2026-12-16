@@ -33,16 +33,17 @@ function furnish(b, p, floor, height, props, recipe) {
 export function interiorConstruction(site, settings) {
   validateFinish(settings.finish);
   const context = interiorContext(site);
-  return (building, shell) => {
-    const height = roomHeight(building);
-    const plan = planRoom(building, shell, height);
-    const recipe = interiorFinish(building, context, settings);
-    if (!fits(shell, height, plan.windows, recipe.frame, settings.finish)
-      || building.door.height - HOUSE_SHELL.floorOffset <= 0) return null;
-    return {
-      ...plan,
-      drawFrame: (b, floor, top, doorTop) => drawInteriorFrame(b, shell, plan, floor, top, doorTop, recipe),
-      drawPiece: (b, p, floor, height, props) => furnish(b, p, floor, height, props, recipe),
-    };
+  return (building, shell) => fittedLayout(building, shell, interiorFinish(building, context, settings), settings.finish);
+}
+
+export function fittedLayout(building, shell, recipe, limits) {
+  const height = roomHeight(building);
+  const plan = planRoom(building, shell, height);
+  if (!fits(shell, height, plan.windows, recipe.frame, limits)
+    || building.door.height - HOUSE_SHELL.floorOffset <= 0) return null;
+  return {
+    ...plan,
+    drawFrame: (b, floor, top, doorTop) => drawInteriorFrame(b, shell, plan, floor, top, doorTop, recipe),
+    drawPiece: (b, p, floor, height, props) => furnish(b, p, floor, height, props, recipe),
   };
 }

@@ -71,14 +71,35 @@ export class WorldVisualQa {
     await this.settle({minimumMs:8000});
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
   }
-  async setInteriorConstruction(enabled) {
-    if (typeof enabled !== 'boolean') throw new Error('Expected a boolean for interior construction');
-    const factory = enabled ? (await import('./InteriorConstructionReview.js')).reviewConstruction : null;
+  async setInteriorConstruction(enabled, scope = 'all') {
+    if (typeof enabled !== 'boolean' || !['all', 'nearby'].includes(scope)) throw new Error('Invalid interior construction mode');
+    const request = this.constructionRequest = Symbol();
+    const review = enabled ? await import('./InteriorConstructionReview.js') : null;
+    const nearby = enabled && scope === 'nearby';
     const { terrainView } = this.editor;
-    if (terrainView.interiorReview && enabled) throw new Error('Load an ordinary world before comparing all interiors');
-    if ((terrainView.interiorConstruction ?? null) === factory) return;
-    terrainView.interiorConstruction = factory;
+    const residency = nearby ? terrainView.interiorResidency ?? await review.nearbyConstruction() : null;
+    if (this.disposed || this.constructionRequest !== request) return;
+    if (terrainView.interiorReview && enabled) throw new Error('Load an ordinary world before comparing interiors');
+    const factory = enabled && !nearby ? review.reviewConstruction : null;
+    if ((terrainView.interiorConstruction ?? null) === factory && (terrainView.interiorResidency ?? null) === residency) return;
     terrainView.settlementView?.reset();
+    terrainView.interiorResidency = residency;
+    terrainView.interiorConstruction = factory;
+  }
+  interiorConstructionStatus() {
+    const { interiorResidency, interiorConstruction } = this.editor.terrainView;
+    if (!interiorResidency) return { scope: interiorConstruction ? 'all' : 'off' };
+    const state = interiorResidency.state;
+    const room = state?.room;
+    return {
+      scope: 'nearby',
+      phase: !state ? 'idle' : state.patch ? 'visible' : state.waiting ? 'baking' : 'preparing',
+      settlementId: room?.site.id,
+      buildingIndex: room && room.site.plan.buildings.indexOf(room.building),
+      frameBytes: state?.bytes ?? 0,
+      backupBytes: state?.patch?.bytes ?? 0,
+      fallbacks: PerfCounters.get('interiorFrameFallbacks'),
+    };
   }
   async loadMarlneTavern(state = 'closed', study = null) {
     if (!['open', 'closed'].includes(state)) throw new Error('Expected open or closed store');
@@ -290,7 +311,8 @@ export class WorldVisualQa {
     const collision=e.playerController.getStatus().collision.ready;
     const construction=!(PerfCounters.get('constructionQueueDepth')>0);
     const reflections=e.stylizedSurface.reflections?.getPreparationStatus?.(e.viewModeController.camera,e.stylizedSurface)??{ready:true,required:false};
-    return {ready:terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
+    const frame = e.terrainView.interiorResidency?.state;
+    return {ready:(!frame || Boolean(frame.patch)) && terrain.loading===0 && terrain.pendingCommits===0 && scenery.ready && collision && construction && reflections.ready,
       terrain,scenery,collision,construction,reflections};
   }
   setCaptureUi(hidden) {
@@ -312,7 +334,7 @@ export class WorldVisualQa {
     return {canonical,origin:origin.getState(),camera:camera.position.toArray(),yaw:e.playerController.yaw,pitch:e.playerController.pitch,
       assetIntegrity:treeImpostorIntegrity(e.stylizedSurface.treeView),
       actualBiomeId:e.terrainView.worldStore.getTile(Math.floor(canonical.x/cell),Math.floor(-canonical.z/cell)),
-      readiness:this.readiness(),placements,preparationDetail:worldVisualPreparation(e),preparationJobs:Object.fromEntries([
+      readiness:this.readiness(),interiorConstruction:this.interiorConstructionStatus(),placements,preparationDetail:worldVisualPreparation(e),preparationJobs:Object.fromEntries([
         ...['grass','flower','tree','rock','bush','detail'].map(name=>[name,e.stylizedSurface[`${name}BuildQueue`]]),
         ['treeManifest',e.stylizedSurface.treeView?.manifestStore?.queue],['rockManifest',e.stylizedSurface.rockView?.manifestStore?.queue],
       ].map(([name,queue])=>[name,queue?.getDiagnostics({includeJobs:true})??null])),resources:trackedWorldResources(e),counters:PerfCounters.snapshot(),

@@ -1,0 +1,138 @@
+import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
+import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
+import { interiorContext, interiorFinish, validateFinish } from './InteriorFinish.js';
+import { InteriorRoomIndex } from './InteriorRoomIndex.js';
+import { selectPortal } from './InteriorPortal.js';
+import { stageFrame, releaseFrame } from './InteriorFrameStage.js';
+
+function createWorker() {
+  return new Worker(new URL('./InteriorFrame.worker.js', import.meta.url), { type: 'module' });
+}
+
+/** One optional frame across the view. A site always owns its complete standard room. */
+export class InteriorResidency {
+  constructor(settings, makeWorker = createWorker) {
+    validateFinish(settings.finish);
+    const r = settings.residency;
+    if (![r.enter, r.leave, r.immediate, r.switchMargin, r.lookSeconds, r.maxLead, r.timeoutMs, r.maxBytes]
+      .every(n => Number.isFinite(n) && n > 0) || !(r.immediate < r.enter && r.enter < r.leave)
+      || !(r.facingCos >= 0 && r.facingCos <= 1)) throw new Error('Invalid interior residency settings');
+    this.settings = settings;
+    this.makeWorker = makeWorker;
+    this.token = 0;
+  }
+
+  index(site, generator, tileSize) {
+    const index = new InteriorRoomIndex();
+    index.context = interiorContext({ generator, tileSize, settlement: site.settlement, plan: site.plan });
+    return index;
+  }
+
+  release(site) {
+    const state = this.state;
+    if (!state || (site && state.room.site !== site)) return;
+    this.state = null;
+    releaseFrame(state);
+    if (state.waiting) this.stopWorker();
+    if (state.patch) PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
+    PerfCounters.set('interiorFrameResidentBytes', 0);
+  }
+
+  stopWorker() {
+    this.worker?.terminate();
+    this.worker = null;
+    this.props = undefined;
+  }
+
+  reset() {
+    this.release();
+    this.stopWorker();
+  }
+
+  fail(state, error) {
+    if (this.state !== state) return;
+    state.room.failed = true;
+    PerfCounters.inc('interiorFrameFallbacks');
+    console.warn('Keeping the standard interior in settlement', state.room.site.id, error);
+    this.release();
+  }
+
+  receive(data) {
+    const state = this.state;
+    if (!state?.waiting || state.token !== data.token) return;
+    state.waiting = false;
+    if (!data.groups) {
+      this.fail(state, data.error ?? 'No suitable frame for this room');
+      return;
+    }
+    PerfCounters.inc('interiorFrameBakeMs', data.ms);
+    state.job = stageFrame(state, data.groups, this.settings.residency.maxBytes);
+  }
+
+  start(state) {
+    const { building, site } = state.room;
+    const message = { token: state.token, building, limits: this.settings.finish,
+      recipe: interiorFinish(building, site.roomIndex.context, this.settings) };
+    if (!this.worker) {
+      const worker = this.worker = this.makeWorker();
+      worker.onmessage = event => this.receive(event.data);
+      worker.onerror = worker.onmessageerror = event => {
+        if (worker !== this.worker) return;
+        this.stopWorker();
+        if (this.state?.waiting) this.fail(this.state, event.message ?? 'Frame worker failed');
+      };
+    }
+    // Clone only the scan geometry once. Textures and GPU resources stay site-owned.
+    if (this.props !== site.props) {
+      this.props = site.props;
+      message.props = site.props ? { props: site.props.props } : null;
+    }
+    this.worker.postMessage(message);
+    PerfCounters.inc('interiorFrameRequests');
+  }
+
+  update(view, focus, camera, now, shouldYield) {
+    const { drawPreparation: preparation, worldPartition } = view.terrainView;
+    const pressure = worldPartition?.lastBudgetStatus;
+    if (!preparation?.settings.enabled || preparation.disposed || preparation.renderer?._isDeviceLost
+      || pressure?.overSoftMemory || pressure?.rendererPressure?.active) {
+      this.reset();
+      return;
+    }
+    const rules = this.settings.residency;
+    const device = preparation.renderer?.backend?.device;
+    const room = selectPortal(view.sites.values(), focus, camera, view.predictor, this.state?.room, rules);
+    let state = this.state;
+    if (state && (state.room !== room || state.preparation !== preparation || state.device !== device)) {
+      this.release();
+      state = null;
+    }
+    if (!room || state?.patch) return;
+    if (state && now - state.started > rules.timeoutMs) {
+      this.fail(state, 'Frame preparation timed out');
+      return;
+    }
+    if (state?.waiting || (!state && pressure?.pauseSpeculativeWorkers) || shouldYield()) return;
+    try {
+      if (!state) {
+        this.state = state = { room, token: ++this.token, preparation, device, started: now,
+          waiting: true, meshes: [], bytes: 0 };
+        this.start(state);
+        return;
+      }
+      do {
+        const step = state.job.next();
+        if (step.done) {
+          state.job = null;
+          PerfCounters.inc('interiorFramePublished');
+          PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);
+          PerfCounters.set('interiorFrameResidentBytes', state.bytes + state.patch.bytes);
+          return;
+        }
+        if (step.value === WAIT_FOR_DRAW_PREPARATION) return;
+      } while (!shouldYield());
+    } catch (error) {
+      this.fail(state, error);
+    }
+  }
+}

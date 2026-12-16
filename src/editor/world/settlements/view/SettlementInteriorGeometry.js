@@ -252,15 +252,20 @@ export function roomSolids(building, shell) {
  * @param {object} plan a settlement plan whose buildings carry `door` and `pad`
  * @param {?object} props the scanned prop pack (RoomProps), or null for procedural pieces only
  * @param {?Function} construction optional per-building geometry recipe
+ * @param {?object} roomIndex optional frame ranges for nearby detail
  * @returns {?object[]} indexed spatial/material batches (InteriorBuilder),
  *   or null when no house can be entered
  */
-export function* settlementInteriorJob(plan, props = null, construction = null) {
+export function* settlementInteriorJob(plan, props = null, construction = null, roomIndex = null) {
   const builder = new InteriorBuilder();
   let rooms = 0;
   for (const building of plan.buildings) {
     const shell = houseShell(building);
-    if (shell) { addHouse(builder, building, shell, props, construction?.(building, shell)); rooms += 1; }
+    if (shell) {
+      addHouse(builder, building, shell, props, construction?.(building, shell));
+      roomIndex?.record(builder.batches, building, shell);
+      rooms += 1;
+    }
     yield;
   }
   return rooms > 0 ? yield* builder.arraysJob() : null;

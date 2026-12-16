@@ -33,7 +33,7 @@ export const SETTLEMENT_VIEW = Object.freeze({
   nearOut: 84,
   /** Street furniture is drawn only this close. */
   smallRange: 95,
-  /** Room interiors draw within this many metres of their 128 m cell, hidden again 10 m past it. */
+  /** Room interiors draw within this many metres of their 256 m cell, hidden again 10 m past it. */
   interiorRange: 60,
   interiorHysteresis: 10,
   /**
@@ -161,6 +161,7 @@ export class SettlementView {
   }
 
   reset() {
+    this.terrainView.interiorResidency?.reset();
     this.cancelSelection();
     this.plans.release(this);
     for (const site of this.sites.values()) site.dispose();
@@ -205,7 +206,9 @@ export class SettlementView {
       if (this.sites.has(id)) continue;
       const review = this.terrainView.interiorReview?.(entry, plan);
       const site = new SettlementSite({ entry, plan, review,
-        construction: this.terrainView.interiorReview ? null : this.terrainView.interiorConstruction, generator: this.generator, tileSize,
+        construction: this.terrainView.interiorReview ? null : this.terrainView.interiorConstruction,
+        residency: this.terrainView.interiorReview ? null : this.terrainView.interiorResidency,
+        generator: this.generator, tileSize,
         library: this.library, getDrawPreparation: () => this.terrainView.drawPreparation,
         snowGroundByTile: this.snowGroundByTile });
       this.pavingRoot.add(site.paving);
@@ -217,6 +220,7 @@ export class SettlementView {
       if (keep.has(id)) continue;
       site.dispose();
       this.sites.delete(id);
+      if (!this.sites.size) this.terrainView.interiorResidency?.reset();
       left = true;
     }
     if (!left) return;
@@ -349,7 +353,11 @@ export class SettlementView {
     this.root.visible = this.enabled;
     this.pavingRoot.visible = this.enabled;
     this.skyline.root.visible = this.enabled;
-    if (!this.enabled) { if (this.selectionJob) this.cancelSelection(); return; }
+    if (!this.enabled) {
+      this.terrainView.interiorResidency?.reset();
+      if (this.selectionJob) this.cancelSelection();
+      return;
+    }
     const view = this.terrainView;
     const generator = view.worldStore.generator;
     if (generator !== this.generator) {
@@ -444,6 +452,7 @@ export class SettlementView {
       }
       else if (step.value === ITERATOR_PENDING) break;
     }
+    view.interiorResidency?.update(this, focus, camera, timestamp, shouldYield);
     placeSettlementRows(this);
     this.pool.groups.update(camera, view.scene);
     PerfCounters.inc('settlementViewCpuMs', performance.now() - started);
