@@ -45,9 +45,10 @@ moods:
     markethall: { fill: 1.3, daylight: 1.15 }
     warehouse: { fill: 0.5, daylight: 0.9 }
 
-# Enchanted sunlight, for realms that live with magic: where the sun through a side window
+# Enchanted sunlight, for a realm of mages: where the sun through a side window
 # lands, the patch wells up with light of its own. An art effect, far above the real bounce.
 # It follows the sun and fades with cloud and night. A realm without a row has plain sunlight.
+# A realm with an `afterglow` row too has glass that stores the day and gives it back after dark.
 patchGlow:
   # Metres at which it has fallen to a quarter.
   radius: 1.5
@@ -57,11 +58,13 @@ patchGlow:
   lift: 0.35
   # How strongly the window-shaped patch itself takes the colour, over its sunlight.
   core: 1.6
+  # How much brighter the glass looks than the afterglow it sheds.
+  glass: 1.3
   # Strength and colour as a share of the sunlight in the patch: red, green, blue.
   realms:
     # Academies and observatories: magic measured, licensed and everywhere. The strongest.
     contia: [0.08, 0.6, 1.3]
-    # Grove circles and wards, the light of leaves.
-    elenoria: [0.2, 0.5, 0.12]
-    # Temple wards and sealed things under little daylight.
-    umbrakor: [0.2, 0.09, 0.68]
+  # Light from each window at night, weather or not: red, green, blue. Keep it faint beside a candle.
+  afterglow:
+    # Glass made to hold light, as the academies measure it.
+    contia: [0.01, 0.22, 0.56]

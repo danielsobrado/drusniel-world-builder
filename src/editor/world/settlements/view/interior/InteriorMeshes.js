@@ -5,6 +5,7 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
+import { glassAfterglow } from './PatchGlow.js';
 import { emberMaterial, flameMaterial, flicker, sparkMaterial } from './FireMaterials.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
@@ -68,12 +69,13 @@ function clothMaterial(glow) {
   return material;
 }
 
-function skyMaterial() {
+function skyMaterial(glow) {
   const material = new THREE.MeshBasicNodeMaterial();
   // By night the glass goes dark and gives back a little of the room's firelight.
   const reflection = attribute('fire', 'vec3').mul(0.1).mul(openingNight);
   const gradient = smoothstep(0, 0.48, uv().y).mul(0.52).add(0.72);
-  material.colorNode = attribute('color', 'vec3').mul(paneLight()).mul(gradient).add(reflection);
+  const light = paneLight();
+  material.colorNode = attribute('color', 'vec3').mul(glow?.afterglow ? light.add(glassAfterglow(glow, openingNight)) : light).mul(gradient).add(reflection);
   return material;
 }
 
@@ -99,7 +101,7 @@ function materialFor(key, surfaces, { live, glow }) {
   if (key === 'flame') return flameMaterial();
   if (key === 'sparks') return sparkMaterial(live);
   if (key === 'ember') return emberMaterial(base => lit(base, glow), live);
-  if (key === 'sky') return skyMaterial();
+  if (key === 'sky') return skyMaterial(glow);
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
   if (key === 'exteriorWood') return exteriorTexturedMaterial(surfaces?.timber ?? null, 'wood');

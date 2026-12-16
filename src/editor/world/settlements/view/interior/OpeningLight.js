@@ -4,7 +4,7 @@ import { frameUniform } from '../../../../../render/FrameUniforms.js';
 import { getSettlementVisualQualityConfig } from '../../../../../config/SettlementVisualQualityConfig.js';
 import { settlementSunlight } from '../SettlementWindowLight.js';
 import { FRAME_SPAN } from './WindowFrame.js';
-import { patchCore, patchGlow } from './PatchGlow.js';
+import { paneAfterglow, patchCore, patchGlow } from './PatchGlow.js';
 import { windowProjection } from './WindowProjection.js';
 import { ANGLE_STEP, OPENING_RANGE } from './OpeningBake.js';
 
@@ -54,7 +54,8 @@ export function openingLight(glow = null) {
   const key = openingKey.mul(windowGain);
   if (!glow) return diffuse.add(key.mul(patch));
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
-  return diffuse.add(key.mul(patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front).add(patchCore(glow).mul(patch))));
+  const sunlit = diffuse.add(key.mul(patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front).add(patchCore(glow).mul(patch))));
+  return glow.afterglow ? sunlit.add(paneAfterglow(glow, local, right, front, openingNight)) : sunlit;
 }
 
 /** Interior panes face into the room, opposite the outside light. */

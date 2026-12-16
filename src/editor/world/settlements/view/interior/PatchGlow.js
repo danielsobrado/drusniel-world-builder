@@ -6,17 +6,34 @@ const DROP = SIDE_PANE.sill + SIDE_PANE.height / 2;
 /** A room's depth is not in its vertices, so the light stays inside the shallowest one with windows. */
 const INSIDE = SIDE_PANE.roomDepth / 2 - 0.1;
 
-export function validatePatchGlow({ radius, wrap, lift, core, realms }) {
+export function validatePatchGlow({ radius, wrap, lift, core, glass, realms, afterglow }) {
   const inRange = (value, low, high) => Number.isFinite(value) && value >= low && value <= high;
-  if (!inRange(radius, 0.1, 10) || !inRange(wrap, 0, 1) || !inRange(lift, 0, 1) || !inRange(core, 0, 10)) throw new Error('Invalid patch glow shape');
-  for (const [realm, colour] of Object.entries(realms)) {
+  if (!inRange(radius, 0.1, 10) || !inRange(wrap, 0, 1) || !inRange(lift, 0, 1) || !inRange(core, 0, 10) || !inRange(glass, 0, 10)) {
+    throw new Error('Invalid patch glow shape');
+  }
+  for (const [realm, colour] of [...Object.entries(realms), ...Object.entries(afterglow)]) {
     if (!Array.isArray(colour) || colour.length !== 3 || !colour.every(value => inRange(value, 0, 10))) throw new Error(`Invalid patch glow for ${realm}`);
   }
+  for (const realm of Object.keys(afterglow)) if (!Object.hasOwn(realms, realm)) throw new Error(`Invalid patch glow for ${realm}: no light by day to keep`);
 }
 
-/** The glow of one town's rooms, or null where the sun on the floor is only sun. Its materials share the colour. */
-export function townGlow({ radius, wrap, lift, core, realms }, realm) {
-  return Object.hasOwn(realms, realm) ? { radius, wrap, lift, core, colour: uniform(new Color(...realms[realm])) } : null;
+/** The glow of one town's rooms, or null where the sun on the floor is only sun. Its materials share the colours. */
+export function townGlow({ radius, wrap, lift, core, glass, realms, afterglow }, realm) {
+  if (!Object.hasOwn(realms, realm)) return null;
+  const colour = table => uniform(new Color(...table[realm]));
+  return { radius, wrap, lift, core, glass, colour: colour(realms), afterglow: Object.hasOwn(afterglow, realm) ? colour(afterglow) : null };
+}
+
+/** The face's normal along the room's width, height and depth. */
+const roomNormal = (right, front) => vec3(dot(right, normalLocal.xz), normalLocal.y, dot(front, normalLocal.xz));
+
+/** Share of a soft light standing at `to` from the surface. */
+function well({ radius, wrap }, to, normal) {
+  const distance = max(length(to), 0.05);
+  const facing = clamp(dot(normal, to).div(distance).add(wrap).div(1 + wrap), 0, 1);
+  const spread = distance.div(radius);
+  const fall = spread.mul(spread).add(1);
+  return facing.div(fall.mul(fall));
 }
 
 /**
@@ -28,27 +45,35 @@ export function townGlow({ radius, wrap, lift, core, realms }, realm) {
  * @param local the vertex in its room: from the left pane, from the right pane, from the middle, above the panes' centre
  * @param side @param forward the sun along the room's width and depth @param right @param front those axes in plan
  */
-export function patchGlow({ radius, wrap, lift, colour }, sun, local, side, forward, right, front) {
+export function patchGlow(glow, sun, local, side, forward, right, front) {
   const fromRight = side.greaterThan(0);
   const across = max(abs(side), 0.02);
   const floor = float(DROP).div(max(sun.y, 0.02));
   const wall = local.x.add(local.y).div(across);
   const end = float(INSIDE).div(max(abs(forward), 0.02));
   // Along the beam from the pane to the patch, a little short of the surface it lands on.
-  const reach = max(min(min(floor, wall), end).sub(lift), 0);
+  const reach = max(min(min(floor, wall), end).sub(glow.lift), 0);
   const to = vec3(
     fromRight.select(local.y, local.x.negate()).sub(side.mul(reach)),
     local.w.negate().sub(sun.y.mul(reach)),
     local.z.negate().sub(forward.mul(reach)),
   );
-  const normal = vec3(dot(right, normalLocal.xz), normalLocal.y, dot(front, normalLocal.xz));
-  const distance = max(length(to), 0.05);
-  const facing = clamp(dot(normal, to).div(distance).add(wrap).div(1 + wrap), 0, 1);
-  const spread = distance.div(radius);
   // The window has to face the sun, and the sun has to be up, as for the drawn patch.
   const lit = smoothstep(0.04, 0.28, abs(side)).mul(smoothstep(0, 0.1, sun.y));
-  const fall = spread.mul(spread).add(1);
-  return varying(colour.mul(facing.mul(lit).div(fall.mul(fall))));
+  return varying(glow.colour.mul(well(glow, to, roomNormal(right, front)).mul(lit)));
+}
+
+/** After dark both panes give back the day they have stored. `night` is 0 by day and 1 at night. */
+export function paneAfterglow(glow, local, right, front, night) {
+  const normal = roomNormal(right, front);
+  const up = local.w.negate(), along = local.z.negate();
+  const left = vec3(local.x.negate().add(glow.lift), up, along), far = vec3(local.y.sub(glow.lift), up, along);
+  return varying(glow.afterglow.mul(well(glow, left, normal).add(well(glow, far, normal)).mul(night)));
+}
+
+/** What the glass itself shows of it. */
+export function glassAfterglow({ glass, afterglow }, night) {
+  return afterglow.mul(night.mul(glass));
 }
 
 /** How the drawn patch itself burns in the town's colour, over the plain sunlight. */

@@ -9,7 +9,7 @@ import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js
 import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
 import { InteriorCellStreamer } from '../src/editor/world/settlements/view/interior/InteriorCellStreamer.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
-import { patchGlow, townGlow, validatePatchGlow } from '../src/editor/world/settlements/view/interior/PatchGlow.js';
+import { paneAfterglow, patchGlow, townGlow, validatePatchGlow } from '../src/editor/world/settlements/view/interior/PatchGlow.js';
 import { LORE_REALM_CATALOG } from '../src/worldIdentity/VisualIdentityCatalog.js';
 import { buildShader, shaderTestRenderer } from './helpers/buildShader.js';
 import { evaluateShaderNode } from './helpers/evaluateShaderNode.js';
@@ -53,15 +53,28 @@ test('there is none without a sun in the window, and it stays finite everywhere'
   }
 });
 
-test('only the chosen realms have one, each in its own colour', () => {
+test('glass keeps the day, evenly at both windows and only after dark', () => {
+  const at = (x, night) => {
+    const local = { x: float(x + WIDTH / 2), y: float(WIDTH / 2 - x), z: float(0), w: float(FLOOR + 1.45) };
+    const node = paneAfterglow(townGlow(settings, 'contia'), local, uniform(new Vector2(1, 0)), uniform(new Vector2(0, 1)), float(night));
+    return evaluateShaderNode(node, { values: new Map([[normalLocal, [0, 1, 0]]]) });
+  };
+  assert.deepEqual(at(2, 0), [0, 0, 0]);
+  assert.ok(Math.abs(at(2, 1)[2] - at(-2, 1)[2]) < 1e-9);
+  assert.ok(at(2.5, 1)[2] > at(0, 1)[2] * 2 && at(2, 1)[2] > at(2, 0.5)[2]);
+  assert.ok(at(2.65, 1)[2] < settings.afterglow.contia[2] * 2);
+});
+
+test('only the realm of mages has one', () => {
   validatePatchGlow(settings);
   const chosen = Object.keys(settings.realms);
   for (const realm of chosen) assert.ok(Object.hasOwn(LORE_REALM_CATALOG, realm), realm);
-  assert.ok(chosen.includes('contia') && chosen.length < Object.keys(LORE_REALM_CATALOG).length / 2);
-  assert.equal(new Set(Object.values(settings.realms).map(String)).size, chosen.length);
-  for (const realm of ['lumeshire', 'constructor', null]) assert.equal(townGlow(settings, realm), null);
+  // Elenoria is elven and Umbra'kor lies underground: neither has sunlit cottage windows.
+  assert.deepEqual(chosen, ['contia']);
+  for (const realm of ['lumeshire', 'elenoria', 'umbrakor', 'constructor', null]) assert.equal(townGlow(settings, realm), null);
   const broken = value => ({ ...settings, ...value });
-  for (const value of [{ radius: 0 }, { wrap: 2 }, { lift: NaN }, { realms: { contia: [1, 1] } }, { realms: { contia: [1, -1, 1] } }]) {
+  for (const value of [{ radius: 0 }, { wrap: 2 }, { lift: NaN }, { realms: { contia: [1, 1] } }, { realms: { contia: [1, -1, 1] } },
+    { glass: -1 }, { afterglow: { contia: [1] } }, { afterglow: { stonehold: [1, 1, 1] } }]) {
     assert.throws(() => validatePatchGlow(broken(value)), /Invalid patch glow/);
   }
 });
@@ -76,7 +89,7 @@ test('a town takes the glow of its realm or of the one under review, never witho
   assert.deepEqual(attach(lighting, 'contia'), settings.realms.contia);
   assert.equal(attach(lighting, 'stonehold'), null);
   assert.equal(attach(lighting, 'contia', false), null);
-  assert.deepEqual(attach({ ...lighting, realm: 'elenoria' }, 'stonehold'), settings.realms.elenoria);
+  assert.deepEqual(attach({ ...lighting, realm: 'contia' }, 'stonehold'), settings.realms.contia);
   assert.equal(attach(null, 'contia'), null);
 });
 
@@ -84,14 +97,18 @@ test('it compiles for both backends, and other towns keep the shader they had', 
   const tavern = { kind: 'tavern', x: 0, z: 0, yaw: 0.4, pad: 0, variant: 0, door: buildingDoor('granite-slate', 'tavern', 0) };
   const { groups } = drainJob(interiorCellJob([tavern], null, 64));
   const shaders = (glow, forceWebGL) => createInteriorMeshes(groups, null, new Map(), { glow })
-    .map(mesh => [mesh.userData.interiorKey, buildShader(mesh, shaderTestRenderer({ forceWebGL })).vertexShader]);
+    .map(mesh => {
+      const { fragmentShader, vertexShader } = buildShader(mesh, shaderTestRenderer({ forceWebGL }));
+      return [mesh.userData.interiorKey, fragmentShader + vertexShader];
+    });
   for (const forceWebGL of [false, true]) {
-    const plain = shaders(null, forceWebGL), contia = shaders(townGlow(settings, 'contia'), forceWebGL), elenoria = shaders(townGlow(settings, 'elenoria'), forceWebGL);
+    const day = { ...settings, afterglow: {} };
+    const [plain, byDay, byNight] = [null, townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
     plain.forEach(([key, code], i) => {
-      const changed = !['flame', 'sparks', 'sky'].includes(key);
-      assert.equal(contia[i][1] !== code, changed, key);
-      // Two enchanted realms differ in a uniform only, so they share their pipelines.
-      assert.equal(contia[i][1], elenoria[i][1], key);
+      const unlit = ['flame', 'sparks', 'sky'].includes(key);
+      assert.equal(byDay[i][1] === code, unlit, key);
+      // Glass that keeps the day adds its own light.
+      assert.equal(byNight[i][1] === byDay[i][1], unlit && key !== 'sky', key);
     });
   }
 });
