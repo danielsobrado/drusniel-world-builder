@@ -19,9 +19,11 @@ export function tavernLayout(building, settings, state) {
     && lintel > 0 && lintel < height && thickness > 0 && overlap > 0)) throw new Error('Invalid tavern partition');
   const hall = { ...shell, x1: x };
   const walls = [[x, far, shell.back, start, height], [x, far, end, shell.inner, height]];
-  const panel = state === 'closed' ? start - overlap : end + 0.12;
+  const openPanel = end + 0.12;
+  const panel = state === 'closed' ? start - overlap : openPanel;
   const panelWidth = width + 2 * overlap;
-  walls.push([far + 0.035, far + 0.1, panel, panel + panelWidth, lintel]);
+  const panelSolid = [far + 0.035, far + 0.1, panel, panel + panelWidth, lintel];
+  walls.push(panelSolid);
   const stock = settings.storage.map(stockPiece);
   const original = planRoom(building, shell, height);
   // Keep the original table set and service aisle. The second bay becomes the store.
@@ -33,7 +35,7 @@ export function tavernLayout(building, settings, state) {
   solids.push(...walls);
   solids.push([shell.doorRight + 0.1, shell.doorRight + 0.25, shell.front + 0.14,
     shell.front + 0.14 + (shell.doorRight - shell.doorLeft) * 0.92, building.door.height]);
-  return { building, shell, height, hall, pieces, lights, stock, panel, panelWidth, solids, state, settings, start, end, far };
+  return { building, shell, height, hall, pieces, lights, stock, panel, panelWidth, panelSolid, openPanel, solids, state, settings, start, end, far };
 }
 
 export function matchTavern(control, settings, state) {

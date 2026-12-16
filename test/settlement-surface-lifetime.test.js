@@ -119,3 +119,11 @@ test('disposal during a recipe fetch cannot start another bake', async t => {
   assert.equal(bakes, 0); assert.equal(disposed, 1);
   assert.equal(library.baker, null); assert.equal(library.sets.size, 0);
 });
+
+test('a stale caller cannot revive a disposed surface library', async () => {
+  const library = new SettlementSurfaceLibrary();
+  library.dispose();
+  await assert.rejects(library.generateProcedural('cobble-cut', {}, () => true),
+    { cancelled: true, message: /disposed/ });
+  assert.equal(library.baker, null);
+});

@@ -66,15 +66,16 @@ export class SettlementSurfaceLibrary {
   }
 
   async generateProcedural(name, config, isCurrent = () => !this.disposed) {
+    assertSettlementBakeCurrent(isCurrent, this.disposed);
     const started = performance.now();
     const [response, { SettlementProceduralBaker }] = await Promise.all([
       fetch(this.base + surfaceSetRecipe(name)),
       import('./SettlementProceduralBaker.js'),
     ]);
-    assertSettlementBakeCurrent(isCurrent);
+    assertSettlementBakeCurrent(isCurrent, this.disposed);
     if (!response.ok) throw new Error(`Settlement surface recipe ${name} answered ${response.status}.`);
     const recipe = await response.json();
-    assertSettlementBakeCurrent(isCurrent);
+    assertSettlementBakeCurrent(isCurrent, this.disposed);
     this.baker ??= new SettlementProceduralBaker(this.renderer);
     const baked = await this.baker.bake(recipe, { name, ...config }, isCurrent);
     PerfCounters.inc('settlementTextureLoadMs', performance.now() - started);

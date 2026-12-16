@@ -1,10 +1,10 @@
 # Interior realism implementation plan and progress tracker
 
-**Updated 15 December 2026 · Owner Daniel · Branch `main` · Current phase P0**
+**Updated 16 December 2026 · Owner Daniel · Branch `main` · Current phase P0**
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next task P0.4b** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
+**Next task P0.4b** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
 [Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-11.md)
 
@@ -13,7 +13,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | Phase | Deliverable | State | Evidence or next action |
 | --- | --- | --- | --- |
 | P0 | Baseline and matched reference | In progress | P0.1–P0.3 passed. Camera alignment and 18 CPU walks passed. A close-up clips the mantel at the player camera default. Lighting calibration and native review pending. |
-| P1 | Constructed shapes and contact details | Planned | A QA preview covers the tabletop and bench. Review those in motion, then address beams and the remaining room. |
+| P1 | Constructed shapes and contact details | In progress | Shared framing, plinths, openings, tables and counters have an opt-in comparison. Check braces, door edges and contact in motion. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | Planned | Isolate one upgraded room without drawing its old copy. |
 | P4 | Indirect light and grounding | Planned | Compare baked vertex lighting with a bounded probe experiment. |
@@ -37,6 +37,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-15 | P0.4b preflight · control 107ef73 | [Walk and HDR evidence](fixtures/walk-2026-12-15.md) · PASS on 12 full-map physics replays, 251 focused tests, targeted lint and build. Fixed an early turn in the narrow aisle. Configured HDR restores some brass detail. | Isolated mantel clipping at 0.50 m, missing candle reflection and flat wet patch. Native traversal, timing, memory and calibrated reference NOT RUN. |
 | 2026-12-15 | P0.4b material study · control 83343e9 | [Brass and threshold evidence](fixtures/surfaces/README.md) · PASS on 256 focused tests, 15 full-map physics checks, lint, build and frozen reference export. Added opt-in daylight and moonrise comparisons. | One extra draw from the front of the cup. Dark lower body and approximate sky reflection. Native timing, motion, memory, matched candidate reference and artistic acceptance NOT RUN. |
 | 2026-12-15 | P0.4b construction study · control 4f255b0 | [Matched tavern and grey views](fixtures/joinery/README.md) · PASS on 261 focused tests, 18 full-map walk checks, lint, build and frozen reference export. The table and bench add 396 triangles with the same draw counts in eight daylight views. | Native performance, close-range shimmer in motion, calibrated comparison and owner review NOT RUN. Remains opt-in. |
+| 2026-12-16 | P0.4b procedural study · control 31a849a | [Evidence and reproduction](fixtures/construction/review-2026-12-16.md) · PASS on 467 tests, 134 catalog combinations, 354 generated interiors in four towns, 21 CPU walks, frozen export, lint and build. Fixed floor and plaster gaps, sconce conflicts and disposed surface cancellation. | Whole-town preparation is costly. Native GPU, independent review, second full map and rollout NOT RUN. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -132,13 +133,14 @@ node --test test/{hearth-fire,interior-*,plank-floor,room-*,settlement-interior-
   - [x] **P0.4b preflight** Check the configured HDR, compare clipping planes and validate [four routes at three simulation rates](fixtures/walk-2026-12-15.md).
   - [x] **P0.4b material study** Compare an [open brass cup and a wet threshold](fixtures/surfaces/README.md) with the frozen room. Keep both versions available.
   - [x] **P0.4b construction study** Compare [joined boards and supported furniture](fixtures/joinery/README.md) against the surface study in daylight, moonrise and neutral grey. Preserve the control and the movement route.
+  - [x] **P0.4b procedural study** Compare the [shared frame and regional finish rules](fixtures/construction/review-2026-12-16.md) across ordinary buildings and an isolated two-room fixture. Verify generated variants and record per-room CPU and array costs.
   - [ ] **P0.4b** Capture calibrated high-sample references, native stills and the full movement baseline. Keep the [acceptance gates](acceptance.md) unchanged.
 
 **Exit** — Another developer can reproduce the scene, camera route, counts, quality scores and baseline timings. Missing assets or an isolated room-only render leave the corresponding gates open.
 
 ## P1 · Replace box silhouettes with believable construction
 
-The [Marlne construction study](fixtures/joinery/README.md) prototypes part of P1.1–P1.3. It tests a shared board profile and two supported pieces in one review room. Whole-room use, the other furniture families, end-grain material, build timings and the P1 review remain open.
+The [Marlne construction study](fixtures/joinery/README.md) prototypes part of P1.1–P1.3. It tests a shared board profile and two supported pieces in one review room. The [procedural construction study](fixtures/construction/review-2026-12-16.md) extends P1.1–P1.4 to normal generated buildings behind a QA switch. The two-room plan and cameras remain fixtures. Shared construction uses shell and room data. Shelves, cloth, end grain, object-family timings and P1 review remain open.
 
 - [ ] **P1.1** Extend `InteriorBuilder.js` with reusable profiled edge and board primitives. Reuse `ChippedStone.js` and `PlankFloor.js`. Split out `BevelledTimber.js`, `WeatheredPlank.js`, `HandCutStone.js`, `ForgedMetal.js` or `SoftFurniture.js` only when a distinct recipe warrants it. Continue emitting into existing indexed material batches.
 - [ ] **P1.2** Start with a single bevel segment and face-weighted normals. Clamp radius against the shortest incident edge. Preserve hard face boundaries, UV scale, mirrored winding and clean end caps. Skip hidden edges. Test split batches, negative coordinates and grazing sunlight.
@@ -215,6 +217,8 @@ The existing `InteriorBatchStore.js` groups rooms by material and 256 m cell. `S
 **Exit** — A metal mug reflects the room. Glazed ceramic, cloth and damp stone stay distinct. Shafts start at the pane and end at geometry. No reflection jump, pulsing exposure or visible particle boundary during traversal.
 
 ## P6 · Give each room a purpose and history
+
+The opt-in [finish rules](../../../config/interior-construction.yaml) use canonical location, climate, terrain height, cultural tradition, size and upkeep. The same building repeats across reloads. Changing visual settings leaves the room plan and solids alone. This is finish and structural variation only. Functional layout diversity remains open.
 
 - [ ] **P6.1** In `RoomPlan.js`, derive persistent sub-seeds from world identity, stable settlement/building IDs and component role. Use available culture, trade, wealth and occupation data with documented deterministic defaults. Separate layout, finish and clutter streams so adding a mug never moves a door or bed.
 - [ ] **P6.2** Author alternative functional layouts. For a tavern test a hearth-centred common room, side counter with a service aisle and communal long table. For a chapel preserve ritual orientation while varying seating banks, side shrines and aisle structure. Score doorway views, focal hierarchy, daylight use, circulation and empty space.

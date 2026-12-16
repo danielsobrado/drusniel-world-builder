@@ -1,0 +1,21 @@
+# Partition and inspection cameras for the two-room fixture only.
+frame:
+  bannerClearance: 0.66
+  slider:
+    widths: [0.15, 0.18, 0.155, 0.19, 0.175, 0.15]
+    bevel: 0.005
+    iron: [0.105, 0.094, 0.08]
+    rails: [0.29, 1.65]
+    plank: { setback: 0.006, thickness: 0.038 }
+    batten: { depth: 0.022, height: 0.095 }
+    hanger: { inset: 0.15, width: 0.048, drop: 0.19 }
+    track: { rise: 0.055, height: 0.035 }
+    pull: { height: 0.96, length: 0.22, width: 0.044, inset: 0.09 }
+views:
+  frame: { feet: [0, 1.65], target: [0.92, 1.73, -2.04] }
+  window: { feet: [-1.52, 1.6], target: [-3.1, 1.38, -0.12] }
+  portal: { feet: [0.9, -1.42], target: [-0.52, 1.51, 2.33] }
+  joint: { feet: [0.9, -1.42], target: [1.65, 1.98, -0.78] }
+  plinth: { feet: [-1.52, -1.32], target: [-2.35, 0.51, -2.57], height: 0.88 }
+  counter: { feet: [-1.58, 1.72], target: [-2.3, 0.78, 0.64] }
+  slider: { feet: [0.9, -1.42], target: [1.74, 1.41, -1.42] }

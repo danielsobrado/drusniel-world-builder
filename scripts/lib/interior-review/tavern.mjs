@@ -28,6 +28,7 @@ export function checkTavern(world, control) {
     if (state === 'open') {
       checkIndoorWalk(world, control, settings, source, 'surfaces');
       checkIndoorWalk(world, control, settings, source, 'joinery');
+      checkIndoorWalk(world, control, settings, source, 'frame');
       checkIndoorWalk(world, control, settings, source, 'store');
       console.log('Open store', walk(branch).samples, 'round-trip samples from street');
     } else {

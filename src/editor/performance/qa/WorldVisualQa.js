@@ -71,6 +71,15 @@ export class WorldVisualQa {
     await this.settle({minimumMs:8000});
     return {fixture:WSC_FIXTURE,cameras:WSC_FIXTURE_CAMERAS};
   }
+  async setInteriorConstruction(enabled) {
+    if (typeof enabled !== 'boolean') throw new Error('Expected a boolean for interior construction');
+    const factory = enabled ? (await import('./InteriorConstructionReview.js')).reviewConstruction : null;
+    const { terrainView } = this.editor;
+    if (terrainView.interiorReview && enabled) throw new Error('Load an ordinary world before comparing all interiors');
+    if ((terrainView.interiorConstruction ?? null) === factory) return;
+    terrainView.interiorConstruction = factory;
+    terrainView.settlementView?.reset();
+  }
   async loadMarlneTavern(state = 'closed', study = null) {
     if (!['open', 'closed'].includes(state)) throw new Error('Expected open or closed store');
     const [{ createTavernReview }, { tavernCameras }, { default: control }, { default: settings }] = await Promise.all([

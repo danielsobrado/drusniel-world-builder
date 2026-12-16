@@ -1,6 +1,6 @@
-export function assertSettlementBakeCurrent(isCurrent) {
-  if (isCurrent()) return;
-  const error = new Error('Settlement surface bake was superseded.');
+export function assertSettlementBakeCurrent(isCurrent, disposed = false) {
+  if (!disposed && isCurrent()) return;
+  const error = new Error(disposed ? 'Settlement surface library was disposed.' : 'Settlement surface bake was superseded.');
   error.cancelled = true;
   throw error;
 }

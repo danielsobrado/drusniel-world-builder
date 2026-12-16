@@ -1,3 +1,5 @@
+import { drawTavernFrame } from './TavernFrame.js';
+import { joinedCounter } from '../../../world/settlements/view/interior/JoinedCounter.js';
 import { drawCup } from './TavernCup.js';
 import { addHouse, HOUSE_SHELL } from '../../../world/settlements/view/SettlementInteriorGeometry.js';
 import { InteriorBuilder } from '../../../world/settlements/view/interior/InteriorBuilder.js';
@@ -48,6 +50,10 @@ function partition(b, room, floor, top) {
     b.box(far + 0.035, far + 0.07, z, z + width - 0.004, floor - PLANK_FLOOR.void, lintel + settings.partition.overlap, OAK);
   }
   for (const y of [0.25, 1.6]) b.box(far + 0.07, far + 0.10, panel, panel + room.panelWidth, floor + y, floor + y + 0.1, DARK);
+  swatches(b, settings, x, floor);
+}
+
+function swatches(b, settings, x, floor) {
   for (const [i, colour] of settings.swatches.entries()) {
     const z = -0.65 + i * 0.18;
     b.use('plain').wall(x - 0.012, z, x - 0.012, z + 0.16, floor + 1.14, floor + 1.44, [-1, 0], colour);
@@ -96,10 +102,16 @@ export function tavernBatches(room, props = null, study = null) {
     if (study?.timber && (piece.type === 'table' || (piece.type === 'bench' && !piece.back))) {
       const seed = room.settings.floorSeed ^ Math.round(piece.x * 1000) ^ (Math.round(piece.z * 1000) << 16);
       drawTrestle(builder, piece, bottom, study.timber, seed);
+    } else if (study?.frame && piece.type === 'counter') {
+      joinedCounter(builder, piece, bottom, study, room.settings.floorSeed);
     } else drawPiece(builder, piece, bottom, height, pack);
   }
   addHouse(b, building, hall, props, { pieces, lights, windows: true, openEntrance: true,
     drawPiece: drawFurniture,
+    drawFrame: study?.frame ? (builder, bottom, top, doorTop) => {
+      drawTavernFrame(builder, room, bottom, top, doorTop, study);
+      swatches(builder, room.settings, hall.x1, bottom);
+    } : null,
     thresholdMaterial: study ? 'wet' : 'stone',
     partition: (builder, bottom, top) => partition(builder, room, bottom, top) });
   b.enter(building);

@@ -134,13 +134,14 @@ function framedWall(b, ax, az, bx, bz, facing, floor, top, clear = null) {
 }
 
 /** A window in a side wall, from inside: daylight behind a diamond-lattice leaded frame, over a deep eared sill. */
-function sideWindow(b, x, facing, shell, sill) {
+function sideWindow(b, x, facing, shell, sill, fitted = false) {
   const middle = (shell.back + shell.inner) / 2;
   const inset = x + facing * SIDE_PANE.inset;
   b.use('sky').wall(inset, middle - SIDE_PANE.halfWidth, inset, middle + SIDE_PANE.halfWidth, sill, sill + SIDE_PANE.height, [facing, 0], GLASS);
   b.use('wood');
   const frame = inset + facing * 0.015;
   for (const [z0, z1, bottom, top] of [[-0.55, -0.44, -0.09, 0.89], [0.44, 0.55, -0.09, 0.89], [-0.62, 0.62, 0.8, 0.92], [-0.03, 0.03, 0, 0.8], [-0.45, 0.45, 0.37, 0.43]]) {
+    if (fitted && (bottom < 0 || bottom >= SIDE_PANE.height)) continue;
     b.wall(frame, middle + z0, frame, middle + z1, sill + bottom, sill + top, [facing, 0], BEAM, 0.9);
   }
   // Diamond-lattice diagonal muntin bars inside the window opening.
@@ -155,7 +156,7 @@ function sideWindow(b, x, facing, shell, sill) {
       0.9,
     );
   }
-  b.box(Math.min(x, x + facing * 0.22), Math.max(x, x + facing * 0.22), middle - 0.6, middle + 0.6, sill - 0.13, sill - 0.05, BEAM, { underside: true });
+  if (!fitted) b.box(Math.min(x, x + facing * 0.22), Math.max(x, x + facing * 0.22), middle - 0.6, middle + 0.6, sill - 0.13, sill - 0.05, BEAM, { underside: true });
 }
 
 function shade(color, factor) {
@@ -166,6 +167,21 @@ function shade(color, factor) {
 export function roomHeight(building) {
   const clearTo = (building.door.ceiling ?? HOUSE_SHELL.ceiling) - HOUSE_SHELL.ceilingClearance - HOUSE_SHELL.floorOffset;
   return Math.min(clearTo, buildingEntry(building.kind, building.variant).height - 0.2);
+}
+
+function standardFrame(b, shell, floor, top, doorTop, hearth, plan) {
+  const { x0, x1, back, inner, doorLeft, doorRight } = shell;
+  // The hearth's jambs and mantel span ±0.96 of its middle.
+  framedWall(b, x0, back, x1, back, [0, 1], floor, top, hearth ? [hearth.x - x0 - 1.06, hearth.x - x0 + 1.06] : null);
+  framedWall(b, x0, inner, x0, back, [1, 0], floor, top);
+  if (plan.partition) plan.partition(b, floor, top);
+  else framedWall(b, x1, back, x1, inner, [-1, 0], floor, top);
+  // The front wall, either side of the doorway, and the lintel over it.
+  framedWall(b, x0, inner, doorLeft, inner, [0, -1], floor, top);
+  framedWall(b, doorRight, inner, x1, inner, [0, -1], floor, top);
+  b.use('plaster').wall(doorLeft, inner, doorRight, inner, doorTop, top, [0, -1], DAUB, 0.45);
+  b.use('wood');
+  b.wall(doorLeft, inner - 0.05, doorRight, inner - 0.05, doorTop, doorTop + 0.16, [0, -1], BEAM, 0.9);
 }
 
 export function addHouse(b, building, shell, props, layout = null) {
@@ -187,22 +203,16 @@ export function addHouse(b, building, shell, props, layout = null) {
   plankFloor(b, x0, x1, back, inner, floor, PLANKS, Math.round(building.x * 97 + building.z * 59) ^ 0x2f1a3d, path);
   // The ceiling's boards, and the joists that carry them across the room.
   b.slab(x0, x1, back, inner, top, false, shade(PLANKS, 0.7), 0.7);
-  for (let z = back + FRAME.joists / 2; z < inner; z += FRAME.joists) {
-    b.box(x0, x1, z - 0.08, z + 0.08, top - JOIST_DROP, top, BEAM, { underside: true, density: 0.9 });
+  if (!layout?.drawFrame) {
+    for (let z = back + FRAME.joists / 2; z < inner; z += FRAME.joists) {
+      b.box(x0, x1, z - 0.08, z + 0.08, top - JOIST_DROP, top, BEAM, { underside: true, density: 0.9 });
+    }
   }
   if (hearth) b.use('stone').slab(hearth.x - 1.2, hearth.x + 1.2, back, Math.min(inner, back + 1.5), floor + 0.012, true, HEARTH_FLAGS, 0.5);
 
-  // The hearth's jambs and mantel span ±0.96 of its middle.
-  framedWall(b, x0, back, x1, back, [0, 1], floor, top, hearth ? [hearth.x - x0 - 1.06, hearth.x - x0 + 1.06] : null);
-  framedWall(b, x0, inner, x0, back, [1, 0], floor, top);
-  if (plan.partition) plan.partition(b, floor, top);
-  else framedWall(b, x1, back, x1, inner, [-1, 0], floor, top);
-  // The front wall, either side of the doorway, and the lintel over it.
-  framedWall(b, x0, inner, doorLeft, inner, [0, -1], floor, top);
-  framedWall(b, doorRight, inner, x1, inner, [0, -1], floor, top);
-  b.use('plaster').wall(doorLeft, inner, doorRight, inner, doorTop, top, [0, -1], DAUB, 0.45);
+  if (layout?.drawFrame) layout.drawFrame(b, floor, top, doorTop);
+  else standardFrame(b, shell, floor, top, doorTop, hearth, plan);
   b.use('wood');
-  b.wall(doorLeft, inner - 0.05, doorRight, inner - 0.05, doorTop, doorTop + 0.16, [0, -1], BEAM, 0.9);
   // The thickness of the wall in the doorway: both reveals, the soffit and the threshold.
   const reveal = plan.openEntrance ? front + 0.08 : front;
   b.wall(doorLeft, inner, doorLeft, reveal, floor, doorTop, [1, 0], BEAM, 0.9);
@@ -217,8 +227,8 @@ export function addHouse(b, building, shell, props, layout = null) {
     b.wall(doorLeft, inner + 0.02, doorRight, inner + 0.02, horizon, doorTop, [0, -1], SKY);
   }
   if (plan.windows) {
-    sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill);
-    if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill);
+    sideWindow(b, x0, 1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
+    if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
   const draw = layout?.drawPiece ?? drawPiece;
   for (const piece of plan.pieces) draw(b, piece, floor, height, props);
@@ -241,15 +251,16 @@ export function roomSolids(building, shell) {
 /**
  * @param {object} plan a settlement plan whose buildings carry `door` and `pad`
  * @param {?object} props the scanned prop pack (RoomProps), or null for procedural pieces only
+ * @param {?Function} construction optional per-building geometry recipe
  * @returns {?object[]} indexed spatial/material batches (InteriorBuilder),
  *   or null when no house can be entered
  */
-export function* settlementInteriorJob(plan, props = null) {
+export function* settlementInteriorJob(plan, props = null, construction = null) {
   const builder = new InteriorBuilder();
   let rooms = 0;
   for (const building of plan.buildings) {
     const shell = houseShell(building);
-    if (shell) { addHouse(builder, building, shell, props); rooms += 1; }
+    if (shell) { addHouse(builder, building, shell, props, construction?.(building, shell)); rooms += 1; }
     yield;
   }
   return rooms > 0 ? yield* builder.arraysJob() : null;

@@ -6,7 +6,7 @@ const gap = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const angle = delta => Math.atan2(Math.sin(delta), Math.cos(delta));
 
 export function tavernRoute(control, settings, variant) {
-  if (!['control', 'closed', 'open', 'store', 'surfaces', 'joinery'].includes(variant)) throw new Error('Invalid Marlne walk');
+  if (!['control', 'closed', 'open', 'store', 'surfaces', 'joinery', 'frame'].includes(variant)) throw new Error('Invalid Marlne walk');
   const { town } = control;
   const { building, cameras, stops } = control.rooms.find(room => room.building.kind === 'tavern');
   const settlement = { cellX: town.centre.x / town.tileSize, cellZ: -town.centre.z / town.tileSize };

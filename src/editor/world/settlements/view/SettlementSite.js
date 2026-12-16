@@ -76,7 +76,7 @@ const WAIT_FOR_PROPS = Symbol('wait for interior props');
  * because each needs terrain height samples.
  */
 export class SettlementSite {
-  constructor({ entry, plan, generator, tileSize, library, review = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
+  constructor({ entry, plan, generator, tileSize, library, review = null, construction = null, getDrawPreparation = () => null, snowGroundByTile = [] }) {
     this.getDrawPreparation = getDrawPreparation;
     this.id = entry.settlement.id;
     this.settlement = entry.settlement;
@@ -111,10 +111,10 @@ export class SettlementSite {
     this.paving.name = `settlement-paving-${this.id}`;
     this.pavingReady = false;
     this.surfaceResidencyMeshes = [];
-    this.job = this.prepare(generator, tileSize);
+    this.job = this.prepare(generator, tileSize, construction);
   }
 
-  *prepare(generator, tileSize) {
+  *prepare(generator, tileSize, construction) {
     const heightAt = terrainHeightSampler(generator, this.settlement, tileSize);
     const placements = yield* settlementPlacementsJob(this.settlement, this.plan, tileSize, heightAt);
     const position = new THREE.Vector3();
@@ -149,7 +149,8 @@ export class SettlementSite {
     const rooms = this.review
       ? { buildings: this.plan.buildings.filter((_, index) => index !== this.review.index) }
       : this.plan;
-    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props);
+    const buildRoom = construction?.({ generator, tileSize, settlement: this.settlement, plan: this.plan });
+    this.interiorArrays = yield* settlementInteriorJob(rooms, this.props, buildRoom);
     yield;
     this.foundationArrays = yield* settlementFoundationJob(this.plan, heightAt);
     yield;

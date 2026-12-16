@@ -1,0 +1,82 @@
+# QA only. Lengths in metres, twist in radians, colours in linear RGB.
+frame:
+  profile: { bevel: 0.014, bow: 0.006, taper: 0.007, twist: 0.034, span: 0.94 }
+  post: 0.16
+  mount: { width: 0.145, height: 0.275, depth: 0.065 }
+  hearthBay: 1.07
+  maxBay: 1.95
+  hangingHalf: 0.42
+  returnTone: 0.72
+  depth: 0.094
+  plate: 0.108
+  pitch: 0.95
+  joist: 0.16
+  brace: { reach: 0.52, width: 0.102, depth: 0.072 }
+  oak: [0.35, 0.213, 0.126]
+  plaster: [0.64, 0.53, 0.38]
+  plasterScale: 0.45
+  recess: 0.016
+  dado: 0.79
+  rail: 0.12
+  stone:
+    courses: [0.265, 0.235, 0.29]
+    width: 0.49
+    seam: 0.012
+    projection: [0.023, 0.039]
+    cut: 0.022
+    rock: [0.43, 0.395, 0.34]
+    mortar: [0.215, 0.195, 0.16]
+    scale: 0.55
+  door: { bevel: 0.011, jamb: 0.14, head: 0.14, depth: 0.092 }
+  maxProjection: 0.22
+  window: { depth: 0.15, width: 0.095, bevel: 0.009, sill: 0.085, projection: 0.22, ear: 0.07 }
+  counter:
+    height: 1.05
+    thickness: 0.07
+    widths: [0.32, 0.38, 0.30]
+    bevel: 0.008
+    spans: 6
+    inset: 0.04
+    stile: 0.095
+    rail: 0.084
+    recess: 0.024
+    bays: 4
+
+# Generation only. Climate values are normalized. Heights are terrain metres.
+finish:
+  sizeQualityShare: 0.2
+  trafficWearShare: 0.3
+  dampDirtShare: 0.5
+  massShares: { tradition: 0.5, elevation: 0.25, culture: 0.15, individual: 0.1 }
+  courseVariation: [0.9, 1.1]
+  highland: [40, 350]
+  neutralMoisture: 0.48
+  waterMoisture: 0.68
+  wetlandMoisture: 0.88
+  mossStart: 0.57
+  coldLimit: -0.5
+  mossTint: [0.42, 0.59, 0.28]
+  dampDarkening: 0.21
+  dirtDarkening: 0.32
+  wearLightening: 0.26
+  baseMaintenance: 0.56
+  townRankMax: 4
+  craftsmanship: [1.32, 0.64]
+  plinthWidth: [0.36, 0.62]
+  postWidth: [0.13, 0.182]
+  baySpan: [1.55, 2.15]
+  joistPitch: [0.78, 1.05]
+  windowWidth: [0.055, 0.105]
+  stoneCourses: [2, 4]
+  timberTint: [0.9, 1.1]
+  minWall: 0.16
+  minWindowWidth: 0.035
+  maxFrameSpan: 24
+  # Traditions affect palette and section proportions. Upkeep comes from the building.
+  traditions:
+    default: { mass: 0.5, wood: [1, 1, 1], stone: [1, 1, 1] }
+    elven: { mass: 0.16, wood: [1.08, 1.15, 0.98], stone: [1.08, 1.10, 1] }
+    dwarven: { mass: 0.94, wood: [0.89, 0.84, 0.8], stone: [0.93, 0.98, 1.08] }
+    dark-elven: { mass: 0.46, wood: [0.82, 0.76, 0.92], stone: [0.83, 0.86, 1.04] }
+    goblin: { mass: 0.32, wood: [1.08, 0.93, 0.78], stone: [1.09, 1.02, 0.82] }
+    giantkin: { mass: 1, wood: [0.97, 0.98, 1.13], stone: [0.96, 1, 1.12] }
