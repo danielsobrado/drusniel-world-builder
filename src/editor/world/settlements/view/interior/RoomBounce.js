@@ -17,9 +17,11 @@ function cosineDirections(count) {
   });
 }
 
-export function validateBounce({ patch, rays, reflectance }) {
+export function validateBounce({ patch, rays, reflectance, contact, cacheBytes = 0 }) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
-  if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0) 
+  if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0)
+    || !Number.isSafeInteger(cacheBytes) || cacheBytes < 0
+    || (contact && (!share(contact.strength) || !Number.isFinite(contact.reach) || contact.reach <= 0))
     || !Object.values(reflectance).every(share)) throw new Error('Invalid interior bounce settings');
 }
 
@@ -33,7 +35,10 @@ export class RoomBounce {
    * @param {import('./RoomSurfaces.js').RoomSurfaces} surfaces
    * @param {(point: number[], n: number[]) => number[]} lightAt direct light, in a scratch array
    */
-  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays }) {
+  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact }, partition = null) {
+    this.partition = partition;
+    this.contact = contact;
+    this.visibility = 1;
     Object.assign(this, { positions, normals, reflectance, indices, lightAt, patch, rays });
     this.tracer = new RoomTracer(positions, indices);
     this.directions = cosineDirections(rays);
@@ -50,8 +55,16 @@ export class RoomBounce {
     const { patch } = this;
     const key = `${Math.round(point[0] / patch)},${Math.round(point[1] / patch)},${Math.round(point[2] / patch)},${
       Math.round(n[0] * 2)},${Math.round(n[1] * 2)},${Math.round(n[2] * 2)}`;
-    let light = this.patches.get(key);
-    if (!light) this.patches.set(key, light = this.gather(point, n));
+    const x = point[0] + n[0] * OFFSET, y = point[1] + n[1] * OFFSET, z = point[2] + n[2] * OFFSET;
+    const sample = this.patches.get(key);
+    // Opposite sides of a door can round to the same patch, even on a continuous floor.
+    if (sample && ((sample.x === x && sample.y === y && sample.z === z)
+      || !this.tracer.cast(x, y, z, sample.x - x, sample.y - y, sample.z - z, 1))) {
+      this.visibility = sample.visibility;
+      return sample.light;
+    }
+    const light = this.gather(point, n);
+    this.patches.set(key, { x, y, z, light, visibility: this.visibility });
     return light;
   }
 
@@ -62,7 +75,7 @@ export class RoomBounce {
     // A frame around the normal without a branch on its direction (Duff et al., 2017).
     const sign = nz >= 0 ? 1 : -1, a = -1 / (sign + nz), b = nx * ny * a;
     const ox = point[0] + nx * OFFSET, oy = point[1] + ny * OFFSET, oz = point[2] + nz * OFFSET;
-    let seen = rays;
+    let seen = rays, proximity = 0;
     for (let i = 0; i < directions.length; i += 3) {
       const x = directions[i], y = directions[i + 1], z = directions[i + 2];
       const dx = x * (1 + sign * nx * nx * a) + y * b + z * nx;
@@ -72,18 +85,29 @@ export class RoomBounce {
       const corner = indices[tracer.triangle * 3] * 3;
       // Every piece faces outward. Its back is only seen from within it.
       if (normals[corner] * dx + normals[corner + 1] * dy + normals[corner + 2] * dz > 0) seen -= 1;
-      else this.collect(light);
+      else {
+        if (this.contact && tracer.distance < this.contact.reach) {
+          proximity += 1 - tracer.distance / this.contact.reach;
+        }
+        this.collect(light, ox, oy, oz);
+      }
     }
+    this.visibility = this.contact ? 1 - this.contact.strength * proximity / rays : 1;
     if (seen < rays * BURIED) seen = rays;
     for (let channel = 0; channel < CHANNELS; channel++) light[channel] /= seen;
     return light;
   }
 
   /** Add what the tracer's last hit sends back. */
-  collect(light) {
+  collect(light, x, y, z) {
     const { tracer: { triangle, u, v }, indices, leaving } = this;
     for (let corner = 0; corner < 3; corner++) {
       const vertex = indices[triangle * 3 + corner];
+      // A floor triangle may straddle a partition. Drop corners hidden from the receiver.
+      if (this.partition) {
+        const i = vertex * 3, p = this.positions;
+        if (this.partition.cast(x, y, z, p[i] - x, p[i + 1] - y, p[i + 2] - z, 1)) continue;
+      }
       if (!this.known[vertex]) this.illuminate(vertex);
       const weight = corner === 0 ? 1 - u - v : corner === 1 ? u : v;
       for (let channel = 0; channel < CHANNELS; channel++) light[channel] += leaving[vertex * CHANNELS + channel] * weight;

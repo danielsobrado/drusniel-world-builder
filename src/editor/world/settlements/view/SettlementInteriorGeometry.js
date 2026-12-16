@@ -7,6 +7,7 @@ import { plankFloor } from './interior/PlankFloor.js';
 import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { RoomBounce } from './interior/RoomBounce.js';
 import { NEUTRAL_MOOD, moodLights } from './interior/RoomMood.js';
+import { RoomTracer } from './interior/RoomTracer.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
 import { planRoom } from './interior/RoomPlan.js';
@@ -209,7 +210,13 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   if (b.bounceSettings) {
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     addRoom(surfaces, building, shell, props, layout);
-    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n), b.bounceSettings), mood);
+    if (plan.partition) {
+      const divider = new RoomSurfaces(b.bounceSettings.reflectance);
+      divider.enter(building);
+      plan.partition(divider, floor, top);
+      b.partition = new RoomTracer(divider.positions, divider.indices);
+    }
+    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), b.bounceSettings, b.partition), mood);
   }
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');

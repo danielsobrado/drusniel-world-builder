@@ -69,6 +69,7 @@ export class InteriorBuilder {
     this.windows = windows;
     this.bounce = null;
     this.flameTint = null;
+    this.partition = null;
     this.wrap = WRAP;
     this.shadowed = SHADOWED;
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
@@ -111,7 +112,7 @@ export class InteriorBuilder {
    * in one scratch array reused for every vertex. A city's rooms run to tens of
    * millions of vertices, and fresh arrays for each pushed its tab past Chrome's memory limit.
    */
-  lightAt(point, n) {
+  lightAt(point, n, indirect = false) {
     this.windowMask = this.windows ? 3 : 0;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
@@ -139,6 +140,10 @@ export class InteriorBuilder {
         const along = Math.max(0, -(dx * dir[0] + dy * dir[1] + dz * dir[2]) / distance);
         reach *= source.fill + (1 - source.fill) * along ** source.focus;
       }
+      if (this.partition?.cast(px, py, pz, dx, dy, dz, 1)) {
+        if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
+        continue;
+      }
       // Behind furniture only what bounces off the room reaches.
       if (shadow && reach > SHADOW_FLOOR && shadow(point, n, at)) {
         reach *= shadowed;
@@ -146,6 +151,7 @@ export class InteriorBuilder {
       }
       // Applied last: which windows a point can see does not depend on the room's mood.
       if (wrap !== WRAP) reach *= (cosine * (1 - wrap) + wrap) / facing;
+      if (indirect && source.indirect !== undefined) reach *= source.indirect;
       if (source.gain !== undefined) reach *= source.gain;
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else {
@@ -164,7 +170,12 @@ export class InteriorBuilder {
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
     // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
-    if (bounced) for (let channel = 0; channel < light.length; channel += 1) light[channel] += bounced[channel] * this.bounceGain / open;
+    if (bounced) {
+      const visibility = this.bounceGain ? this.bounce.visibility ?? 1 : 1;
+      for (let channel = 0; channel < light.length; channel++) {
+        light[channel] = light[channel] * visibility + bounced[channel] * this.bounceGain / open;
+      }
+    }
     this.store(point, n, color, open, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }

@@ -134,6 +134,8 @@ export class WorldVisualQa {
     return {
       scope: interiorResidency.settings.lightOnly ? 'lighting' : 'nearby',
       lightBytes: state?.light?.bytes ?? 0,
+      cacheBytes: interiorResidency.cacheBytes ?? 0,
+      cacheHit: state?.cacheHit ?? false,
       phase: !state ? 'idle' : state.patch ? interiorResidency.handoff.settled ? 'visible' : 'exchanging' : state.waiting ? 'baking' : 'preparing',
       settlementId: room?.site.id,
       buildingIndex: room && room.site.plan.buildings.indexOf(room.building),

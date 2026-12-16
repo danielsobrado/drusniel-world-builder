@@ -31,11 +31,13 @@ moods:
     # Few people, little oil, a storm outside.
     wyrmreach: { fill: 0.3, bounce: 0.9, fire: [0.72, 0.8, 1.15], daylight: 0.6 }
 
+  # Indirect gains multiply the light leaving surfaces, independently of direct light.
+  # Optional on any row, each defaults to one.
   kinds:
     # Warm and shaded between the lights.
-    tavern: { fill: 0.8, fire: [1.12, 1.02, 0.92] }
+    tavern: { hearthBounce: 1.08, candleBounce: 1.15, fill: 0.8, fire: [1.12, 1.02, 0.92] }
     # Still and dim around the altar.
-    chapel: { fill: 0.55, bounce: 1.1, daylight: 1.1 }
+    chapel: { daylightBounce: 1.25, candleBounce: 1.2, fill: 0.55, bounce: 1.1, daylight: 1.1 }
     smithy: { fill: 0.4, fire: [1.2, 0.95, 0.8], daylight: 0.85 }
     bakery: { fill: 1.1, fire: [1.08, 1, 0.94] }
     # Goods have to be seen.

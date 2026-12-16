@@ -52,6 +52,7 @@ export class InteriorResidency {
     this.worker?.terminate();
     this.worker = null;
     this.props = undefined;
+    this.cacheBytes = 0;
   }
 
   reset() {
@@ -72,6 +73,8 @@ export class InteriorResidency {
     const state = this.state;
     if (!state?.waiting || state.token !== data.token) return;
     state.waiting = false;
+    state.cacheHit = data.cacheHit ?? false;
+    this.cacheBytes = data.cacheBytes ?? 0;
     if (!data.groups) {
       this.fail(state, data.error ?? 'No suitable frame for this room');
       return;

@@ -200,8 +200,8 @@ export function lightsOf(room, pieces, ceiling) {
   for (const piece of pieces) {
     if (piece.type === 'hearth') {
       // The fire is the room's brightest thing: hot inside the firebox, and a wide warm pool across the floor before it.
-      lights.push({ at: [piece.x, 0.35, piece.z + 0.3], color: FIRE, strength: 3, radius: 0.45 });
-      lights.push({ at: [piece.x, 0.55, piece.z + 0.85], color: FIRE, strength: 3.6, radius: 1.8 });
+      lights.push({ at: [piece.x, 0.35, piece.z + 0.3], color: FIRE, hearth: true, strength: 3, radius: 0.45 });
+      lights.push({ at: [piece.x, 0.55, piece.z + 0.85], color: FIRE, hearth: true, strength: 3.6, radius: 1.8 });
     }
     if (piece.type === 'sconce') lights.push({ at: [piece.x + piece.facing[0] * 0.3, piece.y + 0.25, piece.z + piece.facing[1] * 0.3], color: CANDLE, strength: 0.6, radius: 0.9 });
     if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6, radius: 0.8 });

@@ -116,9 +116,9 @@ export class RoomTracer {
   }
 
   /** @returns {boolean} whether anything lies along the ray */
-  cast(ox, oy, oz, dx, dy, dz) {
+  cast(ox, oy, oz, dx, dy, dz, limit = FAR) {
     const { bounds, links, faces, stack, entries } = this;
-    let nearest = FAR, hit = -1, hitU = 0, hitV = 0;
+    let nearest = limit, hit = -1, hitU = 0, hitV = 0;
     const ix = 1 / (dx || EPSILON), iy = 1 / (dy || EPSILON), iz = 1 / (dz || EPSILON);
     /** Distance at which the ray enters a node's box, or FAR. */
     const enter = node => {

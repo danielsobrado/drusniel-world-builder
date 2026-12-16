@@ -1702,6 +1702,7 @@ were trimmed and levelled offline but not heard in game.
 - Judge whether shadowed sides stay readable, furniture sits on the floor and stores stay dark. Then tune the [moods](plans/interior-hybrid-gi/fixtures/moods/review-2026-12-16.md): in one tavern, compare all nine realms with `{ bounce: true, realm: '…' }` and correct the rows in `config/interior-moods.yaml`.
 - Check afterwards: `interiorStreamingStatus()` reports `bounce: true` and no fallbacks, and draw calls and GPU time match the standard streamed rooms.
 - Separately compare [nearby lighting](plans/interior-hybrid-gi/fixtures/approach/review-2026-12-16.md) with standard streaming using `qa.setInteriorStreaming(true, { bounce: 'nearby' })`. Repeat with nearby construction. Record entry-to-light p95, worker overlap, late standard cells, fade CPU, upload bytes and draws. Check flame tint, chapel readability, rapid reversals, teleport, empty draws and exact restoration on eviction. Keep disabled pending approval.
+- For the [transport changes](plans/interior-hybrid-gi/fixtures/transport/review-2026-12-16.md), record cold and repeat visits separately with cache off and on. Check `cacheHit`, `cacheBytes`, retained memory after pressure, prop changes and device recovery. Compare daylight and warm gains, small contacts and light through a closed partition.
 
 ### Owned elsewhere — not to be run from here
 

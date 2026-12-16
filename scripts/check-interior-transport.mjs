@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import yaml from 'js-yaml';
+import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
+import { buildingDoor, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
+import { houseShell } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
+import { bakeRoomUpdate } from '../src/editor/world/settlements/view/interior/InteriorFrameBake.js';
+import { lightPatch } from '../src/editor/world/settlements/view/interior/InteriorLightRanges.js';
+import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
+import { roomMood } from '../src/editor/world/settlements/view/interior/RoomMood.js';
+
+const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
+const { bounce } = load('qa/interior-bounce');
+const { moods } = load('interior-moods');
+const { residency } = load('qa/interior-residency');
+const realms = Object.keys(moods.realms);
+const times = [];
+let maxBytes = 0;
+
+for (const { key } of SETTLEMENT_STYLES) {
+  for (const [kind, variants] of Object.entries(SETTLEMENT_BUILDINGS)) {
+    for (const variant of variants.keys()) {
+      const door = buildingDoor(key, kind, variant);
+      const building = { kind, variant, door, x: 8, z: -16, yaw: times.length * 0.3, pad: 10 };
+      if (!houseShell(building)) continue;
+      const realm = realms[times.length % realms.length];
+      const lighting = { bounce, moods: [roomMood(moods, realm, kind)] };
+      const base = drainJob(interiorCellJob([building], null, 64, null, true));
+      const meshes = createInteriorMeshes(base.groups, {});
+      const start = performance.now();
+      const { channels } = bakeRoomUpdate({ building, lighting, refine: true, lightOnly: true }, null);
+      times.push(performance.now() - start);
+      for (const { color, fire } of channels) assert.ok((color ?? fire).every(Number.isFinite), [key, kind, variant].join('/'));
+      const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, true, residency.maxBytes);
+      maxBytes = Math.max(maxBytes, patch.bytes);
+      patch.apply(1);
+      patch.restore();
+      for (const mesh of meshes) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+    }
+  }
+}
+assert.ok(times.length);
+times.sort((a, b) => a - b);
+console.log({ rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], maxMs: times.at(-1) });
