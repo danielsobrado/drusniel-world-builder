@@ -64,20 +64,42 @@ Order of work:
    `settlementEntrances` in `config/instanced-locations.yaml`, so another underground region needs a row and no
    code ([SettlementEntrances](../src/editor/locations/SettlementEntrances.js)). A session saved in a city
    resumes in it.
-3. **Umbra'kor gates.** Only once a gate leads somewhere, plan its towns as a gate with no houses, streets or
-   farms. Check residents, the skyline, map markers, teleports and saves made inside a town. Give the cities
-   different layouts: today a town's seed changes the rock and the stalactites, while the ledges, market, bridges
-   and houses are the same in all of them.
-4. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
+3. **A city for each town.** Built, waiting for the same native run. See [below](#cities-below-the-towns).
+4. **Umbra'kor gates.** Next. Plan its towns as a gate with no houses, streets or farms. Check residents, the
+   skyline, map markers, teleports and saves made inside a town. Sshanderi is one of the three towns with named
+   people, so they need a place to be.
+5. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
    court, understory workshop, living market kiosk. Start with one home and one workshop in one town.
 
-Steps 1 to 3 change town plans or streaming, so they follow the [performance guide](perf-qa.md), and the result
-needs a native review.
+Steps that change town plans or streaming follow the [performance guide](perf-qa.md), and the result needs a
+native review.
+
+## Cities below the towns
+
+The World Simulator decides what a city holds, and the town's seed decides how it is arranged.
+
+- **Contents.** `uv run python -m world_sim.cli.town_needs` in `world-simulator/backend` writes the population,
+  dwellings and businesses of all 62 underground towns to `public/world-sim/underground-towns.json`. A simulator
+  test fails when that file is stale. The game loads it the first time someone goes below.
+- **What each number does.** One house stands for many dwellings: 10 to 48 of them, taller where more people live
+  in tenements. Stalls follow the market stalls, fungus beds the farms, and boats the fishery. A walled compound
+  needs a garrison or a merchant house, and an obelisk a temple. The rules are `settlementEntrances.umbrakor.params`
+  in `config/instanced-locations.yaml`, with a typical town for any the file does not cover.
+- **Arrangement.** Four shapes of cavern: a market island with districts around it, a canyon with homes on both
+  walls, terraces stepping down to the water, and a market round a pillar of rock. Sizes, heights, sides and
+  bridges vary within each. A plan with overlapping places, or a road that is too steep or runs through something,
+  is thrown away and drawn again ([cavern](../src/editor/locations/generators/cavern/)).
+- **Checked.** In all 62 cities every district can be walked to from the gate, and no two share a layout. Meshes
+  run from 309,000 to 740,000 triangles, against 643,000 in the showcase city, which is unchanged. The look was
+  judged from software renders, and frame times have not been measured.
 
 ## Not yet
 
-- The far edge of the fungus beds lets a walker step a few metres into the cavern wall. It did so in the
-  showcase city too.
+- In the showcase city, the far edge of the fungus beds lets a walker step a few metres into the cavern wall.
+  The towns' cities do not have this.
+- The cities use the numbers of the simulator's first day. A scenario that has moved on does not change the cities
+  until the file is written again from it.
+- The people of a city are not shown in it yet.
 - Residents walking the game's streets carry a culture but no race.
 - The three pilot towns in `public/world-sim/` were exported before this file existed.
 - Races differ in name only in the simulator: lifespans, births and food are the same until

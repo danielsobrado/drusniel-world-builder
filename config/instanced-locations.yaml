@@ -8,6 +8,8 @@ instancedLocations:
   transitionPolicy:
     interactCode: KeyE
     devMenuCode: F8
+    # The World Simulator's export of what each underground town holds, under the public folder.
+    townNeeds: world-sim/underground-towns.json
     # Steps shown on the loading screen, in order. Ids are fixed by the runtime.
     phases:
       - { id: resolve-manifest, label: Reading the way in }
@@ -1231,6 +1233,22 @@ instancedLocations:
       label: Enter {name} below
       subtitle: Cavern city of the Umbra'kor Dominion
       reach: 5.5
+      params:
+        # How what a town holds becomes a city. One house stands for many dwellings.
+        town:
+          homes: { base: 12, perDoubling: 8, from: 350, min: 10, max: 48 }
+          # House heights in metres, from a place of cottages to one where `cityShare` of dwellings are tenements.
+          storeys: { village: [3.6, 6], city: [6, 12], cityShare: 0.4 }
+          stallsPerDoubling: 0.62
+          # Farms a town needs for a second and a third row of fungus beds.
+          bedRows: [60, 200]
+          boatsPerDoubling: 0.36
+          # Dwellings from which the market's citadel carries a spire.
+          crownFrom: 900
+        # A typical town, for one the World Simulator's export does not cover.
+        needs:
+          dwellings: { cottage: 800, townhouse: 250, tenement: 100 }
+          businesses: { farm: 80, garrison: 1, market-stall: 30, tavern: 8 }
 
   # Showcase sites are development access only: they have no Azgaar source and are
   # not lore locations.

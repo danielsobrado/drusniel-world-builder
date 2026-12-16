@@ -46,6 +46,10 @@ Races per region come from the parent repository's `config/region-peoples.yaml`
 ([guide](../docs/region-peoples-2026-12-16.md)); `uv run python -m world_sim.cli.peoples` in
 `backend/` prints what each region adds up to.
 
+The cities below Umbra'kor's towns are built from what this simulator says those towns hold. After a change to
+populations, households or businesses, run `uv run python -m world_sim.cli.town_needs` there to write
+`public/world-sim/underground-towns.json` again; a test fails until you do.
+
 The frontend port is 5180, not 5174, because 5174 is the main game's dev port.
 
 ## Architecture

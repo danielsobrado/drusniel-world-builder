@@ -206,6 +206,9 @@ Who lives where is data: `config/region-peoples.yaml` gives each lore realm its 
 shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
 surface towns of ordinary houses when adding art.
 
+An underground town's city is planned, not authored: the World Simulator's `public/world-sim/underground-towns.json`
+decides what it holds and the town's seed how it is arranged (`src/editor/locations/generators/cavern/`).
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in

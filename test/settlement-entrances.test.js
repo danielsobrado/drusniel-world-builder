@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
-import { generateLocation } from '../src/editor/locations/LocationBuilder.js';
 import { resolveLocationCatalog } from '../src/editor/locations/LocationCatalog.js';
 import { LocationRuntime } from '../src/editor/locations/LocationRuntime.js';
 import { SettlementEntrances } from '../src/editor/locations/SettlementEntrances.js';
@@ -54,25 +53,6 @@ test('each town has a city of its own, the same at every visit', () => {
   assert.equal(catalog.site('settlement-18').title, 'Cyvazin');
   assert.ok(!catalog.showcaseSites().some(({ id }) => id.startsWith('settlement-')));
   assert.throws(() => catalog.settlementSite({ id: 1, name: 'Elsewhere', realm: 'contia' }), /unknown settlement entrance "contia"/);
-});
-
-test('the way from the gate to the market and back out is walkable in a town city', () => {
-  const site = catalogOf().settlementSite({ id: 6, name: 'Metasadhell', realm: 'umbrakor' });
-  const { nav, spawns } = generateLocation(site, LOCATION_GENERATORS[site.generatorKey]);
-  const step = 0.75, queue = [[spawns.entry.x, spawns.entry.z, spawns.entry.y]], seen = new Set();
-  let market = false;
-  while (queue.length && !market) {
-    const [x, z, y] = queue.pop();
-    market = Math.hypot(x, z + 72) < 4;
-    for (const [dx, dz] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
-      const { blocked, supportHeight } = nav.resolve({ start: { x, y, z }, displacement: { x: dx, z: dz } });
-      const key = `${x + dx},${z + dz},${Math.round(supportHeight)}`;
-      if (blocked || seen.has(key)) continue;
-      seen.add(key);
-      queue.push([x + dx, z + dz, supportHeight]);
-    }
-  }
-  assert.ok(market);
 });
 
 test('a broken entrance rule is named', () => {

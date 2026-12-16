@@ -1709,12 +1709,15 @@ were trimmed and levelled offline but not heard in game.
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/locations/SettlementEntrances.js`.
+  `src/editor/locations/generators/cavern/planCavern.js`.
 - In Astalor, walk under the warden gate of Kerarithalk (98115, -47939) and of Metasadhell (61932, -69537). Check the
   prompt, press `E`, walk from the gate to the market and back, and leave by the tunnel.
-- Check afterwards: the player stands at the gate again, the two towns have different rock, reloading inside a city
+- Look at one city of each shape, at eye level from the gate and from the homes: canyon Kerarithalk, pillar Metasadhell,
+  island (burg 18, Cyvazin), terraces (burg 9, Narirethlas).
+- Check afterwards: the player stands at the gate again, the towns have different cities, reloading inside a city
   resumes there, the prompt does not flicker at the edge of the arch, and `E` still opens kit-town doors elsewhere.
 - Record the time to enter cold and warm, the frame-time p95 in the city, and memory before, inside and after.
+  Buguall (burg 313, 740,000 triangles) is the heaviest city; compare it with the showcase city.
 
 ### Owned elsewhere — not to be run from here
 

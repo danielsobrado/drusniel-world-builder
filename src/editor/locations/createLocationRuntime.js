@@ -1,5 +1,6 @@
 import locationsSource from '../../../config/instanced-locations.yaml?compiled';
 import mineTimberSource from '../../../config/mine-timber.yaml?compiled';
+import { resolveAssetUrl } from '../assets/assetUrl.js';
 import { TownInteractionPrompt } from '../towns/TownInteractionPrompt.js';
 import { setDefaultMineTimberConfig } from './gen/mineTimberConfig.js';
 import { LOCATION_GENERATORS } from './generators/index.js';
@@ -7,6 +8,7 @@ import { resolveLocationCatalog } from './LocationCatalog.js';
 import { LocationSurfaceResidency } from './LocationSurfaceResidency.js';
 import { LocationRuntime } from './LocationRuntime.js';
 import { SettlementEntrances } from './SettlementEntrances.js';
+import { TownNeeds } from './TownNeeds.js';
 import { LocationDevMenu } from './ui/LocationDevMenu.js';
 
 /**
@@ -32,6 +34,7 @@ export function createLocationRuntime({
     ? new LocationSurfaceResidency(surface, renderer, surfaceBudget) : null;
   const runtime = new LocationRuntime({
     entrances: new SettlementEntrances(catalog.entrances, readSettlementView),
+    townNeeds: new TownNeeds({ url: resolveAssetUrl(baseUrl, catalog.policy.townNeeds) }),
     catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });

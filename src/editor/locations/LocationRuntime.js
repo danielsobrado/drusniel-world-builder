@@ -36,6 +36,7 @@ export class LocationRuntime {
    * @param {string} deps.walkMode the view mode id for walking
    * @param {Storage|null} [deps.storage]
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
+   * @param {?import('./TownNeeds.js').TownNeeds} [deps.townNeeds] what each town's own city has to hold
    */
   constructor(deps) {
     Object.assign(this, deps);
@@ -96,6 +97,12 @@ export class LocationRuntime {
     };
   }
 
+  /** A town's own city is laid out for what that town holds. */
+  async #furnished(site) {
+    const needs = site.settlement ? await this.townNeeds?.of(site.settlement) : null;
+    return needs ? { ...site, params: { ...site.params, needs } } : site;
+  }
+
   /**
    * Travels to a site. Resolves true once the player is standing in it, false if
    * another transition was running or this one failed (the player is then
@@ -128,7 +135,7 @@ export class LocationRuntime {
       session.start('resolve-manifest');
       await nextPaint();
       const next = await LocationScene.prepare({
-        site, generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
+        site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
         signal: preparation.signal,
         progress: async (stepId) => { preparation.signal.throwIfAborted(); session.start(stepId); await nextPaint(); },

@@ -143,10 +143,10 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
     },
     /** The city below a town. The same town always gets the same one. */
     settlementSite({ id, name, realm }) {
-      const { archetype, subtitle } = need(entrances, realm, 'settlement entrance', `town ${id}`);
+      const { archetype, subtitle, params } = need(entrances, realm, 'settlement entrance', `town ${id}`);
       const siteId = `settlement-${id}`;
       if (!sites.has(siteId)) {
-        addSite(siteId, { archetype, title: name, subtitle, seed: hashString(`${realm}:${id}`), settlement: { id, name, realm } });
+        addSite(siteId, { archetype, title: name, subtitle, seed: hashString(`${realm}:${id}`), params, settlement: { id, name, realm } });
       }
       return sites.get(siteId);
     },
