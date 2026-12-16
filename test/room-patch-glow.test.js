@@ -9,24 +9,35 @@ import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js
 import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
 import { InteriorCellStreamer } from '../src/editor/world/settlements/view/interior/InteriorCellStreamer.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
-import { paneAfterglow, patchGlow, townGlow, validatePatchGlow } from '../src/editor/world/settlements/view/interior/PatchGlow.js';
+import { paneAfterglow, patchGlow, sunlightReturn, townGlow, validatePatchGlow } from '../src/editor/world/settlements/view/interior/PatchGlow.js';
 import { LORE_REALM_CATALOG } from '../src/worldIdentity/VisualIdentityCatalog.js';
 import { buildShader, shaderTestRenderer } from './helpers/buildShader.js';
 import { evaluateShaderNode } from './helpers/evaluateShaderNode.js';
 
 const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
 const { moods, patchGlow: settings } = load('interior-moods');
-const { bounce } = load('qa/interior-bounce');
+const { bounce, sunReturn } = load('qa/interior-bounce');
 const WIDTH = 6, FLOOR = -1.45;
 
 /** Light at a room point: metres from the middle of the floor, with the sun toward `sun`. */
-function glowAt([x, y, z], n, sun, realm = 'contia') {
+function glowAt([x, y, z], n, sun, realm = 'contia', mask = 3) {
   const direction = new Vector3(...sun).normalize();
   const local = { x: float(x + WIDTH / 2), y: float(WIDTH / 2 - x), z: float(z), w: float(FLOOR + y) };
-  const node = patchGlow(townGlow(settings, realm), uniform(direction), local, float(direction.x), float(direction.z),
-    uniform(new Vector2(1, 0)), uniform(new Vector2(0, 1)));
+  const node = patchGlow(realm === null ? sunlightReturn(sunReturn) : townGlow(settings, realm), uniform(direction), local, float(direction.x), float(direction.z),
+    uniform(new Vector2(1, 0)), uniform(new Vector2(0, 1)), float(mask));
   return evaluateShaderNode(node, { values: new Map([[normalLocal, n]]) });
 }
+
+test('the sun returns only through a visible pane and moves without a rebake', () => {
+  for (const realm of [null, 'contia']) for (const sign of [-1, 1]) {
+    const visible = sign === 1 ? 2 : 1;
+    const at = (mask, y) => glowAt([1.55 * sign, 0, 0], [0, 1, 0], [sign, y, 0], realm, mask);
+    assert.deepEqual(at(0, 1), [0, 0, 0]);
+    assert.deepEqual(at(3 - visible, 1), [0, 0, 0]);
+    assert.deepEqual(at(visible, -1), [0, 0, 0]);
+    assert.ok(at(visible, 1)[0] > at(visible, 0.4)[0]);
+  }
+});
 
 test('the glow sits where the sun lands and moves with it', () => {
   const up = [0, 1, 0];
@@ -54,11 +65,13 @@ test('there is none without a sun in the window, and it stays finite everywhere'
 });
 
 test('glass keeps the day, evenly at both windows and only after dark', () => {
-  const at = (x, night) => {
+  const at = (x, night, mask = 3) => {
     const local = { x: float(x + WIDTH / 2), y: float(WIDTH / 2 - x), z: float(0), w: float(FLOOR + 1.45) };
-    const node = paneAfterglow(townGlow(settings, 'contia'), local, uniform(new Vector2(1, 0)), uniform(new Vector2(0, 1)), float(night));
+    const node = paneAfterglow(townGlow(settings, 'contia'), local, uniform(new Vector2(1, 0)), uniform(new Vector2(0, 1)), float(night), float(mask));
     return evaluateShaderNode(node, { values: new Map([[normalLocal, [0, 1, 0]]]) });
   };
+  assert.deepEqual(at(2, 1, 0), [0, 0, 0]);
+  assert.ok(at(2, 1, 2)[2] > at(2, 1, 1)[2]);
   assert.deepEqual(at(2, 0), [0, 0, 0]);
   assert.ok(Math.abs(at(2, 1)[2] - at(-2, 1)[2]) < 1e-9);
   assert.ok(at(2.5, 1)[2] > at(0, 1)[2] * 2 && at(2, 1)[2] > at(2, 0.5)[2]);
@@ -88,6 +101,8 @@ test('a town takes the glow of its realm or of the one under review, never witho
   const lighting = { bounce, moods, patchGlow: settings };
   assert.deepEqual(attach(lighting, 'contia'), settings.realms.contia);
   assert.equal(attach(lighting, 'stonehold'), null);
+  assert.deepEqual(attach({ ...lighting, sunReturn }, 'stonehold'), sunReturn.colour);
+  assert.deepEqual(attach({ ...lighting, sunReturn }, 'contia'), settings.realms.contia);
   assert.equal(attach(lighting, 'contia', false), null);
   assert.deepEqual(attach({ ...lighting, realm: 'contia' }, 'stonehold'), settings.realms.contia);
   assert.equal(attach(null, 'contia'), null);
@@ -103,9 +118,10 @@ test('it compiles for both backends, and other towns keep the shader they had', 
     });
   for (const forceWebGL of [false, true]) {
     const day = { ...settings, afterglow: {} };
-    const [plain, byDay, byNight] = [null, townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
+    const [plain, returned, byDay, byNight] = [null, sunlightReturn(sunReturn), townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
     plain.forEach(([key, code], i) => {
       const unlit = ['flame', 'sparks', 'sky'].includes(key);
+      assert.equal(returned[i][1] === code, unlit, key);
       assert.equal(byDay[i][1] === code, unlit, key);
       // Glass that keeps the day adds its own light.
       assert.equal(byNight[i][1] === byDay[i][1], unlit && key !== 'sky', key);

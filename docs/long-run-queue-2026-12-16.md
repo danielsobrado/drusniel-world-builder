@@ -1706,6 +1706,8 @@ were trimmed and levelled offline but not heard in game.
 - Review [revisited rooms](plans/interior-hybrid-gi/fixtures/revisit/review-2026-12-16.md) with cold, memory and IndexedDB timings separated. Verify the 10-ray quality tradeoff, dark and bright chapels, tabletop contact, sparks and ember extinction at zero hearth, upload spikes, device reset and quota pressure. Compare the 16-ray control at the same camera.
 - Judge the [enchanted sunlight](plans/interior-hybrid-gi/fixtures/glow/review-2026-12-16.md) in a house at noon with `realm: 'contia'`, then `'stonehold'` for plain sunlight. Turn the clock to see it move and fade. After dark only Contian glass should keep a faint light. Check that it reads as magic under game grading, and compare GPU time with Stonehold. Tune `patchGlow` in `config/interior-moods.yaml`.
 
+- Compare [moving sunlight and small contacts](plans/interior-hybrid-gi/fixtures/return/review-2026-12-16.md) with nearby bounce, toggling `sunlight` in a plain realm. Check shader cost, closed stores, tableware at arm’s length and Contian glass after dark. Record cold p95 and maximum for dense shops with scanned goods at eight and ten rays.
+
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

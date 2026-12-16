@@ -5,6 +5,12 @@ const FAR = Infinity;
 
 const emptyBox = () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
 
+function reset(box) {
+  box[0] = box[1] = box[2] = Infinity;
+  box[3] = box[4] = box[5] = -Infinity;
+  return box;
+}
+
 function grow(box, bounds, at) {
   for (let axis = 0; axis < 3; axis++) {
     if (bounds[at + axis] < box[axis]) box[axis] = bounds[at + axis];
@@ -30,6 +36,10 @@ export class RoomTracer {
     /** Per node: first triangle and count for a leaf, or the second child and zero. The first child follows its parent. */
     this.links = new Uint32Array(Math.max(1, count * 2) * 2);
     this.nodes = 0;
+    this.bins = Array.from({ length: BINS }, emptyBox);
+    this.counts = new Uint32Array(BINS);
+    this.after = new Float64Array(BINS);
+    this.scratch = emptyBox();
     const boxes = new Float32Array(count * 6);
     for (let t = 0; t < count; t++) for (let axis = 0; axis < 3; axis++) {
       const a = positions[indices[t * 3] * 3 + axis], b = positions[indices[t * 3 + 1] * 3 + axis], c = positions[indices[t * 3 + 2] * 3 + axis];
@@ -53,7 +63,7 @@ export class RoomTracer {
   build(boxes, start, end) {
     const { bounds, links, order } = this;
     const node = this.nodes++;
-    const box = emptyBox();
+    const box = reset(this.scratch);
     for (let i = start; i < end; i++) grow(box, boxes, order[i] * 6);
     bounds.set(box, node * 6);
     const split = end - start > LEAF ? this.split(boxes, start, end) : 0;
@@ -81,20 +91,21 @@ export class RoomTracer {
       }
       if (high - low < 1e-6) continue;
       const scale = BINS / (high - low) * (1 - 1e-6);
-      const bins = Array.from({ length: BINS }, emptyBox), counts = new Array(BINS).fill(0);
+      const { bins, counts, after } = this;
+      counts.fill(0);
+      for (let bin = 0; bin < BINS; bin++) reset(bins[bin]);
       for (let i = start; i < end; i++) {
         const bin = Math.floor((centre(order[i], axis) - low) * scale);
         counts[bin]++;
         grow(bins[bin], boxes, order[i] * 6);
       }
-      const after = new Array(BINS).fill(0);
-      const right = emptyBox();
+      const right = reset(this.scratch);
       for (let bin = BINS - 1, total = 0; bin > 0; bin--) {
         grow(right, bins[bin], 0);
         total += counts[bin];
         after[bin] = halfArea(right) * total;
       }
-      const left = emptyBox();
+      const left = reset(this.scratch);
       for (let bin = 0, total = 0; bin < BINS - 1; bin++) {
         grow(left, bins[bin], 0);
         total += counts[bin];

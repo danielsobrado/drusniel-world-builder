@@ -68,6 +68,8 @@ export class InteriorBuilder {
    */
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
+    this.panes = 0;
+    if (windows) for (const light of lights) if (light.sky && light.opening) this.panes |= light.opening;
     this.bounce = null;
     this.flameTint = null;
     this.partition = null;
@@ -114,7 +116,7 @@ export class InteriorBuilder {
    * millions of vertices, and fresh arrays for each pushed its tab past Chrome's memory limit.
    */
   lightAt(point, n, indirect = false) {
-    this.windowMask = this.windows ? 3 : 0;
+    this.windowMask = this.panes;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
     if (this.splitFire) light[6] = light[7] = light[8] = 0;
@@ -183,7 +185,8 @@ export class InteriorBuilder {
         light[channel] = light[channel] * visibility + bounced[channel] * this.bounceGain / open;
       }
     }
-    this.store(point, n, color, open, u, v, light[0], light[1], light[2],
+    const contact = this.nearBases ? this.contacts.shade(point, this.nearBases) : 1;
+    this.store(point, n, color, open * contact, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }
 
@@ -245,6 +248,10 @@ export class InteriorBuilder {
    */
   quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+    if (this.fineContact && this.contacts) {
+      this.nearBases = this.contacts.select(a, b, c, d);
+      if (this.nearBases) spacing = Math.min(spacing, this.contacts.spacingAt(a[1]));
+    }
     const columns = Math.max(1, Math.ceil(length(a, b) / spacing));
     const rows = Math.max(1, Math.ceil(length(a, d) / spacing));
     const cross = [
@@ -268,6 +275,21 @@ export class InteriorBuilder {
     const height = length(a, d) * density;
     const order = outward ? OUTWARD_ORDER : INWARD_ORDER;
     const paint = typeof color === 'function';
+    const stride = columns + 1;
+    if (this.fineContact && stride * (rows + 1) <= this.batches.maxVertices) {
+      const start = this.reserveVertices(stride * (rows + 1));
+      for (let row = 0; row <= rows; row++) for (let column = 0; column <= columns; column++) {
+        const s = column / columns, t = row / rows, p = at(s, t);
+        this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
+        if (!row || !column) continue;
+        const end = start + row * stride + column, first = end - stride - 1;
+        const second = outward ? first + 1 : end - 1, fourth = outward ? end - 1 : first + 1;
+        this.group.indices.push(first, second, end);
+        this.group.indices.push(first, end, fourth);
+      }
+      this.nearBases = null;
+      return;
+    }
     for (let row = 0; row < rows; row += 1) {
       for (let column = 0; column < columns; column += 1) {
         const base = this.reserveVertices(4);
@@ -282,6 +304,7 @@ export class InteriorBuilder {
         this.group.indices.push(base + order[3], base + order[4], base + order[5]);
       }
     }
+    this.nearBases = null;
   }
 
   /**

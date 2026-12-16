@@ -22,7 +22,7 @@ const detail = process.argv.includes('--detail');
 const settings = { ...load('interior-construction'), timber: load('qa/marlne-joinery').timber };
 const context = interiorContext({ settlement: { id: 8, cellX: 0, cellZ: 0 }, plan: {}, tileSize: 2 });
 const times = [];
-let maxBytes = 0;
+let maxBytes = 0, slowest = null;
 
 for (const { key } of SETTLEMENT_STYLES) {
   for (const [kind, variants] of Object.entries(SETTLEMENT_BUILDINGS)) {
@@ -37,7 +37,9 @@ for (const { key } of SETTLEMENT_STYLES) {
       const start = performance.now();
       const recipe = detail ? interiorFinish(building, context, settings) : null;
       const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, null);
-      times.push(performance.now() - start);
+      const ms = performance.now() - start;
+      times.push(ms);
+      if (!slowest || ms > slowest.ms) slowest = { key, kind, variant, ms };
       for (const { color, fire } of channels) assert.ok((color ?? fire).every(Number.isFinite), [key, kind, variant].join('/'));
       const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, !detail, residency.maxBytes);
       let bytes = patch.bytes;
@@ -57,4 +59,5 @@ for (const { key } of SETTLEMENT_STYLES) {
 assert.ok(times.length);
 assert.ok(maxBytes <= residency.maxBytes);
 times.sort((a, b) => a - b);
-console.log({ detail, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], maxMs: times.at(-1) });
+console.log({ detail, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], p95Ms: times[Math.ceil(times.length * 0.95) - 1],
+  p99Ms: times[Math.ceil(times.length * 0.99) - 1], maxMs: times.at(-1), slowest });

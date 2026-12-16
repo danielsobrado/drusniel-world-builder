@@ -28,9 +28,14 @@ function cosineDirections(count) {
   });
 }
 
-export function validateBounce({ patch, rays, reflectance, contact, cacheBytes = 0, diskBytes = 0 }) {
+export function validateBounce({ patch, rays, reflectance, contact, dense, cacheBytes = 0, diskBytes = 0 }) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
   if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0)
+    || (contact?.small && !(share(contact.small.darkening) && Number.isFinite(contact.small.baseTolerance)
+      && contact.small.baseTolerance > 0 && contact.small.radius > contact.small.baseTolerance && Number.isFinite(contact.small.radius)
+      && Number.isFinite(contact.small.footSpacing) && contact.small.footSpacing >= contact.small.spacing
+      && Number.isFinite(contact.small.spacing) && contact.small.spacing >= OFFSET && contact.small.spacing <= contact.small.radius))
+    || (dense && !(Number.isSafeInteger(dense.vertices) && dense.vertices > 0 && Number.isSafeInteger(dense.rays) && dense.rays > 0))
     || !Number.isSafeInteger(cacheBytes) || cacheBytes < 0
     || !Number.isSafeInteger(diskBytes) || diskBytes < 0
     || (contact && (!share(contact.strength) || !Number.isFinite(contact.reach) || contact.reach <= 0
@@ -48,7 +53,8 @@ export class RoomBounce {
    * @param {import('./RoomSurfaces.js').RoomSurfaces} surfaces
    * @param {(point: number[], n: number[]) => number[]} lightAt direct light, in a scratch array
    */
-  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact, splitFire }, partition = null) {
+  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact, dense, splitFire }, partition = null) {
+    if (dense && positions.length / 3 >= dense.vertices) rays = Math.min(rays, dense.rays);
     this.partition = partition;
     this.contact = contact;
     this.channels = splitFire ? 9 : CHANNELS;
@@ -122,7 +128,7 @@ export class RoomBounce {
         if (this.partition.cast(x, y, z, p[i] - x, p[i + 1] - y, p[i + 2] - z, 1, true)) continue;
       }
       if (!this.known[vertex]) this.illuminate(vertex);
-      const weight = corner === 0 ? 1 - u - v : corner === 1 ? u : v;
+      const weight = corner === 0 ? 1 - (u + v) : corner === 1 ? u : v;
       for (let channel = 0; channel < this.channels; channel++) light[channel] += leaving[vertex * this.channels + channel] * weight;
     }
   }

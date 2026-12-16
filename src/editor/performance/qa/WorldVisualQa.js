@@ -90,13 +90,15 @@ export class WorldVisualQa {
     terrainView.interiorConstruction = factory;
   }
   /** Traced bounce can cover every room for stills (true) or only the approached room ('nearby'). */
-  async setInteriorStreaming(enabled, { bounce = false, realm = null } = {}) {
+  async setInteriorStreaming(enabled, { bounce = false, realm = null, sunlight = false } = {}) {
     if (typeof enabled !== 'boolean' || ![true, false, 'nearby'].includes(bounce) || (realm !== null && !bounce)) throw new Error('Invalid interior streaming mode');
+    if (typeof sunlight !== 'boolean' || (sunlight && !bounce)) throw new Error('Sunlight requires interior bounce');
     const request = this.streamingRequest = Symbol();
     const { terrainView } = this.editor;
     const current = terrainView.interiorCells ?? null;
-    const cells = !enabled ? null : current && (current.refinement ? 'nearby' : Boolean(current.lighting)) === bounce && (current.lighting?.realm ?? null) === realm ? current
-      : await (await import('./InteriorConstructionReview.js')).streamedCells(bounce, realm);
+    const cells = !enabled ? null : current && (current.refinement ? 'nearby' : Boolean(current.lighting)) === bounce && (current.lighting?.realm ?? null) === realm
+      && Boolean(current.lighting?.sunReturn) === sunlight ? current
+      : await (await import('./InteriorConstructionReview.js')).streamedCells(bounce, realm, sunlight);
     if (this.disposed || this.streamingRequest !== request) return;
     if (enabled && (terrainView.interiorReview || terrainView.interiorConstruction)) {
       throw new Error('Interior streaming needs an ordinary world with standard rooms');
@@ -117,6 +119,7 @@ export class WorldVisualQa {
       enabled: true,
       bounce: interiorCells.refinement ? 'nearby' : Boolean(interiorCells.lighting),
       realm: interiorCells.lighting?.realm ?? null,
+      sunlight: Boolean(interiorCells.lighting?.sunReturn),
       phase: !active ? 'idle' : active.job ? 'preparing' : 'baking',
       cells: cells.length,
       resident: cells.filter(cell => cell.meshes).length,

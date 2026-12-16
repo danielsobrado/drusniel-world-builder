@@ -8,6 +8,7 @@ import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { RoomBounce } from './interior/RoomBounce.js';
 import { NEUTRAL_MOOD, moodLights } from './interior/RoomMood.js';
 import { RoomTracer } from './interior/RoomTracer.js';
+import { RoomContacts } from './interior/RoomContacts.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
 import { planRoom } from './interior/RoomPlan.js';
@@ -210,6 +211,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   if (b.bounceSettings) {
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
+    if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
     if (plan.partition) {
       const divider = new RoomSurfaces(b.bounceSettings.reflectance);
@@ -257,7 +259,11 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
   const draw = layout?.drawPiece ?? drawPiece;
-  for (const piece of plan.pieces) draw(b, piece, floor, height, props);
+  for (const piece of plan.pieces) {
+    const start = b.collectContacts ? b.positions.length : 0;
+    draw(b, piece, floor, height, props);
+    b.collectContacts?.record(piece, floor, b.positions, start);
+  }
   return plan;
 }
 

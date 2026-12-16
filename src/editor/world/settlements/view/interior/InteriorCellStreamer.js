@@ -3,7 +3,7 @@ import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/Sta
 import { interiorCellJob } from './InteriorCellBake.js';
 import { validateBounce } from './RoomBounce.js';
 import { roomMood, validateMoods } from './RoomMood.js';
-import { townGlow, validatePatchGlow } from './PatchGlow.js';
+import { sunlightReturn, townGlow, validatePatchGlow } from './PatchGlow.js';
 import { cellGap, interiorCells } from './InteriorCells.js';
 import { cellBytes, evictCell, stageCell } from './InteriorCellStage.js';
 
@@ -17,7 +17,7 @@ function createWorker() {
  */
 export class InteriorCellStreamer {
   /**
-   * @param {?{ bounce: object, moods: object, patchGlow?: object, realm?: string }} lighting settings of the traced bounce
+   * @param {?{ bounce: object, moods: object, patchGlow?: object, sunReturn?: object, realm?: string }} lighting settings of the traced bounce
    *   (RoomBounce) and its moods (RoomMood), or null for the standard bake. `realm` shows every
    *   settlement in the mood of one realm.
    */
@@ -31,6 +31,7 @@ export class InteriorCellStreamer {
       validateMoods(lighting.moods);
       if (lighting.patchGlow) validatePatchGlow(lighting.patchGlow);
     }
+    this.sunReturn = lighting?.sunReturn ? sunlightReturn(lighting.sunReturn) : null;
     this.settings = cells;
     this.lighting = lighting;
     this.makeWorker = makeWorker;
@@ -44,7 +45,8 @@ export class InteriorCellStreamer {
 
   attach(site) {
     site.interiorCells = interiorCells(site.plan.buildings, this.settings.size);
-    site.interiorGlow = this.lighting?.patchGlow ? townGlow(this.lighting.patchGlow, this.areaOf(site)) : null;
+    const enchanted = this.lighting?.patchGlow ? townGlow(this.lighting.patchGlow, this.areaOf(site)) : null;
+    site.interiorGlow = enchanted ?? this.sunReturn;
   }
 
   /** The lore realm a town's rooms are lit for, or null. */

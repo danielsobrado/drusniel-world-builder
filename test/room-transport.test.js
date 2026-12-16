@@ -32,7 +32,10 @@ test('a closed divider stops a nearby emitter and separates floor samples, an op
   const sample = closed => {
     const b = new InteriorBuilder({ bounce });
     addRoom(b, building, shell, null, {
-      pieces: [], lights: [{ at: [x - 1, 1, z], strength: 2, radius: 2, color: [1, 1, 1] }],
+      pieces: [], windows: true, lights: [
+        { at: [x - 1, 1, z], strength: 2, radius: 2, color: [1, 1, 1] },
+        { at: [x - 1, 1, z], strength: 2, radius: 2, sky: true, opening: 1 },
+      ],
       partition(builder, y, top) {
         const panel = (a, end) => builder.use('wood').box(x - 0.01, x + 0.01, a, end, y - 0.05, top, [1, 1, 1]);
         panel(shell.back, z - 0.6);
@@ -45,7 +48,10 @@ test('a closed divider stops a nearby emitter and separates floor samples, an op
     const left = b.bounce.at([x - 0.04, floor, z], up);
     const right = b.bounce.at(target, up);
     if (closed) assert.notEqual(left, right);
-    return [b.lightAt(target, up)[0], right[0]];
+    const direct = b.lightAt(target, up);
+    assert.equal(b.windowMask, closed ? 0 : 1);
+    assert.equal(direct[4], direct[0]);
+    return [direct[0], right[0]];
   };
   const open = sample(false), closed = sample(true);
   assert.ok(open[0] > 0 && open[1] > 0);

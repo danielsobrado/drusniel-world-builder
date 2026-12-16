@@ -1,10 +1,17 @@
 # One diffuse bounce baked into the vertices of streamed rooms. Lengths in metres.
+# Optional neutral return from a moving sun patch. RGB shares of the direct beam.
+sunReturn: { radius: 1.2, wrap: 0.1, lift: 0.18, colour: [0.048, 0.038, 0.029] }
 bounce:
   # Vertices this close with a similar normal share one gather.
   patch: 0.2
   rays: 10
+  dense: { vertices: 11500, rays: 8 }
   # Short hits reduce direct fill near contact points, without darkening the return twice.
-  contact: { reach: 0.16, spacing: 0.12, strength: 0.42 }
+  contact:
+    reach: 0.16
+    spacing: 0.12
+    strength: 0.42
+    small: { baseTolerance: 0.018, radius: 0.075, footSpacing: 0.095, spacing: 0.055, darkening: 0.48 }
   # Worker-local LRU for completed approach bakes. Zero disables reuse.
   cacheBytes: 4194304
   diskBytes: 33554432
