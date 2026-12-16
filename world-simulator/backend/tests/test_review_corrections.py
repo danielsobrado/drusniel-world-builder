@@ -28,7 +28,7 @@ def test_crild_takes_its_region_mix_and_explicit_weights_take_priority(astalor):
     state = _baseline(astalor, [CRILD])
     [town] = state.settlements
     assert town.identity.cultureSeedId == "goblin-peoples" and town.identity.cultureId is None
-    mix = astalor.config.peoples["regions"]["towns"]["grukmar"]["goblin-peoples"]
+    mix = astalor.config.peoples["regions"]["towns"]["wyrmreach"]["goblin-peoples"]
     assert set(town.ancestries) == set(mix)
     assert town.ancestries["goblin"].total / town.population == pytest.approx(mix["goblin"], abs=0.002)
     assert {p.identity.ancestryId for p in state.cast.people} <= set(mix)
