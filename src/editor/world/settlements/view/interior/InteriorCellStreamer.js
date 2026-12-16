@@ -1,6 +1,7 @@
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { interiorCellJob } from './InteriorCellBake.js';
+import { validateBounce } from './RoomBounce.js';
 import { cellGap, interiorCells } from './InteriorCells.js';
 import { cellBytes, evictCell, stageCell } from './InteriorCellStage.js';
 
@@ -13,12 +14,15 @@ function createWorker() {
  * cell at a time. A site keeps its street doorways, surfaces and collision whole.
  */
 export class InteriorCellStreamer {
-  constructor({ cells }, makeWorker = createWorker) {
+  /** @param {?object} bounce settings of the traced bounce (RoomBounce), or null for the standard bake */
+  constructor({ cells }, makeWorker = createWorker, bounce = null) {
     const { size, load, leave, lookSeconds, timeoutMs } = cells;
     if (![size, load, leave, lookSeconds, timeoutMs].every(n => Number.isFinite(n) && n > 0) || !(load < leave)) {
       throw new Error('Invalid interior cell settings');
     }
+    if (bounce) validateBounce(bounce);
     this.settings = cells;
+    this.bounce = bounce;
     this.makeWorker = makeWorker;
     this.token = 0;
     this.active = null;
@@ -74,7 +78,10 @@ export class InteriorCellStreamer {
     active.job = stageCell(active.site, active.cell, baked, active.preparation);
   }
 
-  /** Same recipe in frame slices, so a broken worker never leaves an open door on an empty shell. */
+  /**
+   * The standard recipe in frame slices, so a broken worker never leaves an open door
+   * on an empty shell. A traced bounce would overrun the slices and is left out.
+   */
   fallBack(error) {
     console.warn('Building interior cells on the main thread.', error);
     PerfCounters.inc('interiorCellFallbacks');
@@ -102,7 +109,7 @@ export class InteriorCellStreamer {
           if (worker === this.worker) this.fallBack(event.message ?? 'Interior cell worker failed');
         };
       }
-      const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size };
+      const message = { token: active.token, buildings: cell.buildings, cellMetres: this.settings.size, bounce: this.bounce };
       // Clone only the scan geometry once. Textures and GPU resources stay site-owned.
       if (this.props !== site.props) {
         this.props = site.props;

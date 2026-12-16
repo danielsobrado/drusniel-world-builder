@@ -15,7 +15,7 @@ Inspect: src/editor/world/settlements/view/SettlementInteriorGeometry.js (addHou
 
 ## How a room is lit today
 
-Rooms are unlit MeshBasicNodeMaterial batches. All light is baked per vertex while the room is built: `fire` (RGB, hearth/candles/chandelier) and `sky` (door and window openings) from `RoomPlan.lightsOf`, with distance falloff and a wrap term; the shader adds AMBIENT, a fire flicker and day/night sky. Contact occlusion (`RoomOcclusion`) is multiplied into the vertex colour: room surfaces meeting each other, and surfaces facing a nearby `solid` piece. Nothing casts shadows and nothing bounces.
+Rooms are unlit MeshBasicNodeMaterial batches. All light is baked per vertex while the room is built: `fire` (RGB, hearth/candles/chandelier) and `sky` (door and window openings) from `RoomPlan.lightsOf`, with distance falloff and a wrap term; the shader adds AMBIENT, a fire flicker and day/night sky. Contact occlusion (`RoomOcclusion`) is multiplied into the vertex colour: room surfaces meeting each other, and surfaces facing a nearby `solid` piece. Furniture blocks light (`RoomShadow`). Bounced light is a fixed share (`WRAP`, `SHADOWED`) unless the opt-in traced bounce (`RoomBounce`, `config/qa/interior-bounce.yaml`) replaces it. Probe grids and directional vertex data were measured and rejected: see docs/plans/interior-hybrid-gi/fixtures/bounce/review-2026-12-16.md before proposing them again.
 
 Rules that follow:
 

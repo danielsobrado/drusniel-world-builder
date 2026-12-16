@@ -1695,6 +1695,13 @@ were trimmed and levelled offline but not heard in game.
 - Judge the [dissolve](plans/interior-hybrid-gi/fixtures/handoff/review-2026-12-16.md) into and out of the detailed room while walking and turning, with the game's antialiasing on. Look for crawling dither or ghosting, and check the first visit for `renderPipelineMiss` counters. Adjust `handoff.seconds` in `config/qa/interior-residency.yaml` if it draws the eye.
 - Check afterwards: zero fallbacks and failed cells, no open door on an empty shell, `residentBytes` back to 0 after leaving town.
 
+### 58. Traced bounce in rooms · native stills — queued
+
+- Added 2026-12-16. Not approved to run. Stills only, same preconditions and snapshot server as item 56, at a SHA that contains the [bounce report](plans/interior-hybrid-gi/fixtures/bounce/review-2026-12-16.md). No walking runs: streamed cells arrive late with the bounce until P4.2.
+- Compare `qa.setInteriorStreaming(true)` with `qa.setInteriorStreaming(true, { bounce: true })` after `qa.settle()`, at noon, dusk and night, in a tavern, a house, the chapel and a store. Use the game's own exposure and grading.
+- Judge whether shadowed sides stay readable, furniture sits on the floor and stores stay dark. The rooms get darker overall, because a fixed fill goes away. Decide whether that is wanted before P4.2 is accepted.
+- Check afterwards: `interiorStreamingStatus()` reports `bounce: true` and no fallbacks, and draw calls and GPU time match the standard streamed rooms.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

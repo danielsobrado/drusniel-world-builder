@@ -54,6 +54,10 @@ export class InteriorBuilder {
     this.batches = new InteriorBatchStore(options);
     this.materialKey = 'plain';
     this.lights = [];
+    /** Optional settings of a traced bounce (RoomBounce), which replaces the fixed shares. */
+    this.bounceSettings = options.bounce ?? null;
+    this.wrap = options.bounce?.wrap ?? WRAP;
+    this.shadowed = options.bounce?.shadowed ?? SHADOWED;
   }
 
   /**
@@ -63,6 +67,7 @@ export class InteriorBuilder {
    */
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
+    this.bounce = null;
     // +x is (cos, −sin) and +z is (sin, cos) in plan space, and local z is minus plan z.
     const angle = roomAngle(building.yaw);
     this.angle = angle >> 6;
@@ -98,7 +103,7 @@ export class InteriorBuilder {
     this.windowMask = this.windows ? 3 : 0;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
-    const { lights, shadow } = this;
+    const { lights, shadow, wrap, shadowed } = this;
     const px = point[0], py = point[1], pz = point[2];
     const nx = n[0], ny = n[1], nz = n[2];
     for (let index = 0; index < lights.length; index += 1) {
@@ -109,7 +114,8 @@ export class InteriorBuilder {
       const limit = radius * RANGE;
       if (squared >= limit * limit) continue;
       const distance = Math.sqrt(squared) || 1e-3;
-      const facing = Math.max(0, (nx * dx + ny * dy + nz * dz) / distance) * (1 - WRAP) + WRAP;
+      const cosine = Math.max(0, (nx * dx + ny * dy + nz * dz) / distance);
+      const facing = cosine * (1 - WRAP) + WRAP;
       // Falloff windowed to zero at RANGE radii, so a fire lights its end of the room rather than all of it.
       const end = distance / limit;
       const end2 = end * end;
@@ -123,9 +129,11 @@ export class InteriorBuilder {
       }
       // Behind furniture only what bounces off the room reaches.
       if (shadow && reach > SHADOW_FLOOR && shadow(point, n, at)) {
-        reach *= SHADOWED;
+        reach *= shadowed;
         if (source.sky && source.opening > 0) this.windowMask &= ~source.opening;
       }
+      // Applied last: which windows a point can see does not depend on how its fill is made.
+      if (wrap !== WRAP) reach *= (cosine * (1 - wrap) + wrap) / facing;
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else {
         light[0] += color[0] * reach;
@@ -137,9 +145,13 @@ export class InteriorBuilder {
   }
 
   vertex(point, n, color, u, v) {
+    // Glass and flames have no surface for it to fall on.
+    const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n) : null;
     const light = this.lightAt(point, n);
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
+    // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
+    if (bounced) for (let channel = 0; channel < light.length; channel += 1) light[channel] += bounced[channel] / open;
     this.store(point, n, color, open, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
   }

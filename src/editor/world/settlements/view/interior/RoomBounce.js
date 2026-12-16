@@ -1,0 +1,110 @@
+import { RoomTracer } from './RoomTracer.js';
+
+/** Warm red, green and blue, then the weights of the door, left and right openings (InteriorBuilder.lightAt). */
+const CHANNELS = 6;
+const GOLDEN = Math.PI * (3 - Math.sqrt(5));
+const LUMA = [0.2126, 0.7152, 0.0722];
+const OFFSET = 0.01;
+/** A patch that sees mostly the inside of other pieces is buried in them. */
+const BURIED = 0.5;
+
+/** Directions around +z, as dense as the cosine: each carries the same share of the light. */
+function cosineDirections(count) {
+  return Float64Array.from({ length: count * 3 }, (_, i) => {
+    const ray = Math.floor(i / 3), share = (ray + 0.5) / count;
+    const radius = Math.sqrt(share), turn = ray * GOLDEN;
+    return i % 3 === 0 ? radius * Math.cos(turn) : i % 3 === 1 ? radius * Math.sin(turn) : Math.sqrt(1 - share);
+  });
+}
+
+export function validateBounce({ patch, rays, wrap, shadowed, reflectance }) {
+  const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
+  if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0) || !share(wrap) || !share(shadowed)
+    || !Object.values(reflectance).every(share)) throw new Error('Invalid interior bounce settings');
+}
+
+/**
+ * One diffuse bounce of a room's own light. Light leaves a surface as reflectance
+ * times what falls on it, the product the room material draws, so a receiver gets the
+ * cosine-weighted mean of what it sees. Its own colour is applied once, by that material.
+ */
+export class RoomBounce {
+  /**
+   * @param {import('./RoomSurfaces.js').RoomSurfaces} surfaces
+   * @param {(point: number[], n: number[]) => number[]} lightAt direct light, in a scratch array
+   */
+  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays }) {
+    Object.assign(this, { positions, normals, reflectance, indices, lightAt, patch, rays });
+    this.tracer = new RoomTracer(positions, indices);
+    this.directions = cosineDirections(rays);
+    this.patches = new Map();
+    /** Light leaving each vertex, worked out when a ray first lands beside it. */
+    this.leaving = new Float32Array(positions.length * 2);
+    this.known = new Uint8Array(positions.length / 3);
+    this.point = [0, 0, 0];
+    this.normal = [0, 0, 0];
+  }
+
+  /** Bounced light at a frame point, shared by everything on the same patch of surface. Do not modify it. */
+  at(point, n) {
+    const { patch } = this;
+    const key = `${Math.round(point[0] / patch)},${Math.round(point[1] / patch)},${Math.round(point[2] / patch)},${
+      Math.round(n[0] * 2)},${Math.round(n[1] * 2)},${Math.round(n[2] * 2)}`;
+    let light = this.patches.get(key);
+    if (!light) this.patches.set(key, light = this.gather(point, n));
+    return light;
+  }
+
+  gather(point, n) {
+    const light = new Float64Array(CHANNELS);
+    const { directions, rays, tracer, indices, normals } = this;
+    const [nx, ny, nz] = n;
+    // A frame around the normal without a branch on its direction (Duff et al., 2017).
+    const sign = nz >= 0 ? 1 : -1, a = -1 / (sign + nz), b = nx * ny * a;
+    const ox = point[0] + nx * OFFSET, oy = point[1] + ny * OFFSET, oz = point[2] + nz * OFFSET;
+    let seen = rays;
+    for (let i = 0; i < directions.length; i += 3) {
+      const x = directions[i], y = directions[i + 1], z = directions[i + 2];
+      const dx = x * (1 + sign * nx * nx * a) + y * b + z * nx;
+      const dy = x * sign * b + y * (sign + ny * ny * a) + z * ny;
+      const dz = -x * sign * nx - y * ny + z * nz;
+      if (!tracer.cast(ox, oy, oz, dx, dy, dz)) continue;
+      const corner = indices[tracer.triangle * 3] * 3;
+      // Every piece faces outward. Its back is only seen from within it.
+      if (normals[corner] * dx + normals[corner + 1] * dy + normals[corner + 2] * dz > 0) seen -= 1;
+      else this.collect(light);
+    }
+    if (seen < rays * BURIED) seen = rays;
+    for (let channel = 0; channel < CHANNELS; channel++) light[channel] /= seen;
+    return light;
+  }
+
+  /** Add what the tracer's last hit sends back. */
+  collect(light) {
+    const { tracer: { triangle, u, v }, indices, leaving } = this;
+    for (let corner = 0; corner < 3; corner++) {
+      const vertex = indices[triangle * 3 + corner];
+      if (!this.known[vertex]) this.illuminate(vertex);
+      const weight = corner === 0 ? 1 - u - v : corner === 1 ? u : v;
+      for (let channel = 0; channel < CHANNELS; channel++) light[channel] += leaving[vertex * CHANNELS + channel] * weight;
+    }
+  }
+
+  illuminate(vertex) {
+    const { positions, normals, reflectance, leaving, point, normal } = this;
+    for (let axis = 0; axis < 3; axis++) {
+      point[axis] = positions[vertex * 3 + axis];
+      normal[axis] = normals[vertex * 3 + axis];
+    }
+    const light = this.lightAt(point, normal);
+    let grey = 0;
+    for (let axis = 0; axis < 3; axis++) {
+      const share = reflectance[vertex * 3 + axis];
+      leaving[vertex * CHANNELS + axis] = light[axis] * share;
+      grey += share * LUMA[axis];
+    }
+    // Openings are stored as weights of a colour the shader supplies, so they bounce without tint.
+    for (let opening = 3; opening < CHANNELS; opening++) leaving[vertex * CHANNELS + opening] = light[opening] * grey;
+    this.known[vertex] = 1;
+  }
+}

@@ -17,6 +17,8 @@ import { InteriorCellStreamer } from '../src/editor/world/settlements/view/inter
 const load = name => yaml.load(readFileSync('config/qa/' + name + '.yaml', 'utf8'));
 const settings = load('interior-cells');
 const check = load('interior-cells-check');
+/** `--bounce` streams the rooms with their traced bounce instead of proving them equal to the standard bake. */
+const bounce = process.argv.includes('--bounce') ? load('interior-bounce').bounce : null;
 const draw = { range: SETTLEMENT_VIEW.interiorRange, hysteresis: SETTLEMENT_VIEW.interiorHysteresis };
 const props = await readProps();
 const { plan, town } = reviewWorld();
@@ -25,9 +27,9 @@ const { size } = settings.cells;
 const bytes = groups => groups.flatMap(Object.values).reduce((sum, a) => sum + (ArrayBuffer.isView(a) ? a.byteLength : 0), 0);
 const quantile = (values, q) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) * q)];
 const mb = value => Number((value / 1e6).toFixed(1));
-function timed(work) {
+function timed(work, repeat = 3) {
   let best = Infinity, result;
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < repeat; i++) {
     const start = performance.now();
     result = work();
     best = Math.min(best, performance.now() - start);
@@ -56,13 +58,13 @@ const [whole, wholeMs] = timed(() => drainJob(settlementInteriorJob(plan, props)
 const [doorways, doorwayMs] = timed(() => drainJob(settlementDoorwayJob(plan)));
 const cells = interiorCells(plan.buildings, size);
 const baked = new Map(cells.map(({ key, buildings }) => {
-  const [result, ms] = timed(() => drainJob(interiorCellJob(buildings, props, size)));
+  const [result, ms] = timed(() => drainJob(interiorCellJob(buildings, props, size, bounce)), bounce ? 1 : 3);
   return [key, { result, ms }];
 }));
 const rooms = [...baked.values()].flatMap(({ result }) => result.groups);
-assert.deepEqual(triangleDigests([...doorways, ...rooms]), triangleDigests(whole));
+if (!bounce) assert.deepEqual(triangleDigests([...doorways, ...rooms]), triangleDigests(whole));
 const times = [...baked.values()].map(({ ms }) => ms);
-console.log('Identical triangles', whole.reduce((n, g) => n + g.indices.length / 3, 0));
+console.log(bounce ? 'Triangles' : 'Identical triangles', whole.reduce((n, g) => n + g.indices.length / 3, 0));
 console.log('Whole town', { ms: Math.round(wholeMs), MB: mb(bytes(whole)), batches: whole.length });
 console.log('Up front with cells', { ms: Math.round(doorwayMs), MB: mb(bytes(doorways)), batches: doorways.length });
 console.log('Cells', { count: cells.length, rooms: cells.reduce((n, c) => n + c.buildings.length, 0),

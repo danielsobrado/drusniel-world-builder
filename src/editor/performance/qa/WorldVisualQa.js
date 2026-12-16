@@ -87,17 +87,19 @@ export class WorldVisualQa {
     terrainView.interiorResidency = residency;
     terrainView.interiorConstruction = factory;
   }
-  /** Standard rooms by cell on approach instead of the whole town up front. Combines with the 'nearby' scope. */
-  async setInteriorStreaming(enabled) {
-    if (typeof enabled !== 'boolean') throw new Error('Invalid interior streaming mode');
+  /** Standard rooms by cell on approach instead of the whole town up front. Combines with the 'nearby' scope. `bounce` bakes one traced bounce into them. */
+  async setInteriorStreaming(enabled, { bounce = false } = {}) {
+    if (typeof enabled !== 'boolean' || typeof bounce !== 'boolean') throw new Error('Invalid interior streaming mode');
     const request = this.streamingRequest = Symbol();
     const { terrainView } = this.editor;
-    const cells = enabled ? terrainView.interiorCells ?? await (await import('./InteriorConstructionReview.js')).streamedCells() : null;
+    const current = terrainView.interiorCells ?? null;
+    const cells = !enabled ? null : current && Boolean(current.bounce) === bounce ? current
+      : await (await import('./InteriorConstructionReview.js')).streamedCells(bounce);
     if (this.disposed || this.streamingRequest !== request) return;
     if (enabled && (terrainView.interiorReview || terrainView.interiorConstruction)) {
       throw new Error('Interior streaming needs an ordinary world with standard rooms');
     }
-    if ((terrainView.interiorCells ?? null) === cells) return;
+    if (current === cells) return;
     terrainView.settlementView?.reset();
     terrainView.interiorCells = cells;
   }
@@ -108,6 +110,7 @@ export class WorldVisualQa {
     const { active, needed, residentBytes } = interiorCells;
     return {
       enabled: true,
+      bounce: Boolean(interiorCells.bounce),
       phase: !active ? 'idle' : active.job ? 'preparing' : 'baking',
       cells: cells.length,
       resident: cells.filter(cell => cell.meshes).length,

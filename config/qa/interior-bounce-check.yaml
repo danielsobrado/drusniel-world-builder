@@ -1,0 +1,12 @@
+# Comparison for scripts/check-interior-bounce.mjs.
+kinds: [tavern, chapel, house, farmhouse, townhouse, shop, bakery, smithy, warehouse]
+roomsPerKind: 3
+# Receivers spread over each room by area, and the rays each gathers for the reference.
+receivers: 400
+referenceRays: 1536
+# Tilt of a texture normal off its face, in degrees, for the directional comparison.
+tilt: 25
+grids: [[6, 4, 6], [8, 5, 8]]
+gridRays: 64
+limitRays: 256
+patches: [[0.1, 16], [0.2, 16], [0.3, 16], [0.2, 32]]

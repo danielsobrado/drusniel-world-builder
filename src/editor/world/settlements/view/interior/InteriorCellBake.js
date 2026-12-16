@@ -22,8 +22,8 @@ export function batchBounds(positions) {
 }
 
 /** One cell's standard rooms, without their street doorways. `ranges` follows the order of `buildings`. */
-export function* interiorCellJob(buildings, props, cellMetres) {
-  const builder = new InteriorBuilder({ cellMetres });
+export function* interiorCellJob(buildings, props, cellMetres, bounce = null) {
+  const builder = new InteriorBuilder({ cellMetres, bounce });
   const index = new InteriorRoomIndex();
   for (const building of buildings) {
     const shell = houseShell(building);

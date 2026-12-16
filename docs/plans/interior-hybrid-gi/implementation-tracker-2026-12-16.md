@@ -1,10 +1,12 @@
 # Interior realism implementation plan and progress tracker
 
-**Updated 16 December 2026 · Owner Daniel · Branch `main` · Current phase P0**
+**Updated 16 December 2026 · Owner Daniel · Branch `main` · P0 and P3 wait for native review · CPU work in P4**
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next task P0.4b** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
+**Next without the GPU: P4.2** — Refine one approached room at a time with the [traced bounce](fixtures/bounce/review-2026-12-16.md), after its standard room is in place.
+
+**Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-16.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
 [Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-16.md)
 
@@ -16,12 +18,21 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | P1 | Constructed shapes and contact details | In progress | Shared framing, plinths, openings, tables and counters have an opt-in comparison. Check braces, door edges and contact in motion. |
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | In progress | [One nearby room](fixtures/residency/review-2026-12-16.md) shares standard batches. [Standard rooms by cell](fixtures/cells/review-2026-12-16.md) removes most up-front generation as a second QA mode. Detail now [dissolves in and out](fixtures/handoff/review-2026-12-16.md). Decide cell size against draws on native hardware, then judge the dissolve in motion. |
-| P4 | Indirect light and grounding | Planned | Compare baked vertex lighting with a bounded probe experiment. |
+| P4 | Indirect light and grounding | In progress | [P4.1 decided](fixtures/bounce/review-2026-12-16.md): a traced bounce shared by 0.2 m patches, in the existing vertex channels. The probe grid and directional coefficients are rejected. Next, schedule it per room. |
 | P5 | Local reflections and atmosphere | Planned | Test reflections, shafts and dust independently before combining. |
 | P6 | Distinct layouts and lived-in rooms | Planned | Reuse the P0 fixture set to measure meaningful diversity. |
 | P7 | World rollout and acceptance | Planned | Expand only after the flagship room clears the visual and hardware gates. |
 
 **Progress rule.** Update this file in the same change as the work. Check a task when its stated outcome has evidence. Use Planned, In progress, In review, Blocked or Accepted for a phase. A merged implementation can remain In review. Record failed attempts and unresolved defects. Keep prior evidence when replacing a candidate. The original [phase ideas](phases.md) remain available for design alternatives.
+
+### What waits for what
+
+| Needs the RTX 4080 or an owner decision | Can continue on the CPU |
+| --- | --- |
+| P0.4b native stills, movement baseline and calibrated references | P4.2 schedule the bounce per approached room |
+| P1 and P2 close-range review in motion | P4.3 leakage and open-door cases for the bounce |
+| P3 cell size against draws, dissolve in motion, uploads and first-visit compilation | P4.4 contact shapes for legs, casks and tableware, closer vertices on broad walls |
+| P4.1 look of the bounce under the game's exposure | P4.5 cache for baked rooms, P6.1–P6.3 layouts and their tests |
 
 ### Evidence log
 
@@ -41,6 +52,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-16 | P3.1 · control a555517 | [Nearby construction](fixtures/residency/review-2026-12-16.md) · 478 tests, 161 room and threshold pairs, 354 unchanged-role checks, 21 CPU walks, frozen export, lint and build. Three extra draws in six software views. Incremental geometry arrays and backup 25.30 → 0.92 MB for one detailed tavern versus all 161 rooms. | QA only. No native peak memory, cold/warm gameplay test, second map or rollout. |
 | 2026-12-16 | P3.3 · control ced0b9e | [Standard rooms by cell](fixtures/cells/review-2026-12-16.md) · Identical 1,453,035 triangles, generation before installation 2,761 → 102 ms, held arrays 178.5 → 20.1 MB plus a 38.9 MB median in town. Light bake about a third faster with identical bytes, on by default. Fixed nearby detail expiring for a player standing still. Full suite 6,987/7,003, the same 16 failures as the control, changed-file lint, build, frozen walks and a software WebGL comparison. | Streaming is QA only: median room draws 23 → 58 before frustum culling. Native timing, uploads, teleport entry, pressure and a second town NOT RUN. |
 | 2026-12-16 | P3.3 · control 0f1faea | [Dissolve between standard and detailed room](fixtures/handoff/review-2026-12-16.md) · Software WebGPU and WebGL: every pixel belongs to one of the two rooms (one exception in one WebGL frame), exact restoration, settled draws unchanged, six more than standard for 0.35 s. Full suite 6,991 of 7,007, the same 16 failures as the control. Changed-file lint, production build, frozen interior walks, nearby-detail and cell checks passed. | QA only. 0.6 MB more for the one detailed room. Native motion, antialiasing, first-visit compilation and timing NOT RUN. |
+| 2026-12-16 | P4.1 · control 3e06e6b | [One bounce, four ways to store it](fixtures/bounce/review-2026-12-16.md) · 23 rooms against 1,536-ray gathers. Error of the total light: standard 11–12 %, 6 × 4 × 6 grid 6–7 %, patches 4–5 %, limit of vertex storage 4–5 %. No GPU cost, default bytes unchanged. Full suite 6,999 of 7,015, the same 16 failures as before this work. Lint on changed files, production build, frozen interior walks, nearby-detail and standard cell checks passed. | QA only and for stills: 0.28 s per room makes streamed cells late. Native view, exposure, calibrated reference and owner review NOT RUN. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -205,8 +217,10 @@ The optional nearby mode covers the first P3.2–P3.4 prototype. The next checks
 
 ## P4 · Bake indirect light and ground objects
 
-- [ ] **P4.1** Compare the existing vertex bake, directional vertex coefficients and a room-local 6 × 4 × 6 grid (144 sample points). Begin with one diffuse bounce. Choose the simplest approach that improves matched reference crops within budget. Keep direct window patterns separate.
-- [ ] **P4.2** Bake independent sky, sun, hearth and candle transport in a bounded worker job. A static sunlight coefficient cannot follow an arbitrary sun. Test a small set of directional bases against a cheaper diffuse approximation. Relight from shared weather, clock and emitter strengths. Preserve coloured bounce from timber, rugs and stone without multiplying receiver albedo twice.
+- [x] **P4.1** Compare the existing vertex bake, directional vertex coefficients and a room-local 6 × 4 × 6 grid (144 sample points). Begin with one diffuse bounce. Choose the simplest approach that improves matched reference crops within budget. Keep direct window patterns separate.
+  - [x] [Comparison and decision](fixtures/bounce/review-2026-12-16.md). Scored against a traced reference on the CPU. Matched Cycles crops wait for P0.4b.
+- [ ] **P4.2** Refine the approached room first. Keep the standard room until its traced bounce is ready, then exchange only the `fire` and `sky` ranges of that room in the shared batches. Reuse the portal selection and dissolve of P3. Streaming whole cells with the bounce leaves rooms late in simulated runs.
+  - [ ] Bake independent sky, sun, hearth and candle transport in a bounded worker job. A static sunlight coefficient cannot follow an arbitrary sun. Test a small set of directional bases against a cheaper diffuse approximation. Relight from shared weather, clock and emitter strengths. Preserve coloured bounce from timber, rugs and stone without multiplying receiver albedo twice.
 - [ ] **P4.3** Reject samples through solid walls and across unrelated rooms. Compare visibility-weighted interpolation and per-room boundaries. Include a closed dark store and an open doorway. Limit high-frequency fire flicker in bounced light.
 - [ ] **P4.4** Extend `RoomOcclusion.js` and `RoomShadow.js` with visual contact proxies independent of gameplay solids. Use foot-sized shapes for table legs, a base ring for barrels, narrow contact under cups and plates, and localized shading at shelf, beam, mortar and rug joins. Split receiver faces only where vertex spacing misses the gradient. Compare small shared masks on broad surfaces.
 - [ ] **P4.5** Cache portable bake data by map and building identity, layout and geometry digest, relevant material reflectance, emitter and aperture layout, bake schema and quality. Exclude instantaneous clock values and floating-origin offsets. Test cold/warm parity, edits, corrupt entries, quota limits, cancellation and eviction. Rebuild GPU resources after device loss.
