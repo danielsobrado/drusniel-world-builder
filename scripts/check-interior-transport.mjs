@@ -10,12 +10,17 @@ import { bakeRoomUpdate } from '../src/editor/world/settlements/view/interior/In
 import { lightPatch } from '../src/editor/world/settlements/view/interior/InteriorLightRanges.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
 import { roomMood } from '../src/editor/world/settlements/view/interior/RoomMood.js';
+import { frameGroupBytes } from '../src/editor/world/settlements/view/interior/InteriorTransfer.js';
+import { interiorContext, interiorFinish } from '../src/editor/world/settlements/view/interior/InteriorFinish.js';
 
 const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
 const { bounce } = load('qa/interior-bounce');
 const { moods } = load('interior-moods');
 const { residency } = load('qa/interior-residency');
 const realms = Object.keys(moods.realms);
+const detail = process.argv.includes('--detail');
+const settings = { ...load('interior-construction'), timber: load('qa/marlne-joinery').timber };
+const context = interiorContext({ settlement: { id: 8, cellX: 0, cellZ: 0 }, plan: {}, tileSize: 2 });
 const times = [];
 let maxBytes = 0;
 
@@ -28,14 +33,19 @@ for (const { key } of SETTLEMENT_STYLES) {
       const realm = realms[times.length % realms.length];
       const lighting = { bounce, moods: [roomMood(moods, realm, kind)] };
       const base = drainJob(interiorCellJob([building], null, 64, null, true));
-      const meshes = createInteriorMeshes(base.groups, {});
+      const meshes = createInteriorMeshes(base.groups, {}, new Map(), true);
       const start = performance.now();
-      const { channels } = bakeRoomUpdate({ building, lighting, refine: true, lightOnly: true }, null);
+      const recipe = detail ? interiorFinish(building, context, settings) : null;
+      const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, null);
       times.push(performance.now() - start);
       for (const { color, fire } of channels) assert.ok((color ?? fire).every(Number.isFinite), [key, kind, variant].join('/'));
-      const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, true, residency.maxBytes);
-      maxBytes = Math.max(maxBytes, patch.bytes);
+      const patch = lightPatch({ meshes, lightRanges: base.lights[0] }, channels, !detail, residency.maxBytes);
+      let bytes = patch.bytes;
+      for (const group of groups) bytes += frameGroupBytes(group);
+      if (bytes > residency.maxBytes) console.error({ key, kind, variant, bytes });
+      maxBytes = Math.max(maxBytes, bytes);
       patch.apply(1);
+      patch.setEmitters(0, 1);
       patch.restore();
       for (const mesh of meshes) {
         mesh.geometry.dispose();
@@ -45,5 +55,6 @@ for (const { key } of SETTLEMENT_STYLES) {
   }
 }
 assert.ok(times.length);
+assert.ok(maxBytes <= residency.maxBytes);
 times.sort((a, b) => a - b);
-console.log({ rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], maxMs: times.at(-1) });
+console.log({ detail, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], maxMs: times.at(-1) });

@@ -3,7 +3,7 @@ import { JOIST_DROP } from './interior/HearthLayout.js';
 import { SIDE_PANE, roomWindowFrame } from './interior/WindowFrame.js';
 import { InteriorBuilder } from './interior/InteriorBuilder.js';
 import { drawPiece } from './interior/RoomFurnitureMesh.js';
-import { plankFloor } from './interior/PlankFloor.js';
+import { floorSupports, plankFloor } from './interior/PlankFloor.js';
 import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { RoomBounce } from './interior/RoomBounce.js';
 import { NEUTRAL_MOOD, moodLights } from './interior/RoomMood.js';
@@ -208,6 +208,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
     plan.windows ? roomWindowFrame(shell, floor) : null);
   if (b.bounceSettings) {
+    b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     addRoom(surfaces, building, shell, props, layout);
     if (plan.partition) {
@@ -216,7 +217,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
       plan.partition(divider, floor, top);
       b.partition = new RoomTracer(divider.positions, divider.indices);
     }
-    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), b.bounceSettings, b.partition), mood);
+    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire: b.splitFire }, b.partition), mood);
   }
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');
@@ -224,6 +225,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   const doorX = (doorLeft + doorRight) / 2;
   const path = { from: [doorX, inner], to: hearth ? [hearth.x, Math.min(inner, back + 1.7)] : [doorX, back + 0.8] };
   b.use('wood');
+  if (b.supports) path.feet = floorSupports(plan.pieces, b.supports);
   plankFloor(b, x0, x1, back, inner, floor, PLANKS, Math.round(building.x * 97 + building.z * 59) ^ 0x2f1a3d, path);
   // The ceiling's boards, and the joists that carry them across the room.
   b.slab(x0, x1, back, inner, top, false, shade(PLANKS, 0.7), 0.7);

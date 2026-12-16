@@ -27,6 +27,15 @@ export class InteriorResidency {
     this.pending = false;
   }
 
+  setEmitters(hearth, candles) {
+    if (![hearth, candles].every(gain => Number.isFinite(gain) && gain >= 0 && gain <= 1)) {
+      throw new RangeError('Expected hearth and candle levels in [0, 1]');
+    }
+    this.hearth = hearth;
+    this.candles = candles;
+    if (this.state?.patch) this.state.light?.setEmitters(hearth, candles);
+  }
+
   index(site, generator, tileSize) {
     const index = new InteriorRoomIndex();
     index.context = interiorContext({ generator, tileSize, settlement: site.settlement, plan: site.plan });
@@ -74,6 +83,7 @@ export class InteriorResidency {
     if (!state?.waiting || state.token !== data.token) return;
     state.waiting = false;
     state.cacheHit = data.cacheHit ?? false;
+    state.diskHit = data.diskHit ?? false;
     this.cacheBytes = data.cacheBytes ?? 0;
     if (!data.groups) {
       this.fail(state, data.error ?? 'No suitable frame for this room');
@@ -172,6 +182,7 @@ export class InteriorResidency {
         const step = state.job.next();
         if (step.done) {
           state.job = null;
+          state.light?.setEmitters(this.hearth ?? 1, this.candles ?? 1);
           this.handoff.begin(now);
           PerfCounters.inc('interiorFramePublished');
           PerfCounters.inc('interiorFrameIndexBytes', state.patch.bytes);

@@ -56,6 +56,7 @@ export class InteriorBuilder {
     this.lights = [];
     /** Optional settings of a traced bounce (RoomBounce). Each room turns it on with `traceBounce`. */
     this.bounceSettings = options.bounce ?? null;
+    this.splitFire = false;
     this.wrap = WRAP;
     this.shadowed = SHADOWED;
   }
@@ -116,6 +117,7 @@ export class InteriorBuilder {
     this.windowMask = this.windows ? 3 : 0;
     const light = this.light ??= [0, 0, 0, 0, 0, 0];
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
+    if (this.splitFire) light[6] = light[7] = light[8] = 0;
     const { lights, shadow, wrap, shadowed } = this;
     const px = point[0], py = point[1], pz = point[2];
     const nx = n[0], ny = n[1], nz = n[2];
@@ -155,6 +157,11 @@ export class InteriorBuilder {
       if (source.gain !== undefined) reach *= source.gain;
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else {
+        if (this.splitFire && source.hearth) {
+          light[6] += color[0] * reach;
+          light[7] += color[1] * reach;
+          light[8] += color[2] * reach;
+        }
         light[0] += color[0] * reach;
         light[1] += color[1] * reach;
         light[2] += color[2] * reach;
@@ -165,7 +172,7 @@ export class InteriorBuilder {
 
   vertex(point, n, color, u, v) {
     // Glass and flames have no surface for it to fall on.
-    const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n) : null;
+    const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n, this.fineContact) : null;
     const light = this.lightAt(point, n);
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
@@ -197,6 +204,14 @@ export class InteriorBuilder {
       group.colors.push(color[0] * open, color[1] * open, color[2] * open);
     }
     group.uvs.push(u, v);
+    if (this.splitFire && (group.windowFrame || this.materialKey === 'flame')) {
+      const hearth = group.hearth ??= [];
+      if (group.windowFrame) hearth.push(this.light[6], this.light[7], this.light[8]);
+      else {
+        const gain = this.hearthCard ? 1 : 0;
+        hearth.push(gain, gain, gain);
+      }
+    }
     group.fire.push(fireR, fireG, fireB);
     group.sky.push(sky);
   }
@@ -228,10 +243,10 @@ export class InteriorBuilder {
    * from `uvOrigin`. `color` is an RGB array, or a function of each corner's
    * frame point returning one (read at once, so it may reuse a scratch array).
    */
-  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN) {
+  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
-    const columns = Math.max(1, Math.ceil(length(a, b) / CELL));
-    const rows = Math.max(1, Math.ceil(length(a, d) / CELL));
+    const columns = Math.max(1, Math.ceil(length(a, b) / spacing));
+    const rows = Math.max(1, Math.ceil(length(a, d) / spacing));
     const cross = [
       (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
       (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),

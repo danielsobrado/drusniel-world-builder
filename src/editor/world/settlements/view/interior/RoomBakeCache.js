@@ -22,7 +22,7 @@ export class RoomBakeCache {
       return { ...structuredClone(entry.value), cacheHit: true };
     }
     const value = generate();
-    if (!value.groups) return value;
+    if (!value?.groups) return value;
     const buffers = batchBuffers([...value.groups, ...value.channels]);
     let bytes = key.length * 2;
     for (const buffer of buffers) bytes += buffer.byteLength;

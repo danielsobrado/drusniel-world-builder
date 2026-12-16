@@ -2,11 +2,12 @@
 bounce:
   # Vertices this close with a similar normal share one gather.
   patch: 0.2
-  rays: 16
+  rays: 10
   # Short hits reduce direct fill near contact points, without darkening the return twice.
-  contact: { reach: 0.16, strength: 0.42 }
+  contact: { reach: 0.16, spacing: 0.12, strength: 0.42 }
   # Worker-local LRU for completed approach bakes. Zero disables reuse.
   cacheBytes: 4194304
+  diskBytes: 33554432
   # Mean linear reflectance of each material's texture, over which the vertex tint is laid.
   # Materials without an entry neither block nor reflect light.
   reflectance:

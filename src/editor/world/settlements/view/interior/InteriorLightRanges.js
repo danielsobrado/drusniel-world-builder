@@ -6,7 +6,7 @@ export function lightRanges(batches, ends) {
   const ranges = [];
   for (let slot = 0; slot < batches.length; slot++) {
     const { materialKey, vertexCount } = batches[slot];
-    if (!usesOpeningBake(materialKey) && materialKey !== 'flame') continue;
+    if (!usesOpeningBake(materialKey) && materialKey !== 'flame' && materialKey !== 'sparks') continue;
     const start = ends[slot] ?? 0;
     if (vertexCount > start) ranges.push({ slot, start, count: vertexCount - start });
     ends[slot] = vertexCount;
@@ -16,10 +16,10 @@ export function lightRanges(batches, ends) {
 
 /** Transfer only changed channels. Flame glow and animation seeds have separate meanings. */
 export function lightChannels(groups) {
-  return groups.flatMap(({ materialKey, colors, fire, sky }) => {
-    if (materialKey === 'flame') return [{ materialKey, color: colors }];
+  return groups.flatMap(({ materialKey, colors, fire, sky, hearth }) => {
+    if (materialKey === 'flame') return [{ materialKey, hearth, color: colors }];
     if (!usesOpeningBake(materialKey)) return [];
-    return [{ materialKey, fire, sky: new Uint8Array(sky.buffer, sky.byteOffset, sky.byteLength) }];
+    return [{ materialKey, hearth, fire, sky: new Uint8Array(sky.buffer, sky.byteOffset, sky.byteLength) }];
   });
 }
 
@@ -35,16 +35,25 @@ function span(attribute, start, count, source, offset) {
 
 /** Validate every range before touching shared buffers. A batch split may divide a role. */
 export function lightPatch(room, channels, lightOnly, limit) {
-  const spans = [];
+  const spans = [], heat = [];
   let bytes = 0;
   const byRole = new Map(channels.map(channel => [channel.materialKey, { channel, offset: 0 }]));
   for (const { slot, start, count } of room.lightRanges) {
     const mesh = room.meshes[slot], key = mesh.userData.interiorKey;
     if (!lightOnly && frameRole(key)) continue;
+    const level = mesh.geometry.attributes.hearthLevel;
+    if (level) heat.push({ level, start, count });
+    if (key === 'sparks') continue;
     const source = byRole.get(key);
     if (!source) throw new Error('Missing room lighting for ' + key);
     for (const name of key === 'flame' ? ['color'] : ['fire', 'sky']) {
       const field = span(mesh.geometry.attributes[name], start, count, source.channel[name], source.offset);
+      if (name !== 'sky' && source.channel.hearth) {
+        field.hearth = source.channel.hearth.subarray(source.offset * 3, (source.offset + count) * 3);
+        if (field.hearth.length !== field.to.length) throw new Error('Invalid emitter span');
+        field.flame = name === 'color';
+        bytes += field.hearth.byteLength;
+      }
       bytes += field.from.byteLength + field.to.byteLength;
       spans.push(field);
     }
@@ -55,14 +64,41 @@ export function lightPatch(room, channels, lightOnly, limit) {
       throw new Error('Unexpected room light vertex count');
     }
   }
-  if (!bytes || bytes > limit || channels.length !== byRole.size) throw new Error('Invalid room light payload');
-  let last = 0;
-  function apply(weight) {
-    if (weight === last) return;
+  if ((!bytes && lightOnly) || bytes > limit || channels.length !== byRole.size) throw new Error('Invalid room light payload');
+  let previousHeat = 1;
+  let last = 0, hearth = 1, candles = 1;
+  function setEmitters(h, c) {
+    if (h === hearth && c === candles) return;
+    hearth = h;
+    candles = c;
+    apply(last, true);
+  }
+  function attach(attribute, contribution) {
+    if (!contribution) return;
+    spans.push({ attribute, first: 0, to: attribute.array.slice(), hearth: contribution, detail: true });
+  }
+  function apply(weight, force = false) {
+    if (!force && weight === last) return;
     last = weight;
-    for (const { attribute, first, from, to } of spans) {
+    const intensity = 1 + weight * (hearth - 1);
+    if (previousHeat !== intensity) {
+      previousHeat = intensity;
+      for (const { level, start, count } of heat) {
+        level.array.fill(intensity, start, start + count);
+        if (!level.updateRanges.some(r => r.start === start && r.count === count)) level.addUpdateRange(start, count);
+        level.needsUpdate = true;
+      }
+    }
+    for (const { attribute, first, from, to, hearth: part, flame, detail } of spans) {
+      if ((detail && !force) || (force && !part)) continue;
       const { array, updateRanges } = attribute;
-      if (weight === 0 || weight === 1) array.set(weight ? to : from, first);
+      if (part && (detail || weight > 0) && (hearth !== 1 || candles !== 1)) {
+        for (let i = 0; i < to.length; i++) {
+          const hot = flame ? part[i] * to[i] : part[i];
+          const target = hot * hearth + Math.max(0, to[i] - hot) * candles;
+          array[first + i] = detail ? target : from[i] + weight * (target - from[i]);
+        }
+      } else if (detail || weight === 0 || weight === 1) array.set(detail || weight ? to : from, first);
       else if (array instanceof Uint8Array) {
         // Only the three opening coefficients fade. The last byte encodes yaw.
         for (let i = 0; i < from.length; i++) {
@@ -71,9 +107,9 @@ export function lightPatch(room, channels, lightOnly, limit) {
       } else {
         for (let i = 0; i < from.length; i++) array[first + i] = from[i] + weight * (to[i] - from[i]);
       }
-      if (!updateRanges.some(r => r.start === first && r.count === from.length)) attribute.addUpdateRange(first, from.length);
+      if (!updateRanges.some(r => r.start === first && r.count === to.length)) attribute.addUpdateRange(first, to.length);
       attribute.needsUpdate = true;
     }
   }
-  return { bytes, apply, restore: () => apply(0) };
+  return { bytes, apply, attach, setEmitters, restore: () => apply(0) };
 }

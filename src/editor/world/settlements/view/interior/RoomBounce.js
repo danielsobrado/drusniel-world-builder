@@ -17,11 +17,13 @@ function cosineDirections(count) {
   });
 }
 
-export function validateBounce({ patch, rays, reflectance, contact, cacheBytes = 0 }) {
+export function validateBounce({ patch, rays, reflectance, contact, cacheBytes = 0, diskBytes = 0 }) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
   if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0)
     || !Number.isSafeInteger(cacheBytes) || cacheBytes < 0
-    || (contact && (!share(contact.strength) || !Number.isFinite(contact.reach) || contact.reach <= 0))
+    || !Number.isSafeInteger(diskBytes) || diskBytes < 0
+    || (contact && (!share(contact.strength) || !Number.isFinite(contact.reach) || contact.reach <= 0
+      || (contact.spacing !== undefined && !(Number.isFinite(contact.spacing) && contact.spacing >= OFFSET))))
     || !Object.values(reflectance).every(share)) throw new Error('Invalid interior bounce settings');
 }
 
@@ -35,25 +37,26 @@ export class RoomBounce {
    * @param {import('./RoomSurfaces.js').RoomSurfaces} surfaces
    * @param {(point: number[], n: number[]) => number[]} lightAt direct light, in a scratch array
    */
-  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact }, partition = null) {
+  constructor({ positions, normals, reflectance, indices }, lightAt, { patch, rays, contact, splitFire }, partition = null) {
     this.partition = partition;
     this.contact = contact;
+    this.channels = splitFire ? 9 : CHANNELS;
     this.visibility = 1;
     Object.assign(this, { positions, normals, reflectance, indices, lightAt, patch, rays });
     this.tracer = new RoomTracer(positions, indices);
     this.directions = cosineDirections(rays);
     this.patches = new Map();
     /** Light leaving each vertex, worked out when a ray first lands beside it. */
-    this.leaving = new Float32Array(positions.length * 2);
+    this.leaving = new Float32Array(positions.length / 3 * this.channels);
     this.known = new Uint8Array(positions.length / 3);
     this.point = [0, 0, 0];
     this.normal = [0, 0, 0];
   }
 
   /** Bounced light at a frame point, shared by everything on the same patch of surface. Do not modify it. */
-  at(point, n) {
-    const { patch } = this;
-    const key = `${Math.round(point[0] / patch)},${Math.round(point[1] / patch)},${Math.round(point[2] / patch)},${
+  at(point, n, fine = false) {
+    const patch = fine ? this.contact.spacing : this.patch;
+    const key = `${fine ? 1 : 0},${Math.round(point[0] / patch)},${Math.round(point[1] / patch)},${Math.round(point[2] / patch)},${
       Math.round(n[0] * 2)},${Math.round(n[1] * 2)},${Math.round(n[2] * 2)}`;
     const x = point[0] + n[0] * OFFSET, y = point[1] + n[1] * OFFSET, z = point[2] + n[2] * OFFSET;
     const sample = this.patches.get(key);
@@ -69,7 +72,7 @@ export class RoomBounce {
   }
 
   gather(point, n) {
-    const light = new Float64Array(CHANNELS);
+    const light = new Float64Array(this.channels);
     const { directions, rays, tracer, indices, normals } = this;
     const [nx, ny, nz] = n;
     // A frame around the normal without a branch on its direction (Duff et al., 2017).
@@ -94,7 +97,7 @@ export class RoomBounce {
     }
     this.visibility = this.contact ? 1 - this.contact.strength * proximity / rays : 1;
     if (seen < rays * BURIED) seen = rays;
-    for (let channel = 0; channel < CHANNELS; channel++) light[channel] /= seen;
+    for (let channel = 0; channel < this.channels; channel++) light[channel] /= seen;
     return light;
   }
 
@@ -110,7 +113,7 @@ export class RoomBounce {
       }
       if (!this.known[vertex]) this.illuminate(vertex);
       const weight = corner === 0 ? 1 - u - v : corner === 1 ? u : v;
-      for (let channel = 0; channel < CHANNELS; channel++) light[channel] += leaving[vertex * CHANNELS + channel] * weight;
+      for (let channel = 0; channel < this.channels; channel++) light[channel] += leaving[vertex * this.channels + channel] * weight;
     }
   }
 
@@ -124,11 +127,12 @@ export class RoomBounce {
     let grey = 0;
     for (let axis = 0; axis < 3; axis++) {
       const share = reflectance[vertex * 3 + axis];
-      leaving[vertex * CHANNELS + axis] = light[axis] * share;
+      leaving[vertex * this.channels + axis] = light[axis] * share;
+      if (this.channels > CHANNELS) leaving[vertex * this.channels + 6 + axis] = light[6 + axis] * share;
       grey += share * LUMA[axis];
     }
     // Openings are stored as weights of a colour the shader supplies, so they bounce without tint.
-    for (let opening = 3; opening < CHANNELS; opening++) leaving[vertex * CHANNELS + opening] = light[opening] * grey;
+    for (let opening = 3; opening < CHANNELS; opening++) leaving[vertex * this.channels + opening] = light[opening] * grey;
     this.known[vertex] = 1;
   }
 }

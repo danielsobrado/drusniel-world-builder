@@ -95,10 +95,10 @@ function exteriorTexturedMaterial(set, slot) {
   return material;
 }
 
-function materialFor(key, surfaces) {
+function materialFor(key, surfaces, live) {
   if (key === 'flame') return flameMaterial();
-  if (key === 'sparks') return sparkMaterial();
-  if (key === 'ember') return emberMaterial(lit);
+  if (key === 'sparks') return sparkMaterial(live);
+  if (key === 'ember') return emberMaterial(lit, live);
   if (key === 'sky') return skyMaterial();
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
@@ -131,10 +131,13 @@ function materialFor(key, surfaces) {
  * @param {?object} surfaces the town's surface sets, by role
  * @param {Map<string, THREE.Material>} materials shared across installation slices
  */
-export function createInteriorMeshes(batches, surfaces, materials = new Map()) {
+export function createInteriorMeshes(batches, surfaces, materials = new Map(), live = false) {
   return batches.map(group => {
     const key = group.materialKey;
     const geometry = new THREE.BufferGeometry();
+    if (live && (key === 'sparks' || key === 'ember')) {
+      geometry.setAttribute('hearthLevel', new THREE.BufferAttribute(new Float32Array(group.positions.length / 3).fill(1), 1));
+    }
     geometry.setAttribute('position', new THREE.BufferAttribute(group.positions, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(group.normals, 3));
     if (group.windowFrame) {
@@ -155,7 +158,7 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map()) {
     else geometry.computeBoundingSphere();
     let material = materials.get(key);
     if (!material) {
-      material = materialFor(key, surfaces);
+      material = materialFor(key, surfaces, live);
       material.name = `settlement-interior-${key}`;
       materials.set(key, material);
     }

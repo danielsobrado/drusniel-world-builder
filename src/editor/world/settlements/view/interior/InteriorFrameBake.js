@@ -10,7 +10,10 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
   const shell = houseShell(building);
   const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits);
   if (!shell || (!lightOnly && !layout)) return { groups: null };
-  const builder = new InteriorBuilder({ bounce: lighting?.bounce });
+  const bounce = refine && lighting ? { ...lighting.bounce, splitFire: true } : lighting?.bounce;
+  const builder = new InteriorBuilder({ bounce });
+  builder.detailContacts = refine && layout ? bounce?.contact : null;
+  if (builder.detailContacts?.spacing) builder.supports = recipe.timber;
   addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);
   const groups = lightOnly ? [] : drainJob(builder.batches.arraysJob(frameRole));
   const channels = refine ? lightChannels(drainJob(builder.batches.arraysJob(key => lightOnly || !frameRole(key)))) : [];

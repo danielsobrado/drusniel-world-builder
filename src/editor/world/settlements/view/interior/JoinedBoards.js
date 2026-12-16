@@ -46,6 +46,8 @@ function board(b, x0, x1, z0, z1, y, outerBack, outerFront, random, spec, timber
   }
   const count = (spans + 1) * 8;
   const start = count <= b.batches.maxVertices ? b.reserveVertices(count) : null;
+  const spacing = spec === timber.table && b.detailContacts?.spacing;
+  const tops = spacing ? [] : null;
   let first, previous;
   for (let i = 0; i <= spans; i++) {
     const t = i / spans, x = left + (right - left) * t;
@@ -65,6 +67,10 @@ function board(b, x0, x1, z0, z1, y, outerBack, outerFront, random, spec, timber
     if (!i) first = points;
     if (start !== null) for (let k = 0; k < 8; k++) write(points, k);
     if (previous) for (const k of [0, 1, 2, 3, 4, 6]) {
+      if (k === 2 && tops) {
+        tops.push([previous[2], previous[3], points[3], points[2]]);
+        continue;
+      }
       if (start === null) {
         // Small batches cannot share indices across a split.
         const a = b.reserveVertices(4);
@@ -79,6 +85,13 @@ function board(b, x0, x1, z0, z1, y, outerBack, outerFront, random, spec, timber
       }
     }
     previous = points;
+  }
+  if (tops) {
+    b.fineContact = true;
+    for (const [a, c, d, e] of tops) {
+      b.quad(a, c, d, e, UP, color, grainScale, [u + (a[2] - z0) * grainScale, v + (a[0] - x0) * grainScale], spacing);
+    }
+    b.fineContact = false;
   }
   endCap(b, first, -1, end, grainScale);
   endCap(b, previous, 1, end, grainScale);

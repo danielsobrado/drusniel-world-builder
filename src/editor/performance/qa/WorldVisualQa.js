@@ -126,6 +126,11 @@ export class WorldVisualQa {
       fallbacks: PerfCounters.get('interiorCellFallbacks'),
     };
   }
+  setInteriorEmitters(hearth, candles) {
+    const { interiorResidency, interiorCells } = this.editor.terrainView;
+    if (!interiorCells?.refinement || !interiorResidency) throw new Error('Enable nearby bounce first');
+    interiorResidency.setEmitters(hearth, candles);
+  }
   interiorConstructionStatus() {
     const { interiorResidency, interiorConstruction } = this.editor.terrainView;
     if (!interiorResidency) return { scope: interiorConstruction ? 'all' : 'off' };
@@ -136,6 +141,7 @@ export class WorldVisualQa {
       lightBytes: state?.light?.bytes ?? 0,
       cacheBytes: interiorResidency.cacheBytes ?? 0,
       cacheHit: state?.cacheHit ?? false,
+      diskHit: state?.diskHit ?? false,
       phase: !state ? 'idle' : state.patch ? interiorResidency.handoff.settled ? 'visible' : 'exchanging' : state.waiting ? 'baking' : 'preparing',
       settlementId: room?.site.id,
       buildingIndex: room && room.site.plan.buildings.indexOf(room.building),

@@ -71,12 +71,14 @@ export function hearthFire(b, x, z, floor) {
   log(b, [x - 0.36, floor + 0.08, z + 0.2], [x + 0.3, floor + 0.07, z + 0.26], 0.065);
   log(b, [x - 0.3, floor + 0.08, z + 0.4], [x + 0.36, floor + 0.08, z + 0.36], 0.06);
   log(b, [x - 0.05, floor + 0.12, z + 0.14], [x + 0.1, floor + 0.19, z + 0.5], 0.055);
+  b.hearthCard = true;
   const tongues = [[-0.2, 0.36, 0.22], [-0.06, 0.58, 0.3], [0.08, 0.5, 0.28], [0.22, 0.34, 0.2], [0.01, 0.3, 0.36]];
   tongues.forEach(([dx, height, width], index) => {
     flame(b, x + dx, floor + 0.1, z + 0.3 + (index % 2 ? 0.06 : -0.04), width, height, HEARTH_FLAME, hash(x, z, index + 10), 3);
   });
   b.use('flame').card([x - 0.46, floor + 0.04, z + 0.115], [x + 0.46, floor + 0.04, z + 0.115],
     [x + 0.46, floor + 0.75, z + 0.115], [x - 0.46, floor + 0.75, z + 0.115], BACK_GLOW, hash(x, z, 30));
+  b.hearthCard = false;
   b.use('sparks');
   for (let spark = 0; spark < 14; spark += 1) {
     const sx = x - 0.25 + hash(x, z, spark + 20) * 0.5;

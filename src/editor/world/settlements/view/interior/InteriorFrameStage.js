@@ -1,5 +1,6 @@
 import { stagedDrawPublication } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { prepareSurfaceJob } from '../SettlementPreparationJobs.js';
+import { frameGroupBytes } from './InteriorTransfer.js';
 import { createInteriorMeshes } from './InteriorMeshes.js';
 import { excludeRoom, frameRole } from './InteriorRoomIndex.js';
 
@@ -26,7 +27,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
     const key = group.materialKey;
     if (!frameRole(key) || !materials.has(key)) throw new Error('Unmatched interior frame material');
     supplied.add(key);
-    for (const field of Object.values(group)) if (ArrayBuffer.isView(field)) state.bytes += field.byteLength;
+    state.bytes += frameGroupBytes(group);
   }
   if (supplied.size !== materials.size || !supplied.size || state.bytes > maxBytes) {
     throw new Error('Incomplete or oversized interior frame');
@@ -34,6 +35,7 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   for (const group of groups) {
     yield* prepareSurfaceJob(group);
     meshes.push(...createInteriorMeshes([group], null, materials));
+    state.light?.attach(meshes.at(-1).geometry.attributes.fire, group.hearth);
     yield;
   }
   for (const mesh of meshes) exchange.push(handoff.arriving(mesh, site.interiorMaterials));

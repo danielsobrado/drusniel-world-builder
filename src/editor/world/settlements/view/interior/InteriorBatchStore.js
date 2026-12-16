@@ -67,6 +67,7 @@ export class InteriorBatchStore {
       for (const name of [...Object.keys(interiorAttributes(materialKey)), 'indices']) {
         arrays[name] = yield* batch[name].toArrayJob(recordCopy);
       }
+      if (batch.hearth) arrays.hearth = Float32Array.from(batch.hearth);
       result.push(arrays);
       PerfCounters.inc('settlementInteriorBatchesGenerated');
       PerfCounters.inc('settlementInteriorVerticesGenerated', vertexCount);

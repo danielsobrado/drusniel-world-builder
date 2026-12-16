@@ -72,7 +72,7 @@ export function flameMaterial() {
  * rises from the fire, drifting and twinkling, cools from yellow to red and is
  * gone, then rises again. The lintel hides those that climb the flue.
  */
-export function sparkMaterial() {
+export function sparkMaterial(live = false) {
   const material = additive();
   const seed = attribute('sky', 'float');
   const life = fract(time.mul(float(0.3).add(seed.mul(0.35))).add(seed.mul(7.13)));
@@ -86,7 +86,8 @@ export function sparkMaterial() {
   const twinkle = sin(time.mul(23).add(seed.mul(90))).mul(0.3).add(0.7);
   const fade = float(1).sub(life).pow(1.5).mul(smoothstep(0, 0.04, life));
   material.colorNode = mix(vec3(1, 0.78, 0.35), vec3(1, 0.22, 0.03), life).mul(2);
-  material.opacityNode = dot.mul(twinkle).mul(fade);
+  const opacity = dot.mul(twinkle).mul(fade);
+  material.opacityNode = live ? opacity.mul(attribute('hearthLevel', 'float')) : opacity;
   return material;
 }
 
@@ -95,7 +96,7 @@ export function sparkMaterial() {
  * like any surface (`lit`, InteriorMeshes), with heat glowing out of its
  * cracks and breathing slowly across it.
  */
-export function emberMaterial(lit) {
+export function emberMaterial(lit, live = false) {
   const cracks = worldNoiseField(WORLD_NOISE_LAYERS.micro);
   const billow = worldNoiseField(WORLD_NOISE_LAYERS.sky);
   const p = uv();
@@ -103,6 +104,6 @@ export function emberMaterial(lit) {
   const breath = smoothstep(0.45, 0.8, billow(p.mul(0.3).add(vec2(time.mul(0.05), time.mul(-0.035)))).r);
   const glow = vec3(1.0, 0.28, 0.04).mul(lines.mul(breath.mul(1.4).add(0.08))).mul(flicker());
   const material = new THREE.MeshBasicNodeMaterial();
-  material.colorNode = lit(attribute('color', 'vec4').rgb).add(glow);
+  material.colorNode = lit(attribute('color', 'vec4').rgb).add(live ? glow.mul(attribute('hearthLevel', 'float')) : glow);
   return material;
 }
