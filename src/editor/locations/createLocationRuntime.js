@@ -6,19 +6,20 @@ import { LOCATION_GENERATORS } from './generators/index.js';
 import { resolveLocationCatalog } from './LocationCatalog.js';
 import { LocationSurfaceResidency } from './LocationSurfaceResidency.js';
 import { LocationRuntime } from './LocationRuntime.js';
+import { SettlementEntrances } from './SettlementEntrances.js';
 import { LocationDevMenu } from './ui/LocationDevMenu.js';
 
 /**
  * Wires instanced locations into the editor: the catalog from YAML, the
- * transition runtime, the interact prompt and key, and the development menu
- * that stands in for world entrances until sites are anchored to the map.
+ * transition runtime, the ways down from towns, the interact prompt and key, and
+ * the development menu of showcase sites.
  *
  * @returns {{ runtime: LocationRuntime, dispose(): void }}
  */
 export function createLocationRuntime({
   renderer, loading, playerController, viewModeController, cameraCutCoordinator, floatingOrigin, walkMode, baseUrl,
   decorationBudget = null, structureBudget = null,
-  atmosphericBudget = null, surface = null, surfaceBudget = null,
+  atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null,
   search = window.location.search, storage = window.localStorage,
 }) {
   setDefaultMineTimberConfig(mineTimberSource);
@@ -30,6 +31,7 @@ export function createLocationRuntime({
   const surfaceResidency = surface && surfaceBudget?.surfaceReclamationEnabled
     ? new LocationSurfaceResidency(surface, renderer, surfaceBudget) : null;
   const runtime = new LocationRuntime({
+    entrances: new SettlementEntrances(catalog.entrances, readSettlementView),
     catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });

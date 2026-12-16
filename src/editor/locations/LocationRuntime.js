@@ -35,6 +35,7 @@ export class LocationRuntime {
    * @param {string} deps.baseUrl
    * @param {string} deps.walkMode the view mode id for walking
    * @param {Storage|null} [deps.storage]
+   * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
    */
   constructor(deps) {
     Object.assign(this, deps);
@@ -42,6 +43,7 @@ export class LocationRuntime {
     this.state = IDLE;
     this.current = null;
     this.anchor = null;
+    this.nearEntrance = null;
     this.worldRenderer = null;
     this.surfaceReturnHold = false;
     this.record = this.#read();
@@ -114,6 +116,7 @@ export class LocationRuntime {
     }
     player.cutBlocked = true;
     player.resetInput();
+    this.nearEntrance = null;
     this.prompt.show('');
     const session = this.loading.begin({
       title: site.title, steps: this.catalog.policy.phases, presentation: 'cinematic', theme: this.#themeFor(site),
@@ -153,7 +156,7 @@ export class LocationRuntime {
       previous?.dispose();
       const history = this.record.sites[site.id] ?? { visits: 0 };
       this.record.sites[site.id] = { ...history, visits: history.visits + 1, discovered: true };
-      this.record.active = { siteId: site.id, anchor };
+      this.record.active = { siteId: site.id, anchor, ...(site.settlement ? { settlement: site.settlement } : {}) };
       this.#write();
       this.state = INSIDE;
       this.surfaceResidency?.begin(anchor);
@@ -293,9 +296,30 @@ export class LocationRuntime {
     this.prompt.show(exit ? exit.label : '');
   }
 
-  /** Capture-phase key handler. Inside a location the interact key belongs to it, not to the world's doors. */
+  /** One world frame: offers the way down where a walking player stands in a town's entrance. */
+  surfaceFrame() {
+    if (!this.entrances || this.state !== IDLE) return;
+    const view = this.viewModeController, player = this.playerController;
+    let entrance = null;
+    if (view.mode === this.walkMode && !player.cutBlocked && !player.entryBlocked && !player.uiBlocked) {
+      const focus = view.readFocusWorld({ x: 0, z: 0 });
+      const { x, z } = this.floatingOrigin.toCanonical(focus.x, focus.z);
+      entrance = this.entrances.at(x, z);
+    }
+    if (entrance === this.nearEntrance) return;
+    this.nearEntrance = entrance;
+    this.prompt.show(entrance?.label ?? '');
+  }
+
+  /** Capture-phase key handler. Inside a location or at the way into one, the interact key is not the world's doors'. */
   handleKey(event) {
-    if (!this.active || event.code !== this.catalog.policy.interactCode) return;
+    if (event.code !== this.catalog.policy.interactCode) return;
+    if (!this.active) {
+      if (!this.nearEntrance || this.state !== IDLE || event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
+      event.stopImmediatePropagation();
+      if (!event.repeat) void this.enter(this.catalog.settlementSite(this.nearEntrance.settlement).id);
+      return;
+    }
     event.stopImmediatePropagation();
     if (!event.repeat && this.state === INSIDE && this.nearExit) void this.useExit(this.nearExit);
   }
@@ -315,6 +339,7 @@ export class LocationRuntime {
     const saved = this.record.active;
     try {
       if (requested) return await this.enter(requested);
+      if (saved?.settlement && Object.hasOwn(this.catalog.entrances, saved.settlement.realm)) this.catalog.settlementSite(saved.settlement);
       if (saved && this.catalog.sites.has(saved.siteId)) {
         this.anchor = saved.anchor;
         const entered = await this.enter(saved.siteId);

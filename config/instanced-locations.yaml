@@ -1221,8 +1221,19 @@ instancedLocations:
         # Icicle clusters at the store's door end, where warm air leaks in and refreezes.
         icicles: 16
 
+  # Towns whose people live below the ground, by lore realm. Standing within `reach` metres of
+  # the landmark offers the way down to the town's own city, seeded by its Azgaar burg. The city is
+  # built when it is first entered and needs no entry under `sites`.
+  settlementEntrances:
+    umbrakor:
+      landmark: umbrakor/depth-warden-gate
+      archetype: drow_cavern_city
+      label: Enter {name} below
+      subtitle: Cavern city of the Umbra'kor Dominion
+      reach: 5.5
+
   # Showcase sites are development access only: they have no Azgaar source and are
-  # not lore locations. World-anchored sites add `source` and `entrances` here.
+  # not lore locations.
   sites:
     showcase-deep-workings:
       archetype: working_mine

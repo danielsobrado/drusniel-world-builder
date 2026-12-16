@@ -1,3 +1,5 @@
+import { hashString } from '../../sim/util/seededRng.js';
+
 /**
  * Validates `config/instanced-locations.yaml` and resolves a site id to
  * everything needed to build it. Every cross-reference is checked here, once,
@@ -97,7 +99,7 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
   }
 
   const sites = new Map();
-  for (const [id, site] of Object.entries(root.sites ?? {})) {
+  const addSite = (id, site) => {
     const archetype = need(archetypes, site.archetype, 'archetype', `site ${id}`);
     if (!Number.isInteger(site.seed)) throw new Error(`Instanced locations: site ${id} needs an integer seed.`);
     sites.set(id, Object.freeze({
@@ -110,15 +112,25 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
       showcase: site.showcase === true,
       params: merge(archetype.params, site.params),
       links: site.links ?? {},
+      settlement: site.settlement ?? null,
     }));
-  }
+  };
+  for (const [id, site] of Object.entries(root.sites ?? {})) addSite(id, site);
   for (const [id, site] of sites) {
     for (const [exitId, link] of Object.entries(site.links)) {
       if (!sites.has(link.site)) throw new Error(`Instanced locations: site ${id} exit "${exitId}" leads to unknown site "${link.site}".`);
     }
   }
 
+  const entrances = root.settlementEntrances ?? {};
+  for (const [realm, rule] of Object.entries(entrances)) {
+    const owner = `settlement entrance ${realm}`;
+    need(archetypes, rule.archetype, 'archetype', owner);
+    if (!rule.landmark || !rule.label || !(rule.reach > 0)) throw new Error(`Instanced locations: ${owner} needs a landmark, a label and a reach above zero.`);
+  }
+
   return Object.freeze({
+    entrances,
     policy: root.transitionPolicy,
     quality: qualityTier,
     returnTheme: { key: 'surface_return', ...need(root.loadingThemes, 'surface_return', 'loading theme', 'transitionPolicy') },
@@ -128,6 +140,15 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
       const site = sites.get(id);
       if (!site) throw new Error(`Unknown instanced location "${id}".`);
       return site;
+    },
+    /** The city below a town. The same town always gets the same one. */
+    settlementSite({ id, name, realm }) {
+      const { archetype, subtitle } = need(entrances, realm, 'settlement entrance', `town ${id}`);
+      const siteId = `settlement-${id}`;
+      if (!sites.has(siteId)) {
+        addSite(siteId, { archetype, title: name, subtitle, seed: hashString(`${realm}:${id}`), settlement: { id, name, realm } });
+      }
+      return sites.get(siteId);
     },
     showcaseSites: () => [...sites.values()].filter((site) => site.showcase),
   });

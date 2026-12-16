@@ -1706,6 +1706,16 @@ were trimmed and levelled offline but not heard in game.
 - Review [revisited rooms](plans/interior-hybrid-gi/fixtures/revisit/review-2026-12-16.md) with cold, memory and IndexedDB timings separated. Verify the 10-ray quality tradeoff, dark and bright chapels, tabletop contact, sparks and ember extinction at zero hearth, upload spikes, device reset and quota pressure. Compare the 16-ray control at the same camera.
 - Judge the [enchanted sunlight](plans/interior-hybrid-gi/fixtures/glow/review-2026-12-16.md) in a house at noon with `realm: 'contia'`, then `'stonehold'` for plain sunlight. Turn the clock to see it move and fade. After dark only Contian glass should keep a faint light. Check that it reads as magic under game grading, and compare GPU time with Stonehold. Tune `patchGlow` in `config/interior-moods.yaml`.
 
+### 59. Cities below Umbra'kor towns · native walk in and out — queued
+
+- Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/locations/SettlementEntrances.js`.
+- In Astalor, walk under the warden gate of Kerarithalk (98115, -47939) and of Metasadhell (61932, -69537). Check the
+  prompt, press `E`, walk from the gate to the market and back, and leave by the tunnel.
+- Check afterwards: the player stands at the gate again, the two towns have different rock, reloading inside a city
+  resumes there, the prompt does not flicker at the edge of the arch, and `E` still opens kit-town doors elsewhere.
+- Record the time to enter cold and warm, the frame-time p95 in the city, and memory before, inside and after.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

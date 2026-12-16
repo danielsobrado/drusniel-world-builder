@@ -839,6 +839,7 @@ const kitTowns = kitTownsEnabled();
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
     floatingOrigin, walkMode: PLAYER_MODE_WALK, baseUrl: import.meta.env.BASE_URL,
+    readSettlementView: () => terrainView.settlementView,
     structureBudget: terrainView.stylizedConfig?.enhancements?.locationStructureStreaming
       ? terrainView.stylizedConfig.enhancements.locationStructureBudget : null,
     decorationBudget: terrainView.stylizedConfig?.enhancements?.locationDecorationAdmission
@@ -2223,6 +2224,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       return;
     }
     guard.worldFrame = true;
+    locations.runtime.surfaceFrame();
     if (environmentalParticles) {
       const pressure = PerfCounters.get('frameFixedCpuMs') + PerfCounters.get('frameDeferredCpuMs') > environmentalParticles.settings.frameCpuPressureMs
         || PerfCounters.get('framePublicationUploadBytes') > deferredWork.maxUploadBytes / 2;

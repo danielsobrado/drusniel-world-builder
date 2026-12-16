@@ -58,11 +58,16 @@ Order of work:
 
 1. **Building shares to YAML.** Done. `buildings` in each region block. All 453 town plans of Astalor are
    byte-identical to before.
-2. **Entrances in the world.** Locations are reachable only as showcases. `config/instanced-locations.yaml`
-   reserves `source` and `entrances` for sites on the map, and nothing reads them yet. A gate needs a place, an
-   interaction, a site of its own seed and the way back, through `PlayerEntryTransition`.
+2. **Entrances in the world.** Built, waiting for a native run. Standing under the depth-warden gate of an
+   Umbra'kor town offers `Enter <town> below`. `E` opens the town's own city through the loading screen, and its
+   tunnel leads back to the same spot. Every one of the 55 towns the game places has that gate. The rule is
+   `settlementEntrances` in `config/instanced-locations.yaml`, so another underground region needs a row and no
+   code ([SettlementEntrances](../src/editor/locations/SettlementEntrances.js)). A session saved in a city
+   resumes in it.
 3. **Umbra'kor gates.** Only once a gate leads somewhere, plan its towns as a gate with no houses, streets or
-   farms. Check residents, the skyline, map markers, teleports and saves made inside a town.
+   farms. Check residents, the skyline, map markers, teleports and saves made inside a town. Give the cities
+   different layouts: today a town's seed changes the rock and the stalactites, while the ledges, market, bridges
+   and houses are the same in all of them.
 4. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
    court, understory workshop, living market kiosk. Start with one home and one workshop in one town.
 
@@ -71,6 +76,8 @@ needs a native review.
 
 ## Not yet
 
+- The far edge of the fungus beds lets a walker step a few metres into the cavern wall. It did so in the
+  showcase city too.
 - Residents walking the game's streets carry a culture but no race.
 - The three pilot towns in `public/world-sim/` were exported before this file existed.
 - Races differ in name only in the simulator: lifespans, births and food are the same until
