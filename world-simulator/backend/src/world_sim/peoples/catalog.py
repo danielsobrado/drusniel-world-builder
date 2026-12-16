@@ -5,6 +5,7 @@ import random
 from typing import Any
 
 from .contracts import CivicIdentity, Identity, Upbringing
+from .regions import region_weights
 
 NEUTRAL = "unspecified"
 
@@ -66,7 +67,8 @@ def settlement_identity(record: dict, world: dict, rules: dict) -> tuple[CivicId
     source_weights = definition.get("ancestryWeights")
     if source_weights is None and definition.get("status") == "seed":
         source_weights = {definition["ancestry"]: 1.0}
-    weights = explicit.get("ancestryWeights") or source_weights or {NEUTRAL: 1.0}
+    local = region_weights(peoples, record.get("stateName"), key) if key else None
+    weights = explicit.get("ancestryWeights") or local or source_weights or {NEUTRAL: 1.0}
     identity = CivicIdentity(cultureId=key if definition.get("status") == "core" else None,
                              cultureSeedId=key if definition.get("status") == "seed" else None,
                              polityId=explicit.get("polityId", record.get("stateId")),

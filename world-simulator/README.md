@@ -42,6 +42,10 @@ npm run dev        # Python backend + Vite frontend; Ctrl+C stops both
 Open http://127.0.0.1:5180 during development, or http://127.0.0.1:3100 after
 `npm run build && npm start`. Interactive API docs: http://127.0.0.1:3100/api/docs.
 
+Races per region come from the parent repository's `config/region-peoples.yaml`
+([guide](../docs/region-peoples-2026-12-16.md)); `uv run python -m world_sim.cli.peoples` in
+`backend/` prints what each region adds up to.
+
 The frontend port is 5180, not 5174, because 5174 is the main game's dev port.
 
 ## Architecture

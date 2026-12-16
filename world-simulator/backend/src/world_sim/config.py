@@ -99,11 +99,15 @@ def load_config(root: Path = SIMULATOR_ROOT, env: Mapping[str, str] | None = Non
         simulation["storage"] = storage
     simulator["gameExport"]["directory"] = env.get("WS_GAME_EXPORT_DIR", simulator["gameExport"]["directory"])
     from .peoples.catalog import normalize
+    from .peoples.regions import normalize_regions
 
     assets = {item["id"] for item in _read_yaml(root.parent / "config/asset-registry.yaml")["assets"]}
     peoples = normalize(_read_yaml(root.parent / "config/cultures.yaml"),
                         _read_yaml(root / "config/ancestries.yaml")["ancestries"],
                         _read_yaml(root / "config/cultural-behavior.yaml")["profiles"], assets)
+    peoples["regions"] = normalize_regions(_read_yaml(root.parent / "config/region-peoples.yaml")["regions"],
+                                           _read_yaml(root.parent / "config/visual-identity.yaml")["loreRealms"],
+                                           peoples["cultures"], peoples["ancestries"])
     peoples["mappedMapIds"] = simulator["world"].get("canonicalCultureMapIds", [])
     return Config(root=root, simulator=simulator, npc=npc, pilot=pilot, simulation=simulation, society=society, economy=economy, llm=llm,
                   peoples=peoples)

@@ -16,9 +16,9 @@ def test_astalor_canonical_identity_and_seed_boundaries(astalor):
     state = baseline_state(astalor, scenario_id="peoples", settlement_ids=ids, seed=42, start_year=1212)
     goblin, vondari, elenori, umbra = state.settlements
     assert goblin.identity.cultureId is None and goblin.identity.cultureSeedId == "goblin-peoples"
-    assert set(goblin.ancestries) == {"goblin"}
-    assert goblin.ancestries["goblin"].total == goblin.population
-    assert all(p.identity.ancestryId == "goblin" for p in state.cast.people if p.settlementId == goblin.settlementId)
+    # The seed fixes the people. Who lives among them comes from config/region-peoples.yaml.
+    assert max(goblin.ancestries, key=lambda race: goblin.ancestries[race].total) == "goblin"
+    assert {p.identity.ancestryId for p in state.cast.people if p.settlementId == goblin.settlementId} <= set(goblin.ancestries)
     assert {entry.assetId for entry in goblin.infrastructure} == {"grukmar/raised-marsh-boardwalk", "grukmar/bog-stilt-dwelling"}
     assert [s.identity.cultureId for s in (vondari, elenori, umbra)] == ["vondari", "elenori", "umbra-kori"]
     assert all(sum(c.total for c in s.ancestries.values()) == s.population for s in state.settlements)

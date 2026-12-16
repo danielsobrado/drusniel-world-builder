@@ -198,6 +198,14 @@ Residents are the World Simulator's named people wherever its export in
 [world-sim residents](docs/world-sim-residents-2026-11-24.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
+## Peoples and regions
+
+Who lives where is data: `config/region-peoples.yaml` gives each lore realm its setting
+(surface, canopy or underground) and the races of its towns in percent — see
+[region peoples](docs/region-peoples-2026-12-16.md). The World Simulator reads it. Change the
+shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
+surface towns of ordinary houses when adding art.
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in
