@@ -9,6 +9,7 @@ import {
   ZURALDI_PROVINCE_NAMES,
   resolveCultureEntry,
 } from './VisualIdentityCatalog.js';
+import { REGION_BUILDINGS } from './RegionBuildings.generated.js';
 
 /**
  * Deterministic, worker-safe PlaceIdentity resolver.
@@ -318,10 +319,10 @@ export function resolvePlaceIdentity(settlement = {}, { geography = {}, stateNam
   if (crosswalk.loreRealm === 'grukmar' && impliedGeo.isWetland === undefined) {
     impliedGeo.isWetland = finalCultureEntry.key === 'goblin-peoples' || settlement.isWetland !== false;
   }
-  if (crosswalk.loreRealm === 'elenoria' && impliedGeo.isForest === undefined) {
+  if (REGION_BUILDINGS[crosswalk.loreRealm]?.setting === 'canopy' && impliedGeo.isForest === undefined) {
     impliedGeo.isForest = true;
   }
-  if (crosswalk.loreRealm === 'umbrakor' && impliedGeo.isUnderground === undefined && settlement.underground !== false) {
+  if (REGION_BUILDINGS[crosswalk.loreRealm]?.setting === 'underground' && impliedGeo.isUnderground === undefined && settlement.underground !== false) {
     impliedGeo.isUnderground = Boolean(settlement.underground ?? true);
   }
   if (crosswalk.loreRealm === 'wyrmreach' && impliedGeo.hasRuinContext === undefined && !settlement.port) {

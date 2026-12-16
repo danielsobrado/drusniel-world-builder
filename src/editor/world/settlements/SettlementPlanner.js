@@ -1,3 +1,4 @@
+import { REGION_BUILDINGS_KEY } from '../../../worldIdentity/RegionBuildings.generated.js';
 import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planEntranceAccess, reservePedestrianRoute, PEDESTRIAN_POLICY } from './SettlementPedestrianRoutes.js';
@@ -20,7 +21,8 @@ import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
 
-export const SETTLEMENT_PLAN_VERSION = 27;
+/** The shares each region builds its towns in are part of it, so editing them invalidates stored plans. */
+export const SETTLEMENT_PLAN_VERSION = `27:${REGION_BUILDINGS_KEY}`;
 /** Part of every town's seed. Raising it redraws every town; the version above only invalidates caches. */
 const SETTLEMENT_LAYOUT_EPOCH = 14;
 /** Independent domain-separated RNG stream tags so retuning one stage never reshuffles another. */

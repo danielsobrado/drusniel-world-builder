@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+/**
+ * Compiles the parts of config/region-peoples.yaml that plan towns to plain data a terrain
+ * worker or `node --test` can import, where `?compiled` YAML does not load.
+ *
+ * npm run generate:region-peoples   (--check fails if stale)
+ */
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import yaml from 'js-yaml';
+import { SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
+
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SOURCE = path.join(rootDir, 'config/region-peoples.yaml');
+const OUTPUT = path.join(rootDir, 'src/worldIdentity/RegionBuildings.generated.js');
+const SETTINGS = ['surface', 'canopy', 'underground'];
+const ZONES = ['core', 'mid', 'edge'];
+
+function mix(parts, owner) {
+  const rows = Object.entries(parts ?? {});
+  if (!rows.length) throw new Error(`${owner} needs at least one building`);
+  for (const [kind, share] of rows) {
+    if (!Object.hasOwn(SETTLEMENT_BUILDINGS, kind)) throw new Error(`${owner} names unknown building "${kind}"`);
+    if (!(Number.isFinite(share) && share > 0)) throw new Error(`${owner}.${kind} needs a share above zero`);
+  }
+  return rows;
+}
+
+const mixes = (table, owner) => Object.fromEntries(Object.entries(table).map(([key, parts]) => [key, mix(parts, `${owner}.${key}`)]));
+
+/** @param {object} regions from config/region-peoples.yaml */
+export function regionBuildings(regions) {
+  return Object.fromEntries(Object.entries(regions).map(([region, { setting, buildings }]) => {
+    if (!SETTINGS.includes(setting)) throw new Error(`${region}.setting must be one of ${SETTINGS.join(', ')}`);
+    const zones = buildings?.zones ?? {};
+    if (ZONES.some(zone => !zones[zone]) || Object.keys(zones).length !== ZONES.length) throw new Error(`${region}.buildings.zones needs ${ZONES.join(', ')}`);
+    return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null }];
+  }));
+}
+
+export function moduleText(source) {
+  const data = regionBuildings(yaml.load(source).regions);
+  const key = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 8);
+  return `// Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
+/** Changes with the data, so stored town plans made from other shares are not reused. */
+export const REGION_BUILDINGS_KEY = '${key}';
+export const REGION_BUILDINGS = ${JSON.stringify(data, null, 2)};
+`;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  const text = moduleText(fs.readFileSync(SOURCE, 'utf8'));
+  if (!process.argv.includes('--check')) fs.writeFileSync(OUTPUT, text);
+  else if (fs.readFileSync(OUTPUT, 'utf8').replaceAll('\r\n', '\n') !== text) {
+    console.error('RegionBuildings.generated.js is stale: run npm run generate:region-peoples');
+    process.exit(1);
+  }
+}

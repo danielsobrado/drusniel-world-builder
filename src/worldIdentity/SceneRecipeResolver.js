@@ -9,6 +9,7 @@ import {
   resolveRuntimeAsset,
 } from './AssetRegistry.js';
 import { resolvePlaceIdentity } from './PlaceIdentityResolver.js';
+import { REGION_BUILDINGS } from './RegionBuildings.generated.js';
 
 /**
  * Deterministic, worker-safe SceneRecipe resolver.
@@ -18,87 +19,6 @@ import { resolvePlaceIdentity } from './PlaceIdentityResolver.js';
  * settlement planner (`src/editor/world/settlements/`) and the kit town builder
  * (`src/editor/towns/`).
  */
-
-const REGIONAL_ZONE_MIX = Object.freeze({
-  lumeshire: Object.freeze({
-    core: Object.freeze([['townhouse', 5], ['shop', 3], ['bakery', 1]]),
-    mid: Object.freeze([['house', 4], ['townhouse', 3], ['shop', 1]]),
-    edge: Object.freeze([['house', 4], ['farmhouse', 2]]),
-  }),
-  zuraldi: Object.freeze({
-    core: Object.freeze([['hall', 1], ['house', 4], ['warehouse', 2], ['tavern', 1]]),
-    mid: Object.freeze([['farmhouse', 4], ['house', 4], ['barn', 2]]),
-    edge: Object.freeze([['farmhouse', 4], ['barn', 3]]),
-  }),
-  stonehold: Object.freeze({
-    core: Object.freeze([['smithy', 3], ['warehouse', 3], ['townhouse', 3], ['hall', 1]]),
-    mid: Object.freeze([['townhouse', 4], ['smithy', 2], ['warehouse', 2], ['house', 2]]),
-    edge: Object.freeze([['house', 4], ['warehouse', 2], ['smithy', 1]]),
-  }),
-  grukmar: Object.freeze({
-    core: Object.freeze([['shop', 3], ['tavern', 2], ['smithy', 2], ['house', 4]]),
-    mid: Object.freeze([['house', 6], ['smithy', 2], ['warehouse', 2]]),
-    edge: Object.freeze([['house', 5], ['barn', 2]]),
-  }),
-  contia: Object.freeze({
-    core: Object.freeze([['townhouse', 5], ['shop', 3], ['hall', 2]]),
-    mid: Object.freeze([['townhouse', 4], ['house', 3], ['shop', 2]]),
-    edge: Object.freeze([['house', 5], ['farmhouse', 1]]),
-  }),
-  frostgard: Object.freeze({
-    core: Object.freeze([['hall', 2], ['tavern', 2], ['smithy', 2], ['house', 4]]),
-    mid: Object.freeze([['farmhouse', 4], ['house', 4], ['barn', 2]]),
-    edge: Object.freeze([['farmhouse', 5], ['barn', 2]]),
-  }),
-  elenoria: Object.freeze({
-    core: Object.freeze([['hall', 2], ['chapel', 2], ['shop', 2], ['house', 4]]),
-    mid: Object.freeze([['house', 5], ['bakery', 2], ['shop', 1]]),
-    edge: Object.freeze([['house', 6]]),
-  }),
-  umbrakor: Object.freeze({
-    core: Object.freeze([['townhouse', 5], ['shop', 2], ['warehouse', 2], ['keep', 1]]),
-    mid: Object.freeze([['townhouse', 4], ['warehouse', 2], ['house', 3]]),
-    edge: Object.freeze([['house', 4], ['barn', 2]]),
-  }),
-  wyrmreach: Object.freeze({
-    core: Object.freeze([['tavern', 2], ['warehouse', 2], ['shop', 1], ['house', 4]]),
-    mid: Object.freeze([['house', 5], ['warehouse', 1]]),
-    edge: Object.freeze([['house', 6]]),
-  }),
-});
-
-const REGIONAL_DISTRICT_MIX = Object.freeze({
-  lumeshire: Object.freeze({
-    civic: Object.freeze([['hall', 2], ['chapel', 2], ['townhouse', 4]]),
-    market: Object.freeze([['shop', 4], ['warehouse', 3], ['bakery', 2], ['tavern', 1]]),
-    craft: Object.freeze([['smithy', 2], ['bakery', 2], ['shop', 3], ['house', 3]]),
-    wealthy: Object.freeze([['townhouse', 6], ['shop', 1]]),
-    quay: Object.freeze([['warehouse', 4], ['shop', 2], ['tavern', 1], ['house', 1]]),
-  }),
-  zuraldi: Object.freeze({
-    civic: Object.freeze([['hall', 2], ['house', 4], ['tavern', 1]]),
-    passTrade: Object.freeze([['warehouse', 4], ['tavern', 2], ['smithy', 1], ['house', 2]]),
-    pastoral: Object.freeze([['farmhouse', 5], ['barn', 4], ['bakery', 1]]),
-    craft: Object.freeze([['bakery', 2], ['smithy', 2], ['warehouse', 2], ['house', 3]]),
-    wealthy: Object.freeze([['farmhouse', 4], ['hall', 1], ['house', 2]]),
-    quay: Object.freeze([['warehouse', 3], ['house', 3]]),
-  }),
-  stonehold: Object.freeze({
-    forgeheart: Object.freeze([['smithy', 5], ['warehouse', 3], ['tower', 1]]),
-    mining: Object.freeze([['warehouse', 5], ['smithy', 3], ['townhouse', 2]]),
-    craft: Object.freeze([['smithy', 4], ['warehouse', 3], ['townhouse', 2]]),
-    wealthy: Object.freeze([['townhouse', 5], ['hall', 2]]),
-    quay: Object.freeze([['warehouse', 5], ['smithy', 2]]),
-  }),
-  grukmar: Object.freeze({
-    goblinWetland: Object.freeze([['house', 5], ['shop', 3], ['tavern', 2]]),
-    orcUpland: Object.freeze([['hall', 2], ['smithy', 3], ['warehouse', 2], ['house', 3]]),
-    salvageTrade: Object.freeze([['shop', 3], ['smithy', 3], ['warehouse', 2], ['tavern', 1]]),
-    craft: Object.freeze([['smithy', 3], ['bakery', 2], ['shop', 2], ['house', 3]]),
-    wealthy: Object.freeze([['hall', 2], ['house', 4]]),
-    quay: Object.freeze([['warehouse', 3], ['shop', 3], ['tavern', 2], ['house', 2]]),
-  }),
-});
 
 function resolveLandmarksForIdentity(identity, realmEntry, warnOnFallback = false) {
   const siteContext = identity.geography;
@@ -287,8 +207,8 @@ export function resolveSceneRecipe(settlementOrIdentity, options = {}) {
     Boolean(options.warnOnFallback),
   );
 
-  const zoneMix = REGIONAL_ZONE_MIX[identity.loreRealm] ?? REGIONAL_ZONE_MIX.lumeshire;
-  const districtMix = REGIONAL_DISTRICT_MIX[identity.loreRealm] ?? REGIONAL_DISTRICT_MIX.lumeshire;
+  const { zones: zoneMix, districts } = REGION_BUILDINGS[identity.loreRealm] ?? REGION_BUILDINGS.lumeshire;
+  const districtMix = districts ?? REGION_BUILDINGS.lumeshire.districts;
   const multiPeopleDistricts = resolveMultiPeopleDistricts(identity);
 
   // Street network parameters driven by regional streetGrammar & terrain

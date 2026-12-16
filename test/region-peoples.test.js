@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
+import { moduleText, regionBuildings } from '../scripts/generate-region-peoples.mjs';
 import { resolvePlaceIdentity } from '../src/worldIdentity/PlaceIdentityResolver.js';
+import { resolveSceneRecipe } from '../src/worldIdentity/SceneRecipeResolver.js';
 import { LORE_REALM_CATALOG } from '../src/worldIdentity/VisualIdentityCatalog.js';
 
-const { regions } = yaml.load(readFileSync('config/region-peoples.yaml', 'utf8'));
+const source = readFileSync('config/region-peoples.yaml', 'utf8');
+const { regions } = yaml.load(source);
 
 test('the game places every region where region-peoples.yaml says it is', () => {
   assert.deepEqual(Object.keys(regions).sort(), Object.keys(LORE_REALM_CATALOG).sort());
@@ -20,4 +23,26 @@ test('each region lists its own people first', () => {
   for (const [region, { towns }] of Object.entries(regions)) {
     assert.ok(LORE_REALM_CATALOG[region].primaryCultures.includes(Object.keys(towns)[0]), region);
   }
+});
+
+test('towns are planned from the building shares in the file', () => {
+  const generated = readFileSync('src/worldIdentity/RegionBuildings.generated.js', 'utf8').replaceAll('\r\n', '\n');
+  assert.equal(generated, moduleText(source), 'run npm run generate:region-peoples');
+  for (const [loreRealm, { buildings }] of Object.entries(regions)) {
+    const { zoneMix, districtMix } = resolveSceneRecipe({ id: 1, name: 'Town', population: 5, loreRealm });
+    assert.deepEqual(zoneMix.core, Object.entries(buildings.zones.core), loreRealm);
+    assert.deepEqual(Object.keys(districtMix), Object.keys((buildings.districts ? buildings : regions.lumeshire.buildings).districts), loreRealm);
+  }
+});
+
+test('a mistake in the buildings is named', () => {
+  const broken = change => () => {
+    const copy = structuredClone(regions);
+    change(copy.contia);
+    return regionBuildings(copy);
+  };
+  assert.throws(broken(({ buildings }) => { buildings.zones.core.towerhouse = 1; }), /contia.zones.core names unknown building "towerhouse"/);
+  assert.throws(broken(({ buildings }) => { buildings.zones.mid.house = 0; }), /contia.zones.mid.house needs a share above zero/);
+  assert.throws(broken(({ buildings }) => { delete buildings.zones.edge; }), /contia.buildings.zones needs core, mid, edge/);
+  assert.throws(broken(row => { row.setting = 'cellar'; }), /contia.setting must be one of/);
 });

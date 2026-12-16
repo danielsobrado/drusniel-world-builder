@@ -41,8 +41,9 @@ reference describes mixed towns.
 - **World Simulator.** A town starts with its row. Births, households, migration and the named people follow
   from there, because they already worked by race. Saved scenarios keep the mix they were created with, and an
   explicit mix on a scenario still wins.
-- **Game.** Nothing yet. A test keeps `setting` and the game's own idea of which realms are underground or
-  wooded in step.
+- **Game.** Town plans use `buildings`, and `setting` decides which towns count as underground or wooded.
+  `npm run generate:region-peoples` compiles both into a module terrain workers can import, and a test fails when
+  it is stale. Stored plans made from other shares are not reused.
 
 ## Buildings: decided, not built
 
@@ -55,8 +56,8 @@ Owner decisions, 16 December 2026.
 
 Order of work:
 
-1. **Building shares to YAML.** Move the house, shop and hall mixes out of `SceneRecipeResolver` into a block per
-   region beside `towns`. Every town must plan exactly as before.
+1. **Building shares to YAML.** Done. `buildings` in each region block. All 453 town plans of Astalor are
+   byte-identical to before.
 2. **Entrances in the world.** Locations are reachable only as showcases. `config/instanced-locations.yaml`
    reserves `source` and `entrances` for sites on the map, and nothing reads them yet. A gate needs a place, an
    interaction, a site of its own seed and the way back, through `PlayerEntryTransition`.

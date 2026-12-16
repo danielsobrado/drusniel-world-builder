@@ -1,8 +1,14 @@
-# Who lives in each region, and where. One source for the World Simulator and the game.
+# Who lives in each region, where, and in what buildings. One source for the World Simulator and the game.
 #
-#   setting  How the region's own towns are built: surface, canopy (in and among the trees)
-#            or underground.
-#   towns    Races in a town of each people found in that region, in percent. Each row adds up to 100.
+#   setting    How the region's own towns are built: surface, canopy (in and among the trees)
+#              or underground.
+#   towns      Races in a town of each people found in that region, in percent. Each row adds up to 100.
+#   buildings  What the region's towns are built of. Numbers are parts, not percent: shop 2 beside
+#              house 4 is one shop for every two houses. `zones` run from the middle of a town outward
+#              (core, mid, edge). `districts` replace them in quarters with a purpose. A region without
+#              districts uses Lumeshire's.
+#
+# After changing `setting` or `buildings` run `npm run generate:region-peoples`, or the game will not see it.
 #
 # Regions are the lore realms of config/visual-identity.yaml, which names their states on the map.
 # Peoples are the cultures and seeds of config/cultures.yaml. Races are the ancestries of
@@ -19,11 +25,34 @@ regions:
       orc-peoples: { orc: 72, human: 22, goblin: 5, other: 1 }
       goblin-peoples: { goblin: 70, human: 22, orc: 7, other: 1 }
       norths: { human: 98, dwarf: 1, other: 1 }
+    buildings:
+      zones:
+        core: { townhouse: 5, shop: 3, bakery: 1 }
+        mid: { house: 4, townhouse: 3, shop: 1 }
+        edge: { house: 4, farmhouse: 2 }
+      districts:
+        civic: { hall: 2, chapel: 2, townhouse: 4 }
+        market: { shop: 4, warehouse: 3, bakery: 2, tavern: 1 }
+        craft: { smithy: 2, bakery: 2, shop: 3, house: 3 }
+        wealthy: { townhouse: 6, shop: 1 }
+        quay: { warehouse: 4, shop: 2, tavern: 1, house: 1 }
 
   zuraldi:
     setting: surface
     towns:
       zuraldarr: { human: 97, elf: 1, dwarf: 1, other: 1 }
+    buildings:
+      zones:
+        core: { hall: 1, house: 4, warehouse: 2, tavern: 1 }
+        mid: { farmhouse: 4, house: 4, barn: 2 }
+        edge: { farmhouse: 4, barn: 3 }
+      districts:
+        civic: { hall: 2, house: 4, tavern: 1 }
+        passTrade: { warehouse: 4, tavern: 2, smithy: 1, house: 2 }
+        pastoral: { farmhouse: 5, barn: 4, bakery: 1 }
+        craft: { bakery: 2, smithy: 2, warehouse: 2, house: 3 }
+        wealthy: { farmhouse: 4, hall: 1, house: 2 }
+        quay: { warehouse: 3, house: 3 }
 
   stonehold:
     setting: surface
@@ -32,11 +61,27 @@ regions:
       orc-peoples: { orc: 85, dwarf: 9, goblin: 5, other: 1 }
       # A sealed enclave near the deep seams.
       umbra-kori: { darkElf: 84, dwarf: 10, goblin: 4, other: 2 }
+    buildings:
+      zones:
+        core: { smithy: 3, warehouse: 3, townhouse: 3, hall: 1 }
+        mid: { townhouse: 4, smithy: 2, warehouse: 2, house: 2 }
+        edge: { house: 4, warehouse: 2, smithy: 1 }
+      districts:
+        forgeheart: { smithy: 5, warehouse: 3, tower: 1 }
+        mining: { warehouse: 5, smithy: 3, townhouse: 2 }
+        craft: { smithy: 4, warehouse: 3, townhouse: 2 }
+        wealthy: { townhouse: 5, hall: 2 }
+        quay: { warehouse: 5, smithy: 2 }
 
   contia:
     setting: surface
     towns:
       contian: { human: 94, elf: 2, gnome: 1, dwarf: 1, goblin: 1, other: 1 }
+    buildings:
+      zones:
+        core: { townhouse: 5, shop: 3, hall: 2 }
+        mid: { townhouse: 4, house: 3, shop: 2 }
+        edge: { house: 5, farmhouse: 1 }
 
   frostgard:
     setting: surface
@@ -44,12 +89,22 @@ regions:
       norths: { human: 92, giant: 5, dwarf: 2, other: 1 }
       jotunn: { giant: 82, human: 16, other: 2 }
       contian: { human: 95, giant: 2, elf: 1, other: 2 }
+    buildings:
+      zones:
+        core: { hall: 2, tavern: 2, smithy: 2, house: 4 }
+        mid: { farmhouse: 4, house: 4, barn: 2 }
+        edge: { farmhouse: 5, barn: 2 }
 
   # Elven. Few outsiders are let in to stay.
   elenoria:
     setting: canopy
     towns:
       elenori: { elf: 96, human: 2, other: 2 }
+    buildings:
+      zones:
+        core: { hall: 2, chapel: 2, shop: 2, house: 4 }
+        mid: { house: 5, bakery: 2, shop: 1 }
+        edge: { house: 6 }
 
   # Dark elven, under the ground. Surface peoples are guests, debtors or traders.
   umbrakor:
@@ -57,6 +112,11 @@ regions:
     towns:
       umbra-kori: { darkElf: 92, goblin: 3, rakhnid: 2, dwarf: 1, human: 1, other: 1 }
       elenori: { elf: 70, darkElf: 27, other: 3 }
+    buildings:
+      zones:
+        core: { townhouse: 5, shop: 2, warehouse: 2, keep: 1 }
+        mid: { townhouse: 4, warehouse: 2, house: 3 }
+        edge: { house: 4, barn: 2 }
 
   # Plural everywhere: no town is of one race.
   grukmar:
@@ -67,6 +127,18 @@ regions:
       rakhnid-broods: { rakhnid: 84, goblin: 12, orc: 3, other: 1 }
       jotunn: { giant: 78, orc: 13, goblin: 7, other: 2 }
       umbra-kori: { darkElf: 72, goblin: 18, orc: 7, other: 3 }
+    buildings:
+      zones:
+        core: { shop: 3, tavern: 2, smithy: 2, house: 4 }
+        mid: { house: 6, smithy: 2, warehouse: 2 }
+        edge: { house: 5, barn: 2 }
+      districts:
+        goblinWetland: { house: 5, shop: 3, tavern: 2 }
+        orcUpland: { hall: 2, smithy: 3, warehouse: 2, house: 3 }
+        salvageTrade: { shop: 3, smithy: 3, warehouse: 2, tavern: 1 }
+        craft: { smithy: 3, bakery: 2, shop: 2, house: 3 }
+        wealthy: { hall: 2, house: 4 }
+        quay: { warehouse: 3, shop: 3, tavern: 2, house: 2 }
 
   wyrmreach:
     setting: surface
@@ -77,3 +149,8 @@ regions:
       rakhnid-broods: { rakhnid: 88, goblin: 8, orc: 3, other: 1 }
       serpent-peoples: { serpent: 90, orc: 5, human: 3, other: 2 }
       contian: { human: 88, orc: 6, goblin: 4, other: 2 }
+    buildings:
+      zones:
+        core: { tavern: 2, warehouse: 2, shop: 1, house: 4 }
+        mid: { house: 5, warehouse: 1 }
+        edge: { house: 6 }
