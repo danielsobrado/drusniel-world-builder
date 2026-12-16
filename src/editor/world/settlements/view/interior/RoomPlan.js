@@ -1,5 +1,6 @@
 import { hearthOrnament } from './HearthLayout.js';
 import { OPENING } from './OpeningBake.js';
+import { SIDE_PANE } from './WindowFrame.js';
 
 /**
  * What stands in a settlement's rooms, and what lights them.
@@ -23,7 +24,7 @@ const DAYLIGHT = Object.freeze({ strength: 1.2, radius: 2.4, focus: 4, fill: 0.1
  * (SettlementInteriorGeometry.sideWindow), its sill this far either side of the
  * middle: nothing hangs on the wall there. A banner is this wide either side of its hook.
  */
-const WINDOW = Object.freeze({ depth: 3, half: 0.62 });
+const WINDOW = Object.freeze({ depth: SIDE_PANE.roomDepth, half: 0.62 });
 const BANNER_HALF = 0.42;
 /** Where along a windowed side wall a banner hangs clear of the window, toward the back. */
 const besideWindow = (middleZ) => middleZ - WINDOW.half - BANNER_HALF - 0.08;

@@ -3,6 +3,7 @@ import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/Sta
 import { interiorCellJob } from './InteriorCellBake.js';
 import { validateBounce } from './RoomBounce.js';
 import { roomMood, validateMoods } from './RoomMood.js';
+import { townGlow, validatePatchGlow } from './PatchGlow.js';
 import { cellGap, interiorCells } from './InteriorCells.js';
 import { cellBytes, evictCell, stageCell } from './InteriorCellStage.js';
 
@@ -16,7 +17,7 @@ function createWorker() {
  */
 export class InteriorCellStreamer {
   /**
-   * @param {?{ bounce: object, moods: object, realm?: string }} lighting settings of the traced bounce
+   * @param {?{ bounce: object, moods: object, patchGlow?: object, realm?: string }} lighting settings of the traced bounce
    *   (RoomBounce) and its moods (RoomMood), or null for the standard bake. `realm` shows every
    *   settlement in the mood of one realm.
    */
@@ -28,6 +29,7 @@ export class InteriorCellStreamer {
     if (lighting) {
       validateBounce(lighting.bounce);
       validateMoods(lighting.moods);
+      if (lighting.patchGlow) validatePatchGlow(lighting.patchGlow);
     }
     this.settings = cells;
     this.lighting = lighting;
@@ -42,14 +44,20 @@ export class InteriorCellStreamer {
 
   attach(site) {
     site.interiorCells = interiorCells(site.plan.buildings, this.settings.size);
+    site.interiorGlow = this.lighting?.patchGlow ? townGlow(this.lighting.patchGlow, this.areaOf(site)) : null;
+  }
+
+  /** The lore realm a town's rooms are lit for, or null. */
+  areaOf(site) {
+    const { hasRegionalIdentity, identity } = site.plan.profile ?? {};
+    return this.lighting.realm ?? (hasRegionalIdentity ? identity?.loreRealm : null) ?? null;
   }
 
   /** What a worker needs to light these buildings: plain data, with one mood for each. */
   lightingOf(site, buildings) {
     if (!this.lighting) return null;
-    const { bounce, moods, realm } = this.lighting;
-    const { hasRegionalIdentity, identity } = site.plan.profile ?? {};
-    const area = realm ?? (hasRegionalIdentity ? identity?.loreRealm : null);
+    const { bounce, moods } = this.lighting;
+    const area = this.areaOf(site);
     return { bounce, moods: buildings.map(({ kind }) => roomMood(moods, area, kind)) };
   }
 

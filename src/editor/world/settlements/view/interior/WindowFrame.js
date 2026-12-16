@@ -1,5 +1,5 @@
-/** Metres in the room's footprint frame, shared by the glass and the sunlight projection. */
-export const SIDE_PANE = Object.freeze({ inset: 0.07, halfWidth: 0.45, height: 0.8, sill: 1.05, bar: 0.03 });
+/** Metres in the room's footprint frame, shared by the glass and the sunlight projection. Rooms less than `roomDepth` deep have no side windows. */
+export const SIDE_PANE = Object.freeze({ inset: 0.07, halfWidth: 0.45, height: 0.8, sill: 1.05, bar: 0.03, roomDepth: 3 });
 export const FRAME_SPAN = 64;
 const UNITS = 65535 / FRAME_SPAN;
 

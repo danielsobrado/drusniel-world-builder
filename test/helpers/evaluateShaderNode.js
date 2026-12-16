@@ -8,7 +8,7 @@ export function evaluateShaderNode(node, { values = new Map(), derivatives = {} 
     return vector ? vector.map((_, i) => fn(...args.map(a => Array.isArray(a) ? a[i] : a))) : fn(...args);
   };
   if (node.isConstNode || node.isUniformNode) return node.value?.toArray ? node.value.toArray() : node.value;
-  if (node.convertTo || node.isVarNode) return evaluate(node.node);
+  if (node.convertTo || node.isVarNode || node.isVaryingNode || node.isSubBuildNode) return evaluate(node.node);
   if (node.type === 'JoinNode') return node.nodes.flatMap(evaluate);
   if (node.isSplitNode) {
     const value = evaluate(node.node);
@@ -16,9 +16,10 @@ export function evaluateShaderNode(node, { values = new Map(), derivatives = {} 
     return result.length === 1 ? result[0] : result;
   }
   if (node.isOperatorNode) {
-    const operations = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b };
+    const operations = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => a / b, '>': (a, b) => a > b };
     if (operations[node.op]) return map(operations[node.op], evaluate(node.aNode), evaluate(node.bNode));
   }
+  if (node.condNode) return evaluate(evaluate(node.condNode) ? node.ifNode : node.elseNode);
   if (node.isMathNode) {
     if (node.method in derivatives) return derivatives[node.method];
     const a = evaluate(node.aNode);

@@ -12,7 +12,7 @@ export function* stageCell(site, cell, { groups, bounds, ranges, lights }, prepa
     for (const [slot, group] of groups.entries()) {
       const { center, radius } = bounds[slot];
       group.boundingSphere = new Sphere(new Vector3(...center), radius);
-      meshes.push(...createInteriorMeshes([group], site.interiorSurfaces, site.interiorMaterials, Boolean(lights)));
+      meshes.push(...createInteriorMeshes([group], site.interiorSurfaces, site.interiorMaterials, { live: Boolean(lights), glow: site.interiorGlow }));
       yield;
     }
     yield* stagedDrawPublication(site.paving, meshes, preparation);

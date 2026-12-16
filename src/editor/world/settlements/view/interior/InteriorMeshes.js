@@ -19,9 +19,9 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  * instead by what was baked into its vertices (InteriorBuilder): the fire and
  * candles, and the daylight of its openings, which goes with the day.
  */
-function lit(base) {
+function lit(base, glow) {
   const local = AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).mul(roomFireGain);
-  return base.mul(local.add(openingLight()));
+  return base.mul(local.add(openingLight(glow)));
 }
 
 /**
@@ -42,17 +42,17 @@ function relief(set) {
  */
 const CONTRAST = Object.freeze({ plaster: 0.3 });
 
-export function litMaterial(set, contrast = 1) {
+export function litMaterial(set, contrast = 1, glow = null) {
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
   if (!set) {
-    material.colorNode = lit(tint);
+    material.colorNode = lit(tint, glow);
     return material;
   }
   const print = texture(set.color, uv()).rgb;
   // The set's own mean, from its smallest mip, so calming it keeps its tone.
   const calm = contrast < 1 ? mix(texture(set.color, uv()).level(12).rgb, print, contrast) : print;
-  material.colorNode = lit(calm.mul(tint).mul(relief(set)));
+  material.colorNode = lit(calm.mul(tint).mul(relief(set)), glow);
   return material;
 }
 
@@ -60,11 +60,11 @@ export function litMaterial(set, contrast = 1) {
  * Rugs and hangings: dyed wool, its fibre mottled by the shared world noise
  * (`micro` grit) and a fine weave across it, so it is cloth, not paint.
  */
-function clothMaterial() {
+function clothMaterial(glow) {
   const material = new THREE.MeshBasicNodeMaterial();
   const grit = worldNoiseField(WORLD_NOISE_LAYERS.micro)(uv().mul(1.7)).r;
   const weave = sin(uv().x.mul(260)).mul(sin(uv().y.mul(260))).mul(0.06).add(0.97);
-  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave));
+  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow);
   return material;
 }
 
@@ -95,10 +95,10 @@ function exteriorTexturedMaterial(set, slot) {
   return material;
 }
 
-function materialFor(key, surfaces, live) {
+function materialFor(key, surfaces, { live, glow }) {
   if (key === 'flame') return flameMaterial();
   if (key === 'sparks') return sparkMaterial(live);
-  if (key === 'ember') return emberMaterial(lit, live);
+  if (key === 'ember') return emberMaterial(base => lit(base, glow), live);
   if (key === 'sky') return skyMaterial();
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
@@ -119,8 +119,8 @@ function materialFor(key, surfaces, live) {
       envMapIntensity: 1.05,
     });
   }
-  if (key === 'cloth') return clothMaterial();
-  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key]);
+  if (key === 'cloth') return clothMaterial(glow);
+  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key], glow);
 }
 
 /**
@@ -130,8 +130,9 @@ function materialFor(key, surfaces, live) {
  * @param {object[]} batches from `settlementInteriorArrays`
  * @param {?object} surfaces the town's surface sets, by role
  * @param {Map<string, THREE.Material>} materials shared across installation slices
+ * @param {{ live?: boolean, glow?: ?object }} options whether the hearth's level can change, and the town's PatchGlow
  */
-export function createInteriorMeshes(batches, surfaces, materials = new Map(), live = false) {
+export function createInteriorMeshes(batches, surfaces, materials = new Map(), { live = false, glow = null } = {}) {
   return batches.map(group => {
     const key = group.materialKey;
     const geometry = new THREE.BufferGeometry();
@@ -158,7 +159,7 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), l
     else geometry.computeBoundingSphere();
     let material = materials.get(key);
     if (!material) {
-      material = materialFor(key, surfaces, live);
+      material = materialFor(key, surfaces, { live, glow });
       material.name = `settlement-interior-${key}`;
       materials.set(key, material);
     }

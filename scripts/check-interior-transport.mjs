@@ -33,7 +33,7 @@ for (const { key } of SETTLEMENT_STYLES) {
       const realm = realms[times.length % realms.length];
       const lighting = { bounce, moods: [roomMood(moods, realm, kind)] };
       const base = drainJob(interiorCellJob([building], null, 64, null, true));
-      const meshes = createInteriorMeshes(base.groups, {}, new Map(), true);
+      const meshes = createInteriorMeshes(base.groups, {}, new Map(), { live: true });
       const start = performance.now();
       const recipe = detail ? interiorFinish(building, context, settings) : null;
       const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, null);

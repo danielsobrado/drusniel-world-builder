@@ -3,6 +3,8 @@ import { attribute, cos, dot, float, floor, max, normalLocal, sin, varying, vec2
 import { frameUniform } from '../../../../../render/FrameUniforms.js';
 import { getSettlementVisualQualityConfig } from '../../../../../config/SettlementVisualQualityConfig.js';
 import { settlementSunlight } from '../SettlementWindowLight.js';
+import { FRAME_SPAN } from './WindowFrame.js';
+import { patchCore, patchGlow } from './PatchGlow.js';
 import { windowProjection } from './WindowProjection.js';
 import { ANGLE_STEP, OPENING_RANGE } from './OpeningBake.js';
 
@@ -31,8 +33,11 @@ export function updateOpeningLight(hemisphere, nightness = 0, directShare = 1) {
   openingKey.value.copy(settlementSunlight.radiance.value).multiplyScalar(roomSunGain * day);
 }
 
-/** Project the key onto the three outward normals before interpolating over the face. */
-export function openingLight() {
+/**
+ * Project the key onto the three outward normals before interpolating over the face.
+ * @param {?object} glow the town's enchanted sun patches (PatchGlow), or null
+ */
+export function openingLight(glow = null) {
   const packed = attribute('sky', 'vec4');
   const weights = packed.rgb.mul(OPENING_RANGE);
   const detail = attribute('color', 'vec4').a.mul(255).round();
@@ -46,7 +51,10 @@ export function openingLight() {
   const diffuse = varying(openingFill.mul(dot(weights, vec3(1)))
     .add(openingKey.mul(dot(weights, facing))).add(nightBounce));
   const patch = windowProjection(settlementSunlight.direction, side, forward, detail.mod(4));
-  return diffuse.add(openingKey.mul(windowGain).mul(patch));
+  const key = openingKey.mul(windowGain);
+  if (!glow) return diffuse.add(key.mul(patch));
+  const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
+  return diffuse.add(key.mul(patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front).add(patchCore(glow).mul(patch))));
 }
 
 /** Interior panes face into the room, opposite the outside light. */

@@ -36,7 +36,7 @@ test('a nearby trace never queues the cell for bounced light', () => {
 test('one rotated room matches a full trace, leaves its neighbour alone and restores every byte', () => {
   const cell = lighting => drainJob(interiorCellJob([tavern, building], null, 64, lighting, true));
   const base = cell(null);
-  const meshes = createInteriorMeshes(base.groups, {}, new Map(), true);
+  const meshes = createInteriorMeshes(base.groups, {}, new Map(), { live: true });
   const room = { meshes, lightRanges: base.lights[1] };
   const { groups, channels } = bakeRoomUpdate({ building, refine: true, lightOnly: true, lighting: { bounce, moods: [mood] } }, null);
   assert.deepEqual(groups, []);
