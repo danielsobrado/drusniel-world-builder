@@ -54,6 +54,7 @@ export function validateFarTerrainConfig(farTerrain) {
     );
   }
 
+  validateVista(farTerrain, radialResolution ?? 160, farTerrain.angularResolution ?? 256);
   optionalFinite(farTerrain.snowLine, 'snowLine');
   if (farTerrain.snowBiomeCover !== undefined) {
     const cover = farTerrain.snowBiomeCover;
@@ -81,3 +82,33 @@ export const FAR_TERRAIN_CONFIG_LIMITS = Object.freeze({
   maxAngularResolution: MAX_ANGULAR_RESOLUTION,
   maxVertexCount: MAX_VERTEX_COUNT,
 });
+
+const VISTA_PROFILES = new Set(['dunes', 'plateau', 'hills', 'forest', 'rainforest', 'alpine', 'glacier', 'badlands']);
+function validateVista(far, rings, spokes) {
+  const v = far.vista;
+  if (v === undefined) return;
+  const fail = field => { throw new Error(`Invalid editor configuration: world.farTerrain.vista.${field}`); };
+  if (typeof v?.enabled !== 'boolean') fail('enabled must be boolean');
+  if (!v.enabled) return;
+  for (const key of ['splitMeters', 'materialBlendMeters', 'refineMilliradians', 'fadeStartMeters',
+    'fadeEndMeters', 'borderDepthMeters', 'borderBlendMeters', 'rangeSpacingMeters', 'duneSpacingMeters', 'alpineStartMeters']) {
+    if (!Number.isFinite(v[key]) || v[key] <= 0) fail(key);
+  }
+  for (const key of ['duneHeightMeters', 'landmarkHeightMeters', 'cavityStrength', 'valleyHaze']) {
+    if (!Number.isFinite(v[key]) || v[key] < 0) fail(key);
+  }
+  if (v.valleyHaze > 1) fail('valleyHaze');
+  if (v.borderDepthMeters <= 2 * v.borderBlendMeters) fail('borderDepthMeters');
+  if (v.cavityStrength > 1) fail('cavityStrength');
+  if (!Number.isInteger(v.sectors) || v.sectors < 1 || v.sectors > Math.min(64, spokes)) fail('sectors');
+  if (!(v.fadeStartMeters < v.fadeEndMeters && v.fadeEndMeters < v.splitMeters)) fail('fadeEndMeters');
+  const inner = far.innerRadiusMeters ?? 256;
+  const radius = far.radiusMeters ?? 10000;
+  const lastShared = inner + (radius - inner) * ((rings - 2) / (rings - 1)) ** (far.radialFalloff ?? 2.2);
+  if (v.splitMeters - v.materialBlendMeters <= inner || v.splitMeters > lastShared) fail('splitMeters');
+  if (rings * spokes * 2 > MAX_VERTEX_COUNT) fail('grid exceeds maximum with refinement');
+  if (!v.profiles || typeof v.profiles !== 'object' || Array.isArray(v.profiles)) fail('profiles');
+  for (const [id, profile] of Object.entries(v.profiles)) {
+    if (!/^[1-9]\d*$/.test(id) || (+id > 12 && +id < 32) || +id > 254 || !VISTA_PROFILES.has(profile)) fail('profiles');
+  }
+}

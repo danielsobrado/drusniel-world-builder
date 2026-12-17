@@ -771,7 +771,7 @@ export class AzgaarMacroWorldGenerator {
     return relief(vertexX, vertexZ, this.seed, elevationFraction, ridges, scale);
   }
 
-  sampleMacroColumn(cellX, cellZ) {
+  sampleMacroHeight(cellX, cellZ) {
     const rawHeight = this.sampleRawHeight(cellX, cellZ);
     let height = convertHeight(rawHeight, this.source.terrain);
     if (!this.isInside(cellX, cellZ)) {
@@ -797,7 +797,11 @@ export class AzgaarMacroWorldGenerator {
         false,
       );
     }
-    return { height, tileId: this.sampleTile(cellX, cellZ) };
+    return height;
+  }
+
+  sampleMacroColumn(cellX, cellZ) {
+    return { height: this.sampleMacroHeight(cellX, cellZ), tileId: this.sampleTile(cellX, cellZ) };
   }
 
   /** A lake's surface in metres, by the same mapping as the land around it. */

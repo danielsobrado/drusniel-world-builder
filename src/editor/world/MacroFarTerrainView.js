@@ -14,6 +14,10 @@ import {
 } from 'three/tsl';
 import { isAzgaarMacroWorldSource } from '../import/AzgaarMacroWorldSource.js';
 import { createFarAlpineSurface } from './FarAlpineSurface.js';
+import { VistaRelief } from './vista/VistaRelief.js';
+import { VistaSectors } from './vista/VistaSectors.js';
+import { cavityLight, refineVistaRing } from './vista/VistaRefinement.js';
+import { vistaPosition, vistaSurface } from './vista/VistaMaterial.js';
 import { writeFarTerrainNormal } from './FarTerrainNormal.js';
 import { FarTerrainSampleCache } from './FarTerrainSampleCache.js';
 import { settlementPreparationFor } from './settlements/SettlementPreparation.js';
@@ -37,7 +41,7 @@ const DEFAULT_SNOW_COLOR = '#e8eef2';
 /**
  * Coarse distant-terrain backdrop for imported Azgaar worlds. Streamed chunks
  * only cover a small radius, so beyond them the world reads as empty sky. This
- * samples the in-memory macro atlas into one mesh that follows the floating
+ * samples the in-memory macro atlas into a backdrop that follows the floating
  * origin and fills the horizon with continents and mountains. It never touches
  * the chunk streamer, so it cannot regress the chunk-boundary hitch profile.
  *
@@ -46,7 +50,7 @@ const DEFAULT_SNOW_COLOR = '#e8eef2';
  * nothing, leaving roughly 750 m per vertex in the near band where mountains are
  * actually read — silhouettes came out as blobs. Concentrating vertices toward
  * the camera cuts near-band spacing several-fold for the same vertex budget,
- * with no ring seams to crack and still a single draw call.
+ * with no ring seams. Optional outer sectors share the last regional row.
  *
  * Rebuilds are sliced across frames into a back buffer and swapped when
  * complete, so an origin snap cannot spike a frame and the mesh never tears.
@@ -114,12 +118,16 @@ export class MacroFarTerrainView {
     this.job = null;
 
     this.radii = this.buildRadii();
-    const vertexCount = this.radialResolution * this.angularResolution;
-    this.sampleCache = new FarTerrainSampleCache(vertexCount);
+    this.vistaConfig = this.enabled && farConfig.vista?.enabled ? farConfig.vista : null;
+    const split = this.vistaConfig ? this.radii.findIndex(r => r >= this.vistaConfig.splitMeters) : -1;
+    const gridCount = this.radialResolution * this.angularResolution;
+    const extraRows = this.vistaConfig ? this.radialResolution - split - 1 : 0;
+    const vertexCount = gridCount + extraRows * this.angularResolution;
+    this.sampleCache = new FarTerrainSampleCache(gridCount);
     this.positions = new Float32Array(vertexCount * 3);
     this.colors = new Float32Array(vertexCount * 3);
     // Back buffers are retained between rebuilds to avoid an allocation burst on
-    // every floating-origin snap. X/Z never change, so only height is rewritten.
+    // every floating-origin snap. The regular grid keeps its planar coordinates.
     this.pendingPositions = new Float32Array(vertexCount * 3);
     this.pendingColors = new Float32Array(vertexCount * 3);
     this.pendingSnow = new Float32Array(vertexCount);
@@ -128,10 +136,10 @@ export class MacroFarTerrainView {
     this.normals = new Float32Array(vertexCount * 3);
     this.snow = new Float32Array(vertexCount);
     this.ice = new Float32Array(vertexCount);
-    this.pendingHeights = new Float32Array(vertexCount);
+    this.pendingHeights = new Float32Array(gridCount);
     this.pendingTileIds = new Int32Array(vertexCount);
     this.biomes = new Float32Array(vertexCount);
-    this.pendingForest = new Float32Array(vertexCount);
+    this.pendingForest = new Float32Array(gridCount);
     this.buildPlanarCoordinates();
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
@@ -140,7 +148,11 @@ export class MacroFarTerrainView {
     this.geometry.setAttribute('iceCover', new THREE.BufferAttribute(this.ice, 1));
     this.geometry.setAttribute('normal', new THREE.BufferAttribute(this.normals, 3));
     this.geometry.setAttribute('environmentBiome', new THREE.BufferAttribute(this.biomes, 1));
-    this.geometry.setIndex(this.buildIndices());
+    if (this.vistaConfig) {
+      this.pendingLift = new Float32Array(vertexCount);
+      this.geometry.setAttribute('vistaLift', new THREE.BufferAttribute(new Float32Array(vertexCount), 1));
+    }
+    this.geometry.setIndex(this.buildIndices(this.vistaConfig ? split + 1 : this.radialResolution));
 
     this.material = this.createMaterial(config);
     this.mesh = new THREE.Mesh(this.geometry, this.material);
@@ -149,6 +161,10 @@ export class MacroFarTerrainView {
     this.mesh.renderOrder = -1;
     this.mesh.visible = false;
     this.mesh.name = 'macro-far-terrain';
+    if (this.vistaConfig) {
+      this.mesh.raycast = () => {};
+      this.vista = new VistaSectors(this, split, this.createMaterial(config, true));
+    }
     if (this.enabled) {
       this.scene.add(this.mesh);
     }
@@ -173,23 +189,26 @@ export class MacroFarTerrainView {
    * the same contrast. Done in the shader rather than baked into vertex colours
    * so it tracks the camera between origin snaps.
    */
-  createMaterial(config) {
+  createMaterial(config, outer = false) {
     // colorNode replaces the built-in vertex-colour path, so the attribute is
     // read explicitly and vertexColors stays off to avoid applying it twice.
     const material = new THREE.MeshLambertNodeMaterial({ fog: true, side: THREE.DoubleSide });
-    this.alpine = createFarAlpineSurface({
+    if (!outer) this.alpine = createFarAlpineSurface({
       vertexColor: attribute('color', 'vec3'),
       // A storm's snow lies on the far ground too, or the distance stays green under it.
       snowCover: attribute('snowCover', 'float').max(stormSnowCoverUniform),
       iceCover: attribute('iceCover', 'float'),
       snowColor: this.snowColor,
     });
-    const ground = environmentSurface('soil', this.alpine.color, undefined, {
+    const surface = this.vistaConfig
+      ? vistaSurface(this.alpine, this.snowColor, this.vistaConfig, outer) : this.alpine;
+    if (this.vistaConfig) material.positionNode = vistaPosition(this.vistaConfig);
+    const ground = environmentSurface('soil', surface.color, undefined, {
       target: 'terrain', tile: varying(attribute('environmentBiome', 'float')).round(),
       snow: attribute('snowCover', 'float').max(stormSnowCoverUniform),
     }).color;
     material.colorNode = ground;
-    material.normalNode = this.alpine.normal;
+    material.normalNode = surface.normal;
     // The near terrain's air in-scatter at its full reach, so the seam between them does not step.
     material.emissiveNode = groundAirEmission(config.stylizedSurface?.sky?.groundAir ?? 1);
     const aerial = config.stylizedSurface?.sky?.aerial;
@@ -197,7 +216,7 @@ export class MacroFarTerrainView {
 
     // One haze per view: the backdrop fades to the scene's fog colour, which the
     // sky's look writes (setFogColor). A separate horizon colour drew far land cyan.
-    this.horizonColor = uniform(new THREE.Color(config.stylizedSurface?.sky?.fogColor ?? '#91bfd9'));
+    this.horizonColor ??= uniform(new THREE.Color(config.stylizedSurface?.sky?.fogColor ?? '#91bfd9'));
     const horizon = this.horizonColor;
     const distanceHaze = smoothstep(
       aerial.startDistance ?? this.innerRadius,
@@ -217,7 +236,11 @@ export class MacroFarTerrainView {
       0,
       1,
     );
-    material.colorNode = mix(ground, horizon, haze);
+    // Keep successive valleys legible even when the viewer flies above the ridges.
+    const valley = this.vistaConfig && oneMinus(smoothstep(
+      config.world.seaLevel ?? 0, this.vistaConfig.alpineStartMeters, positionWorld.y,
+    )).mul(distanceHaze).mul(aerial.strength * this.vistaConfig.valleyHaze);
+    material.colorNode = mix(ground, horizon, valley ? mix(haze, 1, clamp(valley, 0, 1)) : haze);
     return material;
   }
 
@@ -244,8 +267,7 @@ export class MacroFarTerrainView {
     }
   }
 
-  buildIndices() {
-    const rings = this.radialResolution;
+  buildIndices(rings = this.radialResolution) {
     const spokes = this.angularResolution;
     const indices = [];
     for (let ring = 0; ring < rings - 1; ring += 1) {
@@ -306,7 +328,11 @@ export class MacroFarTerrainView {
   startJob(originX, originZ, field = this.forestFieldProvider?.() ?? null) {
     this.preparation.plans.release(this); this.sampleStepKey = null;
     this.sampleCache?.select(originX, originZ, this.worldStore.tileSize);
+    this.vista?.begin();
     this.job = {
+      relief: this.vista ? new VistaRelief(this.generator, this.worldStore.tileSize, this.vistaConfig) : null,
+      refineRing: this.vista ? this.vista.split + 1 : this.radialResolution,
+      refineSpoke: 0,
       originX,
       originZ,
       sampleRing: 0,
@@ -330,9 +356,11 @@ export class MacroFarTerrainView {
       const offset = index * 3;
       const cellX = Math.floor((this.pendingPositions[offset] + job.originX) / tileSize);
       const cellZ = Math.floor(-(this.pendingPositions[offset + 2] + job.originZ) / tileSize);
-      const { height, tileId } = this.sampleCache
-        ? this.sampleCache.sample(index, cellX, cellZ, this.generator)
-        : this.generator.sampleMacroColumn(cellX, cellZ);
+      const base = this.sampleCache
+        ? this.sampleCache.sample(index, cellX, cellZ, job.relief ?? this.generator)
+        : (job.relief ?? this.generator).sampleMacroColumn(cellX, cellZ);
+      const { height, tileId } = job.relief ? job.relief.sample(cellX, cellZ, base) : base;
+      if (job.relief) this.pendingLift[index] = height - base.height;
       job.heights[index] = height;
       job.tileIds[index] = tileId;
       // The canopy lifts it in the shading pass, once the ring slopes are known.
@@ -341,7 +369,7 @@ export class MacroFarTerrainView {
   }
 
   samplePreparedRing(job, ring, start, end, shouldYield) {
-    if (!this.worldStore.chunkWorker) { this.sampleRing(job, ring, start, end); return true; }
+    if (job.relief || !this.worldStore.chunkWorker) { this.sampleRing(job, ring, start, end); return true; }
     const { plans, registry } = this.preparation, field = this.preparation.field(this.generator);
     if (!field && (registry.pending || registry.errors.length)) return false;
     const key = `${ring}:${start}`;
@@ -438,9 +466,10 @@ export class MacroFarTerrainView {
       );
       job.forest[index] = forestSignal;
       this.pendingPositions[offset + 1] += forestSignal * (0.32 + ((ring * 17 + spoke * 31) % 7) / 35);
-      this.pendingColors[offset] = red * (1 - forestSignal * 0.25);
-      this.pendingColors[offset + 1] = green * (1 - forestSignal * 0.14);
-      this.pendingColors[offset + 2] = blue * (1 - forestSignal * 0.24);
+      const light = this.vista && ring >= this.vista.split ? cavityLight(this, index, ring, spoke) : 1;
+      this.pendingColors[offset] = light * red * (1 - forestSignal * 0.25);
+      this.pendingColors[offset + 1] = light * green * (1 - forestSignal * 0.14);
+      this.pendingColors[offset + 2] = light * blue * (1 - forestSignal * 0.24);
     }
   }
 
@@ -452,6 +481,8 @@ export class MacroFarTerrainView {
       const end = Math.min(this.angularResolution, start + VERTICES_PER_STEP);
       if (phase === 'sample') {
         if (!this.samplePreparedRing(job, job[ringKey], start, end, shouldYield)) return;
+      } else if (phase === 'refine') {
+        refineVistaRing(this, job, job.refineRing, start, end);
       } else this[ringKey](job, job[ringKey], start, end);
       job[spokeKey] = end === this.angularResolution ? 0 : end;
       if (end === this.angularResolution) job[ringKey]++;
@@ -470,24 +501,26 @@ export class MacroFarTerrainView {
 
     if (job.shadeRing < rings) {
       this.advanceRings(job, 'shade', shouldYield);
-      if (job.shadeRing < rings) return false;
+      if (job.shadeRing < rings || (this.vista && shouldYield?.())) return false;
     }
 
+    if (this.vista && job.refineRing < rings) {
+      this.advanceRings(job, 'refine', shouldYield);
+      if (job.refineRing < rings) return false;
+    }
     if (shouldYield?.()) return false;
-    this.positions.set(this.pendingPositions);
-    this.colors.set(this.pendingColors);
-    this.snow.set(this.pendingSnow);
-    this.ice.set(this.pendingIce);
-    this.normals.set(this.pendingNormals);
-    this.biomes.set(job.tileIds);
-    this.geometry.getAttribute('position').needsUpdate = true;
-    this.geometry.getAttribute('color').needsUpdate = true;
-    this.geometry.getAttribute('snowCover').needsUpdate = true;
-    this.geometry.getAttribute('iceCover').needsUpdate = true;
-    this.geometry.getAttribute('normal').needsUpdate = true;
-    this.geometry.getAttribute('environmentBiome').needsUpdate = true;
-    // The backdrop is never frustum-culled, so recomputing bounds here only
-    // adds a full-vertex pass to the origin-snap publication frame.
+    const count = this.pendingHeights.length + (this.vista?.added ?? 0);
+    if (this.vista) {
+      this.publishAttribute('vistaLift', this.pendingLift, count);
+      this.vista.publish();
+    }
+    this.publishAttribute('position', this.pendingPositions, count);
+    this.publishAttribute('color', this.pendingColors, count);
+    this.publishAttribute('snowCover', this.pendingSnow, count);
+    this.publishAttribute('iceCover', this.pendingIce, count);
+    this.publishAttribute('normal', this.pendingNormals, count);
+    this.publishAttribute('environmentBiome', job.tileIds, count);
+    // The regional mesh surrounds the origin. Outer sectors publish their own bounds.
     this.builtOriginX = job.originX;
     this.builtOriginZ = job.originZ;
     this.builtForestSignature = job.forestSignature;
@@ -495,6 +528,17 @@ export class MacroFarTerrainView {
     this.mesh.visible = true;
     this.job = null;
     return true;
+  }
+
+  publishAttribute(name, source, vertices) {
+    const attribute = this.geometry.getAttribute(name);
+    if (this.vista) {
+      const count = vertices * attribute.itemSize;
+      attribute.array.set(source.subarray(0, count));
+      attribute.clearUpdateRanges();
+      attribute.addUpdateRange(0, count);
+    } else attribute.array.set(source);
+    attribute.needsUpdate = true;
   }
 
   /**
@@ -523,6 +567,7 @@ export class MacroFarTerrainView {
     return { ready: !this.job && this.builtOriginX === origin.x && this.builtOriginZ === origin.z
         && this.builtForestSignature === signature,
       samplingRing: this.job?.sampleRing ?? null, shadingRing: this.job?.shadeRing ?? null,
+      ...(this.vista && { refiningRing: this.job?.refineRing ?? null, vista: this.vista.stats ?? null }),
       sampleCache: this.sampleCache ? { hits: this.sampleCache.hits, misses: this.sampleCache.misses,
         bytes: this.sampleCache.byteLength } : null };
   }
@@ -565,6 +610,7 @@ export class MacroFarTerrainView {
     this.scene.remove(this.mesh);
     this.sampleCache = null;
     this.job = null;
+    this.vista?.dispose();
     this.geometry.dispose();
     this.material.dispose();
   }

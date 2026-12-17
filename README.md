@@ -148,8 +148,8 @@ supported; export Full JSON from Azgaar first.
 Streamed chunks only cover a small radius around the camera, so far geography
 would otherwise read as empty sky. For imported Azgaar worlds, a coarse backdrop
 mesh sampled from the in-memory macro atlas fills the horizon with continents and
-mountains. It follows the floating origin, rebuilds only when the origin snaps,
-and never touches the chunk streamer, so it does not change streaming behavior.
+mountains. It follows the floating origin. Changes to the origin, world or
+forest field schedule a sliced rebuild independent of chunk residency.
 The sky sphere, fog, and camera far plane scale to `world.farTerrain.radiusMeters`.
 
 ```yaml
@@ -157,13 +157,42 @@ world:
   farTerrain:
     enabled: true
     radiusMeters: 60000   # how far the backdrop reaches
-    resolution: 160       # backdrop grid vertices per side
+    radialResolution: 160
+    angularResolution: 256
     heightBias: 15        # sink below detailed terrain to avoid z-fighting
 ```
 
 Set `enabled: false` to restore the near-only view (and the original fog). The
 backdrop only appears once an Azgaar world is imported; procedural worlds keep
 the near-only streamed terrain.
+
+#### Vista preview
+
+Use `?vista=1` on an Azgaar import to preview the candidate, or `?vista=0`
+for the control. The default is `world.farTerrain.vista.enabled: false`
+in `editor.config.yaml` pending native GPU and visual acceptance.
+
+- The regional mesh blends into a simpler Lambert surface across the last
+  4 km before the 15 km split. The outer mesh shares the seam and the sky's
+  fog, sun, snow and ice response. Macro normals and baked slope and cavity
+  shading replace the triplanar rock samples. Valley haze separates ranges.
+- Twelve outer sectors have independent frustum bounds. High angular relief
+  gets a shared midpoint on the affected edges. A rebuild publishes indices,
+  bounds and vertices together. The readiness report includes the published
+  sector, triangle and extra vertex counts. Cube capture exclusion depends
+  on the renderer's existing `renderLayerIsolation` switch.
+- Land touching a map edge continues visually according to that edge's
+  biome, elevation, moisture, temperature and seed. The continuation fades
+  back into the sea by 60 km beyond the edge. Rivers, lakes and sea edges
+  get no extension. Astalor has ocean borders, so use a land-edge import to
+  check the continuation. Dune fields can also appear within dry biomes.
+- Decorative relief fades out between 8.5 and 2.5 km from the camera.
+  All positions are in world metres after geographic compression. The
+  candidate skips trail, settlement and detailed water sampling. No save,
+  collision, navigation, map boundary or gameplay height changes.
+
+Run `node --test test/vista-terrain.test.js` for the CPU and shader checks.
+Use `--vista 0` and `--vista 1` in the same perf harness scenario for A/B.
 
 ### Mountain relief
 

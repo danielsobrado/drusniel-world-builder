@@ -84,6 +84,40 @@ world:
   farTerrain:
     enabled: true
     radiusMeters: 60000
+    # Candidate pending native A/B. Distances are rendered metres after import.
+    vista:
+      enabled: false
+      splitMeters: 15000
+      materialBlendMeters: 4000
+      sectors: 12
+      # Angular slope change relative to distance, including the 360° seam.
+      refineMilliradians: 1.6
+      cavityStrength: 0.18
+      valleyHaze: 0.22
+      borderDepthMeters: 60000
+      # Suppress decorative relief near the viewer, even in flight beyond the atlas.
+      fadeStartMeters: 2500
+      fadeEndMeters: 8500
+      borderBlendMeters: 3500
+      rangeSpacingMeters: 13500
+      duneSpacingMeters: 4400
+      duneHeightMeters: 95
+      landmarkHeightMeters: 430
+      alpineStartMeters: 620
+      # Continuation profiles by canonical land tile. Water never grows scenery.
+      profiles:
+        1: dunes
+        2: plateau
+        3: hills
+        4: hills
+        5: forest
+        6: forest
+        7: rainforest
+        8: rainforest
+        9: forest
+        10: alpine
+        11: glacier
+        12: hills
     heightBias: 15
     # Polar grid, graded toward the camera. A uniform grid at this radius spent
     # ~750 m per vertex in the near band and made peaks read as blobs; grading

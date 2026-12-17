@@ -65,8 +65,8 @@ export function trackedWorldResources(editor) {
   const farTerrain = editor.terrainView.macroFarTerrain;
   const farTerrainCacheBytes = farTerrain?.sampleCache?.byteLength ?? 0;
   const farTerrainStagingBytes = ['pendingPositions', 'pendingColors', 'pendingSnow', 'pendingIce',
-    'pendingNormals', 'pendingHeights', 'pendingTileIds', 'pendingForest', 'radii', 'normalEdges']
-    .reduce((bytes, name) => bytes + countArray(farTerrain?.[name]), 0);
+    'pendingLift', 'pendingNormals', 'pendingHeights', 'pendingTileIds', 'pendingForest', 'radii', 'normalEdges']
+    .reduce((bytes, name) => bytes + countArray(farTerrain?.[name]), farTerrain?.vista?.stagingBytes ?? 0);
   const sceneryPatchPoolBytes = instancePatchPagePool.retainedBytes;
   const placementBytes = editor.stylizedSurface.preparedPlacement?.arrayBytes ?? 0;
   const interactionBytes = [editor.stylizedSurface.meadowGrass?.interaction,editor.stylizedSurface.meadowGrass?.spellGround]

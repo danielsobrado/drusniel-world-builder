@@ -67,6 +67,10 @@ function runtimeSearch() {
 function applyRuntimeOverrides(config) {
   if (typeof window === 'undefined') return;
   const params = new URLSearchParams(window.location.search);
+  const vista = params.get('vista');
+  if (config.world?.farTerrain?.vista && (vista === '1' || vista === '0')) {
+    config.world.farTerrain.vista.enabled = vista === '1';
+  }
   if (params.get('bakeImpostors') === '1' || params.get('forceWebGL') === '1') {
     config.renderer.forceWebGL = true;
   }

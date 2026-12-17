@@ -113,6 +113,7 @@ setOptionalQuery(query, 'wsc', readArg('wsc'));
 // `--ddc 0|1`: toggle Derived Data Cache for A/B benchmarks.
 setOptionalQuery(query, 'ddc', readArg('ddc'));
 // `--hlod 0|1`, `--hlodDomains ...`, `--districtLod 0|1`: toggle HLOD domains for A/B benchmarks.
+setOptionalQuery(query, 'vista', readArg('vista'));
 setOptionalQuery(query, 'hlod', readArg('hlod'));
 setOptionalQuery(query, 'hlodDomains', readArg('hlodDomains'));
 setOptionalQuery(query, 'districtLod', readArg('districtLod'));
