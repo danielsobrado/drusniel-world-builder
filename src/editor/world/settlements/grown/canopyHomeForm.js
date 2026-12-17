@@ -1,3 +1,5 @@
+import { grownBayOpenings } from './grownOpenings.js';
+
 /**
  * A family's home grown round one living tree: a stair winds up from the street to a railed deck, and the
  * trunk rises through the round room on it into the crown. Metres, in the workshop's frame: y up from the
@@ -10,7 +12,7 @@ export const CANOPY_HOME = Object.freeze({
   /** Trunk radius by height; the room and the deck are fastened to it. */
   trunk: Object.freeze([[-0.9, 2.3], [0, 1.85], [1.3, 1.4], [3, 1.22], [4.6, 1.12], [7, 1], [9, 0.95], [10.2, 0.6]]),
   deck: Object.freeze({ y: 4.4, radius: 4.75, thickness: 0.14 }),
-  room: Object.freeze({ radius: 3.4, wall: 2.45, bays: 14, thickness: 0.2 }),
+  room: Object.freeze({ radius: 3.4, wall: 2.45, bays: 14, thickness: 0.2, rib: 0.115 }),
   roof: Object.freeze({ eaveRadius: 4.35, eaveY: 6.6, topRadius: 1, topY: 9.5 }),
   crown: Object.freeze({ y: 14.2, radius: 6.4, rise: 4.1 }),
   stair: Object.freeze({ radius: 5.45, width: 1.35, foot: 1.12, top: -0.18, steps: 22 }),
@@ -24,10 +26,13 @@ export const CANOPY_HOME = Object.freeze({
 const { deck, room, stair, landing, trunk, rail } = CANOPY_HOME;
 const BAY = Math.PI * 2 / room.bays;
 
-/** What fills each bay of the room's wall, by the bay's middle angle: the door faces the landing. */
+/** Where the room's door and windows are asked for, by bay: the door faces the landing. */
+const ASKED = Object.freeze({ 0: 'door', 2: 'window', 4: 'window', 7: 'window', 9: 'window', 12: 'window' });
+const OPENINGS = grownBayOpenings(room, ASKED);
+/** What fills each bay of the room's wall, by the bay's middle angle. */
 export const HOME_BAYS = Object.freeze(Array.from({ length: room.bays }, (_, index) => Object.freeze({
   angle: index * BAY + (stair.top + landing.to) / 2,
-  opening: index === 0 ? 'door' : [2, 4, 7, 9, 12].includes(index) ? 'window' : null,
+  opening: OPENINGS[index],
 })));
 export const HOME_BAY_ANGLE = BAY;
 

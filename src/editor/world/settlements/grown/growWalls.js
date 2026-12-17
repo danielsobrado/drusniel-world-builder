@@ -1,11 +1,6 @@
 import { add, lerp, scaled } from './GrownMesh.js';
+import { GROWN_OPENINGS } from './grownOpenings.js';
 import { GROWN_PALETTE as P } from './grownPalette.js';
-
-/** Shape of an opening in a grown wall: width, sill, head, all in metres; the head is a pointed bough arch. */
-const OPENINGS = Object.freeze({
-  door: Object.freeze({ width: 1.14, sill: 0, head: 2.2 }),
-  window: Object.freeze({ width: 0.86, sill: 0.95, head: 2 }),
-});
 
 /** Height of an opening's arch above its foot, `across` from −1 to 1 of its width. */
 const archAt = ({ sill, head, width }, across) => head - (head - sill > 1.4 ? 0.62 : 0.5) * width * Math.abs(across) ** 1.7;
@@ -16,7 +11,7 @@ const archAt = ({ sill, head, width }, across) => head - (head - sill > 1.4 ? 0.
  * out from the wall's outer face.
  */
 export function growBay(mesh, { at, width, height, thickness, opening = null, weave = 1 }) {
-  const shape = OPENINGS[opening], half = width / 2, shift = mesh.random() * 7;
+  const shape = GROWN_OPENINGS[opening], half = width / 2, shift = mesh.random() * 7;
   const panel = (from, to, bottom, top, columns) => {
     for (const [out, flip] of [[0, false], [-thickness, true]]) {
       mesh.use('mortar').sheet((u, v) => { const x = lerp(from, to, u); return at(x, lerp(bottom(x), top(x), v), out); },

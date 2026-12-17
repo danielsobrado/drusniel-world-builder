@@ -1,4 +1,4 @@
-import { buildingDoor, buildingOpeningZones, buildingWindows } from './SettlementBuildingCatalog.js';
+import { buildingDoor, buildingEaves, buildingOpeningZones, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planEntranceAccess, reservePedestrianRoute, PEDESTRIAN_POLICY } from './SettlementPedestrianRoutes.js';
 import { planPedestrianSpaces } from './SettlementPedestrianSpaces.js';
@@ -112,7 +112,7 @@ export function planSettlement({
   const halls = marketHalls(squares, occupancy);
   for (const hall of halls) {
     const box = rect(hall.x, hall.z, hall.width, hall.depth, hall.yaw);
-    occupancy.claim(box);
+    occupancy.claim(box, { top: buildingEaves(hall.kind, hall.variant) });
     occupancy.reserveOpenings(box, buildingOpeningZones(profile.style.key, hall.kind, hall.variant));
   }
   const buildings = [...halls, ...planBuildings({ profile, signature, occupancy, streets, bearings, quayBearing, random })];

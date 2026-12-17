@@ -1,5 +1,4 @@
-import { openingZones } from '../../../src/editor/architecture/openingZones.js';
-import { buildingEntry, SETTLEMENT_BUILDINGS } from '../../../src/editor/world/settlements/SettlementBuildingCatalog.js';
+import { buildingEaves, buildingEntry, buildingOpeningZones, SETTLEMENT_BUILDINGS } from '../../../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { SettlementOccupancy } from '../../../src/editor/world/settlements/SettlementOccupancy.js';
 import { PlanGrid, rect, rectCorners, rectsOverlap } from '../../../src/editor/world/settlements/SettlementGeometry.js';
 
@@ -15,14 +14,14 @@ const GATES = new Set(['gatehouse', 'gateBanner']);
 const THIN = new Set(['wall']);
 
 /** Doors and windows of a town with another building straight before them. */
-function auditOpenings({ buildings }, tally, name) {
+function auditOpenings({ buildings, profile }, tally, name) {
   const grid = new PlanGrid(16), standing = buildings.map(building => ({ building, box: rect(building.x, building.z, building.width, building.depth, building.yaw) }));
   for (const entry of standing) if (!THIN.has(entry.building.kind)) grid.insert(entry, entry.box.x, entry.box.z, entry.box.radius);
   for (const { building, box } of standing) {
-    for (const strip of SettlementOccupancy.before(box, openingZones(building.door, building.windows))) {
+    for (const strip of SettlementOccupancy.before(box, buildingOpeningZones(profile.style.key, building.kind, building.variant))) {
       tally.add(`town ${strip.kind} · all`, name);
       for (const other of grid.near(strip.x, strip.z, strip.radius)) {
-        if (other.building === building || !rectsOverlap(strip, other.box, 0)) continue;
+        if (other.building === building || buildingEaves(other.building.kind, other.building.variant) <= strip.sill || !rectsOverlap(strip, other.box, 0)) continue;
         tally.add(`town ${strip.kind} · shut by a building`, name);
         break;
       }

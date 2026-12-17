@@ -69,7 +69,7 @@ function growRoom(mesh) {
     const edge = angle + HOME_BAY_ANGLE / 2;
     // A rib between two bays, rooted in the deck and bending in under the roof to the trunk.
     mesh.use('wood').limb([polar(edge, room.radius + 0.18, deck.y - 0.1), polar(edge, room.radius + 0.1, deck.y + 1.3), polar(edge, room.radius + 0.02, deck.y + room.wall), polar(edge, room.radius * 0.62, deck.y + 3.35), polar(edge, 0.9, roof.topY - 0.35)],
-      [0.15, 0.115, 0.11, 0.09, 0.07], { sides: 6, steps: 3, color: mesh.shade(P.limb) });
+      [0.15, room.rib, 0.11, 0.09, 0.07], { sides: 6, steps: 3, color: mesh.shade(P.limb) });
   }
   const round = (angle) => 1 + 0.025 * Math.sin(angle * 5 + 0.7) + 0.02 * Math.sin(angle * 3);
   // A bell: it stands out over the gallery at the eave and climbs steeply to the trunk.

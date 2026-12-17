@@ -1,3 +1,4 @@
+import { FaceLedger } from '../../architecture/FaceLedger.js';
 import { icicle } from '../gen/iceKit.js';
 import { beam, block, box, coursedWall, hewnBeam, panel, rod, stoneBlock } from '../gen/propKit.js';
 import { lantern } from './kits.js';
@@ -323,6 +324,9 @@ export function beacon(b, at, { height = 8, unlit = false } = {}) {
   b.nav.block(at, 2.4, 4);
 }
 
+/** A hall's window with its shutters folded back beside it, which the log wall has to leave room for. */
+const SHUTTERED = Object.freeze({ kind: 'window', v: 1.94, width: 0.8, height: 0.62, rim: 0.47 });
+
 /**
  * The front of a hall built back into rock: a rubble plinth, a log gable with
  * its door and two shuttered windows, and the roof carried forward over a
@@ -332,6 +336,9 @@ export function beacon(b, at, { height = 8, unlit = false } = {}) {
 export function gableFront(b, at, { width, wallHeight, roofRise, porch = 2.8, door = 2.3, footing = 1.6 }) {
   const L = (dx, dy, dz) => P(at.x + dx, at.y + dy, at.z + dz);
   const half = width / 2, sill = 1.1, ridge = wallHeight + roofRise;
+  const ledger = new FaceLedger({ width, height: wallHeight });
+  ledger.cut({ kind: 'door', u: 0, v: 0, width: door, height: 2.6, rim: 0.3 });
+  const windows = [-1, 1].map((side) => ledger.cut({ ...SHUTTERED, u: side * half * 0.58 }, { reach: half }));
   for (const [from, to] of [[-half, -door / 2], [door / 2, half]]) {
     b.prop('masonry', coursedWall(L(from, -footing, 0.12), L(to, -footing, 0.12), footing + sill, 0.55, { quoins: true }), STONE);
   }
@@ -352,8 +359,9 @@ export function gableFront(b, at, { width, wallHeight, roofRise, porch = 2.8, do
     b.prop('timber', hewnBeam(L(sx * (half - 0.3), wallHeight - 1.3, porch), L(sx * (half - 1.6), wallHeight - 0.15, porch), 0.18, 0.2), DARK);
     b.prop('timber', hewnBeam(L(sx * (door / 2 + 0.12), 0, 0.1), L(sx * (door / 2 + 0.12), 2.7, 0.1), 0.26, 0.3), DARK);
     b.nav.block(L(sx * (half - 0.3), 0, porch), 0.5, 3);
+  }
+  for (const { u: x } of windows.filter(Boolean)) {
     // A shuttered window: the fire behind it, the shutters folded back against the logs.
-    const x = sx * half * 0.58;
     b.prop('glow', box(0.8, 0.62, 0.1, L(x, 2.25, 0.16)), HEARTH, 2.2);
     b.prop('timber', hewnBeam(L(x - 0.54, 1.88, 0.2), L(x + 0.54, 1.88, 0.2), 0.2, 0.11, { irregular: 0.35 }), DARK);
     b.prop('timber', hewnBeam(L(x - 0.54, 2.62, 0.2), L(x + 0.54, 2.62, 0.2), 0.22, 0.12, { irregular: 0.35 }), DARK);

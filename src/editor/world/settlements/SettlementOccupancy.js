@@ -144,24 +144,26 @@ export class SettlementOccupancy {
   /** The strips before a building's openings, where it stands, as plan boxes. */
   static before(box, zones) {
     const cos = Math.cos(box.yaw), sin = Math.sin(box.yaw);
-    return zones.map(({ kind, x, z, width, depth, nx, nz }) => ({
-      ...rect(box.x + cos * x + sin * z, box.z - sin * x + cos * z, width, depth, Math.atan2(cos * nx + sin * nz, cos * nz - sin * nx)), kind,
+    return zones.map(({ kind, x, z, sill = 0, width, depth, nx, nz }) => ({
+      ...rect(box.x + cos * x + sin * z, box.z - sin * x + cos * z, width, depth, Math.atan2(cos * nx + sin * nz, cos * nz - sin * nx)), kind, sill,
     }));
   }
 
-  /** Whether a box stands before an opening somebody has already; `kind` asks about doors or windows only. */
-  shuts(box, kind = null) {
+  /** Whether a box up to `top` metres high stands before an opening somebody has already; `kind` asks about doors or windows only. */
+  shuts(box, kind = null, top = Infinity) {
     for (const zone of this.openingGrid.near(box.x, box.z, box.radius)) {
-      if ((!kind || zone.kind === kind) && rectsOverlap(box, zone, 0)) return true;
+      if ((!kind || zone.kind === kind) && top > zone.sill && rectsOverlap(box, zone, 0)) return true;
     }
     return false;
   }
 
-  /** Whether a building may stand at `box` with its doors and windows open to the air, and nobody else's shut by it. */
-  opens(box, zones) {
-    if (this.shuts(box)) return false;
+  /** Whether a building `top` metres to its eaves may stand at `box` with its doors and windows open to the air, and nobody else's shut by it. */
+  opens(box, zones, top = Infinity) {
+    if (this.shuts(box, null, top)) return false;
     for (const strip of SettlementOccupancy.before(box, zones)) {
-      for (const { box: other, soft } of this.grid.near(strip.x, strip.z, strip.radius)) if (!soft && rectsOverlap(strip, other, 0)) return false;
+      for (const { box: other, soft, top: height } of this.grid.near(strip.x, strip.z, strip.radius)) {
+        if (!soft && height > strip.sill && rectsOverlap(strip, other, 0)) return false;
+      }
     }
     return true;
   }
@@ -174,8 +176,9 @@ export class SettlementOccupancy {
     this.accessGrid.insert(box, box.x, box.z, box.radius + 0.3);
   }
 
-  claim(box, { soft = false } = {}) {
-    const entry = { box, soft };
+  /** `top`: metres to the eaves of what stands there, where that is known. */
+  claim(box, { soft = false, top = Infinity } = {}) {
+    const entry = { box, soft, top };
     this.claimed.push(entry);
     this.grid.insert(entry, box.x, box.z, box.radius);
     return entry;

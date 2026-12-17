@@ -6,6 +6,7 @@ import { buildForgeheartInterior } from './forgeheartInterior.js';
 import { brazier, bridge, crate, pillar, stairs } from './kits.js';
 import { buildEntranceHall, buildFloorInlay, buildHeroGateway, buildVaultedCeiling, buildWallBay } from './stoneholdArchitecture.js';
 import { buildHeraldicBanner } from './stoneholdDressing.js';
+import { galleryDwelling } from './stoneholdDwellings.js';
 import {
   buildAncestorReliefStele,
   buildDropHammerForgePress,
@@ -154,30 +155,11 @@ export function generate(b, params) {
     b.prop('carved', stoneBox(1.1, 0.85, halfLength * 2, P(sign * (halfWidth - 0.3), height + 0.2, avenueZ), { bevel: 0.07, irregular: 0.08 }));
     b.nav.addRect(P(sign * (galleryX + 0.3), galleryY, avenueZ), 3.4, halfLength - 4.6);
 
-    // Gallery dwellings: coursed stone bays with corner pilasters, framed doors, and stone-dressed mullioned windows.
     for (let z = -20 - 8; z > farZ + 8; z -= 6) {
-      const wall = sign * (galleryX + 4.3);
       b.prop('masonry', stoneBlock(0.62, 4.1, 0.78, P(sign * (halfWidth + 0.25), galleryY + 0.5, z + 3), {
         bevel: 0.05, batter: 0.06, irregular: 0.24,
       }));
-      b.prop('masonry', coursedWall(P(wall, galleryY, z - 2.6), P(wall, galleryY, z + 2.6), 4.2, 0.32, {
-        courseHeight: 0.52, stoneWidth: 0.95, irregular: 0.38, quoins: true, bevel: 0.04,
-      }));
-      if (Math.round(z / 6) % 2 === 0) {
-        b.prop('timber', stoneBox(0.22, 2.1, 1.1, P(wall - sign * 0.08, galleryY + 1.05, z), { bevel: 0.02, irregular: 0.14 }), 0x4a3524);
-        for (const dz of [-0.62, 0.62]) {
-          b.prop('timber', stoneBlock(0.26, 2.22, 0.18, P(wall - sign * 0.1, galleryY, z + dz), { bevel: 0.025, irregular: 0.2 }), 0x5c422d);
-        }
-        b.prop('bronze', stoneBox(0.28, 0.16, 1.5, P(wall - sign * 0.12, galleryY + 2.22, z), { bevel: 0.025, irregular: 0.1 }), 0xffffff);
-      } else {
-        b.prop('glow', box(0.12, 1, 0.7, P(wall - sign * 0.08, galleryY + 1.8, z)), WARM, 2.4);
-        b.prop('masonry', stoneBox(0.26, 0.14, 0.96, P(wall - sign * 0.12, galleryY + 1.24, z), { bevel: 0.02, irregular: 0.18 }));
-        b.prop('masonry', stoneBox(0.24, 0.18, 1.04, P(wall - sign * 0.12, galleryY + 2.38, z), { bevel: 0.02, irregular: 0.18 }));
-        // The transom is a centimetre shallower than the upright, and the upright stops inside the glass.
-        b.prop('iron', box(0.06, 0.98, 0.06, P(wall - sign * 0.14, galleryY + 1.8, z)), 0x2b2724);
-        b.prop('iron', box(0.05, 0.06, 0.72, P(wall - sign * 0.14, galleryY + 1.85, z)), 0x2b2724);
-        b.light(P(wall - sign * 0.9, galleryY + 1.9, z), WARM, 2.2, 10, { halo: 1.1 });
-      }
+      galleryDwelling(b, P(sign * (galleryX + 4.3), galleryY, z), sign, Math.round(z / 6) % 2 === 0 ? 'door' : 'window', WARM);
       // Alternating gallery parapet lanterns so upper dwarf dwellings & walkways stay readable rather than black void.
       if (Math.round(z / 6) % 2 === 0) {
         const lx = sign * (halfWidth + 0.55);

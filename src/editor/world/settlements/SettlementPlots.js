@@ -1,4 +1,4 @@
-import { buildingEntry, buildingOpeningZones, SETTLEMENT_BUILDINGS } from './SettlementBuildingCatalog.js';
+import { buildingEaves, buildingEntry, buildingOpeningZones, SETTLEMENT_BUILDINGS } from './SettlementBuildingCatalog.js';
 import { FARM_BELT } from './SettlementProfile.js';
 import { rect } from './SettlementGeometry.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
@@ -183,11 +183,11 @@ function tryPlace(occupancy, styleKey, anchor, kind, variant, setback, clearance
     depth,
   });
   return occupancy.fits(box, clearance === undefined ? undefined : { clearance })
-    && occupancy.opens(box, buildingOpeningZones(styleKey, kind, variant)) ? box : null;
+    && occupancy.opens(box, buildingOpeningZones(styleKey, kind, variant), buildingEaves(kind, variant)) ? box : null;
 }
 
 function claimPlot(occupancy, styleKey, box, kind, variant) {
-  occupancy.claim(box);
+  occupancy.claim(box, { top: buildingEaves(kind, variant) });
   occupancy.reserveOpenings(box, buildingOpeningZones(styleKey, kind, variant));
 }
 

@@ -13,7 +13,8 @@ export const ROOT_WORKSHOP = Object.freeze({
   eave: Object.freeze({ back: 2.15, front: 2.75, over: 0.75 }),
   wall: Object.freeze({ height: 2.1, thickness: 0.2 }),
   hearth: Object.freeze({ x: 3.15, z: -1.35, radius: 0.85, height: 1.5, flue: 6 }),
-  entrance: Object.freeze({ x: -0.6, z: 3.1, width: 2.4, height: 2.3 }),
+  /** Between the second post and the third: the hearth keeps the other end of the floor. */
+  entrance: Object.freeze({ x: -1.125, z: 3.1, width: 1.9, height: 2.3 }),
 });
 
 const { half, floor, wall, hearth } = ROOT_WORKSHOP;

@@ -8,16 +8,17 @@ const WALL = 0.15;
  * config/opening-rules.yaml asks.
  *
  * @param {?{ x: number, z: number, face?: number, width: number }} door the main door, in the building's own frame
- * @param {{ x: number, z: number, width: number, nx: number, nz: number }[]} windows with their walls' outward normals
- * @returns {{ kind: 'door'|'window', x: number, z: number, width: number, depth: number, nx: number, nz: number }[]} `x`, `z` the strips' middles
+ * @param {{ x: number, z: number, sill: number, width: number, nx: number, nz: number }[]} windows with their walls' outward normals
+ * @returns {{ kind: 'door'|'window', x: number, z: number, sill: number, width: number, depth: number, nx: number, nz: number }[]}
+ *   `x`, `z` the strips' middles; what stays below `sill` shuts nothing
  */
 export function openingZones(door, windows = [], rules = OPENING_RULES) {
-  const strip = (kind, x, z, width, nx, nz) => {
+  const strip = (kind, x, z, sill, width, nx, nz) => {
     const { ahead } = rules[kind];
-    return { kind, x: x + nx * ahead / 2, z: z + nz * ahead / 2, width, depth: ahead, nx, nz };
+    return { kind, x: x + nx * ahead / 2, z: z + nz * ahead / 2, sill, width, depth: ahead, nx, nz };
   };
   return [
-    ...(door ? [strip('door', door.x, door.face ?? door.z, door.width, 0, 1)] : []),
-    ...windows.map(({ x, z, width, nx, nz }) => strip('window', x + nx * WALL, z + nz * WALL, width, nx, nz)),
+    ...(door ? [strip('door', door.x, door.face ?? door.z, 0, door.width, 0, 1)] : []),
+    ...windows.map(({ x, z, sill, width, nx, nz }) => strip('window', x + nx * WALL, z + nz * WALL, sill, width, nx, nz)),
   ];
 }

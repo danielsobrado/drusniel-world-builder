@@ -15,6 +15,7 @@
 import { GROWN_KINDS, grownEntry } from './grown/GrownKinds.js';
 import { openingZones } from '../../architecture/openingZones.js';
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
+import { SETTLEMENT_UPPER_WINDOWS } from './SettlementUpperWindows.generated.js';
 import { SETTLEMENT_WINDOWS } from './SettlementWindows.generated.js';
 
 const house = (variant, width, depth, height, footprint, extra = {}) => ({ archetype: 'house', variant, width, depth, height, footprint, ...extra });
@@ -85,10 +86,23 @@ export function buildingWindows(styleKey, kind, variantIndex) {
   return SETTLEMENT_WINDOWS[poolKey(styleKey, kind, variantIndex)] ?? [];
 }
 
-/** The room one pooled building needs before its door and windows (config/opening-rules.yaml). */
-export function buildingOpeningZones(styleKey, kind, variantIndex) {
-  return openingZones(buildingDoor(styleKey, kind, variantIndex), buildingWindows(styleKey, kind, variantIndex));
+/** Every window of one pooled building, the upper floors' too, as far as its neighbours are concerned. */
+function outlooks(styleKey, kind, variantIndex) {
+  const upper = SETTLEMENT_UPPER_WINDOWS[poolKey(styleKey, kind, variantIndex)] ?? [];
+  return [...buildingWindows(styleKey, kind, variantIndex),
+    ...upper.map(([x, z, sill, width, nx, nz]) => ({ x, z, sill, width, nx, nz }))];
 }
+
+const ZONES = new Map();
+/** The room one pooled building needs before its door and windows, on every floor (config/opening-rules.yaml). */
+export function buildingOpeningZones(styleKey, kind, variantIndex) {
+  const key = poolKey(styleKey, kind, variantIndex);
+  if (!ZONES.has(key)) ZONES.set(key, Object.freeze(openingZones(buildingDoor(styleKey, kind, variantIndex), outlooks(styleKey, kind, variantIndex))));
+  return ZONES.get(key);
+}
+
+/** Metres from its pad to the eaves of one pooled building: what is higher looks out over it. */
+export const buildingEaves = (kind, variantIndex) => buildingEntry(kind, variantIndex).height;
 
 export function buildingEntry(kind, variantIndex) {
   const entries = SETTLEMENT_BUILDINGS[kind];
