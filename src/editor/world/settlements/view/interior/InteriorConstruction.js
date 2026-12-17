@@ -36,9 +36,9 @@ export function interiorConstruction(site, settings) {
   return (building, shell) => fittedLayout(building, shell, interiorFinish(building, context, settings), settings.finish);
 }
 
-export function fittedLayout(building, shell, recipe, limits) {
+export function fittedLayout(building, shell, recipe, limits, tops = null) {
   const height = roomHeight(building);
-  const plan = planRoom(building, shell, height);
+  const plan = planRoom(building, shell, height, tops);
   if (!fits(shell, height, plan.windows, recipe.frame, limits)
     || building.door.height - HOUSE_SHELL.floorOffset <= 0) return null;
   return {

@@ -18,11 +18,13 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
  * from one room to the next.
  */
 export const FIRE_MEAN = 0.93;
-export function flicker() {
+export function flicker(spread = 0, point = positionLocal, clock = time) {
   // Smooth, not floored: a floored phase stepped mid-room and drew a hard line across its firelight.
   // Settlement-local, not world: the town's root moves on every floating-origin rebase.
-  const phase = positionLocal.x.mul(0.06).add(positionLocal.z.mul(0.09));
-  return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(FIRE_MEAN);
+  const phase = point.x.mul(0.06).add(point.z.mul(0.09));
+  const slow = spread ? phase.add(point.x.mul(spread)) : phase;
+  const fast = spread ? phase.mul(1.7).add(point.z.mul(spread)) : phase.mul(1.7);
+  return sin(clock.mul(7.3).add(slow)).mul(sin(clock.mul(11.9).add(fast))).mul(0.09).add(FIRE_MEAN);
 }
 
 const additive = () => new THREE.MeshBasicNodeMaterial({
@@ -38,7 +40,7 @@ const additive = () => new THREE.MeshBasicNodeMaterial({
  * licks by a faster wisp rising through it, white-hot at its heart and red at
  * its ragged edge. The vertex colour scales its brightness.
  */
-export function flameMaterial() {
+export function flameMaterial(spread = 0) {
   const noise = worldNoiseField(WORLD_NOISE_LAYERS.sky);
   const material = additive();
   // Wider candle cards carry the warm fringe around the wick in the same draw.
@@ -56,14 +58,14 @@ export function flameMaterial() {
   const licks = smoothstep(0.35, 0.75, fast.add(float(1).sub(p.y).mul(0.6)));
   // Gone before the card's sides and top, wherever the sway carries it: no straight cut-off.
   const inside = smoothstep(0, 0.2, p.x).mul(smoothstep(0.8, 1, p.x).oneMinus()).mul(smoothstep(0.85, 1, p.y).oneMinus());
-  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker()).mul(facing).mul(inside);
+  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker(spread)).mul(facing).mul(inside);
   const red = vec3(0.6, 0.07, 0.01);
   const orange = vec3(1.0, 0.42, 0.08);
   const white = vec3(1.0, 0.86, 0.55);
   const ramp = mix(mix(red, orange, smoothstep(0.1, 0.5, heat)), white, smoothstep(0.6, 0.95, heat));
   material.colorNode = mix(ramp, orange, glow).mul(attribute('color', 'vec3'));
   const radius = uv().sub(vec2(0.5, 0.45)).length();
-  const halo = smoothstep(0, 0.45, radius).oneMinus().pow(2).mul(glow).mul(facing).mul(flicker());
+  const halo = smoothstep(0, 0.45, radius).oneMinus().pow(2).mul(glow).mul(facing).mul(flicker(spread));
   material.opacityNode = heat.add(halo);
   return material;
 }
@@ -97,13 +99,13 @@ export function sparkMaterial(live = false) {
  * like any surface (`lit`, InteriorMeshes), with heat glowing out of its
  * cracks and breathing slowly across it.
  */
-export function emberMaterial(lit, live = false) {
+export function emberMaterial(lit, live = false, spread = 0) {
   const cracks = worldNoiseField(WORLD_NOISE_LAYERS.micro);
   const billow = worldNoiseField(WORLD_NOISE_LAYERS.sky);
   const p = uv();
   const lines = float(1).sub(smoothstep(0.2, 0.4, cracks(p.mul(1.3)).b));
   const breath = smoothstep(0.45, 0.8, billow(p.mul(0.3).add(vec2(time.mul(0.05), time.mul(-0.035)))).r);
-  const glow = vec3(1.0, 0.28, 0.04).mul(lines.mul(breath.mul(1.4).add(0.08))).mul(flicker());
+  const glow = vec3(1.0, 0.28, 0.04).mul(lines.mul(breath.mul(1.4).add(0.08))).mul(flicker(spread));
   const material = new THREE.MeshBasicNodeMaterial();
   material.colorNode = lit(attribute('color', 'vec4').rgb).add(live ? glow.mul(attribute('hearthLevel', 'float')) : glow);
   return material;

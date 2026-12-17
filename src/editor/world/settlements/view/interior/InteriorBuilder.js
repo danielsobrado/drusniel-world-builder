@@ -217,7 +217,9 @@ export class InteriorBuilder {
     } else {
       group.colors.push(color[0] * open, color[1] * open, color[2] * open);
     }
-    group.uvs.push(u, v);
+    // Untextured fitted batches carry finish coefficients in their unused UV pair.
+    if (this.wareFinishes && this.materialKey === 'plain') group.uvs.push(this.finish?.[0] ?? 0, this.finish?.[1] ?? 0);
+    else group.uvs.push(u, v);
     if (this.splitFire && (group.windowFrame || this.materialKey === 'flame')) {
       const hearth = group.hearth ??= [];
       if (group.windowFrame) hearth.push(this.light[6], this.light[7], this.light[8]);
@@ -430,7 +432,7 @@ export class InteriorBuilder {
    * and scaled by `[sx, sy, sz]`. Its z is mirrored on the way in, because the
    * frame is the mirror of settlement space: the scan reads true once stored.
    */
-  mesh({ positions, normals, uvs, indices, size, tones, minY = 0 }, x, y, z, yaw, [sx, sy, sz], color) {
+  mesh({ positions, normals, uvs, indices, size, tones, finish, minY = 0 }, x, y, z, yaw, [sx, sy, sz], color) {
     this.parts?.boundary(this, true);
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     if (this.contacts && size && !frameRole(this.materialKey)) {
@@ -440,6 +442,7 @@ export class InteriorBuilder {
       this.scanBases = this.contacts.select(low, high, low, high);
     }
     const base = this.reserveVertices(positions.length / 3);
+    this.finish = finish;
     const tint = tones ? (this.meshTint ??= [0, 0, 0]) : color;
     const point = this.meshPoint ??= [0, 0, 0];
     const n = this.meshNormal ??= [0, 0, 0];
@@ -457,6 +460,7 @@ export class InteriorBuilder {
       if (tones) for (let k = 0; k < 3; k++) tint[k] = color[k] * tones[index / 3];
       this.vertex(point, n, tint, uvs[corner], uvs[corner + 1]);
     }
+    this.finish = null;
     this.scanBases = null;
     for (let index = 0; index < indices.length; index += 3) {
       this.group.indices.push(base + indices[index], base + indices[index + 1], base + indices[index + 2]);

@@ -1,3 +1,4 @@
+import { bindWorktops } from './Worktops.js';
 import { hearthOrnament } from './HearthLayout.js';
 import { OPENING } from './OpeningBake.js';
 import { SIDE_PANE } from './WindowFrame.js';
@@ -229,7 +230,7 @@ export function floorFootprint(piece) {
  * pieces are kept first, in the order the room listed them, then the small
  * loose things where there is still floor for them; a table set goes together.
  */
-function withoutOverlaps(all, fits) {
+export function withoutOverlaps(all, fits) {
   const kept = [];
   const dropped = new Set();
   const droppedSets = new Set();
@@ -254,7 +255,7 @@ function withoutOverlaps(all, fits) {
  * @param {number} ceiling the room's height, in metres
  * @returns {{ pieces: object[], lights: object[], windows: boolean }} heights are above the floor
  */
-export function planRoom(building, shell, ceiling = 2.7) {
+export function planRoom(building, shell, ceiling = 2.7, tops = null) {
   const room = {
     ...shell,
     ceiling,
@@ -270,6 +271,7 @@ export function planRoom(building, shell, ceiling = 2.7) {
       : TRADE_KINDS.has(kind) ? trade(room, random, kind)
         : STORE_KINDS.has(kind) || kind === 'smithy' ? store(room, random, kind)
           : dwelling(room, random);
+  if (tops) bindWorktops(all, tops);
   // The way in stays clear: nothing on the floor in the strip just inside the door, and nothing outside the room.
   const clear = [room.doorLeft - 0.35, room.doorRight + 0.35, room.inner - 1.5, room.inner];
   const pieces = withoutOverlaps(all, (box) => {

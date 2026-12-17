@@ -2,7 +2,7 @@ import { sha256Hex, hexToBytes } from '../../../../../cache/DerivedCacheKey.js';
 import { encodeDerivedRecord, decodeDerivedRecord } from '../../../../../cache/DerivedCacheRecord.js';
 
 const TYPES = [Float32Array, Uint32Array, Uint16Array, Uint8Array, Uint8ClampedArray];
-const SCHEMA = 8;
+const SCHEMA = 9;
 const TYPE = 5;
 
 export async function propDigest(pack) {

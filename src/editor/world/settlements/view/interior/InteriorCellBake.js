@@ -26,9 +26,10 @@ export function batchBounds(positions) {
  * One cell's rooms, without their street doorways. `ranges` follows the order of `buildings`.
  * @param {?{ bounce: object, moods: object[] }} lighting a traced bounce and each building's mood, or null for the standard bake
  */
-export function* interiorCellJob(buildings, props, cellMetres, lighting = null, refine = false) {
+export function* interiorCellJob(buildings, props, cellMetres, lighting = null, refine = false, worktops = null) {
   const lights = refine ? [] : null, ends = [];
   const builder = new InteriorBuilder({ cellMetres, bounce: lighting?.bounce });
+  builder.worktops = worktops;
   builder.sealFloor = Boolean(refine);
   builder.fitShelves = refine || Boolean(lighting);
   const index = new InteriorRoomIndex();

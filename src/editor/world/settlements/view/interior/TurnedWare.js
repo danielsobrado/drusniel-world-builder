@@ -6,7 +6,7 @@ const shapes = new Map();
 export function turnedWare(role) {
   if (shapes.has(role)) return shapes.get(role);
   const { sides, profiles } = VESSELS;
-  const { section, tint, tone } = profiles[role];
+  const { section, tint, tone, roughness, metalness } = profiles[role];
   const positions = [], tones = [], normals = [], uvs = [], indices = [];
   let previous = 0, radius = 0, height = 0;
   for (const [j, [r, y]] of section.entries()) {
@@ -33,7 +33,7 @@ export function turnedWare(role) {
     }
     previous = start;
   }
-  const prop = { positions, tones, normals, uvs, indices, minY: 0, size: [2 * radius, height, 2 * radius], tint };
+  const prop = { positions, tones, normals, uvs, indices, finish: [roughness, metalness], minY: 0, size: [2 * radius, height, 2 * radius], tint };
   shapes.set(role, prop);
   return prop;
 }

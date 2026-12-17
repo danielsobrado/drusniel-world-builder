@@ -5,7 +5,7 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
-import { roomSurface } from './RoomSurface.js';
+import { plainFinish, roomSurface } from './RoomSurface.js';
 import { glassAfterglow } from './PatchGlow.js';
 import { emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
 
@@ -23,9 +23,10 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  */
 function lit(base, glow, response, surface) {
   const fire = attribute('fire', 'vec3');
-  const modulation = response ? mix(FIRE_MEAN, flicker(), smoothstep(0, response.fireThreshold, fire.r)) : flicker();
+  const modulation = response ? mix(FIRE_MEAN, flicker(response.fireSpread), smoothstep(0, response.fireThreshold, fire.r)) : flicker();
   const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
-  const receiver = response?.shaft ? { ...surface, shaft: response.shaft, environment: response.environment, local } : surface;
+  const receiver = response?.shaft || surface?.metal
+    ? { ...surface, shaft: response.shaft, environment: response.environment, local } : surface;
   return openingLight(glow, receiver, light => base.mul(local.add(light)));
 }
 
@@ -47,13 +48,18 @@ function relief(arm, normal) {
  */
 const CONTRAST = Object.freeze({ plaster: 0.3 });
 
-export function litMaterial(set, contrast = 1, glow = null, response = null, key = null) {
+export function litMaterial(set, contrast = 1, glow = null, response = null, key = null, wareFinishes = false) {
   const spec = response?.materials[key];
   const arm = set?.arm && texture(set.arm, uv());
   const normal = set?.normal && texture(set.normal, uv()).rgb.mul(2).sub(1);
   const surface = spec && roomSurface(spec, arm, normal);
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
+  if (wareFinishes && surface) {
+    const finish = plainFinish(surface, uv(), tint);
+    material.colorNode = lit(tint.mul(finish.metal.oneMinus()), glow, response, finish);
+    return material;
+  }
   if (!set) {
     material.colorNode = lit(tint, glow, response, surface);
     return material;
@@ -106,9 +112,9 @@ function exteriorTexturedMaterial(set, slot) {
 }
 
 function materialFor(key, surfaces, { live, glow, response }) {
-  if (key === 'flame') return flameMaterial();
+  if (key === 'flame') return flameMaterial(response?.fireSpread);
   if (key === 'sparks') return sparkMaterial(live);
-  if (key === 'ember') return emberMaterial(base => lit(base, glow), live);
+  if (key === 'ember') return emberMaterial(base => lit(base, glow), live, response?.fireSpread);
   if (key === 'sky') return skyMaterial(glow);
   // The doorway seen from the street stands in the sun like the house round it.
   if (key === 'exterior') return new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 1, metalness: 0 });
@@ -130,7 +136,7 @@ function materialFor(key, surfaces, { live, glow, response }) {
     });
   }
   if (key === 'cloth') return clothMaterial(glow, response);
-  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key], glow, response, key);
+  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key], glow, response, key, key === 'plain' && Boolean(surfaces?.props));
 }
 
 /**

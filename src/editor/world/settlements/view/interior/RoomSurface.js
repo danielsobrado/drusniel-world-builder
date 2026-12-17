@@ -1,4 +1,4 @@
-import { clamp, cross, dFdx, dFdy, dot, float, max, normalLocal, positionWorld, sqrt, uv } from 'three/tsl';
+import { clamp, cross, dFdx, dFdy, dot, float, max, normalLocal, positionWorld, sqrt, uv, mix, vec3 } from 'three/tsl';
 
 // Room batches translate with the floating origin. Their axes already match world space.
 export function mappedNormal(n, map, strength, dx, dy, du, dv) {
@@ -23,5 +23,16 @@ export function roomSurface(spec, arm, map) {
     gain: arm ? arm.r.mul(spec.gain) : spec.gain,
     normal: mappedNormal(normalLocal.normalize(), map, strength, dFdx(positionWorld), dFdy(positionWorld), dFdx(uv()), dFdy(uv())),
     roughness: filteredRoughness(roughness, map, strength),
+  };
+}
+
+/** Zero roughness marks uncoated plain geometry without a finish override. */
+export function plainFinish(surface, pair, tint) {
+  const metal = pair.y;
+  return {
+    roughness: pair.x.greaterThan(0).select(pair.x, surface.roughness),
+    gain: mix(surface.gain, 1, metal),
+    f0: mix(vec3(0.04), tint, metal),
+    metal,
   };
 }

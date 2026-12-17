@@ -1,6 +1,7 @@
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { addRoom, houseShell } from '../SettlementInteriorGeometry.js';
 import { InteriorBuilder } from './InteriorBuilder.js';
+import { worktopHeights } from './Worktops.js';
 import { fittedLayout } from './InteriorConstruction.js';
 import { frameRole } from './InteriorRoomIndex.js';
 import { lightChannels } from './InteriorLightRanges.js';
@@ -8,11 +9,12 @@ import { lightChannels } from './InteriorLightRanges.js';
 /** Trace once against the geometry that will be visible at the end of the dissolve. */
 export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, refine }, props) {
   const shell = houseShell(building);
-  const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits);
+  const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits, refine ? worktopHeights(recipe) : null);
   if (!shell || (!lightOnly && !layout)) return { groups: null };
   const bounce = refine && lighting ? { ...lighting.bounce, splitFire: true } : lighting?.bounce;
   const builder = new InteriorBuilder({ bounce });
   builder.sealFloor = Boolean(refine);
+  if (lightOnly) builder.worktops = recipe?.worktops;
   builder.fitShelves = Boolean(refine);
   builder.detailContacts = refine && layout ? bounce?.contact : null;
   addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);

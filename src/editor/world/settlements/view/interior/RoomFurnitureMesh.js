@@ -6,6 +6,7 @@
  * HearthFire's.
  */
 
+import { STANDARD_TOPS, ALTAR_CLOTH } from './Worktops.js';
 import { BOARD_LEVELS, BOARD_THICKNESS, SHELF_HEIGHT, SIDE_THICKNESS } from './RoomShelves.js';
 import { chippedStone } from './ChippedStone.js';
 import { CHIMNEY_DEPTH, MANTEL_TOP } from './HearthLayout.js';
@@ -102,9 +103,10 @@ const DRAW = {
     }
   },
   table(b, p, floor) {
+    const top = p.top ?? STANDARD_TOPS.table, seat = top - 0.08;
     b.use('wood');
-    b.box(p.x - p.width / 2, p.x + p.width / 2, p.z - p.depth / 2, p.z + p.depth / 2, floor + 0.7, floor + 0.78, OAK, { underside: true });
-    legs(b, p.x, p.z, p.width, p.depth, floor, 0.7);
+    b.box(p.x - p.width / 2, p.x + p.width / 2, p.z - p.depth / 2, p.z + p.depth / 2, floor + seat, floor + top, OAK, { underside: true });
+    legs(b, p.x, p.z, p.width, p.depth, floor, seat);
     b.box(p.x - p.width / 2 + 0.12, p.x + p.width / 2 - 0.12, p.z - 0.03, p.z + 0.03, floor + 0.22, floor + 0.3, DARK_OAK);
   },
   stool(b, p, floor) {
@@ -190,10 +192,11 @@ const DRAW = {
     }
   },
   counter(b, p, floor) {
+    const top = floor + (p.top ?? STANDARD_TOPS.counter), seat = top - 0.07;
     const [x0, x1, z0, z1] = p.crosswise ? [p.x0, p.x1, p.z - 0.25, p.z + 0.25] : [p.x - 0.25, p.x + 0.25, p.z0, p.z1];
     b.use('wood');
-    b.box(x0 + 0.04, x1 - 0.04, z0 + 0.04, z1 - 0.04, floor, floor + 0.98, shade(OAK, 0.8));
-    b.box(x0, x1, z0, z1, floor + 0.98, floor + 1.05, OAK, { underside: true });
+    b.box(x0 + 0.04, x1 - 0.04, z0 + 0.04, z1 - 0.04, floor, seat, shade(OAK, 0.8));
+    b.box(x0, x1, z0, z1, seat, top, OAK, { underside: true });
   },
   cask(b, p, floor) {
     b.use('wood').prism(p.x, p.z, 0.27, floor, floor + 0.78, OAK, { sides: 12, belly: 0.16 });
@@ -280,10 +283,11 @@ const DRAW = {
     }
   },
   altar(b, p, floor) {
+    const seat = floor + p.solid[4];
     b.use('stone');
     b.box(p.x - 0.6, p.x + 0.6, p.z - 0.25, p.z + 0.25, floor, floor + 0.92, HEARTH_STONE);
-    b.box(p.x - 0.72, p.x + 0.72, p.z - 0.32, p.z + 0.32, floor + 0.92, floor + 1.05, shade(HEARTH_STONE, 1.1), { underside: true });
-    b.use('plain').box(p.x - 0.5, p.x + 0.5, p.z - 0.33, p.z + 0.33, floor + 1.05, floor + 1.06, BANNERS[1]);
+    b.box(p.x - 0.72, p.x + 0.72, p.z - 0.32, p.z + 0.32, floor + 0.92, seat, shade(HEARTH_STONE, 1.1), { underside: true });
+    b.use('plain').box(p.x - 0.5, p.x + 0.5, p.z - 0.33, p.z + 0.33, seat, seat + ALTAR_CLOTH, BANNERS[1]);
   },
   anvil(b, p, floor) {
     b.use('wood').prism(p.x, p.z, 0.22, floor, floor + 0.45, DARK_OAK, { sides: 10 });

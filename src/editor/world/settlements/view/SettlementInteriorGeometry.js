@@ -13,6 +13,7 @@ import { fitWindowShelves } from './interior/RoomShelves.js';
 import { RoomContacts } from './interior/RoomContacts.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
+import { STANDARD_TOPS } from './interior/Worktops.js';
 import { planRoom } from './interior/RoomPlan.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
@@ -206,7 +207,8 @@ export function roomLevels(building) {
 export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL_MOOD) {
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
   const { floor, height, top, doorTop } = roomLevels(building);
-  const plan = layout ?? planRoom(building, shell, height);
+  b.wareFinishes = b.fitShelves && Boolean(props);
+  const plan = layout ?? planRoom(building, shell, height, b.fitShelves ? b.worktops ?? STANDARD_TOPS : null);
   const pieces = b.fitShelves && plan.windows ? fitWindowShelves(plan.pieces, (back + inner) / 2) : plan.pieces;
   let blockers = pieces;
   if (b.fitShelves && pieces.some(p => p.type === 'shelves')) {
@@ -226,6 +228,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     surfaces.fitShelves = b.fitShelves;
+    surfaces.worktops = b.worktops;
     surfaces.sealFloor = b.sealFloor;
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);

@@ -42,12 +42,17 @@ export function joinedCounter(b, piece, floor, { timber, frame }, seed) {
     return;
   }
   // Rotate board-local x along the counter without changing winding or grain.
+  const rotate = ([x, y, z]) => [mid - z, y, x];
   const along = {
+    contacts: b.contacts && {
+      select: (a, c, d, e) => b.contacts.select(rotate(a), rotate(c), rotate(d), rotate(e)),
+    },
+    quad: (a, c, d, e, ...args) => b.quad(rotate(a), rotate(c), rotate(d), rotate(e), ...args),
     batches: b.batches,
     get group() { return b.group; },
     use: key => b.use(key),
     reserveVertices: count => b.reserveVertices(count),
-    vertex: ([x, y, z], [nx, ny, nz], ...args) => b.vertex([mid - z, y, x], [-nz, ny, nx], ...args),
+    vertex: (p, [nx, ny, nz], ...args) => b.vertex(rotate(p), [-nz, ny, nx], ...args),
   };
   joinedBoards(along, { x: (z0 + z1) / 2, z: 0, width: z1 - z0, depth: x1 - x0 }, top, random, counter, timber);
 }

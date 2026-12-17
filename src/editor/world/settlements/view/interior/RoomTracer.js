@@ -135,9 +135,8 @@ export class RoomTracer {
     const { bounds, links, faces, stack, entries } = this;
     let nearest = limit, hit = -1, hitU = 0, hitV = 0;
     const ix = 1 / (dx || EPSILON), iy = 1 / (dy || EPSILON), iz = 1 / (dz || EPSILON);
-    // Which side of a box the ray meets first on each axis. The box tests are written out: they run in the hot loop.
+    // Which side of a box the ray meets first on each axis. Reuse these offsets across the tree.
     const x0 = ix < 0 ? 3 : 0, y0 = iy < 0 ? 4 : 1, z0 = iz < 0 ? 5 : 2;
-    const x1 = 3 - x0, y1 = 5 - y0, z1 = 7 - z0;
     let depth = 0;
     if (this.nodes) {
       stack[0] = 0;
@@ -150,10 +149,8 @@ export class RoomTracer {
       const node = stack[depth], link = links[node * 2], count = links[node * 2 + 1];
       if (!count) {
         const one = (node + 1) * 6, two = link * 6;
-        let first = Math.max((bounds[one + x0] - ox) * ix, (bounds[one + y0] - oy) * iy, (bounds[one + z0] - oz) * iz, 0);
-        if (first > Math.min((bounds[one + x1] - ox) * ix, (bounds[one + y1] - oy) * iy, (bounds[one + z1] - oz) * iz)) first = FAR;
-        let second = Math.max((bounds[two + x0] - ox) * ix, (bounds[two + y0] - oy) * iy, (bounds[two + z0] - oz) * iz, 0);
-        if (second > Math.min((bounds[two + x1] - ox) * ix, (bounds[two + y1] - oy) * iy, (bounds[two + z1] - oz) * iz)) second = FAR;
+        const first = entry(bounds, one, ox, oy, oz, ix, iy, iz, x0, y0, z0);
+        const second = entry(bounds, two, ox, oy, oz, ix, iy, iz, x0, y0, z0);
         const swap = first < second;
         const far = swap ? second : first, near = swap ? first : second;
         if (far < nearest) {
@@ -196,4 +193,14 @@ export class RoomTracer {
     this.v = hitV;
     return true;
   }
+}
+
+// Reject disjoint slab intervals before computing the entry distance.
+function entry(bounds, i, ox, oy, oz, ix, iy, iz, x0, y0, z0) {
+  const x = (bounds[i + x0] - ox) * ix, endX = (bounds[i + 3 - x0] - ox) * ix;
+  const y = (bounds[i + y0] - oy) * iy, endY = (bounds[i + 5 - y0] - oy) * iy;
+  if (x > endY || y > endX || endX < 0 || endY < 0) return FAR;
+  const z = (bounds[i + z0] - oz) * iz, endZ = (bounds[i + 7 - z0] - oz) * iz;
+  if (z > endX || z > endY || x > endZ || y > endZ || endZ < 0) return FAR;
+  return Math.max(x, y, z, 0);
 }

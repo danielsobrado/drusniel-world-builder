@@ -1,9 +1,9 @@
 import { abs, cameraPosition, clamp, dot, float, max, mix, normalLocal, positionWorld, smoothstep, vec2 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
-export function validateResponse({ fireThreshold, materials }) {
+export function validateResponse({ fireThreshold, fireSpread = 0, materials }) {
   const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
-  if (!Number.isFinite(fireThreshold) || fireThreshold <= 0 || !materials ||
+  if (!valid(fireSpread) || !Number.isFinite(fireThreshold) || fireThreshold <= 0 || !materials ||
     Object.values(materials).some(m => !valid(m?.gain) || !valid(m?.roughness) || !valid(m?.normalStrength ?? 0))) throw new Error('Invalid room surface response');
 }
 
@@ -35,9 +35,14 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key, d
   const side = dot(right, sunDirection.xz);
   const sun = max(0, positive.select(side, side.negate()));
   const coverage = paneCoverage(across, along, ray.y, local.zw, surface.roughness);
-  const fresnel = mix(0.04, 1, cosine.oneMinus().pow(5));
+  const fresnel = mix(surface.f0 ?? 0.04, 1, cosine.oneMinus().pow(5));
   const pane = coverage.mul(visible);
-  const window = fill.add(key.mul(sun)).mul(pane);
+  let window = fill.add(key.mul(sun)).mul(pane);
+  // A rough metal also reflects the broad room illumination outside the pane.
+  if (surface.metal) {
+    const broad = surface.local.add(diffuse).mul(surface.roughness).mul(surface.metal);
+    window = window.add(broad.mul(pane.oneMinus()));
+  }
   const weight = fresnel.mul(surface.gain);
   const env = surface.environment;
   if (!env) return window.mul(weight);
