@@ -6,14 +6,15 @@ const CLEAR_HALF = SIDE_PANE.halfWidth - 0.01;
 const HALF_HEIGHT = SIDE_PANE.height / 2;
 
 /** The two side windows are parallel. Only the sun-facing one can project a patch. */
-export function windowProjection(sun, side, front, mask) {
+export function windowProjection(sun, side, front, mask, normal = null) {
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
   const right = side.greaterThan(0);
   const visible = right.select(floor(mask.mul(0.5)), mask.mod(2));
   const across = right.select(local.y, local.x);
   const distance = max(across, 0).div(max(abs(side), 0.02));
   const hit = local.zw.add(vec2(front, sun.y).mul(distance));
-  const incidence = smoothstep(0.04, 0.28, abs(side)).mul(max(dot(normalLocal, sun), 0));
+  const facing = max(dot(normalLocal, sun), 0);
+  const incidence = smoothstep(0.04, 0.28, abs(side)).mul(normal ? smoothstep(0, 0.04, facing) : facing);
   const reach = visible.mul(incidence).mul(smoothstep(0, 0.06, across));
   const ray = varying(vec4(hit, distance, reach));
 
@@ -27,5 +28,6 @@ export function windowProjection(sun, side, front, mask) {
   const diagonal = abs(p.y.sub(abs(p.x.sub(CLEAR_HALF / 2)).mul(0.76 / CLEAR_HALF))).sub(0.02);
   const bars = smoothstep(blur.negate(), blur, min(cross, diagonal));
   const glass = mix(bars, 0.8, smoothstep(0.02, 0.12, blur));
-  return opening.mul(glass).mul(ray.w);
+  const projected = opening.mul(glass).mul(ray.w);
+  return normal ? projected.mul(max(dot(normal, sun), 0)) : projected;
 }

@@ -53,7 +53,7 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const diffuse = varying(openingFill.mul(dot(weights, vec3(1)))
     .add(openingKey.mul(dot(weights, facing))).add(nightBounce));
   const mask = detail.mod(4);
-  const patch = windowProjection(settlementSunlight.direction, side, forward, mask);
+  const patch = windowProjection(settlementSunlight.direction, side, forward, mask, surface?.normal);
   const key = openingKey.mul(windowGain);
   if (!glow && !surface) return shade(diffuse.add(key.mul(patch)));
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);

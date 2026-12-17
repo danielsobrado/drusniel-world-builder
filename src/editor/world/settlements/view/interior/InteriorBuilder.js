@@ -69,6 +69,7 @@ export class InteriorBuilder {
    */
   enter(building, lights = [], occlusion = null, shadow = null, windows = null) {
     this.windows = windows;
+    this.contacts = null;
     this.panes = 0;
     if (windows) for (const light of lights) if (light.sky && light.opening) this.panes |= light.opening;
     this.bounce = null;
@@ -373,16 +374,19 @@ export class InteriorBuilder {
 
   /** A box seen from outside: four sides, a top, and a bottom when it hangs in the air. */
   box(x0, x1, z0, z1, bottom, top, color, { underside = false, density } = {}) {
+    this.parts?.boundary(this, true);
     this.wall(x0, z1, x1, z1, bottom, top, [0, 1], color, density);
     this.wall(x0, z0, x1, z0, bottom, top, [0, -1], color, density);
     this.wall(x1, z0, x1, z1, bottom, top, [1, 0], color, density);
     this.wall(x0, z0, x0, z1, bottom, top, [-1, 0], color, density);
     this.slab(x0, x1, z0, z1, top, true, color, density);
     if (underside) this.slab(x0, x1, z0, z1, bottom, false, color, density);
+    this.parts?.boundary(this, false);
   }
 
   /** An upright prism — a cask, a pot, a candle — optionally wider in the belly, or drawn in toward its top. */
   prism(x, z, radius, bottom, top, color, { sides = 10, belly = 0, taper = 0, cap = true } = {}) {
+    this.parts?.boundary(this, true);
     const rings = belly > 0 ? 6 : 1;
     const ringRadius = (ring) => radius * (1 + belly * Math.sin(Math.PI * ring / rings)) * (1 - taper * ring / rings);
     for (let ring = 0; ring < rings; ring += 1) {
@@ -398,12 +402,12 @@ export class InteriorBuilder {
         ], [n0, n1, n1, n0], color);
       }
     }
-    if (!cap) return;
-    for (let side = 0; side < sides; side += 1) {
+    if (cap) for (let side = 0; side < sides; side += 1) {
       const [a0, a1] = [Math.PI * 2 * side / sides, Math.PI * 2 * (side + 1) / sides];
       this.tri([x, top, z], [x + Math.cos(a0) * radius, top, z + Math.sin(a0) * radius],
         [x + Math.cos(a1) * radius, top, z + Math.sin(a1) * radius], [0, 1, 0], color);
     }
+    this.parts?.boundary(this, false);
   }
 
   /** A disc hung flat on a wall — a shield, a trencher — facing `[fx, fz]`. */
@@ -422,6 +426,7 @@ export class InteriorBuilder {
    * frame is the mirror of settlement space: the scan reads true once stored.
    */
   mesh({ positions, normals, uvs, indices }, x, y, z, yaw, [sx, sy, sz], color) {
+    this.parts?.boundary(this, true);
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const base = this.reserveVertices(positions.length / 3);
     const point = this.meshPoint ??= [0, 0, 0];
@@ -442,6 +447,7 @@ export class InteriorBuilder {
     for (let index = 0; index < indices.length; index += 3) {
       this.group.indices.push(base + indices[index], base + indices[index + 1], base + indices[index + 2]);
     }
+    this.parts?.boundary(this, false);
   }
 
   /** Indexed spatial/material batches, copied one fixed page per scheduling step. */

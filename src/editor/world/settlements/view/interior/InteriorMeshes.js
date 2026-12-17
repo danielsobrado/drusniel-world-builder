@@ -5,6 +5,7 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
+import { roomSurface } from './RoomSurface.js';
 import { glassAfterglow } from './PatchGlow.js';
 import { emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
 
@@ -33,10 +34,10 @@ function lit(base, glow, response, surface) {
  * AO and the cavities its normal map tilts away from the face darken, so joints,
  * pits and edges between stones read instead of a flat print.
  */
-function relief(set) {
-  const ao = set.arm ? texture(set.arm, uv()).r : float(1);
-  if (!set.normal) return ao;
-  const facing = texture(set.normal, uv()).b.mul(2).sub(1);
+function relief(arm, normal) {
+  const ao = arm ? arm.r : float(1);
+  if (!normal) return ao;
+  const facing = normal.z;
   return ao.mul(mix(float(1), smoothstep(0.45, 0.98, facing), RELIEF));
 }
 
@@ -48,7 +49,9 @@ const CONTRAST = Object.freeze({ plaster: 0.3 });
 
 export function litMaterial(set, contrast = 1, glow = null, response = null, key = null) {
   const spec = response?.materials[key];
-  const surface = spec && { gain: spec.gain, roughness: set?.arm ? texture(set.arm, uv()).g : float(spec.roughness) };
+  const arm = set?.arm && texture(set.arm, uv());
+  const normal = set?.normal && texture(set.normal, uv()).rgb.mul(2).sub(1);
+  const surface = spec && roomSurface(spec, arm, normal);
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
   if (!set) {
@@ -58,7 +61,7 @@ export function litMaterial(set, contrast = 1, glow = null, response = null, key
   const print = texture(set.color, uv()).rgb;
   // The set's own mean, from its smallest mip, so calming it keeps its tone.
   const calm = contrast < 1 ? mix(texture(set.color, uv()).level(12).rgb, print, contrast) : print;
-  material.colorNode = lit(calm.mul(tint).mul(relief(set)), glow, response, surface);
+  material.colorNode = lit(calm.mul(tint).mul(relief(arm, normal)), glow, response, surface);
   return material;
 }
 

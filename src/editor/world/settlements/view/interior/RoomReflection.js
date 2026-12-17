@@ -4,7 +4,7 @@ import { SIDE_PANE } from './WindowFrame.js';
 export function validateResponse({ fireThreshold, materials }) {
   const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
   if (!Number.isFinite(fireThreshold) || fireThreshold <= 0 || !materials ||
-    Object.values(materials).some(m => !valid(m?.gain) || !valid(m?.roughness))) throw new Error('Invalid room surface response');
+    Object.values(materials).some(m => !valid(m?.gain) || !valid(m?.roughness) || !valid(m?.normalStrength ?? 0))) throw new Error('Invalid room surface response');
 }
 
 /** Integrate a blurred reflected ray over a rectangular emitter in room space. */
@@ -25,7 +25,7 @@ export function paneCoverage(across, along, height, point, roughness) {
 export function roomReflection(surface, local, frame, sunDirection, fill, key, diffuse, active) {
   const right = frame.xy, front = vec2(right.y, right.x.negate());
   const view = cameraPosition.sub(positionWorld).normalize();
-  const normal = normalLocal.normalize();
+  const normal = surface.normal ?? normalLocal.normalize();
   const cosine = clamp(dot(normal, view), 0, 1);
   const ray = normal.mul(cosine.mul(2)).sub(view);
   const along = vec2(dot(ray.xz, right), dot(ray.xz, front));

@@ -268,13 +268,13 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
   const draw = layout?.drawPiece ?? drawPiece;
+  b.parts = b.collectContacts ?? b.contacts;
   for (let i = 0; i < pieces.length; i++) {
-    const start = b.collectContacts ? b.positions.length : 0;
-    const first = b.collectContacts ? b.indices.length : 0;
-    if (b.contacts) b.contacts.owner = i;
+    b.parts?.beginPiece(b, i);
     draw(b, pieces[i], floor, height, props);
-    b.collectContacts?.record(i, b, start, first);
+    b.parts?.boundary(b, false);
   }
+  b.parts = null;
   if (b.contacts) b.contacts.owner = -1;
   return plan;
 }

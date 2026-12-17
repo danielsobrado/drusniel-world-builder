@@ -33,8 +33,8 @@ bounce:
 response:
   fireThreshold: 0.32
   materials:
-    wood: { roughness: 0.58, gain: 0.65 }
-    stone: { roughness: 0.72, gain: 0.5 }
+    wood: { roughness: 0.58, gain: 0.65, normalStrength: 0.32 }
+    stone: { roughness: 0.72, gain: 0.5, normalStrength: 0.45 }
     props: { roughness: 0.52, gain: 0.55 }
     plain: { roughness: 0.68, gain: 0.32 }
 
