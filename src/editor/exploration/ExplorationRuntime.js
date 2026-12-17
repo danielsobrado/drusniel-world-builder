@@ -12,13 +12,13 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
   constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null, wildlife = null, combat = null }) {
+    hud = null, standIns = null, wildlife = null, combat = null, simulator = null, onSleep = null }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
-    Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat });
+    Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat, onSleep });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
     this.residents = new SettlementResidents({ scene: terrainView.scene, terrainView,
       roster: config.character.roster, settings: config.exploration.residents,
-      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat,
+      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat, simulator,
       worldSim: config.exploration.worldSim.enabled ? config.exploration.worldSim : null });
     // Named people get a nameplate in the walking HUD when the player stands beside them.
     this.nameplate = hud && config.exploration.worldSim.enabled
@@ -49,6 +49,7 @@ export class ExplorationRuntime {
         onLook: (yaw, pitch) => player.lookMobile(yaw, pitch),
         onSprint: running => player.setMobileInput({ running }),
         onAscend: ascend => player.setMobileInput({ ascend }), onDescend: descend => player.setMobileInput({ descend }),
+        onSleep: this.onSleep,
         onRecenter: () => player.cameraFollow.recenter(player.cameraFollow.headingYaw ?? player.yaw) });
     } else if (!enabled && this.mobile) { this.mobile.destroy(); this.mobile = null; player.resetInput(); }
     player.setMobileInput({ enabled }); this.syncMobileVisibility();
@@ -93,6 +94,11 @@ export class ExplorationRuntime {
       walkers: [...this.residents.npcs.entries.values(), ...(this.wildlife?.animals.values() ?? [])],
       serpents: Array.from(this.serpents.entries.values(), entry => entry.serpent),
     }) : 0);
+  }
+  /** Whether somebody who means the player harm is within so many metres of them. */
+  inDanger({ x, z }, metres) {
+    for (const position of this.hostiles()) if (Math.hypot(position.x - x, position.z - z) < metres) return true;
+    return false;
   }
   /** Where all those are that mean the player harm, in render space. */
   * hostiles() {

@@ -11,6 +11,7 @@ function hintColumns({ canToggleCamera, canBoost }) {
     canToggleCamera ? { key: 'V', label: 'Camera' } : null,
     { key: 'I', label: 'Bag' },
     { key: 'M', label: 'Map' },
+    { key: 'T', label: 'Sleep' },
     { key: 'N', label: 'Compass' },
     { key: 'H', label: 'Hotbar' },
     { key: 'Esc', label: 'Pause' },

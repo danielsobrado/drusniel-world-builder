@@ -2,6 +2,7 @@ export const GAMEPLAY_OVERLAY = Object.freeze({
   none: null,
   inventory: 'inventory',
   worldMap: 'world-map',
+  sleep: 'sleep',
 });
 
 export const GAMEPLAY_OVERLAY_SHORTCUTS = Object.freeze({

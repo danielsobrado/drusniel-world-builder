@@ -36,6 +36,9 @@ trade or country. Their names and person ids stay the simulator's.
 own introduction at a first meeting, and afterwards what is on their mind. It also shows how
 many times the player has met them.
 
+**After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
+[sleep and the World Simulator](sleep-and-simulation-2026-12-17.md).
+
 **Fallback.** Until a town's file arrives, and for any town the export does not cover, the
 residents are the cosmetic ones, exactly as before.
 

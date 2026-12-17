@@ -31,7 +31,7 @@ npm run dev        # Python backend + Vite frontend; Ctrl+C stops both
 | Command | What it does |
 |---|---|
 | `npm run dev` | uvicorn (auto-reload) on 127.0.0.1:3100 and Vite on 127.0.0.1:5180 |
-| `npm run dev:backend` / `npm run dev:frontend` | one of the two |
+| `npm run dev:backend` / `npm run dev:frontend` | one of the two; the backend alone is what the game needs to move the world on while the player sleeps ([guide](../docs/sleep-and-simulation-2026-12-17.md)) |
 | `npm run audit` | writes the JSON reports to `data/generated/` |
 | `npm test` | pytest (backend), then Vitest + jsdom (frontend) |
 | `npm run lint` | ruff (backend), ESLint and `tsc` (frontend) |

@@ -47,6 +47,9 @@ export class NpcSystem {
       if (this.desired.get(id)?.kind !== entry.record.kind) this.remove(id, entry);
     }
     for (const record of manifest) {
+      // The same person, on another day: what they do and have on their mind may have changed.
+      const known = this.entries.get(record.id);
+      if (known) known.record = record;
       if (this.entries.has(record.id) || this.pending.has(record.id) || this.failed.has(record.id)) continue;
       // At most two model preparations join the queue in a frame.
       if (this.pending.size >= 2) break;

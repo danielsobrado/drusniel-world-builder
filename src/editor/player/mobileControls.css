@@ -65,6 +65,11 @@
   touch-action: manipulation;
 }
 
+.touch-button--sleep {
+  bottom: 372px;
+  touch-action: manipulation;
+}
+
 .touch-button--run {
   bottom: 250px;
 }
@@ -94,6 +99,11 @@
   }
 
   .touch-button--center {
+    bottom: 124px;
+  }
+
+  .touch-button--sleep {
+    right: 102px;
     bottom: 124px;
   }
 

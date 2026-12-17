@@ -14,9 +14,9 @@ import { SettlementSamplingPreparation } from '../world/settlements/SettlementSa
  */
 export class SettlementResidents {
   constructor({ scene, terrainView, roster, settings, baseUrl, loader = null, onInstalled, populationProvider = null,
-    worldSim = null, people = null, standIns = null, combat = null }) {
+    worldSim = null, people = null, standIns = null, combat = null, simulator = null }) {
     Object.assign(this, { terrainView, settings, populationProvider, standIns });
-    this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim }) : null);
+    this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim, live: simulator }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
     this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, onInstalled, combat,
       canStand: (x, z) => this.canStand(x, z) });

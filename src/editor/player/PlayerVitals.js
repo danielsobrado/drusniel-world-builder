@@ -49,7 +49,7 @@ export class PlayerVitals {
     return this.levels.life <= 0;
   }
 
-  /** Back to full, for a respawn. */
+  /** Back to full, for a respawn or after sleep. */
   revive() {
     for (const id of Object.keys(this.levels)) {
       this.levels[id] = 1;

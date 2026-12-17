@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import yaml from 'js-yaml';
 import { defineConfig } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -5,6 +7,14 @@ import { contentLibraryPlugin } from './scripts/content-library-plugin.mjs';
 import { compiledYamlPlugin } from './scripts/compiled-yaml-plugin.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
+
+const readYaml = (file) => yaml.load(fs.readFileSync(path.resolve(root, file), 'utf8'));
+
+/** The World Simulator's scenarios as the game reaches them while the player sleeps; nothing else of its API. */
+function simulatorProxy() {
+  const { simulator: { path: prefix } } = readYaml('config/sleep.yaml'), { server } = readYaml('world-simulator/config/simulator.yaml');
+  return { [`${prefix}/scenarios`]: { target: `http://${server.host}:${process.env.WS_BACKEND_PORT ?? server.port}`, rewrite: (url) => url.replace(prefix, '/api') } };
+}
 
 export default defineConfig(({ mode }) => ({
   plugins: [compiledYamlPlugin(), contentLibraryPlugin(root)],
@@ -15,6 +25,8 @@ export default defineConfig(({ mode }) => ({
       { find: /^three$/, replacement: 'three/webgpu' },
     ],
   },
+  server: { proxy: simulatorProxy() },
+  preview: { proxy: simulatorProxy() },
   build: {
     rollupOptions: {
       input: {

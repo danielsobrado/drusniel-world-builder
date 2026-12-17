@@ -309,6 +309,15 @@ export class DayNightCycle {
     return this.dayCount;
   }
 
+  /** Let hours go by at once, as in sleep: the moon and the count of days go with them. */
+  passHours(hours) {
+    if (Number.isFinite(hours) && hours > 0) {
+      this.hour = wrapHours(this.hour + hours);
+      this.dayCount += hours / HOURS_PER_DAY;
+    }
+    return this.hour;
+  }
+
   setPaused(paused) {
     this.paused = Boolean(paused);
     return this.paused;

@@ -15,8 +15,8 @@ function createControl(tag, className) {
 }
 
 export class MobileControls {
-  constructor({ joystickRadius = 55, lookSensitivity = 0.015, onMove, onLook, onSprint, onRecenter, onAscend, onDescend, container = document.body }) {
-    Object.assign(this, { container, onAscend, onDescend });
+  constructor({ joystickRadius = 55, lookSensitivity = 0.015, onMove, onLook, onSprint, onRecenter, onAscend, onDescend, onSleep = null, container = document.body }) {
+    Object.assign(this, { container, onAscend, onDescend, onSleep });
     this.joystickRadius = joystickRadius;
     this.lookSensitivity = lookSensitivity;
     this.onMove = onMove;
@@ -69,7 +69,15 @@ export class MobileControls {
     this.container.appendChild(this.root);
     this.#verticalButton('JUMP / UP', 'touch-button--jump', this.onAscend);
     this.#verticalButton('DIVE', 'touch-button--dive', this.onDescend);
+    if (this.onSleep) this.#sleepButton();
     this.#bind();
+  }
+
+  #sleepButton() {
+    const button = createControl('button', 'touch-button touch-button--sleep');
+    button.textContent = 'SLEEP';
+    button.addEventListener('click', () => this.onSleep());
+    this.root.append(button);
   }
 
   #verticalButton(label, modifier, callback) {

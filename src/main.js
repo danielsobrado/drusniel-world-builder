@@ -96,10 +96,14 @@ import { SkyLookController } from './editor/stylized/sky/SkyLookController.js';
 import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
 import mockPeopleConfig from '../config/mock-people.yaml?compiled';
+import sleepConfig from '../config/sleep.yaml?compiled';
 import combatConfig from '../config/combat.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
 import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
+import { Sleep } from './editor/sleep/Sleep.js';
+import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
+import { WorldSimulatorClient } from './editor/sleep/WorldSimulatorClient.js';
 import { SkyClock } from './editor/stylized/sky/SkyClock.js';
 import { SnowCountryWeight } from './editor/stylized/sky/SnowCountryWeight.js';
 import { SkyRegionSampler } from './editor/stylized/sky/SkyRegionSampler.js';
@@ -1181,8 +1185,13 @@ const settlementGroundBounce = new SettlementGroundBounce(
     window.addEventListener(DIFFICULTY_EVENT, followDifficulty);
     resources.defer(() => window.removeEventListener(DIFFICULTY_EVENT, followDifficulty));
   }
+  let sleep = null;
   hudKeyHandler = (event) => {
     if (gameplayOverlayController.isWorldInputBlocked()) return false;
+    if (event.code === sleepConfig.key && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && viewModeController.mode === PLAYER_MODE_WALK) {
+      void sleep?.begin();
+      return true;
+    }
     return viewModeUi.hud.handleKeyDown(event);
   };
 
@@ -1944,13 +1953,28 @@ const settlementGroundBounce = new SettlementGroundBounce(
     if (reflections?.planarTarget) targets.set(reflections.planarTarget, 'waterReflectionPlanar');
     creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false, preparation: drawPreparation });
   }
+  // A scripted walk meets the people of the export on disk, whatever runs beside it.
+  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator });
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat,
+    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, onSleep: () => void sleep?.begin(),
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);
+  const sleepCurtain = new SleepCurtain({ parent: ui.viewport, overlays: gameplayOverlayController });
+  resources.own(sleepCurtain);
+  sleep = new Sleep({
+    config: sleepConfig, cycle: dayNightCycle, vitals: playerVitals, simulator, eyes: sleepCurtain,
+    refusal: () => {
+      const status = viewModeController.getPlayerFrameStatus();
+      if (!status || viewModeController.paused || exploration.tour.active) return 'You cannot sleep now';
+      if (!status.grounded || status.waterState !== PLAYER_WATER_DRY) return 'You need dry ground to sleep on';
+      return exploration.inDanger(status.position, sleepConfig.clear) ? 'You cannot sleep with enemies near' : null;
+    },
+    onPeople: (people) => exploration.residents.people?.adopt(people),
+    notify: (notice) => viewModeUi.hud.notify(notice),
+  });
   if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor, { exploration, deferredWork, drawPreparation });
   if (restoreState) await startup.wait(restoreEditorRecoveryState(restoreState, { controller, editorCamera, playerController, viewModeController, proceduralWorkshop }));
   boot.finish();

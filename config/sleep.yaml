@@ -1,0 +1,21 @@
+# Sleeping (src/editor/sleep/): how long one sleeps, where one may not, and the World Simulator, which runs meanwhile.
+key: KeyT
+# By night one sleeps until this hour. Where that is nearer than `shortest` or further than `longest` hours, one sleeps `nap` hours.
+wakeHour: 7
+shortest: 2
+longest: 12
+nap: 8
+# Metres within which nobody fierce may be.
+clear: 35
+# Seconds the screen stays dark at least.
+dark: 2.4
+simulator:
+  # Served by Vite, which hands it on to the simulator's own port (vite.config.js, world-simulator/config/simulator.yaml).
+  path: /world-sim-api
+  # The game's own scenario, made from the imported world the first time one sleeps. Others are never touched.
+  scenario: { id: game-world, name: Game world, seed: 1212 }
+  # Most days one night makes up for, and milliseconds it may take before one wakes without it.
+  mostDays: 60
+  timeoutMs: 20000
+  # Pieces of news one wakes to.
+  news: 2

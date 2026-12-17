@@ -85,6 +85,12 @@ Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and diffic
 `Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
 
+## Sleep and the World Simulator
+
+The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
+[sleep and the World Simulator](docs/sleep-and-simulation-2026-12-17.md). The game must work without it. Never step or change any other
+scenario from the game, and go through `WorldSimulatorClient`.
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in
