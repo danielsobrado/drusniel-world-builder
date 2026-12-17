@@ -576,11 +576,17 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
   const hlodHorizonCuller = new HlodHorizonCuller({
     enabled: Boolean(hlodConfig?.enabled !== false && hlodConfig?.horizonOcclusion?.enabled !== false),
     demandDriven: hlodConfig?.options?.demandHorizon,
+    backdrop: hlodConfig?.options?.backdropWorker ? () => terrainView.macroFarTerrain : null,
     minDistanceMeters: hlodConfig?.horizonOcclusion?.minDistanceMeters ?? 512,
     maxSubdivisions: hlodConfig?.horizonOcclusion?.maxSubdivisions ?? 4,
     sampleHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
-    getRevision: () => `${worldStore.baseTerrainRevision}:${worldStore.revision}`,
+    getRevision: () => {
+      const backdrop = hlodConfig?.options?.backdropWorker && terrainView.macroFarTerrain;
+      const surface = backdrop?.mesh?.visible ? backdrop.geometry.attributes.position.version : -1;
+      return `${worldStore.baseTerrainRevision}:${worldStore.revision}:${surface}`;
+    },
   });
+  resources.own(hlodHorizonCuller);
 
   const constructionCompiler = new ConstructionCompilerClient();
   resources.own(constructionCompiler);
@@ -2432,10 +2438,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     // slice work is arbitrated by publicationScheduler below.
     const hlodViewportHeight = terrainView.viewportHeight ?? terrainView.renderer?.domElement?.height ?? 0;
     const hlodScale = hlodBudget.update(frameTimestamp);
+    if (profiling) PerfCounters.set('hlodErrorScale', hlodScale);
     const shouldYieldHlod = () => deferredWork.shouldYield();
     deferredWork.tryRun(() => hlodHorizonCuller.advance(canonicalFocus, shouldYieldHlod));
-    settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork);
-    constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
+    settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork, hlodScale);
+    constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
     rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
     canopyStandHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
     regionalHlod?.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, hlodScale, shouldYieldHlod);

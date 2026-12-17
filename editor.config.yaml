@@ -176,6 +176,7 @@ worldPartition:
     # Independent native A/B switches. Keep off pending hardware acceptance.
     options:
       demandHorizon: false
+      backdropWorker: false
       publishedHandoff: false
       rockIndexRatio: 0.5
       bakedMaterials: false

@@ -1,3 +1,4 @@
+import { selectHlodOptions } from '../world-partition/HlodOptions.js';
 import enhancementsSource from '../../config/render-enhancements.yaml?compiled';
 import { resolveRenderEnhancements } from './RenderEnhancements.js';
 import ambientEffectsConfigSource from '../../config/ambient-effects.yaml?compiled';
@@ -82,9 +83,10 @@ function applyRuntimeOverrides(config) {
   // `?wpPolicy=A|B|C|D|E`, `?wpEnabled=0|1`, `?hlod=0|1`, and `?hlodDomains=settlements,constructions,geology,canopy`
   const wpPolicy = params.get('wpPolicy');
   const wpEnabled = params.get('wpEnabled');
+  const selection = params.get('hlodOptions');
   const hlodParam = params.get('hlod');
   const hlodDomainsParam = params.get('hlodDomains');
-  if (config.worldPartition && (wpPolicy || wpEnabled !== null || hlodParam !== null || hlodDomainsParam !== null)) {
+  if (config.worldPartition && (wpPolicy || wpEnabled !== null || hlodParam !== null || hlodDomainsParam !== null || selection !== null)) {
     let hlod = config.worldPartition.hlod;
     if (hlod) {
       const enabled = hlodParam !== null
@@ -96,6 +98,7 @@ function applyRuntimeOverrides(config) {
       hlod = Object.freeze({
         ...hlod,
         enabled,
+        options: selectHlodOptions(hlod.options, enabled ? selection : 'none'),
         settlements: Object.freeze({
           ...hlod.settlements,
           enabled: enabled && (activeDomains ? activeDomains.has('settlements') : hlod.settlements.enabled),

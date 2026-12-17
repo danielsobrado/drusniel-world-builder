@@ -322,7 +322,7 @@ export class ConstructionCompoundHlodView {
     }
   }
 
-  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false) {
+  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false, hlodScale = 1) {
     if (!this.enabled || this.disposed || !camera || !(viewportHeight > 0)) {
       this.root.visible = false;
       return;
@@ -380,7 +380,7 @@ export class ConstructionCompoundHlodView {
       );
       const sseWantsProxy = wantsHlodProxyByScreenError({
         pixelError,
-        maxScreenErrorPixels: this.maxScreenErrorPixels,
+        maxScreenErrorPixels: this.maxScreenErrorPixels * hlodScale,
         previousProxy: cluster.wantsProxy,
         hysteresisRatio: this.hysteresisRatio,
       });

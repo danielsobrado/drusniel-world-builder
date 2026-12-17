@@ -292,6 +292,7 @@ export function parseQaParams(search = '') {
     // `wsc=0` keeps the World Surface Context window unbuilt: the A/B for its budgets.
     wsc: readBoolean(params, 'wsc', true),
     hlod: params.has('hlod') ? readBoolean(params, 'hlod', true) : null,
+    hlodOptions: params.get('hlodOptions'),
     hlodDomains: params.get('hlodDomains') ?? null,
     districtLod: params.has('districtLod') ? readBoolean(params, 'districtLod', true) : null,
     gpuTimings: readBoolean(params, 'gpuTimings', false),

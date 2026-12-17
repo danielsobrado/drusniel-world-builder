@@ -16,6 +16,7 @@
  *     that camera cell at O(1) lookup cost.
  */
 
+import { BackdropHorizon } from './BackdropHorizon.js';
 import { MinHeightPyramid, isTargetTerrainOccluded } from '../render/visibility/TerrainHorizonOcclusion.js';
 import { PerfCounters } from '../editor/performance/qa/PerfCounters.js';
 
@@ -39,7 +40,10 @@ export class HlodHorizonCuller {
     maxSubdivisions = 4,
     rowsPerSlice = 12,
     demandDriven = false,
+    backdrop = null,
   } = {}) {
+    this.backdrop = backdrop;
+    this.raster = backdrop ? new BackdropHorizon() : null;
     this.demandDriven = demandDriven;
     this.requested = false;
     this.sampleHeight = sampleHeight;
@@ -91,7 +95,13 @@ export class HlodHorizonCuller {
     this.invalidate();
   }
 
+  dispose() {
+    this.invalidate();
+    this.enabled = false;
+  }
+
   invalidate() {
+    this.raster?.dispose();
     this.requested = false;
     this.pyramid = null;
     this.pyramidCenter = null;
@@ -133,11 +143,18 @@ export class HlodHorizonCuller {
       || Math.hypot(snappedX - this.pyramidCenter.x, snappedZ - this.pyramidCenter.z) >= WINDOW_SNAP_METERS;
 
     if (!needsRebuild) {
+      if (this.raster?.pending) this.raster.dispose();
       this.buildJob = null;
       this.requested = false;
       return true;
     }
     if (shouldYield()) return this.pyramid !== null;
+    if (this.raster && maxSliceMs !== Infinity && this.raster.request(this.backdrop(), this,
+      { x: snappedX, z: snappedZ }, revision)) {
+      this.buildJob = null;
+      return this.pyramidRevision === revision && this.pyramid !== null;
+    }
+    if (this.raster?.pending) this.raster.dispose();
 
     if (
       !this.buildJob
@@ -210,27 +227,25 @@ export class HlodHorizonCuller {
     }
 
     if (job.nextIndex >= totalCells && !shouldYield()) {
-      this.pyramid = new MinHeightPyramid(
-        job.heights,
-        job.size,
-        job.size,
-        job.originX,
-        job.originZ,
-        s,
-      );
-      this.pyramidCenter = { x: job.centerX, z: job.centerZ };
-      this.pyramidRevision = job.revision;
-      this.buildJob = null;
-      this.requested = false;
-      this.stats.pyramidBuilds += 1;
-      PerfCounters.set('hlodHorizonReusedCells', this.stats.reusedCells);
-      this.clearCameraCache();
+      const pyramid = new MinHeightPyramid(job.heights, job.size, job.size, job.originX, job.originZ, s);
+      this.publish(pyramid, { x: job.centerX, z: job.centerZ }, job.revision);
     }
 
     const elapsed = performance.now() - started;
     this.stats.cpuMs += elapsed;
     PerfCounters.inc('hlodHorizonCpuMs', elapsed);
     return this.pyramid !== null;
+  }
+
+  publish(pyramid, center, revision) {
+    this.pyramid = pyramid;
+    this.pyramidCenter = center;
+    this.pyramidRevision = revision;
+    this.buildJob = null;
+    this.requested = false;
+    this.stats.pyramidBuilds += 1;
+    PerfCounters.set('hlodHorizonReusedCells', this.stats.reusedCells);
+    this.clearCameraCache();
   }
 
   #ensureCameraVolume(cameraWorldPos) {

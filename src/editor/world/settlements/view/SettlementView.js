@@ -357,7 +357,7 @@ export class SettlementView {
    * @param {() => boolean} shouldYield whether this frame's deferred budget is spent
    * @param {?THREE.Camera} camera the active camera, in render space; placements outside its view are not drawn
    */
-  update(focus, timestamp, shouldYield = () => false, camera = null, budget = null) {
+  update(focus, timestamp, shouldYield = () => false, camera = null, budget = null, hlodScale = 1) {
     if (this.disposed) return;
     this.root.visible = this.enabled;
     this.pavingRoot.visible = this.enabled;
@@ -414,7 +414,7 @@ export class SettlementView {
     }
     const viewportHeight = view.viewportHeight ?? view.renderer?.domElement?.height ?? 0;
     const districtViewContext = camera && viewportHeight > 0
-      ? { camera, viewportHeight, origin }
+      ? { camera, viewportHeight: viewportHeight / hlodScale, origin }
       : null;
     let districtChanged = false;
     for (const site of this.sites.values()) {

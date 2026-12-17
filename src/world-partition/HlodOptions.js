@@ -1,4 +1,4 @@
-const switches = ['demandHorizon', 'publishedHandoff', 'bakedMaterials', 'regional', 'adaptive'];
+const switches = ['demandHorizon', 'backdropWorker', 'publishedHandoff', 'bakedMaterials', 'regional', 'adaptive'];
 
 export function resolveHlodOptions(input = {}) {
   const options = { ...input };
@@ -30,4 +30,13 @@ export function resolveHlodOptions(input = {}) {
     check('responseFrames', 2, 240, true);
   }
   return Object.freeze(options);
+}
+
+export function selectHlodOptions(options, selection) {
+  if (selection === null) return options;
+  const keys = selection === 'all' ? switches : selection === 'none' ? [] : selection.split(',');
+  for (const key of keys) {
+    if (!switches.includes(key)) throw new TypeError(`Unknown HLOD option: ${key}`);
+  }
+  return resolveHlodOptions({ ...options, ...Object.fromEntries(switches.map(key => [key, keys.includes(key)])) });
 }

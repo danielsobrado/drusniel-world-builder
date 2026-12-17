@@ -78,7 +78,7 @@ export class RockClusterHlodView {
     this.evalIntervalMs = 1000 / Math.max(1, hlodConfig?.evaluationHz ?? 20);
 
     const rockLod = stylizedConfig?.lod?.rock ?? stylizedConfig?.rocks?.lod;
-    const nearRockRings = (stylizedConfig?.lod?.enabled ?? rockLod?.enabled) ? (rockLod.proxyRadius ?? 3) : (stylizedConfig?.rocks?.residentRadius ?? 2);
+    const nearRockRings = (stylizedConfig?.lod?.enabled ?? rockLod?.enabled) ? (rockLod?.proxyRadius ?? 3) : (stylizedConfig?.rocks?.residentRadius ?? 2);
     this.nearRockRadiusChunks = nearRockRings;
 
     this.root = new THREE.Group();
