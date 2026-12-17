@@ -37,3 +37,11 @@ response:
     stone: { roughness: 0.72, gain: 0.5 }
     props: { roughness: 0.52, gain: 0.55 }
     plain: { roughness: 0.68, gain: 0.32 }
+
+# Active only in nearby sunlight review with indoor enabled. Distances in metres.
+indoor:
+  exitLead: 1.6
+  portalMargin: 0.28
+  wallMargin: 0.08
+  shaftDensity: 0.075
+  shaftReach: 5.5

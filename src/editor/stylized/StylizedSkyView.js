@@ -525,7 +525,7 @@ export class StylizedSkyView {
       cloudSharpness: this.look.cloudSharpness,
       sharedMotion: this.sharedCloudMotion,
     });
-    if (this.cloudNoiseCache) {
+    if (this.cloudNoiseCache && !this.terrainView.interiorCells?.budget?.covered(this.terrainView, camera)) {
       const projected = cloudShadowUniforms.sunProjected.value;
       const wrapped = this.cameraWorldPosition.value;
       const focus = cloudMotionCoordinatesReference({

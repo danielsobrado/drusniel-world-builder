@@ -47,7 +47,7 @@ const CONTRAST = Object.freeze({ plaster: 0.3 });
 
 export function litMaterial(set, contrast = 1, glow = null, response = null, key = null) {
   const spec = response?.materials[key];
-  const surface = spec && { gain: spec.gain, roughness: set?.arm ? texture(set.arm, uv()).g : float(spec.roughness) };
+  const surface = spec && { shaft: response.shaft, gain: spec.gain, roughness: set?.arm ? texture(set.arm, uv()).g : float(spec.roughness) };
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
   if (!set) {

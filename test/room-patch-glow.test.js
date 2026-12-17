@@ -120,6 +120,7 @@ test('it compiles for both backends, and other towns keep the shader they had', 
     const day = { ...settings, afterglow: {} };
     const [plain, returned, byDay, byNight] = [null, sunlightReturn(sunReturn), townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
     const reflected = shaders(null, forceWebGL, response);
+    shaders(townGlow(settings, 'contia'), forceWebGL, { ...response, shaft: { density: uniform(0), reach: 5 } });
     plain.forEach(([key, code], i) => {
       if (response.materials[key]) assert.notEqual(reflected[i][1], code, key);
       const unlit = ['flame', 'sparks', 'sky'].includes(key);

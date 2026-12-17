@@ -192,7 +192,7 @@ function standardFrame(b, shell, floor, top, doorTop, hearth, plan) {
 }
 
 /** Absolute heights of a room's floor, ceiling and door head. */
-function roomLevels(building) {
+export function roomLevels(building) {
   const floor = building.pad + HOUSE_SHELL.floorOffset;
   const height = roomHeight(building);
   const top = floor + height;

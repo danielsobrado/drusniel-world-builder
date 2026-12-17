@@ -1716,6 +1716,8 @@ were trimmed and levelled offline but not heard in game.
 
 - Review [support contacts and reflected panes](plans/interior-hybrid-gi/fixtures/geometry-response/review-2026-12-17.md) at grazing angles. Check rugs, shelves, disconnected feet, fire modulation and shader time.
 
+- Compare [indoor visibility and shafts](plans/interior-hybrid-gi/fixtures/indoor/review-2026-12-17.md) with the same nearby sunlight run. Log GPU pass times, draws, shadow and cloud refresh, indoorFrames and outdoorObjectsSkipped. Turn rapidly, approach backwards and cross the doorway in both directions. Check for missing street detail, stale reflections, exposure jumps and exit hitches.
+
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

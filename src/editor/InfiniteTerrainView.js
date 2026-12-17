@@ -656,6 +656,7 @@ export class InfiniteTerrainView {
   render(camera) {
     this.finishApplications = 0;
     this.activeRenderPath = 'direct';
+    const budget = this.interiorCells?.budget;
     this.coastalSwash?.update(camera, waterVisualClock.value);
     updateWaterResidentRim({ focusChunk: this.focusChunk, chunkSize: this.chunkSize, tileSize: this.worldStore.tileSize,
       loadRadius: this.streamingConfig.loadRadius, floatingOrigin: this.floatingOrigin, fogColor: this.scene?.fog?.color });
@@ -666,7 +667,7 @@ export class InfiniteTerrainView {
       // in beforeMainRender, never inside `draw`, or they render a frame late.
       const draw = () => {
         if (
-          this.godRays.enabled
+          !budget?.active && this.godRays.enabled
           && ['volumetric', 'cinematic'].includes(this.godRays.technique)
           && this.godRays.render(camera)
         ) {
@@ -675,7 +676,7 @@ export class InfiniteTerrainView {
           return;
         }
         if (this.postProcessing?.render(camera)) { this.activeRenderPath = 'post-processing'; return; }
-        if (!this.godRays.render(camera)) {
+        if (budget?.active || !this.godRays.render(camera)) {
           this.renderer.render(this.scene, camera);
         }
       };
@@ -696,6 +697,8 @@ export class InfiniteTerrainView {
     } catch (error) {
       this.mainRenderFailed?.();
       throw error;
+    } finally {
+      budget?.end();
     }
     const stats = this.occlusion.stats;
     PerfCounters.set(PERF_COUNTER_OCCLUSION_CANDIDATES, stats.candidates);

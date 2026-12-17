@@ -1,8 +1,9 @@
 import { Color } from 'three/webgpu';
-import { attribute, cos, dot, float, floor, max, normalLocal, sin, varying, vec2, vec3 } from 'three/tsl';
+import { attribute, cos, dot, float, floor, max, normalLocal, sin, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { frameUniform } from '../../../../../render/FrameUniforms.js';
 import { getSettlementVisualQualityConfig } from '../../../../../config/SettlementVisualQualityConfig.js';
 import { settlementSunlight } from '../SettlementWindowLight.js';
+import { windowShaft } from './WindowShaft.js';
 import { roomReflection } from './RoomReflection.js';
 import { FRAME_SPAN } from './WindowFrame.js';
 import { paneAfterglow, patchCore, patchGlow } from './PatchGlow.js';
@@ -56,9 +57,14 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const key = openingKey.mul(windowGain);
   if (!glow && !surface) return shade(diffuse.add(key.mul(patch)));
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
-  const finish = light => surface
-    ? shade(light).add(roomReflection(surface, local, right, front, mask, facing, openingFill, openingKey))
-    : shade(light);
+  const finish = light => {
+    if (!surface) return shade(light);
+    const frame = varying(vec4(right, mask.mod(2), floor(mask.mul(0.5))));
+    const lit = shade(light).add(roomReflection(surface, local, frame, settlementSunlight.direction, openingFill, openingKey));
+    if (!surface.shaft) return lit;
+    const scatter = windowShaft(surface.shaft, local, frame, settlementSunlight.direction);
+    return lit.add(key.mul(scatter));
+  };
   if (!glow) return finish(diffuse.add(key.mul(patch)));
   const bounce = patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front, mask);
   const core = glow.sunlight ? patch : patchCore(glow).mul(patch);

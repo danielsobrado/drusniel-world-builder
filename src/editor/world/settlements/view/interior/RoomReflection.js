@@ -1,4 +1,4 @@
-import { abs, cameraPosition, clamp, dot, float, max, mix, normalLocal, positionWorld, smoothstep, varying, vec2 } from 'three/tsl';
+import { abs, cameraPosition, clamp, dot, float, max, mix, normalLocal, positionWorld, smoothstep, vec2 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
 export function validateResponse({ fireThreshold, materials }) {
@@ -22,16 +22,18 @@ export function paneCoverage(across, along, height, point, roughness) {
 }
 
 /** Reuse the projection frame and its visibility bits. Decode yaw and masks before interpolation. */
-export function roomReflection(surface, local, right, front, mask, facing, fill, key) {
+export function roomReflection(surface, local, frame, sunDirection, fill, key) {
+  const right = frame.xy, front = vec2(right.y, right.x.negate());
   const view = cameraPosition.sub(positionWorld).normalize();
   const normal = normalLocal.normalize();
   const cosine = clamp(dot(normal, view), 0, 1);
   const ray = normal.mul(cosine.mul(2)).sub(view);
-  const along = vec2(dot(ray.xz, varying(right)), dot(ray.xz, varying(front)));
+  const along = vec2(dot(ray.xz, right), dot(ray.xz, front));
   const positive = along.x.greaterThan(0);
   const across = positive.select(local.y, local.x);
-  const visible = positive.select(varying(mask.mul(0.5).floor()), varying(mask.mod(2)));
-  const sun = positive.select(varying(facing.z), varying(facing.y));
+  const visible = positive.select(frame.w, frame.z);
+  const side = dot(right, sunDirection.xz);
+  const sun = max(0, positive.select(side, side.negate()));
   const coverage = paneCoverage(across, along, ray.y, local.zw, surface.roughness);
   const fresnel = mix(0.04, 1, cosine.oneMinus().pow(5));
   return fill.add(key.mul(sun)).mul(coverage).mul(visible).mul(fresnel).mul(surface.gain);

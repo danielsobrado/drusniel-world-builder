@@ -4,7 +4,7 @@
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next without the GPU · P4** — Measure indoor culling, portal transitions and window shafts. Check stacked supports and flicker in motion. [Wall contacts and fitted shelves](fixtures/walls/review-2026-12-17.md) are ready for review. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
+**Next without the GPU · P4** — Check stacked supports, flicker in motion and shaft continuity on cloth. [Indoor visibility and shafts](fixtures/indoor/review-2026-12-17.md) await full-world profiling. [Wall contacts and fitted shelves](fixtures/walls/review-2026-12-17.md) are ready for review. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
 
 **Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-16.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
@@ -19,7 +19,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | P2 | Directional material response | Planned | Compare the same surfaces under moving sun, fire and camera. |
 | P3 | Visibility, residency and entry | In progress | [One nearby room](fixtures/residency/review-2026-12-16.md) shares standard batches. [Standard rooms by cell](fixtures/cells/review-2026-12-16.md) removes most up-front generation as a second QA mode. Detail now [dissolves in and out](fixtures/handoff/review-2026-12-16.md). Decide cell size against draws on native hardware, then judge the dissolve in motion. |
 | P4 | Indirect light and grounding | In progress | [P4.1 decided](fixtures/bounce/review-2026-12-16.md): a traced bounce shared by 0.2 m patches, in the existing vertex channels. The probe grid and directional coefficients are rejected. Its [mood differs by realm and building](fixtures/moods/review-2026-12-16.md). One approached room can now fade to traced lighting in QA. [Emitter controls, finer contacts and durable reuse](fixtures/revisit/review-2026-12-16.md) ready for review. [Baked sun directions rejected](fixtures/sunlight/review-2026-12-16.md), cold rooms 18 % faster. |
-| P5 | Local reflections and atmosphere | Planned | Test reflections, shafts and dust independently before combining. |
+| P5 | Local reflections and atmosphere | Partial prototype | Test reflections, shafts and dust independently before combining. |
 | P6 | Distinct layouts and lived-in rooms | Planned | Reuse the P0 fixture set to measure meaningful diversity. |
 | P7 | World rollout and acceptance | Planned | Expand only after the flagship room clears the visual and hardware gates. |
 
@@ -63,6 +63,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-16 | P4.2–4 · control 0691df6 | [Cold generation, small contacts and moving sunlight](fixtures/return/review-2026-12-16.md) · 534 focused tests, 21 simulated walks, both 134-room catalog modes, lint and build passed with chunk warnings. Lower p95 in both lighting runs, variable maxima. QA only. |
 | 2026-12-17 | P4.3–4 · control 73153a8 | [Partition visibility and wall contacts](fixtures/walls/review-2026-12-17.md) · 556 focused tests, 21 simulated walks, 536 catalog updates with procedural and scanned props, lint and build passed with chunk warnings. Fitted shop shelving and matched software views. |
 | 2026-12-17 | P4.4 and P5.1 prototype · control 59ea64e | [Geometry contacts and reflected windows](fixtures/geometry-response/review-2026-12-17.md) · 560 tests, 21 walks, 536 catalog cases, changed-file lint and build passed with chunk warnings. Native review pending. |
+| 2026-12-17 | P3 and P5.2 · control 85aa2db | [Indoor visibility and window shafts](fixtures/indoor/review-2026-12-17.md) · 563 focused and 40 outdoor regression tests, 21 simulated walks, lint and build with chunk warnings. Identical culling-only JPEGs in three isolated views. Full-world GPU savings unverified. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -210,6 +211,7 @@ The existing `InteriorBatchStore.js` groups rooms by material and 256 m cell. `S
 
 - [x] **P3.1** Compare a room-to-index-range table with a small independently batched doorway neighbourhood. Measure extra draws, index updates and culling time. Preserve shared material and texture ownership. Exclude exactly the replaced geometry at publication.
   - [x] Compare [shared ranges and independent batches](fixtures/residency/review-2026-12-16.md). Keep the standard room through worker completion and draw preparation. Test range restoration including page splits and zero-copy tail removal.
+- [x] **P3 indoor study** Suppress outdoor draws and auxiliary passes only with a published room, safe camera clearance and the doorway outside the padded frustum. Restore on turn, approach and render failure.
 - [ ] **P3.2** Predict entry using camera direction, walker velocity, portal proximity and visibility from the street. Use separate enter/leave thresholds. Keep the occupied room, visible adjacent spaces and necessary shadow and reflection contributors. Avoid one GPU light, material or draw per object.
 - [ ] **P3.3** Schedule decoding, mesh generation, uploads and warmup with [existing draw preparation](../../../src/render/preparation/) and `SettlementSite.js`. Keep the old collidable room ready until candidate resources and pipelines are complete. Publish atomically. Use a generation token and renderer epoch to reject stale results.
 - [ ] **P3.4** Release evicted geometry, textures and probe references exactly once. Exercise rapid reversal, rebase, teleport, late worker completion, memory pressure and device loss. Record peak overlap of control and candidate assets.
@@ -256,6 +258,7 @@ The optional nearby mode covers the first P3.2–P3.4 prototype. The next checks
 
 - [x] **P5.1 study** Reflect visible side panes using the live sky, viewing angle and surface roughness in streamed bounce QA.
 - [ ] **P5.1** Start with shared prefiltered environments for taverns, chapels, noble residences, forges, timber dwellings, stone rooms and underground halls. Select by room and tint to actual illumination. Sample by roughness, blend near openings and suppress outdoor sky in closed rooms. Compare a local baked probe only for important locations. Avoid per-frame cubemap captures.
+- [x] **P5.2 study** Clip shafts analytically against the eye segment, glazing bars and pane visibility in nearby sunlight QA. Check motion, occluders and outdoor pass handoff on hardware.
 - [ ] **P5.2** Prototype an inexpensive shaft volume clipped to the opening, receiver depth and room bounds. Share direction, visibility and cloud attenuation with `WindowProjection.js`. Fade it at grazing angles and occluders. Reuse an existing depth source where available. Do not introduce a whole-scene copy solely for shafts.
 - [ ] **P5.3** Limit dust to lit volumes and use shared particle budgets. Differentiate kitchen smoke, clean chapel air and a busy tavern. Test shafts without dust and dust without shafts. Reject particles visible through walls, excessive bloom and flat fog.
 - [ ] **P5.4** Compare fixed exposure before evaluating adaptation. Retain the outdoor clock, sky colour and exposure owner. Test walking into sunlight, facing a dark wall, turning back and extinguishing the hearth.

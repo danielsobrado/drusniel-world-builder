@@ -486,6 +486,12 @@ export class StylizedSurfaceView {
     this.farShadowAdmission = config.enhancements?.farShadowAdmission && terrainView.renderer?.backend?.isWebGPUBackend === true ? new FarCascadeAdmission(config.enhancements.auxiliaryPassBudget) : null;
     this.reflectionAdmission = this.reflections && config.enhancements?.reflectionAdmission ? new ReflectionAdmission(config.enhancements.auxiliaryPassBudget) : null;
     terrainView.beforeMainRender = camera => {
+      if (terrainView.interiorCells?.budget?.begin(terrainView, this, camera)) {
+        this.reflectionReservation?.cancel();
+        this.reflectionReservation = this.reflectionPrepared = null;
+        this.reflectionBudgetReserved = false;
+        return;
+      }
       // Only ocean water slots read the offshore FFT: inland it would step and transform for nothing.
       if (this.oceanFft) {
         if (this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible)) {
@@ -554,6 +560,7 @@ export class StylizedSurfaceView {
       );
     };
     terrainView.mainRenderFailed = () => {
+      if (terrainView.interiorCells?.budget?.active) return;
       this.farShadowAdmission?.end(false);
       this.reflectionReservation?.cancel();
       this.reflectionReservation = null;
@@ -561,6 +568,7 @@ export class StylizedSurfaceView {
       this.reflectionPrepared = null;
     };
     terrainView.afterMainRender = camera => {
+      if (terrainView.interiorCells?.budget?.active) return;
       this.farShadowAdmission?.end();
       const prepared = this.reflectionPrepared;
       this.reflectionPrepared = null;
