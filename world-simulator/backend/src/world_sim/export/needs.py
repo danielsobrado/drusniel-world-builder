@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from ..peoples.regions import region_of
+from ..peoples.regions import delved_region
 from ..simulation.contracts import SettlementState
 from ..simulation.engine import baseline_state
 
@@ -28,17 +28,17 @@ def town_needs(settlement: SettlementState) -> dict[str, Any]:
 
 
 def underground_towns(model: Any, *, seed: int, start_year: int) -> dict[str, Any]:
-    """The baseline needs of every town in a region that lives below the ground, keyed by Azgaar burg."""
+    """The baseline needs of every town that lives in the rock or keeps a hold there, keyed by Azgaar burg."""
     peoples = model.config.peoples
-    settings = peoples["regions"]["settings"]
     cultures = peoples["sourceMappings"]
-    ids = [record["id"] for record in model.audit["settlements"]
-           if settings.get(region_of(peoples, record["stateName"], cultures.get(
-               (record.get("cultureId") or "").removeprefix("culture:azgaar:")))) == "underground"]
+    regions = {record["id"]: region for record in model.audit["settlements"]
+               if (region := delved_region(peoples, record["stateName"], cultures.get(
+                   (record.get("cultureId") or "").removeprefix("culture:azgaar:"))))}
+    ids = list(regions)
     state = baseline_state(model, scenario_id="town-needs", settlement_ids=ids, seed=seed, start_year=start_year)
     return {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId,
             "sourceFingerprint": state.world.sourceFingerprint, "date": state.date.label,
-            "towns": {str(s.sourceId): {"name": s.name, **town_needs(s)} for s in sorted(state.settlements, key=lambda s: s.sourceId)}}
+            "towns": {str(s.sourceId): {"name": s.name, "region": regions[s.settlementId], **town_needs(s)} for s in sorted(state.settlements, key=lambda s: s.sourceId)}}
 
 
 def write_underground_towns(document: dict[str, Any], directory: Path) -> Path:

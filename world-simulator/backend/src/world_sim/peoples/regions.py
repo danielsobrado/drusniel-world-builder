@@ -18,6 +18,8 @@ def normalize_regions(regions: dict, realms: dict, definitions: dict, ancestries
             raise ValueError(f"{region} setting must be one of {', '.join(SETTINGS)}")
         if not row.get("towns"):
             raise ValueError(f"{region} needs the races of at least one people")
+        if strangers := set(row.get("delved", [])) - set(row["towns"]):
+            raise ValueError(f"{region}.delved names peoples without a town there: {sorted(strangers)}")
         for people, races in row["towns"].items():
             label = f"{region}.{people}"
             if people not in definitions:
@@ -33,6 +35,7 @@ def normalize_regions(regions: dict, realms: dict, definitions: dict, ancestries
             raise ValueError(f"{name} belongs to {' and '.join(claimed)}, which both list {', '.join(shared)}")
     return {"states": states,
             "settings": {region: row["setting"] for region, row in regions.items()},
+            "delved": {region: row["delved"] for region, row in regions.items() if row.get("delved")},
             "towns": {region: {people: {race: share / 100 for race, share in races.items()}
                                for people, races in row["towns"].items()} for region, row in regions.items()}}
 
@@ -42,6 +45,13 @@ def region_of(peoples: dict, state_name: str | None, people: str | None) -> str 
     table = peoples.get("regions", {})
     claimed = table.get("states", {}).get((state_name or "").casefold(), [])
     return next((region for region in claimed if people in table["towns"][region]), next(iter(claimed), None))
+
+
+def delved_region(peoples: dict, state_name: str | None, people: str | None) -> str | None:
+    """The region of a town that has a city or a hold in the rock, or None for any other town."""
+    region = region_of(peoples, state_name, people)
+    regions = peoples["regions"]
+    return region if region and (regions["settings"][region] == "underground" or people in regions["delved"].get(region, [])) else None
 
 
 def region_weights(peoples: dict, state_name: str | None, people: str | None) -> dict[str, float] | None:

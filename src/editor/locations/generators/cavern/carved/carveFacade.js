@@ -3,9 +3,12 @@ import { planFace } from './facePlan.js';
 /** Doors are cut deeper than windows. */
 const DOOR_DEEPER = 1.3;
 /** Marks too fine to be seen from across a cavern. */
-const FINE = new Set(['script', 'bars', 'web', 'balconies']);
+const FINE = new Set(['script', 'bars', 'web', 'balconies', 'chevrons', 'inlay']);
 const UNLIT = Object.freeze({ material: 'carved', shade: 0.1, head: 0.1 }), DOOR = Object.freeze({ material: 'door', shade: 1, head: 0.6 }),
   LIT = Object.freeze({ material: 'window', shade: 1, head: 0.3 });
+
+/** How a home of its own `manner` (a great hall, a forge, a gate) departs from the way its city is carved. */
+export const styleOf = (carving, { manner }) => (manner ? { ...carving, ...carving.manners[manner] } : carving);
 
 /** Metres into the rock the deepest opening of a style reaches. */
 export const deepestCut = ({ depth }) => depth * DOOR_DEEPER;

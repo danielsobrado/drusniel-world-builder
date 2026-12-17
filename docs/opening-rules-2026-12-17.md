@@ -29,7 +29,8 @@ the wall. If there is none, it is left out. Nothing is corrected afterwards.
 | Buildings beside one another | [`SettlementOccupancy.opens`](../src/editor/world/settlements/SettlementOccupancy.js): a plot is refused if it would shut a door or window, its own or a neighbour's |
 | Grown buildings | [`grownOpenings`](../src/editor/world/settlements/grown/grownOpenings.js): each bay between two ribs is a wall |
 | Ruins and towers | [`ruinWall`](../src/editor/world/settlements/ruins/ruinWall.js): a window needs a course of standing wall over it |
-| Hand-made fronts of Frostgard and Stonehold | `gableFront` in `frostgardKit` and [`galleryDwelling`](../src/editor/locations/generators/stoneholdDwellings.js) |
+| Carved homes of Stonehold, in its holds and its Mountain Hall | the same `facePlan` ([skylit holds](skylit-holds-2026-12-17.md)) |
+| Hand-made fronts of Frostgard | `gableFront` in `frostgardKit` |
 | Furniture in squares | `clearOfDoors`: it may stand on the way to a door, never before the door itself |
 
 A new kind of building asks `FaceLedger` for its walls and gives its openings to `openingZones` for its place in a town.
@@ -58,5 +59,4 @@ The 466 towns have 224,455 buildings, 136 fewer than before the rules. Towns who
 
 - Hatches of barns and warehouses open high in the wall on purpose.
 - A balcony of a house is 0.95 m deep, less than a street door gets.
-- Seen in software renders only: the carved cities and the ruins. The fronts of Frostgard and Stonehold and the moved
-  workshop door have not been rendered since they changed.
+- Seen in software renders only: the carved cities and the ruins. The fronts of Frostgard and the moved workshop door have not been rendered since they changed.

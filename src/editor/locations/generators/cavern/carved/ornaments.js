@@ -120,6 +120,46 @@ export const ORNAMENTS = Object.freeze({
       Array.from({ length: Math.floor((to - from - 0.6) / 0.8) + 1 }, (_, index) => ({ form: 'bed', at: [from + 0.3 + index * 0.8, v, -0.6], light: true })))),
   },
 
+  /** Square piers between the bays, each on a base and under a cap. */
+  piers: {
+    before: (face) => ribs(face).flatMap((u) => {
+      const { height, width } = face, reach = width / 2, hold = (half) => [Math.max(-reach - 0.1, u - half), Math.min(reach + 0.1, u + half)];
+      return [ridge([[u, -0.1], [u, height * 0.5], [u, height - 0.3]], { width: 0.46, proud: 0.3, shade: 1.04 }),
+        shelf(hold(0.34), 0.42, { thick: 0.2, out: 0.44, shade: 1, split: 1 }), shelf(hold(0.34), height - 0.28, { thick: 0.16, out: 0.46, shade: 1.06, split: 1 })];
+    }),
+  },
+
+  /** A great lintel over the door, stepped twice, with a boss at its middle. */
+  lintel: {
+    before: ({ door: [width, height, rim] }) => [[0.3, 0.3, 0.3], [0.62, 0.62, 0.42]].map(([over, beyond, out]) => (
+      shelf([-width / 2 - rim - beyond, width / 2 + rim + beyond], height + rim + over, { thick: 0.24, out, shade: 1.06, split: 2 }))),
+  },
+
+  /** Chevrons cut along the wall under the brow, and at the first floor. */
+  chevrons: {
+    after: ({ width, height }) => {
+      const count = Math.max(4, Math.round(width / 0.62)), step = width / count;
+      return [ridge(Array.from({ length: count * 2 + 1 }, (_, index) => [-width / 2 + step * index / 2, height - 0.46 + (index % 2 ? 0.14 : -0.14)]), { width: 0.1, proud: 0.09, shade: 1.12 })];
+    },
+  },
+
+  /** Bronze let into the wall either side of the door: a stepped key, as tall as the door. */
+  inlay: {
+    after: ({ door: [width, height, rim] }) => [-1, 1].map((side) => {
+      const u = width / 2 + rim + 0.24, line = [[u, height * 0.3], [u, height * 0.86], [u + 0.24, height * 0.86], [u + 0.24, height * 0.7], [u + 0.12, height * 0.7]];
+      return { ...ridge(line.map(([across, v]) => [side * across, v]), { width: 0.12, proud: 0.015, set: -0.005, material: 'bronze' }), light: true };
+    }),
+  },
+
+  /** A cornice of three courses, each further out, over a row of blocks. */
+  cornice: {
+    before({ width, height }) {
+      const count = Math.round(width / 0.75), half = width / 2;
+      return [...Array.from({ length: count }, (_, index) => -half + width * (index + 0.5) / count).map((u) => shelf([u - 0.15, u + 0.15], height - 0.02, { thick: 0.14, out: 0.3, shade: 0.94, split: 1 })),
+        shelf([-half, half], height + 0.16, { thick: 0.16, out: 0.36, shade: 1.04, split: 6 }), shelf([-half, half], height + 0.36, { thick: 0.18, out: 0.52, shade: 1.08, split: 6 })];
+    },
+  },
+
   /** A moulded brow the width of the face. */
   brow: {
     before: ({ width, height }) => [shelf([-width / 2, width / 2], height + 0.05, { thick: 0.16, out: 0.42, shade: 1.08, split: 16 }),

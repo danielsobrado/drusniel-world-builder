@@ -36,6 +36,18 @@ test('an underground town is entered at its warden gate and nowhere else', () =>
   assert.equal(entrances.of(lumish, TILE), null);
 });
 
+test('a dwarven town of Stonehold has a hold behind its mountain gate, its orc and drow neighbours none', () => {
+  const [dwarves, orcs, drow] = [[54, 10], [253, 9], [112, 8]].map(([id, culture]) => town(id, culture, 'Stonehold', 9));
+  const entrances = new SettlementEntrances(catalogOf().entrances, () => viewOf(dwarves, orcs, drow));
+  const gate = dwarves.plan.buildings.find(({ assetId }) => assetId === 'stonehold/fortress-mountain-gate');
+  const entrance = entrances.of(dwarves, TILE);
+  assert.equal(entrance.label, 'Enter the hold of Town 54');
+  assert.ok(entrance.reach > Math.max(gate.width, gate.depth) / 2 + 2, 'one can stand outside its walls and enter');
+  assert.deepEqual([entrance.settlement.realm, entrance.settlement.faction], ['stonehold', 'mine']);
+  assert.ok(orcs.plan.buildings.some(({ assetId }) => assetId === 'stonehold/fortress-mountain-gate'));
+  assert.deepEqual([entrances.of(orcs, TILE), entrances.of(drow, TILE)], [null, null]);
+});
+
 test('towns that are not planned yet, or a hidden view, offer nothing', () => {
   const { entrances: rules } = catalogOf();
   const gate = gateOf(umbra);

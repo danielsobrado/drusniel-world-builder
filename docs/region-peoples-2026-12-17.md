@@ -53,6 +53,7 @@ Owner decisions, 16 December 2026.
 | --- | --- | --- |
 | Umbra'kor | Each town shows only a guarded gate in the rock. The city is below, entered through a loading screen. Since 17 December: homes below are carved, each city follows one of four factions, and a few lone ruins and towers may stand above ([carved city](plans/umbrakor-carved-city-2026-12-17.md)). | Built: a gate, its court and the rock round it, and the carved cities. Nothing lone above ground yet |
 | Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | Ordinary surface houses, and the first grown home and workshop in Sellean |
+| Stonehold | Surface towns as before. Since 17 December each dwarven one has a hold in the mountain, open to the sky. | Built, waiting for a native look ([skylit holds](skylit-holds-2026-12-17.md)) |
 
 Order of work:
 
@@ -81,7 +82,8 @@ native review.
 The World Simulator decides what a city holds, and the town's seed decides how it is arranged.
 
 - **Contents.** `uv run python -m world_sim.cli.town_needs` in `world-simulator/backend` writes the population,
-  dwellings and businesses of all 62 underground towns to `public/world-sim/underground-towns.json`. A simulator
+  dwellings and businesses of all 62 underground towns, and of the 17 dwarven ones with a
+  [hold](skylit-holds-2026-12-17.md), to `public/world-sim/underground-towns.json`. A simulator
   test fails when that file is stale. The game loads it the first time someone goes below.
 - **What each number does.** One house stands for many dwellings: 10 to 48 of them, taller where more people live
   in tenements. Stalls follow the market stalls, fungus beds the farms, and boats the fishery. A walled compound

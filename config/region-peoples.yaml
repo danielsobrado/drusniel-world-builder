@@ -4,6 +4,8 @@
 #              or underground. An underground town shows only its `gate` (a landmark of the region)
 #              above ground and has no `buildings`; what stands below is the World Simulator's count.
 #   towns      Races in a town of each people found in that region, in percent. Each row adds up to 100.
+#   delved     Peoples of a surface region whose towns also keep a hold in the rock (`settlementEntrances`
+#              in config/instanced-locations.yaml). The World Simulator says what each has to contain.
 #   outposts   Lone ruins and kept towers an underground region has above ground.
 #   buildings  What the region's towns are built of. Numbers are parts, not percent: shop 2 beside
 #              house 4 is one shop for every two houses. `zones` run from the middle of a town outward
@@ -58,6 +60,7 @@ regions:
 
   stonehold:
     setting: surface
+    delved: [vondari]
     towns:
       vondari: { dwarf: 78, gnome: 18, human: 2, other: 2 }
       orc-peoples: { orc: 85, dwarf: 9, goblin: 5, other: 1 }

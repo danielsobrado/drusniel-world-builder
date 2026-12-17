@@ -18,6 +18,7 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
 | Ruins and towers above underground regions | `placeOutposts`, then the same | Dry, level, on a rise, clear of roads, towns and one another |
 | Trees, bushes, boulders, beach stones, undergrowth | the keep-clear field (`createPathClearanceField`) | roads and natural trails, and what a town has standing or sown, with a margin |
 | Plants against trees and rocks | [`UnderstoryClearance`](../src/editor/stylized/UnderstoryClearance.js), scatter blockers | trunks, boulders, fallen logs |
+| Everything in the streets of a Stonehold hold | the same `CavernFloor` | the avenue, the street past the doors, the step to each door, flights and bridge |
 | Everything in a cavern city | [`CavernFloor`](../src/editor/locations/generators/cavern/CavernFloor.js) | walkways set aside first, ledges' edges, one another |
 
 ## The rules

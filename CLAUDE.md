@@ -241,6 +241,12 @@ whose archetype names the carving, glow and gate landmark — see [carved city](
 Homes there are cut from rock, never built; write glowing props in the reference colours so that `GlowTone` can turn
 them into the faction's, and keep webs and violet to the web faction.
 
+## Skylit holds
+
+Stonehold's dwarven towns keep a hold in the mountain, open to the sky — see [skylit holds](docs/skylit-holds-2026-12-17.md).
+They share Umbra'kor's carving code (`cavern/carved/`), so a change there is checked for both peoples. A clan is a row of
+`settlementEntrances.stonehold.factions` and its archetype; a room's contents are rows in `roomPlan.js`.
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in

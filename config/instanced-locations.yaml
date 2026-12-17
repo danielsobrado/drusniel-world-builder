@@ -421,6 +421,46 @@ instancedLocations:
       f0: 0.74
       patina: { color: '#4f8a72', amount: 0.5, spread: 0.3 }
       seam: { color: '#3a332c', strength: 0.64, soot: 0.5 }
+    # The skylit holds: pale granite in daylight. What is carved has no courses, because it was never built.
+    hold_granite:
+      surface: frost-rock
+      floorSurface: flagstone
+      floorScale: 0.34
+      floorTint: '#a9aaa8'
+      floorRoughness: 0.9
+      walkwayWear: true
+      scale: 0.15
+      tint: '#979288'
+      normalStrength: 1.5
+      roughness: 0.92
+      cavityShade: 0.9
+      weathering: { tone: 0.6, speckle: 0.5, grime: 0.6, streaks: 0.7, dust: 0.3 }
+      seam: { color: '#5a564e', strength: 0.5, damp: 0.3 }
+    hold_carved: &hold_carved
+      surface: frost-rock
+      scale: 0.36
+      tint: '#b8b0a2'
+      normalStrength: 1.15
+      roughness: 0.84
+      chiselGrain: 0.8
+      cavityShade: 0.9
+      weathering: { tone: 0.6, speckle: 0.6, grime: 0.7, streaks: 0.6, dust: 0.36 }
+      seam: { color: '#57534b', strength: 0.6, damp: 0.25 }
+    hold_carved_forge: { <<: *hold_carved, tint: '#ae9d8a' }
+    hold_carved_mine: { <<: *hold_carved, tint: '#a6a8a6' }
+    hold_ashlar:
+      surface: dressed-stone
+      scale: 0.42
+      tint: '#efe8da'
+      normalStrength: 1.4
+      roughness: 0.86
+      chiselGrain: 0.7
+      cavityShade: 0.88
+      weathering: { tone: 0.7, speckle: 0.6, grime: 0.8, streaks: 0.6, dust: 0.4 }
+      seam: { color: '#4d4942', strength: 0.7, damp: 0.3 }
+    hold_earth: { surface: frost-rock, scale: 1.4, tint: '#c8b8a4', normalStrength: 1.3, roughness: 0.96, cavityShade: 0.8 }
+    hold_green: { surface: frost-rock, scale: 2.2, tint: '#ffffff', normalStrength: 0.8, roughness: 0.9, cavityShade: 0.6 }
+    hold_pine: { surface: frost-rock, scale: 1.2, tint: '#f4ffe8', normalStrength: 1.3, roughness: 0.94, cavityShade: 0.8 }
     stonehold_gold_hoard:
       surface: rubble
       scale: 2.6
@@ -749,10 +789,10 @@ instancedLocations:
     stonehold_forge:
       background: '#08090c'
       fog: { color: '#111216', density: 0.0058 }
-      ambientUp: '#283142'
-      ambientDown: '#1a181c'
+      ambientUp: '#4a566c'
+      ambientDown: '#332f30'
       carried: { color: '#ffebd2', intensity: 1.0, range: 13, sideOffset: 0.28 }
-      exposure: 1.28
+      exposure: 1.42
       bakeGain: 1.28
       dynamicGain: 0.30
       indirectBounce: { strength: 0.62, cellSize: 1.8, radius: 15.0, wrap: 0.56, maxEnergy: 2.4 }
@@ -792,6 +832,56 @@ instancedLocations:
         cloudColor: '#f2f6fb'
         stars: 0
         peaks: { radius: 520, height: 350, seed: 29, rock: '#485262', snow: '#f4f6fa', shade: '#7c93b2', haze: 0.28 }
+    # A skylit hold: the sun stands high over the mouth of the cut, so it lights the council hall's front, one wall
+    # and the streets of both; the open sky fills the rest.
+    stonehold_skylit: &stonehold_skylit
+      background: '#a9c2da'
+      fog: { color: '#b3c4d4', density: 0.0034 }
+      ambientUp: '#7c8eae'
+      ambientDown: '#6c655a'
+      carried: { color: '#fff1dc', intensity: 0.25, range: 9, sideOffset: 0.28 }
+      exposure: 1.22
+      bakeGain: 1.4
+      dynamicGain: 0.3
+      indirectBounce: { strength: 0.6, cellSize: 2.2, radius: 14.0, wrap: 0.6, maxEnergy: 2.2 }
+      propShadows: { resolution: 0.28, minTransmit: 0.18, contactStrength: 0.7 }
+      absorption: { rock: [6, 6, 6], ice: [0.55, 0.085, 0.03] }
+      sky: &stonehold_skylit_sky
+        zenith: '#2f6cb0'
+        horizon: '#c3d6e8'
+        ground: '#9aa8b4'
+        sun: { direction: [-0.42, 0.78, 0.46], color: '#fff0d6', intensity: 1.5, disc: 5, glow: 0.9, halo: 0.1 }
+        skylight: { color: '#b4ccea', intensity: 1.15 }
+        clouds: 0.4
+        cloudColor: '#f4f7fb'
+        stars: 0
+        peaks: { radius: 520, height: 330, seed: 41, rock: '#4d5561', snow: '#f4f6fa', shade: '#7c93b2', haze: 0.3 }
+    # Late light through the smoke of the forges.
+    stonehold_skylit_forge:
+      <<: *stonehold_skylit
+      background: '#c9bda8'
+      fog: { color: '#c8baa4', density: 0.0046 }
+      ambientUp: '#8a8794'
+      sky:
+        <<: *stonehold_skylit_sky
+        zenith: '#4a72a4'
+        horizon: '#ead2ac'
+        sun: { direction: [-0.5, 0.66, 0.56], color: '#ffdca6', intensity: 1.55, disc: 6, glow: 1, halo: 0.16 }
+        skylight: { color: '#c6cad6', intensity: 1.05 }
+        clouds: 0.5
+        cloudColor: '#f6e6cc'
+    # The high pits, under broken cloud.
+    stonehold_skylit_mine:
+      <<: *stonehold_skylit
+      background: '#b4c0ca'
+      fog: { color: '#b4c0ca', density: 0.005 }
+      sky:
+        <<: *stonehold_skylit_sky
+        zenith: '#5d83ab'
+        horizon: '#cfd8df'
+        sun: { direction: [-0.36, 0.82, 0.44], color: '#fff6e6', intensity: 1.2, disc: 5, glow: 0.8, halo: 0.1 }
+        skylight: { color: '#c0d0e0', intensity: 1.4 }
+        clouds: 0.72
     frostgard_ice:
       background: '#061423'
       fog: { color: '#0d2740', density: 0.011 }
@@ -887,6 +977,13 @@ instancedLocations:
       emitters:
         mist: { perPoint: 18, life: 6.5, velocity: [0.35, 0.85, 0.45], gravity: -0.02, spread: 5.5, size: [3.2, 11.5], color: '#dce8f4', opacity: 0.17, additive: false, ambientGain: 3.4, glow: 0.04, wisp: 0.85 }
         ember: { perPoint: 14, life: 2.8, velocity: [0.08, 1.4, 0.06], gravity: -0.15, spread: 0.9, size: [0.05, 0.015], color: '#ff9a36', opacity: 0.95, additive: true, ambientGain: 0, glow: 2.4 }
+    stonehold_skylit:
+      particles:
+        # Stone dust turning in the sun, and thin haze along the cut.
+        - { count: 360, box: 26, velocity: [0.05, 0.03, 0.04], sway: 0.05, size: [0.012, 0.034], color: '#fff0d4', opacity: 0.4, additive: true, ambientGain: 2, lampGain: 0.3, twinkle: 2 }
+        - { count: 40, box: 46, velocity: [0.12, 0.05, 0.08], sway: 0.3, size: [4, 8], color: '#d8dfe6', opacity: 0.02, additive: false, ambientGain: 1.8, lampGain: 0.2, wisp: 0.85 }
+      emitters:
+        ember: { perPoint: 10, life: 2.4, velocity: [0.05, 1.2, 0.04], gravity: -0.15, spread: 0.7, size: [0.04, 0.012], color: '#ff9a36', opacity: 0.95, additive: true, ambientGain: 0, glow: 2.2 }
     frostgard_cold:
       particles:
         - { count: 600, box: 18, velocity: [0.02, -0.03, 0.02], sway: 0.012, size: [0.012, 0.03], color: '#eaf6ff', opacity: 0.8, additive: true, ambientGain: 2.5, lampGain: 0.6, twinkle: 5 }
@@ -968,6 +1065,14 @@ instancedLocations:
       tips:
         - Cross the chasm viaduct under the gaze of the stone kings.
         - The braziers never go out while the mountain stands.
+    stonehold_skylit:
+      title: Stonehold — The Skylit Holds
+      color: '#2b333d'
+      accent: '#f0c070'
+      tips:
+        - The drow hid from the sun. The Vondari cut the mountain open and let it in.
+        - Every mirror on the high terrace has a keeper, and every keeper has a street that depends on him.
+        - Count the steps of a doorway and you know how long the family has held it.
     stonehold_throne:
       title: Stonehold — Hall of the High King
       color: '#1c1512'
@@ -1069,6 +1174,8 @@ instancedLocations:
     #   carving.door/window  clear width and height; frames, steps cut round them; step and depth, metres
     #   carving.plain/lit  share of bays left uncut, and of windows with a light behind them
     #   carving.ornaments  needles, script, web, legs, bands, gallery, bars, balconies, brow
+    #   fittings           door [material, tint], the lamp by it (halo or lantern), what lights a table, and the
+    #                      bedding: its material, then straw, blanket and bolster
     #   glow.swaps         this city's colour for each of the three the glowing props are written in
     #
     # The great houses: full arches, planted balconies, the green light of their own gardens.
@@ -1097,6 +1204,7 @@ instancedLocations:
         crystalTint: '#6fffc4'
         lineTint: '#63e6b4'
         cloth: '#2c4436'
+        fittings: &drow_fittings { door: [iron, '#2a2c33'], lamp: halo, table: bells, bedding: [loam, '#b09a6a', '#7a6a94', '#a89f90'] }
         glow:
           swaps: { '#79e3c4': '#4fe0a0', '#9b7ef0': '#a8e05a', '#6fd0ff': '#4fd8d0', '#6b4fb0': '#2f8f6a' }
           void: ['#9cc4b4', '#a8c0a4', '#8cc0bc']
@@ -1119,6 +1227,7 @@ instancedLocations:
         crystalTint: '#b4d2ff'
         lineTint: '#bfe0ff'
         cloth: '#3c4658'
+        fittings: *drow_fittings
         glow:
           swaps: { '#79e3c4': '#a9cbff', '#9b7ef0': '#e6ecff', '#6fd0ff': '#8fc0ff', '#6b4fb0': '#5f7fc0' }
           void: ['#b4c4e6', '#c2c8de', '#a6c0e0']
@@ -1142,6 +1251,7 @@ instancedLocations:
         crystalTint: '#8a55ff'
         lineTint: '#d9b8ff'
         cloth: '#3a2c48'
+        fittings: *drow_fittings
         glow:
           swaps: { '#79e3c4': '#8f6bff', '#9b7ef0': '#d061e8', '#6fd0ff': '#7f8cff', '#6b4fb0': '#6b3fb8' }
           void: ['#b0a2dc', '#a894cf', '#a0a0dc']
@@ -1164,6 +1274,7 @@ instancedLocations:
         crystalTint: '#ff7a38'
         lineTint: '#ff7a3c'
         cloth: '#4a2a1e'
+        fittings: *drow_fittings
         glow:
           swaps: { '#79e3c4': '#ff9a52', '#9b7ef0': '#ff5f3a', '#6fd0ff': '#ffc27a', '#6b4fb0': '#b0442a' }
           void: ['#c4b0a8', '#b8aeb0', '#c8b49c']
@@ -1190,6 +1301,93 @@ instancedLocations:
       params:
         avenue: { halfLength: 48, halfWidth: 15, height: 13, vaultRise: 9, pillarSpacing: 12, pillarRadius: 1.9 }
         forgeTint: '#ff7a2a'
+        # How the dwellings along its galleries are carved (see the skylit holds below).
+        windowTint: '#ffb066'
+        lineTint: '#ffd9a0'
+        fittings: { door: [bronze, '#8a7a66'], lamp: lantern }
+        carving:
+          { opening: stepped, bay: 1.7, storey: 3.3, door: [1.1, 2.1], window: [0.75, 1.1], frames: 2, step: 0.12, depth: 0.5,
+            batter: 0, plain: 0.05, lit: 0.6, windowGain: 0.6, ornaments: [piers, lintel, cornice] }
+    # Stonehold's holds, one archetype to each clan that may keep one. The cut, its terraces and what stands there come
+    # from the town (hold/planHold.js); the clan decides how it is carved and furnished.
+    #
+    #   carving             as for Umbra'kor's cities, with openings keyed, stepped or squared, and the ornaments
+    #                       piers, lintel, chevrons, inlay, cornice and bands
+    #   carving.manners     how the council hall (great), the gate hall (gate) and the forges depart from it
+    #   look                the monument on the floor (anvil, cistern or crane), how full the streets are, awnings, fire
+    #
+    # The crown's own: stepped doorways, piers and bronze, high cornices in clear light.
+    vondari_crown_hold: &vondari_crown_hold
+      generatorKey: skylit-hold
+      lightingProfile: stonehold_skylit
+      atmosphereProfile: stonehold_skylit
+      loadingTheme: stonehold_skylit
+      loreRealmKey: stonehold
+      voxel: 0.9
+      materials: &vondari_materials
+        terrain: { kind: stone, profile: hold_granite }
+        masonry: { kind: stone, profile: hold_ashlar, masked: false }
+        carved: { kind: stone, profile: hold_carved, masked: false }
+        timber: { kind: stone, profile: timber, masked: false }
+        iron: { kind: stone, profile: forge_iron, masked: false }
+        bronze: { kind: stone, profile: royal_bronze, masked: false }
+        water: { kind: stone, profile: still_water, masked: false }
+        pelt: { kind: stone, profile: waystation_hide, masked: false }
+        awning: { kind: stone, profile: trail_cloth, masked: false }
+        earth: { kind: stone, profile: hold_earth, masked: false }
+        leaf: { kind: stone, profile: hold_green, masked: false }
+        pine: { kind: stone, profile: hold_pine, masked: false }
+        ore: { kind: stone, profile: ore_rubble, masked: false }
+        glow: { kind: glow }
+      params:
+        windowTint: '#ffc880'
+        lineTint: '#ffd9a0'
+        fittings: &vondari_fittings { door: [bronze, '#8a7a66'], lamp: lantern, table: candles, bedding: [pelt, '#c8b48a', '#8a4a38', '#d8ccb4'] }
+        look: { landmark: cistern, street: 0.62, cloth: ['#7a2820', '#a08c62'], fire: '#ffcf98' }
+        carving:
+          opening: stepped
+          bay: 1.95
+          storey: 2.75
+          door: [1.3, 2.15]
+          window: [0.78, 1.15]
+          frames: 2
+          step: 0.14
+          depth: 0.62
+          batter: 0
+          plain: 0.04
+          lit: 0.16
+          windowGain: 0.34
+          ornaments: [piers, lintel, cornice, chevrons, inlay]
+          manners: &vondari_manners
+            great: { storey: 5.2, bay: 3, door: [3.2, 4.4], window: [1.15, 3], frames: 3, step: 0.26, depth: 1.2, ornaments: [lintel, piers, cornice, chevrons, inlay] }
+            gate: { storey: 5, bay: 2.8, door: [2.6, 3.6], window: [0.9, 2], frames: 3, step: 0.2, depth: 1, ornaments: [lintel, piers, cornice] }
+            forge: { storey: 5, bay: 2, door: [3.2, 3], window: [0.7, 1], frames: 2, step: 0.2, depth: 0.7, ornaments: [lintel, cornice] }
+    # The forge clans: keyed doorways in leaning walls, heavy bands, warm stone and late light.
+    vondari_forge_hold:
+      <<: *vondari_crown_hold
+      lightingProfile: stonehold_skylit_forge
+      materials: { <<: *vondari_materials, carved: { kind: stone, profile: hold_carved_forge, masked: false } }
+      params:
+        windowTint: '#ffab5c'
+        lineTint: '#ffc07a'
+        fittings: { <<: *vondari_fittings, door: [iron, '#5a504a'] }
+        look: { landmark: anvil, street: 0.7, cloth: ['#4e3022', '#946634'], fire: '#ffb070' }
+        carving:
+          { opening: keyed, bay: 2.05, storey: 2.8, door: [1.35, 2.15], window: [0.82, 1.05], frames: 2, step: 0.16, depth: 0.78,
+            batter: 0.045, plain: 0.1, lit: 0.22, windowGain: 0.36, ornaments: [piers, lintel, bands, cornice], manners: *vondari_manners }
+    # The mining settlements: plain squared work, timber and tackle, under a cloudy sky.
+    vondari_mine_hold:
+      <<: *vondari_crown_hold
+      lightingProfile: stonehold_skylit_mine
+      materials: { <<: *vondari_materials, carved: { kind: stone, profile: hold_carved_mine, masked: false } }
+      params:
+        windowTint: '#ffd08c'
+        lineTint: '#ffd9a0'
+        fittings: { <<: *vondari_fittings, door: [timber, '#8a6a4a'] }
+        look: { landmark: crane, street: 0.75, cloth: ['#3c4a3c', '#857a5c'], fire: '#ffc48a' }
+        carving:
+          { opening: squared, bay: 2, storey: 2.7, door: [1.25, 2.05], window: [0.85, 1], frames: 1, step: 0.2, depth: 0.6,
+            batter: 0.02, plain: 0.16, lit: 0.18, windowGain: 0.34, ornaments: [lintel, bands], manners: *vondari_manners }
     stonehold_gate_approach:
       generatorKey: stonehold-gate-approach
       lightingProfile: stonehold_alpine_daylight
@@ -1389,7 +1587,7 @@ instancedLocations:
         # Icicle clusters at the store's door end, where warm air leaks in and refreezes.
         icicles: 16
 
-  # Towns whose people live below the ground, by lore realm. Standing within `reach` metres of
+  # Towns with a city of their own in the rock, by lore realm. Standing within `reach` metres of
   # the landmark offers the way down to the town's own city, seeded by its Azgaar burg. The city is
   # built when it is first entered and needs no entry under `sites`.
   settlementEntrances:
@@ -1441,6 +1639,43 @@ instancedLocations:
           dwellings: { cottage: 800, townhouse: 250, tenement: 100 }
           businesses: { farm: 80, garrison: 1, market-stall: 30, tavern: 8 }
 
+    # Stonehold's towns stand under the open sky, and each dwarven one keeps a hold behind its mountain gate.
+    stonehold:
+      landmark: stonehold/fortress-mountain-gate
+      label: Enter the hold of {name}
+      # One stands before the gate, so `reach` is metres from its walls.
+      outside: true
+      # Only where these peoples of config/cultures.yaml live; `delved` in config/region-peoples.yaml lists the same.
+      peoples: [vondari]
+      factions:
+        - id: crown
+          archetype: vondari_crown_hold
+          subtitle: A skylit hold of the crown clans
+          towns: []
+          claims: [[capital], [citadel]]
+        - id: forge
+          archetype: vondari_forge_hold
+          subtitle: A skylit hold of the forge clans
+          towns: []
+          claims: [[plaza], [walls]]
+        - id: mine
+          archetype: vondari_mine_hold
+          subtitle: A skylit hold of the mining clans
+          towns: []
+          claims: [[]]
+      reach: 3
+      params:
+        # How what a town holds becomes a hold. One home stands for many dwellings.
+        hold: &hold_rules
+          homes: { base: 12, perDoubling: 7, from: 350, min: 11, max: 46 }
+          # Homes from which a third terrace is cut.
+          levels: [26]
+          forges: { kinds: [smithy, workshop], perDoubling: 0.5, max: 4 }
+          stalls: { perDoubling: 0.6, max: 6 }
+        needs: &hold_needs
+          dwellings: { cottage: 800, townhouse: 250, tenement: 100 }
+          businesses: { smithy: 12, market-stall: 30, mine: 4 }
+
   # Showcase sites are development access only: they have no Azgaar source and are
   # not lore locations.
   sites:
@@ -1459,6 +1694,9 @@ instancedLocations:
     showcase-umbrakor-temple: { archetype: drow_temple_city, title: Umbra'kor Temple City, subtitle: Venemora's temple — showcase, seed: 7719, showcase: true }
     showcase-umbrakor-web: { archetype: drow_web_city, title: Umbra'kor Web City, subtitle: The silk gates — showcase, seed: 7719, showcase: true }
     showcase-umbrakor-warden: { archetype: drow_warden_city, title: Umbra'kor Warden City, subtitle: The depth watch — showcase, seed: 7719, showcase: true }
+    showcase-stonehold-crown: { archetype: vondari_crown_hold, title: Skylit Hold of the Crown, subtitle: Dwarven hold — showcase, seed: 2241, showcase: true, params: { hold: *hold_rules, needs: *hold_needs } }
+    showcase-stonehold-forge: { archetype: vondari_forge_hold, title: Skylit Hold of the Forge, subtitle: Dwarven hold — showcase, seed: 2242, showcase: true, params: { hold: *hold_rules, needs: *hold_needs } }
+    showcase-stonehold-mine: { archetype: vondari_mine_hold, title: Skylit Hold of the Mines, subtitle: Dwarven hold — showcase, seed: 2243, showcase: true, params: { hold: *hold_rules, needs: *hold_needs } }
     showcase-stonehold-gate:
       archetype: stonehold_gate_approach
       title: Stonehold — The Mountain Gate

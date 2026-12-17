@@ -5,10 +5,14 @@ from world_sim.export.needs import SCHEMA, town_needs, underground_towns, write_
 from world_sim.simulation.engine import advance, baseline_state
 
 
-def test_every_underground_town_states_what_it_has_to_hold(astalor, tmp_path):
+def test_every_town_in_the_rock_states_what_it_has_to_hold(astalor, tmp_path):
     document = underground_towns(astalor, seed=1212, start_year=1212)
     umbra = [s for s in astalor.audit["settlements"] if s["stateName"] == "Umbra'kor"]
-    assert document["schema"] == SCHEMA and set(document["towns"]) == {str(s["sourceId"]) for s in umbra}
+    towns = document["towns"]
+    assert document["schema"] == SCHEMA and {key for key, town in towns.items() if town["region"] == "umbrakor"} == {str(s["sourceId"]) for s in umbra}
+    # The dwarves of Stonehold keep a hold behind each town (the map calls the state Ironpeak); its orcs and its drow do not.
+    holds = {str(s["sourceId"]) for s in astalor.audit["settlements"] if s["stateName"] == "Ironpeak" and s["cultureId"] == "culture:azgaar:10"}
+    assert holds and {key for key, town in towns.items() if town["region"] == "stonehold"} == holds and len(towns) == len(umbra) + len(holds)
     for record in umbra:
         town = document["towns"][str(record["sourceId"])]
         assert town["population"] == record["population"] and town["households"] > 0 and sum(town["dwellings"].values()) > 0

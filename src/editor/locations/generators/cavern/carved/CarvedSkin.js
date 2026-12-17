@@ -113,18 +113,38 @@ export class CarvedSkin {
    * A room cut out behind the face, from depth `near` to `far`, with the way in through its front wall.
    * @param {number[][]} outline its cross-section, counter-clockwise: left foot, middle of the floor, right foot, and round
    * @param {number[][]} door the outline of the opening where it comes through
+   * @param {{ roof: number, rise: number, spans: number[][] }} [wells] where its roof is open: all of it that lies at `roof` or
+   *   higher, over each `[from, to]` of its depth, with walls going up to `rise`
    */
-  hollow(outline, door, near, far, shadeAt) {
+  hollow(outline, door, near, far, shadeAt, wells = { roof: Infinity, rise: 0, spans: [] }) {
     this.#pierced(outline, door, 0, shadeAt, near);
+    const cuts = [near, ...wells.spans.flat(), far], roofed = outline.filter(([, v]) => v >= wells.roof);
     for (const [index, a] of outline.entries()) {
-      const b = outline[(index + 1) % outline.length];
+      const b = outline[(index + 1) % outline.length], overhead = a[1] >= wells.roof && b[1] >= wells.roof;
       // Its floor is the cavern's own.
       if (a[1] === 0 && b[1] === 0) continue;
-      this.quad([...a, near], [...b, near], [...b, far], [...a, far], [a, b, b, a].map(([, v]) => shadeAt(v)));
+      for (let cut = 1; cut < cuts.length; cut += 1) {
+        const [from, to] = [cuts[cut - 1], cuts[cut]];
+        if (overhead && cut % 2 === 0) continue;
+        this.quad([...a, from], [...b, from], [...b, to], [...a, to], [a, b, b, a].map(([, v]) => shadeAt(v)));
+      }
     }
+    for (const span of wells.spans) this.#well(roofed, span, wells.rise);
     for (let index = 1; index < outline.length - 1; index += 1) {
       const corners = [outline[0], outline[index], outline[index + 1]];
       this.triangle(...corners.map(corner => [...corner, far]), corners.map(([, v]) => shadeAt(v)));
+    }
+  }
+
+  /** The four walls of a well over an open stretch of roof, whose edge runs along `roofed` from right to left. */
+  #well(roofed, [from, to], rise) {
+    const [right, left] = [roofed[0], roofed.at(-1)];
+    this.quad([right[0], right[1], from], [right[0], rise, from], [right[0], rise, to], [right[0], right[1], to], [0.8, 1.1, 1.1, 0.8]);
+    this.quad([left[0], left[1], to], [left[0], rise, to], [left[0], rise, from], [left[0], left[1], from], [0.8, 1.1, 1.1, 0.8]);
+    for (let index = 1; index < roofed.length; index += 1) {
+      const [a, b] = [roofed[index - 1], roofed[index]];
+      this.quad([...b, to], [...a, to], [a[0], rise, to], [b[0], rise, to], [0.8, 0.8, 1.1, 1.1]);
+      this.quad([...a, from], [...b, from], [b[0], rise, from], [a[0], rise, from], [0.8, 0.8, 1.1, 1.1]);
     }
   }
 

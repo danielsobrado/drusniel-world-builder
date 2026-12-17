@@ -4,6 +4,7 @@ import * as glacierFront from './GlacierFrontGenerator.js';
 import * as glacier from './GlacierGenerator.js';
 import * as mine from './MineGenerator.js';
 import * as mountainHold from './MountainHoldGenerator.js';
+import * as skylitHold from './SkylitHoldGenerator.js';
 import * as stoneholdGate from './StoneholdGateApproachGenerator.js';
 import * as stoneholdThrone from './StoneholdThroneGenerator.js';
 
@@ -17,6 +18,7 @@ export const LOCATION_GENERATORS = Object.freeze({
   'mine-network': mine,
   'vertical-cavern-city': cavernCity,
   'mountain-hold': mountainHold,
+  'skylit-hold': skylitHold,
   'stonehold-gate-approach': stoneholdGate,
   'stonehold-throne-hall': stoneholdThrone,
   'glacial-cavern': glacier,

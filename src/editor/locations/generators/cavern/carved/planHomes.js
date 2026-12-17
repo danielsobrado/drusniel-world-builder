@@ -2,7 +2,7 @@ import { createRng } from '../../../gen/noise.js';
 import { LAKE } from '../CavernRock.js';
 import { outside } from '../cavernGeometry.js';
 import { turnedPoint } from '../TurnedBuilder.js';
-import { roomFor } from './homeRoom.js';
+import { roomFor } from './roomPlan.js';
 
 const P = (x, y, z) => ({ x, y, z });
 const ACROSS = Math.PI / 2;

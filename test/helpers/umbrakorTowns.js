@@ -15,8 +15,11 @@ export const catalog = resolveLocationCatalog(yaml.load(readFileSync('config/ins
 export const exported = JSON.parse(readFileSync(`public/${catalog.policy.townNeeds}`, 'utf8'));
 const burgs = new Map(settlementsFromBurgs(JSON.parse(readFileSync(MAP, 'utf8')).pack.burgs, FRAME).map(town => [town.id, town]));
 
+/** A town of the map by its burg's id. */
+export const townOf = (id) => burgs.get(Number(id));
+
 /** Every underground town of the map with the faction, site and plan it gets in the game. */
-export const cities = Object.entries(exported.towns).map(([id, needs]) => {
+export const cities = Object.entries(exported.towns).filter(([, { region }]) => region === 'umbrakor').map(([id, needs]) => {
   const town = burgs.get(Number(id)), faction = factionOf(town, catalog.entrances.umbrakor.factions);
   const base = catalog.settlementSite({ id: Number(id), name: needs.name, realm: 'umbrakor', faction });
   const site = { ...base, params: { ...base.params, needs } };

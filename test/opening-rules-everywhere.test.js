@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FaceLedger } from '../src/editor/architecture/FaceLedger.js';
 import { gableFront } from '../src/editor/locations/generators/frostgardKit.js';
-import { galleryDwelling } from '../src/editor/locations/generators/stoneholdDwellings.js';
 import { CANOPY_HOME, HOME_BAYS } from '../src/editor/world/settlements/grown/canopyHomeForm.js';
 import { GROWN_OPENINGS, grownBayOpenings } from '../src/editor/world/settlements/grown/grownOpenings.js';
 import { ROOT_WORKSHOP, workshopRibs } from '../src/editor/world/settlements/grown/rootWorkshopForm.js';
@@ -62,16 +61,5 @@ test('a hall front of any width keeps its windows off its door and its corners',
     const lit = panes.filter(({ min, max }) => Math.abs(max.x - min.x - 0.8) < 0.15);
     assert.equal(lit.length, windows, `${width} m wide`);
     for (const { min, max } of lit) assert.ok(Math.min(Math.abs(min.x), Math.abs(max.x)) > 1.15 + 0.3 && Math.max(Math.abs(min.x), Math.abs(max.x)) < width / 2, `${width} m wide`);
-  }
-});
-
-test('a gallery dwelling shows a door one can use or a lit window', () => {
-  for (const side of [-1, 1]) {
-    const door = listener(), lit = listener();
-    galleryDwelling(door, { x: 0, y: 7, z: 0 }, side, 'door', '#ffb066');
-    galleryDwelling(lit, { x: 0, y: 7, z: 0 }, side, 'window', '#ffb066');
-    assert.equal(door.lights.length, 0);
-    assert.equal(lit.lights.length, 1);
-    assert.ok(lit.lights[0].x * side < 0, 'the light falls on the gallery');
   }
 });

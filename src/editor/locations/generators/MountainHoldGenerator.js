@@ -1,12 +1,13 @@
 import { coursedMasonryWall, emitRadialArch } from '../gen/dwarvenMasonry.js';
 import { fbm3 } from '../gen/noise.js';
+import { CarvedHomes } from './cavern/carved/CarvedHomes.js';
+import { calmNear, raiseHomeRock } from './cavern/carved/homeRock.js';
 import { box, coursedWall, hewnBeam, rod, stoneBlock, stoneBox } from '../gen/propKit.js';
-import { hall, shaft } from '../gen/shapes.js';
+import { hall, shaft, slab } from '../gen/shapes.js';
 import { buildForgeheartInterior } from './forgeheartInterior.js';
-import { brazier, bridge, crate, pillar, stairs } from './kits.js';
+import { brazier, bridge, crate, pillar, shutFlight, stairs } from './kits.js';
 import { buildEntranceHall, buildFloorInlay, buildHeroGateway, buildVaultedCeiling, buildWallBay } from './stoneholdArchitecture.js';
 import { buildHeraldicBanner } from './stoneholdDressing.js';
-import { galleryDwelling } from './stoneholdDwellings.js';
 import {
   buildAncestorReliefStele,
   buildDropHammerForgePress,
@@ -19,7 +20,7 @@ import {
  * A Stonehold mountain hold: everything is cut, squared and carried on
  * something. A gate hall behind bronze doors opens on a vaulted avenue whose
  * piers are the rock the masons left standing; galleries of dwellings run along
- * both walls above the aisles; a chasm crosses the floor under a stone bridge;
+ * both walls above the aisles; wells cut up through the vault let the day down between its ribs; a chasm crosses the floor under a stone bridge;
  * and the avenue ends at the forges, where the mountain's ore comes up a lift.
  */
 
@@ -28,6 +29,11 @@ export const bounds = { min: { x: -34, y: -20, z: -148 }, max: { x: 34, y: 30, z
 const P = (x, y, z) => ({ x, y, z });
 const ALONG_Z = Math.PI / 2;
 const WARM = '#ffb066';
+/** The wells that let the day in, through the vault and over the galleries: half their width and length, and the light each brings. */
+const NAVE_WELL = Object.freeze({ x: 5.6, halfWidth: 1.5, halfLength: 2.6, intensity: 4.6, range: 27 }), GALLERY_WELL = Object.freeze({ halfWidth: 0.7, halfLength: 1.5, intensity: 3.4, range: 14 });
+const DAY = Object.freeze({ tint: '#dfe8fa', top: 29, beam: 0.12, pane: 1.5 });
+/** The dwellings along the galleries: metres from one to the next, and the size of their fronts. */
+const DWELLING = Object.freeze({ pitch: 6, width: 5.3, height: 4 });
 
 export function generate(b, params) {
   const { halfLength, halfWidth, height, vaultRise, pillarSpacing, pillarRadius } = params.avenue;
@@ -48,7 +54,23 @@ export function generate(b, params) {
   b.passage(P(0, 0, farZ + 4), P(0, 0, farZ - 5), { width: 9.2, height: 10.8, arch: 0.48 });
   b.grid.carve(hall(forge, { halfLength: 25, halfWidth: 12, height: 9, vaultRise: 5 }));
   b.grid.carve(shaft(lift, { radius: 3, bottomY: -18, topY: 13 }));
-  b.grid.roughen({ amp: 0.4, scale: 0.4, seed: b.seed, octaves: 2, ampAt: (x, y) => (y < -1 ? 1 : 0.07) });
+  const rowX = halfWidth * 0.57, bays = [];
+  for (let z = -20 - pillarSpacing / 2; z > farZ + 2; z -= pillarSpacing) bays.push(z);
+  const wells = bays.slice(1).flatMap((after, index) => [-1, 1].flatMap((sign) => {
+    const z = (after + bays[index]) / 2;
+    return [{ ...NAVE_WELL, x: sign * NAVE_WELL.x, y: height + vaultRise * 0.6, z, floor: 0 }, { ...GALLERY_WELL, x: sign * (galleryX + 0.6), y: galleryY + 3.6, z, floor: galleryY }];
+  }));
+  for (const { x, y, z, halfWidth: half, halfLength: long } of wells) {
+    const open = slab(P(x, DAY.top, z), { halfLength: half, halfWidth: long, thickness: DAY.top - y });
+    b.grid.carve({ box: open.box, air: (px, py, pz) => -open.solid(px, py, pz) });
+  }
+  const dwellings = [];
+  for (const sign of [-1, 1]) for (let z = -28; z > farZ + 8; z -= DWELLING.pitch) {
+    dwellings.push({ type: 'front', at: P(sign * (galleryX + 4), galleryY, z), yaw: -sign * ALONG_Z, width: DWELLING.width, height: DWELLING.height, rock: { wide: 3, deep: 3, over: 0.6 } });
+  }
+  raiseHomeRock(b.grid, dwellings, params.carving);
+  const calm = calmNear(dwellings);
+  b.grid.roughen({ amp: 0.4, scale: 0.4, seed: b.seed, octaves: 2, ampAt: (x, y, z) => (y < -1 ? 1 : 0.07) * calm(x, y, z) });
 
   // Floors.
   b.nav.addRect(P(0, 0, -8), 7.2, 11.4);
@@ -116,9 +138,6 @@ export function generate(b, params) {
   b.light(P(0, 3.2, -10.5), '#9aa6b8', 0.55, 22, { flat: true });
 
   // --- The avenue ---------------------------------------------------------
-  const rowX = halfWidth * 0.57;
-  const bays = [];
-  for (let z = -20 - pillarSpacing / 2; z > farZ + 2; z -= pillarSpacing) bays.push(z);
   const leftVariants = ['structural', 'alcove', 'heritage', 'chasm-heritage', 'engineering', 'alcove', 'storage'];
   const rightVariants = ['structural', 'storage', 'heritage', 'chasm-heritage', 'heritage', 'alcove', 'engineering'];
   for (const sign of [-1, 1]) {
@@ -159,7 +178,6 @@ export function generate(b, params) {
       b.prop('masonry', stoneBlock(0.62, 4.1, 0.78, P(sign * (halfWidth + 0.25), galleryY + 0.5, z + 3), {
         bevel: 0.05, batter: 0.06, irregular: 0.24,
       }));
-      galleryDwelling(b, P(sign * (galleryX + 4.3), galleryY, z), sign, Math.round(z / 6) % 2 === 0 ? 'door' : 'window', WARM);
       // Alternating gallery parapet lanterns so upper dwarf dwellings & walkways stay readable rather than black void.
       if (Math.round(z / 6) % 2 === 0) {
         const lx = sign * (halfWidth + 0.55);
@@ -182,6 +200,7 @@ export function generate(b, params) {
     // Stair from the aisle to the gallery, with its coursed stone landing pier.
     const foot = P(sign * (halfWidth - 1.9), 0, -23), head = P(sign * (halfWidth - 1.9), galleryY, -37);
     stairs(b, foot, head, 2.2);
+    shutFlight(b, foot, head, 2.2);
     b.prop('masonry', stoneBox(4.4, 0.6, 3, P(sign * (halfWidth - 0.6), galleryY - 0.3, -38.4), { bevel: 0.05, irregular: 0.18 }));
     b.prop('masonry', stoneBlock(2.5, galleryY - 0.6, 3.1, P(sign * (halfWidth - 1.9), 0, -38.4), { bevel: 0.08, batter: 0.08, irregular: 0.24 }));
     b.nav.addRect(P(sign * (halfWidth - 0.4), galleryY, -38.4), 2.4, 1.3);
@@ -197,6 +216,12 @@ export function generate(b, params) {
     b.light(P(0, height + vaultRise * 0.56, z), i % 2 === 0 ? '#cfc0ad' : '#b2bbca', 1.48, 26, { flat: true });
     b.light(P(0, 3.2, z), '#9ca8ba', 0.48, 22, { flat: true });
   }
+  for (const { x, y, z, halfWidth: half, halfLength: long, intensity, range, floor } of wells) {
+    b.prop('glow', box(half * 2, 0.1, long * 2, P(x, DAY.top - 0.7, z)), DAY.tint, DAY.pane);
+    b.light(P(x, y, z), DAY.tint, intensity, range, { flat: true });
+    b.shaft(P(x, DAY.top - 1, z), P(x, floor, z), half * 2, DAY.tint, DAY.beam);
+  }
+  new CarvedHomes(b, params).draw(dwellings);
   // Intentional threshold braziers at chasm approach rather than a uniform runway line on every bay.
   for (const sign of [-1, 1]) {
     brazier(b, P(sign * (rowX - 2.9), 0, bays[2] - 4), {

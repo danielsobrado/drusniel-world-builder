@@ -294,6 +294,18 @@ export function stairs(b, a, c, width, material = 'masonry', tint = 0xffffff) {
   b.nav.addSegment(a, c, width - 0.5);
 }
 
+/** Stretches a flight is shut in from the side, and how far under its steps each is shut: a little less than one steps up. */
+const SOLID_PARTS = 14, UNDERFOOT = 0.47;
+
+/** Makes a flight of steps from floor point `a` up to `c` solid: one walks up it and beside it, never into it. */
+export function shutFlight(b, a, c, width) {
+  const { length } = frame(a, c), turn = Math.atan2(c.z - a.z, c.x - a.x);
+  for (let part = 1; part < SOLID_PARTS; part += 1) {
+    const { x, z } = lerp(a, c, (part + 0.5) / SOLID_PARTS);
+    b.nav.blockRect({ x, y: a.y, z }, length / SOLID_PARTS / 2, width / 2 + 0.3, (c.y - a.y) * part / SOLID_PARTS - UNDERFOOT, turn);
+  }
+}
+
 /**
  * A masonry bridge from `a` to `c`: coursed stone deck slabs, pilastered
  * parapets with capstones, and voussoir arches springing from stepped piers.

@@ -18,16 +18,18 @@ export class CavernFloor {
   /**
    * @param {object[]} places the ledge, the market and the districts
    * @param {{ from: object, to: object, width: number }[]} ways
+   * @param {(place: object, x: number, z: number) => number} [outsideOf] metres a point is outside a place, negative inside
    */
-  constructor(places, ways) {
+  constructor(places, ways, outsideOf = outside) {
     this.places = places;
+    this.outsideOf = outsideOf;
     this.ways = ways;
     this.solids = [];
   }
 
   /** Why a solid of `radius` cannot stand at `at`, or null when it can. */
   conflict(at, radius) {
-    if (!this.places.some(place => outside(place, at.x, at.z) <= -radius)) return 'edge';
+    if (!this.places.some(place => this.outsideOf(place, at.x, at.z) <= -radius)) return 'edge';
     if (this.ways.some(way => segmentDistance(at, way) < way.width / 2 + radius + GAP)) return 'way';
     if (this.solids.some(other => Math.hypot(other.at.x - at.x, other.at.z - at.z) < other.radius + radius + GAP)) return 'occupied';
     return null;

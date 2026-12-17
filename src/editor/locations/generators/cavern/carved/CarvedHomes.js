@@ -1,13 +1,14 @@
 import { beam, rod } from '../../../gen/propKit.js';
+import { lantern } from '../../kits.js';
 import { bellCluster } from '../../umbraFungus.js';
 import { CarvedSkin } from './CarvedSkin.js';
-import { carveFacade, distantStyle } from './carveFacade.js';
+import { carveFacade, distantStyle, styleOf } from './carveFacade.js';
 import { blockFront } from './homeRock.js';
 import { drawRoom } from './homeRoom.js';
 import { cliffHost, columnHost } from './rockHosts.js';
 
 const P = (x, y, z) => ({ x, y, z });
-const DOOR_TINT = 0x2a2c33, IRON_TINT = 0x2b2e36;
+const IRON_TINT = 0x2b2e36;
 /** How brightly the thin carved lines glow. */
 const LINE_GAIN = 0.8;
 /** How far a face's edge runs back into the raw rock: more than one cell of the cavern's volume. */
@@ -46,8 +47,8 @@ const rusty = (b) => RUST[Math.floor(b.random() * RUST.length)];
 /** Draws the homes of a city (planHomes) in its people's style. */
 export class CarvedHomes {
   /** @param {import('../../../LocationBuilder.js').LocationBuilder} b */
-  constructor(b, { carving, windowTint, lineTint }) {
-    Object.assign(this, { b, carving, windowTint, lineTint });
+  constructor(b, { carving, windowTint, lineTint, fittings }) {
+    Object.assign(this, { b, carving, windowTint, lineTint, fittings });
   }
 
   draw(homes) {
@@ -64,7 +65,8 @@ export class CarvedHomes {
     for (const { material, geometry } of skin.parts()) {
       if (material === 'window') b.prop('glow', geometry, this.windowTint, this.carving.windowGain);
       else if (material === 'line') b.prop('glow', geometry, this.lineTint, LINE_GAIN);
-      else if (material === 'door') b.prop('iron', geometry, DOOR_TINT);
+      else if (material === 'door') b.prop(this.fittings.door[0], geometry, this.fittings.door[1]);
+      else if (material === 'bronze') b.prop('bronze', geometry);
       else if (material === 'iron') b.prop('iron', geometry, IRON_TINT);
       else b.prop('carved', geometry);
     }
@@ -73,17 +75,25 @@ export class CarvedHomes {
   }
 
   /** One light before the door and, on tall faces, one higher up; the rest of the windows only glow. */
-  #lights(host, { height, far, great }, { storey }) {
+  #lights(host, { height, far, great }, { storey, door: [width, tall, rim] }) {
     const { b, windowTint } = this;
+    if (this.fittings.lamp === 'lantern') {
+      // A lantern on a bracket beside the door; by day the sky does the rest.
+      const u = width / 2 + rim + 0.42, v = Math.min(tall, 2.3), at = host(u, v, -0.5);
+      b.prop('iron', beam(host(u, v + 0.34, 0.2), host(u, v + 0.4, -0.52), 0.05, 0.06), IRON_TINT);
+      b.prop('iron', rod(host(u, v - 0.1, 0.1), host(u, v + 0.32, -0.36), 0.02, 0.02, 5), IRON_TINT);
+      lantern(b, at, { tint: windowTint, intensity: 2.6, range: 7, halo: 0.35 });
+      return;
+    }
     b.light(host(0, Math.min(height - 1, storey * 0.95), -1.5), windowTint, far ? 5 : 4.6, far ? 13 : 10, { radius: 0.9, halo: 0.8 });
     if (height > 8 || great) b.light(host(0, height * 0.72, -1.7), windowTint, 5, 12, { radius: 1, halo: 0.9 });
   }
 
   front(home) {
     const { at, yaw, width, height, far, gallery, room } = home, host = cliffHost(at, yaw, { batter: this.carving.batter });
-    const style = far ? distantStyle(this.carving) : this.carving;
+    const own = styleOf(this.carving, home), style = far ? distantStyle(own) : own;
     const skin = this.#skin(host, home), face = carveFacade(skin, { width, height, gallery: Boolean(gallery), open: Boolean(room) }, style, () => this.b.random());
-    if (room) drawRoom({ b: this.b, skin, tint: this.windowTint }, home, face.way);
+    if (room) drawRoom({ b: this.b, skin, tint: this.windowTint, fittings: this.fittings }, home, face.way);
     skin.returns([-width / 2, -0.3], [width / 2, height], RETURN);
     this.#lay(skin, face);
     if (face.gallery) this.#rail(host, home, gallery.rail, face.gallery);

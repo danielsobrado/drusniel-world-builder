@@ -1836,6 +1836,18 @@ were trimmed and levelled offline but not heard in game.
 - No town name may appear on arrival and no town sounds may play.
 - `npm run qa:perf` with a settlement approach to a ruin, A B A B against the commit before.
 
+### 66. Skylit holds of Stonehold · native look and cost — queued
+
+- Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/locations/generators/hold/`. What they are: [skylit holds](skylit-holds-2026-12-17.md).
+- `?location=showcase-stonehold-crown`, then `-forge`, `-mine` and `-hall`. From the gate hall, the top terrace and the
+  council hall, look at: exposure when stepping out of the gate, the sun's edge across walls and floor, the seam between
+  a front and raw rock, the light beams in the wells, mirrors, and whether the far peaks show stripes.
+- Enter the holds of Zibuled (burg 429, crown), Kilarar (118, forge) and Shuzanbund (88, mine) from their mountain gates:
+  the prompt has to show while standing before the walls, and one has to come back to the same spot.
+- Walk up every flight, over the bridge, into a forge and an open home. The camera must stay out of the rock.
+- Frame-time p95, draws and load time at the gate and on the top terrace, beside `showcase-umbrakor-cavern`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
