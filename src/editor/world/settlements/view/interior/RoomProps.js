@@ -1,3 +1,4 @@
+import { SHELF_HEIGHT, shelfUnits } from './RoomShelves.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
@@ -143,19 +144,20 @@ const STAND_IN = {
     const prop = props.get('bookshelf-01');
     if (!prop) return false;
     const length = p.z1 - p.z0;
-    const units = Math.max(1, Math.round(length / 1.15));
+    const units = p.units ?? shelfUnits(length);
     const unit = length / units;
     const depth = 0.36;
     const x = p.x + p.facing * depth / 2;
     const yaw = facingYaw(p.facing, 0);
-    const scaleY = 1.7 / prop.size[1];
+    const height = p.height ?? SHELF_HEIGHT;
+    const scaleY = height / prop.size[1];
     for (let index = 0; index < units; index += 1) {
       const z = p.z0 + unit * (index + 0.5);
-      place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, 1.7, depth] });
+      place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, height, depth] });
       // What a shop keeps on them.
       const levels = prop.shelves.map((level) => level * scaleY);
       levels.forEach((level, row) => {
-        const gap = (levels[row + 1] ?? 1.7) - level;
+        const gap = (levels[row + 1] ?? height) - level;
         const pick = hash(x, z, row);
         // A thing on most shelves, not every one: wares are the dearest vertices in a shop.
         if (pick < 0.3) return;

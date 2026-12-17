@@ -6,6 +6,7 @@
  * HearthFire's.
  */
 
+import { BOARD_LEVELS, BOARD_THICKNESS, SHELF_HEIGHT, SIDE_THICKNESS } from './RoomShelves.js';
 import { chippedStone } from './ChippedStone.js';
 import { CHIMNEY_DEPTH, MANTEL_TOP } from './HearthLayout.js';
 import { candleFlame, hearthFire } from './HearthFire.js';
@@ -168,14 +169,16 @@ const DRAW = {
     b.tri(at(-0.36, p.y, 0.012), at(0.36, p.y, 0.012), at(0, p.y - 0.2, 0.012), n, colour);
   },
   shelves(b, p, floor) {
+    const height = p.height ?? SHELF_HEIGHT;
+    const levels = BOARD_LEVELS.filter(y => y <= height);
     const depth = 0.34;
     const x0 = p.facing > 0 ? p.x : p.x - depth;
     b.use('wood');
-    for (const z of [p.z0, p.z1 - 0.06]) b.box(x0, x0 + depth, z, z + 0.06, floor, floor + 1.7, DARK_OAK);
-    for (const level of [0.12, 0.62, 1.12, 1.62]) b.box(x0, x0 + depth, p.z0, p.z1, floor + level - 0.04, floor + level, OAK, { underside: true });
+    for (const z of [p.z0, p.z1 - SIDE_THICKNESS]) b.box(x0, x0 + depth, z, z + SIDE_THICKNESS, floor, floor + height, DARK_OAK);
+    for (const level of levels) b.box(x0, x0 + depth, p.z0, p.z1, floor + level - BOARD_THICKNESS, floor + level, OAK, { underside: true });
     b.use('plain');
     let index = Math.abs(Math.round(p.z0 * 10));
-    for (const level of [0.12, 0.62, 1.12]) {
+    for (const level of levels.slice(0, -1)) {
       for (let z = p.z0 + 0.22; z < p.z1 - 0.2; z += 0.34, index += 1) {
         const pick = (index * 7 + 3) % 11;
         if (pick === 0) continue;

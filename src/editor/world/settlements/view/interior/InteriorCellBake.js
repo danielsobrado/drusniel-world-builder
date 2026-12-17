@@ -29,6 +29,7 @@ export function batchBounds(positions) {
 export function* interiorCellJob(buildings, props, cellMetres, lighting = null, refine = false) {
   const lights = refine ? [] : null, ends = [];
   const builder = new InteriorBuilder({ cellMetres, bounce: lighting?.bounce });
+  builder.fitShelves = refine || Boolean(lighting);
   const index = new InteriorRoomIndex();
   for (const [i, building] of buildings.entries()) {
     const shell = houseShell(building);

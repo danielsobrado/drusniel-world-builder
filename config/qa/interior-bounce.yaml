@@ -11,6 +11,7 @@ bounce:
     reach: 0.16
     spacing: 0.12
     strength: 0.42
+    wall: { reach: 0.14, strength: 0.38, spacing: 0.75 }
     small: { baseTolerance: 0.018, radius: 0.075, footSpacing: 0.095, spacing: 0.055, darkening: 0.48 }
   # Worker-local LRU for completed approach bakes. Zero disables reuse.
   cacheBytes: 4194304

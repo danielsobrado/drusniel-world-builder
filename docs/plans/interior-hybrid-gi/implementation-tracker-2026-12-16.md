@@ -1,10 +1,10 @@
 # Interior realism implementation plan and progress tracker
 
-**Updated 16 December 2026 · Owner Daniel · Branch `main` · P0 and P3 wait for native review · CPU work in P4**
+**Updated 17 December 2026 · Owner Daniel · Branch `main` · P0 and P3 wait for native review · CPU work in P4**
 
 Build one convincing medieval tavern that holds up at eye height, from the street and at arm’s length. Use it to develop reusable geometry, materials and lighting for the rest of the world. The player should be able to tell who uses the room, what the surfaces are made of and where the light comes from.
 
-**Next without the GPU · P4** — Check P4.3 leakage across more layouts and P4.4 shelf and wall contacts. Profile cold outliers with scanned goods. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
+**Next without the GPU · P4** — Check rug and mortar contacts, fire flicker across open rooms and the cost of detailed shops. [Wall contacts and fitted shelves](fixtures/walls/review-2026-12-17.md) are ready for review. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
 
 **Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-16.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
@@ -61,6 +61,7 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 | 2026-12-16 | P4.2 · control 9533c74 | [Enchanted sunlight by realm](fixtures/glow/review-2026-12-16.md) · Owner asked for the exaggerated patch glow as a distinction of magical areas. Three of nine realms, 182 of 453 towns. No draws, scene lights or baked data, other towns' shaders unchanged. Full suite 7,020 of 7,036, the same 16 failures as before. Changed-file lint and production build passed. | QA only with the moods. Values are proposals. Native look, exposure and GPU time NOT RUN. |
 | 2026-12-16 | P4.2 · control a4b52b8 | [Contian glass keeps the day](fixtures/glow/review-2026-12-16.md#contia-after-dark) · Owner approved the Contian glow in stills and asked for it after dark. A faint afterglow from both panes at night, one YAML row. The Elenorian and Umbra'kor glows are withdrawn: one is elven, the other underground. Full suite 7,021 of 7,037, the same 16 failures as before. Changed-file lint and production build passed. | QA only with the moods. Native look, night exposure and GPU time NOT RUN. |
 | 2026-12-16 | P4.2–4 · control 0691df6 | [Cold generation, small contacts and moving sunlight](fixtures/return/review-2026-12-16.md) · 534 focused tests, 21 simulated walks, both 134-room catalog modes, lint and build passed with chunk warnings. Lower p95 in both lighting runs, variable maxima. QA only. |
+| 2026-12-17 | P4.3–4 · control 73153a8 | [Partition visibility and wall contacts](fixtures/walls/review-2026-12-17.md) · 556 focused tests, 21 simulated walks, 536 catalog updates with procedural and scanned props, lint and build passed with chunk warnings. Fitted shop shelving and matched software views. |
 
 For every subsequent review append a dated row and, when needed, a linked evidence report. Record baseline and candidate SHAs, asset and config hashes, commands, captures, adapter and settings, CPU/GPU/memory results, regressions, rollback, reviewer, owner decision and next task. Mark each gate PASS, FAIL, BLOCKED or NOT RUN. Never infer a visual or hardware pass from unit tests.
 
@@ -236,8 +237,10 @@ The optional nearby mode covers the first P3.2–P3.4 prototype. The next checks
   - [x] [Optional moving sun return](fixtures/return/review-2026-12-16.md) follows the beam using existing vertex inputs. Keep off pending judgement of cost and visible benefit.
   - [x] [Enchanted sunlight](fixtures/glow/review-2026-12-16.md) in Contia, by day and after dark, at the owner's request. An art effect with one YAML row per realm.
 - [ ] **P4.3** Reject samples through solid walls and across unrelated rooms. Compare visibility-weighted interpolation and per-room boundaries. Include a closed dark store and an open doorway. Limit high-frequency fire flicker in bounced light.
+  - [x] Both partition axes with open and closed passages, including direct projection beyond diffuse range and the standard builder.
   - [x] Trace through the actual partition openings, reject hidden corners and check patch visibility. Open and closed divider regression passed.
 - [ ] **P4.4** Extend `RoomOcclusion.js` and `RoomShadow.js` with visual contact proxies independent of gameplay solids. Use foot-sized shapes for table legs, a base ring for barrels, narrow contact under cups and plates, and localized shading at shelf, beam, mortar and rug joins. Split receiver faces only where vertex spacing misses the gradient. Compare small shared masks on broad surfaces.
+  - [x] [Plaster, frame and shelving](fixtures/walls/review-2026-12-17.md) with shelf gaps, fitted low runs under windows and scanned catalog validation.
   - [x] [Small contacts](fixtures/return/review-2026-12-16.md#small-contacts) from model bases on supported floor planks and joined tops, shared vertices and bounded darkening.
   - [x] Finer receiver grid at joined tabletops and floor planks touching furniture footprints in nearby detail. Check finer-than-grid props at arm’s length.
   - [x] Reuse short hits from actual mesh geometry for local contact. Check receiver spacing before adding extra geometry.

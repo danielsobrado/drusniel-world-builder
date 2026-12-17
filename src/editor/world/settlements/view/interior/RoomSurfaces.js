@@ -19,7 +19,7 @@ export class RoomSurfaces extends InteriorBuilder {
   }
 
   reserveVertices() {
-    this.mean = this.means[this.materialKey];
+    this.mean = this.means ? this.means[this.materialKey] : 0;
     this.group = { indices: this.mean === undefined ? DISCARD : this.indices };
     return this.positions.length / 3;
   }

@@ -31,6 +31,8 @@ function cosineDirections(count) {
 export function validateBounce({ patch, rays, reflectance, contact, dense, cacheBytes = 0, diskBytes = 0 }) {
   const share = value => Number.isFinite(value) && value >= 0 && value <= 1;
   if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0)
+    || (contact?.wall && !(share(contact.wall.strength) && Number.isFinite(contact.wall.reach) && contact.wall.reach >= OFFSET
+      && Number.isFinite(contact.wall.spacing) && contact.wall.spacing >= contact.wall.reach))
     || (contact?.small && !(share(contact.small.darkening) && Number.isFinite(contact.small.baseTolerance)
       && contact.small.baseTolerance > 0 && contact.small.radius > contact.small.baseTolerance && Number.isFinite(contact.small.radius)
       && Number.isFinite(contact.small.footSpacing) && contact.small.footSpacing >= contact.small.spacing

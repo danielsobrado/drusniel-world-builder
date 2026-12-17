@@ -1712,6 +1712,8 @@ were trimmed and levelled offline but not heard in game.
 
 - Compare [moving sunlight and small contacts](plans/interior-hybrid-gi/fixtures/return/review-2026-12-16.md) with nearby bounce, toggling `sunlight` in a plain realm. Check shader cost, closed stores, tableware at arm’s length and Contian glass after dark. Record cold p95 and maximum for dense shops with scanned goods at eight and ten rays.
 
+- Check [wall and shelf contacts](plans/interior-hybrid-gi/fixtures/walls/review-2026-12-17.md) at a shop window and a hearth. Verify stock readability, shelf clearance through the entire fade, divider leakage, and scanned shop memory and time on approach.
+
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

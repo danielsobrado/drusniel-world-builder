@@ -18,11 +18,14 @@ export const ROOM_OCCLUSION = Object.freeze({
 });
 
 /**
- * A room's solid pieces as boxes `[x0, x1, y0, y1, z0, z1, cx, cy, cz]` in the
+ * A room's solid pieces as boxes `[x0, x1, y0, y1, z0, z1, cx, cy, cz, shelfPart]` in the
  * footprint frame, heights absolute.
  */
 export function solidBoxes(floor, pieces) {
-  return pieces.filter(({ solid }) => solid).map(({ solid: [x0, x1, z0, z1, height] }) => [x0, x1, floor, floor + height, z0, z1, (x0 + x1) / 2, floor + height / 2, (z0 + z1) / 2]);
+  return pieces.filter(({ solid }) => solid).map(({ solid: [x0, x1, z0, z1, height], bottom = 0, shelfPart = false }) => {
+    const y = floor + bottom;
+    return [x0, x1, y, y + height, z0, z1, (x0 + x1) / 2, y + height / 2, (z0 + z1) / 2, Number(shelfPart)];
+  });
 }
 
 /**
@@ -43,7 +46,7 @@ export function roomOcclusion(room, floor, top, pieces, spec = ROOM_OCCLUSION) {
   const edgeFar = spec.edgeReach * 4;
   const contactFar = spec.contactReach * 4;
   return (point, n) => {
-    let open = 1;
+    let open = 1, shelf = 1;
     for (let index = 0; index < planes.length; index += 1) {
       const plane = planes[index];
       const axis = plane[0];
@@ -65,8 +68,13 @@ export function roomOcclusion(room, floor, top, pieces, spec = ROOM_OCCLUSION) {
       // Only surfaces facing the piece are shaded by it; its own faces look away from its middle.
       const facing = (box[6] - px) * n[0] + (box[7] - py) * n[1] + (box[8] - pz) * n[2];
       if (facing <= 0) continue;
-      open *= 1 - spec.contact * Math.exp(-Math.sqrt(dx * dx + dy * dy + dz * dz) / spec.contactReach);
+      const distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      // Thin parts of a single rack share the nearest contact rather than stacking shadows.
+      if (box[9]) {
+        const thickness = Math.min(box[1] - box[0], box[3] - box[2], box[5] - box[4]);
+        if (thickness > 0) shelf = Math.min(shelf, 1 - spec.contact * Math.exp(-distance / thickness));
+      } else open *= 1 - spec.contact * Math.exp(-distance / spec.contactReach);
     }
-    return Math.max(spec.floor, open);
+    return Math.max(spec.floor, open * shelf);
   };
 }

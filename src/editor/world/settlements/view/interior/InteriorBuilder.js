@@ -129,7 +129,11 @@ export class InteriorBuilder {
       const dx = at[0] - px, dy = at[1] - py, dz = at[2] - pz;
       const squared = dx * dx + dy * dy + dz * dz;
       const limit = radius * RANGE;
-      if (squared >= limit * limit) continue;
+      // A pane can project a patch beyond the range of its diffuse light.
+      if (squared >= limit * limit) {
+        if (source.sky && source.opening && this.partition?.cast(px, py, pz, dx, dy, dz, 1, true)) this.windowMask &= ~source.opening;
+        continue;
+      }
       const distance = Math.sqrt(squared) || 1e-3;
       const cosine = Math.max(0, (nx * dx + ny * dy + nz * dz) / distance);
       const facing = cosine * (1 - WRAP) + WRAP;
@@ -246,14 +250,14 @@ export class InteriorBuilder {
    * from `uvOrigin`. `color` is an RGB array, or a function of each corner's
    * frame point returning one (read at once, so it may reuse a scratch array).
    */
-  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL) {
+  quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL, grid = null) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
     if (this.fineContact && this.contacts) {
       this.nearBases = this.contacts.select(a, b, c, d);
       if (this.nearBases) spacing = Math.min(spacing, this.contacts.spacingAt(a[1]));
     }
-    const columns = Math.max(1, Math.ceil(length(a, b) / spacing));
-    const rows = Math.max(1, Math.ceil(length(a, d) / spacing));
+    const columns = grid ? grid.columns.length - 1 : Math.max(1, Math.ceil(length(a, b) / spacing));
+    const rows = grid ? grid.rows.length - 1 : Math.max(1, Math.ceil(length(a, d) / spacing));
     const cross = [
       (b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]),
       (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]),
@@ -276,10 +280,11 @@ export class InteriorBuilder {
     const order = outward ? OUTWARD_ORDER : INWARD_ORDER;
     const paint = typeof color === 'function';
     const stride = columns + 1;
-    if (this.fineContact && stride * (rows + 1) <= this.batches.maxVertices) {
+    if ((grid || this.fineContact) && stride * (rows + 1) <= this.batches.maxVertices) {
       const start = this.reserveVertices(stride * (rows + 1));
       for (let row = 0; row <= rows; row++) for (let column = 0; column <= columns; column++) {
-        const s = column / columns, t = row / rows, p = at(s, t);
+        const s = grid ? grid.columns[column] : column / columns;
+        const t = grid ? grid.rows[row] : row / rows, p = at(s, t);
         this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
         if (!row || !column) continue;
         const end = start + row * stride + column, first = end - stride - 1;
@@ -295,8 +300,8 @@ export class InteriorBuilder {
         const base = this.reserveVertices(4);
         for (let index = 0; index < 4; index++) {
           // Corners 0..3 run (s0,t0) (s1,t0) (s1,t1) (s0,t1).
-          const s = (column + (index === 1 || index === 2 ? 1 : 0)) / columns;
-          const t = (row + (index >= 2 ? 1 : 0)) / rows;
+          const x = column + (index === 1 || index === 2 ? 1 : 0), y = row + (index >= 2 ? 1 : 0);
+          const s = grid ? grid.columns[x] : x / columns, t = grid ? grid.rows[y] : y / rows;
           const p = at(s, t);
           this.vertex(p, n, paint ? color(p) : color, uvOrigin[0] + s * width, uvOrigin[1] + t * height);
         }

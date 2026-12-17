@@ -1,3 +1,4 @@
+import { panelContacts } from './WallContacts.js';
 import { hewnTimber } from './HewnTimber.js';
 import { coursedPlinth } from './CoursedPlinth.js';
 import { JOIST_DROP, CHIMNEY_DEPTH } from './HearthLayout.js';
@@ -12,6 +13,7 @@ const SIDE = [1, 0, 0];
 // Keep the low point at the shell plane. Plaster rises slightly against the posts.
 function infill(b, point, face, edges, base, top, frame) {
   const { recess, plaster, plasterScale, post, returnTone } = frame;
+  const contacts = b.detailContacts?.wall && panelContacts(b.detailContacts.wall, b.wallShelves, face, edges, base, top, frame);
   const edgeTint = plaster.map(c => c * returnTone);
   b.use('plaster');
   for (let i = 1; i < edges.length; i++) {
@@ -23,10 +25,14 @@ function infill(b, point, face, edges, base, top, frame) {
     for (let j = 0; j < 3; j++) {
       const left = y => point(cuts[j], y, depth[j]);
       const right = y => point(cuts[j + 1], y, depth[j + 1]);
-      const color = p => Math.abs((p[0] - origin[0]) * face[0] + (p[2] - origin[2]) * face[2]) > recess / 2
+      const tint = p => Math.abs((p[0] - origin[0]) * face[0] + (p[2] - origin[2]) * face[2]) > recess / 2
         ? edgeTint : plaster;
+      const color = contacts ? p => {
+        const shade = contacts.shade(p);
+        return tint(p).map(channel => channel * shade);
+      } : tint;
       b.quad(left(base), right(base), right(top), left(top), face, color, plasterScale,
-        [(cuts[j] - edges[0]) * plasterScale, 0]);
+        [(cuts[j] - edges[0]) * plasterScale, 0], undefined, contacts?.grid(cuts[j], cuts[j + 1]));
     }
   }
 }

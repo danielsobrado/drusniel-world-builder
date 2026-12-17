@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import yaml from 'js-yaml';
+import { readProps } from './lib/interior-review/baseline.mjs';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
 import { buildingDoor, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
@@ -19,6 +20,9 @@ const { moods } = load('interior-moods');
 const { residency } = load('qa/interior-residency');
 const realms = Object.keys(moods.realms);
 const detail = process.argv.includes('--detail');
+const scanned = process.argv.includes('--scanned');
+const props = scanned ? await readProps() : null;
+if (scanned) assert.ok(props?.props?.size, 'Missing interior prop pack');
 const settings = { ...load('interior-construction'), timber: load('qa/marlne-joinery').timber };
 const context = interiorContext({ settlement: { id: 8, cellX: 0, cellZ: 0 }, plan: {}, tileSize: 2 });
 const times = [];
@@ -32,11 +36,11 @@ for (const { key } of SETTLEMENT_STYLES) {
       if (!houseShell(building)) continue;
       const realm = realms[times.length % realms.length];
       const lighting = { bounce, moods: [roomMood(moods, realm, kind)] };
-      const base = drainJob(interiorCellJob([building], null, 64, null, true));
+      const base = drainJob(interiorCellJob([building], props, 64, null, true));
       const meshes = createInteriorMeshes(base.groups, {}, new Map(), { live: true });
       const start = performance.now();
       const recipe = detail ? interiorFinish(building, context, settings) : null;
-      const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, null);
+      const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, props);
       const ms = performance.now() - start;
       times.push(ms);
       if (!slowest || ms > slowest.ms) slowest = { key, kind, variant, ms };
@@ -59,5 +63,5 @@ for (const { key } of SETTLEMENT_STYLES) {
 assert.ok(times.length);
 assert.ok(maxBytes <= residency.maxBytes);
 times.sort((a, b) => a - b);
-console.log({ detail, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], p95Ms: times[Math.ceil(times.length * 0.95) - 1],
+console.log({ detail, scanned, rooms: times.length, maxBytes, medianMs: times[Math.floor(times.length / 2)], p95Ms: times[Math.ceil(times.length * 0.95) - 1],
   p99Ms: times[Math.ceil(times.length * 0.99) - 1], maxMs: times.at(-1), slowest });

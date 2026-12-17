@@ -8,6 +8,8 @@ import { roomOcclusion } from './interior/RoomOcclusion.js';
 import { RoomBounce } from './interior/RoomBounce.js';
 import { NEUTRAL_MOOD, moodLights } from './interior/RoomMood.js';
 import { RoomTracer } from './interior/RoomTracer.js';
+import { shelfBlockers, wallShelves } from './interior/WallContacts.js';
+import { fitWindowShelves } from './interior/RoomShelves.js';
 import { RoomContacts } from './interior/RoomContacts.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
@@ -205,20 +207,27 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
   const { x0, x1, back, inner, front, doorLeft, doorRight } = shell;
   const { floor, height, top, doorTop } = roomLevels(building);
   const plan = layout ?? planRoom(building, shell, height);
+  const pieces = b.fitShelves && plan.windows ? fitWindowShelves(plan.pieces, (back + inner) / 2) : plan.pieces;
+  let blockers = pieces;
+  if (b.fitShelves && pieces.some(p => p.type === 'shelves')) {
+    b.wallShelves = wallShelves(pieces, props, floor);
+    blockers = shelfBlockers(pieces, b.wallShelves, floor);
+  } else b.wallShelves = [];
   const lights = (b.bounceSettings ? moodLights(plan.lights, mood) : plan.lights).map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
-  b.enter(building, lights, roomOcclusion(shell, floor, top, plan.pieces), roomShadow(floor, plan.pieces),
+  b.enter(building, lights, roomOcclusion(shell, floor, top, blockers), roomShadow(floor, blockers),
     plan.windows ? roomWindowFrame(shell, floor) : null);
+  if (plan.partition && !(b instanceof RoomSurfaces)) {
+    const divider = new RoomSurfaces(null);
+    divider.enter(building);
+    plan.partition(divider, floor, top);
+    b.partition = new RoomTracer(divider.positions, divider.indices);
+  }
   if (b.bounceSettings) {
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
+    surfaces.fitShelves = b.fitShelves;
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
-    if (plan.partition) {
-      const divider = new RoomSurfaces(b.bounceSettings.reflectance);
-      divider.enter(building);
-      plan.partition(divider, floor, top);
-      b.partition = new RoomTracer(divider.positions, divider.indices);
-    }
     b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire: b.splitFire }, b.partition), mood);
   }
 
@@ -259,7 +268,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     if (!plan.partition) sideWindow(b, x1, -1, shell, floor + SIDE_PANE.sill, Boolean(layout?.drawFrame));
   }
   const draw = layout?.drawPiece ?? drawPiece;
-  for (const piece of plan.pieces) {
+  for (const piece of pieces) {
     const start = b.collectContacts ? b.positions.length : 0;
     draw(b, piece, floor, height, props);
     b.collectContacts?.record(piece, floor, b.positions, start);
