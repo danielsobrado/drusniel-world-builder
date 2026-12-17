@@ -19,6 +19,7 @@ import { settlementSignature } from './SettlementSignature.js';
 import { roadsOut } from './SettlementRoads.js';
 import { planStones } from './SettlementStones.js';
 import { planGatePost } from './SettlementGatePost.js';
+import { planOutpost } from './SettlementOutpostPlan.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
 import { planRandom, planStreets } from './SettlementStreets.js';
@@ -44,9 +45,8 @@ const RNG_TAGS = Object.freeze({
 
 const NO_FOUNDATIONS = Object.freeze({ plinths: Object.freeze([]), steps: Object.freeze([]), unresolvedEntrances: Object.freeze([]) });
 
-/** The plan of a town that lives below the ground: only its gate. */
-function gatePostPlan({ settlement, profile, signature, roads, routeBearings, random, grammarRandom, sampleHeight, isBuildable, architectureGrammar }) {
-  const post = planGatePost({ profile, roads, routeBearings, random, sampleHeight, isBuildable });
+/** The plan of a place nobody lives in: a gate (planGatePost) or an outpost (planOutpost), as `parts`. */
+function barePlan({ settlement, profile, signature, parts, grammarRandom, architectureGrammar }) {
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
     id: settlement.id,
@@ -55,9 +55,9 @@ function gatePostPlan({ settlement, profile, signature, roads, routeBearings, ra
     identity: profile.identity,
     recipe: profile.recipe,
     signature,
-    squareRadius: post.squares[0].radius,
-    ...post,
-    buildings: post.buildings.map((building) => ({ ...building, grammar: resolveBuildingGrammar(building, profile, grammarRandom, architectureGrammar) })),
+    squareRadius: parts.squares[0]?.radius ?? 0,
+    ...parts,
+    buildings: parts.buildings.map((building) => ({ ...building, grammar: resolveBuildingGrammar(building, profile, grammarRandom, architectureGrammar) })),
     courtyards: [],
     unresolvedAccessRoutes: [],
     foundationPlan: NO_FOUNDATIONS,
@@ -96,9 +96,10 @@ export function planSettlement({
   const ways = roadsOut(roads, profile.radius);
   const bearingsOut = roads.length ? ways.map(({ bearing }) => bearing) : routeBearings;
   const signature = settlementSignature(settlement, profile, worldSeed, bearingsOut.length);
-  if (profile.gatePost) {
-    const grammarRandom = planRandom(hashInts(worldSeed, settlement.id, RNG_TAGS.grammar));
-    return gatePostPlan({ settlement, profile, signature, roads, routeBearings, random, grammarRandom, sampleHeight, isBuildable, architectureGrammar });
+  const partsOf = profile.gatePost ? planGatePost : profile.outpost ? planOutpost : null;
+  if (partsOf) {
+    const parts = partsOf({ profile, roads, routeBearings, random, sampleHeight, isBuildable });
+    return barePlan({ settlement, profile, signature, parts, grammarRandom: planRandom(hashInts(worldSeed, settlement.id, RNG_TAGS.grammar)), architectureGrammar });
   }
   const { streets: rawStreets, squareRadius, bearings, quayBearing } = planStreets({ profile, signature, routeBearings: bearingsOut, ways, random, isBuildable });
   const stream = (tag) => planRandom(hashInts(worldSeed, settlement.id, tag));

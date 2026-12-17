@@ -3,9 +3,6 @@ import { resolvePlaceIdentity } from '../../worldIdentity/PlaceIdentityResolver.
 import { resolveSceneRecipe } from '../../worldIdentity/SceneRecipeResolver.js';
 import { namedResidents } from './NamedResidents.js';
 
-/** Who stands at the gate of a town that lives below the ground. */
-const GATE_GUARDS = 4;
-
 /**
  * Stable cosmetic representatives; never increments the authoritative population.
  * `spots` are the places a planned settlement gathers at (SettlementGathering),
@@ -18,13 +15,14 @@ const GATE_GUARDS = 4;
  * With the World Simulator's export for the settlement (`named`, see WorldSimRoster) the
  * residents are its named people instead, by the same count (NamedResidents).
  *
- * `guardsOnly` is for a town that shows only its gate (SettlementGatePost): everyone else is below.
+ * `wardens` is for a place nobody lives in (a gate, a kept tower): that many stand guard there, and nobody else.
  */
 export function residentManifest(settlement, {
-  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, guardsOnly = false,
+  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null,
 }) {
-  if (!(population > 0)) return [];
-  const count = Math.min(settings.maxPerSettlement, guardsOnly ? GATE_GUARDS : Math.max(1, Math.ceil(Math.log2(1 + population)) * 4 + 2));
+  const guardsOnly = wardens !== null;
+  if (!(population > 0 || wardens > 0)) return [];
+  const count = Math.min(settings.maxPerSettlement, guardsOnly ? wardens : Math.max(1, Math.ceil(Math.log2(1 + population)) * 4 + 2));
   if (guardsOnly) named = named && { ...named, residents: named.residents.filter(({ workplace }) => workplace?.sector === 'security') };
   if (named?.residents?.length) {
     const centre = { x: (settlement.cellX + 0.5) * tileSize, z: -(settlement.cellZ + 0.5) * tileSize };

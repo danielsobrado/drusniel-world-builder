@@ -4,7 +4,7 @@ import { createProceduralObjectLodParts } from '../../../workshop/ProceduralAsse
 import { createProceduralWorkshopComponentParts } from '../../../workshop/ProceduralWorkshopComponentParts.js';
 import { createArchitecturalOcclusionField } from './ArchitecturalOcclusionField.js';
 import { evaluateHouseLod, needsHouseLod, packedTriangleCount } from './SettlementHouseLod.js';
-import { growBuilding } from '../grown/growBuilding.js';
+import { formBuilding } from '../formed/formBuilding.js';
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
 
 /**
@@ -68,10 +68,10 @@ function pack(part, transfer) {
   return { slot: slotOf(part), attributes, index };
 }
 
-/** A grown building in its near and far tiers: both are drawn from the same form, so no reduction has to be checked. */
-function growMeshData(recipe) {
+/** A formed building in its near and far tiers: both are drawn from the same form, so no reduction has to be checked. */
+function formMeshData(recipe) {
   const transfer = new Set();
-  const [near, far] = [true, false].map((fine) => growBuilding(recipe, fine));
+  const [near, far] = [true, false].map((fine) => formBuilding(recipe, fine));
   for (const parts of [near, far]) {
     for (const { attributes, index } of parts) for (const { buffer } of [index, ...Object.values(attributes).map(({ array }) => array)]) transfer.add(buffer);
     bakePackedParts(parts, transfer);
@@ -88,7 +88,7 @@ function growMeshData(recipe) {
  */
 export function buildSettlementMeshData(style, kind, variant, architecture = null) {
   const recipe = buildingRecipe(style, kind, variant, { architecture });
-  if (recipe.archetype === 'grown') return growMeshData(recipe);
+  if (recipe.archetype === 'formed') return formMeshData(recipe);
   const nearParts = createProceduralWorkshopComponentParts(recipe);
   const transfer = new Set();
   let lod = null;

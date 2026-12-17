@@ -12,7 +12,7 @@
  * Pure data, safe in terrain workers.
  */
 
-import { GROWN_KINDS, grownEntry } from './grown/GrownKinds.js';
+import { FORMED_KINDS, formedEntries } from './formed/FormedKinds.js';
 import { openingZones } from '../../architecture/openingZones.js';
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
 import { SETTLEMENT_UPPER_WINDOWS } from './SettlementUpperWindows.generated.js';
@@ -72,8 +72,8 @@ export const SETTLEMENT_BUILDINGS = Object.freeze({
   barrels: Object.freeze([prop('barrels', 2, 2, [2, 2.4]), prop('crates', 2, 2, [2, 2])]),
   fence: Object.freeze([prop('fence', 4, 2, [4.2, 0.6])]),
   bollards: Object.freeze([prop('bollards', 4.5, 2, [4.8, 0.6])]),
-  // Grown, not built: the settlement view makes these meshes itself (grown/).
-  ...Object.fromEntries(GROWN_KINDS.map((kind) => [kind, Object.freeze([grownEntry(kind)])])),
+  // Grown homes and the ruins of Umbra'kor: the settlement view makes these meshes itself, from their forms (formed/).
+  ...Object.fromEntries(FORMED_KINDS.map((kind) => [kind, formedEntries(kind)])),
 });
 
 /** The way into one pooled building in its footprint's frame, or null: its entry's own, or a house's main door (SettlementDoors.generated). */

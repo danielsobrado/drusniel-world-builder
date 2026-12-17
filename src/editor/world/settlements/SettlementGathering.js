@@ -1,7 +1,7 @@
 import { planToWorld } from './view/SettlementPlacements.js';
 
 /** Places of trade whose doors draw a few people. */
-const DOOR_KINDS = new Set(['tavern', 'shop', 'bakery', 'smithy', 'chapel', 'rootWorkshop']);
+const DOOR_KINDS = new Set(['tavern', 'shop', 'bakery', 'smithy', 'chapel', 'rootWorkshop', 'watchTower']);
 
 /**
  * Where a settlement's people are to be found, best first, in canonical metres:

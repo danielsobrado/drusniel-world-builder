@@ -42,7 +42,7 @@ export function auditTowns({ generator, field, tileSize }, tally) {
       if (!GATES.has(what.split(' ').at(-1)) && points.some(point => (trails?.pathCover(...cell(point)) ?? 0) >= ROAD)) tally.add(`${what} · on a road`, name);
     };
     const corners = ({ x, z, width, depth, yaw }) => [[x, z], ...rectCorners(rect(x, z, width * SOLE, depth * SOLE, yaw))];
-    for (const building of plan.buildings) inspect(GATES.has(building.kind) ? 'town gatehouse' : 'town building', corners(building));
+    for (const building of plan.buildings) inspect(entry.settlement.outpost ? 'outpost piece' : GATES.has(building.kind) ? 'town gatehouse' : 'town building', corners(building));
     auditOpenings(plan, tally, name);
     for (const plot of plan.fields) inspect('town field', corners(plot));
     for (const prop of plan.props) {

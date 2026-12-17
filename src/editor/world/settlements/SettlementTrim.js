@@ -1,4 +1,4 @@
-import { GROWN_KINDS } from './grown/GrownKinds.js';
+import { FORMED_KINDS } from './formed/FormedKinds.js';
 import { rect, rectsOverlap } from './SettlementGeometry.js';
 
 /**
@@ -37,7 +37,7 @@ const AWNING_KINDS = new Set(['shop', 'bakery', 'tavern']);
 const IVY_KINDS = new Set(['house', 'townhouse', 'farmhouse', 'chapel']);
 const MASONRY_KINDS = new Set(['wall', 'tower', 'gatehouse']);
 /** No walls on their plot's edge for weeds to grow along. */
-const OPEN_KINDS = new Set(GROWN_KINDS);
+const OPEN_KINDS = new Set(FORMED_KINDS);
 /** One wall length in this many carries a stair. */
 const STAIR_EVERY = 7;
 

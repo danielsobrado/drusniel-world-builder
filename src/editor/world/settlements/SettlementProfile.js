@@ -13,6 +13,9 @@
 import { resolvePlaceIdentity } from '../../../worldIdentity/PlaceIdentityResolver.js';
 import { REGION_BUILDINGS } from '../../../worldIdentity/RegionBuildings.generated.js';
 import { resolveSceneRecipe } from '../../../worldIdentity/SceneRecipeResolver.js';
+import { hashInts } from './hashInts.js';
+
+export { hashInts };
 
 export const SETTLEMENT_CLASSES = Object.freeze([
   Object.freeze({ id: 'hamlet', maxPopulation: 0.6, radius: 55, buildings: 10, farms: 3 }),
@@ -42,7 +45,10 @@ export function townSize(population, size = classFor(population)) {
 }
 
 /** What shows above ground of a town that lives below it (SettlementGatePost), in metres. */
-export const GATE_POST = Object.freeze({ radius: 30, reach: 42, courtRadius: 9, distance: 15 });
+export const GATE_POST = Object.freeze({ radius: 30, reach: 42, courtRadius: 9, distance: 15, wardens: 4 });
+
+/** Ground a lone ruin or tower takes up (SettlementOutposts), in metres, and how many wardens keep a tower. */
+export const OUTPOST = Object.freeze({ radius: 27, reach: 36, wardens: 2 });
 
 /** Farm belt, as a multiple of the town radius. */
 export const FARM_BELT = Object.freeze({ inner: 1.12, outer: 1.75 });
@@ -60,16 +66,6 @@ export const SETTLEMENT_STYLES = Object.freeze([
 
 /** The styles a culture without a realm is hashed into; the rest are realm roof lines. */
 const CULTURE_STYLES = SETTLEMENT_STYLES.slice(0, 4);
-
-export function hashInts(...values) {
-  let hash = 2166136261;
-  for (const value of values) {
-    hash ^= value | 0;
-    hash = Math.imul(hash, 16777619);
-    hash ^= hash >>> 13;
-  }
-  return hash >>> 0;
-}
 
 export function classFor(population) {
   const value = Number.isFinite(population) ? population : 0;
@@ -127,16 +123,13 @@ function trialBuildings(realm, name) {
   return trial?.towns.includes(name) ? trial.buildings : NO_TRIAL;
 }
 
-function gatePostProfile({ size, style, identity, recipe, gate }) {
+/** A place where nobody lives in what one sees: a gate to what is below, or an outpost. `wardens` is all who stand there. */
+function bareProfile({ size, style, identity, recipe }, { radius, reach, wardens }, what) {
   return Object.freeze({
-    ...size, style, identity, recipe,
-    // The landmark that stands there.
-    gatePost: gate,
+    ...size, style, identity, recipe, ...what, wardens, radius, reach,
     hasRegionalIdentity: true,
     kitStyleKey: recipe.architecture.settlementStyleKey,
     rank: 0, buildings: 1, farms: 0,
-    radius: GATE_POST.radius,
-    reach: GATE_POST.reach,
     walled: false, keep: false, square: false, chapel: false, market: false, trade: false, port: false,
   });
 }
@@ -158,7 +151,10 @@ export function settlementProfile(settlement, options = {}) {
   const style = hasRegionalIdentity ? styleFor(settlement, recipe) : styleFor(settlement);
   // A people that lives below shows only its gate, whatever the size of the town under it.
   const gate = hasRegionalIdentity && identity.geography.isUnderground ? REGION_BUILDINGS[identity.loreRealm]?.gate : null;
-  if (gate) return gatePostProfile({ size, style, identity, recipe, gate });
+  const place = { size, style, identity, recipe };
+  if (settlement.outpost) return bareProfile(place, { ...OUTPOST, wardens: settlement.outpost === 'tower' ? OUTPOST.wardens : 0 }, { outpost: settlement.outpost });
+  // `gatePost`: the landmark that stands there.
+  if (gate) return bareProfile(place, GATE_POST, { gatePost: gate });
   const farms = hasRegionalIdentity && recipe.streetConfig.suppressSurfaceFarms ? 0 : scaled.farms;
   return Object.freeze({
     ...size,

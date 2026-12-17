@@ -1,5 +1,6 @@
 import { rectContains } from './SettlementGeometry.js';
 import { STANDING_REACH, gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
+import { placeOutposts } from './SettlementOutposts.js';
 import { planSettlement } from './SettlementPlanner.js';
 import { settlementProfile } from './SettlementProfile.js';
 import { roadsInPlan } from './SettlementRoads.js';
@@ -97,11 +98,9 @@ export class SettlementField {
     this.tracksNear = tracksNear;
     this.landSearchStepCells = landSearchStepCells;
     this.planCache = new SettlementPlanCache();
-    this.entries = settlements.flatMap((source) => {
-      const settlement = this.onLand(source);
-      if (!settlement) return [];
-      return [{ settlement, reachCells: settlementProfile(settlement).reach / tileSize, plan: undefined, index: null }];
-    });
+    const towns = settlements.map((source) => this.onLand(source)).filter(Boolean);
+    const outposts = placeOutposts({ settlements: towns, worldSeed, tileSize, sampleGround, isBuildable, tracksNear });
+    this.entries = [...towns, ...outposts].map((settlement) => ({ settlement, reachCells: settlementProfile(settlement).reach / tileSize, plan: undefined, index: null }));
     this.bucketCells = INDEX_BUCKET_METRES / tileSize;
     this.buckets = new Map();
     for (const entry of this.entries) {

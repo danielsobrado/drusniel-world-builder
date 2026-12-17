@@ -48,7 +48,7 @@ export class SettlementResidents {
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
         const manifest = residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
-          guardsOnly: Boolean(plan?.profile.gatePost) });
+          wardens: plan?.profile.wardens ?? null });
         for (const record of manifest) {
           if (this.canStand(record.x, record.z)) continue;
           record.x = (settlement.cellX + 0.5) * field.tileSize;

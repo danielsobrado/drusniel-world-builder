@@ -110,7 +110,7 @@ test('rock is sunk into a slope, drawn as far as the gate, and keeps the ground 
 
 test('only the guard stands at the gate', () => {
   const at = plan(), settings = { maxPerSettlement: 30, wanderRadius: 5 };
-  const options = { tileSize: 2, worldSeed: 7, settings, spots: gatheringSpots(town, at, 2), guardsOnly: true };
+  const options = { tileSize: 2, worldSeed: 7, settings, spots: gatheringSpots(town, at, 2), wardens: at.profile.wardens };
   const guards = residentManifest(town, options);
   assert.ok(guards.length > 0 && guards.length <= 4 && guards.every(({ role }) => role === 'defense'));
   const person = (id, sector) => ({ id, name: id, family: '', role: 'worker', profession: 'x', workplace: { name: 'x', sector } });

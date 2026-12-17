@@ -9,7 +9,8 @@ import { SETTLEMENT_BUILDINGS, buildingDoor, buildingEntry } from '../src/editor
 import { rect, rectsOverlap } from '../src/editor/world/settlements/SettlementGeometry.js';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 import { SETTLEMENT_STYLES } from '../src/editor/world/settlements/SettlementProfile.js';
-import { GROWN_KINDS, grownSolids, isGrownKind } from '../src/editor/world/settlements/grown/GrownKinds.js';
+import { formedSolids } from '../src/editor/world/settlements/formed/FormedKinds.js';
+import { GROWN_KINDS, isGrownKind } from '../src/editor/world/settlements/grown/GrownKinds.js';
 import { CANOPY_HOME, HOME_BAYS, HOME_FURNITURE } from '../src/editor/world/settlements/grown/canopyHomeForm.js';
 import { ROOT_WORKSHOP } from '../src/editor/world/settlements/grown/rootWorkshopForm.js';
 import { buildSettlementMeshData } from '../src/editor/world/settlements/view/SettlementMeshData.js';
@@ -28,7 +29,7 @@ function stand(kind, yaw = 0.7) {
   const field = { tileSize: 1, entriesNear: () => [{ entry }], ensurePlan: () => ({ plan }), sampleGround: () => PAD };
   const provider = new SettlementCollisionProvider({ terrainView: { worldStore: { generator: { ensureSettlementField: () => field } } }, chunkWorldSize: CHUNK });
   const colliders = [-1, 0].flatMap((x) => [-1, 0].flatMap((z) => provider.preparedChunkData(x, z).colliders));
-  assert.equal(colliders.length, grownSolids(kind).length, 'every solid has an owner');
+  assert.equal(colliders.length, formedSolids(kind).length, 'every solid has an owner');
   const motor = new CharacterMotor({
     collisionRuntime: {
       checkMovementReadiness: () => ({ ready: true, missing: [], truncated: false }),

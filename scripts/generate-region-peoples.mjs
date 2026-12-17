@@ -39,15 +39,25 @@ function trialOf(trial, owner) {
   return { towns, buildings };
 }
 
+/** What an underground region left above ground (SettlementOutposts). */
+function outpostsOf(rules, owner) {
+  const { perTown, kept, distance, apart, roads } = rules;
+  for (const [name, value] of Object.entries({ perTown, kept })) if (!(value > 0 && value <= 1)) throw new Error(`${owner}.${name} needs a share up to 1`);
+  for (const [name, value] of Object.entries({ apart, roads })) if (!(value >= 0)) throw new Error(`${owner}.${name} needs metres`);
+  if (!(distance?.length === 2 && distance[0] > 0 && distance[1] > distance[0])) throw new Error(`${owner}.distance needs the least and the most metres`);
+  return { perTown, kept, distance, apart, roads };
+}
+
 /** @param {object} regions from config/region-peoples.yaml */
 export function regionBuildings(regions) {
-  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial }]) => {
+  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial, outposts }]) => {
     if (!SETTINGS.includes(setting)) throw new Error(`${region}.setting must be one of ${SETTINGS.join(', ')}`);
     if (setting === 'underground') {
       if (buildings) throw new Error(`${region}.buildings: an underground region shows no buildings above ground`);
       if (!gate) throw new Error(`${region}.gate: an underground region needs the landmark its towns are entered by`);
-      return [region, { setting, gate }];
+      return [region, { setting, gate, ...(outposts ? { outposts: outpostsOf(outposts, `${region}.outposts`) } : {}) }];
     }
+    if (outposts) throw new Error(`${region}.outposts: only an underground region leaves ruins and towers above`);
     const zones = buildings?.zones ?? {};
     if (ZONES.some(zone => !zones[zone]) || Object.keys(zones).length !== ZONES.length) throw new Error(`${region}.buildings.zones needs ${ZONES.join(', ')}`);
     return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null,

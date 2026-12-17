@@ -8,6 +8,7 @@ import { snowSettlementMaterial } from './SettlementSnow.js';
 import { createWorkshopMaterials, hasPlasterWalls } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorkshopSurfaceOverrides.js';
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
+import { isGrownKind } from '../grown/GrownKinds.js';
 import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
 import { isStoneKind } from '../SettlementStones.js';
@@ -198,11 +199,11 @@ export class SettlementPrototypePool {
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
     const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
-    const grown = source.archetype === 'grown', recipe = grown ? source : normalizeProceduralRecipe(source);
-    const plastered = grown || hasPlasterWalls(recipe);
+    const formed = source.archetype === 'formed', recipe = formed ? source : normalizeProceduralRecipe(source);
+    const plastered = isGrownKind(source.variant) || hasPlasterWalls(recipe);
     // The same call the generator makes, here so the materials are born on the
     // thread that owns the textures — dressed in the town's own surface sets.
-    const made = grown ? createGrownMaterials(recipe, entry.surfaces)
+    const made = formed ? createGrownMaterials(recipe, entry.surfaces)
       : withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe));
     // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
     const { materials, fresh, unshared } = this.canon.adopt(entry, made, plastered);

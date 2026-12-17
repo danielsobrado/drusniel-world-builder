@@ -4,12 +4,13 @@
 #              or underground. An underground town shows only its `gate` (a landmark of the region)
 #              above ground and has no `buildings`; what stands below is the World Simulator's count.
 #   towns      Races in a town of each people found in that region, in percent. Each row adds up to 100.
+#   outposts   Lone ruins and kept towers an underground region has above ground.
 #   buildings  What the region's towns are built of. Numbers are parts, not percent: shop 2 beside
 #              house 4 is one shop for every two houses. `zones` run from the middle of a town outward
 #              (core, mid, edge). `districts` replace them in quarters with a purpose. A region without
 #              districts uses Lumeshire's.
 #
-# After changing `setting` or `buildings` run `npm run generate:region-peoples`, or the game will not see it.
+# After changing `setting`, `outposts` or `buildings` run `npm run generate:region-peoples`, or the game will not see it.
 #
 # Regions are the lore realms of config/visual-identity.yaml, which names their states on the map.
 # Peoples are the cultures and seeds of config/cultures.yaml. Races are the ancestries of
@@ -113,6 +114,13 @@ regions:
   umbrakor:
     setting: underground
     gate: umbrakor/depth-warden-gate
+    # What was left above ground: lone ruins, and towers two wardens still keep. Nobody lives there.
+    outposts:
+      perTown: 0.4            # outposts to a town of the region
+      kept: 0.25              # share of them that is a kept tower
+      distance: [600, 1800]   # metres from the nearest town's gate, at least and from its own town at most
+      apart: 1500             # metres between two
+      roads: 45               # metres clear of any road
     towns:
       umbra-kori: { darkElf: 92, goblin: 3, rakhnid: 2, dwarf: 1, human: 1, other: 1 }
       elenori: { elf: 70, darkElf: 27, other: 3 }

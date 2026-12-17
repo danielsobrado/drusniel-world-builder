@@ -43,6 +43,8 @@ export function* regionalSamples(view, field, region, options, domains) {
     const nearby = field.entriesNear(x / tile, -z / tile, Math.SQRT1_2 * size / tile);
     for (const { entry } of nearby) {
       const town = entry.settlement;
+      // Too small to show from a region away.
+      if (town.outpost) continue;
       const tx = town.cellX * tile, tz = -town.cellZ * tile;
       if (tx < x - size/2 || tx >= x + size/2 || tz < z - size/2 || tz >= z + size/2) continue;
       const ground = sampleBackdrop(view, tx, tz);
