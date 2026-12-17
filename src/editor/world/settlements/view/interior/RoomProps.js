@@ -1,4 +1,7 @@
-import { SHELF_HEIGHT, shelfUnits } from './RoomShelves.js';
+import { SHELF_HEIGHT, SIDE_THICKNESS, shelfUnits } from './RoomShelves.js';
+import { seatScan, SHELF_STEP } from './ScanSupport.js';
+import { turnedWare } from './TurnedWare.js';
+import { refineReceiver } from './ScanReceiver.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 /**
@@ -19,7 +22,6 @@ let loading = null;
 
 /** Where an upward face covers a good share of a prop: the shelves a piece of furniture offers. */
 export function shelfLevels(positions, normals, indices, height) {
-  const STEP = 0.05;
   const bins = new Map();
   for (let index = 0; index < indices.length; index += 3) {
     const [a, b, c] = [indices[index] * 3, indices[index + 1] * 3, indices[index + 2] * 3];
@@ -27,16 +29,16 @@ export function shelfLevels(positions, normals, indices, height) {
     if (normals[a + 1] + normals[b + 1] + normals[c + 1] < 2.1) continue;
     const ux = positions[b] - positions[a], uz = positions[b + 2] - positions[a + 2];
     const vx = positions[c] - positions[a], vz = positions[c + 2] - positions[a + 2];
-    const bin = Math.round((positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3 / STEP);
+    const bin = Math.round((positions[a + 1] + positions[b + 1] + positions[c + 1]) / 3 / SHELF_STEP);
     bins.set(bin, (bins.get(bin) ?? 0) + Math.abs(ux * vz - uz * vx) / 2);
   }
   const most = Math.max(0, ...bins.values());
   const levels = [];
   for (const bin of [...bins.keys()].sort((a, b) => a - b)) {
-    const y = bin * STEP;
+    const y = bin * SHELF_STEP;
     if (bins.get(bin) < most * 0.25 || y < 0.03 || y > height * 0.92) continue;
     // One board can straddle two bins.
-    if (levels.length && y - levels[levels.length - 1] < STEP * 1.5) continue;
+    if (levels.length && y - levels[levels.length - 1] < SHELF_STEP * 1.5) continue;
     levels.push(y);
   }
   return levels;
@@ -50,7 +52,7 @@ function propOf(mesh) {
   geometry.computeBoundingBox();
   const { min, max } = geometry.boundingBox;
   const size = [max.x - min.x, max.y - min.y, max.z - min.z];
-  return { positions, normals, minZ: min.z, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
+  return { positions, normals, minY: min.y, minZ: min.z, uvs: geometry.attributes.uv.array, indices, size, shelves: shelfLevels(positions, normals, indices, size[1]) };
 }
 
 export function interiorPropPack(scene) {
@@ -86,27 +88,40 @@ const hash = (x, z, salt = 0) => {
 /** The yaw that turns a scan's front (+z) to face `[fx, fz]` in the room's frame. */
 const facingYaw = (fx, fz) => Math.atan2(-fx, -fz);
 
+function emit(b, { prop, x, y, z, yaw, scale, hits }) {
+  b.use(prop.tint ? 'plain' : 'props').mesh(refineReceiver(prop, scale, hits), x, y, z, yaw, scale, prop.tint ?? WHITE);
+}
+
 /**
  * Stand `key` at (x, y, z), turned by `yaw`, uniformly scaled to fit inside
  * `width` across and `height` up; or stretched to exactly `[w, h, d]` by `box`.
- * Returns the height it stands to, or null when the pack lacks it.
+ * Fitted supports defer emission until all supported items have supplied their bearing points.
  */
-function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null } = {}) {
-  const prop = props.get(key);
+function place(b, props, key, x, y, z, { yaw = 0, width = Infinity, height = Infinity, box = null, support, level, vessel, defer = false } = {}) {
+  const prop = b.fitShelves && vessel ? turnedWare(vessel) : props.get(key);
   if (!prop) return null;
   const [sx, sy, sz] = prop.size;
   let scale;
   if (box) scale = [box[0] / sx, box[1] / sy, box[2] / sz];
   else {
-    const uniform = Math.min(width / Math.max(sx, sz), height / sy);
+    const uniform = Math.min(prop.tint ? 1 : Infinity, width / Math.max(sx, sz), height / sy);
     scale = [uniform, uniform, uniform];
   }
-  b.use('props').mesh(prop, x, y, z, yaw, scale, WHITE);
-  return y + sy * scale[1];
+  if (!b.fitShelves) {
+    b.use('props').mesh(prop, x, y, z, yaw, scale, WHITE);
+    return true;
+  }
+  const placement = { prop, x, y: y - (prop.minY ?? 0) * scale[1], z, yaw, scale };
+  if (support && !seatScan(support, placement, level, level === undefined ? undefined : SIDE_THICKNESS)) return null;
+  if (!defer) emit(b, placement);
+  return placement;
 }
 
 /** A small thing set down on a surface: picked by the spot, so the same room keeps the same things. */
-const WARES = ['pot-clay-01', 'bowl-wood-01', 'basket-01', 'goblets-01', 'bucket-01', 'plate-wood-01'];
+const WARES = [
+  ['pot-clay-01', 'pot'], ['bowl-wood-01', 'bowl'], ['basket-01'],
+  ['goblets-01', 'cup'], ['bucket-01'], ['plate-wood-01', 'plate'],
+];
 
 const STAND_IN = {
   crate(b, p, floor, props) {
@@ -125,9 +140,11 @@ const STAND_IN = {
   tableware(b, p, floor, props) {
     const y = floor + p.y;
     const pick = hash(p.x, p.z, 2);
-    if (place(b, props, pick < 0.5 ? 'plate-wood-01' : 'board-wood-01', p.x, y, p.z, { yaw: pick * 6, width: 0.3 }) === null) return false;
-    if (pick < 0.5) place(b, props, 'bowl-wood-01', p.x + 0.02, y + 0.02, p.z + 0.01, { yaw: pick * 9, width: 0.16 });
-    place(b, props, pick < 0.6 ? 'goblets-01' : 'pot-clay-01', p.x + 0.28, y, p.z + 0.06, { yaw: pick * 13, width: 0.26, height: 0.22 });
+    const plate = place(b, props, pick < 0.5 ? 'plate-wood-01' : 'board-wood-01', p.x, y, p.z, { yaw: pick * 6, width: 0.3, vessel: pick < 0.5 ? 'plate' : null, defer: b.fitShelves });
+    if (!plate) return false;
+    if (pick < 0.5) place(b, props, 'bowl-wood-01', p.x + 0.02, y + 0.02, p.z + 0.01, { yaw: pick * 9, width: 0.16, vessel: 'bowl', support: plate });
+    if (b.fitShelves) emit(b, plate);
+    place(b, props, pick < 0.6 ? 'goblets-01' : 'pot-clay-01', p.x + 0.28, y, p.z + 0.06, { yaw: pick * 13, width: 0.26, height: 0.22, vessel: pick < 0.6 ? 'cup' : 'pot' });
     return true;
   },
   shield(b, p, floor, props) {
@@ -153,7 +170,7 @@ const STAND_IN = {
     const scaleY = height / prop.size[1];
     for (let index = 0; index < units; index += 1) {
       const z = p.z0 + unit * (index + 0.5);
-      place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, height, depth] });
+      const shelf = place(b, props, 'bookshelf-01', x, floor, z, { yaw, box: [unit, height, depth], defer: b.fitShelves });
       // What a shop keeps on them.
       const levels = prop.shelves.map((level) => level * scaleY);
       levels.forEach((level, row) => {
@@ -161,10 +178,19 @@ const STAND_IN = {
         const pick = hash(x, z, row);
         // A thing on most shelves, not every one: wares are the dearest vertices in a shop.
         if (pick < 0.3) return;
-        const key = WARES[Math.floor(pick * 97) % WARES.length];
-        const side = (hash(z, x, row) - 0.5) * unit * 0.6;
-        place(b, props, key, x, floor + level, z + side, { yaw: pick * 20, width: Math.min(0.3, depth * 0.9), height: gap * 0.75 });
+        const [key, vessel] = WARES[Math.floor(pick * 97) % WARES.length];
+        let side = (hash(z, x, row) - 0.5) * unit * 0.6;
+        let width = Math.min(0.3, depth * 0.9);
+        if (b.fitShelves) {
+          width = Math.min(width, unit - 2 * SIDE_THICKNESS);
+          if (width <= 0) return;
+          const limit = (unit - width) / 2 - SIDE_THICKNESS;
+          side = Math.sign(side) * Math.min(Math.abs(side), Math.max(0, limit));
+        }
+        place(b, props, key, x, floor + level, z + side, { yaw: pick * 20, width, height: gap * 0.75,
+          vessel, support: shelf, level: prop.shelves[row] });
       });
+      if (b.fitShelves) emit(b, shelf);
     }
     return true;
   },

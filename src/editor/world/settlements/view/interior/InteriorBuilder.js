@@ -191,6 +191,11 @@ export class InteriorBuilder {
         light[channel] = light[channel] * visibility + bounced[channel] * this.bounceGain / open;
       }
     }
+    // Shared scans keep their tint. Fade contact with all of their mutable light channels.
+    if (this.scanBases && n[1] > 0) {
+      const transfer = 1 - n[1] * (1 - this.contacts.shade(point, this.scanBases));
+      for (let i = 0; i < light.length; i++) light[i] *= transfer;
+    }
     const contact = this.nearBases ? this.contacts.shade(point, this.nearBases) : 1;
     this.store(point, n, color, open * contact, u, v, light[0], light[1], light[2],
       this.group.windowFrame ? packOpenings(light[3], light[4], light[5], this.angle) : 0);
@@ -425,10 +430,17 @@ export class InteriorBuilder {
    * and scaled by `[sx, sy, sz]`. Its z is mirrored on the way in, because the
    * frame is the mirror of settlement space: the scan reads true once stored.
    */
-  mesh({ positions, normals, uvs, indices }, x, y, z, yaw, [sx, sy, sz], color) {
+  mesh({ positions, normals, uvs, indices, size, tones, minY = 0 }, x, y, z, yaw, [sx, sy, sz], color) {
     this.parts?.boundary(this, true);
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    if (this.contacts && size && !frameRole(this.materialKey)) {
+      const half = Math.hypot(size[0] * sx, size[2] * sz) / 2;
+      const bottom = y + minY * sy;
+      const low = [x - half, bottom, z - half], high = [x + half, bottom + size[1] * sy, z + half];
+      this.scanBases = this.contacts.select(low, high, low, high);
+    }
     const base = this.reserveVertices(positions.length / 3);
+    const tint = tones ? (this.meshTint ??= [0, 0, 0]) : color;
     const point = this.meshPoint ??= [0, 0, 0];
     const n = this.meshNormal ??= [0, 0, 0];
     for (let index = 0, corner = 0; index < positions.length; index += 3, corner += 2) {
@@ -442,8 +454,10 @@ export class InteriorBuilder {
       n[0] = (cos * nx + sin * nz) / length;
       n[1] = ny / length;
       n[2] = (-sin * nx + cos * nz) / length;
-      this.vertex(point, n, color, uvs[corner], uvs[corner + 1]);
+      if (tones) for (let k = 0; k < 3; k++) tint[k] = color[k] * tones[index / 3];
+      this.vertex(point, n, tint, uvs[corner], uvs[corner + 1]);
     }
+    this.scanBases = null;
     for (let index = 0; index < indices.length; index += 3) {
       this.group.indices.push(base + indices[index], base + indices[index + 1], base + indices[index + 2]);
     }
