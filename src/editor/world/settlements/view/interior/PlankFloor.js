@@ -82,16 +82,7 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, path = null, spec =
         const h0 = y + sink + tilt * (2 * (s0 - a) / (e - a) - 1);
         const h1 = y + sink + tilt * (2 * (s1 - a) / (e - a) - 1);
         // a→b crosses the board so v runs along it: the timber's grain runs along v.
-        const spacing = path?.feet && b.detailContacts.spacing;
-        if (spacing) {
-          const mx = (s0 + s1) / 2, mz = (w + across) / 2;
-          const x = alongX ? mx : mz, z = alongX ? mz : mx;
-          b.fineContact = path.feet.some(([fx, fz, dx, dz]) =>
-            Math.abs(fx - x) <= dx + (alongX ? s1 - s0 : width) / 2 &&
-            Math.abs(fz - z) <= dz + (alongX ? width : s1 - s0) / 2);
-        }
-        b.quad(at(s0, w, h0), at(s0, across, h0), at(s1, across, h1), at(s1, w, h1), [0, 1, 0], paint, spec.density, [u, v + (s0 - a) * spec.density], b.fineContact ? spacing : undefined);
-        if (spacing) b.fineContact = false;
+        b.quad(at(s0, w, h0), at(s0, across, h0), at(s1, across, h1), at(s1, w, h1), [0, 1, 0], paint, spec.density, [u, v + (s0 - a) * spec.density]);
       }
       count += 1;
     }
@@ -126,21 +117,4 @@ function wornTone(x0, x1, z0, z1, path, spec) {
     }
     return out;
   };
-}
-
-/** Receiver footprints, in the same frame and dimensions as the trestles. */
-export function floorSupports(pieces, timber) {
-  const feet = [];
-  for (const p of pieces) {
-    if (p.type === 'table' || (p.type === 'bench' && !p.back)) {
-      const spec = timber[p.type];
-      const [width, depth] = spec.shoe ?? spec.post;
-      const reach = (p.width ?? p.length) / 2 - spec.supportInset;
-      for (const side of [-1, 1]) feet.push([p.x + side * reach, p.z, width / 2, depth / 2]);
-    } else if (p.type === 'cask' || p.type === 'stool') {
-      const radius = p.type === 'cask' ? 0.27 : 0.19;
-      feet.push([p.x, p.z, radius, radius]);
-    }
-  }
-  return feet;
 }

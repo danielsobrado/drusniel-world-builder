@@ -1,3 +1,4 @@
+import { frameRole } from './InteriorRoomIndex.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { writeWindowFrame } from './WindowFrame.js';
 import { packOpenings, roomAngle } from './OpeningBake.js';
@@ -178,7 +179,7 @@ export class InteriorBuilder {
 
   vertex(point, n, color, u, v) {
     // Glass and flames have no surface for it to fall on.
-    const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n, this.fineContact) : null;
+    const bounced = this.bounce && this.bounceSettings.reflectance[this.materialKey] ? this.bounce.at(point, n, Boolean(this.nearBases)) : null;
     const light = this.lightAt(point, n);
     // Baked into the colour, so it shades the ambient term as well as the lights.
     const open = this.occlusion ? this.occlusion(point, n) : 1;
@@ -252,9 +253,17 @@ export class InteriorBuilder {
    */
   quad(a, b, c, d, n, color, density = 0.6, uvOrigin = UV_ORIGIN, spacing = CELL, grid = null) {
     const length = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
-    if (this.fineContact && this.contacts) {
+    if (this.contacts && n[1] > 0 && frameRole(this.materialKey)) {
       this.nearBases = this.contacts.select(a, b, c, d);
-      if (this.nearBases) spacing = Math.min(spacing, this.contacts.spacingAt(a[1]));
+      if (this.nearBases) {
+        const target = Math.min(spacing, this.contacts.spacingAt(a[1]));
+        const size = step => (1 + Math.ceil(length(a, b) / step)) * (1 + Math.ceil(length(a, d) / step));
+        const extra = size(target) - size(spacing);
+        if (!grid && extra <= this.contacts.remaining) {
+          this.contacts.remaining -= extra;
+          spacing = target;
+        }
+      }
     }
     const columns = grid ? grid.columns.length - 1 : Math.max(1, Math.ceil(length(a, b) / spacing));
     const rows = grid ? grid.rows.length - 1 : Math.max(1, Math.ceil(length(a, d) / spacing));
@@ -280,7 +289,7 @@ export class InteriorBuilder {
     const order = outward ? OUTWARD_ORDER : INWARD_ORDER;
     const paint = typeof color === 'function';
     const stride = columns + 1;
-    if ((grid || this.fineContact) && stride * (rows + 1) <= this.batches.maxVertices) {
+    if ((grid || this.nearBases) && stride * (rows + 1) <= this.batches.maxVertices) {
       const start = this.reserveVertices(stride * (rows + 1));
       for (let row = 0; row <= rows; row++) for (let column = 0; column <= columns; column++) {
         const s = grid ? grid.columns[column] : column / columns;

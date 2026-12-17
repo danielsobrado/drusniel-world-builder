@@ -16,7 +16,7 @@ import { evaluateShaderNode } from './helpers/evaluateShaderNode.js';
 
 const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
 const { moods, patchGlow: settings } = load('interior-moods');
-const { bounce, sunReturn } = load('qa/interior-bounce');
+const { bounce, sunReturn, response } = load('qa/interior-bounce');
 const WIDTH = 6, FLOOR = -1.45;
 
 /** Light at a room point: metres from the middle of the floor, with the sun toward `sun`. */
@@ -111,7 +111,7 @@ test('a town takes the glow of its realm or of the one under review, never witho
 test('it compiles for both backends, and other towns keep the shader they had', () => {
   const tavern = { kind: 'tavern', x: 0, z: 0, yaw: 0.4, pad: 0, variant: 0, door: buildingDoor('granite-slate', 'tavern', 0) };
   const { groups } = drainJob(interiorCellJob([tavern], null, 64));
-  const shaders = (glow, forceWebGL) => createInteriorMeshes(groups, null, new Map(), { glow })
+  const shaders = (glow, forceWebGL, response = null) => createInteriorMeshes(groups, null, new Map(), { glow, response })
     .map(mesh => {
       const { fragmentShader, vertexShader } = buildShader(mesh, shaderTestRenderer({ forceWebGL }));
       return [mesh.userData.interiorKey, fragmentShader + vertexShader];
@@ -119,7 +119,9 @@ test('it compiles for both backends, and other towns keep the shader they had', 
   for (const forceWebGL of [false, true]) {
     const day = { ...settings, afterglow: {} };
     const [plain, returned, byDay, byNight] = [null, sunlightReturn(sunReturn), townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
+    const reflected = shaders(null, forceWebGL, response);
     plain.forEach(([key, code], i) => {
+      if (response.materials[key]) assert.notEqual(reflected[i][1], code, key);
       const unlit = ['flame', 'sparks', 'sky'].includes(key);
       assert.equal(returned[i][1] === code, unlit, key);
       assert.equal(byDay[i][1] === code, unlit, key);

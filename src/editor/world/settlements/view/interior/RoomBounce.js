@@ -33,7 +33,8 @@ export function validateBounce({ patch, rays, reflectance, contact, dense, cache
   if (!(Number.isFinite(patch) && patch > 0) || !(Number.isInteger(rays) && rays > 0)
     || (contact?.wall && !(share(contact.wall.strength) && Number.isFinite(contact.wall.reach) && contact.wall.reach >= OFFSET
       && Number.isFinite(contact.wall.spacing) && contact.wall.spacing >= contact.wall.reach))
-    || (contact?.small && !(share(contact.small.darkening) && Number.isFinite(contact.small.baseTolerance)
+    || (contact?.small && !(share(contact.small.darkening) && Number.isSafeInteger(contact.small.extraVertices)
+      && contact.small.extraVertices >= 0 && Number.isFinite(contact.small.baseTolerance)
       && contact.small.baseTolerance > 0 && contact.small.radius > contact.small.baseTolerance && Number.isFinite(contact.small.radius)
       && Number.isFinite(contact.small.footSpacing) && contact.small.footSpacing >= contact.small.spacing
       && Number.isFinite(contact.small.spacing) && contact.small.spacing >= OFFSET && contact.small.spacing <= contact.small.radius))
@@ -74,7 +75,7 @@ export class RoomBounce {
 
   /** Bounced light at a frame point, shared by everything on the same patch of surface. Do not modify it. */
   at(point, n, fine = false) {
-    const patch = fine ? this.contact.spacing : this.patch;
+    const patch = fine ? this.contact?.spacing ?? this.patch : this.patch;
     const key = patchKey(point, n, patch) * 2 + (fine ? 1 : 0);
     const x = point[0] + n[0] * OFFSET, y = point[1] + n[1] * OFFSET, z = point[2] + n[2] * OFFSET;
     const sample = this.patches.get(key);
@@ -104,12 +105,13 @@ export class RoomBounce {
       const dz = -x * sign * nx - y * ny + z * nz;
       if (!tracer.cast(ox, oy, oz, dx, dy, dz)) continue;
       const corner = indices[tracer.triangle * 3] * 3;
-      // Every piece faces outward. Its back is only seen from within it.
+      // Thin layers can face away from the receiver. They still occlude the gap.
+      if (this.contact && tracer.distance < this.contact.reach) {
+        proximity += 1 - tracer.distance / this.contact.reach;
+      }
+      // Only a front face can return light.
       if (normals[corner] * dx + normals[corner + 1] * dy + normals[corner + 2] * dz > 0) seen -= 1;
       else {
-        if (this.contact && tracer.distance < this.contact.reach) {
-          proximity += 1 - tracer.distance / this.contact.reach;
-        }
         this.collect(light, ox, oy, oz);
       }
     }

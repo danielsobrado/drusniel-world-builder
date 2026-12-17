@@ -17,11 +17,12 @@ import { worldNoiseField } from '../../../../stylized/worldNoise.js';
  * Firelight is never still: two slow, unrelated beats, a little out of step
  * from one room to the next.
  */
+export const FIRE_MEAN = 0.93;
 export function flicker() {
   // Smooth, not floored: a floored phase stepped mid-room and drew a hard line across its firelight.
   // Settlement-local, not world: the town's root moves on every floating-origin rebase.
   const phase = positionLocal.x.mul(0.06).add(positionLocal.z.mul(0.09));
-  return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(0.93);
+  return sin(time.mul(7.3).add(phase)).mul(sin(time.mul(11.9).add(phase.mul(1.7)))).mul(0.09).add(FIRE_MEAN);
 }
 
 const additive = () => new THREE.MeshBasicNodeMaterial({

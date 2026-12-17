@@ -3,6 +3,7 @@ import { attribute, cos, dot, float, floor, max, normalLocal, sin, varying, vec2
 import { frameUniform } from '../../../../../render/FrameUniforms.js';
 import { getSettlementVisualQualityConfig } from '../../../../../config/SettlementVisualQualityConfig.js';
 import { settlementSunlight } from '../SettlementWindowLight.js';
+import { roomReflection } from './RoomReflection.js';
 import { FRAME_SPAN } from './WindowFrame.js';
 import { paneAfterglow, patchCore, patchGlow } from './PatchGlow.js';
 import { windowProjection } from './WindowProjection.js';
@@ -37,7 +38,7 @@ export function updateOpeningLight(hemisphere, nightness = 0, directShare = 1) {
  * Project the key onto the three outward normals before interpolating over the face.
  * @param {?object} glow the town's enchanted sun patches (PatchGlow), or null
  */
-export function openingLight(glow = null) {
+export function openingLight(glow = null, surface = null, shade = light => light) {
   const packed = attribute('sky', 'vec4');
   const weights = packed.rgb.mul(OPENING_RANGE);
   const detail = attribute('color', 'vec4').a.mul(255).round();
@@ -53,12 +54,16 @@ export function openingLight(glow = null) {
   const mask = detail.mod(4);
   const patch = windowProjection(settlementSunlight.direction, side, forward, mask);
   const key = openingKey.mul(windowGain);
-  if (!glow) return diffuse.add(key.mul(patch));
+  if (!glow && !surface) return shade(diffuse.add(key.mul(patch)));
   const local = attribute('windowFrame', 'vec4').sub(0.5).mul(FRAME_SPAN);
+  const finish = light => surface
+    ? shade(light).add(roomReflection(surface, local, right, front, mask, facing, openingFill, openingKey))
+    : shade(light);
+  if (!glow) return finish(diffuse.add(key.mul(patch)));
   const bounce = patchGlow(glow, settlementSunlight.direction, local, side, forward, right, front, mask);
   const core = glow.sunlight ? patch : patchCore(glow).mul(patch);
   const sunlit = diffuse.add(key.mul(bounce.add(core)));
-  return glow.afterglow ? sunlit.add(paneAfterglow(glow, local, right, front, openingNight, mask)) : sunlit;
+  return finish(glow.afterglow ? sunlit.add(paneAfterglow(glow, local, right, front, openingNight, mask)) : sunlit);
 }
 
 /** Interior panes face into the room, opposite the outside light. */

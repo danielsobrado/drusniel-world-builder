@@ -6,7 +6,7 @@ import { getForgedIronPbrMaps } from '../../../../assets/detailPbrMaps.js';
 import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js';
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
 import { glassAfterglow } from './PatchGlow.js';
-import { emberMaterial, flameMaterial, flicker, sparkMaterial } from './FireMaterials.js';
+import { emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.035, 0.033, 0.042);
@@ -20,9 +20,11 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  * instead by what was baked into its vertices (InteriorBuilder): the fire and
  * candles, and the daylight of its openings, which goes with the day.
  */
-function lit(base, glow) {
-  const local = AMBIENT.add(attribute('fire', 'vec3').mul(flicker())).mul(roomFireGain);
-  return base.mul(local.add(openingLight(glow)));
+function lit(base, glow, response, surface) {
+  const fire = attribute('fire', 'vec3');
+  const modulation = response ? mix(FIRE_MEAN, flicker(), smoothstep(0, response.fireThreshold, fire.r)) : flicker();
+  const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
+  return openingLight(glow, surface, light => base.mul(local.add(light)));
 }
 
 /**
@@ -43,17 +45,19 @@ function relief(set) {
  */
 const CONTRAST = Object.freeze({ plaster: 0.3 });
 
-export function litMaterial(set, contrast = 1, glow = null) {
+export function litMaterial(set, contrast = 1, glow = null, response = null, key = null) {
+  const spec = response?.materials[key];
+  const surface = spec && { gain: spec.gain, roughness: set?.arm ? texture(set.arm, uv()).g : float(spec.roughness) };
   const material = new THREE.MeshBasicNodeMaterial();
   const tint = attribute('color', 'vec4').rgb;
   if (!set) {
-    material.colorNode = lit(tint, glow);
+    material.colorNode = lit(tint, glow, response, surface);
     return material;
   }
   const print = texture(set.color, uv()).rgb;
   // The set's own mean, from its smallest mip, so calming it keeps its tone.
   const calm = contrast < 1 ? mix(texture(set.color, uv()).level(12).rgb, print, contrast) : print;
-  material.colorNode = lit(calm.mul(tint).mul(relief(set)), glow);
+  material.colorNode = lit(calm.mul(tint).mul(relief(set)), glow, response, surface);
   return material;
 }
 
@@ -61,11 +65,11 @@ export function litMaterial(set, contrast = 1, glow = null) {
  * Rugs and hangings: dyed wool, its fibre mottled by the shared world noise
  * (`micro` grit) and a fine weave across it, so it is cloth, not paint.
  */
-function clothMaterial(glow) {
+function clothMaterial(glow, response) {
   const material = new THREE.MeshBasicNodeMaterial();
   const grit = worldNoiseField(WORLD_NOISE_LAYERS.micro)(uv().mul(1.7)).r;
   const weave = sin(uv().x.mul(260)).mul(sin(uv().y.mul(260))).mul(0.06).add(0.97);
-  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow);
+  material.colorNode = lit(attribute('color', 'vec4').rgb.mul(grit.mul(0.5).add(0.75)).mul(weave), glow, response);
   return material;
 }
 
@@ -97,7 +101,7 @@ function exteriorTexturedMaterial(set, slot) {
   return material;
 }
 
-function materialFor(key, surfaces, { live, glow }) {
+function materialFor(key, surfaces, { live, glow, response }) {
   if (key === 'flame') return flameMaterial();
   if (key === 'sparks') return sparkMaterial(live);
   if (key === 'ember') return emberMaterial(base => lit(base, glow), live);
@@ -121,8 +125,8 @@ function materialFor(key, surfaces, { live, glow }) {
       envMapIntensity: 1.05,
     });
   }
-  if (key === 'cloth') return clothMaterial(glow);
-  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key], glow);
+  if (key === 'cloth') return clothMaterial(glow, response);
+  return litMaterial(SURFACE_ROLE[key] ? surfaces?.[SURFACE_ROLE[key]] ?? null : null, CONTRAST[key], glow, response, key);
 }
 
 /**
@@ -134,7 +138,7 @@ function materialFor(key, surfaces, { live, glow }) {
  * @param {Map<string, THREE.Material>} materials shared across installation slices
  * @param {{ live?: boolean, glow?: ?object }} options whether the hearth's level can change, and the town's PatchGlow
  */
-export function createInteriorMeshes(batches, surfaces, materials = new Map(), { live = false, glow = null } = {}) {
+export function createInteriorMeshes(batches, surfaces, materials = new Map(), { live = false, glow = null, response = null } = {}) {
   return batches.map(group => {
     const key = group.materialKey;
     const geometry = new THREE.BufferGeometry();
@@ -161,7 +165,7 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), {
     else geometry.computeBoundingSphere();
     let material = materials.get(key);
     if (!material) {
-      material = materialFor(key, surfaces, { live, glow });
+      material = materialFor(key, surfaces, { live, glow, response });
       material.name = `settlement-interior-${key}`;
       materials.set(key, material);
     }

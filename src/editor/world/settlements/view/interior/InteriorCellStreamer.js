@@ -1,6 +1,7 @@
 import { PerfCounters } from '../../../../performance/qa/PerfCounters.js';
 import { WAIT_FOR_DRAW_PREPARATION } from '../../../../../render/preparation/StagedDrawPublication.js';
 import { interiorCellJob } from './InteriorCellBake.js';
+import { validateResponse } from './RoomReflection.js';
 import { validateBounce } from './RoomBounce.js';
 import { roomMood, validateMoods } from './RoomMood.js';
 import { sunlightReturn, townGlow, validatePatchGlow } from './PatchGlow.js';
@@ -28,6 +29,7 @@ export class InteriorCellStreamer {
     }
     if (lighting) {
       validateBounce(lighting.bounce);
+      if (lighting.response) validateResponse(lighting.response);
       validateMoods(lighting.moods);
       if (lighting.patchGlow) validatePatchGlow(lighting.patchGlow);
     }
@@ -46,6 +48,7 @@ export class InteriorCellStreamer {
   attach(site) {
     site.interiorCells = interiorCells(site.plan.buildings, this.settings.size);
     const enchanted = this.lighting?.patchGlow ? townGlow(this.lighting.patchGlow, this.areaOf(site)) : null;
+    site.interiorResponse = this.lighting?.response;
     site.interiorGlow = enchanted ?? this.sunReturn;
   }
 
