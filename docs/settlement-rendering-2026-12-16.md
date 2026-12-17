@@ -348,7 +348,7 @@ up to 22 stones stacked into a tor round the gate. It has no houses, walls, farm
 - **Rock.** `crag` and `spur` are loose stones like the others, drawn as far as the gate is. `plan.rocks` lists those
   on the ground, which keeps plants out of them and leaves the terrain's slope alone.
 - **People.** Only the guard: up to four, or the simulator's named people who work in security.
-- **The way down** is [the city below](region-peoples-2026-12-16.md#cities-below-the-towns).
+- **The way down** is [the city below](region-peoples-2026-12-17.md#cities-below-the-towns).
 
 ## Trim, shade, sound and ways in
 

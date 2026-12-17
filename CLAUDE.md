@@ -89,7 +89,7 @@ Rerun its measurement command before proposing PVS or occlusion work again.
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/long-run-queue-2026-12-16.md) with the command, server,
+[long-run queue](docs/long-run-queue-2026-12-17.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -117,7 +117,7 @@ is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/long-run-queue-2026-12-16.md). Do not start
+[long-run queue preconditions](docs/long-run-queue-2026-12-17.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -198,6 +198,12 @@ Residents are the World Simulator's named people wherever its export in
 [world-sim residents](docs/world-sim-residents-2026-11-24.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
+## Grown buildings
+
+Elenoria's homes and workshops are grown, not built — see [grown buildings](docs/grown-buildings-2026-12-17.md). Each has
+one form that gives both its mesh and its solids; change the form, never one of the two. They stand only in the towns
+named by `trial` in `config/region-peoples.yaml` until their native look is accepted.
+
 ## Placement
 
 What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
@@ -209,7 +215,7 @@ thing to the rule that covers it, and run `npm run audit:placement` after changi
 
 Who lives where is data: `config/region-peoples.yaml` gives each lore realm its setting
 (surface, canopy or underground) and the races of its towns in percent — see
-[region peoples](docs/region-peoples-2026-12-16.md). The World Simulator reads it. Change the
+[region peoples](docs/region-peoples-2026-12-17.md). The World Simulator reads it. Change the
 shares there, never in code, and do not treat Elenoria (elven) or Umbra'kor (underground) as
 surface towns of ordinary houses when adding art.
 

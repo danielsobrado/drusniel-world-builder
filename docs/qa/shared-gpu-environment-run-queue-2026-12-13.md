@@ -1,7 +1,7 @@
 # Shared environmental optimization — ordered acceptance queue
 
 Status: queued, no native execution or promotion. This is the dedicated
-environmental supplement to the [general long-run queue](../long-run-queue-2026-12-16.md).
+environmental supplement to the [general long-run queue](../long-run-queue-2026-12-17.md).
 Its authorization, quiet-PC, foreground, lock, clean-checkout, GPU and
 evidence rules apply unchanged. Keep all existing queue items and ocean
 acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-13.md).

@@ -6,9 +6,9 @@ Build one convincing medieval tavern that holds up at eye height, from the stree
 
 **Next without the GPU · P4** — Check stacked supports, flicker in motion and shaft continuity on cloth. [Indoor visibility and shafts](fixtures/indoor/review-2026-12-17.md) await full-world profiling. [Wall contacts and fitted shelves](fixtures/walls/review-2026-12-17.md) are ready for review. [Sunlight, cold rooms and storage](fixtures/sunlight/review-2026-12-16.md) are measured.
 
-**Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-16.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
+**Next on the RTX 4080: P0.4b, then [queue items 56–58](../../long-run-queue-2026-12-17.md)** — Verify [mantel clipping and the timed walkthrough](fixtures/walk-2026-12-15.md) in game after hardware approval. Compare [brass and wet stone](fixtures/surfaces/README.md) with the original open room, then compare the [joined furniture](fixtures/joinery/README.md) with the same brass and stone. Review [procedural frames and regional finishes](fixtures/construction/review-2026-12-16.md) in a separate run. Calibrate the [six paired previews](fixtures/cycles/comparison-2026-12-15.md) separately.
 
-[Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-16.md)
+[Current captures](../../qa/world-lighting-2026-12-15/README.md) · [Acceptance criteria](acceptance.md) · [Programme and review process](README.md) · [Performance guide](../../perf-qa.md) · [Long-run queue](../../long-run-queue-2026-12-17.md)
 
 ## Live status
 

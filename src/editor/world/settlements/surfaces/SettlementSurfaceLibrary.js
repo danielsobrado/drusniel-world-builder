@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { assertSettlementBakeCurrent } from './SettlementBakeQueue.js';
 import { PerfCounters } from '../../../performance/qa/PerfCounters.js';
 import {
+  SETTLEMENT_REALM_ROLES,
   SETTLEMENT_ROLE_FALLBACK,
   SETTLEMENT_SURFACE_ROLES,
   SETTLEMENT_SURFACE_SETS,
@@ -132,8 +133,9 @@ export class SettlementSurfaceLibrary {
       lease.released = true;
       lease.names.splice(0).forEach(name => this.releaseSet(name));
     };
-    const surfaces = Promise.all(SETTLEMENT_SURFACE_ROLES.map((role) => this.acquireRole(role, dressing[role], lease)))
-      .then((sets) => Object.freeze(Object.fromEntries(SETTLEMENT_SURFACE_ROLES.map((role, index) => [role, sets[index]]))))
+    const roles = [...SETTLEMENT_SURFACE_ROLES, ...SETTLEMENT_REALM_ROLES.filter((role) => dressing[role])];
+    const surfaces = Promise.all(roles.map((role) => this.acquireRole(role, dressing[role], lease)))
+      .then((sets) => Object.freeze(Object.fromEntries(roles.map((role, index) => [role, sets[index]]))))
       .catch(error => { release(); throw error; });
     return { surfaces, release };
   }

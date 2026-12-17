@@ -119,6 +119,14 @@ export function styleFor(settlement, recipe = null) {
   return CULTURE_STYLES[hashInts(culture, 0x5717e) % CULTURE_STYLES.length];
 }
 
+const NO_TRIAL = Object.freeze([]);
+
+/** New building kinds this town is the first to show, one of each (config/region-peoples.yaml). */
+function trialBuildings(realm, name) {
+  const trial = REGION_BUILDINGS[realm]?.trial;
+  return trial?.towns.includes(name) ? trial.buildings : NO_TRIAL;
+}
+
 function gatePostProfile({ size, style, identity, recipe, gate }) {
   return Object.freeze({
     ...size, style, identity, recipe,
@@ -170,6 +178,7 @@ export function settlementProfile(settlement, options = {}) {
     chapel: rank >= 1 || Boolean(settlement.temple),
     market: rank >= 1,
     trade: rank >= 2,
+    trial: hasRegionalIdentity ? trialBuildings(identity.loreRealm, settlement.name) : NO_TRIAL,
     port: Boolean(settlement.port) || (hasRegionalIdentity && identity.geography.hasWaterAccess && Boolean(settlement.port)),
   });
 }

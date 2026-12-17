@@ -1,3 +1,4 @@
+import { GROWN_KINDS } from './grown/GrownKinds.js';
 import { rect, rectsOverlap } from './SettlementGeometry.js';
 
 /**
@@ -35,6 +36,8 @@ const SIGN_KINDS = new Set(['shop', 'tavern', 'bakery', 'smithy']);
 const AWNING_KINDS = new Set(['shop', 'bakery', 'tavern']);
 const IVY_KINDS = new Set(['house', 'townhouse', 'farmhouse', 'chapel']);
 const MASONRY_KINDS = new Set(['wall', 'tower', 'gatehouse']);
+/** No walls on their plot's edge for weeds to grow along. */
+const OPEN_KINDS = new Set(GROWN_KINDS);
 /** One wall length in this many carries a stair. */
 const STAIR_EVERY = 7;
 
@@ -131,7 +134,7 @@ function livestock({ buildings, fields, random }, props) {
 /** Low wild grass and herb tufts tucked against building corners and foundation seams. */
 function foundationWeeds({ buildings, random }, props) {
   for (const building of buildings) {
-    if (!building.front || MASONRY_KINDS.has(building.kind)) continue;
+    if (!building.front || MASONRY_KINDS.has(building.kind) || OPEN_KINDS.has(building.kind)) continue;
     const weedMul = building.grammar?.weedMultiplier ?? 1;
     if (random() > Math.min(1, 0.85 * weedMul)) continue;
     const cornerCount = random() < Math.min(0.95, 0.65 * weedMul) ? 2 : 1;

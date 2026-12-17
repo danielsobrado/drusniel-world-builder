@@ -58,7 +58,7 @@ function smokeMaterial(puffs) {
 
 /** Whether a building keeps a fire, decided once and for good from its place in the plan. */
 function hasHearth(building, index) {
-  if (HEARTH_KINDS.has(building.kind)) return true;
+  if (HEARTH_KINDS.has(building.kind) || buildingEntry(building.kind, building.variant).flue) return true;
   if (!HOUSE_KINDS.has(building.kind)) return false;
   return ((Math.imul(index + 1, 0x9e3779b1) >>> 8) / 16777216) < HOUSE_SHARE;
 }
@@ -72,13 +72,15 @@ export function createSettlementSmoke(plan) {
   if (hearths.length === 0) return null;
   const puffs = new Float32Array(hearths.length * PUFFS * 4);
   hearths.forEach((building, index) => {
-    // Over the ridge: wall height plus a 40° roof on the shorter side.
-    const top = building.pad + buildingEntry(building.kind, building.variant).height + Math.min(building.width, building.depth) * 0.42;
+    const { height, flue } = buildingEntry(building.kind, building.variant);
+    // At its flue, or over the ridge: wall height plus a 40° roof on the shorter side.
+    const { x, y, z } = flue ?? { x: 0, y: height + Math.min(building.width, building.depth) * 0.42, z: 0 };
+    const sin = Math.sin(building.yaw), cos = Math.cos(building.yaw);
     for (let puff = 0; puff < PUFFS; puff += 1) {
       const offset = (index * PUFFS + puff) * 4;
-      puffs[offset] = building.x;
-      puffs[offset + 1] = top;
-      puffs[offset + 2] = -building.z;
+      puffs[offset] = building.x + cos * x + sin * z;
+      puffs[offset + 1] = building.pad + y;
+      puffs[offset + 2] = -(building.z - sin * x + cos * z);
       // Evenly spaced through a plume's life, and out of step with the next chimney's.
       puffs[offset + 3] = puff / PUFFS + ((index * 0.618) % 1);
     }

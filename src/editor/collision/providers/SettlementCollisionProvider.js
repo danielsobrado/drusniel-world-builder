@@ -1,4 +1,5 @@
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { grownSolids, isGrownKind } from '../../world/settlements/grown/GrownKinds.js';
 import { buildingEntry } from '../../world/settlements/SettlementBuildingCatalog.js';
 import { SETTLEMENT_PLAN_VERSION } from '../../world/settlements/SettlementPlanner.js';
 import { isStoneKind } from '../../world/settlements/SettlementStones.js';
@@ -147,6 +148,14 @@ export class SettlementCollisionProvider {
     this.solids.set(plan, solids);
     const { settlement } = entry;
     plan.buildings.forEach((building, index) => {
+      if (isGrownKind(building.kind)) {
+        const sin = Math.sin(building.yaw), cos = Math.cos(building.yaw);
+        grownSolids(building.kind).forEach(({ x, z, y, yaw, ...box }, part) => {
+          const world = planToWorld(settlement, tileSize, building.x + cos * x + sin * z, building.z - sin * x + cos * z);
+          solids.push({ ...box, id: `b${index}.${part}`, ...world, y: building.pad + y, yaw: building.yaw + yaw });
+        });
+        return;
+      }
       const plotWidth = Math.max(1, building.width - PLOT_MARGIN);
       const plotDepth = Math.max(1, building.depth - PLOT_MARGIN);
       const shell = this.enterable ? houseShell(building) : null;

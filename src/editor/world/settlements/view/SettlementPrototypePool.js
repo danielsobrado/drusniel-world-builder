@@ -8,6 +8,7 @@ import { snowSettlementMaterial } from './SettlementSnow.js';
 import { createWorkshopMaterials, hasPlasterWalls } from '../../../workshop/ProceduralWorkshopMaterials.js';
 import { withWorkshopSurfaceOverrides } from '../../../workshop/ProceduralWorkshopSurfaceOverrides.js';
 import { buildingRecipe } from '../SettlementBuildingCatalog.js';
+import { createGrownMaterials, familyOfSlot } from '../grown/GrownMaterials.js';
 import { isCraftedKind } from '../SettlementCraftedKinds.js';
 import { isStoneKind } from '../SettlementStones.js';
 import { lightSettlementMaterials } from './SettlementDusk.js';
@@ -196,17 +197,20 @@ export class SettlementPrototypePool {
 
   /** Materials and instanced renderers for generated mesh data. */
   install(entry, data) {
-    const recipe = normalizeProceduralRecipe(buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture }));
+    const source = buildingRecipe(entry.style, entry.kind, entry.variant, { architecture: entry.architecture });
+    const grown = source.archetype === 'grown', recipe = grown ? source : normalizeProceduralRecipe(source);
+    const plastered = grown || hasPlasterWalls(recipe);
     // The same call the generator makes, here so the materials are born on the
     // thread that owns the textures — dressed in the town's own surface sets.
-    const plastered = hasPlasterWalls(recipe);
+    const made = grown ? createGrownMaterials(recipe, entry.surfaces)
+      : withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe));
     // Equal materials across variants are one (SettlementMaterialCanon); only new ones are decorated.
-    const { materials, fresh, unshared } = this.canon.adopt(entry, withWorkshopSurfaceOverrides(entry.surfaces, () => createWorkshopMaterials(recipe)), plastered);
+    const { materials, fresh, unshared } = this.canon.adopt(entry, made, plastered);
     entry.ownedMaterials = unshared;
     lightSettlementMaterials(fresh);
     for (const [slot, material] of Object.entries(fresh)) {
-      gradeSettlementMaterial(material, slot, { plastered, bakedAo: true });
-      snowSettlementMaterial(material, slot);
+      gradeSettlementMaterial(material, familyOfSlot(slot), { plastered, bakedAo: true });
+      snowSettlementMaterial(material, familyOfSlot(slot));
     }
     // A masonry far shell keeps its own slots: its UVs are laid out for the mortar
     // set, and the stone set on them stretched into flat grey swirls (2026-12-01 A/B).

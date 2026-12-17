@@ -1,3 +1,4 @@
+import { GROWN_KINDS } from '../grown/GrownKinds.js';
 import { typedArrayJob } from '../SettlementArrayJobs.js';
 
 /**
@@ -33,7 +34,7 @@ const STONE_BASE = [0.76, 0.74, 0.71];
 const STONE_DARK = [0.56, 0.54, 0.52];
 const CAP_STONE = [0.84, 0.82, 0.78];
 
-const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse']);
+const SKIP_KINDS = new Set(['wall', 'tower', 'gatehouse', ...GROWN_KINDS]);
 
 /**
  * Shared bilinear terrain height sampler matching the rendered terrain mesh.

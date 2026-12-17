@@ -5,6 +5,7 @@ import { SHADE_LAYER } from '../paving/SettlementPavingGeometry.js';
 import { createPavingMaterial, createShadeMaterial } from '../paving/SettlementPavingMaterial.js';
 import { dressingFor, SETTLEMENT_SURFACE_SETS, TIMBER_TONES } from '../surfaces/SettlementDressing.js';
 import { loadInteriorProps } from './interior/RoomProps.js';
+import { isGrownKind } from '../grown/GrownKinds.js';
 import { createInteriorMeshes } from './interior/InteriorMeshes.js';
 import { createSettlementTerrainHeightSampler, settlementFoundationJob } from './SettlementFoundationGeometry.js';
 import { gradeTownMaterial } from '../../../../render/materials/townGrade.js';
@@ -87,7 +88,7 @@ export class SettlementSite {
     this.cellStreamer = cellStreamer;
     cellStreamer?.attach(this);
     const preference = plan.profile.hasRegionalIdentity ? plan.profile.recipe?.architecture?.dressingPreference : null;
-    this.dressing = dressingFor(entry.settlement, plan.profile.style, preference);
+    this.dressing = dressingFor(entry.settlement, plan.profile.style, preference, { grown: plan.buildings.some(({ kind }) => isGrownKind(kind)) });
     const { timberTone, timber, plaster, stone, rubble, roof } = this.dressing;
     this.buildingDressingKey = [timberTone, timber, plaster, stone, rubble, roof].join('|');
     this.poolPrefix = `${this.buildingDressingKey}|${plan.profile.style.key}|`;

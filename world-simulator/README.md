@@ -43,7 +43,7 @@ Open http://127.0.0.1:5180 during development, or http://127.0.0.1:3100 after
 `npm run build && npm start`. Interactive API docs: http://127.0.0.1:3100/api/docs.
 
 Races per region come from the parent repository's `config/region-peoples.yaml`
-([guide](../docs/region-peoples-2026-12-16.md)); `uv run python -m world_sim.cli.peoples` in
+([guide](../docs/region-peoples-2026-12-17.md)); `uv run python -m world_sim.cli.peoples` in
 `backend/` prints what each region adds up to.
 
 The cities below Umbra'kor's towns are built from what this simulator says those towns hold. After a change to

@@ -1,6 +1,6 @@
 // Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
-export const REGION_BUILDINGS_KEY = '2ad39e9a';
+export const REGION_BUILDINGS_KEY = 'baa46250';
 export const REGION_BUILDINGS = {
   "lumeshire": {
     "setting": "surface",
@@ -515,7 +515,16 @@ export const REGION_BUILDINGS = {
         ]
       ]
     },
-    "districts": null
+    "districts": null,
+    "trial": {
+      "towns": [
+        "Sellean"
+      ],
+      "buildings": [
+        "canopyHome",
+        "rootWorkshop"
+      ]
+    }
   },
   "umbrakor": {
     "setting": "underground",

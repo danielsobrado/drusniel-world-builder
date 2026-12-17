@@ -96,7 +96,7 @@ function weighted(random, table) {
 /** Landmarks this class of settlement must have, with the zone each prefers. */
 function landmarkQueue(profile, random, skipFirstLandmark = false) {
   if (profile.hasRegionalIdentity && profile.recipe?.mandatoryLandmarks?.length) {
-    const queue = [];
+    const queue = profile.trial.map((kind) => ({ kind, zone: 'core' }));
     const landmarks = skipFirstLandmark
       ? profile.recipe.mandatoryLandmarks.slice(1)
       : profile.recipe.mandatoryLandmarks;

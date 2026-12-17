@@ -378,7 +378,8 @@ and `roof_09`, then `clay_plaster`, `white_rough_plaster`, `castle_brick_02_red`
 `rough_wood` to `roof_09` and the two plasters are stored desaturated at a fixed brightness, as surfaces the
 engine tints. The set each
 name maps to is recorded in
-`src/editor/world/settlements/surfaces/SettlementDressing.js`.
+`src/editor/world/settlements/surfaces/SettlementDressing.js`. `bark-living` is made from the Poly Haven
+`bark_brown_02` scan the trees use (`scripts/build-settlement-bark.mjs`).
 
 ## Ground layer textures
 

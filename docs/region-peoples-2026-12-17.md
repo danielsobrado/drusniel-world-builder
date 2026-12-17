@@ -52,7 +52,7 @@ Owner decisions, 16 December 2026.
 | Region | Decision | Today |
 | --- | --- | --- |
 | Umbra'kor | Only a guarded gate in the rock above ground. The city is below, entered through a loading screen. | Built: a gate, its court and the rock round it |
-| Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | 66 towns of ordinary surface houses |
+| Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | Ordinary surface houses, and the first grown home and workshop in Sellean |
 
 Order of work:
 
@@ -69,8 +69,9 @@ Order of work:
    the row has no `buildings`. The 55 towns placed then held 31,391 buildings. The 58 placed now are one gate each, on
    dry land with a clear way in. See
    [towns below the ground](settlement-rendering-2026-12-16.md#towns-below-the-ground).
-5. **Elenoria.** Follow the [asset bible](asset-bible/regions/elenoria.md): canopy family home, grove council
-   court, understory workshop, living market kiosk. Start with one home and one workshop in one town.
+5. **Elenoria.** Started: a canopy home and a root workshop stand in Sellean, waiting for a native look. See
+   [grown buildings](grown-buildings-2026-12-17.md). Next from the [asset bible](asset-bible/regions/elenoria.md):
+   the grove council court, the market kiosk and branch bridges, then all of Elenoria's towns.
 
 Steps that change town plans or streaming follow the [performance guide](perf-qa.md), and the result needs a
 native review.

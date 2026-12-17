@@ -2,7 +2,7 @@
 
 Status: OPEN, awaiting PC/GPU authorization. See
 [roadmap](../plans/shared-gpu-environment-optimization-2026-12-13.md),
-[general long-run queue](../long-run-queue-2026-12-16.md) and
+[general long-run queue](../long-run-queue-2026-12-17.md) and
 [performance QA guide](../perf-qa.md). This is separate from the
 [ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-13.md).
 

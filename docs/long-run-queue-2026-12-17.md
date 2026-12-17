@@ -1748,6 +1748,17 @@ were trimmed and levelled offline but not heard in game.
   before, with the 1,006 to 983 buildings in mind. Compare the worker's placement and terrain page times too: both now
   ask what a town has standing.
 
+### 61. Grown buildings in Sellean · native look and town cost — queued
+
+- Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/world/settlements/grown/`. What they are: [grown buildings](grown-buildings-2026-12-17.md).
+- Teleport to Sellean (Elenoria). Both stand by the square. Climb the stair, walk round the deck and into the room, then
+  into the workshop. Look at noon, at dusk and in rain: leaf colour beside the wild trees, bark and daub tone, lantern
+  glow, smoke at the flue, and the change to the far version at about 84 m and to the skyline beyond it.
+- From the deck, check that the town and the forest stay drawn in every direction, with indoor culling on.
+- `npm run qa:perf` with a settlement approach to Sellean, A B A B against the commit before. Compare draws, GPU time,
+  shader compiles and mesh worker time on arrival.
+
 ### Owned elsewhere — not to be run from here
 
 - Memory growth while moving (ArrayBuffers about 2.3 MiB/min late in a 50-minute

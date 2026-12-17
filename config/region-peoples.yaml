@@ -106,6 +106,8 @@ regions:
         core: { hall: 2, chapel: 2, shop: 2, house: 4 }
         mid: { house: 5, bakery: 2, shop: 1 }
         edge: { house: 6 }
+    # Grown homes and workshops, one of each, in the towns where their look is being judged.
+    trial: { towns: [Sellean], buildings: [canopyHome, rootWorkshop] }
 
   # Dark elven, under the ground. Surface peoples are guests, debtors or traders.
   umbrakor:

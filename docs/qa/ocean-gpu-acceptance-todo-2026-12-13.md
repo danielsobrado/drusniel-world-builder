@@ -4,7 +4,7 @@
 Created 2026-12-13. Last implementation reviewed: `6b4fdfe858dd27a4e79fb48472db0575f0dbff2a`.
 This is the dedicated ocean section of the project's long-run queue, linked
 from both root agent instruction files. Follow the
-[general long-run queue preconditions](../long-run-queue-2026-12-16.md) and
+[general long-run queue preconditions](../long-run-queue-2026-12-17.md) and
 [player movement performance QA guide](../perf-qa.md). Implementation history:
 [ocean storm phase II](../plans/ocean-storm-phase-ii-2026-12-12.md).
 

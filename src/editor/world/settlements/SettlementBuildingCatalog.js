@@ -12,6 +12,7 @@
  * Pure data, safe in terrain workers.
  */
 
+import { GROWN_KINDS, grownEntry } from './grown/GrownKinds.js';
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
 import { SETTLEMENT_WINDOWS } from './SettlementWindows.generated.js';
 
@@ -69,11 +70,13 @@ export const SETTLEMENT_BUILDINGS = Object.freeze({
   barrels: Object.freeze([prop('barrels', 2, 2, [2, 2.4]), prop('crates', 2, 2, [2, 2])]),
   fence: Object.freeze([prop('fence', 4, 2, [4.2, 0.6])]),
   bollards: Object.freeze([prop('bollards', 4.5, 2, [4.8, 0.6])]),
+  // Grown, not built: the settlement view makes these meshes itself (grown/).
+  ...Object.fromEntries(GROWN_KINDS.map((kind) => [kind, Object.freeze([grownEntry(kind)])])),
 });
 
-/** The main door of one pooled house in its footprint's frame, or null (SettlementDoors.generated). */
+/** The way into one pooled building in its footprint's frame, or null: its entry's own, or a house's main door (SettlementDoors.generated). */
 export function buildingDoor(styleKey, kind, variantIndex) {
-  return SETTLEMENT_DOORS[poolKey(styleKey, kind, variantIndex)] ?? null;
+  return buildingEntry(kind, variantIndex).door ?? SETTLEMENT_DOORS[poolKey(styleKey, kind, variantIndex)] ?? null;
 }
 
 /** The ground-floor windows of one pooled house in its footprint's frame (SettlementWindows.generated). */
@@ -141,7 +144,7 @@ export function poolKey(styleKey, kind, variantIndex) {
  * as this used to, shrank the opening too and filled the doorway with stone.
  */
 export function buildingRecipe(style, kind, variantIndex, { detail = 2, finishIndex = finishIndexFor(kind, variantIndex), openDoor = true, architecture = null } = {}) {
-  const { footprint: _footprint, ...entry } = buildingEntry(kind, variantIndex);
+  const { footprint: _footprint, door: _door, flue: _flue, ...entry } = buildingEntry(kind, variantIndex);
   let seed = 2166136261;
   for (const character of poolKey(style.key, kind, variantIndex)) {
     seed ^= character.charCodeAt(0);

@@ -7,6 +7,7 @@ import { PAVING_LAYERS, SHADE_LAYER, settlementPavingJob, smoothPath } from '../
 import {
   dressingFor,
   SETTLEMENT_DRESSING_KEYS,
+  SETTLEMENT_REALM_ROLES,
   SETTLEMENT_ROLE_FALLBACK,
   SETTLEMENT_SURFACE_ROLES,
   SETTLEMENT_SURFACE_SETS,
@@ -164,7 +165,8 @@ test('every settlement gets a complete dressing, and towns differ', () => {
 
 test('every surface set ships what it is made from', () => {
   for (const [name, set] of Object.entries(SETTLEMENT_SURFACE_SETS)) {
-    assert.notEqual(Boolean(set.source), Boolean(set.ptl), `${name} must be photographed or procedural, not both`);
+    assert.equal([set.source, set.scan, set.ptl].filter(Boolean).length, 1, `${name} must come from one photograph, bark scan or recipe`);
+    if (set.scan) assert.ok(fs.existsSync(new URL(`../public/assets/textures/bark/scans/${set.scan}-albedo-height.png`, import.meta.url)), `${name} has no scan`);
     if (set.ptl) {
       const recipe = JSON.parse(fs.readFileSync(new URL(`../public/${surfaceSetRecipe(name)}`, import.meta.url), 'utf8'));
       assert.equal(recipe.format, 'ptl-material', `${name} is not a PTL recipe`);
@@ -178,7 +180,7 @@ test('every surface set ships what it is made from', () => {
 });
 
 test('every role falls back to a photographed set', () => {
-  for (const role of SETTLEMENT_SURFACE_ROLES) {
+  for (const role of [...SETTLEMENT_SURFACE_ROLES, ...SETTLEMENT_REALM_ROLES]) {
     assert.ok(SETTLEMENT_SURFACE_SETS[SETTLEMENT_ROLE_FALLBACK[role]]?.source, `${role} has no photographed fallback`);
   }
 });
@@ -310,6 +312,8 @@ test('every fronted house of every style knows its door, and its recipe puts the
     for (const [kind, variants] of Object.entries(SETTLEMENT_BUILDINGS)) {
       variants.forEach((entry, variant) => {
         const door = buildingDoor(style.key, kind, variant);
+        // A grown building's way in is its form's own (grown-buildings.test.js).
+        if (entry.archetype === 'grown') return assert.equal(door, entry.door);
         if (entry.archetype !== 'house') return assert.equal(door, null);
         if (!door) return undefined;
         doors += 1;

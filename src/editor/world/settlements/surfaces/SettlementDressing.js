@@ -81,6 +81,9 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
   // stone), for a masonry house walled in brick rather than rubble.
   'brick-castle': Object.freeze({ source: 'castle_brick_02_red', ownColour: true, saturation: 0.85, ...CLOSE_UP, median: 5 }),
   'brick-weathered': Object.freeze({ source: 'brick_wall_02', ownColour: true, saturation: 0.9, ...CLOSE_UP, median: 5 }),
+  // Living bark for grown buildings, made from the trees' own scan (scripts/build-settlement-bark.mjs);
+  // `hue` is how much of the scan's colour stays.
+  'bark-living': Object.freeze({ scan: 'swamp', neutralMean: 190, hue: 0.45, contrast: 0.8 }),
   'plaster-aged': Object.freeze({ ptl: 'designer-aged-plaster', bakeMetres: 2.4, neutralGain: 1.3 }),
   'cobble-cut': Object.freeze({ ptl: 'cut-cobble-stone', bakeMetres: 2.4, tileMetres: 2.4 }),
   'earth-gravel': Object.freeze({ ptl: 'limestone-gravel', bakeMetres: 3, tileMetres: 3 }),
@@ -88,6 +91,9 @@ export const SETTLEMENT_SURFACE_SETS = Object.freeze({
 
 /** The roles a dressing fills; the roof set follows the settlement style's roofing. */
 export const SETTLEMENT_SURFACE_ROLES = Object.freeze(['cobble', 'flagstone', 'earth', 'timber', 'plaster', 'stone', 'rubble', 'roof']);
+
+/** Roles only some towns fill, where buildings are grown: living bark and the daub of their walls. */
+export const SETTLEMENT_REALM_ROLES = Object.freeze(['bark', 'daub']);
 
 /**
  * The photographed set each role falls back to when a town's own cannot be made
@@ -102,6 +108,8 @@ export const SETTLEMENT_ROLE_FALLBACK = Object.freeze({
   stone: 'stone-rock',
   rubble: 'stone-rubble',
   roof: 'roof-slate',
+  bark: 'timber-beam',
+  daub: 'plaster-lime',
 });
 
 /** Timber tones a town may frame its houses in, over the one neutral beam set. */
@@ -136,8 +144,9 @@ export const SETTLEMENT_DRESSING_KEYS = Object.freeze(DRESSINGS.map(({ key }) =>
  * @param {{ id: number }} settlement
  * @param {{ topStyle: string }} style the settlement's style (SettlementProfile)
  * @param {string | null} preference the realm's preferred dressing key, if any
+ * @param {{ grown?: boolean }} [options] whether the town has grown buildings
  */
-export function dressingFor(settlement, style, preference = null) {
+export function dressingFor(settlement, style, preference = null, { grown = false } = {}) {
   let hash = Math.imul((settlement.id | 0) ^ 0x51ed27, 0x9e3779b1);
   hash ^= hash >>> 15;
   const preferred = DRESSINGS.find(({ key }) => key === preference);
@@ -146,6 +155,7 @@ export function dressingFor(settlement, style, preference = null) {
     ...base,
     timber: 'timber-beam',
     roof: ROOF_SETS[style.topStyle] ?? ROOF_SETS.slate,
+    ...(grown ? { bark: 'bark-living', daub: 'plaster-daub' } : {}),
   });
 }
 

@@ -30,9 +30,18 @@ function mix(parts, owner) {
 
 const mixes = (table, owner) => Object.fromEntries(Object.entries(table).map(([key, parts]) => [key, mix(parts, `${owner}.${key}`)]));
 
+/** Building kinds shown first in a few named towns, one of each. */
+function trialOf(trial, owner) {
+  const { towns, buildings } = trial;
+  if (!towns?.length) throw new Error(`${owner}.towns needs at least one town`);
+  for (const kind of buildings ?? []) if (!Object.hasOwn(SETTLEMENT_BUILDINGS, kind)) throw new Error(`${owner} names unknown building "${kind}"`);
+  if (!buildings?.length) throw new Error(`${owner}.buildings needs at least one building`);
+  return { towns, buildings };
+}
+
 /** @param {object} regions from config/region-peoples.yaml */
 export function regionBuildings(regions) {
-  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings }]) => {
+  return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial }]) => {
     if (!SETTINGS.includes(setting)) throw new Error(`${region}.setting must be one of ${SETTINGS.join(', ')}`);
     if (setting === 'underground') {
       if (buildings) throw new Error(`${region}.buildings: an underground region shows no buildings above ground`);
@@ -41,7 +50,8 @@ export function regionBuildings(regions) {
     }
     const zones = buildings?.zones ?? {};
     if (ZONES.some(zone => !zones[zone]) || Object.keys(zones).length !== ZONES.length) throw new Error(`${region}.buildings.zones needs ${ZONES.join(', ')}`);
-    return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null }];
+    return [region, { setting, zones: mixes(zones, `${region}.zones`), districts: buildings.districts ? mixes(buildings.districts, `${region}.districts`) : null,
+      ...(trial ? { trial: trialOf(trial, `${region}.trial`) } : {}) }];
   }));
 }
 
