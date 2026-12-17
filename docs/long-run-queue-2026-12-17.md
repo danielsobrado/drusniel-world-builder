@@ -1733,13 +1733,13 @@ were trimmed and levelled offline but not heard in game.
 - Check afterwards: the player stands at the gate again, the towns have different cities, reloading inside a city
   resumes there, the prompt does not flicker at the edge of the arch, and `E` still opens kit-town doors elsewhere.
 - Record the time to enter cold and warm, the frame-time p95 in the city, and memory before, inside and after.
-  Buguall (burg 313, 594,000 triangles) is the heaviest town city; compare it with the showcase city.
+  Buguall (burg 313, 585,000 triangles) is the heaviest town city; compare it with the showcase city.
 
 ### 60. Placement rules · native walk and town streaming A/B — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/world/settlements/SettlementRoads.js`. What changed and why:
-  [placement rules](placement-rules-2026-12-16.md).
+  [placement rules](placement-rules-2026-12-17.md).
 - Walk into Persfordbu, Todtlin and Shiz along the map's road: it has to run open through the gate to the square, with
   houses fronting it. Look at Thenarienor (was mostly in the sea), Jalfa (lake) and Vorkila (bog) from the water's edge.
 - At a farm belt, check that fields, fences and their margins are free of trees, bushes and rocks, and that the clear
@@ -1747,6 +1747,8 @@ were trimmed and levelled offline but not heard in game.
 - `npm run qa:perf -- --scenario settlement-approach --warmup 20 --duration 12 --settle`, A B A B against the commit
   before, with the 1,006 to 983 buildings in mind. Compare the worker's placement and terrain page times too: both now
   ask what a town has standing.
+- Use a SHA with `src/editor/architecture/FaceLedger.js`, which moved about 70 houses. In Uzar, look for windows that
+  face a wall, and at stalls round a market hall: its door has to be free.
 
 ### 61. Grown buildings in Sellean · native look and town cost — queued
 

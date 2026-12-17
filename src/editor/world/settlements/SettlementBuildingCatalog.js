@@ -13,6 +13,7 @@
  */
 
 import { GROWN_KINDS, grownEntry } from './grown/GrownKinds.js';
+import { openingZones } from '../../architecture/openingZones.js';
 import { SETTLEMENT_DOORS } from './SettlementDoors.generated.js';
 import { SETTLEMENT_WINDOWS } from './SettlementWindows.generated.js';
 
@@ -82,6 +83,11 @@ export function buildingDoor(styleKey, kind, variantIndex) {
 /** The ground-floor windows of one pooled house in its footprint's frame (SettlementWindows.generated). */
 export function buildingWindows(styleKey, kind, variantIndex) {
   return SETTLEMENT_WINDOWS[poolKey(styleKey, kind, variantIndex)] ?? [];
+}
+
+/** The room one pooled building needs before its door and windows (config/opening-rules.yaml). */
+export function buildingOpeningZones(styleKey, kind, variantIndex) {
+  return openingZones(buildingDoor(styleKey, kind, variantIndex), buildingWindows(styleKey, kind, variantIndex));
 }
 
 export function buildingEntry(kind, variantIndex) {

@@ -42,7 +42,7 @@ export class CarvedHomes {
     for (const home of homes) this[home.type](home);
   }
 
-  #lay(skin) {
+  #lay(skin, { beds }) {
     const { b } = this;
     for (const { material, geometry } of skin.parts()) {
       if (material === 'window') b.prop('glow', geometry, this.windowTint, this.carving.windowGain);
@@ -52,7 +52,7 @@ export class CarvedHomes {
       else b.prop('carved', geometry);
     }
     const range = (lo, hi) => b.range(lo, hi);
-    for (const bed of skin.beds ?? []) b.prop('glow', bellCluster(skin.host(...bed), 3 + Math.floor(b.range(0, 3)), range, 1.15), 0xffffff, 0.75);
+    for (const { at } of beds) b.prop('glow', bellCluster(skin.host(...at), 3 + Math.floor(b.range(0, 3)), range, 1.15), 0xffffff, 0.75);
   }
 
   /** One light before the door and, on tall faces, one higher up; the rest of the windows only glow. */
@@ -66,7 +66,7 @@ export class CarvedHomes {
     const { at, yaw, width, height } = home, host = cliffHost(at, yaw, { batter: this.carving.batter });
     const skin = new CarvedSkin(host), face = carveFacade(skin, { width, height }, this.carving, () => this.b.random());
     skin.returns([-width / 2, -0.3], [width / 2, height], RETURN);
-    this.#lay(skin);
+    this.#lay(skin, face);
     this.#lights(host, home, face);
     blockFront(this.b.nav, home);
   }
@@ -76,7 +76,7 @@ export class CarvedHomes {
     const skin = new CarvedSkin(host), width = Math.PI * 2 * radius;
     const face = carveFacade(skin, { width, height, closed: true }, this.carving, () => this.b.random());
     skin.returns([-width / 2, 0], [width / 2, height], radius * 0.5, { sides: false });
-    this.#lay(skin);
+    this.#lay(skin, face);
     this.#lights(host, home, face);
     this.b.nav.block(at, radius, height);
   }
@@ -88,7 +88,7 @@ export class CarvedHomes {
     // A walk all round its foot, and the rail that keeps people on it.
     skin.shelf([-width / 2, width / 2], 0.02, { thick: 0.35, out: 1.25, shade: 1.02, split: 20 });
     skin.returns([-width / 2, 0], [width / 2, height], 1.6, { sides: false });
-    this.#lay(skin);
+    this.#lay(skin, face);
     this.#rail(host, width, 1.12);
     this.#lights(host, home, face);
     this.#bridge(home);

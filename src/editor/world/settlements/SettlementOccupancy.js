@@ -88,6 +88,8 @@ export class SettlementOccupancy {
     this.maxPadFall = maxPadFall;
     this.grid = new PlanGrid(16);
     this.accessGrid = new PlanGrid(16);
+    /** What lies straight before each door and window (openingZones), as boxes with their `kind`. */
+    this.openingGrid = new PlanGrid(16);
     this.streetGrid = indexStreets(streets);
     /** Widest street's half-width: how far past a box a street centreline may still reach into it. */
     this.maxHalfStreet = streets.reduce((widest, street) => Math.max(widest, street.width / 2), 0);
@@ -99,8 +101,8 @@ export class SettlementOccupancy {
     return this.streetGrid.near(x, z, reach);
   }
 
-  /** Why `box` cannot be placed, or null when it can. */
-  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null, ignoreFootprints = [], ignoreSquares = false, ignoreAccess = false, ignoreRoads = false } = {}) {
+  /** Why `box` cannot be placed, or null when it can. `clearOfDoors`: it may stand on the way to a door, never before the door itself. */
+  conflict(box, { clearance = 1.2, streetClearance = 0.8, ignoreStreets = false, ground = true, ignoreFootprint = null, ignoreFootprints = [], ignoreSquares = false, ignoreAccess = false, ignoreRoads = false, clearOfDoors = false } = {}) {
     // Nothing may reach into a square: its nearest edge must clear the rim.
     const reach = Math.min(box.halfWidth, box.halfDepth);
     if (!ignoreSquares && this.squares.some(({ x, z, radius }) => Math.hypot(box.x - x, box.z - z) < radius + reach)) return 'square';
@@ -111,6 +113,7 @@ export class SettlementOccupancy {
     if (!ignoreAccess) for (const access of this.accessGrid.near(box.x, box.z, box.radius + clearance)) {
       if (rectsOverlap(box, access, Math.max(0.3, clearance))) return 'access';
     }
+    if (clearOfDoors && this.shuts(box, 'door')) return 'doorway';
     if (!ignoreRoads && this.onRoad(box)) return 'road';
     if (!ignoreStreets) {
       const near = this.segmentsNear(box.x, box.z, box.radius + (streetClearance + this.maxHalfStreet) * Math.SQRT2);
@@ -136,6 +139,35 @@ export class SettlementOccupancy {
 
   fits(box, options) {
     return this.conflict(box, options) === null;
+  }
+
+  /** The strips before a building's openings, where it stands, as plan boxes. */
+  static before(box, zones) {
+    const cos = Math.cos(box.yaw), sin = Math.sin(box.yaw);
+    return zones.map(({ kind, x, z, width, depth, nx, nz }) => ({
+      ...rect(box.x + cos * x + sin * z, box.z - sin * x + cos * z, width, depth, Math.atan2(cos * nx + sin * nz, cos * nz - sin * nx)), kind,
+    }));
+  }
+
+  /** Whether a box stands before an opening somebody has already; `kind` asks about doors or windows only. */
+  shuts(box, kind = null) {
+    for (const zone of this.openingGrid.near(box.x, box.z, box.radius)) {
+      if ((!kind || zone.kind === kind) && rectsOverlap(box, zone, 0)) return true;
+    }
+    return false;
+  }
+
+  /** Whether a building may stand at `box` with its doors and windows open to the air, and nobody else's shut by it. */
+  opens(box, zones) {
+    if (this.shuts(box)) return false;
+    for (const strip of SettlementOccupancy.before(box, zones)) {
+      for (const { box: other, soft } of this.grid.near(strip.x, strip.z, strip.radius)) if (!soft && rectsOverlap(strip, other, 0)) return false;
+    }
+    return true;
+  }
+
+  reserveOpenings(box, zones) {
+    for (const strip of SettlementOccupancy.before(box, zones)) this.openingGrid.insert(strip, strip.x, strip.z, strip.radius);
   }
 
   reserveAccess(box) {

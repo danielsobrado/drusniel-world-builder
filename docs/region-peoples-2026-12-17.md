@@ -68,7 +68,7 @@ Order of work:
 4. **Umbra'kor gates.** Built, waiting for the same native run. `gate` in the region's row names the landmark, and
    the row has no `buildings`. The 55 towns placed then held 31,391 buildings. The 58 placed now are one gate each, on
    dry land with a clear way in. See
-   [towns below the ground](settlement-rendering-2026-12-16.md#towns-below-the-ground).
+   [towns below the ground](settlement-rendering-2026-12-17.md#towns-below-the-ground).
 5. **Elenoria.** Started: a canopy home and a root workshop stand in Sellean, waiting for a native look. See
    [grown buildings](grown-buildings-2026-12-17.md). Next from the [asset bible](asset-bible/regions/elenoria.md):
    the grove council court, the market kiosk and branch bridges, then all of Elenoria's towns.
@@ -99,7 +99,7 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   decides how its homes are carved, what glows and in which colour, and what stands by its gate. See
   [four factions](plans/umbrakor-carved-city-2026-12-17.md#four-factions).
 - **Checked.** In all 62 cities every district can be walked to from the gate, and no two share a layout. Meshes
-  run from 272,000 to 594,000 triangles, against 622,000 in the showcase city of the great houses. The look was
+  run from 269,000 to 585,000 triangles, against 591,000 in the showcase city of the great houses. The look was
   judged from software renders, and frame times have not been measured.
 
 ## Not yet

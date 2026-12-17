@@ -1,4 +1,4 @@
-import { buildingDoor, buildingWindows } from './SettlementBuildingCatalog.js';
+import { buildingDoor, buildingOpeningZones, buildingWindows } from './SettlementBuildingCatalog.js';
 import { getArchitectureGrammarConfig, resolveBuildingGrammar } from './SettlementArchitectureGrammar.js';
 import { planEntranceAccess, reservePedestrianRoute, PEDESTRIAN_POLICY } from './SettlementPedestrianRoutes.js';
 import { planPedestrianSpaces } from './SettlementPedestrianSpaces.js';
@@ -110,7 +110,11 @@ export function planSettlement({
   const occupancy = new SettlementOccupancy({ streets, squares, roads, isBuildable, sampleHeight, maxPadFall });
   // A market hall stands in its square, where nothing else may: claimed before any plot is.
   const halls = marketHalls(squares, occupancy);
-  for (const hall of halls) occupancy.claim(rect(hall.x, hall.z, hall.width, hall.depth, hall.yaw));
+  for (const hall of halls) {
+    const box = rect(hall.x, hall.z, hall.width, hall.depth, hall.yaw);
+    occupancy.claim(box);
+    occupancy.reserveOpenings(box, buildingOpeningZones(profile.style.key, hall.kind, hall.variant));
+  }
   const buildings = [...halls, ...planBuildings({ profile, signature, occupancy, streets, bearings, quayBearing, random })];
   const defences = planDefences({ profile, occupancy, streets, roads, random });
   const { farms, fields } = planFarms({ profile, signature, occupancy, streets, random });

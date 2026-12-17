@@ -130,6 +130,9 @@ function tradeGoods({ buildings, occupancy, props, random }) {
   }
 }
 
+/** Furniture in a square may stand on its paving and on the way to a door, but never before the door itself. */
+const IN_SQUARE = Object.freeze({ clearance: 0.1, ignoreSquares: true, ignoreStreets: true, ignoreAccess: true, clearOfDoors: true });
+
 /**
  * The furniture of one square, by its market kind: a well, or a fountain in a
  * grand square or a fountain town, at its heart — a market hall instead where it
@@ -143,7 +146,7 @@ function squareFurniture({ profile, signature, occupancy, square, props, random 
   const put = (propKind, variant, angle, distance, yaw) => {
     const x = cx + Math.sin(angle) * distance, z = cz + Math.cos(angle) * distance;
     const box = rect(x, z, ...buildingEntry(propKind, variant).footprint, yaw);
-    if (!occupancy.fits(box, { clearance: 0.1, ignoreSquares: true, ignoreStreets: true, ignoreAccess: true })) return;
+    if (!occupancy.fits(box, IN_SQUARE)) return;
     occupancy.claim(box, { soft: true });
     props.push({ kind: propKind, variant, x, z, yaw });
   };
@@ -286,7 +289,9 @@ function regionalOverlayProps({ profile, occupancy, streets, squareRadius, props
       const radius = squareRadius * 0.78;
       const x = Math.sin(angle) * radius;
       const z = Math.cos(angle) * radius;
-      if (occupancy.isBuildable(x, z)) {
+      const box = rect(x, z, ...buildingEntry(kind, variant).footprint, angle + Math.PI);
+      if (occupancy.fits(box, IN_SQUARE)) {
+        occupancy.claim(box, { soft: true });
         props.push({
           kind,
           variant,

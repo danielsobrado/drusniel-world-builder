@@ -127,6 +127,8 @@ function planOuterFeatures(recipe, grammar, storeys, wingBand) {
   return { doorX, balcony, stair, extra };
 }
 
+const flueBox = ({ x, z, width, depth }, y1) => ({ x0: x - width / 2, x1: x + width / 2, z0: z - depth / 2, z1: z + depth / 2, y0: 0, y1 });
+
 /** A seeded village or town house: every reroll is a different building. */
 export function generatedHouseDesign(recipe) {
   const grammar = resolveGeneratedHouseGrammar(recipe);
@@ -152,6 +154,7 @@ export function generatedHouseDesign(recipe) {
   return design({
     storeys: [...storeys, ...wingStoreys],
     openings: numbering.openings,
+    masses: grammar.flue ? [flueBox(grammar.flue, eave)] : [],
     build(kit, { facades }) {
       if (outer.balcony) buildBalcony(kit, storeys[1], outer.balcony.centerX, outer.balcony.width);
       if (outer.stair) buildOuterStair(kit, storeys[0], outer.stair);
@@ -188,9 +191,7 @@ export function generatedHouseDesign(recipe) {
         if (grammar.chimney === 'ridge') {
           buildChimney(kit, { x: (roofBox.x1 - roofBox.x0) * 0.2, z: 0, width: 0.7, depth: 0.7, y0: eave - 0.4, y1: eave + roof.rise + 0.7, pots: 2 });
         } else if (grammar.chimney === 'gable') {
-          const x = grammar.ridgeAlongX ? main.x1 + 0.4 : 0;
-          const z = grammar.ridgeAlongX ? 0 : main.z0 - 0.4;
-          buildChimney(kit, { x, z, width: 0.8, depth: 0.8, y0: -0.2, y1: eave + roof.rise * 0.9 + 0.6, pots: 2 });
+          buildChimney(kit, { ...grammar.flue, y0: -0.2, y1: eave + roof.rise * 0.9 + 0.6, pots: 2 });
         }
       });
       if (!wing) return;

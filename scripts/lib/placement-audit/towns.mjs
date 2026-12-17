@@ -1,5 +1,7 @@
+import { openingZones } from '../../../src/editor/architecture/openingZones.js';
 import { buildingEntry, SETTLEMENT_BUILDINGS } from '../../../src/editor/world/settlements/SettlementBuildingCatalog.js';
-import { rect, rectCorners } from '../../../src/editor/world/settlements/SettlementGeometry.js';
+import { SettlementOccupancy } from '../../../src/editor/world/settlements/SettlementOccupancy.js';
+import { PlanGrid, rect, rectCorners, rectsOverlap } from '../../../src/editor/world/settlements/SettlementGeometry.js';
 
 /** Share of a footprint that is asked about: plans leave its very corners to the eaves. */
 const SOLE = 0.8;
@@ -8,6 +10,25 @@ const ROAD = 0.5;
 const WATER = [null, 'the sea', 'a lake', 'a river'];
 /** Stands on a road by design. */
 const GATES = new Set(['gatehouse', 'gateBanner']);
+
+/** Walls stand on a footprint far deeper than they are thick. */
+const THIN = new Set(['wall']);
+
+/** Doors and windows of a town with another building straight before them. */
+function auditOpenings({ buildings }, tally, name) {
+  const grid = new PlanGrid(16), standing = buildings.map(building => ({ building, box: rect(building.x, building.z, building.width, building.depth, building.yaw) }));
+  for (const entry of standing) if (!THIN.has(entry.building.kind)) grid.insert(entry, entry.box.x, entry.box.z, entry.box.radius);
+  for (const { building, box } of standing) {
+    for (const strip of SettlementOccupancy.before(box, openingZones(building.door, building.windows))) {
+      tally.add(`town ${strip.kind} · all`, name);
+      for (const other of grid.near(strip.x, strip.z, strip.radius)) {
+        if (other.building === building || !rectsOverlap(strip, other.box, 0)) continue;
+        tally.add(`town ${strip.kind} · shut by a building`, name);
+        break;
+      }
+    }
+  }
+}
 
 /** Every town of the map: what stands in water or on a road the map lays. */
 export function auditTowns({ generator, field, tileSize }, tally) {
@@ -23,6 +44,7 @@ export function auditTowns({ generator, field, tileSize }, tally) {
     };
     const corners = ({ x, z, width, depth, yaw }) => [[x, z], ...rectCorners(rect(x, z, width * SOLE, depth * SOLE, yaw))];
     for (const building of plan.buildings) inspect(GATES.has(building.kind) ? 'town gatehouse' : 'town building', corners(building));
+    auditOpenings(plan, tally, name);
     for (const plot of plan.fields) inspect('town field', corners(plot));
     for (const prop of plan.props) {
       if (!Object.hasOwn(SETTLEMENT_BUILDINGS, prop.kind)) continue;

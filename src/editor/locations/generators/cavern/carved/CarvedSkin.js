@@ -46,12 +46,12 @@ export class CarvedSkin {
 
   /**
    * A bay of the face with one opening in it, set back through `frames` steps.
-   * @param {{ shape: string, width: number, height: number, foot: number, frames: number, step: number, depth: number }} opening
-   *   the clear opening; `step` metres each frame is wider than the next, `depth` metres to its back
+   * @param {{ shape: string, at: number, width: number, height: number, foot: number, frames: number, step: number, depth: number }} opening
+   *   the clear opening, `at` its middle along the face; `step` metres each frame is wider than the next, `depth` metres to its back
    * @param {{ material: string, shade: number, head: number }} pane what closes it, and its tone at its foot and its head
    */
   bay([u0, v0], [u1, v1], opening, shadeAt, pane) {
-    const { shape, width, height, foot, frames, step, depth } = opening, middle = (u0 + u1) / 2;
+    const { shape, at: middle, width, height, foot, frames, step, depth } = opening;
     const outline = (frame) => openingOutline(shape, width + step * 2 * frame, height + step * frame * (foot > 0.2 ? 1.6 : 1), Math.max(v0, v0 + foot - (foot > 0.2 ? step * frame * 0.6 : 0)))
       .map(([u, v]) => [u + middle, v]);
     const rim = outline(frames), split = 2;

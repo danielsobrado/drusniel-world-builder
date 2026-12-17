@@ -1,3 +1,4 @@
+import { clearOpenings } from './HouseOpeningPlaces.js';
 import { storeyHostId, storeyHosts } from './HouseStoreys.js';
 
 /**
@@ -19,6 +20,12 @@ export function clamp(value, minimum, maximum) {
 export function roofRise(recipe, halfSpan, { minimumPitch = 15, pitchScale = 1 } = {}) {
   const pitch = Math.max(minimumPitch, recipe.roofPitch * pitchScale);
   return halfSpan * Math.tan(clamp(pitch, 15, 64) * Math.PI / 180) * recipe.roofScale;
+}
+
+/** What a roof along x hangs down before the front and back walls of `box`, as masses for `design`. */
+export function eavesBefore(box, wallTop, rise, overhang) {
+  const y0 = wallTop - overhang * rise / ((box.z1 - box.z0) / 2), across = { x0: box.x0, x1: box.x1, y0, y1: wallTop };
+  return [{ ...across, z0: box.z1, z1: box.z1 + overhang }, { ...across, z0: box.z0 - overhang, z1: box.z0 }];
 }
 
 /** Length of one side of a storey's footprint. */
@@ -96,11 +103,12 @@ export class OpeningNumbering {
   }
 }
 
-export function design({ storeys, openings, build = () => {} }) {
+/** `masses`: boxes `{ x0, x1, y0, y1, z0, z1 }` that will stand against the walls (a chimney); openings keep clear of them. */
+export function design({ storeys, openings, masses = [], build = () => {} }) {
   return Object.freeze({
     storeys: Object.freeze(storeys),
     hosts: Object.freeze(storeys.flatMap((storey) => Object.values(storeyHosts(storey)))),
-    openings: Object.freeze(openings),
+    openings: Object.freeze(clearOpenings(storeys, openings, masses)),
     build,
   });
 }

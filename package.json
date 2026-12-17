@@ -39,6 +39,7 @@
     "build:settlement-bark": "node scripts/build-settlement-bark.mjs",
     "generate:settlement-doors": "node scripts/generate-settlement-doors.mjs",
     "generate:region-peoples": "node scripts/generate-region-peoples.mjs",
+    "generate:opening-rules": "node scripts/generate-opening-rules.mjs",
     "generate:settlement-gates": "node scripts/generate-settlement-gates.mjs",
     "check:settlement-gates": "node scripts/generate-settlement-gates.mjs --check",
     "check:settlement-doors": "node scripts/generate-settlement-doors.mjs --check",

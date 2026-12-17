@@ -30,12 +30,14 @@ style is the `params` of the faction's archetype: `carving`, `glow`, `windowTint
   (towns over 1,200 people with room over the void, at most three). The walled compounds have cliff fronts; the cut
   court is not built.
 - **Code.** `src/editor/locations/generators/cavern/carved/`: `planHomes` (where), `homeRock` (the rock they are cut
-  from), `carveFacade` and `ornaments` (the cuts), `CarvedSkin` (the mesh), `rockHosts` (flat or round), `CarvedHomes`.
+  from), `facePlan`, `ornaments` and `carveFacade` (the cuts), `CarvedSkin` (the mesh), `rockHosts` (flat or round), `CarvedHomes`.
+- **Doors and windows** follow the [opening rules](../opening-rules-2026-12-17.md): `facePlan` plans a face, and nothing a
+  faction carves crosses an opening.
 - **Rock and solids are one shape.** The cliff a front is cut from comes forward to its edges and goes on over its brow.
   Walkers are kept out of that same block, and it is hollow behind the openings as deep as the style cuts them.
 - **Measured over all 62 cities.** Every district can be walked to from the gate. No opening has rock in it, and no
-  walkable spot lies inside rock. Meshes run from 272,000 to 594,000 triangles (314,000 to 741,000 before).
-  Generation takes 0.8 to 1.8 s in Node.
+  walkable spot lies inside rock. Meshes run from 269,000 to 585,000 triangles (314,000 to 741,000 before).
+  Generation takes about 0.8 to 1.8 s in Node.
 - **Not built.** A simpler version of the façades for across the cavern, the cut court, a home to walk into, and all of
   the part above ground.
 

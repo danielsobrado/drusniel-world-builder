@@ -7,6 +7,8 @@ no room, it takes the nearest free spot or is left out. Nothing is cleaned up af
 a sample of country. It takes about five minutes and fails if a house stands in water or on a road, or a tree in a
 building or a field. `-- --list` adds places to go and look at, and `-- --towns-only` skips the country.
 
+Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and the same command checks them.
+
 ## Who is asked
 
 | Placing | Asks | Keeps off |
@@ -50,7 +52,7 @@ Counts over all of Astalor's towns, 453 before and 466 after, 16 December 2026.
 | Bushes in farm fields (same sample) | 564 | 0 |
 | Trees and bushes in fences and furniture (same sample) | 135 | 0 |
 
-These counts are from after Umbra'kor's towns became gates. The map now has 224,589 buildings and 527 gatehouses; it
+These counts are from after Umbra'kor's towns became gates, and before the rules for doors and windows. The map now has 224,589 buildings and 527 gatehouses; it
 had 221,890 buildings before. Towns that had to leave the sea or a lake are smaller or a little further inland.
 
 Of the map's 502 burgs, 36 have no town: no dry land lies within about 1 km of them. The search went out one step less

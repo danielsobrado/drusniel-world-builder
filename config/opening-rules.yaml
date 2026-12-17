@@ -1,0 +1,15 @@
+# Where a door or a window may be, in everything that is generated: carved homes, village and town houses, and
+# buildings beside one another. All in metres. `npm run generate:opening-rules` compiles this for workers and tests.
+#
+#   width, height  clear size below which it is not made at all
+#   ahead          open room before it
+#   sill           least height of a window over its own floor
+#   threshold      highest step up to a door; any higher, it needs a balcony, a walk or a stair before it
+#   apart          wall left between two openings; edge, between an opening and the end of its wall
+openings:
+  door: { width: 0.85, height: 1.85, ahead: 1.2, threshold: 0.45 }
+  window: { width: 0.3, height: 0.35, ahead: 0.8, sill: 0.3 }
+  apart: 0.12
+  edge: 0.1
+  # How an opening that meets something is moved before it is given up: shares of its size, then metres up and along.
+  fit: { sizes: [1, 0.85, 0.7], up: [0, -0.2, 0.2, -0.4, 0.4], along: [0, -0.15, 0.15, -0.3, 0.3] }

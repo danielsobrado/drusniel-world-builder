@@ -1,4 +1,4 @@
-import { buildingEntry, SETTLEMENT_BUILDINGS } from './SettlementBuildingCatalog.js';
+import { buildingEntry, buildingOpeningZones, SETTLEMENT_BUILDINGS } from './SettlementBuildingCatalog.js';
 import { FARM_BELT } from './SettlementProfile.js';
 import { rect } from './SettlementGeometry.js';
 import { SettlementOccupancy } from './SettlementOccupancy.js';
@@ -169,7 +169,8 @@ const ZONE_DENSITY = Object.freeze({
   edge: Object.freeze({ clearance: 1.6, setback: [1.4, 3.4] }),
 });
 
-function tryPlace(occupancy, anchor, kind, variant, setback, clearance) {
+/** A plot for one building off an anchor, with its doors and windows clear and nobody else's shut, or null. */
+function tryPlace(occupancy, styleKey, anchor, kind, variant, setback, clearance) {
   const [width, depth] = buildingEntry(kind, variant).footprint;
   const box = SettlementOccupancy.frontage({
     x: anchor.x,
@@ -181,7 +182,13 @@ function tryPlace(occupancy, anchor, kind, variant, setback, clearance) {
     width,
     depth,
   });
-  return occupancy.fits(box, clearance === undefined ? undefined : { clearance }) ? box : null;
+  return occupancy.fits(box, clearance === undefined ? undefined : { clearance })
+    && occupancy.opens(box, buildingOpeningZones(styleKey, kind, variant)) ? box : null;
+}
+
+function claimPlot(occupancy, styleKey, box, kind, variant) {
+  occupancy.claim(box);
+  occupancy.reserveOpenings(box, buildingOpeningZones(styleKey, kind, variant));
 }
 
 function building(box, kind, variant, anchor, meta = null) {
@@ -237,7 +244,7 @@ function squareFrontage(squares) {
 
 /** Town plots: landmarks first, then a zone-weighted fill up to the class's target. */
 export function planBuildings({ profile, signature = null, occupancy, streets, bearings, quayBearing = null, random }) {
-  const buildings = [];
+  const buildings = [], styleKey = profile.style.key;
   const regional = Boolean(profile.hasRegionalIdentity && profile.recipe);
   const baseFoundation = regional ? profile.recipe.architecture.foundationType : null;
   let keep = null;
@@ -275,9 +282,9 @@ export function planBuildings({ profile, signature = null, occupancy, streets, b
       if (outerStoneholdCount >= 4) continue;
       const smallKind = outerStoneholdCount === 1 ? 'smithy' : 'house';
       const smallVariant = smallKind === 'house' ? (outerStoneholdCount % 2 === 0 ? 2 : 0) : 0;
-      const smallBox = tryPlace(occupancy, anchor, smallKind, smallVariant, 2.2, 5.5);
+      const smallBox = tryPlace(occupancy, styleKey, anchor, smallKind, smallVariant, 2.2, 5.5);
       if (!smallBox) continue;
-      occupancy.claim(smallBox);
+      claimPlot(occupancy, styleKey, smallBox, smallKind, smallVariant);
       outerStoneholdCount += 1;
       buildings.push(building(smallBox, smallKind, smallVariant, anchor, regional ? { foundationType: baseFoundation } : null));
       continue;
@@ -299,16 +306,16 @@ export function planBuildings({ profile, signature = null, occupancy, streets, b
     // Hamlets and villages have no terraces: every house keeps a yard.
     const density = ZONE_DENSITY[profile.rank >= 2 ? zone : 'edge'];
     const setback = density.setback[0] + random() * density.setback[1];
-    let box = tryPlace(occupancy, anchor, kind, variant, setback, density.clearance);
+    let box = tryPlace(occupancy, styleKey, anchor, kind, variant, setback, density.clearance);
     if (!box && chosenLandmark) {
       chosenLandmark = null;
       kind = weighted(random, mixTable);
       variant = pickVariant(signature, kind, random, plot);
-      box = tryPlace(occupancy, anchor, kind, variant, setback, density.clearance);
+      box = tryPlace(occupancy, styleKey, anchor, kind, variant, setback, density.clearance);
     }
     if (!box) continue;
     if (chosenLandmark && landmarkIndex >= 0) queue.splice(landmarkIndex, 1);
-    occupancy.claim(box);
+    claimPlot(occupancy, styleKey, box, kind, variant);
     const meta = regional
       ? {
         ...(chosenLandmark?.assetId ? { assetId: chosenLandmark.assetId, assetClass: chosenLandmark.assetClass } : {}),
@@ -328,7 +335,7 @@ export function planBuildings({ profile, signature = null, occupancy, streets, b
  */
 export function planFarms({ profile, signature = null, occupancy, streets, random }) {
   const farms = [];
-  const fields = [];
+  const fields = [], styleKey = profile.style.key;
   if (profile.recipe?.streetConfig?.suppressSurfaceFarms || profile.identity?.loreRealm === 'stonehold') {
     return { farms, fields };
   }
@@ -339,9 +346,9 @@ export function planFarms({ profile, signature = null, occupancy, streets, rando
     if (farms.length >= profile.farms * 2) break;
     const kind = farms.length % 2 === 0 ? 'farmhouse' : (random() < 0.6 ? 'barn' : 'house');
     const variant = pickVariant(signature, kind, random, { distanceRatio: anchor.distance / profile.radius });
-    const box = tryPlace(occupancy, anchor, kind, variant, 3 + random() * 4);
+    const box = tryPlace(occupancy, styleKey, anchor, kind, variant, 3 + random() * 4);
     if (!box) continue;
-    occupancy.claim(box);
+    claimPlot(occupancy, styleKey, box, kind, variant);
     farms.push(building(box, kind, variant, anchor));
     // A field behind the farmstead, fenced on all four sides.
     const fieldWidth = 22 + random() * 18;

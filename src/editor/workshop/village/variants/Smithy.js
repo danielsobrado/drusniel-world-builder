@@ -1,7 +1,7 @@
 import { buildChimney, buildForge, buildLeanTo } from '../HouseDetails.js';
 import { buildRoof } from '../HouseRoof.js';
 import { storeyRoot } from '../HouseStoreys.js';
-import { clamp, design, OpeningNumbering, roofRise } from '../HouseDesign.js';
+import { clamp, design, eavesBefore, OpeningNumbering, roofRise } from '../HouseDesign.js';
 
 const JETTY = 0.15;
 
@@ -47,6 +47,7 @@ export function smithyDesign(recipe) {
   return design({
     storeys: [ground, upper],
     openings: numbering.openings,
+    masses: eavesBefore(band, eave, roofRise(recipe, depth / 2 + JETTY), recipe.roofOverhang),
     build(kit, { facades }) {
       const back = facades.get(ground.id).back;
       const reach = clamp(depth * 0.7, 2.6, 4);

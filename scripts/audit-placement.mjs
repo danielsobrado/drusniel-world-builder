@@ -2,8 +2,8 @@
 /**
  * Where does something stand where it should not? Builds a real Azgaar map without a browser and checks
  * every town against the map's roads and waters, then the game's own trees, rocks and bushes against towns,
- * roads and waters on a sample of chunks. Exits 1 when a town building is in water or on a road, or a
- * trunk stands in a town's things. See docs/placement-rules-2026-12-16.md.
+ * roads and waters on a sample of chunks. Exits 1 when a town building is in water or on a road, stands before another's door or window, or a
+ * trunk stands in a town's things. See docs/placement-rules-2026-12-17.md.
  *
  *   npm run audit:placement -- [--sites=12] [--list] [--towns-only]
  */
@@ -25,6 +25,8 @@ const wet = ['the sea', 'a lake', 'a river'].reduce((sum, water) => sum + tally.
 const faults = {
   'buildings in water': wet > BANK_TOUCHES ? wet : 0,
   'buildings on a road': tally.total('town building · on a road'),
+  'doors shut by a building': tally.total('town door · shut by a building'),
+  'windows shut by a building': tally.total('town window · shut by a building'),
   'trees in a building': tally.total('tree · in a building'),
   'trees in a farm field': tally.total('tree · in a farm field'),
 };

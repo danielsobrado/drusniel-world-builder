@@ -186,7 +186,7 @@ style, never through realm branches in code.
 ## Settlements
 
 Towns are drawn by `SettlementView` from derived plans — see
-[settlement rendering](docs/settlement-rendering-2026-12-16.md). Surface textures are
+[settlement rendering](docs/settlement-rendering-2026-12-17.md). Surface textures are
 per-settlement dressings loaded on approach through `SettlementSurfaceLibrary`;
 do not load them at startup, and keep tintable sets (plaster, stone, roof,
 timber) neutral, because the workshop's vertex colours already carry the hue.
@@ -207,9 +207,15 @@ named by `trial` in `config/region-peoples.yaml` until their native look is acce
 ## Placement
 
 What may stand where is a rule asked at placement, never an offset tuned by eye or a clean-up after — see
-[placement rules](docs/placement-rules-2026-12-16.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
+[placement rules](docs/placement-rules-2026-12-17.md). Towns ask `SettlementOccupancy`, cavern cities `CavernFloor`,
 and trees, bushes, rocks and undergrowth the one keep-clear field (`createPathClearanceField`). Give a new kind of
 thing to the rule that covers it, and run `npm run audit:placement` after changing any of them.
+
+## Doors and windows
+
+Anything that generates a wall asks `FaceLedger` where its doors and windows may be, and a building gives its openings to
+`SettlementOccupancy.opens` before it takes a plot — see [opening rules](docs/opening-rules-2026-12-17.md). The numbers
+are `config/opening-rules.yaml`. Put what a wall carries down first and let windows ask after; never nudge one by hand.
 
 ## Peoples and regions
 

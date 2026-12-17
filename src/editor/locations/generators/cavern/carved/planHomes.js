@@ -32,7 +32,7 @@ export function planHomes(plan, seed, { count, crowned }) {
     if (stall) continue;
     const at = P(market.at.x + Math.cos(angle) * radius, market.at.y, market.at.z + Math.sin(angle) * radius);
     const inward = Math.atan2(-Math.cos(angle), -Math.sin(angle));
-    if (market.core === 'pillar') front(at, inward + Math.PI, [0, 0], 0, 4.4, { width: r(4.8, 5.6), height: r(5, 8.5), rock: { wide: 3, deep: 5, over: 3 } });
+    if (market.core === 'pillar') front(at, inward + Math.PI, [0, 0], 0, 4.4, { width: r(5.2, 5.6), height: r(5, 8.5), rock: { wide: 3, deep: 5, over: 3 } });
     else homes.push({ type: 'spire', at, yaw: inward, radius: r(2.45, 2.75), height: r(5.2, 9) });
   }
   for (const { role, at, yaw, houses, storeys } of districts) {
@@ -48,7 +48,7 @@ export function planHomes(plan, seed, { count, crowned }) {
   for (const { at, half } of perches) {
     const side = Math.sign(at.x);
     for (let offset = 3.5 - half; offset <= half - 3; offset += 6.2) {
-      front(at, 0, [side * 1.5, offset], -side * ACROSS, 4.2, { width: 5, height: r(4.4, 8), far: true, rock: { wide: 3.2, deep: 8, over: 7 } });
+      front(at, 0, [side * 1.5, offset], -side * ACROSS, 4.2, { width: 5.2, height: r(4.4, 8), far: true, rock: { wide: 3.2, deep: 8, over: 7 } });
     }
   }
   homes.push(...hangingHouses(plan, count, r));

@@ -2,6 +2,12 @@ import { createRandom, mixSeed } from '../ProceduralRandom.js';
 
 const clamp = (value, minimum, maximum) => Math.min(maximum, Math.max(minimum, value));
 
+/** Where an outside chimney stands against the wall of a house, as its middle and size; null for any other chimney. */
+function gableFlue({ chimney, ridgeAlongX, width, depth }) {
+  if (chimney !== 'gable') return null;
+  return { x: ridgeAlongX ? width / 2 + 0.4 : 0, z: ridgeAlongX ? 0 : -depth / 2 - 0.4, width: 0.8, depth: 0.8 };
+}
+
 function rollGrammar(recipe) {
   const random = createRandom(mixSeed(recipe.seed, 0x6e11));
   const pick = (items) => items[Math.floor(random() * items.length) % items.length];
@@ -85,5 +91,7 @@ function applySettlementArchitecture(grammar, architecture) {
 
 
 export function resolveGeneratedHouseGrammar(recipe) {
-  return applySettlementArchitecture(rollGrammar(recipe), recipe.houseArchitecture);
+  const rolled = rollGrammar(recipe);
+  // The flue's place is kept even where a town builds without it, so one house has the same windows in every town.
+  return { ...applySettlementArchitecture(rolled, recipe.houseArchitecture), flue: gableFlue(rolled) };
 }
