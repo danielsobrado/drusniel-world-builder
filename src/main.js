@@ -96,6 +96,7 @@ import { SkyLookController } from './editor/stylized/sky/SkyLookController.js';
 import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
 import mockPeopleConfig from '../config/mock-people.yaml?compiled';
+import wildlifeConfig from '../config/wildlife.yaml?compiled';
 import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
 import { SkyClock } from './editor/stylized/sky/SkyClock.js';
@@ -1931,7 +1932,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people,
+    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig,
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

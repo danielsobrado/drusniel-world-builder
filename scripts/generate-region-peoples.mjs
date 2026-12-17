@@ -48,6 +48,19 @@ function outpostsOf(rules, owner) {
   return { perTown, kept, distance, apart, roads };
 }
 
+const LAIRS = ['den', 'camp'];
+
+/** How many caves of beasts and camps of outlaws there are, and how far from everything (SettlementLairs). */
+export function lairsOf(lairs = {}) {
+  return Object.fromEntries(LAIRS.map((kind) => {
+    const { perTown, distance, apart, roads } = lairs[kind] ?? {}, owner = `lairs.${kind}`;
+    if (!(perTown >= 0 && perTown <= 1)) throw new Error(`${owner}.perTown needs a share up to 1`);
+    for (const [name, value] of Object.entries({ apart, roads })) if (!(value >= 0)) throw new Error(`${owner}.${name} needs metres`);
+    if (!(distance?.length === 2 && distance[0] >= 0 && distance[1] > distance[0])) throw new Error(`${owner}.distance needs the least and the most metres`);
+    return [kind, { perTown, distance, apart, roads }];
+  }));
+}
+
 /** @param {object} regions from config/region-peoples.yaml */
 export function regionBuildings(regions) {
   return Object.fromEntries(Object.entries(regions).map(([region, { setting, gate, buildings, trial, outposts }]) => {
@@ -69,12 +82,14 @@ export function regionBuildings(regions) {
 export const regionRaces = (regions) => Object.fromEntries(Object.entries(regions).map(([region, { towns }]) => [region, towns]));
 
 export function moduleText(source) {
-  const { regions } = yaml.load(source), data = regionBuildings(regions);
-  const key = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 8);
+  const { regions, lairs: rules } = yaml.load(source), data = regionBuildings(regions), lairs = lairsOf(rules);
+  const key = createHash('sha256').update(JSON.stringify([data, lairs])).digest('hex').slice(0, 8);
   return `// Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
 export const REGION_BUILDINGS_KEY = '${key}';
 export const REGION_BUILDINGS = ${JSON.stringify(data, null, 2)};
+/** Caves of beasts and camps of outlaws in the country of every region. */
+export const LAIR_RULES = ${JSON.stringify(lairs, null, 2)};
 /** Races in percent in a town of each people of a region. */
 export const REGION_RACES = ${JSON.stringify(regionRaces(regions), null, 2)};
 `;

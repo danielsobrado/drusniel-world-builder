@@ -1,6 +1,7 @@
 import { DISTRICT_LOD, partitionDistricts } from './SettlementDistrictLod.js';
 import { emitSkylineFortification } from './SettlementSkylineFortifications.js';
 import { emitSkylineGrown } from './SettlementSkylineGrown.js';
+import { emitSkylineLair } from './SettlementSkylineLairs.js';
 import { emitSkylineHouse } from './SettlementSkylineHouse.js';
 import { emitSkylineRuin } from './SettlementSkylineRuins.js';
 import { buildingEntry } from '../SettlementBuildingCatalog.js';
@@ -126,7 +127,7 @@ export function settlementSkylineArrays(plan, colors) {
       if (bErr > districtError) districtError = bErr;
       if (bErr > townGeometricError) townGeometricError = bErr;
 
-      if (emitSkylineGrown(building, vertex, indicesSink) || emitSkylineRuin(building, vertex, indicesSink)) continue;
+      if (emitSkylineGrown(building, vertex, indicesSink) || emitSkylineLair(building, vertex, indicesSink) || emitSkylineRuin(building, vertex, indicesSink)) continue;
       if (building.grammar && emitSkylineFortification(building, colors, vertex, indicesSink)) continue;
       if (building.grammar && plan.profile?.style && emitSkylineHouse(building, plan.profile.style, colors, vertex, indicesSink)) continue;
       const masonry = MASONRY[building.kind];

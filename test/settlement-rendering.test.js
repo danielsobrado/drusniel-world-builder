@@ -313,7 +313,7 @@ test('every fronted house of every style knows its door, and its recipe puts the
       variants.forEach((entry, variant) => {
         const door = buildingDoor(style.key, kind, variant);
         // A grown building's way in is its form's own (grown-buildings.test.js).
-        if (entry.archetype === 'formed') return assert.equal(door, entry.door);
+        if (entry.archetype === 'formed') return assert.equal(door, entry.door ?? null);
         if (entry.archetype !== 'house') return assert.equal(door, null);
         if (!door) return undefined;
         doors += 1;

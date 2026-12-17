@@ -21,8 +21,10 @@ const MASSING = Object.freeze({
 });
 
 /** Emit a grown building's massing; false for any other kind. */
-export function emitSkylineGrown(building, vertex, indices) {
-  const shapes = MASSING[building.kind];
+export const emitSkylineGrown = (building, vertex, indices) => emitTurned(MASSING[building.kind], building, vertex, indices);
+
+/** Emit turned shapes where a building stands; false if there are none. */
+export function emitTurned(shapes, building, vertex, indices) {
   if (!shapes) return false;
   const sin = Math.sin(building.yaw), cos = Math.cos(building.yaw);
   for (const { color, rings, stretch: [wide, deep] = [1, 1] } of shapes) {

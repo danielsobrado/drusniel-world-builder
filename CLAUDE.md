@@ -195,7 +195,7 @@ asynchronously compiled pass, and add only presets that generate in seconds.
 
 Residents are the World Simulator's named people wherever its export in
 `public/world-sim/` covers a town, loaded on approach — see
-[world-sim residents](docs/world-sim-residents-2026-11-24.md). They keep the
+[world-sim residents](docs/world-sim-residents-2026-12-17.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
 ## Grown buildings
@@ -246,6 +246,13 @@ them into the faction's, and keep webs and violet to the web faction.
 Stonehold's dwarven towns keep a hold in the mountain, open to the sky — see [skylit holds](docs/skylit-holds-2026-12-17.md).
 They share Umbra'kor's carving code (`cavern/carved/`), so a change there is checked for both peoples. A clan is a row of
 `settlementEntrances.stonehold.factions` and its archetype; a room's contents are rows in `roomPlan.js`.
+
+## People, animals and bandits
+
+People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-17.md).
+Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
+[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-17.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+trade or animal as a row, never as a mesh or mixer of its own. Nobody does damage until the player can fight.
 
 ## Noise textures
 

@@ -8,6 +8,7 @@ import { CLOTHES, HEADWEAR, TOOLS, rakhnidBody, serpentBody } from './peopleForm
  * The result is one geometry looking down +z with its feet at the origin, one metre tall to the crown, with
  *  - `tint`  linear rgb and whose colour it is (ROLE)
  *  - `limb`  how far a vertex goes with the legs, the right arm and the left arm, and the height it turns about
+ *  - `hinge` how far forward that is
  */
 
 /** Joints of the CC0 body. */
@@ -50,6 +51,7 @@ export function figureGeometry(parts, race, outfit, head) {
     const { count } = geometry.attributes.position, limbs = new Float32Array(count * 4);
     for (let index = 0; index < count; index += 1) limbs.set(limb, index * 4);
     geometry.setAttribute('limb', new THREE.BufferAttribute(limbs, 4));
+    geometry.setAttribute('hinge', new THREE.BufferAttribute(new Float32Array(count), 1));
     made.push(geometry);
   };
   const still = [0, 0, 0, 0], legs = { left: [1, 0, 0, shape.hip], right: [-1, 0, 0, shape.hip] }, arms = { right: [0, 1, 0, shape.shoulder], left: [0, 0, 1, shape.shoulder] };
@@ -94,12 +96,15 @@ export function figureGeometry(parts, race, outfit, head) {
     const sunk = Math.min(0, ...pieces.map(({ boundingBox }) => boundingBox.min.y));
     for (const piece of pieces) add(piece.translate(0, -sunk, 0), arms[side]);
   }
-  const whole = mergeGeometries(made.map((geometry) => { for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'tint', 'limb'].includes(name)) geometry.deleteAttribute(name); return geometry; }));
+  const whole = mergeGeometries(made.map((geometry) => { for (const name of Object.keys(geometry.attributes)) if (!['position', 'normal', 'tint', 'limb', 'hinge'].includes(name)) geometry.deleteAttribute(name); return geometry; }));
   if (!whole) throw new Error('A person could not be put together.');
   whole.scale(shape.size, shape.size, shape.size);
   if (outfit.metal) dyeMetal(whole, new THREE.Color(outfit.metal));
   return whole;
 }
+
+/** The `geometryOf` of a `Crowd` of people. */
+export const figuresFrom = (parts) => ({ race, outfit, head }) => figureGeometry(parts, race, outfit, head);
 
 /** Gives grey metal another colour, as of the blackened mail of the deep. */
 function dyeMetal({ attributes: { tint } }, colour) {

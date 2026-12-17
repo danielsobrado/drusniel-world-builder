@@ -1,6 +1,7 @@
 import { PLAYER_MODE_WALK } from '../player/playerConstants.js';
 import { SettlementResidents } from '../actors/SettlementResidents.js';
 import { ResidentNameplate } from '../actors/ResidentNameplate.js';
+import { WildlifeSystem } from '../creatures/WildlifeSystem.js';
 import { SerpentSystem } from '../wildlife/SerpentSystem.js';
 import { MobileControls } from '../player/MobileControls.js';
 import { usesMobileProfile } from './MobileProfile.js';
@@ -11,7 +12,7 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
   constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null }) {
+    hud = null, standIns = null, wildlife = null }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
     Object.assign(this, { config, terrainView, viewModeController, grass, hud });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
@@ -23,6 +24,9 @@ export class ExplorationRuntime {
     this.nameplate = hud && config.exploration.worldSim.enabled
       ? new ResidentNameplate({ parent: hud.element, settings: config.exploration.worldSim }) : null;
     this.serpents = new SerpentSystem({ scene: terrainView.scene, terrainView, settings: config.exploration.serpents, onInstalled });
+    // Herds, beasts in their caves and town animals (config/wildlife.yaml).
+    this.wildlife = wildlife?.enabled ? new WildlifeSystem({ scene: terrainView.scene, terrainView, config: wildlife, onInstalled,
+      canStand: (x, z) => this.residents.canStand(x, z) }) : null;
     this.tour = new ScenicTour({
       terrainView,
       viewModeController,
@@ -58,15 +62,16 @@ export class ExplorationRuntime {
   }
   update(timestamp, focus, playerBody, budget = null) {
     const camera = this.viewModeController.camera;
-    this.residents.update(this.deltaSeconds, camera, focus, timestamp, budget);
+    // Nobody is afraid of a camera.
+    const stranger = playerBody ? focus : null;
+    this.residents.update(this.deltaSeconds, camera, focus, timestamp, budget, stranger);
+    if (this.residents.ready) this.wildlife?.update(this.deltaSeconds, focus, stranger, timestamp);
     this.nameplate?.update(this.residents.npcs.entries.values(), focus);
     this.serpents.update(this.deltaSeconds, camera, focus, playerBody, timestamp);
     if (this.hud && timestamp >= this.nextTargetCheckAt) {
       this.nextTargetCheckAt = timestamp + 120;
       let targeted = false;
-      for (const entry of this.serpents.entries.values()) {
-        const pos = entry.serpent?.position ?? entry.root?.position;
-        if (!pos) continue;
+      for (const pos of this.hostiles()) {
         const dx = pos.x - camera.position.x;
         const dz = pos.z - camera.position.z;
         const dist = Math.hypot(dx, dz);
@@ -83,15 +88,24 @@ export class ExplorationRuntime {
     const grass = this.grass();
     PerfCounters.set('creatureGrassPresses', grass ? pressGrassUnderCreatures({
       press: (x, z, radius) => grass.pressBody(x, z, radius), playerBody, reach: grass.pressReach,
-      walkers: this.residents.npcs.entries.values(),
+      walkers: [...this.residents.npcs.entries.values(), ...(this.wildlife?.animals.values() ?? [])],
       serpents: Array.from(this.serpents.entries.values(), entry => entry.serpent),
     }) : 0);
+  }
+  /** Where all those are that mean the player harm, in render space. */
+  * hostiles() {
+    for (const entry of this.serpents.entries.values()) {
+      const position = entry.serpent?.position ?? entry.root?.position;
+      if (position) yield position;
+    }
+    for (const { record, root } of this.residents.npcs.entries.values()) if (record.hostile) yield root.position;
+    if (this.wildlife) yield* this.wildlife.hostiles();
   }
   shiftWorld(x, z) { this.residents.shiftWorld(); this.serpents.shiftWorld(); this.tour.shiftWorld(x, z); }
   dispose() {
     window.removeEventListener('resize', this.onResize); this.mobile?.destroy(); this.mobile = null; this.nameplate?.dispose();
     this.viewModeController.playerController.setMobileInput({ enabled: false });
-    this.tour.dispose(); this.residents.dispose(); this.serpents.dispose();
+    this.tour.dispose(); this.residents.dispose(); this.serpents.dispose(); this.wildlife?.dispose();
     this.viewModeController.onBeforeModeChange = null;
   }
 }

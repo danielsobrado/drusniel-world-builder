@@ -1,14 +1,14 @@
 import { attribute, clamp, cos, dot, float, floor, fract, mix, normalize, positionGeometry, sin, step, varying, vec3 } from 'three/tsl';
 import { ROLE } from './PeopleParts.js';
 
-/** The turn of a limb about the x axis at its height, for a point or a direction. */
-function turned(vector, angle, pivot) {
-  const y = vector.y.sub(pivot), c = cos(angle), s = sin(angle);
-  return vec3(vector.x, y.mul(c).sub(vector.z.mul(s)).add(pivot), y.mul(s).add(vector.z.mul(c)));
+/** The turn of a limb about an axis across the body, at a height and as far forward, for a point or a direction. */
+function turned(vector, angle, high, forward) {
+  const y = vector.y.sub(high), z = vector.z.sub(forward), c = cos(angle), s = sin(angle);
+  return vec3(vector.x, y.mul(c).sub(z.mul(s)).add(high), y.mul(s).add(z.mul(c)).add(forward));
 }
 
 /**
- * What every material of a person shares: where a vertex is, which way it faces, its colour, and whether a speck of
+ * What every material of a person or an animal shares: where a vertex is, which way it faces, its colour, and whether a speck of
  * somebody who is going in at a door is still to be seen. Read from the buffers of `Crowd`.
  */
 export function personNodes() {
@@ -22,8 +22,8 @@ export function personNodes() {
     .add(attribute('hair', 'vec4').rgb.mul(takes(ROLE.hair))).add(attribute('skin', 'vec4').rgb.mul(takes(ROLE.skin)));
   const speck = floor(varying(positionGeometry).mul(90));
   return {
-    position: facing(turned(positionGeometry, angle, limb.w)).mul(cloth.w).add(place.xyz),
-    normal: normalize(varying(facing(turned(attribute('normal', 'vec3'), angle, float(0))))),
+    position: facing(turned(positionGeometry, angle, limb.w, attribute('hinge', 'float'))).mul(cloth.w).add(place.xyz),
+    normal: normalize(varying(facing(turned(attribute('normal', 'vec3'), angle, float(0), float(0))))),
     albedo: varying(tint.rgb.mul(dye)),
     shown: step(fract(sin(dot(speck, vec3(12.99, 78.23, 37.72))).mul(43758.55)), varying(pose.w).sub(0.001)),
     /** Folds and the space between the legs are dark. */

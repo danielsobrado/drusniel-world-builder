@@ -1848,6 +1848,22 @@ were trimmed and levelled offline but not heard in game.
 - Walk up every flight, over the bridge, into a forge and an open home. The camera must stay out of the rock.
 - Frame-time p95, draws and load time at the gate and on the top terrace, beside `showcase-umbrakor-cavern`.
 
+### 67. People, daylight in the holds, wildlife and bandit camps · native look and cost — queued
+
+- Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/creatures/`. What they are: [stand-in people](mock-people-2026-12-17.md),
+  [wildlife and bandits](wildlife-and-bandits-2026-12-17.md), [skylit holds](skylit-holds-2026-12-17.md).
+- Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
+  must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
+- Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
+- Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
+  rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
+  bandits come, then walk off until they go home.
+- Walk 500 m through temperate forest, taiga, tundra and savanna. Animals must not pop, slide or stand in water.
+- `npm run qa:perf` forest walk and settlement approach, A B A B with `enabled: false` in `config/wildlife.yaml` against
+  `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
+  kind appears.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

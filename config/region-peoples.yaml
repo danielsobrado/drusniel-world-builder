@@ -12,13 +12,28 @@
 #              (core, mid, edge). `districts` replace them in quarters with a purpose. A region without
 #              districts uses Lumeshire's.
 #
-# After changing `setting`, `outposts` or `buildings` run `npm run generate:region-peoples`, or the game will not see it.
+#   lairs      (below the regions) Caves of beasts and camps of outlaws in the country round the towns of every region.
+#              Who lives in them: config/wildlife.yaml and `bandits` in config/mock-people.yaml.
+#
+# After changing `setting`, `outposts`, `buildings` or `lairs` run `npm run generate:region-peoples`, or the game will not see it.
 #
 # Regions are the lore realms of config/visual-identity.yaml, which names their states on the map.
 # Peoples are the cultures and seeds of config/cultures.yaml. Races are the ancestries of
 # world-simulator/config/ancestries.yaml. A people without a row here keeps the mix of its culture.
 # `cd world-simulator/backend && uv run python -m world_sim.cli.peoples` prints what a region adds up to.
 schemaVersion: 1
+
+lairs:
+  den:                      # a small cave of beasts (SettlementLairs)
+    perTown: 0.6            # share of all towns that have one in their country
+    distance: [140, 900]    # metres past the edge of any town at least, and from its own town's edge at most
+    apart: 420              # metres between two lairs of any kind
+    roads: 30               # metres clear of any road
+  camp:                     # a camp of outlaws
+    perTown: 0.4
+    distance: [220, 1100]
+    apart: 420
+    roads: 22
 
 regions:
   lumeshire:

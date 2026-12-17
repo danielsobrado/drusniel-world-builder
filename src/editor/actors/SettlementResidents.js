@@ -1,5 +1,6 @@
 import { ResidentAssets } from './ResidentAssets.js';
 import { NpcSystem } from './NpcSystem.js';
+import { banditBand } from './BanditBand.js';
 import { residentManifest, nearbySettlements } from './ResidentManifest.js';
 import { WorldSimRoster } from './WorldSimRoster.js';
 import { rectContains } from '../world/settlements/SettlementGeometry.js';
@@ -46,16 +47,19 @@ export class SettlementResidents {
         const entry = field.findById?.(settlement.id) ?? field.entries.find(candidate => candidate.settlement === settlement);
         const plan = entry ? field.ensurePlan(entry).plan : null;
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
-        const manifest = residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
+        const manifest = settlement.outpost === 'camp'
+          ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, wardrobe: this.standIns?.wardrobe ?? null })
+          : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
           wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null });
         for (const record of manifest) {
-          if (this.canStand(record.x, record.z)) continue;
+          // The middle of a camp is its fire: whoever has no room is not there.
+          if (this.canStand(record.x, record.z) || record.hostile) continue;
           record.x = (settlement.cellX + 0.5) * field.tileSize;
           record.z = -(settlement.cellZ + 0.5) * field.tileSize;
           if (record.route) record.route[0] = { x: record.x, z: record.z };
         }
-        this.manifests.set(key, manifest);
+        this.manifests.set(key, manifest.filter((record) => !record.hostile || this.canStand(record.x, record.z)));
       }
       currentKeys.add(key);
       records.push(...this.manifests.get(key).filter(record => Math.hypot(record.x - focus.x, record.z - focus.z) <= this.settings.radiusMeters));
@@ -95,14 +99,17 @@ export class SettlementResidents {
     }
     return true;
   }
-  update(dt, camera, focus, timestamp, budget = null) {
+  /** `ready` afterwards tells whether the towns about are planned, so that `canStand` may be asked. */
+  update(dt, camera, focus, timestamp, budget = null, stranger = null) {
+    this.ready = false;
     if (!this.settings.enabled) return;
     const generator = this.terrainView.worldStore.generator;
     if (this.generator !== generator) { this.generator = generator; this.npcs.clear(); this.manifests.clear(); this.nextRefresh = 0; }
     const prepare = () => this.prepareSampling(focus, budget?.shouldYield);
     if (!(budget?.runner ?? (run => run()))(prepare)) return;
+    this.ready = true;
     if (timestamp >= this.nextRefresh) { this.nextRefresh = timestamp + this.settings.refreshSeconds * 1000; this.refresh(focus); }
-    this.npcs.update(dt, camera);
+    this.npcs.update(dt, camera, stranger);
   }
   shiftWorld() { this.npcs.shiftWorld(); }
   dispose() { this.sampling.dispose(); this.manifests.clear(); this.npcs.dispose(); }

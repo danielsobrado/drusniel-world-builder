@@ -9,7 +9,7 @@ import { LOCATION_GENERATORS } from '../src/editor/locations/generators/index.js
 import { generateLocation } from '../src/editor/locations/LocationBuilder.js';
 import { ResidentRoutines } from '../src/editor/locations/residents/ResidentRoutines.js';
 import { Crowd } from '../src/editor/people/Crowd.js';
-import { figureGeometry } from '../src/editor/people/figureGeometry.js';
+import { figureGeometry, figuresFrom } from '../src/editor/people/figureGeometry.js';
 import { PeopleLibrary } from '../src/editor/people/PeopleLibrary.js';
 import { ROLE } from '../src/editor/people/PeopleParts.js';
 import { config, parts, wardrobe } from './helpers/people.js';
@@ -49,7 +49,7 @@ test('a person looks the same each time, and people differ', () => {
 });
 
 test('a crowd draws those alike together, and keeps everyone when some leave', () => {
-  const crowd = new Crowd({ parts, material: new THREE.MeshBasicMaterial() }), add = (seed) => crowd.add({ ...wardrobe.look({ race: 'orc', trade: 'clan-kin', seed }), key: 'same' });
+  const crowd = new Crowd({ geometryOf: figuresFrom(parts), material: new THREE.MeshBasicMaterial() }), add = (seed) => crowd.add({ ...wardrobe.look({ race: 'orc', trade: 'clan-kin', seed }), key: 'same' });
   const all = Array.from({ length: 11 }, (_, index) => add(index)), [mesh] = crowd.group.children;
   assert.equal(crowd.group.children.length, 1);
   all.forEach((person, index) => crowd.write(person, [index, 0, 0, 0], [0, 0, 0, 1]));

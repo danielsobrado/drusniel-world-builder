@@ -29,6 +29,9 @@ When every fitting spot is taken, people share the least used one. Children are 
 until there is a child model. The first guard of a capital wears the radiant armour, as
 before.
 
+**How they look.** Most are [stand-ins](mock-people-2026-12-17.md) of the races of their region, in the clothes of their
+trade or country. Their names and person ids stay the simulator's.
+
 **The nameplate** shows the person's name, their trade and workplace, and one line: their
 own introduction at a first meeting, and afterwards what is on their mind. It also shows how
 many times the player has met them.

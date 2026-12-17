@@ -1,4 +1,5 @@
 import { Crowd } from '../../people/Crowd.js';
+import { figuresFrom } from '../../people/figureGeometry.js';
 import { personPose } from '../../people/personPose.js';
 import { readDay } from '../gen/DayBake.js';
 import { bakeLighting, SHADE_SIZE } from '../gen/LightBake.js';
@@ -35,7 +36,7 @@ export class LocationResidents {
     this.routines = new ResidentRoutines({ walks, people, hour });
     this.#light = lightWays(walks, builder, lighting);
     this.seconds = 0;
-    this.crowd = new Crowd({ parts, material: createResidentMaterial(), ground: createResidentShadowMaterial() });
+    this.crowd = new Crowd({ geometryOf: figuresFrom(parts), material: createResidentMaterial(), ground: createResidentShadowMaterial() });
     this.group = this.crowd.group;
     this.drawn = this.routines.people.map((person) => ({ person, figure: this.crowd.add(wardrobe.look(person.record)) }));
     this.#write([]);

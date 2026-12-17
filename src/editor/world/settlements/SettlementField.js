@@ -1,5 +1,6 @@
 import { rectContains } from './SettlementGeometry.js';
 import { STANDING_REACH, gradeSettlementIndex, indexPlan } from './SettlementPlanIndex.js';
+import { placeLairs } from './SettlementLairs.js';
 import { placeOutposts } from './SettlementOutposts.js';
 import { planSettlement } from './SettlementPlanner.js';
 import { settlementProfile } from './SettlementProfile.js';
@@ -87,7 +88,7 @@ export class SettlementField {
     return index === undefined ? null : this.entryAt(index);
   }
 
-  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, architectureGrammar, landSearchStepCells = 0, tracksNear = () => null }) {
+  constructor({ settlements, tileSize, worldSeed, routes = [], sampleGround, isBuildable, architectureGrammar, landSearchStepCells = 0, tracksNear = () => null, lairs = null }) {
     this.tileSize = tileSize;
     this.worldSeed = worldSeed;
     this.architectureGrammar = architectureGrammar;
@@ -99,8 +100,9 @@ export class SettlementField {
     this.landSearchStepCells = landSearchStepCells;
     this.planCache = new SettlementPlanCache();
     const towns = settlements.map((source) => this.onLand(source)).filter(Boolean);
-    const outposts = placeOutposts({ settlements: towns, worldSeed, tileSize, sampleGround, isBuildable, tracksNear });
-    this.entries = [...towns, ...outposts].map((settlement) => ({ settlement, reachCells: settlementProfile(settlement).reach / tileSize, plan: undefined, index: null }));
+    const world = { worldSeed, tileSize, sampleGround, isBuildable, tracksNear }, places = [...towns, ...placeOutposts({ ...world, settlements: towns })];
+    // `lairs`: the rules caves and camps are placed by, in a world that has them.
+    this.entries = [...places, ...(lairs ? placeLairs({ ...world, settlements: places }, lairs) : [])].map((settlement) => ({ settlement, reachCells: settlementProfile(settlement).reach / tileSize, plan: undefined, index: null }));
     this.bucketCells = INDEX_BUCKET_METRES / tileSize;
     this.buckets = new Map();
     for (const entry of this.entries) {

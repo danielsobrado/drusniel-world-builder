@@ -9,6 +9,8 @@
 #             The trades of towns are the `residentProfessions` of config/visual-identity.yaml, by their ids.
 #   folk      What most people wear, by country; the others are seen in the clothes of their trade.
 #   models    Where our own models are kept: this share of a town's human villagers.
+#   bandits   Who keeps a camp of outlaws (`lairs` in region-peoples.yaml): how many, what they wear, and in metres how near
+#             they let anybody come (`notice`), how far from their place they go after them (`leash`), where they stop (`reach`).
 assets: assets/people/kaykit-adventurers
 models: { villager: 0.34 }
 
@@ -38,6 +40,8 @@ folk:
   umbrakor: [drow-kin, drow-matron, mule-hand]
   wyrmreach: [clan-kin, neighbour, porter]
 
+bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, chief: bandit-chief, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
+
 outfits:
   # Anybody
   neighbour: { body: rogue, wear: [], cloth: ['#6a4634', '#55664c', '#47586c', '#80683c', '#6e3c42', '#766c5a'], trim: ['#8a7a5c', '#6a5a44', '#9a8a70'] }
@@ -47,6 +51,13 @@ outfits:
   smith: { body: barbarian, wear: [apron], right: hammer, gesture: hammer, cloth: ['#6a5c4a', '#554a40'], trim: ['#5a3c26'] }
   trader: { body: rogue, cover: broadHat, wear: [satchel], gesture: tend, cloth: ['#3f5f4c', '#7a3f2c', '#7c662f', '#4a4a72'], trim: ['#b09040', '#8a3a30'] }
   guard: { body: knight, cover: helmet, right: spear, left: roundShield, gesture: watch, cloth: ['#5c2a24'], trim: ['#6e2420'] }
+
+  # Outlaws of every country, in what they have taken
+  bandit-chief: { body: barbarian, cover: bearHood, wear: [cape, mantle, chain], right: greatAxe, cloth: ['#4a2a24', '#2e2a2a'], trim: ['#5a2420', '#6a5238'] }
+  bandit-bruiser: { body: barbarian, wear: [mantle], right: axe, left: roundShield, cloth: ['#4c4034', '#3c3a34', '#5a4030'], trim: ['#5a3c26', '#4a2c24'] }
+  bandit-cutthroat: { body: rogue, cover: hood, wear: [cape], right: knife, cloth: ['#4a4436', '#4a3830', '#3a3e38', '#54483a'], trim: ['#3a342c', '#4a2c26', '#34382e'] }
+  bandit-archer: { body: rogue, wear: [quiver, satchel], right: crossbow, cloth: ['#50503a', '#4e4034', '#3e4440'], trim: ['#5a4a34', '#6a5a40'] }
+  bandit-lookout: { body: rogue, cover: broadHat, wear: [cape], right: spear, gesture: watch, cloth: ['#4a4238', '#44483c'], trim: ['#3a3a34', '#54402c'] }
 
   # Stonehold: the Vondari of the mountain, and the gnomes among them
   deep-warden: { body: knight, cover: helmet, right: greatAxe, left: null, wear: [cape], gesture: watch, trim: ['#5c2a24', '#2f3f52'] }

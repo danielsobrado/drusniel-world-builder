@@ -1,7 +1,9 @@
 import { planToWorld } from './view/SettlementPlacements.js';
 
 /** Places of trade whose doors draw a few people. */
-const DOOR_KINDS = new Set(['tavern', 'shop', 'bakery', 'smithy', 'chapel', 'rootWorkshop', 'watchTower']);
+const DOOR_KINDS = new Set(['tavern', 'shop', 'bakery', 'smithy', 'chapel', 'rootWorkshop', 'watchTower', 'banditTent']);
+/** Who sits round a camp fire: how many, and metres from it. */
+const ROUND_FIRE = Object.freeze({ seats: 4, out: 2.1 });
 
 /**
  * Where a settlement's people are to be found, best first, in canonical metres:
@@ -23,6 +25,10 @@ export function gatheringSpots(settlement, plan, tileSize) {
   for (const square of plan.squares ?? []) add(square.x + 2.6, square.z + 1.2, 'square');
   for (const prop of plan.props) {
     if (prop.kind === 'bench') add(prop.x + Math.sin(prop.yaw) * 0.9, prop.z + Math.cos(prop.yaw) * 0.9, 'bench');
+  }
+  for (const { kind, x, z, yaw } of plan.buildings) {
+    if (kind !== 'campFire') continue;
+    for (let seat = 0; seat < ROUND_FIRE.seats; seat += 1) { const turn = yaw + Math.PI * 2 * seat / ROUND_FIRE.seats; add(x + Math.sin(turn) * ROUND_FIRE.out, z + Math.cos(turn) * ROUND_FIRE.out, kind); }
   }
   for (const building of plan.buildings) {
     if (building.front && DOOR_KINDS.has(building.kind)) add(building.front[0], building.front[1], building.kind);

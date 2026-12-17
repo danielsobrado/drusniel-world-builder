@@ -72,6 +72,13 @@ semantic/registry framework can represent the feature.
 
 Code files are not too big unless really necessary and are always SOLID; refactor if needed.
 
+## People, animals and bandits
+
+People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-17.md).
+Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
+[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-17.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+trade or animal as a row, never as a mesh or mixer of its own. Nobody does damage until the player can fight.
+
 ## Noise textures
 
 A CC0 library of tileable noise textures for shaders and VFX lives in

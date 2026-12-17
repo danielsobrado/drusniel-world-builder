@@ -6,11 +6,14 @@ import { createResidentClipCache } from './ResidentClipCache.js';
 import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
 import { STAND_IN } from './townCast.js';
+import { MOOD, goTowards, instinct, turnTo } from '../creatures/instinct.js';
 import { TownCrowd } from './TownCrowd.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
 
 const ARRIVE_DISTANCE = 1.5, CLIP_FADE = 0.35, TURN_RATE = 6;
+/** How many times as fast as they walk somebody runs. */
+const HASTE = 3.2;
 const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
 /** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
@@ -60,7 +63,7 @@ export class NpcSystem {
     const walker = this.crowd.add(record, template), root = new THREE.Group(), { height } = walker.figure.look;
     root.name = record.id; this.root.add(root);
     const entry = { record, walker, root, actions: {}, meshes: [], lodLevel: 0, current: null, x: record.x, z: record.z,
-      random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {} },
+      random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {}, targetHeight: height },
       target: { x: record.x, z: record.z }, speed: height * 0.7 };
     this.entries.set(record.id, entry); this.place(entry);
   }
@@ -131,6 +134,32 @@ export class NpcSystem {
     }
     return { x: entry.x, z: entry.z };
   }
+  standsOn(x, z) {
+    const height = this.terrainView.getCanonicalHeight(x, z);
+    if (!Number.isFinite(height) || !this.canStand(x, z)) return false;
+    const water = this.terrainView.getCanonicalWater?.(x, z);
+    return !(water?.coverage > 0.5 && water.surfaceHeight > height + 0.2);
+  }
+  /** Those who let no one near (`record.hostile`) leave their day for a stranger. Whether one is at it. */
+  confront(entry, stranger, step) {
+    const { record } = entry;
+    if (!record.hostile) return false;
+    entry.mood = instinct(entry.mood, { temper: 'fierce', wander: record.wander, ...record.hostile }, {
+      person: stranger ? Math.hypot(stranger.x - entry.x, stranger.z - entry.z) : Infinity,
+      personFromHome: stranger ? Math.hypot(stranger.x - record.x, stranger.z - record.z) : Infinity,
+      fromHome: Math.hypot(entry.x - record.x, entry.z - record.z),
+    });
+    if (entry.mood === MOOD.calm) return false;
+    entry.prowl ??= { prey: {} };
+    const mover = Object.assign(entry.prowl, { x: entry.x, z: entry.z, yaw: entry.root.rotation.y });
+    if (entry.mood === MOOD.menace) turnTo(mover, Math.atan2(stranger.x - entry.x, stranger.z - entry.z), step);
+    else if (entry.mood === MOOD.chase) goTowards(mover, Object.assign(mover.prey, { x: stranger.x, z: stranger.z }), entry.speed * HASTE, step, (x, z) => this.standsOn(x, z));
+    else goTowards(mover, record, entry.speed * 1.4, step, (x, z) => this.standsOn(x, z));
+    entry.x = mover.x; entry.z = mover.z; entry.root.rotation.y = mover.yaw;
+    // Their day begins again where they end up.
+    entry.target = { x: entry.x, z: entry.z };
+    return true;
+  }
   place(entry) {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
     entry.root.position.set(position.x, this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
@@ -142,15 +171,17 @@ export class NpcSystem {
     PerfCounters.inc('residentAnimationMixerCpuMs', performance.now() - started);
     PerfCounters.inc('residentAnimationMixerUpdates');
   }
-  update(dt, camera) {
+  /** @param {?{ x: number, z: number }} [stranger] the player in canonical metres, where they walk the world themselves */
+  update(dt, camera, stranger = null) {
     const step = Math.min(Math.max(dt, 0), 0.1);
     const frame = this.animationFrame++;
     let eligible = 0, held = 0;
     if (this.crowd) this.crowd.seconds += step;
     for (const entry of this.entries.values()) {
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
-      const from = { x: entry.x, z: entry.z };
-      if (distance <= ARRIVE_DISTANCE) {
+      const from = { x: entry.x, z: entry.z }, roused = this.confront(entry, stranger, step);
+      if (roused) this.fade(entry, entry.definition.clips.walk);
+      else if (distance <= ARRIVE_DISTANCE) {
         entry.wait -= step; this.fade(entry, 'idle');
         if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = 1 + entry.random() * 3; }
       } else {
@@ -162,7 +193,7 @@ export class NpcSystem {
       }
       this.place(entry);
       if (entry.walker) {
-        this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step);
+        this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, entry.mood === MOOD.menace);
         continue;
       }
       const range = camera.position.distanceTo(entry.root.position);

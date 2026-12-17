@@ -50,6 +50,9 @@ export const GATE_POST = Object.freeze({ radius: 30, reach: 42, courtRadius: 9, 
 /** Ground a lone ruin or tower takes up (SettlementOutposts), in metres, and how many wardens keep a tower. */
 export const OUTPOST = Object.freeze({ radius: 27, reach: 36, wardens: 2 });
 
+/** Ground a cave of beasts and a camp of outlaws take up (SettlementLairs), in metres. The reach leaves room to drain a bog (SettlementField.settledShare). */
+export const LAIR = Object.freeze({ den: Object.freeze({ radius: 9, reach: 24, wardens: 0 }), camp: Object.freeze({ radius: 19, reach: 33, wardens: 0 }) });
+
 /** Farm belt, as a multiple of the town radius. */
 export const FARM_BELT = Object.freeze({ inner: 1.12, outer: 1.75 });
 
@@ -152,6 +155,7 @@ export function settlementProfile(settlement, options = {}) {
   // A people that lives below shows only its gate, whatever the size of the town under it.
   const gate = hasRegionalIdentity && identity.geography.isUnderground ? REGION_BUILDINGS[identity.loreRealm]?.gate : null;
   const place = { size, style, identity, recipe };
+  if (LAIR[settlement.outpost]) return bareProfile(place, LAIR[settlement.outpost], { outpost: settlement.outpost });
   if (settlement.outpost) return bareProfile(place, { ...OUTPOST, wardens: settlement.outpost === 'tower' ? OUTPOST.wardens : 0 }, { outpost: settlement.outpost });
   // `gatePost`: the landmark that stands there.
   if (gate) return bareProfile(place, GATE_POST, { gatePost: gate });

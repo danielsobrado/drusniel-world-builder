@@ -5,6 +5,7 @@ const GESTURES = Object.freeze({
   hammer: { hold: [0.7, 0.5], move: 1.3, pace: 1.1, strike: true },
   tend: { hold: [0.6, 0.6], move: 0.28, pace: 0.31 },
   pray: { hold: [0.95, 0.95], move: 0.08, pace: 0.12 },
+  menace: { hold: [1.5, 0.7], move: 0.45, pace: 0.9 },
   watch: { hold: [0.12, 0.1], move: 0.03, pace: 0.1 },
 });
 const IDLE = { hold: [0, 0], move: 0.05, pace: 0.16 };

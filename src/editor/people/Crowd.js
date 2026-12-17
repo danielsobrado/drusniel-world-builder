@@ -1,5 +1,4 @@
 import * as THREE from 'three/webgpu';
-import { figureGeometry } from './figureGeometry.js';
 
 /** Numbers to a person, in fours; the last of `trim`, `hair` and `skin` is spare and `light` is the place's own. */
 const GROUPS = Object.freeze(['place', 'pose', 'light', 'cloth', 'trim', 'hair', 'skin']);
@@ -8,7 +7,7 @@ const SIZE = GROUPS.length * 4, AT = Object.freeze(Object.fromEntries(GROUPS.map
 const ROOM = 4;
 
 /**
- * Draws people: everyone of one look at once. A look is a geometry (Wardrobe's `key`); dyes, place and pose are each
+ * Draws people, and animals as they are made alike: everyone of one look at once. A look is a geometry (Wardrobe's `key`); dyes, place and pose are each
  * person's own. How light falls on them is the material's business, and the `light` numbers whatever it makes of them.
  */
 export class Crowd {
@@ -17,20 +16,20 @@ export class Crowd {
 
   /**
    * @param {object} options
-   * @param {import('./PeopleParts.js').PeopleParts} options.parts
+   * @param {(look: object) => THREE.BufferGeometry} options.geometryOf what those of a look have in common
    * @param {THREE.Material} options.material built on `personNodes`
    * @param {?THREE.Material} [options.ground] drawn as a disc under each person, where nothing else casts a shadow
    * @param {(mesh: THREE.Mesh) => void} [options.onMesh] for each mesh that is added
    */
-  constructor({ parts, material, ground = null, onMesh = () => {} }) {
-    Object.assign(this, { parts, material, ground, onMesh });
+  constructor({ geometryOf, material, ground = null, onMesh = () => {} }) {
+    Object.assign(this, { geometryOf, material, ground, onMesh });
     this.group = new THREE.Group();
     this.group.name = 'people';
     this.disc = ground ? new THREE.PlaneGeometry(1, 1) : null;
   }
 
   #geometry(look) {
-    if (!this.#geometries.has(look.key)) this.#geometries.set(look.key, figureGeometry(this.parts, look.race, look.outfit, look.head));
+    if (!this.#geometries.has(look.key)) this.#geometries.set(look.key, this.geometryOf(look));
     return this.#geometries.get(look.key);
   }
 

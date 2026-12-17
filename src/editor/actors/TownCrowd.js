@@ -1,4 +1,5 @@
 import { Crowd } from '../people/Crowd.js';
+import { figuresFrom } from '../people/figureGeometry.js';
 import { personPose } from '../people/personPose.js';
 import { createWorldPersonMaterial } from '../people/worldPersonMaterial.js';
 
@@ -24,7 +25,7 @@ export class TownCrowd {
 
   #open({ parts }) {
     const crowd = new Crowd({
-      parts, material: createWorldPersonMaterial(),
+      geometryOf: figuresFrom(parts), material: createWorldPersonMaterial(),
       onMesh: (mesh) => { mesh.castShadow = mesh.receiveShadow = true; this.onInstalled?.(mesh); },
     });
     this.root.add(crowd.group);
@@ -41,13 +42,13 @@ export class TownCrowd {
     this.#crowd.remove(figure);
   }
 
-  /** @param {object} walker from `add` @param {{ position: object, yaw: number }} at @param {number} walked metres since the last call */
-  move(walker, { position: { x, y, z }, yaw }, walked, seconds) {
+  /** @param {object} walker from `add` @param {{ position: object, yaw: number }} at @param {number} walked metres since the last call @param {boolean} [menacing] whether they stand over somebody */
+  move(walker, { position: { x, y, z }, yaw }, walked, seconds, menacing = false) {
     const { figure, late } = walker, { height, gesture } = figure.look, walking = walked > 0;
     walker.phase += walked / (STRIDE * height) * Math.PI * 2;
     walker.stride += (Number(walking) - walker.stride) * Math.min(1, EASE * seconds);
     // There is no anvil in the street.
-    const { rise, limbs } = personPose({ ...walker, gesture, working: !walking && gesture !== 'hammer', seconds: this.seconds + late });
+    const { rise, limbs } = personPose({ ...walker, gesture: menacing ? 'menace' : gesture, working: !walking && (menacing || gesture !== 'hammer'), seconds: this.seconds + late });
     this.#crowd.write(figure, [x, y + rise * height, z, yaw], [...limbs, 1]);
   }
 

@@ -1,6 +1,6 @@
 // Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
-export const REGION_BUILDINGS_KEY = '1213a0fd';
+export const REGION_BUILDINGS_KEY = 'dcaa9c70';
 export const REGION_BUILDINGS = {
   "lumeshire": {
     "setting": "surface",
@@ -724,6 +724,27 @@ export const REGION_BUILDINGS = {
       ]
     },
     "districts": null
+  }
+};
+/** Caves of beasts and camps of outlaws in the country of every region. */
+export const LAIR_RULES = {
+  "den": {
+    "perTown": 0.6,
+    "distance": [
+      140,
+      900
+    ],
+    "apart": 420,
+    "roads": 30
+  },
+  "camp": {
+    "perTown": 0.4,
+    "distance": [
+      220,
+      1100
+    ],
+    "apart": 420,
+    "roads": 22
   }
 };
 /** Races in percent in a town of each people of a region. */

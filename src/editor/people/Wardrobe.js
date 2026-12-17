@@ -4,9 +4,10 @@ const draw = (seed, salt, count) => Math.floor((Math.imul(seed ^ Math.imul(salt,
 /** Decides what a person looks like from config/mock-people.yaml: the same person, the same look. */
 export class Wardrobe {
   /** @param {object} config */
-  constructor({ assets, races, kin, outfits, folk, models }) {
-    Object.assign(this, { assets, races, kin, outfits, folk, models });
+  constructor({ assets, races, kin, outfits, folk, models, bandits }) {
+    Object.assign(this, { assets, races, kin, outfits, folk, models, bandits });
     for (const [trade, outfit] of Object.entries(outfits)) if (!outfit.body) throw new Error(`Mock people: the outfit of ${trade} needs a body.`);
+    for (const trade of bandits ? [bandits.chief, ...bandits.outfits] : []) if (!outfits[trade]) throw new Error(`Mock people: the bandits have no outfit "${trade}".`);
     for (const [realm, trades] of Object.entries(folk)) for (const trade of trades) if (!outfits[trade]) throw new Error(`Mock people: the folk of ${realm} have no outfit "${trade}".`);
   }
 

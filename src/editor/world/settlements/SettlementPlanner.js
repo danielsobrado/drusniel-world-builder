@@ -19,6 +19,7 @@ import { settlementSignature } from './SettlementSignature.js';
 import { roadsOut } from './SettlementRoads.js';
 import { planStones } from './SettlementStones.js';
 import { planGatePost } from './SettlementGatePost.js';
+import { LAIR_PLANS } from './SettlementLairPlan.js';
 import { planOutpost } from './SettlementOutpostPlan.js';
 import { planTrim } from './SettlementTrim.js';
 import { planWallDressing } from './SettlementWallDressing.js';
@@ -45,7 +46,7 @@ const RNG_TAGS = Object.freeze({
 
 const NO_FOUNDATIONS = Object.freeze({ plinths: Object.freeze([]), steps: Object.freeze([]), unresolvedEntrances: Object.freeze([]) });
 
-/** The plan of a place nobody lives in: a gate (planGatePost) or an outpost (planOutpost), as `parts`. */
+/** The plan of a place nobody lives in: a gate (planGatePost), an outpost (planOutpost) or a lair (LAIR_PLANS), as `parts`. */
 function barePlan({ settlement, profile, signature, parts, grammarRandom, architectureGrammar }) {
   return Object.freeze({
     version: SETTLEMENT_PLAN_VERSION,
@@ -96,7 +97,7 @@ export function planSettlement({
   const ways = roadsOut(roads, profile.radius);
   const bearingsOut = roads.length ? ways.map(({ bearing }) => bearing) : routeBearings;
   const signature = settlementSignature(settlement, profile, worldSeed, bearingsOut.length);
-  const partsOf = profile.gatePost ? planGatePost : profile.outpost ? planOutpost : null;
+  const partsOf = profile.gatePost ? planGatePost : LAIR_PLANS[profile.outpost] ?? (profile.outpost ? planOutpost : null);
   if (partsOf) {
     const parts = partsOf({ profile, roads, routeBearings, random, sampleHeight, isBuildable });
     return barePlan({ settlement, profile, signature, parts, grammarRandom: planRandom(hashInts(worldSeed, settlement.id, RNG_TAGS.grammar)), architectureGrammar });

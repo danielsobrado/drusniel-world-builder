@@ -20,6 +20,7 @@ import { TrailGrading, validateTrailGrading } from './TrailGrading.js';
 import { validateRouteMetadata } from '../import/AzgaarRoutes.js';
 import { DEFAULT_ARCHITECTURE_GRAMMAR, resolveArchitectureGrammarConfig } from './settlements/SettlementArchitectureGrammar.js';
 import { SettlementField } from './settlements/SettlementField.js';
+import { LAIR_RULES } from '../../worldIdentity/RegionBuildings.generated.js';
 import { settlementRegistryKey, validSettlementRegistry } from './settlements/SettlementRegistry.js';
 import { validateSettlementMetadata } from './settlements/SettlementData.js';
 import { TILE_BY_KEY } from '../tileCatalog.js';
@@ -569,6 +570,7 @@ export class AzgaarMacroWorldGenerator {
       isBuildable: (cellX, cellZ) => this.isDryLand(cellX, cellZ),
       tracksNear: (x, z, radius) => this.ensureTrailGrading()?.tracksNear(x, z, radius) ?? null,
       landSearchStepCells: bounds.widthCells / atlas.width,
+      lairs: LAIR_RULES,
     });
     return this.settlementField;
   }
