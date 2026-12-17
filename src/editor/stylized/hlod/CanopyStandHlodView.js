@@ -1,3 +1,4 @@
+import { clusterPublished } from './ProxyCoverage.js';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
@@ -367,6 +368,7 @@ export class CanopyStandHlodView {
     this.stylizedSurface = stylizedSurface;
     this.derivedCache = derivedCache ?? terrainView.worldStore?.derivedCache ?? null;
     this.hlodCoordinator = hlodCoordinator;
+    this.options = hlodConfig?.options;
     this.horizonCuller = horizonCuller;
 
     const cfg = hlodConfig?.canopy ?? {};
@@ -432,7 +434,8 @@ export class CanopyStandHlodView {
         if (dist > this.impostorRadiusChunks) return false;
       }
     }
-    return true;
+    return !this.options?.publishedHandoff
+      || clusterPublished(this.stylizedSurface, true, rx, rz, this.clusterCells);
   }
 
   async #runBuild(cluster, epoch) {
@@ -526,6 +529,7 @@ export class CanopyStandHlodView {
       if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';
+      this.nextEvalAt = 0;
       this.root.add(mesh);
       published = true;
       this.hlodCoordinator?.registerProxyNode(cluster.clusterId, {
@@ -567,7 +571,7 @@ export class CanopyStandHlodView {
     }
   }
 
-  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false) {
+  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false, scale = 1) {
     if (!this.enabled || this.disposed || !camera || !(viewportHeight > 0)) {
       this.root.visible = false;
       return;
@@ -672,12 +676,12 @@ export class CanopyStandHlodView {
       );
       const sseWants = wantsHlodProxyByScreenError({
         pixelError,
-        maxScreenErrorPixels: this.maxScreenErrorPixels,
+        maxScreenErrorPixels: this.maxScreenErrorPixels * scale,
         previousProxy: cluster.wantsProxy,
         hysteresisRatio: this.hysteresisRatio,
       });
 
-      const wantsProxy = !impostorCovered && (edgeDist >= this.minRadiusMeters * 0.85 || sseWants);
+      const wantsProxy = !impostorCovered && (this.options?.publishedHandoff || edgeDist >= this.minRadiusMeters * 0.85 || sseWants);
       cluster.wantsProxy = wantsProxy;
 
       let occluded = false;

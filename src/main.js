@@ -184,6 +184,7 @@ import { ConstructionCompilerClient } from './editor/construction/compile/Constr
 import { ConstructionView } from './editor/construction/render/ConstructionView.js';
 import { ConstructionCompoundHlodView } from './editor/construction/render/ConstructionCompoundHlodView.js';
 import { ConstructionGroundProvider } from './editor/construction/simulation/ConstructionGroundProvider.js';
+import { HlodBudget } from './editor/stylized/hlod/HlodBudget.js';
 import { RockClusterHlodView } from './editor/stylized/hlod/RockClusterHlodView.js';
 import { CanopyStandHlodView } from './editor/stylized/hlod/CanopyStandHlodView.js';
 import { TILE_BY_KEY, TILE_CATALOG } from './editor/tileCatalog.js';
@@ -569,9 +570,11 @@ async function initializeEditor(restoreState, resources, startup, launch = null)
     else if (change.id) constructionSpatialIndex.remove(change.id);
   });
   const hlodConfig = config.worldPartition?.hlod ?? null;
+  const hlodBudget = new HlodBudget(hlodConfig?.options);
   const hlodCoordinator = new HlodProxyCoordinator();
   const hlodHorizonCuller = new HlodHorizonCuller({
     enabled: Boolean(hlodConfig?.enabled !== false && hlodConfig?.horizonOcclusion?.enabled !== false),
+    demandDriven: hlodConfig?.options?.demandHorizon,
     minDistanceMeters: hlodConfig?.horizonOcclusion?.minDistanceMeters ?? 512,
     maxSubdivisions: hlodConfig?.horizonOcclusion?.maxSubdivisions ?? 4,
     sampleHeight: (x, z) => terrainView.getCanonicalHeight(x, z),
@@ -886,6 +889,7 @@ const kitTowns = kitTownsEnabled();
   resources.own(roadsideDetails);
   const rockClusterHlodView = new RockClusterHlodView({
     terrainView,
+    stylizedSurface,
     stylizedConfig: config.stylizedSurface,
     derivedCache,
     hlodConfig,
@@ -2420,12 +2424,13 @@ const settlementGroundBounce = new SettlementGroundBounce(
     // Keep lightweight settlement uniforms/site discovery synced here; deferred
     // slice work is arbitrated by publicationScheduler below.
     const hlodViewportHeight = terrainView.viewportHeight ?? terrainView.renderer?.domElement?.height ?? 0;
+    const hlodScale = hlodBudget.update(frameTimestamp);
     const shouldYieldHlod = () => deferredWork.shouldYield();
     deferredWork.tryRun(() => hlodHorizonCuller.advance(canonicalFocus, shouldYieldHlod));
     settlementView.update(canonicalFocus, frameTimestamp, () => true, viewModeController.camera, deferredWork);
     constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
-    rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
-    canopyStandHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
+    rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
+    canopyStandHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
     if (profiling) hlodCoordinator.verifyNoHoles();
     hlodCoordinator.publishToPerfCounters();
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;

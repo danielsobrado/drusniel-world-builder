@@ -2,6 +2,7 @@
  * Configuration defaults and validation for `worldPartition` in `editor.config.yaml`.
  */
 
+import { resolveHlodOptions } from './HlodOptions.js';
 import { DEFAULT_PREDICTION_CONFIG, PREDICTION_POLICY } from './CellPriority.js';
 import { DEFAULT_RESIDENCY_BUDGET } from './ResidencyBudget.js';
 import { DEFAULT_SCHEDULER_CONFIG } from './StreamingScheduler.js';
@@ -53,6 +54,7 @@ export function resolveHlodConfig(rawHlod = null) {
 
   return Object.freeze({
     enabled: raw.enabled !== undefined ? raw.enabled : DEFAULT_HLOD_CONFIG.enabled,
+    options: resolveHlodOptions(raw.options),
     evaluationHz: raw.evaluationHz ?? DEFAULT_HLOD_CONFIG.evaluationHz,
     hysteresisRatio: raw.hysteresisRatio ?? DEFAULT_HLOD_CONFIG.hysteresisRatio,
     horizonOcclusion: Object.freeze({

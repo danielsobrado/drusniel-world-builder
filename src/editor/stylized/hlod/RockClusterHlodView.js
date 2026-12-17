@@ -1,3 +1,5 @@
+import { rockProxyIndices } from './RockProxyIndices.js';
+import { clusterPublished } from './ProxyCoverage.js';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
@@ -46,6 +48,7 @@ export class RockClusterHlodView {
   constructor({
     terrainView,
     stylizedConfig,
+    stylizedSurface = null,
     derivedCache = null,
     hlodConfig = null,
     hlodCoordinator = null,
@@ -54,8 +57,10 @@ export class RockClusterHlodView {
     this.terrainView = terrainView;
     this.floatingOrigin = terrainView.floatingOrigin;
     this.stylizedConfig = stylizedConfig;
+    this.stylizedSurface = stylizedSurface;
     this.derivedCache = derivedCache ?? terrainView.worldStore?.derivedCache ?? null;
     this.hlodCoordinator = hlodCoordinator;
+    this.options = hlodConfig?.options;
     this.horizonCuller = horizonCuller;
 
     const cfg = hlodConfig?.geology ?? {};
@@ -122,7 +127,8 @@ export class RockClusterHlodView {
         if (dist > this.nearRockRadiusChunks) return false;
       }
     }
-    return true;
+    return !this.options?.publishedHandoff
+      || clusterPublished(this.stylizedSurface, false, bx, bz, this.clusterCells);
   }
 
   async #runBuild(cluster, epoch) {
@@ -153,6 +159,8 @@ export class RockClusterHlodView {
           const cached = await this.derivedCache.get(cacheKey, HlodClusterCodec);
           if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
           if (cached) {
+            if (this.options?.publishedHandoff) await rockClusterHlodReady;
+            if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
             PerfCounters.inc('rockClusterHlodDdcHits');
             this.#beginStaging(cluster, cached, epoch);
             return;
@@ -207,7 +215,10 @@ export class RockClusterHlodView {
       geometry.setAttribute('position', new THREE.BufferAttribute(payload.positions, 3));
       geometry.setAttribute('normal', new THREE.BufferAttribute(payload.normals, 3));
       if (payload.colors) geometry.setAttribute('color', new THREE.BufferAttribute(payload.colors, 3));
-      geometry.setIndex(new THREE.BufferAttribute(payload.indices, 1));
+      const ranges = this.options?.publishedHandoff ? rockProxyIndices(payload, this.options.rockIndexRatio) : null;
+      geometry.setIndex(new THREE.BufferAttribute(ranges?.combined ?? payload.indices, 1));
+      geometry.setDrawRange(0, payload.indices.length);
+      cluster.ranges = ranges;
       geometry.boundingSphere = new THREE.Sphere(
         new THREE.Vector3().fromArray(payload.sphere.center),
         payload.sphere.radius,
@@ -224,6 +235,7 @@ export class RockClusterHlodView {
       if (this.disposed || this.epoch !== epoch || this.clusters.get(cluster.key) !== cluster) return;
       cluster.mesh = mesh;
       cluster.state = 'ready';
+      this.nextEvalAt = 0;
       this.root.add(mesh);
       published = true;
       const childKeys = [];
@@ -271,7 +283,7 @@ export class RockClusterHlodView {
     }
   }
 
-  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false) {
+  update(canonicalFocus, timestamp, camera, viewportHeight, shouldYield = () => false, scale = 1) {
     if (!this.enabled || this.disposed || !camera || !(viewportHeight > 0)) {
       this.root.visible = false;
       return;
@@ -363,17 +375,22 @@ export class RockClusterHlodView {
         camera,
         WORLD_SPHERE_SCRATCH,
         sphere.radius,
-        geometricError,
+        cluster.ranges?.error ?? geometricError,
         viewportHeight,
       );
       const sseWants = wantsHlodProxyByScreenError({
         pixelError,
-        maxScreenErrorPixels: this.maxScreenErrorPixels,
-        previousProxy: cluster.wantsProxy,
+        maxScreenErrorPixels: this.maxScreenErrorPixels * scale,
+        previousProxy: cluster.coarse,
         hysteresisRatio: this.hysteresisRatio,
       });
 
-      const wantsProxy = !nearCovered && (sseWants || !nearCovered);
+      const wantsProxy = !nearCovered;
+      const ranges = cluster.ranges;
+      if (ranges && cluster.coarse !== sseWants) {
+        cluster.coarse = sseWants;
+        cluster.mesh.geometry.setDrawRange(sseWants ? ranges.count : 0, sseWants ? ranges.reduced : ranges.count);
+      }
       cluster.wantsProxy = wantsProxy;
 
       let occluded = false;

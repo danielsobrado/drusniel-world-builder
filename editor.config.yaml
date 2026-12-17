@@ -173,6 +173,26 @@ worldPartition:
     enabled: true
     evaluationHz: 20
     hysteresisRatio: 0.15
+    # Independent native A/B switches. Keep off pending hardware acceptance.
+    options:
+      demandHorizon: false
+      publishedHandoff: false
+      rockIndexRatio: 0.5
+      bakedMaterials: false
+      adaptive: false
+      frameTargetMs: 16.67
+      responseFrames: 45
+      maxErrorScale: 1.6
+      regional: false
+      regionMeters: 2048
+      samplesPerSide: 8
+      outerMeters: 12000
+      horizonFadeMeters: 1000
+      residentLimit: 160
+      minPixels: 0.8
+      forestThreshold: 0.34
+      cliffSlope: 0.4
+      sliceMs: 0.65
     horizonOcclusion:
       enabled: true
       minDistanceMeters: 512

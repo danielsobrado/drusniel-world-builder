@@ -38,7 +38,10 @@ export class HlodHorizonCuller {
     cameraCellHeightMeters = 4,
     maxSubdivisions = 4,
     rowsPerSlice = 12,
+    demandDriven = false,
   } = {}) {
+    this.demandDriven = demandDriven;
+    this.requested = false;
     this.sampleHeight = sampleHeight;
     this.getRevision = getRevision;
     this.enabled = enabled !== false;
@@ -64,6 +67,7 @@ export class HlodHorizonCuller {
       culled: 0,
       cacheHits: 0,
       pyramidBuilds: 0,
+      reusedCells: 0,
       cpuMs: 0,
     };
   }
@@ -88,6 +92,7 @@ export class HlodHorizonCuller {
   }
 
   invalidate() {
+    this.requested = false;
     this.pyramid = null;
     this.pyramidCenter = null;
     this.pyramidRevision = null;
@@ -117,6 +122,7 @@ export class HlodHorizonCuller {
    */
   advance(focus, shouldYield = () => false, { maxSliceMs = 1.0 } = {}) {
     if (!this.enabled || typeof this.sampleHeight !== 'function' || !focus) return false;
+    if (this.demandDriven && maxSliceMs !== Infinity && !this.requested) return false;
     const revision = this.getRevision();
     const snappedX = quantizeWindowCenter(focus.x);
     const snappedZ = quantizeWindowCenter(focus.z);
@@ -126,7 +132,11 @@ export class HlodHorizonCuller {
       || !this.pyramidCenter
       || Math.hypot(snappedX - this.pyramidCenter.x, snappedZ - this.pyramidCenter.z) >= WINDOW_SNAP_METERS;
 
-    if (!needsRebuild && !this.buildJob) return true;
+    if (!needsRebuild) {
+      this.buildJob = null;
+      this.requested = false;
+      return true;
+    }
     if (shouldYield()) return this.pyramid !== null;
 
     if (
@@ -137,6 +147,11 @@ export class HlodHorizonCuller {
     ) {
       const halfSteps = Math.ceil(this.radiusMeters / this.spacingMeters);
       const size = halfSteps * 2 + 1;
+      const previous = this.pyramidRevision === revision ? this.pyramid : null;
+      const dx = (snappedX - this.pyramidCenter?.x) / this.spacingMeters;
+      const dz = (snappedZ - this.pyramidCenter?.z) / this.spacingMeters;
+      const reuse = this.demandDriven && previous && Number.isInteger(dx) && Number.isInteger(dz)
+        && Math.abs(dx) < size && Math.abs(dz) < size;
       this.buildJob = {
         revision,
         centerX: snappedX,
@@ -146,6 +161,7 @@ export class HlodHorizonCuller {
         size,
         heights: new Float32Array(size * size),
         nextIndex: 0,
+        reuse: reuse ? { data: previous.levels[0].data, dx, dz } : null,
       };
     }
 
@@ -163,6 +179,19 @@ export class HlodHorizonCuller {
       const index = job.nextIndex;
       const zIndex = Math.floor(index / job.size);
       const xIndex = index - zIndex * job.size;
+      if (job.reuse) {
+        const { data, dx, dz } = job.reuse;
+        const row = zIndex + dz, col = xIndex + dx;
+        if (row >= 0 && row < job.size && col >= 0 && col < job.size) {
+          const count = Math.min(job.size - xIndex, job.size - col);
+          const start = row * job.size + col;
+          job.heights.set(data.subarray(start, start + count), index);
+          job.nextIndex += count;
+          cellsDone += count;
+          this.stats.reusedCells += count;
+          continue;
+        }
+      }
       const worldZ = job.originZ + zIndex * s;
       const worldX = job.originX + xIndex * s;
       // Sample center + four quadrant offsets and take the minimum minus relief margin
@@ -192,7 +221,9 @@ export class HlodHorizonCuller {
       this.pyramidCenter = { x: job.centerX, z: job.centerZ };
       this.pyramidRevision = job.revision;
       this.buildJob = null;
+      this.requested = false;
       this.stats.pyramidBuilds += 1;
+      PerfCounters.set('hlodHorizonReusedCells', this.stats.reusedCells);
       this.clearCameraCache();
     }
 
@@ -233,9 +264,8 @@ export class HlodHorizonCuller {
    * @param {{ x: number, y: number, z: number }} cameraCanonicalPos canonical world-space camera position
    */
   isBoxOccluded(targetKey, targetBox, cameraCanonicalPos) {
-    if (!this.enabled || !this.pyramid || !targetBox || !cameraCanonicalPos) return false;
-    // An edit may have cut away a ridge the old pyramid still holds: stay visible until it rebuilds.
-    if (this.pyramidRevision !== this.getRevision()) return false;
+    if (!this.enabled || !targetBox || !cameraCanonicalPos) return false;
+
 
     const midX = (targetBox.minX + targetBox.maxX) * 0.5;
     const midZ = (targetBox.minZ + targetBox.maxZ) * 0.5;
@@ -246,6 +276,8 @@ export class HlodHorizonCuller {
     );
     if (edgeDist < this.minDistanceMeters) return false;
 
+    this.requested = true;
+    if (!this.pyramid || this.pyramidRevision !== this.getRevision()) return false;
     const sourceBox = this.#ensureCameraVolume(cameraCanonicalPos);
     if (targetKey) {
       const cached = this.resultCache.get(targetKey);
