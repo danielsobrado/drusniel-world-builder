@@ -1,3 +1,4 @@
+import { clusterOverrides, watchClusterEdits } from './ClusterEdits.js';
 import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { clusterPublished } from './ProxyCoverage.js';
 import * as THREE from 'three/webgpu';
@@ -385,7 +386,7 @@ export class CanopyStandHlodView {
     this.hysteresisRatio = hlodConfig?.hysteresisRatio ?? 0.15;
     this.evalIntervalMs = 1000 / Math.max(1, hlodConfig?.evaluationHz ?? 20);
 
-    const impostorRings = stylizedConfig?.trees?.lod?.impostorRadius ?? 5;
+    const impostorRings = stylizedConfig?.lod?.tree?.impostorRadius ?? stylizedConfig?.trees?.lod?.impostorRadius ?? 5;
     this.impostorRadiusChunks = impostorRings;
 
     this.root = new THREE.Group();
@@ -402,6 +403,17 @@ export class CanopyStandHlodView {
     this.lastBaseRevision = terrainView.worldStore?.baseTerrainRevision ?? 0;
     this.lastForestEditsRef = terrainView.worldStore?.forestEdits ?? null;
     this.disposed = false;
+    this.editMargin = 0;
+    if (this.enabled) {
+      this.unsubscribeEdits = watchClusterEdits(terrainView.worldStore, this.clusterMeters, this.editMargin, (x, z) => {
+        const key = `${x}:${z}`;
+        const cluster = this.clusters.get(key);
+        if (!cluster) return;
+        this.#disposeCluster(cluster);
+        this.clusters.delete(key);
+        this.nextEvalAt = 0;
+      }, () => this.reset());
+    }
   }
 
   reset() {
@@ -449,13 +461,16 @@ export class CanopyStandHlodView {
       const seaLevel = store?.generator?.seaLevel ?? -1.5;
 
       let cacheKey = null;
-      if (this.derivedCache?.enabled && store?.generator) {
+      const edits = store?.forestEdits;
+      const edited = edits?.felled?.length || edits?.planted?.length || edits?.patches?.length;
+      if (!edited && this.derivedCache?.enabled && store?.generator) {
         try {
           cacheKey = await createHlodClusterCacheKey({
             kind: 'canopy',
             clusterId: cluster.clusterId,
             generatorMetadata: store.generator.toMetadata?.() ?? null,
             baseTerrain: store.baseTerrain ?? null,
+            terrainOverrides: clusterOverrides(store, cluster.rx, cluster.rz, this.clusterMeters, this.editMargin),
             configInput: {
               clusterCells: this.clusterCells,
               cellSizeMeters: this.cellSizeMeters,
@@ -714,6 +729,7 @@ export class CanopyStandHlodView {
 
   dispose() {
     this.disposed = true;
+    this.unsubscribeEdits?.();
     this.reset();
     this.material.dispose();
     this.root.removeFromParent();

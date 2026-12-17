@@ -1,3 +1,4 @@
+import { clusterOverrides, watchClusterEdits } from './ClusterEdits.js';
 import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { rockProxyIndices } from './RockProxyIndices.js';
 import { clusterPublished } from './ProxyCoverage.js';
@@ -76,8 +77,8 @@ export class RockClusterHlodView {
     this.hysteresisRatio = hlodConfig?.hysteresisRatio ?? 0.15;
     this.evalIntervalMs = 1000 / Math.max(1, hlodConfig?.evaluationHz ?? 20);
 
-    const rockLod = stylizedConfig?.rocks?.lod;
-    const nearRockRings = rockLod?.enabled ? (rockLod.proxyRadius ?? 3) : (stylizedConfig?.rocks?.residentRadius ?? 2);
+    const rockLod = stylizedConfig?.lod?.rock ?? stylizedConfig?.rocks?.lod;
+    const nearRockRings = (stylizedConfig?.lod?.enabled ?? rockLod?.enabled) ? (rockLod.proxyRadius ?? 3) : (stylizedConfig?.rocks?.residentRadius ?? 2);
     this.nearRockRadiusChunks = nearRockRings;
 
     this.root = new THREE.Group();
@@ -93,6 +94,18 @@ export class RockClusterHlodView {
     this.epoch = 0;
     this.lastBaseRevision = terrainView.worldStore?.baseTerrainRevision ?? 0;
     this.disposed = false;
+    const formations = stylizedConfig?.rocks?.formations ?? DEFAULT_ROCK_FORMATIONS;
+    this.editMargin = (formations.maxRadius ?? 0) + (formations.cellMeters ?? 0);
+    if (this.enabled) {
+      this.unsubscribeEdits = watchClusterEdits(terrainView.worldStore, this.clusterMeters, this.editMargin, (x, z) => {
+        const key = `${x}:${z}`;
+        const cluster = this.clusters.get(key);
+        if (!cluster) return;
+        this.#disposeCluster(cluster);
+        this.clusters.delete(key);
+        this.nextEvalAt = 0;
+      }, () => this.reset());
+    }
   }
 
   reset() {
@@ -150,6 +163,7 @@ export class RockClusterHlodView {
             clusterId: cluster.clusterId,
             generatorMetadata: store.generator.toMetadata?.() ?? null,
             baseTerrain: store.baseTerrain ?? null,
+            terrainOverrides: clusterOverrides(store, cluster.bx, cluster.bz, this.clusterMeters, this.editMargin),
             configInput: {
               clusterMeters: this.clusterMeters,
               formations: formationConfig,
@@ -427,6 +441,7 @@ export class RockClusterHlodView {
 
   dispose() {
     this.disposed = true;
+    this.unsubscribeEdits?.();
     this.reset();
     this.material.dispose();
     this.root.removeFromParent();

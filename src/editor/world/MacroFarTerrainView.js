@@ -140,6 +140,8 @@ export class MacroFarTerrainView {
     this.pendingTileIds = new Int32Array(vertexCount);
     this.biomes = new Float32Array(vertexCount);
     this.pendingForest = new Float32Array(gridCount);
+    const hlod = config.worldPartition?.hlod;
+    if (hlod?.enabled && hlod.options?.regional) this.forest = new Float32Array(gridCount);
     this.buildPlanarCoordinates();
     this.geometry = new THREE.BufferGeometry();
     this.geometry.setAttribute('position', new THREE.BufferAttribute(this.positions, 3));
@@ -524,6 +526,7 @@ export class MacroFarTerrainView {
     this.builtOriginX = job.originX;
     this.builtOriginZ = job.originZ;
     this.builtForestSignature = job.forestSignature;
+    this.forest?.set(job.forest);
     this.syncOrigin();
     this.mesh.visible = true;
     this.job = null;

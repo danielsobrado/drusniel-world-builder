@@ -7,7 +7,7 @@ import {
 } from './DerivedCacheKey.js';
 import { fingerprintBaseTerrain } from './TerrainPageRecipe.js';
 
-const VALID_CLUSTER_KINDS = new Set(['construction', 'geology', 'canopy']);
+const VALID_CLUSTER_KINDS = new Set(['construction', 'geology', 'canopy', 'regional']);
 
 function canonicalizeOverrides(entries) {
   if (!Array.isArray(entries) || entries.length <= 1) return entries ?? [];

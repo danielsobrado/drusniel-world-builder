@@ -2,7 +2,7 @@ import { ARTIFACT_TYPE } from './DerivedCacheKey.js';
 import { CacheCorruptionError, CacheValidationError } from './DerivedCacheErrors.js';
 
 const PAYLOAD_MAGIC = 0x484c4431; // "HLD1"
-const VALID_KINDS = new Set(['construction', 'geology', 'canopy']);
+const VALID_KINDS = new Set(['construction', 'geology', 'canopy', 'regional']);
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
@@ -42,6 +42,11 @@ function validSphere(sphere) {
   );
 }
 
+function validEnds(ends, count) {
+  return Array.isArray(ends) && ends.length > 0 && ends.at(-1) === count
+    && ends.every((end, i) => Number.isSafeInteger(end) && end % 3 === 0 && end > (ends[i - 1] ?? 0));
+}
+
 function validAabb(aabb) {
   return Boolean(
     aabb
@@ -72,7 +77,7 @@ export const HlodClusterCodec = Object.freeze({
 
   encode(cluster) {
     if (!cluster || typeof cluster !== 'object' || !VALID_KINDS.has(cluster.kind)) {
-      throw new CacheValidationError('HLOD cluster requires a valid kind (construction | geology | canopy).');
+      throw new CacheValidationError('HLOD cluster requires a valid kind (construction | geology | canopy | regional).');
     }
     if (typeof cluster.clusterId !== 'string' || cluster.clusterId.length === 0) {
       throw new CacheValidationError('HLOD cluster requires a non-empty clusterId.');
@@ -82,6 +87,10 @@ export const HlodClusterCodec = Object.freeze({
       throw new CacheValidationError('HLOD cluster requires valid sphere, aabb, and positive geometricError.');
     }
 
+    if (cluster.kind === 'regional' && (!validEnds(cluster.ends, cluster.indices?.length)
+        || !cluster.uvs || !cluster.colors || cluster.lobeData)) {
+      throw new CacheValidationError('Invalid regional HLOD draw ranges.');
+    }
     const arrays = [];
     let vertexCount = 0;
     let lobeStride = 0;
@@ -140,6 +149,7 @@ export const HlodClusterCodec = Object.freeze({
       kind: cluster.kind,
       clusterId: cluster.clusterId,
       origin: cluster.origin ?? null,
+      ...(cluster.kind === 'regional' ? { ends: cluster.ends } : {}),
       styleKey: cluster.styleKey ?? null,
       vertexCount,
       lobeStride,
@@ -221,6 +231,10 @@ export const HlodClusterCodec = Object.freeze({
       decodedArrays.set(section.name, new Ctor(copy));
     }
 
+    if (meta.kind === 'regional' && (!validEnds(meta.ends, decodedArrays.get('indices')?.length)
+        || !decodedArrays.has('uvs') || !decodedArrays.has('colors') || decodedArrays.has('lobeData'))) {
+      throw new CacheCorruptionError('Invalid regional HLOD draw ranges.');
+    }
     if (decodedArrays.has('lobeData')) {
       const lobeData = decodedArrays.get('lobeData');
       const stride = meta.lobeStride;
@@ -276,6 +290,7 @@ export const HlodClusterCodec = Object.freeze({
       kind: meta.kind,
       clusterId: meta.clusterId,
       origin: meta.origin ?? null,
+      ...(meta.kind === 'regional' ? { ends: meta.ends } : {}),
       styleKey: meta.styleKey ?? null,
       positions,
       normals,

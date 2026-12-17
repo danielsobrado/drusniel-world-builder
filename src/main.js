@@ -184,6 +184,7 @@ import { ConstructionCompilerClient } from './editor/construction/compile/Constr
 import { ConstructionView } from './editor/construction/render/ConstructionView.js';
 import { ConstructionCompoundHlodView } from './editor/construction/render/ConstructionCompoundHlodView.js';
 import { ConstructionGroundProvider } from './editor/construction/simulation/ConstructionGroundProvider.js';
+import { RegionalHlodView } from './editor/stylized/hlod/RegionalHlodView.js';
 import { HlodBudget } from './editor/stylized/hlod/HlodBudget.js';
 import { RockClusterHlodView } from './editor/stylized/hlod/RockClusterHlodView.js';
 import { CanopyStandHlodView } from './editor/stylized/hlod/CanopyStandHlodView.js';
@@ -923,6 +924,11 @@ const kitTowns = kitTownsEnabled();
     } });
   resources.own(settlementView);
   terrainView.settlementView = settlementView;
+  const regionalHlod = hlodConfig?.enabled && hlodConfig.options?.regional
+    ? new RegionalHlodView({ terrain: terrainView, backdrop: macroFarTerrain, towns: settlementView,
+      rocks: rockClusterHlodView, canopy: canopyStandHlodView, config: hlodConfig, cache: derivedCache })
+    : null;
+  if (regionalHlod) resources.own(regionalHlod);
   const settlementAmbience = new SettlementAmbience(audioBus);
 // Inside a town, the sky light's ground bounce is its setts and earth, not meadow green,
 // and sun shadows deepen for architectural contrast without darkening forest canopy floors.
@@ -2032,6 +2038,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       constructionCompoundHlodView,
       rockClusterHlodView,
       canopyStandHlodView,
+      regionalHlod,
     };
   }
 
@@ -2431,6 +2438,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     constructionCompoundHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod);
     rockClusterHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
     canopyStandHlodView.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, shouldYieldHlod, hlodScale);
+    regionalHlod?.update(canonicalFocus, frameTimestamp, viewModeController.camera, hlodViewportHeight, hlodScale, shouldYieldHlod);
     if (profiling) hlodCoordinator.verifyNoHoles();
     hlodCoordinator.publishToPerfCounters();
     const nearestTown = settlementView.enabled ? settlementView.nearestTown(canonicalFocus) : null;
