@@ -1,6 +1,7 @@
 import { hash32 } from '../stylized/scatterMath.js';
 import { resolvePlaceIdentity } from '../../worldIdentity/PlaceIdentityResolver.js';
 import { resolveSceneRecipe } from '../../worldIdentity/SceneRecipeResolver.js';
+import { castTown } from './townCast.js';
 import { namedResidents } from './NamedResidents.js';
 
 /**
@@ -15,25 +16,28 @@ import { namedResidents } from './NamedResidents.js';
  * With the World Simulator's export for the settlement (`named`, see WorldSimRoster) the
  * residents are its named people instead, by the same count (NamedResidents).
  *
+ * `wardrobe` (config/mock-people.yaml) gives them races and clothes of the place; without it all are one villager.
+ *
  * `wardens` is for a place nobody lives in (a gate, a kept tower): that many stand guard there, and nobody else.
  */
 export function residentManifest(settlement, {
-  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null,
+  tileSize, worldSeed, settings, population = settlement.population, spots = null, named = null, wardens = null, wardrobe = null,
 }) {
   const guardsOnly = wardens !== null;
   if (!(population > 0 || wardens > 0)) return [];
+  const identity = resolvePlaceIdentity(settlement);
+  const recipe = resolveSceneRecipe(identity);
+  const cast = (records) => castTown(records, { identity, professions: recipe.residentProfessions ?? [], wardrobe, guardsOnly });
   const count = Math.min(settings.maxPerSettlement, guardsOnly ? wardens : Math.max(1, Math.ceil(Math.log2(1 + population)) * 4 + 2));
   if (guardsOnly) named = named && { ...named, residents: named.residents.filter(({ workplace }) => workplace?.sector === 'security') };
   if (named?.residents?.length) {
     const centre = { x: (settlement.cellX + 0.5) * tileSize, z: -(settlement.cellZ + 0.5) * tileSize };
-    return namedResidents(settlement, named, { count, spots: spots ?? [], settings, centre });
+    return cast(namedResidents(settlement, named, { count, spots: spots ?? [], settings, centre }));
   }
-  const identity = resolvePlaceIdentity(settlement);
-  const recipe = resolveSceneRecipe(identity);
   const professions = (recipe.residentProfessions ?? []).filter(({ role }) => !guardsOnly || role === 'defense');
   const wards = recipe.multiPeopleDistricts ?? [];
 
-  return Array.from({ length: count }, (_, index) => {
+  return cast(Array.from({ length: count }, (_, index) => {
     const seed = hash32(worldSeed ^ Math.imul(Number(settlement.id) || 1, 977) ^ index);
     const angle = seed / 0xffffffff * Math.PI * 2;
     const radius = 4 + index * 2;
@@ -63,7 +67,7 @@ export function residentManifest(settlement, {
       wander: settings.wanderRadius,
       seed,
     };
-  });
+  }));
 }
 
 /** Query the existing settlement buckets; no per-frame scan of all burgs. */

@@ -13,11 +13,11 @@ import { SettlementSamplingPreparation } from '../world/settlements/SettlementSa
  */
 export class SettlementResidents {
   constructor({ scene, terrainView, roster, settings, baseUrl, loader = null, onInstalled, populationProvider = null,
-    worldSim = null, people = null }) {
-    Object.assign(this, { terrainView, settings, populationProvider });
+    worldSim = null, people = null, standIns = null }) {
+    Object.assign(this, { terrainView, settings, populationProvider, standIns });
     this.people = people ?? (worldSim ? new WorldSimRoster({ baseUrl, settings: worldSim }) : null);
     const assets = new ResidentAssets({ renderer: terrainView.renderer, roster, baseUrl, loader });
-    this.npcs = new NpcSystem({ scene, terrainView, assets, onInstalled,
+    this.npcs = new NpcSystem({ scene, terrainView, assets, people: standIns, onInstalled,
       canStand: (x, z) => this.canStand(x, z) });
     this.manifests = new Map(); this.generator = null; this.nextRefresh = 0;
     this.sampling = new SettlementSamplingPreparation(terrainView.worldStore);
@@ -48,7 +48,7 @@ export class SettlementResidents {
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
         const manifest = residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
-          wardens: plan?.profile.wardens ?? null });
+          wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null });
         for (const record of manifest) {
           if (this.canStand(record.x, record.z)) continue;
           record.x = (settlement.cellX + 0.5) * field.tileSize;

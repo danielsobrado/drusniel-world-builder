@@ -1,0 +1,134 @@
+# Stand-in people, until there are models of them. Bodies, heads, hats and weapons are cut from KayKit Adventurers (CC0,
+# scripts/build-mock-people.mjs); beards, ears, tools and clothes over them are made in code (src/editor/people/peopleForms.js).
+#
+#   races     How a people is built. `height` in metres; `head`, `leg`, `torso`, `arm` and `width` against the CC0 body, which
+#             is all head; `skin` and `hair` to pick from; `heads` whose faces they have; `wear` what each of them has;
+#             `form` another body altogether. Races are the ancestries of world-simulator/config/ancestries.yaml.
+#   outfits   What a trade wears. `body` is the kit, `cover` a helmet, hood or hat in place of hair, `wear` pieces over it,
+#             `race` the only people who have the trade, `heads` whose faces only those have, `right` and `left` what they hold, `cloth` and `trim` dyes to pick from, and `gesture` what they do at work.
+#             The trades of towns are the `residentProfessions` of config/visual-identity.yaml, by their ids.
+#   folk      What most people wear, by country; the others are seen in the clothes of their trade.
+#   models    Where our own models are kept: this share of a town's human villagers.
+assets: assets/people/kaykit-adventurers
+models: { villager: 0.34 }
+
+races:
+  human:   { height: [1.64, 1.82], head: 0.56, leg: 1.5, torso: 1.08, arm: 1.16, width: 0.86, skin: ['#d9a47e', '#c48a62', '#a56d48', '#e3b592'], hair: ['#3a2a20', '#5c3d26', '#8a6238', '#2a2624', '#b08a54', '#8d8880'], heads: [knight, mage, rogue, barbarian] }
+  dwarf:   { height: [1.22, 1.38], head: 0.74, leg: 0.95, torso: 1, arm: 1.02, width: 1.14, skin: ['#c98f6a', '#b97c58', '#d6a07c'], hair: ['#7a3c18', '#a4561f', '#3a2a20', '#8a7a68', '#b8822f', '#4c3626'], heads: [barbarian, barbarian, rogue, barbarian], wear: { barbarian: [braidedBeard] } }
+  gnome:   { height: [0.98, 1.1], head: 0.9, leg: 0.85, torso: 0.95, arm: 1, width: 0.92, skin: ['#d6a07c', '#c98f6a'], hair: ['#b9b2a6', '#8a5a2c', '#d8c48a'], heads: [mage, rogue, knight], wear: { all: [longNose] } }
+  elf:     { height: [1.76, 1.92], head: 0.5, leg: 1.75, torso: 1.12, arm: 1.22, width: 0.7, skin: ['#e0b896', '#cfa27c', '#b58560'], hair: ['#c8a868', '#8a5a30', '#4a3424', '#dcd0b0'], heads: [rogue, knight, mage], wear: { all: [pointedEars], knight: [longHair], mage: [longHair] } }
+  darkElf: { height: [1.7, 1.88], head: 0.5, leg: 1.75, torso: 1.12, arm: 1.22, width: 0.71, skin: ['#7b7592', '#686a88', '#8a8098', '#5c5a74'], hair: ['#d9d9e2', '#b9bccb', '#e8e4da', '#8f8ba3'], heads: [rogue, knight, mage], wear: { all: [pointedEars], knight: [longHair], mage: [longHair] } }
+  goblin:  { height: [1.08, 1.26], head: 0.8, leg: 1, torso: 0.9, arm: 1.2, width: 0.76, skin: ['#6f8a42', '#7d8f4c', '#5c7a44', '#8a8a4a'], hair: ['#2c2a1e', '#3a3020'], heads: [mage, knight], wear: { all: [wideEars, longNose] } }
+  orc:     { height: [1.86, 2.04], head: 0.54, leg: 1.4, torso: 1.16, arm: 1.22, width: 1.06, skin: ['#5f7350', '#6c7a5c', '#55664e', '#7a7a60'], hair: ['#1e1c1a', '#2e2620'], heads: [knight, mage], wear: { all: [tusks] } }
+  giant:   { height: [2.7, 3.1], head: 0.44, leg: 1.5, torso: 1.2, arm: 1.2, width: 1, skin: ['#a9b4bd', '#b9a798', '#95a3b0'], hair: ['#c9c4b8', '#8a5a34', '#6f7680'], heads: [barbarian, knight] }
+  # Kin of the silk gates: a weaver's body on eight legs.
+  rakhnid: { form: rakhnid, height: [1.6, 1.8], head: 0.5, leg: 1, torso: 1.1, arm: 1.2, width: 0.72, skin: ['#4a4450', '#5a4a44', '#3c4048'], hair: ['#2a2430', '#5c5468'], heads: [mage, rogue], wear: { all: [spiderEyes] } }
+  serpent: { form: serpent, height: [1.7, 1.9], head: 0.52, leg: 1, torso: 1.1, arm: 1.2, width: 0.74, skin: ['#4f7a62', '#7a7a48', '#3f6670'], hair: ['#3f5a44', '#5c5a34'], heads: [mage], wear: { all: [cowl] } }
+# Peoples the simulator counts together are drawn as these.
+kin: { other: human, unspecified: human, draconic: serpent }
+
+folk:
+  anywhere: [neighbour, matron, neighbour, porter, elder]
+  zuraldi: [hill-kin, matron, hill-kin, elder]
+  stonehold: [neighbour, matron, miner, porter, elder]
+  contia: [coast-kin, matron, coast-kin, porter, elder]
+  frostgard: [north-kin, north-matron, north-kin, porter]
+  elenoria: [forest-kin, forest-matron, forest-kin]
+  grukmar: [clan-kin, clan-kin, matron, porter]
+  umbrakor: [drow-kin, drow-matron, mule-hand]
+  wyrmreach: [clan-kin, neighbour, porter]
+
+outfits:
+  # Anybody
+  neighbour: { body: rogue, wear: [], cloth: ['#6a4634', '#55664c', '#47586c', '#80683c', '#6e3c42', '#766c5a'], trim: ['#8a7a5c', '#6a5a44', '#9a8a70'] }
+  matron: { body: mage, heads: [rogue], wear: [longSkirt, apron], cloth: ['#6e3c42', '#4c5f74', '#6b6244', '#7a5a3a'], trim: ['#b8a888', '#9a9080'], left: basket }
+  elder: { body: mage, wear: [longRobe], right: cane, cloth: ['#5a5460', '#6a5a48', '#4a5650'], trim: ['#8a7a5c'] }
+  porter: { body: barbarian, wear: [sack], cloth: ['#75644c', '#5c5a50', '#6a5040'], trim: ['#6a5a44'] }
+  smith: { body: barbarian, wear: [apron], right: hammer, gesture: hammer, cloth: ['#6a5c4a', '#554a40'], trim: ['#5a3c26'] }
+  trader: { body: rogue, cover: broadHat, wear: [satchel], gesture: tend, cloth: ['#3f5f4c', '#7a3f2c', '#7c662f', '#4a4a72'], trim: ['#b09040', '#8a3a30'] }
+  guard: { body: knight, cover: helmet, right: spear, left: roundShield, gesture: watch, cloth: ['#5c2a24'], trim: ['#6e2420'] }
+
+  # Stonehold: the Vondari of the mountain, and the gnomes among them
+  deep-warden: { body: knight, cover: helmet, right: greatAxe, left: null, wear: [cape], gesture: watch, trim: ['#5c2a24', '#2f3f52'] }
+  forgeheart-master: { body: barbarian, wear: [apron, mantle], right: hammer, gesture: hammer, cloth: ['#4a3c34', '#6a4a30'], trim: ['#b87a30'] }
+  ore-assayer: { body: mage, cover: minerHelmet, wear: [satchel], right: book, cloth: ['#4c5560', '#5a5040'], trim: ['#b08a3a'] }
+  vault-councillor: { body: mage, wear: [longRobe, mantle, chain], right: cane, cloth: ['#5a2c2c', '#34405a', '#4a4234'], trim: ['#b89040'] }
+  contract-hauler: { body: barbarian, wear: [sack], cloth: ['#6a5c48', '#5a5048'], trim: ['#7a5a34'] }
+  tunnel-mason: { body: rogue, cover: minerHelmet, wear: [apron], right: hammer, cloth: ['#74706a', '#645c50'], trim: ['#8a8478'] }
+  miner: { body: barbarian, cover: minerHelmet, wear: [backpack], right: pick, cloth: ['#5b5348', '#4a4a46', '#6a5540'], trim: ['#7a6a50'] }
+  gnome-tinker: { race: gnome, body: rogue, wear: [satchel, backpack], right: wrench, cloth: ['#7a5a2c', '#3f6670', '#6a4a5a'], trim: ['#c0a050'] }
+
+  # Umbra'kor: houses, the temple of Venemora, the Rift patrols
+  depth-warden: { race: darkElf, body: knight, cover: helmet, wear: [cape], right: spear, left: towerShield, gesture: watch, trim: ['#2c2a44', '#3a2436'], metal: '#5a5c74' }
+  rift-patrol: { race: darkElf, body: rogue, cover: hood, wear: [cape], right: crossbow, cloth: ['#2c3044', '#33293c'], trim: ['#23242f', '#3a3048'] }
+  shadowblade: { race: darkElf, body: rogue, cover: hood, wear: [cape], right: knife, left: knife, cloth: ['#26222e'], trim: ['#1f1b26'] }
+  house-archon: { race: darkElf, body: mage, wear: [longRobe, cape, circlet], right: cane, cloth: ['#33254c', '#4a2038', '#1f3a48'], trim: ['#a8a2c0', '#8f7a50'] }
+  venemora-acolyte: { race: darkElf, body: mage, cover: hood, wear: [longRobe], left: censer, gesture: pray, cloth: ['#3c3a58', '#48466a'], trim: ['#9fb4d8'] }
+  venemora-priestess: { race: darkElf, body: mage, heads: [rogue], wear: [longRobe, cape, circlet, veil], right: staff, gesture: pray, cloth: ['#202034', '#2c2444'], trim: ['#a8c8f0', '#8fa6d8'] }
+  census-scribe: { race: darkElf, body: mage, wear: [longRobe, satchel], right: quill, left: book, gesture: tend, cloth: ['#4a4656', '#3c4450'], trim: ['#8a86a0'] }
+  myciculturist: { body: rogue, wear: [apron], left: mushrooms, cloth: ['#4c4438', '#3f4a42'], trim: ['#6a7a5c'] }
+  shadow-factor: { body: rogue, wear: [satchel, cape], gesture: tend, cloth: ['#43304e', '#2f4650', '#523040'], trim: ['#8f7a50', '#6a6484'] }
+  silk-broker: { race: rakhnid, body: rogue, wear: [satchel], left: silk, cloth: ['#4a3a64', '#5c3a58'], trim: ['#a89ac8'] }
+
+  drow-kin: { body: rogue, wear: [], cloth: ['#352c40', '#2c3a44', '#40323a', '#3a3a44', '#2f2a3c'], trim: ['#5c5670', '#4a5560', '#6a5a50'] }
+  drow-matron: { body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#3a2c44', '#2a3640', '#442c38'], trim: ['#6a6484', '#54606e'] }
+  mule-hand: { body: barbarian, wear: [sack], cloth: ['#3c3638', '#343a3c'], trim: ['#4a4044'] }
+
+  # Frostgard: the Norths, their halls and the giant border
+  jarl-huscarl: { body: barbarian, cover: bearHood, wear: [cape, mantle], right: greatAxe, gesture: watch, cloth: ['#34485e', '#4e3a34'], trim: ['#5a4a3c'] }
+  ice-pilot: { body: barbarian, wear: [mantle], right: harpoon, cloth: ['#3c5566', '#54606a'], trim: ['#7a6a54'] }
+  saga-skald: { body: mage, wear: [longRobe, mantle], left: lyre, gesture: tend, cloth: ['#4a3a5a', '#5a3a30', '#2f4a58'], trim: ['#c0a868'] }
+  winter-provender: { body: rogue, wear: [mantle, apron], left: basket, cloth: ['#6a5040', '#5a5c58'], trim: ['#a08a6a'] }
+  sled-wright: { body: barbarian, wear: [apron, mantle], right: hammer, gesture: hammer, cloth: ['#5c4a38', '#4a545c'], trim: ['#7a6a54'] }
+  north-kin: { body: barbarian, wear: [mantle], cloth: ['#4a5a68', '#5c4c40', '#54584c', '#4c3f4e'], trim: ['#7a6a54'] }
+  north-matron: { body: mage, heads: [rogue], wear: [longSkirt, mantle, apron], left: basket, cloth: ['#5a4450', '#3f5260', '#5c5040'], trim: ['#9a8a70'] }
+  frost-scout: { body: rogue, cover: hood, wear: [cape, mantle], right: spear, cloth: ['#8a949c', '#6f7c88'], trim: ['#a8b0b4', '#7c868e'] }
+
+  # Lumeshire: the faith and its registers
+  imperial-magistrate: { body: mage, wear: [longRobe, chain], right: book, cloth: ['#8a2f34', '#e0d6c0'], trim: ['#c8a040'] }
+  lumina-cleric: { body: mage, cover: hood, wear: [longRobe], right: staff, gesture: pray, cloth: ['#e6dcc4', '#d8c898'], trim: ['#e0d2a8', '#c8a040'] }
+  grain-reeve: { body: rogue, cover: broadHat, wear: [satchel], left: book, cloth: ['#8a6f3c', '#7a6a50'], trim: ['#8a2f34'] }
+  chartered-burgher: { body: rogue, cover: cap, wear: [cape, satchel], gesture: tend, cloth: ['#4a5a86', '#8a3a3a', '#5c6a40'], trim: ['#c8a040', '#3a3f5a'] }
+  border-pikeman: { body: knight, cover: helmet, right: spear, left: towerShield, gesture: watch, trim: ['#a03030'] }
+  guild-baker: { body: rogue, cover: cap, wear: [apron], left: basket, cloth: ['#c8b898', '#a88a68'], trim: ['#e0d8c8'] }
+
+  # Zuraldi: six matriarchal offices, caravans over the pass, groves
+  hill-kin: { body: rogue, wear: [headscarf], heads: [rogue, mage], cloth: ['#7a5238', '#5c6a4c', '#6a4450', '#4c6068'], trim: ['#b08a50', '#9a4a34'] }
+  six-offices-speaker: { body: mage, heads: [rogue], wear: [longRobe, cape, chain], right: cane, cloth: ['#7a3a5a', '#2f5a5a', '#8a5a2c'], trim: ['#d0b060'] }
+  grove-druid: { body: mage, cover: hood, wear: [longRobe], right: crook, gesture: pray, cloth: ['#4f6a3c', '#5c5a38'], trim: ['#3f5230'] }
+  pass-warden: { body: knight, wear: [cape, mantle], right: spear, left: roundShield, gesture: watch, trim: ['#2f5a5a'] }
+  caravan-drover: { body: rogue, cover: broadHat, wear: [backpack], right: cane, cloth: ['#8a5a34', '#6a6a44'], trim: ['#a04a30'] }
+  cattle-matriarch: { body: mage, heads: [rogue], wear: [longSkirt, headscarf], right: crook, cloth: ['#8a4a3c', '#5a6a5c'], trim: ['#d0b890'] }
+  smokehouse-curer: { body: barbarian, wear: [apron], left: basket, cloth: ['#7a5a44', '#6a5c50'], trim: ['#5a3c26'] }
+
+  # Elenoria: wards, living wood and herbs
+  forest-kin: { body: rogue, wear: [], cloth: ['#55703c', '#6a6a3c', '#3f5f50', '#7a7050'], trim: ['#8a9a5c', '#a89a68'] }
+  forest-matron: { body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#6a7f58', '#7a6a50', '#56706a'], trim: ['#b0a878'] }
+  grove-warden: { body: rogue, cover: hood, wear: [cape, quiver], right: spear, gesture: watch, cloth: ['#3f6a44', '#50683a'], trim: ['#2f5238', '#4a5a2c'] }
+  harmony-arbiter: { body: mage, wear: [longRobe, circlet], right: staff, cloth: ['#a8b48a', '#7a9a8a'], trim: ['#d8d0a0'] }
+  wood-shaper: { body: rogue, wear: [apron], right: wand, gesture: tend, cloth: ['#6a7a44', '#7a6038'], trim: ['#8a9a5c'] }
+  botanical-alchemist: { body: mage, wear: [satchel, longSkirt], left: basket, cloth: ['#5a7a5c', '#7a6a8a'], trim: ['#b8c08a'] }
+  seed-keeper: { body: mage, cover: hood, wear: [longRobe], left: basket, gesture: pray, cloth: ['#8a9a6a', '#c0b890'], trim: ['#5c7a4a'] }
+
+  # Grukmar: clans, marsh barter and salvage
+  clan-kin: { body: barbarian, wear: [], cloth: ['#4c4234', '#5a3e30', '#454838', '#604a34'], trim: ['#6a4a30'] }
+  clan-warchief: { body: barbarian, wear: [cape, mantle, chain], right: greatAxe, cloth: ['#5a3028', '#3c3a34'], trim: ['#7a2c22'] }
+  bog-skiff-factor: { body: rogue, cover: broadHat, wear: [backpack, satchel], right: cane, cloth: ['#5c5a34', '#6a4a30'], trim: ['#8a7a40'] }
+  salvage-ironsmith: { body: barbarian, wear: [apron], right: hammer, gesture: hammer, cloth: ['#4a4038', '#5a4a34'], trim: ['#6a3a24'] }
+  ridge-outpost-guard: { body: barbarian, cover: helmet, right: axe, left: roundShield, gesture: watch, cloth: ['#4a443a', '#5a3a2c'], trim: ['#6a2c22'] }
+  peat-cutter: { body: rogue, wear: [backpack], right: spade, cloth: ['#4c4a30', '#5a4a38'], trim: ['#6a6a44'] }
+  totem-mediator: { body: mage, wear: [longSkirt, mantle, chain], right: crook, gesture: pray, cloth: ['#5a3c4a', '#3f5044'], trim: ['#c0a868'] }
+
+  # Contia: the colleges and the harbour leagues
+  coast-kin: { body: rogue, cover: cap, wear: [], cloth: ['#4a5f78', '#6a4a58', '#5c6a68', '#7a6848'], trim: ['#a89468', '#3f4460'] }
+  collegium-fellow: { body: mage, cover: widebrim, wear: [longRobe], right: staff, cloth: ['#3a3f78', '#5a3a78'], trim: ['#c8a040'] }
+  syndic-guard: { body: knight, cover: helmet, right: spear, gesture: watch, trim: ['#3a3f78'] }
+  archive-scrivener: { body: mage, cover: cap, wear: [longRobe], right: quill, left: book, gesture: tend, cloth: ['#5a5a6a', '#4a4a5c'], trim: ['#8a8aa0'] }
+  exchange-broker: { body: rogue, cover: cap, wear: [satchel, cape], gesture: tend, cloth: ['#6a3a5a', '#2f5a6a'], trim: ['#c8a040'] }
+  hydraulic-warden: { body: barbarian, wear: [apron], right: wrench, cloth: ['#3f6070', '#54606a'], trim: ['#8a7a50'] }
+
+  # Wyrmreach: a coast of watches, wrecks and ruins nobody explains
+  lookout-warden: { body: rogue, cover: hood, wear: [cape], right: spear, left: lantern, gesture: watch, cloth: ['#4a5258', '#5a5048'], trim: ['#3a4248'] }
+  waystation-quartermaster: { body: rogue, cover: cap, wear: [satchel], left: book, gesture: tend, cloth: ['#5c5040', '#4a5a5c'], trim: ['#8a6a3a'] }
+  threshold-surveyor: { body: mage, cover: broadHat, wear: [backpack], right: staff, cloth: ['#54566a', '#5a4e44'], trim: ['#8a8a94'] }
+  breakwater-rigger: { body: barbarian, wear: [rope], cloth: ['#3c5566', '#6a5c48'], trim: ['#8a7a5c'] }

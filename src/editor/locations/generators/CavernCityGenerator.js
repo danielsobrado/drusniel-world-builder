@@ -81,6 +81,7 @@ export function generate(b, params) {
   for (const place of [ledge, market, ...districts]) city.placeGrowth(place);
   for (const at of plan.growth) city.growth(b, at);
 
+  if (plan.shrine) b.station('shrine', plan.shrine.at);
   if (plan.shrine) LANDMARKS[params.landmark](b, plan.shrine.at, plan.shrine.yaw, params);
   if (plan.obelisk) buildCrystalResonatorObelisk(b, plan.obelisk, 0);
   for (const { at, yaw } of plan.censers) buildHangingCenserSpire(b, at, yaw);

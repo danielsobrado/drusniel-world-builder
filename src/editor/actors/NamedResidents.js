@@ -62,7 +62,7 @@ export function namedResidents(settlement, document, { count, spots, settings, c
     if (paladin) guard = false;                    // a capital's first guard wears the radiant armour, as before
     return {
       id: person.id, settlementId: settlement.id, kind: paladin ? 'paladin' : 'villager',
-      profession: person.profession ?? person.role, professionTitle: title(person.profession ?? person.role), role: person.role,
+      profession: person.profession ?? person.role, professionTitle: title(person.profession ?? person.role), role: person.role, sector: person.workplace?.sector ?? null,
       x, z, wander: settings.wanderRadius, seed,
       route: other ? [{ x, z }, { x: other.x, z: other.z }] : null,
       person: {

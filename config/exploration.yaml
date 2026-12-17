@@ -40,8 +40,8 @@ environmentPasses:
 residents:
   enabled: true
   radiusMeters: 220
-  maxResidents: 32
-  maxPerSettlement: 22
+  maxResidents: 56           # most are stand-ins, drawn together (config/mock-people.yaml)
+  maxPerSettlement: 36
   wanderRadius: 18
   refreshSeconds: 0.5
 worldSim:

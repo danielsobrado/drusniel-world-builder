@@ -39,8 +39,9 @@ export class LocationScene {
    * @param {THREE.Camera} options.camera for shader warm-up
    * @param {(stepId: string) => Promise<void>} options.progress marks a loading step and yields a frame
    * @param {number} [options.hour] the hour outside, by which people are up or abed
+   * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [options.people] without it nobody is seen
    */
-  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
+  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, people = null, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
     const location = new LocationScene(site);
     const isIceSite = site.materials?.terrain?.kind === 'ice';
     const isStoneholdSite = Boolean(site.archetypeKey?.startsWith('stonehold') || site.id?.includes('stonehold'));
@@ -57,6 +58,8 @@ export class LocationScene {
         hasPeaks: Boolean(site.lighting?.sky?.peaks),
         daylight: Boolean(site.lighting?.daylight),
       });
+
+      const cast = site.params?.people ? await people?.open() : null;
 
       await progress('build-geometry');
       signal?.throwIfAborted();
@@ -151,8 +154,8 @@ export class LocationScene {
           });
         }
       }
-      if (builder.residents) {
-        location.residents = new LocationResidents({ builder, lighting: site.lighting, hour });
+      if (cast && builder.residents) {
+        location.residents = new LocationResidents({ builder, lighting: site.lighting, people: cast, hour });
         location.scene.add(location.residents.group);
       }
       location.skyAbove = (point) => builder.skyAbove(point.x, point.y, point.z);
@@ -237,7 +240,7 @@ export class LocationScene {
     lamp.y -= 0.35;
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const seconds = (nowMs - this.clockStartMs) * 0.001;
-    this.residents?.update(seconds - this.lastSeconds, outside?.hour ?? NOON, this.daylight.weights);
+    this.residents?.update(seconds - this.lastSeconds, outside?.hour ?? NOON, this.daylight?.weights);
     this.lastSeconds = seconds;
     this.lightPool?.update(camera.position, seconds);
     this.breath?.update(camera, seconds);
@@ -261,6 +264,8 @@ export class LocationScene {
     this.postProcessing?.dispose();
     this.postProcessing = null;
     this.lightPool?.dispose();
+    this.residents?.dispose();
+    this.residents = null;
     this.structureResidency?.dispose();
     this.structureResidency = null;
     this.portalVisibility?.dispose();

@@ -1134,6 +1134,7 @@ instancedLocations:
         water: { kind: stone, profile: mine_water, masked: false }
         glow: { kind: glow }
       params:
+        people: { realm: stonehold, people: vondari, count: 20, trades: { miner: 9, contract-hauler: 4, tunnel-mason: 3, ore-assayer: 2, gnome-tinker: 2 } }
         drift: { width: 3.6, height: 3.2, setSpacing: 3.6 }
         # Geological zoning, floor material distribution & transition controls (see gen/mineGeologyConfig.js).
         geology:
@@ -1207,6 +1208,8 @@ instancedLocations:
         loam: { kind: stone, profile: fungus_loam, masked: false }
         glow: { kind: glow }
       params:
+        people: { realm: umbrakor, people: umbra-kori, count: 60, watch: depth-warden, posts: { stall: shadow-factor, bed: myciculturist, shrine: census-scribe },
+          trades: { drow-kin: 6, drow-matron: 4, elder: 1, house-archon: 5, census-scribe: 3, shadow-factor: 3, shadowblade: 2, mule-hand: 3, myciculturist: 2, venemora-acolyte: 1 } }
         stalactites: 70
         landmark: garden
         crown: false
@@ -1230,6 +1233,8 @@ instancedLocations:
       loadingTheme: umbra_temple
       materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_temple } }
       params:
+        people: { realm: umbrakor, people: umbra-kori, count: 60, watch: depth-warden, posts: { stall: shadow-factor, bed: myciculturist, shrine: venemora-priestess },
+          trades: { venemora-acolyte: 8, venemora-priestess: 3, census-scribe: 5, drow-kin: 5, drow-matron: 3, elder: 1, house-archon: 2, mule-hand: 2, rift-patrol: 1 } }
         stalactites: 85
         landmark: pylon
         crown: true
@@ -1254,6 +1259,8 @@ instancedLocations:
       loadingTheme: umbra_web
       materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_web } }
       params:
+        people: { realm: umbrakor, people: umbra-kori, count: 60, watch: depth-warden, posts: { stall: silk-broker, bed: myciculturist, shrine: silk-broker },
+          trades: { silk-broker: 6, shadow-factor: 5, drow-kin: 5, drow-matron: 3, mule-hand: 4, shadowblade: 2, house-archon: 2, myciculturist: 2 } }
         stalactites: 95
         landmark: web
         crown: false
@@ -1277,6 +1284,8 @@ instancedLocations:
       loadingTheme: umbra_warden
       materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_warden } }
       params:
+        people: { realm: umbrakor, people: umbra-kori, count: 60, watch: depth-warden, posts: { stall: shadow-factor, bed: myciculturist, shrine: depth-warden },
+          trades: { rift-patrol: 8, depth-warden: 3, shadowblade: 3, census-scribe: 3, drow-kin: 5, drow-matron: 3, mule-hand: 4, smith: 2, venemora-acolyte: 1 } }
         stalactites: 55
         landmark: watchfire
         crown: false
@@ -1310,6 +1319,7 @@ instancedLocations:
         ore: { kind: stone, profile: ore_rubble, masked: false }
         glow: { kind: glow }
       params:
+        people: { realm: stonehold, people: vondari, count: 44, watch: deep-warden, trades: { neighbour: 5, matron: 3, elder: 2, vault-councillor: 4, forgeheart-master: 3, ore-assayer: 2, tunnel-mason: 2, contract-hauler: 3, gnome-tinker: 2, deep-warden: 2 } }
         avenue: { halfLength: 48, halfWidth: 15, height: 13, vaultRise: 9, pillarSpacing: 12, pillarRadius: 1.9 }
         forgeTint: '#ff7a2a'
         # How the dwellings along its galleries are carved (see the skylit holds below).
@@ -1326,8 +1336,11 @@ instancedLocations:
     #                       piers, lintel, chevrons, inlay, cornice and bands
     #   carving.manners     how the council hall (great), the gate hall (gate) and the forges depart from it
     #   look                the monument on the floor (anvil, cistern or crane), how full the streets are, awnings, fire
-    #   people              who is about: so many to a home and at most so many, the share of miners among the
-    #                       neighbours, and the hours each trade is out of doors; the watch never goes home
+    #   people              who is about. `realm` and `people` name their row of races in region-peoples.yaml, and trades are
+    #                       outfits of mock-people.yaml. `watch` stands at the ways out and never goes home; `posts` gives
+    #                       each kind of workplace to a trade; `trades` shares out the rest. In a hold there are `perHome`
+    #                       to a home and at most `most`, those in `gateway` also come and go by the gate, and `hours`
+    #                       says when each is out of doors. Elsewhere there are at most `count`, at any hour.
     #
     # The crown's own: stepped doorways, piers and bronze, high cornices in clear light.
     vondari_crown_hold: &vondari_crown_hold
@@ -1360,10 +1373,15 @@ instancedLocations:
         fittings: &vondari_fittings { door: [bronze, '#8a7a66'], lamp: lantern, table: candles, bedding: [pelt, '#c8b48a', '#8a4a38', '#d8ccb4'] }
         look: { landmark: cistern, street: 0.62, cloth: ['#7a2820', '#a08c62'], fire: '#ffcf98' }
         people: &vondari_people
-          perHome: 0.9
-          most: 32
-          miners: 0.2
-          hours: { smith: [6, 19], trader: [7, 19.5], miner: [5, 20], neighbour: [6.5, 22] }
+          realm: stonehold
+          people: vondari
+          perHome: 1.4
+          most: 52
+          watch: deep-warden
+          posts: { forge: forgeheart-master, stall: trader }
+          trades: &vondari_trades { neighbour: 5, matron: 4, elder: 1, miner: 2, contract-hauler: 2, tunnel-mason: 2, ore-assayer: 1, vault-councillor: 2, gnome-tinker: 1 }
+          gateway: [miner, contract-hauler]
+          hours: { forgeheart-master: [6, 19], trader: [7, 19.5], miner: [5, 20], contract-hauler: [5, 20], others: [6.5, 22] }
         carving:
           opening: stepped
           bay: 1.95
@@ -1392,7 +1410,7 @@ instancedLocations:
         lineTint: '#ffc07a'
         fittings: { <<: *vondari_fittings, door: [iron, '#5a504a'] }
         look: { landmark: anvil, street: 0.7, cloth: ['#4e3022', '#946634'], fire: '#ffb070' }
-        people: { <<: *vondari_people, miners: 0.4 }
+        people: { <<: *vondari_people, trades: { <<: *vondari_trades, miner: 3, smith: 3, gnome-tinker: 2, vault-councillor: 1 } }
         carving:
           { opening: keyed, bay: 2.05, storey: 2.8, door: [1.35, 2.15], window: [0.82, 1.05], frames: 2, step: 0.16, depth: 0.78,
             batter: 0.045, plain: 0.1, lit: 0.22, windowGain: 0.36, ornaments: [piers, lintel, bands, cornice], manners: *vondari_manners }
@@ -1406,7 +1424,7 @@ instancedLocations:
         lineTint: '#ffd9a0'
         fittings: { <<: *vondari_fittings, door: [timber, '#8a6a4a'] }
         look: { landmark: crane, street: 0.75, cloth: ['#3c4a3c', '#857a5c'], fire: '#ffc48a' }
-        people: { <<: *vondari_people, miners: 0.75 }
+        people: { <<: *vondari_people, trades: { <<: *vondari_trades, miner: 9, contract-hauler: 5, ore-assayer: 2, vault-councillor: 1 } }
         carving:
           { opening: squared, bay: 2, storey: 2.7, door: [1.25, 2.05], window: [0.85, 1], frames: 1, step: 0.2, depth: 0.6,
             batter: 0.02, plain: 0.16, lit: 0.18, windowGain: 0.34, ornaments: [lintel, bands], manners: *vondari_manners }
@@ -1431,6 +1449,7 @@ instancedLocations:
         waterfall: { kind: waterfall, waterTint: '#2b5a70', foamTint: '#f2f8fc', speed: 1.85 }
         glow: { kind: glow }
       params:
+        people: { realm: stonehold, people: vondari, count: 12, watch: deep-warden, trades: { contract-hauler: 5, trader: 2, miner: 2, deep-warden: 2, gnome-tinker: 1 } }
         alpineUnderstory: { cobbles: 380, iceShards: 0, tundraSedge: 120, tundraLichen: 130 }
     stonehold_throne_hall:
       generatorKey: stonehold-throne-hall
@@ -1449,6 +1468,8 @@ instancedLocations:
         gold: { kind: stone, profile: stonehold_gold_hoard, masked: false }
         cloth: { kind: stone, profile: trail_cloth, masked: false }
         glow: { kind: glow }
+      params:
+        people: { realm: stonehold, people: vondari, count: 12, watch: deep-warden, trades: { vault-councillor: 6, deep-warden: 3, elder: 2, ore-assayer: 1 } }
     frostgard_glacier:
       generatorKey: glacial-cavern
       lightingProfile: frostgard_ice
@@ -1520,6 +1541,7 @@ instancedLocations:
         iron: { kind: stone, profile: iron, masked: false }
         glow: { kind: glow }
       params:
+        people: { realm: frostgard, people: norths, count: 9, trades: { frost-scout: 5, ice-pilot: 2, sled-wright: 1 } }
         # The ice cliff: where it stands (z), how high, how far its middle bows forward, its backward lean per metre
         # of height. The face stands in facets about `facet` metres wide, up to `setback` metres forward of or behind
         # each other: buttresses and re-entrants. Over the undercut foot between `calving` x the face leans out by
@@ -1589,6 +1611,7 @@ instancedLocations:
         iron: { kind: stone, profile: iron, masked: false }
         glow: { kind: glow }
       params:
+        people: { realm: frostgard, people: norths, count: 36, watch: jarl-huscarl, trades: { north-kin: 4, north-matron: 4, elder: 1, saga-skald: 2, winter-provender: 4, sled-wright: 3, ice-pilot: 2, frost-scout: 3, jarl-huscarl: 2 } }
         # The great hall cut into the bluff: floor height, half spans, wall height, rise of the vault above it.
         hall: { floor: 1.3, halfWidth: 5, halfLength: 12, wallHeight: 3.2, vaultRise: 3.4 }
         # The bedrock bluff: its south face (z), half width at the foot, height.

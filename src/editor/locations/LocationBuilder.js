@@ -2,6 +2,8 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DensityGrid } from './gen/DensityGrid.js';
 import { createBounceFieldSteps, gatherBounceLightSteps } from './gen/IndirectBounce.js';
+import { peoplePlace } from './residents/peoplePlace.js';
+import { roamWalks } from './residents/roamWalks.js';
 import { DAY_SIZE, DayBake, DayLights, setDayAttributes } from './gen/DayBake.js';
 import { bakeLightingSteps, SHADE_SIZE } from './gen/LightBake.js';
 import { createRng, fbm3 } from './gen/noise.js';
@@ -53,6 +55,11 @@ export function generateLocation(site, generator) {
     builder.sky(sky.skylight.color, sky.skylight.intensity);
   }
   generator.generate(builder, site.params);
+  const { people: rules } = site.params;
+  if (rules && !builder.residents) {
+    const walks = roamWalks(builder.nav, builder.spawns.entry);
+    builder.residents = { walks, people: peoplePlace({ walks, stations: builder.stations, exits: builder.exits, rules, seed: site.seed }) };
+  }
   return builder;
 }
 
@@ -98,6 +105,8 @@ export class LocationBuilder {
     this.spawns = {};
     this.anchors = {};
     this.exits = [];
+    /** Where work is done, for whoever peoples the place. */
+    this.stations = [];
     /**
      * Per-vertex material masks for the volume's surface; returns the ice share (0..1)
      * used by the light bake. Generators replace it.
@@ -373,6 +382,11 @@ export class LocationBuilder {
 
   spawn(id, at, yaw = 0) {
     this.spawns[id] = { x: at.x, y: at.y, z: at.z, yaw };
+  }
+
+  /** A place of work: `kind` is for the archetype's `people.posts` to give to a trade. */
+  station(kind, at, yaw = 0) {
+    this.stations.push({ kind, at: { x: at.x, y: at.y, z: at.z }, yaw });
   }
 
   /** A way out: within `radius` of `at` the walker is offered `label`. */

@@ -25,6 +25,7 @@ export function turned(b, at, yaw = 0) {
       for (const part of parts) part.applyMatrix4(matrix);
       b.prop(material, parts, ...rest);
     },
+    station: (kind, p, own = 0) => b.station(kind, point(p), own + yaw),
     light: (p, ...rest) => b.light(point(p), ...rest),
     flame: (p, ...rest) => b.flame(point(p), ...rest),
     nav: {

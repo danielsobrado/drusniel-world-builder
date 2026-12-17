@@ -57,6 +57,7 @@ export class CavernDistricts {
     if (core === 'pillar') b.nav.block(at, PILLAR_REACH, 30);
     for (const { angle, stall, radius } of ring) {
       if (!stall) continue;
+      b.station('stall', P(at.x + Math.cos(angle) * (radius - 1.4), at.y, at.z + Math.sin(angle) * (radius - 1.4)));
       buildDrowMarketStall(b, P(at.x + Math.cos(angle) * radius, at.y, at.z + Math.sin(angle) * radius), Math.atan2(-Math.cos(angle), -Math.sin(angle)), { windowTint, cloth });
     }
     for (const { angle, radius } of crystals) this.lamp(b, P(at.x + Math.cos(angle) * radius, at.y, at.z + Math.sin(angle) * radius), 0.9, 2);
@@ -107,6 +108,7 @@ export class CavernDistricts {
   }
 
   #bed(b, at, range) {
+    b.station('bed', at);
     b.prop('masonry', block(5.6, 0.5, 2.4, at));
     b.prop('timber', block(5.1, 0.62, 1.9, at), 0x2a211b);
     const seed = Math.round(at.x * 13 + at.z * 7);

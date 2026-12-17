@@ -726,3 +726,187 @@ export const REGION_BUILDINGS = {
     "districts": null
   }
 };
+/** Races in percent in a town of each people of a region. */
+export const REGION_RACES = {
+  "lumeshire": {
+    "lumish": {
+      "human": 93,
+      "dwarf": 2,
+      "elf": 1,
+      "orc": 2,
+      "goblin": 1,
+      "other": 1
+    },
+    "orc-peoples": {
+      "orc": 72,
+      "human": 22,
+      "goblin": 5,
+      "other": 1
+    },
+    "goblin-peoples": {
+      "goblin": 70,
+      "human": 22,
+      "orc": 7,
+      "other": 1
+    },
+    "norths": {
+      "human": 98,
+      "dwarf": 1,
+      "other": 1
+    }
+  },
+  "zuraldi": {
+    "zuraldarr": {
+      "human": 97,
+      "elf": 1,
+      "dwarf": 1,
+      "other": 1
+    }
+  },
+  "stonehold": {
+    "vondari": {
+      "dwarf": 78,
+      "gnome": 18,
+      "human": 2,
+      "other": 2
+    },
+    "orc-peoples": {
+      "orc": 85,
+      "dwarf": 9,
+      "goblin": 5,
+      "other": 1
+    },
+    "umbra-kori": {
+      "darkElf": 84,
+      "dwarf": 10,
+      "goblin": 4,
+      "other": 2
+    }
+  },
+  "contia": {
+    "contian": {
+      "human": 94,
+      "elf": 2,
+      "gnome": 1,
+      "dwarf": 1,
+      "goblin": 1,
+      "other": 1
+    }
+  },
+  "frostgard": {
+    "norths": {
+      "human": 92,
+      "giant": 5,
+      "dwarf": 2,
+      "other": 1
+    },
+    "jotunn": {
+      "giant": 82,
+      "human": 16,
+      "other": 2
+    },
+    "contian": {
+      "human": 95,
+      "giant": 2,
+      "elf": 1,
+      "other": 2
+    }
+  },
+  "elenoria": {
+    "elenori": {
+      "elf": 96,
+      "human": 2,
+      "other": 2
+    }
+  },
+  "umbrakor": {
+    "umbra-kori": {
+      "darkElf": 92,
+      "goblin": 3,
+      "rakhnid": 2,
+      "dwarf": 1,
+      "human": 1,
+      "other": 1
+    },
+    "elenori": {
+      "elf": 70,
+      "darkElf": 27,
+      "other": 3
+    }
+  },
+  "grukmar": {
+    "goblin-peoples": {
+      "goblin": 74,
+      "orc": 16,
+      "rakhnid": 4,
+      "human": 3,
+      "darkElf": 2,
+      "other": 1
+    },
+    "orc-peoples": {
+      "orc": 76,
+      "goblin": 17,
+      "giant": 3,
+      "human": 2,
+      "other": 2
+    },
+    "rakhnid-broods": {
+      "rakhnid": 84,
+      "goblin": 12,
+      "orc": 3,
+      "other": 1
+    },
+    "jotunn": {
+      "giant": 78,
+      "orc": 13,
+      "goblin": 7,
+      "other": 2
+    },
+    "umbra-kori": {
+      "darkElf": 72,
+      "goblin": 18,
+      "orc": 7,
+      "other": 3
+    }
+  },
+  "wyrmreach": {
+    "orc-peoples": {
+      "orc": 82,
+      "goblin": 9,
+      "giant": 4,
+      "human": 3,
+      "other": 2
+    },
+    "goblin-peoples": {
+      "goblin": 78,
+      "orc": 15,
+      "rakhnid": 3,
+      "human": 2,
+      "other": 2
+    },
+    "jotunn": {
+      "giant": 85,
+      "orc": 10,
+      "human": 3,
+      "other": 2
+    },
+    "rakhnid-broods": {
+      "rakhnid": 88,
+      "goblin": 8,
+      "orc": 3,
+      "other": 1
+    },
+    "serpent-peoples": {
+      "serpent": 90,
+      "orc": 5,
+      "human": 3,
+      "other": 2
+    },
+    "contian": {
+      "human": 88,
+      "orc": 6,
+      "goblin": 4,
+      "other": 2
+    }
+  }
+};

@@ -1,0 +1,426 @@
+{
+ "schema": "drusniel-mock-people-1",
+ "source": "KayKit Adventurers 1.0 by Kay Lousberg, CC0 1.0",
+ "bytes": 321276,
+ "parts": {
+  "knight.body": {
+   "vertices": 686,
+   "indices": 1578,
+   "position": 0,
+   "normal": 8232,
+   "tint": 10976,
+   "index": 13720
+  },
+  "knight.armLeft": {
+   "vertices": 280,
+   "indices": 888,
+   "position": 16876,
+   "normal": 20236,
+   "tint": 21356,
+   "index": 22476
+  },
+  "knight.armRight": {
+   "vertices": 279,
+   "indices": 888,
+   "position": 24252,
+   "normal": 27600,
+   "tint": 28716,
+   "index": 29832
+  },
+  "knight.legLeft": {
+   "vertices": 258,
+   "indices": 714,
+   "position": 31608,
+   "normal": 34704,
+   "tint": 35736,
+   "index": 36768
+  },
+  "knight.legRight": {
+   "vertices": 259,
+   "indices": 714,
+   "position": 38196,
+   "normal": 41304,
+   "tint": 42340,
+   "index": 43376
+  },
+  "knight.head": {
+   "vertices": 419,
+   "indices": 1434,
+   "position": 44804,
+   "normal": 49832,
+   "tint": 51508,
+   "index": 53184
+  },
+  "knight.cape": {
+   "vertices": 32,
+   "indices": 126,
+   "position": 56052,
+   "normal": 56436,
+   "tint": 56564,
+   "index": 56692
+  },
+  "helmet": {
+   "vertices": 312,
+   "indices": 786,
+   "position": 56944,
+   "normal": 60688,
+   "tint": 61936,
+   "index": 63184
+  },
+  "sword": {
+   "vertices": 233,
+   "indices": 450,
+   "position": 64756,
+   "normal": 67552,
+   "tint": 68484,
+   "index": 69416
+  },
+  "roundShield": {
+   "vertices": 214,
+   "indices": 504,
+   "position": 70316,
+   "normal": 72884,
+   "tint": 73740,
+   "index": 74596
+  },
+  "towerShield": {
+   "vertices": 165,
+   "indices": 390,
+   "position": 75604,
+   "normal": 77584,
+   "tint": 78244,
+   "index": 78904
+  },
+  "hand.l": {
+   "matrix": [
+    0,
+    1,
+    0,
+    0,
+    0.26286,
+    0,
+    0.96483,
+    0,
+    0.96483,
+    0,
+    -0.26286,
+    0,
+    0.50777,
+    0.63671,
+    -0.01852,
+    1
+   ]
+  },
+  "hand.r": {
+   "matrix": [
+    0,
+    -1,
+    0,
+    0,
+    -0.14989,
+    0,
+    0.9887,
+    0,
+    -0.9887,
+    0,
+    -0.14989,
+    0,
+    -0.49106,
+    0.64103,
+    0.1066,
+    1
+   ]
+  },
+  "joint.upperarm.l": {
+   "at": [
+    0.2112,
+    1.0932,
+    -0.0183
+   ]
+  },
+  "joint.upperarm.r": {
+   "at": [
+    -0.2112,
+    1.0932,
+    0.0183
+   ]
+  },
+  "joint.upperleg.l": {
+   "at": [
+    0.1703,
+    0.5057,
+    -0.0147
+   ]
+  },
+  "joint.upperleg.r": {
+   "at": [
+    -0.1703,
+    0.5057,
+    0.0147
+   ]
+  },
+  "joint.head": {
+   "at": [
+    0,
+    1.2278,
+    0
+   ]
+  },
+  "barbarian.body": {
+   "vertices": 608,
+   "indices": 1503,
+   "position": 79684,
+   "normal": 86980,
+   "tint": 89412,
+   "index": 91844
+  },
+  "barbarian.armLeft": {
+   "vertices": 257,
+   "indices": 888,
+   "position": 94852,
+   "normal": 97936,
+   "tint": 98964,
+   "index": 99992
+  },
+  "barbarian.armRight": {
+   "vertices": 225,
+   "indices": 798,
+   "position": 101768,
+   "normal": 104468,
+   "tint": 105368,
+   "index": 106268
+  },
+  "barbarian.legLeft": {
+   "vertices": 206,
+   "indices": 624,
+   "position": 107864,
+   "normal": 110336,
+   "tint": 111160,
+   "index": 111984
+  },
+  "barbarian.legRight": {
+   "vertices": 242,
+   "indices": 690,
+   "position": 113232,
+   "normal": 116136,
+   "tint": 117104,
+   "index": 118072
+  },
+  "barbarian.head": {
+   "vertices": 428,
+   "indices": 1545,
+   "position": 119452,
+   "normal": 124588,
+   "tint": 126300,
+   "index": 128012
+  },
+  "barbarian.cape": {
+   "vertices": 31,
+   "indices": 114,
+   "position": 131104,
+   "normal": 131476,
+   "tint": 131600,
+   "index": 131724
+  },
+  "bearHood": {
+   "vertices": 340,
+   "indices": 981,
+   "position": 131952,
+   "normal": 136032,
+   "tint": 137392,
+   "index": 138752
+  },
+  "axe": {
+   "vertices": 215,
+   "indices": 408,
+   "position": 140716,
+   "normal": 143296,
+   "tint": 144156,
+   "index": 145016
+  },
+  "greatAxe": {
+   "vertices": 342,
+   "indices": 762,
+   "position": 145832,
+   "normal": 149936,
+   "tint": 151304,
+   "index": 152672
+  },
+  "mug": {
+   "vertices": 349,
+   "indices": 930,
+   "position": 154196,
+   "normal": 158384,
+   "tint": 159780,
+   "index": 161176
+  },
+  "mage.body": {
+   "vertices": 787,
+   "indices": 1842,
+   "position": 163036,
+   "normal": 172480,
+   "tint": 175628,
+   "index": 178776
+  },
+  "mage.armLeft": {
+   "vertices": 181,
+   "indices": 702,
+   "position": 182460,
+   "normal": 184632,
+   "tint": 185356,
+   "index": 186080
+  },
+  "mage.armRight": {
+   "vertices": 181,
+   "indices": 702,
+   "position": 187484,
+   "normal": 189656,
+   "tint": 190380,
+   "index": 191104
+  },
+  "mage.legLeft": {
+   "vertices": 191,
+   "indices": 624,
+   "position": 192508,
+   "normal": 194800,
+   "tint": 195564,
+   "index": 196328
+  },
+  "mage.legRight": {
+   "vertices": 192,
+   "indices": 624,
+   "position": 197576,
+   "normal": 199880,
+   "tint": 200648,
+   "index": 201416
+  },
+  "mage.head": {
+   "vertices": 426,
+   "indices": 1539,
+   "position": 202664,
+   "normal": 207776,
+   "tint": 209480,
+   "index": 211184
+  },
+  "mage.cape": {
+   "vertices": 32,
+   "indices": 126,
+   "position": 214264,
+   "normal": 214648,
+   "tint": 214776,
+   "index": 214904
+  },
+  "widebrim": {
+   "vertices": 314,
+   "indices": 780,
+   "position": 215156,
+   "normal": 218924,
+   "tint": 220180,
+   "index": 221436
+  },
+  "book": {
+   "vertices": 359,
+   "indices": 744,
+   "position": 222996,
+   "normal": 227304,
+   "tint": 228740,
+   "index": 230176
+  },
+  "staff": {
+   "vertices": 280,
+   "indices": 660,
+   "position": 231664,
+   "normal": 235024,
+   "tint": 236144,
+   "index": 237264
+  },
+  "wand": {
+   "vertices": 105,
+   "indices": 252,
+   "position": 238584,
+   "normal": 239844,
+   "tint": 240264,
+   "index": 240684
+  },
+  "rogue.body": {
+   "vertices": 658,
+   "indices": 1758,
+   "position": 241188,
+   "normal": 249084,
+   "tint": 251716,
+   "index": 254348
+  },
+  "rogue.armLeft": {
+   "vertices": 245,
+   "indices": 870,
+   "position": 257864,
+   "normal": 260804,
+   "tint": 261784,
+   "index": 262764
+  },
+  "rogue.armRight": {
+   "vertices": 247,
+   "indices": 870,
+   "position": 264504,
+   "normal": 267468,
+   "tint": 268456,
+   "index": 269444
+  },
+  "rogue.legLeft": {
+   "vertices": 168,
+   "indices": 612,
+   "position": 271184,
+   "normal": 273200,
+   "tint": 273872,
+   "index": 274544
+  },
+  "rogue.legRight": {
+   "vertices": 168,
+   "indices": 612,
+   "position": 275768,
+   "normal": 277784,
+   "tint": 278456,
+   "index": 279128
+  },
+  "rogue.head": {
+   "vertices": 535,
+   "indices": 1671,
+   "position": 280352,
+   "normal": 286772,
+   "tint": 288912,
+   "index": 291052
+  },
+  "rogue.cape": {
+   "vertices": 32,
+   "indices": 126,
+   "position": 294396,
+   "normal": 294780,
+   "tint": 294908,
+   "index": 295036
+  },
+  "knife": {
+   "vertices": 122,
+   "indices": 258,
+   "position": 295288,
+   "normal": 296752,
+   "tint": 297240,
+   "index": 297728
+  },
+  "crossbow": {
+   "vertices": 585,
+   "indices": 1188,
+   "position": 298244,
+   "normal": 305264,
+   "tint": 307604,
+   "index": 309944
+  },
+  "hood": {
+   "vertices": 332,
+   "indices": 1158,
+   "position": 312320,
+   "normal": 316304,
+   "tint": 317632,
+   "index": 318960
+  }
+ }
+}

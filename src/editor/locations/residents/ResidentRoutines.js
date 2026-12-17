@@ -13,6 +13,8 @@ const LANE = 0.3;
 const GROUND = 0.3;
 /** Seconds in which somebody goes in at their door or comes out of it. */
 const DOORWAY = 0.7;
+/** Metres over which people talk, and seconds between looking round for company. */
+const TALK = 3.2, MEET_EVERY = 0.5;
 /** Hours by which one person is earlier or later than another. */
 const LATENESS = 0.8;
 
@@ -69,7 +71,22 @@ export class ResidentRoutines {
 
   /** @param {number} seconds @param {number} hour */
   update(seconds, hour) {
+    this.sinceMet = (this.sinceMet ?? MEET_EVERY) + seconds;
+    if (this.sinceMet >= MEET_EVERY) this.#meet();
     for (const person of this.people) this.#advance(person, seconds, hour);
+  }
+
+  /** Whoever stands idle turns to the nearest person in reach of a word. */
+  #meet() {
+    this.sinceMet = 0;
+    for (const person of this.people) {
+      person.company = null;
+      let nearest = TALK;
+      if (person.here === person.next) for (const other of this.people) {
+        const away = other === person || other.shown < 1 || Math.abs(other.y - person.y) > 1 ? Infinity : Math.hypot(other.x - person.x, other.z - person.z);
+        if (away < nearest) { nearest = away; person.company = other; }
+      }
+    }
   }
 
   #advance(person, seconds, hour) {
@@ -104,6 +121,7 @@ export class ResidentRoutines {
         if (person.here !== person.goal) person.next = this.#step(person.here, person.goal);
       }
     } else if (record.work && person.here === record.work.point) person.heading = record.work.yaw;
+    else if (person.company) person.heading = Math.atan2(person.company.x - person.x, person.company.z - person.z);
     const turn = (person.heading ?? person.yaw) - person.yaw;
     person.yaw += Math.atan2(Math.sin(turn), Math.cos(turn)) * Math.min(1, TURN * seconds);
     person.stride = towards(person.stride, Number(walking), EASE * seconds);

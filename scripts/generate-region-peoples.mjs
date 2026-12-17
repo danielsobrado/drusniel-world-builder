@@ -65,13 +65,18 @@ export function regionBuildings(regions) {
   }));
 }
 
+/** The races in a town of each people, in percent, for who is seen in its streets. */
+export const regionRaces = (regions) => Object.fromEntries(Object.entries(regions).map(([region, { towns }]) => [region, towns]));
+
 export function moduleText(source) {
-  const data = regionBuildings(yaml.load(source).regions);
+  const { regions } = yaml.load(source), data = regionBuildings(regions);
   const key = createHash('sha256').update(JSON.stringify(data)).digest('hex').slice(0, 8);
   return `// Generated from config/region-peoples.yaml by scripts/generate-region-peoples.mjs. Do not edit.
 /** Changes with the data, so stored town plans made from other shares are not reused. */
 export const REGION_BUILDINGS_KEY = '${key}';
 export const REGION_BUILDINGS = ${JSON.stringify(data, null, 2)};
+/** Races in percent in a town of each people of a region. */
+export const REGION_RACES = ${JSON.stringify(regionRaces(regions), null, 2)};
 `;
 }
 

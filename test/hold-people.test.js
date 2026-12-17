@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { holdWalks } from '../src/editor/locations/generators/hold/holdWalks.js';
 import { peopleHold } from '../src/editor/locations/generators/hold/peopleHold.js';
-import { dwarfGeometry, LOOKS } from '../src/editor/locations/residents/mockDwarves.js';
 import { ResidentRoutines } from '../src/editor/locations/residents/ResidentRoutines.js';
 import { holds, walkable } from './helpers/stoneholdTowns.js';
+import { wardrobe } from './helpers/people.js';
 
 const peopled = holds.map(({ id, plan, site }) => {
   const { nav, stood } = walkable(plan, site.params, site.seed), walks = holdWalks(plan, nav);
@@ -14,11 +14,11 @@ const of = (people, trade) => people.filter((person) => person.trade === trade);
 
 test('every hold has its watch, a smith to each forge, a trader to each stall, and people on every floor', () => {
   for (const { id, plan, stood, walks, people } of peopled) {
-    assert.equal(of(people, 'guard').length, 4, `town ${id}`);
-    assert.equal(of(people, 'smith').length, plan.homes.filter(({ manner }) => manner === 'forge').length, `town ${id}: smiths`);
+    assert.equal(of(people, 'deep-warden').filter(({ hours }) => hours === null).length, 4, `town ${id}`);
+    assert.equal(of(people, 'forgeheart-master').length, plan.homes.filter(({ manner }) => manner === 'forge').length, `town ${id}: smiths`);
     assert.equal(of(people, 'trader').length, stood.filter(({ kind }) => kind === 'stall').length, `town ${id}: traders`);
-    assert.ok(people.length <= 32);
-    for (const { trade } of people) assert.ok(LOOKS[trade], trade);
+    assert.ok(people.length <= 52);
+    for (const person of people) assert.ok(wardrobe.look(person).key);
     const heights = new Set(people.map(({ home }) => Math.round(walks.points[home].y)));
     assert.ok(heights.size >= 2, `town ${id}: nobody on the terraces`);
   }
@@ -46,16 +46,8 @@ test('by day the streets are walked and by night only the watch is out, and nobo
     assert.ok(routines.people.filter(({ x, z }, index) => Math.hypot(x - begun[index].x, z - begun[index].z) > 2).length >= 2, `town ${id}: nobody moves`);
     assert.ok(routines.people.every(({ shown }) => shown === 1));
     pass(240, 2);
-    for (const { record, shown } of routines.people) assert.equal(shown, Number(record.trade === 'guard'), `town ${id}: a ${record.trade} at night`);
+    for (const { record, shown } of routines.people) assert.equal(shown, Number(record.trade === 'deep-warden'), `town ${id}: a ${record.trade} at night`);
     pass(240, 12);
     for (const { record, working } of routines.people) assert.equal(working, record.work !== null, `town ${id}: a ${record.trade} not at work`);
-  }
-});
-
-test('the stand-in dwarves keep a small budget', () => {
-  for (const figure of new Set(Object.values(LOOKS).flat())) {
-    const { index, attributes } = dwarfGeometry(figure);
-    assert.ok(index.count / 3 < 6000, `${figure}: ${index.count / 3} triangles`);
-    assert.ok(attributes.position.array.every(Number.isFinite));
   }
 });

@@ -1,4 +1,6 @@
+import { drawn } from '../../../people/Wardrobe.js';
 import { createRng } from '../../gen/noise.js';
+import { raceOf } from '../../residents/peoplePlace.js';
 import { deepestCut, styleOf } from '../cavern/carved/carveFacade.js';
 import { cliffHost } from '../cavern/carved/rockHosts.js';
 
@@ -23,19 +25,22 @@ const shuffled = (list, roll) => list.map((item) => ({ item, rank: roll() })).so
  * @param {import('../../residents/Walks.js').Walks} options.walks gets the ways to workplaces added
  * @param {{ kind: string, at: object, yaw: number }[]} options.stood from `furnishHold`
  * @param {object} options.carving of the clan
- * @param {{ perHome: number, most: number, miners: number, hours: Record<string, number[]> }} options.rules
+ * @param {{ realm: string, people: string, perHome: number, most: number, watch: string, posts: Record<string, string>, trades: Record<string, number>, hours: Record<string, number[]> }} options.rules
  *   `people` in config/instanced-locations.yaml
  * @param {number} options.seed
- * @returns {{ trade: string, seed: number, hours: ?number[], home: number, work: ?{ point: number, yaw: number }, haunts: number[] }[]}
+ * @returns {{ trade: string, race: string, seed: number, hours: ?number[], home: number, work: ?{ point: number, yaw: number }, haunts: number[] }[]}
  */
 export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
   const { homes, hall, gate, programme } = plan, roll = createRng(seed + SALT), people = [];
   const doors = homes.filter(({ manner }) => !manner).map((home) => ({ home, point: walks.nearest(home.at, 2.5) })).filter(({ point }) => point >= 0);
-  const person = (trade, home, work, haunts = []) => people.push({ trade, seed: Math.floor(roll() * 2 ** 31), hours: rules.hours[trade] ?? null, home, work, haunts });
+  const person = (trade, home, work, haunts = []) => {
+    const own = Math.floor(roll() * 2 ** 31);
+    people.push({ trade, race: raceOf(rules, own), seed: own, hours: trade === rules.watch ? null : rules.hours[trade] ?? rules.hours.others, home, work, haunts });
+  };
 
   for (const { at, yaw } of [gate, hall]) for (const side of [-1, 1]) {
     const spot = cliffHost(at, yaw)(side * POST.side, 0, -POST.out), point = walks.lead(walks.nearest(spot), [spot]);
-    if (point >= 0) person('guard', point, { point, yaw });
+    if (point >= 0) person(rules.watch, point, { point, yaw });
   }
 
   // Those who work on the floor live round it; a neighbour may live anywhere.
@@ -45,7 +50,7 @@ export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
     const { room } = forge, host = cliffHost(forge.at, forge.yaw), depth = deepestCut(styleOf(carving, forge));
     const { along, in: [near, far] } = room.furniture.find(({ kind }) => kind === 'anvil'), inward = depth + room.deep - (near + far) / 2;
     const u = along[0] - AT_ANVIL, point = walks.lead(walks.nearest(forge.at), [host(0, 0, 0.4), host(0, 0, depth + 0.6), host(u, 0, inward)]);
-    if (point >= 0) person('smith', lodging(lodgers += 1), { point, yaw: forge.yaw + Math.PI / 2 });
+    if (point >= 0) person(rules.posts.forge, lodging(lodgers += 1), { point, yaw: forge.yaw + Math.PI / 2 });
   }
   for (const { at, yaw } of stood.filter(({ kind }) => kind === 'stall')) {
     const spot = (x, z) => ({ x: at.x + x * Math.cos(yaw) + z * Math.sin(yaw), y: at.y, z: at.z - x * Math.sin(yaw) + z * Math.cos(yaw) });
@@ -53,7 +58,7 @@ export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
       const side = spot(end * COUNTER.end, -COUNTER.behind * 0.6), behind = [spot(end * COUNTER.end, COUNTER.behind), spot(0, COUNTER.behind)];
       const point = walks.lead(walks.nearest(side), [side, ...behind]);
       if (point < 0) continue;
-      person('trader', lodging(lodgers += 1), { point, yaw: yaw + Math.PI });
+      person(rules.posts.stall, lodging(lodgers += 1), { point, yaw: yaw + Math.PI });
       break;
     }
   }
@@ -63,8 +68,9 @@ export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
   for (let index = 0; index < wanted; index += 1) {
     const { point } = neighbours[index % neighbours.length], leads = walks.towards(point);
     const reached = shuffled(along.filter((other) => leads[other] >= 0), roll).slice(0, 5);
-    const miner = roll() < rules.miners;
-    person(miner ? 'miner' : 'neighbour', point, null, miner && leads[gateway] >= 0 ? [gateway, ...reached.slice(0, 3)] : reached);
+    // Whoever works in the mountain comes and goes by the gate.
+    const trade = drawn(rules.trades, Math.floor(roll() * 2 ** 31)), leaves = rules.gateway.includes(trade) && leads[gateway] >= 0;
+    person(trade, point, null, leaves ? [gateway, ...reached.slice(0, 3)] : reached);
   }
   return people;
 }

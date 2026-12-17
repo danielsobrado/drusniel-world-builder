@@ -37,6 +37,7 @@ export class LocationRuntime {
    * @param {Storage|null} [deps.storage]
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
    * @param {() => ?object} [deps.readSky] the sky over the world now (SkyClock.read)
+   * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [deps.people] who is seen in a location
    * @param {?import('./TownNeeds.js').TownNeeds} [deps.townNeeds] what each town's own city has to hold
    */
   constructor(deps) {
@@ -139,7 +140,7 @@ export class LocationRuntime {
       const next = await LocationScene.prepare({
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
-        signal: preparation.signal, hour: this.readSky()?.hour,
+        signal: preparation.signal, hour: this.readSky()?.hour, people: this.people,
         progress: async (stepId) => { preparation.signal.throwIfAborted(); session.start(stepId); await nextPaint(); },
       });
       if (preparation.signal.aborted) {

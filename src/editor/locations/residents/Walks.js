@@ -34,7 +34,8 @@ export class Walks {
     return best;
   }
 
-  #point(at) {
+  /** A point on the ground at a place; -1 where one cannot stand. */
+  add(at) {
     const y = this.#ground(at);
     if (y === null) return -1;
     this.points.push({ x: at.x, y, z: at.z });
@@ -63,7 +64,7 @@ export class Walks {
       for (let part = index ? 1 : parts; part <= parts; part += 1) {
         const t = before + (mark - before) * part / parts;
         const at = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t };
-        const near = this.nearest(at, weld), next = near >= 0 ? near : this.#point(at);
+        const near = this.nearest(at, weld), next = near >= 0 ? near : this.add(at);
         this.join(last, next);
         last = next;
       }
@@ -75,7 +76,7 @@ export class Walks {
     let last = from;
     const { length } = this.points;
     for (const place of places) {
-      const next = this.#point(place);
+      const next = this.add(place);
       if (!this.join(last, next)) {
         // Take back what was begun.
         this.points.length = this.links.length = length;
@@ -90,19 +91,18 @@ export class Walks {
 
   /** The shortest way from every point to `to`: for each, the next point on it, or -1 where none leads there. */
   towards(to) {
-    const next = new Array(this.points.length).fill(-1), far = new Array(this.points.length).fill(Infinity), open = new Set([to]);
+    const next = new Array(this.points.length).fill(-1), far = new Array(this.points.length).fill(Infinity), queue = [to];
     next[to] = to;
     far[to] = 0;
-    while (open.size) {
-      let here = -1;
-      for (const index of open) if (here < 0 || far[index] < far[here]) here = index;
-      open.delete(here);
+    // All links are about as long, so going on from each point as it is reached, and again when it is bettered, is quick.
+    for (let turn = 0; turn < queue.length; turn += 1) {
+      const here = queue[turn];
       for (const link of this.links[here]) {
         const distance = far[here] + apart(this.points[here], this.points[link]);
-        if (distance >= far[link]) continue;
+        if (distance >= far[link] - 1e-9) continue;
         far[link] = distance;
         next[link] = here;
-        open.add(link);
+        queue.push(link);
       }
     }
     return next;

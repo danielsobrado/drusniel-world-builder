@@ -481,3 +481,10 @@ Bundled in `public/assets/fonts/` for the Drusniel RPG interface typography:
 
 - `CinzelVariable.woff2` — SIL Open Font License 1.1 (`public/assets/fonts/Cinzel-OFL.txt`)
 - `SourceSerif4Variable.woff2` and `SourceSerif4Variable-Italic.woff2` — SIL Open Font License 1.1 (`public/assets/fonts/SourceSerif4-OFL.txt`)
+
+## KayKit Adventurers (CC0)
+
+`public/assets/people/kaykit-adventurers.{bin,json}` are cut from the *KayKit Character Pack: Adventurers* 1.0 by Kay
+Lousberg (https://www.kaylousberg.com), CC0 1.0 Universal, taken from
+https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0 at commit `672074b`. `npm run build:mock-people`
+makes them: half the triangles, the palette texture as vertex colours, and one pose.

@@ -5,6 +5,8 @@ import { createStandingClip } from '../character/glb/standingPose.js';
 import { createResidentClipCache } from './ResidentClipCache.js';
 import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
+import { STAND_IN } from './townCast.js';
+import { TownCrowd } from './TownCrowd.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
 
@@ -13,7 +15,7 @@ const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
 /** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
 export class NpcSystem {
-  constructor({ scene, terrainView, assets, onInstalled, canStand = () => true,
+  constructor({ scene, terrainView, assets, people = null, onInstalled, canStand = () => true,
     farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
     sharedClips = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentSharedClips') === '1',
     animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
@@ -25,6 +27,10 @@ export class NpcSystem {
     this.entries = new Map(); this.pending = new Map(); this.desired = new Map();
     this.failed = new Set(); this.disposed = false;
     this.root = new THREE.Group(); this.root.name = 'settlement-residents'; scene.add(this.root);
+    this.crowd = people ? new TownCrowd({ root: this.root, library: people, onInstalled }) : null;
+  }
+  load(kind) {
+    return kind.startsWith(STAND_IN) ? this.crowd.load() : this.assets.load(kind);
   }
   setManifest(manifest) {
     const next = new Map(manifest.map(record => [record.id, record]));
@@ -39,7 +45,7 @@ export class NpcSystem {
       if (this.pending.size >= 2) break;
       const current = () => !this.disposed && this.pending.get(record.id) === task
         && this.desired.get(record.id)?.kind === record.kind;
-      const task = this.assets.load(record.kind).then(template => {
+      const task = this.load(record.kind).then(template => {
         if (current()) this.spawn(this.desired.get(record.id), template);
       }).catch(error => {
         if (current()) { this.failed.add(record.id); console.warn('Resident unavailable.', error); }
@@ -49,7 +55,17 @@ export class NpcSystem {
       this.pending.set(record.id, task);
     }
   }
+  /** Somebody drawn by the crowd: they walk as the others do, with no model or clips of their own. */
+  spawnStandIn(record, template) {
+    const walker = this.crowd.add(record, template), root = new THREE.Group(), { height } = walker.figure.look;
+    root.name = record.id; this.root.add(root);
+    const entry = { record, walker, root, actions: {}, meshes: [], lodLevel: 0, current: null, x: record.x, z: record.z,
+      random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {} },
+      target: { x: record.x, z: record.z }, speed: height * 0.7 };
+    this.entries.set(record.id, entry); this.place(entry);
+  }
   spawn(record, template) {
+    if (template.standIn) { this.spawnStandIn(record, template); return; }
     const { gltf, definition, lods } = template;
     const model = clone(gltf.scene), meshes = [];
     model.traverse(object => {
@@ -130,8 +146,10 @@ export class NpcSystem {
     const step = Math.min(Math.max(dt, 0), 0.1);
     const frame = this.animationFrame++;
     let eligible = 0, held = 0;
+    if (this.crowd) this.crowd.seconds += step;
     for (const entry of this.entries.values()) {
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
+      const from = { x: entry.x, z: entry.z };
       if (distance <= ARRIVE_DISTANCE) {
         entry.wait -= step; this.fade(entry, 'idle');
         if (entry.wait <= 0) { entry.target = this.pickTarget(entry); entry.wait = 1 + entry.random() * 3; }
@@ -143,6 +161,10 @@ export class NpcSystem {
         entry.root.rotation.y += turn * Math.min(1, TURN_RATE * step);
       }
       this.place(entry);
+      if (entry.walker) {
+        this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step);
+        continue;
+      }
       const range = camera.position.distanceTo(entry.root.position);
       let level = 0;
       while (level + 1 < LOD_DISTANCES.length && range >= LOD_DISTANCES[level + 1]) level++;
@@ -166,9 +188,10 @@ export class NpcSystem {
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
   clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); }
   remove(id, entry) {
+    if (entry.walker) { this.crowd.remove(entry.walker); entry.root.removeFromParent(); this.entries.delete(id); return; }
     entry.mixer.stopAllAction(); entry.mixer.uncacheRoot(entry.model);
     entry.model.traverse(object => { if (object.isSkinnedMesh) object.skeleton.dispose(); });
     entry.root.removeFromParent(); this.entries.delete(id);
   }
-  dispose() { this.disposed = true; this.clear(); this.root.removeFromParent(); this.assets.dispose(); }
+  dispose() { this.disposed = true; this.clear(); this.crowd?.dispose(); this.root.removeFromParent(); this.assets.dispose(); }
 }
