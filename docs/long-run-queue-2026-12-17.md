@@ -1809,6 +1809,16 @@ were trimmed and levelled offline but not heard in game.
   for that region matched `d61b805e` byte for byte, including nine steep road
   intervals, 26 deep-water road samples and one missing settlement.
 
+### 64. Regional HLOD and horizon cost · native A/B queued
+
+- TODO Run the [HLOD comparison](qa/regional-hlod-2026-12-17.md) on one clean
+  revision including the regional fallback and QA switches. Follow the lock
+  and foreground rules above. Keep all six candidates disabled until accepted.
+- Repeat items 43 and 53 with clean coverage. Frame a visible above-ground
+  settlement, then also check the underground gate. Reject shader errors,
+  incomplete scenery, missing regional work, lost focus and divergent routes.
+  Record results by switch, camera pose, adapter and revision.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

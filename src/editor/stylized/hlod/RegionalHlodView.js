@@ -91,7 +91,7 @@ export class RegionalHlodView {
     const end = performance.now() + this.options.sliceMs;
     const spent = () => shouldYield() || performance.now() >= end;
     if (spent()) return;
-    this.builds.advance();
+    this.builds.advance(spent);
     for (const { clusterId } of this.targets) {
       if (spent()) return;
       const job = this.regions.get(clusterId);
@@ -153,10 +153,13 @@ export class RegionalHlodView {
         this.lastZ = focus.z;
       }
     }
+    const started = performance.now();
     this.advance(shouldYield);
+    PerfCounters.inc('regionalHlodPrepareMs', performance.now() - started);
     const origin = this.terrain.floatingOrigin.getState();
-    let batches = 0, triangles = 0;
+    let batches = 0, triangles = 0, pending = 0;
     for (const job of this.regions.values()) {
+      if (!job.mesh && job.state !== 'empty' && job.state !== 'failed') pending++;
       if (job.previous && (job.mesh || job.state === 'empty')) {
         this.dropMesh(job.previous);
         job.previous = null;
@@ -173,6 +176,7 @@ export class RegionalHlodView {
         triangles += region.mesh.geometry.drawRange.count / 3;
       }
     }
+    PerfCounters.set('regionalHlodPending', pending);
     PerfCounters.set('regionalHlodBatches', batches);
     PerfCounters.set('regionalHlodTriangles', triangles);
     PerfCounters.set('regionalHlodResident', this.regions.size);

@@ -1,7 +1,7 @@
 import { HlodClusterCodec } from '../../../cache/HlodClusterCodec.js';
 import { createHlodClusterCacheKey } from '../../../cache/HlodClusterRecipe.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
-import { buildRegion } from './RegionalGeometry.js';
+import { buildRegionSteps } from './RegionalGeometry.js';
 
 export function regionKey({ clusterId, samples, origin }) {
   return createHlodClusterCacheKey({ kind: 'regional', clusterId,
@@ -18,6 +18,7 @@ export class RegionalBuilds {
   }
 
   cancel() {
+    this.pending?.geometrySteps?.return();
     this.pending = null;
     this.worker?.terminate();
     this.worker = null;
@@ -63,6 +64,8 @@ export class RegionalBuilds {
         }
       }
       job.state = 'fallback';
+      job.geometrySteps = buildRegionSteps(job);
+      job.cpuMs = 0;
     } catch (error) {
       this.cancel();
       job.state = 'failed';
@@ -70,13 +73,20 @@ export class RegionalBuilds {
     }
   }
 
-  advance() {
+  advance(shouldYield) {
     const job = this.pending;
     if (job?.state !== 'fallback') return;
     const start = performance.now();
     try {
-      const mesh = buildRegion(job);
-      this.finish(job, mesh, performance.now() - start);
+      while (!shouldYield()) {
+        const step = job.geometrySteps.next();
+        if (step.done) {
+          job.geometrySteps = null;
+          this.finish(job, step.value, job.cpuMs + performance.now() - start);
+          return;
+        }
+      }
+      job.cpuMs += performance.now() - start;
     } catch (error) {
       this.cancel();
       job.state = 'failed';

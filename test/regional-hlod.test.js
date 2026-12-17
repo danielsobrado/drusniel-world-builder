@@ -149,3 +149,31 @@ test('local terrain edits invalidate only touched regions and include both sides
   stop();
   assert.equal(listener, null);
 });
+
+test('fallback yields mid-region and a fresh cache owner can restore the serialized result', async () => {
+  const { DerivedCache } = await import('../src/cache/DerivedCache.js');
+  const records = new Map();
+  const persistentStore = {
+    put(id, bytes) { records.set(id, { bytes }); return { stored: true }; },
+    get: id => records.get(id),
+  };
+  const makeCache = () => new DerivedCache({ persistentStore, minGenerateMs: 0, maxWriteToGenerateRatio: Infinity });
+  const first = makeCache(), builds = new RegionalBuilds(first), input = job();
+  builds.fallback = true;
+  await builds.submit(input);
+  let steps = 0;
+  builds.advance(() => ++steps > 2);
+  assert.equal(input.state, 'fallback');
+  assert.equal(input.payload, undefined);
+  builds.advance(() => false);
+  assert.equal(input.state, 'staging');
+  await first.flushWrites();
+  assert.equal(records.size, 1);
+  first.dispose();
+  const fresh = makeCache(), restored = job();
+  const reader = new RegionalBuilds(fresh);
+  await reader.submit(restored);
+  assert.equal(restored.state, 'staging');
+  assert.deepEqual(restored.payload, input.payload);
+  fresh.dispose();
+});

@@ -4,7 +4,14 @@ const SLATE = [0.11, 0.13, 0.16];
 const TILE = [0.34, 0.14, 0.08];
 const SNOW = [0.84, 0.88, 0.92];
 
-export function buildRegion({ clusterId, origin, samples }) {
+export function buildRegion(job) {
+  const steps = buildRegionSteps(job);
+  let result;
+  do { result = steps.next(); } while (!result.done);
+  return result.value;
+}
+
+export function* buildRegionSteps({ clusterId, origin, samples }) {
   const positions = [], normals = [], colors = [], indices = [], uvs = [], ends = [];
   let floor = Infinity, ceiling = -Infinity, span = 0;
   for (const sample of samples) {
@@ -60,6 +67,7 @@ export function buildRegion({ clusterId, origin, samples }) {
         tint, tint, forest ? 0.79 : 0.45);
     }
     ends.push(indices.length);
+    yield;
   }
   if (!ends.length) return null;
   const mid = (ceiling + floor)/2;
