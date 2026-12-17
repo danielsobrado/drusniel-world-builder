@@ -7,6 +7,7 @@ import { float, normalLocal, uniform } from 'three/tsl';
 import { buildingDoor } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
 import { interiorCellJob } from '../src/editor/world/settlements/view/interior/InteriorCellBake.js';
+import { InteriorRenderBudget } from '../src/editor/world/settlements/view/interior/InteriorRenderBudget.js';
 import { InteriorCellStreamer } from '../src/editor/world/settlements/view/interior/InteriorCellStreamer.js';
 import { createInteriorMeshes } from '../src/editor/world/settlements/view/interior/InteriorMeshes.js';
 import { paneAfterglow, patchGlow, sunlightReturn, townGlow, validatePatchGlow } from '../src/editor/world/settlements/view/interior/PatchGlow.js';
@@ -16,7 +17,7 @@ import { evaluateShaderNode } from './helpers/evaluateShaderNode.js';
 
 const load = name => yaml.load(readFileSync('config/' + name + '.yaml', 'utf8'));
 const { moods, patchGlow: settings } = load('interior-moods');
-const { bounce, sunReturn, response } = load('qa/interior-bounce');
+const { bounce, sunReturn, response, indoor } = load('qa/interior-bounce');
 const WIDTH = 6, FLOOR = -1.45;
 
 /** Light at a room point: metres from the middle of the floor, with the sun toward `sun`. */
@@ -120,7 +121,9 @@ test('it compiles for both backends, and other towns keep the shader they had', 
     const day = { ...settings, afterglow: {} };
     const [plain, returned, byDay, byNight] = [null, sunlightReturn(sunReturn), townGlow(day, 'contia'), townGlow(settings, 'contia')].map(glow => shaders(glow, forceWebGL));
     const reflected = shaders(null, forceWebGL, response);
-    shaders(townGlow(settings, 'contia'), forceWebGL, { ...response, shaft: { density: uniform(0), reach: 5 } });
+    const { shaft, environment } = new InteriorRenderBudget(indoor);
+    const air = shaders(townGlow(settings, 'contia'), forceWebGL, { ...response, shaft, environment });
+    assert.ok(air.some(([key, code], i) => key === 'cloth' && code !== byNight[i][1]));
     plain.forEach(([key, code], i) => {
       if (response.materials[key]) assert.notEqual(reflected[i][1], code, key);
       const unlit = ['flame', 'sparks', 'sky'].includes(key);

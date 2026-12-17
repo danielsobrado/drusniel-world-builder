@@ -1718,6 +1718,8 @@ were trimmed and levelled offline but not heard in game.
 
 - Compare [indoor visibility and shafts](plans/interior-hybrid-gi/fixtures/indoor/review-2026-12-17.md) with the same nearby sunlight run. Log GPU pass times, draws, shadow and cloud refresh, indoorFrames and outdoorObjectsSkipped. Turn rapidly, approach backwards and cross the doorway in both directions. Check for missing street detail, stale reflections, exposure jumps and exit hitches.
 
+- For [room colour, dust and exposure](plans/interior-hybrid-gi/fixtures/indoor/air-2026-12-17.md), log landUpdatesDeferred, indoorExposure, frame p95/p99 and GPU material cost. Test a rapid exit with regional HLOD and vista options independently. Confirm no dimming of a second room through an open door, overdue scenery burst, grass holes or exposure pumping.
+
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

@@ -488,7 +488,11 @@ export class StylizedSkyView {
     // graph owns the output it reads the scale itself and the renderer stays
     // at its neutral 1, so only write the renderer when it tone-maps.
     writeLookGrade(look);
-    sceneExposure.scale = Number.isFinite(look.exposure) ? look.exposure : 1;
+    this.applyExposure(this.terrainView.interiorCells?.budget?.adaptation.scale ?? 1);
+  }
+
+  applyExposure(indoorScale) {
+    sceneExposure.scale = (Number.isFinite(this.look.exposure) ? this.look.exposure : 1) * indoorScale;
     this.exposureCompensation.value = sceneExposure.scale ** -(1 - SKY_EXPOSURE_FOLLOW);
     const renderer = this.terrainView.renderer;
     if (renderer && renderer.toneMapping !== THREE.NoToneMapping) {
@@ -525,7 +529,11 @@ export class StylizedSkyView {
       cloudSharpness: this.look.cloudSharpness,
       sharedMotion: this.sharedCloudMotion,
     });
-    if (this.cloudNoiseCache && !this.terrainView.interiorCells?.budget?.covered(this.terrainView, camera)) {
+    const budget = this.terrainView.interiorCells?.budget;
+    const covered = budget?.update(this.terrainView, camera, timestamp);
+    if (budget || this.indoorExposure) this.applyExposure(budget?.adaptation.scale ?? 1);
+    this.indoorExposure = Boolean(budget);
+    if (this.cloudNoiseCache && !covered) {
       const projected = cloudShadowUniforms.sunProjected.value;
       const wrapped = this.cameraWorldPosition.value;
       const focus = cloudMotionCoordinatesReference({

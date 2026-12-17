@@ -22,7 +22,7 @@ export function paneCoverage(across, along, height, point, roughness) {
 }
 
 /** Reuse the projection frame and its visibility bits. Decode yaw and masks before interpolation. */
-export function roomReflection(surface, local, frame, sunDirection, fill, key) {
+export function roomReflection(surface, local, frame, sunDirection, fill, key, diffuse, active) {
   const right = frame.xy, front = vec2(right.y, right.x.negate());
   const view = cameraPosition.sub(positionWorld).normalize();
   const normal = normalLocal.normalize();
@@ -36,5 +36,14 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key) {
   const sun = max(0, positive.select(side, side.negate()));
   const coverage = paneCoverage(across, along, ray.y, local.zw, surface.roughness);
   const fresnel = mix(0.04, 1, cosine.oneMinus().pow(5));
-  return fill.add(key.mul(sun)).mul(coverage).mul(visible).mul(fresnel).mul(surface.gain);
+  const pane = coverage.mul(visible);
+  const window = fill.add(key.mul(sun)).mul(pane);
+  const weight = fresnel.mul(surface.gain);
+  const env = surface.environment;
+  if (!env) return window.mul(weight);
+  const vertical = ray.y.greaterThan(0).select(env.ceiling, env.floor);
+  const gloss = surface.roughness.oneMinus();
+  const tint = mix(env.walls, vertical, abs(ray.y).mul(gloss));
+  const reflected = tint.mul(surface.local.add(diffuse)).mul(env.weight).mul(active).mul(gloss).mul(pane.oneMinus());
+  return window.add(reflected).mul(weight);
 }

@@ -45,3 +45,7 @@ indoor:
   wallMargin: 0.08
   shaftDensity: 0.075
   shaftReach: 5.5
+  landIntervalMs: 100
+  adaptation: { stops: 0.32, enterSeconds: 0.85, leaveSeconds: 0.28, maxStepMs: 100 }
+  environment: { samples: 96, gain: 0.48 }
+  dust: { depth: 0.78, spacing: 0.145, radius: 0.0045, fall: 0.018, gain: 0.24 }

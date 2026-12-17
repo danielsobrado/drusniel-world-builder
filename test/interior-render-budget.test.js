@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
-import { Group, PerspectiveCamera, WebGPUCoordinateSystem, WebGLCoordinateSystem } from 'three/webgpu';
+import { Float32BufferAttribute, Group, PerspectiveCamera, WebGPUCoordinateSystem, WebGLCoordinateSystem } from 'three/webgpu';
 import { vec3 } from 'three/tsl';
 import { InteriorRenderBudget } from '../src/editor/world/settlements/view/interior/InteriorRenderBudget.js';
 import { beamFraction } from '../src/editor/world/settlements/view/interior/WindowShaft.js';
@@ -83,4 +83,72 @@ test('finite shaft clips at the receiver, bars and pane edges, including paralle
   assert.equal(path([0, 0, 0], [0, 0, 0]), 1);
   assert.equal(path([-2, 0, 0], [4, 0, 0], 0.25), 0);
   assert.equal(path([-2, -2, 0], [4, 4, 0], 0.25), 0.375);
+});
+
+test('outdoor cadence resets on turns, rebases, chunk changes and departure', () => {
+  const { view, camera, look } = scene(0, WebGPUCoordinateSystem);
+  const budget = new InteriorRenderBudget(indoor);
+  const origin = { x: 0, z: 0 };
+  view.floatingOrigin = { getState: () => origin };
+  const update = ms => {
+    budget.update(view, camera, ms);
+    return budget.deferLand;
+  };
+  for (let frame = 0; frame < 60; frame++) update(1000 * frame / 60);
+  assert.equal(budget.deferredFrames, 50);
+  origin.x++;
+  assert.equal(update(985), false);
+  assert.equal(update(986), true);
+  view.focusChunkKey = '1:2';
+  assert.equal(update(987), false);
+  look(0, 1);
+  assert.equal(update(988), false);
+  assert.equal(budget.inside, 1);
+  look(0, -1);
+  assert.equal(update(989), false);
+  assert.equal(update(990), true);
+  look(6, -1);
+  assert.equal(update(991), false);
+  assert.equal(budget.environment.weight.value, 0);
+});
+
+test('exposure is frame-rate independent, bounded across pauses and returns to the sky scale', () => {
+  const stops = indoor.adaptation.stops;
+  for (const hz of [30, 60, 120]) {
+    const { adaptation } = new InteriorRenderBudget(indoor);
+    for (let i = 0; i <= hz; i++) adaptation.update(i * 1000 / hz, 1);
+    const expected = stops * (1 - Math.exp(-1 / indoor.adaptation.enterSeconds));
+    assert.ok(Math.abs(adaptation.scale - 2 ** expected) < 1e-8);
+    adaptation.update(100000, 1);
+    assert.ok(adaptation.scale > 2 ** expected && adaptation.scale < 2 ** stops);
+    for (let i = 1; i <= 5 * hz; i++) adaptation.update(100000 + i * 1000 / hz, 0);
+    assert.equal(adaptation.scale, 1);
+  }
+});
+
+test('environment uses only the occupied ranges, then the replacement geometry', () => {
+  const { view, camera, room } = scene(0, WebGPUCoordinateSystem);
+  const budget = new InteriorRenderBudget(indoor);
+  const attr = values => new Float32BufferAttribute(values, 3);
+  const geometry = { index: { array: [0, 1, 2, 3], count: 4 }, attributes: {
+    color: attr([1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1]),
+    normal: attr([0, 1, 0, 0, 1, 0, 0, -1, 0, 1, 0, 0])
+  } };
+  room.meshes[0].geometry = geometry;
+  room.ranges = [{ slot: 0, start: 1, count: 3 }];
+  budget.covered(view, camera);
+  const { floor, ceiling, walls } = budget.environment;
+  assert.deepEqual(floor.value.toArray(), [1, 0, 0]);
+  assert.deepEqual(ceiling.value.toArray(), [0, 1, 0]);
+  assert.deepEqual(walls.value.toArray(), [0, 0, 1]);
+  view.interiorResidency.state = { room, patch: {}, meshes: [{ geometry }] };
+  budget.covered(view, camera);
+  assert.deepEqual(floor.value.toArray(), [1, 0.5, 0.5]);
+});
+
+test('invalid optical and cadence settings are rejected', () => {
+  for (const change of [{ landIntervalMs: -1 }, { environment: { samples: 0, gain: 1 } },
+    { adaptation: { ...indoor.adaptation, leaveSeconds: 0 } }, { dust: { ...indoor.dust, spacing: 0 } }]) {
+    assert.throws(() => new InteriorRenderBudget({ ...indoor, ...change }));
+  }
 });

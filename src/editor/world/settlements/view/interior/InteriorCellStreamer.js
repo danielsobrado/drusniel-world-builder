@@ -48,7 +48,7 @@ export class InteriorCellStreamer {
   attach(site) {
     site.interiorCells = interiorCells(site.plan.buildings, this.settings.size);
     const enchanted = this.lighting?.patchGlow ? townGlow(this.lighting.patchGlow, this.areaOf(site)) : null;
-    site.interiorResponse = this.budget ? { ...this.lighting.response, shaft: this.budget.shaft } : this.lighting?.response;
+    site.interiorResponse = this.budget ? { ...this.lighting.response, shaft: this.budget.shaft, environment: this.budget.environment } : this.lighting?.response;
     site.interiorGlow = enchanted ?? this.sunReturn;
   }
 

@@ -1,3 +1,4 @@
+import { windowDust } from './WindowDust.js';
 import { Fn, If, abs, cameraPosition, dot, float, length, max, min, positionWorld, smoothstep, vec2, vec3 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
@@ -21,7 +22,7 @@ export function beamFraction(start, delta, halfSize, bar = 0) {
 }
 
 /** Shear into the illuminated pane's frame, where the shaft is an axis-aligned box. */
-export function windowShaft({ density, reach }, local, frame, sun) {
+export function windowShaft({ density, reach, dust }, local, frame, sun, active) {
   const right = frame.xy, front = vec2(right.y, right.x.negate());
   const side = dot(right, sun.xz);
   const positive = side.greaterThan(0);
@@ -37,9 +38,11 @@ export function windowShaft({ density, reach }, local, frame, sun) {
   const gate = visible.mul(smoothstep(0.06, 0.4, abs(side))).mul(smoothstep(0, 0.12, sun.y));
   return Fn(() => {
     const scatter = float(0).toVar();
-    If(density.greaterThan(0).and(sun.y.greaterThan(0)), () => {
+    If(density.greaterThan(0).and(sun.y.greaterThan(0)).and(active.greaterThan(0)), () => {
       const path = beamFraction(start, delta, size, SIDE_PANE.bar).mul(length(eye));
-      scatter.assign(path.mul(density).negate().exp().oneMinus().mul(gate));
+      const beam = path.mul(density).negate().exp().oneMinus();
+      const lit = dust?.gain ? beam.add(windowDust(dust, start, delta, half, slope)) : beam;
+      scatter.assign(lit.mul(gate));
     });
     return scatter;
   })();

@@ -1071,7 +1071,7 @@ export class StylizedSurfaceView {
     if (this.reflections) this.reflections.residencyReady = true;
     if (this.offshoreSpray) this.offshoreSpray.update(camera,
       this.waterSlots.some(slot => slot.hasOceanWater && slot.mesh.visible));
-    if (!landStreaming) return;
+    if (!landStreaming || this.terrainView.interiorCells?.budget?.deferLand) return;
     if (this.regionalDensity) {
       const factor = this.regionalDensity.update(timestamp, {
         triangles: PerfCounters.get('rendererTriangles'), draws: PerfCounters.get('rendererDrawCalls'),

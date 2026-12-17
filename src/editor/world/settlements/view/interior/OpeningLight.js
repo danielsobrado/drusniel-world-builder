@@ -1,5 +1,5 @@
 import { Color } from 'three/webgpu';
-import { attribute, cos, dot, float, floor, max, normalLocal, sin, varying, vec2, vec3, vec4 } from 'three/tsl';
+import { abs, attribute, positionWorld, step, cos, dot, float, floor, max, normalLocal, sin, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { frameUniform } from '../../../../../render/FrameUniforms.js';
 import { getSettlementVisualQualityConfig } from '../../../../../config/SettlementVisualQualityConfig.js';
 import { settlementSunlight } from '../SettlementWindowLight.js';
@@ -60,9 +60,18 @@ export function openingLight(glow = null, surface = null, shade = light => light
   const finish = light => {
     if (!surface) return shade(light);
     const frame = varying(vec4(right, mask.mod(2), floor(mask.mul(0.5))));
-    const lit = shade(light).add(roomReflection(surface, local, frame, settlementSunlight.direction, openingFill, openingKey));
+    const env = surface.environment;
+    let active = float(1);
+    if (env) {
+      const offset = positionWorld.xz.sub(env.frame.xy);
+      const p = vec2(dot(offset, env.frame.zw), dot(offset, vec2(env.frame.w, env.frame.z.negate())));
+      const inside = step(abs(p), env.extent);
+      active = inside.x.mul(inside.y);
+    }
+    const lit = surface.gain ? shade(light).add(roomReflection(surface, local, frame, settlementSunlight.direction,
+      openingFill, openingKey, diffuse, active)) : shade(light);
     if (!surface.shaft) return lit;
-    const scatter = windowShaft(surface.shaft, local, frame, settlementSunlight.direction);
+    const scatter = windowShaft(surface.shaft, local, frame, settlementSunlight.direction, active);
     return lit.add(key.mul(scatter));
   };
   if (!glow) return finish(diffuse.add(key.mul(patch)));

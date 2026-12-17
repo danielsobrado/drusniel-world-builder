@@ -1,5 +1,7 @@
 import { Box3, Frustum, Matrix4, Vector3 } from 'three/webgpu';
 import { uniform } from 'three/tsl';
+import { IndoorAdaptation } from './IndoorAdaptation.js';
+import { RoomEnvironment } from './RoomEnvironment.js';
 import { roomLevels } from '../SettlementInteriorGeometry.js';
 
 /** Temporary main-view suppression. Keep streaming, simulation and light uniforms live. */
@@ -14,15 +16,41 @@ export class InteriorRenderBudget {
   frames = 0;
   culled = 0;
 
-  constructor({ exitLead, portalMargin, wallMargin, shaftDensity, shaftReach }) {
+  deferredFrames = 0;
+
+  constructor({ exitLead, portalMargin, wallMargin, shaftDensity, shaftReach, landIntervalMs, adaptation, environment, dust }) {
     if (![exitLead, portalMargin, wallMargin, shaftReach].every(n => Number.isFinite(n) && n > 0)
       || !(Number.isFinite(shaftDensity) && shaftDensity >= 0)) throw new Error('Invalid indoor budget');
     Object.assign(this, { exitLead, portalMargin, wallMargin, shaftDensity });
-    this.shaft = { density: uniform(0), reach: shaftReach };
+    if (!Number.isFinite(landIntervalMs) || landIntervalMs < 0 ||
+      ![dust.depth, dust.spacing, dust.radius, dust.fall].every(n => Number.isFinite(n) && n > 0)
+      || dust.depth > shaftReach || dust.radius >= dust.spacing / 2 || !(dust.gain >= 0 && dust.gain <= 1)) {
+      throw new Error('Invalid indoor cadence or dust');
+    }
+    this.landIntervalMs = landIntervalMs;
+    this.adaptation = new IndoorAdaptation(adaptation);
+    this.environment = new RoomEnvironment(environment);
+    this.shaft = { density: uniform(0), reach: shaftReach, dust };
+  }
+
+  update(view, camera, now) {
+    const hidden = this.covered(view, camera);
+    this.adaptation.update(now, this.inside);
+    const origin = view.floatingOrigin.getState();
+    this.deferLand = hidden && this.originX === origin.x && this.originZ === origin.z
+      && this.chunk === view.focusChunkKey && now >= this.lastLand && now - this.lastLand < this.landIntervalMs;
+    if (this.deferLand) this.deferredFrames++;
+    else {
+      this.lastLand = hidden ? now : undefined;
+      this.originX = origin.x;
+      this.originZ = origin.z;
+      this.chunk = view.focusChunkKey;
+    }
+    return hidden;
   }
 
   covered(view, camera) {
-    this.shaft.density.value = 0;
+    this.inside = this.environment.weight.value = this.shaft.density.value = 0;
     const state = view.interiorResidency?.state;
     if (!camera?.isPerspectiveCamera || !state?.patch || state.room.failed) return false;
     const { room } = state;
@@ -37,7 +65,9 @@ export class InteriorRenderBudget {
     const x = dx * cos + dz * sin, z = dx * sin - dz * cos;
     const clearance = Math.min(x - x0, x1 - x, z - back, inner - z, eye[13] - floor, top - eye[13]);
     if (!(clearance > this.wallMargin)) return false;
-    this.shaft.density.value = this.shaftDensity * Math.min(1, clearance / this.portalMargin);
+    this.inside = Math.min(1, (clearance - this.wallMargin) / this.portalMargin);
+    this.environment.update(state, this.inside);
+    this.shaft.density.value = this.shaftDensity * this.inside;
     const offset = Math.max(0, doorLeft - x, x - doorRight);
     if (Math.hypot(offset, inner - z) <= this.exitLead) return false;
     // The leaded panes are opaque. Treat every entrance as open, even behind a closed leaf.
