@@ -329,6 +329,7 @@ export class ConstructionCompoundHlodView {
     }
     this.root.visible = true;
     this.advance(shouldYield);
+    if (this.terrainView.interiorCells?.budget?.deferProxySelection(timestamp)) return;
 
     if (!this.dirty && timestamp < this.nextEvalAt) return;
     this.nextEvalAt = timestamp + this.evalIntervalMs;

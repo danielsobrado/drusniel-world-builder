@@ -603,6 +603,7 @@ export class CanopyStandHlodView {
     }
     this.root.visible = true;
     this.advance(shouldYield);
+    if (this.terrainView.interiorCells?.budget?.deferProxySelection(timestamp)) return;
 
     const origin = this.floatingOrigin.getState();
     for (const cluster of this.clusters.values()) {

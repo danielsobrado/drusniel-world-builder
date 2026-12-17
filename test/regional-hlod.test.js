@@ -177,3 +177,24 @@ test('fallback yields mid-region and a fresh cache owner can restore the seriali
   assert.deepEqual(restored.payload, input.payload);
   fresh.dispose();
 });
+
+test('covered frames still prepare regions and the first visible frame uses the latest origin without replay', () => {
+  const view = backdrop(), camera = new PerspectiveCamera(), focus = { x: 0, z: 0 };
+  const offset = { x: 0, z: 0 };
+  const terrain = { scene: new Scene(), floatingOrigin: { getState: () => offset },
+    interiorCells: { budget: { deferProxySelection: now => now > 0 && now < 100 } } };
+  const layer = new RegionalHlodView({ terrain, backdrop: view, config, ...sources() });
+  layer.update(focus, 0, camera, 1440, 1, () => true);
+  let advances = 0;
+  const advance = layer.advance.bind(layer);
+  layer.advance = yieldNow => { advances++; advance(yieldNow); };
+  for (let n = 1; n <= 49; n++) layer.update(focus, n * 2, camera, 1440, 1, () => false);
+  const staged = [...layer.regions.values()].filter(r => r.mesh);
+  assert.ok(staged.length);
+  assert.ok(staged.every(r => !r.selected && !r.mesh.visible));
+  offset.x = 8192;
+  layer.update(focus, 100, camera, 1440, 1, () => true);
+  assert.equal(advances, 50);
+  assert.ok(staged.every(r => r.selected && r.mesh.position.x === r.origin.x - offset.x));
+  layer.dispose();
+});

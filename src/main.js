@@ -935,6 +935,8 @@ const kitTowns = kitTownsEnabled();
       rocks: rockClusterHlodView, canopy: canopyStandHlodView, config: hlodConfig, cache: derivedCache })
     : null;
   if (regionalHlod) resources.own(regionalHlod);
+  terrainView.exteriorProxyRoots = [macroFarTerrain.mesh, constructionCompoundHlodView.root,
+    rockClusterHlodView.root, canopyStandHlodView.root, regionalHlod?.root].filter(Boolean);
   const settlementAmbience = new SettlementAmbience(audioBus);
 // Inside a town, the sky light's ground bounce is its setts and earth, not meadow green,
 // and sun shadows deepen for architectural contrast without darkening forest canopy floors.

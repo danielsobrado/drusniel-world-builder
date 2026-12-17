@@ -12,6 +12,7 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
   if (!shell || (!lightOnly && !layout)) return { groups: null };
   const bounce = refine && lighting ? { ...lighting.bounce, splitFire: true } : lighting?.bounce;
   const builder = new InteriorBuilder({ bounce });
+  builder.sealFloor = Boolean(refine);
   builder.fitShelves = Boolean(refine);
   builder.detailContacts = refine && layout ? bounce?.contact : null;
   addRoom(builder, building, shell, props, layout || null, lighting?.moods[0]);

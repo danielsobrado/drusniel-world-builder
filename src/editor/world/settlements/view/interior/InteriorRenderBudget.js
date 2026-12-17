@@ -17,6 +17,7 @@ export class InteriorRenderBudget {
   culled = 0;
 
   deferredFrames = 0;
+  proxyRootsSkipped = 0;
 
   constructor({ exitLead, portalMargin, wallMargin, shaftDensity, shaftReach, landIntervalMs, adaptation, environment, dust }) {
     if (![exitLead, portalMargin, wallMargin, shaftReach].every(n => Number.isFinite(n) && n > 0)
@@ -36,6 +37,7 @@ export class InteriorRenderBudget {
   update(view, camera, now) {
     const hidden = this.covered(view, camera);
     this.adaptation.update(now, this.inside);
+    this.frameTime = now;
     const origin = view.floatingOrigin.getState();
     this.deferLand = hidden && this.originX === origin.x && this.originZ === origin.z
       && this.chunk === view.focusChunkKey && now >= this.lastLand && now - this.lastLand < this.landIntervalMs;
@@ -47,6 +49,10 @@ export class InteriorRenderBudget {
       this.chunk = view.focusChunkKey;
     }
     return hidden;
+  }
+
+  deferProxySelection(now) {
+    return this.deferLand && this.frameTime === now;
   }
 
   covered(view, camera) {
@@ -106,6 +112,12 @@ export class InteriorRenderBudget {
     this.freeze(sky?.directional?.shadow);
     for (const light of sky?.cascades?.node.lights ?? []) this.freeze(light.shadow);
     this.hide(sky?.mesh);
+    // Vista sectors inherit the backdrop's visibility. Preserve individual publication flags.
+    if (view.exteriorProxyRoots) {
+      const before = this.hidden.length;
+      for (const root of view.exteriorProxyRoots) this.hide(root);
+      this.proxyRootsSkipped += this.hidden.length - before;
+    }
     this.hide(view.settlementView.root);
     this.hide(view.settlementView.skyline?.root);
     this.hide(surface.treeView?.root);

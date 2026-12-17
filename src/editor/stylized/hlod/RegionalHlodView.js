@@ -142,7 +142,8 @@ export class RegionalHlodView {
       this.version = version;
       this.field = field;
     }
-    const evaluate = now >= this.nextEval;
+    const defer = this.terrain.interiorCells?.budget?.deferProxySelection(now);
+    const evaluate = !defer && now >= this.nextEval;
     if (evaluate) {
       this.nextEval = now + 1000 / this.config.evaluationHz;
       const stride = this.options.regionMeters / this.options.samplesPerSide;
@@ -156,6 +157,8 @@ export class RegionalHlodView {
     const started = performance.now();
     this.advance(shouldYield);
     PerfCounters.inc('regionalHlodPrepareMs', performance.now() - started);
+    // Keep staging under the usual slice budget, even while the camera cannot see the region.
+    if (defer) return;
     const origin = this.terrain.floatingOrigin.getState();
     let batches = 0, triangles = 0, pending = 0;
     for (const job of this.regions.values()) {

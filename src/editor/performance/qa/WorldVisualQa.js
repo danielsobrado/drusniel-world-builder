@@ -123,6 +123,7 @@ export class WorldVisualQa {
       sunlight: Boolean(interiorCells.lighting?.sunReturn),
       indoorFrames: interiorCells.budget?.frames ?? 0,
       landUpdatesDeferred: interiorCells.budget?.deferredFrames ?? 0,
+      proxyRootsSkipped: interiorCells.budget?.proxyRootsSkipped ?? 0,
       indoorExposure: interiorCells.budget?.adaptation.scale ?? 1,
       outdoorObjectsSkipped: interiorCells.budget?.culled ?? 0,
       phase: !active ? 'idle' : active.job ? 'preparing' : 'baking',

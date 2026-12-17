@@ -20,7 +20,7 @@
   },
   "sha256": {
     "config/qa/interior-review.yaml": "62740a5804f8b94dad2c03ad09d91bc3995fb523d231014a36f040d63e5ba14c",
-    "editor.config.yaml": "65985dc897136be34204543c142993c8817b2101a5989c7f4101dd5248f8e6d6",
+    "editor.config.yaml": "9047f52ffcc1dd7713a63d879bedc83903d66c38b315879f3c1d1ee3ff8b3222",
     "config/collision.yaml": "90749fdd402628631e133cdaae4c8912ac7c8b7097a3c04316f2d701bcf254f0",
     "config/world-scale.yaml": "cf7ab621442322ad3591f16bbc10b8c3c9f7422dfa3587635b24afad969cf1c2",
     "config/water-domain.yaml": "24d151ad26dffae2c5f9255d8e06da0bcd5e7a5d36afa262431f9edb37eeedf2",

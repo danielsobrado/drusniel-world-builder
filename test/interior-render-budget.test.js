@@ -152,3 +152,38 @@ test('invalid optical and cadence settings are rejected', () => {
     assert.throws(() => new InteriorRenderBudget({ ...indoor, ...change }));
   }
 });
+
+test('vista and proxy roots restore before a turn or exit at every tested cadence', () => {
+  for (const hz of [30, 60, 120]) {
+    const { view, camera, look } = scene(1.2, WebGPUCoordinateSystem);
+    const budget = new InteriorRenderBudget(indoor);
+    const surface = { slots: [], waterSlots: [], detailViews: [] };
+    const backdrop = new Group(), sector = new Group(), regional = new Group(), unpublished = new Group();
+    backdrop.add(sector);
+    unpublished.visible = false;
+    view.exteriorProxyRoots = [backdrop, regional, unpublished];
+    view.floatingOrigin = { getState: () => ({ x: 0, z: 0 }) };
+    for (let frame = 0; frame < hz; frame++) {
+      const now = frame * 1000 / hz;
+      const phase = frame % 5;
+      const hidden = phase < 2;
+      look(phase === 4 ? 5 : phase === 3 ? 3.5 : 0, phase === 2 ? 1 : -1);
+      assert.equal(budget.update(view, camera, now), hidden);
+      assert.equal(budget.deferProxySelection(now), phase === 1);
+      assert.equal(budget.deferProxySelection(now + 1), false);
+      try {
+        assert.equal(budget.begin(view, surface, camera), hidden);
+        assert.equal(backdrop.visible, !hidden);
+        assert.equal(regional.visible, !hidden);
+        assert.equal(sector.visible, true);
+        let visible = false;
+        backdrop.traverseVisible(node => { if (node === sector) visible = true; });
+        assert.equal(visible, !hidden);
+      } finally {
+        budget.end();
+      }
+      assert.ok(backdrop.visible && regional.visible && !unpublished.visible);
+    }
+    assert.equal(budget.proxyRootsSkipped, hz / 5 * 4);
+  }
+});

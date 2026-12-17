@@ -1720,6 +1720,8 @@ were trimmed and levelled offline but not heard in game.
 
 - For [room colour, dust and exposure](plans/interior-hybrid-gi/fixtures/indoor/air-2026-12-17.md), log landUpdatesDeferred, indoorExposure, frame p95/p99 and GPU material cost. Test a rapid exit with regional HLOD and vista options independently. Confirm no dimming of a second room through an open door, overdue scenery burst, grass holes or exposure pumping.
 
+- Check [proxy recovery and floor coverage](plans/interior-hybrid-gi/fixtures/indoor/proxies-2026-12-17.md) during a rebase and rapid doorway turns. Compare proxyRootsSkipped with actual GPU draws and time the first visible frame.
+
 ### 59. Cities below Umbra'kor towns · native walk in and out — queued
 
 - Added 2026-12-16. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains

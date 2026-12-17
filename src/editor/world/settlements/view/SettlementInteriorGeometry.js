@@ -226,6 +226,7 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     b.splitFire = Boolean(b.bounceSettings.splitFire && lights.some(light => !light.sky));
     const surfaces = new RoomSurfaces(b.bounceSettings.reflectance);
     surfaces.fitShelves = b.fitShelves;
+    surfaces.sealFloor = b.sealFloor;
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
     b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire: b.splitFire }, b.partition), mood);
