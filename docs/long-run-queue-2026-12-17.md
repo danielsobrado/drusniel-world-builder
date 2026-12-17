@@ -1780,6 +1780,33 @@ were trimmed and levelled offline but not heard in game.
 - Rock-formation fix `6f7653bd`: not approved; its before/after evidence is only
   needed if the user approves it.
 
+### 63. Azgaar vistas and adaptive horizon geometry · native A/B — queued
+
+- Use `4da9dc4f` for both arms. Leave the YAML default off. Follow the queue
+  preconditions and lock above. Use the RTX 4080 in the foreground with
+  `npm run dev` on 5173. Reject fallback adapters and focus loss.
+- Alternate A/B/A/B. Run `npm run qa:perf -- --headed --qa chunk-cross --warmup 40 --duration 12 --gpuTimings 1 --settle --vista 0 --out tmp/vista-a1.json`.
+  Change to `--vista 1` for B and give each report a unique filename. Confirm
+  that an Azgaar world is active and the candidate reports 12 vista sectors.
+  Check cold preparation, p95, hitches at origin snaps, shader misses, memory,
+  draw calls and GPU terrain time. Target less than +0.3 ms GPU time with
+  no new hitches or gameplay regressions. Run the existing
+  `npm run qa:mountain:import` and `npm run qa:biomes:appearance` checks separately.
+- Compare matching stills and movement at sunrise, noon, dusk, snow and fog.
+  Inspect Astalor ridges, dunes, open sea, reflections, the material transition
+  and a full turn before and after a rebase. Use a second import with land
+  touching the boundary for desert, alpine and forest continuations. Fly out
+  across it. Check for moving landmarks, gaps, cliff walls, false islands,
+  nearby decorative relief and shadow or reflection leaks. Record evidence
+  before changing defaults.
+- CPU checks at this SHA passed all seven vista tests and generated WGSL and
+  GLSL. At Astalor origin (region -2,2 prepared, camera y=200 facing -Z,
+  65° vertical field, aspect 1.77), six sectors intersected the frustum.
+  Indexed geometry in view totalled 71,604 triangles versus 81,408 in the
+  control. This predicts geometry submission only. The sampled gameplay audit
+  for that region matched `d61b805e` byte for byte, including nine steep road
+  intervals, 26 deep-water road samples and one missing settlement.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
