@@ -87,8 +87,10 @@ const flicker = (seed, amount) => {
  * Uses soft HDR compression and view-angle limb darkening so curved lantern
  * glass shows a hot pale-gold heart falling smoothly into rich amber/copper
  * toward the edges and frame under ACESFilmicToneMapping.
+ *
+ * @param {{ daylight?: boolean }} [options] `daylight`: it only throws back the sky's light, and darkens with it
  */
-export function createGlowMaterial() {
+export function createGlowMaterial({ daylight = false } = {}) {
   const material = new THREE.MeshBasicNodeMaterial({ name: 'location-glow', fog: true });
   const phase = positionWorld.x.mul(1.73).add(positionWorld.z.mul(2.41)).add(positionWorld.y.mul(0.97));
   const baseFlicker = sin(time.mul(7.6).add(phase)).mul(sin(time.mul(2.9).add(phase.mul(1.37)))).mul(0.085).add(0.98);
@@ -105,7 +107,9 @@ export function createGlowMaterial() {
   const edgeColor = pow(max(bodyTint, vec3(1e-4)), vec3(1.65)).mul(0.36);
   const heartColor = bodyTint.mul(1.22).add(mix(bodyTint, vec3(bodyLuma), 0.35).mul(0.18));
 
-  material.colorNode = mix(edgeColor, heartColor, coreMask).mul(baseFlicker).mul(heatWave);
+  material.colorNode = daylight
+    ? mix(edgeColor, heartColor, coreMask).mul(locationLight.day.beam)
+    : mix(edgeColor, heartColor, coreMask).mul(baseFlicker).mul(heatWave);
   assignMaterialData(material, {
     roughness: 1,
     reactive: 0.9,
@@ -389,7 +393,7 @@ export function createParticles(profile) {
  * streaks are the sky layer's wisp field (G) drifting through the beam, so it
  * reads as light in moving haze rather than ruled lines.
  */
-export function createLightShaft({ from, to, width, tint, strength, softDepth = false }) {
+export function createLightShaft({ from, to, width, tint, strength, daylight = false, softDepth = false }) {
   const a = new THREE.Vector3(from.x, from.y, from.z), b = new THREE.Vector3(to.x, to.y, to.z);
   const axis = b.clone().sub(a);
   const lengthMetres = axis.length();
@@ -419,7 +423,8 @@ export function createLightShaft({ from, to, width, tint, strength, softDepth = 
     const sceneDist = linearDepth(viewportDepthTexture(viewportSafeUV(screenUV))).mul(depthRange).add(cameraNear);
     depthFade = smoothstep(float(0.05), float(1.8), sceneDist.sub(beamDist));
   }
-  material.colorNode = color(tint).mul(across).mul(along).mul(angleFade).mul(nearCamFade).mul(depthFade).mul(streaks).mul(strength * 0.85);
+  material.colorNode = color(tint).mul(across).mul(along).mul(angleFade).mul(nearCamFade).mul(depthFade).mul(streaks).mul(strength * 0.85)
+    .mul(daylight ? locationLight.day.beam : 1);
   assignMaterialData(material, {
     roughness: 1,
     reactive: 1,

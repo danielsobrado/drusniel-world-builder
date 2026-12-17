@@ -143,22 +143,23 @@ export function planHold(programme, seed) {
 
 /**
  * What has to stay open for the whole hold to be walked: the avenue from the gate to the hall, the street past the
- * doors of every floor, the step from it to each door, and the foot and head of every flight.
+ * doors of every floor, the step from it to each door, and the foot and head of every flight. Those marked `walk` are
+ * level ground from end to end, and the people of the hold go along them (holdWalks).
  */
 function waysOf({ levels, flights, crossing, homes, hall, gate }) {
-  const way = (from, to, width) => ({ from, to, width }), ways = [way(gate.at, hall.at, AVENUE)];
+  const way = (from, to, width, walk = false) => ({ from, to, width, walk }), ways = [way(gate.at, hall.at, AVENUE, true)];
   const streetOut = (level) => (level ? STREET.terrace : STREET.floor);
   for (const { index, y, walls } of levels) {
     const out = streetOut(index);
     for (const wall of walls) {
       // Streets keep the same distance from neighbouring walls, so they meet at the corners.
       const reach = wall.length / 2 - (wall.sheer ? 0 : out * 0.42);
-      if (!(index && wall.sheer)) ways.push(way(onWall(wall, -reach, -out, y), onWall(wall, reach, -out, y), STREET.width));
+      if (!(index && wall.sheer)) ways.push(way(onWall(wall, -reach, -out, y), onWall(wall, reach, -out, y), STREET.width, true));
     }
   }
   for (const { level, wall, along, at, manner } of homes) {
     if (manner === 'great' || manner === 'gate') continue;
-    ways.push(way(at, onWall(levels[level].walls[wall], along, -streetOut(level), at.y), manner ? PATH * 1.6 : PATH));
+    ways.push(way(at, onWall(levels[level].walls[wall], along, -streetOut(level), at.y), manner ? PATH * 1.6 : PATH, true));
   }
   for (const { level, wall, foot, head, flip, y } of flights) {
     ways.push(way(onWall(wall, foot - flip * 0.9, -FLIGHT.out, y), onWall(wall, foot - flip * 0.9, -streetOut(level), y), FLIGHT.width));
@@ -167,7 +168,7 @@ function waysOf({ levels, flights, crossing, homes, hall, gate }) {
   }
   if (crossing) for (const side of ['from', 'to']) {
     const wall = levels[0].walls[side === 'from' ? LEFT : RIGHT], along = alongOf(wall, crossing[side]);
-    ways.push(way(onWall(wall, along, 0, RISE), onWall(wall, along, TREAD - STREET.terrace, RISE), BRIDGE.width));
+    ways.push(way(onWall(wall, along, 0, RISE), onWall(wall, along, TREAD - STREET.terrace, RISE), BRIDGE.width, true));
   }
   return ways;
 }

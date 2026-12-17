@@ -36,11 +36,13 @@ export class LocationRuntime {
    * @param {string} deps.walkMode the view mode id for walking
    * @param {Storage|null} [deps.storage]
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
+   * @param {() => ?object} [deps.readSky] the sky over the world now (SkyClock.read)
    * @param {?import('./TownNeeds.js').TownNeeds} [deps.townNeeds] what each town's own city has to hold
    */
   constructor(deps) {
     Object.assign(this, deps);
     this.storage = deps.storage ?? null;
+    this.readSky = deps.readSky ?? (() => null);
     this.state = IDLE;
     this.current = null;
     this.anchor = null;
@@ -137,7 +139,7 @@ export class LocationRuntime {
       const next = await LocationScene.prepare({
         site: await this.#furnished(site), generator, quality: this.catalog.quality, baseUrl: this.baseUrl, renderer: this.renderer,
         camera: player.camera, decorationBudget: this.decorationBudget, structureBudget: this.structureBudget, atmosphericBudget: this.atmosphericBudget,
-        signal: preparation.signal,
+        signal: preparation.signal, hour: this.readSky()?.hour,
         progress: async (stepId) => { preparation.signal.throwIfAborted(); session.start(stepId); await nextPaint(); },
       });
       if (preparation.signal.aborted) {
@@ -289,7 +291,7 @@ export class LocationRuntime {
     const view = this.viewModeController;
     view.update(timestamp);
     const camera = view.camera;
-    this.current.update(camera);
+    this.current.update(camera, this.readSky());
     if (this.current.postProcessing) {
       this.current.postProcessing.render(camera);
     } else {

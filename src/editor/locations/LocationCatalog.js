@@ -33,7 +33,7 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
   const qualityTier = need(root.quality.tiers, tier, 'quality tier', 'quality.default');
 
   const resolveMaterial = (entry, owner) => {
-    if (entry.kind === 'glow') return { kind: 'glow' };
+    if (entry.kind === 'glow') return { kind: 'glow', daylight: entry.daylight === true };
     if (entry.kind === 'waterfall') {
       return {
         kind: 'waterfall',

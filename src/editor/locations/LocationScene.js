@@ -7,14 +7,18 @@ import { LocationPostProcessing } from './LocationPostProcessing.js';
 import { createSky } from './LocationSky.js';
 import { locationLight } from './materials/LocationShading.js';
 import { LocationMaterials } from './materials/LocationMaterials.js';
+import { LocationDaylight } from './LocationDaylight.js';
 import { LocationLightPool } from './LocationLightPool.js';
 import { LocationDecorationAdmission } from './LocationDecorationAdmission.js';
 import { LocationPortalGraph } from './gen/LocationPortalGraph.js';
 import { LocationPortalVisibility } from './LocationPortalVisibility.js';
+import { LocationResidents } from './residents/LocationResidents.js';
 import { LocationStructureResidency } from './LocationStructureResidency.js';
 
 /** Share of the gap to the target that the indoor/outdoor weather fade closes each frame. */
 const WEATHER_EASE = 0.06;
+/** The hour where the world keeps none. */
+const NOON = 12;
 
 /**
  * One prepared location: its own `THREE.Scene`, walkable ground and every GPU
@@ -34,8 +38,9 @@ export class LocationScene {
    * @param {THREE.WebGPURenderer} options.renderer
    * @param {THREE.Camera} options.camera for shader warm-up
    * @param {(stepId: string) => Promise<void>} options.progress marks a loading step and yields a frame
+   * @param {number} [options.hour] the hour outside, by which people are up or abed
    */
-  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
+  static async prepare({ site, generator, quality, baseUrl, renderer, camera, progress, hour = NOON, decorationBudget = null, structureBudget = null, atmosphericBudget = null, signal }) {
     const location = new LocationScene(site);
     const isIceSite = site.materials?.terrain?.kind === 'ice';
     const isStoneholdSite = Boolean(site.archetypeKey?.startsWith('stonehold') || site.id?.includes('stonehold'));
@@ -50,6 +55,7 @@ export class LocationScene {
         usePostMrt: enableLocationPost,
         wind: siteWind,
         hasPeaks: Boolean(site.lighting?.sky?.peaks),
+        daylight: Boolean(site.lighting?.daylight),
       });
 
       await progress('build-geometry');
@@ -139,6 +145,15 @@ export class LocationScene {
       if (site.lighting.sky) {
         location.sky = createSky(site.lighting.sky, { alpinePack: location.materials.alpinePack });
         location.scene.add(location.sky.group);
+        if (site.lighting.daylight) {
+          location.daylight = new LocationDaylight({
+            lighting: site.lighting, bounceShares: builder.dayBake.bounceShares, scene: location.scene, sky: location.sky,
+          });
+        }
+      }
+      if (builder.residents) {
+        location.residents = new LocationResidents({ builder, lighting: site.lighting, hour });
+        location.scene.add(location.residents.group);
       }
       location.skyAbove = (point) => builder.skyAbove(point.x, point.y, point.z);
       location.nav = builder.nav;
@@ -180,6 +195,10 @@ export class LocationScene {
     this.lampRight = new THREE.Vector3();
     this.postProcessing = null;
     this.sky = null;
+    /** The hour's light, where the place follows the world's. */
+    this.daylight = null;
+    this.residents = null;
+    this.lastSeconds = 0;
     this.breath = null;
     this.clockStartMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     this.skyAbove = () => false;
@@ -200,19 +219,26 @@ export class LocationScene {
     this.lightingActive = true;
   }
 
-  /** The carried lamp sits just below the eye so it lights what is looked at without flattening it. */
-  update(camera) {
+  /**
+   * The carried lamp sits just below the eye so it lights what is looked at without flattening it.
+   * @param {THREE.Camera} camera
+   * @param {?{ hour: number, look: object, noon: object }} [outside] the world's sky (SkyClock)
+   */
+  update(camera, outside = null) {
     this.portalVisibility?.update(camera);
     this.structureResidency?.update(camera);
     this.decorationAdmission?.update(camera.position);
     // Compilation can overlap a different active location. Only the drawing scene owns the uniforms.
     if (!this.lightingActive) this.applyLighting(camera.position);
+    this.daylight?.apply(outside);
     const offset = this.site.lighting.carried.sideOffset ?? 0;
     const lamp = locationLight.carriedPosition.value.copy(camera.position);
     if (offset) lamp.addScaledVector(this.lampRight.set(1, 0, 0).applyQuaternion(camera.quaternion), offset);
     lamp.y -= 0.35;
     const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const seconds = (nowMs - this.clockStartMs) * 0.001;
+    this.residents?.update(seconds - this.lastSeconds, outside?.hour ?? NOON, this.daylight.weights);
+    this.lastSeconds = seconds;
     this.lightPool?.update(camera.position, seconds);
     this.breath?.update(camera, seconds);
     this.sky?.follow(camera);

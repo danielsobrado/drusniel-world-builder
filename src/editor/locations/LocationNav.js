@@ -96,6 +96,11 @@ export class LocationNav {
     return surface;
   }
 
+  /** The ground a walker with feet near `footY` can stand on at a point, or null where there is none or something stands there. */
+  standAt(x, z, footY) {
+    return this.#open(x, z, footY);
+  }
+
   /** Horizontal move for `stepPlayerPhysics`: the whole step, else a slide along one axis, else none. */
   resolve({ start, displacement }) {
     const candidates = [

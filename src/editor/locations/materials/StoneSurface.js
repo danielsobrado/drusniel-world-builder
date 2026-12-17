@@ -355,12 +355,12 @@ export function stoneSurface(profile, maps, mask = null, mask2 = null) {
 }
 
 /** @returns {MeshBasicNodeMaterial} a stone-family material for a location mesh */
-export function createStoneMaterial(name, profile, maps, { masked = true } = {}) {
+export function createStoneMaterial(name, profile, maps, { masked = true, daylight = false } = {}) {
   const surface = stoneSurface(
     profile,
     maps,
     masked ? attribute('surfMask', 'vec4') : null,
     masked ? attribute('surfMask2', 'vec4') : null,
   );
-  return createLocationMaterial(name, shadeSurface(surface));
+  return createLocationMaterial(name, shadeSurface({ ...surface, daylight }));
 }

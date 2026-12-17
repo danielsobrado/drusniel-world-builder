@@ -50,10 +50,10 @@ export class LocationMaterials {
   /**
    * @param {Record<string, object>} entries a resolved site's `materials`
    * @param {{ iceLayers: number, iceTransmission?: boolean }} quality
-   * @param {{ usePostMrt?: boolean, wind?: number[], hasPeaks?: boolean }} [options]
+   * @param {{ usePostMrt?: boolean, wind?: number[], hasPeaks?: boolean, daylight?: boolean }} [options] `daylight`: the hour lights them (LocationDaylight)
    * @returns {Promise<Record<string, { material: Material, ice: number }>>} keyed for `LocationBuilder.build`
    */
-  async create(entries, quality, { usePostMrt = false, wind = [0.6, 0.8], hasPeaks = false } = {}) {
+  async create(entries, quality, { usePostMrt = false, wind = [0.6, 0.8], hasPeaks = false, daylight = false } = {}) {
     const hasIce = Object.values(entries).some((entry) => entry.kind === 'ice');
     const hasCloth = Object.values(entries).some((entry) => Boolean(entry.profile?.cloth));
     const crystalPack = hasIce
@@ -68,7 +68,7 @@ export class LocationMaterials {
     for (const [key, entry] of Object.entries(entries)) {
       let material;
       if (entry.kind === 'glow') {
-        material = createGlowMaterial();
+        material = createGlowMaterial({ daylight: daylight && entry.daylight });
       } else if (entry.kind === 'waterfall') {
         const noiseMap = await this.#texture(entry.noise, THREE.NoColorSpace);
         material = createWaterfallMaterial(`location-${key}`, {
@@ -104,13 +104,13 @@ export class LocationMaterials {
           });
         }
       } else if (entry.profile?.cloth) {
-        material = createLocationClothMaterial(`location-${key}`, entry.profile, { wind, alpinePack });
+        material = createLocationClothMaterial(`location-${key}`, entry.profile, { wind, alpinePack, daylight });
       } else {
         const profile = entry.masked ? entry.profile : { ...entry.profile, vertexTint: true };
         const maps = await this.#maps(entry.surfaces.stone);
         if (entry.surfaces.floor) maps.floor = await this.#maps(entry.surfaces.floor);
         if (entry.surfaces.alt) maps.alt = await this.#maps(entry.surfaces.alt);
-        material = createStoneMaterial(`location-${key}`, profile, maps, { masked: entry.masked });
+        material = createStoneMaterial(`location-${key}`, profile, maps, { masked: entry.masked, daylight });
       }
       this.materials.push(material);
       set[key] = {

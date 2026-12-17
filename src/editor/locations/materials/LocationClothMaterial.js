@@ -5,7 +5,7 @@ import {
 } from 'three/tsl';
 import {
   bakedDirection, bakedLight, bakedShade, createLocationMaterial, geometryNormal,
-  shadeSurface, viewDirection,
+  locationLight, shadeSurface, sunReaching, viewDirection,
 } from './LocationShading.js';
 import { NOISE, locationNoise } from './locationNoise.js';
 
@@ -28,9 +28,9 @@ const TWO_PI = Math.PI * 2;
 /**
  * @param {string} name
  * @param {object} profile resolved `materialProfiles.*` entry with `cloth` config
- * @param {{ wind?: number[], alpinePack?: THREE.Texture | null }} [options]
+ * @param {{ wind?: number[], alpinePack?: THREE.Texture | null, daylight?: boolean }} [options]
  */
-export function createLocationClothMaterial(name, profile, { wind = [0.6, 0.8], alpinePack = null } = {}) {
+export function createLocationClothMaterial(name, profile, { wind = [0.6, 0.8], alpinePack = null, daylight = false } = {}) {
   const cfg = typeof profile.cloth === 'object' ? profile.cloth : {};
   const isPelt = cfg.style === 'pelt';
   const windAmp = cfg.windAmp ?? (isPelt ? 0.045 : 0.13);
@@ -145,13 +145,14 @@ export function createLocationClothMaterial(name, profile, { wind = [0.6, 0.8], 
   const woolSheen = pow(max(float(1).sub(ndotv), 1e-4), 3.2)
     .mul(float(sheenStrength))
     .mul(albedo.add(vec3(0.08, 0.07, 0.07)))
-    .mul(clamp(bakedShade.z.mul(0.7).add(0.25), 0.25, 1));
+    .mul(clamp(bakedShade.z.mul(0.7).add(0.25), 0.25, 1))
+    .mul(daylight ? locationLight.day.beam : 1);
 
-  const toLight = normalize(bakedDirection.add(vec3(0, 1e-4, 0)));
+  const toLight = daylight ? locationLight.day.sunDirection : normalize(bakedDirection.add(vec3(0, 1e-4, 0)));
   const backlit = pow(clamp(dot(viewDirection.negate(), toLight), 0, 1), 3.4);
   const foldThin = mix(float(0.7), float(1.15), clamp(abs(wave1), 0, 1));
   // Gate translucent glow strictly by actual backlit sun alignment & sky visibility so indoor banners stay rich velvet.
-  const clothSSS = bakedLight
+  const clothSSS = (daylight ? sunReaching() : bakedLight)
     .mul(albedo)
     .mul(backlit)
     .mul(foldThin)
@@ -167,6 +168,7 @@ export function createLocationClothMaterial(name, profile, { wind = [0.6, 0.8], 
     wrap: float(isPelt ? 0.32 : 0.38),
     emissive: woolSheen.mul(0.32).add(clothSSS),
     sheen: 0.14,
+    daylight,
   });
 
   const material = createLocationMaterial(name, shaded);

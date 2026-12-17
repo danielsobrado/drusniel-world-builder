@@ -832,8 +832,14 @@ instancedLocations:
         cloudColor: '#f2f6fb'
         stars: 0
         peaks: { radius: 520, height: 350, seed: 29, rock: '#485262', snow: '#f4f6fa', shade: '#7c93b2', haze: 0.28 }
-    # A skylit hold: the sun stands high over the mouth of the cut, so it lights the council hall's front, one wall
-    # and the streets of both; the open sky fills the rest.
+    # A skylit hold follows the hour outside. What stands here is its noon: the sun's colour and strength, the skylight
+    # and the air; every other hour is that noon changed as the world's sky has changed since its own. `stars` are the
+    # night's.
+    #   daylight.suns      where the sun is baked from, as [elevation, azimuth] in the world sky's degrees: the places its
+    #                      presets put it (SkyPresets.js, moon first) and points between them; a test holds them together
+    #   daylight.spread    degrees over which one baked sun hands over to the next
+    #   daylight.brightest the most any light may exceed noon's by
+    #   daylight.bounceCell metres between the points daylight is bounced from: it changes slowly, so more than lamps need
     stonehold_skylit: &stonehold_skylit
       background: '#a9c2da'
       fog: { color: '#b3c4d4', density: 0.0034 }
@@ -850,13 +856,18 @@ instancedLocations:
         zenith: '#2f6cb0'
         horizon: '#c3d6e8'
         ground: '#9aa8b4'
-        sun: { direction: [-0.42, 0.78, 0.46], color: '#fff0d6', intensity: 1.5, disc: 5, glow: 0.9, halo: 0.1 }
+        sun: { direction: [-0.61, 0.67, 0.43], color: '#fff0d6', intensity: 1.5, disc: 5, glow: 0.9, halo: 0.1 }
         skylight: { color: '#b4ccea', intensity: 1.15 }
         clouds: 0.4
         cloudColor: '#f4f7fb'
-        stars: 0
+        stars: 0.8
         peaks: { radius: 520, height: 330, seed: 41, rock: '#4d5561', snow: '#f4f6fa', shade: '#7c93b2', haze: 0.3 }
-    # Late light through the smoke of the forges.
+      daylight:
+        suns: [[24, 140], [26, 110], [34, 172], [42, 235], [33, 208], [22, 226], [14, 250], [7, 262]]
+        spread: 11
+        brightest: 1.5
+        bounceCell: 3.6
+    # Warm light through the smoke of the forges.
     stonehold_skylit_forge:
       <<: *stonehold_skylit
       background: '#c9bda8'
@@ -866,7 +877,7 @@ instancedLocations:
         <<: *stonehold_skylit_sky
         zenith: '#4a72a4'
         horizon: '#ead2ac'
-        sun: { direction: [-0.5, 0.66, 0.56], color: '#ffdca6', intensity: 1.55, disc: 6, glow: 1, halo: 0.16 }
+        sun: { direction: [-0.61, 0.67, 0.43], color: '#ffdca6', intensity: 1.55, disc: 6, glow: 1, halo: 0.16 }
         skylight: { color: '#c6cad6', intensity: 1.05 }
         clouds: 0.5
         cloudColor: '#f6e6cc'
@@ -879,7 +890,7 @@ instancedLocations:
         <<: *stonehold_skylit_sky
         zenith: '#5d83ab'
         horizon: '#cfd8df'
-        sun: { direction: [-0.36, 0.82, 0.44], color: '#fff6e6', intensity: 1.2, disc: 5, glow: 0.8, halo: 0.1 }
+        sun: { direction: [-0.61, 0.67, 0.43], color: '#fff6e6', intensity: 1.2, disc: 5, glow: 0.8, halo: 0.1 }
         skylight: { color: '#c0d0e0', intensity: 1.4 }
         clouds: 0.72
     frostgard_ice:
@@ -1315,6 +1326,8 @@ instancedLocations:
     #                       piers, lintel, chevrons, inlay, cornice and bands
     #   carving.manners     how the council hall (great), the gate hall (gate) and the forges depart from it
     #   look                the monument on the floor (anvil, cistern or crane), how full the streets are, awnings, fire
+    #   people              who is about: so many to a home and at most so many, the share of miners among the
+    #                       neighbours, and the hours each trade is out of doors; the watch never goes home
     #
     # The crown's own: stepped doorways, piers and bronze, high cornices in clear light.
     vondari_crown_hold: &vondari_crown_hold
@@ -1339,11 +1352,18 @@ instancedLocations:
         pine: { kind: stone, profile: hold_pine, masked: false }
         ore: { kind: stone, profile: ore_rubble, masked: false }
         glow: { kind: glow }
+        # The faces of the bronze mirrors: as bright as the sky they throw down.
+        mirror: { kind: glow, daylight: true }
       params:
         windowTint: '#ffc880'
         lineTint: '#ffd9a0'
         fittings: &vondari_fittings { door: [bronze, '#8a7a66'], lamp: lantern, table: candles, bedding: [pelt, '#c8b48a', '#8a4a38', '#d8ccb4'] }
         look: { landmark: cistern, street: 0.62, cloth: ['#7a2820', '#a08c62'], fire: '#ffcf98' }
+        people: &vondari_people
+          perHome: 0.9
+          most: 32
+          miners: 0.2
+          hours: { smith: [6, 19], trader: [7, 19.5], miner: [5, 20], neighbour: [6.5, 22] }
         carving:
           opening: stepped
           bay: 1.95
@@ -1372,6 +1392,7 @@ instancedLocations:
         lineTint: '#ffc07a'
         fittings: { <<: *vondari_fittings, door: [iron, '#5a504a'] }
         look: { landmark: anvil, street: 0.7, cloth: ['#4e3022', '#946634'], fire: '#ffb070' }
+        people: { <<: *vondari_people, miners: 0.4 }
         carving:
           { opening: keyed, bay: 2.05, storey: 2.8, door: [1.35, 2.15], window: [0.82, 1.05], frames: 2, step: 0.16, depth: 0.78,
             batter: 0.045, plain: 0.1, lit: 0.22, windowGain: 0.36, ornaments: [piers, lintel, bands, cornice], manners: *vondari_manners }
@@ -1385,6 +1406,7 @@ instancedLocations:
         lineTint: '#ffd9a0'
         fittings: { <<: *vondari_fittings, door: [timber, '#8a6a4a'] }
         look: { landmark: crane, street: 0.75, cloth: ['#3c4a3c', '#857a5c'], fire: '#ffc48a' }
+        people: { <<: *vondari_people, miners: 0.75 }
         carving:
           { opening: squared, bay: 2, storey: 2.7, door: [1.25, 2.05], window: [0.85, 1], frames: 1, step: 0.2, depth: 0.6,
             batter: 0.02, plain: 0.16, lit: 0.18, windowGain: 0.34, ornaments: [lintel, bands], manners: *vondari_manners }

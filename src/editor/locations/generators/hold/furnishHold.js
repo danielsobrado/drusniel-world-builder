@@ -22,13 +22,17 @@ export function holdFloor({ levels, walls, ways }) {
 
 const pick = (table, roll) => table.find(([, upTo]) => roll < upTo)?.[0];
 
-/** Stands what a hold has in its streets, each thing where the floor has room for it. */
+/**
+ * Stands what a hold has in its streets, each thing where the floor has room for it.
+ * @returns {{ kind: string, at: object, yaw: number }[]} what was stood
+ */
 export function furnishHold(b, plan, floor, look) {
-  const { levels, hall, gate, end, programme } = plan;
+  const { levels, hall, gate, end, programme } = plan, stood = [];
   const stand = (kind, spots, yaw) => {
     const { radius, block, draw } = GOODS[kind], at = floor.take(spots, radius);
     if (!at) return false;
     draw(b, at, yaw(at), look);
+    stood.push({ kind, at, yaw: yaw(at) });
     if (block) b.nav.block(at, block, 2.6);
     return true;
   };
@@ -66,4 +70,5 @@ export function furnishHold(b, plan, floor, look) {
       }
     }
   }
+  return stood;
 }

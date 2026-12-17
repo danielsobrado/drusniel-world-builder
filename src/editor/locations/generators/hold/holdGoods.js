@@ -81,7 +81,7 @@ export const GOODS = Object.freeze({
       b.prop('iron', rod(L(0, 0.45, 0), L(0, 1.5, 0), 0.07, 0.055, 8), IRON);
       for (const side of [-1, 1]) b.prop('iron', beam(L(0, 1.45, 0), L(side * 0.92, 2.3, 0), 0.06, 0.06), IRON);
       const face = L(0, 2.3, 0), tip = L(0, 2.3 - 0.035, 0.05);
-      b.prop('glow', rod(tip, L(0, 2.3 - 0.042, 0.06), 0.8, 0.8, 22), '#fff0cc', 0.8);
+      b.prop('mirror', rod(tip, L(0, 2.3 - 0.042, 0.06), 0.8, 0.8, 22), '#fff0cc', 0.8);
       b.prop('bronze', worn(rod(face, tip, 0.88, 0.86, 22), { seed: b.seed + Math.round(at.x), edge: 0.5, amount: 0.02, stain: 0.2 }), 0xfff0d0);
     },
   },

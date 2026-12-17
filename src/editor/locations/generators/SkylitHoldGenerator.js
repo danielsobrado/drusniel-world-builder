@@ -1,8 +1,10 @@
 import { CarvedHomes } from './cavern/carved/CarvedHomes.js';
 import { furnishHold, holdFloor } from './hold/furnishHold.js';
 import { alongOf, depthIn } from './hold/holdGeometry.js';
+import { holdWalks } from './hold/holdWalks.js';
 import { holdProgramme } from './hold/holdProgramme.js';
 import { layFloors, raiseButtresses, raiseCrossing, raiseFlights, raiseParapets } from './hold/holdStructures.js';
+import { peopleHold } from './hold/peopleHold.js';
 import { MOUTH, planHold } from './hold/planHold.js';
 import { classifyHold, shapeHold } from './hold/shapeHold.js';
 
@@ -34,7 +36,8 @@ export function generate(b, params) {
   raiseButtresses(b, plan);
   raiseCrossing(b, plan, floor);
   new CarvedHomes(b, params).draw(plan.homes);
-  furnishHold(b, plan, floor, params.look);
+  const stood = furnishHold(b, plan, floor, params.look), walks = holdWalks(plan, b.nav);
+  b.residents = { walks, people: peopleHold({ plan, walks, stood, carving: params.carving, rules: params.people, seed: b.seed }) };
 
   b.spawn('entry', { x: 0, y: 0, z: MOUTH + ENTRY }, 0);
   b.exit('gate', { x: 0, y: 0, z: MOUTH + ENTRY + 2 }, { radius: 1.7, label: 'Open the bronze doors and step outside' });

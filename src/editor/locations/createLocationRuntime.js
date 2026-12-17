@@ -21,7 +21,7 @@ import { LocationDevMenu } from './ui/LocationDevMenu.js';
 export function createLocationRuntime({
   renderer, loading, playerController, viewModeController, cameraCutCoordinator, floatingOrigin, walkMode, baseUrl,
   decorationBudget = null, structureBudget = null,
-  atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null,
+  atmosphericBudget = null, surface = null, surfaceBudget = null, readSettlementView = () => null, readSky = () => null,
   search = window.location.search, storage = window.localStorage,
 }) {
   setDefaultMineTimberConfig(mineTimberSource);
@@ -35,7 +35,7 @@ export function createLocationRuntime({
   const runtime = new LocationRuntime({
     entrances: new SettlementEntrances(catalog.entrances, readSettlementView),
     townNeeds: new TownNeeds({ url: resolveAssetUrl(baseUrl, catalog.policy.townNeeds) }),
-    catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
+    readSky, catalog, generators: LOCATION_GENERATORS, renderer, loading, playerController, viewModeController,
     cameraCutCoordinator, floatingOrigin, prompt, baseUrl, walkMode, storage, decorationBudget, structureBudget, atmosphericBudget, surfaceResidency,
   });
   const menu = new LocationDevMenu({

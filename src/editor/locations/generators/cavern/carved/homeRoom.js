@@ -43,8 +43,8 @@ export function drawRoom({ b, skin, tint, fittings }, home, { ring, depth }) {
   if (room.lamp) hangLamp({ b, spot, height, tint, middle: depth + deep * 0.52 });
   for (const [from, to] of wells) {
     const middle = depth + (from + to) / 2;
-    b.light(spot(0, height * 1.05, middle), DAYLIGHT.tint, DAYLIGHT.intensity, DAYLIGHT.range, { flat: true });
-    b.shaft(spot(0, rise, middle), spot(0, 0, middle), to - from, DAYLIGHT.tint, DAYLIGHT.beam);
+    b.light(spot(0, height * 1.05, middle), DAYLIGHT.tint, DAYLIGHT.intensity, DAYLIGHT.range, { flat: true, daylight: true });
+    b.shaft(spot(0, rise, middle), spot(0, 0, middle), to - from, DAYLIGHT.tint, DAYLIGHT.beam, { daylight: true });
   }
 }
 

@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DensityGrid } from './gen/DensityGrid.js';
 import { createBounceFieldSteps, gatherBounceLightSteps } from './gen/IndirectBounce.js';
+import { DAY_SIZE, DayBake, DayLights, setDayAttributes } from './gen/DayBake.js';
 import { bakeLightingSteps, SHADE_SIZE } from './gen/LightBake.js';
 import { createRng, fbm3 } from './gen/noise.js';
 import { excavatedTunnel } from './gen/excavatedTunnel.js';
@@ -31,7 +32,8 @@ const SKY_DIRECTIONS = [[0, 1, 0], [0.766, 0.643, 0], [-0.766, 0.643, 0], [0, 0.
 
 /**
  * Runs a site's generator. A place under the sky is lit by its lighting
- * profile's sun and skylight, so the sun that is drawn is the sun that was baked.
+ * profile's sun and skylight, so the sun that is drawn is the sun that was baked. One with `daylight` follows the
+ * hour outside instead: its sun and sky are kept apart from the lamps (gen/DayBake).
  *
  * @param {object} site a resolved site from the catalog
  * @param {{ bounds: object, open?: boolean, generate: Function }} generator
@@ -43,7 +45,10 @@ export function generateLocation(site, generator) {
   });
   // Before the generator runs, so it can place shafts of that sun through its openings.
   const sky = site.lighting.sky;
-  if (sky) {
+  const { daylight } = site.lighting;
+  if (daylight) {
+    builder.day = new DayLights({ suns: daylight.suns, bounceCell: daylight.bounceCell, noon: sky, directions: SKY_DIRECTIONS, gain: site.lighting.bakeGain ?? 1 });
+  } else if (sky) {
     builder.sun(sky.sun.direction, sky.sun.color, sky.sun.intensity);
     builder.sky(sky.skylight.color, sky.skylight.intensity);
   }
@@ -77,6 +82,10 @@ export class LocationBuilder {
     this.glowTone = null;
     /** The sun, once a place has one: `{ direction, tint }`. */
     this.sunward = null;
+    /** @type {?DayLights} the sun and sky of a place whose hour changes */
+    this.day = null;
+    /** Who lives here, once a generator says so: see `LocationResidents`. */
+    this.residents = null;
     this.#normal = { x: 0, y: 0, z: 0 };
     this.nav = new LocationNav();
     this.lights = [];
@@ -177,17 +186,19 @@ export class LocationBuilder {
    * @param {{
    *   radius?: number,
    *   flat?: boolean,
+   *   daylight?: boolean,
    *   halo?: number,
    *   haloGain?: number,
    *   dynamic?: boolean,
    *   importance?: number,
    *   flicker?: number,
    *   section?: string,
-   * }} [options] `halo` is the glow sprite's size in metres
+   * }} [options] `halo` is the glow sprite's size in metres; `daylight` comes from the sky and goes with it
    */
   light(at, tint, intensity, range, {
     radius = 1,
     flat = false,
+    daylight = false,
     halo = 0,
     haloGain = 0.5,
     dynamic = !flat,
@@ -195,6 +206,10 @@ export class LocationBuilder {
     flicker = 0.08,
     section = 'default',
   } = {}) {
+    if (daylight && this.day) {
+      this.day.well(at, tint, intensity, range);
+      return;
+    }
     const linear = new THREE.Color(this.glowTone?.tint(tint) ?? tint);
     const color = [linear.r * intensity, linear.g * intensity, linear.b * intensity];
     this.lights.push({ x: at.x, y: at.y, z: at.z, color, range, radius, flat });
@@ -307,9 +322,9 @@ export class LocationBuilder {
     this.anchors[name] = { x: at.x, y: at.y, z: at.z };
   }
 
-  /** A shaft of light through the air from `from` to `to`. */
-  shaft(from, to, width, tint, strength) {
-    this.shafts.push({ from, to, width, tint, strength });
+  /** A shaft of light through the air from `from` to `to`; one of `daylight` goes with the sky's. */
+  shaft(from, to, width, tint, strength, { daylight = false } = {}) {
+    this.shafts.push({ from, to, width, tint, strength, daylight: daylight && this.day !== null });
   }
 
   /** A polished ceremonial floor plane with real-time WebGPU reflections. */
@@ -484,6 +499,16 @@ export class LocationBuilder {
         baked.light[i] *= bakeGain;
       }
 
+      let dayBake = null, terrainDay = null;
+      if (this.day) {
+        dayBake = new DayBake({
+          grid: this.grid, lights: this.day, absorption: absorption.rock[0], bounce: indirectBounce && { ...indirectBounce, cellSize: this.day.bounceCell },
+        });
+        terrainDay = yield* dayBake.terrain(surface.positions, surface.normals, { array: baked.shade, size: SHADE_SIZE },
+          (array, size) => smoothAttributeSteps(surface.indices, array, size, 1));
+        this.dayBake = dayBake;
+      }
+
       let bounceField = null;
       if (indirectBounce && indirectBounce.strength > 0) {
         bounceField = yield* createBounceFieldSteps({
@@ -536,13 +561,16 @@ export class LocationBuilder {
           bakeLight: { array: baked.light, size: 3 }, bakeDir: { array: baked.dir, size: 3 },
           bakeShade: { array: baked.shade, size: SHADE_SIZE },
           surfMask: { array: mask, size: 4 }, surfMask2: { array: mask2, size: 4 },
+          ...(terrainDay ? { day: { array: terrainDay, size: DAY_SIZE } } : {}),
         },
       }, structureBudget?.cellMeters ?? CULL_COLUMN_METRES);
       for (const chunk of chunks) {
         const geometry = new THREE.BufferGeometry();
-        for (const [name, { array, size }] of Object.entries(chunk.attributes)) {
+        const { day, ...attributes } = chunk.attributes;
+        for (const [name, { array, size }] of Object.entries(attributes)) {
           geometry.setAttribute(name, new THREE.BufferAttribute(array, size));
         }
+        if (day) setDayAttributes(geometry, Uint8Array.from(day.array));
         geometry.setIndex(new THREE.BufferAttribute(chunk.indices, 1));
         geometry.computeBoundingSphere();
         group.add(structureBudget ? structureMesh(geometry, materials.terrain.material, 'terrain') : new THREE.Mesh(geometry, materials.terrain.material));
@@ -627,6 +655,10 @@ export class LocationBuilder {
               wrap: indirectBounce.wrap ?? 0.52,
             });
           }
+          if (dayBake) {
+            res.day = key === 'glow' ? new Uint8Array(posArr.length / 3 * DAY_SIZE)
+              : yield* dayBake.vertices(posArr, normArr, { array: res.shade, size: SHADE_SIZE });
+          }
           return res;
         };
 
@@ -658,6 +690,7 @@ export class LocationBuilder {
             light: new Float32Array(vCount * 3),
             dir: new Float32Array(vCount * 3),
             shade: new Float32Array(vCount * SHADE_SIZE),
+            day: sLit.day && new Uint8Array(vCount * DAY_SIZE),
           };
           for (let i = 0; i < vCount; i += 1) {
             if (i % 1024 === 0) yield;
@@ -667,6 +700,7 @@ export class LocationBuilder {
             lit.dir[d3] = sLit.dir[s3]; lit.dir[d3 + 1] = sLit.dir[s3 + 1]; lit.dir[d3 + 2] = sLit.dir[s3 + 2];
             const ds = i * SHADE_SIZE, ss = s * SHADE_SIZE;
             for (let c = 0; c < SHADE_SIZE; c += 1) lit.shade[ds + c] = sLit.shade[ss + c];
+            if (lit.day) for (let c = 0; c < DAY_SIZE; c += 1) lit.day[i * DAY_SIZE + c] = sLit.day[s * DAY_SIZE + c];
           }
         } else {
           lit = yield* runBake(at, facing);
@@ -678,6 +712,7 @@ export class LocationBuilder {
         geometry.setAttribute('bakeLight', new THREE.BufferAttribute(lit.light, 3));
         geometry.setAttribute('bakeDir', new THREE.BufferAttribute(lit.dir, 3));
         geometry.setAttribute('bakeShade', new THREE.BufferAttribute(lit.shade, SHADE_SIZE));
+        if (lit.day) setDayAttributes(geometry, lit.day);
         geometry.computeBoundingSphere();
         const partitions = structureBudget ? partitionLocationProp(geometry, entry.material, key, structureBudget) : null;
         if (partitions) {

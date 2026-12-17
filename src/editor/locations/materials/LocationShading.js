@@ -1,3 +1,4 @@
+import { DAY_RANGE } from '../gen/DayBake.js';
 import { antialiasSpecularRoughness } from '../../materials/TerrainMaterialSurfaceGradientNodes.js';
 import * as THREE from 'three/webgpu';
 import {
@@ -11,7 +12,8 @@ import {
  * Nothing here is a scene light. Lamps are baked into the vertices
  * (`gen/LightBake.js`), the cavern's bounce is a two-colour ambient, and the
  * walker carries one virtual lamp so normal maps and wet or icy highlights move
- * as they do. One location is active at a time, so the uniforms are module state.
+ * as they do. Under an open sky that follows the world's (`LocationDaylight`) the sun and the sky are live too, through
+ * what `gen/DayBake.js` says each vertex sees of them. One location is active at a time, so the uniforms are module state.
  */
 export const MAX_DYNAMIC_LIGHTS = 4;
 
@@ -31,6 +33,18 @@ export const locationLight = {
   dynamicLights: Array.from({ length: MAX_DYNAMIC_LIGHTS }, createDynamicLightSlot),
   /** 1 while the walker stands under open sky, 0 under a roof: weather does not fall indoors. */
   outdoors: uniform(1),
+  /** The light of the hour, written by `LocationDaylight`. Colours include their strength. */
+  day: {
+    sunDirection: uniform(new THREE.Vector3(0, 1, 0)),
+    sun: uniform(new THREE.Color(0x000000)),
+    sky: uniform(new THREE.Color(0x000000)),
+    bounce: uniform(new THREE.Color(0x000000)),
+    /** How much each baked place of the sun counts now. */
+    sunsA: uniform(new THREE.Vector4()),
+    sunsB: uniform(new THREE.Vector4()),
+    /** The sky beside noon's, for what daylight does in the air. */
+    beam: uniform(new THREE.Color(0xffffff)),
+  },
 };
 
 export const viewDirection = normalize(cameraPosition.sub(positionWorld));
@@ -40,16 +54,37 @@ export const bakedDirection = attribute('bakeDir', 'vec3');
 /** x: ambient occlusion, y: metres of solid behind the surface, z: open to the sky, w: 3D seam clearance (see `gen/LightBake.js`). */
 export const bakedShade = attribute('bakeShade', 'vec4');
 
+/** How far a face's own relief turns it to or from the sky. */
+const SKY_RELIEF = 0.45;
+
+/** The sunlight that gets to a surface at this hour, before it is asked which way it faces. */
+export function sunReaching() {
+  const { day } = locationLight;
+  return day.sun.mul(dot(attribute('daySunA', 'vec4'), day.sunsA).add(dot(attribute('daySunB', 'vec4'), day.sunsB)));
+}
+
+/** What the sun and the sky bring to a surface at this hour, by its own normal. */
+function dayLight(normal, wrapped) {
+  const { day } = locationLight, share = attribute('daySky', 'vec4'), sun = sunReaching();
+  const relief = clamp(normal.y.sub(geometryNormal.y).mul(SKY_RELIEF).add(1), 0.5, 1.4);
+  return {
+    sun,
+    diffuse: sun.mul(wrapped(normal, day.sunDirection))
+      .add(day.sky.mul(share.x.mul(share.x).mul(DAY_RANGE)).mul(relief))
+      .add(day.bounce.mul(share.y.mul(share.y).mul(DAY_RANGE))),
+  };
+}
+
 const BAKED_LUMA = vec3(0.2126, 0.7152, 0.0722);
 const LAMP_VISIBILITY = 0.12;
 const CARRIED_ROLLOFF = 0.55;
 
 /** The animated lamps reinforce their shadowed bake. Keep the carried lamp strongest between light pools. */
-export function localLampResponse(localAO) {
-  const energy = dot(bakedLight, BAKED_LUMA);
+export function localLampResponse(localAO, daylight = null) {
+  const energy = dot(bakedLight, BAKED_LUMA), lit = daylight ? energy.add(dot(daylight, BAKED_LUMA)) : energy;
   return {
     practical: localAO.mul(smoothstep(0, LAMP_VISIBILITY, energy)),
-    carried: localAO.div(energy.mul(CARRIED_ROLLOFF).add(1)),
+    carried: localAO.div(lit.mul(CARRIED_ROLLOFF).add(1)),
   };
 }
 
@@ -120,9 +155,10 @@ function highlight(normal, toLight, roughness) {
  * @param {Node|number} [surface.wrap] how far light wraps past the terminator: ~0.1 stone, ~0.9 ice and snow
  * @param {Node} [surface.emissive]
  * @param {Node|number} [surface.sheen] strength of a second, broad highlight: the wet gloss of ice
+ * @param {boolean} [surface.daylight] the geometry carries a day bake, and the hour lights it
  */
 export function shadeSurface({
-  albedo, normal, roughness, f0 = 0.04, metalness = 0, wrap = 0.12, emissive = vec3(0), sheen = 0,
+  albedo, normal, roughness, f0 = 0.04, metalness = 0, wrap = 0.12, emissive = vec3(0), sheen = 0, daylight = false,
 }) {
   const wrapped = (n, l) => clamp(dot(n, l).add(wrap).div(float(1).add(wrap)), 0, 1);
   const lampsRoughness = antialiasSpecularRoughness(float(roughness), normal).min(1);
@@ -141,7 +177,8 @@ export function shadeSurface({
   const specAO = occlusion.mul(occlusion).mul(float(1).sub(seamContact.mul(0.72)));
   const ambient = mix(locationLight.ambientDown, locationLight.ambientUp, normal.y.mul(0.5).add(0.5)).mul(ambientAO);
 
-  const response = localLampResponse(localAO);
+  const day = daylight ? dayLight(normal, wrapped) : null;
+  const response = localLampResponse(localAO, day?.diffuse);
   const toCarried = locationLight.carriedPosition.sub(positionWorld);
   const carriedDistance = length(toCarried);
   const carriedDirection = toCarried.div(carriedDistance.max(1e-3));
@@ -182,7 +219,8 @@ export function shadeSurface({
 
   const bakedSpecFace = clamp(dot(normal, toLight).add(0.1), 0, 1);
   const carriedSpecFace = clamp(dot(normal, carriedDirection).add(0.1), 0, 1);
-  const rawSpecular = bakedLight.mul(directionality).mul(bakedSpecFace).mul(lobes(toLight)).mul(specAO)
+  const sunSpecular = day ? day.sun.mul(clamp(dot(normal, locationLight.day.sunDirection).add(0.1), 0, 1)).mul(lobes(locationLight.day.sunDirection)) : vec3(0);
+  const rawSpecular = bakedLight.mul(directionality).mul(bakedSpecFace).mul(lobes(toLight)).add(sunSpecular).mul(specAO)
     .add(carried.mul(carriedSpecFace).mul(lobes(carriedDirection)).mul(specAO))
     .add(dynSpecular.mul(specAO))
     .mul(fresnel.mul(mix(float(1), float(1.35), metallic)).min(1))
@@ -192,7 +230,8 @@ export function shadeSurface({
   const specular = rawSpecular.div(specLuma.mul(0.25).add(1));
 
   // Soft highlight knee + ACES-friendly desaturation toward warm ivory-amber in bright warm pools.
-  const rawDirect = bakedLight.mul(relight).mul(diffuseAO)
+  const bakedDiffuse = bakedLight.mul(relight);
+  const rawDirect = (day ? bakedDiffuse.add(day.diffuse) : bakedDiffuse).mul(diffuseAO)
     .add(carried.mul(wrapped(normal, carriedDirection)))
     .add(dynDiffuse);
   const directLuma = dot(rawDirect, vec3(0.2126, 0.7152, 0.0722));

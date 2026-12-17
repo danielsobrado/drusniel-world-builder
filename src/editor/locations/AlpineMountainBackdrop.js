@@ -65,11 +65,6 @@ const RANGE_LAYERS = Object.freeze([
   }),
 ]);
 
-const unitVec3 = (dir) => {
-  const len = Math.hypot(dir[0], dir[1], dir[2]) || 1;
-  return [dir[0] / len, dir[1] / len, dir[2] / len];
-};
-
 /**
  * Broad, sweeping pyramidal alpine skyline evaluated on a closed circle `(cx, cz)`.
  * Uses low-frequency continental massifs + 4-octave ridged multifractal arêtes
@@ -244,7 +239,7 @@ export function buildAlpineMassifRingGeometry(peaks, layer) {
  * diagonal erosion couloirs, slope/altitude snowline, dark striated gneiss rock
  * faces, crisp sunlit arêtes, and depth-layered atmospheric aerial perspective.
  */
-function createAlpineMassifMaterial(sky, layer, alpinePack = null) {
+function createAlpineMassifMaterial(sky, tones, layer, alpinePack = null) {
   const material = new THREE.MeshBasicNodeMaterial({
     name: `location-peaks-${layer.name}`,
     side: THREE.DoubleSide,
@@ -252,8 +247,7 @@ function createAlpineMassifMaterial(sky, layer, alpinePack = null) {
     depthWrite: false,
   });
 
-  const [sx, sy, sz] = unitVec3(sky.sun.direction);
-  const sunDir = vec3(sx, sy, sz);
+  const sunDir = tones.sunDirection;
   const n3 = normalize(attribute('normal', 'vec3'));
   const attr = attribute('mtnAttr', 'vec4');
   const normRow = attr.x;
@@ -315,18 +309,18 @@ function createAlpineMassifMaterial(sky, layer, alpinePack = null) {
   const viewDir = normalize(positionLocal);
   const sunAlign = pow(clamp(dot(viewDir, sunDir), 0, 1), 5.0);
   const crestRim = smoothstep(0.72, 0.98, normRow).mul(clamp(curvature.mul(0.5).add(0.5), 0, 1));
-  let mountain = mix(rockLit, snowLit, snowMask);
-  mountain = mountain.add(color(sky.sun.color).mul(crestRim.mul(0.1).add(sunAlign.mul(0.08))));
+  let mountain = mix(rockLit, snowLit, snowMask).mul(tones.peaks);
+  mountain = mountain.add(tones.sun.mul(crestRim.mul(0.1).add(sunAlign.mul(0.08))));
 
   // Depth-layered atmospheric aerial perspective + smooth valley-floor mist fade.
   const baseHaze = clamp(float((sky.peaks.haze ?? 0.3) + layer.hazeAdd), 0.08, 0.82);
   const elevHaze = mix(float(1), float(0.46), smoothstep(0.08, 0.86, normRow));
-  const hazeTint = mix(color(sky.ground), color(sky.horizon), smoothstep(0.1, 0.75, normRow))
-    .add(color(sky.sun.color).mul(sunAlign.mul(0.1)));
+  const hazeTint = mix(tones.ground, tones.horizon, smoothstep(0.1, 0.75, normRow))
+    .add(tones.sun.mul(sunAlign.mul(0.1)));
   const aerial = clamp(baseHaze.mul(elevHaze), 0, 0.86);
   const shaded = mix(mountain, hazeTint, aerial);
   const footFade = smoothstep(0.0, 0.24, normRow);
-  material.colorNode = mix(color(sky.ground), shaded, footFade);
+  material.colorNode = mix(tones.ground, shaded, footFade);
   return material;
 }
 
@@ -334,14 +328,15 @@ function createAlpineMassifMaterial(sky, layer, alpinePack = null) {
  * Creates a `THREE.Group` holding the three depth-ordered 3D alpine massif rings.
  *
  * @param {object} sky resolved `lightingProfiles.*.sky`
+ * @param {object} tones the sky's live colours (LocationSky)
  * @param {THREE.Texture | null} [alpinePack] optional on-demand CC0 alpine noise pack
  */
-export function createAlpineMountainBackdrop(sky, alpinePack = null) {
+export function createAlpineMountainBackdrop(sky, tones, alpinePack = null) {
   const group = new THREE.Group();
   group.name = 'location-alpine-massif';
   for (const layer of RANGE_LAYERS) {
     const geometry = buildAlpineMassifRingGeometry(sky.peaks, layer);
-    const material = createAlpineMassifMaterial(sky, layer, alpinePack);
+    const material = createAlpineMassifMaterial(sky, tones, layer, alpinePack);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.name = `location-peaks-${layer.name}`;
     mesh.frustumCulled = false;

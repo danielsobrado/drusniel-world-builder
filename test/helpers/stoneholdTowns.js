@@ -30,6 +30,6 @@ export function walkable(plan, { carving, look }, seed) {
     const style = styleOf(carving, home);
     blockFront(nav, home, home.room && { width: style.door[0], depth: deepestCut(style) });
   }
-  furnishHold(b, plan, floor, look);
-  return { nav, floor, spawns: { entry: { x: 0, y: 0, z: plan.gate.at.z + 7.2 } } };
+  const stood = furnishHold(b, plan, floor, look);
+  return { nav, floor, stood, spawns: { entry: { x: 0, y: 0, z: plan.gate.at.z + 7.2 } } };
 }

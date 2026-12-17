@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import * as THREE from 'three/webgpu';
 import { createAlpineMountainBackdrop } from '../src/editor/locations/AlpineMountainBackdrop.js';
+import { skyTones } from '../src/editor/locations/LocationSky.js';
 import { collarRing, drapedHideMesh, hewnPole, windFlagMesh } from '../src/editor/locations/gen/clothKit.js';
 import { boulder, roofSnowBlanket, snowPillow } from '../src/editor/locations/gen/iceKit.js';
 import { buildLocationAlpineUnderstory } from '../src/editor/locations/generators/LocationAlpineUnderstory.js';
@@ -17,7 +18,7 @@ const MOCK_SKY = {
 };
 
 test('createAlpineMountainBackdrop generates 3 depth-layered 3D massif rings with finite normals', () => {
-  const group = createAlpineMountainBackdrop(MOCK_SKY, null);
+  const group = createAlpineMountainBackdrop(MOCK_SKY, skyTones(MOCK_SKY), null);
   assert.equal(group.children.length, 3, 'should create 3 depth-ordered mountain range rings');
   const orders = group.children.map((m) => m.renderOrder);
   assert.ok(orders[0] < orders[1] && orders[1] < orders[2], 'rings should draw back-to-front');

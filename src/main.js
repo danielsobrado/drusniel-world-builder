@@ -95,6 +95,7 @@ import { stormLevelUniform, stormRainUniform, stormSandCoverUniform, stormSnowCo
 import { SkyLookController } from './editor/stylized/sky/SkyLookController.js';
 import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
+import { SkyClock } from './editor/stylized/sky/SkyClock.js';
 import { SnowCountryWeight } from './editor/stylized/sky/SnowCountryWeight.js';
 import { SkyRegionSampler } from './editor/stylized/sky/SkyRegionSampler.js';
 import { FallingLeaves } from './editor/stylized/leaves/FallingLeaves.js';
@@ -850,6 +851,7 @@ const kitTowns = kitTownsEnabled();
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
     floatingOrigin, walkMode: PLAYER_MODE_WALK, baseUrl: import.meta.env.BASE_URL,
     readSettlementView: () => terrainView.settlementView,
+    readSky: () => skyClock.read(),
     structureBudget: terrainView.stylizedConfig?.enhancements?.locationStructureStreaming
       ? terrainView.stylizedConfig.enhancements.locationStructureBudget : null,
     decorationBudget: terrainView.stylizedConfig?.enhancements?.locationDecorationAdmission
@@ -1288,6 +1290,8 @@ const settlementGroundBounce = new SettlementGroundBounce(
       paused: skyCycleConfig.paused,
     })
     : null;
+  const skyClock = new SkyClock({ cycle: dayNightCycle, looks: skyLooks, skyView: stylizedSurface.skyView });
+  let lastLocationSeconds = null;
   const fallingLeavesOrigin = { x: 0, z: 0 };
   const snowCountryOrigin = { x: 0, z: 0 };
   const soundscapeOrigin = { x: 0, z: 0 };
@@ -2229,8 +2233,11 @@ const settlementGroundBounce = new SettlementGroundBounce(
     // failed validation, and towns rendered nothing but terrain.
     terrainView.renderer.setRenderTarget(null);
     terrainView.renderer.setMRT?.(null);
-    // Inside an instanced location the world is not drawn or advanced; it resumes where it stopped.
+    // Inside an instanced location the world is not drawn or advanced, but for its clock; it resumes where it stopped.
     if (locations.runtime.active) {
+      const locationSeconds = frameTimestamp / 1000;
+      skyClock.advance(lastLocationSeconds === null ? 0 : Math.min(1, locationSeconds - lastLocationSeconds));
+      lastLocationSeconds = locationSeconds;
       gpuComputeBudget?.suspend();
       environmentPasses.suspend();
       if (auxiliaryGpuFeedback && auxiliaryGpuFeedback.scope !== null) auxiliaryGpuFeedback.reset();
@@ -2242,6 +2249,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
       viewModeUi.update(frameTimestamp);
       return;
     }
+    lastLocationSeconds = null;
     guard.worldFrame = true;
     locations.runtime.surfaceFrame();
     if (environmentalParticles) {
@@ -2565,16 +2573,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     skyLooks?.setRegion(skyRegion.update(frameDelta, viewModeController.camera));
     weatherController?.setRegionalSnow(snowCountry.snowfall);
     terrainView.godRays.setShaftAtmosphere(snowCountryWeight);
-    if (dayNightCycle) {
-      // The clock blends the two presets the hour lies between, so the sun moves
-      // on continuously; `setTimeBlend` ignores a repeat. Paused, the sky keeps
-      // whatever look was chosen by hand. The moon follows the clock's own
-      // astronomy; the sky still writes the light.
-      dayNightCycle.update(frameDelta);
-      if (!dayNightCycle.paused) skyLooks?.setTimeBlend(dayNightCycle.weights);
-      stylizedSurface.skyView?.setCelestial(dayNightCycle.evaluate());
-    }
-    skyLooks?.update(frameDelta);
+    skyClock.advance(frameDelta);
     stylizedSurface.skyView?.setLightningFlash(weatherController?.lightning.flash ?? 0);
     // The gorge mist's local height patch and colours, from the sky the look just
     // wrote. Weighted by how misty the place's air is (regionalSkyLook): snow

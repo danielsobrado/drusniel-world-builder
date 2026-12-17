@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import {
   acos, clamp, color, dot, exp, float, floor, hash, max, mix, normalize, positionLocal, pow, sin, smoothstep,
-  time, vec2, vec3,
+  time, uniform, vec2,
 } from 'three/tsl';
 import { createAlpineMountainBackdrop } from './AlpineMountainBackdrop.js';
 import { noiseTap } from './LocationEffects.js';
@@ -44,11 +44,6 @@ const AURORA_RAYS = { scale: 1, rate: 0.0086 };
 /** Texture tiles between the two curtains' patches. */
 const AURORA_PHASE_SPREAD = 0.37;
 
-const unit = (direction) => {
-  const length = Math.hypot(...direction);
-  return vec3(direction[0] / length, direction[1] / length, direction[2] / length);
-};
-
 /**
  * Billowed cloud over the overhead plane: masses from two scales of the macro
  * layer's slow Perlin (R, G) in one tap, rims torn by the sky layer's wisp (G)
@@ -57,6 +52,18 @@ const unit = (direction) => {
  *
  * @returns {{ cover: object, tint: object }} cloud share 0..1 and its colour
  */
+/** The colours of a sky, live so that `LocationDaylight` can move them with the hour. */
+export function skyTones(sky) {
+  const tone = (hex) => uniform(new THREE.Color(hex));
+  return {
+    zenith: tone(sky.zenith), horizon: tone(sky.horizon), ground: tone(sky.ground), sun: tone(sky.sun.color), cloud: tone(sky.cloudColor),
+    sunDirection: uniform(new THREE.Vector3(...sky.sun.direction).normalize()),
+    stars: uniform(sky.stars),
+    /** How brightly the far peaks are lit. */
+    peaks: tone('#ffffff'),
+  };
+}
+
 function clouds(overhead, cloudColor) {
   const drift = vec2(...CLOUD_WIND).mul(time);
   const massField = noiseTap(overhead.add(drift).mul(vec2(...CLOUD_MASS_SCALE)), 'macro');
@@ -65,25 +72,25 @@ function clouds(overhead, cloudColor) {
   const rimField = noiseTap(overhead.add(drift.mul(CLOUD_EDGE_BOIL)).mul(vec2(...CLOUD_EDGE_SCALE)), 'sky');
   const density = mass.add(mix(rimField.g, rimField.b, 0.5).sub(0.5).mul(CLOUD_EDGE_SWING));
   const cover = smoothstep(CLOUD_COVER[0], CLOUD_COVER[1], density);
-  return { cover, tint: color(cloudColor).mul(float(1).sub(cover.mul(rimField.r.oneMinus()).mul(CLOUD_SHADE))) };
+  return { cover, tint: cloudColor.mul(float(1).sub(cover.mul(rimField.r.oneMinus()).mul(CLOUD_SHADE))) };
 }
 
-function skyColor(sky) {
+function skyColor(sky, tones) {
   const toSky = normalize(positionLocal);
   const height = toSky.y;
-  let tone = mix(color(sky.horizon), color(sky.zenith), pow(clamp(height, 0, 1), 0.45));
+  let tone = mix(tones.horizon, tones.zenith, pow(clamp(height, 0, 1), 0.45));
 
-  const toSun = clamp(dot(toSky, unit(sky.sun.direction)), 0, 1);
-  tone = tone.add(color(sky.sun.color).mul(
+  const toSun = clamp(dot(toSky, tones.sunDirection), 0, 1);
+  tone = tone.add(tones.sun.mul(
     pow(toSun, 1400).mul(sky.sun.disc).add(pow(toSun, 28).mul(0.4).add(pow(toSun, 5).mul(0.14)).mul(sky.sun.glow)),
   ));
 
   if (sky.sun.halo > 0) {
     // Diamond dust rings the sun, and flares into sundogs where the ring is level with it.
-    const away = acos(clamp(dot(toSky, unit(sky.sun.direction)), -1, 1)).sub(HALO_RADIUS).div(HALO_WIDTH);
-    const level = height.sub(sky.sun.direction[1] / Math.hypot(...sky.sun.direction)).div(SUNDOG_HEIGHT);
+    const away = acos(clamp(dot(toSky, tones.sunDirection), -1, 1)).sub(HALO_RADIUS).div(HALO_WIDTH);
+    const level = height.sub(tones.sunDirection.y).div(SUNDOG_HEIGHT);
     const dogs = exp(level.mul(level).negate());
-    tone = tone.add(color(sky.sun.color).mul(exp(away.mul(away).negate())).mul(dogs.mul(1.6).add(0.3))
+    tone = tone.add(tones.sun.mul(exp(away.mul(away).negate())).mul(dogs.mul(1.6).add(0.3))
       .mul(smoothstep(0, 0.08, height)).mul(sky.sun.halo));
   }
 
@@ -91,13 +98,13 @@ function skyColor(sky) {
   // Held level below it, where both are masked off, so the plane never reaches infinity.
   const overhead = toSky.xz.div(max(height, 0).add(0.22));
   if (sky.clouds > 0) {
-    const { cover, tint } = clouds(overhead, sky.cloudColor);
+    const { cover, tint } = clouds(overhead, tones.cloud);
     tone = mix(tone, tint, cover.mul(smoothstep(0.02, 0.3, height)).mul(sky.clouds));
   }
   if (sky.stars > 0) {
     const cell = floor(toSky.mul(190));
     const star = smoothstep(0.9975, 1, hash(cell.x.add(cell.y.mul(157.3)).add(cell.z.mul(311.7))));
-    tone = tone.add(star.mul(smoothstep(0.08, 0.5, height)).mul(sky.stars));
+    tone = tone.add(star.mul(smoothstep(0.08, 0.5, height)).mul(tones.stars));
   }
   if (sky.aurora) {
     for (const [offset, phase] of [[0, 0], [0.9, 2.4]]) {
@@ -116,25 +123,26 @@ function skyColor(sky) {
     }
   }
   // Below the horizon the dome is the haze the land fades into.
-  return mix(tone, color(sky.ground), smoothstep(0.02, -0.06, height));
+  return mix(tone, tones.ground, smoothstep(0.02, -0.06, height));
 }
 
 /**
  * @param {object} sky a resolved `lightingProfiles.*.sky` entry
  * @param {{ alpinePack?: THREE.Texture | null }} [options]
- * @returns {{ group: THREE.Group, follow(camera: THREE.Camera): void }}
+ * @returns {{ group: THREE.Group, tones: object, follow(camera: THREE.Camera): void }}
  */
 export function createSky(sky, { alpinePack = null } = {}) {
-  const group = new THREE.Group();
+  const group = new THREE.Group(), tones = skyTones(sky);
   const material = new THREE.MeshBasicNodeMaterial({ name: 'location-sky', side: THREE.BackSide, fog: false, depthWrite: false });
-  material.colorNode = skyColor(sky);
+  material.colorNode = skyColor(sky, tones);
   const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), material);
   dome.frustumCulled = false;
   dome.renderOrder = -2;
   group.add(dome);
-  if (sky.peaks) group.add(createAlpineMountainBackdrop(sky, alpinePack));
+  if (sky.peaks) group.add(createAlpineMountainBackdrop(sky, tones, alpinePack));
   return {
     group,
+    tones,
     /** The dome rides with the camera, just inside its far plane; the peaks stay where they stand. */
     follow(camera) {
       dome.position.copy(camera.position);
