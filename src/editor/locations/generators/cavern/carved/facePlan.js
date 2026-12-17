@@ -1,6 +1,6 @@
 import { FaceLedger } from '../../../../architecture/FaceLedger.js';
 import { OPENING_RULES } from '../../../../architecture/OpeningRules.generated.js';
-import { ORNAMENTS, shapeOf } from './ornaments.js';
+import { ORNAMENTS, galleryOf, shapeOf } from './ornaments.js';
 
 /** Plain rock left over the topmost storey, metres. */
 const BROW = 0.7;
@@ -35,11 +35,12 @@ const windowFrames = ({ frames }) => Math.max(1, frames - 1);
  * wherever there is still room for one. Every place is asked of a FaceLedger, so no rib, leg or balcony crosses an
  * opening, and every balcony has a door.
  *
- * @param {{ width: number, height: number, closed?: boolean }} face `closed`: it runs all the way round its host
+ * @param {{ width: number, height: number, closed?: boolean, gallery?: boolean }} face `closed`: it runs all the way round its host;
+ *   `gallery`: a walk runs the width of it at the first floor
  * @param {object} style `carving` of a city's params (config/instanced-locations.yaml)
  * @param {() => number} random
  */
-export function planFace({ width, height, closed = false }, style, random) {
+export function planFace({ width, height, closed = false, gallery = false }, style, random) {
   const edges = bayEdges(width, style), storeys = storeysIn(height - BROW, style.storey), storey = (height - BROW) / storeys;
   const ledger = new FaceLedger({ width, height, closed });
   const face = { width, height, closed, edges, storeys, storey, ledger, parts: [], beds: [], bays: [] };
@@ -52,6 +53,11 @@ export function planFace({ width, height, closed = false }, style, random) {
     if (fits) (part.form === 'bed' ? face.beds : face.parts).push(part);
     return fits;
   };
+  if (gallery && storeys > 1) {
+    face.gallery = galleryOf(face);
+    put(face.gallery);
+    ledger.walk({ from: -width / 2, to: width / 2, v: face.gallery.v });
+  }
   for (const name of style.ornaments) {
     for (const part of ORNAMENTS[name].before?.(face, random) ?? []) {
       if (put(part) && part.walk) ledger.walk({ from: part.span[0], to: part.span[1], v: part.v });
@@ -68,11 +74,16 @@ export function planFace({ width, height, closed = false }, style, random) {
   for (let level = 0; level < storeys; level += 1) {
     const floor = storey * level, bays = edges.slice(1).map((to, index) => ({ from: [edges[index], floor], to: [to, floor + storey], frames }));
     const walk = ledger.walks.find(({ v }) => v >= floor && v < floor + storey), landing = walk && (walk.from + walk.to) / 2;
-    const out = walk && bays.toSorted((a, b) => Math.abs(middleOf(a) - landing) - Math.abs(middleOf(b) - landing))[0];
+    // The way out onto it is the bay nearest its middle that has room for a door.
+    let out = null;
+    for (const bay of walk ? bays.toSorted((a, b) => Math.abs(middleOf(a) - landing) - Math.abs(middleOf(b) - landing)) : []) {
+      bay.opening = cutIn(bay, { kind: 'door', u: middleOf(bay), v: walk.v, width: Math.max(style.window[0], OPENING_RULES.door.width), height: Math.max(style.window[1], 2) });
+      if (bay.opening) { out = bay; break; }
+    }
     for (const bay of bays) {
       face.bays.push(bay);
       if (level === 0 && Math.abs(middleOf(bay)) < 1e-6) Object.assign(bay, { opening: entrance, entrance: true, frames: style.frames });
-      else if (bay === out) bay.opening = cutIn(bay, { kind: 'door', u: middleOf(bay), v: walk.v, width: Math.max(style.window[0], OPENING_RULES.door.width), height: Math.max(style.window[1], 2) });
+      else if (bay === out) continue;
       else if (random() >= style.plain) bay.opening = windowIn(bay);
       else blank.push(bay);
     }

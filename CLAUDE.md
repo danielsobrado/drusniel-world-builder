@@ -202,7 +202,15 @@ simulator's person ids; towns the export does not cover keep cosmetic residents.
 
 Elenoria's homes and workshops are grown, not built — see [grown buildings](docs/grown-buildings-2026-12-17.md). Each has
 one form that gives both its mesh and its solids; change the form, never one of the two. They stand only in the towns
-named by `trial` in `config/region-peoples.yaml` until their native look is accepted.
+named by `trial` in `config/region-peoples.yaml` until their native look is accepted. Ruins and towers above underground
+regions are formed the same way (`FormedKinds`); `outposts` in that file says how many and how far from everything.
+
+## Wear
+
+Nothing new is drawn clean and regular: give it uneven edges, chips or dents, stains and some variation in tone, made by
+code from its seed. Location props go through `worn` (`src/editor/locations/gen/wear.js`), carved faces through
+`faceWear`, and built stone in towns through `ruins/weathering.js`. Wear only changes looks: solids, doors and walkways
+stay where the form puts them, and moss and snow stay with their coats.
 
 ## Placement
 

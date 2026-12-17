@@ -15,6 +15,7 @@ Doors and windows have [rules of their own](opening-rules-2026-12-17.md), and th
 | --- | --- | --- |
 | Houses, walls, farms, fields and furniture of a town | [`SettlementOccupancy`](../src/editor/world/settlements/SettlementOccupancy.js) | the map's roads, streets, squares, doorways, water, steep ground, one another |
 | Gates of underground towns, with their rock | the same | the same |
+| Ruins and towers above underground regions | `placeOutposts`, then the same | Dry, level, on a rise, clear of roads, towns and one another |
 | Trees, bushes, boulders, beach stones, undergrowth | the keep-clear field (`createPathClearanceField`) | roads and natural trails, and what a town has standing or sown, with a margin |
 | Plants against trees and rocks | [`UnderstoryClearance`](../src/editor/stylized/UnderstoryClearance.js), scatter blockers | trunks, boulders, fallen logs |
 | Everything in a cavern city | [`CavernFloor`](../src/editor/locations/generators/cavern/CavernFloor.js) | walkways set aside first, ledges' edges, one another |

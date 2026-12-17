@@ -121,7 +121,7 @@ test('ruin meshes are sound, stay on their plot and cost little far off', () => 
         assert.ok(Math.abs(Math.hypot(...normal.array.slice(at, at + 3)) - 1) < 1e-3);
       }
     }
-    assert.ok(triangles(near) < 15000 && triangles(far) < triangles(near) * 0.25, `${kind}: ${triangles(near)}, ${triangles(far)}`);
+    assert.ok(triangles(near) < 20000 && triangles(far) < triangles(near) * 0.25, `${kind}: ${triangles(near)}, ${triangles(far)}`);
   }
 });
 

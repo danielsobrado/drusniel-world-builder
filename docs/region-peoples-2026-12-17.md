@@ -99,8 +99,27 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   decides how its homes are carved, what glows and in which colour, and what stands by its gate. See
   [four factions](plans/umbrakor-carved-city-2026-12-17.md#four-factions).
 - **Checked.** In all 62 cities every district can be walked to from the gate, and no two share a layout. Meshes
-  run from 269,000 to 585,000 triangles, against 591,000 in the showcase city of the great houses. The look was
+  run from 292,000 to 682,000 triangles, against 591,000 in the showcase city of the great houses. The look was
   judged from software renders, and frame times have not been measured.
+
+## Ruins and towers
+
+![The kept tower, two broken towers, a fallen hall, a buried arch and a sealed stair](images/umbrakor-ruins-2026-12-17.jpg)
+
+Nobody lives above ground in Umbra'kor, but something of the old days is left there: 17 ruins and 6 kept towers on
+Astalor. `outposts` in the region's row sets how many, how far from towns, roads and one another, and what share is kept.
+
+- **Where.** [`SettlementOutposts`](../src/editor/world/settlements/SettlementOutposts.js) looks round each town for a dry
+  rise with level ground. The seed picks, so every player finds them in the same places.
+- **What.** One to three pieces ([`SettlementOutpostPlan`](../src/editor/world/settlements/SettlementOutpostPlan.js)): a
+  watchtower, a broken tower, a fallen hall, a buried arch, a sealed stair. Each is a
+  [formed building](grown-buildings-2026-12-17.md#formed-buildings): one description of its walls gives its stones and its
+  solids. Every open door can be walked through.
+- **Wear.** Walls have settled out of true, stones have lost corners or whole faces, no joint is regular, the foot is
+  damp and sills have stained the wall below ([`weathering`](../src/editor/world/settlements/ruins/weathering.js)).
+- **Not towns.** They have no name, map marker, title on arrival, town sounds, farms or residents. Two wardens stand at
+  a kept tower and nobody at a ruin.
+- **Cost.** 3,300 to 17,900 triangles near and 400 to 2,300 past 84 m. Placing them all takes about 0.1 s at load.
 
 ## Not yet
 

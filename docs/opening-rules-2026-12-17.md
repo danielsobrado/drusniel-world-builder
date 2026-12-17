@@ -27,6 +27,9 @@ the wall. If there is none, it is left out. Nothing is corrected afterwards.
 | Carved homes of Umbra'kor | [`facePlan`](../src/editor/locations/generators/cavern/carved/facePlan.js). Ornaments are lists of parts, so what is drawn is what the ledger was asked about |
 | Village and town houses | `design()` in [`HouseDesign`](../src/editor/workshop/village/HouseDesign.js) clears windows of other wings and of the `masses` a design names, such as its chimney |
 | Buildings beside one another | [`SettlementOccupancy.opens`](../src/editor/world/settlements/SettlementOccupancy.js): a plot is refused if it would shut a door or window, its own or a neighbour's |
+| Grown buildings | [`grownOpenings`](../src/editor/world/settlements/grown/grownOpenings.js): each bay between two ribs is a wall |
+| Ruins and towers | [`ruinWall`](../src/editor/world/settlements/ruins/ruinWall.js): a window needs a course of standing wall over it |
+| Hand-made fronts of Frostgard and Stonehold | `gableFront` in `frostgardKit` and [`galleryDwelling`](../src/editor/locations/generators/stoneholdDwellings.js) |
 | Furniture in squares | `clearOfDoors`: it may stand on the way to a door, never before the door itself |
 
 A new kind of building asks `FaceLedger` for its walls and gives its openings to `openingZones` for its place in a town.
@@ -43,7 +46,10 @@ A new kind of building asks `FaceLedger` for its walls and gives its openings to
 | Carved doors lower than 1.85 m | 109 | 0 |
 | Carved balconies without a door | All of about 350 | 0 |
 
-The 466 towns have 224,525 buildings, 66 fewer. Towns whose plans changed are planned again on the next visit.
+Windows of all floors are checked against neighbours since the same day. That found 311 upper windows on 211 houses that
+faced a wall; now there are none among 2,222,051 windows and 195,699 doors.
+
+The 466 towns have 224,455 buildings, 136 fewer than before the rules. Towns whose plans changed are planned again on the next visit.
 
 `npm run audit:placement` counts shut doors and windows in every town and fails if there is one.
 `test/opening-rules.test.js` checks every home of the 62 cavern cities and 240 generated houses.
@@ -52,6 +58,5 @@ The 466 towns have 224,525 buildings, 66 fewer. Towns whose plans changed are pl
 
 - Hatches of barns and warehouses open high in the wall on purpose.
 - A balcony of a house is 0.95 m deep, less than a street door gets.
-- Grown buildings and hand-made places have not been moved to the ledger.
-- The check in towns knows the ground floor only. An upper window can still face a close neighbour.
-- Seen in software renders only, and only the carved cities.
+- Seen in software renders only: the carved cities and the ruins. The fronts of Frostgard and Stonehold and the moved
+  workshop door have not been rendered since they changed.

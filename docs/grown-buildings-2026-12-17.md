@@ -41,8 +41,16 @@ shares, then run `npm run generate:region-peoples`.
 1. Write its form: footprint, height, `entrance`, and a function returning its solids.
 2. Write its mesh from that form, with a reduced version for the far tier.
 3. Add it to [`GrownKinds`](../src/editor/world/settlements/grown/GrownKinds.js),
-   [`growBuilding`](../src/editor/world/settlements/grown/growBuilding.js) and, for its distant outline,
+   [`formBuilding`](../src/editor/world/settlements/formed/formBuilding.js) and, for its distant outline,
    [`SettlementSkylineGrown`](../src/editor/world/settlements/view/SettlementSkylineGrown.js).
+
+## Formed buildings
+
+Grown buildings are one family of *formed* buildings
+([`FormedKinds`](../src/editor/world/settlements/formed/FormedKinds.js)): whatever has one form for its mesh and its
+solids. The other is the [ruins and towers](region-peoples-2026-12-17.md#ruins-and-towers) of Umbra'kor
+([`RuinKinds`](../src/editor/world/settlements/ruins/RuinKinds.js)). Both share the mesh worker, collisions, the far tier
+and the foundations.
 
 `test/grown-buildings.test.js` walks the game's own character controller through each.
 

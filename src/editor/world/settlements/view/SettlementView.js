@@ -301,11 +301,13 @@ export class SettlementView {
 
   /**
    * The nearest adopted town as a listener hears it: metres to its centre, its
-   * radius and rank, and metres to its nearest smithy. Null out of earshot.
+   * radius and rank, and metres to its nearest smithy. Null out of earshot. An
+   * outpost is no town: nobody is heard there.
    */
   nearestTown(focus) {
     let nearest = null;
     for (const site of this.sites.values()) {
+      if (site.plan.profile.outpost) continue;
       const distance = Math.hypot(site.centre.x - focus.x, site.centre.z - focus.z);
       if (!nearest || distance < nearest.distance) nearest = { distance, site };
     }

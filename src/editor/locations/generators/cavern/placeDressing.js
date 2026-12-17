@@ -28,8 +28,8 @@ export const DISTRICTS = Object.freeze({
     growth: ({ halfLength }) => range(7 - halfLength, halfLength - 7, GROWTH_STEP).map(z => ({ x: 6.8, z })),
   },
   compound: {
-    built: () => [...range(-20, 7, 0.9).map(z => [-3.5, z, 0.7]), [-3.5, 11.6, 1.4], ...[-15, -6, 3].map(z => [3.6, z, 3.5])],
-    crystals: () => [[-5.6, 9, 1, 2.4], [-5.6, 14.4, 1, 2.4], [-6.5, -14, 0.8, 1.8]].map(([x, z, size, power]) => ({ x, z, size, power })),
+    built: () => [...range(-20, 7, 0.9).map(z => [-3.5, z, 0.7]), [-3.5, 11.6, 1.4], ...[-15, 3].map(z => [3.6, z, 3.5]), [10, -6, 3], [4.1, -12.5, 2.4], [4.1, 0.5, 2.4]],
+    crystals: () => [[-5.6, 9, 1, 2.4], [-5.6, 14.4, 1, 2.4], [-6.5, -14, 0.8, 1.8], [3.9, -6, 0.9, 2]].map(([x, z, size, power]) => ({ x, z, size, power })),
     growth: () => range(-18, 6, GROWTH_STEP).map(z => ({ x: -6.6, z })),
   },
   beds: {

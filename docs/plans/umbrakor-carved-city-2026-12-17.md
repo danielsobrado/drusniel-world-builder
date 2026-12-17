@@ -1,8 +1,8 @@
 # Umbra'kor: carved homes below, lone towers above
 
-Status, 17 December 2026: the carved homes are built in all 62 cities, in four faction styles. They have been seen in
-software renders only; the native look and frame times wait in the
-[long-run queue](../long-run-queue-2026-12-17.md), item 62. The ruins and towers above ground are not built.
+Status, 17 December 2026: all of this plan is built: the carved homes of all 62 cities in four faction styles, the cut
+courts, one home in each city to walk into, and the ruins and towers above ground. It has been seen in software renders
+only; the native look and frame times wait in the [long-run queue](../long-run-queue-2026-12-17.md), items 62 and 65.
 
 Owner direction, 17 December 2026: the houses of Umbra'kor should be carved out of the stone. Above ground there may be
 some isolated ruins and towers, but the population lives below. Cities follow their factions, in about four styles
@@ -27,8 +27,16 @@ style is the `params` of the faction's archetype: `carving`, `glow`, `windowTint
 ## What is built
 
 - **Types.** Cliff fronts, stalagmite houses round the market and for the citadel, and hanging houses with one bridge
-  (towns over 1,200 people with room over the void, at most three). The walled compounds have cliff fronts; the cut
-  court is not built.
+  (towns over 1,200 people with room over the void, at most three).
+- **Cut court.** Behind a compound's wall, a yard sunk 6 m into the cliff between two cliff fronts. Its three faces are
+  one height, so one railed gallery runs round them, with a door on each (`cutCourt` in `planHomes`).
+- **A home to walk into.** In each city, the terrace home nearest the market stands open: a vaulted room of 4.6 by
+  5.5 m with a bed, a table, a bench, jars and a hanging lamp (`homeRoom`).
+- **Simpler far homes.** Homes no bridge reaches have one step round each opening and no fine marks: at most about 700
+  triangles before they are roofed and lit (`distantStyle`). They also carry no wear.
+- **Wear.** Faces stray up to 5 cm from true, ribs and ledges have broken edges, and the rock is darker at its foot and
+  below sills, and paler where hands rub it by the doors (`faceWear`). Rails lean, rust and miss a bar here and there.
+  Furniture goes through `worn` ([`gen/wear.js`](../../src/editor/locations/gen/wear.js)).
 - **Code.** `src/editor/locations/generators/cavern/carved/`: `planHomes` (where), `homeRock` (the rock they are cut
   from), `facePlan`, `ornaments` and `carveFacade` (the cuts), `CarvedSkin` (the mesh), `rockHosts` (flat or round), `CarvedHomes`.
 - **Doors and windows** follow the [opening rules](../opening-rules-2026-12-17.md): `facePlan` plans a face, and nothing a
@@ -36,10 +44,11 @@ style is the `params` of the faction's archetype: `carving`, `glow`, `windowTint
 - **Rock and solids are one shape.** The cliff a front is cut from comes forward to its edges and goes on over its brow.
   Walkers are kept out of that same block, and it is hollow behind the openings as deep as the style cuts them.
 - **Measured over all 62 cities.** Every district can be walked to from the gate. No opening has rock in it, and no
-  walkable spot lies inside rock. Meshes run from 269,000 to 585,000 triangles (314,000 to 741,000 before).
-  Generation takes about 0.8 to 1.8 s in Node.
-- **Not built.** A simpler version of the façades for across the cavern, the cut court, a home to walk into, and all of
-  the part above ground.
+  walkable spot lies inside rock. Meshes run from 292,000 to 682,000 triangles (314,000 to 741,000 before the homes
+  were carved). Generation takes about 1.5 s in Node, 4 to 11 % more than without the court, the room and the wear.
+- **Above ground.** See [region peoples](../region-peoples-2026-12-17.md#ruins-and-towers).
+
+![Cut courts of a great house and of wardens, open homes from outside and within](../images/umbrakor-court-and-home-2026-12-17.jpg)
 
 The rest of this document is the plan as it was written.
 

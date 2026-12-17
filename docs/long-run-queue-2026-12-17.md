@@ -1773,6 +1773,9 @@ were trimmed and levelled offline but not heard in game.
   and crystal colour after tone mapping, and the hanging house with its bridge.
 - Enter one town of each: Metasadhell (burg 6, temple), Olothionfena (96, web), Xaalben (58, warden), Vhaltha (238, great
   houses).
+- In Metasadhell and Vhaltha also look at the cut court from the street and from inside the yard, and walk into the open
+  home (the terrace home nearest the market): lamp light on its walls, whether the camera stays out of the rock in a room
+  3.6 m high, and that the wear does not shimmer. Use a SHA with `carved/homeRoom.js`.
 - Frame-time p95 and draws at the gate and on the home terrace, A B A B against the commit before.
 
 ### Owned elsewhere — not to be run from here
@@ -1820,6 +1823,16 @@ were trimmed and levelled offline but not heard in game.
   settlement, then also check the underground gate. Reject shader errors,
   incomplete scenery, missing regional work, lost focus and divergent routes.
   Record results by switch, camera pose, adapter and revision.
+
+### 65. Ruins and towers above Umbra'kor · native look and approach cost — queued
+
+- Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
+  `src/editor/world/settlements/ruins/`. What they are: [ruins and towers](region-peoples-2026-12-17.md#ruins-and-towers).
+- Teleport near one kept tower and three ruins (the settlements whose `outpost` is set). Look at basalt tone beside the
+  region's rock, moss and snow on broken tops, the fire at dusk, the two wardens, and the changes to the far version at
+  about 84 m and to the skyline beyond it. Walk through every open door.
+- No town name may appear on arrival and no town sounds may play.
+- `npm run qa:perf` with a settlement approach to a ruin, A B A B against the commit before.
 
 ## Findings waiting for the 0B report
 

@@ -1,6 +1,12 @@
 import * as THREE from 'three/webgpu';
+import { splitLong } from '../../../gen/wear.js';
+import { faceWear } from './faceWear.js';
 import { openingOutline } from './openings.js';
 
+/** Longest edge left on a worn face, metres. */
+const GRAIN = 1.05;
+/** What gives light of its own shows no dirt. */
+const GLOWING = new Set(['window', 'line']);
 const mixOf = (a, b, t) => a + (b - a) * t;
 
 /**
@@ -8,26 +14,24 @@ const mixOf = (a, b, t) => a + (b - a) * t;
  * joins the next, so the face has no joints: the rock round an opening, the steps of its frame, its reveal.
  */
 export class CarvedSkin {
-  /** @param {(u: number, v: number, d: number) => {x: number, y: number, z: number}} host */
-  constructor(host) {
-    this.host = host;
+  /**
+   * @param {(u: number, v: number, d: number) => {x: number, y: number, z: number}} host
+   * @param {{ wear?: ?number, grain?: number }} [options] `wear`: the seed of its wear (faceWear), none when left out; `grain`: how finely that is drawn
+   */
+  constructor(host, { wear = null, grain = GRAIN } = {}) {
+    Object.assign(this, { host, wear, grain });
     this.sheets = new Map();
+    this.openings = [];
   }
 
   #sheet(material) {
-    if (!this.sheets.has(material)) this.sheets.set(material, { positions: [], tints: [] });
+    if (!this.sheets.has(material)) this.sheets.set(material, []);
     return this.sheets.get(material);
   }
 
   /** A triangle of `[u, v, d]` corners, counter-clockwise as one stands before the face. */
   triangle(a, b, c, shade, material = 'carved') {
-    const { positions, tints } = this.#sheet(material);
-    [a, b, c].forEach(([u, v, d], index) => {
-      const { x, y, z } = this.host(u, v, d);
-      positions.push(x, y, z);
-      const tone = Array.isArray(shade) ? shade[index] : shade;
-      tints.push(tone, tone, tone);
-    });
+    this.#sheet(material).push([a, b, c].map(([u, v, d], index) => [u, v, d, Array.isArray(shade) ? shade[index] : shade]));
   }
 
   quad(a, b, c, d, shade, material) {
@@ -48,12 +52,14 @@ export class CarvedSkin {
    * A bay of the face with one opening in it, set back through `frames` steps.
    * @param {{ shape: string, at: number, width: number, height: number, foot: number, frames: number, step: number, depth: number }} opening
    *   the clear opening, `at` its middle along the face; `step` metres each frame is wider than the next, `depth` metres to its back
-   * @param {{ material: string, shade: number, head: number }} pane what closes it, and its tone at its foot and its head
+   * @param {?{ material: string, shade: number, head: number }} pane what closes it, and its tone at its foot and its head; null leaves it open
+   * @returns {number[][]} the outline of the opening at its back
    */
   bay([u0, v0], [u1, v1], opening, shadeAt, pane) {
     const { shape, at: middle, width, height, foot, frames, step, depth } = opening;
     const outline = (frame) => openingOutline(shape, width + step * 2 * frame, height + step * frame * (foot > 0.2 ? 1.6 : 1), Math.max(v0, v0 + foot - (foot > 0.2 ? step * frame * 0.6 : 0)))
       .map(([u, v]) => [u + middle, v]);
+    this.openings.push({ u: middle, v: v0 + foot, width, door: foot <= 0.2 });
     const rim = outline(frames), split = 2;
     const edge = [
       ...Array.from({ length: split }, (_, i) => [mixOf(u0, u1, i / split), v0]), ...Array.from({ length: split }, (_, i) => [u1, mixOf(v0, v1, i / split)]),
@@ -71,6 +77,12 @@ export class CarvedSkin {
       ring = next;
     }
     this.#wall(ring, at, depth, 0.5);
+    if (pane) this.#pane(ring, depth, pane);
+    return ring;
+  }
+
+  /** Closes an outline at a depth. */
+  #pane(ring, depth, pane) {
     const heights = ring.map(([, v]) => v), low = Math.min(...heights), tall = Math.max(...heights) - low;
     for (let index = 1; index < ring.length - 1; index += 1) {
       const corners = [ring[0], ring[index], ring[index + 1]];
@@ -78,8 +90,11 @@ export class CarvedSkin {
     }
   }
 
-  /** The face between a bay's edge and its opening. An opening that stands on the bay's foot is open below. */
-  #pierced(edge, hole, foot, shadeAt) {
+  /**
+   * The face between a bay's edge and its opening. An opening that stands on the bay's foot is open below. At a
+   * `depth` it is the back of that wall, seen from the room behind it.
+   */
+  #pierced(edge, hole, foot, shadeAt, depth = 0) {
     const grounded = hole[0][1] <= foot + 1e-6;
     const contour = grounded
       // Along the foot to the opening, over its head, and on: one outline without a hole.
@@ -89,8 +104,38 @@ export class CarvedSkin {
     const faces = THREE.ShapeUtils.triangulateShape(points.slice(0, contour.length), holes.length ? [points.slice(contour.length)] : []);
     for (const face of faces) {
       let corners = face.map(index => points[index]);
-      if (THREE.ShapeUtils.area(corners) < 0) corners = [corners[0], corners[2], corners[1]];
-      this.triangle(...corners.map(({ x, y }) => [x, y, 0]), corners.map(({ y }) => shadeAt(y)));
+      if (THREE.ShapeUtils.area(corners) < 0 !== depth > 0) corners = [corners[0], corners[2], corners[1]];
+      this.triangle(...corners.map(({ x, y }) => [x, y, depth]), corners.map(({ y }) => shadeAt(y)));
+    }
+  }
+
+  /**
+   * A room cut out behind the face, from depth `near` to `far`, with the way in through its front wall.
+   * @param {number[][]} outline its cross-section, counter-clockwise: left foot, middle of the floor, right foot, and round
+   * @param {number[][]} door the outline of the opening where it comes through
+   */
+  hollow(outline, door, near, far, shadeAt) {
+    this.#pierced(outline, door, 0, shadeAt, near);
+    for (const [index, a] of outline.entries()) {
+      const b = outline[(index + 1) % outline.length];
+      // Its floor is the cavern's own.
+      if (a[1] === 0 && b[1] === 0) continue;
+      this.quad([...a, near], [...b, near], [...b, far], [...a, far], [a, b, b, a].map(([, v]) => shadeAt(v)));
+    }
+    for (let index = 1; index < outline.length - 1; index += 1) {
+      const corners = [outline[0], outline[index], outline[index + 1]];
+      this.triangle(...corners.map(corner => [...corner, far]), corners.map(([, v]) => shadeAt(v)));
+    }
+  }
+
+  /** An open door's leaf, `thick` metres of iron standing against the back of a wall at `depth`. */
+  leaf(outline, depth, thick) {
+    for (let index = 1; index < outline.length - 1; index += 1) {
+      this.triangle(...[outline[0], outline[index + 1], outline[index]].map(corner => [...corner, depth + thick]), 1, 'door');
+    }
+    for (const [index, a] of outline.entries()) {
+      const b = outline[(index + 1) % outline.length];
+      this.quad([...b, depth], [...a, depth], [...a, depth + thick], [...b, depth + thick], 0.8, 'door');
     }
   }
 
@@ -162,7 +207,20 @@ export class CarvedSkin {
 
   /** Geometry by material, each with its own baked tint. */
   parts() {
-    return [...this.sheets].map(([material, { positions, tints }]) => {
+    const wear = this.wear === null ? null : faceWear(this.host, this.openings, this.wear);
+    return [...this.sheets].map(([material, triangles]) => {
+      const positions = [], tints = [];
+      const put = (...corners) => {
+        for (const [u, v, d, shade] of corners) {
+          const { at, tone } = wear ? wear([u, v, d]) : { at: [u, v, d], tone: 1 }, { x, y, z } = this.host(...at), tint = GLOWING.has(material) ? shade : shade * tone;
+          positions.push(x, y, z);
+          tints.push(tint, tint, tint);
+        }
+      };
+      for (const corners of triangles) {
+        if (wear) splitLong(...corners, this.grain, put);
+        else put(...corners);
+      }
       const geometry = new THREE.BufferGeometry();
       geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
       geometry.setAttribute('tint', new THREE.Float32BufferAttribute(tints, 3));

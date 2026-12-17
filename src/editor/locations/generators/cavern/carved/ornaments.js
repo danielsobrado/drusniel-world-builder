@@ -20,6 +20,9 @@ export function shapeOf({ form, line, span, v, width, thick, at }) {
 const ribs = ({ edges, closed }) => (closed ? edges.slice(0, -1) : edges);
 const floors = ({ storeys }, from = 1, to = storeys - 1) => Array.from({ length: Math.max(0, to - from + 1) }, (_, index) => from + index);
 
+/** A walk along the first floor, as wide as the face. */
+export const galleryOf = ({ width, storey }) => shelf([-width / 2, width / 2], storey + 0.05, { thick: 0.2, out: 1.1, shade: 1.04, split: 6 });
+
 export const ORNAMENTS = Object.freeze({
   /** Slender ribs between the bays, running up past the face to needle tips. */
   needles: {
@@ -47,10 +50,10 @@ export const ORNAMENTS = Object.freeze({
 
   /** A web over the door, as high as the next floor: threads of stone out from its head, and rings across them. */
   web: {
-    before({ door: [width, height, rim], storey, storeys, height: top }) {
-      // From the corner of the door's frame to a little over the next floor, below its windows.
+    before({ door: [width, height, rim], storey, storeys, height: top, gallery }) {
+      // From the corner of the door's frame to a little over the next floor, below its windows; a gallery stops it short.
       const hub = [0, height * 0.62], near = Math.hypot(width / 2 + rim, height + rim - hub[1]) + 0.08, threads = 9;
-      const far = Math.max(near + 0.35, Math.min(width * 0.5 + 2.3, (storeys > 1 ? storey + 0.4 : top - 0.1) - hub[1]));
+      const far = Math.max(near + (gallery ? 0.1 : 0.35), Math.min(width * 0.5 + 2.3, (gallery ? storey - 0.5 : storeys > 1 ? storey + 0.4 : top - 0.1) - hub[1]));
       // A house of one floor has its windows beside the door, so the web keeps over it.
       const lean = storeys > 1 ? 0.04 : 0.28;
       const at = (index, radius) => {
@@ -80,9 +83,9 @@ export const ORNAMENTS = Object.freeze({
     },
   },
 
-  /** Heavy bands at every floor, as wide as the face. */
+  /** Heavy bands at every floor, as wide as the face; a gallery is its own. */
   bands: {
-    before: (face) => floors(face, 1, face.storeys).map(level => shelf([-face.width / 2, face.width / 2], face.storey * level + 0.16, { thick: 0.2, out: 0.2, shade: 1.06, split: 16 })),
+    before: (face) => floors(face, face.gallery ? 2 : 1, face.storeys).map(level => shelf([-face.width / 2, face.width / 2], face.storey * level + 0.16, { thick: 0.2, out: 0.2, shade: 1.06, split: 16 })),
   },
 
   /** A fighting gallery under the brow: corbels, and a walk standing out over them. */

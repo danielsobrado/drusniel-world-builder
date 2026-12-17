@@ -2,6 +2,7 @@ import { createRng } from '../../../gen/noise.js';
 import { LAKE } from '../CavernRock.js';
 import { outside } from '../cavernGeometry.js';
 import { turnedPoint } from '../TurnedBuilder.js';
+import { roomFor } from './homeRoom.js';
 
 const P = (x, y, z) => ({ x, y, z });
 const ACROSS = Math.PI / 2;
@@ -42,7 +43,8 @@ export function planHomes(plan, seed, { count, crowned }) {
         front(at, yaw, [-5.4, z], ACROSS, 5, { width: r(5.6, 6.1), height: r(...storeys) + 0.6, rock: { wide: beside(1) && beside(-1) ? 3.9 : 3.05, deep: 10, over: 9 } });
       }
     } else if (role === 'compound') {
-      for (const [z, height] of [[-15, 9], [-6, 12], [3, 7]]) front(at, yaw, [3.6, z], -ACROSS, 5.4, { width: 7, height, rock: { wide: 4.6, deep: 10, over: 9 }, great: true });
+      homes.push(...cutCourt(at, yaw));
+      for (const [z, height] of [[-15, 9], [3, 7]]) front(at, yaw, [3.6, z], -ACROSS, 5.4, { width: 7, height, rock: { wide: 4.6, deep: 10, over: 9 }, great: true });
     }
   }
   for (const { at, half } of perches) {
@@ -51,8 +53,33 @@ export function planHomes(plan, seed, { count, crowned }) {
       front(at, 0, [side * 1.5, offset], -side * ACROSS, 4.2, { width: 5.2, height: r(4.4, 8), far: true, rock: { wide: 3.2, deep: 8, over: 7 } });
     }
   }
+  openHome(homes, districts, market);
   homes.push(...hangingHouses(plan, count, r));
   return homes;
+}
+
+/** One home on the terraces stands open: the one whose door is nearest the market, so that people come by it. */
+function openHome(homes, districts, { at: market }) {
+  const terraces = districts.filter(({ role }) => role === 'homes'), away = ({ at }) => Math.hypot(at.x - market.x, at.z - market.z);
+  const [nearest] = homes.filter(({ type, far, at }) => type === 'front' && !far && terraces.some(place => place.at.y === at.y && outside(place, at.x, at.z) < 0))
+    .toSorted((a, b) => away(a) - away(b));
+  if (nearest) nearest.room = roomFor(nearest);
+}
+
+/** The yard sunk in the cliff between a compound's two houses, in the district's own frame: its mouth, middle, half width and depth. */
+const COURT = Object.freeze({ mouth: 0.9, middle: -6, half: 4.05, deep: 6, height: 10.6, gallery: 1.1 });
+
+/** The great house round its yard: three faces of one height, so that one gallery runs round all of them. */
+function cutCourt(place, yaw) {
+  const { mouth, middle, half, deep, height, gallery } = COURT, wing = deep - 0.6, back = mouth + deep;
+  const face = (x, z, turn, home) => ({ type: 'front', yaw: yaw + turn, at: turnedPoint(place, yaw, [x, 0, z]), height, great: true, court: true, ...home });
+  return [
+    face(back, middle, -ACROSS, { width: half * 2 - 0.1, rock: { wide: half + 0.5, deep: 6, over: 9 }, gallery: { rail: [gallery - half, half - gallery] } }),
+    // Seen from the yard one wing runs away to the left, the other to the right.
+    ...[[-1, 0], [1, Math.PI]].map(([side, turn]) => face(back - 0.05 - wing / 2, middle + side * half, turn, {
+      width: wing, rock: { wide: wing / 2 + 0.2, deep: 3, over: 9 }, gallery: { rail: side < 0 ? [-wing / 2, wing / 2 - gallery] : [gallery - wing / 2, wing / 2] },
+    })),
+  ];
 }
 
 /** Room a hanging house keeps from everything below and beside it, seen from above, and over the highest of it. */

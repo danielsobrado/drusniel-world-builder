@@ -13,6 +13,8 @@ export const COURSE = 0.42;
 const STEP = 0.62;
 /** Least that stays standing of a breached wall. */
 const STUB = COURSE * 2;
+/** How unevenly it breaks: courses more or less from one step to the next. */
+const RAGGED = 1.5;
 /** Metres a pointed head keeps its full width for, as a share of its height. */
 const SPRING = 0.58;
 
@@ -49,7 +51,8 @@ export function standingWall({ host, length, closed = false, built, thickness, b
       if (closed) away = Math.min(away, length - away);
       if (away < width / 2) gone = Math.max(gone, full * down * Math.cos(away / width * Math.PI) ** 0.8 * (0.8 + chance(seed, index) * 0.4));
     }
-    const courses = Math.floor((full - gone) / COURSE + 1e-6);
+    if (gone) gone += (chance(seed, index + count) - 0.5) * 2 * RAGGED * COURSE;
+    const courses = Math.min(Math.floor((full - gone) / COURSE + 1e-6), Math.round(full / COURSE));
     fallen.push(gone ? Math.max(Math.min(STUB, full), courses * COURSE) : full);
   }
   const top = (u) => fallen[Math.max(0, Math.min(count - 1, Math.floor((u + length / 2) / step)))];

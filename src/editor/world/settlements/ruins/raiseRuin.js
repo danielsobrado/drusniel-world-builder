@@ -1,8 +1,9 @@
-import { GrownMesh, polar, scaled } from '../grown/GrownMesh.js';
+import { GrownMesh, lerp, polar, scaled } from '../grown/GrownMesh.js';
 import { fallenBlock, hewn, layWall } from './layWall.js';
 import { RUIN_PALETTE as P } from './ruinPalette.js';
 import { ruinForm } from './ruinForms.js';
 import { COURSE } from './ruinWall.js';
+import { chipOf } from './weathering.js';
 
 /**
  * One ruined or kept piece (ruinForms) as packed mesh parts (SettlementMeshData).
@@ -41,11 +42,13 @@ function wallUp(mesh, { host, thickness }, { u, v, width, height }) {
 
 /** Battlements: upright stones round the head of a wall, each narrowing to its top. */
 function crown(mesh, { wall: { host, length, thickness }, y, count, height }) {
-  const pitch = length / count;
+  const pitch = length / count, { random } = mesh;
   mesh.use('stone');
   for (let index = 0; index < count; index += 1) {
     const u = -length / 2 + pitch * (index + 0.5), half = pitch * 0.27;
-    hewn(mesh, (i, j, k) => host.at(u + (i * 2 - 1) * half * (1 - j * 0.42), y + height * j, thickness * (0.08 + 0.5 * k)), [half * 2, height, thickness / 2], mesh.shade(P.trim, 0.12));
+    // Each has lost some of its point, one way or the other, and here and there one is a stump.
+    const left = 1 - random() * 0.22, right = 1 - random() * 0.22, stands = height * (random() < 0.16 ? 0.45 : 1), size = [half * 2, stands, thickness / 2];
+    hewn(mesh, (i, j, k) => host.at(u + (i * 2 - 1) * half * (1 - j * 0.42), y + stands * j * lerp(left, right, i), thickness * (0.08 + 0.5 * k)), size, mesh.shade(P.trim, 0.2), { chip: chipOf(random, size) });
   }
 }
 
@@ -56,7 +59,9 @@ function raiseColumn(mesh, { x, z, radius, height }) {
   const drums = Math.max(1, Math.round(height / (COURSE * 2)));
   for (let index = 0; index < drums; index += 1) {
     const low = 0.2 + (height - 0.2) * index / drums, high = 0.2 + (height - 0.2) * (index + 1) / drums - 0.02;
-    mesh.limb([[x, low, z], [x, high, z]], [radius, radius * 0.98], { sides: 10, steps: 1, color: mesh.shade(P.trim, 0.14) });
+    // Drums have shifted on one another, and the last is broken off askew.
+    const [dx, dz] = [0, 1].map(() => (mesh.random() - 0.5) * radius * 0.22), lean = index === drums - 1 ? radius * 0.3 : 0.02;
+    mesh.limb([[x + dx, low, z + dz], [x + dx + lean, high, z + dz - lean * 0.5]], [radius, radius * (index === drums - 1 ? 0.8 : 0.97)], { sides: 10, steps: 1, color: mesh.shade(P.trim, 0.2) });
   }
 }
 
@@ -65,7 +70,8 @@ function layDeck(mesh, { y, radius }) {
   mesh.use('wood');
   for (let index = 0; index < boards; index += 1) {
     const z = -radius + width * (index + 0.5);
-    mesh.box([0, y - 0.08, z], [width - 0.02, 0.16, Math.sqrt(radius ** 2 - z * z) * 2], Math.PI / 2, mesh.shade(P.deck, 0.14));
+    const [drop, skew, short] = [0.03, 0.03, 0.3].map((most) => mesh.random() * most);
+    mesh.box([0, y - 0.08 - drop, z], [width - 0.02 - skew, 0.16, Math.sqrt(radius ** 2 - z * z) * 2 - short], Math.PI / 2 + (skew - 0.015), mesh.shade(P.deck, 0.26));
   }
 }
 
@@ -75,7 +81,7 @@ function layRoof(mesh, { halfX, from, to, slope }) {
   mesh.use('stone');
   for (let index = 0; index < slabs; index += 1) {
     const z = from + deep * (index + 0.5);
-    mesh.box([0, slope(z) - 0.1, z], [halfX * 2 + 0.3, 0.3, deep + 0.12], 0, mesh.shade(P.trim, 0.12));
+    mesh.box([0, slope(z) - 0.1 - mesh.random() * 0.05, z], [halfX * 2 + 0.3 - mesh.random() * 0.14, 0.3, deep + 0.12], (mesh.random() - 0.5) * 0.04, mesh.shade(P.trim, 0.2));
   }
 }
 

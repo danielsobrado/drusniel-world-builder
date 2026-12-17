@@ -5,7 +5,7 @@ import { generateLocation } from '../src/editor/locations/LocationBuilder.js';
 import { GlowTone } from '../src/editor/locations/gen/GlowTone.js';
 import { bridgeWay } from '../src/editor/locations/generators/cavern/carved/CarvedHomes.js';
 import { CarvedSkin } from '../src/editor/locations/generators/cavern/carved/CarvedSkin.js';
-import { carveFacade, deepestCut } from '../src/editor/locations/generators/cavern/carved/carveFacade.js';
+import { carveFacade, deepestCut, distantStyle } from '../src/editor/locations/generators/cavern/carved/carveFacade.js';
 import { ORNAMENT_NAMES } from '../src/editor/locations/generators/cavern/carved/ornaments.js';
 import { planHomes } from '../src/editor/locations/generators/cavern/carved/planHomes.js';
 import { cliffHost, columnHost } from '../src/editor/locations/generators/cavern/carved/rockHosts.js';
@@ -113,5 +113,62 @@ for (const city of largest) {
     }
     const inRock = ground.filter(({ x, y, z }) => grid.sample(x, y + EYE, z) < 0);
     assert.ok(inRock.length <= ground.length * 0.002, `${inRock.length} of ${ground.length} spots put the eye in rock`);
+
+    const open = homes.filter(({ room }) => room);
+    assert.equal(open.length, 1, 'one home stands open');
+    const [home] = open, { host } = hostOf(home, carving), { half, deep, height } = home.room, back = deepestCut(carving) + deep;
+    const spots = visit(rest.nav, host, home.at.y);
+    assert.ok(spots.some(([, d]) => d > back - 1), 'one walks in to the back of the room');
+    assert.ok(spots.every(([u, d]) => d < 0.4 || d < back && Math.abs(u) < half), 'and nowhere into its walls');
+    for (const [u, d] of spots.filter(([, d]) => d > 0)) {
+      const { x, y, z } = host(u, EYE, d);
+      assert.ok(grid.sample(x, y, z) > 0, `rock in the room at ${u.toFixed(1)}, ${d.toFixed(1)}`);
+    }
+    assert.ok(home.height > height && spots.filter(([, d]) => d > back - deep + 0.5).length > 60, 'with room to turn round');
   });
 }
+
+/** Every spot before and behind a home's door that one reaches on foot from a step outside it, as `[u, d]` on its face. */
+function visit(nav, host, level) {
+  const step = 0.2, seen = new Set(['0,-5']), queue = [[0, -5]], spots = [];
+  while (queue.length) {
+    const [i, j] = queue.pop();
+    spots.push([i * step, j * step]);
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const [u, d] = [i + di, j + dj], key = `${u},${d}`;
+      if (seen.has(key) || Math.abs(u * step) > 4 || d * step < -1.4) continue;
+      const start = { ...host(i * step, 0, j * step), y: level }, end = host(u * step, 0, d * step);
+      if (nav.resolve({ start, displacement: { x: end.x - start.x, z: end.z - start.z } }).blocked) continue;
+      seen.add(key);
+      queue.push([u, d]);
+    }
+  }
+  return spots;
+}
+
+test('a compound holds a yard with a gallery on three sides, level all round and with a door on each', () => {
+  const courts = cities.map(city => ({ city, faces: homesOf(city).filter(({ court }) => court) }));
+  for (const { city: { plan, id }, faces } of courts) assert.equal(faces.length, plan.districts.some(({ role }) => role === 'compound') ? 3 : 0, `town ${id}`);
+  for (const faction of FACTIONS) {
+    const { city, faces } = courts.find(({ city: own, faces: { length } }) => length && own.faction === faction), levels = new Set();
+    for (const { width, height, at, yaw } of faces) {
+      const face = carveFacade(new CarvedSkin(cliffHost(at, yaw)), { width, height, gallery: true }, city.site.params.carving, createRng(Number(city.id)));
+      levels.add(face.gallery.v.toFixed(3));
+      assert.ok(face.ledger.openings.some(({ kind, v }) => kind === 'door' && Math.abs(v - face.gallery.v) < 0.01), `${faction}: no way out onto the gallery`);
+    }
+    assert.equal(levels.size, 1, faction);
+    // The three look at one another across the yard.
+    const middle = { x: faces.reduce((sum, { at }) => sum + at.x, 0) / 3, z: faces.reduce((sum, { at }) => sum + at.z, 0) / 3 };
+    for (const { at, yaw } of faces) assert.ok((middle.x - at.x) * Math.sin(yaw) + (middle.z - at.z) * Math.cos(yaw) > 0, `${faction}: a face looks out of the yard`);
+  }
+});
+
+test('homes nobody comes near are cut simpler than the rest, with doors and windows all the same', () => {
+  for (const { site: { params: { carving } } } of largest) {
+    const [near, far] = [carving, distantStyle(carving)].map((style) => {
+      const skin = new CarvedSkin(cliffHost({ x: 0, y: 0, z: 0 }, 0)), face = carveFacade(skin, { width: 5.2, height: 8 }, style, createRng(3));
+      return { openings: face.ledger.openings.length, triangles: skin.parts().reduce((sum, { geometry }) => sum + geometry.attributes.position.count / 3, 0) };
+    });
+    assert.ok(far.triangles < near.triangles && far.triangles < 1000 && far.openings >= 2, `${carving.opening}: ${JSON.stringify({ near, far })}`);
+  }
+});
