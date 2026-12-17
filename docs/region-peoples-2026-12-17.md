@@ -51,7 +51,7 @@ Owner decisions, 16 December 2026.
 
 | Region | Decision | Today |
 | --- | --- | --- |
-| Umbra'kor | Only a guarded gate in the rock above ground. The city is below, entered through a loading screen. | Built: a gate, its court and the rock round it |
+| Umbra'kor | Each town shows only a guarded gate in the rock. The city is below, entered through a loading screen. Since 17 December: homes below are to be carved, and a few lone ruins and towers may stand above ([plan](plans/umbrakor-carved-city-2026-12-17.md)). | Built: a gate, its court and the rock round it |
 | Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | Ordinary surface houses, and the first grown home and workshop in Sellean |
 
 Order of work:
@@ -107,6 +107,7 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   until the file is written again from it.
 - The people of a city are not shown in it yet. Sshanderi has 27 named people, and only its watchman is seen, at
   the gate.
+- The homes are blocks of masonry. The [carved city plan](plans/umbrakor-carved-city-2026-12-17.md) replaces them.
 - The gate still uses the general gatehouse model. The depth-warden gate of the
   [asset bible](asset-bible/regions/umbrakor.md) has not been made.
 - A game saved inside one of the old surface towns resumes on open ground, or beside the rock if it was near the
