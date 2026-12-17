@@ -248,6 +248,7 @@ function createFireballSpellVfx(deps) {
     projectileLight.intensity = 0;
     trail.visible = false;
     impact.position.copy(hit.point);
+    deps.onImpact?.(hit.point);
     const normal = hit.normal?.clone().normalize() ?? WORLD_UP;
     ring.quaternion.setFromUnitVectors(ringNormal, normal);
     ring.position.copy(normal).multiplyScalar(0.08);

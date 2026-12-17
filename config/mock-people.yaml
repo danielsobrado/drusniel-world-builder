@@ -10,7 +10,8 @@
 #   folk      What most people wear, by country; the others are seen in the clothes of their trade.
 #   models    Where our own models are kept: this share of a town's human villagers.
 #   bandits   Who keeps a camp of outlaws (`lairs` in region-peoples.yaml): how many, what they wear, and in metres how near
-#             they let anybody come (`notice`), how far from their place they go after them (`leash`), where they stop (`reach`).
+#             they let anybody come (`notice`), how far from their place they go after them (`leash`), where they stop (`reach`); their
+#             `life`, and their `blow`: points of harm and seconds to a blow (combat.yaml), and the same of the `chief`.
 assets: assets/people/kaykit-adventurers
 models: { villager: 0.34 }
 
@@ -40,7 +41,7 @@ folk:
   umbrakor: [drow-kin, drow-matron, mule-hand]
   wyrmreach: [clan-kin, neighbour, porter]
 
-bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, chief: bandit-chief, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
+bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, life: 55, blow: [8, 1.6], chief: { outfit: bandit-chief, life: 120, blow: [16, 2] }, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
 
 outfits:
   # Anybody

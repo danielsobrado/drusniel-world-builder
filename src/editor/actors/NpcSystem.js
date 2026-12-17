@@ -7,6 +7,7 @@ import { skinnedBounds } from '../character/glb/GlbCharacterView.js';
 import { createSeededRandom } from '../wildlife/math.js';
 import { STAND_IN } from './townCast.js';
 import { MOOD, goTowards, instinct, turnTo } from '../creatures/instinct.js';
+import { swing } from '../combat/swing.js';
 import { TownCrowd } from './TownCrowd.js';
 import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
@@ -14,15 +15,17 @@ import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResident
 const ARRIVE_DISTANCE = 1.5, CLIP_FADE = 0.35, TURN_RATE = 6;
 /** How many times as fast as they walk somebody runs. */
 const HASTE = 3.2;
+/** Seconds a body takes to go, and the half width of somebody as a share of their height. */
+const FADES = 1.5, GIRTH = 0.2;
 const LOD_DISTANCES = [0, 14, 32, 70], LOD_HYSTERESIS = 0.9;
 
 /** Gods' End animation/wander/LOD behavior, owned by a bounded resident manifest. */
 export class NpcSystem {
-  constructor({ scene, terrainView, assets, people = null, onInstalled, canStand = () => true,
+  constructor({ scene, terrainView, assets, people = null, onInstalled, canStand = () => true, combat = null,
     farAnimationLod = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentFarAnimationLod') === '1',
     sharedClips = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentSharedClips') === '1',
     animationTelemetry = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('residentAnimationTelemetry') === '1' }) {
-    Object.assign(this, { scene, terrainView, assets, onInstalled, canStand });
+    Object.assign(this, { scene, terrainView, assets, onInstalled, canStand, combat });
     this.farAnimationLod = farAnimationLod === true;
     this.animationTelemetry = animationTelemetry === true;
     this.animationFrame = 0;
@@ -35,7 +38,8 @@ export class NpcSystem {
   load(kind) {
     return kind.startsWith(STAND_IN) ? this.crowd.load() : this.assets.load(kind);
   }
-  setManifest(manifest) {
+  setManifest(records) {
+    const manifest = this.combat ? records.filter(({ id }) => !this.combat.isBuried(id)) : records;
     const next = new Map(manifest.map(record => [record.id, record]));
     for (const id of this.failed) if (this.desired.get(id)?.kind !== next.get(id)?.kind) this.failed.delete(id);
     this.desired = next;
@@ -65,6 +69,7 @@ export class NpcSystem {
     const entry = { record, walker, root, actions: {}, meshes: [], lodLevel: 0, current: null, x: record.x, z: record.z,
       random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {}, targetHeight: height },
       target: { x: record.x, z: record.z }, speed: height * 0.7 };
+    if (record.hostile && this.combat) Object.assign(entry, { name: record.professionTitle, radius: height * GIRTH, height, vigour: this.combat.vigour(record.hostile.life) });
     this.entries.set(record.id, entry); this.place(entry);
   }
   spawn(record, template) {
@@ -142,13 +147,15 @@ export class NpcSystem {
   }
   /** Those who let no one near (`record.hostile`) leave their day for a stranger. Whether one is at it. */
   confront(entry, stranger, step) {
-    const { record } = entry;
+    const { record, vigour } = entry;
     if (!record.hostile) return false;
-    entry.mood = instinct(entry.mood, { temper: 'fierce', wander: record.wander, ...record.hostile }, {
+    const nature = entry.nature ??= { temper: 'fierce', wander: record.wander, ...record.hostile };
+    entry.mood = instinct(entry.mood, vigour ? this.combat.roused(nature, vigour) : nature, {
       person: stranger ? Math.hypot(stranger.x - entry.x, stranger.z - entry.z) : Infinity,
       personFromHome: stranger ? Math.hypot(stranger.x - record.x, stranger.z - record.z) : Infinity,
       fromHome: Math.hypot(entry.x - record.x, entry.z - record.z),
     });
+    if (vigour && swing(entry, entry.mood === MOOD.menace, nature.blow[1], this.combat, step) && this.combat.reaches(stranger, entry.root.position)) this.combat.blow(nature.blow[0], entry.name);
     if (entry.mood === MOOD.calm) return false;
     entry.prowl ??= { prey: {} };
     const mover = Object.assign(entry.prowl, { x: entry.x, z: entry.z, yaw: entry.root.rotation.y });
@@ -160,9 +167,21 @@ export class NpcSystem {
     entry.target = { x: entry.x, z: entry.z };
     return true;
   }
+  /** Somebody slain lies where they fell, and then is gone. */
+  lie(entry, step) {
+    const { vigour: { fallen } } = entry, { lies } = this.combat.config.foes;
+    if (fallen > lies + FADES) { this.remove(entry.record.id, entry); return; }
+    this.place(entry);
+    this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, 0, step, { fallen, shown: Math.min(1, (lies + FADES - fallen) / FADES) });
+  }
+  /** Those who can be fought, for `Combat`. */
+  * foes() {
+    for (const entry of this.entries.values()) if (entry.vigour) yield entry;
+  }
   place(entry) {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
     entry.root.position.set(position.x, this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
+    entry.position = entry.root.position;
   }
   updateMixer(entry, dt) {
     if (!this.animationTelemetry) { entry.mixer.update(dt); return; }
@@ -178,6 +197,8 @@ export class NpcSystem {
     let eligible = 0, held = 0;
     if (this.crowd) this.crowd.seconds += step;
     for (const entry of this.entries.values()) {
+      entry.vigour?.pass(step);
+      if (entry.vigour?.slain) { this.lie(entry, step); continue; }
       const dx = entry.target.x - entry.x, dz = entry.target.z - entry.z, distance = Math.hypot(dx, dz);
       const from = { x: entry.x, z: entry.z }, roused = this.confront(entry, stranger, step);
       if (roused) this.fade(entry, entry.definition.clips.walk);
@@ -193,7 +214,7 @@ export class NpcSystem {
       }
       this.place(entry);
       if (entry.walker) {
-        this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, entry.mood === MOOD.menace);
+        this.crowd.move(entry.walker, { position: entry.root.position, yaw: entry.root.rotation.y }, Math.hypot(entry.x - from.x, entry.z - from.z), step, { swing: entry.mood === MOOD.menace ? entry.swing : null });
         continue;
       }
       const range = camera.position.distanceTo(entry.root.position);
@@ -219,6 +240,7 @@ export class NpcSystem {
   shiftWorld() { for (const entry of this.entries.values()) this.place(entry); }
   clear() { for (const [id, entry] of this.entries) this.remove(id, entry); this.desired.clear(); this.failed.clear(); this.pending.clear(); }
   remove(id, entry) {
+    if (entry.vigour?.slain) this.combat.bury(id);
     if (entry.walker) { this.crowd.remove(entry.walker); entry.root.removeFromParent(); this.entries.delete(id); return; }
     entry.mixer.stopAllAction(); entry.mixer.uncacheRoot(entry.model);
     entry.model.traverse(object => { if (object.isSkinnedMesh) object.skeleton.dispose(); });

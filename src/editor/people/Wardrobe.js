@@ -7,7 +7,7 @@ export class Wardrobe {
   constructor({ assets, races, kin, outfits, folk, models, bandits }) {
     Object.assign(this, { assets, races, kin, outfits, folk, models, bandits });
     for (const [trade, outfit] of Object.entries(outfits)) if (!outfit.body) throw new Error(`Mock people: the outfit of ${trade} needs a body.`);
-    for (const trade of bandits ? [bandits.chief, ...bandits.outfits] : []) if (!outfits[trade]) throw new Error(`Mock people: the bandits have no outfit "${trade}".`);
+    for (const trade of bandits ? [bandits.chief.outfit, ...bandits.outfits] : []) if (!outfits[trade]) throw new Error(`Mock people: the bandits have no outfit "${trade}".`);
     for (const [realm, trades] of Object.entries(folk)) for (const trade of trades) if (!outfits[trade]) throw new Error(`Mock people: the folk of ${realm} have no outfit "${trade}".`);
   }
 

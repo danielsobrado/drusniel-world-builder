@@ -1,0 +1,53 @@
+/* The life of whoever the player last hit, over the crosshair. */
+.hud-foe {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(220px, 46vw);
+  transform: translateX(-50%);
+  text-shadow: var(--hud-text-shadow);
+}
+
+.hud-foe[hidden],
+.hud-hurt[hidden] {
+  display: none;
+}
+
+.hud-foe__name {
+  color: var(--ds-parchment, #e5dcc8);
+  font: 600 calc(13.5px * var(--ds-hud-scale, 1)) / 1.2 var(--ds-font-display, Georgia, serif);
+  letter-spacing: 0.04em;
+}
+
+.hud-foe__track {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  border: 1px solid var(--ds-border-gold, rgb(184 161 118 / 36%));
+  border-radius: 3px;
+  background: var(--ds-surface-obsidian, rgb(21 27 32 / 88%));
+}
+
+.hud-foe__fill {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: #8f2f2f;
+  transition: transform 160ms ease-out;
+}
+
+.hud-hurt {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(130 20 20 / 60%) 100%);
+  animation: hud-hurt 420ms ease-out;
+}
+
+@keyframes hud-hurt {
+  from { opacity: var(--hurt, 0.6); }
+  to { opacity: 0; }
+}

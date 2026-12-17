@@ -9,8 +9,8 @@ export class Bestiary {
   constructor(config) {
     this.config = config;
     this.species = config.species;
-    for (const [name, { temper, gait, coat, notice, leash }] of Object.entries(this.species)) {
-      if (!TEMPERS.has(temper) || !GAITS.has(gait) || !coat?.length || !(notice > 0) || (temper === 'fierce' && !(leash > notice))) throw new Error(`Wildlife: ${name} needs a temper, a gait, a coat, how near it notices, and a leash if it is fierce.`);
+    for (const [name, { temper, gait, coat, notice, leash, life, bite }] of Object.entries(this.species)) {
+      if (!TEMPERS.has(temper) || !GAITS.has(gait) || !coat?.length || !(notice > 0) || !(life > 0) || (temper === 'fierce' && !(leash > notice && bite?.length === 2))) throw new Error(`Wildlife: ${name} needs a temper, a gait, a coat, life, how near it notices, and a leash and a bite if it is fierce.`);
     }
     for (const { biomes, of } of [...config.herds, ...config.dens]) for (const name of Object.keys(of)) if (!this.species[name]) throw new Error(`Wildlife: no "${name}" for the biomes ${biomes}.`);
     for (const name of Object.keys(config.towns.of)) if (!this.species[name]) throw new Error(`Wildlife: no "${name}" for the towns.`);
@@ -20,6 +20,12 @@ export class Bestiary {
   look(name, seed) {
     const { plan, coat } = this.species[name], [back, belly, mane = back] = coat[draw(seed, 1, coat.length)];
     return { key: name, plan, cloth: back, trim: belly, hair: mane, skin: belly, height: 0.9 + draw(seed, 2, 1001) / 1000 * 0.2 };
+  }
+
+  /** What a player calls it: "Winter wolf". */
+  static nameOf(key) {
+    const words = key.replace(/([A-Z])/g, ' $1').toLowerCase();
+    return words[0].toUpperCase() + words.slice(1);
   }
 
   static geometryOf = ({ plan }) => beastGeometry(plan);

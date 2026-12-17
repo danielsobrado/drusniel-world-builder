@@ -6,6 +6,7 @@
 @import './hud/hudVitals.css';
 @import './hud/hudNotifications.css';
 @import './hud/hudInteraction.css';
+@import './hud/hudFoe.css';
 @import './mobileControls.css';
 @import './hud/hudDesktopLayout.css';
 

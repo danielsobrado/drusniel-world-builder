@@ -14,16 +14,16 @@ import { STAND_IN } from './townCast.js';
  */
 export function banditBand(settlement, { tileSize, worldSeed, spots, wardrobe }) {
   if (!wardrobe?.bandits) return [];
-  const { band: [least, most], outfits, chief, notice, leash, reach, wander } = wardrobe.bandits, { loreRealm, cultureKey } = resolvePlaceIdentity(settlement);
+  const { band: [least, most], outfits, chief, notice, leash, reach, wander, life, blow } = wardrobe.bandits, { loreRealm, cultureKey } = resolvePlaceIdentity(settlement);
   const shares = REGION_RACES[loreRealm]?.[cultureKey] ?? Object.values(REGION_RACES[loreRealm] ?? {})[0] ?? { human: 1 };
   const seedOf = (index) => hash32(worldSeed ^ Math.imul(settlement.id, 977) ^ index), middle = { x: settlement.cellX * tileSize, z: -settlement.cellZ * tileSize };
   return Array.from({ length: least + seedOf(99) % (most - least + 1) }, (_, index) => {
     const seed = seedOf(index), turn = seed / 0xffffffff * Math.PI * 2, spot = spots?.length ? spots[index % spots.length] : middle, aside = index < (spots?.length ?? 0) ? 0.3 : 1.6;
-    const race = drawn(shares, seed), trade = index === 0 ? chief : outfits[seed % outfits.length];
+    const race = drawn(shares, seed), leads = index === 0, trade = leads ? chief.outfit : outfits[seed % outfits.length];
     return {
       id: `settlement:${settlement.id}:bandit:${index}`, settlementId: settlement.id, kind: `${STAND_IN}${race}:${trade}`, race, trade,
-      profession: trade, professionTitle: index === 0 ? 'Bandit Chief' : 'Bandit', role: 'outlaw', loreRealm, cultureKey,
-      x: spot.x + Math.cos(turn) * aside, z: spot.z + Math.sin(turn) * aside, wander, seed, hostile: { notice, leash, reach },
+      profession: trade, professionTitle: leads ? 'Bandit Chief' : 'Bandit', role: 'outlaw', loreRealm, cultureKey,
+      x: spot.x + Math.cos(turn) * aside, z: spot.z + Math.sin(turn) * aside, wander, seed, hostile: { notice, leash, reach, life: leads ? chief.life : life, blow: leads ? chief.blow : blow },
     };
   });
 }

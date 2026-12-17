@@ -3,6 +3,11 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import { lairsOf } from '../scripts/generate-region-peoples.mjs';
+import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
+import { Combat } from '../src/editor/combat/Combat.js';
+import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
+import { Group } from 'three';
+import { parts, wardrobe as clothes } from './helpers/people.js';
 import { banditBand } from '../src/editor/actors/BanditBand.js';
 import { Wardrobe } from '../src/editor/people/Wardrobe.js';
 import { LAIR_RULES } from '../src/worldIdentity/RegionBuildings.generated.js';
@@ -120,9 +125,33 @@ test('a camp is kept by a band of the country with a chief, and lets nobody near
     assert.ok(spots.length >= 6);
     const band = banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots, wardrobe });
     assert.ok(band.length >= least && band.length <= most);
-    assert.equal(band.filter(({ trade }) => trade === wardrobe.bandits.chief).length, 1);
+    assert.equal(band.filter(({ trade }) => trade === wardrobe.bandits.chief.outfit).length, 1);
     for (const { race, trade, seed, hostile } of band) { assert.ok(wardrobe.look({ race, trade, seed }) && hostile.leash > hostile.notice); races.add(race); }
     assert.deepEqual(banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots, wardrobe: null }), []);
   }
   assert.ok(races.size > 1);
+});
+
+test('bandits come at a stranger, hurt them, can be slain, and stay dead when the camp is asked for again', async () => {
+  const vitals = new PlayerVitals(), blows = [], combat = new Combat({ config: yaml.load(readFileSync('config/combat.yaml', 'utf8')), vitals, level: 'normal', onPlayerHurt: (blow) => blows.push(blow) });
+  const terrainView = { getCanonicalHeight: () => 0, getCanonicalWater: () => null, floatingOrigin: { toRender: (x, z) => ({ x: x - 100, z }) } };
+  const npcs = new NpcSystem({ scene: new Group(), terrainView, combat, assets: { dispose() {} }, people: { open: async () => ({ parts, wardrobe: clothes }) }, farAnimationLod: false, sharedClips: false, animationTelemetry: false });
+  const settlement = { ...town(3_000_001, 0, 0), outpost: 'camp', population: 0 }, band = banditBand(settlement, { tileSize: TILE, worldSeed: 5, spots: null, wardrobe: clothes });
+  combat.foes = () => npcs.foes();
+  for (let round = 0; round < band.length; round += 1) { npcs.setManifest(band); await new Promise((done) => setTimeout(done, 5)); }
+  assert.equal(npcs.entries.size, band.length);
+  const run = (seconds, stranger) => { for (let at = 0; at < seconds; at += 1 / 30) { npcs.update(1 / 30, null, stranger); combat.update(1 / 30); } };
+  run(12, { x: 8, y: 0, z: 0 });
+  assert.ok(blows.some(({ by }) => by === 'Bandit') && vitals.levels.life < 0.9);
+  // A burst where the band stands: spells and bodies are both in render space.
+  const spot = { x: -92, y: 0, z: 0 }, context = { origin: spot, target: spot, caster: spot, direction: { x: 0, y: 0, z: 1 }, forward: { x: 0, y: 0, z: 1 }, right: { x: 1, y: 0, z: 0 } };
+  for (let round = 0; round < 8; round += 1) combat.cast('grimoire', 'blight', context);
+  run(2, null);
+  const slain = [...npcs.entries.values()].filter(({ vigour }) => vigour.slain).map(({ record }) => record.id);
+  assert.ok(slain.length > 0 && vitals.xp.total > 0);
+  run(combat.config.foes.lies + 3, null);
+  npcs.setManifest(band);
+  await new Promise((done) => setTimeout(done, 5));
+  assert.ok(slain.every((id) => !npcs.entries.has(id)));
+  npcs.dispose();
 });

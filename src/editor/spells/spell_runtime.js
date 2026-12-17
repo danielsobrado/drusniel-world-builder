@@ -89,6 +89,30 @@ export function createSpellRuntime(deps) {
     };
   };
 
+  const foeUnder = (ray, from, to) => {
+    const aimed = deps.combat?.aimedAt(ray, from, to);
+    return aimed ? { position: aimed.foe.position, height: aimed.foe.height, metres: aimed.metres } : null;
+  };
+
+  /** The body under the crosshair, nearer than the ground behind it. */
+  const foeTarget = (maxRange) => {
+    const ground = getTerrainTarget(maxRange);
+    const foe = foeUnder(targetRay, casterGap(), ground ? ground.point.distanceTo(targetRay.origin) : maxRange);
+    return foe && { point: targetRay.at(foe.metres, new THREE.Vector3()), normal: targetDirection.clone().negate() };
+  };
+
+  /** Metres from the camera to the caster before it, so that nobody behind them is aimed at. */
+  const casterGap = () => {
+    const feet = deps.getCasterFeet?.(), { x, z } = getCamera().position;
+    return feet ? Math.hypot(feet.x - x, feet.z - z) : 0;
+  };
+
+  /** What a flying fireball meets first: a body, or the ground. */
+  const foeBefore = (ray, hit) => {
+    const foe = foeUnder(ray, 0, hit?.distance ?? fireballCollisionRange(config.fireball.vfx));
+    return foe ? { point: ray.at(foe.metres, new THREE.Vector3()), normal: ray.direction.clone().negate(), distance: foe.metres } : hit;
+  };
+
   const getEarthVfxTarget = () => {
     const override = earthTargetOverride;
     earthTargetOverride = null;
@@ -105,9 +129,10 @@ export function createSpellRuntime(deps) {
     lightning: config.lightning.vfx,
     fireball: config.fireball.vfx,
     getEarthTarget: getEarthVfxTarget,
-    getLightningTarget: () => getTerrainTarget(config.lightning.vfx.maxRange),
+    getLightningTarget: () => foeTarget(config.lightning.vfx.maxRange) ?? getTerrainTarget(config.lightning.vfx.maxRange),
+    onFireballImpact: (point) => deps.combat?.cast('elements', 'fireball', { origin: point, target: point, caster: point }),
     raycastFireballTerrain: (ray) => (
-      deps.raycastTerrain?.(ray, fireballCollisionRange(config.fireball.vfx)) ?? null
+      foeBefore(ray, deps.raycastTerrain?.(ray, fireballCollisionRange(config.fireball.vfx)) ?? null)
     ),
   });
 
@@ -137,7 +162,11 @@ export function createSpellRuntime(deps) {
     if (disposed || !isCastMode() || deps.isInputBlocked?.()) return false;
     const play = casts[spellId];
     const started = typeof play === 'function' ? play(durationMs) : false;
-    if (started) deps.onCast?.(spellId);
+    if (started) {
+      deps.onCast?.(spellId);
+      const aim = deps.combat?.config.spells.elements[spellId];
+      if (grimoire && aim?.targeting) deps.combat.cast('elements', spellId, grimoire.resolveContext(aim));
+    }
     return started;
   };
 
@@ -159,14 +188,17 @@ export function createSpellRuntime(deps) {
     raycastTerrain: (ray, maxRange) => deps.raycastTerrain?.(ray, maxRange) ?? null,
     groundHeight: deps.groundHeight,
     getCasterFeet: deps.getCasterFeet,
+    foeUnder,
   }) : null;
   let lastUpdateMs = null;
 
   const castGrimoire = (spellId) => {
     if (disposed || !grimoire || !isCastMode() || deps.isInputBlocked?.()) return false;
-    const started = grimoire.cast(spellId);
-    if (started) deps.onCast?.(spellId);
-    return started;
+    const context = grimoire.cast(spellId);
+    if (!context) return false;
+    deps.onCast?.(spellId);
+    deps.combat?.cast('grimoire', spellId, context);
+    return true;
   };
 
   const menu = createSpellMenu({

@@ -1,10 +1,13 @@
 import { Crowd } from '../people/Crowd.js';
 import { figuresFrom } from '../people/figureGeometry.js';
 import { personPose } from '../people/personPose.js';
+import { lungeAt, toppled } from '../combat/swing.js';
 import { createWorldPersonMaterial } from '../people/worldPersonMaterial.js';
 
 /** How fast one takes up and leaves off walking, in shares a second; and metres to two steps for each metre of height. */
 const EASE = 6, STRIDE = 0.78;
+/** Half the thickness of somebody lying down, as a share of their height. */
+const LYING = 0.13;
 
 /** Draws the stand-in people among a town's residents for `NpcSystem`, which moves them. */
 export class TownCrowd {
@@ -42,14 +45,15 @@ export class TownCrowd {
     this.#crowd.remove(figure);
   }
 
-  /** @param {object} walker from `add` @param {{ position: object, yaw: number }} at @param {number} walked metres since the last call @param {boolean} [menacing] whether they stand over somebody */
-  move(walker, { position: { x, y, z }, yaw }, walked, seconds, menacing = false) {
+  /** @param {object} walker from `add` @param {{ position: object, yaw: number }} at @param {number} walked metres since the last call @param {{ swing?: ?number, fallen?: number, shown?: number }} [fight] where in a blow they are, seconds they have lain slain, and how much of them is seen */
+  move(walker, { position: { x, y, z }, yaw }, walked, seconds, { swing = null, fallen = 0, shown = 1 } = {}) {
     const { figure, late } = walker, { height, gesture } = figure.look, walking = walked > 0;
     walker.phase += walked / (STRIDE * height) * Math.PI * 2;
     walker.stride += (Number(walking) - walker.stride) * Math.min(1, EASE * seconds);
     // There is no anvil in the street.
-    const { rise, limbs } = personPose({ ...walker, gesture: menacing ? 'menace' : gesture, working: !walking && (menacing || gesture !== 'hammer'), seconds: this.seconds + late });
-    this.#crowd.write(figure, [x, y + rise * height, z, yaw], [...limbs, 1]);
+    const { rise, limbs } = personPose({ ...walker, gesture, working: !walking && gesture !== 'hammer', seconds: this.seconds + late, lunge: swing === null || walking ? null : lungeAt(swing) }), over = toppled(fallen);
+    this.#crowd.writeSpare(figure, over);
+    this.#crowd.write(figure, [x, y + (rise + Math.sin(over) * LYING) * height, z, yaw], [...(fallen ? [0.2, 0.3, -0.2] : limbs), shown]);
   }
 
   dispose() {

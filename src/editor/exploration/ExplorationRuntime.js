@@ -12,21 +12,22 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
   constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null, wildlife = null }) {
+    hud = null, standIns = null, wildlife = null, combat = null }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
-    Object.assign(this, { config, terrainView, viewModeController, grass, hud });
+    Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
     this.residents = new SettlementResidents({ scene: terrainView.scene, terrainView,
       roster: config.character.roster, settings: config.exploration.residents,
-      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns,
+      baseUrl: import.meta.env.BASE_URL, loader: sceneLoader, onInstalled, standIns, combat,
       worldSim: config.exploration.worldSim.enabled ? config.exploration.worldSim : null });
     // Named people get a nameplate in the walking HUD when the player stands beside them.
     this.nameplate = hud && config.exploration.worldSim.enabled
       ? new ResidentNameplate({ parent: hud.element, settings: config.exploration.worldSim }) : null;
     this.serpents = new SerpentSystem({ scene: terrainView.scene, terrainView, settings: config.exploration.serpents, onInstalled });
     // Herds, beasts in their caves and town animals (config/wildlife.yaml).
-    this.wildlife = wildlife?.enabled ? new WildlifeSystem({ scene: terrainView.scene, terrainView, config: wildlife, onInstalled,
+    this.wildlife = wildlife?.enabled ? new WildlifeSystem({ scene: terrainView.scene, terrainView, config: wildlife, onInstalled, combat,
       canStand: (x, z) => this.residents.canStand(x, z) }) : null;
+    if (combat) combat.foes = () => this.foes();
     this.tour = new ScenicTour({
       terrainView,
       viewModeController,
@@ -63,11 +64,12 @@ export class ExplorationRuntime {
   update(timestamp, focus, playerBody, budget = null) {
     const camera = this.viewModeController.camera;
     // Nobody is afraid of a camera.
-    const stranger = playerBody ? focus : null;
+    const stranger = playerBody ? { x: focus.x, y: playerBody.y, z: focus.z } : null;
     this.residents.update(this.deltaSeconds, camera, focus, timestamp, budget, stranger);
     if (this.residents.ready) this.wildlife?.update(this.deltaSeconds, focus, stranger, timestamp);
     this.nameplate?.update(this.residents.npcs.entries.values(), focus);
     this.serpents.update(this.deltaSeconds, camera, focus, playerBody, timestamp);
+    if (playerBody) this.combat?.update(this.deltaSeconds);
     if (this.hud && timestamp >= this.nextTargetCheckAt) {
       this.nextTargetCheckAt = timestamp + 120;
       let targeted = false;
@@ -98,10 +100,15 @@ export class ExplorationRuntime {
       const position = entry.serpent?.position ?? entry.root?.position;
       if (position) yield position;
     }
-    for (const { record, root } of this.residents.npcs.entries.values()) if (record.hostile) yield root.position;
+    for (const { record, root, vigour } of this.residents.npcs.entries.values()) if (record.hostile && !vigour?.slain) yield root.position;
     if (this.wildlife) yield* this.wildlife.hostiles();
   }
-  shiftWorld(x, z) { this.residents.shiftWorld(); this.serpents.shiftWorld(); this.tour.shiftWorld(x, z); }
+  /** Everybody who can be hurt. */
+  * foes() {
+    yield* this.residents.npcs.foes();
+    if (this.wildlife) yield* this.wildlife.foes();
+  }
+  shiftWorld(x, z) { this.combat?.shiftWorld(x, z); this.residents.shiftWorld(); this.serpents.shiftWorld(); this.tour.shiftWorld(x, z); }
   dispose() {
     window.removeEventListener('resize', this.onResize); this.mobile?.destroy(); this.mobile = null; this.nameplate?.dispose();
     this.viewModeController.playerController.setMobileInput({ enabled: false });

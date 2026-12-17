@@ -123,9 +123,10 @@ export class ViewModeUi {
 
   respawnIfDead(player) {
     if (!this.vitals.dead) return;
+    const { lastHarmBy } = this.vitals;
     this.vitals.revive();
     player.setPose(this.respawnPoint ?? player.state);
-    this.hud.announce('You fell. Back at your start.');
+    this.hud.announce(lastHarmBy ? `Slain by a ${lastHarmBy.toLowerCase()}. Back at your start.` : 'You fell. Back at your start.');
   }
 
   dispose() {

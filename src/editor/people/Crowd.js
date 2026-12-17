@@ -77,6 +77,7 @@ export class Crowd {
     const at = index * SIZE;
     for (const name of ['cloth', 'trim', 'hair', 'skin']) new THREE.Color(look[name]).toArray(data.array, at + AT[name]);
     data.array[at + AT.cloth + 3] = look.height;
+    for (const name of ['trim', 'hair', 'skin']) data.array[at + AT[name] + 3] = 0;
   }
 
   #count(set) {

@@ -32,6 +32,8 @@ export class PlayerVitals {
     this.spent = { stamina: false, energy: false };
     this.publishedSpent = { ...this.spent };
     this.lastDamageAtMs = 0;
+    /** Who dealt the last harm; null after a fall. */
+    this.lastHarmBy = null;
     this.xp = { level: 1, progress: 0, total: 0, lastGain: 0, lastGainAt: 0 };
   }
 
@@ -81,10 +83,17 @@ export class PlayerVitals {
     this.publish();
   }
 
-  applyDamage(amount, nowMs = performance.now()) {
+  applyDamage(amount, nowMs = performance.now(), by = null) {
     if (!(amount > 0)) return;
+    this.lastHarmBy = by;
     this.adjust('life', -amount);
     this.lastDamageAtMs = nowMs;
+    this.publish();
+  }
+
+  heal(amount) {
+    if (!(amount > 0) || this.dead) return;
+    this.adjust('life', amount);
     this.publish();
   }
 
@@ -140,7 +149,10 @@ export class PlayerVitals {
     const drop = this.fallPeakY - footY - SAFE_FALL_M;
     this.fallPeakY = null;
     // Water breaks the fall.
-    if (drop > 0 && waterDepth <= 0) this.adjust('life', -drop * LIFE_PER_FALL_M);
+    if (drop > 0 && waterDepth <= 0) {
+      this.adjust('life', -drop * LIFE_PER_FALL_M);
+      this.lastHarmBy = null;
+    }
   }
 
   adjust(id, delta) {

@@ -1859,6 +1859,9 @@ were trimmed and levelled offline but not heard in game.
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.
+- Fight at each [difficulty](combat-2026-12-17.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
+  land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
+  slain on a slope.
 - Walk 500 m through temperate forest, taiga, tundra and savanna. Animals must not pop, slide or stand in water.
 - `npm run qa:perf` forest walk and settlement approach, A B A B with `enabled: false` in `config/wildlife.yaml` against
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a

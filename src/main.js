@@ -96,6 +96,7 @@ import { SkyLookController } from './editor/stylized/sky/SkyLookController.js';
 import { SKY_PRESETS } from './editor/stylized/sky/SkyPresets.js';
 import { DayNightCycle, TIME_PRESET_ANCHORS } from './editor/stylized/sky/dayNightCycle.js';
 import mockPeopleConfig from '../config/mock-people.yaml?compiled';
+import combatConfig from '../config/combat.yaml?compiled';
 import wildlifeConfig from '../config/wildlife.yaml?compiled';
 import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
@@ -160,6 +161,8 @@ import { withSceneWarmup } from './render/preparation/SceneWarmup.js';
 import { withPreparationFrame } from './render/preparation/DrawPreparation.js';
 import { DeferredDrawWarmup } from './render/preparation/DeferredDrawWarmup.js';
 import { collectRenderPipelines } from './render/preparation/AsyncRenderPipelines.js';
+import { Combat } from './editor/combat/Combat.js';
+import { DIFFICULTY_EVENT, readDifficulty } from './editor/combat/DifficultyPreference.js';
 import { ExplorationRuntime } from './editor/exploration/ExplorationRuntime.js';
 /** How long the drow holds the casting stance after a spell fires. */
 const SPELL_CAST_POSE_MS = 520;
@@ -1167,6 +1170,17 @@ const settlementGroundBounce = new SettlementGroundBounce(
     },
   });
   resources.own(viewModeUi);
+  // A scripted walk must neither be bitten nor go round by the start.
+  const combat = perfQaConfig ? null : new Combat({
+    config: combatConfig, vitals: playerVitals, level: readDifficulty(combatConfig.difficulty),
+    onFoeHurt: ({ name, vigour }) => viewModeUi.hud.showFoe({ name, left: vigour.left / vigour.most }),
+    onPlayerHurt: ({ harm }) => viewModeUi.hud.showHurt(harm / combatConfig.player.life),
+  });
+  if (combat) {
+    const followDifficulty = ({ detail }) => combat.setLevel(detail);
+    window.addEventListener(DIFFICULTY_EVENT, followDifficulty);
+    resources.defer(() => window.removeEventListener(DIFFICULTY_EVENT, followDifficulty));
+  }
   hudKeyHandler = (event) => {
     if (gameplayOverlayController.isWorldInputBlocked()) return false;
     return viewModeUi.hud.handleKeyDown(event);
@@ -1605,6 +1619,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const spellRuntime = spellsEnabled
     ? createSpellRuntime({
       vitals: playerVitals,
+      combat,
       scene: terrainView.scene,
       getCamera: () => viewModeController.camera,
       isWalkMode: () => viewModeController.mode === PLAYER_MODE_WALK,
@@ -1932,7 +1947,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig,
+    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat,
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

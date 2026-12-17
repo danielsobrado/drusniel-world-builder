@@ -16,11 +16,11 @@ bandits with their camps. Seen in software renders only. The native look and the
 | Bandit camps | 191 on Astalor | 4 to 8 people of the races of that country, one of them the chief |
 
 **Shy** animals run from a person. **Calm** ones step aside. **Fierce** ones, bandits among them, come at whoever is near,
-stand over them, and go home when they are led too far away. Beasts with a den go in and out by its mouth.
+strike at them, and go home when they are led too far away. Beasts with a den go in and out by its mouth.
 With the free camera nobody takes notice.
 
-**Nobody is hurt.** The game has no fighting yet: the player has life but no way to strike back, so beasts and bandits
-threaten and do no damage. `MOOD.menace` in [`instinct`](../src/editor/creatures/instinct.js) is where a blow would begin.
+They bite and strike, spells hurt them, and the difficulty in the settings decides how hard that is: see
+[combat and difficulty](combat-2026-12-17.md).
 
 ## Where it is decided
 
@@ -56,4 +56,4 @@ They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-
 
 - Animals keep off water, buildings only as far as `canStand` knows: they walk through tree trunks.
 - Mountain Hall, caverns and holds have no animals.
-- No sounds, no loot, and no night life: animals keep the same habits at all hours.
+- No sounds of their own, no loot, and no night life: animals keep the same habits at all hours.

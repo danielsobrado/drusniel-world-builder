@@ -236,6 +236,7 @@ export function createSpellVfxController(deps) {
       return fireballSource;
     },
     raycastTerrain: deps.raycastFireballTerrain,
+    onImpact: deps.onFireballImpact,
     now,
   }) : null;
 

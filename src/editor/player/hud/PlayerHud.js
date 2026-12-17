@@ -1,6 +1,7 @@
 import { HudCompass } from './HudCompass.js';
 import { HudContextMode } from './HudContextMode.js';
 import { hudInteractionBus } from './HudInteractionBus.js';
+import { HudFoe } from './HudFoe.js';
 import { HudInteractionPrompt } from './HudInteractionPrompt.js';
 import { HudKeyHints } from './HudKeyHints.js';
 import { HudMetrics } from './HudMetrics.js';
@@ -57,6 +58,7 @@ export class PlayerHud {
     this.compass = new HudCompass(minimap ?? {});
     this.vitals = new HudVitals();
     this.minimap = minimap ? new HudMinimap(minimap) : null;
+    this.foe = new HudFoe();
     this.hints = new HudKeyHints({ canToggleCamera, canBoost });
     this.metrics = new HudMetrics({ getRenderer });
     this.spellMenu = null;
@@ -93,6 +95,8 @@ export class PlayerHud {
     globalThis.addEventListener?.(HUD_PREFERENCES_EVENT, this.onPreferences);
 
     this.element.append(
+      this.foe.hurt,
+      this.foe.element,
       this.compass.element,
       this.status.element,
       this.notifications.element,
@@ -146,6 +150,16 @@ export class PlayerHud {
       boostLow: this.vitals.builtinEffects?.some((e) => e.id === 'stride'),
       waterState,
     });
+  }
+
+  /** The player hit somebody. @param {{ name: string, left: number }} foe */
+  showFoe(foe) {
+    this.foe.show(foe);
+  }
+
+  /** Somebody hit the player. @param {number} share of the player's life */
+  showHurt(share) {
+    this.foe.flush(share);
   }
 
   /** Shows a cinematic notification banner. */
@@ -253,6 +267,7 @@ export class PlayerHud {
     this.unsubscribeVitals?.();
     this.unsubscribeXp?.();
     this.unsubscribeInteraction?.();
+    this.foe.dispose();
     this.compass.dispose();
     this.vitals.dispose();
     this.minimap?.dispose();

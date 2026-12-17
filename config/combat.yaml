@@ -1,0 +1,65 @@
+# Fighting: how hard it is, what spells do to whoever they hit, and how beasts and bandits take it (src/editor/combat/).
+# Life and harm are in points; the player has 100. What animals have and do is in wildlife.yaml, bandits in mock-people.yaml.
+#
+#   difficulty  The levels of Settings › Gameplay, in their order there. `taken` multiplies what hurts the player, `dealt` what
+#               the player deals, `notice` how far off fierce ones notice (0: they leave one alone), `pace` how fast they strike.
+difficulty:
+  storageKey: drusniel.gameplay.difficulty.v1
+  standard: normal
+  levels:
+    peaceful: { label: Peaceful, about: Beasts and bandits leave you alone, taken: 0, dealt: 1.5, notice: 0, pace: 1 }
+    easy:     { label: Easy, about: Weaker blows and slower foes, taken: 0.5, dealt: 1.4, notice: 0.8, pace: 0.8 }
+    normal:   { label: Normal, about: As the world was meant, taken: 1, dealt: 1, notice: 1, pace: 1 }
+    hard:     { label: Hard, about: Foes hit harder and see further, taken: 1.5, dealt: 0.85, notice: 1.2, pace: 1.15 }
+    deadly:   { label: Deadly, about: A few blows are the end of you, taken: 2.4, dealt: 0.7, notice: 1.4, pace: 1.3 }
+
+player:
+  life: 100
+  # Seconds between two blows from however many stand round, and metres above or below at which none reaches.
+  between: 0.8
+  above: 2.2
+  # Experience for each point of life of whoever is slain.
+  experience: 0.25
+
+foes:
+  provoked: 12              # seconds one that was hit knows where the player is
+  leash: 2                  # how many times as far it then follows
+  heals: 0.06               # share of its life a second, once it has calmed down
+  lies: 12                  # seconds a body lies
+  returns: 900              # seconds before another takes its place
+
+# What a spell does, by the page of the dock it is on and its id.
+#   shape    burst (`radius`, round the target, or `ahead` metres before the caster), line (`width`, hand to target),
+#            cone (`length`, `half` its angle in degrees) or wall (`half` its length and `width`, across the target)
+#   harm     points each time; at the rim of a burst half as many. `heal`: points the caster gets instead.
+#   after    seconds until it begins, and `flight` metres a second it travels before that, as the effect shows it
+#   lasts    seconds it goes on, with harm `every` so many
+spells:
+  elements:
+    fire:      { targeting: cone, rangeM: 5, shape: cone, length: 5, half: 32, harm: 7, after: 0.2, lasts: 1.6, every: 0.4 }
+    water:     { targeting: cone, rangeM: 6, shape: cone, length: 6, half: 28, harm: 6, after: 0.3, lasts: 1.2, every: 0.4 }
+    air:       { targeting: cone, rangeM: 7, shape: cone, length: 7, half: 38, harm: 15, after: 0.2 }
+    earth:     { targeting: ground, rangeM: 10, shape: burst, radius: 3.2, harm: 28, after: 0.15 }
+    lightning: { targeting: ray, rangeM: 28, shape: line, width: 0.8, harm: 26, after: 0.05 }
+    # Told by its effect where it comes down.
+    fireball:  { onImpact: true, shape: burst, radius: 3.5, harm: 42 }
+  grimoire:
+    fireball:      { shape: burst, radius: 6, harm: 60, flight: 30 }
+    lightningBolt: { shape: line, width: 0.9, harm: 34, after: 0.05 }
+    thunderwave:   { shape: burst, ahead: 4, radius: 6, harm: 26, after: 0.05 }
+    coneOfCold:    { shape: cone, length: 16, half: 26, harm: 11, after: 0.15, lasts: 0.9, every: 0.3 }
+    iceStorm:      { shape: burst, radius: 6.5, harm: 8, after: 0.6, lasts: 2.8, every: 0.4 }
+    magicMissile:  { shape: burst, radius: 0.9, harm: 12, flight: 24, lasts: 0.26, every: 0.13 }
+    shatter:       { shape: burst, radius: 3.2, harm: 32, after: 0.22 }
+    meteorSwarm:   { shape: burst, radius: 13, harm: 38, after: 1.4, lasts: 1.14, every: 0.38 }
+    acidSplash:    { shape: burst, radius: 3.2, harm: 8, flight: 19, lasts: 4, every: 0.8 }
+    blight:        { shape: burst, radius: 4.2, harm: 48, after: 1.05 }
+    cureWounds:    { heal: 35, after: 1.6 }
+    fogCloud:      { harmless: true }
+    stinkingCloud: { shape: burst, radius: 6.5, harm: 4, after: 1, lasts: 8, every: 1 }
+    wallOfFire:    { shape: wall, half: 9, width: 1.4, harm: 12, after: 0.4, lasts: 7, every: 0.5 }
+    moonbeam:      { shape: burst, radius: 2, harm: 9, after: 0.2, lasts: 5.2, every: 0.6 }
+    sunbeam:       { shape: line, width: 1.3, harm: 9, after: 0.1, lasts: 0.8, every: 0.2 }
+    tidalOrb:      { shape: burst, radius: 2.6, harm: 30, flight: 16 }
+    rainCall:      { harmless: true }
+    waterySphere:  { shape: burst, radius: 2.6, harm: 34, after: 7.2 }

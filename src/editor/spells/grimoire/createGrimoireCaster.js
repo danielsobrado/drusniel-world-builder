@@ -20,6 +20,8 @@ function plain(vector) {
  * @param {(ray: THREE.Ray, maxRange: number) => ({ point: THREE.Vector3, normal?: THREE.Vector3 } | null)} deps.raycastTerrain
  * @param {(x: number, z: number) => number} deps.groundHeight
  * @param {() => ({ x: number, y: number, z: number } | null)} [deps.getCasterFeet]
+ * @param {(ray: THREE.Ray, from: number, to: number) => ({ position: { x: number, y: number, z: number }, height: number, metres: number } | null)} [deps.foeUnder]
+ *   the nearest creature under the crosshair: a spell comes down on it, not on the ground behind
  */
 export function createGrimoireCaster(deps) {
   const ray = new THREE.Ray();
@@ -69,9 +71,13 @@ export function createGrimoireCaster(deps) {
     if (spell.targeting !== 'self') {
       ray.origin.copy(eye);
       ray.direction.copy(aim);
-      const range = spell.rangeM + (caster.thirdPerson ? Math.hypot(caster.feet.x - eye.x, caster.feet.z - eye.z) : 0);
+      const behind = caster.thirdPerson ? Math.hypot(caster.feet.x - eye.x, caster.feet.z - eye.z) : 0, range = spell.rangeM + behind;
       const hit = deps.raycastTerrain(ray, range);
-      if (hit) {
+      const foe = deps.foeUnder?.(ray, behind, hit ? Math.hypot(hit.point.x - eye.x, hit.point.y - eye.y, hit.point.z - eye.z) : range) ?? null;
+      if (foe) {
+        // Beams go for the body, what bursts for the ground it stands on.
+        target = { x: foe.position.x, y: foe.position.y + (spell.targeting === 'ground' ? 0 : foe.height / 2), z: foe.position.z };
+      } else if (hit) {
         target = plain(hit.point);
         if (hit.normal) normal = plain(hit.normal);
       } else {
@@ -99,13 +105,13 @@ export function createGrimoireCaster(deps) {
 
   return {
     resolveContext,
-    /** @returns {boolean} whether the spell was cast */
+    /** @returns {?object} the context the spell was cast in, or null where it was not */
     cast(spellId) {
       const spell = findGrimoireSpell(spellId);
-      if (!spell) return false;
+      if (!spell) return null;
       const context = resolveContext(spell);
-      if (!context) return false;
-      return deps.vfx.play(spell.recipe, context);
+      if (!context) return null;
+      return deps.vfx.play(spell.recipe, context) ? context : null;
     },
   };
 }

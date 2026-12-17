@@ -9,6 +9,8 @@ import { beastGeometry } from '../src/editor/creatures/beastGeometry.js';
 import { beastPose } from '../src/editor/creatures/beastPose.js';
 import { inBurrow } from '../src/editor/creatures/burrow.js';
 import { MOOD, goTowards, instinct } from '../src/editor/creatures/instinct.js';
+import { Combat } from '../src/editor/combat/Combat.js';
+import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { SettlementField } from '../src/editor/world/settlements/SettlementField.js';
 
 const config = yaml.load(readFileSync('config/wildlife.yaml', 'utf8'));
@@ -74,7 +76,7 @@ test('poses stay on the ground and within reason', () => {
 });
 
 /** A world of one town and one den on flat grass. */
-function world({ biome = 8 } = {}) {
+function world({ biome = 8, combat = null } = {}) {
   const country = { culture: 1, stateName: 'Lumeshire', population: 1 };
   const field = new SettlementField({ settlements: [{ ...country, id: 1, name: 'Here', cellX: 0, cellZ: 0 }, { ...country, id: 2_000_001, name: '', population: 0, outpost: 'den', cellX: 300, cellZ: 0 }], tileSize: TILE, worldSeed: 5, sampleGround: () => 10, isBuildable: () => true });
   const generator = { worldSeed: 5, ensureSettlementField: () => field }, shift = { x: 1000, z: -500 };
@@ -82,7 +84,7 @@ function world({ biome = 8 } = {}) {
     worldStore: { generator, tileSize: TILE, getTile: () => biome }, getCanonicalHeight: () => 10, getCanonicalWater: () => null,
     floatingOrigin: { toRender: (x, z) => ({ x: x - shift.x, z: z - shift.z }) },
   };
-  const free = (x, z) => field.cover(x / TILE, -z / TILE) === 0, system = new WildlifeSystem({ scene: new Object3D(), terrainView, config, canStand: free });
+  const free = (x, z) => field.cover(x / TILE, -z / TILE) === 0, system = new WildlifeSystem({ scene: new Object3D(), terrainView, config, canStand: free, combat });
   let time = 0;
   const run = (seconds, focus, person = null, each = () => {}) => { for (let at = 0; at < seconds; at += STEP) { system.update(STEP, focus, person, time += STEP * 1000); each(system); } };
   return { system, run, free, field };
@@ -130,4 +132,42 @@ test('deer run from a person and not from a camera', () => {
   const shy = [...system.animals.values()].find(({ species }) => species.temper === 'shy'), { x, z } = shy, person = { x: x + 3, z };
   run(2, focus, person);
   assert.ok(Math.hypot(shy.x - person.x, shy.z - person.z) > 6);
+});
+
+const fight = (level) => {
+  const vitals = new PlayerVitals(), blows = [], combat = new Combat({ config: yaml.load(readFileSync('config/combat.yaml', 'utf8')), vitals, level, onPlayerHurt: (blow) => blows.push(blow) });
+  const place = world({ combat }), focus = { x: 600, z: 0 }, run = (seconds, person) => place.run(seconds, focus, person, () => combat.update(STEP));
+  combat.foes = () => place.system.foes();
+  run(0.2);
+  const beasts = () => [...place.system.animals.values()].filter(({ burrow }) => burrow), [{ burrow: { mouth, chamber } }] = beasts(), out = Math.hypot(mouth.x - chamber.x, mouth.z - chamber.z);
+  const person = { x: mouth.x + (mouth.x - chamber.x) / out * 5, y: 10, z: mouth.z + (mouth.z - chamber.z) / out * 5 };
+  return { ...place, run, focus, person, beasts, vitals, blows, combat };
+};
+
+test('the beasts of a den bite who stands before it, and on peaceful leave them alone', () => {
+  const { run, person, vitals, blows } = fight('normal');
+  run(15, person);
+  assert.ok(blows.length > 3 && vitals.levels.life < 0.8);
+  const calm = fight('peaceful');
+  calm.run(15, calm.person);
+  assert.equal(calm.blows.length, 0);
+  const above = fight('normal');
+  above.run(15, { ...above.person, y: 16 });
+  assert.equal(above.blows.length, 0, 'nobody is bitten up on a rock');
+});
+
+test('a slain beast falls, lies, fades and does not come back at once', () => {
+  const { system, run, person, beasts, combat, focus } = fight('normal'), [beast] = beasts();
+  beast.vigour.hurt(1000);
+  run(3, person);
+  assert.ok(system.animals.has(beast.id) && beast.shown > 0);
+  assert.ok([...system.hostiles()].every((position) => position !== beast.position));
+  run(combat.config.foes.lies + 2, null);
+  assert.ok(!system.animals.has(beast.id) && combat.isBuried(beast.id));
+  run(5, null);
+  assert.ok(!system.animals.has(beast.id));
+  combat.seconds += combat.config.foes.returns;
+  run(1, null);
+  assert.ok(system.animals.has(beast.id));
+  assert.equal(focus.x, 600);
 });

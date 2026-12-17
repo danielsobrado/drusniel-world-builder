@@ -1,4 +1,6 @@
 import './NaturalPlayerSettings.css';
+import combatConfig from '../../../config/combat.yaml?compiled';
+import { DIFFICULTY_EVENT, readDifficulty, writeDifficulty } from '../combat/DifficultyPreference.js';
 import { readHudMetricsPreference,writeHudMetricsPreference } from '../player/hud/HudMetricsPreference.js';
 import {
   HUD_PREFERENCES_EVENT,
@@ -43,11 +45,28 @@ function applyReducedMotion(enabled) {
   );
 }
 
-function settingsMarkup({ audioEnabled, masterVolume, reducedMotion, metrics, hudPrefs }) {
+const { difficulty: DIFFICULTY } = combatConfig;
+
+function settingsMarkup({ audioEnabled, masterVolume, reducedMotion, metrics, hudPrefs, difficulty }) {
   const volumePercent = Math.round(masterVolume * 100);
   return `
     <section class="natural-player-settings" aria-label="Player settings">
       <div class="natural-player-settings__head">
+        <div>
+          <strong>Gameplay</strong>
+          <span>How hard beasts and bandits are to face.</span>
+        </div>
+      </div>
+      <label class="natural-player-setting natural-player-setting--select">
+        <span>
+          <strong>Difficulty</strong>
+          <small data-natural-difficulty-about>${DIFFICULTY.levels[difficulty].about}</small>
+        </span>
+        <select data-natural-setting="difficulty">
+          ${Object.entries(DIFFICULTY.levels).map(([id, { label }]) => `<option value="${id}" ${id === difficulty ? 'selected' : ''}>${label}</option>`).join('')}
+        </select>
+      </label>
+      <div class="natural-player-settings__head natural-player-settings__subhead">
         <div>
           <strong>Comfort</strong>
           <span>Sound, motion and interaction essentials.</span>
@@ -172,6 +191,7 @@ class NaturalPlayerSettings {
       reducedMotion: this.reducedMotion,
       metrics: readHudMetricsPreference(),
       hudPrefs,
+      difficulty: readDifficulty(DIFFICULTY),
     }).trim();
     this.host = this.host.firstElementChild;
 
@@ -187,6 +207,8 @@ class NaturalPlayerSettings {
     this.mapZoom = this.host.querySelector('[data-natural-setting="hud-map-zoom"]');
     this.hudScale = this.host.querySelector('[data-natural-setting="hud-scale"]');
     this.resourceNumbers = this.host.querySelector('[data-natural-setting="hud-resource-numbers"]');
+    this.difficulty = this.host.querySelector('[data-natural-setting="difficulty"]');
+    this.difficultyAbout = this.host.querySelector('[data-natural-difficulty-about]');
     this.autoHide = this.host.querySelector('[data-natural-setting="hud-auto-hide"]');
     this.bind();
   }
@@ -196,6 +218,11 @@ class NaturalPlayerSettings {
     this.host.querySelector('[data-natural-setting="capture"]').addEventListener('click',()=>{
       this.root.querySelector('.natural-drawer-close')?.click();
       document.dispatchEvent(new CustomEvent('world:hide-hud'));
+    });
+    this.difficulty.addEventListener('change', () => writeDifficulty(DIFFICULTY, this.difficulty.value));
+    globalThis.addEventListener?.(DIFFICULTY_EVENT, ({ detail }) => {
+      this.difficulty.value = detail;
+      this.difficultyAbout.textContent = DIFFICULTY.levels[detail].about;
     });
     this.navMode.addEventListener('change', () => writeHudPreferences({ navigationMode: this.navMode.value }));
     this.mapZoom.addEventListener('change', () => writeHudPreferences({ minimapZoom: this.mapZoom.value }));
