@@ -293,7 +293,7 @@ instancedLocations:
       tint: '#b79f84'
       normalStrength: 1.1
       roughness: 0.8
-    umbra_basalt:
+    umbra_basalt: &umbra_basalt
       surface: basalt
       floorSurface: flagstone
       floorScale: 0.42
@@ -307,8 +307,21 @@ instancedLocations:
       strata: { frequency: 0.55, warp: 5, dip: 0.05, dark: '#77777f', light: '#c5c7d2', relief: 0.8 }
       # Bioluminescent veins: in a cavern with no sky they are what shows the rock's
       # shape. At glow 0.07 the city's walls read as black (2026-11-16 captures).
-      vein: { color: '#7fdcff', scale: 0.9, sharpness: 10, roughness: 0.2, f0: 0.3, glow: 0.85, floor: 0.75 }
+      vein: { color: '#63e6b4', scale: 0.9, sharpness: 10, roughness: 0.2, f0: 0.3, glow: 0.85, floor: 0.75 }
       seam: { color: '#394055', strength: 0.68, damp: 0.35 }
+    # The same rock under each faction's own light: what glows in its veins.
+    umbra_basalt_temple:
+      <<: *umbra_basalt
+      tint: '#c8ccd8'
+      vein: { color: '#a8d4ff', scale: 0.9, sharpness: 10, roughness: 0.2, f0: 0.3, glow: 0.85, floor: 0.75 }
+    umbra_basalt_web:
+      <<: *umbra_basalt
+      tint: '#c4bfd6'
+      vein: { color: '#a878ff', scale: 0.7, sharpness: 12, roughness: 0.2, f0: 0.3, glow: 0.95, floor: 0.8 }
+    umbra_basalt_warden:
+      <<: *umbra_basalt
+      tint: '#c6c2c2'
+      vein: { color: '#ff7a3c', scale: 1.1, sharpness: 12, roughness: 0.3, f0: 0.2, glow: 0.62, floor: 0.7 }
     # Umbra'kor fungus-bed compost; the props' vertex tint carries the loam and its mycelium.
     fungus_loam:
       surface: earth-dry
@@ -327,6 +340,17 @@ instancedLocations:
       masonry: { courseHeight: 0.55, blockLength: 1.3, jointWidth: 0.035, relief: 1.75 }
       weathering: { tone: 0.55, speckle: 0.62, grime: 0.72, streaks: 0.55, dust: 0.25 }
       seam: { color: '#353c50', strength: 0.72, damp: 0.3 }
+    # Rock cut by hand and left whole: no courses and no joints.
+    umbra_carved:
+      surface: basalt
+      scale: 0.42
+      tint: '#c3c7d8'
+      normalStrength: 0.95
+      roughness: 0.62
+      chiselGrain: 0.6
+      cavityShade: 0.8
+      weathering: { tone: 0.4, speckle: 0.5, grime: 0.5, streaks: 0.6, dust: 0.2 }
+      seam: { color: '#353c50', strength: 0.6, damp: 0.3 }
     stonehold_granite:
       surface: granite
       floorSurface: flagstone
@@ -693,17 +717,35 @@ instancedLocations:
       indirectBounce: { strength: 0.66, cellSize: 1.25, radius: 13.0, wrap: 0.54, maxEnergy: 2.2 }
       propShadows: { resolution: 0.16, minTransmit: 0.12, contactStrength: 0.76 }
       absorption: { rock: [6, 6, 6], ice: [0.55, 0.085, 0.03] }
-    umbra_pale:
+    umbra_pale: &umbra_pale
       background: '#020308'
-      fog: { color: '#151e30', density: 0.005 }
-      ambientUp: '#7d92b8'
-      ambientDown: '#4d6082'
-      carried: { color: '#dce8ff', intensity: 1.25, range: 12, sideOffset: 0.28 }
+      fog: { color: '#12241f', density: 0.005 }
+      ambientUp: '#7fa89c'
+      ambientDown: '#47685f'
+      carried: { color: '#e2fff2', intensity: 1.25, range: 12, sideOffset: 0.28 }
       exposure: 2.1
       bakeGain: 2.6
       indirectBounce: { strength: 0.52, cellSize: 2.2, radius: 16.0, wrap: 0.58, maxEnergy: 2.2 }
       propShadows: { resolution: 0.24, minTransmit: 0.16, contactStrength: 0.76 }
       absorption: { rock: [5, 5, 5], ice: [0.55, 0.085, 0.03] }
+    umbra_temple:
+      <<: *umbra_pale
+      fog: { color: '#18202f', density: 0.005 }
+      ambientUp: '#8c9fc2'
+      ambientDown: '#56678a'
+      carried: { color: '#e6eeff', intensity: 1.25, range: 12, sideOffset: 0.28 }
+    umbra_web:
+      <<: *umbra_pale
+      fog: { color: '#1d1530', density: 0.0056 }
+      ambientUp: '#8f82ba'
+      ambientDown: '#594c80'
+      carried: { color: '#ece2ff', intensity: 1.25, range: 12, sideOffset: 0.28 }
+    umbra_warden:
+      <<: *umbra_pale
+      fog: { color: '#221a18', density: 0.0058 }
+      ambientUp: '#a08f88'
+      ambientDown: '#6a5852'
+      carried: { color: '#ffeadb', intensity: 1.25, range: 12, sideOffset: 0.28 }
     stonehold_forge:
       background: '#08090c'
       fog: { color: '#111216', density: 0.0058 }
@@ -817,9 +859,21 @@ instancedLocations:
         - { count: 42, box: 28, velocity: [0.02, 0.004, 0.018], sway: 0.22, size: [4.2, 7.2], color: '#2b251f', opacity: 0.022, additive: false, ambientGain: 0.16, lampGain: 0.50 }
     umbra_depth:
       particles:
-        - { count: 500, box: 30, velocity: [0.03, 0.02, 0.01], sway: 0.02, size: [0.02, 0.06], color: '#a9dcff', opacity: 0.5, additive: true, ambientGain: 3, lampGain: 0.3, glow: 0.05, twinkle: 2 }
+        - { count: 500, box: 30, velocity: [0.03, 0.02, 0.01], sway: 0.02, size: [0.02, 0.06], color: '#a9f0d8', opacity: 0.5, additive: true, ambientGain: 3, lampGain: 0.3, glow: 0.05, twinkle: 2 }
         # Fungal spores rising slowly through the cavern, each glowing on its own.
-        - { count: 180, box: 40, velocity: [0.02, 0.09, 0.015], sway: 0.05, size: [0.018, 0.044], color: '#bba3dd', opacity: 0.45, additive: true, ambientGain: 0.5, lampGain: 0.2, glow: 0.45, twinkle: 1.2 }
+        - { count: 180, box: 40, velocity: [0.02, 0.09, 0.015], sway: 0.05, size: [0.018, 0.044], color: '#9fe8b0', opacity: 0.45, additive: true, ambientGain: 0.5, lampGain: 0.2, glow: 0.45, twinkle: 1.2 }
+    umbra_temple:
+      particles:
+        - { count: 500, box: 30, velocity: [0.03, 0.02, 0.01], sway: 0.02, size: [0.02, 0.06], color: '#c4dcff', opacity: 0.5, additive: true, ambientGain: 3, lampGain: 0.3, glow: 0.05, twinkle: 2 }
+        - { count: 110, box: 40, velocity: [0.02, 0.09, 0.015], sway: 0.05, size: [0.018, 0.044], color: '#e4efff', opacity: 0.45, additive: true, ambientGain: 0.5, lampGain: 0.2, glow: 0.45, twinkle: 1.2 }
+    umbra_web:
+      particles:
+        - { count: 500, box: 30, velocity: [0.03, 0.02, 0.01], sway: 0.02, size: [0.02, 0.06], color: '#c0b0ee', opacity: 0.5, additive: true, ambientGain: 3, lampGain: 0.3, glow: 0.05, twinkle: 2 }
+        - { count: 180, box: 40, velocity: [0.02, 0.09, 0.015], sway: 0.05, size: [0.018, 0.044], color: '#b58cff', opacity: 0.45, additive: true, ambientGain: 0.5, lampGain: 0.2, glow: 0.45, twinkle: 1.2 }
+    umbra_warden:
+      particles:
+        - { count: 500, box: 30, velocity: [0.03, 0.02, 0.01], sway: 0.02, size: [0.02, 0.06], color: '#d8b8a0', opacity: 0.5, additive: true, ambientGain: 3, lampGain: 0.3, glow: 0.05, twinkle: 2 }
+        - { count: 120, box: 40, velocity: [0.02, 0.09, 0.015], sway: 0.05, size: [0.018, 0.044], color: '#ff9a52', opacity: 0.45, additive: true, ambientGain: 0.5, lampGain: 0.2, glow: 0.45, twinkle: 1.2 }
     stonehold_industry:
       particles:
         - { count: 450, box: 24, velocity: [0.05, 0.5, 0.03], sway: 0.03, size: [0.015, 0.045], color: '#ff9a4a', opacity: 0.7, additive: true, ambientGain: 0, lampGain: 0.1, glow: 0.8, twinkle: 3 }
@@ -878,6 +932,28 @@ instancedLocations:
       tips:
         - There is no sky here. The pale lights are roads.
         - Every bridge in the Dominion belongs to a house.
+        - The old houses count their gardens before their guards.
+    umbra_temple:
+      title: Umbra'kor — Venemora's Own
+      color: '#141722'
+      accent: '#d4e6ff'
+      tips:
+        - The pale script is doctrine. The letters that are missing are also doctrine.
+        - When the bell rings the evening hour, no one asks how they know it is evening.
+    umbra_web:
+      title: Umbra'kor — The Silk Gates
+      color: '#1a1326'
+      accent: '#b58cff'
+      tips:
+        - The broods spin the bridges. The houses pay for them.
+        - Everything that enters the Dominion crosses a thread first.
+    umbra_warden:
+      title: Umbra'kor — The Depth Watch
+      color: '#1e1513'
+      accent: '#ff8a4a'
+      tips:
+        - While the fire at the gate burns, the seal below still holds.
+        - A warden sleeps facing the deep.
     stonehold_forge:
       title: Stonehold — Mountain Halls
       color: '#25201d'
@@ -984,16 +1060,29 @@ instancedLocations:
           stope: { tint: '#ffc482', workTint: '#ffb870', primaryIntensity: 5.2, primaryRange: 17.5, flickerAmount: 0.105 }
           abandoned: { tint: '#eb9e56', dimTint: '#df8d46', intensity: 2.6, range: 11.5, flickerAmount: 0.24 }
           flooded: { tint: '#ffba72', pierIntensity: 4.0, pierRange: 16.0, farIntensity: 4.0, farRange: 17.5 }
-    drow_cavern_city:
+    # Umbra'kor's cities, one archetype to each faction that may hold one. The cavern and its ways come from
+    # the town; the faction decides how the homes are carved (`carving`), what glows and in which colours
+    # (`glow`, the windows, the crystal, the veins in the rock), and what stands by the gate (`landmark`).
+    #
+    #   carving.opening    shape of doors and windows: lancet, cocoon, slit or ogee
+    #   carving.bay        metres from one window to the next; storey, metres from floor to floor
+    #   carving.door/window  clear width and height; frames, steps cut round them; step and depth, metres
+    #   carving.plain/lit  share of bays left uncut, and of windows with a light behind them
+    #   carving.ornaments  needles, script, web, legs, bands, gallery, bars, balconies, brow
+    #   glow.swaps         this city's colour for each of the three the glowing props are written in
+    #
+    # The great houses: full arches, planted balconies, the green light of their own gardens.
+    drow_cavern_city: &drow_cavern_city
       generatorKey: vertical-cavern-city
       lightingProfile: umbra_pale
       atmosphereProfile: umbra_depth
       loadingTheme: umbra_depth
       loreRealmKey: umbrakor
       voxel: 0.9
-      materials:
+      materials: &drow_materials
         terrain: { kind: stone, profile: umbra_basalt }
         masonry: { kind: stone, profile: umbra_ashlar, masked: false }
+        carved: { kind: stone, profile: umbra_carved, masked: false }
         timber: { kind: stone, profile: timber, masked: false }
         iron: { kind: stone, profile: iron, masked: false }
         water: { kind: stone, profile: still_water, masked: false }
@@ -1001,9 +1090,86 @@ instancedLocations:
         glow: { kind: glow }
       params:
         stalactites: 70
-        houseTint: '#ffffff'
-        windowTint: '#ffb872'
-        crystalTint: '#bfe6ff'
+        landmark: garden
+        crown: false
+        gateWeb: false
+        windowTint: '#d9e88c'
+        crystalTint: '#6fffc4'
+        lineTint: '#63e6b4'
+        cloth: '#2c4436'
+        glow:
+          swaps: { '#79e3c4': '#4fe0a0', '#9b7ef0': '#a8e05a', '#6fd0ff': '#4fd8d0', '#6b4fb0': '#2f8f6a' }
+          void: ['#9cc4b4', '#a8c0a4', '#8cc0bc']
+        carving:
+          { opening: ogee, bay: 1.9, storey: 3.1, door: [1.25, 2.4], window: [0.8, 1.75], frames: 2, step: 0.15, depth: 0.7,
+            batter: 0, plain: 0.08, lit: 0.6, windowGain: 0.42, ornaments: [balconies, brow] }
+    # Venemora's temple: lancets behind many frames, ribs drawn up to needles, doctrine in pale light.
+    drow_temple_city:
+      <<: *drow_cavern_city
+      lightingProfile: umbra_temple
+      atmosphereProfile: umbra_temple
+      loadingTheme: umbra_temple
+      materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_temple } }
+      params:
+        stalactites: 85
+        landmark: pylon
+        crown: true
+        gateWeb: false
+        windowTint: '#dce9ff'
+        crystalTint: '#b4d2ff'
+        lineTint: '#bfe0ff'
+        cloth: '#3c4658'
+        glow:
+          swaps: { '#79e3c4': '#a9cbff', '#9b7ef0': '#e6ecff', '#6fd0ff': '#8fc0ff', '#6b4fb0': '#5f7fc0' }
+          void: ['#b4c4e6', '#c2c8de', '#a6c0e0']
+        carving:
+          { opening: lancet, bay: 1.75, storey: 3.9, door: [1.15, 3], window: [0.5, 2.5], frames: 3, step: 0.13, depth: 0.95,
+            batter: 0, plain: 0.05, lit: 0.5, windowGain: 0.42, ornaments: [needles, script] }
+    # The web: gate and port towns bound to the Rakhnid broods, who spin their bridges. Cocoon windows, webs cut
+    # over the doors, great jointed legs clasping every house.
+    drow_web_city:
+      <<: *drow_cavern_city
+      lightingProfile: umbra_web
+      atmosphereProfile: umbra_web
+      loadingTheme: umbra_web
+      materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_web } }
+      params:
+        stalactites: 95
+        landmark: web
+        crown: false
+        gateWeb: true
+        windowTint: '#c58cff'
+        crystalTint: '#8a55ff'
+        lineTint: '#d9b8ff'
+        cloth: '#3a2c48'
+        glow:
+          swaps: { '#79e3c4': '#8f6bff', '#9b7ef0': '#d061e8', '#6fd0ff': '#7f8cff', '#6b4fb0': '#6b3fb8' }
+          void: ['#b0a2dc', '#a894cf', '#a0a0dc']
+        carving:
+          { opening: cocoon, bay: 2, storey: 3, door: [1.35, 2.3], window: [0.95, 1.5], frames: 2, step: 0.14, depth: 0.85,
+            batter: 0, plain: 0.28, lit: 0.62, windowGain: 0.42, ornaments: [legs, web] }
+    # The depth wardens: battered walls, slits behind iron, a fighting gallery under the brow, fire at the gate.
+    drow_warden_city:
+      <<: *drow_cavern_city
+      lightingProfile: umbra_warden
+      atmosphereProfile: umbra_warden
+      loadingTheme: umbra_warden
+      materials: { <<: *drow_materials, terrain: { kind: stone, profile: umbra_basalt_warden } }
+      params:
+        stalactites: 55
+        landmark: watchfire
+        crown: false
+        gateWeb: false
+        windowTint: '#ff8a3d'
+        crystalTint: '#ff7a38'
+        lineTint: '#ff7a3c'
+        cloth: '#4a2a1e'
+        glow:
+          swaps: { '#79e3c4': '#ff9a52', '#9b7ef0': '#ff5f3a', '#6fd0ff': '#ffc27a', '#6b4fb0': '#b0442a' }
+          void: ['#c4b0a8', '#b8aeb0', '#c8b49c']
+        carving:
+          { opening: slit, bay: 1.95, storey: 2.9, door: [1.3, 2.2], window: [0.42, 1.35], frames: 1, step: 0.2, depth: 0.95,
+            batter: 0.07, plain: 0.22, lit: 0.55, windowGain: 0.6, ornaments: [bands, gallery, bars] }
     dwarven_mountain_hold:
       generatorKey: mountain-hold
       lightingProfile: stonehold_forge
@@ -1229,9 +1395,32 @@ instancedLocations:
   settlementEntrances:
     umbrakor:
       landmark: umbrakor/depth-warden-gate
-      archetype: drow_cavern_city
       label: Enter {name} below
-      subtitle: Cavern city of the Umbra'kor Dominion
+      # Who holds a town, and so which kind of city lies below it. The first faction that claims the town has
+      # it: by name in `towns`, or by any one line of `claims`, all of whose words must hold for the town on
+      # the map (capital, port, walls, citadel, plaza, temple; `not-` before one means it must lack it).
+      # The last faction claims whatever is left.
+      factions:
+        - id: temple
+          archetype: drow_temple_city
+          subtitle: A city of Venemora's temple
+          towns: []
+          claims: [[capital], [temple], [citadel, plaza, not-port]]
+        - id: web
+          archetype: drow_web_city
+          subtitle: A city of the silk gates, bound to the Rakhnid broods
+          towns: []
+          claims: [[port]]
+        - id: warden
+          archetype: drow_warden_city
+          subtitle: A city of the depth wardens
+          towns: []
+          claims: [[citadel], [walls]]
+        - id: houses
+          archetype: drow_cavern_city
+          subtitle: A city of the great houses
+          towns: []
+          claims: [[]]
       reach: 5.5
       params:
         # How what a town holds becomes a city. One house stands for many dwellings.
@@ -1245,6 +1434,8 @@ instancedLocations:
           boatsPerDoubling: 0.36
           # Dwellings from which the market's citadel carries a spire.
           crownFrom: 900
+          # Dwellings from which a city with great houses hangs a first, second and third one from its roof.
+          hangingFrom: [1200, 2400, 4500]
         # A typical town, for one the World Simulator's export does not cover.
         needs:
           dwellings: { cottage: 800, townhouse: 250, tenement: 100 }
@@ -1265,6 +1456,9 @@ instancedLocations:
       subtitle: Drow cavern settlement — showcase
       seed: 7719
       showcase: true
+    showcase-umbrakor-temple: { archetype: drow_temple_city, title: Umbra'kor Temple City, subtitle: Venemora's temple — showcase, seed: 7719, showcase: true }
+    showcase-umbrakor-web: { archetype: drow_web_city, title: Umbra'kor Web City, subtitle: The silk gates — showcase, seed: 7719, showcase: true }
+    showcase-umbrakor-warden: { archetype: drow_warden_city, title: Umbra'kor Warden City, subtitle: The depth watch — showcase, seed: 7719, showcase: true }
     showcase-stonehold-gate:
       archetype: stonehold_gate_approach
       title: Stonehold — The Mountain Gate

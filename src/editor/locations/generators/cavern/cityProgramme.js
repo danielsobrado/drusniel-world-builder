@@ -10,7 +10,7 @@ const mix = ([a0, a1], [b0, b1], t) => [a0 + (b0 - a0) * t, a1 + (b1 - a1) * t];
  * @param {object} rules `town` of the archetype's params in instanced-locations.yaml
  */
 export function cityProgramme({ dwellings, businesses }, rules) {
-  const { homes, storeys, stallsPerDoubling, bedRows, boatsPerDoubling, crownFrom } = rules;
+  const { homes, storeys, stallsPerDoubling, bedRows, boatsPerDoubling, crownFrom, hangingFrom } = rules;
   const total = Math.max(1, Object.values(dwellings).reduce((sum, count) => sum + count, 0));
   const doublings = count => Math.log2(Math.max(1, count));
   const has = (...kinds) => kinds.some(kind => businesses[kind] > 0);
@@ -23,6 +23,8 @@ export function cityProgramme({ dwellings, businesses }, rules) {
     bedRows: 1 + bedRows.filter(farms => (businesses.farm ?? 0) >= farms).length,
     boats: has('fishery') ? Math.round(clamp(doublings(businesses.fishery) * boatsPerDoubling, 1, 3)) : 0,
     compound: has('garrison', 'merchant-house'),
+    // Great houses hang theirs from the roof, where a city is large enough to have them.
+    hanging: has('garrison', 'merchant-house') ? hangingFrom.filter(dwellings => total >= dwellings).length : 0,
     temple: has('temple'),
     crown: total >= crownFrom || has('temple'),
   });

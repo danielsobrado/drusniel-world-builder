@@ -1733,7 +1733,7 @@ were trimmed and levelled offline but not heard in game.
 - Check afterwards: the player stands at the gate again, the towns have different cities, reloading inside a city
   resumes there, the prompt does not flicker at the edge of the arch, and `E` still opens kit-town doors elsewhere.
 - Record the time to enter cold and warm, the frame-time p95 in the city, and memory before, inside and after.
-  Buguall (burg 313, 741,000 triangles) is the heaviest city; compare it with the showcase city.
+  Buguall (burg 313, 594,000 triangles) is the heaviest town city; compare it with the showcase city.
 
 ### 60. Placement rules · native walk and town streaming A/B — queued
 
@@ -1758,6 +1758,18 @@ were trimmed and levelled offline but not heard in game.
 - From the deck, check that the town and the forest stay drawn in every direction, with indoor culling on.
 - `npm run qa:perf` with a settlement approach to Sellean, A B A B against the commit before. Compare draws, GPU time,
   shader compiles and mesh worker time on arrival.
+
+### 62. Carved cities of Umbra'kor · native look of the four factions — queued
+
+- Added 2026-12-17. Not approved to run. Run with item 59, at a SHA that contains
+  `src/editor/locations/generators/cavern/carved/`. What they are:
+  [carved city](plans/umbrakor-carved-city-2026-12-17.md).
+- `?location=showcase-umbrakor-temple`, then `-web`, `-warden` and `-cavern` (the great houses). From the gate, along the
+  home terrace and round the market, look at: depth of the cuts in the dark, the seam between face and raw rock, window
+  and crystal colour after tone mapping, and the hanging house with its bridge.
+- Enter one town of each: Metasadhell (burg 6, temple), Olothionfena (96, web), Xaalben (58, warden), Vhaltha (238, great
+  houses).
+- Frame-time p95 and draws at the gate and on the home terrace, A B A B against the commit before.
 
 ### Owned elsewhere — not to be run from here
 

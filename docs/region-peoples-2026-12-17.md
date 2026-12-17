@@ -51,7 +51,7 @@ Owner decisions, 16 December 2026.
 
 | Region | Decision | Today |
 | --- | --- | --- |
-| Umbra'kor | Each town shows only a guarded gate in the rock. The city is below, entered through a loading screen. Since 17 December: homes below are to be carved, and a few lone ruins and towers may stand above ([plan](plans/umbrakor-carved-city-2026-12-17.md)). | Built: a gate, its court and the rock round it |
+| Umbra'kor | Each town shows only a guarded gate in the rock. The city is below, entered through a loading screen. Since 17 December: homes below are carved, each city follows one of four factions, and a few lone ruins and towers may stand above ([carved city](plans/umbrakor-carved-city-2026-12-17.md)). | Built: a gate, its court and the rock round it, and the carved cities. Nothing lone above ground yet |
 | Elenoria | Homes grown into large trees, with workshops, markets and halls among the roots. | Ordinary surface houses, and the first grown home and workshop in Sellean |
 
 Order of work:
@@ -95,8 +95,11 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   street round the market, the street along each district and the steps between them. Every house, stall, lamp and
   plant then asks the floor for its place (`CavernFloor`). It takes the nearest free spot to where it would like to
   be, or is left out.
+- **Faction.** A town belongs to the temple, the web, the wardens or the great houses, by what the map says it has. That
+  decides how its homes are carved, what glows and in which colour, and what stands by its gate. See
+  [four factions](plans/umbrakor-carved-city-2026-12-17.md#four-factions).
 - **Checked.** In all 62 cities every district can be walked to from the gate, and no two share a layout. Meshes
-  run from 314,000 to 741,000 triangles, against 643,000 in the showcase city, which is unchanged. The look was
+  run from 272,000 to 594,000 triangles, against 622,000 in the showcase city of the great houses. The look was
   judged from software renders, and frame times have not been measured.
 
 ## Not yet
@@ -107,7 +110,7 @@ The World Simulator decides what a city holds, and the town's seed decides how i
   until the file is written again from it.
 - The people of a city are not shown in it yet. Sshanderi has 27 named people, and only its watchman is seen, at
   the gate.
-- The homes are blocks of masonry. The [carved city plan](plans/umbrakor-carved-city-2026-12-17.md) replaces them.
+- The gates above ground are the same for all four factions.
 - The gate still uses the general gatehouse model. The depth-warden gate of the
   [asset bible](asset-bible/regions/umbrakor.md) has not been made.
 - A game saved inside one of the old surface towns resumes on open ground, or beside the rock if it was near the

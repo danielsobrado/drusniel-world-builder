@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { arch, box, coursedWall, extrudedProfile, hewnBeam, rod, stoneBlock, stoneBox } from '../gen/propKit.js';
+import { arch, coursedWall, extrudedProfile, hewnBeam, rod, stoneBlock, stoneBox } from '../gen/propKit.js';
 import { createTimberBeam, createTimberBoard } from '../gen/timberGeometry.js';
 import { buildStandaloneTimberSet } from '../gen/timberSupportBuilder.js';
 import { columnDrums } from '../gen/columnDrums.js';
@@ -497,50 +497,4 @@ export function crystal(b, at, size, { tint = '#bfe6ff', intensity = 2.2, range 
     b.prop('glow', rod(foot, lean, 0.16 * size, 0.02, 5), tint, gain);
   }
   b.light(up(at, size), tint, intensity, range, { radius: 1, halo: 1.6 * size });
-}
-
-/**
- * A building of coursed irregular stone: battered plinth, corner boulder quoins,
- * stepped parapet cornice, timber-framed door and stone-dressed mullioned windows.
- * `front` faces along `yaw` (local +Z of the box before rotation).
- */
-export function house(b, at, yaw, width, height, depth, {
-  material = 'masonry', tint = 0xffffff, windowTint = '#ffb46a', windows = 2, floors = 1, light = 1.3,
-} = {}) {
-  const c = Math.cos(yaw), s = Math.sin(yaw);
-  const face = (offset, y, out) => ({ x: at.x + c * offset + s * (depth / 2 + out), y: at.y + y, z: at.z - s * offset + c * (depth / 2 + out) });
-  // Core mass + battered stone plinth + corbelled parapet.
-  b.prop(material, stoneBlock(width, height, depth, at, { yaw, bevel: 0.05, irregular: 0.18 }), tint);
-  b.prop(material, stoneBlock(width + 0.22, 0.55, depth + 0.22, at, { yaw, bevel: 0.05, batter: 0.14, irregular: 0.24 }), tint);
-  b.prop(material, coursedWall(face(-width / 2, 0, -0.08), face(width / 2, 0, -0.08), height, 0.28, {
-    courseHeight: 0.44, stoneWidth: 0.72, irregular: 0.42, quoins: true,
-  }), tint);
-  b.prop(material, stoneBlock(width + 0.52, 0.45, depth + 0.52, up(at, height), { yaw, bevel: 0.05, irregular: 0.2 }), tint);
-  b.prop(material, stoneBlock(width * 0.72, 0.5, depth * 0.72, up(at, height + 0.45), { yaw, bevel: 0.05, irregular: 0.2 }), tint);
-
-  // Timber door with flanking jamb columns & eared lintel.
-  b.prop('timber', stoneBox(1.06, 2.08, 0.14, face(0, 1.04, 0.04), { yaw, bevel: 0.025, irregular: 0.12 }), 0x3b2d22);
-  for (const dx of [-0.6, 0.6]) {
-    b.prop('timber', stoneBlock(0.18, 2.2, 0.22, face(dx, 0, 0.06), { yaw, bevel: 0.025, batter: 0.08, irregular: 0.2 }), 0x4d3a2b);
-  }
-  b.prop('timber', stoneBox(1.52, 0.2, 0.24, face(0, 2.2, 0.07), { yaw, bevel: 0.03, irregular: 0.15 }), 0x4d3a2b);
-
-  for (let floor = 0; floor < floors; floor += 1) {
-    const y = 1.9 + floor * 3;
-    if (y > height - 0.8) break;
-    for (let index = 0; index < windows; index += 1) {
-      const offset = (index + 0.5) / windows * width - width / 2;
-      if (floor === 0 && Math.abs(offset) < 1.1) continue;
-      if (b.random() < 0.25) continue;
-      b.prop('glow', box(0.5, 0.9, 0.08, face(offset, y, 0.04), yaw), windowTint, 2.4);
-      // Stone window sill, lintel, and cross mullion.
-      b.prop(material, stoneBox(0.76, 0.14, 0.22, face(offset, y - 0.5, 0.07), { yaw, bevel: 0.025, irregular: 0.15 }), tint);
-      b.prop(material, stoneBox(0.84, 0.18, 0.2, face(offset, y + 0.52, 0.06), { yaw, bevel: 0.025, irregular: 0.15 }), tint);
-      // The transom sits a centimetre back from the upright, and the upright inside the glass, so no faces are shared.
-      b.prop('iron', box(0.05, 0.88, 0.06, face(offset, y, 0.08), yaw), 0x2b2724);
-      b.prop('iron', box(0.52, 0.05, 0.05, face(offset, y + 0.08, 0.08), yaw), 0x2b2724);
-      b.light(face(offset, y, 0.7), windowTint, light, 7, { radius: 0.8, halo: 0.9 });
-    }
-  }
-  b.nav.block(at, Math.max(width, depth) * 0.5, height);
 }

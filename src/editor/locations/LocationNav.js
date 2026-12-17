@@ -57,7 +57,17 @@ export class LocationNav {
 
   /** A standing obstacle: a disc the walker cannot enter while within its height band. */
   block(center, radius, height = 3) {
-    this.blockers.push({ x: center.x, z: center.z, radius, bottom: center.y - 0.5, top: center.y + height });
+    this.blockers.push({ holds: (x, z) => Math.hypot(x - center.x, z - center.z) < radius, bottom: center.y - 0.5, top: center.y + height });
+  }
+
+  /** A standing obstacle with straight sides, turned `yaw` about Y like `addRect`. */
+  blockRect(center, halfLength, halfWidth, height = 3, yaw = 0) {
+    const c = Math.cos(yaw), s = Math.sin(yaw);
+    const holds = (x, z) => {
+      const dx = x - center.x, dz = z - center.z;
+      return Math.abs(dx * c + dz * s) < halfLength && Math.abs(dz * c - dx * s) < halfWidth;
+    };
+    this.blockers.push({ holds, bottom: center.y - 0.5, top: center.y + height });
   }
 
   /** The walkable surface under a point for feet at `footY`, or null off the walkable ground. */
@@ -81,8 +91,7 @@ export class LocationNav {
     const surface = this.surfaceAt(x, z, footY);
     if (surface === null || footY - surface > MAX_DROP) return null;
     for (const blocker of this.blockers) {
-      if (footY > blocker.bottom && footY < blocker.top
-        && Math.hypot(x - blocker.x, z - blocker.z) < blocker.radius) return null;
+      if (footY > blocker.bottom && footY < blocker.top && blocker.holds(x, z)) return null;
     }
     return surface;
   }

@@ -1,5 +1,6 @@
 import { chamber, column, hall, plateau, slab, tunnel } from '../../gen/shapes.js';
 import { fbm3 } from '../../gen/noise.js';
+import { calmNear, raiseHomeRock } from './carved/homeRock.js';
 import { turnedPoint } from './TurnedBuilder.js';
 
 const P = (x, y, z) => ({ x, y, z });
@@ -17,7 +18,7 @@ export const SHELVES = Object.freeze({
 });
 
 /** The void, then what the rock left standing in it: the city's places, natural pillars, stalactites. */
-export function shapeRock(b, plan, { stalactites }) {
+export function shapeRock(b, plan, { stalactites, carving }, homes) {
   const { gate, ledge, market, districts, perches } = plan;
   for (const { at, rx, ry, rz, smooth } of plan.voids) b.grid.carve(chamber(at, { rx, ry, rz, floorY: LAKE }), smooth);
   for (const { at, halfLength, halfWidth, height, yaw } of plan.alcoves) b.grid.carve(hall(at, { halfLength, halfWidth, height, vaultRise: 5, yaw }), 4);
@@ -47,8 +48,12 @@ export function shapeRock(b, plan, { stalactites }) {
     const x = Math.cos(angle) * reach, z = centre.z + Math.sin(angle) * reach;
     b.grid.fill(column(P(x, LAKE - 1, z), P(x, LAKE + b.range(2, 7), z), b.range(1, 2.2), 0.3), 1);
   }
-  b.grid.roughen({ amp: 1.5, scale: 0.075, seed: b.seed, octaves: 3, floorAmp: 0.06 });
-  b.grid.roughen({ amp: 0.4, scale: 0.3, seed: b.seed + 7, octaves: 2, floorAmp: 0.1 });
+  raiseHomeRock(b.grid, homes, carving);
+  // The ways stay open wherever the rock of a home closes round them.
+  for (const { from, to, width } of plan.roads) b.grid.carve(tunnel(from, to, { halfWidth: width / 2 + 0.5, height: 5, arch: 0.4 }));
+  const ampAt = calmNear(homes);
+  b.grid.roughen({ amp: 1.5, scale: 0.075, seed: b.seed, octaves: 3, floorAmp: 0.06, ampAt });
+  b.grid.roughen({ amp: 0.4, scale: 0.3, seed: b.seed + 7, octaves: 2, floorAmp: 0.1, ampAt });
 }
 
 /** The way on from the fungus beds into the deep, as offsets from the beds before they are turned. */

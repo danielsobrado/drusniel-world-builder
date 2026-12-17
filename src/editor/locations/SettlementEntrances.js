@@ -1,3 +1,4 @@
+import { factionOf } from './settlementFaction.js';
 import { planToWorld } from '../world/settlements/view/SettlementPlacements.js';
 
 /**
@@ -7,7 +8,7 @@ import { planToWorld } from '../world/settlements/view/SettlementPlacements.js';
  */
 export class SettlementEntrances {
   /**
-   * @param {Record<string, { landmark: string, label: string, reach: number }>} rules by lore realm
+   * @param {Record<string, { landmark: string, label: string, reach: number, factions: object[] }>} rules by lore realm
    * @param {() => ?{ sites: Map<unknown, object>, terrainView: object }} readView the settlement view
    */
   constructor(rules, readView) {
@@ -27,7 +28,7 @@ export class SettlementEntrances {
         ...planToWorld(settlement, tileSize, landmark.x, landmark.z),
         reach: rule.reach,
         label: rule.label.replace('{name}', settlement.name),
-        settlement: Object.freeze({ id: settlement.id, name: settlement.name, realm }),
+        settlement: Object.freeze({ id: settlement.id, name: settlement.name, realm, faction: factionOf(settlement, rule.factions) }),
       }) : null;
       this.byPlan.set(plan, entrance);
     }

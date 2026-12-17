@@ -1,4 +1,5 @@
 import { hashString } from '../../sim/util/seededRng.js';
+import { checkFactions } from './settlementFaction.js';
 
 /**
  * Validates `config/instanced-locations.yaml` and resolves a site id to
@@ -125,7 +126,8 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
   const entrances = root.settlementEntrances ?? {};
   for (const [realm, rule] of Object.entries(entrances)) {
     const owner = `settlement entrance ${realm}`;
-    need(archetypes, rule.archetype, 'archetype', owner);
+    checkFactions(rule.factions, owner);
+    for (const { id, archetype } of rule.factions) need(archetypes, archetype, 'archetype', `${owner}, faction ${id}`);
     if (!rule.landmark || !rule.label || !(rule.reach > 0)) throw new Error(`Instanced locations: ${owner} needs a landmark, a label and a reach above zero.`);
   }
 
@@ -141,12 +143,17 @@ export function resolveLocationCatalog(source, { generatorKeys, quality = null }
       if (!site) throw new Error(`Unknown instanced location "${id}".`);
       return site;
     },
-    /** The city below a town. The same town always gets the same one. */
-    settlementSite({ id, name, realm }) {
-      const { archetype, subtitle, params } = need(entrances, realm, 'settlement entrance', `town ${id}`);
+    /**
+     * The city below a town. The same town always gets the same one; `faction` says who holds it
+     * (SettlementEntrances), and a town saved without one belongs to the last.
+     */
+    settlementSite({ id, name, realm, faction }) {
+      const { factions, params } = need(entrances, realm, 'settlement entrance', `town ${id}`);
+      const { archetype, subtitle, id: holder } = factions.find((entry) => entry.id === faction) ?? factions.at(-1);
       const siteId = `settlement-${id}`;
-      if (!sites.has(siteId)) {
-        addSite(siteId, { archetype, title: name, subtitle, seed: hashString(`${realm}:${id}`), params, settlement: { id, name, realm } });
+      // A game saved before its town had a faction is put right the next time the town is entered.
+      if (!sites.has(siteId) || (faction && sites.get(siteId).settlement.faction !== holder)) {
+        addSite(siteId, { archetype, title: name, subtitle, seed: hashString(`${realm}:${id}`), params, settlement: { id, name, realm, faction: holder } });
       }
       return sites.get(siteId);
     },

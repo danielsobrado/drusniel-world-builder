@@ -11,10 +11,10 @@ const BASALT_TRIM = 0xe8e4f2;
 
 /**
  * Ornate Drow entry gate portal: stepped beveled plinths, fluted octagonal piers with
- * iron collar bands, pointed gothic arch voussoirs, wrought-iron spiderweb tympanum,
- * twin obsidian needle finials, and a suspended glowing amethyst beacon crystal.
+ * iron collar bands, pointed gothic arch voussoirs, twin obsidian needle finials, and a
+ * suspended glowing beacon crystal, in a wrought-iron spiderweb where the city bears one.
  */
-export function buildDrowGatePortal(b, at, crystalTint = '#9b7ef0') {
+export function buildDrowGatePortal(b, at, crystalTint = '#9b7ef0', { web = false } = {}) {
   const L = atFrame(at, 0);
   // Twin stepped plinths + fluted octagonal basalt piers + capitals + obsidian spires.
   for (const sx of [-3.6, 3.6]) {
@@ -44,7 +44,10 @@ export function buildDrowGatePortal(b, at, crystalTint = '#9b7ef0') {
     b.prop('iron', rod(L(x, 7.8, 0), L(x, 7.8 + h, 0), 0.055, 0.015, 6), IRON_DARK);
   }
 
-  // Wrought-iron spiderweb tympanum filigree & suspended crystal inside the arch.
+  // The beacon crystal under the arch, and the wrought-iron web it hangs in.
+  b.prop('iron', rod(L(0, web ? 6.05 : 6.9, 0), L(0, 5.25, 0), 0.04, 0.04, 6), IRON_TRIM);
+  b.prop('glow', rod(L(0, 5.32, 0), L(0, 4.48, 0), 0.24, 0.04, 6), crystalTint, 2.2);
+  if (!web) return;
   const webHub = L(0, 6.05, 0);
   for (const [wx, wy] of [[-2.7, 6.35], [2.7, 6.35], [-2.1, 7.05], [2.1, 7.05], [-1.1, 7.55], [1.1, 7.55], [0, 7.7]]) {
     b.prop('iron', beam(webHub, L(wx, wy, 0), 0.045, 0.045), IRON_DARK);
@@ -60,8 +63,6 @@ export function buildDrowGatePortal(b, at, crystalTint = '#9b7ef0') {
       ), IRON_TRIM);
     }
   }
-  b.prop('iron', rod(L(0, 6.05, 0), L(0, 5.25, 0), 0.04, 0.04, 6), IRON_TRIM);
-  b.prop('glow', rod(L(0, 5.32, 0), L(0, 4.48, 0), 0.24, 0.04, 6), crystalTint, 2.2);
 }
 
 /**
@@ -106,7 +107,7 @@ export function buildDrowSpireCrown(b, market, crystalTint = '#9b7ef0') {
  * arched ribbed drow canopy roof with ridge finial, paneled display counter with
  * glowing crystal wares & crates, and a suspended filigree lantern.
  */
-export function buildDrowMarketStall(b, at, facing, windowTint) {
+export function buildDrowMarketStall(b, at, facing, { windowTint, cloth }) {
   const L = atFrame(at, facing);
   // 4 stepped chamfered corner posts + iron collar rings + knee braces.
   for (const [dx, dz] of [[-1.6, -1.2], [1.6, -1.2], [-1.6, 1.2], [1.6, 1.2]]) {
@@ -121,7 +122,7 @@ export function buildDrowMarketStall(b, at, facing, windowTint) {
     b.prop('loam', panel(
       L(-2.05, 2.78, side * 1.62), L(2.05, 2.78, side * 1.62),
       P(0, 0.48, -side * 0.88), 1.72, 0.08,
-    ), 0x3a2c48);
+    ), cloth);
   }
   b.prop('iron', hewnBeam(L(-2.15, 3.42, 0), L(2.15, 3.42, 0), 0.08, 0.09, { bevel: 0.015 }), IRON_TRIM);
   for (const sx of [-2.18, 2.18]) {

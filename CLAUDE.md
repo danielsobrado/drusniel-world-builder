@@ -222,6 +222,10 @@ surface towns of ordinary houses when adding art.
 A region whose `setting` is `underground` shows only its `gate` landmark in each town, set in rock
 (`SettlementGatePost`). An underground town's city is planned, not authored: the World Simulator's `public/world-sim/underground-towns.json`
 decides what it holds and the town's seed how it is arranged (`src/editor/locations/generators/cavern/`).
+Its faction decides how it looks: a row of `settlementEntrances.<realm>.factions` in `config/instanced-locations.yaml`,
+whose archetype names the carving, glow and gate landmark — see [carved city](docs/plans/umbrakor-carved-city-2026-12-17.md).
+Homes there are cut from rock, never built; write glowing props in the reference colours so that `GlowTone` can turn
+them into the faction's, and keep webs and violet to the web faction.
 
 ## Noise textures
 

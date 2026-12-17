@@ -1,42 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import yaml from 'js-yaml';
 import { generateLocation } from '../src/editor/locations/LocationBuilder.js';
-import { resolveLocationCatalog } from '../src/editor/locations/LocationCatalog.js';
 import { TownNeeds } from '../src/editor/locations/TownNeeds.js';
 import { cavernFaults } from '../src/editor/locations/generators/cavern/cavernFaults.js';
 import { cityProgramme } from '../src/editor/locations/generators/cavern/cityProgramme.js';
 import { planCavern } from '../src/editor/locations/generators/cavern/planCavern.js';
 import { turned, turnedPoint } from '../src/editor/locations/generators/cavern/TurnedBuilder.js';
 import { LOCATION_GENERATORS } from '../src/editor/locations/generators/index.js';
+import { catalog, cities, exported, walk } from './helpers/umbrakorTowns.js';
 
-const catalog = resolveLocationCatalog(yaml.load(readFileSync('config/instanced-locations.yaml', 'utf8')), { generatorKeys: Object.keys(LOCATION_GENERATORS) });
-const exported = JSON.parse(readFileSync(`public/${catalog.policy.townNeeds}`, 'utf8'));
-const EYE = 1.6, STEP = 0.75;
-
-const cities = Object.entries(exported.towns).map(([id, needs]) => {
-  const base = catalog.settlementSite({ id: Number(id), name: needs.name, realm: 'umbrakor' });
-  const site = { ...base, params: { ...base.params, needs } };
-  const programme = cityProgramme(needs, site.params.town);
-  return { id, needs, site, programme, plan: planCavern(programme, site.seed) };
-});
-
-/** Every spot a walker reaches from the gate. */
-function walk({ nav, spawns: { entry } }) {
-  const queue = [[0, 0, entry.y]], seen = new Map([['0,0', [{ x: entry.x, y: entry.y, z: entry.z }]]]);
-  while (queue.length) {
-    const [i, j, y] = queue.pop(), x = entry.x + i * STEP, z = entry.z + j * STEP;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const { blocked, position, supportHeight } = nav.resolve({ start: { x, y, z }, displacement: { x: di * STEP, z: dj * STEP } });
-      const key = `${i + di},${j + dj}`, known = seen.get(key) ?? [];
-      if (blocked || known.some(spot => Math.abs(spot.y - supportHeight) < 1)) continue;
-      seen.set(key, [...known, { x: position.x, y: supportHeight, z: position.z }]);
-      queue.push([i + di, j + dj, supportHeight]);
-    }
-  }
-  return [...seen.values()].flat();
-}
+const EYE = 1.6;
 
 test('every underground town gets a sound city, and no two are alike', () => {
   assert.equal(cities.length, 62);

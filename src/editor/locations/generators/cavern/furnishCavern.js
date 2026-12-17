@@ -91,6 +91,7 @@ export function furnishCavern(layout, shared, programme, r) {
     deep: deepFits(beds),
     growth: [],
     boats: boatsFor(programme.boats, beds, places, r),
+    hanging: programme.hanging,
   };
 }
 

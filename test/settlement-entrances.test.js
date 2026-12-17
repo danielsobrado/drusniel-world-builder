@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 import { resolveLocationCatalog } from '../src/editor/locations/LocationCatalog.js';
 import { LocationRuntime } from '../src/editor/locations/LocationRuntime.js';
 import { SettlementEntrances } from '../src/editor/locations/SettlementEntrances.js';
+import { factionOf } from '../src/editor/locations/settlementFaction.js';
 import { LOCATION_GENERATORS } from '../src/editor/locations/generators/index.js';
 import { planSettlement } from '../src/editor/world/settlements/SettlementPlanner.js';
 
@@ -29,7 +30,7 @@ test('an underground town is entered at its warden gate and nowhere else', () =>
   const gate = gateOf(umbra);
   const entrance = entrances.at(gate.x + 3, gate.z);
   assert.equal(entrance.label, 'Enter Town 6 below');
-  assert.deepEqual(entrance.settlement, { id: 6, name: 'Town 6', realm: 'umbrakor' });
+  assert.deepEqual(entrance.settlement, { id: 6, name: 'Town 6', realm: 'umbrakor', faction: 'houses' });
   assert.equal(entrances.at(gate.x + 3, gate.z), entrance);
   assert.equal(entrances.at(gate.x + 7, gate.z), null);
   assert.equal(entrances.of(lumish, TILE), null);
@@ -55,13 +56,40 @@ test('each town has a city of its own, the same at every visit', () => {
   assert.throws(() => catalog.settlementSite({ id: 1, name: 'Elsewhere', realm: 'contia' }), /unknown settlement entrance "contia"/);
 });
 
+test('a town belongs to the first faction that names it or whose claim it meets', () => {
+  const factions = [
+    { id: 'named', towns: ['Far'], claims: [] },
+    { id: 'inland', towns: [], claims: [['capital'], ['citadel', 'not-port']] },
+    { id: 'rest', towns: [], claims: [[]] },
+  ];
+  assert.equal(factionOf({ name: 'Near', citadel: true, port: false }, factions), 'inland');
+  assert.equal(factionOf({ name: 'Near', citadel: true, port: true }, factions), 'rest');
+  assert.equal(factionOf({ name: 'Near', capital: true, port: true }, factions), 'inland');
+  assert.equal(factionOf({ name: 'Far', capital: true }, factions), 'named');
+});
+
+test('a city saved before its town had a faction is put right on the next visit', () => {
+  const catalog = catalogOf(), town = { id: 6, name: 'Metasadhell', realm: 'umbrakor' };
+  assert.equal(catalog.settlementSite(town).settlement.faction, 'houses');
+  assert.equal(catalog.settlementSite({ ...town, faction: 'temple' }).settlement.faction, 'temple');
+  assert.equal(catalog.settlementSite(town).settlement.faction, 'temple');
+});
+
 test('a broken entrance rule is named', () => {
   const broken = change => {
     const document = structuredClone(source);
     Object.assign(document.instancedLocations.settlementEntrances.umbrakor, change);
     return () => catalogOf(document);
   };
-  assert.throws(broken({ archetype: 'cellar' }), /settlement entrance umbrakor names unknown archetype "cellar"/);
+  const withLast = change => {
+    const { factions } = source.instancedLocations.settlementEntrances.umbrakor;
+    return broken({ factions: [...factions.slice(0, -1), { ...factions.at(-1), ...change }] });
+  };
+  assert.throws(withLast({ archetype: 'cellar' }), /settlement entrance umbrakor, faction houses names unknown archetype "cellar"/);
+  assert.throws(withLast({ claims: [['moat']] }), /faction houses claims by unknown feature "moat"/);
+  assert.throws(withLast({ claims: [['port']] }), /the last faction must claim every town/);
+  assert.throws(withLast({ id: 'web' }), /names a faction twice/);
+  assert.throws(broken({ factions: [] }), /needs at least one faction/);
   assert.throws(broken({ reach: 0 }), /needs a landmark, a label and a reach/);
 });
 

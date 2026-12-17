@@ -54,6 +54,7 @@ export function authoredCavern() {
     shrine: { at: P(-6.8, 16, -24.5), yaw: 0.6 },
     obelisk: P(0, 8, -59.5),
     censers: [{ at: P(-8.2, 8, -68.5), yaw: 0.4 }, { at: P(8.2, 8, -74.5), yaw: -2.6 }],
+    hanging: 1,
     boats: [{ at: P(17.5, -13.48, -96), yaw: 0.8 }],
   };
 }

@@ -1,7 +1,45 @@
 # Umbra'kor: carved homes below, lone towers above
 
-Status: plan, nothing built. Owner direction, 17 December 2026: the houses of Umbra'kor should be carved out of the
-stone. Above ground there may be some isolated ruins and towers, but the population lives below.
+Status, 17 December 2026: the carved homes are built in all 62 cities, in four faction styles. They have been seen in
+software renders only; the native look and frame times wait in the
+[long-run queue](../long-run-queue-2026-12-17.md), item 62. The ruins and towers above ground are not built.
+
+Owner direction, 17 December 2026: the houses of Umbra'kor should be carved out of the stone. Above ground there may be
+some isolated ruins and towers, but the population lives below. Cities follow their factions, in about four styles
+(temples, spiders and others), each with its own glow. Hanging houses are wanted.
+
+## Four factions
+
+![The same terrace in a temple, web, warden and great-house city](../images/umbrakor-factions-2026-12-17.jpg)
+
+| Faction | Towns | Takes | Carving | Glow | By the gate |
+| --- | --- | --- | --- | --- | --- |
+| Temple | 14 | The capital, towns with a temple, inland towns with a citadel and a square | Lancets behind three frames, ribs drawn up to needles, a line of script over the door | Ice white | A pylon of script |
+| Web | 15 | The ports that are left | Cocoon windows, stone webs over the doors, jointed legs clasping each house | Violet | The web shrine, and a web in the arch |
+| Warden | 19 | Towns with a citadel or walls that are left | Walls leaning back, slits behind iron bars, a fighting gallery | Ember orange | A watch fire |
+| Great houses | 14 | All others | Ogee arches, planted balconies, a heavy brow | Green | A fungus garden |
+
+A faction is a row in `settlementEntrances.umbrakor.factions` (`config/instanced-locations.yaml`): the first whose
+`claims` a town meets, or that lists it in `towns`, holds it. To give a town to another faction, name it there. The
+style is the `params` of the faction's archetype: `carving`, `glow`, `windowTint`, `crystalTint`, `lineTint`, `cloth`,
+`landmark`, `crown`, `gateWeb`. Which claims go to which faction is our proposal, not published lore.
+
+## What is built
+
+- **Types.** Cliff fronts, stalagmite houses round the market and for the citadel, and hanging houses with one bridge
+  (towns over 1,200 people with room over the void, at most three). The walled compounds have cliff fronts; the cut
+  court is not built.
+- **Code.** `src/editor/locations/generators/cavern/carved/`: `planHomes` (where), `homeRock` (the rock they are cut
+  from), `carveFacade` and `ornaments` (the cuts), `CarvedSkin` (the mesh), `rockHosts` (flat or round), `CarvedHomes`.
+- **Rock and solids are one shape.** The cliff a front is cut from comes forward to its edges and goes on over its brow.
+  Walkers are kept out of that same block, and it is hollow behind the openings as deep as the style cuts them.
+- **Measured over all 62 cities.** Every district can be walked to from the gate. No opening has rock in it, and no
+  walkable spot lies inside rock. Meshes run from 272,000 to 594,000 triangles (314,000 to 741,000 before).
+  Generation takes 0.8 to 1.8 s in Node.
+- **Not built.** A simpler version of the façades for across the cavern, the cut court, a home to walk into, and all of
+  the part above ground.
+
+The rest of this document is the plan as it was written.
 
 ![Cliff front, pillar house, hanging house, and what stands above ground](../images/umbrakor-carved-houses-2026-12-17.svg)
 
@@ -21,7 +59,7 @@ stone. Above ground there may be some isolated ruins and towers, but the populat
 | Real carved architecture ([Petra](https://www.asme.org/topics-resources/content/engineering-behind-a-world-wonder), [rock-cut architecture](https://en.wikipedia.org/wiki/Rock-cut_architecture)) | Cut from the top down: first a ledge, then a blank face, then the detail. Many imitate built façades. |
 | Our own lore and asset bible | Dark basalt, cliff-cut tiers, narrow arches, iron walkways, thin pale mineral lines, small pockets of light. No buried Gothic castles and no unsupported bridges. |
 
-We take the idea of carved homes, not another setting's city: no spiders, no house names, no glowing purple.
+We take the idea of carved homes, not another setting's city or its names. Spiders and violet light belong to one faction.
 
 Rules that follow:
 
@@ -111,9 +149,10 @@ owner's GPU and go to the long-run queue.
 - **Saved games** inside a city store a position. A home that moves could leave a player inside rock, so a resumed
   position must be checked against the floor.
 
-## To decide
+## Decided
 
-1. **The spider-web shrine.** Recommended: replace it with the plain temple hall the asset bible describes.
-2. **Purple light.** Recommended: pale blue-white and teal only.
-3. **Hanging houses.** Recommended: yes, for great houses in large cities. They are the most drow-like shape, and the
-   asset bible does not mention them.
+Owner, 17 December 2026:
+
+1. **The spider-web shrine** stays, for the web faction only.
+2. **Glow** differs by faction. Violet is the web faction's.
+3. **Hanging houses:** yes.

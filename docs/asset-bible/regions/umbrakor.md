@@ -163,5 +163,5 @@ Generate 1:1 **texture source imagery**, then author/bake normal, roughness, met
 - Architectural silhouette is **dark basalt arched stone and cliff-carved tiers, narrow vertical bridges over caverns, iron walkway structure, discreet pale phosphorescent lines and controlled light pockets**.
 - Local economy made visible: **house compounds, temple archives, fungus production, intelligence, toll trade and depth defense**.
 - Never confuse realm/polity with a single ancestry or culture: **umbra-kori**; branch: metasadhell-civic / deep-house-umbra / warden-umbra / surface-enclave-umbra.
-- Rejection examples: **no surface Gothic castles inexplicably buried intact, no perpetual neon-purple magical glow, no hanging bridges unsupported, no spider shrine unless explicit local lore approves**.
+- Rejection examples: **no surface Gothic castles inexplicably buried intact, no perpetual neon-purple magical glow, no hanging bridges unsupported, no spider shrine unless explicit local lore approves**. Owner, 17 December 2026: webs and violet light are approved for the towns of the web faction only ([four factions](../../plans/umbrakor-carved-city-2026-12-17.md#four-factions)).
 - Keep an asset manifest with model units, door-access/cargo paths, source URLs, reference-image IDs, actual GLB status and performance measurements.

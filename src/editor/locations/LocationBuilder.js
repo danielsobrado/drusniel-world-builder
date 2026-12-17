@@ -73,6 +73,8 @@ export class LocationBuilder {
     this.random = createRng(seed);
     this.grid = new DensityGrid({ ...bounds, voxel, open });
     this.emitters = {};
+    /** @type {?import('./gen/GlowTone.js').GlowTone} the place's own colours for what glows and lights it */
+    this.glowTone = null;
     /** The sun, once a place has one: `{ direction, tint }`. */
     this.sunward = null;
     this.#normal = { x: 0, y: 0, z: 0 };
@@ -193,7 +195,7 @@ export class LocationBuilder {
     flicker = 0.08,
     section = 'default',
   } = {}) {
-    const linear = new THREE.Color(tint);
+    const linear = new THREE.Color(this.glowTone?.tint(tint) ?? tint);
     const color = [linear.r * intensity, linear.g * intensity, linear.b * intensity];
     this.lights.push({ x: at.x, y: at.y, z: at.z, color, range, radius, flat });
     if (halo > 0) {
@@ -283,11 +285,13 @@ export class LocationBuilder {
    */
   prop(material, geometry, tint = 0xffffff, gain = 1) {
     const parts = Array.isArray(geometry) ? geometry : [geometry];
-    const linear = new THREE.Color(tint).multiplyScalar(gain);
+    const tone = material === 'glow' ? this.glowTone : null;
+    const linear = new THREE.Color(tone?.tint(tint) ?? tint).multiplyScalar(gain);
     for (const part of parts) {
       const flat = part.index ? part.toNonIndexed() : part;
       const count = flat.attributes.position.count;
       const own = flat.attributes.tint;
+      if (own) tone?.paint(own.array);
       const colors = new Float32Array(count * 3);
       for (let v = 0; v < count; v += 1) {
         colors.set(own ? [own.getX(v) * linear.r, own.getY(v) * linear.g, own.getZ(v) * linear.b] : [linear.r, linear.g, linear.b], v * 3);
