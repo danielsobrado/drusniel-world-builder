@@ -1,3 +1,4 @@
+import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { rockProxyIndices } from './RockProxyIndices.js';
 import { clusterPublished } from './ProxyCoverage.js';
 import * as THREE from 'three/webgpu';
@@ -82,7 +83,7 @@ export class RockClusterHlodView {
     this.root = new THREE.Group();
     this.root.name = 'rock-cluster-hlods';
     terrainView.scene.add(this.root);
-    this.material = createRockClusterMaterial();
+    this.material = this.options?.bakedMaterials ? proxyMaterial() : createRockClusterMaterial();
 
     this.clusters = new Map(); // clusterKey ("bx:bz") -> ClusterRecord
     this.buildQueue = [];
@@ -224,6 +225,7 @@ export class RockClusterHlodView {
         payload.sphere.radius,
       );
       yield;
+      if (this.options?.bakedMaterials) yield* bakeProxyVertices(geometry);
       mesh = new THREE.Mesh(geometry, this.material);
       mesh.name = cluster.clusterId;
       const heightSpan = payload.aabb.maxY - payload.aabb.minY;

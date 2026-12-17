@@ -1,3 +1,4 @@
+import { bakeProxyVertices, proxyMaterial } from './BakedProxyMaterial.js';
 import { clusterPublished } from './ProxyCoverage.js';
 import * as THREE from 'three/webgpu';
 import { mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vertexColor } from 'three/tsl';
@@ -390,7 +391,7 @@ export class CanopyStandHlodView {
     this.root = new THREE.Group();
     this.root.name = 'canopy-stand-hlods';
     terrainView.scene.add(this.root);
-    this.material = createOpaqueCanopyMaterial();
+    this.material = this.options?.bakedMaterials ? proxyMaterial() : createOpaqueCanopyMaterial();
 
     this.clusters = new Map(); // "rx:rz" -> ClusterRecord
     this.buildQueue = [];
@@ -518,6 +519,7 @@ export class CanopyStandHlodView {
     try {
       geometry = buildOpaqueCanopyStandGeometry(payload);
       yield;
+      if (this.options?.bakedMaterials) yield* bakeProxyVertices(geometry);
       mesh = new THREE.Mesh(geometry, this.material);
       mesh.name = cluster.clusterId;
       // Never cast per-tree shadows from 640 m - 3,000 m canopy stands; receive CSM & fog cleanly.

@@ -116,6 +116,7 @@ export class SettlementView {
     this.skyline = new SettlementSkyline({
       scene: terrainView.scene,
       districtEnabled: this.districtLod.enabled,
+      bakedMaterials: hlodConfig?.options?.bakedMaterials,
       getDrawPreparation: () => terrainView.drawPreparation,
       isDrawn: id => settlementSiteDrawn(this, this.sites.get(id)),
       isDistrictDrawn: (id, key) => settlementDistrictDrawn(this, this.sites.get(id), key),

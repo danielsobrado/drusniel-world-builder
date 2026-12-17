@@ -1,3 +1,4 @@
+import { bakeProxyVertices, proxyMaterial } from '../../stylized/hlod/BakedProxyMaterial.js';
 import * as THREE from 'three/webgpu';
 import { vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../render/disposeRenderableObject.js';
@@ -65,20 +66,24 @@ export class ConstructionCompoundHlodView {
     this.root.name = 'construction-compound-hlods';
     terrainView.scene.add(this.root);
 
-    this.material = new THREE.MeshStandardNodeMaterial({
-      vertexColors: true,
-      roughness: 0.92,
-      metalness: 0,
-      side: THREE.DoubleSide,
-      flatShading: true,
-    });
-    if (constructionView?.shellDetail) {
-      applyShellDetail(this.material, constructionView.shellDetail);
+    this.bakedMaterials = hlodConfig?.options?.bakedMaterials;
+    if (this.bakedMaterials) this.material = proxyMaterial(true);
+    else {
+      this.material = new THREE.MeshStandardNodeMaterial({
+        vertexColors: true,
+        roughness: 0.92,
+        metalness: 0,
+        side: THREE.DoubleSide,
+        flatShading: true,
+      });
+      if (constructionView?.shellDetail) {
+        applyShellDetail(this.material, constructionView.shellDetail);
+      }
+      const baseColor = vertexColor().rgb;
+      this.material.colorNode = baseColor;
+      this.material.emissiveNode = buildingShadeEmission(baseColor, { fill: 0.9, bounce: 1.0, ambient: false });
+      this.material.name = 'construction-compound-hlod';
     }
-    const baseColor = vertexColor().rgb;
-    this.material.colorNode = baseColor;
-    this.material.emissiveNode = buildingShadeEmission(baseColor, { fill: 0.9, bounce: 1.0, ambient: false });
-    this.material.name = 'construction-compound-hlod';
 
     this.clusters = new Map(); // clusterId -> ClusterEntry
     this.recordToCluster = new Map(); // recordId -> clusterId
@@ -265,6 +270,7 @@ export class ConstructionCompoundHlodView {
       if (payload.colors) geometry.setAttribute('color', new THREE.BufferAttribute(payload.colors, 3));
       if (payload.uvs) geometry.setAttribute('uv', new THREE.BufferAttribute(payload.uvs, 2));
       geometry.setIndex(new THREE.BufferAttribute(payload.indices, 1));
+      if (this.bakedMaterials) yield* bakeProxyVertices(geometry, true);
       geometry.boundingSphere = new THREE.Sphere(
         new THREE.Vector3().fromArray(payload.sphere.center),
         payload.sphere.radius,

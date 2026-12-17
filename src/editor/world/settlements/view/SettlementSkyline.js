@@ -1,3 +1,4 @@
+import { bakeProxyVertices, proxyMaterial } from '../../../stylized/hlod/BakedProxyMaterial.js';
 import * as THREE from 'three/webgpu';
 import { abs, float, fract, mix, mx_noise_float, normalWorld, normalize, positionWorld, smoothstep, vec2, vertexColor } from 'three/tsl';
 import { disposeRenderableObject } from '../../../../render/disposeRenderableObject.js';
@@ -50,6 +51,7 @@ export class SettlementSkyline {
     isDrawn = null,
     isDistrictDrawn = null,
     districtEnabled = false,
+    bakedMaterials = false,
     hlodCoordinator = null,
     horizonCuller = null,
     maxRadiusMeters = SETTLEMENT_SKYLINE.radius,
@@ -64,12 +66,16 @@ export class SettlementSkyline {
     this.horizonCuller = horizonCuller;
     this.maxRadiusMeters = maxRadiusMeters;
     this.maxTowns = maxTowns;
-    this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
-      side: THREE.DoubleSide, flatShading: true });
-    const painted = paintedMassing(vertexColor().rgb);
-    this.material.colorNode = painted;
-    this.material.emissiveNode = buildingShadeEmission(painted, { fill: 1.1, bounce: 1.3, ambient: false });
-    this.material.name = 'settlement-skyline';
+    this.bakedMaterials = bakedMaterials;
+    if (this.bakedMaterials) this.material = proxyMaterial(true);
+    else {
+      this.material = new THREE.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.94, metalness: 0,
+        side: THREE.DoubleSide, flatShading: true });
+      const painted = paintedMassing(vertexColor().rgb);
+      this.material.colorNode = painted;
+      this.material.emissiveNode = buildingShadeEmission(painted, { fill: 1.1, bounce: 1.3, ambient: false });
+      this.material.name = 'settlement-skyline';
+    }
     this.towns = new Map(); this.expected = new Map(); this.jobs = new Map(); this.failed = new Map();
     this.staged = new Map();
     this.origin = { x: 0, z: 0 }; this.focus = { x: 0, y: 0, z: 0 };
@@ -173,6 +179,7 @@ export class SettlementSkyline {
         }
       }
       geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+      if (this.bakedMaterials) yield* bakeProxyVertices(geometry, true);
       const sphere = range?.sphere ?? arrays.sphere;
       geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3().fromArray(sphere.center), sphere.radius);
       yield;
