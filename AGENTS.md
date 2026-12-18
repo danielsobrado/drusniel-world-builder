@@ -28,11 +28,11 @@ Use its deterministic harness to compare streaming-sensitive changes.
 ## Shared GPU environmental optimization
 
 Follow the [phased environmental GPU plan](docs/plans/shared-gpu-environment-optimization-2026-12-13.md)
-and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-13.md)
+and [native acceptance TODO](docs/qa/shared-gpu-environment-acceptance-todo-2026-12-18.md)
 when working on vegetation, weather, snow, sand, particles or shared GPU preparation.
 Use existing owners and keep candidates off until measured native acceptance.
 Run headed/long tests only with explicit user approval under the existing queue rules.
-The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-13.md)
+The [ordered environmental acceptance queue](docs/qa/shared-gpu-environment-run-queue-2026-12-18.md)
 is the dedicated supplement to the general long-run queue; use
 `npm run qa:environment:cpu` for the focused non-browser preflight.
 The [tranche 12 P0 report](docs/critical-path-review-tranche-12-p0-2026-12-14.md)
@@ -41,7 +41,7 @@ materials/animation, shared atmospheric motion and resource lifecycle.
 
 ## Pending ocean GPU acceptance
 
-The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-13.md)
+The [ocean GPU acceptance TODO](docs/qa/ocean-gpu-acceptance-todo-2026-12-18.md)
 is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is

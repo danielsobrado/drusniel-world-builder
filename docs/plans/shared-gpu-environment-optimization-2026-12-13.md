@@ -33,7 +33,7 @@ strict validation, appropriate logging and bounded resource ownership.
 
 ### Required reading / existing ownership
 
-- [Ocean GPU acceptance TODO](../qa/ocean-gpu-acceptance-todo-2026-12-13.md):
+- [Ocean GPU acceptance TODO](../qa/ocean-gpu-acceptance-todo-2026-12-18.md):
   hardware gate for the source techniques; do not promote them by association.
 - [Ocean phase II](ocean-storm-phase-ii-2026-12-12.md).
 - [Player movement performance QA](../perf-qa.md).
@@ -1055,7 +1055,7 @@ P2 isolated correctness/timing fixture now exercises actual GpuTreeImpostorBatch
 control and workgroup candidate with exact expected visible IDs, partial groups,
 empty reset and 65,536-record capacity. Timing is optional and uses ABBA cull
 runs. It tests compute only, not the real impostor material draw or world
-performance. See the [native acceptance TODO](../qa/shared-gpu-environment-acceptance-todo-2026-12-13.md).
+performance. See the [native acceptance TODO](../qa/shared-gpu-environment-acceptance-todo-2026-12-18.md).
 All hardware runs are pending. Full-world opt-in plumbing and async pilot
 integration remain TODO.
 
@@ -1942,7 +1942,7 @@ URL parser stub); real Node/Three integration and native correctness remain
 required. No new default enabled, no claim of driver validation.
 
 The consolidated CPU preflight (`npm run qa:environment:cpu`) and
-[ordered environmental run queue](../qa/shared-gpu-environment-run-queue-2026-12-13.md)
+[ordered environmental run queue](../qa/shared-gpu-environment-run-queue-2026-12-18.md)
 now collect the existing phase checks, without renaming or modifying the
 historical general queue. All 60 test paths exist in the reviewed Git tree.
 The queue includes concrete isolated and full-world ABBA commands, explicitly

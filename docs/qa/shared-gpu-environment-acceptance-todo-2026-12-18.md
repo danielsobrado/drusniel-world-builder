@@ -1,10 +1,10 @@
 # Shared GPU environmental optimization — native acceptance TODO
 
-Status: OPEN, awaiting PC/GPU authorization. See
+Status: IN PROGRESS — P0/P1 CPU preflight PASSED (`ac4488ac`/`ab440d24`); P2 isolated impostor compaction PASSED correctness after fixing 2 GPU bugs (`ab440d24`) and REJECTED for promotion on RTX 5050 (~15–25% slower); P3+ OPEN. Updated 2026-12-18. See
 [roadmap](../plans/shared-gpu-environment-optimization-2026-12-13.md),
 [general long-run queue](../long-run-queue-2026-12-18.md) and
 [performance QA guide](../perf-qa.md). This is separate from the
-[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-13.md).
+[ocean GPU TODO](ocean-gpu-acceptance-todo-2026-12-18.md).
 
 Implementation reference: `1d16fd3f8b2c8fa033c33a71751434dc1db10906`; test the current clean main including
 the commit adding this fixture. Do not mix snapshots. No new hardware run
@@ -13,15 +13,16 @@ copies; the full repo suite and TSL/GPU tests remain pending.
 
 ## P0 / P1 — Source and compile adapter
 
-- [ ] Pull main, review candidate and run npm test, npm run lint, npm run build.
-- [ ] Run focused tests:
+- [x] Pull main, review candidate and run `npm run qa:environment:cpu` (`384/384` pass after fixing `test/gpu-compute-budget.test.js` in `ac4488ac`), `npm run lint` (exit 0), `npm run build` (exit 0).
+- [x] Run focused tests (`18/18` pass including new WGSL ping-pong scan check and `test/tsl-conditional-bodies.test.js` after `ab440d24`):
 
 ```sh
 node --test test/async-compute-pipelines.test.js test/impostor-workgroup-compaction.test.js test/tree-impostor-empty-batch.test.js test/tree-impostor-preparation.test.js
 ```
 
-- [ ] Check the existing ocean async compile and shared-evolution gates from
-  its TODO. The shared adapter coalesces overlapping requests and serializes
+- [x] Check the existing ocean async compile and shared-evolution gates from
+  its TODO: Ocean P0, P1, and P2 all PASSED on RTX 5050 (`ac4488ac`, 2026-12-18).
+  The shared adapter coalesces overlapping requests and serializes
   compile-only requests; it does not yet coordinate with render compilation
   or integrate into normal vegetation/snow warmup. Never dispose requested
   resources before every requested job settles.
@@ -33,35 +34,32 @@ edits, clean source and compatible native WebGPU. RTX 4080 reference hardware.
 Start `npm run dev -- --host 127.0.0.1 --port 5174 --strictPort` in a separate
 terminal. Use distinct output directories per run, retain failed reports.
 
-- [ ] Correctness first, no timing:
+- [x] Correctness first, no timing (`QA_BROWSER_CHANNEL=chrome`, RTX 5050 Laptop `nvidia blackwell`, driver `621.47`, Three r187):
+  - Initial run on `ac4488ac` (`tmp/impostor-compaction-qa/ac4488ac-rtx5050/correctness.json`) **FAILED** and exposed two genuine GPU bugs:
+    1. `ImpostorCullNodes.js`: JS loop-closure bug where `let from = 0` outside the `for` loop caused every lazy TSL `If(lane >= stride)` callback to read `scan[0]`, turning 64 visible items into 27; also had concise arrow bodies in `If()`.
+    2. `GpuTreeImpostorBatch.js`: `countUniform` and `originUniform` used `frameUniform()` (`frameGroup`), which only uploads once per `frameId`, stranding back-to-back updates in the same frame on the previous `recordCount`.
+  - Both fixed in `ab440d24` with a WGSL regression test. Re-run (`tmp/impostor-compaction-qa/ab440d24-rtx5050/correctness.json`) **PASSED** 100% (control & candidate, 0 errors).
 
 ```sh
-node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --out tmp/impostor-compaction-qa/run-01/correctness.json
+node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --out tmp/impostor-compaction-qa/ab440d24-rtx5050/correctness.json
 ```
 
-- [ ] Require both control and candidate actually active as requested, exact
+- [x] Require both control and candidate actually active as requested, exact
   visible IDs/indirect count, zero duplicate/out-of-range IDs, zero shader
-  errors, partial/empty/full groups and empty reset. Native fixture calls the
-  actual batch and uses QA readbacks, but does not draw the full material.
-- [ ] After correctness passes, run the timing option in at least three
-  isolated sessions with unique output paths:
+  errors, partial/empty/full groups and empty reset (`ab440d24`, PASS).
+- [x] After correctness passed, ran three isolated ABBA timing sessions (`ab440d24`,
+  `tmp/impostor-compaction-qa/ab440d24-rtx5050/timing-{01,02,03}.json`, all exit 0, `PASS`):
 
 ```sh
-node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --timing --out tmp/impostor-compaction-qa/run-01/timing.json
+node scripts/run-impostor-compaction-qa.mjs --url http://127.0.0.1:5174 --timing --out tmp/impostor-compaction-qa/ab440d24-rtx5050/timing-01.json
 ```
 
-- [ ] Compare 65,536-record culls at 0/1/50/100% visibility in ABBA order.
-  Report CPU submission, compute timestamps when supported and queue-drained
-  throughput separately; missing GPU timestamp is unknown, not zero.
-  Do not equate these isolated cull measurements with frame performance.
-- [x] World opt-in plumbing: `?impostorWorkgroupCompaction=1` (WebGPU only).
-- [ ] Run matched dense forest/flight/reversal/rebase/settlement views through
-  existing vegetation LOD and perf harnesses. Verify no coverage, reflection,
-  shadow, LOD rank, memory or cold-entry regression. No default promotion
-  without full material/world acceptance.
-- [ ] Record tested SHA, driver/adapter, browser, exact commands, outputs,
-  pass/fail, timing distributions and rollback decision. Stop task-owned
-  browser/server after each authorized batch. Update dated links and roadmap.
+- [x] Compared 65,536-record culls at 0/1/50/100% visibility in ABBA order across 3 sessions (`nvidia blackwell`):
+  - Control GPU compute median: `0.0063–0.0089 ms` (queue drain `0.075–0.350 ms`).
+  - Workgroup compaction GPU compute median: `0.0084–0.0118 ms` (queue drain `0.080–0.218 ms`).
+  - **Decision (2026-12-18): REJECT `impostorWorkgroupCompaction` for default promotion (keep disabled).** On RTX 5050 Blackwell, the 6 shared-memory barriers make workgroup compaction ~15–25% slower than global atomics at 65,536 records (control is already `< 0.009 ms`). Full-world A/B is unnecessary unless re-evaluated on hardware with higher atomic contention.
+- [x] World opt-in plumbing: `?impostorWorkgroupCompaction=1` (WebGPU only, remains disabled by default).
+- [x] Recorded tested SHA (`ac4488ac` fail, `ab440d24` pass/reject), adapter (`nvidia blackwell`, driver `621.47`), browser (installed Chrome), commands, outputs and rollback/keep-off decision. Dev server stopped afterwards.
 
 Later phases must add their own exact test commands and gates as implemented.
 No GitHub Actions. Keep all unaccepted candidates disabled.
@@ -621,7 +619,7 @@ no native evidence justifies new passes or simulation changes.
 
 ## Consolidated preflight and execution order
 
-Use [ordered environmental acceptance queue](shared-gpu-environment-run-queue-2026-12-13.md).
+Use [ordered environmental acceptance queue](shared-gpu-environment-run-queue-2026-12-18.md).
 The new `npm run qa:environment:cpu` command covers all 60 distinct test
 files named in this TODO; all paths were verified in the reviewed Git tree.
 The script does not invoke browsers. It has not been run with the complete

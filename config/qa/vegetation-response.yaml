@@ -51,10 +51,12 @@ thresholds:
     V08: {distantCardReduction: 0.10}
     V09: {temporalErrorReduction: 0.10, clipRegression: 0.02, edgeContrastLoss: 0.05}
 
-# The game ships to more than one spec: a row is accepted only when its gates pass on every
-# machine here, on the same CAND, each against its own BASE run on that machine. Thresholds are
-# the same everywhere; never loosen one for a slower machine. Each run must record this adapter
-# (WebGPU vendor and architecture), or it measured the wrong GPU and is rejected.
+# Acceptance machines: the game ships to more than one spec (RTX 4080 desktop and RTX 5050 laptop).
+# Per user decision (2026-12-18), while the desktop is unavailable (~10 days), a pass on
+# laptop-rtx5050 alone is sufficient to switch features on (still against its own BASE run on that
+# machine, with the exact same thresholds — never loosen one for a slower machine). Re-verify on
+# desktop-rtx4080 when available. Each run must record this adapter (WebGPU vendor and architecture),
+# or it measured the wrong GPU and is rejected.
 acceptance:
   machines:
     - id: desktop-rtx4080

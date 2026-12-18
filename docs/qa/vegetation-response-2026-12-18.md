@@ -69,7 +69,7 @@ default.
 | `node --test "test/vegetation-response/*.test.js"` | 17 pass, 0 fail |
 | `node scripts/run-vegetation-response-qa.mjs --validate-only` | `VALID`: 9 jobs; 455 visual, 52 motion, 180 perf captures planned; 507 synthetic reports accepted, 2,028 negative controls rejected |
 | focused suites (`understory-shadow-transmittance`, `foliageCalibration`, `biomeContract`, `biome-looks`, `plant-motion`, `taa-reference`) | 58 pass, 0 fail |
-| `npm run qa:environment:cpu` | 1 fail, `test/gpu-compute-budget.test.js` "renderer bindings do not affect standalones or another renderer"; fails identically on BASE without these changes (pre-existing) |
+| `npm run qa:environment:cpu` | 384/384 pass after `ac4488ac` fixed the pre-existing `test/gpu-compute-budget.test.js:60` typo (previously 1 fail on BASE) |
 | `npm test` | stopped part-way at the user's request to free memory: 3,837 passed, 10 failed, none in files this row touches (impostor cull If/Else body, asset and town exports, GPU pressure, renderer bindings). Rerun the full suite before the combined V01–V03 candidate |
 
 ```yaml
@@ -142,7 +142,7 @@ CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, 
 
 ## Acceptance machines (2026-12-18)
 
-At the user's request, native acceptance now covers every machine in `config/qa/vegetation-response.yaml` `acceptance.machines`, because the game must hold on more than one spec. The machines are the RTX 4080 desktop and the RTX 5050 laptop. A row passes only when every machine passes the same thresholds, each against its own BASE run. Plan: [acceptance machines](../plans/vegetation-lighting-and-motion-2026-12-18.md#acceptance-machines); queue item 68 updated.
+At the user's request, native acceptance tracks every machine in `config/qa/vegetation-response.yaml` `acceptance.machines` (RTX 4080 desktop and RTX 5050 laptop). **Interim rule (user decision, 2026-12-18):** while the desktop is unavailable (~10 days), a pass on `laptop-rtx5050` alone (against its own BASE run on the laptop, with unchanged thresholds) is sufficient to switch features on; re-verify on `desktop-rtx4080` when available. Plan: [acceptance machines](../plans/vegetation-lighting-and-motion-2026-12-18.md#acceptance-machines); queue item 68 updated.
 
 - `run-vegetation-response-qa.mjs` requires `--machine`, records it in `summary.json`, and rejects any look or perf capture whose recorded WebGPU adapter is not that machine's (vendor and architecture), is a fallback, or is missing.
 - **Hybrid laptop GPU.** Without a flag, Chrome on this laptop gives WebGPU the Intel gen-12lp; with `--force_high_performance_gpu` it gives `nvidia blackwell` (the RTX 5050). Measured with installed Chrome 2026-12-18. The flag is now in `PERF_CHROMIUM_GPU_ARGS` and the look runner. It has no effect on a single-GPU desktop.

@@ -1,10 +1,10 @@
 # Shared environmental optimization — ordered acceptance queue
 
-Status: queued, no native execution or promotion. This is the dedicated
+Status: in progress (updated 2026-12-18) — Step 0 CPU preflight PASSED (`384/384`, `ac4488ac`/`ab440d24`), Ocean P0–P2 PASSED (`ac4488ac`), Step 1 isolated impostor compaction PASSED correctness (`ab440d24`) and REJECTED for promotion (~15–25% slower on RTX 5050 Blackwell); Step 2+ queued. This is the dedicated
 environmental supplement to the [general long-run queue](../long-run-queue-2026-12-18.md).
 Its authorization, quiet-PC, foreground, lock, clean-checkout, GPU and
 evidence rules apply unchanged. Keep all existing queue items and ocean
-acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-13.md).
+acceptance separate. See [detailed phase gates](shared-gpu-environment-acceptance-todo-2026-12-18.md).
 
 ## 0. CPU preflight (no browser)
 
@@ -24,7 +24,12 @@ approval. Run full npm test and npm run verify under the existing local
 preconditions. Record actual exit codes, test counts and failures. No native
 work until CPU preflight and prior ocean/shared adapter dependencies pass.
 
-## 1. Isolated native vegetation correctness, then timing
+## 1. Isolated native vegetation correctness, then timing — DONE (2026-12-18, REJECTED for promotion)
+
+Ran on RTX 5050 Laptop (`nvidia blackwell`, driver `621.47`, installed Chrome via `QA_BROWSER_CHANNEL=chrome`):
+- `ac4488ac` correctness failed and caught two real GPU bugs (`ImpostorCullNodes.js` scan closure + `GpuTreeImpostorBatch.js` `frameUniform` stale `countUniform`).
+- Fixed in `ab440d24`; correctness (`tmp/impostor-compaction-qa/ab440d24-rtx5050/correctness.json`) and 3 ABBA timing sessions (`timing-{01,02,03}.json`) all exited 0 (`PASS`).
+- Control GPU compute median `0.0063–0.0089 ms` vs candidate `0.0084–0.0118 ms` (~15–25% slower on Blackwell). **Keep `impostorWorkgroupCompaction` disabled by default** (skip Step 2 world A/B for this flag).
 
 Freeze source to 26af418378a3c0a41dd2806807fad0c8a67e785a (or explicitly update this queue to a later reviewed
 SHA). Require native WebGPU on the RTX 4080 reference adapter; check source and

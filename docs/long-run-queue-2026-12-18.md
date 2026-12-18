@@ -1877,13 +1877,12 @@ were trimmed and levelled offline but not heard in game.
 
 ### 68. Vegetation response · native acceptance of V00 onwards — queued
 
-- Added 2026-12-18. Not approved to run. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
+- Added 2026-12-18. **User policy update (2026-12-18):** laptop is free for native runs and a pass on `laptop-rtx5050` alone is sufficient to switch features on while the RTX 4080 desktop is unavailable (~10 days); re-verify on `desktop-rtx4080` when back. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
   evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-18.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
-  test. Run on **every** acceptance machine (`config/qa/vegetation-response.yaml`: RTX 4080 desktop, RTX 5050 laptop),
-  each with its own BASE and CAND servers, and pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
-  runner command. A row passes only when every machine passes. The general preconditions above apply on each machine.
-  On the laptop: `public/assets` must be complete (copied from the desktop) or trees, grass and ground plants are absent;
+  test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
+  runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
+  On the laptop: 88 of 128 runtime GLBs are built locally and 40 licensed Sketchfab GLBs remain absent (desktop unavailable for ~10 days; `serve-world-visual-snapshot.mjs` currently requires all 128 manifest hashes to match, which must be handled or reconciled before running frozen-snapshot world A/Bs on a partial checkout);
   the runner uses installed Chrome there and forces the RTX 5050 over the Intel iGPU, and rejects any run that records
   another adapter.
 - Servers, each in its own terminal, after checking both SHAs are full and fixed:

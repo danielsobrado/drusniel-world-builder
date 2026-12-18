@@ -1,12 +1,16 @@
 # Ocean GPU acceptance TODO
 
-**Status: OPEN — waiting for explicit permission to use the native GPU/PC.**
-Created 2026-12-13. Last implementation reviewed: `6b4fdfe858dd27a4e79fb48472db0575f0dbff2a`.
+**Status: IN PROGRESS — P0, P1, P2 PASSED on RTX 5050 Laptop (`ac4488ac`); P3/P4 OPEN.**
+Created 2026-12-13, updated 2026-12-18. Last implementation reviewed: `ab440d244a6aeec9bb3215307b8d711bdb48aabc` (P0–P2 run on `ac4488ac7ad1e3fc1ee33ba47afd2ddf38b5638e`).
 This is the dedicated ocean section of the project's long-run queue, linked
 from both root agent instruction files. Follow the
 [general long-run queue preconditions](../long-run-queue-2026-12-18.md) and
 [player movement performance QA guide](../perf-qa.md). Implementation history:
 [ocean storm phase II](../plans/ocean-storm-phase-ii-2026-12-12.md).
+
+Per user authorization (2026-12-18), the RTX 5050 Laptop GPU is free for native
+gates and a pass on this laptop is sufficient to switch features on while the
+RTX 4080 desktop is unavailable (~10 days). Re-verify on the RTX 4080 when back.
 
 No new hardware runs or full local repository tests have been executed for
 the December 12–13 candidates by the remote coding session. Independent
@@ -17,19 +21,15 @@ rerunning. Do not mark an item passed merely because code or a test exists.
 
 ## P0 — Prepare and validate the source (before hardware runs)
 
-- [ ] Pull `main`, record `git rev-parse HEAD`, check clean source and inspect
-  intervening changes. The implementation SHA above is a minimum reference,
-  not a requirement to roll back newer work. Freeze the exact tested source,
-  dependency lock, world/map, seed, assets, configuration and QA fixtures.
-- [ ] Review the new test modules and imports, fixture assumptions, shared
-  evolution and workgroup dispatch signatures, barrier uniformity, storage
-  indexing, packed output channels, compile lifecycle and adaptive cadence.
-  In particular, check that tests reference real exports, calculate expected
-  credits from actual field/quad counts, and that QA reports fail on missing
-  candidate execution rather than silently accepting a fallback.
-- [ ] Run targeted CPU tests, then full tests, lint and production build. Fix
-  genuine failures on main, rerun affected tests, record unrelated failures
-  separately; do not weaken thresholds to obtain a pass.
+- [x] Pull `main`, record `git rev-parse HEAD`, check clean source and inspect
+  intervening changes (`ac4488ac7ad1e3fc1ee33ba47afd2ddf38b5638e`).
+- [x] Review test modules and imports. Fixed genuine typo in
+  `test/gpu-compute-budget.test.js:60` (`bindComputeBudget(b, second)` in
+  `ac4488ac`).
+- [x] Run targeted CPU tests (`146/146` pass), `npm run qa:environment:cpu`
+  (`384/384` pass), `npm run lint` (exit 0) and `npm run build` (exit 0).
+  Full `npm test` remains subject to the two known unrelated failures on this
+  partial-asset checkout (impostor mips assets, `ReflectionGpuPressure`).
 
 ```sh
 npm ci
@@ -65,17 +65,25 @@ Use a unique output directory per SHA/run; paths below are examples for the
 first run, not permission to overwrite earlier evidence. Verify server source
 before and after each run. Stop the server/windows this task starts afterwards.
 
-- [ ] Capability probe: WebGPU hardware adapter, storage buffers, RG16F array
-  targets, timestamp queries, compute limits, workgroup memory. Check 128-wide
-  groups and 2 KiB shared memory for the workgroup candidate; record fallback
-  explicitly if unsupported. Do not manufacture a speed result when GPU
-  timestamps are missing.
+- [x] Capability probe (`ac4488ac`, 2026-12-18, `QA_BROWSER_CHANNEL=chrome`):
+  `nvidia blackwell` (RTX 5050 Laptop GPU, driver `621.47`, Three r187,
+  `isFallbackAdapter: false`, `timestamp-query`, `shader-f16`, `subgroups`,
+  `maxComputeWorkgroupStorageSize: 16384`, `maxComputeWorkgroupSizeX: 256`,
+  all 5 float/half storage+render+mipped 2-layer array formats supported,
+  `workgroupPipeline12KiB.ok: true`, `computeTiming.supported: true`).
 
 ```sh
 node scripts/probe-ocean-fft-capabilities.mjs --url http://127.0.0.1:5174 --out tmp/ocean-gpu-acceptance/run-01/capabilities.json
 ```
 
-- [ ] Correctness-only FFT QA, before benchmarking:
+- [x] Correctness-only FFT QA (`ac4488ac`, 2026-12-18, `QA_BROWSER_CHANNEL=chrome`,
+  exit 0, `PASS`): `smallGrids 180/180`, `i1Table 2/2`, `direction 2/2`,
+  `proof64 84/84`, `candidate128 56/56`, `orientation 2/2`, `timeContract`,
+  `cascadeIsolation`, `spectrumRebuild`, `seams`, `mips`, `scene`, `blendWeight`,
+  `rippleSplit`, `swellParity`, `fftCaustics`, `lifecycle`, `disabled`,
+  `fusedButterflies`, `sharedEvolution`, `precomputedTwiddles`, `workgroupLocal`,
+  `workgroupGeometry`, `asyncComputeCompile` ALL PASS. `validationErrors: 0`;
+  the 1 console error is the intentional simulated device-loss lifecycle check.
 
 ```sh
 npm run qa:ocean-fft -- --url http://127.0.0.1:5174 --no-benchmark --out tmp/ocean-gpu-acceptance/run-01/correctness.json
@@ -114,10 +122,26 @@ npm run qa:ocean-fft -- --url http://127.0.0.1:5174 --no-benchmark --out tmp/oce
 
 ## P2 — Isolated FFT performance calibration
 
-- [ ] After correctness passes, run the full native benchmark. Repeat with
-  unique output paths for at least three valid sessions (more if noisy).
-  No parallel runs. Compare only like hardware, viewport, driver, source,
-  topology, spectrum, clock, enabled fields and warmup. Preserve rejected runs.
+- [x] Three sequential isolated benchmark sessions (`ac4488ac`, 2026-12-18,
+  `QA_BROWSER_CHANNEL=chrome`, `bench-run-01`..`03`, all exit 0, `PASS`,
+  `nvidia blackwell`, 0 validation errors).
+  - Topologies (median compute / output / queue-drain):
+    `64²×1`: `0.0149 ms / 0.0032 ms / 0.3387 ms`;
+    `128²×2`: `0.0241 ms / 0.0056 ms / 0.4683 ms`;
+    `256²×2` (research): `0.0657 ms / 0.0076 ms / 0.4983 ms`.
+  - Multifield GPU compute medians (6 samples = 3 sessions × 2 orders):
+    control `0.1222 ms` (`0.1190..0.1243`, 2,359,280 B);
+    `sharedEvolution` alone `0.1214 ms` (~neutral, +262 KiB);
+    `precomputedTwiddles` alone `0.1266 ms` (**+3.6% slower — reject standalone**);
+    `packedRealFields` alone `0.0991 ms` (**-18.9%**, same bytes);
+    `fusedButterflies` alone `0.0800 ms` (**-34.5%**, same bytes);
+    `workgroupLocal` alone `0.0754 ms` (**-38.3%**, same bytes);
+    combined (`shared+twiddles+local+packed`) `0.0592 ms` (**-51.6%**, `0.0577..0.0615`, 2,622,448 B).
+  - `asyncComputeCompile`: `precompile=false` first dispatch `129.0–228.3 ms`
+    (19 sync pipelines) → `precompile=true` async compile `12.4–37.4 ms`,
+    first dispatch `7.6–27.0 ms`, **0 sync pipelines on dispatch**.
+  - Still open before promoting FFT flags: narrow slope-only benchmark (shipped
+    YAML disables breaker/geometry fields) and P3 full-world visual/perf gates.
 
 ```sh
 npm run qa:ocean-fft -- --url http://127.0.0.1:5174 --out tmp/ocean-gpu-acceptance/run-01/benchmark.json
@@ -224,11 +248,11 @@ npm run qa:perf:matrix -- --headed --url http://127.0.0.1:5174 --water-only
 
 | Gate | Status | Tested SHA | Adapter | Evidence |
 | --- | --- | --- | --- | --- |
-| P0 repository checks | Pending | — | CPU | — |
-| P1 native correctness | Pending | — | — | — |
-| P2 isolated timings | Pending | — | — | — |
-| P3 world visual/perf | Pending | — | — | — |
-| P4 promotion decision | Blocked by P0–P3 | — | — | — |
+| P0 repository checks | **PASS** (2026-12-18) | `ac4488ac` | CPU | `node --test test/ocean-fft-*.test.js test/ocean-mesh-*.test.js test/ocean-short-*.test.js test/gpu-compute-budget.test.js test/streamed-draw-budget.test.js` (146/146), `npm run qa:environment:cpu` (384/384), `npm run lint` (0), `npm run build` (0) |
+| P1 native correctness | **PASS** (2026-12-18) | `ac4488ac` | RTX 5050 Laptop (`nvidia blackwell`, driver `621.47`, Chrome, Three r187) | `tmp/ocean-gpu-acceptance/ac4488ac-rtx5050/capabilities.json`, `correctness.json` (0 validation errors, all grids + 6 candidates pass) |
+| P2 isolated timings | **PASS** (2026-12-18; narrow slope-only follow-up open) | `ac4488ac` | RTX 5050 Laptop (`nvidia blackwell`, driver `621.47`, Chrome, Three r187) | `tmp/ocean-gpu-acceptance/ac4488ac-rtx5050/bench-run-{01,02,03}/benchmark.json` (combined `-51.6%`: `0.1222 → 0.0592 ms`; `asyncComputeCompile` 19→0 sync pipelines; `precomputedTwiddles` alone regressed +3.6%) |
+| P3 world visual/perf | **OPEN** (partial attempt 2026-12-18) | `ab440d24` | RTX 5050 Laptop (`nvidia blackwell`) | `qa:water:acceptance` passed discovery then timed out at line 378 waiting for `window.__perfQa?.restart` on procedural-world reload; investigate before continuing P3 |
+| P4 promotion decision | Blocked by P3 | — | — | Keep experimental FFT flags off in shipping config until P3 passes |
 
 For each run append date, exact command, SHA/config fingerprint, adapter,
 resolution, warmup and sample count, exit code, report/capture paths,
