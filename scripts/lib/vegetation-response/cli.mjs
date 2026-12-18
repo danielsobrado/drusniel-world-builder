@@ -6,7 +6,7 @@ import { SUITES } from './manifest.mjs';
 /**
  * CLI contract of scripts/run-vegetation-response-qa.mjs (plan V10):
  *   --validate-only                     manifest and synthetic reports; never a browser, server or renderer
- *   --base URL --url URL --suite S --arms A,B --out DIR
+ *   --base URL --url URL --suite S --arms A,B --out DIR --machine ID
  *   --suite perf [--release URL] [--stage p0|all]
  */
 export const STAGES = Object.freeze(['p0', 'all']);
@@ -25,9 +25,10 @@ export function parseVegetationResponseArgs(argv, { exists = existsSync } = {}) 
     'validate-only': { type: 'boolean', default: false },
     base: { type: 'string' }, url: { type: 'string' }, release: { type: 'string' },
     suite: { type: 'string' }, arms: { type: 'string' }, stage: { type: 'string' }, out: { type: 'string' },
+    machine: { type: 'string' },
   } });
   if (values['validate-only']) {
-    const extra = ['base', 'url', 'release', 'suite', 'arms', 'stage', 'out'].filter(key => values[key] !== undefined);
+    const extra = ['base', 'url', 'release', 'suite', 'arms', 'stage', 'out', 'machine'].filter(key => values[key] !== undefined);
     if (extra.length) throw new Error(`--validate-only takes no other arguments (got --${extra.join(', --')}).`);
     return Object.freeze({ validateOnly: true });
   }
@@ -53,5 +54,7 @@ export function parseVegetationResponseArgs(argv, { exists = existsSync } = {}) 
   if (values.suite === 'perf' && values.stage === undefined && release === null) {
     throw new Error('--suite perf without --stage runs every stage and needs --release.');
   }
-  return Object.freeze({ validateOnly: false, base, url, release, suite: values.suite, arms: Object.freeze(arms), stage: values.stage ?? null, out: values.out });
+  // Acceptance is per machine (config/qa/vegetation-response.yaml acceptance.machines).
+  if (!values.machine) throw new Error('--machine is required: name the acceptance machine this batch runs on.');
+  return Object.freeze({ validateOnly: false, base, url, release, suite: values.suite, arms: Object.freeze(arms), stage: values.stage ?? null, out: values.out, machine: values.machine });
 }

@@ -1,6 +1,6 @@
 # Vegetation response · evidence report
 
-**Updated** 2026-12-18 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-17.md) ·
+**Updated** 2026-12-18 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
 [long-run item 68](../long-run-queue-2026-12-18.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
@@ -97,7 +97,7 @@ reviewerVerdict: PENDING
 
 **CPU evidence.** `node --test "test/vegetation-response/*.test.js"`: V00 17/17, V01 15/15. V01 covers luminance error ≤ 0.5 %, channel shift ≤ 18 %, identity ≤ 1e-6 for zero coupling (no canopy, no sun, full snow, indoor, share 0), neutral/black/missing/invalid inputs, overcast scaling, monotone border fade, TSL against the reference, palette precedence and linear decoding, companion allocation only with the provider, reuse invalidation on a palette change, and graph walks proving `off` reads no companion texture while `V01` reaches ground, bark, rock, understory and building receivers; negative controls for swapped inputs and another effect.
 
-**Laptop GPU check (RTX 5050 Laptop, driver 621.47, Vite dev server on 5174, Claude browser pane), 2026-12-18.** Not native acceptance (that is the RTX 4080 under queue item 68).
+**Laptop check (Vite dev server on 5174, Claude browser pane), 2026-12-18.** Correction: this pane's WebGPU adapter is the laptop's **Intel gen-12lp integrated GPU**, not the RTX 5050, so these notes are a functional check on the iGPU, not an RTX 5050 result. Not acceptance.
 
 - With `?qaVisual=1&vegetationResponse=V01` the app starts, reports the `vegetation-response` path, and records live consumers `barkAmbient`, `ground`, `meadowBlade`, `meadowCard`, `terrain`, `understory`, `understoryAmbient`. No shader, pipeline or binding error in the console.
 - The laptop checkout had no optimized runtime models (`public/assets/**.glb` are build outputs), so trees and ground cover did not load and the WSC canopy read 0 at the `core-deciduous` pose: nothing to tint, no visual comparison possible there.
@@ -139,3 +139,13 @@ Related suites (shadow, meadow, terrain, foliage, understory, winter, TSL rules)
 CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, recertifies when it leaves, clears without a feed or with V02 off; family completeness). Collision suites 256/256.
 
 **Laptop finding, fixed in `af58755a`.** On this laptop, walk mode showed "Preparing the ground… 1 chunk left" forever. `public/assets/rocks/donor/rocks.glb` is absent (git-ignored, built by `scripts/prepare-donor-rock-assets.mjs` from `F:/Development/grass-test`, which is not here). The rock blockers raise "Required rock assets failed", so every tree manifest fails and no trees draw; this is also why the V01 laptop check saw none. Tree and rock collision deferred each chunk forever instead of failing. They now raise the same error, and the HUD shows "Collision failed in 0:-1: Required rock assets failed: …". A rock layer that settled with no rock models builds empty.
+
+## Acceptance machines (2026-12-18)
+
+At the user's request, native acceptance now covers every machine in `config/qa/vegetation-response.yaml` `acceptance.machines`, because the game must hold on more than one spec. The machines are the RTX 4080 desktop and the RTX 5050 laptop. A row passes only when every machine passes the same thresholds, each against its own BASE run. Plan: [acceptance machines](../plans/vegetation-lighting-and-motion-2026-12-18.md#acceptance-machines); queue item 68 updated.
+
+- `run-vegetation-response-qa.mjs` requires `--machine`, records it in `summary.json`, and rejects any look or perf capture whose recorded WebGPU adapter is not that machine's (vendor and architecture), is a fallback, or is missing.
+- **Hybrid laptop GPU.** Without a flag, Chrome on this laptop gives WebGPU the Intel gen-12lp; with `--force_high_performance_gpu` it gives `nvidia blackwell` (the RTX 5050). Measured with installed Chrome 2026-12-18. The flag is now in `PERF_CHROMIUM_GPU_ARGS` and the look runner. It has no effect on a single-GPU desktop.
+- **Browser.** Playwright's Chromium 151 (`chromium-1234`) is installed. Its headless shell runs but gets no WebGPU adapter. Its headed `chrome.exe` will not start on this laptop: Windows reports an incorrect side-by-side configuration (Smart App Control is in evaluation mode). The laptop row sets `browserChannel: chrome` (installed Chrome), passed to the runners as `QA_BROWSER_CHANNEL`.
+- **Assets.** 95 of the 128 runtime models are absent on the laptop, with no sources here. The donor rocks were rebuilt locally from `public/assets/gods-end/Assets/terrain/fantasy/rocks.glb` with `scripts/prepare-donor-rock-assets.mjs` (11 stones, 3,114 triangles; `draco3dgltf` installed with `--no-save`). They are served unoptimized (git-ignored). Collision is now ready (9/9 chunks), and entry next waits on the missing ground-detail models. `public/assets` must be copied from the desktop before laptop acceptance.
+- `desktop-rtx4080` assumes Dawn reports Ada as `lovelace`; the first desktop run confirms it or fails with the recorded value.

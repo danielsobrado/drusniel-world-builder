@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import yaml from 'js-yaml';
+import { validateAcceptanceMachines } from './machines.mjs';
 
 /** Checked-in capture manifest and thresholds for the vegetation response runner (plan V00). */
 export const SUITES = Object.freeze(['visual', 'motion', 'perf']);
@@ -53,6 +54,7 @@ export function validateVegetationResponseManifest({ manifest, looks }) {
   }
   if (capture.controlArm !== 'off') fail('the control arm must be off');
   validateThresholds(manifest.thresholds);
+  validateAcceptanceMachines(manifest.acceptance);
   if (!Array.isArray(manifest.jobs) || manifest.jobs.length === 0) fail('jobs are missing');
   const ids = new Set();
   const poseIds = new Set(looks.poses.map(pose => pose.id));

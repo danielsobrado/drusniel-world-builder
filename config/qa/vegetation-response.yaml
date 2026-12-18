@@ -1,4 +1,4 @@
-# Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-17.md, V00/V10).
+# Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
 # Thresholds are the plan's proposed release limits: never loosen one after seeing a failure.
 # Poses come from scripts/fixtures/environment-look-shots.json; `fixture: occlusion` is the
 # deterministic test scene the plan specifies (pending: scripts/fixtures/vegetation-response-scene).
@@ -50,6 +50,22 @@ thresholds:
     V07: {understoryCrownLumaMax: 1.10, floorSaturation: 0.10, pairwiseDistanceRetained: 0.90}
     V08: {distantCardReduction: 0.10}
     V09: {temporalErrorReduction: 0.10, clipRegression: 0.02, edgeContrastLoss: 0.05}
+
+# The game ships to more than one spec: a row is accepted only when its gates pass on every
+# machine here, on the same CAND, each against its own BASE run on that machine. Thresholds are
+# the same everywhere; never loosen one for a slower machine. Each run must record this adapter
+# (WebGPU vendor and architecture), or it measured the wrong GPU and is rejected.
+acceptance:
+  machines:
+    - id: desktop-rtx4080
+      gpu: NVIDIA GeForce RTX 4080
+      # Dawn's name for Ada; the first desktop run records the actual value.
+      adapter: {vendor: nvidia, architecture: lovelace}
+    - id: laptop-rtx5050
+      gpu: NVIDIA GeForce RTX 5050 Laptop GPU, 8 GB (hybrid with Intel gen-12lp)
+      adapter: {vendor: nvidia, architecture: blackwell}
+      # Playwright's Chromium does not start on this laptop (side-by-side configuration error).
+      browserChannel: chrome
 
 jobs:
   - id: shade

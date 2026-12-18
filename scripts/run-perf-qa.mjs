@@ -166,6 +166,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       fs.mkdirSync(persistentDir, { recursive: true });
       context = await chromium.launchPersistentContext(persistentDir, {
         headless: ${hasFlag('headed') ? 'false' : 'true'},
+        ...(process.env.QA_BROWSER_CHANNEL ? { channel: process.env.QA_BROWSER_CHANNEL } : {}),
         args: PERF_CHROMIUM_GPU_ARGS,
         viewport: { width: ${viewportWidth}, height: ${viewportHeight} },
         deviceScaleFactor: ${deviceScaleFactor},
@@ -180,6 +181,7 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
         // than the GPU path players use. Frame rates come out ~100x too low.
         // vsync is also disabled: a 60 Hz cap hides all headroom above the refresh
         // rate, so a regression is invisible until it drops under the cap.
+        ...(process.env.QA_BROWSER_CHANNEL ? { channel: process.env.QA_BROWSER_CHANNEL } : {}),
         args: PERF_CHROMIUM_GPU_ARGS,
       });
     }

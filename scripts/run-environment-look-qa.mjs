@@ -17,6 +17,7 @@ import { stampShot } from './lib/world-visual-stamp.mjs';
 import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mjs';
 import { validateFoliageCutoutEdgeAir } from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
 import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
+import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -116,8 +117,8 @@ const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${
 try {
   source = await captureVisualSource(args.url, root);
   report.source = source;
-  browser = await chromium.launch({ headless: false, args: [
-    '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default',
+  browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
+    '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--force_high_performance_gpu',
     '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ] });
   const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });

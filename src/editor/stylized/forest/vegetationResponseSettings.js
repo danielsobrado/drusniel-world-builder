@@ -1,5 +1,5 @@
 /**
- * Vegetation response controls (docs/plans/vegetation-lighting-and-motion-2026-12-17.md, V00):
+ * Vegetation response controls (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V00):
  * `stylizedSurface.vegetationResponse`. Pure data and validation; no Three.js. Absence
  * disables every effect, a partial block keeps the defaults below for omitted keys, and
  * the whole block is validated even while disabled. QA thresholds live apart, in

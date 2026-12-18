@@ -39,6 +39,6 @@ export function syntheticNegativeReports(capture) {
   };
 }
 
-export function summary({ suite, status, commands, captures, failures }) {
-  return { schemaVersion: 1, suite, status, finishedAt: new Date().toISOString(), commands, captures, failures };
+export function summary({ suite, machine = null, status, commands, captures, failures }) {
+  return { schemaVersion: 1, suite, machine, status, finishedAt: new Date().toISOString(), commands, captures, failures };
 }

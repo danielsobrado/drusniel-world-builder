@@ -13,7 +13,9 @@ session as normal; only the long runs wait here.
 Commands below assume `F:\Development\drusniel-world-builder` and the scripts
 under `tmp/lod-phase-0b/`, which are gitignored and exist only on this PC. On
 another PC, ask the user to copy that folder and don't run timed items unless
-it has the same GPU (RTX 4080).
+it has the same GPU (RTX 4080). Exception: item 68 (vegetation response) is accepted
+on every machine in `config/qa/vegetation-response.yaml` `acceptance.machines`,
+including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`).
 
 ## How to run the queue
 
@@ -1875,15 +1877,20 @@ were trimmed and levelled offline but not heard in game.
 
 ### 68. Vegetation response · native acceptance of V00 onwards — queued
 
-- Added 2026-12-18. Not approved to run. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-17.md);
+- Added 2026-12-18. Not approved to run. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-18.md);
   evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-18.md). `BASE` is
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
-  test. Native RTX 4080 only; the general preconditions above apply.
+  test. Run on **every** acceptance machine (`config/qa/vegetation-response.yaml`: RTX 4080 desktop, RTX 5050 laptop),
+  each with its own BASE and CAND servers, and pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
+  runner command. A row passes only when every machine passes. The general preconditions above apply on each machine.
+  On the laptop: `public/assets` must be complete (copied from the desktop) or trees, grass and ground plants are absent;
+  the runner uses installed Chrome there and forces the RTX 5050 over the Intel iGPU, and rejects any run that records
+  another adapter.
 - Servers, each in its own terminal, after checking both SHAs are full and fixed:
   `node scripts/serve-world-visual-snapshot.mjs $BASE 5270 $CAND` and `node scripts/serve-world-visual-snapshot.mjs $CAND 5271 $CAND`.
   Check `Invoke-RestMethod http://127.0.0.1:5270/__worldVisualSource` and the same on 5271 before and after.
 - V00 gate first, before any effect is compared: `node scripts/run-vegetation-response-qa.mjs --base http://127.0.0.1:5270
-  --url http://127.0.0.1:5271 --suite visual --arms p0 --out tmp/vegetation-response/$CAND/batch-01/v00`. Only the
+  --url http://127.0.0.1:5271 --suite visual --arms p0 --out tmp/vegetation-response/$CAND/<machine>/batch-01/v00 --machine <machine>`. Only the
   `control` comparison (BASE against candidate `off`) is judged here: it must sit within repeat noise. Fixture and
   missing-shot jobs report `BLOCKED` until their harness lands; that exit code is expected for now, the captured shots are
   still compared.

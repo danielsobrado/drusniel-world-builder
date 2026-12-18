@@ -7,7 +7,20 @@ export const PERF_CHROMIUM_GPU_ARGS = Object.freeze([
   '--enable-gpu-rasterization',
   '--disable-gpu-vsync',
   '--disable-frame-rate-limit',
+  // A laptop with integrated and discrete GPUs otherwise hands WebGPU the integrated
+  // one (measured: Intel gen-12lp instead of the RTX 5050). One GPU: no effect.
+  '--force_high_performance_gpu',
 ]);
+
+/**
+ * Launch options for QA browsers: `QA_BROWSER_CHANNEL=chrome` (or `msedge`) runs the
+ * installed browser where Playwright's own Chromium cannot start, as on the RTX 5050
+ * laptop (Windows refuses its chrome.exe with a side-by-side configuration error).
+ */
+export function qaBrowserLaunchOptions(env = process.env) {
+  const channel = env.QA_BROWSER_CHANNEL?.trim();
+  return channel ? { channel } : {};
+}
 
 export async function readPerfEnvironment(browser) {
   const session = await browser.newBrowserCDPSession();

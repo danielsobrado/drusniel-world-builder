@@ -3022,7 +3022,7 @@ stylizedSurface:
     radiusPerScale: 1.2
     treeStrength: 1
     rockStrength: 0.8
-  # Vegetation lighting and motion response (docs/plans/vegetation-lighting-and-motion-2026-12-17.md).
+  # Vegetation lighting and motion response (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
   # Proposed candidate values, all off until native acceptance (V10). Parsed and validated as a
   # whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
   # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.

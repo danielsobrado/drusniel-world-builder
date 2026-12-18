@@ -242,7 +242,7 @@ test('the capture plan compares BASE with off first, then off with each arm, wit
 });
 
 test('the CLI rejects malformed requests before any browser exists', () => {
-  const ok = ['--base', 'http://127.0.0.1:5270', '--url', 'http://127.0.0.1:5271', '--suite', 'visual', '--arms', 'V01,p0', '--out', 'tmp/new'];
+  const ok = ['--base', 'http://127.0.0.1:5270', '--url', 'http://127.0.0.1:5271', '--suite', 'visual', '--arms', 'V01,p0', '--out', 'tmp/new', '--machine', 'laptop-rtx5050'];
   const never = () => false;
   assert.deepEqual(parseVegetationResponseArgs(ok, { exists: never }).arms, ['V01', 'p0']);
   const rejects = [
@@ -255,6 +255,7 @@ test('the CLI rejects malformed requests before any browser exists', () => {
     [['--validate-only', '--suite', 'visual'], /takes no other arguments/],
     [['--base', 'http://a.test', '--url', 'http://b.test', '--suite', 'perf', '--out', 'x'], /needs --release/],
     [['--base', 'http://a.test', '--url', 'http://b.test', '--suite', 'perf', '--stage', 'p1', '--out', 'x'], /--stage must be/],
+    [ok.slice(0, 10), /--machine is required/],
   ];
   for (const [argv, pattern, exists = never] of rejects) assert.throws(() => parseVegetationResponseArgs(argv, { exists }), pattern);
 });
@@ -271,4 +272,21 @@ test('--validate-only passes without a browser, server or renderer', () => {
   const report = JSON.parse(result.stdout);
   assert.equal(report.status, 'VALID');
   assert.ok(report.negativeControls >= report.syntheticReports * 4);
+});
+
+import { adapterProblem, findAcceptanceMachine, validateAcceptanceMachines } from '../../scripts/lib/vegetation-response/machines.mjs';
+import { loadVegetationResponseManifest as loadManifestForMachines } from '../../scripts/lib/vegetation-response/manifest.mjs';
+
+test('acceptance covers every listed machine, and a run must prove it used that machine\'s GPU', async () => {
+  const { manifest } = await loadManifestForMachines(new URL('../../', import.meta.url));
+  const ids = validateAcceptanceMachines(manifest.acceptance).map(machine => machine.id);
+  assert.deepEqual(ids, ['desktop-rtx4080', 'laptop-rtx5050']);
+  const laptop = findAcceptanceMachine(manifest, 'laptop-rtx5050');
+  assert.equal(adapterProblem(laptop, { vendor: 'nvidia', architecture: 'blackwell', fallback: false }), null);
+  assert.match(adapterProblem(laptop, { vendor: 'intel', architecture: 'gen-12lp' }), /not laptop-rtx5050/, 'the integrated GPU is not the laptop');
+  assert.match(adapterProblem(laptop, { vendor: 'nvidia', architecture: 'blackwell', fallback: true }), /fallback/);
+  assert.match(adapterProblem(laptop, null), /no WebGPU adapter/);
+  assert.throws(() => findAcceptanceMachine(manifest, 'phone'), /not an acceptance machine/);
+  assert.throws(() => validateAcceptanceMachines({ machines: [] }), /acceptance.machines is missing/);
+  assert.throws(() => validateAcceptanceMachines({ machines: [{ id: 'a', gpu: 'x', adapter: { vendor: 'nvidia' } }] }), /adapter.architecture/);
 });

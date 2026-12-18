@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
- * Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-17.md, V00/V10).
+ * Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-18.md, V00/V10).
  *
  *   node scripts/run-vegetation-response-qa.mjs --validate-only
- *   node scripts/run-vegetation-response-qa.mjs --base URL --url URL --suite visual --arms V01,p0 --out DIR
- *   node scripts/run-vegetation-response-qa.mjs --base URL --url URL [--release URL] --suite perf [--stage p0|all] --out DIR
+ *   node scripts/run-vegetation-response-qa.mjs --base URL --url URL --suite visual --arms V01,p0 --out DIR --machine ID
+ *   node scripts/run-vegetation-response-qa.mjs --base URL --url URL [--release URL] --suite perf [--stage p0|all] --out DIR --machine ID
+ *
+ * --machine names an acceptance machine (config/qa/vegetation-response.yaml): every run must
+ * record that machine's WebGPU adapter. A row is accepted only when every machine passes.
  *
  * --validate-only checks the checked-in manifest, the capture plan and synthetic reports; it
  * never starts a browser, server or renderer. Live suites drive the existing look and perf
