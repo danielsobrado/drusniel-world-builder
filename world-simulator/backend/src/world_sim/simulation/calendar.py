@@ -18,3 +18,15 @@ def resolve_start_year(calendar: dict[str, Any], source_year: Any) -> int:
     if configured == "source":
         return int(source_year) if isinstance(source_year, (int, float)) else 1
     return int(configured)
+
+
+def ago(days: int, calendar: dict[str, Any]) -> str:
+    """How long ago, as people say it."""
+    if days < 2:
+        return "yesterday" if days == 1 else "today"
+    month = calendar["daysPerMonth"]
+    for length, unit in ((month * calendar["monthsPerYear"], "year"), (month, "month"), (1, "day")):
+        if days >= length:
+            count = days // length
+            return f"{count} {unit}{'s' if count > 1 else ''} ago"
+    raise AssertionError("a day is the shortest")

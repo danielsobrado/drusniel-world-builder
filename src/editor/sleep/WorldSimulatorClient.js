@@ -11,10 +11,11 @@ export class WorldSimulatorClient {
    * @param {object} options
    * @param {object} options.config `simulator` of config/sleep.yaml
    * @param {?import('../combat/SlainPeople.js').SlainPeople} [options.slain]
+   * @param {?import('../actors/ResidentMemory.js').ResidentMemory} [options.met]
    * @param {typeof fetch} [options.request]
    */
-  constructor({ config, slain = null, request = (...args) => globalThis.fetch(...args) }) {
-    Object.assign(this, { config, slain, request });
+  constructor({ config, slain = null, met = null, request = (...args) => globalThis.fetch(...args) }) {
+    Object.assign(this, { config, slain, met, request });
   }
 
   /** @returns {Promise<{ status: number, data: ?object }>} */
@@ -45,18 +46,21 @@ export class WorldSimulatorClient {
     return this.#reach((signal) => this.#people(signal));
   }
 
-  /** Makes the game's scenario where there is none yet, has its outlaws make their camps, and tells whom the player has slain. */
+  /** Makes the game's scenario where there is none yet, has its outlaws make their camps, and tells whom the player has slain and met. */
   async #prepare(signal) {
     const { id, name, seed, scope } = this.config.scenario, tell = async () => {
       const slain = this.slain?.untold ?? [], { status } = await this.#ask(`/${id}/outlaws`, { slain }, signal);
-      if (status < 300) this.slain?.tell(slain);
+      if (status >= 300) return status;
+      this.slain?.tell(slain);
+      const met = this.met?.untold ?? [];
+      if (met.length && (await this.#ask(`/${id}/meetings`, { people: met }, signal)).status < 300) this.met.tell(met);
       return status;
     };
     // A simulator from before the camps does not know the question, but may well have the scenario.
     if (await tell() !== 404 || (await this.#ask(`/${id}`, null, signal)).status !== 404) return;
     const made = await this.#ask('', { name, seed, scope }, signal);
     if (made.data?.id !== id) throw new Error(`The game's scenario was made as "${made.data?.id}", not "${id}".`);
-    if (this.slain) this.slain.tell(this.slain.all, false);
+    for (const known of [this.slain, this.met]) known?.tell(known.all, false);
     await tell();
   }
 

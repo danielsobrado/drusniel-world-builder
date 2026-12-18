@@ -4,7 +4,9 @@ import { WorldSimRoster, WORLD_SIM_SCHEMA } from '../src/editor/actors/WorldSimR
 import { namedResidents, preferredSpots } from '../src/editor/actors/NamedResidents.js';
 import { residentManifest } from '../src/editor/actors/ResidentManifest.js';
 import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
-import { ResidentMemory, ResidentNameplate } from '../src/editor/actors/ResidentNameplate.js';
+import { ResidentMemory } from '../src/editor/actors/ResidentMemory.js';
+import { ResidentNameplate } from '../src/editor/actors/ResidentNameplate.js';
+import { hudInteractionBus } from '../src/editor/player/hud/HudInteractionBus.js';
 import { createSeededRandom } from '../src/editor/wildlife/math.js';
 
 const header = { schema: WORLD_SIM_SCHEMA, version: 1, scenarioName: 'Pilot baseline', date: '1213-01-01', stateChecksum: 'sha256:abc' };
@@ -96,4 +98,27 @@ test('the player is remembered by the people they met', () => {
   const near = ResidentNameplate.prototype.nearest.call({ settings: { nameplateMeters: 4 } }, [
     { x: 3, z: 0, record: { person: {} } }, { x: 1, z: 1, record: {} }, { x: 9, z: 0, record: { person: {} } }], { x: 0, z: 0 });
   assert.equal(near.x, 3, 'only named people, only within reach');
+});
+
+test('whom the simulator has told of the player greets them, and is met once while they stand together', () => {
+  const shown = [], memory = new ResidentMemory(null), stop = hudInteractionBus.subscribe((entry) => entry && shown.push(entry));
+  const plate = Object.assign(Object.create(ResidentNameplate.prototype), { settings: { nameplateMeters: 4 }, memory, sourceId: 'plate', element: { replaceChildren() {} }, current: null });
+  const of = (extra) => ({ x: 0, z: 0, record: { id: 'npc:60:2', person: { name: 'Ana Vale', hooks: ['Worried about the roads'], introduction: 'I am Ana.', ...extra } } });
+  const here = { x: 0, z: 0 }, entry = of(), last = () => [shown.at(-1).snippet, shown.at(-1).footnote];
+  plate.update([entry], here);
+  plate.update([entry], here);
+  assert.deepEqual(last(), ['I am Ana.', 'First meeting']);
+  entry.record = of({ greeting: 'You again. We met yesterday.' }).record;
+  plate.update([entry], here);
+  assert.equal(last()[0], 'You again. We met yesterday. Worried about the roads', 'one has slept beside them');
+  assert.equal(memory.get('npc:60:2').times, 1);
+  plate.update([], here);
+  plate.update([entry], here);
+  assert.equal(last()[1], 'Met 2 times');
+  plate.update([], here);
+  plate.memory = new ResidentMemory(null);
+  plate.update([entry], here);
+  assert.deepEqual(last(), ['You again. We met yesterday. Worried about the roads', 'Met before'], 'they remember, though the browser does not');
+  stop();
+  hudInteractionBus.reset();
 });

@@ -15,23 +15,11 @@ from ..world.model import WorldModel
 from .contracts import ScenarioMeta, ScenarioState
 from .engine import advance_frames, baseline_state
 from .history.contracts import HistoryEvent
-from .history.recorder import on_timelines, record
 from .interventions import Intervention, intervene
+from .meetings import meet, player_events
 from .outlaws import found_camps, slay
 from .people.backstory import with_backstory
 from .scope import resolve_scope
-from .travel_news import remember
-
-
-def player_event(state: ScenarioState, incident: dict[str, Any], rules: dict[str, Any]) -> tuple[ScenarioState, list[HistoryEvent]]:
-    """Something the player did with a person (a first meeting), as canonical history."""
-    history = rules["simulation"]["history"]
-    event = record(incident, state.historySeq, state.date.day, history, source="player", precision="day")
-    cast = on_timelines(state.cast, [event], history["timelineMinImportance"])
-    knowledge = rules["simulation"]["people"]["knowledge"]
-    travel = remember(state.travel, [event], knowledge.get("rumourMinImportance", knowledge["minImportance"]),
-                      rules["simulation"]["travel"]["newsPerSettlement"])
-    return state.model_copy(update={"cast": cast, "travel": travel, "historySeq": state.historySeq + 1}), [event]
 
 
 def with_past(state: ScenarioState, rules: dict[str, Any]) -> tuple[ScenarioState, list[HistoryEvent]]:
@@ -54,8 +42,10 @@ def apply(state: ScenarioState, op: dict[str, Any], rules: dict[str, Any]) -> Ap
         state, events = intervene(state, Intervention(**op["spec"]), rules)
         return state, events, []
     if op["op"] == "player":
-        state, events = player_event(state, op["incident"], rules)
+        state, events = player_events(state, [op["incident"]], rules)
         return state, events, []
+    if op["op"] == "met":
+        return (*meet(state, op["people"], rules), [])
     if op["op"] == "camps":
         return (*found_camps(state, rules), [])
     if op["op"] == "slain":

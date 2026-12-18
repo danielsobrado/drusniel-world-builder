@@ -12,7 +12,7 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
   constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null, wildlife = null, combat = null, simulator = null, onSleep = null }) {
+    hud = null, standIns = null, wildlife = null, combat = null, simulator = null, met = undefined, onSleep = null }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
     Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat, onSleep });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
@@ -22,7 +22,7 @@ export class ExplorationRuntime {
       worldSim: config.exploration.worldSim.enabled ? config.exploration.worldSim : null });
     // Named people get a nameplate in the walking HUD when the player stands beside them.
     this.nameplate = hud && config.exploration.worldSim.enabled
-      ? new ResidentNameplate({ parent: hud.element, settings: config.exploration.worldSim }) : null;
+      ? new ResidentNameplate({ parent: hud.element, settings: config.exploration.worldSim, memory: met }) : null;
     this.serpents = new SerpentSystem({ scene: terrainView.scene, terrainView, settings: config.exploration.serpents, onInstalled });
     // Herds, beasts in their caves and town animals (config/wildlife.yaml).
     this.wildlife = wildlife?.enabled ? new WildlifeSystem({ scene: terrainView.scene, terrainView, config: wildlife, onInstalled, combat,

@@ -11,7 +11,7 @@ Households, housing, businesses, employment and hardening: [docs/03-households-b
 Production, food, markets, prices, caravans, bandits and pirates, guards, trader scorecards and purses, business turnover: [docs/04-economy-and-trade-2026-11-23.md](docs/04-economy-and-trade-2026-11-23.md).
 Persistent named people from the NPC budget: [docs/05-persistent-people-2026-11-23.md](docs/05-persistent-people-2026-11-23.md).
 Life stories, canonical history, relationships and biography context: [docs/06-life-stories-and-history-2026-11-23.md](docs/06-life-stories-and-history-2026-11-23.md).
-Local-LLM biographies and the Dialogue Lab: [docs/07-narration-and-dialogue-2026-11-23.md](docs/07-narration-and-dialogue-2026-11-23.md).
+Local-LLM biographies and the Dialogue Lab: [docs/07-narration-and-dialogue-2026-12-18.md](docs/07-narration-and-dialogue-2026-12-18.md).
 Interventions, deterministic replay, comparison, causal traces and consistency checks: [docs/08-validation-lab-2026-11-23.md](docs/08-validation-lab-2026-11-23.md).
 The game export, so the game's residents are the named people: [docs/09-game-export-2026-12-18.md](docs/09-game-export-2026-12-18.md).
 Correctness hardening from the 2026-11-23 review (births, frozen calendar, migration, rumours in transit, purchase credit, causality index): [docs/10-correctness-hardening-2026-11-24.md](docs/10-correctness-hardening-2026-11-24.md).
@@ -161,6 +161,7 @@ Writes (`POST`) must send `application/json`. Full table in
 | `GET /api/scenarios/{id}/validation` · `/metrics` · `/history/events/{eventId}/trace` | consistency checks · timings · causal trace |
 | `GET /api/compare?a=&b=&aSnapshot=&bSnapshot=` | compare two scenarios or a scenario and a snapshot |
 | `POST /api/scenarios/{id}/outlaws` | for the game: outlaws' camps on the roads, and whom the player has slain |
+| `POST /api/scenarios/{id}/meetings` | for the game: whom the player has met |
 | `GET · POST /api/scenarios/{id}/export/game` | preview · write the game export to `public/world-sim/` |
 
 ## Configuration

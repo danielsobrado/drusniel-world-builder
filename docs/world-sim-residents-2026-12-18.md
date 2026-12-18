@@ -15,7 +15,7 @@ shows who they are. The export itself is described in the simulator's
 | `SettlementGathering` | Spots now name their `kind`: stall, square, bench, the building kind at a door, or street. |
 | `NpcSystem` | A record with a `route` walks to its next route point every third walk, and wanders around wherever it is in between. Paths are checked every 3 m, so a long leg cannot cross a house. |
 | `ResidentNameplate` | Shows the nearest named resident within `nameplateMeters` (see below) in the walking HUD. |
-| `ResidentMemory` | Remembers, in the browser, who the player has met and how often. |
+| `ResidentMemory` | Remembers, in the browser, who the player has met and how often, and whom the simulator has yet to hear of. |
 
 **Where people stand:**
 - caravan masters and traders: at the market stalls;
@@ -43,6 +43,11 @@ same way, and its soldiers stand watch too.
 own introduction at a first meeting, and afterwards what is on their mind. It also shows how
 many times the player has met them.
 
+**They remember too.** Standing close enough to see somebody's name is a meeting. The simulator hears of each first one
+before the next night, so from the morning on that person greets the player: "Good to see you again! We met yesterday."
+The words follow their temperament, and an outlaw is glad of nobody. What is on their mind comes after. They know the
+player even where the browser has forgotten.
+
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
 [sleep and the World Simulator](sleep-and-simulation-2026-12-18.md).
 
@@ -65,7 +70,7 @@ pilot).
 
 ## Not yet
 
-- Meetings are not sent back to the simulator.
+- Family and friends of somebody the player has met do not hear of it.
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.

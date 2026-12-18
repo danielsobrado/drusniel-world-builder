@@ -29,11 +29,12 @@ from .calendar import date_for, resolve_start_year
 from .contracts import STATE_SCHEMA_VERSION, CreateScenario, Event, ParentRef, ScenarioMeta, ScenarioState, Scope, SnapshotMeta
 from .engine import advance_frames, baseline_state, state_checksum
 from .history.archive import HistoryArchive
-from .history.contracts import HistoryEvent
+from .history.contracts import MET, HistoryEvent
 from .interventions import Intervention, InvalidIntervention, intervene
+from .meetings import player_events
 from .migrations import IncompatibleState, migrate_state
 from .phase_timings import PhaseTimings
-from .replay import apply, event_digest, player_event, replay, with_past
+from .replay import apply, event_digest, replay, with_past
 from .rules import complete, fingerprint, freeze
 from .scope import resolve_scope
 from .store import ScenarioStore, slugify
@@ -440,7 +441,7 @@ class ScenarioManager:
     def record_player_event(self, scenario_id: str, incident: dict[str, Any]) -> None:
         """Records something the player did with a person (a first meeting) as canonical history, and saves."""
         s = self.writable(scenario_id)
-        state, events = player_event(s.state, incident, self.rules(s))
+        state, events = player_events(s.state, [incident], self.rules(s))
         self.archive(scenario_id).append(events)
         s.state = state
         self._journal(s, {"op": "player", "incident": incident})
@@ -483,6 +484,27 @@ class ScenarioManager:
         if recorded:
             self._persist(s)
         return recorded
+
+    def met(self, scenario_id: str, person: str | None = None) -> set[str]:
+        """Who has met the player, of everybody or of one person."""
+        events = self.archive(scenario_id).query(person=person, kinds=[MET], limit=None)
+        return {part.personId for e in events for part in e.participants}
+
+    def meet(self, scenario_id: str, people: list[str]) -> list[HistoryEvent]:
+        """Records first meetings with the player, and saves if there were any."""
+        s = self.writable(scenario_id)
+        if s.running:
+            raise ApiError(409, "running", "Pause the scenario before changing who is in it")
+        known = self.met(scenario_id)
+        op = {"op": "met", "people": [pid for pid in people if pid not in known]}
+        state, events, _ = apply(s.state, op, self.rules(s))
+        if events:
+            self.archive(scenario_id).append(events)
+            s.state = state
+            self._journal(s, op)
+            self._event(s, "met", f"The traveller met {len(events)} {'person' if len(events) == 1 else 'people'}")
+            self._persist(s)
+        return events
 
     def _journal(self, s: Session, op: dict[str, Any]) -> None:
         journal = s.meta.journal

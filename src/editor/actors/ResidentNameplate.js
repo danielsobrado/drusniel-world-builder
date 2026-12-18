@@ -1,29 +1,8 @@
 import { hudInteractionBus } from '../player/hud/HudInteractionBus.js';
+import { ResidentMemory } from './ResidentMemory.js';
 
-const MEMORY_KEY = 'drusniel.worldSim.met.v1';
 /** Metres above or below within which somebody is on the same floor. */
 const FLOOR = 2;
-
-/**
- * Who the player has met among the World Simulator's people: a runtime memory kept in
- * the browser, keyed by the simulator's person id, so it survives reloads and new
- * exports of the same scenario. Storage can be unavailable (private mode); then it lasts
- * the session.
- */
-export class ResidentMemory {
-  constructor(storage = globalThis.localStorage ?? null) {
-    this.storage = storage;
-    try { this.met = JSON.parse(storage?.getItem(MEMORY_KEY) ?? '{}') ?? {}; } catch { this.met = {}; }
-  }
-  get(personId) { return this.met[personId] ?? null; }
-  /** Records a meeting; returns how it stood before (null at a first meeting). */
-  remember(personId, when = new Date().toISOString()) {
-    const before = this.met[personId] ?? null;
-    this.met[personId] = { first: before?.first ?? when, last: when, times: (before?.times ?? 0) + 1 };
-    try { this.storage?.setItem(MEMORY_KEY, JSON.stringify(this.met)); } catch { /* kept for the session */ }
-    return before;
-  }
-}
 
 function line(text, limit = 150) {
   if (!text) return '';
@@ -33,7 +12,8 @@ function line(text, limit = 150) {
 
 /**
  * The name of the named resident the player stands beside, with their trade and one
- * line: their own introduction at a first meeting, what is on their mind afterwards.
+ * line: their own introduction at a first meeting, what is on their mind afterwards. Whom
+ * the simulator has been told of greets the player as somebody they know.
  * Publishes into the shared `hudInteractionBus` when `PlayerHud` is active.
  */
 export class ResidentNameplate {
@@ -47,6 +27,7 @@ export class ResidentNameplate {
     this.element.hidden = true;
     parent?.append(this.element);
     this.current = null;
+    this.before = null;
   }
   nearest(entries, focus) {
     let best = null, bestDistance = this.settings.nameplateMeters;
@@ -59,20 +40,24 @@ export class ResidentNameplate {
   }
   update(entries, focus) {
     const entry = focus ? this.nearest(entries, focus) : null;
-    const id = entry?.record.id ?? null;
-    if (id === this.current) return;
-    this.current = id;
+    const person = entry?.record.person ?? null;
+    // The same person in a newer export, as after sleeping beside them, is shown anew but not met again.
+    if (person === (this.current?.person ?? null)) return;
+    const still = person && entry.record.id === this.current?.id;
+    this.current = person && { id: entry.record.id, person };
     if (!entry) {
       hudInteractionBus.clear(this.sourceId);
       this.element.hidden = true;
       this.element.replaceChildren();
       return;
     }
-    const person = entry.record.person;
-    const before = this.memory.remember(id);
+    if (!still) this.before = this.memory.remember(entry.record.id);
+    const { before } = this, known = before || person.greeting;
     const subtitle = [entry.record.professionTitle, person.workplace].filter(Boolean).join(' · ');
-    const snippet = before ? line(person.hooks?.[0]) || `Seems ${person.mood}.` : line(person.introduction);
-    const footnote = before ? `Met ${before.times + 1} times` : 'First meeting';
+    const snippet = known
+      ? [person.greeting, line(person.hooks?.[0]) || `Seems ${person.mood}.`].filter(Boolean).join(' ')
+      : line(person.introduction);
+    const footnote = before ? `Met ${before.times + 1} times` : known ? 'Met before' : 'First meeting';
 
     if (hudInteractionBus.hasConsumers) {
       this.element.hidden = true;

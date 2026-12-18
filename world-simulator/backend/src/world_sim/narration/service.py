@@ -16,6 +16,7 @@ from typing import Any
 
 from ..canonical import compact_json
 from ..simulation.manager import ScenarioManager
+from ..simulation.meetings import meeting
 from ..simulation.people.context import ContextBuilder
 from .factcheck import check
 from .prompts import KINDS, biography_messages, dialogue_messages
@@ -159,7 +160,7 @@ class Narrator:
         d = self.cfg["dialogue"]
         said = text.strip()[: d["maxMessageChars"]]
         person = convo["person"]
-        first_meeting = not store.memory(person, 1)
+        first_meeting = not self.manager.met(scenario_id, person)
         context = self.context(scenario_id, person)
         history = [{"role": "assistant" if m["role"] == "npc" else "user", "content": m["text"]}
                    for m in store.messages(conversation_id)][-d["historyMessages"]:]
@@ -172,8 +173,6 @@ class Narrator:
         mine = store.add_message(conversation_id, "user", said, day)
         theirs = store.add_message(conversation_id, "npc", reply, day, provider.name, provider.model, check(reply, context))
         if first_meeting:
-            self.manager.record_player_event(scenario_id, {
-                "kind": "met-player", "person": person, "role": "met", "message": f"{context['identity']['name']} met a traveller",
-                "settlementId": next(p.settlementId for p in self.manager.session(scenario_id).state.cast.people if p.id == person),
-                "facts": {"conversation": conversation_id}})
+            met = next(p for p in self.manager.session(scenario_id).state.cast.people if p.id == person)
+            self.manager.record_player_event(scenario_id, {**meeting(met), "facts": {"conversation": conversation_id}})
         return [mine, theirs]

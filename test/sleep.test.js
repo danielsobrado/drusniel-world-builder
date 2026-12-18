@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import { WORLD_SIM_SCHEMA, WorldSimRoster } from '../src/editor/actors/WorldSimRoster.js';
+import { ResidentMemory } from '../src/editor/actors/ResidentMemory.js';
 import { SlainPeople } from '../src/editor/combat/SlainPeople.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { Sleep, hoursAsleep } from '../src/editor/sleep/Sleep.js';
@@ -13,8 +14,8 @@ const config = yaml.load(readFileSync('config/sleep.yaml', 'utf8')), { scenario:
 const header = (day) => ({ schema: WORLD_SIM_SCHEMA, version: 1, date: `day ${day}`, day, stateChecksum: `c${day}` });
 
 /** A simulator of one town that answers as the real one does, and counts its days. */
-function simulator({ exists = false, down = false, camps = true, slain = null } = {}) {
-  const asked = [], state = { day: exists ? 4 : null, down, slain: [] };
+function simulator({ exists = false, down = false, camps = true, meetings = true, slain = null, met = null } = {}) {
+  const asked = [], state = { day: exists ? 4 : null, down, slain: [], met: [] };
   const reply = (status, data) => ({ ok: status < 300, status, json: async () => ({ data }) });
   const request = async (url, { method = 'GET', body } = {}) => {
     if (state.down) throw new TypeError('fetch failed');
@@ -24,11 +25,12 @@ function simulator({ exists = false, down = false, camps = true, slain = null } 
     if (state.day === null) return reply(404);
     if (path === `/scenarios/${id}`) return reply(200, {});
     if (path.endsWith('/outlaws')) { if (!camps) return reply(404); state.slain.push(...JSON.parse(body).slain); return reply(200, {}); }
+    if (path.endsWith('/meetings')) { if (!meetings) return reply(404); state.met.push(...JSON.parse(body).people); return reply(200, {}); }
     if (path.endsWith('/step')) { state.day += JSON.parse(body).days; return reply(200, { date: { day: state.day, year: 1212, month: 1, dayOfMonth: state.day + 1 } }); }
     if (path.includes('/events')) return reply(200, [{ day: state.day, message: 'Stepped', data: {} }, { day: state.day, kind: 'promoted', message: 'Vale: Came into focus', data: { eventId: 'event:2' } }, { day: state.day, message: 'Vale: Retired', data: { eventId: 'event:1' } }, { day: state.day - 50, message: 'Long ago', data: { eventId: 'event:0' } }]);
     return reply(200, { index: { ...header(state.day), settlements: [{ sourceId: 60, file: 'settlements/60.json' }] }, files: { 'settlements/60.json': { ...header(state.day), sourceId: 60, population: 10, residents: [] } } });
   };
-  return { client: new WorldSimulatorClient({ config: config.simulator, request, slain }), asked, state };
+  return { client: new WorldSimulatorClient({ config: config.simulator, request, slain, met }), asked, state };
 }
 
 function sleeper({ client, refusal = () => null, hour = 22, paused = false } = {}) {
@@ -89,6 +91,29 @@ test('whom the simulator could not be told of is kept for another night', async 
     assert.deepEqual(slain.untold, ['npc:60:7']);
     if (how.exists) assert.ok(state.day === 5 && !asked.includes('POST /scenarios'), 'one from before the camps lives on as it did');
   }
+});
+
+test('the simulator is told once of whom the player has met, and again if it begins anew', async () => {
+  const storage = shelf(), met = new ResidentMemory(storage), first = simulator({ exists: true, met });
+  met.remember('npc:60:2');
+  await sleeper({ client: first.client }).sleep.begin();
+  met.remember('npc:60:2');
+  met.remember('npc:60:3');
+  await sleeper({ client: first.client }).sleep.begin();
+  await sleeper({ client: first.client }).sleep.begin();
+  assert.deepEqual(first.state.met, ['npc:60:2', 'npc:60:3']);
+  assert.ok(first.asked.indexOf(`POST /scenarios/${id}/meetings`) < first.asked.indexOf(`POST /scenarios/${id}/step`), 'before the days go by');
+  const reloaded = new ResidentMemory(storage), anew = simulator({ met: reloaded });
+  assert.equal(reloaded.untold.length, 0);
+  await sleeper({ client: anew.client }).sleep.begin();
+  assert.deepEqual(anew.state.met, ['npc:60:2', 'npc:60:3']);
+});
+
+test('a simulator that knows nothing of meetings lives on, and is told another night', async () => {
+  const met = new ResidentMemory(shelf()), { client, state } = simulator({ exists: true, meetings: false, met });
+  met.remember('npc:60:2');
+  await sleeper({ client }).sleep.begin();
+  assert.deepEqual([state.day, met.untold], [5, ['npc:60:2']]);
 });
 
 test('a night makes up for the days one was up, to a limit', async () => {

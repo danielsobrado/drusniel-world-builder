@@ -12,6 +12,9 @@ PRONOUN = {"female": "she", "male": "he"}
 ROLE = {"child": "a young one", "unemployed": "looking for work", "retired": "retired", "trader": "caravan master",
         "outlaw": "living rough", "imprisoned": "in prison", "worker": "working"}
 
+# To a traveller met before, by temperament; an outlaw is glad of nobody.
+GREETING = {"sociable": "Good to see you again!", "assertive": "You again.", "reserved": "I know your face."}
+
 
 def _when(m: dict[str, Any]) -> str:
     year = m["date"][:4]
@@ -37,6 +40,10 @@ class DraftWriter:
         name = ident["name"]
         they = PRONOUN.get(ident["sex"], "they")
         trade = work["profession"] or ROLE.get(work["role"], work["role"])
+        if kind == "greeting":
+            hail = GREETING["assertive" if work["role"] == "outlaw" else context["personality"].get("temperament", "reserved")]
+            since = context["traveller"]["ago"]
+            return f"{hail} We {'' if since in ('today', 'yesterday') else 'first '}met {since}."
         if kind == "style":
             temperament = context["personality"].get("temperament", "plain")
             talks = _topics(context) or "daily work"

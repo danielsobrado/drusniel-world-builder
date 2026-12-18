@@ -126,7 +126,8 @@ knowledge they would tell), how many things they keep to themselves, and their m
 Knowledge the person would not tell is kept out of the prompt entirely. Replies are
 fact-checked like prose.
 
-**First meeting.** The first time the traveller speaks with someone, a canonical
+**First meeting.** The first time the traveller speaks with someone, or meets them in the
+game, a canonical
 `met-player` event is recorded (source `player`, precision `day`). It goes on their
 permanent timeline, so later biographies can include it. Later conversations add
 nothing to history.

@@ -10,8 +10,9 @@ from typing import Any
 
 from ...peoples.catalog import profile_key
 from ...peoples.decisions import preferences
+from ..calendar import ago
 from ..history.archive import HistoryArchive
-from ..history.contracts import HistoryEvent
+from ..history.contracts import MET, HistoryEvent
 from .generate import age_years
 from .hooks import hooks, outlook
 from .relationships import Ties
@@ -44,7 +45,7 @@ class ContextBuilder:
         self.state, self.archive, self.world, self.label = state, archive, world, label
         self.cfg = rules["simulation"]["people"]["biography"]
         self.peoples_cfg = rules.get("peoples", {})
-        self.people_cfg = rules["simulation"]["people"]
+        self.people_cfg, self.calendar = rules["simulation"]["people"], rules["simulation"]["calendar"]
         self.people = {p.id: p for p in state.cast.people}
         self.ties = Ties(state.cast.relationships, state.cast.relSeq)
 
@@ -70,6 +71,7 @@ class ContextBuilder:
         target = self.cfg["tiers"][level]
         household = next((h for h in cast.households if h.id == p.householdId), None)
         mine = self.archive.query(person=pid, limit=None)
+        met = next((e for e in mine if e.kind == MET), None)
         milestones = sorted(mine, key=lambda e: (-e.importance, e.day))[: target["milestones"][1]]
         lived_from = min((e.day for e in mine if e.kind in ("moved", "promoted") and e.settlementId == p.settlementId), default=p.birthDay)
         town_history = [e for e in self.archive.query(entity=p.settlementId, min_importance=4, from_day=max(lived_from, 0),
@@ -123,6 +125,7 @@ class ContextBuilder:
             "settlementHistory": [{"id": e.id, "date": self.label(e.day), "summary": e.summary, "kind": e.kind}
                                   for e in town_history[: self.cfg["settlementHistory"]]],
             "places": sorted({self.place(x) for x in places}),
+            "traveller": {"firstMet": self.label(met.day), "ago": ago(state.date.day - met.day, self.calendar)} if met else None,
             "knowledge": [{"event": e.summary, "learned": self.label(sources[e.id].learnedDay), "how": sources[e.id].how,
                            "confidence": sources[e.id].confidence,
                            "wouldTell": p.personality.honesty > 0.4 + discretion * 0.35 or e.visibility == "public"

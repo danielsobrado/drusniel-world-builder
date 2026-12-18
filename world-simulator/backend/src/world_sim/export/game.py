@@ -49,6 +49,7 @@ class GameExport:
             "workplace": {"id": work.id, "name": work.name, "kind": work.kind, "sector": work.sector} if work else None,
             "mood": context["outlook"]["mood"], "hooks": [h["text"] for h in context["hooks"][:3]],
             "introduction": intro, "biography": _prose(texts, "short"),
+            **({"greeting": self.draft.complete([], 0, "greeting", context)} if context["traveller"] else {}),
         }
 
     def build(self, scenario_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:

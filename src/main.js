@@ -103,6 +103,7 @@ import { resolveAssetUrl } from './editor/assets/assetUrl.js';
 import { PeopleLibrary } from './editor/people/PeopleLibrary.js';
 import { Sleep } from './editor/sleep/Sleep.js';
 import { SleepCurtain } from './editor/sleep/SleepCurtain.js';
+import { ResidentMemory } from './editor/actors/ResidentMemory.js';
 import { WorldSimulatorClient } from './editor/sleep/WorldSimulatorClient.js';
 import { SkyClock } from './editor/stylized/sky/SkyClock.js';
 import { SnowCountryWeight } from './editor/stylized/sky/SnowCountryWeight.js';
@@ -1958,11 +1959,12 @@ const settlementGroundBounce = new SettlementGroundBounce(
     creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false, preparation: drawPreparation });
   }
   // A scripted walk meets the people of the export on disk, whatever runs beside it.
-  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator, slain: slainPeople });
+  const metPeople = new ResidentMemory();
+  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator, slain: slainPeople, met: metPeople });
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, onSleep: () => void sleep?.begin(),
+    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(),
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

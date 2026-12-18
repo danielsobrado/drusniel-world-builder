@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 Category = Literal["birth", "family", "education", "career", "wealth", "travel", "social", "crime", "conflict", "health",
                    "settlement", "trade"]
+MET = "met-player"                # somebody and the player met for the first time
 Source = Literal["simulation", "imported", "generated-prehistory", "inferred", "player", "intervention"]
 Precision = Literal["day", "month", "year", "approximate"]
 Visibility = Literal["public", "settlement", "household", "participants", "private"]

@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from ..simulation.contracts import CreateScenario, OutlawsRequest, RestoreRequest, RunRequest, SnapshotRequest, StepRequest
+from ..simulation.contracts import CreateScenario, MeetingsRequest, OutlawsRequest, RestoreRequest, RunRequest, SnapshotRequest, StepRequest
 from ..simulation.manager import ScenarioManager
 from ..simulation.premises import diagnostics, premises
 from .errors import ApiError
@@ -126,6 +126,12 @@ def scenario_router(manager: ScenarioManager, reply: Callable[..., JSONResponse]
     async def outlaws(scenario_id: str, body: OutlawsRequest) -> JSONResponse:
         """For the game: gives the roads their camps of named outlaws, the first time, and takes those the player has slain."""
         manager.outlaws(scenario_id, body.slain)
+        return reply(manager.status(manager.session(scenario_id)))
+
+    @router.post("/scenarios/{scenario_id}/meetings")
+    async def meetings(scenario_id: str, body: MeetingsRequest) -> JSONResponse:
+        """For the game: whom the player has met. Only a first meeting is recorded."""
+        manager.meet(scenario_id, body.people)
         return reply(manager.status(manager.session(scenario_id)))
 
     @router.post("/scenarios/{scenario_id}/run")

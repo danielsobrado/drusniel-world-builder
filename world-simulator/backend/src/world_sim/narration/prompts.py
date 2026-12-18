@@ -20,6 +20,8 @@ KINDS = {
 def _facts(context: dict[str, Any]) -> str:
     keep = {k: context[k] for k in ("identity", "household", "work", "circumstances", "milestones", "settlementHistory", "places",
                                     "personality", "outlook", "hooks")}
+    if context.get("traveller"):
+        keep["metThisTravellerBefore"] = context["traveller"]
     if "journeys" in context:
         keep["journeys"] = context["journeys"]
     if "culturalContext" in context:
