@@ -159,3 +159,57 @@ test('a palette revision change invalidates WSC reuse; storing publishes the com
   cache.attachCanopy(published, 'b');
   assert.equal(cache.valid, false, 'a new palette rebuilds every texel');
 });
+
+// --- Receiver routing ----------------------------------------------------------------------
+import { buildingShadeEmission, groundFillLight, rockShadeEmission, treeBarkEmission, understorySurfaceEmission } from '../../src/editor/stylized/forest/foliageLight.js';
+import { vegetationResponseState } from '../../src/editor/stylized/forest/vegetationResponse.js';
+
+/** Every texture a node graph reads, found by walking its node fields. */
+function texturesIn(root) {
+  const seen = new Set(), names = new Set();
+  const walk = value => {
+    if (!value || typeof value !== 'object' || seen.has(value)) return;
+    seen.add(value);
+    if (value.isTexture) { names.add(value.name); return; }
+    if (Array.isArray(value)) { value.forEach(walk); return; }
+    if (!value.isNode && !value.isTextureNode) return;
+    for (const key of Object.keys(value)) if (!['parents', '_cacheKey'].includes(key)) walk(value[key]);
+  };
+  walk(root);
+  return names;
+}
+const receivers = () => ({
+  ground: groundFillLight(vec3(0.2, 0.2, 0.2), float(0.9)),
+  bark: treeBarkEmission(vec3(0.3, 0.25, 0.2)),
+  rock: rockShadeEmission(vec3(0.25, 0.25, 0.25)),
+  understory: understorySurfaceEmission(vec3(0.2, 0.4, 0.15)),
+  building: buildingShadeEmission(vec3(0.5, 0.45, 0.4)),
+});
+
+test('off: no receiver reads the canopy field, and no companion texture exists', () => {
+  arm('off');
+  for (const [name, node] of Object.entries(receivers())) {
+    assert.equal(texturesIn(node).has('wsc-canopy-companion'), false, name);
+  }
+  assert.equal(wscCanopyTexture(), null);
+  assert.deepEqual(vegetationResponseState().consumers, {});
+});
+
+test('V01: every routed receiver reads the canopy field and records its consumer', () => {
+  arm('V01');
+  for (const [name, node] of Object.entries(receivers())) {
+    assert.equal(texturesIn(node).has('wsc-canopy-companion'), true, name);
+  }
+  const families = vegetationResponseState().consumers.V01;
+  for (const family of ['ground', 'barkAmbient', 'rockAmbient', 'understoryAmbient', 'buildingAmbient']) {
+    assert.ok(families.includes(family) || (family === 'buildingAmbient' && families.includes('building')), `${family} in ${families}`);
+  }
+  arm('off');
+  assert.equal(wscCanopyTexture(), null, 'turning the provider off frees the texture');
+});
+
+test('negative control: an effect other than V01 leaves the receivers untouched', () => {
+  arm('V03');
+  for (const node of Object.values(receivers())) assert.equal(texturesIn(node).has('wsc-canopy-companion'), false);
+  arm('off');
+});

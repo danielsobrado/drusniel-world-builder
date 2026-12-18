@@ -7,6 +7,7 @@ import {
   parseVegetationResponseSettings,
 } from './vegetationResponseSettings.js';
 import { parseVegetationResponseSelection, resolveVegetationResponse } from './vegetationResponseSelection.js';
+import { releaseWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
 
 /**
  * Runtime owner of the vegetation response (plan V00). Structural flags are resolved once,
@@ -54,6 +55,8 @@ export function configureVegetationResponse(source, { selector = vegetationRespo
   resolution = resolveVegetationResponse(configured, selector.selection, { rejected: selector.rejected });
   labOverride = null;
   consumers.clear();
+  // A world that no longer reads the canopy field frees its texture (V01/V02).
+  if (!resolution.providers.canopyColourField) releaseWscCanopyTexture();
   publish();
   if (resolution.source === 'qa-selector' || resolution.fallbackReason?.startsWith('selector')) {
     log?.info?.(`[vegetationResponse] ${resolution.requested ?? 'config'} → ${resolution.activePath}`, resolution);

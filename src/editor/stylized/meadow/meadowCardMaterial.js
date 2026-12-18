@@ -27,7 +27,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
-import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
+import { cutoutFringe, foliageCutoutEdgeEnabled, foliageFringeLight, groundAirEmission, groundCanopySkyTint, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { sampleWorldWindCanonical, worldWindUniforms } from '../../weather/wind/worldWindState.js';
 import { meadowInstance } from './meadowBladeShape.js';
@@ -142,8 +142,10 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   const skySheen = applyMeadowSun(material, {
     uniforms, tuning, pigment, height, gust, exposure: height.mul(0.85),
   });
-  const floorFill = groundFillLight(albedo, canopy);
-  const emissive = albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare)
+  // V01: blades' own sky term and the floor fill take one canopy tint (null while off).
+  const canopyTint = groundCanopySkyTint(canopy, 'meadowCard');
+  const floorFill = groundFillLight(albedo, canopy, { family: 'meadowCard', tint: canopyTint });
+  const emissive = albedo.mul(canopyTint ? uniforms.skyColor.mul(canopyTint) : uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare)
     .add(floorFill)
     .add(groundAirEmission(config.sky?.groundAir ?? 1).toVarying('meadowCardAir'))
     .add(skySheen);

@@ -13,7 +13,7 @@ import { assignGrassMaterialData } from '../../../render/postprocessing/PostProc
 import { applyJungleMist } from '../ambient/jungleMistOutput.js';
 import { applyCloudShadow } from '../CloudShadow.js';
 import { applyCanopyGatedLeafShadowTransmittance } from '../forest/understoryShadowTransmittance.js';
-import { groundAirEmission, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
+import { groundAirEmission, groundCanopySkyTint, groundFillLight, leafSkyFillShare } from '../forest/foliageLight.js';
 import { spellLightIrradiance, spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { meadowBladeDetail, meadowBladeRelief } from './meadowBladeForm.js';
 import { createMeadowBladePosition, meadowInstance } from './meadowBladeShape.js';
@@ -79,8 +79,10 @@ export function createMeadowBladeMaterial({
   const skySheen = applyMeadowSun(material, {
     uniforms, tuning, pigment, height, gust, exposure: smoothstep(0.18, 0.95, height),
   });
-  const floorFill = groundFillLight(albedo, canopy);
-  const emissive = albedo.mul(uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade))
+  // V01: blades' own sky term and the floor fill take one canopy tint (null while off).
+  const canopyTint = groundCanopySkyTint(canopy, 'meadowBlade');
+  const floorFill = groundFillLight(albedo, canopy, { family: 'meadowBlade', tint: canopyTint });
+  const emissive = albedo.mul(canopyTint ? uniforms.skyColor.mul(canopyTint) : uniforms.skyColor).mul(uniforms.appearance.fill).mul(leafSkyFillShare).mul(mix(0.75, 1, rootShade))
     .add(floorFill)
     .add(groundAirEmission(config.sky?.groundAir ?? 1).toVarying('meadowBladeAir'))
     .add(skySheen);

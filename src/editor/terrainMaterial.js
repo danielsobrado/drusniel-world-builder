@@ -773,7 +773,7 @@ export function createTerrainMaterial({
       material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(spellLight) : spellLight;
     }
     // The props' air in-scatter on the ground under them, so both fade into one haze.
-    const floorFill = groundFillLight(material.colorNode, forestFloor)
+    const floorFill = groundFillLight(material.colorNode, forestFloor, { family: 'terrain' })
       .add(groundAirEmission(stylizedConfig.sky?.groundAir ?? 1));
     material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(floorFill) : floorFill;
     if (puddles) material.emissiveNode = material.emissiveNode ? material.emissiveNode.add(puddles.reflection) : puddles.reflection;

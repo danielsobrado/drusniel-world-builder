@@ -37,6 +37,7 @@ import { MEADOW_PATCH_METERS } from '../meadow/meadowColorNodes.js';
 import { sampleWorldSurfaceContextAt } from '../worldSurfaceContext/WorldSurfaceContextState.js';
 import { townSurfaceAmbient } from '../worldSurfaceContext/TownSurfaceAmbient.js';
 import { worldSurfaceAmbient } from '../worldSurfaceContext/WorldSurfaceAmbient.js';
+import { canopySkyTint } from './canopySkyFill.js';
 
 /** Share of foliage vs woody-stem normals bent to the sky when puff normals are absent. */
 const SKYWARD_FOLIAGE_NORMAL = 0.28;
@@ -87,8 +88,9 @@ export const FOREST_FLOOR_FILL = 0.62;
  * the terrain, meadow blades and cards, and every object's foot inside its WSC contact band
  * (`applyWorldSurfaceContact().groundLight`), so a join is lit as one surface.
  */
-export function groundFillLight(albedo, canopy) {
-  return foliageSkyFill(albedo, FOREST_FLOOR_FILL).mul(canopy);
+export function groundFillLight(albedo, canopy, { family = 'ground', tint = canopySkyTint(foliageLight, { canopy, family }) } = {}) {
+  // V01: the floor's fill takes the canopy colour it lies under (null, unchanged, while off).
+  return foliageSkyFill(albedo, FOREST_FLOOR_FILL, tint).mul(canopy);
 }
 
 /** Metres up a trunk over which the bounce off the ground fades. */
@@ -229,8 +231,15 @@ function luminance(colour) {
   return colour.r * 0.2126 + colour.g * 0.7152 + colour.b * 0.0722;
 }
 
-export function foliageSkyFill(color, amount) {
-  return color.mul(foliageLight.skyColor).mul(foliageLight.fill).mul(amount);
+/** `tint` is V01's per-channel canopy factor on the sky colour (`canopySkyTint`), or null. */
+/** V01 tint for a layer with its own sky term (meadow blades and cards); null while off. */
+export function groundCanopySkyTint(canopy, family) {
+  return canopySkyTint(foliageLight, { canopy, family });
+}
+
+export function foliageSkyFill(color, amount, tint = null) {
+  const sky = tint ? foliageLight.skyColor.mul(tint) : foliageLight.skyColor;
+  return color.mul(sky).mul(foliageLight.fill).mul(amount);
 }
 
 /**
@@ -388,19 +397,22 @@ function treeAir() {
  * bounce. Outside the WSC window it is the plain hemisphere (`worldSurfaceAmbient`).
  */
 function receiverAmbient(enabled, label) {
-  if (!enabled) return { skyVisibility: float(1), groundBounce: foliageLight.groundColor };
+  if (!enabled) return { skyVisibility: float(1), groundBounce: foliageLight.groundColor, skyTint: null };
   // Per vertex, packed into one varying: these materials already carry several, and
   // the WSC sample's own three would push them toward the inter-stage limit.
-  const ambient = worldSurfaceAmbient(sampleWorldSurfaceContextAt(positionWorld.xz), foliageLight.groundColor);
+  const sample = sampleWorldSurfaceContextAt(positionWorld.xz);
+  const ambient = worldSurfaceAmbient(sample, foliageLight.groundColor);
   const packed = varying(vec4(ambient.groundBounce, ambient.skyVisibility), label);
-  return { skyVisibility: packed.w, groundBounce: packed.xyz };
+  // V01 adds one vertex varying, only when enabled.
+  const skyTint = canopySkyTint(foliageLight, { canopy: sample.canopy, family: label, varyingLabel: `${label}CanopySky` });
+  return { skyVisibility: packed.w, groundBounce: packed.xyz, skyTint };
 }
 
 export function treeBarkEmission(bark, { height = positionGeometry.y, up = normalWorld.y, ambient = true } = {}) {
   const low = smoothstep(0, BOUNCE_REACH, height).oneMinus();
   const facing = up.negate().mul(0.5).add(0.5);
-  const { skyVisibility, groundBounce } = receiverAmbient(ambient, 'barkAmbient');
-  return foliageSkyFill(bark, BARK_FILL).mul(skyVisibility)
+  const { skyVisibility, groundBounce, skyTint } = receiverAmbient(ambient, 'barkAmbient');
+  return foliageSkyFill(bark, BARK_FILL, skyTint).mul(skyVisibility)
     .add(bark.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(low).mul(BARK_BOUNCE))
     .add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
 }
@@ -414,8 +426,8 @@ export function rockShadeEmission(stone, { snowCover = null, ambient = true } = 
   const facing = normalWorld.y.negate().mul(0.5).add(0.5);
   const fillGain = snowCover ? mix(float(ROCK_FILL), float(0.42), snowCover.clamp(0, 1)) : float(ROCK_FILL);
   const bounceGain = snowCover ? mix(float(ROCK_BOUNCE), float(0.55), snowCover.clamp(0, 1)) : float(ROCK_BOUNCE);
-  const { skyVisibility, groundBounce } = receiverAmbient(ambient, 'rockAmbient');
-  return foliageSkyFill(stone, fillGain).mul(skyVisibility)
+  const { skyVisibility, groundBounce, skyTint } = receiverAmbient(ambient, 'rockAmbient');
+  return foliageSkyFill(stone, fillGain, skyTint).mul(skyVisibility)
     .add(stone.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounceGain))
     .add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
 }
@@ -435,11 +447,11 @@ export function understorySurfaceEmission(plant, {
   const fill = visual.understoryFill.mul(blossom ? BLOSSOM_FILL : foliageCalibration.leafSkyFill);
   const bounce = visual.understoryBounce.mul(blossom ? BLOSSOM_BOUNCE : UNDERSTORY_BOUNCE);
   const facing = normalWorld.y.negate().mul(0.5).add(0.5).clamp(0, 1);
-  const { groundBounce } = ground
-    ? worldSurfaceAmbient(ground, foliageLight.groundColor)
+  const { groundBounce, skyTint } = ground
+    ? { ...worldSurfaceAmbient(ground, foliageLight.groundColor), skyTint: canopySkyTint(foliageLight, { canopy: ground.canopy, family: 'understory' }) }
     : receiverAmbient(ambient, 'understoryAmbient');
   const sky = blossom ? float(1) : mix(float(1), crownSkyGain().add(skyLift), leaf);
-  return foliageSkyFill(plant, fill).mul(sky)
+  return foliageSkyFill(plant, fill, skyTint).mul(sky)
     .add(plant.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounce));
 }
 
@@ -477,11 +489,12 @@ export function buildingShadeEmission(surface, {
     const local = townSurfaceAmbient(sample, foliageLight.groundColor, settings);
     if (ambient) {
       const packed = varying(vec4(local.groundBounce, local.skyVisibility), 'buildingAmbient');
-      lighting = { groundBounce: packed.xyz, skyVisibility: packed.w };
-    } else lighting = local;
+      const skyTint = canopySkyTint(foliageLight, { canopy: sample.canopy, family: 'building', varyingLabel: 'buildingCanopySky' });
+      lighting = { groundBounce: packed.xyz, skyVisibility: packed.w, skyTint };
+    } else lighting = { ...local, skyTint: null };
   } else lighting = receiverAmbient(ambient, 'buildingAmbient');
-  const { skyVisibility, groundBounce } = lighting;
-  return foliageSkyFill(surface, fillGain).mul(skyVisibility)
+  const { skyVisibility, groundBounce, skyTint } = lighting;
+  return foliageSkyFill(surface, fillGain, skyTint).mul(skyVisibility)
     .add(surface.mul(groundBounce).mul(foliageLight.fill).mul(facing).mul(bounceGain))
     .add(foliageLight.airColor.mul(foliageLight.fill).mul(treeAir()));
 }

@@ -57,7 +57,7 @@ export function createTerrainFarMaterial({
   material.roughnessNode = authored.roughness;
   if (forestFloorTexture) {
     const forestFloor = slotTexture('forestFloorTexture', forestFloorTexture, forestFloorUv(terrainUv)).r;
-    material.emissiveNode = groundFillLight(finalColor, forestFloor);
+    material.emissiveNode = groundFillLight(finalColor, forestFloor, { family: 'terrainFar' });
   }
   // The near terrain's and the macro backdrop's air in-scatter, so the ring between them does not step.
   const air = groundAirEmission(stylizedConfig?.sky?.groundAir ?? 1);

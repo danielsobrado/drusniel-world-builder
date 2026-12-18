@@ -19,7 +19,7 @@ import { createTerrainSurfaceEvaluator } from '../worldSurfaceContext/TerrainSur
 import { STALE_SIGNATURE, WscRebuildCache, slotChunkSignature } from './wscRebuildCache.js';
 import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
 import { createWscCanopyBuild } from './wscCanopyBuild.js';
-import { releaseWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
+import { clearWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
 
 export { contactGrassSuppression } from './wscTexelWriter.js';
 
@@ -436,7 +436,7 @@ export class GroundContactField {
     this.rebuildCache.invalidate();
     this.pendingBuild = null;
     clearWorldSurfaceContext();
-    if (this.canopy) releaseWscCanopyTexture();
+    if (this.canopy) clearWscCanopyTexture();
     this.canopy = null;
   }
 }

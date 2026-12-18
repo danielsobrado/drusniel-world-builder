@@ -90,7 +90,7 @@ function reconstructNormal(nx, nz, weight) {
   return vec3(bx, ny, bz).normalize();
 }
 
-function computeWindowMask(uv) {
+export function computeWindowMask(uv) {
   const fade = wscUniforms.fadeFraction;
   return smoothstep(0, fade, uv.x)
     .mul(smoothstep(0, fade, uv.y))

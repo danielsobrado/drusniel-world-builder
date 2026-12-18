@@ -1,5 +1,7 @@
 import * as THREE from 'three/webgpu';
-import { WSC_RESOLUTION } from './WorldSurfaceContextState.js';
+import { WSC_RESOLUTION, computeWindowMask, wscUniforms } from './WorldSurfaceContextState.js';
+import { bilinearTexels } from '../../materials/TerrainSlotBindings.js';
+import { vec2 } from 'three/tsl';
 
 /**
  * Optional fourth World Surface Context texture (plan V01): RGBA8, linear (not sRGB),
@@ -63,4 +65,17 @@ export function writeWscCanopyTexel(buffer, offset, paletteBytes, tileId, valid)
   buffer[offset + 1] = paletteBytes[entry + 1];
   buffer[offset + 2] = paletteBytes[entry + 2];
   buffer[offset + 3] = 0; // V02 permission: none until certified
+}
+
+/**
+ * Canopy colour at a render-space XZ, with the WSC window mask (0 outside the window or
+ * before the first publication). One bilinear `textureLoad` read, no sampler binding. An
+ * invalid texel holds zero, which scales C without changing its chroma, so blending toward
+ * it never tints; the caller multiplies its canopy weight by `windowInside`.
+ */
+export function sampleWscCanopyColour(xzNode) {
+  const uv = xzNode.sub(wscUniforms.renderOrigin).mul(wscUniforms.inverseSpan);
+  const { texels, blend } = bilinearTexels(ensureWscCanopyTexture(), uv.clamp(vec2(0), vec2(1)));
+  const texel = blend(texels);
+  return { colour: texel.rgb, permission: texel.a, windowInside: computeWindowMask(uv) };
 }
