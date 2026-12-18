@@ -32,14 +32,14 @@ from .travel_news import remember
 FIRST = 10_000          # people who come into focus between two months are counted apart from the month's own
 
 
-def _month(state: ScenarioState, rules: dict[str, Any]) -> Month:
+def month_now(state: ScenarioState, rules: dict[str, Any]) -> Month:
     cast = state.cast
     return Month(state.date.day, state.seed, rules["simulation"]["people"], rules["economy"], {t.id: t for t in state.trade.traders},
                  rules["simulation"]["history"]["recentEvents"], Ties(cast.relationships, cast.relSeq), dict(cast.seq),
                  {p.id: p for p in cast.people}, counter=FIRST)
 
 
-def _settled(state: ScenarioState, rules: dict[str, Any], what: str) -> ScenarioState:
+def settled(state: ScenarioState, rules: dict[str, Any], what: str) -> ScenarioState:
     assert_consistent(state.settlements, state.cast, state.trade, rules, f"after {what}", month_close=False)
     return state
 
@@ -50,7 +50,7 @@ def found_camps(state: ScenarioState, rules: dict[str, Any]) -> tuple[ScenarioSt
     open_roads = {r.id for r in state.trade.routes if r.mode == "land" and r.lair is None}
     if not open_roads:
         return state, []
-    m, towns, cast = _month(state, rules), {s.settlementId: s for s in state.settlements}, state.cast
+    m, towns, cast = month_now(state, rules), {s.settlementId: s for s in state.settlements}, state.cast
     households, dwellings, budget, routes = list(cast.households), list(cast.dwellings), dict(cast.budget), []
     named = Counter(p.routeId for p in cast.people if p.alive and p.role == "outlaw")
     for route in state.trade.routes:
@@ -69,7 +69,7 @@ def found_camps(state: ScenarioState, rules: dict[str, Any]) -> tuple[ScenarioSt
     cast, trade, events = chronicle(m.incidents, cast, trade, seq, day, rules, precision="day")
     cast, past = with_backstory(cast, seq + len(events), day, state.settlements, rules, state.seed)
     events += past
-    return _settled(state.model_copy(update={"cast": cast, "trade": trade, "historySeq": seq + len(events)}), rules, "camps"), events
+    return settled(state.model_copy(update={"cast": cast, "trade": trade, "historySeq": seq + len(events)}), rules, "camps"), events
 
 
 def _without(town: SettlementState, p: Person, day: int, rules: dict[str, Any]) -> SettlementState:
@@ -95,7 +95,7 @@ def _fewer(route: Route, slain: Counter) -> Route:
 
 def slay(state: ScenarioState, ids: list[str], rules: dict[str, Any]) -> tuple[ScenarioState, list[HistoryEvent]]:
     """Outlaws the player has slain. Anybody else, and whoever is dead already, is left as they are."""
-    m, towns = _month(state, rules), {s.settlementId: s for s in state.settlements}
+    m, towns = month_now(state, rules), {s.settlementId: s for s in state.settlements}
     roads, slain = {r.id: r for r in state.trade.routes}, Counter()
     for pid in dict.fromkeys(ids):
         p = m.people.get(pid)
@@ -117,5 +117,5 @@ def slay(state: ScenarioState, ids: list[str], rules: dict[str, Any]) -> tuple[S
     knowledge = sim["people"]["knowledge"]
     travel = remember(state.travel, events, knowledge.get("rumourMinImportance", knowledge["minImportance"]),
                       sim["travel"]["newsPerSettlement"])
-    return _settled(state.model_copy(update={"settlements": settlements, "cast": cast, "trade": trade, "travel": travel,
+    return settled(state.model_copy(update={"settlements": settlements, "cast": cast, "trade": trade, "travel": travel,
                                              "historySeq": state.historySeq + len(events)}), rules, "a fight"), events

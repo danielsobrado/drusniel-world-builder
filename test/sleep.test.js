@@ -15,7 +15,7 @@ const header = (day) => ({ schema: WORLD_SIM_SCHEMA, version: 1, date: `day ${da
 
 /** A simulator of one town that answers as the real one does, and counts its days. */
 function simulator({ exists = false, down = false, camps = true, meetings = true, slain = null, met = null } = {}) {
-  const asked = [], state = { day: exists ? 4 : null, down, slain: [], met: [] };
+  const asked = [], state = { day: exists ? 4 : null, down, slain: [], met: [], evidence: [] };
   const reply = (status, data) => ({ ok: status < 300, status, json: async () => ({ data }) });
   const request = async (url, { method = 'GET', body } = {}) => {
     if (state.down) throw new TypeError('fetch failed');
@@ -24,7 +24,7 @@ function simulator({ exists = false, down = false, camps = true, meetings = true
     if (method === 'POST' && path === '/scenarios') { state.day = 0; return reply(201, { id: JSON.parse(body).name.toLowerCase().replace(' ', '-') }); }
     if (state.day === null) return reply(404);
     if (path === `/scenarios/${id}`) return reply(200, {});
-    if (path.endsWith('/outlaws')) { if (!camps) return reply(404); state.slain.push(...JSON.parse(body).slain); return reply(200, {}); }
+    if (path.endsWith('/outlaws')) { if (!camps) return reply(404); const told = JSON.parse(body); state.slain.push(...told.slain); state.evidence.push(...told.evidence); return reply(200, {}); }
     if (path.endsWith('/meetings')) { if (!meetings) return reply(404); state.met.push(...JSON.parse(body).people); return reply(200, {}); }
     if (path.endsWith('/step')) { state.day += JSON.parse(body).days; return reply(200, { date: { day: state.day, year: 1212, month: 1, dayOfMonth: state.day + 1 } }); }
     if (path.includes('/events')) return reply(200, [{ day: state.day, message: 'Stepped', data: {} }, { day: state.day, kind: 'promoted', message: 'Vale: Came into focus', data: { eventId: 'event:2' } }, { day: state.day, message: 'Vale: Retired', data: { eventId: 'event:1' } }, { day: state.day - 50, message: 'Long ago', data: { eventId: 'event:0' } }]);
@@ -69,7 +69,7 @@ test('the simulator is told once of whom the player has slain, and again if it b
   slain.add('npc:60:7');
   const first = simulator({ exists: true, slain });
   await sleeper({ client: first.client }).sleep.begin();
-  slain.add('npc:60:8');
+  slain.add('npc:60:8', { witnesses: ['npc:60:9'], trace: 0.4 });
   await sleeper({ client: first.client }).sleep.begin();
   assert.deepEqual(first.state.slain, ['npc:60:7', 'npc:60:8']);
   assert.ok(first.asked.indexOf(`POST /scenarios/${id}/outlaws`) < first.asked.indexOf(`POST /scenarios/${id}/step`), 'before the days go by');
@@ -79,6 +79,9 @@ test('the simulator is told once of whom the player has slain, and again if it b
   const anew = simulator({ slain: reloaded });
   await sleeper({ client: anew.client }).sleep.begin();
   assert.deepEqual(anew.state.slain, ['npc:60:7', 'npc:60:8']);
+  assert.deepEqual(anew.state.evidence, [{ person: 'npc:60:7', witnesses: [], trace: 0 }, { person: 'npc:60:8', witnesses: ['npc:60:9'], trace: 0.4 }]);
+  const older = new SlainPeople(shelf({ 'drusniel.worldSim.slain.v1': '{"npc:60:1":true,"npc:60:2":false}' }));
+  assert.deepEqual([older.untold, older.evidence(['npc:60:2'])], [['npc:60:2'], [{ person: 'npc:60:2', witnesses: [], trace: 0 }]], 'as kept before there was evidence');
   assert.deepEqual(reloaded.untold, []);
 });
 

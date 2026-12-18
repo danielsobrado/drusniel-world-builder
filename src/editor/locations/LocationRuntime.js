@@ -5,6 +5,7 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 const STORAGE_KEY = 'drusniel_instanced_locations';
 const IDLE = 'idle', TRANSITION = 'transition', INSIDE = 'inside';
 const FAILURE_NOTICE_MS = 2600;
+const TURNED_AWAY = 'The guards know what you have done, and turn you away.';
 
 const nextPaint = () => new Promise((resolve) => {
   requestAnimationFrame(() => requestAnimationFrame(resolve));
@@ -51,6 +52,7 @@ export class LocationRuntime {
     this.current = null;
     this.anchor = null;
     this.nearEntrance = null;
+    this.barred = false;
     this.worldRenderer = null;
     this.surfaceReturnHold = false;
     this.record = this.#read();
@@ -335,9 +337,12 @@ export class LocationRuntime {
       const { x, z } = this.floatingOrigin.toCanonical(focus.x, focus.z);
       entrance = this.entrances.at(x, z);
     }
-    if (entrance === this.nearEntrance) return;
+    const barred = Boolean(entrance && this.#namedOf(entrance)?.guards?.turnAway);
+    if (entrance === this.nearEntrance && barred === this.barred) return;
     this.nearEntrance = entrance;
-    this.prompt.show(entrance?.label ?? '');
+    this.barred = barred;
+    if (barred) this.prompt.show(TURNED_AWAY, { kind: 'portal', target: entrance.settlement.name, action: '', key: '', snippet: TURNED_AWAY });
+    else this.prompt.show(entrance?.label ?? '');
   }
 
   /** Capture-phase key handler. Inside a location or at the way into one, the interact key is not the world's doors'. */
@@ -346,7 +351,7 @@ export class LocationRuntime {
     if (!this.active) {
       if (!this.nearEntrance || this.state !== IDLE || event.target?.closest?.('input, textarea, select, [contenteditable]')) return;
       event.stopImmediatePropagation();
-      if (!event.repeat) void this.enter(this.catalog.settlementSite(this.nearEntrance.settlement).id);
+      if (!event.repeat && !this.barred) void this.enter(this.catalog.settlementSite(this.nearEntrance.settlement).id);
       return;
     }
     event.stopImmediatePropagation();

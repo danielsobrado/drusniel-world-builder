@@ -24,7 +24,8 @@ export function banditBand(settlement, { tileSize, worldSeed, spots, wardrobe, n
   const shares = REGION_RACES[loreRealm]?.[cultureKey] ?? Object.values(REGION_RACES[loreRealm] ?? {})[0] ?? { human: 1 };
   const seedOf = (index) => hash32(worldSeed ^ Math.imul(settlement.id, 977) ^ index), middle = { x: settlement.cellX * tileSize, z: -settlement.cellZ * tileSize };
   const nameless = () => Array.from({ length: least + seedOf(99) % (most - least + 1) }, (_, index) => ({ id: `settlement:${settlement.id}:bandit:${index}`, seed: seedOf(index) }));
-  const band = named?.outlaws?.map((outlaw) => ({ id: outlaw.id, seed: seedOfPerson(outlaw.id), person: simulatedPerson(outlaw, named) })) ?? nameless();
+  // Who has an oath to keep lies in wait elsewhere (ambush).
+  const band = named?.outlaws?.filter(({ avenger }) => !avenger).map((outlaw) => ({ id: outlaw.id, seed: seedOfPerson(outlaw.id), person: simulatedPerson(outlaw, named) })) ?? nameless();
   return band.map(({ id, seed, person = null }, index) => {
     const turn = seed / 0xffffffff * Math.PI * 2, spot = spots?.length ? spots[index % spots.length] : middle, aside = index < (spots?.length ?? 0) ? 0.3 : 1.6;
     const race = wardrobe.raceOf(person?.ancestry) ?? drawn(shares, seed), leads = index === 0, trade = leads ? chief.outfit : outfits[seed % outfits.length];

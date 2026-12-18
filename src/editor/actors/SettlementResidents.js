@@ -1,5 +1,6 @@
 import { ResidentAssets } from './ResidentAssets.js';
 import { NpcSystem } from './NpcSystem.js';
+import { ambush } from './ambush.js';
 import { banditBand } from './BanditBand.js';
 import { residentManifest, nearbySettlements } from './ResidentManifest.js';
 import { WorldSimRoster } from './WorldSimRoster.js';
@@ -55,6 +56,10 @@ export class SettlementResidents {
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
           wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null });
+        if (!camp) {
+          manifest.unshift(...ambush(settlement, { named, wardrobe: this.standIns?.wardrobe ?? null, reach: (entry?.reachCells ?? 0) * field.tileSize,
+            centre: { x: settlement.cellX * field.tileSize, z: -settlement.cellZ * field.tileSize }, standsOn: (x, z) => this.npcs.standsOn(x, z) }));
+        }
         for (const record of manifest) {
           // The middle of a camp is its fire: whoever has no room is not there.
           if (this.canStand(record.x, record.z) || record.hostile) continue;

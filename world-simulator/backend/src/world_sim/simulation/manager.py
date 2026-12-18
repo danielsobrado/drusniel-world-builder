@@ -14,7 +14,7 @@ import asyncio
 import itertools
 import time
 from collections import deque
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any
@@ -26,15 +26,16 @@ from ..peoples.assignments import assigned_rules
 from ..peoples.catalog import map_matches
 from ..world.model import WorldModel
 from .calendar import date_for, resolve_start_year
-from .contracts import STATE_SCHEMA_VERSION, CreateScenario, Event, ParentRef, ScenarioMeta, ScenarioState, Scope, SnapshotMeta
+from .contracts import STATE_SCHEMA_VERSION, CreateScenario, Event, Evidence, ParentRef, ScenarioMeta, ScenarioState, Scope, SnapshotMeta
 from .engine import advance_frames, baseline_state, state_checksum
 from .history.archive import HistoryArchive
-from .history.contracts import MET, HistoryEvent
+from .history.contracts import AVENGER, BLAMED, MET, HistoryEvent
 from .interventions import Intervention, InvalidIntervention, intervene
 from .meetings import player_events
 from .migrations import IncompatibleState, migrate_state
 from .outlaw_kin import find_kin
 from .phase_timings import PhaseTimings
+from .reckoning import find_avengers, find_blame
 from .replay import apply, event_digest, replay, with_past
 from .rules import complete, fingerprint, freeze
 from .scope import resolve_scope
@@ -466,9 +467,9 @@ class ScenarioManager:
         self._persist(s)
         return events
 
-    def outlaws(self, scenario_id: str, slain: list[str]) -> list[HistoryEvent]:
+    def outlaws(self, scenario_id: str, slain: list[str], evidence: Sequence[Evidence] = ()) -> list[HistoryEvent]:
         """Sees to it that every road has its outlaws' camp and the outlaws their kin in town, buries those the player has slain,
-        and saves if anything changed."""
+        lets those who can know of it act on it, and saves if anything changed."""
         s = self.writable(scenario_id)
         if s.running:
             raise ApiError(409, "running", "Pause the scenario before changing who is in it")
@@ -487,7 +488,17 @@ class ScenarioManager:
         change({"op": "camps"}, "Outlaws made their camps by the roads")
         if links := find_kin(s.state, self.rules(s), self._orphans(scenario_id)):
             change({"op": "kin", "links": links}, f"{len(links)} outlaws have family in town")
+        living = {p.id for p in s.state.cast.people if p.alive}
         change({"op": "slain", "people": slain})
+        dead = living - {p.id for p in s.state.cast.people if p.alive}
+        found = {item.person: item for item in evidence if item.person in dead}
+        if cases := find_blame(s.state, found.values(), self.met(scenario_id), self.rules(s)):
+            change({"op": "blamed", "cases": cases})
+        history = self.archive(scenario_id)
+        blamed = history.query(kinds=[BLAMED], limit=None)
+        decided = {part.personId for e in history.query(kinds=[AVENGER], limit=None) for part in e.participants} if blamed else set()
+        if sworn := find_avengers(s.state, blamed, decided, self.rules(s)):
+            change({"op": "avenge", "sworn": sworn})
         if s.state is not before:
             self._persist(s)
         return recorded

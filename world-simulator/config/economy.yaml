@@ -86,6 +86,22 @@ camps:                          # named outlaws with a camp by the road, where t
 outlawKin:                      # who of a town turns out to be family of an outlaw of its camp (simulation/outlaw_kin.py)
   siblingGap: 15                # years between brothers and sisters at most; beyond it, a parent and child if their ages fit
 
+reckoning:                      # what follows where somebody knows whom the player has slain (simulation/reckoning.py)
+  report: 0.2                   # a townsman who saw it tells the guards with this chance + their honesty
+  stranger: 0.5                 # traces lead half as often to somebody nobody in that town has met
+  guards:
+    patience: 5                 # killings they know of before they turn one away: more if honest, fewer if cautious
+    forget: 180                 # days until they let one rest
+  revenge:                      # chance that a relative who knows joins the outlaws: base x (1 - caution) x (1.5 - honesty) x ...
+    base: 0.8
+    most: 0.9
+    temperament: { assertive: 1.4, sociable: 1, reserved: 0.8 }
+    values: { family: 1.4, duty: 0.7, faith: 0.8 }
+    sibling: 0.8                # against a parent, child, husband or wife
+    working: 0.7                # who has a post to lose
+    young: 0.5                  # who has children to feed
+    days: [1, 10]               # until they have made up their mind
+
 escorts:                        # caravan-guard companies, sized each month to the guards traders hired
   label: Caravan guards
   profession: caravan guard

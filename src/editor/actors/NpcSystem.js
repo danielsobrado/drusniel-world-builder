@@ -13,6 +13,8 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 import { advanceResidentAnimation, beginResidentAnimationFade, canReduceResidentAnimation, createResidentAnimationClock } from './ResidentAnimationClock.js';
 
 const ARRIVE_DISTANCE = 1.5, CLIP_FADE = 0.35, TURN_RATE = 6;
+/** Metres between the points at which a look is tested. */
+const LOOK_STEP = 2;
 /** How many times as fast as they walk somebody runs. */
 const HASTE = 3.2;
 /** Seconds a body takes to go, and the half width of somebody as a share of their height. */
@@ -181,6 +183,27 @@ export class NpcSystem {
   * foes() {
     for (const entry of this.entries.values()) if (entry.vigour) yield entry;
   }
+  /** Whether a straight look from one point to another, at the height of the eyes, meets neither hill nor house. */
+  sees(from, to, eyes) {
+    const heightAt = (x, z) => this.terrainView.getCanonicalHeight(x, z);
+    const start = heightAt(from.x, from.z) + eyes, end = heightAt(to.x, to.z) + eyes, steps = Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / LOOK_STEP);
+    for (let step = 1; step < steps; step += 1) {
+      const t = step / steps, x = from.x + (to.x - from.x) * t, z = from.z + (to.z - from.z) * t;
+      if (heightAt(x, z) > start + (end - start) * t || !this.canStand(x, z)) return false;
+    }
+    return true;
+  }
+  /** Ids of the people with a name who can see the player where they are, but for the one just slain. */
+  witnesses({ record: { id: slain } }, metres, eyes) {
+    const { stranger } = this, seen = [];
+    if (!stranger) return seen;
+    for (const entry of this.entries.values()) {
+      const { record, vigour } = entry;
+      if (!record.person || vigour?.slain || record.id === slain || Math.hypot(entry.x - stranger.x, entry.z - stranger.z) > metres) continue;
+      if (this.sees(entry, stranger, eyes)) seen.push(record.id);
+    }
+    return seen;
+  }
   place(entry) {
     const position = this.terrainView.floatingOrigin.toRender(entry.x, entry.z);
     entry.root.position.set(position.x, this.terrainView.getCanonicalHeight(entry.x, entry.z), position.z);
@@ -195,6 +218,7 @@ export class NpcSystem {
   }
   /** @param {?{ x: number, z: number }} [stranger] the player in canonical metres, where they walk the world themselves */
   update(dt, camera, stranger = null) {
+    this.stranger = stranger;
     const step = Math.min(Math.max(dt, 0), 0.1);
     const frame = this.animationFrame++;
     let eligible = 0, held = 0;

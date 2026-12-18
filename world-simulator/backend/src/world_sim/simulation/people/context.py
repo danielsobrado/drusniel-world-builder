@@ -13,7 +13,7 @@ from ...peoples.catalog import profile_key
 from ...peoples.decisions import preferences
 from ..calendar import ago
 from ..history.archive import HistoryArchive
-from ..history.contracts import MET, HistoryEvent
+from ..history.contracts import BLAMED, MET, HistoryEvent
 from .generate import age_years
 from .hooks import hooks, outlook
 from .regard import regard
@@ -70,9 +70,15 @@ class ContextBuilder:
         """The day each person met the player."""
         return {part.personId: e.day for e in self.archive.query(kinds=[MET], limit=None) for part in e.participants}
 
+    @cached_property
+    def blame(self) -> dict[str, set[str]]:
+        """Who knows that the player slew a person."""
+        return {str(e.facts["victim"]): {part.personId for part in e.participants}
+                for e in self.archive.query(kinds=[BLAMED], limit=None)}
+
     def traveller(self, p: Any) -> dict[str, Any] | None:
         today = self.state.date.day
-        view = regard(p, self.people, self.ties, self.met, today)
+        view = regard(p, self.people, self.ties, self.met, self.blame, today)
         since = self.met.get(p.id)
         if view is None or since is None:
             return view

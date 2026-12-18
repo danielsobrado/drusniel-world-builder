@@ -23,10 +23,10 @@ export class HudFoe {
     this.timers = { foe: 0, hurt: 0 };
   }
 
-  /** @param {{ name: string, left: number }} foe `left`: share of its life */
-  show({ name, left }) {
+  /** @param {{ name: string, left: number, seen?: number }} foe `left`: share of its life; `seen`: how many saw its end */
+  show({ name, left, seen = 0 }) {
     const percent = Math.ceil(left * 100);
-    this.name.textContent = percent > 0 ? name : `${name} slain`;
+    this.name.textContent = percent > 0 ? name : `${name} slain${seen > 0 ? ` · ${seen} saw you` : ''}`;
     this.bar.setAttribute('aria-label', name);
     this.bar.setAttribute('aria-valuenow', String(percent));
     this.fill.style.transform = `scaleX(${left.toFixed(3)})`;

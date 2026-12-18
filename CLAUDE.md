@@ -258,7 +258,8 @@ outlaws they keep its camp (`banditBand`), and the slain stay dead through `Slai
 ## Combat
 
 Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/combat-2026-12-18.md). All harm goes through
-`Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere. A new spell needs a
+`Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere.
+What follows a killing depends on who saw it and what the spell left (`evidence`, `trace`); the simulator decides it, never the game. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
 
 ## Sleep and the World Simulator

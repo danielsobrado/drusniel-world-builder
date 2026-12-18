@@ -267,8 +267,16 @@ class CreateScenario(Contract):
     peoples: dict[str, Assignment] = Field(default_factory=dict, max_length=200)
 
 
+class Evidence(Contract):
+    """What could lay a killing to the player."""
+    person: str                                                # the slain
+    witnesses: list[str] = Field(default=[], max_length=100)   # who could see the player do it
+    trace: float = Field(0.0, ge=0, le=1)                      # how plainly what is left points to them
+
+
 class OutlawsRequest(Contract):
     slain: list[str] = Field(default=[], max_length=1000)      # people the player has slain since the last time
+    evidence: list[Evidence] = Field(default=[], max_length=1000)
 
 
 class MeetingsRequest(Contract):

@@ -28,37 +28,46 @@ foes:
   lies: 12                  # seconds a body lies
   returns: 900              # seconds before another takes its place
 
+# What lays a killing to the player. Whoever has a name, lives on and could see them from within `sight` metres, by day or by
+# night, with neither hill nor house between, can tell. What a spell leaves behind may lead the guards to them: `trace`, 0 to 1,
+# unless the spell has its own below.
+evidence:
+  sight: { day: 45, night: 14 }
+  eyes: 1.6
+  trace: 0.15
+
 # What a spell does, by the page of the dock it is on and its id.
 #   shape    burst (`radius`, round the target, or `ahead` metres before the caster), line (`width`, hand to target),
 #            cone (`length`, `half` its angle in degrees) or wall (`half` its length and `width`, across the target)
 #   harm     points each time; at the rim of a burst half as many. `heal`: points the caster gets instead.
 #   after    seconds until it begins, and `flight` metres a second it travels before that, as the effect shows it
+#   trace    how plainly what it leaves tells of the player, 0 to 1
 #   lasts    seconds it goes on, with harm `every` so many
 spells:
   elements:
     fire:      { targeting: cone, rangeM: 5, shape: cone, length: 5, half: 32, harm: 7, after: 0.2, lasts: 1.6, every: 0.4 }
-    water:     { targeting: cone, rangeM: 6, shape: cone, length: 6, half: 28, harm: 6, after: 0.3, lasts: 1.2, every: 0.4 }
-    air:       { targeting: cone, rangeM: 7, shape: cone, length: 7, half: 38, harm: 15, after: 0.2 }
+    water:     { targeting: cone, rangeM: 6, shape: cone, length: 6, half: 28, harm: 6, after: 0.3, lasts: 1.2, every: 0.4, trace: 0.05 }
+    air:       { targeting: cone, rangeM: 7, shape: cone, length: 7, half: 38, harm: 15, after: 0.2, trace: 0.05 }
     earth:     { targeting: ground, rangeM: 10, shape: burst, radius: 3.2, harm: 28, after: 0.15 }
     lightning: { targeting: ray, rangeM: 28, shape: line, width: 0.8, harm: 26, after: 0.05 }
     # Told by its effect where it comes down.
-    fireball:  { onImpact: true, shape: burst, radius: 3.5, harm: 42 }
+    fireball:  { onImpact: true, shape: burst, radius: 3.5, harm: 42, trace: 0.35 }
   grimoire:
-    fireball:      { shape: burst, radius: 6, harm: 60, flight: 30 }
+    fireball:      { shape: burst, radius: 6, harm: 60, flight: 30, trace: 0.4 }
     lightningBolt: { shape: line, width: 0.9, harm: 34, after: 0.05 }
-    thunderwave:   { shape: burst, ahead: 4, radius: 6, harm: 26, after: 0.05 }
+    thunderwave:   { shape: burst, ahead: 4, radius: 6, harm: 26, after: 0.05, trace: 0.1 }
     coneOfCold:    { shape: cone, length: 16, half: 26, harm: 11, after: 0.15, lasts: 0.9, every: 0.3 }
     iceStorm:      { shape: burst, radius: 6.5, harm: 8, after: 0.6, lasts: 2.8, every: 0.4 }
-    magicMissile:  { shape: burst, radius: 0.9, harm: 12, flight: 24, lasts: 0.26, every: 0.13 }
+    magicMissile:  { shape: burst, radius: 0.9, harm: 12, flight: 24, lasts: 0.26, every: 0.13, trace: 0.05 }
     shatter:       { shape: burst, radius: 3.2, harm: 32, after: 0.22 }
-    meteorSwarm:   { shape: burst, radius: 13, harm: 38, after: 1.4, lasts: 1.14, every: 0.38 }
-    acidSplash:    { shape: burst, radius: 3.2, harm: 8, flight: 19, lasts: 4, every: 0.8 }
-    blight:        { shape: burst, radius: 4.2, harm: 48, after: 1.05 }
+    meteorSwarm:   { shape: burst, radius: 13, harm: 38, after: 1.4, lasts: 1.14, every: 0.38, trace: 0.9 }
+    acidSplash:    { shape: burst, radius: 3.2, harm: 8, flight: 19, lasts: 4, every: 0.8, trace: 0.35 }
+    blight:        { shape: burst, radius: 4.2, harm: 48, after: 1.05, trace: 0.5 }
     cureWounds:    { heal: 35, after: 1.6 }
     fogCloud:      { harmless: true }
     stinkingCloud: { shape: burst, radius: 6.5, harm: 4, after: 1, lasts: 8, every: 1 }
-    wallOfFire:    { shape: wall, half: 9, width: 1.4, harm: 12, after: 0.4, lasts: 7, every: 0.5 }
-    moonbeam:      { shape: burst, radius: 2, harm: 9, after: 0.2, lasts: 5.2, every: 0.6 }
+    wallOfFire:    { shape: wall, half: 9, width: 1.4, harm: 12, after: 0.4, lasts: 7, every: 0.5, trace: 0.6 }
+    moonbeam:      { shape: burst, radius: 2, harm: 9, after: 0.2, lasts: 5.2, every: 0.6, trace: 0.05 }
     sunbeam:       { shape: line, width: 1.3, harm: 9, after: 0.1, lasts: 0.8, every: 0.2 }
     tidalOrb:      { shape: burst, radius: 2.6, harm: 30, flight: 16 }
     rainCall:      { harmless: true }

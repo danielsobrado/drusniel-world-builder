@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import { Group } from 'three';
+import { ambush } from '../src/editor/actors/ambush.js';
 import { banditBand } from '../src/editor/actors/BanditBand.js';
 import { NpcSystem } from '../src/editor/actors/NpcSystem.js';
 import { ResidentNameplate } from '../src/editor/actors/ResidentNameplate.js';
@@ -88,4 +89,27 @@ test('an outlaw with a name who is slain lies there, is named no more, and never
   await show();
   assert.ok(!npcs.entries.has(chief.record.id));
   npcs.dispose();
+});
+
+test('who has sworn revenge waits outside the town and not at the camp, each day elsewhere, on ground that bears them', () => {
+  const [chief, ...others] = sshanderi.outlaws, named = { ...sshanderi, outlaws: [...others, { ...chief, avenger: true }] }, town = { ...campOf(sshanderi), id: 60, outpost: undefined };
+  const place = { named, wardrobe, centre: { x: 100, z: -50 }, reach: 40, standsOn: (_x, z) => z > -50 };
+  assert.ok(!bandOf(sshanderi, named).some(({ id }) => id === chief.id));
+  const [avenger, ...none] = ambush(town, place), far = ({ x, z }) => Math.hypot(x - 100, z + 50);
+  assert.deepEqual([avenger.id, avenger.professionTitle, none.length], [chief.id, 'Avenger', 0]);
+  assert.ok(Math.abs(far(avenger) - 40 - bandits.avenger.waits) < 1e-9 && avenger.z > -50);
+  assert.ok(avenger.hostile.notice > bandits.notice && avenger.hostile.leash > bandits.leash && wardrobe.look(avenger));
+  const [today, tomorrow] = [0, 1].map((later) => ambush(town, { ...place, standsOn: () => true, named: { ...named, day: named.day + later } })[0]);
+  assert.ok(Math.hypot(tomorrow.x - today.x, tomorrow.z - today.z) > 1);
+  assert.deepEqual([ambush(town, { ...place, named: sshanderi }), ambush(town, { ...place, standsOn: () => false }), ambush(town, { ...place, named: null })], [[], [], []]);
+});
+
+test('only those see the player who are near enough, alive, and have neither hill nor house between', () => {
+  const at = (id, x, more) => [id, { x, z: 0, record: { id, person: {} }, ...more }];
+  const npcs = Object.assign(Object.create(NpcSystem.prototype), { terrainView: { getCanonicalHeight: (x) => (x > 12 && x < 16 ? 6 : 0) }, canStand: (x) => !(x < -6 && x > -9), stranger: { x: 0, z: 0 },
+    entries: new Map([at('near', 8), at('behind the hill', 20), at('behind the house', -14), at('slain before', 3, { vigour: { slain: true } }), at('the slain', 4), at('nameless', 5, { record: { id: 'nameless' } })]) });
+  const seen = (metres) => npcs.witnesses({ record: { id: 'the slain' } }, metres, 1.6);
+  assert.deepEqual([seen(45), seen(5)], [['near'], []]);
+  npcs.stranger = null;
+  assert.deepEqual(seen(45), []);
 });

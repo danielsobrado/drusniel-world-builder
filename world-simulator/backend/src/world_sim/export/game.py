@@ -16,8 +16,10 @@ from typing import Any
 from ..narration.draft import DraftWriter
 from ..narration.service import Narrator
 from ..simulation.economy.bandits import CAMP
+from ..simulation.history.contracts import BLAMED
 from ..simulation.manager import ScenarioManager
 from ..simulation.people.context import ContextBuilder
+from ..simulation.reckoning import is_avenger, watch
 
 SCHEMA = "drusniel-world-sim-game-export"
 VERSION = 1
@@ -49,7 +51,7 @@ class GameExport:
             "workplace": {"id": work.id, "name": work.name, "kind": work.kind, "sector": work.sector} if work else None,
             "mood": context["outlook"]["mood"], "hooks": [h["text"] for h in context["hooks"][:3]],
             "introduction": intro, "biography": _prose(texts, "short"),
-            **self._regard(context),
+            **self._regard(context), **({"avenger": True} if is_avenger(person) else {}),
         }
 
     def _regard(self, context: dict[str, Any]) -> dict[str, str]:
@@ -64,6 +66,8 @@ class GameExport:
         header = {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId, "sourceFingerprint": state.world.sourceFingerprint,
                   "scenarioId": scenario_id, "scenarioName": session.meta.name, "date": state.date.label, "day": state.date.day,
                   "stateChecksum": session.checksum}
+        rules = self.manager.rules(session)
+        blamed = self.manager.archive(scenario_id).query(kinds=[BLAMED], limit=None)
         files, listed, camps = {}, [], {r.settlementId: r.id for r in state.trade.routes if r.lair == CAMP}
         for s in state.settlements:
             businesses = {b.id: b for b in s.society.businesses}
@@ -74,11 +78,11 @@ class GameExport:
             camp = camps.get(s.settlementId)
             # Who has been there longest comes first: the band's chief. None: the town has no camp of its own.
             band = sorted((p for p in state.cast.people if p.alive and p.role == "outlaw" and p.routeId == camp),
-                          key=lambda p: int(p.id.rsplit(":", 1)[1])) if camp else None
+                          key=lambda p: (is_avenger(p), int(p.id.rsplit(":", 1)[1]))) if camp else None
             name = f"settlements/{s.sourceId}.json"
             files[name] = {**header, "settlementId": s.settlementId, "sourceId": s.sourceId, "name": s.name, "population": s.population,
                            "identity": s.identity.model_dump(), "infrastructure": [x.model_dump() for x in s.infrastructure],
-                           "residents": rows,
+                           "residents": rows, **({"guards": guards} if (guards := watch(s, state, blamed, rules)) else {}),
                            "outlaws": None if band is None else [self._resident(scenario_id, p, businesses, contexts) for p in band]}
             listed.append({"settlementId": s.settlementId, "sourceId": s.sourceId, "name": s.name, "population": s.population,
                            "residents": len(rows), "file": name})

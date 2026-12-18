@@ -78,6 +78,19 @@ test('the slain give experience once and stay away until others take their place
   assert.ok(!combat.isBuried('wolf'));
 });
 
+test('a killing is laid to the player by who saw it and what the spell left behind', () => {
+  const { combat } = setup(), kept = [], named = (id, z) => ({ ...foeAt(combat, 0, z, 20), record: { id, person: {} } }), foes = [named('npc:1:1', 10), foeAt(combat, 0, 10, 20)];
+  combat.slainPeople = { add: (...deed) => kept.push(deed) };
+  combat.foes = () => foes;
+  combat.witnesses = ({ record }) => [`saw ${record.id}`];
+  combat.cast('grimoire', 'fireball', context());
+  pass(combat, 2);
+  foes.push(named('npc:1:2', 10));
+  combat.cast('grimoire', 'shatter', context());
+  pass(combat, 2);
+  assert.deepEqual(kept, [['npc:1:1', { witnesses: ['saw npc:1:1'], trace: config.spells.grimoire.fireball.trace }], ['npc:1:2', { witnesses: ['saw npc:1:2'], trace: config.evidence.trace }]]);
+});
+
 test('difficulty decides what blows and spells do, and who comes at all', () => {
   const lost = {}, dealt = {};
   for (const level of Object.keys(config.difficulty.levels)) {

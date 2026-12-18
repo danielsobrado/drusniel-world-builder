@@ -36,11 +36,12 @@ def test_families_hear_of_the_player_and_hold_the_slain_against_them(fresh_model
         client.post(f"{base}/outlaws", json={})
         assert manager.session(sid).checksum == checksum, "asked again, nothing changes"
 
-        outlaw, bereaved = next(iter(kin.items()))
+        outlaw, bereaved = next((o, k) for o, k in kin.items() if people[k].role == "retired")       # too old to take revenge
+        comrade = next(p.id for p in people.values() if p.routeId == people[outlaw].routeId and p.id != outlaw)
         met, spouse = next((r.a, r.b) for r in state.cast.relationships if r.kind == "spouse" and r.active
                            and not {r.a, r.b} & set(kin.values()) and people[r.a].role not in ("outlaw", "imprisoned")
                            and people[r.b].role not in ("outlaw", "imprisoned"))
-        client.post(f"{base}/outlaws", json={"slain": [outlaw]})
+        client.post(f"{base}/outlaws", json={"slain": [outlaw], "evidence": [{"person": outlaw, "witnesses": [comrade]}]})
         client.post(f"{base}/meetings", json={"people": [met, bereaved]})
         assert "regard" not in _rows(client, base)[spouse], "word goes round overnight"
         client.post(f"{base}/step", json={"days": 1})

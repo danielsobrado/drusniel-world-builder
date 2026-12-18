@@ -1182,7 +1182,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const slainPeople = new SlainPeople();
   const combat = perfQaConfig ? null : new Combat({
     config: combatConfig, slainPeople, vitals: playerVitals, level: readDifficulty(combatConfig.difficulty),
-    onFoeHurt: ({ name, vigour }) => viewModeUi.hud.showFoe({ name, left: vigour.left / vigour.most }),
+    onFoeHurt: ({ name, vigour, seenBy }) => viewModeUi.hud.showFoe({ name, left: vigour.left / vigour.most, seen: seenBy?.length ?? 0 }),
     onPlayerHurt: ({ harm }) => viewModeUi.hud.showHurt(harm / combatConfig.player.life),
   });
   if (combat) {
@@ -1964,7 +1964,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,
-    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(),
+    hud: viewModeUi.hud, standIns: people, wildlife: wildlifeConfig, combat, simulator, met: metPeople, onSleep: () => void sleep?.begin(), isNight: () => dayNightCycle?.night ?? false,
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);

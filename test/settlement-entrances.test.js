@@ -146,6 +146,21 @@ test('the prompt appears only to a walking player and the key goes down once', (
   assert.equal(entered.length, 1);
 });
 
+test('guards who have had enough let nobody in, until they let it rest', () => {
+  const { runtime, shown, entered } = runtimeAt(gateOf(umbra));
+  let people = { name: 'Town 6', guards: { known: 6, turnAway: true } };
+  runtime.simulated = () => ({ roster: { settlement: () => people } });
+  const key = () => ({ code: runtime.catalog.policy.interactCode, repeat: false, stopImmediatePropagation() {} });
+  runtime.surfaceFrame();
+  runtime.handleKey(key());
+  assert.match(shown.at(-1), /turn you away/);
+  assert.deepEqual(entered, []);
+  people = { name: 'Town 6' };
+  runtime.surfaceFrame();
+  runtime.handleKey(key());
+  assert.deepEqual([shown.at(-1), entered], ['Enter Town 6 below', ['settlement-6']]);
+});
+
 test('a session saved below a town resumes there, and one from a realm without entrances does not', async () => {
   const anchor = { x: 1, z: 2, yaw: 0, pitch: 0, mode: 'walk' };
   const saved = realm => ({ active: { siteId: 'settlement-6', anchor, settlement: { id: 6, name: 'Town 6', realm } }, sites: {} });

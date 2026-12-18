@@ -1866,7 +1866,10 @@ were trimmed and levelled offline but not heard in game.
   that one must be gone. Sleep with the simulator running and it must stay gone.
 - Meet somebody in Sshanderi, sleep with the simulator running and go back: the plate must greet you and fit on screen,
   also on a phone. Slay a bandit with family in town (theirs says "Worried about …, who took to the road"), sleep, and
-  find that person: the plate must accuse you.
+  find that person: the plate must accuse you, but only if somebody saw you or the guards found traces.
+- Slay one of a band in sight of the others, by day and by night from 20 m: the bar must say who saw you, and at night
+  nobody. Meet an avenger outside their town: do they come from afar, and is it a fair fight? At a gate whose guards have
+  had enough, the prompt must say so and E must do nothing.
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.

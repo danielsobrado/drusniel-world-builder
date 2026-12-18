@@ -24,7 +24,7 @@ They bite and strike, spells hurt them, and the difficulty in the settings decid
 
 ## Bandits with a name
 
-Some have family in town, who worry about them and [hold their death against the player](world-sim-residents-2026-12-18.md#how-it-works).
+Some have family in town, who worry about them and may [avenge them](combat-2026-12-18.md#what-a-killing-leads-to).
 
 Thirty of the 191 camps lie in the country of a town the World Simulator covers (Umbra'kor and the dwarven towns). Those are
 kept by its outlaws: people of that town, each with a name, a race and a past. The plate tells who stands before one, and the

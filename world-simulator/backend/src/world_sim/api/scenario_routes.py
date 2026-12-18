@@ -125,7 +125,7 @@ def scenario_router(manager: ScenarioManager, reply: Callable[..., JSONResponse]
     @router.post("/scenarios/{scenario_id}/outlaws")
     async def outlaws(scenario_id: str, body: OutlawsRequest) -> JSONResponse:
         """For the game: gives the roads their camps of named outlaws, the first time, and takes those the player has slain."""
-        manager.outlaws(scenario_id, body.slain)
+        manager.outlaws(scenario_id, body.slain, body.evidence)
         return reply(manager.status(manager.session(scenario_id)))
 
     @router.post("/scenarios/{scenario_id}/meetings")

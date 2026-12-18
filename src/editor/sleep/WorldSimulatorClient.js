@@ -49,7 +49,7 @@ export class WorldSimulatorClient {
   /** Makes the game's scenario where there is none yet, has its outlaws make their camps, and tells whom the player has slain and met. */
   async #prepare(signal) {
     const { id, name, seed, scope } = this.config.scenario, tell = async () => {
-      const slain = this.slain?.untold ?? [], { status } = await this.#ask(`/${id}/outlaws`, { slain }, signal);
+      const slain = this.slain?.untold ?? [], { status } = await this.#ask(`/${id}/outlaws`, { slain, evidence: this.slain?.evidence(slain) ?? [] }, signal);
       if (status >= 300) return status;
       this.slain?.tell(slain);
       const met = this.met?.untold ?? [];

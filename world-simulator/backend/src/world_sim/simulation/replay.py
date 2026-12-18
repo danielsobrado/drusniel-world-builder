@@ -20,6 +20,7 @@ from .meetings import meet, player_events
 from .outlaw_kin import tie_kin
 from .outlaws import found_camps, slay
 from .people.backstory import with_backstory
+from .reckoning import avenge, lay_blame
 from .scope import resolve_scope
 
 
@@ -45,6 +46,10 @@ def apply(state: ScenarioState, op: dict[str, Any], rules: dict[str, Any]) -> Ap
     if op["op"] == "player":
         state, events = player_events(state, [op["incident"]], rules)
         return state, events, []
+    if op["op"] == "blamed":
+        return (*lay_blame(state, op["cases"], rules), [])
+    if op["op"] == "avenge":
+        return (*avenge(state, op["sworn"], rules), [])
     if op["op"] == "met":
         return (*meet(state, op["people"], rules), [])
     if op["op"] == "camps":

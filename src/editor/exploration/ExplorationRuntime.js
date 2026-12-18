@@ -12,7 +12,7 @@ import { PerfCounters } from '../performance/qa/PerfCounters.js';
 /** Owns the transplanted exploration systems and their viewport UI. */
 export class ExplorationRuntime {
   constructor({ config, terrainView, viewModeController, container, sceneLoader = null, onInstalled, invalidateHistory, grass = () => null,
-    hud = null, standIns = null, wildlife = null, combat = null, simulator = null, met = undefined, onSleep = null }) {
+    hud = null, standIns = null, wildlife = null, combat = null, simulator = null, met = undefined, onSleep = null, isNight = () => false }) {
     // `grass()` is the meadow field, read each frame: it is rebuilt with the world.
     Object.assign(this, { config, terrainView, viewModeController, grass, hud, combat, onSleep });
     this.lastTimestamp = null; this.mobile = null; this.nextTargetCheckAt = 0;
@@ -27,7 +27,11 @@ export class ExplorationRuntime {
     // Herds, beasts in their caves and town animals (config/wildlife.yaml).
     this.wildlife = wildlife?.enabled ? new WildlifeSystem({ scene: terrainView.scene, terrainView, config: wildlife, onInstalled, combat,
       canStand: (x, z) => this.residents.canStand(x, z) }) : null;
-    if (combat) combat.foes = () => this.foes();
+    if (combat) {
+      const { sight, eyes } = combat.config.evidence;
+      combat.foes = () => this.foes();
+      combat.witnesses = (slain) => this.residents.npcs.witnesses(slain, isNight() ? sight.night : sight.day, eyes);
+    }
     this.tour = new ScenicTour({
       terrainView,
       viewModeController,

@@ -41,7 +41,7 @@ folk:
   umbrakor: [drow-kin, drow-matron, mule-hand]
   wyrmreach: [clan-kin, neighbour, porter]
 
-bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, life: 55, blow: [8, 1.6], chief: { outfit: bandit-chief, life: 120, blow: [16, 2] }, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
+bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, life: 55, blow: [8, 1.6], chief: { outfit: bandit-chief, life: 120, blow: [16, 2] }, avenger: { outfit: bandit-cutthroat, notice: 40, leash: 160, reach: 1.8, wander: 6, waits: 30, life: 80, blow: [12, 1.5] }, outfits: [bandit-cutthroat, bandit-cutthroat, bandit-archer, bandit-bruiser, bandit-lookout] }
 
 outfits:
   # Anybody

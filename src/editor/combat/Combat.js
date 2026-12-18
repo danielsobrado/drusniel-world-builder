@@ -30,6 +30,8 @@ export class Combat {
     if (!config.difficulty.levels[config.difficulty.standard]) throw new Error('Combat: the standard difficulty is not one of the levels.');
     Object.assign(this, { config, vitals, slainPeople, onFoeHurt, onPlayerHurt });
     this.foes = NOBODY;
+    /** Ids of the people with a name who can see the player now, `(slain) => string[]`. */
+    this.witnesses = NOBODY;
     this.seconds = 0;
     this.slain = new Fallen(config.foes.returns);
     this.setLevel(level);
@@ -96,7 +98,10 @@ export class Combat {
       if (share === 0) continue;
       if (foe.vigour.hurt(spell.harm * share * this.level.dealt)) {
         this.vitals.gainExperience(foe.vigour.most * this.config.player.experience);
-        if (foe.record?.person) this.slainPeople?.add(foe.record.id);
+        if (foe.record?.person) {
+          foe.seenBy = this.witnesses(foe);
+          this.slainPeople?.add(foe.record.id, { witnesses: foe.seenBy, trace: spell.trace ?? this.config.evidence.trace });
+        }
       }
       this.onFoeHurt(foe);
     }
