@@ -113,6 +113,18 @@ async function setEdgeAir(page, value) {
   }, value);
 }
 let browser, monitor, source;
+/** Monitors of pages replaced after a crash, so their errors stay in the report. */
+const pastMonitors = [];
+/** A world switch that never settles must fail its shot, not stall the run (2026-12-18). */
+const LOAD_WORLD_TIMEOUT_MS = 300000;
+const CRASHED_PAGE = /Target crashed|Target closed|Page crashed|has been closed/i;
+
+function withTimeout(promise, ms, what) {
+  let timer;
+  return Promise.race([promise, new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${what} timed out after ${ms} ms`)), ms);
+  })]).finally(() => clearTimeout(timer));
+}
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 try {
   source = await captureVisualSource(args.url, root);
@@ -121,10 +133,19 @@ try {
     '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--force_high_performance_gpu',
     '--disable-features=CalculateNativeWinOcclusion', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ] });
-  const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
-  monitor = createBrowserErrorMonitor(page);
-  await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
-  await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+  // A fresh page on the procedural world: at start, and again after the page crashes, so one
+  // crash (a laptop ran out of GPU memory loading Stonehold after 23 poses) fails one shot,
+  // not every shot after it.
+  const openWorldPage = async () => {
+    const opened = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
+    if (monitor) pastMonitors.push(monitor);
+    monitor = createBrowserErrorMonitor(opened);
+    await opened.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
+    await opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+    return opened;
+  };
+  let page = await openWorldPage();
+  report.pageRestarts = 0;
   report.vegetationResponse = await readVegetationResponse(page);
   console.log('vegetationResponse', report.vegetationResponse?.requested ?? 'config', report.vegetationResponse?.activePath);
   report.adapter = await page.evaluate(async () => {
@@ -142,7 +163,10 @@ try {
     console.log(`Capture ${name}`);
     try {
       let pose = { ...result.requestedPose };
-      if (pose.world !== world) { await page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world); world = pose.world; }
+      if (pose.world !== world) {
+        await withTimeout(page.evaluate(world => window.__worldVisualQa.loadWorld(world), pose.world), LOAD_WORLD_TIMEOUT_MS, `loadWorld(${pose.world})`);
+        world = pose.world;
+      }
       // A town pose names its burg: world-scale changes move towns, and fixed coordinates
       // then land in the sea. Stand on its main street, `along` of the way out, facing in.
       if (pose.burgId !== undefined) pose = { ...pose, ...await page.evaluate(resolveBurgPose, pose) };
@@ -237,7 +261,16 @@ try {
       if (before) result.comparison = result.variants.at(-1).comparison;
       // Paired PNGs keep their original pixels for native-resolution comparison.
       if (!compareEdgeAir) await stampShot(png, result.stamp, path.join(out, `${name}.jpg`));
-    } catch (error) { result.failure = error.stack; }
+    } catch (error) {
+      result.failure = error.stack;
+      if (page.isClosed() || CRASHED_PAGE.test(error.message) || /timed out/.test(error.message)) {
+        result.pageRestarted = true;
+        report.pageRestarts++;
+        await page.close().catch(() => {});
+        page = await openWorldPage();
+        world = 'procedural';
+      }
+    }
     await save();
   }
   for (const result of report.shots) {
@@ -283,7 +316,10 @@ try {
   report.sourceAfterCapture = await captureVisualSource(args.url, root);
 } catch (error) { report.failure = error.stack; }
 finally {
-  report.errors = monitor?.snapshot() ?? { count: 0, errors: [] };
+  const snapshots = [...pastMonitors, monitor].filter(Boolean).map(entry => entry.snapshot());
+  report.errors = snapshots.length < 2 ? snapshots[0] ?? { count: 0, errors: [] }
+    : { count: snapshots.reduce((sum, entry) => sum + (entry.count ?? 0), 0), errors: snapshots.flatMap(entry => entry.errors ?? []),
+      truncated: snapshots.some(entry => entry.truncated) };
   try { await browser?.close(); } finally { release(); }
   report.finishedAt = new Date().toISOString();
   report.passed = !report.failure && report.errors.count === 0
