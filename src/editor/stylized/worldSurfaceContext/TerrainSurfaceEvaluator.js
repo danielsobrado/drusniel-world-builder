@@ -383,7 +383,11 @@ function hashGenomeCell(cellX, cellZ, vec, seedOffset) {
  * Precomputes all lookup tables once at construction; `evaluate()` writes into
  * `out` with zero heap allocations on the hot loop.
  */
-export function createTerrainSurfaceEvaluator(stylizedConfig = {}) {
+/**
+ * @param {object} [options.soilGround] V05 ground controls (`vegetationSoilSettings()`), or null
+ *   while V05 is off: the evaluator then keeps its original litter step.
+ */
+export function createTerrainSurfaceEvaluator(stylizedConfig = {}, { soilGround = null } = {}) {
   const C = TERRAIN_SURFACE_CONSTANTS;
   const meadowPalette = createMeadowGroundPalette(stylizedConfig);
   const groundDetail = resolveMeadowGroundDetail(stylizedConfig?.grass?.meadow?.groundDetail);
@@ -657,7 +661,14 @@ export function createTerrainSurfaceEvaluator(stylizedConfig = {}) {
     g = lerp(g, mossG, mossShare);
     b = lerp(b, mossB, mossShare);
 
-    if (litterStrength > 0 && lit > 0) {
+    if (soilGround) {
+      // V05 (vegetationSoilPigment.js) replaces the litter step, as the terrain shader does.
+      const plant = clamp01(soilGround.plantShare * cov * dryShare);
+      const duff = clamp01(soilGround.litterShare * can * lit * dryShare);
+      r = lerp(lerp(r, mossR, plant), floorLitterTable[o], duff);
+      g = lerp(lerp(g, mossG, plant), floorLitterTable[o + 1], duff);
+      b = lerp(lerp(b, mossB, plant), floorLitterTable[o + 2], duff);
+    } else if (litterStrength > 0 && lit > 0) {
       const litShare = clamp01(lit * litterStrength * dryShare);
       r = lerp(r, floorLitterTable[o], litShare);
       g = lerp(g, floorLitterTable[o + 1], litShare);

@@ -97,6 +97,7 @@ import { TERRAIN_SURFACE_CONSTANTS } from './stylized/worldSurfaceContext/Terrai
 import { surfaceMaskTextureUv } from './world/SurfaceMaskTexture.js';
 import { coatCoverageOf, publishCoatCoverage } from './stylized/surfaceCoatings/CoatCoverage.js';
 import { environmentSurface } from './environment/EnvironmentLookNodes.js';
+import { vegetationSoilPigment } from './stylized/forest/vegetationSoilPigment.js';
 
 const {
   HEIGHT_SHADE_SCALE,
@@ -308,8 +309,14 @@ export function createTerrainMaterial({
   );
   // Biome-specific leaf litter / needle duff between canopy islands (forestFloorTexture B).
   const litterStrength = forestFloorConfig.litterStrength ?? 0;
-  if (litterStrength > 0) {
-    const litterMod = meso ? meso.b.mul(0.32).add(0.84) : float(1);
+  const litterMod = meso ? meso.b.mul(0.32).add(0.84) : float(1);
+  // V05 replaces the litter step: plant body by cover, then litter by canopy and litter.
+  const soil = vegetationSoilPigment(groundColor, {
+    coverage: grassCoverage, canopy: forestFloor, litter: forestFloorSample.b, free: oneMinus(dirt),
+    body: floorMoss.mul(floorBreakup), litterColor: floorLitter.mul(litterMod),
+  }, 'terrain');
+  if (soil) groundColor = soil;
+  else if (litterStrength > 0) {
     groundColor = mix(
       groundColor,
       floorLitter.mul(litterMod),

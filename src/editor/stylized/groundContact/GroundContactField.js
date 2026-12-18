@@ -21,6 +21,7 @@ import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
 import { createWscCanopyBuild } from './wscCanopyBuild.js';
 import { clearWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
 import { WscSunPermission } from './wscSunPermission.js';
+import { vegetationSoilSettings } from '../forest/vegetationSoilPigment.js';
 
 export { contactGrassSuppression } from './wscTexelWriter.js';
 
@@ -120,7 +121,7 @@ export class GroundContactField {
     this.soilTable = buildBiomeSoilPalette(config);
     this.forestLitter = linearFromHex(config?.trees?.forestFloor?.litterColor ?? DEFAULT_SOIL_HEX);
     this.forestGrassCoreDensity = buildForestGrassCoreDensityTable(config);
-    this.surfaceEvaluator = createTerrainSurfaceEvaluator(config);
+    this.surfaceEvaluator = createTerrainSurfaceEvaluator(config, { soilGround: vegetationSoilSettings() });
     this.labConfigIdentity = wscLabConfigIdentity(config);
     this.worldNoisePixels = null;
     this.worldNoiseVersion = 0;

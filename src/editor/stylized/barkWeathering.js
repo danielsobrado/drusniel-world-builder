@@ -38,6 +38,7 @@ export const GROUND_SNOW_WHITE = Object.freeze([0.18, 0.4]);
 import { sampleWorldSurfaceContextVarying } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceContext/WorldSurfaceContactNodes.js';
 import { canopyMossGain } from './rockForestFloor.js';
+import { mossCoverageGain } from './forest/vegetationSoilPigment.js';
 
 /**
  * Bark weathering — after grass-test's `barkWeathering`.
@@ -167,8 +168,11 @@ export function applyBarkWeathering(material, { settings }) {
   // whitens at.
   // Moss settles into the bark's grooves before it climbs its ridges.
   const groove = (material.treeBarkHeightNode ?? float(0.5)).clamp(0, 1).oneMinus();
-  const moss = facing.mul(patches).mul(low).mul(snowLine.oneMinus())
-    .mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1);
+  const shadeCanopy = wsc.canopy.mul(wsc.validity);
+  // V05: wet shade grows the coverage, once, before the coat (off: unchanged).
+  const moss = mossCoverageGain(facing.mul(patches).mul(low).mul(snowLine.oneMinus())
+    .mul(settings.moss).mul(woodMoss).mul(groove.mul(0.6).add(0.7)).clamp(0, 1),
+  { canopy: shadeCanopy, wetness: rainOnObject(shadeCanopy) }, 'barkMoss');
   const mossPalette = surfaceCoatings().moss.palette;
   const mossColor = mix(color(mossPalette.dark), color(mossPalette.light), fract(seed.mul(3.1)))
     .mul(dot(bark, vec3(0.3, 0.59, 0.11)).mul(1.2).add(0.6));

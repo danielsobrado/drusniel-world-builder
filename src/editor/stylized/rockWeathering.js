@@ -46,6 +46,7 @@ import { applyWorldSurfaceContact, publishGroundContact } from './worldSurfaceCo
 import { coatCoverageOf, publishCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
 import { environmentSurface } from '../environment/EnvironmentLookNodes.js';
 import { rainOnObject, wetCoat } from './surfaceCoatings/WetCoat.js';
+import { mossCoverageGain } from './forest/vegetationSoilPigment.js';
 
 /**
  * Weathering for the authored rock pack — after grass-test's `rockWeathering`.
@@ -244,7 +245,10 @@ export function applyRockWeathering(material, {
     .mul(look ? moss : float(1))
     .mul(groundContact ? canopyMossGain(groundContact, settings.mossUnderCanopy) : float(1));
   // Wide soft transition so moss feathers gradually into stone instead of cutting out a hard cap.
-  const mossMask = mossGrowth({ field: patchField, potential, sparse: 0.84, dense: 0.46, edge: 0.17 });
+  // V05: wet shade grows the coverage, once, before the coat (off: unchanged).
+  const shadeCanopy = groundContact ? groundContact.canopy.mul(groundContact.validity) : null;
+  const mossMask = mossCoverageGain(mossGrowth({ field: patchField, potential, sparse: 0.84, dense: 0.46, edge: 0.17 }),
+    { canopy: shadeCanopy, wetness: shadeCanopy ? rainOnObject(shadeCanopy) : null }, 'rockMoss');
 
   // Gentle damp rim around moss edges grounds colonization onto bare stone without a dark outline.
   const dampBand = patchField.smoothstep(0.38, 0.62)
