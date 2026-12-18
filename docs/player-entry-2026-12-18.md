@@ -1,4 +1,4 @@
-# Player entry and world readiness (2026-12-06)
+# Player entry and world readiness (2026-12-18)
 
 Entering player mode, teleporting by the world map, returning from a location and
 restoring a saved walk all go through one gate: the player is held behind an opaque
@@ -37,7 +37,7 @@ stalls are documented as fixed in
 
 | Piece | Role |
 |---|---|
-| `src/editor/world/WorldReadiness.js` | `readWorldReadiness()` — one read of every subsystem's own status, split into `world` (terrain resident, nothing loading, no pending commits, collision), `assets` (scatter queues, staged rebuilds, variants, settlements, towns, objects, geology, construction) and `gpu` (draw preparation, material bakes, reflections). Far terrain, minimap and the ambient/valley ground layers are **optional**: reported, never blocking. Counters and queue sizes only, no scene traversal. |
+| `src/editor/world/WorldReadiness.js` | `readWorldReadiness()` — one read of every subsystem's own status, split into `world` (terrain resident, nothing loading, no pending commits, collision), `assets` (scatter queues, staged rebuilds, variants, settlements, towns, objects, geology, construction) and `gpu` (draw preparation, material bakes, reflections). Also returns `work` (units of remaining work across those subsystems, used by the step bar and stall timeout). Far terrain, minimap and the ambient/valley ground layers are **optional**: reported, never blocking. Counters and queue sizes only, no scene traversal. |
 | `src/editor/player/PlayerEntryTransition.js` | The state machine below. Holds `PlayerController.entryBlocked` (no movement, no look). |
 | `src/editor/ui/loadingSources.js` → `watchPlayerEntry` | Starts an entry on a real mode change into walk mode; leaving walk mode abandons a pending one. |
 | `LoadingSession.setActions` / `instant` | Card buttons (cancel, keep waiting, enter anyway); `instant` makes the curtain opaque from its first frame instead of fading in over the unready world. |
@@ -60,9 +60,26 @@ IDLE → VALIDATING_SPAWN → PREPARING_WORLD → PREPARING_ASSETS → PREPARING
   everything is ready but frames never settle within `stabilizeMaxMs`, the player is
   released and the entry is flagged `unstable` and logged — slow hardware, not missing
   content.
-- **A timeout is never ready.** After `timeoutMs` the card names what is still
-  missing and offers to keep waiting, enter anyway (logged with the blockers) or go
-  back to the editor.
+- **A timeout measures a stall, not a total — and is never ready (`8dc55f7a`).**
+  `timeoutMs` fires only after that long with no progress (`readiness.work` has not
+  dropped below its lowest value so far and no later stage has been reached), so a
+  slower GPU still compiling pipelines is not failed just for being slow. `maxWaitMs`
+  caps the total wait for work that rises and falls without finishing. On either
+  timeout the card names what is still missing and offers **Keep waiting** (restarts
+  the clocks from the current stage and work), **Enter anyway** (logged with the
+  blockers) or **Back to editor**.
+- **Monotonic step progress (`8dc55f7a`).** Within each step, the progress bar counts
+  real remaining work (`terrain.loading + terrain.pendingCommits + !collision` in
+  `PREPARING_WORLD`; `readiness.work` in later stages) against the deepest backlog seen
+  for that step and never moves backwards, so a flickering blocker or new wave holds
+  the bar instead of bouncing the percentage.
+- **Absent models in dev checkouts (`8dc55f7a`).** The Vite dev server serves `404`
+  for missing files under `/assets/` (`scripts/missing-asset-plugin.mjs`) instead of
+  the SPA `index.html` fallback. In dev builds (`absentIsOptional = import.meta.env?.DEV === true`),
+  `StylizedVariantResidency` records `404`s in `absent` (never retried, excluded from
+  blocking `errors`), and rock collision/blockers (`RockCollisionSource`,
+  `RockManifestStore`) treat absent rock models as empty so a partial asset checkout
+  can still enter the world. Production builds keep missing models as blocking errors.
 - **Superseded and cancelled.** A new entry (a teleport during an entry) replaces the
   pending one; leaving walk mode drops it.
 - **Pointer lock.** The click that spawns the player still requests the lock (the
@@ -107,7 +124,8 @@ art, so no GPU work starts until the player chooses:
 | `lookSweepSteps` | `4` | Headings drawn behind the curtain. |
 | `framesPerHeading` | `3` | Frames held at each heading. |
 | `stabilizeMaxMs` | `8000` | Release (flagged unstable) when ready but frames never settle. |
-| `timeoutMs` | `60000` | Then the failure card; never a silent release. |
+| `timeoutMs` | `60000` | Stall timeout with no progress (`readiness.work` never falls and no later stage is reached); then the failure card, never a silent release. |
+| `maxWaitMs` | `300000` | Cap on the whole wait, for work that rises and falls without ever finishing. |
 
 The readiness envelope itself is not a new set of distances: it is whatever the
 streaming configuration already keeps resident around the focus (terrain
@@ -116,9 +134,13 @@ world scale and quality settings and adds no residency of its own.
 
 ## Evidence
 
-Unit tests: `tests/playerEntryTransition.test.js`, `tests/loadingTracker.test.js`,
-`tests/movementPrepared.test.js` (stale-manifest case). Live timing evidence (cold and
-warm entry, immediate 360° turn, walking off at release, teleport into unprepared
-ground, frame traces) is queued as item 41 in the
+Unit tests: `tests/playerEntryTransition.test.js`, `tests/StylizedVariantResidency.test.js`,
+`tests/loadingTracker.test.js`, `tests/movementPrepared.test.js` (stale-manifest case).
+Browser smoke check (2026-12-18, partial laptop checkout with 88/128 runtime GLBs on
+Vite dev server `5174`, Astalor walk-mode entry): completed in ~70 s without timing
+out, showed real per-step counts, stayed monotonic from 37 % to 100 % with no
+`scenery:meadow` flicker, and reached "Click the world to play". Live timing evidence
+(cold and warm entry, immediate 360° turn, walking off at release, teleport into
+unprepared ground, frame traces) is queued as item 41 in the
 [long-run queue](long-run-queue-2026-12-18.md); it opens test windows, so it does not
 run while the PC is in use.

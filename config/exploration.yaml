@@ -74,7 +74,7 @@ mobile:
   lookSensitivity: 0.006
 recovery:
   enabled: true
-playerEntry:                 # entering player mode, teleports and save restores (docs/player-entry-2026-12-06.md)
+playerEntry:                 # entering player mode, teleports and save restores (docs/player-entry-2026-12-18.md)
   enabled: true
   settleFrames: 12           # consecutive frames under hitchFrameMs before release
   hitchFrameMs: 50

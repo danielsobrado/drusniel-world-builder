@@ -128,7 +128,7 @@ disabled; fix failures before promoting anything. No GitHub Actions.
 
 Player mode, teleports and save restores hand control over only through
 `PlayerEntryTransition`, which waits on `readWorldReadiness` — see
-[player entry](docs/player-entry-2026-12-06.md). A new way into the world goes through
+[player entry](docs/player-entry-2026-12-18.md). A new way into the world goes through
 the walk-mode change or `CameraCutCoordinator.cut`, never `playerController.setEnabled`
 directly, and a timeout is never treated as ready.
 
