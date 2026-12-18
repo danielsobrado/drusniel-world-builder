@@ -38,7 +38,8 @@ def underground_towns(model: Any, *, seed: int, start_year: int) -> dict[str, An
     state = baseline_state(model, scenario_id="town-needs", settlement_ids=ids, seed=seed, start_year=start_year)
     return {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId,
             "sourceFingerprint": state.world.sourceFingerprint, "date": state.date.label,
-            "towns": {str(s.sourceId): {"name": s.name, "region": regions[s.settlementId], **town_needs(s)} for s in sorted(state.settlements, key=lambda s: s.sourceId)}}
+            "towns": {str(s.sourceId): {"name": s.name, "region": regions[s.settlementId], **town_needs(s)}
+                      for s in sorted(state.settlements, key=lambda s: s.sourceId)}}
 
 
 def write_underground_towns(document: dict[str, Any], directory: Path) -> Path:
