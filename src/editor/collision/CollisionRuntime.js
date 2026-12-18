@@ -317,6 +317,8 @@ export function createCollisionRuntime({
     world,
     residency,
     descriptor: provider.descriptor,
+    /** Solid families with colliders here (trees, rocks, objects, constructions, settlements or towns). */
+    components: Object.freeze((provider.components ?? []).map(component => component.id)),
     qaScenario: activeQaScenario,
     update: updateRuntime,
     prime(focus, timestamp = now()) {

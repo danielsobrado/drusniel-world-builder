@@ -6,7 +6,7 @@ import { float, uniform, vec2 } from 'three/tsl';
 import { DEFAULT_VEGETATION_RESPONSE_SETTINGS } from '../../src/editor/stylized/forest/vegetationResponseSettings.js';
 import { configureVegetationResponse, vegetationResponseSelectorFromLocation } from '../../src/editor/stylized/forest/vegetationResponse.js';
 import { sunGapFrame, sunGapSample, sunGapSampleCpu, updateSunGapField } from '../../src/editor/stylized/forest/sunGapField.js';
-import { certifySunPermission, rayHitsBox, sunAngles, sunBin, terrainClear } from '../../src/editor/stylized/forest/sunPermission.js';
+import { certifySunPermission, rasterizeCasterShadows, rayHitsBox, sunAngles, sunBin, terrainClear } from '../../src/editor/stylized/forest/sunPermission.js';
 import { worldWindUniforms } from '../../src/editor/weather/wind/worldWindState.js';
 import { NOISE_WRAP_METRES } from '../../src/editor/stylized/StylizedNoiseNodes.js';
 import { evaluateShaderNode as evaluate } from '../helpers/evaluateShaderNode.js';
@@ -96,10 +96,16 @@ const WALL = { minX: -5.1, maxX: -4.9, minY: 0, maxY: 3, minZ: -2, maxZ: 2 };
 const flat = { terrainUpper: () => 0, maxTerrain: 0 };
 const bin = sunBin({ ...sunAngles(SUN), binDegrees: 2 });
 const certify = (overrides = {}) => {
+  const grid = { resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP };
+  const casters = overrides.casters === undefined ? [ROOF, WALL] : overrides.casters;
+  let blocked = null;
+  if (casters) {
+    blocked = new Uint8Array(RES * RES);
+    rasterizeCasterShadows(blocked, { ...grid, casters, bin, floorMin: 0, marginMetres: 1 });
+  }
   const out = new Uint8Array(RES * RES);
   const count = certifySunPermission(out, {
-    resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP, floorHeight: () => 0, canopyKnown: () => true,
-    casters: [ROOF, WALL], bin, marginMetres: 1, ...flat, ...overrides,
+    ...grid, floorHeight: () => 0, canopyKnown: () => true, blocked, bin, ...flat, ...overrides,
   });
   return { out, count };
 };
@@ -134,17 +140,46 @@ test('a hill up-sun blocks permission; a hill down-sun does not', () => {
   assert.equal(terrainClear([0, 0, 0], [0, 1, 0], { terrainUpper: () => Number.NaN, maxTerrain: 1e3, stepMetres: 4 }), true, 'overhead sun never meets terrain');
 });
 
-test('the 2° bin is swept: a caster just off the centre ray still blocks', () => {
+test('the 2° bin is swept: a post off the centre ray but inside the bin still blocks', () => {
   const centre = bin.centre;
   const far = 30;
-  // A thin post on the centre ray 30 m up-sun, nudged sideways by 0.6 m: missed by the centre, caught by the sweep.
+  // A thin post 30 m up-sun, nudged 0.3 m sideways: the centre ray misses it, a bin direction does not.
   const box = { minX: centre[0] * far / centre[1] - 0.05, maxX: centre[0] * far / centre[1] + 0.05, minY: far - 0.05, maxY: far + 0.05,
     minZ: centre[2] * far / centre[1] + 0.3, maxZ: centre[2] * far / centre[1] + 0.35 };
   assert.equal(rayHitsBox([0, 0, 0], centre, box, 0), false);
-  const out = new Uint8Array(1);
-  certifySunPermission(out, { resolution: 1, originX: -0.5, originZ: -0.5, step: 1, floorHeight: () => 0, canopyKnown: () => true,
-    casters: [box], bin, marginMetres: 0, ...flat });
-  assert.equal(out[0], 0);
+  const blocked = new Uint8Array(1);
+  rasterizeCasterShadows(blocked, { resolution: 1, originX: -0.5, originZ: -0.5, step: 1, casters: [box], bin, floorMin: 0, marginMetres: 0 });
+  assert.equal(blocked[0], 1);
+});
+
+test('the swept footprint holds every exact shadow point of a tall box over the whole bin', () => {
+  const box = { minX: 1, maxX: 1.4, minY: 0, maxY: 18, minZ: -0.2, maxZ: 0.2 };
+  const blocked = new Uint8Array(RES * RES);
+  rasterizeCasterShadows(blocked, { resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP, casters: [box], bin, floorMin: 0, marginMetres: 0 });
+  const angles = sunAngles(SUN);
+  let checked = 0;
+  for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) {
+    const b = sunBin({ azimuthDegrees: Math.floor(angles.azimuthDegrees / 2) * 2 + i / 4, elevationDegrees: Math.floor(angles.elevationDegrees / 2) * 2 + j / 4, binDegrees: 2 });
+    const dir = b.centre;
+    for (const y of [0, 6, 12, 18]) for (const [x, z] of [[1, -0.2], [1.4, 0.2], [1, 0.2], [1.4, -0.2]]) {
+      const sx = x - dir[0] / dir[1] * y, sz = z - dir[2] / dir[1] * y;
+      const ix = Math.floor((sx - ORIGIN) / STEP), iz = Math.floor((sz - ORIGIN) / STEP);
+      if (ix < 0 || iz < 0 || ix >= RES || iz >= RES) continue;
+      assert.equal(blocked[iz * RES + ix], 1, `shadow point ${sx.toFixed(2)}, ${sz.toFixed(2)} unmarked`);
+      checked++;
+    }
+  }
+  assert.ok(checked > 100);
+});
+
+test('a forest of thin trunks marks strips, not squares', () => {
+  const trunks = [];
+  for (let x = -8; x <= 8; x += 8) for (let z = -8; z <= 8; z += 8) trunks.push({ minX: x - 0.2, maxX: x + 0.2, minY: 0, maxY: 9, minZ: z - 0.2, maxZ: z + 0.2 });
+  const blocked = new Uint8Array(RES * RES);
+  const marked = rasterizeCasterShadows(blocked, { resolution: RES, originX: ORIGIN, originZ: ORIGIN, step: STEP, casters: trunks, bin, floorMin: 0, marginMetres: 1 });
+  // 8 m spacing, 9 m trunks, the configured 1 m margin: about half the floor stays certifiable.
+  assert.ok(marked / (RES * RES) < 0.6, `${marked} of ${RES * RES} marked`);
+  assert.ok(marked > 0);
 });
 
 // --- Routing: the shared leaf-shadow wrapper.
@@ -205,4 +240,49 @@ test('negative control: V01 alone does not move the gaps', () => {
   arm('V01');
   assert.equal(readsGapPhase(shadowGraph(wsc(), 'understory')), false);
   arm('off');
+});
+
+// --- The WSC job: zero first, proven later.
+import { WscSunPermission } from '../../src/editor/stylized/groundContact/wscSunPermission.js';
+import { registerSunCasterSource, solidFamiliesComplete } from '../../src/editor/stylized/forest/sunCasterFeed.js';
+import { foliageLight } from '../../src/editor/stylized/forest/foliageLight.js';
+
+test('WSC job: certifies a clear window, clears in the same frame a blocker arrives, recertifies', () => {
+  arm('V02');
+  foliageLight.sunDirection.value.set(...SUN);
+  const res = 8, step = 2;
+  const flatPage = { heights: new Float32Array(65 * 65) };
+  const terrainView = { worldStore: { chunkSize: 64, tileSize: 2 }, slots: [-1, 0, 1].flatMap(cx => [-1, 0, 1].map(cz => ({
+    descriptor: { chunkX: cx, chunkZ: cz, originCellX: cx * 64, originCellZ: cz * 64, key: `${cx}:${cz}` }, page: flatPage, pageRevision: 1,
+  }))) };
+  const texture = { image: { data: new Uint8Array(res * res * 4) }, needsUpdate: false };
+  const permission = new WscSunPermission({ resolution: res, terrainView, texture });
+  const window = { originX: 0, originZ: -16, step, heights: new Float64Array(res * res), generation: 1 };
+  let revision = 1, boxes = [];
+  const release = registerSunCasterSource({ id: 'fixture', revision: () => revision, casters: () => ({ ready: true, boxes }) });
+  const alpha = () => [...texture.image.data].filter((_, i) => i % 4 === 3);
+  permission.update(window, Infinity);
+  assert.ok(alpha().every(a => a === 255), 'open flat ground is certified');
+  // A wall appears over the whole window: the very next update zeroes before rebuilding.
+  revision = 2; boxes = [{ minX: -4, maxX: 20, minY: 0, maxY: 40, minZ: -20, maxZ: 4 }];
+  permission.update(window, 0);
+  assert.ok(alpha().every(a => a === 0), 'no frame of stale permission');
+  permission.update(window, Infinity);
+  assert.ok(alpha().every(a => a === 0));
+  revision = 3; boxes = [];
+  permission.update(window, Infinity);
+  assert.ok(alpha().every(a => a === 255));
+  release();
+  permission.update(window, Infinity);
+  assert.ok(alpha().every(a => a === 0), 'no feed, no permission');
+  arm('off');
+  permission.update(window, Infinity);
+  assert.ok(alpha().every(a => a === 0));
+});
+
+test('a feed vouches only with every solid family', () => {
+  assert.equal(solidFamiliesComplete(['trees', 'rocks', 'settlements', 'objects', 'constructions']), true);
+  assert.equal(solidFamiliesComplete(['trees', 'rocks', 'towns', 'objects', 'constructions']), true);
+  assert.equal(solidFamiliesComplete(['trees', 'rocks', 'objects', 'constructions']), false);
+  assert.equal(solidFamiliesComplete(['rocks', 'settlements', 'objects', 'constructions']), false);
 });

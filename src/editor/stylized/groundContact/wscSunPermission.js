@@ -1,0 +1,135 @@
+import { PerfCounters } from '../../performance/qa/PerfCounters.js';
+import { foliageLight } from '../forest/foliageLight.js';
+import { sunCasterSource } from '../forest/sunCasterFeed.js';
+import { certifySunPermission, rasterizeCasterShadows, sunAngles, sunBin } from '../forest/sunPermission.js';
+import { vegetationResponseEnabled, vegetationResponseSettings } from '../forest/vegetationResponse.js';
+import { WSC_CANOPY_BYTES } from '../worldSurfaceContext/WscCanopyCompanion.js';
+import { createTerrainUpperBound } from './wscTerrainUpperBound.js';
+
+/**
+ * The tallest solid, above the floor it stands on, that the feed is asked for beyond the
+ * window. A caster that tall, up-sun, shades the window from up to its height ÷ tan(sun
+ * elevation) away; the feed must be ready over that whole reach or nothing is certified.
+ */
+export const MAX_SOLID_CASTER_METRES = 60;
+
+/**
+ * V02 direct-sun permission for the published WSC window, in the companion's alpha.
+ *
+ * Zero first, proven later: whenever the window, the sun bin, the caster feed's revision or
+ * the resident terrain changes, alpha is cleared in that same frame, and the new
+ * certification is built row by row under the WSC deadline into a scratch buffer that is
+ * published whole only when it finishes with the key unchanged. A blocker added, removed or
+ * streamed late therefore never leaves a frame of stale permission behind.
+ */
+export class WscSunPermission {
+  constructor({ resolution, terrainView, texture }) {
+    this.resolution = resolution;
+    this.terrainView = terrainView;
+    this.texture = texture;
+    this.scratch = new Uint8Array(resolution * resolution);
+    this.blocked = new Uint8Array(resolution * resolution);
+    this.publishedKey = null;
+    this.cleared = true;
+    this.job = null;
+    this.stats = { certified: 0, blocked: 0, reason: 'idle', key: null };
+  }
+
+  /** Clears published permission now (a new window, or any input changed). */
+  clear() {
+    this.job = null;
+    this.publishedKey = null;
+    if (this.cleared) return;
+    const data = this.texture.image.data;
+    for (let i = 3; i < data.length; i += 4) data[i] = 0;
+    this.texture.needsUpdate = true;
+    this.cleared = true;
+    PerfCounters.inc('textureBytesUploaded', WSC_CANOPY_BYTES);
+  }
+
+  /** The window was republished with its alpha already zeroed: nothing certified stands. */
+  windowReplaced() {
+    this.job = null;
+    this.publishedKey = null;
+    this.cleared = true;
+  }
+
+  /**
+   * @param {{ originX: number, originZ: number, step: number, heights: Float64Array, generation: number }} window
+   *   the published window (canonical metres, row-major heights)
+   */
+  update(window, deadline, publicationBudget = null) {
+    if (!vegetationResponseEnabled('V02') || !window) { this.clear(); return; }
+    const gaps = vegetationResponseSettings().gaps;
+    const sun = foliageLight.sunDirection.value;
+    const bin = sunBin({ ...sunAngles([sun.x, sun.y, sun.z]), binDegrees: gaps.sunBinDegrees });
+    const source = sunCasterSource();
+    const terrain = createTerrainUpperBound(this.terrainView);
+    const key = `${window.generation}|${bin.key}|${source ? `${source.id}:${source.revision()}` : 'none'}|${terrain.revision}`;
+    if (key !== this.publishedKey && key !== this.job?.key) {
+      this.clear();
+      this.job = this.beginJob(key, window, bin, source, terrain, gaps);
+    }
+    const job = this.job;
+    if (!job) return;
+    if (!job.done) {
+      for (; job.row < this.resolution; job.row += 1) {
+        if (performance.now() >= deadline) return;
+        job.certified += certifySunPermission(this.scratch, { ...job.input, rowStart: job.row, rowEnd: job.row + 1 });
+      }
+      job.done = true;
+    }
+    if (publicationBudget && !publicationBudget.canPublish(WSC_CANOPY_BYTES)) return;
+    this.publish(job);
+  }
+
+  beginJob(key, window, bin, source, terrain, gaps) {
+    const res = this.resolution;
+    const { originX, originZ, step, heights } = window;
+    let floorMin = Infinity;
+    for (let i = 0; i < heights.length; i++) if (heights[i] < floorMin) floorMin = heights[i];
+    const job = { key, row: 0, certified: 0, done: false, reason: 'certifying', blockedCount: 0 };
+    const unknown = reason => { job.reason = reason; job.done = true; this.scratch.fill(0); return job; };
+    if (!source) return unknown('no caster source');
+    if (!Number.isFinite(floorMin) || !Number.isFinite(terrain.max)) return unknown('terrain not resident');
+    if (bin.lowest[1] <= 0) return unknown('sun below the horizon');
+    // Every solid that could shade the window: up to MAX_SOLID_CASTER_METRES over the highest
+    // resident terrain, as far up-sun as any bin direction carries its shadow.
+    const top = terrain.max + MAX_SOLID_CASTER_METRES;
+    const region = { minX: originX, maxX: originX + res * step, minY: floorMin - 1, maxY: top, minZ: originZ, maxZ: originZ + res * step };
+    for (const dir of bin.corners) {
+      const reach = (top - floorMin) / dir[1];
+      region.minX = Math.min(region.minX, originX + dir[0] * reach);
+      region.maxX = Math.max(region.maxX, originX + res * step + dir[0] * reach);
+      region.minZ = Math.min(region.minZ, originZ + dir[2] * reach);
+      region.maxZ = Math.max(region.maxZ, originZ + res * step + dir[2] * reach);
+    }
+    const casters = source.casters(region);
+    if (!casters.ready) return unknown('casters not ready');
+    const grid = { resolution: res, originX, originZ, step };
+    this.blocked.fill(0);
+    job.blockedCount = rasterizeCasterShadows(this.blocked, {
+      ...grid, casters: casters.boxes, bin, floorMin, marginMetres: gaps.blockerMarginMetres,
+    });
+    job.input = {
+      ...grid, bin, blocked: this.blocked,
+      floorHeight: (ix, iz) => heights[iz * res + ix],
+      // A texel with a floor is a texel the WSC evaluated, canopy included.
+      canopyKnown: (ix, iz) => Number.isFinite(heights[iz * res + ix]),
+      terrainUpper: terrain.upper, maxTerrain: terrain.max,
+    };
+    return job;
+  }
+
+  publish(job) {
+    const data = this.texture.image.data;
+    for (let i = 0, j = 3; i < this.scratch.length; i++, j += 4) data[j] = this.scratch[i];
+    this.texture.needsUpdate = true;
+    this.cleared = job.certified === 0;
+    this.publishedKey = job.key;
+    this.job = null;
+    this.stats = { certified: job.certified, blocked: job.blockedCount, reason: job.reason, key: job.key };
+    PerfCounters.inc('textureBytesUploaded', WSC_CANOPY_BYTES);
+    PerfCounters.set('wscSunPermissionTexels', job.certified);
+  }
+}

@@ -21,8 +21,10 @@ export function sunBin({ azimuthDegrees, elevationDegrees, binDegrees }) {
   const el0 = Math.floor(elevationDegrees / binDegrees) * binDegrees;
   const direction = (az, el) => [Math.cos(el * DEG) * Math.sin(az * DEG), Math.sin(el * DEG), Math.cos(el * DEG) * Math.cos(az * DEG)];
   const centreEl = Math.max(0.5, el0 + binDegrees / 2);
+  const corners = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([u, v]) => direction(az0 + u * binDegrees, Math.max(0.5, el0 + v * binDegrees)));
   return {
     key: `${az0}:${el0}`,
+    corners,
     centre: direction(az0 + binDegrees / 2, centreEl),
     lowest: direction(az0 + binDegrees / 2, Math.max(0.5, el0)),
     spread: Math.tan(binDegrees * Math.SQRT1_2 * DEG),
@@ -73,35 +75,74 @@ export function terrainClear(origin, dir, { terrainUpper, maxTerrain, stepMetres
 }
 
 /**
- * `bin` comes from `sunBin`. Fills `out` (one byte per texel, row-major from `originX`, `originZ`) for rows
- * [rowStart, rowEnd). Returns the count of certified texels.
+ * Marks (1) every texel a solid caster's shadow can reach on a floor no lower than `floorMin`,
+ * for any sun direction of the bin. Each box is grown by `marginMetres` and half a texel and
+ * swept down-sun from itself to where its top meets `floorMin`, once per bin corner; the arc
+ * between corners bulges by at most the sweep length × the bin's spread, which is padded too.
+ * Row by row, so a forest of thin trunks marks thin strips, not their bounding squares.
+ * Returns the count of marked texels.
+ */
+export function rasterizeCasterShadows(blocked, { resolution, originX, originZ, step, casters, bin, floorMin, marginMetres }) {
+  let marked = 0;
+  for (const box of casters) {
+    const drop = box.maxY - floorMin;
+    if (!(drop > 0)) continue;
+    for (const dir of bin.corners) {
+      const lx = -dir[0] / dir[1] * drop, lz = -dir[2] / dir[1] * drop;
+      const pad = marginMetres + step * 0.5 + Math.hypot(lx, lz) * bin.spread;
+      const x0 = box.minX - pad, x1 = box.maxX + pad, z0 = box.minZ - pad, z1 = box.maxZ + pad;
+      const rowLo = Math.max(0, Math.floor((Math.min(z0, z0 + lz) - originZ) / step - 0.5));
+      const rowHi = Math.min(resolution - 1, Math.ceil((Math.max(z1, z1 + lz) - originZ) / step - 0.5));
+      for (let iz = rowLo; iz <= rowHi; iz++) {
+        const zc = originZ + (iz + 0.5) * step;
+        let t0, t1;
+        if (Math.abs(lz) < 1e-9) {
+          if (zc < z0 || zc > z1) continue;
+          t0 = 0; t1 = 1;
+        } else {
+          const a = (zc - z1) / lz, b = (zc - z0) / lz;
+          t0 = Math.max(0, Math.min(a, b)); t1 = Math.min(1, Math.max(a, b));
+          if (t0 > t1) continue;
+        }
+        const xa = lx >= 0 ? x0 + t0 * lx : x0 + t1 * lx;
+        const xb = lx >= 0 ? x1 + t1 * lx : x1 + t0 * lx;
+        const colLo = Math.max(0, Math.ceil((xa - originX) / step - 0.5));
+        const colHi = Math.min(resolution - 1, Math.floor((xb - originX) / step - 0.5));
+        for (let ix = colLo; ix <= colHi; ix++) {
+          const index = iz * resolution + ix;
+          if (!blocked[index]) { blocked[index] = 1; marked++; }
+        }
+      }
+    }
+  }
+  return marked;
+}
+
+/**
+ * Fills `out` (one byte per texel, row-major from `originX`, `originZ`) for rows
+ * [rowStart, rowEnd): 255 where the floor is known, the canopy is known, no caster shadow
+ * reaches (`blocked`, from `rasterizeCasterShadows`; null when the casters are not known) and
+ * the terrain stays below the bin's lowest ray; else 0. Returns the count of certified texels.
  *
  * @param {object} input
  * @param {(ix: number, iz: number) => number} input.floorHeight floor height, NaN where invalid
  * @param {(ix: number, iz: number) => boolean} input.canopyKnown
- * @param {null | Array<{minX: number, maxX: number, minY: number, maxY: number, minZ: number, maxZ: number}>} input.casters
- *   every solid caster that can project into the window, or null when that is not known
+ * @param {Uint8Array|null} input.blocked
  */
 export function certifySunPermission(out, {
-  resolution, originX, originZ, step, floorHeight, canopyKnown, casters, bin,
-  terrainUpper, maxTerrain, marginMetres, rayStepMetres = 4, rowStart = 0, rowEnd = resolution,
+  resolution, originX, originZ, step, floorHeight, canopyKnown, blocked, bin,
+  terrainUpper, maxTerrain, rayStepMetres = 4, rowStart = 0, rowEnd = resolution,
 }) {
   let certified = 0;
   for (let iz = rowStart; iz < rowEnd; iz++) {
     for (let ix = 0; ix < resolution; ix++) {
       const index = iz * resolution + ix;
       const h = floorHeight(ix, iz);
-      let open = casters !== null && Number.isFinite(h) && canopyKnown(ix, iz);
-      const origin = [originX + (ix + 0.5) * step, h, originZ + (iz + 0.5) * step];
+      let open = blocked !== null && !blocked[index] && Number.isFinite(h) && canopyKnown(ix, iz);
       if (open) {
-        for (const box of casters) {
-          const far = Math.hypot(Math.max(Math.abs(box.minX - origin[0]), Math.abs(box.maxX - origin[0])),
-            Math.max(Math.abs(box.minY - origin[1]), Math.abs(box.maxY - origin[1])),
-            Math.max(Math.abs(box.minZ - origin[2]), Math.abs(box.maxZ - origin[2])));
-          if (rayHitsBox(origin, bin.centre, box, marginMetres + far * bin.spread)) { open = false; break; }
-        }
+        const origin = [originX + (ix + 0.5) * step, h, originZ + (iz + 0.5) * step];
+        open = terrainClear(origin, bin.lowest, { terrainUpper, maxTerrain, stepMetres: rayStepMetres, spread: bin.spread });
       }
-      if (open) open = terrainClear(origin, bin.lowest, { terrainUpper, maxTerrain, stepMetres: rayStepMetres, spread: bin.spread });
       out[index] = open ? 255 : 0;
       if (open) certified++;
     }

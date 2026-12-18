@@ -20,6 +20,7 @@ import { STALE_SIGNATURE, WscRebuildCache, slotChunkSignature } from './wscRebui
 import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
 import { createWscCanopyBuild } from './wscCanopyBuild.js';
 import { clearWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
+import { WscSunPermission } from './wscSunPermission.js';
 
 export { contactGrassSuppression } from './wscTexelWriter.js';
 
@@ -141,6 +142,9 @@ export class GroundContactField {
     this.buildEco = new Uint8Array(wscEcoTexture.image.data.length);
     // V01/V02 companion: allocated only when a vegetation response provider reads it.
     this.canopy = createWscCanopyBuild(config, this.rebuildCache);
+    // V02 direct-sun permission in the companion's alpha, certified after each published window.
+    this.sunPermission = this.canopy ? new WscSunPermission({ resolution, terrainView, texture: this.canopy.texture }) : null;
+    this.windowGeneration = 0;
     this.pendingBuild = null;
     this.disposed = false;
   }
@@ -153,7 +157,9 @@ export class GroundContactField {
     // Amortised CPU cost of the window (rebuild + repack), the WSC §5 budget.
     const startedAt = performance.now();
     try {
-      return this.updateWindow(focusCanonical, origin, publicationBudget, now);
+      const shown = this.updateWindow(focusCanonical, origin, publicationBudget, now);
+      this.sunPermission?.update(shown ? this.publishedWindow() : null, startedAt + BUILD_SLICE_MS, publicationBudget);
+      return shown;
     } finally {
       PerfCounters.inc('wscUpdateMs', performance.now() - startedAt);
     }
@@ -401,9 +407,23 @@ export class GroundContactField {
     return true;
   }
 
+  /** The published window for V02's certification (canonical metres), or null. */
+  publishedWindow() {
+    if (!this.rebuildCache.valid) return null;
+    const { originX, originZ, heights } = this.rebuildCache;
+    return { originX, originZ, heights, step: this.texelMeters, generation: this.windowGeneration };
+  }
+
   /** Publishes a finished build and records it for the next recentre. */
   finishBuild(job) {
     const res = this.resolution;
+    // Reused texels carry the previous window's permission: a new window starts uncertified.
+    if (this.sunPermission) {
+      const canopy = this.canopy.build;
+      for (let i = 3; i < canopy.length; i += 4) canopy[i] = 0;
+      this.sunPermission.windowReplaced();
+    }
+    this.windowGeneration += 1;
     // A slot that changed or left while a spread-out build read it is recorded stale.
     for (const [key, built] of job.signatures) {
       const slot = this.slotsByChunk.get(key);
@@ -438,5 +458,6 @@ export class GroundContactField {
     clearWorldSurfaceContext();
     if (this.canopy) clearWscCanopyTexture();
     this.canopy = null;
+    this.sunPermission = null;
   }
 }

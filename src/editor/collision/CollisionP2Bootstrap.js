@@ -3,6 +3,8 @@ import { ensureCollisionP6QaFixture } from './CollisionP6QaFixture.js';
 import { subscribeCollisionComposition } from './CollisionPlayerBridge.js';
 import { createCollisionRuntime } from './CollisionRuntime.js';
 import { TerrainCollisionProvider } from './providers/TerrainCollisionProvider.js';
+import { COLLISION_LAYERS } from './CollisionLayers.js';
+import { collisionSunCasterSource, registerSunCasterSource } from '../stylized/forest/sunCasterFeed.js';
 
 const params = new URLSearchParams(window.location.search);
 const qaScenario = params.get('qa');
@@ -15,6 +17,7 @@ const productionQa = qaScenario === 'collision-p3'
   || qaScenario === 'collision-p8';
 const qaMode = fixtureQa || productionQa;
 let runtime = null;
+let releaseSunCasters = null;
 let motor = null;
 let player = null;
 let collisionObjectSource = null;
@@ -194,6 +197,8 @@ function attach({
     publish('inactive');
     return;
   }
+  // V02: the solids that may shade a sunlit gap come from here, never from canopy coverage.
+  releaseSunCasters = registerSunCasterSource(collisionSunCasterSource(runtime, COLLISION_LAYERS.solid));
 
   const terrainProvider = new TerrainCollisionProvider({
     getHeight: (x, z) => {
@@ -226,6 +231,8 @@ function onPageHide(event) {
   if (frameId !== null) cancelAnimationFrame(frameId);
   player?.detachCollision?.();
   motor?.dispose();
+  releaseSunCasters?.();
+  releaseSunCasters = null;
   runtime?.dispose();
   motor = null;
   runtime = null;
