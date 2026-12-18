@@ -1905,6 +1905,11 @@ were trimmed and levelled offline but not heard in game.
   --pose core-rainforest --density dense-forest --warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667` against
   the same on 5270 without the parameter, A B B A, to show `off` costs nothing.
 - **Progress (2026-12-18, `laptop-rtx5050`, `CAND = 92e11f76`):** V00 ABBA perf gate **PASSED** on `core-rainforest` / `dense-forest` (`QA_ALLOW_LOCAL_ASSETS=1`, `QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`, `40/40` impostors, `0` errors, `focus: true`): GPU `p50 +0.496 ms`, GPU `p95 -1.169 ms`, CPU `p95 +0.155 ms`, frame `p95 -2.345 ms`, hitches `-5.5`. Evidence in `tmp/vegetation-response/92e11f76/laptop-rtx5050/v00-perf/{A1,B1,B2,A2}.json`. Next: V00 visual control parity (`run-vegetation-response-qa.mjs --suite visual --arms p0 --machine laptop-rtx5050`), then V01/V02 native gates.
+- **V00 visual parity attempt (2026-12-18, `laptop-rtx5050`, `CAND = 13b720ae`):** incomplete. `base` captured 23 of 24
+  poses; its page crashed loading `stonehold` (`Target crashed`) and the runner then failed the rest on the dead page.
+  `off-url` captured 23 and stopped at `stonehold` (no `finishedAt`): `loadWorld` had no timeout. Fixed in `05a90290`
+  (fresh page after a crash, `loadWorld` bounded at 300 s). Scenery readiness took 40–60 s at forest poses and ~150 s at
+  `town` (30 scenery generations, 5,335 superseded jobs). Rerun the visual suite from the start.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
   and motion suites; V08 has no eligible work until its visibility providers exist.
