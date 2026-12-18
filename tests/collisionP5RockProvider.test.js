@@ -110,3 +110,17 @@ test('authored-only mode rejects a walkable visual without a proxy', () => {
   provider.dispose();
   view.prototypes[0].geometry.dispose();
 });
+
+test('rock collision reports failed rock models instead of waiting on them forever', () => {
+  const view = { ...rockView(), prototypes: [], assetReadiness: () => ({ ready: false, pending: 0, errors: ['rocks|donor-rocks-squat'], requiredCount: 3 }) };
+  const source = createRockCollisionSource({ rockView: view, config: CONFIG });
+  assert.throws(() => source.snapshotChunk(0, 0), /Required rock assets failed: rocks\|donor-rocks-squat/);
+});
+
+test('a rock layer that settled with no rock models builds empty; one still loading defers', () => {
+  const settled = { ...rockView(), prototypes: [], assetReadiness: () => ({ ready: true, pending: 0, errors: [], requiredCount: 0 }) };
+  const snapshot = createRockCollisionSource({ rockView: settled, config: CONFIG }).snapshotChunk(0, 0);
+  assert.deepEqual(snapshot.placements, []);
+  const loading = { ...rockView(), prototypes: [], assetReadiness: () => ({ ready: false, pending: 2, errors: [], requiredCount: 3 }) };
+  assert.equal(createRockCollisionSource({ rockView: loading, config: CONFIG }).snapshotChunk(0, 0).status, 'deferred');
+});

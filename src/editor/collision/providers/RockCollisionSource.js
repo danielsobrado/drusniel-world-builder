@@ -197,10 +197,18 @@ export function createRockCollisionSource({ rockView, config }) {
     snapshotChunk(chunkX, chunkZ) {
       const currentProfiles = ensureProfiles();
       if (currentProfiles.length === 0) {
+        // As the rock blockers do (RockManifestStore.blockerSnapshot): failed required rock
+        // models are a failure to report, not a reason to wait forever, and a world whose rock
+        // layer settled without any prototype has no rocks to collide with.
+        const assets = rockView.assetReadiness?.();
+        if (assets?.errors?.length) throw new Error(`Required rock assets failed: ${assets.errors.join(', ')}`);
+        if (rockView.config?.rocks?.enabled === false || (assets?.ready && assets.requiredCount === 0)) {
+          return Object.freeze({ chunkX, chunkZ, signature: `${profileSignature}|none`, placements: [] });
+        }
         return COLLISION_BUILD_DEFERRED;
       }
       const placements = rockView.manifestForChunk(chunkX, chunkZ);
-      if (placements === null || currentProfiles.length === 0) return COLLISION_BUILD_DEFERRED;
+      if (placements === null) return COLLISION_BUILD_DEFERRED;
       return Object.freeze({
         chunkX,
         chunkZ,

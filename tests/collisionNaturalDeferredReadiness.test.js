@@ -173,3 +173,17 @@ test('deferred halo refresh retains committed tree colliders until replacement i
   assert.ok(harness.world.revision > committedRevision);
   assert.deepEqual(harness.loggedErrors, []);
 });
+
+test('failed rock models fail tree collision instead of deferring it forever', () => {
+  const manifestStore = { get: () => null, schedule: () => {}, context: () => null,
+    editStore: { revision: 0 }, pathClearance: { signature: 'p' }, forestField: { signature: 'f' }, speciesRegistry: { signature: 's' } };
+  const treeView = { prototypes: [trunkPrototype()], prototypeIndicesByAsset: new Map([['oak-pack', Object.freeze([0])]]),
+    prototypeSignature: 'prototype:1', revisionTracker: { revision: 0 }, manifestStore, objectMap: { revision: 0 },
+    biomeAssetPalette: { revision: 0 }, resolvePalettePrototypeIndex: (placement) => placement.prototypeIndex };
+  const failedRocks = { assetReadiness: () => ({ ready: false, pending: 0, errors: ['rocks|donor-rocks-squat'], requiredCount: 1 }) };
+  const failing = createTreeCollisionSource({ treeView, rockSource: failedRocks, config: { minimumTrunkRadius: 0.16, prototypeOverrides: {} } });
+  assert.throws(() => failing.snapshotChunk(0, 0), /Required rock assets failed: rocks\|donor-rocks-squat/);
+  const loadingRocks = { assetReadiness: () => ({ ready: false, pending: 1, errors: [], requiredCount: 1 }) };
+  const waiting = createTreeCollisionSource({ treeView, rockSource: loadingRocks, config: { minimumTrunkRadius: 0.16, prototypeOverrides: {} } });
+  assert.equal(waiting.snapshotChunk(0, 0).status, 'deferred');
+});

@@ -87,12 +87,15 @@ export function createTreeCollisionSource({ treeView, rockSource = null, config 
     epoch: () => sourceEpoch(treeView, rockSource),
     resolvePrototypeIndex: (placement) => treeView.resolvePalettePrototypeIndex(placement),
     snapshotChunk(chunkX, chunkZ) {
-      let placements = manifestStore.get(chunkX, chunkZ, rockSource);
+      const placements = manifestStore.get(chunkX, chunkZ, rockSource);
       if (!placements) {
+        // Trees keep clear of rocks, so failed rock models fail every tree manifest: report
+        // that (the HUD names it) rather than defer a build that can never finish.
+        const rockAssets = rockSource?.assetReadiness?.();
+        if (rockAssets?.errors?.length) throw new Error(`Required rock assets failed: ${rockAssets.errors.join(', ')}`);
         manifestStore.schedule(chunkX, chunkZ, rockSource);
         return COLLISION_BUILD_DEFERRED;
       }
-      if (!placements) return COLLISION_BUILD_DEFERRED;
       const context = manifestStore.context(chunkX, chunkZ, rockSource);
       if (!context) return COLLISION_BUILD_DEFERRED;
       return Object.freeze({
