@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:265",
  "sourceId": 265,
  "name": "Bugaust",
@@ -537,9 +537,11 @@
    "home": "building:265:cottage:4",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ghilvrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Orvan Colvae, of Bugaust, retired, born 1134 in Bugaust.",
+    "text": "I am Orvan Colvae, of Bugaust, retired, born 1134 in Bugaust. Worried about Ghilvrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

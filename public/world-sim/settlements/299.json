@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:299",
  "sourceId": 299,
  "name": "Uldarcrindra",
@@ -389,9 +389,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gelkavar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Rilvrae, farmhand of Uldarcrindra, born 1182 in Uldarcrindra.",
+    "text": "I am Ilvrith Rilvrae, farmhand of Uldarcrindra, born 1182 in Uldarcrindra. Worried about Gelkavar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -735,9 +737,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gelkyn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vorvar Baezzir, trader of Uldarcrindra, born 1187 in Uldarcrindra.",
+    "text": "I am Vorvar Baezzir, trader of Uldarcrindra, born 1187 in Uldarcrindra. Worried about Gelkyn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

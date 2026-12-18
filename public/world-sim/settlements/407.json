@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:407",
  "sourceId": 407,
  "name": "Zaragzad",
@@ -199,9 +199,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Dur Blackvein, artisan of Zaragzad, born 1180 in Shiz.",
+    "text": "I am Dur Blackvein, artisan of Zaragzad, born 1180 in Shiz. Worried about Dar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

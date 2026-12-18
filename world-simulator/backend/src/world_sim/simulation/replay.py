@@ -17,6 +17,7 @@ from .engine import advance_frames, baseline_state
 from .history.contracts import HistoryEvent
 from .interventions import Intervention, intervene
 from .meetings import meet, player_events
+from .outlaw_kin import tie_kin
 from .outlaws import found_camps, slay
 from .people.backstory import with_backstory
 from .scope import resolve_scope
@@ -48,6 +49,8 @@ def apply(state: ScenarioState, op: dict[str, Any], rules: dict[str, Any]) -> Ap
         return (*meet(state, op["people"], rules), [])
     if op["op"] == "camps":
         return (*found_camps(state, rules), [])
+    if op["op"] == "kin":
+        return tie_kin(state, op["links"]), [], []
     if op["op"] == "slain":
         return (*slay(state, op["people"], rules), [])
     return state, [], []         # "mark": a snapshot's place in the journal

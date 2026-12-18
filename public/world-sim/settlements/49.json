@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:49",
  "sourceId": 49,
  "name": "Bizarbar",
@@ -471,9 +471,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Elle, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Nack Brassgauge, fisher of Bizarbar, born 1177 in Bizarbar.",
+    "text": "I am Nack Brassgauge, fisher of Bizarbar, born 1177 in Bizarbar. Worried about Elle, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -547,9 +549,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Orrie, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Bin Tinkerspindle, innkeeper of Bizarbar, born 1163 in Zibuled.",
+    "text": "I am Bin Tinkerspindle, innkeeper of Bizarbar, born 1163 in Zibuled. Worried about Orrie, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

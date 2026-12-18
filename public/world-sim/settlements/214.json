@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:214",
  "sourceId": 214,
  "name": "Raugaust",
@@ -57,9 +57,11 @@
    "home": "building:214:cottage:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Umra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Litarloib Aleaneth, caravan master of Raugaust, born 1170 in Raugaust.",
+    "text": "I am Litarloib Aleaneth, caravan master of Raugaust, born 1170 in Raugaust. Worried about Umra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -313,9 +315,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Quavrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Velkavar Mlean, innkeeper of Raugaust, born 1192 in Raugaust.",
+    "text": "I am Velkavar Mlean, innkeeper of Raugaust, born 1192 in Raugaust. Worried about Quavrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +393,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nedrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vlondrae Tlazziir, farmhand of Raugaust, born 1180 in Raugaust.",
+    "text": "I am Vlondrae Tlazziir, farmhand of Raugaust, born 1180 in Raugaust. Worried about Nedrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -790,10 +796,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Litarloib on the road to Vhaltha, where 6 bandits ride"
    ],
    "introduction": {
-    "text": "I am Umra Aleaneth, of Raugaust, living rough, born 1188 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Umra Aleaneth, of Raugaust, living rough, born 1188 in Raugaust. Lives outside the law on the road to Vhaltha. Worried about Litarloib on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

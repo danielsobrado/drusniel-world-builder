@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:322",
  "sourceId": 322,
  "name": "Uiylathrrhin",
@@ -202,10 +202,11 @@
    },
    "mood": "settled",
    "hooks": [
+    "Worried about Mzerin, who took to the road",
     "Worried about Drauvetho on the road to Vhaltha, where 7 bandits ride"
    ],
    "introduction": {
-    "text": "I am Kalzyr Xorvyl, farmhand of Uiylathrrhin, born 1165 in Raugaust. Worried about Drauvetho on the road to Vhaltha, where 7 bandits ride.",
+    "text": "I am Kalzyr Xorvyl, farmhand of Uiylathrrhin, born 1165 in Raugaust. Worried about Mzerin, who took to the road. Worried about Drauvetho on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -241,9 +242,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Zesmyrcia, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Zelvessa Eilvandrae, innkeeper of Uiylathrrhin, born 1188 in Uiylathrrhin.",
+    "text": "I am Zelvessa Eilvandrae, innkeeper of Uiylathrrhin, born 1188 in Uiylathrrhin. Worried about Zesmyrcia, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

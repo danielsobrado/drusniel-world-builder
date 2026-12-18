@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:313",
  "sourceId": 313,
  "name": "Buguall",
@@ -90,9 +90,11 @@
    "home": "building:313:farmstead:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Belkyn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Gualas Colvaezzir, caravan master of Buguall, born 1168 in Cyvazin.",
+    "text": "I am Gualas Colvaezzir, caravan master of Buguall, born 1168 in Cyvazin. Worried about Belkyn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -505,9 +507,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kalyldan, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ilvyn Auvan, trader of Buguall, born 1182 in Llurthihau.",
+    "text": "I am Ilvyn Auvan, trader of Buguall, born 1182 in Llurthihau. Worried about Kalyldan, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1039,9 +1043,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Mzezryl, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Dhardra Rilvyl, trader of Buguall, born 1165 in Buguall.",
+    "text": "I am Dhardra Rilvyl, trader of Buguall, born 1165 in Buguall. Worried about Mzezryl, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -2082,10 +2088,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Metasadhell"
+    "Lives outside the law on the road to Metasadhell",
+    "Worried about Gualas on the road to Metasadhell, where 5 bandits ride"
    ],
    "introduction": {
-    "text": "I am Belkyn Colvaezzir, of Buguall, living rough, born 1187 in Buguall. Lives outside the law on the road to Metasadhell.",
+    "text": "I am Belkyn Colvaezzir, of Buguall, living rough, born 1187 in Buguall. Lives outside the law on the road to Metasadhell. Worried about Gualas on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

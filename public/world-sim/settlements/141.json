@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:141",
  "sourceId": 141,
  "name": "Mel-Zedhet",
@@ -123,9 +123,11 @@
    "home": "building:141:farmstead:2",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ilvrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Hlidurtal Auvaneth, caravan master of Mel-Zedhet, born 1171 in Mel-Zedhet.",
+    "text": "I am Hlidurtal Auvaneth, caravan master of Mel-Zedhet, born 1171 in Mel-Zedhet. Worried about Ilvrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -459,10 +461,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Metasadhell"
+    "Lives outside the law on the road to Metasadhell",
+    "Worried about Hlidurtal on the road to Metasadhell, where 4 bandits ride"
    ],
    "introduction": {
-    "text": "I am Ilvrith Auvaneth, of Mel-Zedhet, living rough, born 1192 in Mel-Zedhet. Lives outside the law on the road to Metasadhell.",
+    "text": "I am Ilvrith Auvaneth, of Mel-Zedhet, living rough, born 1192 in Mel-Zedhet. Lives outside the law on the road to Metasadhell. Worried about Hlidurtal on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

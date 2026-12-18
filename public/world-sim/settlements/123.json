@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:123",
  "sourceId": 123,
  "name": "Nolaiober",
@@ -123,9 +123,11 @@
    "home": "building:123:farmstead:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nedrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vinerimyv Xorvyl, caravan master of Nolaiober, born 1175 in Nolaiober.",
+    "text": "I am Vinerimyv Xorvyl, caravan master of Nolaiober, born 1175 in Nolaiober. Worried about Nedrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -200,10 +202,11 @@
    },
    "mood": "settled",
    "hooks": [
-    "Worried about Ferrar on the road to Glaritheas, where 4 bandits ride"
+    "Worried about Ferrar on the road to Glaritheas, where 4 bandits ride",
+    "Worried about Phaezrel, who took to the road"
    ],
    "introduction": {
-    "text": "I am Quevrith Tlazziir, farmhand of Nolaiober, born 1173 in Nolaiober. Worried about Ferrar on the road to Glaritheas, where 4 bandits ride.",
+    "text": "I am Quevrith Tlazziir, farmhand of Nolaiober, born 1173 in Nolaiober. Worried about Ferrar on the road to Glaritheas, where 4 bandits ride. Worried about Phaezrel, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -426,10 +429,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Glaritheas"
+    "Lives outside the law on the road to Glaritheas",
+    "Worried about Vinerimyv on the road to Glaritheas, where 4 bandits ride"
    ],
    "introduction": {
-    "text": "I am Nedrae Xorvyl, of Nolaiober, living rough, born 1194 in Nolaiober. Lives outside the law on the road to Glaritheas.",
+    "text": "I am Nedrae Xorvyl, of Nolaiober, living rough, born 1194 in Nolaiober. Lives outside the law on the road to Glaritheas. Worried about Vinerimyv on the road to Glaritheas, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

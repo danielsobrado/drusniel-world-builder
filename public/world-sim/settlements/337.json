@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:337",
  "sourceId": 337,
  "name": "Betheimyd",
@@ -466,10 +466,11 @@
    },
    "mood": "settled",
    "hooks": [
-    "Worried about Sshael on the road to Heneadrarond, where 6 bandits ride"
+    "Worried about Sshael on the road to Heneadrarond, where 6 bandits ride",
+    "Worried about Orvarnoth, who took to the road"
    ],
    "introduction": {
-    "text": "I am Valvrak Eilvael, farmhand of Betheimyd, born 1166 in Haulshela. Worried about Sshael on the road to Heneadrarond, where 6 bandits ride.",
+    "text": "I am Valvrak Eilvael, farmhand of Betheimyd, born 1166 in Haulshela. Worried about Sshael on the road to Heneadrarond, where 6 bandits ride. Worried about Orvarnoth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -657,9 +658,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Xulvae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vorvar Xorvyl, farmhand of Betheimyd, born 1143 in Betheimyd.",
+    "text": "I am Vorvar Xorvyl, farmhand of Betheimyd, born 1143 in Betheimyd. Worried about Xulvae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -884,9 +887,11 @@
    "home": "building:337:townhouse:3",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Malvyn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kavalzyr Zauvaneth, of Betheimyd, retired, born 1137 in Betheimyd.",
+    "text": "I am Kavalzyr Zauvaneth, of Betheimyd, retired, born 1137 in Betheimyd. Worried about Malvyn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

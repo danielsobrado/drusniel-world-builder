@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:189",
  "sourceId": 189,
  "name": "Olraharit",
@@ -90,9 +90,11 @@
    "home": "building:189:cottage:2",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dharessa, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Norwin Hlaurvyrr, caravan master of Olraharit, born 1172 in Olraharit.",
+    "text": "I am Norwin Hlaurvyrr, caravan master of Olraharit, born 1172 in Olraharit. Worried about Dharessa, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -123,9 +125,11 @@
    "home": "building:189:farmstead:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gelkaloth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Thineadhe Alezzir, caravan master of Olraharit, born 1156 in Olraharit.",
+    "text": "I am Thineadhe Alezzir, caravan master of Olraharit, born 1156 in Olraharit. Worried about Gelkaloth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -454,10 +458,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Thineadhe on the road to Vhaltha, where 5 bandits ride"
    ],
    "introduction": {
-    "text": "I am Gelkaloth Alezzir, of Olraharit, living rough, born 1196 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Gelkaloth Alezzir, of Olraharit, living rough, born 1196 in Olraharit. Lives outside the law on the road to Vhaltha. Worried about Thineadhe on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -524,10 +529,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Norwin on the road to Vhaltha, where 5 bandits ride"
    ],
    "introduction": {
-    "text": "I am Dharessa Hlaurvyrr, of Olraharit, living rough, born 1193 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Dharessa Hlaurvyrr, of Olraharit, living rough, born 1193 in Olraharit. Lives outside the law on the road to Vhaltha. Worried about Norwin on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

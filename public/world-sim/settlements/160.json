@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:160",
  "sourceId": 160,
  "name": "Nulbamunz",
@@ -509,9 +509,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Morgrin, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Tordis Flinthelm, trader of Nulbamunz, born 1153 in Nulbamunz.",
+    "text": "I am Tordis Flinthelm, trader of Nulbamunz, born 1153 in Nulbamunz. Worried about Morgrin, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

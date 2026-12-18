@@ -48,6 +48,10 @@ before the next night, so from the morning on that person greets the player: "Go
 The words follow their temperament, and an outlaw is glad of nobody. What is on their mind comes after. They know the
 player even where the browser has forgotten.
 
+**Word goes round the family.** A day after a meeting, parents, children, brothers, sisters and spouses in the same town
+have heard: "You must be the traveller my sister Ana Vale spoke of." The family of an outlaw the player has slain holds it
+against them for good, met or not, and the plate says so. It is words only: they neither attack nor flee.
+
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
 [sleep and the World Simulator](sleep-and-simulation-2026-12-18.md).
 
@@ -70,7 +74,7 @@ pilot).
 
 ## Not yet
 
-- Family and friends of somebody the player has met do not hear of it.
+- Friends of somebody the player has met do not hear of it, nor does a grudge have consequences.
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.

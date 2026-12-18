@@ -108,7 +108,7 @@ test('whom the simulator has told of the player greets them, and is met once whi
   plate.update([entry], here);
   plate.update([entry], here);
   assert.deepEqual(last(), ['I am Ana.', 'First meeting']);
-  entry.record = of({ greeting: 'You again. We met yesterday.' }).record;
+  entry.record = of({ greeting: 'You again. We met yesterday.', regard: 'met' }).record;
   plate.update([entry], here);
   assert.equal(last()[0], 'You again. We met yesterday. Worried about the roads', 'one has slept beside them');
   assert.equal(memory.get('npc:60:2').times, 1);
@@ -119,6 +119,14 @@ test('whom the simulator has told of the player greets them, and is met once whi
   plate.memory = new ResidentMemory(null);
   plate.update([entry], here);
   assert.deepEqual(last(), ['You again. We met yesterday. Worried about the roads', 'Met before'], 'they remember, though the browser does not');
+  const tells = (extra) => {
+    plate.memory = new ResidentMemory(null);
+    plate.update([], here);
+    plate.update([of(extra)], here);
+    return last();
+  };
+  assert.deepEqual(tells({ greeting: 'You must be the traveller my son spoke of.', regard: 'heard' }), ['You must be the traveller my son spoke of. I am Ana.', 'First meeting']);
+  assert.deepEqual(tells({ greeting: 'You killed my son.', regard: 'grudge' }), ['You killed my son. Worried about the roads', 'Holds a grudge against you']);
   stop();
   hudInteractionBus.reset();
 });

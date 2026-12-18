@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:113",
  "sourceId": 113,
  "name": "Falanenerwin",
@@ -90,9 +90,11 @@
    "home": "building:113:cottage:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ilvar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Waethdrau Xorvan, caravan master of Falanenerwin, born 1164 in Wetheirillu.",
+    "text": "I am Waethdrau Xorvan, caravan master of Falanenerwin, born 1164 in Wetheirillu. Worried about Ilvar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -161,9 +163,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vantryl, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ghilvyn Rilvyrr, healer of Falanenerwin, born 1185 in Falanenerwin.",
+    "text": "I am Ghilvyn Rilvyrr, healer of Falanenerwin, born 1185 in Falanenerwin. Worried about Vantryl, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -850,10 +854,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Waethdrau on the road to Vhaltha, where 5 bandits ride"
    ],
    "introduction": {
-    "text": "I am Ilvar Xorvan, of Falanenerwin, living rough, born 1175 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Ilvar Xorvan, of Falanenerwin, living rough, born 1175 in Falanenerwin. Lives outside the law on the road to Vhaltha. Worried about Waethdrau on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

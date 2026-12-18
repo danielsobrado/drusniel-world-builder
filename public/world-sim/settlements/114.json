@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:114",
  "sourceId": 114,
  "name": "Sirdluven",
@@ -57,9 +57,11 @@
    "home": "building:114:farmstead:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vantryn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Lirdorwin Hlaurvyrr, caravan master of Sirdluven, born 1160 in Sirdluven.",
+    "text": "I am Lirdorwin Hlaurvyrr, caravan master of Sirdluven, born 1160 in Sirdluven. Worried about Vantryn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -241,9 +243,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Alzyr, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Jhauvra Velvyl, farmhand of Sirdluven, born 1196 in Nauthaladlynd.",
+    "text": "I am Jhauvra Velvyl, farmhand of Sirdluven, born 1196 in Nauthaladlynd. Worried about Alzyr, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -426,10 +430,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Heneadrarond"
+    "Lives outside the law on the road to Heneadrarond",
+    "Worried about Lirdorwin on the road to Heneadrarond, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Vantryn Hlaurvyrr, of Sirdluven, living rough, born 1187 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "text": "I am Vantryn Hlaurvyrr, of Sirdluven, living rough, born 1187 in Sirdluven. Lives outside the law on the road to Heneadrarond. Worried about Lirdorwin on the road to Heneadrarond, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

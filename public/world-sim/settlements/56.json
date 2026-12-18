@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:56",
  "sourceId": 56,
  "name": "Veldrynn",
@@ -57,9 +57,11 @@
    "home": "building:56:tenement:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Oruevrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Chymaerem Rilvrael, caravan master of Veldrynn, born 1174 in Ben'a.",
+    "text": "I am Chymaerem Rilvrael, caravan master of Veldrynn, born 1174 in Ben'a. Worried about Oruevrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -620,10 +622,11 @@
    },
    "mood": "settled",
    "hooks": [
-    "Worried about Hlonas on the road to Vhaltha, where 6 bandits ride"
+    "Worried about Hlonas on the road to Vhaltha, where 6 bandits ride",
+    "Worried about Zelae, who took to the road"
    ],
    "introduction": {
-    "text": "I am Gelkalzyr Colvael, baker of Veldrynn, born 1180 in Ben'a. Worried about Hlonas on the road to Vhaltha, where 6 bandits ride.",
+    "text": "I am Gelkalzyr Colvael, baker of Veldrynn, born 1180 in Ben'a. Worried about Hlonas on the road to Vhaltha, where 6 bandits ride. Worried about Zelae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1210,10 +1213,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Chymaerem on the road to Vhaltha, where 6 bandits ride"
    ],
    "introduction": {
-    "text": "I am Oruevrith Rilvrael, of Veldrynn, living rough, born 1153 in Veldrynn. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Oruevrith Rilvrael, of Veldrynn, living rough, born 1153 in Veldrynn. Lives outside the law on the road to Vhaltha. Worried about Chymaerem on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:369",
  "sourceId": 369,
  "name": "Ben'a",
@@ -357,9 +357,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chardrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kavar Eilvael, hunter of Ben'a, born 1189 in Ben'a.",
+    "text": "I am Kavar Eilvael, hunter of Ben'a, born 1189 in Ben'a. Worried about Chardrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

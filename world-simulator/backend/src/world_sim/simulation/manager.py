@@ -33,6 +33,7 @@ from .history.contracts import MET, HistoryEvent
 from .interventions import Intervention, InvalidIntervention, intervene
 from .meetings import player_events
 from .migrations import IncompatibleState, migrate_state
+from .outlaw_kin import find_kin
 from .phase_timings import PhaseTimings
 from .replay import apply, event_digest, replay, with_past
 from .rules import complete, fingerprint, freeze
@@ -466,24 +467,35 @@ class ScenarioManager:
         return events
 
     def outlaws(self, scenario_id: str, slain: list[str]) -> list[HistoryEvent]:
-        """Sees to it that every road has its outlaws' camp, buries those the player has slain, and saves if anything changed."""
+        """Sees to it that every road has its outlaws' camp and the outlaws their kin in town, buries those the player has slain,
+        and saves if anything changed."""
         s = self.writable(scenario_id)
         if s.running:
             raise ApiError(409, "running", "Pause the scenario before changing who is in it")
-        recorded = []
-        for op in ({"op": "camps"}, {"op": "slain", "people": slain}):
+        before, recorded = s.state, []
+
+        def change(op: dict[str, Any], told: str | None = None) -> None:
             state, events, _ = apply(s.state, op, self.rules(s))
-            if not events:
-                continue
+            if state is s.state:
+                return
             self.archive(scenario_id).append(events)
             s.state = state
             self._journal(s, op)
-            told = "Outlaws made their camps by the roads" if op["op"] == "camps" else events[0].summary
-            self._event(s, op["op"], told)
-            recorded += events
-        if recorded:
+            self._event(s, op["op"], told or events[0].summary)
+            recorded.extend(events)
+
+        change({"op": "camps"}, "Outlaws made their camps by the roads")
+        if links := find_kin(s.state, self.rules(s), self._orphans(scenario_id)):
+            change({"op": "kin", "links": links}, f"{len(links)} outlaws have family in town")
+        change({"op": "slain", "people": slain})
+        if s.state is not before:
             self._persist(s)
         return recorded
+
+    def _orphans(self, scenario_id: str) -> set[tuple[str, str]]:
+        """(person, "mother" or "father") whom history says somebody has lost."""
+        lost = self.archive(scenario_id).query(kinds=["lost-parent"], limit=None)
+        return {(part.personId, e.facts["relation"]) for e in lost for part in e.participants}
 
     def met(self, scenario_id: str, person: str | None = None) -> set[str]:
         """Who has met the player, of everybody or of one person."""

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:252",
  "sourceId": 252,
  "name": "Abaram",
@@ -161,9 +161,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Tordak, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Bromli Graniteshield, trader of Abaram, born 1176 in Kharb.",
+    "text": "I am Bromli Graniteshield, trader of Abaram, born 1176 in Kharb. Worried about Tordak, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

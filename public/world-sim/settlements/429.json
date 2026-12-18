@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:429",
  "sourceId": 429,
  "name": "Zibuled",
@@ -544,10 +544,11 @@
    },
    "mood": "settled",
    "hooks": [
+    "Worried about Var, who took to the road",
     "Worried about Gatharukt on the road to Shiz, where 7 bandits ride"
    ],
    "introduction": {
-    "text": "I am Fridunna Granitegrip, smith of Zibuled, born 1162 in Zibuled. Worried about Gatharukt on the road to Shiz, where 7 bandits ride.",
+    "text": "I am Fridunna Granitegrip, smith of Zibuled, born 1162 in Zibuled. Worried about Var, who took to the road. Worried about Gatharukt on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -715,9 +716,11 @@
    "home": "building:429:townhouse:2",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hald, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Norva Embervein, of Zibuled, retired, born 1150 in Zibuled.",
+    "text": "I am Norva Embervein, of Zibuled, retired, born 1150 in Zibuled. Worried about Hald, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

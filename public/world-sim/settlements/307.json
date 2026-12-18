@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:307",
  "sourceId": 307,
  "name": "Veldnahet",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ilvaloth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Quavrae Eilvyrr, farmhand of Veldnahet, born 1152 in Veldnahet.",
+    "text": "I am Quavrae Eilvyrr, farmhand of Veldnahet, born 1152 in Veldnahet. Worried about Ilvaloth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

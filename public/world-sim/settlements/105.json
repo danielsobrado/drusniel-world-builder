@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:105",
  "sourceId": 105,
  "name": "Llurtheneadhet",
@@ -237,9 +237,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Belae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Elrin Rilvyrr, artisan of Llurtheneadhet, born 1158 in Llurtheneadhet.",
+    "text": "I am Elrin Rilvyrr, artisan of Llurtheneadhet, born 1158 in Llurtheneadhet. Worried about Belae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -659,9 +661,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Akorrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Chauvra Hunzaelvan, healer of Llurtheneadhet, born 1169 in Llurtheneadhet.",
+    "text": "I am Chauvra Hunzaelvan, healer of Llurtheneadhet, born 1169 in Llurtheneadhet. Worried about Akorrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

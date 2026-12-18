@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:35",
  "sourceId": 35,
  "name": "Farondrynnde",
@@ -467,9 +467,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kizzy, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Nega Pinchtooth, trader of Farondrynnde, born 1159 in Bugaust.",
+    "text": "I am Nega Pinchtooth, trader of Farondrynnde, born 1159 in Bugaust. Worried about Kizzy, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -885,9 +887,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Alzyr, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Zelvae Alean, trader of Farondrynnde, born 1186 in Farond.",
+    "text": "I am Zelvae Alean, trader of Farondrynnde, born 1186 in Farond. Worried about Alzyr, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -961,9 +965,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Belvessa, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vorgaloth Mizzir, healer of Farondrynnde, born 1176 in Farondrynnde.",
+    "text": "I am Vorgaloth Mizzir, healer of Farondrynnde, born 1176 in Farondrynnde. Worried about Belvessa, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

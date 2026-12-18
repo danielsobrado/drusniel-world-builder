@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:295",
  "sourceId": 295,
  "name": "Dedhlondra",
@@ -392,10 +392,11 @@
    },
    "mood": "settled",
    "hooks": [
+    "Worried about Elrith, who took to the road",
     "Worried about Kaetheash on the road to Vhaltha, where 6 bandits ride"
    ],
    "introduction": {
-    "text": "I am Umrina Colvan, innkeeper of Dedhlondra, born 1177 in Dedhlondra. Worried about Kaetheash on the road to Vhaltha, where 6 bandits ride.",
+    "text": "I am Umrina Colvan, innkeeper of Dedhlondra, born 1177 in Dedhlondra. Worried about Elrith, who took to the road. Worried about Kaetheash on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

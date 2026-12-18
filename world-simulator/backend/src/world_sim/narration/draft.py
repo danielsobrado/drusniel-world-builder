@@ -15,6 +15,8 @@ ROLE = {"child": "a young one", "unemployed": "looking for work", "retired": "re
 # To a traveller met before, by temperament; an outlaw is glad of nobody.
 GREETING = {"sociable": "Good to see you again!", "assertive": "You again.", "reserved": "I know your face."}
 
+GRUDGE = {"sociable": "I have nothing to say to you.", "assertive": "I will not forget it.", "reserved": "Leave me be."}
+
 
 def _when(m: dict[str, Any]) -> str:
     year = m["date"][:4]
@@ -41,8 +43,12 @@ class DraftWriter:
         they = PRONOUN.get(ident["sex"], "they")
         trade = work["profession"] or ROLE.get(work["role"], work["role"])
         if kind == "greeting":
-            hail = GREETING["assertive" if work["role"] == "outlaw" else context["personality"].get("temperament", "reserved")]
-            since = context["traveller"]["ago"]
+            view, temper = context["traveller"], context["personality"].get("temperament", "reserved")
+            if view["kind"] == "grudge":
+                return f"You killed my {view['relation']} {view['relative']}. {GRUDGE[temper]}"
+            if view["kind"] == "heard":
+                return f"You must be the traveller my {view['relation']} {view['relative']} spoke of."
+            hail, since = GREETING["assertive" if work["role"] == "outlaw" else temper], view["ago"]
             return f"{hail} We {'' if since in ('today', 'yesterday') else 'first '}met {since}."
         if kind == "style":
             temperament = context["personality"].get("temperament", "plain")

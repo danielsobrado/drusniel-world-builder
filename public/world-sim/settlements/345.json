@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:345",
  "sourceId": 345,
  "name": "Khunzad",
@@ -123,9 +123,11 @@
    "home": "building:345:cottage:2",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Bruna, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Sharg Stonedelve, caravan master of Khunzad, born 1167 in Shuzanbund.",
+    "text": "I am Sharg Stonedelve, caravan master of Khunzad, born 1167 in Shuzanbund. Worried about Bruna, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -496,10 +498,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Shiz"
+    "Lives outside the law on the road to Shiz",
+    "Worried about Sharg on the road to Shiz, where 7 bandits ride"
    ],
    "introduction": {
-    "text": "I am Bruna Stonedelve, of Khunzad, living rough, born 1188 in Khunzad. Lives outside the law on the road to Shiz.",
+    "text": "I am Bruna Stonedelve, of Khunzad, living rough, born 1188 in Khunzad. Lives outside the law on the road to Shiz. Worried about Sharg on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

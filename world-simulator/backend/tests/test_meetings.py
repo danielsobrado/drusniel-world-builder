@@ -11,10 +11,10 @@ from world_sim.simulation.lab import Lab
 BASE = "/api/scenarios/baseline-pilot"
 
 
-def _greetings(client):
+def _greetings(client, *regards):
     files = client.get(f"{BASE}/export/game").json()["data"]["files"].values()
     return {row["id"]: row["greeting"] for document in files for row in [*document["residents"], *(document["outlaws"] or [])]
-            if "greeting" in row}
+            if row.get("regard") in regards}
 
 
 def _meet(client, *people):
@@ -27,18 +27,18 @@ def test_whom_the_player_has_met_knows_them_the_next_day(fresh_model):
         client.post(f"{BASE}/outlaws", json={})
         cast = manager.session("baseline-pilot").state.cast.people
         worker, outlaw = (next(p.id for p in cast if p.role == role) for role in ("worker", "outlaw"))
-        assert _greetings(client) == {}
+        assert _greetings(client, "met", "heard", "grudge") == {}
         assert _meet(client, worker, worker, outlaw, "npc:0:0") == 200
         checksum = manager.session("baseline-pilot").checksum
         assert _meet(client, worker) == 200 and manager.session("baseline-pilot").checksum == checksum, "only a first meeting counts"
 
         client.post(f"{BASE}/step", json={"days": 1})
-        told = _greetings(client)
+        told = _greetings(client, "met")
         assert set(told) == {worker, outlaw} and told[outlaw] == "You again. We met yesterday."
         events = manager.archive("baseline-pilot").query(person=worker, kinds=["met-player"])
         assert [(e.source, e.day) for e in events] == [("player", 0)]
         client.post(f"{BASE}/step", json={"days": 64})
-        assert _greetings(client)[worker].endswith("We first met 2 months ago.")
+        assert _greetings(client, "met")[worker].endswith("We first met 2 months ago.")
         assert Lab(manager).validate("baseline-pilot")["passed"]
         assert client.post(f"{BASE}/replay", json={}).json()["data"]["matches"]
 

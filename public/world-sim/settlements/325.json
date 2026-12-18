@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:325",
  "sourceId": 325,
  "name": "Duskhynnocrin",
@@ -317,9 +317,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gelkyn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Tebryn Tlauvrael, farmhand of Duskhynnocrin, born 1175 in Farondnaneth.",
+    "text": "I am Tebryn Tlauvrael, farmhand of Duskhynnocrin, born 1175 in Farondnaneth. Worried about Gelkyn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -393,9 +395,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ilvrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Elrin Hunzaurvyl, farmhand of Duskhynnocrin, born 1162 in Duskhynnocrin.",
+    "text": "I am Elrin Hunzaurvyl, farmhand of Duskhynnocrin, born 1162 in Duskhynnocrin. Worried about Ilvrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

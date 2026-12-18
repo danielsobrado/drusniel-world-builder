@@ -18,6 +18,7 @@ from .homes import leave, place
 from .naming import given_name
 from .notes import note
 from .outlook import profile_for
+from .regard import SLAIN
 
 if TYPE_CHECKING:
     from .life import Month
@@ -60,7 +61,7 @@ def bury(p: Person, m: "Month", food_shortage: bool, *, slain: str | None = None
     parts += [{"personId": c, "role": "child"} for c in ties.children(p.id) if m.alive(c)]
     parts += [{"personId": x, "role": "parent"} for x in ties.parents(p.id) if m.alive(x)]
     ties.end(p.id, m.day, {"spouse", "employer", "friend", "rival", "mentor"})
-    cause = "slain" if slain else "while an outlaw" if p.role == "outlaw" else "cause not recorded"
+    cause = SLAIN if slain else "while an outlaw" if p.role == "outlaw" else "cause not recorded"
     return note(p, m, "died", f"Slain at {age}" if slain else f"Died at {age}", message=slain or f"{p.name} {p.family} died at {age}",
                 related={"participants": parts, "householdId": p.householdId, "facts": {"age": age, "duringFoodShortage": food_shortage}},
                 alive=False, deathDay=m.day, cause=cause, businessId=None)

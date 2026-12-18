@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:118",
  "sourceId": 118,
  "name": "Kilarar",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kordak, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Thyrsa Stonehelm, farmhand of Kilarar, born 1157 in Nulnabiln.",
+    "text": "I am Thyrsa Stonehelm, farmhand of Kilarar, born 1157 in Nulnabiln. Worried about Kordak, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dwor, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Dworgrur Stonehelm, artisan of Kilarar, born 1193 in Kilarar.",
+    "text": "I am Dworgrur Stonehelm, artisan of Kilarar, born 1193 in Kilarar. Worried about Dwor, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -581,9 +585,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ulf, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Arga Silvervein, farmhand of Kilarar, born 1156 in Kilarar.",
+    "text": "I am Arga Silvervein, farmhand of Kilarar, born 1156 in Kilarar. Worried about Ulf, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1153,9 +1159,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Rundak, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Dis Runefist, trader of Kilarar, born 1176 in Kharb.",
+    "text": "I am Dis Runefist, trader of Kilarar, born 1176 in Kharb. Worried about Rundak, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1535,9 +1543,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nor, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kordak Embershield, trader of Kilarar, born 1154 in Nunarg.",
+    "text": "I am Kordak Embershield, trader of Kilarar, born 1154 in Nunarg. Worried about Nor, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

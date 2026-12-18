@@ -6,6 +6,7 @@ with the context so a model cannot invent spouses, children, businesses or journ
 """
 
 from collections.abc import Callable
+from functools import cached_property
 from typing import Any
 
 from ...peoples.catalog import profile_key
@@ -15,6 +16,7 @@ from ..history.archive import HistoryArchive
 from ..history.contracts import MET, HistoryEvent
 from .generate import age_years
 from .hooks import hooks, outlook
+from .regard import regard
 from .relationships import Ties
 
 RESTRICTIONS = [
@@ -63,6 +65,19 @@ class ContextBuilder:
                         "trust": r.trust, "origin": r.origin})
         return out
 
+    @cached_property
+    def met(self) -> dict[str, int]:
+        """The day each person met the player."""
+        return {part.personId: e.day for e in self.archive.query(kinds=[MET], limit=None) for part in e.participants}
+
+    def traveller(self, p: Any) -> dict[str, Any] | None:
+        today = self.state.date.day
+        view = regard(p, self.people, self.ties, self.met, today)
+        since = self.met.get(p.id)
+        if view is None or since is None:
+            return view
+        return {**view, "firstMet": self.label(since), "ago": ago(today - since, self.calendar)}
+
     def build(self, pid: str) -> dict[str, Any]:
         state, p = self.state, self.people[pid]
         cast = state.cast
@@ -71,7 +86,6 @@ class ContextBuilder:
         target = self.cfg["tiers"][level]
         household = next((h for h in cast.households if h.id == p.householdId), None)
         mine = self.archive.query(person=pid, limit=None)
-        met = next((e for e in mine if e.kind == MET), None)
         milestones = sorted(mine, key=lambda e: (-e.importance, e.day))[: target["milestones"][1]]
         lived_from = min((e.day for e in mine if e.kind in ("moved", "promoted") and e.settlementId == p.settlementId), default=p.birthDay)
         town_history = [e for e in self.archive.query(entity=p.settlementId, min_importance=4, from_day=max(lived_from, 0),
@@ -125,7 +139,7 @@ class ContextBuilder:
             "settlementHistory": [{"id": e.id, "date": self.label(e.day), "summary": e.summary, "kind": e.kind}
                                   for e in town_history[: self.cfg["settlementHistory"]]],
             "places": sorted({self.place(x) for x in places}),
-            "traveller": {"firstMet": self.label(met.day), "ago": ago(state.date.day - met.day, self.calendar)} if met else None,
+            "traveller": self.traveller(p),
             "knowledge": [{"event": e.summary, "learned": self.label(sources[e.id].learnedDay), "how": sources[e.id].how,
                            "confidence": sources[e.id].confidence,
                            "wouldTell": p.personality.honesty > 0.4 + discretion * 0.35 or e.visibility == "public"

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:480",
  "sourceId": 480,
  "name": "Harnaiolon",
@@ -123,9 +123,11 @@
    "home": "building:480:townhouse:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Xullra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vaajhalla Aleaneth, caravan master of Harnaiolon, born 1168 in Melranderi.",
+    "text": "I am Vaajhalla Aleaneth, caravan master of Harnaiolon, born 1168 in Melranderi. Worried about Xullra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -582,10 +584,11 @@
    },
    "mood": "settled",
    "hooks": [
+    "Worried about Umrith, who took to the road",
     "Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Myrcia Aleaneth, trader of Harnaiolon, born 1172 in Harnaiolon. Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride.",
+    "text": "I am Myrcia Aleaneth, trader of Harnaiolon, born 1172 in Harnaiolon. Worried about Umrith, who took to the road. Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -697,9 +700,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vorn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Darnoth Freth, farmhand of Harnaiolon, born 1160 in Harnaiolon.",
+    "text": "I am Darnoth Freth, farmhand of Harnaiolon, born 1160 in Harnaiolon. Worried about Vorn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1110,10 +1115,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Metasadhell"
+    "Lives outside the law on the road to Metasadhell",
+    "Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Xullra Aleaneth, of Harnaiolon, living rough, born 1164 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "text": "I am Xullra Aleaneth, of Harnaiolon, living rough, born 1164 in Harnaiolon. Lives outside the law on the road to Metasadhell. Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

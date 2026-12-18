@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:42",
  "sourceId": 42,
  "name": "D'elnar",
@@ -583,9 +583,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Rhit, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Zisk Hollownest, innkeeper of D'elnar, born 1159 in D'elnar.",
+    "text": "I am Zisk Hollownest, innkeeper of D'elnar, born 1159 in D'elnar. Worried about Rhit, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -687,9 +689,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Zessa, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Elkyn Colvaneth, farmhand of D'elnar, born 1195 in D'elnar.",
+    "text": "I am Elkyn Colvaneth, farmhand of D'elnar, born 1195 in D'elnar. Worried about Zessa, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:365",
  "sourceId": 365,
  "name": "Gnilanilhei",
@@ -57,9 +57,11 @@
    "home": "building:365:townhouse:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kaloth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Clondluth Freth, caravan master of Gnilanilhei, born 1188 in Gnilanilhei.",
+    "text": "I am Clondluth Freth, caravan master of Gnilanilhei, born 1188 in Gnilanilhei. Worried about Kaloth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -123,9 +125,11 @@
    "home": "building:365:cottage:2",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ornoth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Waeras Hlazzir, caravan master of Gnilanilhei, born 1171 in Ugref.",
+    "text": "I am Waeras Hlazzir, caravan master of Gnilanilhei, born 1171 in Ugref. Worried about Ornoth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -312,9 +316,11 @@
    "home": "building:365:cottage:4",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Iymra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Orvalzyr Baerael, of Gnilanilhei, retired, born 1142 in Gnilanilhei.",
+    "text": "I am Orvalzyr Baerael, of Gnilanilhei, retired, born 1142 in Gnilanilhei. Worried about Iymra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -421,10 +427,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Zirwin"
+    "Lives outside the law on the road to Zirwin",
+    "Worried about Clondluth on the road to Zirwin, where 6 bandits ride"
    ],
    "introduction": {
-    "text": "I am Kaloth Freth, of Gnilanilhei, living rough, born 1163 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "text": "I am Kaloth Freth, of Gnilanilhei, living rough, born 1163 in Gnilanilhei. Lives outside the law on the road to Zirwin. Worried about Clondluth on the road to Zirwin, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -491,10 +498,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Zirwin"
+    "Lives outside the law on the road to Zirwin",
+    "Worried about Waeras on the road to Zirwin, where 6 bandits ride"
    ],
    "introduction": {
-    "text": "I am Ornoth Hlazzir, of Gnilanilhei, living rough, born 1164 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "text": "I am Ornoth Hlazzir, of Gnilanilhei, living rough, born 1164 in Gnilanilhei. Lives outside the law on the road to Zirwin. Worried about Waeras on the road to Zirwin, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

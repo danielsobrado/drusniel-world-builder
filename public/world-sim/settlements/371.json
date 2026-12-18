@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:371",
  "sourceId": 371,
  "name": "Nulnabiln",
@@ -279,9 +279,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Balrin, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kolfgan Slatefist, artisan of Nulnabiln, born 1193 in Gundinzar.",
+    "text": "I am Kolfgan Slatefist, artisan of Nulnabiln, born 1193 in Gundinzar. Worried about Balrin, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

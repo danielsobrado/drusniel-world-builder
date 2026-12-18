@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:461",
  "sourceId": 461,
  "name": "Kharb",
@@ -123,9 +123,11 @@
    "home": "building:461:cottage:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Yra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Khel Coalhand, caravan master of Kharb, born 1171 in Gundinzar.",
+    "text": "I am Khel Coalhand, caravan master of Kharb, born 1171 in Gundinzar. Worried about Yra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -381,10 +383,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Shiz"
+    "Lives outside the law on the road to Shiz",
+    "Worried about Khel on the road to Shiz, where 4 bandits ride"
    ],
    "introduction": {
-    "text": "I am Yra Coalhand, of Kharb, living rough, born 1193 in Kharb. Lives outside the law on the road to Shiz.",
+    "text": "I am Yra Coalhand, of Kharb, living rough, born 1193 in Kharb. Lives outside the law on the road to Shiz. Worried about Khel on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

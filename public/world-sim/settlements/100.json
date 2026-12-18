@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:100",
  "sourceId": 100,
  "name": "Haggheihauiy",
@@ -90,9 +90,11 @@
    "home": "building:100:townhouse:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ardullrae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Baethlidu Xorvyl, caravan master of Haggheihauiy, born 1189 in Haggheihauiy.",
+    "text": "I am Baethlidu Xorvyl, caravan master of Haggheihauiy, born 1189 in Haggheihauiy. Worried about Ardullrae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ilvrakvar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kavantryn Tlauvaneth, farmhand of Haggheihauiy, born 1152 in Haggheihauiy.",
+    "text": "I am Kavantryn Tlauvaneth, farmhand of Haggheihauiy, born 1152 in Haggheihauiy. Worried about Ilvrakvar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +355,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gelgoth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Tebryn Mleandra, farmhand of Haggheihauiy, born 1156 in Haggheihauiy.",
+    "text": "I am Tebryn Mleandra, farmhand of Haggheihauiy, born 1156 in Haggheihauiy. Worried about Gelgoth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -468,10 +474,11 @@
    },
    "mood": "settled",
    "hooks": [
+    "Worried about Iymrina, who took to the road",
     "Worried about Baethinas on the road to Vhaltha, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Aressa Mleandra, artisan of Haggheihauiy, born 1174 in Haggheihauiy. Worried about Baethinas on the road to Vhaltha, where 8 bandits ride.",
+    "text": "I am Aressa Mleandra, artisan of Haggheihauiy, born 1174 in Haggheihauiy. Worried about Iymrina, who took to the road. Worried about Baethinas on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -925,10 +932,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Vhaltha"
+    "Lives outside the law on the road to Vhaltha",
+    "Worried about Baethlidu on the road to Vhaltha, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Ardullrae Xorvyl, of Haggheihauiy, living rough, born 1171 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "text": "I am Ardullrae Xorvyl, of Haggheihauiy, living rough, born 1171 in Haggheihauiy. Lives outside the law on the road to Vhaltha. Worried about Baethlidu on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

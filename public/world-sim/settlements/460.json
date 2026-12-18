@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:460",
  "sourceId": 460,
  "name": "Glanathakayda",
@@ -199,9 +199,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nedra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Belae Colvrael, baker of Glanathakayda, born 1167 in Mel-Zedhet.",
+    "text": "I am Belae Colvrael, baker of Glanathakayda, born 1167 in Mel-Zedhet. Worried about Nedra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -725,9 +727,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chardra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Talvyr Vaelvael, fisher of Glanathakayda, born 1166 in Glanathakayda.",
+    "text": "I am Talvyr Vaelvael, fisher of Glanathakayda, born 1166 in Glanathakayda. Worried about Chardra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

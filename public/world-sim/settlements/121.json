@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:121",
  "sourceId": 121,
  "name": "Nauthaladlynd",
@@ -505,9 +505,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Mzerin, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ilvyn Alezzir, artisan of Nauthaladlynd, born 1161 in Nauthaladlynd.",
+    "text": "I am Ilvyn Alezzir, artisan of Nauthaladlynd, born 1161 in Nauthaladlynd. Worried about Mzerin, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -543,9 +545,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Velkavar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Umrith Eilvaera, trader of Nauthaladlynd, born 1166 in Nauthaladlynd.",
+    "text": "I am Umrith Eilvaera, trader of Nauthaladlynd, born 1166 in Nauthaladlynd. Worried about Velkavar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

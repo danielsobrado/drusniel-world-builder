@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:232",
  "sourceId": 232,
  "name": "Lothes",
@@ -237,9 +237,11 @@
     "sector": "security"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Jhauvrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Nedryllra Hunzauvrae, soldier of Lothes, born 1182 in Lothes.",
+    "text": "I am Nedryllra Hunzauvrae, soldier of Lothes, born 1182 in Lothes. Worried about Jhauvrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -659,9 +661,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vorra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Velgoth Mleaneth, healer of Lothes, born 1187 in Lothes.",
+    "text": "I am Velgoth Mleaneth, healer of Lothes, born 1187 in Lothes. Worried about Vorra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -773,9 +777,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lirdra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Vanryl Hunzaurvan, farmhand of Lothes, born 1172 in Lothes.",
+    "text": "I am Vanryl Hunzaurvan, farmhand of Lothes, born 1172 in Lothes. Worried about Lirdra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

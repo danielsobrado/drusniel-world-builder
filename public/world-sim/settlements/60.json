@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:60",
  "sourceId": 60,
  "name": "Sshanderi",
@@ -884,9 +884,11 @@
    "home": "building:60:farmstead:3",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Alzyr, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Belkavarn Colvael, of Sshanderi, retired, born 1144 in Sshanderi.",
+    "text": "I am Belkavarn Colvael, of Sshanderi, retired, born 1144 in Sshanderi. Worried about Alzyr, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

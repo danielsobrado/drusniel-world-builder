@@ -49,8 +49,13 @@ class GameExport:
             "workplace": {"id": work.id, "name": work.name, "kind": work.kind, "sector": work.sector} if work else None,
             "mood": context["outlook"]["mood"], "hooks": [h["text"] for h in context["hooks"][:3]],
             "introduction": intro, "biography": _prose(texts, "short"),
-            **({"greeting": self.draft.complete([], 0, "greeting", context)} if context["traveller"] else {}),
+            **self._regard(context),
         }
+
+    def _regard(self, context: dict[str, Any]) -> dict[str, str]:
+        """What they think of the player and say to them; nothing where the player is a stranger."""
+        view = context["traveller"]
+        return {"regard": view["kind"], "greeting": self.draft.complete([], 0, "greeting", context)} if view else {}
 
     def build(self, scenario_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
         """The index and one document per settlement, keyed by file name. Deterministic for a given state and prose."""

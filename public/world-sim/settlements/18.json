@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:18",
  "sourceId": 18,
  "name": "Cyvazin",
@@ -465,9 +465,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Elgoth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Belae Alean, farmhand of Cyvazin, born 1152 in Cyvazin.",
+    "text": "I am Belae Alean, farmhand of Cyvazin, born 1152 in Cyvazin. Worried about Elgoth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -771,9 +773,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Talvae, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Belrin Colvra, healer of Cyvazin, born 1164 in Cyvazin.",
+    "text": "I am Belrin Colvra, healer of Cyvazin, born 1164 in Cyvazin. Worried about Talvae, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -923,9 +927,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Varn, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Lirdra Mlezrilvyl, trader of Cyvazin, born 1180 in Llurthihau.",
+    "text": "I am Lirdra Mlezrilvyl, trader of Cyvazin, born 1180 in Llurthihau. Worried about Varn, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1703,9 +1709,11 @@
    "home": "building:18:townhouse:4",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Quevrith, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ghilvae Mlean, of Cyvazin, retired, born 1148 in Chedrarant.",
+    "text": "I am Ghilvae Mlean, of Cyvazin, retired, born 1148 in Chedrarant. Worried about Quevrith, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1807,9 +1815,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lirdra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Freth, farmhand of Cyvazin, born 1181 in Cyvazin.",
+    "text": "I am Ilvrith Freth, farmhand of Cyvazin, born 1181 in Cyvazin. Worried about Lirdra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

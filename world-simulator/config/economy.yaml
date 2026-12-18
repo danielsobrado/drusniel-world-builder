@@ -83,6 +83,9 @@ camps:                          # named outlaws with a camp by the road, where t
   lost: 0.05                    # share of a camp that patrols and desertion take in a month at most: it is well hidden
   honesty: 0.5                  # those without work join one only if they are no more honest than this
 
+outlawKin:                      # who of a town turns out to be family of an outlaw of its camp (simulation/outlaw_kin.py)
+  siblingGap: 15                # years between brothers and sisters at most; beyond it, a parent and child if their ages fit
+
 escorts:                        # caravan-guard companies, sized each month to the guards traders hired
   label: Caravan guards
   profession: caravan guard

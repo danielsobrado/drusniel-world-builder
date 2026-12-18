@@ -21,7 +21,7 @@ def _facts(context: dict[str, Any]) -> str:
     keep = {k: context[k] for k in ("identity", "household", "work", "circumstances", "milestones", "settlementHistory", "places",
                                     "personality", "outlook", "hooks")}
     if context.get("traveller"):
-        keep["metThisTravellerBefore"] = context["traveller"]
+        keep["whatYouKnowOfThisTraveller"] = context["traveller"]
     if "journeys" in context:
         keep["journeys"] = context["journeys"]
     if "culturalContext" in context:
@@ -58,6 +58,8 @@ def dialogue_messages(context: dict[str, Any], history: list[Message], memory: l
         "- Speak about what you were told or heard as hearsay, with the uncertainty it deserves.\n"
         f"{NO_SCORES}\n"
         + (f"- You also know of {len(secrets)} matters you keep to yourself; do not reveal them.\n" if secrets else "")
+        + ("- This traveller killed your relative (see the facts); you have not forgiven it.\n"
+           if (context.get("traveller") or {}).get("kind") == "grudge" else "")
         + ("What the traveller told you before:\n" + "\n".join(f"- {m}" for m in memory) + "\n" if memory else "")
     )
     return [{"role": "system", "content": system}, *history, {"role": "user", "content": said}]

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:437",
  "sourceId": 437,
  "name": "Ullheilau",
@@ -237,9 +237,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vorra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Ilvra Rilvyrr, trader of Ullheilau, born 1173 in Ullheilau.",
+    "text": "I am Ilvra Rilvyrr, trader of Ullheilau, born 1173 in Ullheilau. Worried about Vorra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

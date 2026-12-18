@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:167",
  "sourceId": 167,
  "name": "Farondnaneth",
@@ -123,9 +123,11 @@
    "home": "building:167:townhouse:2",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lirdullra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Hanilamen Eilvael, caravan master of Farondnaneth, born 1157 in Farondnaneth.",
+    "text": "I am Hanilamen Eilvael, caravan master of Farondnaneth, born 1157 in Farondnaneth. Worried about Lirdullra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -883,9 +885,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Akorra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Tebryldan Eilvandrae, farmhand of Farondnaneth, born 1161 in Farondnaneth.",
+    "text": "I am Tebryldan Eilvandrae, farmhand of Farondnaneth, born 1161 in Farondnaneth. Worried about Akorra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -1520,10 +1524,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Duskhyn"
+    "Lives outside the law on the road to Duskhyn",
+    "Worried about Hanilamen on the road to Duskhyn, where 8 bandits ride"
    ],
    "introduction": {
-    "text": "I am Lirdullra Eilvael, of Farondnaneth, living rough, born 1154 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "text": "I am Lirdullra Eilvael, of Farondnaneth, living rough, born 1154 in Farondnaneth. Lives outside the law on the road to Duskhyn. Worried about Hanilamen on the road to Duskhyn, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null

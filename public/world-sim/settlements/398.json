@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:398",
  "sourceId": 398,
  "name": "Gundinzar",
@@ -697,9 +697,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Orna, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Gunhilda Anvilfist, farmhand of Gundinzar, born 1183 in Gundinzar.",
+    "text": "I am Gunhilda Anvilfist, farmhand of Gundinzar, born 1183 in Gundinzar. Worried about Orna, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -735,9 +737,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Durik, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Hald Anvilfist, artisan of Gundinzar, born 1179 in Gundinzar.",
+    "text": "I am Hald Anvilfist, artisan of Gundinzar, born 1179 in Gundinzar. Worried about Durik, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -872,9 +876,11 @@
    "home": "building:398:tenement:1",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dar, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Dobekka Flintfist, of Gundinzar, retired, born 1136 in Nunarg.",
+    "text": "I am Dobekka Flintfist, of Gundinzar, retired, born 1136 in Nunarg. Worried about Dar, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

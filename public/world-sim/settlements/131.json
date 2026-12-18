@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:131",
  "sourceId": 131,
  "name": "Triz'rir",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Iymra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Valoth Freth, farmhand of Triz'rir, born 1177 in Triz'rir.",
+    "text": "I am Valoth Freth, farmhand of Triz'rir, born 1177 in Triz'rir. Worried about Iymra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -804,9 +806,11 @@
    "home": "building:131:townhouse:2",
    "workplace": null,
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vorra, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Kaloth Hlaurath, of Triz'rir, retired, born 1142 in Triz'rir.",
+    "text": "I am Kaloth Hlaurath, of Triz'rir, retired, born 1142 in Triz'rir. Worried about Vorra, who took to the road.",
     "model": "draft writer"
    },
    "biography": null

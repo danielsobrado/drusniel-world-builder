@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "bfe644442a7cd247",
+ "stateChecksum": "00215752bbea40ac",
  "settlementId": "settlement:azgaar-burg:224",
  "sourceId": 224,
  "name": "Farond",
@@ -90,9 +90,11 @@
    "home": "building:224:farmstead:1",
    "workplace": null,
    "mood": "hopeful",
-   "hooks": [],
+   "hooks": [
+    "Worried about Velkaloth, who took to the road"
+   ],
    "introduction": {
-    "text": "I am Buibbur Mleanra, caravan master of Farond, born 1174 in Farond.",
+    "text": "I am Buibbur Mleanra, caravan master of Farond, born 1174 in Farond. Worried about Velkaloth, who took to the road.",
     "model": "draft writer"
    },
    "biography": null
@@ -496,10 +498,11 @@
    "workplace": null,
    "mood": "settled",
    "hooks": [
-    "Lives outside the law on the road to Duskhyn"
+    "Lives outside the law on the road to Duskhyn",
+    "Worried about Buibbur on the road to Duskhyn, where 4 bandits ride"
    ],
    "introduction": {
-    "text": "I am Velkaloth Mleanra, of Farond, living rough, born 1174 in Farond. Lives outside the law on the road to Duskhyn.",
+    "text": "I am Velkaloth Mleanra, of Farond, living rough, born 1174 in Farond. Lives outside the law on the road to Duskhyn. Worried about Buibbur on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
