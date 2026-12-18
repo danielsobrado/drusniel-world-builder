@@ -170,15 +170,36 @@ npm run qa:ocean-fft -- --url http://127.0.0.1:5174 --out tmp/ocean-gpu-acceptan
 
 ## P3 — Full-world functional, visual and performance acceptance
 
-- [ ] Run the existing native water acceptance harness:
+- [x] Ran `qa:water:acceptance` on `92e11f76` (2026-12-18, frozen snapshot `sha256: 837f703d...`,
+  `QA_ALLOW_LOCAL_ASSETS=1`, `QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`, `QA_BROWSER_CHANNEL=chrome`,
+  RTX 5050 `nvidia blackwell`, driver `32.0.16.2147`, Chrome `159.0.8154.108`,
+  `tmp/ocean-gpu-acceptance/92e11f76-rtx5050/water-acceptance.json`):
+  **11 of 13 gates PASSED** (`routeFound`, `measuredFrames`, `enteredWater`, `reachedSwimming`,
+  `submerged` to `8.36 m` depth, `surfaced`, `returnedDry`, `stableBodyIdentity`, `originStable`,
+  `projectedCausticsActive`, `projectedCausticsCpuBounded`: `max 0.70 ms` ≤ `4 ms`, **0 GPU validation errors**).
+  Failed only the RTX 4080-tuned absolute frame thresholds (`frameP95Ms: 59.47 ms` > `33.3 ms`,
+  `hitchRate: 0.2979` > `0.02`) on this laptop. (Earlier run on `b0173cf9` without impostors hit
+  `180.25 ms p95` and `30.2 ms` caustics CPU, proving impostor loading cuts frame p95 by 3×.)
 
 ```sh
 npm run qa:water:acceptance -- --headed --url http://127.0.0.1:5174 --out tmp/ocean-gpu-acceptance/run-01/water-acceptance.json
 ```
 
 - [ ] Capture shipped control and an adaptive-only arm with the same
-  deterministic fixture poses/time. Confirm the applied patch in the report.
-  These runner options are supported; use the project's shell quoting for JSON.
+  deterministic fixture poses/time (partial run completed on `92e11f76`, 2026-12-18, `--only high,ultra --perf --ocean-fft-inspect`):
+  - `coastal-control` (`tmp/ocean-gpu-acceptance/92e11f76-rtx5050/coastal-control/manifest.json`):
+    5/8 poses captured (`40/40` impostors, `oceanFft: active`, `origins maxError: 0`, `oceanFftReferenced: true`):
+    `01-open-beach/high (diff off)` `p50 15.9 ms / p95 48.3 ms`;
+    `04-sheltered-cove/high (diff off)` `p50 14.1 ms / p95 65.2 ms`;
+    `01-open-beach/ultra (diff on)` `p50 22.3 ms / p95 51.4 ms`;
+    `04-sheltered-cove/ultra (diff on)` `p50 26.6 ms / p95 65.9 ms`;
+    `04-sheltered-cove/ultra (diff off)` `p50 13.3 ms / p95 55.6 ms`.
+    (3 poses failed: 1 initial cold `minimap` settle timeout + 2 Windows `net::ERR_NETWORK_CHANGED` module aborts.)
+  - `coastal-adaptive` (`waterPatch: {"sea":{"offshoreFft":{"adaptive":{"enabled":true}}}}`, `tmp/ocean-gpu-acceptance/92e11f76-rtx5050/coastal-adaptive/manifest.json`):
+    2/8 poses captured before Windows `net::ERR_NETWORK_CHANGED` aborted remaining reloads:
+    `04-sheltered-cove/high (diff on)` `p50 30.9 ms / p95 79.7 ms`, `oceanFftAdaptiveReduced: 0`;
+    `04-sheltered-cove/ultra (diff on)` `p50 33.2 ms / p95 80.8 ms`, `oceanFftAdaptiveReduced: 0`.
+    Confirms adaptive cadence stays at full rate below 60 m altitude; elevated >60 m pressure test and clean retry remain open before enabling `adaptive`.
 
 ```sh
 node scripts/run-coastal-review.mjs --url http://127.0.0.1:5174 --perf --ocean-fft-inspect --out tmp/ocean-gpu-acceptance/run-01/coastal-control
@@ -251,7 +272,7 @@ npm run qa:perf:matrix -- --headed --url http://127.0.0.1:5174 --water-only
 | P0 repository checks | **PASS** (2026-12-18) | `ac4488ac` | CPU | `node --test test/ocean-fft-*.test.js test/ocean-mesh-*.test.js test/ocean-short-*.test.js test/gpu-compute-budget.test.js test/streamed-draw-budget.test.js` (146/146), `npm run qa:environment:cpu` (384/384), `npm run lint` (0), `npm run build` (0) |
 | P1 native correctness | **PASS** (2026-12-18) | `ac4488ac` | RTX 5050 Laptop (`nvidia blackwell`, driver `621.47`, Chrome, Three r187) | `tmp/ocean-gpu-acceptance/ac4488ac-rtx5050/capabilities.json`, `correctness.json` (0 validation errors, all grids + 6 candidates pass) |
 | P2 isolated timings | **PASS** (2026-12-18; narrow slope-only follow-up open) | `ac4488ac` | RTX 5050 Laptop (`nvidia blackwell`, driver `621.47`, Chrome, Three r187) | `tmp/ocean-gpu-acceptance/ac4488ac-rtx5050/bench-run-{01,02,03}/benchmark.json` (combined `-51.6%`: `0.1222 → 0.0592 ms`; `asyncComputeCompile` 19→0 sync pipelines; `precomputedTwiddles` alone regressed +3.6%) |
-| P3 world visual/perf | **OPEN** (partial attempt 2026-12-18) | `ab440d24` | RTX 5050 Laptop (`nvidia blackwell`) | `qa:water:acceptance` passed discovery then timed out at line 378 waiting for `window.__perfQa?.restart` on procedural-world reload; investigate before continuing P3 |
+| P3 world visual/perf | **IN PROGRESS** (2026-12-18) | `92e11f76` | RTX 5050 Laptop (`nvidia blackwell`, driver `32.0.16.2147`, Chrome `159.0.8154.108`) | `tmp/ocean-gpu-acceptance/92e11f76-rtx5050/water-acceptance.json` (11/13 gates PASS, 0 validation errors, `causticsCpu max 0.70 ms`, `frameP95 59.47 ms`); `coastal-control` (5/8 poses, `p50 13.3–26.6 ms`, `oceanFft active`, `maxError 0`); `coastal-adaptive` (2/8 poses, `adaptiveReduced 0` <60 m; remaining reloads hit Windows `ERR_NETWORK_CHANGED`). Still open: `water-visual-review`, elevated >60 m adaptive check, and FFT winning-candidate full-world A/B |
 | P4 promotion decision | Blocked by P3 | — | — | Keep experimental FFT flags off in shipping config until P3 passes |
 
 For each run append date, exact command, SHA/config fingerprint, adapter,

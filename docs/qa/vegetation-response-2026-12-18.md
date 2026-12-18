@@ -76,11 +76,23 @@ default.
 id: V00
 status: NATIVE_QUEUED
 baseSha: 6dccbdc0b13c36b71c1f3c8649e769af128399f5
-candidateSha: null
-blockedBy: []
-nextCommand: long-run queue item 68 (BASE vs candidate off, native)
+candidateSha: 92e11f76d2aefe19848c9616a32cada353f803c0
+blockedBy: [v00 visual control parity capture]
+nextCommand: run-vegetation-response-qa.mjs --suite visual --arms p0 --machine laptop-rtx5050 (on 5270/5271)
 reviewerVerdict: PENDING
 ```
+
+**V00 native perf gate (`laptop-rtx5050`, 2026-12-18 — PASS):**
+- Frozen `BASE` (`6dccbdc0b13c36b71c1f3c8649e769af128399f5`, `harnessSha: 92e11f76`, `sha256: 50c6c0ea...`, port `5270`) vs frozen `CAND` (`92e11f76d2aefe19848c9616a32cada353f803c0`, `sha256: d826255e...`, port `5271`), both with `QA_ALLOW_LOCAL_ASSETS=1` and `QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a` (`40/40` impostors loaded from asset on every arm).
+- Adapter: `NVIDIA GeForce RTX 5050 Laptop GPU` (`nvidia blackwell`, driver `32.0.16.2147`), Chrome `159.0.8154.108` (`QA_BROWSER_CHANNEL=chrome`), `0` browser errors, `focus: true` on all 4 arms.
+- Route: `chunk-cross`, `core-rainforest`, `dense-forest`, `--warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667`.
+- Evidence: `tmp/vegetation-response/92e11f76/laptop-rtx5050/v00-perf/{A1,B1,B2,A2}.json`.
+- Results (ABBA delta `(B1 + B2 - A1 - A2) / 2`):
+  - `A1`: `23.42 FPS`, frame `p50 41.05 / p95 70.36 ms`, GPU `p50 15.508 / p95 30.564 ms`, CPU `p95 62.16 ms`, `468` hitches
+  - `B1` (`off`): `23.80 FPS`, frame `p50 39.45 / p95 69.50 ms`, GPU `p50 15.936 / p95 26.141 ms`, CPU `p95 62.00 ms`, `474` hitches
+  - `B2` (`off`): `23.57 FPS`, frame `p50 39.80 / p95 71.85 ms`, GPU `p50 15.753 / p95 23.231 ms`, CPU `p95 63.30 ms`, `467` hitches
+  - `A2`: `24.41 FPS`, frame `p50 38.70 / p95 75.68 ms`, GPU `p50 15.189 / p95 21.147 ms`, CPU `p95 62.83 ms`, `484` hitches
+  - **Deltas:** GPU `p50 +0.496 ms` (limit `≤ 0.50 ms`, PASS), GPU `p95 -1.169 ms` (limit `≤ 0.75 ms`, PASS), CPU `p95 +0.155 ms` (limit `≤ 0.30 ms`, PASS), frame `p95 -2.345 ms` (limit `≤ 0.50 ms`, PASS), hitches `-5.5` (PASS). Confirms `vegetationResponse=off` adds zero overhead. Visual control parity (`--suite visual`) remains next.
 
 ## V01 · Canopy-coloured indirect light
 

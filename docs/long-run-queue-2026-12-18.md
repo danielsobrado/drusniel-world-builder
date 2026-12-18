@@ -1901,6 +1901,7 @@ were trimmed and levelled offline but not heard in game.
 - Then `npm run qa:perf -- --headed --url "http://127.0.0.1:5271/?qaEnvironmentLooks=1&vegetationResponse=off" --qa chunk-cross
   --pose core-rainforest --density dense-forest --warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667` against
   the same on 5270 without the parameter, A B B A, to show `off` costs nothing.
+- **Progress (2026-12-18, `laptop-rtx5050`, `CAND = 92e11f76`):** V00 ABBA perf gate **PASSED** on `core-rainforest` / `dense-forest` (`QA_ALLOW_LOCAL_ASSETS=1`, `QA_IMPOSTOR_SIGNATURE=tree-impostor-v10-9899ce6a`, `40/40` impostors, `0` errors, `focus: true`): GPU `p50 +0.496 ms`, GPU `p95 -1.169 ms`, CPU `p95 +0.155 ms`, frame `p95 -2.345 ms`, hitches `-5.5`. Evidence in `tmp/vegetation-response/92e11f76/laptop-rtx5050/v00-perf/{A1,B1,B2,A2}.json`. Next: V00 visual control parity (`run-vegetation-response-qa.mjs --suite visual --arms p0 --machine laptop-rtx5050`), then V01/V02 native gates.
 - Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region
   repeat noise. Later rows add their arms to this item as they reach `CPU_PASS`.
 
