@@ -93,6 +93,7 @@ import { MeadowGrassField } from './meadow/MeadowGrassField.js';
 import { resolveMeadowGrassConfig } from './meadow/meadowGrassConfig.js';
 import { resolveForestSeed } from './forest/ForestRuntimeConfig.js';
 import { assetStartupTelemetry } from '../performance/AssetStartupTelemetry.js';
+import { createCardVisibility } from './meadow/cardVisibility.js';
 
 export class StylizedSurfaceView {
   constructor({
@@ -115,6 +116,8 @@ export class StylizedSurfaceView {
     configureFoliageCutoutEdgeAir(config.foliageCutoutEdgeAir, foliageLab);
     this.regionalResources = config.enhancements?.regionalResourceBudget ? new RegionalResourceBudget(config.enhancements.regionalBudget) : null;
     this.regionalDensity = config.enhancements?.regionalDensityBudget ? new RegionalDensityBudget(config.enhancements.regionalBudget) : null;
+    /** V08: proven-visibility card reach; null while V08 is off. */
+    this.cardVisibility = createCardVisibility();
     const rendererAdmission = config.enhancements?.rendererAdmissionBudget === true;
     const admission = config.enhancements?.regionalAdmissionBudget === true || rendererAdmission;
     this.regionalSpatial = config.enhancements?.regionalSpatialBudget || config.enhancements?.regionalGeometryCostBudget || admission
@@ -1016,6 +1019,18 @@ export class StylizedSurfaceView {
    * @param {{ x: number, y: number, z: number } | null} [body] the player's feet in
    *   render space, for the layers that react to the body standing in them
    */
+  /** The regional card limit, and V08's visibility factor where it is on (the smaller wins). */
+  applyCardReach(regionalFactor, timestamp, camera) {
+    const visible = this.cardVisibility?.update(timestamp, camera);
+    if (visible === undefined) {
+      this.meadowGrass?.setRegionalCardReach(regionalFactor);
+      return;
+    }
+    this.meadowGrass?.setVisibleCardReach(regionalFactor, visible);
+    PerfCounters.set('vegetationCardVisibilityFactor', visible);
+    PerfCounters.set('vegetationCardVisibilityRebuilds', this.meadowGrass?.visibleReachRebuilds ?? 0);
+  }
+
   update(timestamp, camera, body = null) {
     this.beginFrame(timestamp);
     if (!this.enabled || this.impostorBakeMode) return;
@@ -1084,14 +1099,14 @@ export class StylizedSurfaceView {
         townInstances: this.terrainView.townRuntime?.streamer.stats.instances ?? 0,
         vegetationInstances: PerfCounters.get('treeNearInstances') + PerfCounters.get('treeProxyInstances') + (this.meadowGrass?.blades.stats.stems ?? 0) + PerfCounters.get('treeImpostorInstances') + PerfCounters.get('rockNearInstances') + PerfCounters.get('rockProxyInstances') + PerfCounters.get('bushNearInstances') + PerfCounters.get('bushProxyInstances'),
       });
-      this.meadowGrass?.setRegionalCardReach(factor);
+      this.applyCardReach(factor, timestamp, camera);
       const sceneryFactor = this.regionalDensity.sceneryFactor;
       for (const view of [this.treeView, this.rockView, this.bushView]) {
         if (view) view.regionalLodFactor = sceneryFactor;
       }
       PerfCounters.set('regionalFarGrassReachFactor', factor);
       PerfCounters.set('regionalSceneryLodFactor', sceneryFactor);
-    }
+    } else if (this.cardVisibility) this.applyCardReach(1, timestamp, camera);
     if (this.regionalSpatial) {
       const sample = () => this.regionalSpatial.update(this, timestamp, this.shouldYieldWork, camera);
       if (this.runDeferredWork) this.runDeferredWork(sample);

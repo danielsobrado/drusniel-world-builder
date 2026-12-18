@@ -17,6 +17,7 @@ import { spellWorldEnabled } from '../../vfx/render/SpellWorldLight.js';
 import { MeadowTileLayer } from './MeadowTileLayer.js';
 import { createMeadowUniforms } from './meadowUniforms.js';
 import { meadowBladeBoundsPadding, meadowCardBoundsPadding } from './MeadowPageBounds.js';
+import { quantizedCardReach } from './cardVisibilityReach.js';
 
 // Per layer and frame. A dense tile (~560 KB) still publishes alone, and one
 // oversized tile may always progress; several small sparse or card tiles may
@@ -214,6 +215,28 @@ export class MeadowGrassField {
     const fadeWidth = this.baseFarFade.y - this.baseFarFade.x;
     this.uniforms.farFade.value.set(Math.max(this.uniforms.cardFadeIn.value.y, distance - fadeWidth), distance);
     this.cards.layoutState[4] = Number.NaN;
+  }
+
+  /**
+   * V08: the regional limit and the proven-visibility factor, taking the smaller. Tile
+   * membership is quantized to tile boundaries and the layout invalidated only when it
+   * changes; the fade follows the continuous distance.
+   */
+  setVisibleCardReach(regionalFactor, visibilityFactor) {
+    if (!this.cards) return;
+    const { distance, membership } = quantizedCardReach({
+      base: this.baseCardDistance, factor: Math.min(regionalFactor, visibilityFactor),
+      fadeIn: this.uniforms.cardFadeIn.value.y, tileSize: this.cards.tileSize,
+    });
+    if (distance !== this.cardDistance) {
+      this.cardDistance = distance;
+      const fadeWidth = this.baseFarFade.y - this.baseFarFade.x;
+      this.uniforms.farFade.value.set(Math.max(this.uniforms.cardFadeIn.value.y, distance - fadeWidth), distance);
+    }
+    if (membership === this.cards.reach) return;
+    this.cards.reach = membership;
+    this.cards.layoutState[4] = Number.NaN;
+    this.visibleReachRebuilds = (this.visibleReachRebuilds ?? 0) + 1;
   }
 
   setRegionalCardBudget(budget, camera) {
