@@ -1,6 +1,6 @@
 # Marlne · brass and wet stone
 
-15 December 2026 · [P0.4b tracker](../../implementation-tracker-2026-12-17.md) · [Starting revision 83343e9](https://github.com/danielsobrado/drusniel-world-builder/commit/83343e9f1d08a3bf69dfcb574daeab6ef2249b62) · [Acceptance](../../acceptance.md)
+15 December 2026 · [P0.4b tracker](../../implementation-tracker-2026-12-18.md) · [Starting revision 83343e9](https://github.com/danielsobrado/drusniel-world-builder/commit/83343e9f1d08a3bf69dfcb574daeab6ef2249b62) · [Acceptance](../../acceptance.md)
 
 **Opt-in material study.** The open review tavern is the control for this comparison. Both sides use the same positions, exposures, lighting and HDR. Ordinary settlements, the original review states and the Cycles export keep their current appearance.
 

@@ -1,6 +1,6 @@
 # Bearing heights and directional finishes
 
-17 December 2026 · [Tracker](../../implementation-tracker-2026-12-17.md) · [Control](https://github.com/danielsobrado/drusniel-world-builder/commit/0ae4bc528a9c6cf0ba8e67679bf6bc15e47a5e49)
+17 December 2026 · [Tracker](../../implementation-tracker-2026-12-18.md) · [Control](https://github.com/danielsobrado/drusniel-world-builder/commit/0ae4bc528a9c6cf0ba8e67679bf6bc15e47a5e49)
 
 ## Isolated comparisons
 

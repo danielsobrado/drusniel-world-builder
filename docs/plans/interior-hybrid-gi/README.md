@@ -1,6 +1,6 @@
 # AAA interior lighting programme — start here
 
-**Start with the [implementation plan and progress tracker](implementation-tracker-2026-12-17.md).** It holds the live phase, checklists, evidence, decisions and next action.
+**Start with the [implementation plan and progress tracker](implementation-tracker-2026-12-18.md).** It holds the live phase, checklists, evidence, decisions and next action.
 
 Daniel owns the programme. The original research used `9695c9df` on 12 December 2026. The implementation tracker records the newer control and subsequent results.
 
@@ -20,6 +20,6 @@ Existing AGENTS.md, CLAUDE.md, canonical skills, docs/perf-qa.md and long-run qu
 ## Operating loop
 Astra: inspect -> plan -> issue a single worker prompt with exact input commit, file scope, tests, acceptance and rollback -> worker implements and reports -> Astra independently audits diff/evidence -> owner approves visual/hardware gate -> next phase. If agents cannot run each other, produce copy-ready prompts and wait for actual worker evidence; do not simulate tool execution. Parallel research or review is fine; avoid overlapping writes to shared main. Baseline and candidate captures should be frozen from exact revisions using approved QA procedure, not new worktrees.
 
-Update the [shared progress tracker](implementation-tracker-2026-12-17.md) with each phase. Keep one evidence log. Each phase records source commit, worker commit, evidence paths, PASS/FAIL/BLOCKED/NOT RUN for each gate, open defects, owner decision and next permitted phase. Astra is free to challenge and redesign the architecture, phase sequence, technical choices and evaluation approach. Treat our technical suggestions as hypotheses, not mandates; explain significant changes and never lower the flagship quality bar merely to claim success.
+Update the [shared progress tracker](implementation-tracker-2026-12-18.md) with each phase. Keep one evidence log. Each phase records source commit, worker commit, evidence paths, PASS/FAIL/BLOCKED/NOT RUN for each gate, open defects, owner decision and next permitted phase. Astra is free to challenge and redesign the architecture, phase sequence, technical choices and evaluation approach. Treat our technical suggestions as hypotheses, not mandates; explain significant changes and never lower the flagship quality bar merely to claim success.
 
 Non-goals: global real-time path tracing, all buildings receiving unique GI immediately, replacing the whole game, industrial scene reproduction, new gameplay systems, or adding expensive effects just for screenshots. Art assets must be original or documented compatible licensed sources.
