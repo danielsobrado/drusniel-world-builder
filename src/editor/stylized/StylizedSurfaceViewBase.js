@@ -73,7 +73,9 @@ import { OceanMeshRefinement } from './OceanMeshRefinement.js';
 import { OceanShortWaveContact } from './OceanShortWaveContact.js';
 import { syncFoliageLight } from './forest/foliageLight.js';
 import { configureFoliageCalibration } from './forest/foliageCalibration.js';
-import { configureVegetationResponse } from './forest/vegetationResponse.js';
+import { configureVegetationResponse, vegetationResponseEnabled, vegetationResponseSettings } from './forest/vegetationResponse.js';
+import { updateSunGapField } from './forest/sunGapField.js';
+import { vegetationVisualTime } from './VegetationVisualClock.js';
 import { configureCrownLighting } from './forest/crownLighting.js';
 import { configureFoliageCutoutEdgeAir } from './forest/foliageLight.js';
 import { StylizedSceneAssetCache } from './StylizedSceneAssetCache.js';
@@ -1044,6 +1046,7 @@ export class StylizedSurfaceView {
     else updateVariants();
     this.skyView?.update(timestamp, camera);
     syncFoliageLight(this.skyView, this.skyView?.sunHazeFog?.skyFog?.color);
+    if (vegetationResponseEnabled('V02')) updateSunGapField(vegetationVisualTime(timestamp / 1000), vegetationResponseSettings().gaps);
     this.wildlifeView?.update(timestamp, camera);
     // Aquatic plants remain visible while land preparation stands down. Their
     // clock must keep matching the water surface during swimming and diving.

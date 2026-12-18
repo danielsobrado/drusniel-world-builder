@@ -69,7 +69,7 @@ export function lightUnderstory(material, {
   if (!blossom) {
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), leaf);
     material.foliageRimGlowNode = leaf.mul(0.14).mul(baseRamp);
-    applyCanopyGatedLeafShadowTransmittance(material, ground, null, { height });
+    applyCanopyGatedLeafShadowTransmittance(material, ground, null, { height, family: 'understory' });
   }
 }
 

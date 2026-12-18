@@ -4,6 +4,7 @@ import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import { foliageCalibration } from './foliageCalibration.js';
 import { foliageLight } from './foliageLight.js';
+import { sunGapShadowTerms } from './sunGapShadow.js';
 
 /** Canopy coverage thresholds over which understory leaf shadow transmittance ramps in. */
 export const UNDERSTORY_SHADOW_CANOPY_MIN = 0.05;
@@ -78,10 +79,13 @@ export function leafEdgeShadowPosition(xz, noise, weight) {
  * @param {object} [options.height] receiver height over the floor (m), for the sun projection
  * @param {Function|null} [options.noise] shade-layer sampler `(uv) => vec3`; null for none
  *   (a material without a sampler to spare: fbm flecks, no leafy edge)
+ * @param {string} [options.family] receiver family, recorded when vegetation response V02 reads
+ *   the moving gap field and the sun permission (`sunGapShadow.js`); V02 off leaves this graph as it was
  */
 export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null, fleck = null, {
   height = null,
   noise = worldNoiseField(WORLD_NOISE_LAYERS.shade),
+  family = 'ground',
 } = {}) {
   if (material.userData.leafShadowTransmittance) return material;
   const previous = material.receivedShadowNode;
@@ -98,13 +102,18 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
     const gate = groundContact.validity
       ? mix(float(1), underCanopy, groundContact.validity.clamp(0, 1))
       : underCanopy;
-    const xz = sunProjectedXZ(height);
-    const gap = (fleck ?? sunFleckField(xz, { noise })).mul(foliageCalibration.leafSunFleck);
+    const moving = sunGapShadowTerms(groundContact, { family });
+    const xz = moving?.sample ?? sunProjectedXZ(height);
+    let gap = (fleck ?? sunFleckField(xz, { noise })).mul(foliageCalibration.leafSunFleck);
+    if (moving) gap = gap.mul(moving.motion);
     effectiveTau = mix(tau, float(SUN_FLECK_TRANSMITTANCE), gap).mul(gate);
+    // V02: an uncertified floor point keeps the raw solid shadow (no transmission, depth or edge).
+    if (moving) effectiveTau = effectiveTau.mul(moving.permit);
     // A closed crown shades deeper than the global shadow intensity allows for a wall or a
     // rock: between flecks the occlusion grows by `leafShadeDepth`, so flecks read as sun.
     // Only where the canopy is known: outside the WSC window the gate assumes forest, depth does not.
-    const known = groundContact.validity ? underCanopy.mul(groundContact.validity.clamp(0, 1)) : underCanopy;
+    let known = groundContact.validity ? underCanopy.mul(groundContact.validity.clamp(0, 1)) : underCanopy;
+    if (moving) known = known.mul(moving.permit);
     depth = mix(float(1), foliageCalibration.leafShadeDepth, known.mul(gap.oneMinus()));
     if (noise && !material.receivedShadowPositionNode) material.receivedShadowPositionNode = leafEdgeShadowPosition(xz, noise, known);
   }
