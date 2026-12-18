@@ -12,9 +12,10 @@ from ...peoples.catalog import person_identity
 from ...peoples.physiology import person_rules
 from ..contracts import SettlementState
 from ..economy.roads import personality
-from .contracts import Cast, NpcHousehold, Person
+from .contracts import Cast, NamePool, NpcHousehold, Person
 from .generate import age_years, band_of
 from .homes import leave, place
+from .naming import given_name
 from .notes import note
 from .outlook import profile_for
 
@@ -115,6 +116,15 @@ def _fertile(person: Person, month: "Month") -> bool:
     return low <= age_years(person, month.day, cfg) <= high
 
 
+def _newborn_name(pool: NamePool, ancestry: str, rng: random.Random, naming: dict | None, key: str) -> tuple[str, str]:
+    """Name and sex. The shared-list name is drawn as before even under names by ancestry, whose own stream (`key`) then
+    names the child, so the rest of the month's draws do not depend on what the child is called."""
+    name, sex = rng.choice(pool.given), rng.choice(("female", "male"))
+    if pool.styles:
+        name = given_name(pool, ancestry, sex, random.Random(key), naming)
+    return name, sex
+
+
 def births(people: dict[str, Person], s: SettlementState, m: "Month", cast: Cast, room: int,
            households: list[NpcHousehold], *, resident_ids: list[str] | None = None) -> int:
     """Named children of named couples, within the town's births this month and the budget's allowance; returns how many.
@@ -148,8 +158,8 @@ def births(people: dict[str, Person], s: SettlementState, m: "Month", cast: Cast
         father = people[father_id]
         cast_seq = m.next_id(s)
         traits = personality(rng)
-        child = Person(id=cast_seq, name=rng.choice(cast.names[s.settlementId].given), family=families[mother.householdId],
-            sex=rng.choice(("female", "male")), birthDay=m.day,
+        name, sex = _newborn_name(cast.names[s.settlementId], ancestry, rng, c.get("naming"), f"{m.seed}:{m.day}:{mother.id}:name")
+        child = Person(id=cast_seq, name=name, family=families[mother.householdId], sex=sex, birthDay=m.day,
             settlementId=s.settlementId, birthplaceId=s.settlementId, householdId=mother.householdId, role="child",
             **person_identity(ancestry, mother.identity, s.identity, s.settlementId, mother.householdId),
             personality=traits, profile=profile_for(traits, rng))

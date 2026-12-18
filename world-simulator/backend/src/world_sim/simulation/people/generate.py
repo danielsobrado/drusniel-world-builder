@@ -18,6 +18,7 @@ from ..economy.sources import AzgaarEconomy
 from .contracts import Cast, Dwelling, LifeEvent, NamePool, NpcHousehold, Person
 from .homes import place
 from .kinship import initial_ties
+from .naming import NameBook, family_name, given_name
 from .outlook import profile_for
 
 # (adults, children, elders) per household kind; children are drawn from childrenPerFamily.
@@ -45,6 +46,8 @@ class CastBuilder:
     def __init__(self, settlement: Any, pool: NamePool, budget: int, rng: random.Random, cfg: dict[str, Any], seed: int):
         self.s, self.pool, self.budget, self.rng, self.cfg = settlement, pool, budget, rng, cfg
         self.seed = seed
+        # Names by ancestry draw from a stream of their own, so who lives where is the same whatever they are called.
+        self.names = random.Random(f"{seed}:names:{settlement.settlementId}:people")
         self.people: list[Person] = []
         self.households: list[NpcHousehold] = []
         self.dwellings: list[Dwelling] = []
@@ -53,7 +56,10 @@ class CastBuilder:
     def household(self, kind: str) -> NpcHousehold:
         hid = f"household:{self.s.sourceId}:{len(self.households) + 1}"
         home = place(self.dwellings, self.s, hid, self.rng)
-        h = NpcHousehold(id=hid, settlementId=self.s.settlementId, family=self.rng.choice(self.pool.family), kind=kind,
+        family = self.rng.choice(self.pool.family)
+        if self.pool.styles:
+            family = ""             # taken from its first member's ancestry (see `person`)
+        h = NpcHousehold(id=hid, settlementId=self.s.settlementId, family=family, kind=kind,
                          housing=home.type, homeId=home.id)
         self.households.append(h)
         return h
@@ -68,7 +74,14 @@ class CastBuilder:
         year = cfg["daysPerYear"]
         born = (max(-(high + 1) * year + 1, min(-low * year, birth)) if birth is not None
                 else birth_day(self.rng, band, {**cfg, "ages": ages}))
-        p = Person(id=pid, name=fields.pop("name", None) or self.rng.choice(self.pool.given),
+        if not h.family:
+            h.family = family_name(self.pool, ancestry, self.names)
+        given = fields.pop("name", None)
+        if not given:
+            given = self.rng.choice(self.pool.given)
+            if self.pool.styles:
+                given = given_name(self.pool, ancestry, sex, self.names, self.cfg.get("naming"))
+        p = Person(id=pid, name=given,
                    family=h.family, sex=sex, birthDay=born, settlementId=self.s.settlementId, birthplaceId=self.s.settlementId,
                    householdId=h.id, **person_identity(ancestry, self.s.identity, self.s.identity, self.s.settlementId, h.id),
                    personality=(traits := fields.pop("personality", None) or personality(self.rng)),
@@ -149,7 +162,8 @@ def initial_cast(model: WorldModel, settlements: list[Any], traders: list[Any], 
         gen = generator_for(model.document, az.culture_of(s.sourceId))
         limit = cfg["namePool"]["maxLength"]
         pool = NamePool(given=[gen.name(rng, limit) for _ in range(cfg["namePool"]["given"])],
-                        family=[gen.name(rng, limit) for _ in range(cfg["namePool"]["family"])])
+                        family=[gen.name(rng, limit) for _ in range(cfg["namePool"]["family"])],
+                        styles=ancestry_names(cfg.get("naming"), gen, s, seed))
         b = CastBuilder(s, pool, model.npcs_by_id.get(s.settlementId, 0), rng, cfg, seed)
         for t in active_traders.get(s.settlementId, []):
             if b.room() <= 0:
@@ -171,6 +185,15 @@ def initial_cast(model: WorldModel, settlements: list[Any], traders: list[Any], 
     ties = initial_ties(people, {h.id: h.kind for h in households}, traders, seed, cfg)
     return Cast(people=people, households=households, dwellings=dwellings, names=names, seq=seq, budget=budget, places=places,
                 relationships=ties.items, relSeq=ties.seq)
+
+
+def ancestry_names(naming: dict[str, Any] | None, culture: Any, s: Any, seed: int) -> dict[str, Any]:
+    """Given and family names for each ancestry living in the settlement; none under rules frozen before `naming`."""
+    if not naming:
+        return {}
+    book = NameBook(naming, culture)
+    present = sorted(k for k, c in s.ancestries.items() if c.children + c.adults + c.elders > 0) or ["unspecified"]
+    return {a: book.pool(a, random.Random(f"{seed}:names:{s.settlementId}:{a}")) for a in present}
 
 
 def origins(model: WorldModel, people: list[Person], seed: int, cfg: dict[str, Any]) -> tuple[list[Person], dict[str, str]]:

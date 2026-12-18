@@ -80,6 +80,7 @@ def load_config(root: Path = SIMULATOR_ROOT, env: Mapping[str, str] | None = Non
     npc = _read_yaml(root / "config/npc-population.yaml")
     pilot = _read_yaml(root / "config/pilot-selection.yaml")
     simulation = _read_yaml(root / "config/simulation.yaml")
+    simulation["people"]["naming"] = _read_yaml(root / "config/names.yaml")
     society = _read_yaml(root / "config/society.yaml")
     economy = _read_yaml(root / "config/economy.yaml")
     llm = _read_yaml(root / "config/llm.yaml")

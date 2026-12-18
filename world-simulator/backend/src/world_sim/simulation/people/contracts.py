@@ -87,9 +87,16 @@ class Dwelling(Contract):
     households: list[str]
 
 
+class AncestryNames(Contract):
+    female: list[str]
+    male: list[str]
+    family: list[str]
+
+
 class NamePool(Contract):
     given: list[str]
     family: list[str]
+    styles: dict[str, AncestryNames] = Field(default_factory=dict)   # by ancestry; empty under rules frozen before it
 
 
 class Cast(Contract):

@@ -16,6 +16,7 @@ from ..economy.roads import personality
 from .contracts import Cast, NpcHousehold, Person
 from .generate import birth_day
 from .homes import place
+from .naming import family_name, given_name
 from .notes import note
 from .outlook import profile_for
 
@@ -32,6 +33,9 @@ def promote(people: dict[str, Person], s: SettlementState, cast: Cast, m: "Month
     ancestry = choose_ancestry(weights_for_band(s.ancestries, band), m.seed, pid)
     pool = cast.names[s.settlementId]
     family = rng.choice(pool.family)
+    names = random.Random(f"{m.seed}:{pid}:name")         # its own stream: the rest is drawn as it was before names by ancestry
+    if pool.styles:
+        family = family_name(pool, ancestry, names)
     hid = f"household:{s.sourceId}:f{m.day}-{m.counter}"
     home = place(dwellings, s, hid, rng)
     households.append(NpcHousehold(id=hid, settlementId=s.settlementId, family=family, kind="single", housing=home.type, homeId=home.id))
@@ -43,7 +47,10 @@ def promote(people: dict[str, Person], s: SettlementState, cast: Cast, m: "Month
         ("retired" if band == "elder" else "unemployed", None)
     if business:
         named_workers[business.id] = named_workers.get(business.id, 0) + 1
-    person = Person(id=pid, name=rng.choice(pool.given), family=family, sex=rng.choice(("female", "male")),
+    name, sex = rng.choice(pool.given), rng.choice(("female", "male"))
+    if pool.styles:
+        name = given_name(pool, ancestry, sex, names, m.cfg.get("naming"))
+    person = Person(id=pid, name=name, family=family, sex=sex,
                     birthDay=m.day + birth_day(rng, band, person_rules(m.cfg, ancestry)), settlementId=s.settlementId,
                     householdId=hid, role=role,
                     **person_identity(ancestry, s.identity, s.identity, s.settlementId, None),

@@ -15,6 +15,7 @@ Local-LLM biographies and the Dialogue Lab: [docs/07-narration-and-dialogue-2026
 Interventions, deterministic replay, comparison, causal traces and consistency checks: [docs/08-validation-lab-2026-11-23.md](docs/08-validation-lab-2026-11-23.md).
 The game export, so the game's residents are the named people: [docs/09-game-export-2026-11-24.md](docs/09-game-export-2026-11-24.md).
 Correctness hardening from the 2026-11-23 review (births, frozen calendar, migration, rumours in transit, purchase credit, causality index): [docs/10-correctness-hardening-2026-11-24.md](docs/10-correctness-hardening-2026-11-24.md).
+Character names by ancestry and sex (Katz back-off Markov chains, `config/names.yaml`): [docs/11-character-names-2026-12-18.md](docs/11-character-names-2026-12-18.md).
 
 ![World overview](docs/screenshots/01-world-overview.png)
 

@@ -1,0 +1,171 @@
+# How the simulator's people are named, per ancestry — see docs/11-character-names-2026-12-18.md.
+#
+# Given names come from a letter Markov chain with Katz back-off and a Dirichlet prior (the method of the
+# RogueBasin article and Tw1ddle/markov-namegen), trained on each ancestry's own female and male examples, so a
+# dwarf born in an elven town still sounds like a dwarf. The examples are written for Drusniel: add sounds by
+# adding names here, never by special cases in code. A generated name that is one of the examples is rejected.
+#
+# family.kind:
+#   culture  — the town's Azgaar culture name base (as town names are made), so human surnames keep the
+#              local tongue of the map;
+#   markov   — the chain over family.examples;
+#   compound — one of family.first followed by one of family.second ("Ember" + "delve").
+#
+# reject: regular expressions (case-insensitive) a generated name must not match — clusters that read badly.
+# A style may set `like: <other ancestry>` to share its examples.
+
+model:
+  orders: [2, 1]           # highest first, backing off to a shorter context; a style may set its own. With a few dozen
+                           # examples order 3 mostly returns the examples themselves
+  prior: 0.0005            # Dirichlet prior: a small chance of any letter of the style's alphabet after a seen context (never as the first letter)
+  attempts: 200            # tries per name before the style's pool settles for fewer names
+reject:                    # every style; a name must also begin and end as some example does
+  - "(.)\\1\\1"            # a letter three times running
+  - "[^aeiouy]{4}"         # four consonants running
+  - "[aeiou]{3}"           # three vowels running
+  - "^[^aeiouy]{3}"        # three consonants to begin
+pool: { female: 24, male: 24, family: 24 }   # names per ancestry per settlement, as many as it can make up to these
+
+styles:
+  unspecified: { like: human }
+  other: { like: human }
+
+  human:
+    length: [3, 8]
+    female: [Aldwen, Berrin, Cathra, Delia, Edda, Elsbet, Fenna, Gisla, Hedra, Ilse, Jorra, Katla, Liesa, Maren,
+             Merra, Nella, Odette, Petra, Rosamund, Saskia, Tilde, Una, Wenna, Ysolde, Amice, Brida, Corra, Dagny,
+             Hilde, Mirela, Agathe, Beatrix, Clemence, Dorika, Elinor, Felisa, Gunna, Helewise, Imma, Joanet, Kristel,
+             Lunete, Magdal, Noemi, Orabel, Perrine, Rikka, Sabine, Theda, Ursel, Verena, Willa, Alis, Brunhild,
+             Celestine, Emmeline, Gerda, Isolde, Margery, Rohesia]
+    male: [Aldric, Bram, Cedric, Dorran, Edmar, Falk, Gerold, Hadric, Ivo, Jorund, Kester, Leofric, Merek, Norbert,
+           Osric, Piet, Randal, Sander, Tobin, Ulric, Vance, Wendel, Yorick, Anselm, Bertil, Conrad, Darian, Emeric,
+           Harald, Torvin, Adalbert, Baldwin, Corwin, Drogo, Eberhard, Fulke, Godric, Hamund, Ingram, Jocelin, Lambert,
+           Martel, Nikolas, Odo, Percival, Rainald, Sigmund, Thibault, Urban, Walther, Wystan, Alaric, Benedek,
+           Gunther, Hubert, Lothar, Matthis, Ranulf, Tancred, Gilbert]
+    family: { kind: culture, length: [4, 9] }
+
+  dwarf:
+    length: [3, 8]
+    female: [Ardis, Brunna, Dagra, Disa, Edra, Fridun, Gunhild, Hralda, Ingra, Kelda, Lofna, Marga, Nordis, Orla,
+             Runa, Sigra, Thyra, Ulda, Vigdis, Yrsa, Bekka, Dorna, Hesta, Kirsa, Torva]
+    male: [Agnar, Balrik, Brokkar, Dagur, Durgan, Eitvald, Fargrim, Grundar, Hrolf, Kolbar, Morgrim, Nordak, Orrin,
+           Rurik, Skaldor, Thrandur, Torgek, Ulfgar, Varrin, Bodmar, Dworic, Gromli, Haldor, Korgan, Thorek]
+    family:
+      kind: compound
+      first: [Iron, Stone, Ember, Deep, Copper, Granite, Anvil, Coal, Flint, Hammer, Rune, Silver, Black, Gold, Slate]
+      second: [delve, beard, hand, forge, helm, shield, brow, fist, mantle, vein, grip, hewer, mallet, root, axe]
+
+  gnome:
+    length: [3, 7]
+    female: [Bimsy, Carla, Dimble, Elwicca, Fenwhissel, Gimma, Lilli, Mardy, Nissa, Orlie, Pippa, Quilla,
+             Roswyn, Saffie, Tana, Wenny, Zanna, Bree, Ninka, Tilly, Mimsa, Lorrie, Effi, Juna]
+    male: [Alby, Boddle, Brocc, Dimm, Eldo, Fonkle, Gimble, Jebby, Kellen, Nackle, Orryn, Pock, Roodle, Seebo,
+           Tock, Warryn, Wrenn, Zook, Bimble, Fizzik, Nottle, Pibbin, Quill, Tobbin]
+    family:
+      kind: compound
+      first: [Tinker, Cog, Brass, Glimmer, Fizzle, Nimble, Copper, Spring, Bright, Whistle, Gear, Pebble]
+      second: [wick, spindle, bottle, gauge, button, pocket, sprocket, nob, lamp, tumble, gadget, coil]
+
+  elf:
+    length: [5, 9]
+    female: [Aelwen, Amarith, Caelia, Elenya, Faelith, Ithriel, Laerin, Lirsael, Mirathel, Naeva, Nimriel, Saelis,
+             Sylwen, Taelira, Thessaly, Vaela, Yllara, Ilyrith, Arwessa, Erelith, Lothiel, Naelith, Seriel, Vaenya,
+             Allaris]
+    male: [Aelorn, Caelum, Elorin, Eravel, Faelor, Galinor, Halamar, Ithilor, Laucel, Maelis, Naeril, Roswen,
+           Saevel, Sovaren, Thaliel, Varion, Aerith, Elaron, Ilphen, Lorandil, Mirithor, Taelor, Valanor, Aranel,
+           Sylvaron]
+    family:
+      kind: markov
+      length: [5, 10]
+      examples: [Amastriel, Galaveth, Holimael, Ilvenmir, Liathel, Melirande, Naelith, Sianveth, Xilarien,
+                 Aerendel, Caelvaris, Elendhir, Faeloren, Ithelvar, Lorethiel, Mirvandel, Silvaneth, Thaliornel,
+                 Vaelarin, Yllandor]
+    reject: ["[^aeiouy]{3}"]
+
+  darkElf:
+    length: [4, 9]
+    female: [Akorvae, Belaerith, Charessa, Dhauvra, Ilvessa, Jhaelvyn, Lirdrae, Malvessa, Nedrylle, Quavra,
+             Sabrith, Shrae, Talvrina, Umrae, Vlondra, Xullrae, Zesmyr, Vyrcia, Ardulvae, Ghilvra, Iymrith, Myrvae,
+             Vorrae, Zelvassa]
+    male: [Alvrin, Belgoth, Dantryl, Durdyn, Elkavar, Gelrith, Ilvrin, Jaezrel, Kalvarn, Merith, Nadrel,
+           Orgaloth, Phaezryn, Quevrin, Ryldar, Szorvan, Tebryl, Valzyr, Vornoth, Xundrel, Zakvar, Izzvrak, Mzerith,
+           Velkyn]
+    family:
+      kind: markov
+      length: [5, 10]
+      examples: [Auvrael, Baezrith, Colvaera, Despryn, Eilvrath, Frethyl, Hlaurvan, Hunzael, Mizzvrae, Oblyrr,
+                 Rilvaneth, Sstarvyl, Tlazzir, Vandrael, Xorvyrr, Zauvael, Aleanrahel, Duskryn, Mlezziir, Velvyrr]
+
+  goblin:
+    length: [3, 7]
+    female: [Bikka, Gritta, Hesk, Ilza, Krinna, Mogga, Nix, Pikka, Ragga, Snikka, Tazza, Vix, Yikka, Zirra, Grizzy,
+             Nebba, Skiva, Wikka, Kizzi, Drabba]
+    male: [Bogrik, Drik, Fizzlenack, Gazbit, Grub, Kragg, Mibb, Nack, Rizzik, Skab, Snarg, Tokk, Vrisk, Zib, Gnash,
+           Kibbin, Rotch, Squik, Wrigg, Yazzik]
+    family:
+      kind: compound
+      first: [Rust, Mud, Sharp, Quick, Rat, Fen, Moss, Bent, Grime, Skulk, Pinch, Soot]
+      second: [tooth, ear, finger, nose, toe, grin, nail, knuckle, snout, bag, eye, wit]
+    reject: ["[^aeiouy]{4}"]
+
+  orc:
+    length: [4, 8]
+    female: [Bagra, Emra, Engosh, Kanshif, Myeva, Neegra, Ovakka, Ownra, Shaurga, Sutha, Volgra, Volesh, Yevgra,
+             Grisha, Ulgra, Murzha, Durgha, Kharra, Zogga, Brakka]
+    male: [Drenk, Feshag, Gelk, Henkor, Holgar, Imshak, Kethrag, Krusgar, Mhurrog, Rontak, Shumpag, Thokkar,
+           Gorshnak, Murgash, Ugrak, Dargoth, Kharzug, Lurgan, Brogar, Zugrash]
+    family:
+      kind: compound
+      first: [Skull, Blood, Iron, Ash, Bone, War, Storm, Red, Gore, Grim, Black, Thunder]
+      second: [splitter, tusk, maw, crusher, fang, hide, howl, breaker, scar, jaw, brand, cleaver]
+
+  giant:
+    length: [4, 9]
+    female: [Ashgrid, Bergdis, Eldrun, Frosthild, Gerdha, Hyndla, Ingrith, Jarnsaxa, Kolga, Mardoll, Norvana,
+             Skadhild, Thokka, Vardrun, Ymira, Gunnvor, Hrimdis, Svala, Ulfrun, Bryndis]
+    male: [Aurgel, Baugir, Bergelm, Fornjot, Gymar, Hrimgar, Hrungor, Jarnvald, Kari, Mokkur, Olvald, Surtvar,
+           Thjazar, Utgard, Vafthrud, Ymgard, Bolthor, Hraesvel, Skrymir, Thrumvald]
+    family:
+      kind: compound
+      first: [Frost, Storm, Cliff, Glacier, Moun, Rime, Thunder, Crag, Hail, Snow]
+      second: [walker, shoulder, born, crown, breaker, holder, strider, heart, ward, father]
+
+  serpent:
+    length: [3, 8]
+    female: [Asssira, Eshtia, Ishara, Kesseth, Mazira, Nessith, Ossira, Sashri, Seshra, Tessali, Yssra, Zhessa,
+             Ashveth, Ilisset, Sythra, Vessiel, Hessma, Lisshra, Nazhiri, Quessa]
+    male: [Asheth, Ishkar, Kassath, Mazhur, Nesskar, Ossath, Sarkesh, Sethis, Shazar, Tasketh, Ysskor, Zhaskar,
+           Akhesh, Haszeth, Ixathar, Lisskar, Qethis, Sszorn, Vashkar, Zethros]
+    family:
+      kind: markov
+      length: [5, 9]
+      examples: [Asshkarai, Esssidra, Hazhteth, Isshtarra, Kessothar, Massikesh, Nazzareth, Ossirith, Sashkeval,
+                 Sethizzar, Tassamith, Yshkaros, Zhessarai, Qassithra, Ixhesseth, Lazzirath]
+    reject: ["(.)\\1\\1\\1", "[^aeiouy]{4}", "[aeiou]{3}"]
+    skipDefaultReject: true   # hissing doubles such as "sss" are this people's sound
+
+  draconic:
+    length: [4, 9]
+    female: [Akrath, Birixa, Daarvi, Farivex, Haranna, Havrexa, Jherith, Kavaxa, Korissa, Mishandra, Nalyx,
+             Perrax, Raivanna, Soraxi, Surinth, Thavexa, Uadrith, Valdrith, Zyrrah, Vyshka]
+    male: [Arjhex, Balthrax, Bharvesh, Donavar, Gheshar, Heskrith, Krivax, Medrax, Mehvorn, Nadrakh, Pandrex,
+           Patrix, Rhogarr, Shamvex, Shedrakh, Tarhux, Torvinn, Vyrkhar, Zorvath, Kaldrax]
+    family:
+      kind: markov
+      length: [5, 10]
+      examples: [Clethvanthar, Daarvendrix, Delmiraxis, Drakhavandion, Fenkarabrax, Kepeshvorath, Kerrhyvax,
+                 Kimbathuur, Linxarvendor, Myastrex, Nemmorvax, Norixius, Ophinstrael, Prexivandar, Shestendrax,
+                 Turnuroth, Verthisaurex, Yarjhenth, Vorhaxis, Zarthennor]
+
+  rakhnid:
+    length: [3, 7]
+    female: [Ikri, Kesht, Ktiri, Sklira, Tikka, Vritt, Xikri, Yskri, Ziteth, Akriss, Chitra, Ktessa, Rikki, Skeva,
+             Tkira, Vessk, Xira, Ziska]
+    male: [Akrik, Chitt, Drakt, Ikkar, Kritch, Ksath, Skrit, Tchak, Vrex, Xikt, Zkar, Chirrak, Ktor, Rhisk, Skarr,
+           Tikkit, Vrakk, Xekt]
+    family:
+      kind: compound
+      first: [Silk, Web, Venom, Chitin, Hollow, Eight, Spin, Thread, Shade, Husk]
+      second: [weaver, fang, spinner, step, eye, coil, clutch, strand, nest, leg]
+    reject: ["(.)\\1\\1", "[aeiou]{3}"]
+    skipDefaultReject: true   # clicking clusters such as "ktch" are this people's sound
