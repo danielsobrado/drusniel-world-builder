@@ -26,6 +26,8 @@
     "qa:gods-end-assets": "node scripts/run-gods-end-asset-qa.mjs",
     "extract:authored-assets": "node scripts/extract-authored-assets.mjs && npm run optimize:runtime-assets",
     "optimize:runtime-assets": "node scripts/optimize-runtime-assets.mjs",
+    "build:fallback-assets": "node scripts/build-fallback-assets.mjs",
+    "prepare:local-assets": "node scripts/prepare-donor-rock-assets.mjs && node scripts/prepare-alpine-tree-assets.mjs && node scripts/prepare-tropical-assets.mjs && node scripts/prepare-character-assets.mjs --no-manifest && node scripts/extract-authored-assets.mjs --only donor-rock-pebbles --no-manifest && node scripts/build-fallback-assets.mjs && node scripts/optimize-runtime-assets.mjs --available-only",
     "prepare:wildlife-assets": "node scripts/prepare-wildlife-assets.mjs && npm run optimize:runtime-assets",
     "prepare:character-assets": "node scripts/prepare-character-assets.mjs && npm run optimize:runtime-assets && npm run bake:resident-lods",
     "prepare:construction-textures": "node scripts/prepare-construction-textures.mjs",

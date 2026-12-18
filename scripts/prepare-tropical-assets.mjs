@@ -38,6 +38,7 @@ import { readGlbJson, renderedTriangleCount } from './lib/glb-inspection.mjs';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceDirectory = 'assets/runtime-sources/ground/tropical';
 const donorDirectory = 'public/Assets/terrain/coastal-jungle/objects/tropical-kit';
+const localDonorDirectory = path.join(rootDir, 'public', 'assets', 'gods-end', 'Assets', 'terrain', 'coastal-jungle', 'objects', 'tropical-kit');
 
 /** The light half of the tropical kit, as staged under `sourceDirectory`. */
 const TROPICAL_ASSETS = Object.freeze([
@@ -200,17 +201,19 @@ for (const name of TROPICAL_ASSETS) {
   const relativePath = `${sourceDirectory}/${name}.glb`;
   const sourcePath = path.join(rootDir, relativePath);
   const donorFile = `${name.replaceAll('-', '_')}.glb`;
+  const fallbackDonorPath = path.join(localDonorDirectory, donorFile);
+  const readPath = fs.existsSync(sourcePath) ? sourcePath : fallbackDonorPath;
   let stage = 'read';
   try {
-    if (!fs.existsSync(sourcePath)) {
+    if (!fs.existsSync(readPath)) {
       throw new Error(`canonical source is missing`);
     }
-    const inputBytes = fs.readFileSync(sourcePath);
+    const inputBytes = fs.readFileSync(readPath);
     const inputJson = readGlbJson(inputBytes, relativePath);
     const beforeTriangles = renderedTriangleCount(inputJson);
 
     stage = 'clean';
-    const document = await io.read(sourcePath);
+    const document = await io.read(readPath);
     const root = document.getRoot();
     const beforeVertices = vertexCount(document);
     const removed = dropDegenerateTriangles(document);

@@ -16,6 +16,7 @@ import { CHARACTER_ASSETS } from './character-assets.config.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = path.join(rootDir, 'assets', 'extracted', 'character-manifest.json');
+const skipManifest = process.argv.includes('--no-manifest');
 const DRACO_EXTENSION = 'KHR_draco_mesh_compression';
 
 function hash(bytes) {
@@ -74,7 +75,9 @@ const manifest = {
 };
 
 for (const definition of CHARACTER_ASSETS) {
-  const inputPath = path.join(rootDir, definition.input);
+  const primaryInput = path.join(rootDir, definition.input);
+  const fallbackInput = definition.fallbackInput ? path.join(rootDir, definition.fallbackInput) : null;
+  const inputPath = fs.existsSync(primaryInput) ? primaryInput : (fallbackInput && fs.existsSync(fallbackInput) ? fallbackInput : primaryInput);
   const preparedPath = path.join(rootDir, definition.prepared);
   const inputBytes = fs.readFileSync(inputPath);
   const io = await createSourceIo(inputBytes, definition.input);
@@ -164,5 +167,7 @@ for (const definition of CHARACTER_ASSETS) {
   );
 }
 
-fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
-fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+if (!skipManifest) {
+  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+}

@@ -26,8 +26,11 @@ import {
 } from './lib/donor-tree-prepare.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const localDonorPath = path.join(rootDir, 'public', 'assets', 'gods-end', 'Assets', 'terrain', 'fantasy', 'rocks.glb');
 const donorPath = process.env.DONOR_ROCKS_GLB
-  ?? 'F:/Development/grass-test/public/Assets/terrain/fantasy/rocks.glb';
+  ?? (fs.existsSync('F:/Development/grass-test/public/Assets/terrain/fantasy/rocks.glb')
+    ? 'F:/Development/grass-test/public/Assets/terrain/fantasy/rocks.glb'
+    : localDonorPath);
 const output = 'assets/runtime-sources/rocks/donor/rocks.glb';
 
 const inputBytes = fs.readFileSync(donorPath);

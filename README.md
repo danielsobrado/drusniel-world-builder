@@ -46,8 +46,9 @@ machine, fill them in this order:
 
 1. **Copy from a machine that has them** (fastest, and the only way for licensed packs):
    `public/assets/`, `assets/runtime-sources/`, `assets/extracted/` and `assets/source-cache/`.
-2. **Rebuild what can be downloaded** (Poly Haven scans are CC0; the scan and tree builds
-   need Blender 5 on `PATH` or in `BLENDER_EXECUTABLE`):
+2. **Rebuild everything locally from downloadable and repo-local sources** (Poly Haven scans are CC0;
+   the scan and tree builds need Blender 5 on `PATH` or in `BLENDER_EXECUTABLE`, and the Draco-encoded
+   donor models in `public/assets/gods-end/Assets/` need `npm install --no-save draco3dgltf`):
 
    ```bash
    npm run fetch:understory-sources   # ferns, flowers, logs, shrubs (~240 MiB)
@@ -55,17 +56,19 @@ machine, fill them in this order:
    npm run fetch:tree-sources         # needle, leaf and bark scans for the tree builders
    blender -b --factory-startup --python tools/blender/boreal_trees/build_boreal_trees.py -- --no-render
    # the same for rainforest_trees, savanna_trees and swamp_trees
-   npm run optimize:runtime-assets -- --available-only
+   npm run prepare:local-assets       # donor rocks, alpine trees, tropical kit, characters, pebbles, fallback flora/birds, and gltfpack publish
    ```
 
-   `--available-only` publishes every model whose source exists, lists the rest, and leaves the
-   committed `assets/runtime-asset-manifest.json` untouched. A release build runs without it.
-   The donor rocks come from `scripts/prepare-donor-rock-assets.mjs` (set `DONOR_ROCKS_GLB` to the
-   grass-test `fantasy/rocks.glb`; the Gods' End import keeps a copy under
-   `public/assets/gods-end/Assets/terrain/fantasy/`) and need `npm install --no-save draco3dgltf`.
-3. **Licensed packs cannot be scripted.** The Sketchfab scenes behind the extracted trees, grass,
-   characters and wildlife are listed with their source URLs in `assets/extracted/*manifest.json`.
-   Download them by hand into the listed `input` paths, then run `npm run extract:authored-assets`.
+   `npm run prepare:local-assets` reuses the repo's own `public/assets/gods-end/Assets/` donors
+   (rocks, alpine `tree10`/`tree11`, tropical kit, and all 8 rigged characters), generates
+   deterministic repo-local fallback GLBs for the 22 Sketchfab grass/weed/aquatic plants and 2
+   rigged birds (`scripts/build-fallback-assets.mjs`, skipping any file that already exists), and
+   runs `optimize:runtime-assets -- --available-only` without modifying tracked manifests. That
+   populates all **128 of 128** runtime GLBs so the game runs with zero missing models.
+3. **Licensed Sketchfab packs (optional when replacing fallbacks).** The Sketchfab scenes behind the
+   original extracted grass, weeds, lotus and bird packs are listed with their source URLs in
+   `assets/extracted/*manifest.json`. Download them into the listed `input` paths and run
+   `npm run extract:authored-assets` / `npm run prepare:wildlife-assets` to replace the fallbacks.
 
 `npm run validate:assets` reports what is still missing.
 

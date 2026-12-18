@@ -64,8 +64,11 @@ import {
 } from './lib/donor-tree-prepare.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const localDonorDir = path.join(rootDir, 'public', 'assets', 'gods-end', 'Assets', 'terrain', 'fantasy');
 const donorDirectory = process.env.ALPINE_DONOR_DIR
-  ?? 'F:/Development/grass-test/public/Assets/terrain/fantasy';
+  ?? (fs.existsSync('F:/Development/grass-test/public/Assets/terrain/fantasy')
+    ? 'F:/Development/grass-test/public/Assets/terrain/fantasy'
+    : localDonorDir);
 // meshoptimizer's error threshold is a fraction of the mesh extent; 1 means
 // "unconstrained", so the requested ratio is what actually bounds the result.
 const SIMPLIFY_ERROR = 1;

@@ -1882,7 +1882,7 @@ were trimmed and levelled offline but not heard in game.
   `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
   test. Pass `--machine desktop-rtx4080` or `--machine laptop-rtx5050` to every
   runner command, each with its own BASE and CAND servers. The general preconditions above apply on each machine.
-  On the laptop: 88 of 128 runtime GLBs are built locally and 40 licensed Sketchfab GLBs remain absent (desktop unavailable for ~10 days; `serve-world-visual-snapshot.mjs` currently requires all 128 manifest hashes to match, which must be handled or reconciled before running frozen-snapshot world A/Bs on a partial checkout);
+  On the laptop: all **128 of 128** runtime GLBs are now published locally via `npm run prepare:local-assets` (88 Poly Haven/Blender + 15 exact `gods-end` donors + 1 tracked `grass-scene.glb` + 24 deterministic repo-local fallback flora/birds; `serve-world-visual-snapshot.mjs` currently enforces desktop manifest hashes, so frozen-snapshot A/Bs on this laptop need a local-asset flag until synced with the desktop in ~10 days);
   the runner uses installed Chrome there and forces the RTX 5050 over the Intel iGPU, and rejects any run that records
   another adapter.
 - Servers, each in its own terminal, after checking both SHAs are full and fixed:

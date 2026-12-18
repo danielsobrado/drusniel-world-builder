@@ -18,6 +18,7 @@ import { AUTHORED_ASSET_EXTRACTIONS } from './authored-asset-extraction.config.m
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const onlyIndex = process.argv.indexOf('--only');
 const onlyKey = onlyIndex >= 0 ? process.argv[onlyIndex + 1] : null;
+const skipManifest = process.argv.includes('--no-manifest');
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
 
 // Serialised deliberately. Encoding several textures at once intermittently
@@ -376,8 +377,10 @@ async function main() {
       .map((definition) => bySource.get(definition.key))
       .filter(Boolean);
   }
-  fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
-  fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  if (!skipManifest) {
+    fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+    fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  }
   console.log(
     `extracted ${outputCount} individual assets; ${publishedCount} selected for runtime`,
   );
