@@ -13,7 +13,7 @@ default.
 |---|---|---|---|
 | V00 | NATIVE_QUEUED | controls, selector, runner, release fixture | `off` parity against BASE on native hardware (queue item 68) |
 | V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
-| V02 | CPU_PARTIAL, native pending | gap field, permission certifier, wrapper routing (`8c63ce7e`) | no caster source registered (permission 0 everywhere); WSC producer; blade root height; trunks, rocks and masonry not wrapped; motion gate |
+| V02 | CPU_PASS (field, feed, routing), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`) | blade root height; trunks, rocks and masonry not wrapped; motion, blocker and positive-work gates native |
 | V03–V09 | PLANNED | — | V00 |
 | V10 | PLANNED | — | V00–V09 |
 
@@ -126,3 +126,16 @@ reviewerVerdict: PENDING
 - Graph walks: `off` reads neither the gap phase nor the companion; V02 reads both in terrain, meadow and understory wrappers; an ungated receiver is untouched; V01 alone does not move the gaps.
 
 Related suites (shadow, meadow, terrain, foliage, understory, winter, TSL rules): 412/414. The two failures do not touch V02 files: `ImpostorCullNodes.js:13` in `tsl-conditional-bodies` (also fails on BASE) and `forestLeafTint` "biomes outside the table stay untinted" (leaf-tint table, not touched here).
+
+### V02 · Caster feed (`ab16d7f7`)
+
+- **Feed.** `forest/sunCasterFeed.js` holds one registered source. `CollisionP2Bootstrap` registers the collision world when it creates the runtime and releases it on dispose. The source vouches for a region only when trees, rocks, objects, constructions and settlements (or kit towns) all have collision components, and `checkAabbReadiness` says every owner chunk under it is built. It returns the AABBs of blocking and walkable colliders. Triggers are excluded, and crowns have no collider. The runtime now lists its `components`.
+- **Region.** It covers the window plus, for each bin corner, the up-sun reach of a solid standing up to `MAX_SOLID_CASTER_METRES` (60 m) above the highest resident terrain. The 60 m limit is the assumption; a taller solid outside that reach would be missed. At low sun the reach leaves the collision ring (radius 1 chunk), so nothing is certified there.
+- **Shadows.** `rasterizeCasterShadows` sweeps each box down-sun for each bin corner, from the box itself to where its top meets the window's lowest floor. It is grown by `blockerMarginMetres`, half a texel and the arc bulge (sweep × bin spread), and marked row by row. A test checks that every exact shadow point of an 18 m box over the whole bin is marked. With 9 m trunks at 8 m spacing, 48 % of the floor is marked.
+- **Terrain.** `wscTerrainUpperBound.js` bounds the terrain by the highest vertex of every cell touching the queried square (a cell never rises above its corners). It returns NaN where any of that terrain is not resident, and its revision hashes every resident page.
+- **Job.** `wscSunPermission.js` keys certification on window generation, sun bin, feed revision and terrain revision. Any change clears alpha in that frame. Certification runs row by row under the WSC slice deadline into scratch and is published whole through the publication budget. A new WSC window zeroes alpha in its build buffer, so reused texels never carry old permission. Counter `wscSunPermissionTexels`.
+- **Residual risk for the native blocker test.** A solid whose mesh draws (and casts) before its collider is committed is not in the feed for those frames. The test must cover a building streamed in late.
+
+CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, recertifies when it leaves, clears without a feed or with V02 off; family completeness). Collision suites 256/256.
+
+**Laptop finding, fixed in `af58755a`.** On this laptop, walk mode showed "Preparing the ground… 1 chunk left" forever. `public/assets/rocks/donor/rocks.glb` is absent (git-ignored, built by `scripts/prepare-donor-rock-assets.mjs` from `F:/Development/grass-test`, which is not here). The rock blockers raise "Required rock assets failed", so every tree manifest fails and no trees draw; this is also why the V01 laptop check saw none. Tree and rock collision deferred each chunk forever instead of failing. They now raise the same error, and the HUD shows "Collision failed in 0:-1: Required rock assets failed: …". A rock layer that settled with no rock models builds empty.

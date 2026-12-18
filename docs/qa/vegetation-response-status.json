@@ -69,11 +69,12 @@
     },
     {
       "id": "V02",
-      "status": "CPU_PARTIAL",
+      "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
       "candidateSha": null,
       "implementationCommits": [
-        "8c63ce7e"
+        "8c63ce7e",
+        "ab16d7f7"
       ]
     }
   ]
