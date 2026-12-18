@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { dot, float, max, mix, normalWorld, smoothstep, vec3 } from 'three/tsl';
 import { resolveCanopyGrade } from './canopyGrade.js';
+import { applyBiomePaletteResponse } from './biomePaletteResponse.js';
 
 /** Brightest channel a petal keeps: hue survives, only its value is lifted. */
 const PETAL_MIN_PEAK = .56;
@@ -55,6 +56,13 @@ export function resolveFoliagePalette(config = {}, tileId = null) {
     base.lerp(shadowColor, biomeCanopy ? 0.18 : 0.07);
     tip.lerp(lightColor, biomeCanopy ? 0.36 : 0.15);
   }
+  // V07 (off: no change): green stops lean toward the biome's body, luminance kept,
+  // saturation change limited, faded by snow; authored ramps keep their stops.
+  applyBiomePaletteResponse({ base, tip }, {
+    shadow: shadowColor, light: lightColor, canopy: biomeCanopy ? new THREE.Color(biomeCanopy) : null,
+    authoredRamp: Boolean(ramp), graded: tileId !== null && canopy !== null,
+    snow: tileId !== null ? (config.biomeLooks?.snow?.ground?.[tileId] ?? 0) : 0,
+  });
   // The grass renders warmer than its configured pigment (ground style, stand tones,
   // warm transmission): measured at noon, plants read blue/green 0.6 to the sward's
   // 0.45 with red/green matched. Pull only blue, so the layers share one hue family.
