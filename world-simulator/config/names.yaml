@@ -127,7 +127,7 @@ styles:
            Thjazar, Utgard, Vafthrud, Ymgard, Bolthor, Hraesvel, Skrymir, Thrumvald]
     family:
       kind: compound
-      first: [Frost, Storm, Cliff, Glacier, Moun, Rime, Thunder, Crag, Hail, Snow]
+      first: [Frost, Storm, Cliff, Glacier, Mount, Rime, Thunder, Crag, Hail, Snow]
       second: [walker, shoulder, born, crown, breaker, holder, strider, heart, ward, father]
 
   serpent:
