@@ -59,6 +59,7 @@ async function runVisual(manifest, looks, options, servers, out, run, captures, 
     groups.get(group).shots.add(capture.shot.name);
   }
   for (const [name, group] of groups) {
+    const beforeGroupFailures = failures.length;
     const dir = path.join(out, 'visual', name);
     const args = ['scripts/run-environment-look-qa.mjs', '--url', servers[group.server], '--only', [...group.shots].join(','), '--no-gates', '--out', dir];
     if (group.arm) args.push('--vegetationResponse', group.arm);
@@ -71,7 +72,7 @@ async function runVisual(manifest, looks, options, servers, out, run, captures, 
     const wrongGpu = adapterProblem(machine, report.adapter);
     if (wrongGpu) failures.push(`${name} ${wrongGpu}`);
     captures.push({ group: name, arm: group.arm, server: group.server, shots: [...group.shots], report: path.relative(out, path.join(dir, 'report.json')) });
-    if (failures.length) return;
+    if (failures.length > beforeGroupFailures) return;
   }
 }
 
