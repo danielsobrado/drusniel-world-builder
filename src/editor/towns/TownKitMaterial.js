@@ -47,6 +47,7 @@ import { RENDER_PALETTE, ROLE, surfaceOf } from './TownKitSurfaces.js';
 import { publishCoatCoverage } from '../stylized/surfaceCoatings/CoatCoverage.js';
 import { orientedScreenDitherThreshold } from '../stylized/lod/screenDither.js';
 import { TIMED_FADE_SECONDS, timedFadeNode } from '../stylized/lod/timedFade.js';
+import { applySunGapOutdoorSolid } from '../stylized/forest/understoryShadowTransmittance.js';
 
 /**
  * The one material every opaque town surface draws with.
@@ -305,6 +306,7 @@ export function createTownKitMaterial(atlas, look, { tier = 'near' } = {}) {
   const selfEmissive = sample.mul(tint.rgb).add(flameHeartBoost).mul(tint.w).mul(mix(float(1), flicker, flame));
   const shadeEmissive = footing.groundLight(buildingShadeEmission(colour, { snowCover }), colour).mul(float(1).sub(flame));
   material.emissiveNode = selfEmissive.add(shadeEmissive);
+  applySunGapOutdoorSolid(material, 'townKit');
   return material;
 }
 

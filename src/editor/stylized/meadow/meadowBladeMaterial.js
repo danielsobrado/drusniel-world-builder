@@ -96,7 +96,10 @@ export function createMeadowBladeMaterial({
   if (handoff) applyHandoff(material, { base: blade.base, fadeIn: null, fadeOut: uniforms.handoff });
   applyPublicationFade(material, { instance: blade, time: uniforms.time });
   // Under the crowns the grass takes the floor's leaf-filtered sun (terrainMaterial.js).
-  applyCanopyGatedLeafShadowTransmittance(material, { canopy }, null, { family: 'meadowBlade' });
+  // V02 projects from the blade's real height: the deformed point minus its transformed root.
+  applyCanopyGatedLeafShadowTransmittance(material, { canopy }, null, {
+    family: 'meadowBlade', receiverHeight: positionWorld.y.sub(blade.base.y),
+  });
   applyCloudShadow(material, config.sky, { cacheNoise: true });
   applyJungleMist(material, config.ambientEffects);
   return assignGrassMaterialData(material);

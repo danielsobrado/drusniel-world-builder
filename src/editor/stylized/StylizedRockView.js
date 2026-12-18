@@ -59,6 +59,7 @@ import { rockWaterContact } from './localRockWater.js';
 import { staticWaterContactAt } from '../water/StaticWaterSample.js';
 import { createOceanDistanceField } from '../water/OceanDistanceField.js';
 import { coatCoverageOf, inheritCoatCoverage } from './surfaceCoatings/CoatCoverage.js';
+import { applySunGapOutdoorSolid } from './forest/understoryShadowTransmittance.js';
 
 const ROCK_CLUSTER_SEED_OFFSET = 0xa7;
 /** Minimum triangles for a prototype to be scaled up 4.5–8.5x as a rock formation keystone/stone. */
@@ -139,6 +140,7 @@ export function createStylizedRockMaterial(mesh, config, weathering, geometry = 
     snowCover: coatCoverageOf(material).snow ?? null,
   }), stone);
   applyJungleMist(material, config?.ambientEffects);
+  applySunGapOutdoorSolid(material, 'rock');
   material.needsUpdate = true;
   return material;
 }

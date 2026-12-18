@@ -286,3 +286,45 @@ test('a feed vouches only with every solid family', () => {
   assert.equal(solidFamiliesComplete(['trees', 'rocks', 'objects', 'constructions']), false);
   assert.equal(solidFamiliesComplete(['rocks', 'settlements', 'objects', 'constructions']), false);
 });
+
+// --- Rigid outdoor receivers and receiver-known heights (plan V02 step 5).
+import { applySunGapOutdoorSolid } from '../../src/editor/stylized/forest/understoryShadowTransmittance.js';
+import { sunGapShadowTerms } from '../../src/editor/stylized/forest/sunGapShadow.js';
+
+test('off: bark, rocks and masonry are returned untouched', () => {
+  arm('off');
+  for (const family of ['bark', 'rock', 'masonry', 'townKit']) {
+    const material = { userData: {}, receivedShadowNode: null };
+    assert.equal(applySunGapOutdoorSolid(material, family), material);
+    assert.equal(material.receivedShadowNode, null, family);
+    assert.equal(material.userData.leafShadowTransmittance, undefined, family);
+  }
+  assert.deepEqual(vegetationResponseState().consumers, {});
+});
+
+test('V02: bark, rocks and masonry read the gap phase and permission through the WSC gate, once', () => {
+  arm('V02');
+  for (const family of ['bark', 'rock', 'masonry']) {
+    const material = { userData: {}, receivedShadowNode: null, receivedShadowPositionNode: null };
+    applySunGapOutdoorSolid(material, family);
+    const first = material.receivedShadowNode;
+    applySunGapOutdoorSolid(material, family);
+    assert.equal(material.receivedShadowNode, first, `${family} wrapped twice`);
+    assert.equal(material.userData.leafShadowCanopyGated, true, family);
+    const graph = first(float(0.3));
+    assert.equal(readsCompanion(graph), true, family);
+    assert.equal(readsGapPhase(graph), true, family);
+  }
+  assert.deepEqual([...vegetationResponseState().consumers.V02].sort(), ['bark', 'masonry', 'rock']);
+  arm('off');
+});
+
+test('a receiver-known height wins over the WSC floor; without either it is zero', () => {
+  arm('V02');
+  const marker = float(1.25);
+  const own = sunGapShadowTerms({ canopy: float(0.5), height: float(40) }, { family: 'meadowBlade', receiverHeight: marker });
+  assert.equal(reaches(own.sample, v => v === marker), true, 'blade root height must feed the projection');
+  const none = sunGapShadowTerms({ canopy: float(0.5) }, { family: 'terrain' });
+  assert.equal(reaches(none.sample, v => v === marker), false);
+  arm('off');
+});

@@ -14,6 +14,7 @@ import { barkParallax } from './BarkParallax.js';
 import { applyTreeBarkWetSurface } from './TreeWetSurface.js';
 import { meanVertexColor } from './meanVertexColor.js';
 import { BARK_PROFILE_COLORS } from '../lod/treeAtlasColors.js';
+import { applySunGapOutdoorSolid } from './understoryShadowTransmittance.js';
 
 const colorNode = value => vec3(...new THREE.Color(value).toArray());
 
@@ -83,6 +84,8 @@ function finishBark(material, { barkWeathering, barkGrade, sway, surface }) {
   if (sway?.time) material.positionNode = treeBendPosition(sway);
   material.userData.barkLighting = true;
   material.userData.treeBarkSurface = surface;
+  // V02: the moving gap field reaches the lower trunk as it reaches the floor (off: untouched).
+  applySunGapOutdoorSolid(material, 'bark');
   return addTreeEmission(
     material,
     groundLitEmission(material, treeBarkEmission(material.colorNode, { height: material.treeGroundHeightNode ?? positionGeometry.y }), material.colorNode),

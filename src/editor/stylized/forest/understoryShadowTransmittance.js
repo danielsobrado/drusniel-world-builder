@@ -4,7 +4,7 @@ import { worldNoiseField } from '../worldNoise.js';
 import { WORLD_NOISE_LAYERS } from '../worldNoiseLayout.js';
 import { foliageCalibration } from './foliageCalibration.js';
 import { foliageLight } from './foliageLight.js';
-import { sunGapShadowTerms } from './sunGapShadow.js';
+import { applySunGapSolidReceiver, sunGapShadowTerms } from './sunGapShadow.js';
 
 /** Canopy coverage thresholds over which understory leaf shadow transmittance ramps in. */
 export const UNDERSTORY_SHADOW_CANOPY_MIN = 0.05;
@@ -81,11 +81,14 @@ export function leafEdgeShadowPosition(xz, noise, weight) {
  *   (a material without a sampler to spare: fbm flecks, no leafy edge)
  * @param {string} [options.family] receiver family, recorded when vegetation response V02 reads
  *   the moving gap field and the sun permission (`sunGapShadow.js`); V02 off leaves this graph as it was
+ * @param {object|null} [options.receiverHeight] world metres above the receiver's own root, for
+ *   receivers that know it (meadow blades and cards); read only by V02
  */
 export function applyCanopyGatedLeafShadowTransmittance(material, groundContact = null, fleck = null, {
   height = null,
   noise = worldNoiseField(WORLD_NOISE_LAYERS.shade),
   family = 'ground',
+  receiverHeight = null,
 } = {}) {
   if (material.userData.leafShadowTransmittance) return material;
   const previous = material.receivedShadowNode;
@@ -102,7 +105,7 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
     const gate = groundContact.validity
       ? mix(float(1), underCanopy, groundContact.validity.clamp(0, 1))
       : underCanopy;
-    const moving = sunGapShadowTerms(groundContact, { family });
+    const moving = sunGapShadowTerms(groundContact, { family, receiverHeight });
     const xz = moving?.sample ?? sunProjectedXZ(height);
     let gap = (fleck ?? sunFleckField(xz, { noise })).mul(foliageCalibration.leafSunFleck);
     if (moving) gap = gap.mul(moving.motion);
@@ -122,4 +125,9 @@ export function applyCanopyGatedLeafShadowTransmittance(material, groundContact 
   material.userData.leafShadowTransmittance = true;
   material.userData.leafShadowCanopyGated = hasGate;
   return material;
+}
+
+/** V02 on bark, stones and exterior masonry; returns the material untouched while V02 is off. */
+export function applySunGapOutdoorSolid(material, family) {
+  return applySunGapSolidReceiver(material, applyCanopyGatedLeafShadowTransmittance, { family });
 }
