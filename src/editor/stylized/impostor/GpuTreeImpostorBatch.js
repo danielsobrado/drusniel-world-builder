@@ -1,5 +1,4 @@
 import { admitCompute } from '../../performance/gpu/GpuComputeBudget.js';
-import { frameUniform } from '../../../render/FrameUniforms.js';
 import { trackInitialComputeDraw, cancelInitialInstanceDraw } from '../../../render/preparation/InitialInstancePreparation.js';
 import { PerfCounters } from '../../performance/qa/PerfCounters.js';
 import * as THREE from 'three/webgpu';
@@ -10,7 +9,8 @@ import {
   storage,
   struct,
   uint,
-  } from 'three/tsl';
+  uniform,
+} from 'three/tsl';
 import { markAttributeSubrangeUpdated } from '../attributeUpload.js';
 import { completeIterator } from '../ResumableIterator.js';
 import { writeImpostorAttribute } from './ImpostorAttributeUpdates.js';
@@ -91,8 +91,9 @@ export class GpuTreeImpostorBatch {
       offset: 'uint',
     }, 'VegetationDrawBuffer');
     const drawStorage = storage(drawBuffer, drawStruct, drawBuffer.count);
-    const countUniform = frameUniform(0, 'uint');
-    const originUniform = frameUniform(new THREE.Vector3());
+    // Per-batch uniforms: frameGroup only uploads once per frameId, which strands back-to-back updates.
+    const countUniform = uniform(0, 'uint');
+    const originUniform = uniform(new THREE.Vector3());
 
     const computeReset = Fn(() => {
       drawStorage.element(0).get('vertexCount').assign(uint(6));

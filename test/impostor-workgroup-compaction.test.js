@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import * as THREE from 'three/webgpu';
+import { storage, struct, uniform } from 'three/tsl';
 import { impostorCompactionPlan, impostorCullDispatch } from '../src/editor/stylized/impostor/ImpostorCompactionPlan.js';
+import { createImpostorCullNodes } from '../src/editor/stylized/impostor/ImpostorCullNodes.js';
 
 const limits = { maxComputeInvocationsPerWorkgroup: 256, maxComputeWorkgroupSizeX: 256,
   maxComputeWorkgroupStorageSize: 16384, maxComputeWorkgroupsPerDimension: 65535 };
@@ -60,4 +63,42 @@ test('scan compaction emits exact visible IDs without duplicates regardless of g
       }
     }
   }
+});
+
+test('workgroup compaction WGSL alternates ping-pong scan buffers across strides', () => {
+  const renderer = new THREE.WebGPURenderer({ canvas: {
+    width: 1, height: 1, style: {}, addEventListener() {}, removeEventListener() {},
+  } });
+  renderer.hasFeature = () => false;
+  renderer.hasCompatibility = () => true;
+  renderer.backend.capabilities.getUniformBufferLimit = () => 65536;
+  renderer._bindings = { getSharedBindGroup: group => group };
+  const b4 = new THREE.StorageBufferAttribute(new Float32Array(256), 4);
+  const b1 = new THREE.StorageBufferAttribute(new Uint32Array(64), 1);
+  const db = new THREE.IndirectStorageBufferAttribute(new Uint32Array([6, 0, 0, 0, 0]), 5);
+  const ds = struct({
+    vertexCount: 'uint', instanceCount: { type: 'uint', atomic: true },
+    firstVertex: 'uint', firstInstance: 'uint', offset: 'uint',
+  }, 'VegetationDrawBuffer');
+  const inputs = {
+    countUniform: uniform(0, 'uint'),
+    transformRead: storage(b4, 'vec4', 64).toReadOnly(),
+    parameterRead: storage(b4, 'vec4', 64).toReadOnly(),
+    planeRead: storage(b4, 'vec4', 6).toReadOnly(),
+    originUniform: uniform(new THREE.Vector3()),
+    drawStorage: storage(db, ds, 1),
+    visibleWrite: storage(b1, 'uint', 64),
+  };
+  const plan = impostorCompactionPlan(65536, limits);
+  const builder = renderer.backend.createNodeBuilder(null, renderer);
+  builder.compute = createImpostorCullNodes(inputs, 65536, plan);
+  builder.build();
+  const wgsl = builder.computeShader;
+  const readArrays = [...wgsl.matchAll(/localId\.x >= (\d+)u[\s\S]*?(\bWorkgroupArray_\d+)\[\s*\(\s*localId\.x - \1u\s*\)\s*\]/g)]
+    .map(match => ({ stride: Number(match[1]), array: match[2] }));
+  assert.deepEqual(readArrays.map(row => row.stride), [1, 2, 4, 8, 16, 32]);
+  for (let i = 1; i < readArrays.length; i++) {
+    assert.notEqual(readArrays[i].array, readArrays[i - 1].array, `stride ${readArrays[i].stride} must read ping-ponged array`);
+  }
+  assert.doesNotMatch(wgsl, /\/\/ return /);
 });

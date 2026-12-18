@@ -10,7 +10,9 @@ function visibility(sourceIndex, { countUniform, transformRead, parameterRead, p
     visible.assign(1);
     for (let i = 0; i < 6; i++) {
       const plane = planeRead.element(i);
-      If(dot(plane.xyz, renderPosition).add(plane.w).lessThan(parameters.w.negate()), () => visible.assign(0));
+      If(dot(plane.xyz, renderPosition).add(plane.w).lessThan(parameters.w.negate()), () => {
+        visible.assign(0);
+      });
     }
   });
   return visible;
@@ -38,20 +40,28 @@ export function createImpostorCullNodes(inputs, capacity, plan) {
     workgroupBarrier();
     let from = 0;
     for (let stride = 1; stride < width; stride *= 2) {
-      const sum = scan[from].element(lane).toVar();
-      If(lane.greaterThanEqual(stride), () => sum.addAssign(scan[from].element(lane.sub(stride))));
-      scan[1 - from].element(lane).assign(sum);
+      // Capture per-iteration arrays: TSL evaluates If() callbacks after the loop finishes.
+      const src = scan[from];
+      const dst = scan[1 - from];
+      const sum = src.element(lane).toVar();
+      If(lane.greaterThanEqual(stride), () => {
+        sum.addAssign(src.element(lane.sub(stride)));
+      });
+      dst.element(lane).assign(sum);
       workgroupBarrier();
       from = 1 - from;
     }
-    const total = scan[from].element(uint(width - 1));
+    const finalScan = scan[from];
+    const total = finalScan.element(uint(width - 1));
     If(lane.equal(0), () => {
       base.element(uint(0)).assign(0);
-      If(total.greaterThan(0), () => base.element(uint(0)).assign(atomicAdd(counter, total)));
+      If(total.greaterThan(0), () => {
+        base.element(uint(0)).assign(atomicAdd(counter, total));
+      });
     });
     workgroupBarrier();
     If(visible.greaterThan(0), () => {
-      const outputIndex = base.element(uint(0)).add(scan[from].element(lane)).sub(1);
+      const outputIndex = base.element(uint(0)).add(finalScan.element(lane)).sub(1);
       visibleWrite.element(outputIndex).assign(index);
     });
   })().computeKernel([width]);
