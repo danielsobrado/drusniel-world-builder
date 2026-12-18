@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { sampleHeight } from '../scatterMath.js';
 import { WSC_DEFAULT_ROUGHNESS_BYTE } from '../worldSurfaceContext/WorldSurfaceContextState.js';
+import { writeWscCanopyTexel } from '../worldSurfaceContext/WscCanopyCompanion.js';
 import {
   sampleMaterialBakeChannels,
   sampleRgba8Bilinear,
@@ -58,12 +59,13 @@ export function encodeTexelHeight(height, baseHeight) {
 }
 
 /**
- * Returns `write(slot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight)`,
- * which fills one texel and returns its raw height (NaN when the texel is invalid).
+ * Returns `write(slot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight, canopyOut)`,
+ * which fills one texel and returns its raw height (NaN when the texel is invalid). `canopyOut`
+ * is the optional V01 companion buffer (WscCanopyCompanion.js), written from the texel's tile.
  */
 export function createWscTexelWriter({
   soilTable, forestLitter, forestGrassCoreDensity, surfaceEvaluator, worldNoisePixels,
-  slotsByChunk, chunkSize, tileSize, chunkWorldSize, step,
+  slotsByChunk, chunkSize, tileSize, chunkWorldSize, step, canopyPaletteBytes = null,
 }) {
   const halfStep = step * 0.5;
   const bakeScratch = {
@@ -90,8 +92,9 @@ export function createWscTexelWriter({
     return sampleHeight(s.page, lx, lz, chunkSize);
   };
 
-  return function write(slot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight) {
+  return function write(slot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight, canopyOut = null) {
     const d = slot?.descriptor;
+    if (canopyOut) writeWscCanopyTexel(canopyOut, offset, null, 0, false);
     if (!slot?.page?.heights || d.chunkX !== chunkX || d.chunkZ !== chunkZ) {
       writeEmptyTexel(geo, base, eco, offset);
       return Number.NaN;
@@ -202,6 +205,7 @@ export function createWscTexelWriter({
     eco[offset + 1] = Math.round(clamp01(canopy) * 255);
     eco[offset + 2] = Math.round(clamp01(litter) * 255);
     eco[offset + 3] = Math.round(effectiveVeg * 255);
+    if (canopyOut) writeWscCanopyTexel(canopyOut, offset, canopyPaletteBytes, tileId, true);
     return h;
   };
 }

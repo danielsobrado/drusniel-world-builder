@@ -26,6 +26,16 @@ export class WscRebuildCache {
     this.originX = 0;
     this.originZ = 0;
     this.noiseVersion = -1;
+    /** V01 canopy companion: the published texture's own bytes, so publishing is the store. */
+    this.canopy = null;
+    this.canopyRevision = null;
+  }
+
+  /** Attaches the companion's published buffer; its palette revision gates reuse. */
+  attachCanopy(buffer, revision) {
+    if (this.canopy !== buffer || this.canopyRevision !== revision) this.valid = false;
+    this.canopy = buffer;
+    this.canopyRevision = revision;
   }
 
   invalidate() {
@@ -83,8 +93,9 @@ export class WscRebuildCache {
    * from; a chunk that changed during the build must carry a value no slot can
    * match (STALE_SIGNATURE) so the next build re-evaluates it.
    */
-  store({ originX, originZ, noiseVersion, signatures, geo, base, eco, heights }) {
+  store({ originX, originZ, noiseVersion, signatures, geo, base, eco, heights, canopy = null }) {
     this.heights.set(heights);
+    if (this.canopy && canopy) this.canopy.set(canopy);
     this.geo.set(geo);
     this.base.set(base);
     this.eco.set(eco);

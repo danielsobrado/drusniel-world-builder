@@ -18,6 +18,8 @@ import {
 import { createTerrainSurfaceEvaluator } from '../worldSurfaceContext/TerrainSurfaceEvaluator.js';
 import { STALE_SIGNATURE, WscRebuildCache, slotChunkSignature } from './wscRebuildCache.js';
 import { createWscTexelWriter, encodeTexelHeight } from './wscTexelWriter.js';
+import { createWscCanopyBuild } from './wscCanopyBuild.js';
+import { releaseWscCanopyTexture } from '../worldSurfaceContext/WscCanopyCompanion.js';
 
 export { contactGrassSuppression } from './wscTexelWriter.js';
 
@@ -137,6 +139,8 @@ export class GroundContactField {
     this.buildGeo = new Uint16Array(wscGeoTexture.image.data.length);
     this.buildBase = new Uint8Array(wscBaseTexture.image.data.length);
     this.buildEco = new Uint8Array(wscEcoTexture.image.data.length);
+    // V01/V02 companion: allocated only when a vegetation response provider reads it.
+    this.canopy = createWscCanopyBuild(config, this.rebuildCache);
     this.pendingBuild = null;
     this.disposed = false;
   }
@@ -342,6 +346,7 @@ export class GroundContactField {
         soilTable: this.soilTable, forestLitter: this.forestLitter,
         forestGrassCoreDensity: this.forestGrassCoreDensity, surfaceEvaluator: this.surfaceEvaluator,
         worldNoisePixels: this.worldNoisePixels, slotsByChunk, chunkSize, tileSize, chunkWorldSize, step,
+        canopyPaletteBytes: this.canopy?.palette.bytes ?? null,
       }),
     };
     prepareWscLabBuild(this, job, chunkSize, tileSize);
@@ -358,6 +363,7 @@ export class GroundContactField {
     const geo = this.buildGeo;
     const base = this.buildBase;
     const eco = this.buildEco;
+    const canopy = this.canopy?.build ?? null;
     for (; job.row < res; job.row += 1) {
       if (deadline !== Infinity && performance.now() >= deadline) return false;
       const iz = job.row;
@@ -382,13 +388,14 @@ export class GroundContactField {
             base[offset + c] = previous.base[from + c];
             eco[offset + c] = previous.eco[from + c];
           }
+          if (canopy) for (let c = 0; c < 4; c += 1) canopy[offset + c] = previous.canopy[from + c];
           const reusedHeight = previous.heights[source];
           heights[texel] = reusedHeight;
           if (Number.isFinite(reusedHeight)) geo[offset] = encodeTexelHeight(reusedHeight, baseHeight);
           job.reused += 1;
           continue;
         }
-        heights[texel] = write(cachedSlot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight);
+        heights[texel] = write(cachedSlot, chunkX, chunkZ, worldX, worldZ, geo, base, eco, offset, baseHeight, canopy);
       }
     }
     return true;
@@ -406,6 +413,7 @@ export class GroundContactField {
     this.rebuildCache.store({
       originX: job.originX, originZ: job.originZ, noiseVersion: job.noiseVersion, signatures: job.signatures,
       geo: this.buildGeo, base: this.buildBase, eco: this.buildEco, heights: this.texelHeights,
+      canopy: this.canopy?.build ?? null,
     });
     wscGeoTexture.image.data.set(this.buildGeo);
     wscBaseTexture.image.data.set(this.buildBase);
@@ -416,6 +424,7 @@ export class GroundContactField {
     wscGeoTexture.needsUpdate = true;
     wscBaseTexture.needsUpdate = true;
     wscEcoTexture.needsUpdate = true;
+    if (this.canopy) this.canopy.texture.needsUpdate = true;
   }
 
   dispose() {
@@ -427,5 +436,7 @@ export class GroundContactField {
     this.rebuildCache.invalidate();
     this.pendingBuild = null;
     clearWorldSurfaceContext();
+    if (this.canopy) releaseWscCanopyTexture();
+    this.canopy = null;
   }
 }
