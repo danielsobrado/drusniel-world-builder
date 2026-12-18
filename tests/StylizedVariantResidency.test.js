@@ -290,3 +290,28 @@ test('a rejected custom lease is retired exactly once', async () => {
   } finally { residency.dispose(); }
   assert.equal(releases, 1);
 });
+
+test('a model the server does not have is absent, not an error, only when absence is optional', async () => {
+  const notFound = Object.assign(new Error('fetch responded with 404'), { response: { status: 404 } });
+  for (const absentIsOptional of [true, false]) {
+    const terrainView = createTerrainView({ tileForChunkX: () => 7 });
+    const { layer } = createLayer({ definitions: [DEFINITIONS[0]] });
+    layer.acquire = async () => { throw notFound; };
+    const residency = new StylizedVariantResidency({ terrainView, layers: [layer], absentIsOptional });
+    try {
+      residency.update(0);
+      for (let i = 0; i < 4; i += 1) await Promise.resolve();
+      const status = residency.getPreparationStatus();
+      const state = residency.getLayerState('rocks');
+      if (absentIsOptional) {
+        assert.deepEqual(status.errors, []);
+        assert.equal(status.absent.length, 1);
+        assert.equal(state.ready, true);
+        assert.equal(state.absent.length, 1);
+      } else {
+        assert.equal(status.errors.length, 1, 'a production build keeps a missing model an error');
+        assert.equal(state.ready, false);
+      }
+    } finally { residency.dispose(); }
+  }
+});

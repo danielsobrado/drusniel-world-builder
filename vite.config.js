@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { contentLibraryPlugin } from './scripts/content-library-plugin.mjs';
 import { compiledYamlPlugin } from './scripts/compiled-yaml-plugin.mjs';
+import { missingAssetPlugin } from './scripts/missing-asset-plugin.mjs';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -17,7 +18,7 @@ function simulatorProxy() {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [compiledYamlPlugin(), contentLibraryPlugin(root)],
+  plugins: [compiledYamlPlugin(), contentLibraryPlugin(root), missingAssetPlugin(root)],
   resolve: {
     // The PTL runtime ships its own three; it must share the app's single copy.
     dedupe: ['three'],

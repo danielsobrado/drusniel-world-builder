@@ -48,10 +48,19 @@ export function readWorldReadiness({ terrainView, surface, playerController, cam
   const errors = scenery.errors ?? [];
   if (errors.length) assets.push('scenery:errors');
   const stages = { world: world.length === 0, assets: assets.length === 0, gpu: gpu.length === 0 };
+  // Units of work still to do, for the entry's progress bar and its stall timeout: counts where
+  // the subsystems report them (pipelines, loads, jobs), one per remaining blocker otherwise.
+  const count = (value) => (Number.isFinite(value) ? value : 0);
+  const work = count(terrain.loading) + count(terrain.pendingCommits) + Number(!collision.ready) + Number(!destinationPublished)
+    + count(scenery.queueDepth) + count(scenery.fields) + count(scenery.meadow) + count(scenery.draws)
+    + count(scenery.variants) + count(scenery.staged) + count(scenery.geology) + count(scenery.objects)
+    + count(scenery.pendingProceduralPrototypes) + count(scenery.materials)
+    + Number(!construction) + Number(!reflections.ready) + critical.length;
   return {
     ready: stages.world && stages.assets && stages.gpu,
     stages,
     blockers: [...world, ...assets, ...gpu],
+    work,
     optional,
     errors,
     terrain: { resident: terrain.resident, loading: terrain.loading, capacity: terrain.capacity, pendingCommits: terrain.pendingCommits },

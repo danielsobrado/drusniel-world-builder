@@ -81,7 +81,8 @@ playerEntry:                 # entering player mode, teleports and save restores
   lookSweepSteps: 4          # headings drawn behind the curtain so turning meets nothing unprepared
   framesPerHeading: 3
   stabilizeMaxMs: 8000       # everything ready but frames never settle: release and log it
-  timeoutMs: 60000           # then Keep waiting / Enter anyway / Back to editor, never a silent ready
+  timeoutMs: 60000           # with no progress (remaining work never falls); then Keep waiting / Enter anyway / Back to editor, never a silent ready
+  maxWaitMs: 300000          # cap on the whole wait, for work that rises and falls without finishing
 treeRoots:
   enabled: true
   rootHeight: 0.25

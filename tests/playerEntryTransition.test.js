@@ -232,3 +232,38 @@ test('a look sweep does not begin before camera cut hands over the destination',
   r.step();
   assert.equal(r.poses.length, 1);
 });
+
+test('a slow machine that keeps compiling is not timed out; a stall and the overall cap still are', () => {
+  let work = 400;
+  const r = rig({ readiness: () => ({ ...notReady('gpu', ['gpu:draws']), work }),
+    settings: { ...SETTINGS, maxWaitMs: 10 * SETTINGS.timeoutMs } });
+  r.entry.begin();
+  for (let i = 0; i < 25; i += 1) { work -= 10; r.step(1, SETTINGS.timeoutMs / 5); }
+  assert.equal(r.entry.state, ENTRY_STATES.PREPARING_GPU, 'five timeouts of steady progress must not fail');
+  r.step(1, SETTINGS.timeoutMs + 1);
+  assert.equal(r.entry.state, ENTRY_STATES.FAILED, 'a whole timeout without progress is a stall');
+  assert.match(r.loading.getState().error, /gpu:draws/);
+
+  // Work that rises and falls forever never finishes: maxWaitMs ends it.
+  let tick = 0;
+  const cap = rig({ readiness: () => ({ ...notReady('gpu', ['gpu:draws']), work: 100 - (tick % 2) * 50 + (tick > 1 ? -tick : 0) }),
+    settings: { ...SETTINGS, maxWaitMs: 2 * SETTINGS.timeoutMs } });
+  cap.entry.begin();
+  for (let i = 0; i < 12 && cap.entry.state !== ENTRY_STATES.FAILED; i += 1) { tick += 1; cap.step(1, SETTINGS.timeoutMs / 4); }
+  assert.equal(cap.entry.state, ENTRY_STATES.FAILED);
+});
+
+test('the entry bar never moves backwards within a step when work rises again', () => {
+  let work = 100;
+  const r = rig({ readiness: () => ({ ...notReady('gpu', ['gpu:draws']), work }) });
+  r.entry.begin();
+  const seen = [];
+  for (const next of [100, 80, 60, 90, 70, 40, 55, 20]) {
+    work = next;
+    r.step();
+    const units = r.loading.getState().steps.find((step) => step.id === ENTRY_STATES.PREPARING_GPU)?.units;
+    seen.push(units ? units.done / units.total : 0);
+  }
+  for (let i = 1; i < seen.length; i += 1) assert.ok(seen[i] >= seen[i - 1], `bar went back: ${seen.join(', ')}`);
+  assert.ok(seen.at(-1) > seen[0]);
+});

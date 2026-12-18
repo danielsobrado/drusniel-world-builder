@@ -8,6 +8,11 @@
  * and released only once `readWorldReadiness` passes, every heading has been
  * drawn once, and frame times have settled. A timeout never counts as ready: it
  * offers retry, entering as-is (logged with what was still missing) or cancel.
+ *
+ * The timeout measures a stall, not a total: it fires after `timeoutMs` in which the
+ * remaining work (`readiness.work`) never fell and no later stage was reached, so a
+ * slower GPU that is still compiling is not failed for being slow. `maxWaitMs` caps
+ * the whole wait, for work that rises and falls without ever finishing.
  */
 export const ENTRY_STATES = Object.freeze({
   IDLE: 'IDLE',
@@ -32,8 +37,12 @@ const STEPS = Object.freeze([
 
 export const DEFAULT_PLAYER_ENTRY = Object.freeze({
   enabled: true, settleFrames: 12, hitchFrameMs: 50, lookSweepSteps: 4,
-  framesPerHeading: 3, stabilizeMaxMs: 8000, timeoutMs: 60000,
+  framesPerHeading: 3, stabilizeMaxMs: 8000, timeoutMs: 60000, maxWaitMs: 300000,
 });
+const STAGE_ORDER = [S.PREPARING_WORLD, S.PREPARING_ASSETS, S.PREPARING_GPU, S.STABILIZING];
+const stageOf = (readiness) => (!readiness.stages.world ? S.PREPARING_WORLD
+  : !readiness.stages.assets ? S.PREPARING_ASSETS
+    : !readiness.stages.gpu ? S.PREPARING_GPU : S.STABILIZING);
 
 export class PlayerEntryTransition {
   constructor({ playerController, loading, readReadiness, onFrame, onCancel, worldName = () => 'Drusniel World',
@@ -62,8 +71,11 @@ export class PlayerEntryTransition {
       this.state = S.PLAYING;
       return false;
     }
-    Object.assign(this, { reason, startedAt: this.now(), lastFrameAt: null, peaks: {}, heading: 0,
+    Object.assign(this, { reason, startedAt: this.now(), lastFrameAt: null, peaks: {}, shown: {}, heading: 0,
       headingFrames: 0, settled: 0, stabilizeStartedAt: null, unstable: false, basePose: null });
+    // The stage the entry starts in is not progress; only reaching a later one is.
+    this.furthestStage = -1;
+    this.#restartClock(this.startedAt, readiness ? stageOf(readiness) : null, readiness);
     player.entryBlocked = true;
     player.resetInput?.();
     this.session = this.loading.begin({
@@ -112,16 +124,17 @@ export class PlayerEntryTransition {
     }
     const readiness = this.lastReadiness = this.readReadiness();
     if (readiness.errors.length) { this.#fail(readiness.errors[0], true); return; }
+    // A later stage that regresses (a new streaming wave) sends the entry back.
+    const stage = stageOf(readiness);
     // CameraCutCoordinator owns its own timeout while preparing the destination; start the entry clock once cut hands off.
-    if (player.cutBlocked) this.startedAt = now;
-    if (now - this.startedAt > this.settings.timeoutMs) {
+    if (player.cutBlocked) this.#restartClock(now, stage, readiness);
+    else this.#noteProgress(stage, readiness, now);
+    this.lastStage = stage;
+    const stalled = now - this.progressAt > this.settings.timeoutMs;
+    if (stalled || now - this.startedAt > (this.settings.maxWaitMs ?? Infinity)) {
       this.#fail(`Timed out waiting for: ${readiness.blockers.join(', ') || 'frame stability'}.`, true);
       return;
     }
-    // A later stage that regresses (a new streaming wave) sends the entry back.
-    const stage = !readiness.stages.world ? S.PREPARING_WORLD
-      : !readiness.stages.assets ? S.PREPARING_ASSETS
-        : !readiness.stages.gpu ? S.PREPARING_GPU : S.STABILIZING;
     if (stage !== S.STABILIZING) {
       if (this.state !== stage) this.#go(stage);
       this.settled = 0;
@@ -174,12 +187,32 @@ export class PlayerEntryTransition {
     this.#release();
   }
 
+  /** Starts the clocks over from what is reached now: only later work counts as progress. */
+  #restartClock(now, stage = null, readiness = null) {
+    Object.assign(this, { startedAt: now, progressAt: now,
+      lowestWork: Number.isFinite(readiness?.work) ? readiness.work : Infinity,
+      furthestStage: Math.max(this.furthestStage ?? -1, STAGE_ORDER.indexOf(stage)) });
+  }
+
+  /** Progress is remaining work falling below its lowest so far, or a stage reached for the first time. */
+  #noteProgress(stage, readiness, now) {
+    this.progressAt ??= this.startedAt;
+    const stageIndex = STAGE_ORDER.indexOf(stage);
+    if (stageIndex > (this.furthestStage ?? -1)) { this.furthestStage = stageIndex; this.progressAt = now; }
+    if (Number.isFinite(readiness.work) && readiness.work < (this.lowestWork ?? Infinity)) {
+      this.lowestWork = readiness.work;
+      this.progressAt = now;
+    }
+  }
+
   #progress(stage, readiness) {
     const pending = stage === S.PREPARING_WORLD ? readiness.terrain.loading + readiness.terrain.pendingCommits
-      + Number(!readiness.collision) : readiness.blockers.length;
-    // Against the deepest backlog seen, not capacity: honest, and may sag when a new wave arrives.
+      + Number(!readiness.collision) : (readiness.work ?? readiness.blockers.length);
+    // Against the deepest backlog seen, never backwards within a step: a blocker that flickers,
+    // or a new wave, holds the bar rather than pulling it back and forth.
     const peak = this.peaks[stage] = Math.max(this.peaks[stage] ?? 0, pending);
-    this.session.units(peak - pending, Math.max(1, peak));
+    const fraction = this.shown[stage] = Math.max(this.shown[stage] ?? 0, (peak - pending) / Math.max(1, peak));
+    this.session.units(Math.round(fraction * Math.max(1, peak)), Math.max(1, peak));
     this.session.detail(readiness.blockers.slice(0, 4).join(' · '));
   }
 
@@ -208,7 +241,7 @@ export class PlayerEntryTransition {
 
   #retry() {
     if (this.state !== S.FAILED) return;
-    this.startedAt = this.now();
+    this.#restartClock(this.now(), this.lastStage, this.lastReadiness);
     this.lastFrameAt = null;
     this.session.clearError();
     this.#actions([{ id: 'cancel', label: 'Cancel', run: () => this.cancel() }]);

@@ -202,7 +202,8 @@ export function createRockCollisionSource({ rockView, config }) {
         // layer settled without any prototype has no rocks to collide with.
         const assets = rockView.assetReadiness?.();
         if (assets?.errors?.length) throw new Error(`Required rock assets failed: ${assets.errors.join(', ')}`);
-        if (rockView.config?.rocks?.enabled === false || (assets?.ready && assets.requiredCount === 0)) {
+        // Rock models absent from this checkout are not drawn, so there is nothing of them to collide with.
+        if (rockView.config?.rocks?.enabled === false || (assets?.ready && (assets.requiredCount === 0 || assets.absent?.length))) {
           return Object.freeze({ chunkX, chunkZ, signature: `${profileSignature}|none`, placements: [] });
         }
         return COLLISION_BUILD_DEFERRED;

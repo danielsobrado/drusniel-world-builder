@@ -70,6 +70,10 @@ export class StylizedVariantResidency {
     maxConcurrentLoads = 2,
     rescanIntervalMs = 500,
     manageRequests = false,
+    // A model the server does not have (404) is absent from this checkout, not broken: in a dev
+    // build it is listed and skipped instead of blocking entry, so a partial asset copy still plays
+    // (README "Getting the 3D models"). Production keeps it an error: there it is a broken deploy.
+    absentIsOptional = import.meta.env?.DEV === true,
   }) {
     this.terrainView = terrainView;
     this.revisionTracker = revisionTracker;
@@ -93,6 +97,9 @@ export class StylizedVariantResidency {
     this.chunkTileCacheLimit = 4 * (2 * this.scanRadiusChunks + 1) ** 2;
     this.requested = new Set();
     this.failed = new Set();
+    this.absentIsOptional = absentIsOptional;
+    /** Ids whose model the server answered 404 for; a subset of `failed`, never retried. */
+    this.absent = new Set();
     this.pendingLoads = [];
     this.pendingApplies = [];
     this.activeApply = null;
@@ -238,7 +245,7 @@ export class StylizedVariantResidency {
         const key = variantKey(definition);
         const id = StylizedVariantResidency.requestId(layer.id, key);
         if (!required.has(key)) {
-          if (layer.evict) this.failed.delete(id);
+          if (layer.evict && !this.absent.has(id)) this.failed.delete(id);
           continue;
         }
         if (this.requested.has(id) || this.failed.has(id)) continue;
@@ -318,6 +325,11 @@ export class StylizedVariantResidency {
         if (this.disposed || job.cancelled) return;
         this.requested.delete(job.id);
         this.failed.add(job.id);
+        if (this.absentIsOptional && error?.response?.status === 404) {
+          this.absent.add(job.id);
+          console.warn(`Stylized variant ${job.definition.scene} is not in this checkout; skipped (see README, Getting the 3D models).`);
+          return;
+        }
         console.warn(`Stylized variant ${job.definition.scene} failed to load.`, error);
       };
       let ready;
@@ -412,10 +424,16 @@ export class StylizedVariantResidency {
       + this.pendingApplies.filter(job => job.layer.id === layerId).length
       + Number(this.activeApply?.layer.id === layerId)
       + [...this.inFlightIds].filter(id => id.startsWith(prefix)).length;
-    const errors = [...this.failed].filter(id => id.startsWith(prefix));
+    const errors = this.errorIds().filter(id => id.startsWith(prefix));
+    const absent = [...this.absent].filter(id => id.startsWith(prefix));
     const layer = this.layers.find(layer => layer.id === layerId);
     return { ready: this.lastScanKey !== null && pending === 0 && errors.length === 0,
-      pending, errors, requiredCount: layer?.requiredKeys?.size ?? 0 };
+      pending, errors, absent, requiredCount: layer?.requiredKeys?.size ?? 0 };
+  }
+
+  /** Failures that block readiness: everything failed except models absent from this checkout. */
+  errorIds() {
+    return [...this.failed].filter(id => !this.absent.has(id));
   }
 
   getPreparationStatus() {
@@ -423,7 +441,7 @@ export class StylizedVariantResidency {
     // reset readiness every 500 ms under a stationary camera, so settle never saw 60 ready frames (LOD Phase 0B).
     const scanning = Boolean(this.scanJob) && this.scanJob.key !== this.lastScanKey;
     return { pending: this.pendingLoads.length + this.pendingApplies.length + this.inFlight + Number(Boolean(this.activeApply)) + Number(scanning),
-      errors: [...this.failed] };
+      errors: this.errorIds(), absent: [...this.absent] };
   }
 
   update(now = performance.now(), shouldYield = null) {
@@ -487,5 +505,6 @@ export class StylizedVariantResidency {
     this.chunkTileCache.clear();
     this.requested.clear();
     this.failed.clear();
+    this.absent.clear();
   }
 }

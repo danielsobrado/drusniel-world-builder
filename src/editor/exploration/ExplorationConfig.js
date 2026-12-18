@@ -20,7 +20,7 @@ const DEFAULTS = {
   recovery: { enabled: true },
   // PlayerEntryTransition: hold the player until the world around the spawn is ready.
   playerEntry: { enabled: true, settleFrames: 12, hitchFrameMs: 50, lookSweepSteps: 4,
-    framesPerHeading: 3, stabilizeMaxMs: 8000, timeoutMs: 60000 },
+    framesPerHeading: 3, stabilizeMaxMs: 8000, timeoutMs: 60000, maxWaitMs: 300000 },
   treeRoots: { enabled: true, rootHeight: 0.25, conformHeight: 3, maxSlope: 1.2,
     maxSink: 2, bury: 0.05, maxOverhang: 1 },
 };

@@ -81,7 +81,8 @@ export class RockManifestStore {
     const assets = this.view.assetReadiness?.();
     if (assets?.errors.length) throw new Error(`Required rock assets failed: ${assets.errors.join(', ')}`);
     if (this.view.config?.rocks?.enabled === false
-        || this.view.prototypes.length === 0 && assets?.ready && assets.requiredCount === 0) return EMPTY_BLOCKERS;
+        || this.view.prototypes.length === 0 && assets?.ready
+          && (assets.requiredCount === 0 || assets.absent?.length)) return EMPTY_BLOCKERS;
     const key = `${x}:${z}:${halo}`;
     const token = `${this.version}:${this.view.revisionTracker?.revision ?? 0}:${this.view.prototypeRevision ?? 0}:${this.view.biomeAssetPalette?.revision ?? 0}`;
     const existing = this.halos.get(key);
