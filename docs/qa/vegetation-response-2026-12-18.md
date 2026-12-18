@@ -13,7 +13,8 @@ default.
 |---|---|---|---|
 | V00 | NATIVE_QUEUED | controls, selector, runner, release fixture | `off` parity against BASE on native hardware (queue item 68) |
 | V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
-| V02–V09 | PLANNED | — | V00 |
+| V02 | CPU_PARTIAL, native pending | gap field, permission certifier, wrapper routing (`8c63ce7e`) | no caster source registered (permission 0 everywhere); WSC producer; blade root height; trunks, rocks and masonry not wrapped; motion gate |
+| V03–V09 | PLANNED | — | V00 |
 | V10 | PLANNED | — | V00–V09 |
 
 ## V00 · Controls, baseline and evidence
@@ -102,3 +103,26 @@ reviewerVerdict: PENDING
 - The laptop checkout had no optimized runtime models (`public/assets/**.glb` are build outputs), so trees and ground cover did not load and the WSC canopy read 0 at the `core-deciduous` pose: nothing to tint, no visual comparison possible there.
 - `npm run optimize:runtime-assets` cannot rebuild them here: the unoptimized sources are absent too (first missing: `/assets/grass-scene.glb`).
 - Playwright's Chromium is not installed here, so the look and perf runners could not start. `run-environment-look-qa.mjs` exits 0 with `passed: false` when the browser fails to launch; the vegetation response runner still fails such a run because its report has none of the requested shots.
+
+## V02 · One moving field of sunlight
+
+**What landed (`8c63ce7e`).**
+
+- `forest/sunGapField.js`: the plan's chain. The receiver point is projected along the sun to the floor (height in world metres, clamped to `maxReceiverMetres`, sunY floored at 0.25). It is displaced along and across the prevailing wind with `branch`/`leaf` amplitudes and phases, scaled by the normalised wind strength, and faded by `smoothstep(minSunY, fullSunY, sunY) · (1 − overcast)`. The floating-origin share of each phase is reduced modulo 2π once a frame on the CPU in doubles (`updateSunGapField`, from `vegetationVisualTime`, so QA freezes it), and its share of the sample point is reduced modulo the noise wrap, so shaders only see render-space metres. `sunGapSampleCpu` is the double-precision reference.
+- `forest/sunPermission.js`: the conservative certifier. For a texel it requires known canopy, a finite floor, a known caster list and a clear terrain upper bound. Casters are tested against the bin's centre ray, inflated by `blockerMarginMetres` plus distance × tan(half the bin's diagonal), so the whole 2° bin is covered, not sampled rays. Terrain is marched along the bin's lowest ray with a radius-aware upper bound. Anything unknown gives 0.
+- `forest/sunGapShadow.js` + `understoryShadowTransmittance.js`: when V02 is on and a receiver has a canopy gate, the wrapper reads the gap noise at the moving sample point and multiplies the gap by the motion fade. It reads permission at the projected point without the offset, through a full-clear step (bilinear < 0.999 counts as 0). Zero permission gives the raw solid shadow: no transmission, no depth, no edge breakup. Families: terrain, meadowBlade, meadowCard, understory, winterPlant. V02 off builds the original graph.
+
+**Not done, recorded.**
+
+- **No caster source.** Nothing registers the solid-caster list yet (buildings, roofs, walls, rocks, opaque construction from the spatial indexes, with dirty bounds), and the WSC build does not run the certifier yet. Companion alpha therefore stays 0 everywhere, so with V02 on, every receiver under canopy shows its raw solid shadow. That is safe (no false light) but loses today's flecks. V02 must not be enabled until the producer lands and passes the positive-work gate.
+- Meadow blades use height 0 (the transformed root is not subtracted yet). Trunks, rocks and exterior masonry do not go through the leaf-shadow wrapper, so they are not routed.
+- The motion gate (≥ 2 % of gap-mask pixels change by > 0.02 in 2 s) and the 09:00/16:00 adjacent-shadow and wall-branch inspections need the native capture.
+
+**CPU evidence.** `node --test "test/vegetation-response/*.test.js"`: 46/46, V02 14/14.
+
+- Co-linear rays at 0, 0.5, 2 and 5 m agree within 0.01 m, including after a 1.2 Mm rebase through the TSL graph.
+- Calm holds still at the input point; a frozen clock reproduces; wind moves the sample within the two amplitudes; a low sun or overcast stops the motion.
+- Flat fixture (24 m soil, roof at 3 m, wall): no certified texel in solid shadow, ≥ 20 % of the clear canopy patch certified, zero when casters, canopy, floor or terrain are unknown, an up-sun hill blocks, a caster off the centre ray but inside the bin blocks.
+- Graph walks: `off` reads neither the gap phase nor the companion; V02 reads both in terrain, meadow and understory wrappers; an ungated receiver is untouched; V01 alone does not move the gaps.
+
+Related suites (shadow, meadow, terrain, foliage, understory, winter, TSL rules): 412/414. The two failures do not touch V02 files: `ImpostorCullNodes.js:13` in `tsl-conditional-bodies` (also fails on BASE) and `forestLeafTint` "biomes outside the table stay untinted" (leaf-tint table, not touched here).
