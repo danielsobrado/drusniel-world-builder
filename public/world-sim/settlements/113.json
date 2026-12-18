@@ -7,11 +7,29 @@
  "scenarioName": "Pilot baseline",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "cf64bd0ea10478c9",
+ "stateChecksum": "b31e10d807f88219",
  "settlementId": "settlement:azgaar-burg:113",
  "sourceId": 113,
  "name": "Falanenerwin",
  "population": 6256,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 10
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 10
+  }
+ ],
  "residents": [
   {
    "id": "npc:113:1",
@@ -22,6 +40,19 @@
    "role": "trader",
    "profession": "caravan master",
    "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:1"
+   },
    "householdId": "household:113:1",
    "home": "building:113:townhouse:1",
    "workplace": null,
@@ -42,6 +73,19 @@
    "role": "trader",
    "profession": "caravan master",
    "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:2"
+   },
    "householdId": "household:113:2",
    "home": "building:113:cottage:1",
    "workplace": null,
@@ -62,6 +106,19 @@
    "role": "trader",
    "profession": "caravan master",
    "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:3"
+   },
    "householdId": "household:113:3",
    "home": "building:113:cottage:2",
    "workplace": null,
@@ -82,6 +139,19 @@
    "role": "worker",
    "profession": "healer",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:6"
+   },
    "householdId": "household:113:6",
    "home": "building:113:townhouse:2",
    "workplace": {
@@ -107,6 +177,19 @@
    "role": "worker",
    "profession": "trader",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:7"
+   },
    "householdId": "household:113:7",
    "home": "building:113:townhouse:2",
    "workplace": {
@@ -132,6 +215,19 @@
    "role": "worker",
    "profession": "trader",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:7"
+   },
    "householdId": "household:113:7",
    "home": "building:113:townhouse:2",
    "workplace": {
@@ -157,6 +253,19 @@
    "role": "worker",
    "profession": "trader",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:8"
+   },
    "householdId": "household:113:8",
    "home": "building:113:farmstead:1",
    "workplace": {
@@ -182,6 +291,19 @@
    "role": "worker",
    "profession": "farmhand",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:8"
+   },
    "householdId": "household:113:8",
    "home": "building:113:farmstead:1",
    "workplace": {
@@ -207,6 +329,19 @@
    "role": "worker",
    "profession": "farmhand",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:1"
+   },
    "householdId": "household:113:1",
    "home": "building:113:townhouse:1",
    "workplace": {
@@ -232,6 +367,19 @@
    "role": "worker",
    "profession": "artisan",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:2"
+   },
    "householdId": "household:113:2",
    "home": "building:113:cottage:1",
    "workplace": {
@@ -257,6 +405,19 @@
    "role": "worker",
    "profession": "tailor",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:3"
+   },
    "householdId": "household:113:3",
    "home": "building:113:cottage:2",
    "workplace": {
@@ -282,6 +443,19 @@
    "role": "worker",
    "profession": "farmhand",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:4"
+   },
    "householdId": "household:113:4",
    "home": "building:113:cottage:3",
    "workplace": {
@@ -307,6 +481,19 @@
    "role": "worker",
    "profession": "farmhand",
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:4"
+   },
    "householdId": "household:113:4",
    "home": "building:113:cottage:3",
    "workplace": {
@@ -332,6 +519,19 @@
    "role": "retired",
    "profession": null,
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:5"
+   },
    "householdId": "household:113:5",
    "home": "building:113:townhouse:1",
    "workplace": null,
@@ -352,6 +552,19 @@
    "role": "retired",
    "profession": null,
    "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:5"
+   },
    "householdId": "household:113:5",
    "home": "building:113:townhouse:1",
    "workplace": null,
@@ -372,6 +585,19 @@
    "role": "retired",
    "profession": null,
    "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:7"
+   },
    "householdId": "household:113:7",
    "home": "building:113:townhouse:2",
    "workplace": null,
@@ -392,6 +618,19 @@
    "role": "child",
    "profession": null,
    "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:7"
+   },
    "householdId": "household:113:7",
    "home": "building:113:townhouse:2",
    "workplace": null,
@@ -412,6 +651,19 @@
    "role": "child",
    "profession": null,
    "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": "household:113:8"
+   },
    "householdId": "household:113:8",
    "home": "building:113:farmstead:1",
    "workplace": null,

@@ -2,7 +2,7 @@
 
 Built 17 December 2026, at the owner's request: beasts in small caves, the small animals one expects in the open, and
 bandits with their camps. Seen in software renders only. The native look and the cost wait in the
-[long-run queue](long-run-queue-2026-12-17.md), item 67.
+[long-run queue](long-run-queue-2026-12-18.md), item 67.
 
 ![A bandit camp from the air and from inside, wolves before their den, and a row of wild animals](images/wildlife-and-bandits-2026-12-17.jpg)
 
@@ -43,7 +43,7 @@ To add an animal, add a row to `species` and name it under `herds`, `towns` or `
 
 The animals are made in code ([`beastGeometry`](../src/editor/creatures/beastGeometry.js)) from a few measures: no files, 600 to
 1,900 triangles each, all of a kind in one draw call. No CC0 animal pack could be reached from where this was built.
-They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-17.md).
+They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-18.md).
 
 ## Checked
 

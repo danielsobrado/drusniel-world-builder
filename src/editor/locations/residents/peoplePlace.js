@@ -27,9 +27,9 @@ export const raceOf = ({ realm, people }, seed) => drawn(REGION_RACES[realm][peo
  */
 export function peoplePlace({ walks, stations, exits, rules, seed }) {
   const roll = createRng(seed + SALT), people = [], { points } = walks, taken = new Set();
-  const person = (trade, home, work, haunts = []) => {
+  const person = (trade, home, work, haunts = [], post = null) => {
     const own = Math.floor(roll() * 2 ** 31);
-    people.push({ trade, race: raceOf(rules, own), seed: own, hours: null, home, work, haunts });
+    people.push({ trade, race: raceOf(rules, own), seed: own, hours: null, home, work, haunts, post });
   };
   const look = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
 
@@ -38,14 +38,14 @@ export function peoplePlace({ walks, stations, exits, rules, seed }) {
     const [first] = near, second = near.find(({ point }) => first && apart(point, first.point) > WATCH.apart);
     for (const post of [first, second]) if (post && !taken.has(post.index)) {
       taken.add(post.index);
-      person(rules.watch, post.index, { point: post.index, yaw: look(exit, post.point) });
+      person(rules.watch, post.index, { point: post.index, yaw: look(exit, post.point) }, [], 'watch');
     }
   }
   for (const { kind, at } of stations) {
     const trade = rules.posts?.[kind], point = trade ? walks.nearest(at, 4) : -1;
     if (point < 0 || taken.has(point)) continue;
     taken.add(point);
-    person(trade, point, { point, yaw: look(points[point], at) });
+    person(trade, point, { point, yaw: look(points[point], at) }, [], kind);
   }
   const free = points.map((_, index) => index).filter((index) => walks.links[index].length > 2 && !taken.has(index));
   // A small place is not crowded.

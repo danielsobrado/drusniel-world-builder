@@ -155,7 +155,7 @@ export class LocationScene {
         }
       }
       if (cast && builder.residents) {
-        location.residents = new LocationResidents({ builder, lighting: site.lighting, people: cast, hour });
+        location.residents = new LocationResidents({ builder, lighting: site.lighting, people: cast, hour, rules: site.params.people, named: site.named ?? null });
         location.scene.add(location.residents.group);
       }
       location.skyAbove = (point) => builder.skyAbove(point.x, point.y, point.z);

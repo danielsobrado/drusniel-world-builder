@@ -38,12 +38,15 @@ export class LocationRuntime {
    * @param {?import('./SettlementEntrances.js').SettlementEntrances} [deps.entrances] ways down from towns
    * @param {() => ?object} [deps.readSky] the sky over the world now (SkyClock.read)
    * @param {?import('../people/PeopleLibrary.js').PeopleLibrary} [deps.people] who is seen in a location
+   * @param {() => { roster?: import('../actors/WorldSimRoster.js').WorldSimRoster, nameplate?: import('../actors/ResidentNameplate.js').ResidentNameplate }} [deps.simulated]
+   *   the World Simulator's people, and the plate with the name of who stands near
    * @param {?import('./TownNeeds.js').TownNeeds} [deps.townNeeds] what each town's own city has to hold
    */
   constructor(deps) {
     Object.assign(this, deps);
     this.storage = deps.storage ?? null;
     this.readSky = deps.readSky ?? (() => null);
+    this.simulated = deps.simulated ?? (() => ({}));
     this.state = IDLE;
     this.current = null;
     this.anchor = null;
@@ -100,10 +103,24 @@ export class LocationRuntime {
     };
   }
 
+  /** The simulated people of the town a site belongs to, as they are now. Ids only mean the same town on the same map. */
+  #namedOf({ settlement }) {
+    const document = settlement ? this.simulated().roster?.settlement(settlement.id) : null;
+    return document && document.name === settlement.name ? document : null;
+  }
+
+  /** Follows the simulator, which may have lived on while the player slept, and shows who stands near. */
+  #followPeople(feet) {
+    const { residents, site } = this.current, named = residents ? this.#namedOf(site) : null;
+    if (named && named !== residents.named) residents.name(named);
+    this.simulated().nameplate?.update(residents?.met ?? [], { x: feet.x, y: feet.footY ?? feet.y, z: feet.z });
+  }
+
   /** A town's own city is laid out for what that town holds. */
   async #furnished(site) {
-    const needs = site.settlement ? await this.townNeeds?.of(site.settlement) : null;
-    return needs ? { ...site, params: { ...site.params, needs } } : site;
+    if (!site.settlement) return site;
+    const needs = await this.townNeeds?.of(site.settlement), named = this.#namedOf(site);
+    return { ...site, named, params: needs ? { ...site.params, needs } : site.params };
   }
 
   /**
@@ -255,6 +272,7 @@ export class LocationRuntime {
 
   #commitSurfaceReturn(anchor, leaving) {
     const player = this.playerController;
+    this.simulated().nameplate?.update([], null);
     this.current = null;
     this.nearExit = null;
     this.anchor = null;
@@ -301,6 +319,7 @@ export class LocationRuntime {
     if (this.state !== INSIDE) return;
     const feet = this.playerController.state;
     this.surfaceResidency?.update(undefined, this.current, feet);
+    this.#followPeople(feet);
     const exit = this.current.exitNear(feet.x, feet.footY ?? feet.y, feet.z);
     this.nearExit = exit;
     this.prompt.show(exit ? exit.label : '');

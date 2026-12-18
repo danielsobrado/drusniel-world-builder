@@ -858,8 +858,9 @@ const kitTowns = kitTownsEnabled();
   temporalUnsubscribers.push(watchPlayerEntry({ viewModeController, playerEntry, walkMode: PLAYER_MODE_WALK }));
 
   const people = new PeopleLibrary({ config: mockPeopleConfig, urlOf: (path) => resolveAssetUrl(import.meta.env.BASE_URL, path) });
+  let simulated = {};
   const locations = createLocationRuntime({
-    people,
+    people, simulated: () => simulated,
     surface: stylizedSurface, surfaceBudget: terrainView.stylizedConfig?.enhancements?.locationStructureBudget,
     renderer: terrainView.renderer, loading, playerController, viewModeController, cameraCutCoordinator,
     floatingOrigin, walkMode: PLAYER_MODE_WALK, baseUrl: import.meta.env.BASE_URL,
@@ -1962,6 +1963,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     onInstalled: (root) => drawPreparation.register(root),
     invalidateHistory: () => postProcessingController.invalidate(POST_PROCESSING_RESET_REASONS.ACTIVE_CAMERA_REPLACED) });
   resources.own(exploration);
+  simulated = { roster: exploration.residents.people, nameplate: exploration.nameplate };
   const sleepCurtain = new SleepCurtain({ parent: ui.viewport, overlays: gameplayOverlayController });
   resources.own(sleepCurtain);
   sleep = new Sleep({

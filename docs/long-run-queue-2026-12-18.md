@@ -1851,11 +1851,13 @@ were trimmed and levelled offline but not heard in game.
 ### 67. People, daylight in the holds, wildlife and bandit camps · native look and cost — queued
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
-  `src/editor/creatures/`. What they are: [stand-in people](mock-people-2026-12-17.md),
+  `src/editor/creatures/`. What they are: [stand-in people](mock-people-2026-12-18.md),
   [wildlife and bandits](wildlife-and-bandits-2026-12-17.md), [skylit holds](skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
+- Enter Sshanderi (burg 60) from its warden gate and walk up to people at the stalls: the plate must name them, only those
+  on the same floor, and go when one leaves. A goblin caravan master stands among the dark elves.
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.

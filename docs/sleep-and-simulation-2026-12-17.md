@@ -46,6 +46,6 @@ it from 1 January to 22 March 1212, and the town's people followed.
 ## Not yet
 
 - The scenario covers the three pilot towns, all in Umbra'kor, where only the watch is seen above ground. So for now a
-  night shows mostly in the news. See [world-sim residents](world-sim-residents-2026-12-17.md).
+  night shows mostly in the news. See [world-sim residents](world-sim-residents-2026-12-18.md).
 - The simulator does not hear of what the player did: bandits slain, people met.
 - One sleeps on the spot; beds and bedrolls have no meaning yet.

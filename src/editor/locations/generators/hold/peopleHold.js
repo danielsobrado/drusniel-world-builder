@@ -16,8 +16,8 @@ const SALT = 7919;
 const shuffled = (list, roll) => list.map((item) => ({ item, rank: roll() })).sort((a, b) => a.rank - b.rank).map(({ item }) => item);
 
 /**
- * Who is about in a hold, and where each has business. The World Simulator counts a hold's people but does not name
- * them yet, so these are nobody in particular: the watch at both great doors, a smith to each forge, a trader to each
+ * Who is about in a hold, and where each has business. These are nobody in particular, until the World Simulator names
+ * people of the town (namedPlace): the watch at both great doors, a smith to each forge, a trader to each
  * stall, and neighbours on every floor.
  *
  * @param {object} options
@@ -28,19 +28,19 @@ const shuffled = (list, roll) => list.map((item) => ({ item, rank: roll() })).so
  * @param {{ realm: string, people: string, perHome: number, most: number, watch: string, posts: Record<string, string>, trades: Record<string, number>, hours: Record<string, number[]> }} options.rules
  *   `people` in config/instanced-locations.yaml
  * @param {number} options.seed
- * @returns {{ trade: string, race: string, seed: number, hours: ?number[], home: number, work: ?{ point: number, yaw: number }, haunts: number[] }[]}
+ * @returns {{ trade: string, race: string, seed: number, hours: ?number[], home: number, work: ?{ point: number, yaw: number }, haunts: number[], post: ?string }[]} `post`: the kind of post one stands at
  */
 export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
   const { homes, hall, gate, programme } = plan, roll = createRng(seed + SALT), people = [];
   const doors = homes.filter(({ manner }) => !manner).map((home) => ({ home, point: walks.nearest(home.at, 2.5) })).filter(({ point }) => point >= 0);
-  const person = (trade, home, work, haunts = []) => {
+  const person = (trade, home, work, haunts = [], post = null) => {
     const own = Math.floor(roll() * 2 ** 31);
-    people.push({ trade, race: raceOf(rules, own), seed: own, hours: trade === rules.watch ? null : rules.hours[trade] ?? rules.hours.others, home, work, haunts });
+    people.push({ trade, race: raceOf(rules, own), seed: own, hours: trade === rules.watch ? null : rules.hours[trade] ?? rules.hours.others, home, work, haunts, post });
   };
 
   for (const { at, yaw } of [gate, hall]) for (const side of [-1, 1]) {
     const spot = cliffHost(at, yaw)(side * POST.side, 0, -POST.out), point = walks.lead(walks.nearest(spot), [spot]);
-    if (point >= 0) person(rules.watch, point, { point, yaw });
+    if (point >= 0) person(rules.watch, point, { point, yaw }, [], 'watch');
   }
 
   // Those who work on the floor live round it; a neighbour may live anywhere.
@@ -50,7 +50,7 @@ export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
     const { room } = forge, host = cliffHost(forge.at, forge.yaw), depth = deepestCut(styleOf(carving, forge));
     const { along, in: [near, far] } = room.furniture.find(({ kind }) => kind === 'anvil'), inward = depth + room.deep - (near + far) / 2;
     const u = along[0] - AT_ANVIL, point = walks.lead(walks.nearest(forge.at), [host(0, 0, 0.4), host(0, 0, depth + 0.6), host(u, 0, inward)]);
-    if (point >= 0) person(rules.posts.forge, lodging(lodgers += 1), { point, yaw: forge.yaw + Math.PI / 2 });
+    if (point >= 0) person(rules.posts.forge, lodging(lodgers += 1), { point, yaw: forge.yaw + Math.PI / 2 }, [], 'forge');
   }
   for (const { at, yaw } of stood.filter(({ kind }) => kind === 'stall')) {
     const spot = (x, z) => ({ x: at.x + x * Math.cos(yaw) + z * Math.sin(yaw), y: at.y, z: at.z - x * Math.sin(yaw) + z * Math.cos(yaw) });
@@ -58,7 +58,7 @@ export function peopleHold({ plan, walks, stood, carving, rules, seed }) {
       const side = spot(end * COUNTER.end, -COUNTER.behind * 0.6), behind = [spot(end * COUNTER.end, COUNTER.behind), spot(0, COUNTER.behind)];
       const point = walks.lead(walks.nearest(side), [side, ...behind]);
       if (point < 0) continue;
-      person(rules.posts.stall, lodging(lodgers += 1), { point, yaw: yaw + Math.PI });
+      person(rules.posts.stall, lodging(lodgers += 1), { point, yaw: yaw + Math.PI }, [], 'stall');
       break;
     }
   }

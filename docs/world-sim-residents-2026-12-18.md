@@ -29,8 +29,15 @@ When every fitting spot is taken, people share the least used one. Children are 
 until there is a child model. The first guard of a capital wears the radiant armour, as
 before.
 
-**How they look.** Most are [stand-ins](mock-people-2026-12-17.md) of the races of their region, in the clothes of their
-trade or country. Their names and person ids stay the simulator's.
+**How they look.** Most are [stand-ins](mock-people-2026-12-18.md) of their own race, which the simulator knows
+(`identity.ancestryId`), in the clothes of their trade or country. An export without races leaves them to the shares of
+their region.
+
+**Below ground.** The people of an underground town are in its city too: [`namedPlace`](../src/editor/locations/residents/namedPlace.js)
+gives each of them the post or the rounds of somebody nameless, so the number of people and their ways stay as the city
+planned them. Watchmen stand at the gate, traders at the stalls, and the rest walk about. They keep their place when the
+simulator has run on, and the nameplate works there as it does in the streets. A hold of Stonehold takes its people the
+same way as soon as an export covers its town.
 
 **The nameplate** shows the person's name, their trade and workplace, and one line: their
 own introduction at a first meeting, and afterwards what is on their mind. It also shows how
@@ -61,4 +68,5 @@ pilot).
 - Meetings are not sent back to the simulator.
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
-- Residents do not follow a time of day.
+- Residents above ground do not follow a time of day. Those in cities and holds below do.
+- The scenario names people in three towns only: Sshanderi, Falanenerwin and Vhaltha, all of Umbra'kor.

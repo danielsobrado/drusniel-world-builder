@@ -46,7 +46,7 @@ bandits: { band: [4, 8], notice: 18, leash: 42, reach: 1.8, wander: 5, life: 55,
 outfits:
   # Anybody
   neighbour: { body: rogue, wear: [], cloth: ['#6a4634', '#55664c', '#47586c', '#80683c', '#6e3c42', '#766c5a'], trim: ['#8a7a5c', '#6a5a44', '#9a8a70'] }
-  matron: { body: mage, heads: [rogue], wear: [longSkirt, apron], cloth: ['#6e3c42', '#4c5f74', '#6b6244', '#7a5a3a'], trim: ['#b8a888', '#9a9080'], left: basket }
+  matron: { sex: female, body: mage, heads: [rogue], wear: [longSkirt, apron], cloth: ['#6e3c42', '#4c5f74', '#6b6244', '#7a5a3a'], trim: ['#b8a888', '#9a9080'], left: basket }
   elder: { body: mage, wear: [longRobe], right: cane, cloth: ['#5a5460', '#6a5a48', '#4a5650'], trim: ['#8a7a5c'] }
   porter: { body: barbarian, wear: [sack], cloth: ['#75644c', '#5c5a50', '#6a5040'], trim: ['#6a5a44'] }
   smith: { body: barbarian, wear: [apron], right: hammer, gesture: hammer, cloth: ['#6a5c4a', '#554a40'], trim: ['#5a3c26'] }
@@ -83,7 +83,7 @@ outfits:
   silk-broker: { race: rakhnid, body: rogue, wear: [satchel], left: silk, cloth: ['#4a3a64', '#5c3a58'], trim: ['#a89ac8'] }
 
   drow-kin: { body: rogue, wear: [], cloth: ['#352c40', '#2c3a44', '#40323a', '#3a3a44', '#2f2a3c'], trim: ['#5c5670', '#4a5560', '#6a5a50'] }
-  drow-matron: { body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#3a2c44', '#2a3640', '#442c38'], trim: ['#6a6484', '#54606e'] }
+  drow-matron: { sex: female, body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#3a2c44', '#2a3640', '#442c38'], trim: ['#6a6484', '#54606e'] }
   mule-hand: { body: barbarian, wear: [sack], cloth: ['#3c3638', '#343a3c'], trim: ['#4a4044'] }
 
   # Frostgard: the Norths, their halls and the giant border
@@ -93,7 +93,7 @@ outfits:
   winter-provender: { body: rogue, wear: [mantle, apron], left: basket, cloth: ['#6a5040', '#5a5c58'], trim: ['#a08a6a'] }
   sled-wright: { body: barbarian, wear: [apron, mantle], right: hammer, gesture: hammer, cloth: ['#5c4a38', '#4a545c'], trim: ['#7a6a54'] }
   north-kin: { body: barbarian, wear: [mantle], cloth: ['#4a5a68', '#5c4c40', '#54584c', '#4c3f4e'], trim: ['#7a6a54'] }
-  north-matron: { body: mage, heads: [rogue], wear: [longSkirt, mantle, apron], left: basket, cloth: ['#5a4450', '#3f5260', '#5c5040'], trim: ['#9a8a70'] }
+  north-matron: { sex: female, body: mage, heads: [rogue], wear: [longSkirt, mantle, apron], left: basket, cloth: ['#5a4450', '#3f5260', '#5c5040'], trim: ['#9a8a70'] }
   frost-scout: { body: rogue, cover: hood, wear: [cape, mantle], right: spear, cloth: ['#8a949c', '#6f7c88'], trim: ['#a8b0b4', '#7c868e'] }
 
   # Lumeshire: the faith and its registers
@@ -110,12 +110,12 @@ outfits:
   grove-druid: { body: mage, cover: hood, wear: [longRobe], right: crook, gesture: pray, cloth: ['#4f6a3c', '#5c5a38'], trim: ['#3f5230'] }
   pass-warden: { body: knight, wear: [cape, mantle], right: spear, left: roundShield, gesture: watch, trim: ['#2f5a5a'] }
   caravan-drover: { body: rogue, cover: broadHat, wear: [backpack], right: cane, cloth: ['#8a5a34', '#6a6a44'], trim: ['#a04a30'] }
-  cattle-matriarch: { body: mage, heads: [rogue], wear: [longSkirt, headscarf], right: crook, cloth: ['#8a4a3c', '#5a6a5c'], trim: ['#d0b890'] }
+  cattle-matriarch: { sex: female, body: mage, heads: [rogue], wear: [longSkirt, headscarf], right: crook, cloth: ['#8a4a3c', '#5a6a5c'], trim: ['#d0b890'] }
   smokehouse-curer: { body: barbarian, wear: [apron], left: basket, cloth: ['#7a5a44', '#6a5c50'], trim: ['#5a3c26'] }
 
   # Elenoria: wards, living wood and herbs
   forest-kin: { body: rogue, wear: [], cloth: ['#55703c', '#6a6a3c', '#3f5f50', '#7a7050'], trim: ['#8a9a5c', '#a89a68'] }
-  forest-matron: { body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#6a7f58', '#7a6a50', '#56706a'], trim: ['#b0a878'] }
+  forest-matron: { sex: female, body: mage, heads: [rogue], wear: [longSkirt], left: basket, cloth: ['#6a7f58', '#7a6a50', '#56706a'], trim: ['#b0a878'] }
   grove-warden: { body: rogue, cover: hood, wear: [cape, quiver], right: spear, gesture: watch, cloth: ['#3f6a44', '#50683a'], trim: ['#2f5238', '#4a5a2c'] }
   harmony-arbiter: { body: mage, wear: [longRobe, circlet], right: staff, cloth: ['#a8b48a', '#7a9a8a'], trim: ['#d8d0a0'] }
   wood-shaper: { body: rogue, wear: [apron], right: wand, gesture: tend, cloth: ['#6a7a44', '#7a6038'], trim: ['#8a9a5c'] }

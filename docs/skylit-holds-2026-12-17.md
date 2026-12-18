@@ -2,7 +2,7 @@
 
 Built 17 December 2026, at the owner's request: carved homes like Umbra'kor's, but dwarven, and with more natural light.
 Seen in software renders only. The native look and frame times wait in the
-[long-run queue](long-run-queue-2026-12-17.md), item 66.
+[long-run queue](long-run-queue-2026-12-18.md), item 66.
 
 ![Crown, forge and mine holds, a terrace of homes, a council hall and the Mountain Hall](images/skylit-holds-2026-12-17.jpg)
 
@@ -18,7 +18,7 @@ stepped back in terraces so that the sun reaches every street.
 - **Council hall.** Columns left standing, a long table, the high seat, and three wells up through the mountain.
 - **In the streets.** Stalls, pines in tubs, herbs along the parapets, carts, benches, and bronze mirrors on the top
   terrace that send the sun down. Everything new is worn, chipped and stained by seed.
-- **People.** Up to 52 [stand-ins](mock-people-2026-12-17.md): smiths at the forges, councillors in the hall, wardens at
+- **People.** Up to 52 [stand-ins](mock-people-2026-12-18.md): smiths at the forges, councillors in the hall, wardens at
   the gate, and others who walk the streets by day and go home in the evening.
 - **The hour** is the one outside. The sun crosses the cut, its shadows with it, and at night the lamps are left. The
   light is baked for eight places of the sun and mixed as it moves ([`LocationDaylight`](../src/editor/locations/LocationDaylight.js)).

@@ -16,6 +16,24 @@ export class Wardrobe {
     return Object.hasOwn(this.outfits, trade);
   }
 
+  /** A race of the simulator's as it is drawn here, or null where it is not known. */
+  raceOf(ancestry) {
+    return Object.hasOwn(this.races, ancestry) ? ancestry : this.kin[ancestry] ?? null;
+  }
+
+  /** Whether there are clothes for a trade that somebody of a race and a sex, where it is known, would wear. */
+  suits(trade, { race, sex }) {
+    if (!this.knows(trade)) return false;
+    const outfit = this.outfits[trade];
+    return [undefined, race].includes(outfit.race) && (!sex || [undefined, sex].includes(outfit.sex));
+  }
+
+  /** What somebody without a trade to show wears in a realm. */
+  plain(realm, seed, who) {
+    const folk = this.folk[realm] ?? this.folk.anywhere, fitting = folk.filter((trade) => this.suits(trade, who)), worn = fitting.length ? fitting : folk;
+    return worn[seed % worn.length];
+  }
+
   /**
    * @param {{ race: string, trade: string, seed: number }} person
    * @returns {{ key: string, race: object, outfit: object, head: string, cloth: string, trim: string, hair: string, skin: string, height: number }}

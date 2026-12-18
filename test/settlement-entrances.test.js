@@ -157,3 +157,23 @@ test('a session saved below a town resumes there, and one from a realm without e
   assert.equal(await gone.runtime.restore(''), false);
   assert.deepEqual(gone.entered, []);
 });
+
+test('a place below shows the simulated people of its town, also when they have lived on', () => {
+  const { runtime } = runtimeAt({ x: 0, z: 0 }), shown = [], named = [];
+  let people = null;
+  runtime.simulated = () => ({ roster: { settlement: (id) => (id === 6 ? people : null) }, nameplate: { update: (met, feet) => shown.push([met, feet]) } });
+  runtime.viewModeController.update = () => {};
+  runtime.readSky = () => null;
+  runtime.renderer = { render() {} };
+  runtime.playerController.state = { x: 1, y: 3.6, z: 2, footY: 2 };
+  runtime.state = 'inside';
+  const residents = { named: null, met: ['somebody'], name(document) { this.named = document; named.push(document); } };
+  runtime.current = { site: { settlement: { id: 6, name: 'Town 6' } }, residents, update() {}, exitNear: () => null };
+  runtime.frame(0);
+  assert.deepEqual(named, [], 'not loaded yet');
+  const today = { name: 'Town 6' }, elsewhere = { name: 'Another map' }, tomorrow = { name: 'Town 6' };
+  for (people of [today, today, elsewhere, tomorrow]) runtime.frame(0);
+  assert.equal(named.length, 2);
+  assert.equal(named[1], tomorrow);
+  assert.deepEqual(shown.at(-1), [['somebody'], { x: 1, y: 2, z: 2 }]);
+});

@@ -2,7 +2,7 @@
 
 Built 17 December 2026, at the owner's request: people in every town, hold, cavern and hall until there are models of
 them. Seen in software renders only; the native look and cost are item 67 of the
-[long-run queue](long-run-queue-2026-12-17.md).
+[long-run queue](long-run-queue-2026-12-18.md).
 
 ## What they are
 
@@ -19,6 +19,7 @@ them. Seen in software renders only; the native look and cost are item 67 of the
 | --- | --- |
 | Races, outfits, everyday wear, bandits | [`config/mock-people.yaml`](../config/mock-people.yaml) |
 | Which races a town has | `towns` in [`config/region-peoples.yaml`](../config/region-peoples.yaml) |
+| Who is the simulator's, with a race of their own | [World Simulator residents](world-sim-residents-2026-12-18.md) |
 | How many people a place has | `people` of its archetype in `config/instanced-locations.yaml`; `residents` in `config/exploration.yaml` for towns |
 | Where they walk below ground, and what they do at which hour | [`locations/residents/`](../src/editor/locations/residents/LocationResidents.js) |
 | Drawing | [`Crowd`](../src/editor/people/Crowd.js): one draw call for all of one look |

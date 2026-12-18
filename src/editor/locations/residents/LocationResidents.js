@@ -5,6 +5,7 @@ import { readDay } from '../gen/DayBake.js';
 import { bakeLighting, SHADE_SIZE } from '../gen/LightBake.js';
 import { finishLocationSteps } from '../gen/LocationWorkSteps.js';
 import { createResidentMaterial, createResidentShadowMaterial } from './residentMaterials.js';
+import { namedPlace } from './namedPlace.js';
 import { ResidentRoutines } from './ResidentRoutines.js';
 
 /** Light is read at the chest. */
@@ -30,16 +31,38 @@ export class LocationResidents {
    * @param {object} options.lighting the site's profile
    * @param {{ parts: object, wardrobe: import('../../people/Wardrobe.js').Wardrobe }} options.people from `PeopleLibrary`
    * @param {number} options.hour
+   * @param {{ realm: string, people: string }} options.rules `people` of the archetype
+   * @param {?object} [options.named] the World Simulator's people of the town this place belongs to
    */
-  constructor({ builder, lighting, people: { parts, wardrobe }, hour }) {
+  constructor({ builder, lighting, people: { parts, wardrobe }, hour, rules, named = null }) {
     const { walks, people } = builder.residents;
+    Object.assign(this, { slots: people, rules, wardrobe, named: null, places: new Map() });
     this.routines = new ResidentRoutines({ walks, people, hour });
     this.#light = lightWays(walks, builder, lighting);
     this.seconds = 0;
     this.crowd = new Crowd({ geometryOf: figuresFrom(parts), material: createResidentMaterial(), ground: createResidentShadowMaterial() });
     this.group = this.crowd.group;
     this.drawn = this.routines.people.map((person) => ({ person, figure: this.crowd.add(wardrobe.look(person.record)) }));
+    if (named) this.name(named);
     this.#write([]);
+  }
+
+  /** Gives the nameless the names, races and trades of a town's simulated people; again when those have changed. */
+  name(document) {
+    const { slots, rules, wardrobe, places: before } = this, { people, places } = namedPlace({ slots, document, rules, wardrobe, before });
+    Object.assign(this, { named: document, places });
+    this.drawn.forEach((entry, index) => {
+      const known = entry.person.record;
+      entry.person.record = people[index];
+      if (known.seed === people[index].seed && known.trade === people[index].trade && known.race === people[index].race) return;
+      this.crowd.remove(entry.figure);
+      entry.figure = this.crowd.add(wardrobe.look(people[index]));
+    });
+  }
+
+  /** Who can be spoken to by name: everybody in sight who has one. */
+  get met() {
+    return this.routines.people.filter(({ record, shown }) => record.person && shown === 1);
   }
 
   /**

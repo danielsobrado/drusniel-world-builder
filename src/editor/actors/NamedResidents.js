@@ -1,3 +1,5 @@
+import { isSeen, seedOf, simulatedPerson, titleOf } from '../people/simulatedPerson.js';
+
 /**
  * The World Simulator's named people as a settlement's walking residents. Each keeps the
  * simulator's id, so the same person is the same walker every visit, and stands where
@@ -24,19 +26,9 @@ export function preferredSpots(person) {
   return kinds;
 }
 
-function hashString(text) {
-  let hash = 2166136261;
-  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
-  return hash >>> 0;
-}
-
-function title(text) {
-  return text ? text.replace(/(^|\s)\S/g, letter => letter.toUpperCase()) : 'Town Resident';
-}
-
 /** Up to `count` walkers from the settlement's export document; `spots` come from SettlementGathering. */
 export function namedResidents(settlement, document, { count, spots, settings, centre }) {
-  const people = document.residents.filter(person => person.role !== 'child').slice(0, count);
+  const people = document.residents.filter(isSeen).slice(0, count);
   const used = new Map();
   const take = kinds => {
     for (const kind of kinds) {
@@ -50,7 +42,7 @@ export function namedResidents(settlement, document, { count, spots, settings, c
   };
   let guard = settlement.capital;
   return people.map(person => {
-    const seed = hashString(person.id);
+    const seed = seedOf(person.id);
     const index = take(preferredSpots(person));
     const lap = index >= 0 ? used.get(index) ?? 0 : 0;
     if (index >= 0) used.set(index, lap + 1);
@@ -62,14 +54,10 @@ export function namedResidents(settlement, document, { count, spots, settings, c
     if (paladin) guard = false;                    // a capital's first guard wears the radiant armour, as before
     return {
       id: person.id, settlementId: settlement.id, kind: paladin ? 'paladin' : 'villager',
-      profession: person.profession ?? person.role, professionTitle: title(person.profession ?? person.role), role: person.role, sector: person.workplace?.sector ?? null,
+      profession: person.profession ?? person.role, professionTitle: titleOf(person.profession ?? person.role), role: person.role, sector: person.workplace?.sector ?? null,
       x, z, wander: settings.wanderRadius, seed,
       route: other ? [{ x, z }, { x: other.x, z: other.z }] : null,
-      person: {
-        name: `${person.name} ${person.family}`, profession: person.profession, role: person.role,
-        workplace: person.workplace?.name ?? null, mood: person.mood, hooks: person.hooks,
-        introduction: person.introduction?.text ?? null, scenario: document.scenarioName, date: document.date,
-      },
+      person: simulatedPerson(person, document),
     };
   });
 }

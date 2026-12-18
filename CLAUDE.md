@@ -89,7 +89,7 @@ Rerun its measurement command before proposing PVS or occlusion work again.
 
 Timed runs, anything that opens test windows, and long headless captures do not
 run while the user is at the PC. Add them to the
-[long-run queue](docs/long-run-queue-2026-12-17.md) with the command, server,
+[long-run queue](docs/long-run-queue-2026-12-18.md) with the command, server,
 SHA, preconditions and what to check afterwards, and carry on with the rest of
 the task. Run the queue only when the user says in chat that the PC is free
 (night or away), only the items they cover, after checking its preconditions.
@@ -117,7 +117,7 @@ is the dedicated queue for outstanding water/FFT hardware work. Before further
 ocean optimization or enabling experimental flags, read it and check which
 gates have actually passed. When the user explicitly confirms the GPU/PC is
 available for these runs, execute the pending gates in order, following the
-[long-run queue preconditions](docs/long-run-queue-2026-12-17.md). Do not start
+[long-run queue preconditions](docs/long-run-queue-2026-12-18.md). Do not start
 headed tests or long captures without that permission. Record the tested SHA,
 adapter, commands, results, evidence paths and remaining blockers in the TODO;
 update its date and links after editing. CPU tests, theoretical operation counts
@@ -194,8 +194,8 @@ Procedural sets are generated in GPU memory from PTL recipes: keep that to one
 asynchronously compiled pass, and add only presets that generate in seconds.
 
 Residents are the World Simulator's named people wherever its export in
-`public/world-sim/` covers a town, loaded on approach — see
-[world-sim residents](docs/world-sim-residents-2026-12-17.md). They keep the
+`public/world-sim/` covers a town, in its streets and in its city below, loaded on approach — see
+[world-sim residents](docs/world-sim-residents-2026-12-18.md). They keep the
 simulator's person ids; towns the export does not cover keep cosmetic residents.
 
 ## Grown buildings
@@ -249,7 +249,7 @@ They share Umbra'kor's carving code (`cavern/carved/`), so a change there is che
 
 ## People, animals and bandits
 
-People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-17.md).
+People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-18.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
 [wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-17.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
 trade or animal as a row, never as a mesh or mixer of its own.

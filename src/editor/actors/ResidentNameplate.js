@@ -1,6 +1,8 @@
 import { hudInteractionBus } from '../player/hud/HudInteractionBus.js';
 
 const MEMORY_KEY = 'drusniel.worldSim.met.v1';
+/** Metres above or below within which somebody is on the same floor. */
+const FLOOR = 2;
 
 /**
  * Who the player has met among the World Simulator's people: a runtime memory kept in
@@ -49,7 +51,7 @@ export class ResidentNameplate {
   nearest(entries, focus) {
     let best = null, bestDistance = this.settings.nameplateMeters;
     for (const entry of entries) {
-      if (!entry.record.person) continue;
+      if (!entry.record.person || (Number.isFinite(entry.y) && Number.isFinite(focus.y) && Math.abs(entry.y - focus.y) > FLOOR)) continue;
       const distance = Math.hypot(entry.x - focus.x, entry.z - focus.z);
       if (distance < bestDistance) { best = entry; bestDistance = distance; }
     }
