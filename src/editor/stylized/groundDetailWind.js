@@ -12,7 +12,7 @@ import {
   vec4,
 } from 'three/tsl';
 
-import { canonicalFromRender, sampleWorldWind, windWaveCoordinates } from '../weather/wind/worldWindState.js';
+import { canonicalFromRender, sampleWorldWind, windExposure, windWaveCoordinates } from '../weather/wind/worldWindState.js';
 import { plantSwayTime } from './plantSway.js';
 
 /** Share of a gust a tuft takes relative to a meadow blade: a clump is stiffer. */
@@ -53,7 +53,10 @@ export function groundDetailWindPosition(wind, height) {
     .add(plantSwayTime.mul(wind.speed ?? 1.3))
     .add(seed));
   const angle = float(wind.lean ?? 0.05).add(wave.mul(wind.strength ?? 0.1))
-    .mul(field.envelope.clamp(0.35, 3.5)).mul(2 * TUFT_GIVE).clamp(-1.1, 1.1)
+    .mul(field.envelope.clamp(0.35, 3.5)).mul(2 * TUFT_GIVE)
+    // V06: a low plant (h = 0) under shelter or exposure; the clamp keeps its bounds.
+    .mul(windExposure(world, field.direction, { family: 'groundDetail' }) ?? float(1))
+    .clamp(-1.1, 1.1)
     .mul(bend);
   const reach = sin(angle).mul(top).mul(r);
   return positionLocal.add(vec3(

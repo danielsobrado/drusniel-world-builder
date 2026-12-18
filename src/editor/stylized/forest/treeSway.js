@@ -2,7 +2,7 @@ import { frameUniform } from '../../../render/FrameUniforms.js';
 import {
   atan, attribute, cos, float, modelWorldMatrix, positionGeometry, positionLocal, sin, smoothstep, vec2, vec3, vec4,
 } from 'three/tsl';
-import { canonicalFromRender, sampleWorldWind, windWaveCoordinates } from '../../weather/wind/worldWindState.js';
+import { canonicalFromRender, sampleWorldWind, windExposure, windWaveCoordinates } from '../../weather/wind/worldWindState.js';
 import { stormLevelUniform } from '../../weather/storm/stormGroundUniforms.js';
 import { treeTrunkScaleNode } from './treeCrownShape.js';
 
@@ -53,8 +53,11 @@ export function treeSwayField({ config, time, rootY = 0, topY = 1 }) {
     .add(sin(time.mul(speed * 1.73).add(phase.mul(1.9)).add(1.3)).mul(0.35));
   // The storm already raises the wind; only this limit was holding the crowns still.
   const limit = float(CALM_BEND).add(stormLevelUniform.mul(STORM_BEND));
+  // V06: shelter and exposure scale the amplitude after stiffness, once for trunk and crown
+  // (the clamp still bounds it, so culling and shadow bounds hold). Off: factor 1.
+  const exposure = windExposure(world.xz, field.direction, { h: r, family: 'treeSway' }) ?? float(1);
   const angle = sway.mul(trees.swayAmplitude ?? 0.2).add(trees.windLean ?? 0.35)
-    .mul(strength).mul(gust).mul(compliance).clamp(limit.negate(), limit);
+    .mul(strength).mul(gust).mul(compliance).mul(exposure).clamp(limit.negate(), limit);
   // Bend grows with the square of height above the root: the base stays planted
   // and the trunk curves into the crown instead of hinging.
   const bend = angle.mul(r.mul(r));
@@ -77,7 +80,7 @@ export function treeSwayField({ config, time, rootY = 0, topY = 1 }) {
     tilt,
     sweepDirection.y.mul(sweep).add(sweepDirection.x.mul(wander)),
   );
-  return { offset: offset.add(form), r, height, field, gust, phase, world };
+  return { offset: offset.add(form), r, height, field, gust, phase, world, exposure };
 }
 
 export function treeBendPosition(options) {

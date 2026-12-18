@@ -18,6 +18,9 @@ import * as THREE from 'three';
 import { dot, float, max, mix, smoothstep, texture, vec2 } from 'three/tsl';
 import { frameUniform as uniform } from '../../../render/FrameUniforms.js';
 
+/** V06 shelter and exposure: a factor on dynamic amplitude, never on the clock or anchor. */
+export { shelteredAmplitude, windExposure, windExposureCpu } from './windExposure.js';
+
 export const WIND_TEXTURE_SIZE = 128;
 /** Metres the texture spans. At 128 texels that is 3 m per texel. */
 export const WIND_WINDOW_METRES = 384;

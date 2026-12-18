@@ -25,7 +25,7 @@ import {
   vec4,
 } from 'three/tsl';
 
-import { sampleWorldWindCanonical } from '../../weather/wind/worldWindState.js';
+import { sampleWorldWindCanonical, windExposure } from '../../weather/wind/worldWindState.js';
 import { groundDeformationNode } from '../deformation/groundDeformationNode.js';
 import { stylizedDirtMask, stylizedPathWearMask } from '../StylizedNoiseNodes.js';
 import { MEADOW_BLADE_SHAPE_TUNING, MEADOW_SHAPE_COUNT } from './meadowGrassShapes.js';
@@ -404,7 +404,10 @@ export function createMeadowBladePosition({
       const compliance = oneMinus(blade.variation.mul(tuning.windStiffnessRange))
         .mul(mix(tufts.windShort, float(1), stature)).mul(profile.wind);
       const windAngle = tuning.windLean.add(waveLean.mul(tuning.windStrength))
-        .mul(compliance).mul(gust).mul(blade.strength).mul(2).clamp(-1.3, 1.3);
+        .mul(compliance).mul(gust).mul(blade.strength).mul(2)
+        // V06: shelter and exposure at the blade root (h = 0); the clamp keeps its bounds.
+        .mul(windExposure(blade.canonical, direction, { canonical: true, family: 'meadowBlade' }) ?? float(1))
+        .clamp(-1.3, 1.3);
       const bend = restDirection.mul(restAngle).add(direction.mul(windAngle)).add(facing.mul(baseCurve));
       const arc = meadowBladeArc(bend, bendPower, height.mul(r));
       local.assign(arc.add(vec3(sweep.x, tipDroop.negate(), sweep.y)).add(ribbon));

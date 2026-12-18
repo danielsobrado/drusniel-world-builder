@@ -1,6 +1,6 @@
 import { attribute, cos, dot, float, modelWorldMatrix, normalLocal, positionLocal,
   sin, transformNormalToView, vec3, vec4 } from 'three/tsl';
-import { canonicalFromRender, sampleWorldWind, windWaveCoordinates } from '../weather/wind/worldWindState.js';
+import { canonicalFromRender, sampleWorldWind, windExposure, windWaveCoordinates } from '../weather/wind/worldWindState.js';
 import { groundDetailWindPosition } from './groundDetailWind.js';
 import { applyGroundContactDeform } from './worldSurfaceContext/GroundContactDeformer.js';
 import { resolvePlantMotion } from './PlantMotionProfiles.js';
@@ -52,6 +52,8 @@ export function applyPlantMotion(material, {
     .add(attribute('instanceDither', 'vec3').y.mul(.9));
   const angle = float(wind.lean ?? .05).add(sin(phase).mul(wind.strength ?? .1))
     .mul(field.envelope.clamp(0, 3.5)).mul(2 * motion.give)
+    // V06: a low plant (h = 0) under shelter or exposure; the clamp keeps its bounds.
+    .mul(windExposure(world, field.direction, { family: 'plant' }) ?? float(1))
     .clamp(-motion.maximumAngle, motion.maximumAngle);
   const rotated = root.add(rotate(positionLocal.sub(root), field.direction, angle));
   material.positionNode = conform ? seat(rotated) : rotated;
