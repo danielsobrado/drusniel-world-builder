@@ -12,7 +12,8 @@ default.
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
 | V00 | NATIVE_QUEUED | controls, selector, runner, release fixture | `off` parity against BASE on native hardware (queue item 68) |
-| V01–V09 | PLANNED | — | V00 |
+| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
+| V02–V09 | PLANNED | — | V00 |
 | V10 | PLANNED | — | V00–V09 |
 
 ## V00 · Controls, baseline and evidence
@@ -79,3 +80,25 @@ blockedBy: []
 nextCommand: long-run queue item 68 (BASE vs candidate off, native)
 reviewerVerdict: PENDING
 ```
+
+## V01 · Canopy-coloured indirect light
+
+**What landed.**
+
+- `forest/canopyFill.js`: the plan's formula as a pure reference and a matching TSL graph.
+- `forest/canopyFillPalette.js`: a 256-entry linear table per terrain ID (`vegetationRamp.body`, then `biomeLooks.canopy`, else neutral grey), with a revision. A `season` transform hook exists but no season owner feeds it yet.
+- `worldSurfaceContext/WscCanopyCompanion.js` + `groundContact/wscCanopyBuild.js`: the RGBA8 linear companion (RGB canopy colour, A reserved for V02 at 0). Built row by row with the WSC window, copied on reuse, published by the rebuild cache's store (the texture's own data is the reuse source: one build buffer, one published buffer, one GPU texture, 65,536 bytes). A palette revision change invalidates reuse. Field disposal clears it; a world without the provider frees it.
+- `forest/canopySkyFill.js`: the one receiver entry point. Returns a per-channel factor on the shared sky colour (the filter scales with S, so this equals filtering the full irradiance), with the canopy weight masked by the WSC window. Overcast is the eased storm level, snow the laid storm snow. Returns null while V01 is off, so the graph is the original one.
+- Routed through `foliageLight.js`: `groundFillLight` (terrain near, medium and far; meadow blades and cards, which also tint their own sky term; contact caps, which call it), `treeBarkEmission` (trunks, debris, proxies, impostor bark), `rockShadeEmission`, `understorySurfaceEmission` (both the per-vertex and the passed-in WSC sample paths), `buildingShadeEmission` (town kit, paving, settlement buildings; far stand-ins with `ambient: false` stay untouched). Scattered receivers add one vertex varying when V01 is on; terrain and meadow read the field in the fragment, where their canopy already lives.
+- Shoreline: the exposed bank is terrain and takes the terrain path; water materials do not call these functions, so the water BRDF, reflections and underwater are untouched.
+
+**Not routed, recorded.** Outdoor characters and crowd people are lit by the scene hemisphere light, not by this fill (`character/materials`, `people/worldPersonMaterial.js`); there is no shared fill to filter without adding a path. `BLOCKED` for actors until one exists.
+
+**CPU evidence.** `node --test "test/vegetation-response/*.test.js"`: V00 17/17, V01 15/15. V01 covers luminance error ≤ 0.5 %, channel shift ≤ 18 %, identity ≤ 1e-6 for zero coupling (no canopy, no sun, full snow, indoor, share 0), neutral/black/missing/invalid inputs, overcast scaling, monotone border fade, TSL against the reference, palette precedence and linear decoding, companion allocation only with the provider, reuse invalidation on a palette change, and graph walks proving `off` reads no companion texture while `V01` reaches ground, bark, rock, understory and building receivers; negative controls for swapped inputs and another effect.
+
+**Laptop GPU check (RTX 5050 Laptop, driver 621.47, Vite dev server on 5174, Claude browser pane), 2026-12-18.** Not native acceptance (that is the RTX 4080 under queue item 68).
+
+- With `?qaVisual=1&vegetationResponse=V01` the app starts, reports the `vegetation-response` path, and records live consumers `barkAmbient`, `ground`, `meadowBlade`, `meadowCard`, `terrain`, `understory`, `understoryAmbient`. No shader, pipeline or binding error in the console.
+- The laptop checkout had no optimized runtime models (`public/assets/**.glb` are build outputs), so trees and ground cover did not load and the WSC canopy read 0 at the `core-deciduous` pose: nothing to tint, no visual comparison possible there.
+- `npm run optimize:runtime-assets` cannot rebuild them here: the unoptimized sources are absent too (first missing: `/assets/grass-scene.glb`).
+- Playwright's Chromium is not installed here, so the look and perf runners could not start. `run-environment-look-qa.mjs` exits 0 with `passed: false` when the browser fails to launch; the vegetation response runner still fails such a run because its report has none of the requested shots.
