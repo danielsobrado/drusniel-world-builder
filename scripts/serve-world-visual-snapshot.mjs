@@ -63,6 +63,14 @@ if(execFileSync('git',['ls-tree','--name-only',revision,'--',interiorControl],{e
 const scanDirectory='public/assets/textures/bark/scans';
 if(execFileSync('git',['ls-tree','-r','--name-only',revision,'--',scanDirectory],{encoding:'utf8'}).trim())readArchive(revision,[scanDirectory],()=>true);
 const allowLocalAssets=process.env.QA_ALLOW_LOCAL_ASSETS==='1';
+const impostorSignatureOverride=allowLocalAssets?process.env.QA_IMPOSTOR_SIGNATURE?.trim()||null:null;
+if(impostorSignatureOverride) {
+ const manifestFile='public/assets/impostors/trees/manifest.json',key=normalize(manifestFile);
+ const parsed=JSON.parse(files.get(key).toString());
+ parsed.sourceSignature=impostorSignatureOverride;
+ const bytes=Buffer.from(`${JSON.stringify(parsed,null,2)}\n`);
+ files.set(key,bytes);fileHashes[manifestFile]=createHash('sha256').update(bytes).digest('hex');
+}
 const runtimeAssets=JSON.parse(files.get(normalize('assets/runtime-asset-manifest.json')));
 let localAssetOverrides=0;
 for(const asset of runtimeAssets.assets) {
@@ -93,6 +101,7 @@ const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
 ])).digest('hex');
 const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString(),
  ...(localAssetOverrides?{localAssetOverrides}:{}),
+ ...(impostorSignatureOverride?{impostorSignatureOverride}:{}),
  ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}}),
  ...(vegetationReleaseIds===undefined?{}:{vegetationReleaseIds})};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
