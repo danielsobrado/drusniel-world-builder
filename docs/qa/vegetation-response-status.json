@@ -74,8 +74,112 @@
       "candidateSha": null,
       "implementationCommits": [
         "8c63ce7e",
-        "ab16d7f7"
+        "ab16d7f7",
+        "34bd8749"
       ]
+    },
+    {
+      "id": "V03",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "770fe73f"
+      ],
+      "cpuEvidence": "tests 6/6",
+      "blockedBy": [
+        "native visual A/B"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V04",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "f025dbe7"
+      ],
+      "cpuEvidence": "tests 5/5",
+      "blockedBy": [
+        "impostor row at the handoff and bake fingerprint check",
+        "native visual A/B"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V05",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "beb1fcd3"
+      ],
+      "cpuEvidence": "tests 6/6",
+      "blockedBy": [
+        "provisional/baked far terrain and meadow ground shading keep the old litter step",
+        "native visual A/B"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V06",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "3b60afd1"
+      ],
+      "cpuEvidence": "tests 6/6",
+      "blockedBy": [
+        "flower motion and card sheen unwired",
+        "native motion clips"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V07",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "3320203f"
+      ],
+      "cpuEvidence": "tests 5/5",
+      "blockedBy": [
+        "same stops not yet fed to V01, proxy lobes, crown palette, impostor bake, canopy stand HLOD",
+        "native visual A/B"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V08",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "870a0a3e"
+      ],
+      "cpuEvidence": "tests 6/6",
+      "blockedBy": [
+        "no providers for occlusion, fog transmittance, town occlusion or indoor certificate: no eligible work"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V09",
+      "status": "CPU_PASS",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "candidateSha": null,
+      "implementationCommits": [
+        "53bfbbcf"
+      ],
+      "cpuEvidence": "tests 5/5",
+      "blockedBy": [
+        "LOD-change history rejection, cutout mip sweep, per-species flutter",
+        "native pan and wind clips"
+      ],
+      "reviewerVerdict": "PENDING"
     }
   ],
   "acceptanceMachines": [

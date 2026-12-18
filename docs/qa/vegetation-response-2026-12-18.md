@@ -13,8 +13,14 @@ default.
 |---|---|---|---|
 | V00 | NATIVE_QUEUED | controls, selector, runner, release fixture | `off` parity against BASE on native hardware (queue item 68) |
 | V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
-| V02 | CPU_PASS (field, feed, routing), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`) | blade root height; trunks, rocks and masonry not wrapped; motion, blocker and positive-work gates native |
-| V03–V09 | PLANNED | — | V00 |
+| V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
+| V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
+| V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | impostor row and bake fingerprints; native A/B |
+| V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | far/baked terrain and meadow ground keep the old litter step |
+| V06 | CPU_PASS, native pending | shelter and exposure wind factor (`3b60afd1`) | flower motion and card sheen; native motion clips |
+| V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | same stops for V01, proxies, crowns, impostor bake, stand HLOD |
+| V08 | CPU_PASS, no eligible work | visibility controller, quantized reach (`870a0a3e`) | no occlusion, fog, town or indoor providers yet |
+| V09 | CPU_PASS, native pending | flutter-aware foliage reactive mask (`53bfbbcf`) | LOD-change rejection, mip sweep; native pan and wind clips |
 | V10 | PLANNED | — | V00–V09 |
 
 ## V00 · Controls, baseline and evidence
@@ -151,6 +157,22 @@ Related suites (shadow, meadow, terrain, foliage, understory, winter, TSL rules)
 CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, recertifies when it leaves, clears without a feed or with V02 off; family completeness). Collision suites 256/256.
 
 **Laptop finding, fixed in `af58755a`.** On this laptop, walk mode showed "Preparing the ground… 1 chunk left" forever. `public/assets/rocks/donor/rocks.glb` is absent (git-ignored, built by `scripts/prepare-donor-rock-assets.mjs` from `F:/Development/grass-test`, which is not here). The rock blockers raise "Required rock assets failed", so every tree manifest fails and no trees draw; this is also why the V01 laptop check saw none. Tree and rock collision deferred each chunk forever instead of failing. They now raise the same error, and the HUD shows "Collision failed in 0:-1: Required rock assets failed: …". A rock layer that settled with no rock models builds empty.
+
+### V02 · Receivers (`34bd8749`)
+
+Blade and card shadows take height from the blade or card root, not the terrain under each vertex. Bark, rocks, exterior settlement masonry and town kits take the gap field through `applySunGapSolidReceiver` (interiors never do). CPU: V02 21/21.
+
+## V03–V09 · Code complete, all off
+
+Each row builds no new node while it is off, so `off` stays the BASE graph; each has its own `test/vegetation-response/Vnn.test.js` with a negative control (another row alone changes nothing). `node --test "test/vegetation-response/*.test.js"`: 93/93. Related suites, run per row: V03 189/189, V04 134/134, V05 230/230, V06 129/129, V07 183/183, V08 142/142, V09 278/278.
+
+- **V03** `forest/leafTransmissionResponse.js`. Response class (broadleaf, needle, fern) from an explicit species key or the family. The gain is from growth, dryness, wetness and snow, and the increment is reserved from direct diffuse. Wired to crowns and impostors (`TreeFoliageSurface`), meadow blades and cards, and understory. Tests cover class order, gain order, zero light, and energy within 2 % over 64 directions.
+- **V04** `forest/distanceNormals.js`. Crowns keep the leaf and puffed cluster normals and gain an unpuffed envelope; shrubs use their lobe normal for both. Rows `normals.near/mid/far` apply by camera distance to the instance pivot (read from the instance matrix). The calibrated blend scales cluster and crown once, and the rest returns to the leaf. Normalized, with a leaf fallback. *Open:* the impostor row at the representation handoff, and the bake fingerprint check before enabling.
+- **V05** `forest/vegetationSoilPigment.js`. One linear step replaces the litter step in `terrainMaterial.js` and, identically, in the WSC CPU evaluator: body by `plantShare·coverage·(1-path)`, then litter by `litterShare·canopy·litter·(1-path)`. Shader twin within 2/255. Rock and bark moss coverage grows by `1 + mossGain·canopy·rainOnObject`, before the coat. *Open:* provisional/baked far terrain and the meadow ground shading.
+- **V06** `weather/wind/windExposure.js` (re-exported by `worldWindState`). The gate values hold: 1/0.65/0.22 at the root, 1.08 crown, 0.45 lee. Applied after stiffness and before each existing clamp, so bounds hold. Covers trunk and crown (shared), the branch and leaf layers (never re-multiplying the sway), rigid plants, tufts and blades. *Open:* flower motion and card sheen.
+- **V07** `forest/biomePaletteResponse.js`. Green understory stops of biomes without an authored ramp lean toward the biome body. Luminance is kept, saturation change is at most 0.08, and the correction fades with ground snow. *Open:* feeding the same stops to V01, proxy lobes, crown palette, impostor bake and stand HLOD.
+- **V08** `meadow/cardVisibilityReach.js` and `cardVisibility.js`. Per-reason proof, hysteresis, immediate restore on a cut, teleport or fast turn, and the minimum with the regional limit. Tile membership is quantized and the fade continuous. **No eligible work yet:** nothing provides outer-band occlusion, fog transmittance at the cutoff, town occlusion or the indoor certificate, so missing data keeps full reach. The plan's gate ("zero eligible work fails") fails until those providers exist.
+- **V09** `forest/foliageReactive.js`. Grass blades, crowns, bushes and understory write their own MRT `material` output with a flutter-aware reactive value. The TAA resolve is unchanged. *Open:* LOD-change history rejection via the publication fade, the cutout mip sweep and per-species flutter.
 
 ## Acceptance machines (2026-12-18)
 
