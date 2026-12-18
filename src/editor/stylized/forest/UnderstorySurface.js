@@ -8,6 +8,7 @@ import { treeFoliageAtmosphereEmission, understorySurfaceEmission } from './foli
 import { crownInteriorVisibilityNode } from './TreeFoliageSurface.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './understoryShadowTransmittance.js';
 import { applyLeafTransmissionResponse } from './leafTransmissionResponse.js';
+import { applyDistanceNormals } from './distanceNormals.js';
 
 const INTERIOR_DEPTH = 0.55;
 const DEFAULTS = Object.freeze({ newGrowth: 0.32, skyLift: 0.52, softness: 0.78 });
@@ -106,6 +107,8 @@ export function applyUnderstorySurface(material, {
     material.foliageShapeNormalNode = shrubNormal(bounds, local);
     material.foliageNormalBlendNode = mix(float(0.58), float(1), smoothstep(0.04, 0.36, local))
       .mul(share * normalWeight * settings.softness).clamp(0, 1);
+    // V04: a shrub's lobe normal is both its cluster and its crown (off: no-op).
+    applyDistanceNormals(material, material.foliageShapeNormalNode, 'shrub');
   }
   if (share > 0) {
     const volume = shadeUnderstoryVolume(color, { normalizedHeight: local, visibility, weight: volumeWeight * share });

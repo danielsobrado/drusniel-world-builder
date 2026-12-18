@@ -7,6 +7,7 @@ import { DEFAULT_CROWN_PROFILES, crownMacroNormalNode } from './crownProfile.js'
 import { setRuntimeUserData } from '../../../render/materials/runtimeUserData.js';
 import { applyLeafShadowTransmittance } from './foliageCalibration.js';
 import { applyLeafTransmissionResponse, resolveLeafResponseClass } from './leafTransmissionResponse.js';
+import { applyDistanceNormals } from './distanceNormals.js';
 
 /** Outward multi-lobe puff normal computed on the GPU in prototype space (no extra buffers). */
 export function crownPuffNormalNode(bounds, puffStrength = 0.34, upBias = 0.22) {
@@ -122,6 +123,8 @@ export function configureTreeFoliageSurface(material, {
     // Sheltered interior seams blend strongly toward the canopy-wide normal to erase cluster-on-cluster creases.
     const interiorBlend = Math.min(0.90, settings.normalBlend + 0.08);
     material.foliageNormalBlendNode = mix(float(interiorBlend), float(settings.normalBlend), sky).mul(visual.surfaceNormalBlend).clamp(0, 1);
+    // V04: the same envelope without puff is the crown component (off: no-op).
+    applyDistanceNormals(material, crownMacroNormalNode(bounds, resolvedProfile, { puffStrength: 0, upBias: resolvedProfile.upBias }), 'crown');
   }
   if (bounds && settings.rimRuffle > 0) {
     material.foliageRimRuffleNode = crownRimRuffleNode(bounds, settings.rimRuffle);

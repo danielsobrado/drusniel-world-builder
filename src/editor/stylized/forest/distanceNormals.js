@@ -1,0 +1,99 @@
+import { InterleavedBufferAttribute } from 'three';
+import { cameraPosition, float, instancedBufferAttribute, mix, modelWorldMatrix, select, smoothstep, vec4 } from 'three/tsl';
+import { markVegetationResponseConsumer, vegetationResponseEnabled, vegetationResponseUniform } from './vegetationResponse.js';
+
+/**
+ * Vegetation response V04: leaf, cluster and crown normals converge with distance
+ * (docs/plans/vegetation-lighting-and-motion-2026-12-18.md).
+ *
+ * Three directions in the same prototype space: the authored leaf normal, the cluster
+ * (the existing puffed crown normal, or a shrub's lobe normal) and the crown envelope
+ * without puff. The configured rows `normals.near|mid|far` give their weights at
+ * `nearMetres|midMetres|farMetres` from the instance pivot, smoothstepped between and
+ * clamped at the ends. The material's calibrated blend (its family softness and interior
+ * seam protection) scales the cluster and crown shares once, and what it suppresses goes
+ * back to the leaf. The result is normalized, falling back to the leaf on zero length, and
+ * the existing normal transform runs once after it (Three's own, from `normalLocal`).
+ */
+const lerp3 = (a, b, t) => a.map((value, i) => value + (b[i] - value) * t);
+const smooth = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+};
+
+/** CPU reference: [leaf, cluster, crown] weights at a pivot distance in render metres. */
+export function distanceNormalWeightsCpu(normals, distance) {
+  if (distance <= normals.midMetres) return lerp3(normals.near, normals.mid, smooth(normals.nearMetres, normals.midMetres, distance));
+  return lerp3(normals.mid, normals.far, smooth(normals.midMetres, normals.farMetres, distance));
+}
+
+/** Softness scales the cluster and crown shares once; the rest returns to the leaf. */
+export function softenedWeightsCpu([leaf, cluster, crown], softness) {
+  const s = Math.min(1, Math.max(0, softness));
+  return [leaf + (cluster + crown) * (1 - s), cluster * s, crown * s];
+}
+
+const normalizeCpu = (v, fallback) => {
+  const length = Math.hypot(...v);
+  return length > 1e-6 ? v.map(x => x / length) : fallback;
+};
+
+/** CPU reference of the blended normal. */
+export function blendFoliageNormalCpu(leaf, cluster, crown, weights, softness = 1) {
+  const [wl, wc, wk] = softenedWeightsCpu(weights, softness);
+  return normalizeCpu([0, 1, 2].map(i => leaf[i] * wl + cluster[i] * wc + crown[i] * wk), leaf);
+}
+
+/** Whether V04 builds its graph; false keeps the original mix. */
+export function distanceNormalsEnabled() {
+  return vegetationResponseEnabled('V04');
+}
+
+/** Shader weights at a pivot distance, from the live rows. */
+export function distanceNormalWeights(distance) {
+  const u = (key) => vegetationResponseUniform(`normals.${key}`);
+  const near = smoothstep(u('nearMetres'), u('midMetres'), distance);
+  const far = smoothstep(u('midMetres'), u('farMetres'), distance);
+  return select(distance.lessThanEqual(u('midMetres')), mix(u('near'), u('mid'), near), mix(u('mid'), u('far'), far));
+}
+
+/**
+ * The instance pivot in world space: the instance's translation (a view of the instance
+ * matrix's last column, sharing its GPU buffer as Three's own instancing does), or the
+ * mesh's origin when not instanced.
+ */
+export function instancePivotWorld(object) {
+  if (object?.isInstancedMesh && object.instanceMatrix) {
+    const translation = instancedBufferAttribute(new InterleavedBufferAttribute(object.instanceMatrix, 4, 12));
+    return modelWorldMatrix.mul(vec4(translation.xyz, 1)).xyz;
+  }
+  return modelWorldMatrix.mul(vec4(0, 0, 0, 1)).xyz;
+}
+
+/** The blended local normal (vertex stage). */
+export function blendFoliageNormal(leaf, cluster, crown, weights, softness) {
+  const s = softness.clamp(0, 1);
+  const wl = weights.x.add(weights.y.add(weights.z).mul(s.oneMinus()));
+  const sum = leaf.mul(wl).add(cluster.mul(weights.y.mul(s))).add(crown.mul(weights.z.mul(s)));
+  const length = sum.length();
+  return select(length.greaterThan(1e-5), sum.div(length.max(1e-5)), leaf);
+}
+
+/**
+ * Gives a crown or shrub material its crown envelope; the lighting model then blends the
+ * three by distance. A no-op while V04 is off.
+ */
+export function applyDistanceNormals(material, crown, family) {
+  if (!distanceNormalsEnabled() || !material.foliageShapeNormalNode || material.foliageCrownNormalNode) return material;
+  markVegetationResponseConsumer('V04', family);
+  material.foliageCrownNormalNode = crown;
+  return material;
+}
+
+/** The local normal a V04 material takes in `setupPosition`, given the leaf normal and its mesh. */
+export function distanceBlendedNormal(material, leaf, object) {
+  const distance = cameraPosition.distance(instancePivotWorld(object));
+  return blendFoliageNormal(leaf, material.foliageShapeNormalNode, material.foliageCrownNormalNode,
+    distanceNormalWeights(distance), material.foliageNormalBlendNode ?? float(1));
+}
+

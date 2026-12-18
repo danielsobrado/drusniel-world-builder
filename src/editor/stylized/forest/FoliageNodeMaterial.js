@@ -2,6 +2,7 @@ import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, norm
 import { foliageLight } from './foliageLight.js';
 import { foliageCalibration } from './foliageCalibration.js';
 import { snowAdjustedGain } from './leafTransmissionResponse.js';
+import { distanceBlendedNormal } from './distanceNormals.js';
 
 const classes = new WeakMap();
 
@@ -68,6 +69,8 @@ export function foliageMaterialClass(Base) {
       this.foliageNeedleSpecularNode = null;
       this.foliageNeedleDirectionNode = null;
       this.foliageShapeNormalNode = null;
+      /** V04 crown envelope (`distanceNormals.js`); null keeps the original leaf/cluster mix. */
+      this.foliageCrownNormalNode = null;
       this.foliageNormalBlendNode = null;
       this.foliageRimRuffleNode = null;
       /** World-space ground normal and the share of it a plant's foot takes (applySkywardNormal). */
@@ -94,7 +97,9 @@ export function foliageMaterialClass(Base) {
       if (this.foliageRimRuffleNode) {
         positionLocal.addAssign(this.foliageRimRuffleNode);
       }
-      if (this.foliageShapeNormalNode) {
+      if (this.foliageShapeNormalNode && this.foliageCrownNormalNode) {
+        normalLocal.assign(distanceBlendedNormal(this, normalGeometry, builder.object));
+      } else if (this.foliageShapeNormalNode) {
         normalLocal.assign(mix(normalGeometry, this.foliageShapeNormalNode, this.foliageNormalBlendNode)
           .add(normalGeometry.mul(0.00001)).normalize());
       }
