@@ -9,6 +9,7 @@ import { fileHash, sha256 } from './lib/world-visual-report.mjs';
 import { execFileSync } from 'node:child_process';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 import { focusPerfBrowser } from './lib/perf-browser-focus.mjs';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { prepareVisualPose } from './lib/world-visual-prepare-pose.mjs';
 import { captureWorldCanvas } from './lib/world-visual-canvas.mjs';
 import { advanceCoastalClock, inspectCoastalScene, measureCoastalFrame, sampleCoastalTransects } from './lib/coastal-review-browser.mjs';
@@ -87,9 +88,8 @@ const save = () => writeFile(path.join(out, 'manifest.json'), JSON.stringify(man
 const release = await waitForPerfRunLock(path.join(root, 'tmp', `perf-browser-${process.platform}.lock`));
 let browser;
 try {
-  browser = await chromium.launch({ headless: false, args: [
-    '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--enable-gpu-rasterization',
-    '--disable-gpu-vsync', '--disable-frame-rate-limit', '--disable-background-timer-throttling',
+  browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
+    ...PERF_CHROMIUM_GPU_ARGS, '--disable-background-timer-throttling',
     '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
   ] });
   manifest.browser = browser.version();

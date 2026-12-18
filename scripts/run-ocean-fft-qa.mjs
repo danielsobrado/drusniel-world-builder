@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 
 // PR I phase I.2: isolated GPU FFT verification against the I.1 CPU oracle, plus
 // timings, on headed hardware WebGPU. Needs the dev server (`npm run dev`) serving
@@ -12,9 +13,8 @@ const url = new URL('/ocean-fft-qa.html', option('--url', 'http://127.0.0.1:5174
 const out = path.resolve(option('--out', 'tmp/ocean-fft-qa/report.json'));
 const benchmark = !process.argv.includes('--no-benchmark');
 
-const browser = await chromium.launch({ headless: false, args: [
-  '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--enable-gpu-rasterization',
-  '--disable-gpu-vsync', '--disable-frame-rate-limit', '--disable-background-timer-throttling',
+const browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
+  ...PERF_CHROMIUM_GPU_ARGS, '--disable-background-timer-throttling',
   '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
 ] });
 let report;

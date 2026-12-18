@@ -8,6 +8,7 @@ import { captureVisualSource, visualSourceStayedFixed } from './lib/world-visual
 import { fileHash } from './lib/world-visual-report.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { selectProceduralWaterPoses, selectImportedWaterPoses } from '../docs/qa/water-aaa-audit-2026-10-16/select-poses.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -28,7 +29,7 @@ try {
   report.selectorSha256 = await fileHash(fileURLToPath(new URL('../docs/qa/water-aaa-audit-2026-10-16/select-poses.mjs', import.meta.url)));
   report.mapSha256 = await fileHash(path.join(root, 'maps/Astalor Full 2026-07-23-20-37.json'));
   report.browserPolicy = 'Headed hardware capture; background/occlusion throttling disabled; reload between poses.';
-  browser = await chromium.launch({ headless: false, args: ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default',
+  browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [...PERF_CHROMIUM_GPU_ARGS,
     '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding'] });
   page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: 1 });
   monitor = createBrowserErrorMonitor(page);

@@ -8,7 +8,7 @@ import { WaterAcceptanceTracker } from '../src/editor/performance/qa/WaterAccept
 import { createBrowserErrorMonitor } from './lib/perf-browser-errors.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
 import { focusPerfBrowser, isPerfFocusError, PERF_FOCUS_EXIT_CODE } from './lib/perf-browser-focus.mjs';
-import { PERF_CHROMIUM_GPU_ARGS, readPerfEnvironment } from './lib/perf-environment.mjs';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions, readPerfEnvironment } from './lib/perf-environment.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'tmp');
@@ -305,6 +305,7 @@ async function main() {
       headless: !headed,
       // The Windows headless shell can fail to load Dawn's DXIL libraries.
       channel: !headed && process.platform === 'win32' ? 'chromium' : undefined,
+      ...qaBrowserLaunchOptions(),
       args: PERF_CHROMIUM_GPU_ARGS,
     });
     const environment = await readPerfEnvironment(browser).catch(() => null);

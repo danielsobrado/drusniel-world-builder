@@ -55,9 +55,9 @@ test('cancel, suspend and clock gaps clear pending evidence', () => {
 });
 
 test('renderer bindings do not affect standalones or another renderer', () => {
-  const a = {}, b = {}, owner = {}, first = fixture(), second = fixture();
+  const a = {}, b = {}, owner = {}, first = fixture(), second = fixture(), replacement = fixture();
   const releaseFirst = bindComputeBudget(a, first);
-  const releaseSecond = bindComputeBudget(a, second);
+  const releaseSecond = bindComputeBudget(b, second);
   releaseFirst();
   second.beginFrame(0);
   assert.equal(admitCompute(a, owner, 'fft', 20), true);
@@ -65,6 +65,14 @@ test('renderer bindings do not affect standalones or another renderer', () => {
   cancelComputeWait(b, owner);
   second.beginFrame(34);
   assert.equal(admitCompute(b, owner, 'fft', 20), false);
+  // Rebinding a renderer protects the newer budget from the older release callback.
+  const releaseOld = bindComputeBudget(a, first);
+  const releaseReplacement = bindComputeBudget(a, replacement);
+  releaseOld();
+  replacement.beginFrame(0);
+  assert.equal(admitCompute(a, owner, 'fft', 20), false);
+  releaseReplacement();
+  assert.equal(admitCompute(a, owner, 'fft', 20), true);
   releaseSecond();
   assert.equal(admitCompute(b, owner, 'fft', 20), true);
 });

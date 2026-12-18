@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { PERF_CHROMIUM_GPU_ARGS, qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 
 // PR I phase I.0: what the app's own WebGPU device can do for an offshore FFT, and where
 // the world's ocean is deep enough to need one. Probes only; it builds no FFT.
@@ -15,9 +16,8 @@ const rays = [
   ['rocky', -5397, 13552, 0.06, 1],
 ];
 
-const browser = await chromium.launch({ headless: false, args: [
-  '--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--use-angle=default', '--enable-gpu-rasterization',
-  '--disable-gpu-vsync', '--disable-frame-rate-limit', '--disable-background-timer-throttling',
+const browser = await chromium.launch({ headless: false, ...qaBrowserLaunchOptions(), args: [
+  ...PERF_CHROMIUM_GPU_ARGS, '--disable-background-timer-throttling',
   '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding',
 ] });
 try {
