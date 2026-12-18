@@ -1,3 +1,4 @@
+import { scalePhase, SHARE_MAX } from './FireTransfer.js';
 import { usesOpeningBake } from './OpeningBake.js';
 import { frameRole } from './InteriorRoomIndex.js';
 
@@ -35,7 +36,7 @@ function span(attribute, start, count, source, offset) {
 
 /** Validate every range before touching shared buffers. A batch split may divide a role. */
 export function lightPatch(room, channels, lightOnly, limit) {
-  const spans = [], heat = [];
+  const spans = [], heat = [], phases = [];
   let bytes = 0;
   const byRole = new Map(channels.map(channel => [channel.materialKey, { channel, offset: 0 }]));
   for (const { slot, start, count } of room.lightRanges) {
@@ -44,6 +45,14 @@ export function lightPatch(room, channels, lightOnly, limit) {
     const level = mesh.geometry.attributes.hearthLevel;
     if (level) heat.push({ level, start, count });
     if (key === 'sparks') continue;
+    const phase = mesh.geometry.attributes.firePhase;
+    if (phase && key !== 'flame') {
+      const first = start * 4;
+      const saved = phase.array.slice(first, first + count * 4);
+      if (saved.length !== count * 4) throw new Error('Invalid emitter phase span');
+      phases.push({ attribute: phase, first, saved });
+      bytes += saved.byteLength;
+    }
     const source = byRole.get(key);
     if (!source) throw new Error('Missing room lighting for ' + key);
     for (const name of key === 'flame' ? ['color'] : ['fire', 'sky']) {
@@ -73,14 +82,26 @@ export function lightPatch(room, channels, lightOnly, limit) {
     candles = c;
     apply(last, true);
   }
-  function attach(attribute, contribution) {
+  function attach(attribute, contribution, phase) {
     if (!contribution) return;
+    if (phase) phases.push({ attribute: phase, first: 0, saved: phase.array.slice(), detail: true });
     spans.push({ attribute, first: 0, to: attribute.array.slice(), hearth: contribution, detail: true });
   }
+  let previousCandles = 1;
   function apply(weight, force = false) {
     if (!force && weight === last) return;
     last = weight;
     const intensity = 1 + weight * (hearth - 1);
+    const candleLevel = 1 + weight * (candles - 1);
+    const changed = previousHeat !== intensity || previousCandles !== candleLevel;
+    if (changed || force) {
+      for (const phase of phases) {
+        if (phase.detail) {
+          if (force) scalePhase(phase, hearth, candles);
+        } else if (changed) scalePhase(phase, intensity, candleLevel);
+      }
+      previousCandles = candleLevel;
+    }
     if (previousHeat !== intensity) {
       previousHeat = intensity;
       for (const { level, start, count } of heat) {
@@ -93,8 +114,9 @@ export function lightPatch(room, channels, lightOnly, limit) {
       if ((detail && !force) || (force && !part)) continue;
       const { array, updateRanges } = attribute;
       if (part && (detail || weight > 0) && (hearth !== 1 || candles !== 1)) {
+        const fractional = part instanceof Uint16Array;
         for (let i = 0; i < to.length; i++) {
-          const hot = flame ? part[i] * to[i] : part[i];
+          const hot = fractional ? part[i] * to[i] / SHARE_MAX : flame ? part[i] * to[i] : part[i];
           const target = hot * hearth + Math.max(0, to[i] - hot) * candles;
           array[first + i] = detail ? target : from[i] + weight * (target - from[i]);
         }

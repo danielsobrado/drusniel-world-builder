@@ -1,3 +1,5 @@
+import { InteriorNumericBuffer } from './InteriorNumericBuffer.js';
+import { FireTransfer, share } from './FireTransfer.js';
 import { frameRole } from './InteriorRoomIndex.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { writeWindowFrame } from './WindowFrame.js';
@@ -86,6 +88,7 @@ export class InteriorBuilder {
     this.originX = building.x;
     this.originZ = building.z;
     this.lights = lights;
+    this.transfer = this.sourceMotion ? new FireTransfer(lights, building.x, building.z) : null;
     this.occlusion = occlusion;
     this.shadow = shadow;
     this.batches.enter(building.x, -building.z);
@@ -109,7 +112,7 @@ export class InteriorBuilder {
 
   reserveVertices(count) {
     this.group = this.batches.acquire(this.materialKey, count);
-    return this.group.positions.length / 3;
+    return this.group.vertexCount - count;
   }
 
   /**
@@ -123,6 +126,8 @@ export class InteriorBuilder {
     light[0] = light[1] = light[2] = light[3] = light[4] = light[5] = 0;
     if (this.splitFire) light[6] = light[7] = light[8] = 0;
     const { lights, shadow, wrap, shadowed } = this;
+    const transfer = indirect || this.group?.update ? null : this.transfer;
+    transfer?.reset();
     const px = point[0], py = point[1], pz = point[2];
     const nx = n[0], ny = n[1], nz = n[2];
     for (let index = 0; index < lights.length; index += 1) {
@@ -165,6 +170,7 @@ export class InteriorBuilder {
       if (source.gain !== undefined) reach *= source.gain;
       if (source.sky) light[3 + (source.opening ?? 0)] += reach;
       else {
+        transfer?.add(index, color[0] * reach);
         if (this.splitFire && source.hearth) {
           light[6] += color[0] * reach;
           light[7] += color[1] * reach;
@@ -187,7 +193,7 @@ export class InteriorBuilder {
     // Traced light already met whatever stands near, so the occlusion in the colour is taken back out of it.
     if (bounced) {
       const visibility = this.bounceGain ? this.bounce.visibility ?? 1 : 1;
-      for (let channel = 0; channel < light.length; channel++) {
+      for (let channel = 0; channel < bounced.length; channel++) {
         light[channel] = light[channel] * visibility + bounced[channel] * this.bounceGain / open;
       }
     }
@@ -205,29 +211,39 @@ export class InteriorBuilder {
   store(point, n, color, open, u, v, fireR, fireG, fireB, sky) {
     const { group, sin, cos } = this;
     const [x, y, z] = point;
-    group.positions.push(this.originX + cos * x + sin * z, y, -(this.originZ - sin * x + cos * z));
-    group.normals.push(cos * n[0] + sin * n[2], n[1], -(-sin * n[0] + cos * n[2]));
-    if (group.windowFrame) {
-      // Four tint bytes and eight frame bytes replace three float tint channels.
-      const scale = 255 * open;
-      group.colors.push(color[0] * scale, color[1] * scale, color[2] * scale, this.angleDetail | this.windowMask);
-      writeWindowFrame(group.windowFrame, this.windows, x, y, z);
-    } else if (this.flameTint && this.materialKey === 'flame') {
-      group.colors.push(color[0] * this.flameTint[0], color[1] * this.flameTint[1], color[2] * this.flameTint[2]);
-    } else {
-      group.colors.push(color[0] * open, color[1] * open, color[2] * open);
+    if (!group.update) {
+      group.positions.push(this.originX + cos * x + sin * z, y, -(this.originZ - sin * x + cos * z));
+      group.normals.push(cos * n[0] + sin * n[2], n[1], -(-sin * n[0] + cos * n[2]));
+      if (group.windowFrame) {
+        // Four tint bytes and eight frame bytes replace three float tint channels.
+        const scale = 255 * open;
+        group.colors.push(color[0] * scale, color[1] * scale, color[2] * scale, this.angleDetail | this.windowMask);
+        writeWindowFrame(group.windowFrame, this.windows, x, y, z);
+      } else if (this.materialKey !== 'flame') {
+        group.colors.push(color[0] * open, color[1] * open, color[2] * open);
+      }
+      // Untextured fitted batches carry finish coefficients in their unused UV pair.
+      if (this.wareFinishes && this.materialKey === 'plain') group.uvs.push(this.finish?.[0] ?? 0, this.finish?.[1] ?? 0);
+      else group.uvs.push(u, v);
+      // Live embers already use all eight portable vertex buffer slots.
+      if (this.transfer && this.materialKey !== 'ember' && (group.windowFrame || this.materialKey === 'flame')) this.transfer.write(group);
     }
-    // Untextured fitted batches carry finish coefficients in their unused UV pair.
-    if (this.wareFinishes && this.materialKey === 'plain') group.uvs.push(this.finish?.[0] ?? 0, this.finish?.[1] ?? 0);
-    else group.uvs.push(u, v);
+    if (this.materialKey === 'flame') {
+      const tint = this.flameTint;
+      if (tint) group.colors.push(color[0] * tint[0], color[1] * tint[1], color[2] * tint[2]);
+      else group.colors.push(color[0] * open, color[1] * open, color[2] * open);
+    }
     if (this.splitFire && (group.windowFrame || this.materialKey === 'flame')) {
-      const hearth = group.hearth ??= [];
-      if (group.windowFrame) hearth.push(this.light[6], this.light[7], this.light[8]);
+      const compact = this.sourceMotion && group.windowFrame;
+      const hearth = group.hearth ??= new InteriorNumericBuffer(compact ? Uint16Array : Float32Array);
+      if (compact) hearth.push(share(this.light[6], fireR), share(this.light[7], fireG), share(this.light[8], fireB));
+      else if (group.windowFrame) hearth.push(this.light[6], this.light[7], this.light[8]);
       else {
         const gain = this.hearthCard ? 1 : 0;
         hearth.push(gain, gain, gain);
       }
     }
+    if (group.update && this.materialKey === 'flame') return;
     group.fire.push(fireR, fireG, fireB);
     group.sky.push(sky);
   }
@@ -239,6 +255,9 @@ export class InteriorBuilder {
    */
   card(a, b, c, d, color, tag = 0, glow = 0) {
     const base = this.reserveVertices(4);
+    if (!this.group.update && this.transfer && this.materialKey === 'flame') {
+      this.transfer.flame(a.map((value, i) => (value + b[i]) / 2), Boolean(this.hearthCard));
+    }
     const n = this.cardNormal ??= [0, 0, 0];
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
     n[0] = u[1] * v[2] - u[2] * v[1]; n[1] = u[2] * v[0] - u[0] * v[2]; n[2] = u[0] * v[1] - u[1] * v[0];

@@ -191,6 +191,24 @@ function chapel(room) {
   return pieces;
 }
 
+export const CHANDELIER_DROP = 0.95;
+const WHEEL_RADIUS = 0.46;
+const SPOKES = 4;
+const WICK_HEIGHT = 0.2;
+
+export function chandelierWicks({ x, z }, ceiling) {
+  return Array.from({ length: SPOKES }, (_, i) => {
+    const angle = Math.PI * (2 * i + 1) / SPOKES;
+    return [x + Math.cos(angle) * WHEEL_RADIUS, ceiling - CHANDELIER_DROP + WICK_HEIGHT, z + Math.sin(angle) * WHEEL_RADIUS];
+  });
+}
+
+/** Nearby rooms split fixture energy between the actual wicks before shadow and range tests. */
+export function resolveEmitters(lights) {
+  return lights.flatMap(light => light.wicks?.length
+    ? light.wicks.map(at => ({ ...light, at, strength: light.strength / light.wicks.length })) : light);
+}
+
 /** Fire, candles and daylight a room is lit by, from what stands in it and where its openings are. */
 export function lightsOf(room, pieces, ceiling) {
   // Daylight falls in through each opening, into the room and down onto the floor in front of it.
@@ -207,7 +225,7 @@ export function lightsOf(room, pieces, ceiling) {
     }
     if (piece.type === 'sconce') lights.push({ at: [piece.x + piece.facing[0] * 0.3, piece.y + 0.25, piece.z + piece.facing[1] * 0.3], color: CANDLE, strength: 0.6, radius: 0.9 });
     if (piece.type === 'candle') lights.push({ at: [piece.x, piece.y + 0.3, piece.z], color: CANDLE, strength: 0.6, radius: 0.8 });
-    if (piece.type === 'chandelier') lights.push({ at: [piece.x, ceiling - 0.9, piece.z], color: CANDLE, strength: 1.3, radius: 1.5 });
+    if (piece.type === 'chandelier') lights.push({ at: [piece.x, ceiling - 0.9, piece.z], wicks: chandelierWicks(piece, ceiling), color: CANDLE, strength: 1.3, radius: 1.5 });
   }
   return lights;
 }

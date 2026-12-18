@@ -1,5 +1,6 @@
+import { CENTER, SCALE } from './FireTransfer.js';
 import * as THREE from 'three/webgpu';
-import { abs, attribute, cos, float, fract, mix, normalView, positionLocal, positionViewDirection, sin, smoothstep, time, uv, vec2, vec3 } from 'three/tsl';
+import { abs, attribute, clamp, cos, dot, float, fract, mix, normalView, positionLocal, positionViewDirection, sin, smoothstep, time, uv, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { WORLD_NOISE_LAYERS } from '../../../../stylized/worldNoiseLayout.js';
 import { worldNoiseField } from '../../../../stylized/worldNoise.js';
 
@@ -27,6 +28,16 @@ export function flicker(spread = 0, point = positionLocal, clock = time) {
   return sin(clock.mul(7.3).add(slow)).mul(sin(clock.mul(11.9).add(fast))).mul(0.09).add(FIRE_MEAN);
 }
 
+/** Evaluate both clocks in the vertex stage. Each pair is the sum of the incident source vectors. */
+export function sourceFlicker(settings, packed = attribute('firePhase', 'vec4'), clock = time) {
+  const { hearth, candle, drift, amplitude } = settings;
+  const h = clock.mul(hearth).add(sin(clock.mul(drift)));
+  const c = clock.mul(candle).sub(sin(clock.mul(drift)));
+  const waves = vec4(sin(h), cos(h), sin(c), cos(c));
+  const weights = packed.mul(255).sub(CENTER).div(SCALE);
+  return varying(clamp(dot(waves, weights), -1, 1).mul(amplitude).add(FIRE_MEAN));
+}
+
 const additive = () => new THREE.MeshBasicNodeMaterial({
   transparent: true,
   depthWrite: false,
@@ -40,7 +51,8 @@ const additive = () => new THREE.MeshBasicNodeMaterial({
  * licks by a faster wisp rising through it, white-hot at its heart and red at
  * its ragged edge. The vertex colour scales its brightness.
  */
-export function flameMaterial(spread = 0) {
+export function flameMaterial(spread = 0, emitters = null) {
+  const motion = emitters ? sourceFlicker(emitters) : flicker(spread);
   const noise = worldNoiseField(WORLD_NOISE_LAYERS.sky);
   const material = additive();
   // Wider candle cards carry the warm fringe around the wick in the same draw.
@@ -58,14 +70,14 @@ export function flameMaterial(spread = 0) {
   const licks = smoothstep(0.35, 0.75, fast.add(float(1).sub(p.y).mul(0.6)));
   // Gone before the card's sides and top, wherever the sway carries it: no straight cut-off.
   const inside = smoothstep(0, 0.2, p.x).mul(smoothstep(0.8, 1, p.x).oneMinus()).mul(smoothstep(0.85, 1, p.y).oneMinus());
-  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(flicker(spread)).mul(facing).mul(inside);
+  const heat = body.mul(licks).mul(smoothstep(0, 0.12, p.y)).mul(motion).mul(facing).mul(inside);
   const red = vec3(0.6, 0.07, 0.01);
   const orange = vec3(1.0, 0.42, 0.08);
   const white = vec3(1.0, 0.86, 0.55);
   const ramp = mix(mix(red, orange, smoothstep(0.1, 0.5, heat)), white, smoothstep(0.6, 0.95, heat));
   material.colorNode = mix(ramp, orange, glow).mul(attribute('color', 'vec3'));
   const radius = uv().sub(vec2(0.5, 0.45)).length();
-  const halo = smoothstep(0, 0.45, radius).oneMinus().pow(2).mul(glow).mul(facing).mul(flicker(spread));
+  const halo = smoothstep(0, 0.45, radius).oneMinus().pow(2).mul(glow).mul(facing).mul(motion);
   material.opacityNode = heat.add(halo);
   return material;
 }

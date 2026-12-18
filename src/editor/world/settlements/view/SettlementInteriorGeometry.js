@@ -14,7 +14,7 @@ import { RoomContacts } from './interior/RoomContacts.js';
 import { RoomSurfaces } from './interior/RoomSurfaces.js';
 import { roomShadow } from './interior/RoomShadow.js';
 import { STANDARD_TOPS } from './interior/Worktops.js';
-import { planRoom } from './interior/RoomPlan.js';
+import { planRoom, resolveEmitters } from './interior/RoomPlan.js';
 import { buildExteriorDoorway } from './interior/SettlementExteriorDoor.js';
 import { drainJob } from '../SettlementArrayJobs.js';
 
@@ -215,7 +215,8 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     b.wallShelves = wallShelves(pieces, props, floor);
     blockers = shelfBlockers(pieces, b.wallShelves, floor);
   } else b.wallShelves = [];
-  const lights = (b.bounceSettings ? moodLights(plan.lights, mood) : plan.lights).map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
+  const sources = b.sourceMotion ? resolveEmitters(plan.lights) : plan.lights;
+  const lights = (b.bounceSettings ? moodLights(sources, mood) : sources).map((light) => ({ ...light, at: [light.at[0], floor + light.at[1], light.at[2]] }));
   b.enter(building, lights, roomOcclusion(shell, floor, top, blockers), roomShadow(floor, blockers),
     plan.windows ? roomWindowFrame(shell, floor) : null);
   if (plan.partition && !(b instanceof RoomSurfaces)) {
@@ -232,7 +233,8 @@ export function addRoom(b, building, shell, props, layout = null, mood = NEUTRAL
     surfaces.sealFloor = b.sealFloor;
     if (b.detailContacts?.small) surfaces.collectContacts = b.contacts = new RoomContacts(b.detailContacts.small, floor);
     addRoom(surfaces, building, shell, props, layout);
-    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire: b.splitFire }, b.partition), mood);
+    const splitFire = b.splitFire && lights.some(light => light.hearth);
+    b.traceBounce(new RoomBounce(surfaces, (point, n) => b.lightAt(point, n, true), { ...b.bounceSettings, splitFire }, b.partition), mood);
   }
 
   const hearth = plan.pieces.find(({ type }) => type === 'hearth');

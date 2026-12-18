@@ -30,6 +30,7 @@ export function* interiorCellJob(buildings, props, cellMetres, lighting = null, 
   const lights = refine ? [] : null, ends = [];
   const builder = new InteriorBuilder({ cellMetres, bounce: lighting?.bounce });
   builder.worktops = worktops;
+  builder.sourceMotion = Boolean(refine);
   builder.sealFloor = Boolean(refine);
   builder.fitShelves = refine || Boolean(lighting);
   const index = new InteriorRoomIndex();

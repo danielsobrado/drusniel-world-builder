@@ -1,8 +1,10 @@
 import { abs, cameraPosition, clamp, dot, float, max, mix, normalLocal, positionWorld, smoothstep, vec2 } from 'three/tsl';
 import { SIDE_PANE } from './WindowFrame.js';
 
-export function validateResponse({ fireThreshold, fireSpread = 0, materials }) {
+export function validateResponse({ fireThreshold, fireSpread = 0, emitters, materials }) {
   const valid = n => Number.isFinite(n) && n >= 0 && n <= 1;
+  if (emitters && (!valid(emitters.amplitude) || ![emitters.hearth, emitters.candle, emitters.drift]
+    .every(value => Number.isFinite(value) && value > 0))) throw new Error('Invalid room emitter clocks');
   if (!valid(fireSpread) || !Number.isFinite(fireThreshold) || fireThreshold <= 0 || !materials ||
     Object.values(materials).some(m => !valid(m?.gain) || !valid(m?.roughness) || !valid(m?.normalStrength ?? 0))) throw new Error('Invalid room surface response');
 }
@@ -21,11 +23,17 @@ export function paneCoverage(across, along, height, point, roughness) {
     .mul(smoothstep(0, SIDE_PANE.inset, across)).mul(smoothstep(0, SIDE_PANE.bar, abs(along.x)));
 }
 
+/** A relief normal can turn the reflected ray into the wall. Fade at the geometric horizon. */
+export function reflectionHorizon(ray, face, roughness) {
+  return smoothstep(0, max(roughness.mul(roughness), 1e-4), dot(ray, face));
+}
+
 /** Reuse the projection frame and its visibility bits. Decode yaw and masks before interpolation. */
 export function roomReflection(surface, local, frame, sunDirection, fill, key, diffuse, active) {
   const right = frame.xy, front = vec2(right.y, right.x.negate());
   const view = cameraPosition.sub(positionWorld).normalize();
-  const normal = surface.normal ?? normalLocal.normalize();
+  const face = normalLocal.normalize();
+  const normal = surface.normal ?? face;
   const cosine = clamp(dot(normal, view), 0, 1);
   const ray = normal.mul(cosine.mul(2)).sub(view);
   const along = vec2(dot(ray.xz, right), dot(ray.xz, front));
@@ -43,7 +51,8 @@ export function roomReflection(surface, local, frame, sunDirection, fill, key, d
     const broad = surface.local.add(diffuse).mul(surface.roughness).mul(surface.metal);
     window = window.add(broad.mul(pane.oneMinus()));
   }
-  const weight = fresnel.mul(surface.gain);
+  const gain = surface.normal ? reflectionHorizon(ray, face, surface.roughness).mul(surface.gain) : surface.gain;
+  const weight = fresnel.mul(gain);
   const env = surface.environment;
   if (!env) return window.mul(weight);
   const vertical = ray.y.greaterThan(0).select(env.ceiling, env.floor);

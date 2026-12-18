@@ -7,7 +7,7 @@ import { gradeTownMaterial } from '../../../../../render/materials/townGrade.js'
 import { openingLight, openingNight, paneLight, roomFireGain } from './OpeningLight.js';
 import { plainFinish, roomSurface } from './RoomSurface.js';
 import { glassAfterglow } from './PatchGlow.js';
-import { emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
+import { sourceFlicker, emberMaterial, flameMaterial, flicker, FIRE_MEAN, sparkMaterial } from './FireMaterials.js';
 
 /** What a room is never darker than: the little light that finds its way in anywhere. */
 const AMBIENT = vec3(0.035, 0.033, 0.042);
@@ -23,7 +23,8 @@ const SURFACE_ROLE = Object.freeze({ wood: 'timber', plaster: 'plaster', stone: 
  */
 function lit(base, glow, response, surface) {
   const fire = attribute('fire', 'vec3');
-  const modulation = response ? mix(FIRE_MEAN, flicker(response.fireSpread), smoothstep(0, response.fireThreshold, fire.r)) : flicker();
+  const motion = response?.emitters ? sourceFlicker(response.emitters) : flicker(response?.fireSpread);
+  const modulation = response ? mix(FIRE_MEAN, motion, smoothstep(0, response.fireThreshold, fire.r)) : flicker();
   const local = AMBIENT.add(fire.mul(modulation)).mul(roomFireGain);
   const receiver = response?.shaft || surface?.metal
     ? { ...surface, shaft: response.shaft, environment: response.environment, local } : surface;
@@ -112,7 +113,7 @@ function exteriorTexturedMaterial(set, slot) {
 }
 
 function materialFor(key, surfaces, { live, glow, response }) {
-  if (key === 'flame') return flameMaterial(response?.fireSpread);
+  if (key === 'flame') return flameMaterial(response?.fireSpread, response?.emitters);
   if (key === 'sparks') return sparkMaterial(live);
   if (key === 'ember') return emberMaterial(base => lit(base, glow), live, response?.fireSpread);
   if (key === 'sky') return skyMaterial(glow);
@@ -155,6 +156,8 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), {
     if (live && (key === 'sparks' || key === 'ember')) {
       geometry.setAttribute('hearthLevel', new THREE.BufferAttribute(new Float32Array(group.positions.length / 3).fill(1), 1));
     }
+    if (group.firePhase) geometry.setAttribute('firePhase', new THREE.BufferAttribute(new Uint8Array(
+      group.firePhase.buffer, group.firePhase.byteOffset, group.firePhase.byteLength), 4, true));
     geometry.setAttribute('position', new THREE.BufferAttribute(group.positions, 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(group.normals, 3));
     if (group.windowFrame) {
@@ -175,7 +178,8 @@ export function createInteriorMeshes(batches, surfaces, materials = new Map(), {
     else geometry.computeBoundingSphere();
     let material = materials.get(key);
     if (!material) {
-      material = materialFor(key, surfaces, { live, glow, response });
+      const settings = response?.emitters && !group.firePhase ? { ...response, emitters: null } : response;
+      material = materialFor(key, surfaces, { live, glow, response: settings });
       material.name = `settlement-interior-${key}`;
       materials.set(key, material);
     }

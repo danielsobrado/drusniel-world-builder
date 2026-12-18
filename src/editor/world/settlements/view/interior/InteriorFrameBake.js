@@ -1,3 +1,4 @@
+import { usesOpeningBake } from './OpeningBake.js';
 import { drainJob } from '../../SettlementArrayJobs.js';
 import { addRoom, houseShell } from '../SettlementInteriorGeometry.js';
 import { InteriorBuilder } from './InteriorBuilder.js';
@@ -12,7 +13,10 @@ export function bakeRoomUpdate({ building, recipe, limits, lighting, lightOnly, 
   const layout = !lightOnly && shell && fittedLayout(building, shell, recipe, limits, refine ? worktopHeights(recipe) : null);
   if (!shell || (!lightOnly && !layout)) return { groups: null };
   const bounce = refine && lighting ? { ...lighting.bounce, splitFire: true } : lighting?.bounce;
-  const builder = new InteriorBuilder({ bounce });
+  // Shared meshes already own their geometry and direct emitter phases.
+  const lightUpdate = key => (lightOnly || !frameRole(key)) && (usesOpeningBake(key) || key === 'flame');
+  const builder = new InteriorBuilder({ bounce, lightUpdate: refine ? lightUpdate : null });
+  builder.sourceMotion = Boolean(refine);
   builder.sealFloor = Boolean(refine);
   if (lightOnly) builder.worktops = recipe?.worktops;
   builder.fitShelves = Boolean(refine);

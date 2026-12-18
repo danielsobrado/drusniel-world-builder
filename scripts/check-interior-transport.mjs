@@ -25,6 +25,7 @@ const props = scanned ? await readProps() : null;
 if (scanned) assert.ok(props?.props?.size, 'Missing interior prop pack');
 const settings = { ...load('interior-construction'), timber: load('qa/marlne-joinery').timber };
 const context = interiorContext({ settlement: { id: 8, cellX: 0, cellZ: 0 }, plan: {}, tileSize: 2 });
+const samples = process.argv.includes('--samples');
 const times = [];
 let maxBytes = 0, slowest = null;
 
@@ -38,10 +39,12 @@ for (const { key } of SETTLEMENT_STYLES) {
       const lighting = { bounce, moods: [roomMood(moods, realm, kind)] };
       const base = drainJob(interiorCellJob([building], props, 64, null, true));
       const meshes = createInteriorMeshes(base.groups, {}, new Map(), { live: true });
+      const cpu = samples && process.threadCpuUsage?.();
       const start = performance.now();
       const recipe = detail ? interiorFinish(building, context, settings) : null;
       const { groups, channels } = bakeRoomUpdate({ building, lighting, recipe, limits: settings.finish, refine: true, lightOnly: !detail }, props);
       const ms = performance.now() - start;
+      const used = cpu && process.threadCpuUsage(cpu);
       times.push(ms);
       if (!slowest || ms > slowest.ms) slowest = { key, kind, variant, ms };
       for (const { color, fire } of channels) assert.ok((color ?? fire).every(Number.isFinite), [key, kind, variant].join('/'));
@@ -50,6 +53,7 @@ for (const { key } of SETTLEMENT_STYLES) {
       for (const group of groups) bytes += frameGroupBytes(group);
       if (bytes > residency.maxBytes) console.error({ key, kind, variant, bytes });
       maxBytes = Math.max(maxBytes, bytes);
+      if (samples) console.log(JSON.stringify({ key, kind, variant, ms, threadMs: used ? (used.user + used.system) / 1000 : null, bytes }));
       patch.apply(1);
       patch.setEmitters(0, 1);
       patch.restore();

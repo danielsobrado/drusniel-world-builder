@@ -5,7 +5,8 @@ import yaml from 'js-yaml';
 import { SETTLEMENT_STYLES, settlementProfile } from '../src/editor/world/settlements/SettlementProfile.js';
 import { buildingDoor, SETTLEMENT_BUILDINGS } from '../src/editor/world/settlements/SettlementBuildingCatalog.js';
 import { drainJob } from '../src/editor/world/settlements/SettlementArrayJobs.js';
-import { houseShell, roomHeight, settlementInteriorJob, HOUSE_SHELL } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+import { addRoom, houseShell, roomHeight, settlementInteriorJob, HOUSE_SHELL } from '../src/editor/world/settlements/view/SettlementInteriorGeometry.js';
+import { PLANK_FLOOR } from '../src/editor/world/settlements/view/interior/PlankFloor.js';
 import { interiorConstruction } from '../src/editor/world/settlements/view/interior/InteriorConstruction.js';
 import { interiorContext, interiorFinish, validateFinish } from '../src/editor/world/settlements/view/interior/InteriorFinish.js';
 import { planRoom } from '../src/editor/world/settlements/view/interior/RoomPlan.js';
@@ -124,4 +125,39 @@ test('three generated settlement plans share one rule set with stable results in
     const results = rooms.map(b => build(b, forward));
     rooms.reverse().forEach((b, i) => assert.deepEqual(build(b, reverse), results.at(-1 - i)));
   }
+});
+
+test('the sealed deck alone closes every fitted wall and blocks direct pane light below the planks', () => {
+  const b = { ...building, x: 0, z: 0, yaw: 0, pad: -HOUSE_SHELL.floorOffset };
+  const shell = houseShell(b);
+  const layout = interiorConstruction(site, settings)(b, shell);
+  const builder = new InteriorBuilder();
+  builder.sealFloor = true;
+  addRoom(builder, b, shell, null, layout);
+  const { x0, x1, back, inner } = shell;
+  const counts = [0, 0, 0, 0];
+  const near = (a, c) => Math.abs(a - c) < 1e-5;
+  let lit = 0, backing = 0;
+  for (const { materialKey, colors, positions, indices, windowFrame } of builder.arrays()) {
+    if (!windowFrame) continue;
+    for (let i = 0; i < indices.length; i += 3) {
+      const corners = [...indices.subarray(i, i + 3)];
+      const mask = j => colors[j * 4 + 3] & 3;
+      const under = j => near(positions[j * 3 + 1], -PLANK_FLOOR.void);
+      if (corners.every(under)) {
+        backing++;
+        assert.ok(corners.every(j => !mask(j)));
+      }
+      if (materialKey === 'wood' && corners.every(j => Math.abs(positions[j * 3 + 1]) < 0.012 && mask(j))) lit++;
+      if (!corners.some(under) || corners.every(under)) continue;
+      for (const [k, edge] of [x0, x1, -back, -inner].entries()) {
+        if (corners.every(j => near(positions[j * 3 + (k < 2 ? 0 : 2)], edge))) {
+          counts[k]++;
+          assert.ok(corners.every(j => !mask(j)));
+        }
+      }
+    }
+  }
+  assert.ok(lit && backing);
+  assert.deepEqual(counts, [2, 2, 2, 2]);
 });

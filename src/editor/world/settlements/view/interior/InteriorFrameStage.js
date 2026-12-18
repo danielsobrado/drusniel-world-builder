@@ -35,7 +35,8 @@ export function* stageFrame(state, groups, maxBytes, handoff) {
   for (const group of groups) {
     yield* prepareSurfaceJob(group);
     meshes.push(...createInteriorMeshes([group], null, materials));
-    state.light?.attach(meshes.at(-1).geometry.attributes.fire, group.hearth);
+    const { fire, firePhase } = meshes.at(-1).geometry.attributes;
+    state.light?.attach(fire, group.hearth, firePhase);
     yield;
   }
   for (const mesh of meshes) exchange.push(handoff.arriving(mesh, site.interiorMaterials));

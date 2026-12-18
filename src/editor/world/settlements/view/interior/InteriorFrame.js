@@ -111,7 +111,7 @@ export function drawInteriorFrame(b, hall, plan, floor, top, doorTop, { frame, t
     const exposure = point === front ? s => Math.max(0, 1 - Math.min(Math.abs(s + a - doorLeft), Math.abs(s + a - doorRight)) / frame.maxBay)
       : face[0] && plan.windows ? s => Math.max(0, 1 - Math.abs(s + a - middle) / frame.maxBay) : null;
     coursedPlinth(b, at, face, c - a, floor, stone, random, exposure);
-    b.quad(point(a, floor - PLANK_FLOOR.void), point(c, floor - PLANK_FLOOR.void),
+    if (!b.sealFloor) b.quad(point(a, floor - PLANK_FLOOR.void), point(c, floor - PLANK_FLOOR.void),
       point(c, floor), point(a, floor), face, stone.mortar, stone.scale);
     infill(b, point, face, [a, ...posts, c], base, soffit, frame);
     b.use('plaster').quad(point(a, soffit), point(c, soffit), point(c, top), point(a, top),
@@ -161,7 +161,7 @@ export function drawInteriorFrame(b, hall, plan, floor, top, doorTop, { frame, t
   const options = { fixed: true, bevel: door.bevel };
   for (const x of [a + door.jamb / 2, c - door.jamb / 2]) {
     b.use('wood').wall(x - door.jamb / 2, inner, x + door.jamb / 2, inner,
-      floor - PLANK_FLOOR.void, doorTop, [0, -1], oak, timber.grainScale);
+      b.sealFloor ? floor : floor - PLANK_FLOOR.void, doorTop, [0, -1], oak, timber.grainScale);
     member(front(x, floor - timber.footSink, door.depth / 2), front(x, doorTop, door.depth / 2),
       FRONT, door.jamb, door.depth, { ...options, wear: door.wear });
   }
@@ -171,6 +171,6 @@ export function drawInteriorFrame(b, hall, plan, floor, top, doorTop, { frame, t
   if (partition) partition(soffit, member, right);
   else {
     side(right, -1);
-    b.use('stone').wall(doorLeft, inner, doorRight, inner, floor - PLANK_FLOOR.void, floor, [0, -1], stone.mortar);
+    if (!b.sealFloor) b.use('stone').wall(doorLeft, inner, doorRight, inner, floor - PLANK_FLOOR.void, floor, [0, -1], stone.mortar);
   }
 }

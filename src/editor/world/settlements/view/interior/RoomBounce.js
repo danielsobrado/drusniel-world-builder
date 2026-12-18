@@ -2,6 +2,7 @@ import { RoomTracer } from './RoomTracer.js';
 
 /** Warm red, green and blue, then the weights of the door, left and right openings (InteriorBuilder.lightAt). */
 const CHANNELS = 6;
+const PATCH_PAGE = 512;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 const LUMA = [0.2126, 0.7152, 0.0722];
 const OFFSET = 0.01;
@@ -91,7 +92,13 @@ export class RoomBounce {
   }
 
   gather(point, n) {
-    const light = new Float64Array(this.channels);
+    // A dense room can gather thousands of patches. Share backing storage without reusing live results.
+    if (!this.page || this.offset === this.page.length) {
+      this.page = new Float64Array(PATCH_PAGE * this.channels);
+      this.offset = 0;
+    }
+    const light = this.page.subarray(this.offset, this.offset + this.channels);
+    this.offset += this.channels;
     const { directions, rays, tracer, indices, normals } = this;
     const [nx, ny, nz] = n;
     // A frame around the normal without a branch on its direction (Duff et al., 2017).

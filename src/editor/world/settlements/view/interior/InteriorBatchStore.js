@@ -11,6 +11,7 @@ export const INTERIOR_VERTEX_ATTRIBUTES = Object.freeze({ positions: 3, normals:
 const LIT_ATTRIBUTES = Object.freeze({ ...INTERIOR_VERTEX_ATTRIBUTES, colors: 4, windowFrame: 4 });
 export const interiorAttributes = role => usesOpeningBake(role) ? LIT_ATTRIBUTES : INTERIOR_VERTEX_ATTRIBUTES;
 
+const OMIT_INDICES = Object.freeze({ push() {} });
 const LIT_FORMAT = Object.freeze({ colors: Uint8ClampedArray, windowFrame: Uint16Array, sky: Uint32Array });
 
 function recordCopy(bytes) {
@@ -20,11 +21,12 @@ function recordCopy(bytes) {
 
 /** Spatial/material batches own their arrays. Splitting never interrupts a triangle. */
 export class InteriorBatchStore {
-  constructor({ cellMetres = INTERIOR_BATCH_CELL_METRES, maxVertices = INTERIOR_BATCH_MAX_VERTICES } = {}) {
+  constructor({ lightUpdate = null, cellMetres = INTERIOR_BATCH_CELL_METRES, maxVertices = INTERIOR_BATCH_MAX_VERTICES } = {}) {
     if (!(Number.isFinite(cellMetres) && cellMetres > 0)) throw new Error('Interior cells need a positive size.');
     if (!Number.isInteger(maxVertices) || maxVertices < 4 || maxVertices > INTERIOR_BATCH_MAX_VERTICES) {
       throw new Error(`Interior batches need 4–${INTERIOR_BATCH_MAX_VERTICES} vertices.`);
     }
+    this.lightUpdate = lightUpdate;
     this.cellMetres = cellMetres;
     this.maxVertices = maxVertices;
     this.cells = new Map();
@@ -44,12 +46,13 @@ export class InteriorBatchStore {
     const { cell } = this;
     let batch = cell.materials.get(materialKey);
     if (!batch || batch.vertexCount + vertices > this.maxVertices) {
+      const update = this.lightUpdate?.(materialKey);
       const format = usesOpeningBake(materialKey) ? LIT_FORMAT : null;
       const buffers = Object.fromEntries(Object.entries(interiorAttributes(materialKey))
         .map(([name, size]) => [name, new InteriorNumericBuffer(format?.[name] ?? Float32Array,
           Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * size))]));
-      buffers.indices = new InteriorNumericBuffer(Uint32Array, Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * 2));
-      batch = { materialKey, cellX: cell.cellX, cellZ: cell.cellZ,
+      buffers.indices = update ? OMIT_INDICES : new InteriorNumericBuffer(Uint32Array, Math.min(INTERIOR_BUFFER_PAGE_ELEMENTS, this.maxVertices * 2));
+      batch = { update, materialKey, cellX: cell.cellX, cellZ: cell.cellZ,
         part: batch ? batch.part + 1 : 0, vertexCount: 0, ...buffers };
       cell.materials.set(materialKey, batch);
       this.batches.push(batch);
@@ -64,14 +67,18 @@ export class InteriorBatchStore {
       const { materialKey, cellX, cellZ, part, vertexCount } = batch;
       if (include && !include(materialKey)) continue;
       const arrays = { materialKey, cellX, cellZ, part };
-      for (const name of [...Object.keys(interiorAttributes(materialKey)), 'indices']) {
+      const fields = batch.update
+        ? (materialKey === 'flame' ? ['colors'] : ['fire', 'sky'])
+        : [...Object.keys(interiorAttributes(materialKey)), 'indices'];
+      for (const name of fields) {
         arrays[name] = yield* batch[name].toArrayJob(recordCopy);
       }
-      if (batch.hearth) arrays.hearth = Float32Array.from(batch.hearth);
+      if (batch.firePhase) arrays.firePhase = yield* batch.firePhase.toArrayJob(recordCopy);
+      if (batch.hearth) arrays.hearth = yield* batch.hearth.toArrayJob(recordCopy);
       result.push(arrays);
       PerfCounters.inc('settlementInteriorBatchesGenerated');
       PerfCounters.inc('settlementInteriorVerticesGenerated', vertexCount);
-      PerfCounters.inc('settlementInteriorIndicesGenerated', arrays.indices.length);
+      if (arrays.indices) PerfCounters.inc('settlementInteriorIndicesGenerated', arrays.indices.length);
       yield;
     }
     return result;

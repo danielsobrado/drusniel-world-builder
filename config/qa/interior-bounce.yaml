@@ -32,6 +32,8 @@ bounce:
 # Local surface response in streamed bounce QA. Roughness is the fallback without an ARM map.
 response:
   fireThreshold: 0.32
+  # Angular rates in radians per second for live room batches.
+  emitters: { hearth: 7.3, candle: 11.9, drift: 3.1, amplitude: 0.065 }
   # Additional phase per settlement metre on orthogonal axes, in radians.
   fireSpread: 0.68
   materials:

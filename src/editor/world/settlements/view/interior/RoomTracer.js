@@ -3,19 +3,19 @@ const BINS = 12;
 const EPSILON = 1e-9;
 const FAR = Infinity;
 
-const emptyBox = () => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity];
-
 function reset(box) {
   box[0] = box[1] = box[2] = Infinity;
   box[3] = box[4] = box[5] = -Infinity;
   return box;
 }
 
-function grow(box, bounds, at) {
-  for (let axis = 0; axis < 3; axis++) {
-    if (bounds[at + axis] < box[axis]) box[axis] = bounds[at + axis];
-    if (bounds[at + 3 + axis] > box[3 + axis]) box[3 + axis] = bounds[at + 3 + axis];
-  }
+function grow(box, bounds, at, base = 0) {
+  box[base] = Math.min(box[base], bounds[at]);
+  box[base + 1] = Math.min(box[base + 1], bounds[at + 1]);
+  box[base + 2] = Math.min(box[base + 2], bounds[at + 2]);
+  box[base + 3] = Math.max(box[base + 3], bounds[at + 3]);
+  box[base + 4] = Math.max(box[base + 4], bounds[at + 4]);
+  box[base + 5] = Math.max(box[base + 5], bounds[at + 5]);
 }
 
 function halfArea(box) {
@@ -31,15 +31,16 @@ function halfArea(box) {
 export class RoomTracer {
   constructor(positions, indices) {
     const count = indices.length / 3;
-    this.order = Uint32Array.from({ length: count }, (_, i) => i);
+    this.order = new Uint32Array(count);
+    for (let i = 0; i < count; i++) this.order[i] = i;
     this.bounds = new Float32Array(Math.max(1, count * 2) * 6);
     /** Per node: first triangle and count for a leaf, or the second child and zero. The first child follows its parent. */
     this.links = new Uint32Array(Math.max(1, count * 2) * 2);
     this.nodes = 0;
-    this.bins = Array.from({ length: BINS }, emptyBox);
+    this.bins = new Float64Array(BINS * 6);
     this.counts = new Uint32Array(BINS);
     this.after = new Float64Array(BINS);
-    this.scratch = emptyBox();
+    this.scratch = new Float64Array(6);
     const boxes = new Float32Array(count * 6);
     for (let t = 0; t < count; t++) for (let axis = 0; axis < 3; axis++) {
       const a = positions[indices[t * 3] * 3 + axis], b = positions[indices[t * 3 + 1] * 3 + axis], c = positions[indices[t * 3 + 2] * 3 + axis];
@@ -93,21 +94,24 @@ export class RoomTracer {
       const scale = BINS / (high - low) * (1 - 1e-6);
       const { bins, counts, after } = this;
       counts.fill(0);
-      for (let bin = 0; bin < BINS; bin++) reset(bins[bin]);
+      for (let i = 0; i < BINS * 6; i += 6) {
+        bins[i] = bins[i + 1] = bins[i + 2] = Infinity;
+        bins[i + 3] = bins[i + 4] = bins[i + 5] = -Infinity;
+      }
       for (let i = start; i < end; i++) {
         const bin = Math.floor((centre(order[i], axis) - low) * scale);
         counts[bin]++;
-        grow(bins[bin], boxes, order[i] * 6);
+        grow(bins, boxes, order[i] * 6, bin * 6);
       }
       const right = reset(this.scratch);
       for (let bin = BINS - 1, total = 0; bin > 0; bin--) {
-        grow(right, bins[bin], 0);
+        grow(right, bins, bin * 6);
         total += counts[bin];
         after[bin] = halfArea(right) * total;
       }
       const left = reset(this.scratch);
       for (let bin = 0, total = 0; bin < BINS - 1; bin++) {
-        grow(left, bins[bin], 0);
+        grow(left, bins, bin * 6);
         total += counts[bin];
         const cost = halfArea(left) * total + after[bin + 1];
         if (total && total < end - start && cost < best) {

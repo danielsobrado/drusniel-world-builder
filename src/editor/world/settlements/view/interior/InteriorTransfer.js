@@ -9,7 +9,7 @@ export function batchBuffers(groups) {
 
 /** Detailed meshes retain the original warm light for reversible emitter changes. */
 export function frameGroupBytes(group) {
-  let bytes = group.hearth ? group.fire.byteLength : 0;
+  let bytes = group.hearth ? group.fire.byteLength + (group.firePhase?.byteLength ?? 0) : 0;
   for (const field of Object.values(group)) if (ArrayBuffer.isView(field)) bytes += field.byteLength;
   return bytes;
 }

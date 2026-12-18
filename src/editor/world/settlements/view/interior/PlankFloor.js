@@ -53,6 +53,9 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, path = null, spec =
   const tone = wornTone(x0, x1, z0, z1, path, spec);
   const backing = tint.map(channel => channel * spec.voidShade);
   const bottom = y - spec.void;
+  // Below the deck retain diffuse fill but exclude the projected pane and its reflection.
+  const panes = b.panes;
+  if (b.sealFloor) b.panes = 0;
   b.slab(x0, x1, z0, z1, bottom, true, backing, spec.density);
   if (b.sealFloor) {
     // Close the joist void where the boards meet the wall or threshold.
@@ -62,6 +65,7 @@ export function plankFloor(b, x0, x1, z0, z1, y, tint, seed, path = null, spec =
     edge(x0, z1, x1, z1, [0, 0, -1]);
     edge(x0, z0, x0, z1, [1, 0, 0]);
     edge(x1, z0, x1, z1, [-1, 0, 0]);
+    b.panes = panes;
   }
   const alongX = x1 - x0 >= z1 - z0;
   const [l0, l1, w0, w1] = alongX ? [x0, x1, z0, z1] : [z0, z1, x0, x1];

@@ -6,6 +6,7 @@
  * HearthFire's.
  */
 
+import { CHANDELIER_DROP, chandelierWicks } from './RoomPlan.js';
 import { STANDARD_TOPS, ALTAR_CLOTH } from './Worktops.js';
 import { BOARD_LEVELS, BOARD_THICKNESS, SHELF_HEIGHT, SIDE_THICKNESS } from './RoomShelves.js';
 import { chippedStone } from './ChippedStone.js';
@@ -263,7 +264,7 @@ const DRAW = {
     b.box(p.x - 0.06, p.x + 0.06, p.z - 0.04, p.z + 0.04, y + 0.02, y + 0.07, [0.62, 0.48, 0.26]);
   },
   chandelier(b, p, floor, ceiling) {
-    const y = floor + ceiling - 0.95;
+    const y = floor + ceiling - CHANDELIER_DROP;
     b.use('plain').box(p.x - 0.012, p.x + 0.012, p.z - 0.012, p.z + 0.012, y + 0.08, floor + ceiling, IRON);
     b.use('wood');
     // A wheel of timber on its chain, a candle at each spoke.
@@ -275,11 +276,9 @@ const DRAW = {
       b.quad(rim(a0, 0.5, 0.07), rim(a1, 0.5, 0.07), rim(a1, 0.42, 0.07), rim(a0, 0.42, 0.07), [0, 1, 0], DARK_OAK);
       b.quad(rim(a0, 0.5, 0), rim(a1, 0.5, 0), rim(a1, 0.42, 0), rim(a0, 0.42, 0), [0, -1, 0], DARK_OAK);
     }
-    for (let candle = 0; candle < 4; candle += 1) {
-      const angle = Math.PI / 4 + Math.PI / 2 * candle;
-      const [cx, cz] = [p.x + Math.cos(angle) * 0.46, p.z + Math.sin(angle) * 0.46];
-      b.use('plain').prism(cx, cz, 0.02, y + 0.07, y + 0.2, TALLOW, { sides: 6 });
-      candleFlame(b, cx, y + 0.2, cz);
+    for (const [cx, wick, cz] of chandelierWicks(p, ceiling)) {
+      b.use('plain').prism(cx, cz, 0.02, y + 0.07, floor + wick, TALLOW, { sides: 6 });
+      candleFlame(b, cx, floor + wick, cz);
     }
   },
   altar(b, p, floor) {
