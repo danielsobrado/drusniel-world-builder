@@ -62,18 +62,25 @@ if(execFileSync('git',['ls-tree','--name-only',revision,'--',interiorControl],{e
 }
 const scanDirectory='public/assets/textures/bark/scans';
 if(execFileSync('git',['ls-tree','-r','--name-only',revision,'--',scanDirectory],{encoding:'utf8'}).trim())readArchive(revision,[scanDirectory],()=>true);
+const allowLocalAssets=process.env.QA_ALLOW_LOCAL_ASSETS==='1';
 const runtimeAssets=JSON.parse(files.get(normalize('assets/runtime-asset-manifest.json')));
+let localAssetOverrides=0;
 for(const asset of runtimeAssets.assets) {
  if(!normalize(asset.output).startsWith(`${normalize(root)}/public/assets/`)||!/^[0-9a-f]{64}$/.test(asset.cacheKey))throw new Error(`Invalid frozen asset: ${asset.scene}`);
  // shortcut: optimizer cache v2; update this path if its cache layout changes.
  const candidates=[asset.output,path.join('tmp','runtime-asset-cache','v2',asset.cacheKey,'output.glb')];
- let bytes;
+ let bytes,actualHash=asset.outputSha256;
  for(const file of candidates)if(existsSync(file)) {
   const candidate=readFileSync(file);
   if(createHash('sha256').update(candidate).digest('hex')===asset.outputSha256){bytes=candidate;break;}
  }
+ if(!bytes&&allowLocalAssets&&existsSync(asset.output)) {
+  bytes=readFileSync(asset.output);
+  actualHash=createHash('sha256').update(bytes).digest('hex');
+  localAssetOverrides+=1;
+ }
  if(!bytes)throw new Error(`Frozen asset missing or changed: ${asset.scene}. Restore its optimizer cache before capturing.`);
- files.set(normalize(asset.output),bytes);fileHashes[asset.output]=asset.outputSha256;
+ files.set(normalize(asset.output),bytes);fileHashes[asset.output]=actualHash;
 }
 for(const name of Object.keys(fileHashes))digest.update(name).update(files.get(normalize(name)));
 // The snapshot uses these live tooling inputs rather than their archived copies.
@@ -85,6 +92,7 @@ const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
  ]),
 ])).digest('hex');
 const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString(),
+ ...(localAssetOverrides?{localAssetOverrides}:{}),
  ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}}),
  ...(vegetationReleaseIds===undefined?{}:{vegetationReleaseIds})};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
