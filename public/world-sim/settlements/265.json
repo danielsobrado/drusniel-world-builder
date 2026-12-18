@@ -1,0 +1,641 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:265",
+ "sourceId": 265,
+ "name": "Bugaust",
+ "population": 3959,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 10
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 10
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:265:1",
+   "name": "Hantyndre",
+   "family": "Mleanrael",
+   "sex": "female",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:1"
+   },
+   "householdId": "household:265:1",
+   "home": "building:265:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hantyndre Mleanrael, caravan master of Bugaust, born 1162 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:3",
+   "name": "Menheasha",
+   "family": "Colvyl",
+   "sex": "female",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:2"
+   },
+   "householdId": "household:265:2",
+   "home": "building:265:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Menheasha Colvyl, caravan master of Bugaust, born 1188 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:5",
+   "name": "Szitheas",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:3"
+   },
+   "householdId": "household:265:3",
+   "home": "building:265:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szitheas Mizziir, caravan master of Bugaust, born 1160 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:13",
+   "name": "Ilvrith",
+   "family": "Freth",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:5"
+   },
+   "householdId": "household:265:5",
+   "home": "building:265:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:265:watch-post:9",
+    "name": "Bugaust Watch post 9",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Freth, watchman of Bugaust, born 1173 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:15",
+   "name": "Malvra",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 34,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:7"
+   },
+   "householdId": "household:265:7",
+   "home": "building:265:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:265:tailor:18",
+    "name": "Bugaust Tailor 18",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvra Hlazzir, tailor of Bugaust, born 1177 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:16",
+   "name": "Velkalvan",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:7"
+   },
+   "householdId": "household:265:7",
+   "home": "building:265:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:30",
+    "name": "Bugaust Farm 30",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkalvan Hlazzir, farmhand of Bugaust, born 1173 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:17",
+   "name": "Aloth",
+   "family": "Mleanrael",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:8"
+   },
+   "householdId": "household:265:8",
+   "home": "building:265:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:13",
+    "name": "Bugaust Farm 13",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Mleanrael, farmhand of Bugaust, born 1153 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:2",
+   "name": "Tebszorn",
+   "family": "Mleanrael",
+   "sex": "male",
+   "age": 47,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:1"
+   },
+   "householdId": "household:265:1",
+   "home": "building:265:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:265:workshop-cloth:21",
+    "name": "Bugaust Cloth workshop 21",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebszorn Mleanrael, artisan of Bugaust, born 1164 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:4",
+   "name": "Skritt",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:2"
+   },
+   "householdId": "household:265:2",
+   "home": "building:265:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:59",
+    "name": "Bugaust Farm 59",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skritt Colvyl, farmhand of Bugaust, born 1194 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:6",
+   "name": "Lirdzessa",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:3"
+   },
+   "householdId": "household:265:3",
+   "home": "building:265:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:108",
+    "name": "Bugaust Farm 108",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdzessa Mizziir, farmhand of Bugaust, born 1166 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:7",
+   "name": "Vorvar",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:265:farm:48",
+    "name": "Bugaust Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Mizziir, farmhand of Bugaust, born 1181 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:8",
+   "name": "Iymrina",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:265:market-stall:8",
+    "name": "Bugaust Market stall 8",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrina Mizziir, trader of Bugaust, born 1182 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:9",
+   "name": "Aressa",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Mizziir, of Bugaust, retired, born 1151 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:14",
+   "name": "Orvan",
+   "family": "Colvae",
+   "sex": "male",
+   "age": 77,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:6"
+   },
+   "householdId": "household:265:6",
+   "home": "building:265:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvan Colvae, of Bugaust, retired, born 1134 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:10",
+   "name": "Jhauvra",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Mizziir, of Bugaust, a young one, born 1200 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:11",
+   "name": "Malvra",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvra Mizziir, of Bugaust, a young one, born 1207 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:12",
+   "name": "Vorvan",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": "household:265:4"
+   },
+   "householdId": "household:265:4",
+   "home": "building:265:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvan Mizziir, of Bugaust, a young one, born 1208 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

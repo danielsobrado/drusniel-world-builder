@@ -1,0 +1,1029 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:437",
+ "sourceId": 437,
+ "name": "Ullheilau",
+ "population": 11380,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 19
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 19
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:437:1",
+   "name": "Venzit",
+   "family": "Tlauvra",
+   "sex": "female",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:1"
+   },
+   "householdId": "household:437:1",
+   "home": "building:437:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Venzit Tlauvra, caravan master of Ullheilau, born 1173 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:3",
+   "name": "Nasplitha",
+   "family": "Rilvra",
+   "sex": "male",
+   "age": 28,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:2"
+   },
+   "householdId": "household:437:2",
+   "home": "building:437:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nasplitha Rilvra, caravan master of Ullheilau, born 1183 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:5",
+   "name": "Githan",
+   "family": "Tlauvra",
+   "sex": "female",
+   "age": 32,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:3"
+   },
+   "householdId": "household:437:3",
+   "home": "building:437:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Githan Tlauvra, caravan master of Ullheilau, born 1179 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:11",
+   "name": "Mzermerin",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:6"
+   },
+   "householdId": "household:437:6",
+   "home": "building:437:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:farm:282",
+    "name": "Ullheilau Farm 282",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzermerin Mizzir, farmhand of Ullheilau, born 1167 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:12",
+   "name": "Ilvra",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:6"
+   },
+   "householdId": "household:437:6",
+   "home": "building:437:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:workshop-glass:41",
+    "name": "Ullheilau Glass workshop 41",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvra Mizzir, artisan of Ullheilau, born 1165 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:13",
+   "name": "Ilvra",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:7"
+   },
+   "householdId": "household:437:7",
+   "home": "building:437:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:437:market-stall:416",
+    "name": "Ullheilau Market stall 416",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvra Rilvyrr, trader of Ullheilau, born 1173 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:14",
+   "name": "Kalzyrryn",
+   "family": "Rilvyrr",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:7"
+   },
+   "householdId": "household:437:7",
+   "home": "building:437:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:437:healer:146",
+    "name": "Ullheilau Healer 146",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyrryn Rilvyrr, healer of Ullheilau, born 1168 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:15",
+   "name": "Belrith",
+   "family": "Auvra",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:8"
+   },
+   "householdId": "household:437:8",
+   "home": "building:437:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:437:carpentry:26",
+    "name": "Ullheilau Carpentry 26",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Auvra, carpenter of Ullheilau, born 1181 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:16",
+   "name": "Talvessa",
+   "family": "Auvra",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:8"
+   },
+   "householdId": "household:437:8",
+   "home": "building:437:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:437:workshop-cloth:1",
+    "name": "Ullheilau Cloth workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvessa Auvra, artisan of Ullheilau, born 1183 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:2",
+   "name": "Szorn",
+   "family": "Tlauvra",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:1"
+   },
+   "householdId": "household:437:1",
+   "home": "building:437:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:workshop-barrels:38",
+    "name": "Ullheilau Barrels workshop 38",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Tlauvra, artisan of Ullheilau, born 1169 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:21",
+   "name": "Zesmyrcia",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:11"
+   },
+   "householdId": "household:437:11",
+   "home": "building:437:cottage:6",
+   "workplace": {
+    "id": "business:azgaar-burg:437:workshop-barrels:22",
+    "name": "Ullheilau Barrels workshop 22",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zesmyrcia Tlaurvyrr, artisan of Ullheilau, born 1193 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:22",
+   "name": "Mzermerin",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:11"
+   },
+   "householdId": "household:437:11",
+   "home": "building:437:cottage:6",
+   "workplace": {
+    "id": "business:azgaar-burg:437:farm:259",
+    "name": "Ullheilau Farm 259",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzermerin Tlaurvyrr, farmhand of Ullheilau, born 1192 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:25",
+   "name": "Belrith",
+   "family": "Rilvra",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:12"
+   },
+   "householdId": "household:437:12",
+   "home": "building:437:cottage:7",
+   "workplace": {
+    "id": "business:azgaar-burg:437:farm:284",
+    "name": "Ullheilau Farm 284",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Rilvra, farmhand of Ullheilau, born 1173 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:26",
+   "name": "Akorrae",
+   "family": "Rilvra",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:12"
+   },
+   "householdId": "household:437:12",
+   "home": "building:437:cottage:7",
+   "workplace": {
+    "id": "business:azgaar-burg:437:tavern:110",
+    "name": "Ullheilau Tavern 110",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Rilvra, innkeeper of Ullheilau, born 1173 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:4",
+   "name": "Zelvrae",
+   "family": "Rilvra",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:2"
+   },
+   "householdId": "household:437:2",
+   "home": "building:437:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:tavern:73",
+    "name": "Ullheilau Tavern 73",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvrae Rilvra, innkeeper of Ullheilau, born 1189 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:6",
+   "name": "Mzermerin",
+   "family": "Tlauvra",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:4"
+   },
+   "householdId": "household:437:4",
+   "home": "building:437:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:workshop-sails:4",
+    "name": "Ullheilau Sails workshop 4",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzermerin Tlauvra, artisan of Ullheilau, born 1177 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:7",
+   "name": "Akorrae",
+   "family": "Tlauvra",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:4"
+   },
+   "householdId": "household:437:4",
+   "home": "building:437:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:437:market-stall:188",
+    "name": "Ullheilau Market stall 188",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Tlauvra, trader of Ullheilau, born 1176 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:10",
+   "name": "Ilvaloth",
+   "family": "Alezrilvyl",
+   "sex": "male",
+   "age": 79,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:5"
+   },
+   "householdId": "household:437:5",
+   "home": "building:437:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvaloth Alezrilvyl, of Ullheilau, retired, born 1132 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:19",
+   "name": "Ardra",
+   "family": "Hlauvra",
+   "sex": "female",
+   "age": 65,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:9"
+   },
+   "householdId": "household:437:9",
+   "home": "building:437:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardra Hlauvra, of Ullheilau, retired, born 1146 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:20",
+   "name": "Ghilvae",
+   "family": "Rilvra",
+   "sex": "female",
+   "age": 71,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:10"
+   },
+   "householdId": "household:437:10",
+   "home": "building:437:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvae Rilvra, of Ullheilau, retired, born 1140 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:27",
+   "name": "Zelvyn",
+   "family": "Rilvra",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:12"
+   },
+   "householdId": "household:437:12",
+   "home": "building:437:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvyn Rilvra, of Ullheilau, retired, born 1151 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:8",
+   "name": "Zelvyn",
+   "family": "Tlauvra",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:4"
+   },
+   "householdId": "household:437:4",
+   "home": "building:437:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvyn Tlauvra, of Ullheilau, retired, born 1151 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:17",
+   "name": "Ghilvae",
+   "family": "Auvra",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:8"
+   },
+   "householdId": "household:437:8",
+   "home": "building:437:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvae Auvra, of Ullheilau, a young one, born 1204 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:18",
+   "name": "Szornoth",
+   "family": "Auvra",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:8"
+   },
+   "householdId": "household:437:8",
+   "home": "building:437:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Auvra, of Ullheilau, a young one, born 1207 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:23",
+   "name": "Szornoth",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:11"
+   },
+   "householdId": "household:437:11",
+   "home": "building:437:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Tlaurvyrr, of Ullheilau, a young one, born 1210 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:24",
+   "name": "Vorra",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:11"
+   },
+   "householdId": "household:437:11",
+   "home": "building:437:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Tlaurvyrr, of Ullheilau, a young one, born 1210 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:28",
+   "name": "Myrvaelae",
+   "family": "Rilvra",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:12"
+   },
+   "householdId": "household:437:12",
+   "home": "building:437:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrvaelae Rilvra, of Ullheilau, a young one, born 1197 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:9",
+   "name": "Rosaskia",
+   "family": "Tlauvra",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": "household:437:4"
+   },
+   "householdId": "household:437:4",
+   "home": "building:437:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rosaskia Tlauvra, of Ullheilau, a young one, born 1200 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

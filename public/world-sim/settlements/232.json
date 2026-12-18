@@ -1,0 +1,1044 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:232",
+ "sourceId": 232,
+ "name": "Lothes",
+ "population": 11311,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 19
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 19
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:232:1",
+   "name": "Szithasha",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:1"
+   },
+   "householdId": "household:232:1",
+   "home": "building:232:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szithasha Mizziir, caravan master of Lothes, born 1166 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:3",
+   "name": "Gualoruit",
+   "family": "Freth",
+   "sex": "female",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:2"
+   },
+   "householdId": "household:232:2",
+   "home": "building:232:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gualoruit Freth, caravan master of Lothes, born 1173 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:4",
+   "name": "Glaund",
+   "family": "Zaurvyl",
+   "sex": "female",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:3"
+   },
+   "householdId": "household:232:3",
+   "home": "building:232:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Glaund Zaurvyl, caravan master of Lothes, born 1160 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:15",
+   "name": "Vorgaloth",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:7"
+   },
+   "householdId": "household:232:7",
+   "home": "building:232:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:tavern:61",
+    "name": "Lothes Tavern 61",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorgaloth Vandrath, innkeeper of Lothes, born 1159 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:12",
+   "name": "Alzyr",
+   "family": "Hunzauvrae",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:6"
+   },
+   "householdId": "household:232:6",
+   "home": "building:232:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:37",
+    "name": "Lothes Farm 37",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Hunzauvrae, farmhand of Lothes, born 1182 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:13",
+   "name": "Nedryllra",
+   "family": "Hunzauvrae",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "soldier",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:6"
+   },
+   "householdId": "household:232:6",
+   "home": "building:232:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:garrison:4",
+    "name": "Lothes Garrison 4",
+    "kind": "garrison",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedryllra Hunzauvrae, soldier of Lothes, born 1182 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:14",
+   "name": "Lirdrylle",
+   "family": "Vandrath",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:7"
+   },
+   "householdId": "household:232:7",
+   "home": "building:232:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:healer:72",
+    "name": "Lothes Healer 72",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdrylle Vandrath, healer of Lothes, born 1158 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:19",
+   "name": "Vorvan",
+   "family": "Eilvaneth",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:8"
+   },
+   "householdId": "household:232:8",
+   "home": "building:232:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:12",
+    "name": "Lothes Farm 12",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvan Eilvaneth, farmhand of Lothes, born 1156 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:2",
+   "name": "Ilvarn",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:1"
+   },
+   "householdId": "household:232:1",
+   "home": "building:232:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:market-stall:335",
+    "name": "Lothes Market stall 335",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarn Mizziir, trader of Lothes, born 1168 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:20",
+   "name": "Umra",
+   "family": "Eilvaneth",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:8"
+   },
+   "householdId": "household:232:8",
+   "home": "building:232:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:13",
+    "name": "Lothes Farm 13",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Eilvaneth, farmhand of Lothes, born 1158 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:21",
+   "name": "Lirdulvra",
+   "family": "Eilvaneth",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:8"
+   },
+   "householdId": "household:232:8",
+   "home": "building:232:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:workshop-cloth:8",
+    "name": "Lothes Cloth workshop 8",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvra Eilvaneth, artisan of Lothes, born 1151 in Uiylathrrhin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:24",
+   "name": "Vrak",
+   "family": "Huskstrand",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:9"
+   },
+   "householdId": "household:232:9",
+   "home": "building:232:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:141",
+    "name": "Lothes Farm 141",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vrak Huskstrand, farmhand of Lothes, born 1190 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:25",
+   "name": "Myrcia",
+   "family": "Huskstrand",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:9"
+   },
+   "householdId": "household:232:9",
+   "home": "building:232:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:88",
+    "name": "Lothes Farm 88",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Huskstrand, farmhand of Lothes, born 1191 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:27",
+   "name": "Jhauvra",
+   "family": "Auvraera",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:10"
+   },
+   "householdId": "household:232:10",
+   "home": "building:232:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:workshop-leather:43",
+    "name": "Lothes Leather workshop 43",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Auvraera, artisan of Lothes, born 1184 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:28",
+   "name": "Ilvarn",
+   "family": "Auvraera",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:10"
+   },
+   "householdId": "household:232:10",
+   "home": "building:232:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:232:tavern:79",
+    "name": "Lothes Tavern 79",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarn Auvraera, innkeeper of Lothes, born 1179 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:5",
+   "name": "Elgoth",
+   "family": "Zaurvyl",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:3"
+   },
+   "householdId": "household:232:3",
+   "home": "building:232:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:workshop-sails:39",
+    "name": "Lothes Sails workshop 39",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Zaurvyl, artisan of Lothes, born 1158 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:6",
+   "name": "Velgoth",
+   "family": "Mleaneth",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:4"
+   },
+   "householdId": "household:232:4",
+   "home": "building:232:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:healer:73",
+    "name": "Lothes Healer 73",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Mleaneth, healer of Lothes, born 1187 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:7",
+   "name": "Nedryllra",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:4"
+   },
+   "householdId": "household:232:4",
+   "home": "building:232:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:257",
+    "name": "Lothes Farm 257",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedryllra Mleaneth, farmhand of Lothes, born 1192 in Uiylathrrhin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:8",
+   "name": "Umra",
+   "family": "Hunzaurvan",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:5"
+   },
+   "householdId": "household:232:5",
+   "home": "building:232:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:watch-post:7",
+    "name": "Lothes Watch post 7",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Hunzaurvan, watchman of Lothes, born 1172 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:9",
+   "name": "Vanryl",
+   "family": "Hunzaurvan",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:5"
+   },
+   "householdId": "household:232:5",
+   "home": "building:232:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:232:farm:209",
+    "name": "Lothes Farm 209",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vanryl Hunzaurvan, farmhand of Lothes, born 1172 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:10",
+   "name": "Ilvarn",
+   "family": "Hunzaurvan",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:5"
+   },
+   "householdId": "household:232:5",
+   "home": "building:232:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarn Hunzaurvan, of Lothes, a young one, born 1203 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:11",
+   "name": "Belae",
+   "family": "Hunzaurvan",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:5"
+   },
+   "householdId": "household:232:5",
+   "home": "building:232:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Hunzaurvan, of Lothes, a young one, born 1209 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:16",
+   "name": "Durmerith",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:7"
+   },
+   "householdId": "household:232:7",
+   "home": "building:232:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durmerith Vandrath, of Lothes, a young one, born 1199 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:17",
+   "name": "Zakvalzyr",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:7"
+   },
+   "householdId": "household:232:7",
+   "home": "building:232:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvalzyr Vandrath, of Lothes, a young one, born 1200 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:18",
+   "name": "Nadrelrin",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:7"
+   },
+   "householdId": "household:232:7",
+   "home": "building:232:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelrin Vandrath, of Lothes, a young one, born 1209 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:22",
+   "name": "Zakvalzyr",
+   "family": "Eilvaneth",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:8"
+   },
+   "householdId": "household:232:8",
+   "home": "building:232:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvalzyr Eilvaneth, of Lothes, a young one, born 1202 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:23",
+   "name": "Vri",
+   "family": "Eilvaneth",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:8"
+   },
+   "householdId": "household:232:8",
+   "home": "building:232:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vri Eilvaneth, of Lothes, a young one, born 1211 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:26",
+   "name": "Vorgaloth",
+   "family": "Huskstrand",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": "household:232:9"
+   },
+   "householdId": "household:232:9",
+   "home": "building:232:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorgaloth Huskstrand, of Lothes, a young one, born 1210 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

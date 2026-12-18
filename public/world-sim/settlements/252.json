@@ -1,0 +1,1034 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:252",
+ "sourceId": 252,
+ "name": "Abaram",
+ "population": 13662,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:11"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 462
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:252:1",
+   "name": "Khund",
+   "family": "Coalbeard",
+   "sex": "female",
+   "age": 54,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:1"
+   },
+   "householdId": "household:252:1",
+   "home": "building:252:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khund Coalbeard, caravan master of Abaram, born 1157 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:2",
+   "name": "Uledzahar",
+   "family": "Coalroot",
+   "sex": "female",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:2"
+   },
+   "householdId": "household:252:2",
+   "home": "building:252:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Uledzahar Coalroot, caravan master of Abaram, born 1177 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:3",
+   "name": "Biram",
+   "family": "Silverhand",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:3"
+   },
+   "householdId": "household:252:3",
+   "home": "building:252:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Biram Silverhand, caravan master of Abaram, born 1189 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:19",
+   "name": "Bromli",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:9"
+   },
+   "householdId": "household:252:9",
+   "home": "building:252:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:252:market-stall:384",
+    "name": "Abaram Market stall 384",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bromli Graniteshield, trader of Abaram, born 1176 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:11",
+   "name": "Gruric",
+   "family": "Silverhand",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:252:tailor:2",
+    "name": "Abaram Tailor 2",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gruric Silverhand, tailor of Abaram, born 1185 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:12",
+   "name": "Zana",
+   "family": "Silverhand",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:252:watch-post:11",
+    "name": "Abaram Watch post 11",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zana Silverhand, watchman of Abaram, born 1182 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:17",
+   "name": "Wenna",
+   "family": "Copperbutton",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:8"
+   },
+   "householdId": "household:252:8",
+   "home": "building:252:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:252:farm:121",
+    "name": "Abaram Farm 121",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Wenna Copperbutton, farmhand of Abaram, born 1172 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:18",
+   "name": "Tobby",
+   "family": "Copperbutton",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:8"
+   },
+   "householdId": "household:252:8",
+   "home": "building:252:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:252:farm:168",
+    "name": "Abaram Farm 168",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tobby Copperbutton, farmhand of Abaram, born 1170 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:20",
+   "name": "Hra",
+   "family": "Graniteshield",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:9"
+   },
+   "householdId": "household:252:9",
+   "home": "building:252:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:252:bakery:4",
+    "name": "Abaram Bakery 4",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Graniteshield, baker of Abaram, born 1173 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:24",
+   "name": "Dagnar",
+   "family": "Copperbeard",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:10"
+   },
+   "householdId": "household:252:10",
+   "home": "building:252:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:252:farm:55",
+    "name": "Abaram Farm 55",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dagnar Copperbeard, farmhand of Abaram, born 1192 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:25",
+   "name": "Gimsa",
+   "family": "Copperbeard",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:10"
+   },
+   "householdId": "household:252:10",
+   "home": "building:252:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:252:workshop-tools:49",
+    "name": "Abaram Tools workshop 49",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gimsa Copperbeard, artisan of Abaram, born 1188 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:28",
+   "name": "Arga",
+   "family": "Ironvein",
+   "sex": "female",
+   "age": 65,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:11"
+   },
+   "householdId": "household:252:11",
+   "home": "building:252:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:252:farm:326",
+    "name": "Abaram Farm 326",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Ironvein, farmhand of Abaram, born 1146 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:4",
+   "name": "Rock",
+   "family": "Silverhand",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:3"
+   },
+   "householdId": "household:252:3",
+   "home": "building:252:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:252:market-stall:327",
+    "name": "Abaram Market stall 327",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rock Silverhand, trader of Abaram, born 1195 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:5",
+   "name": "Durgek",
+   "family": "Stoneshield",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:4"
+   },
+   "householdId": "household:252:4",
+   "home": "building:252:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:252:watch-post:33",
+    "name": "Abaram Watch post 33",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durgek Stoneshield, watchman of Abaram, born 1177 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:6",
+   "name": "Durik",
+   "family": "Slatemantle",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:5"
+   },
+   "householdId": "household:252:5",
+   "home": "building:252:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:252:workshop-coal:46",
+    "name": "Abaram Coal workshop 46",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durik Slatemantle, artisan of Abaram, born 1179 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:7",
+   "name": "Gunhilda",
+   "family": "Slatemantle",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:5"
+   },
+   "householdId": "household:252:5",
+   "home": "building:252:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:252:workshop-boots:26",
+    "name": "Abaram Boots workshop 26",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Slatemantle, artisan of Abaram, born 1174 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:8",
+   "name": "Gunhilda",
+   "family": "Anvilfist",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:6"
+   },
+   "householdId": "household:252:6",
+   "home": "building:252:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:252:farm:252",
+    "name": "Abaram Farm 252",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Anvilfist, farmhand of Abaram, born 1160 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:9",
+   "name": "Thor",
+   "family": "Anvilfist",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:6"
+   },
+   "householdId": "household:252:6",
+   "home": "building:252:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:252:healer:84",
+    "name": "Abaram Healer 84",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thor Anvilfist, healer of Abaram, born 1156 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:13",
+   "name": "Friduna",
+   "family": "Silverhand",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Friduna Silverhand, of Abaram, retired, born 1151 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:26",
+   "name": "Mardis",
+   "family": "Copperbeard",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:10"
+   },
+   "householdId": "household:252:10",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardis Copperbeard, of Abaram, retired, born 1151 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:10",
+   "name": "Korik",
+   "family": "Anvilfist",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:6"
+   },
+   "householdId": "household:252:6",
+   "home": "building:252:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korik Anvilfist, of Abaram, a young one, born 1202 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:14",
+   "name": "Vigrald",
+   "family": "Silverhand",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vigrald Silverhand, of Abaram, a young one, born 1202 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:15",
+   "name": "Zoodle",
+   "family": "Silverhand",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zoodle Silverhand, of Abaram, a young one, born 1203 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:16",
+   "name": "Tocc",
+   "family": "Silverhand",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:7"
+   },
+   "householdId": "household:252:7",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tocc Silverhand, of Abaram, a young one, born 1209 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:21",
+   "name": "Skar",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:9"
+   },
+   "householdId": "household:252:9",
+   "home": "building:252:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skar Graniteshield, of Abaram, a young one, born 1203 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:22",
+   "name": "Thor",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:9"
+   },
+   "householdId": "household:252:9",
+   "home": "building:252:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thor Graniteshield, of Abaram, a young one, born 1204 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:23",
+   "name": "Skar",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:9"
+   },
+   "householdId": "household:252:9",
+   "home": "building:252:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skar Graniteshield, of Abaram, a young one, born 1205 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:27",
+   "name": "Fridunna",
+   "family": "Copperbeard",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": "household:252:10"
+   },
+   "householdId": "household:252:10",
+   "home": "building:252:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Copperbeard, of Abaram, a young one, born 1211 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

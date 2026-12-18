@@ -13,7 +13,7 @@ Persistent named people from the NPC budget: [docs/05-persistent-people-2026-11-
 Life stories, canonical history, relationships and biography context: [docs/06-life-stories-and-history-2026-11-23.md](docs/06-life-stories-and-history-2026-11-23.md).
 Local-LLM biographies and the Dialogue Lab: [docs/07-narration-and-dialogue-2026-11-23.md](docs/07-narration-and-dialogue-2026-11-23.md).
 Interventions, deterministic replay, comparison, causal traces and consistency checks: [docs/08-validation-lab-2026-11-23.md](docs/08-validation-lab-2026-11-23.md).
-The game export, so the game's residents are the named people: [docs/09-game-export-2026-11-24.md](docs/09-game-export-2026-11-24.md).
+The game export, so the game's residents are the named people: [docs/09-game-export-2026-12-18.md](docs/09-game-export-2026-12-18.md).
 Correctness hardening from the 2026-11-23 review (births, frozen calendar, migration, rumours in transit, purchase credit, causality index): [docs/10-correctness-hardening-2026-11-24.md](docs/10-correctness-hardening-2026-11-24.md).
 Character names by ancestry and sex (Katz back-off Markov chains, `config/names.yaml`): [docs/11-character-names-2026-12-18.md](docs/11-character-names-2026-12-18.md).
 
@@ -32,7 +32,7 @@ npm run dev        # Python backend + Vite frontend; Ctrl+C stops both
 | Command | What it does |
 |---|---|
 | `npm run dev` | uvicorn (auto-reload) on 127.0.0.1:3100 and Vite on 127.0.0.1:5180 |
-| `npm run dev:backend` / `npm run dev:frontend` | one of the two; the backend alone is what the game needs to move the world on while the player sleeps ([guide](../docs/sleep-and-simulation-2026-12-17.md)) |
+| `npm run dev:backend` / `npm run dev:frontend` | one of the two; the backend alone is what the game needs to move the world on while the player sleeps ([guide](../docs/sleep-and-simulation-2026-12-18.md)) |
 | `npm run audit` | writes the JSON reports to `data/generated/` |
 | `npm test` | pytest (backend), then Vitest + jsdom (frontend) |
 | `npm run lint` | ruff (backend), ESLint and `tsc` (frontend) |
@@ -49,7 +49,8 @@ Races per region come from the parent repository's `config/region-peoples.yaml`
 
 The cities below Umbra'kor's towns are built from what this simulator says those towns hold. After a change to
 populations, households or businesses, run `uv run python -m world_sim.cli.town_needs` there to write
-`public/world-sim/underground-towns.json` again; a test fails until you do.
+`public/world-sim/underground-towns.json` again; a test fails until you do. `uv run python -m world_sim.cli.game_people`
+writes the named people of those towns again.
 
 The frontend port is 5180, not 5174, because 5174 is the main game's dev port.
 

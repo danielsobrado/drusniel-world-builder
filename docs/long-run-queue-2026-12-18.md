@@ -1858,13 +1858,15 @@ were trimmed and levelled offline but not heard in game.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
 - Enter Sshanderi (burg 60) from its warden gate and walk up to people at the stalls: the plate must name them, only those
   on the same floor, and go when one leaves. A goblin caravan master stands among the dark elves.
+- Enter Kilarar (burg 118) the same way and find its people by name: dwarves and gnomes, the watch at the gate, a smith at a
+  forge in Shuzanbund (88).
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.
 - Fight at each [difficulty](combat-2026-12-17.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
   land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
   slain on a slope.
-- With `npm run dev:simulator`, [sleep](sleep-and-simulation-2026-12-17.md) at night and at noon: the sky must have moved on before
+- With `npm run dev:simulator`, [sleep](sleep-and-simulation-2026-12-18.md) at night and at noon: the sky must have moved on before
   the screen opens, without a jump after, and no shader may compile as one wakes. Sleep once inside a hold.
 - Walk 500 m through temperate forest, taiga, tundra and savanna. Animals must not pop, slide or stand in water.
 - `npm run qa:perf` forest walk and settlement approach, A B A B with `enabled: false` in `config/wildlife.yaml` against

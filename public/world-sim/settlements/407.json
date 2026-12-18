@@ -1,0 +1,641 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:407",
+ "sourceId": 407,
+ "name": "Zaragzad",
+ "population": 4124,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 135
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:407:1",
+   "name": "Kharbil",
+   "family": "Ironforge",
+   "sex": "male",
+   "age": 53,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:1"
+   },
+   "householdId": "household:407:1",
+   "home": "building:407:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kharbil Ironforge, caravan master of Zaragzad, born 1158 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:3",
+   "name": "Gabirukth",
+   "family": "Goldvein",
+   "sex": "female",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:2"
+   },
+   "householdId": "household:407:2",
+   "home": "building:407:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gabirukth Goldvein, caravan master of Zaragzad, born 1160 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:5",
+   "name": "Kharb",
+   "family": "Slatefist",
+   "sex": "female",
+   "age": 31,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:3"
+   },
+   "householdId": "household:407:3",
+   "home": "building:407:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kharb Slatefist, caravan master of Zaragzad, born 1180 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:10",
+   "name": "Sigdisa",
+   "family": "Blackvein",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:6"
+   },
+   "householdId": "household:407:6",
+   "home": "building:407:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:407:farm:1",
+    "name": "Zaragzad Farm 1",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigdisa Blackvein, farmhand of Zaragzad, born 1185 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:11",
+   "name": "Dur",
+   "family": "Blackvein",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:6"
+   },
+   "householdId": "household:407:6",
+   "home": "building:407:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:407:workshop-vinegar:16",
+    "name": "Zaragzad Vinegar workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dur Blackvein, artisan of Zaragzad, born 1180 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:13",
+   "name": "Dur",
+   "family": "Goldroot",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:8"
+   },
+   "householdId": "household:407:8",
+   "home": "building:407:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:407:farm:90",
+    "name": "Zaragzad Farm 90",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dur Goldroot, farmhand of Zaragzad, born 1179 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:14",
+   "name": "Dimsa",
+   "family": "Goldroot",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:8"
+   },
+   "householdId": "household:407:8",
+   "home": "building:407:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:407:tailor:2",
+    "name": "Zaragzad Tailor 2",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dimsa Goldroot, tailor of Zaragzad, born 1183 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:2",
+   "name": "Brun",
+   "family": "Ironforge",
+   "sex": "female",
+   "age": 57,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:1"
+   },
+   "householdId": "household:407:1",
+   "home": "building:407:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:407:farm:74",
+    "name": "Zaragzad Farm 74",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brun Ironforge, farmhand of Zaragzad, born 1154 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:4",
+   "name": "Grik",
+   "family": "Goldvein",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:2"
+   },
+   "householdId": "household:407:2",
+   "home": "building:407:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:407:tavern:7",
+    "name": "Zaragzad Tavern 7",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grik Goldvein, innkeeper of Zaragzad, born 1158 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:6",
+   "name": "Ulf",
+   "family": "Coppermantle",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:4"
+   },
+   "householdId": "household:407:4",
+   "home": "building:407:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:407:farm:35",
+    "name": "Zaragzad Farm 35",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulf Coppermantle, farmhand of Zaragzad, born 1175 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:8",
+   "name": "Halrik",
+   "family": "Blackvein",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:5"
+   },
+   "householdId": "household:407:5",
+   "home": "building:407:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:407:farm:105",
+    "name": "Zaragzad Farm 105",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Halrik Blackvein, farmhand of Zaragzad, born 1181 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:9",
+   "name": "Lie",
+   "family": "Blackvein",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:5"
+   },
+   "householdId": "household:407:5",
+   "home": "building:407:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:407:tavern:12",
+    "name": "Zaragzad Tavern 12",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lie Blackvein, innkeeper of Zaragzad, born 1186 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:15",
+   "name": "Gunna",
+   "family": "Goldroot",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:8"
+   },
+   "householdId": "household:407:8",
+   "home": "building:407:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunna Goldroot, of Zaragzad, retired, born 1151 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:12",
+   "name": "Sigralda",
+   "family": "Goldroot",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:7"
+   },
+   "householdId": "household:407:7",
+   "home": "building:407:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigralda Goldroot, of Zaragzad, retired, born 1139 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:16",
+   "name": "Dar",
+   "family": "Goldroot",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:8"
+   },
+   "householdId": "household:407:8",
+   "home": "building:407:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dar Goldroot, of Zaragzad, a young one, born 1203 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:17",
+   "name": "Aldwena",
+   "family": "Goldroot",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:8"
+   },
+   "householdId": "household:407:8",
+   "home": "building:407:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aldwena Goldroot, of Zaragzad, a young one, born 1209 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:7",
+   "name": "Tor",
+   "family": "Coppermantle",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": "household:407:4"
+   },
+   "householdId": "household:407:4",
+   "home": "building:407:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tor Coppermantle, of Zaragzad, a young one, born 1211 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

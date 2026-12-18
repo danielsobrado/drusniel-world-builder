@@ -1,0 +1,385 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:349",
+ "sourceId": 349,
+ "name": "Nunarg",
+ "population": 2148,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:4"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 54
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:349:1",
+   "name": "Akzig",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:1"
+   },
+   "householdId": "household:349:1",
+   "home": "building:349:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akzig Flinthelm, caravan master of Nunarg, born 1178 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:3",
+   "name": "Kibundush",
+   "family": "Runehelm",
+   "sex": "male",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:2"
+   },
+   "householdId": "household:349:2",
+   "home": "building:349:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kibundush Runehelm, caravan master of Nunarg, born 1170 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:4",
+   "name": "Bilgathar",
+   "family": "Brightgauge",
+   "sex": "male",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:3"
+   },
+   "householdId": "household:349:3",
+   "home": "building:349:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bilgathar Brightgauge, caravan master of Nunarg, born 1188 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:2",
+   "name": "Arga",
+   "family": "Flinthelm",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:1"
+   },
+   "householdId": "household:349:1",
+   "home": "building:349:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:349:carpentry:3",
+    "name": "Nunarg Carpentry 3",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Flinthelm, carpenter of Nunarg, born 1181 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:5",
+   "name": "Dordis",
+   "family": "Brightgauge",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:3"
+   },
+   "householdId": "household:349:3",
+   "home": "building:349:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:349:market-stall:2",
+    "name": "Nunarg Market stall 2",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dordis Brightgauge, trader of Nunarg, born 1185 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:6",
+   "name": "Thyrsa",
+   "family": "Blackbeard",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:4"
+   },
+   "householdId": "household:349:4",
+   "home": "building:349:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:349:tailor:8",
+    "name": "Nunarg Tailor 8",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Blackbeard, tailor of Nunarg, born 1158 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:7",
+   "name": "Skar",
+   "family": "Blackbeard",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:4"
+   },
+   "householdId": "household:349:4",
+   "home": "building:349:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:349:smithy:4",
+    "name": "Nunarg Smithy 4",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skar Blackbeard, smith of Nunarg, born 1160 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:8",
+   "name": "Halrin",
+   "family": "Blackbeard",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:4"
+   },
+   "householdId": "household:349:4",
+   "home": "building:349:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Halrin Blackbeard, of Nunarg, retired, born 1151 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:10",
+   "name": "Orna",
+   "family": "Blackbeard",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:4"
+   },
+   "householdId": "household:349:4",
+   "home": "building:349:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orna Blackbeard, of Nunarg, a young one, born 1204 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:9",
+   "name": "Kolf",
+   "family": "Blackbeard",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": "household:349:4"
+   },
+   "householdId": "household:349:4",
+   "home": "building:349:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolf Blackbeard, of Nunarg, a young one, born 1201 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

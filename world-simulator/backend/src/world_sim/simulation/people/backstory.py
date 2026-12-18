@@ -25,7 +25,7 @@ class Past:
     """Builds one person's reconstructed facts as incidents (recorded in one batch by `with_backstory`)."""
 
     def __init__(self, p: Person, cast: Cast, ties: Ties, names: dict[str, str], businesses: dict[str, Any], now: int,
-                 cfg: dict[str, Any], seed: int, done: set[str]):
+                 cfg: dict[str, Any], seed: int, done: set[str], scope: set[str]):
         self.p, self.cast, self.ties, self.names, self.businesses = p, cast, ties, names, businesses
         self.now, self.cfg, self.done = now, cfg, done
         self.year = cfg["daysPerYear"]
@@ -33,7 +33,7 @@ class Past:
         self.out: list[dict[str, Any]] = []
         self.who = f"{p.name} {p.family}"
         self.home = p.birthplaceId or p.settlementId
-        self.scope = {b.settlementId for b in businesses.values()} | {p.settlementId}
+        self.scope = scope                # settlements of the scenario with businesses; their own counts as well
 
     def add(self, kind: str, day: int, summary: str, precision: str = "approximate", **fields: Any) -> None:
         day = max(self.p.birthDay, min(day, self.now))
@@ -45,7 +45,7 @@ class Past:
         roles = [{"personId": x, "role": "mother" if self.person(x).sex == "female" else "father"} for x in parents]
         place = self.names.get(self.home, "an unrecorded place")
         self.add("born", self.p.birthDay, f"{self.who} was born in {place}", "year",
-                 settlementId=self.home if self.home in self.scope else None,
+                 settlementId=self.home if self.home in self.scope or self.home == self.p.settlementId else None,
                  locationId=self.home, participants=[{"personId": self.p.id, "role": "newborn"}, *roles],
                  ties=[r.id for r in self.ties.of(self.p.id, "parent", active=False) if r.b == self.p.id and r.origin == "generated"])
         if self.age() < 25:
@@ -132,6 +132,7 @@ def with_backstory(cast: Cast, seq: int, now: int, settlements: list[Any], rules
     cfg, history = rules["simulation"]["people"], rules["simulation"]["history"]
     names = {**cast.places, **{s.settlementId: s.name for s in settlements}}
     businesses = {b.id: b for s in settlements for b in s.society.businesses}
+    scope = {b.settlementId for b in businesses.values()}
     ties = Ties(cast.relationships, cast.relSeq)
     incidents: list[dict[str, Any]] = []
     done: set[str] = set()
@@ -143,7 +144,7 @@ def with_backstory(cast: Cast, seq: int, now: int, settlements: list[Any], rules
         if p.birthDay >= 0 or p.birthDay >= now - 30:
             people.append(p.model_copy(update={"backstory": True}))     # born on the record: no past to reconstruct
             continue
-        past = Past(p, cast, ties, names, businesses, now, cfg, seed, done)
+        past = Past(p, cast, ties, names, businesses, now, cfg, seed, done, scope)
         past.born()
         past.first_steps()
         past.working_life()

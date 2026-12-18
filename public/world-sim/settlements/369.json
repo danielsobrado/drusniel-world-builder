@@ -1,0 +1,400 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:369",
+ "sourceId": 369,
+ "name": "Ben'a",
+ "population": 1732,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:369:1",
+   "name": "Ahedna",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 40,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:1"
+   },
+   "householdId": "household:369:1",
+   "home": "building:369:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ahedna Mizziir, caravan master of Ben'a, born 1171 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:3",
+   "name": "Ungethil",
+   "family": "Silkweaver",
+   "sex": "female",
+   "age": 29,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:2"
+   },
+   "householdId": "household:369:2",
+   "home": "building:369:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ungethil Silkweaver, caravan master of Ben'a, born 1182 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:5",
+   "name": "Chaendlyn",
+   "family": "Hunzauvan",
+   "sex": "male",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:3"
+   },
+   "householdId": "household:369:3",
+   "home": "building:369:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chaendlyn Hunzauvan, caravan master of Ben'a, born 1176 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:10",
+   "name": "Phaezryl",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "hunter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:5"
+   },
+   "householdId": "household:369:5",
+   "home": "building:369:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:369:hunting-lodge-game:89",
+    "name": "Ben'a Hunting lodge 89",
+    "kind": "hunting-lodge",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Hlazziir, hunter of Ben'a, born 1169 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:2",
+   "name": "Zelvesmyr",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:1"
+   },
+   "householdId": "household:369:1",
+   "home": "building:369:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:369:farm:12",
+    "name": "Ben'a Farm 12",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvesmyr Mizziir, farmhand of Ben'a, born 1169 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:4",
+   "name": "Kalzyr",
+   "family": "Silkweaver",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:2"
+   },
+   "householdId": "household:369:2",
+   "home": "building:369:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:369:workshop-preserved-food:2",
+    "name": "Ben'a Preserved food workshop 2",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Silkweaver, artisan of Ben'a, born 1188 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:6",
+   "name": "Jhae",
+   "family": "Hunzauvan",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "hunter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:3"
+   },
+   "householdId": "household:369:3",
+   "home": "building:369:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:369:hunting-lodge-game:21",
+    "name": "Ben'a Hunting lodge 21",
+    "kind": "hunting-lodge",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Hunzauvan, hunter of Ben'a, born 1182 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:7",
+   "name": "Lirdulle",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "hunter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:4"
+   },
+   "householdId": "household:369:4",
+   "home": "building:369:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:369:hunting-lodge-game:19",
+    "name": "Ben'a Hunting lodge 19",
+    "kind": "hunting-lodge",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Eilvael, hunter of Ben'a, born 1192 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:8",
+   "name": "Kavar",
+   "family": "Eilvael",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "hunter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:4"
+   },
+   "householdId": "household:369:4",
+   "home": "building:369:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:369:hunting-lodge-game:24",
+    "name": "Ben'a Hunting lodge 24",
+    "kind": "hunting-lodge",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavar Eilvael, hunter of Ben'a, born 1189 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:9",
+   "name": "Vorra",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "hunter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": "household:369:5"
+   },
+   "householdId": "household:369:5",
+   "home": "building:369:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:369:hunting-lodge-game:27",
+    "name": "Ben'a Hunting lodge 27",
+    "kind": "hunting-lodge",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Hlazziir, hunter of Ben'a, born 1173 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

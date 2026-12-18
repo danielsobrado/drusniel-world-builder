@@ -3,9 +3,12 @@
  * which race, and in what clothes.
  */
 
-/** Where they work, as the `role` of a realm's professions (config/visual-identity.yaml). */
+/**
+ * Where they work, as the `role` of a realm's professions (config/visual-identity.yaml). Healers, innkeepers and others in
+ * services have no outfit of their own and wear what people wear there.
+ */
 const ROLES = Object.freeze({
-  security: ['defense', 'military'], trade: ['trade', 'logistics'], crafts: ['craft', 'industry'], services: ['craft', 'trade'], agriculture: ['agriculture', 'pastoral', 'gathering'], extraction: ['mining', 'gathering'],
+  security: ['defense', 'military'], trade: ['trade', 'logistics'], crafts: ['craft', 'industry'], agriculture: ['agriculture', 'pastoral', 'gathering'], extraction: ['mining', 'gathering'],
 });
 
 export function seedOf(id) {

@@ -1,0 +1,395 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:263",
+ "sourceId": 263,
+ "name": "Hluireryndra",
+ "population": 1909,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:263:1",
+   "name": "Sschei",
+   "family": "Hunzaerael",
+   "sex": "male",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:1"
+   },
+   "householdId": "household:263:1",
+   "home": "building:263:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sschei Hunzaerael, caravan master of Hluireryndra, born 1156 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:3",
+   "name": "Dortarith",
+   "family": "Hlauvra",
+   "sex": "male",
+   "age": 42,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:2"
+   },
+   "householdId": "household:263:2",
+   "home": "building:263:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dortarith Hlauvra, caravan master of Hluireryndra, born 1169 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:5",
+   "name": "Maethreel",
+   "family": "Auvan",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:3"
+   },
+   "householdId": "household:263:3",
+   "home": "building:263:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Maethreel Auvan, caravan master of Hluireryndra, born 1172 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:10",
+   "name": "Umra",
+   "family": "Baezzir",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:6"
+   },
+   "householdId": "household:263:6",
+   "home": "building:263:farmstead:5",
+   "workplace": {
+    "id": "business:azgaar-burg:263:carpentry:4",
+    "name": "Hluireryndra Carpentry 4",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Baezzir, carpenter of Hluireryndra, born 1174 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:2",
+   "name": "Ilvyn",
+   "family": "Hunzaerael",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:1"
+   },
+   "householdId": "household:263:1",
+   "home": "building:263:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:263:market-stall:23",
+    "name": "Hluireryndra Market stall 23",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Hunzaerael, trader of Hluireryndra, born 1152 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:4",
+   "name": "Zelvyn",
+   "family": "Hlauvra",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:2"
+   },
+   "householdId": "household:263:2",
+   "home": "building:263:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:263:market-stall:31",
+    "name": "Hluireryndra Market stall 31",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvyn Hlauvra, trader of Hluireryndra, born 1166 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:6",
+   "name": "Xulvyn",
+   "family": "Auvan",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:3"
+   },
+   "householdId": "household:263:3",
+   "home": "building:263:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:263:tailor:4",
+    "name": "Hluireryndra Tailor 4",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyn Auvan, tailor of Hluireryndra, born 1169 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:8",
+   "name": "Xulvyn",
+   "family": "Xorvael",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:5"
+   },
+   "householdId": "household:263:5",
+   "home": "building:263:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:263:farm:53",
+    "name": "Hluireryndra Farm 53",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyn Xorvael, farmhand of Hluireryndra, born 1164 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:9",
+   "name": "Aloth",
+   "family": "Baezzir",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:6"
+   },
+   "householdId": "household:263:6",
+   "home": "building:263:farmstead:5",
+   "workplace": {
+    "id": "business:azgaar-burg:263:farm:51",
+    "name": "Hluireryndra Farm 51",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Baezzir, farmhand of Hluireryndra, born 1170 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:7",
+   "name": "Tazzy",
+   "family": "Ratknuckle",
+   "sex": "female",
+   "age": 68,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": "household:263:4"
+   },
+   "householdId": "household:263:4",
+   "home": "building:263:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tazzy Ratknuckle, of Hluireryndra, retired, born 1143 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,0 +1,1067 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:90",
+ "sourceId": 90,
+ "name": "Velanethmyryb",
+ "population": 13783,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 36
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 36
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:90:1",
+   "name": "Danlauth",
+   "family": "Aurvael",
+   "sex": "male",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:1"
+   },
+   "householdId": "household:90:1",
+   "home": "building:90:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Danlauth Aurvael, caravan master of Velanethmyryb, born 1173 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:3",
+   "name": "Cheasplin",
+   "family": "Freth",
+   "sex": "female",
+   "age": 40,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:2"
+   },
+   "householdId": "household:90:2",
+   "home": "building:90:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Cheasplin Freth, caravan master of Velanethmyryb, born 1171 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:4",
+   "name": "Lodoruith",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 44,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:3"
+   },
+   "householdId": "household:90:3",
+   "home": "building:90:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lodoruith Tlaurvyrr, caravan master of Velanethmyryb, born 1167 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:11",
+   "name": "Tebryldar",
+   "family": "Freth",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:6"
+   },
+   "householdId": "household:90:6",
+   "home": "building:90:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:tavern:34",
+    "name": "Velanethmyryb Tavern 34",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Freth, innkeeper of Velanethmyryb, born 1183 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:12",
+   "name": "Dhae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:6"
+   },
+   "householdId": "household:90:6",
+   "home": "building:90:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:smithy:3",
+    "name": "Velanethmyryb Smithy 3",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Freth, smith of Velanethmyryb, born 1180 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:16",
+   "name": "Merin",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:90:healer:169",
+    "name": "Velanethmyryb Healer 169",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Mlean, healer of Velanethmyryb, born 1161 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:17",
+   "name": "Myrcia",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:90:farm:144",
+    "name": "Velanethmyryb Farm 144",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Mlean, farmhand of Velanethmyryb, born 1162 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:2",
+   "name": "Jhae",
+   "family": "Aurvael",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:1"
+   },
+   "householdId": "household:90:1",
+   "home": "building:90:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:workshop-preserved-food:4",
+    "name": "Velanethmyryb Preserved food workshop 4",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Aurvael, artisan of Velanethmyryb, born 1179 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:22",
+   "name": "Elgoth",
+   "family": "Zaelvrael",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:8"
+   },
+   "householdId": "household:90:8",
+   "home": "building:90:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:90:watch-post:27",
+    "name": "Velanethmyryb Watch post 27",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Zaelvrael, watchman of Velanethmyryb, born 1179 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:23",
+   "name": "Lirdulle",
+   "family": "Zaelvrael",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:8"
+   },
+   "householdId": "household:90:8",
+   "home": "building:90:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:90:workshop-sails:10",
+    "name": "Velanethmyryb Sails workshop 10",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Zaelvrael, artisan of Velanethmyryb, born 1176 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:24",
+   "name": "Vlondrae",
+   "family": "Tlauvael",
+   "sex": "female",
+   "age": 56,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:9"
+   },
+   "householdId": "household:90:9",
+   "home": "building:90:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:90:fishery:25",
+    "name": "Velanethmyryb Fishery 25",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Tlauvael, fisher of Velanethmyryb, born 1155 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:28",
+   "name": "Quevrith",
+   "family": "Colvaneth",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:10"
+   },
+   "householdId": "household:90:10",
+   "home": "building:90:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:farm:1",
+    "name": "Velanethmyryb Farm 1",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Colvaneth, farmhand of Velanethmyryb, born 1187 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:29",
+   "name": "Norla",
+   "family": "Colvaneth",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:10"
+   },
+   "householdId": "household:90:10",
+   "home": "building:90:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:fishery:3",
+    "name": "Velanethmyryb Fishery 3",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norla Colvaneth, fisher of Velanethmyryb, born 1191 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:5",
+   "name": "Belvyn",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:3"
+   },
+   "householdId": "household:90:3",
+   "home": "building:90:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:farm:125",
+    "name": "Velanethmyryb Farm 125",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvyn Tlaurvyrr, farmhand of Velanethmyryb, born 1165 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:6",
+   "name": "Jhae",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:4"
+   },
+   "householdId": "household:90:4",
+   "home": "building:90:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:90:farm:126",
+    "name": "Velanethmyryb Farm 126",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Mizzir, farmhand of Velanethmyryb, born 1158 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:7",
+   "name": "Ilvrakvar",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:4"
+   },
+   "householdId": "household:90:4",
+   "home": "building:90:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:90:workshop-candles:18",
+    "name": "Velanethmyryb Candles workshop 18",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrakvar Mizzir, artisan of Velanethmyryb, born 1158 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:8",
+   "name": "Vorn",
+   "family": "Mleanethyl",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:5"
+   },
+   "householdId": "household:90:5",
+   "home": "building:90:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:fishery:233",
+    "name": "Velanethmyryb Fishery 233",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Mleanethyl, fisher of Velanethmyryb, born 1167 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:9",
+   "name": "Belvessa",
+   "family": "Mleanethyl",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:5"
+   },
+   "householdId": "household:90:5",
+   "home": "building:90:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:90:fishery:41",
+    "name": "Velanethmyryb Fishery 41",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvessa Mleanethyl, fisher of Velanethmyryb, born 1172 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:13",
+   "name": "Chauvrith",
+   "family": "Freth",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:6"
+   },
+   "householdId": "household:90:6",
+   "home": "building:90:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrith Freth, of Velanethmyryb, retired, born 1151 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:18",
+   "name": "Myrcia",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Mlean, of Velanethmyryb, retired, born 1151 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:10",
+   "name": "Grizzi",
+   "family": "Mleanethyl",
+   "sex": "female",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:5"
+   },
+   "householdId": "household:90:5",
+   "home": "building:90:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grizzi Mleanethyl, of Velanethmyryb, a young one, born 1206 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:14",
+   "name": "Chardra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:6"
+   },
+   "householdId": "household:90:6",
+   "home": "building:90:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chardra Freth, of Velanethmyryb, a young one, born 1200 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:15",
+   "name": "Merin",
+   "family": "Freth",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:6"
+   },
+   "householdId": "household:90:6",
+   "home": "building:90:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Freth, of Velanethmyryb, a young one, born 1202 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:19",
+   "name": "Gelrin",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelrin Mlean, of Velanethmyryb, a young one, born 1197 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:20",
+   "name": "Belrin",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrin Mlean, of Velanethmyryb, a young one, born 1206 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:21",
+   "name": "Jhauvrith",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:7"
+   },
+   "householdId": "household:90:7",
+   "home": "building:90:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrith Mlean, of Velanethmyryb, a young one, born 1211 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:25",
+   "name": "Mzerin",
+   "family": "Tlauvael",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:9"
+   },
+   "householdId": "household:90:9",
+   "home": "building:90:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Tlauvael, of Velanethmyryb, a young one, born 1199 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:26",
+   "name": "Elgoth",
+   "family": "Tlauvael",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:9"
+   },
+   "householdId": "household:90:9",
+   "home": "building:90:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Tlauvael, of Velanethmyryb, a young one, born 1203 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:27",
+   "name": "Aressa",
+   "family": "Tlauvael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": "household:90:9"
+   },
+   "householdId": "household:90:9",
+   "home": "building:90:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Tlauvael, of Velanethmyryb, a young one, born 1210 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

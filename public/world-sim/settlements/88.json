@@ -1,0 +1,1026 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:88",
+ "sourceId": 88,
+ "name": "Shuzanbund",
+ "population": 9055,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 311
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:88:1",
+   "name": "Nulbiz",
+   "family": "Hammeraxe",
+   "sex": "female",
+   "age": 54,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:1"
+   },
+   "householdId": "household:88:1",
+   "home": "building:88:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nulbiz Hammeraxe, caravan master of Shuzanbund, born 1157 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:3",
+   "name": "Naragz",
+   "family": "Runemallet",
+   "sex": "male",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:2"
+   },
+   "householdId": "household:88:2",
+   "home": "building:88:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Naragz Runemallet, caravan master of Shuzanbund, born 1173 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:5",
+   "name": "Undush",
+   "family": "Stonehewer",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:3"
+   },
+   "householdId": "household:88:3",
+   "home": "building:88:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Undush Stonehewer, caravan master of Shuzanbund, born 1189 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:10",
+   "name": "Korik",
+   "family": "Stonehewer",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:6"
+   },
+   "householdId": "household:88:6",
+   "home": "building:88:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:20",
+    "name": "Shuzanbund Farm 20",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korik Stonehewer, farmhand of Shuzanbund, born 1189 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:11",
+   "name": "Dorva",
+   "family": "Runehelm",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:7"
+   },
+   "householdId": "household:88:7",
+   "home": "building:88:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:26",
+    "name": "Shuzanbund Farm 26",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Runehelm, farmhand of Shuzanbund, born 1159 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:12",
+   "name": "Kolbald",
+   "family": "Runehelm",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:7"
+   },
+   "householdId": "household:88:7",
+   "home": "building:88:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:market-stall:155",
+    "name": "Shuzanbund Market stall 155",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolbald Runehelm, trader of Shuzanbund, born 1155 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:13",
+   "name": "Yra",
+   "family": "Blackvein",
+   "sex": "female",
+   "age": 24,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:8"
+   },
+   "householdId": "household:88:8",
+   "home": "building:88:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:88:healer:30",
+    "name": "Shuzanbund Healer 30",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yra Blackvein, healer of Shuzanbund, born 1187 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:14",
+   "name": "Tor",
+   "family": "Blackvein",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:8"
+   },
+   "householdId": "household:88:8",
+   "home": "building:88:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:25",
+    "name": "Shuzanbund Farm 25",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tor Blackvein, farmhand of Shuzanbund, born 1182 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:15",
+   "name": "Vigra",
+   "family": "Goldgrip",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:9"
+   },
+   "householdId": "household:88:9",
+   "home": "building:88:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:88:smithy:21",
+    "name": "Shuzanbund Smithy 21",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vigra Goldgrip, smith of Shuzanbund, born 1164 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:16",
+   "name": "Far",
+   "family": "Goldgrip",
+   "sex": "male",
+   "age": 47,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:9"
+   },
+   "householdId": "household:88:9",
+   "home": "building:88:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:88:tailor:23",
+    "name": "Shuzanbund Tailor 23",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Goldgrip, tailor of Shuzanbund, born 1164 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:17",
+   "name": "Farrik",
+   "family": "Copperhelm",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:10"
+   },
+   "householdId": "household:88:10",
+   "home": "building:88:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:88:workshop-sails:33",
+    "name": "Shuzanbund Sails workshop 33",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Farrik Copperhelm, artisan of Shuzanbund, born 1183 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:18",
+   "name": "Mardis",
+   "family": "Copperhelm",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:10"
+   },
+   "householdId": "household:88:10",
+   "home": "building:88:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:88:workshop-sails:19",
+    "name": "Shuzanbund Sails workshop 19",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardis Copperhelm, artisan of Shuzanbund, born 1183 in Khunzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:19",
+   "name": "Mardis",
+   "family": "Goldhewer",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:11"
+   },
+   "householdId": "household:88:11",
+   "home": "building:88:cottage:6",
+   "workplace": {
+    "id": "business:azgaar-burg:88:healer:87",
+    "name": "Shuzanbund Healer 87",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardis Goldhewer, healer of Shuzanbund, born 1176 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:2",
+   "name": "Dworik",
+   "family": "Hammeraxe",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:1"
+   },
+   "householdId": "household:88:1",
+   "home": "building:88:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:219",
+    "name": "Shuzanbund Farm 219",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworik Hammeraxe, farmhand of Shuzanbund, born 1155 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:20",
+   "name": "Hran",
+   "family": "Goldhewer",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:11"
+   },
+   "householdId": "household:88:11",
+   "home": "building:88:cottage:6",
+   "workplace": {
+    "id": "business:azgaar-burg:88:market-stall:266",
+    "name": "Shuzanbund Market stall 266",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hran Goldhewer, trader of Shuzanbund, born 1175 in Khunzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:24",
+   "name": "Beuna",
+   "family": "Slatehewer",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:12"
+   },
+   "householdId": "household:88:12",
+   "home": "building:88:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:88:carpentry:18",
+    "name": "Shuzanbund Carpentry 18",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beuna Slatehewer, carpenter of Shuzanbund, born 1160 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:25",
+   "name": "Gunna",
+   "family": "Anvilmantle",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:13"
+   },
+   "householdId": "household:88:13",
+   "home": "building:88:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:tailor:32",
+    "name": "Shuzanbund Tailor 32",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunna Anvilmantle, tailor of Shuzanbund, born 1196 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:26",
+   "name": "Dorva",
+   "family": "Goldgrip",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:14"
+   },
+   "householdId": "household:88:14",
+   "home": "building:88:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:157",
+    "name": "Shuzanbund Farm 157",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Goldgrip, farmhand of Shuzanbund, born 1167 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:27",
+   "name": "Kolf",
+   "family": "Goldgrip",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:14"
+   },
+   "householdId": "household:88:14",
+   "home": "building:88:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:workshop-preserved-food:18",
+    "name": "Shuzanbund Preserved food workshop 18",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolf Goldgrip, artisan of Shuzanbund, born 1172 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:4",
+   "name": "Sigralda",
+   "family": "Runemallet",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:2"
+   },
+   "householdId": "household:88:2",
+   "home": "building:88:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:workshop-preserved-food:6",
+    "name": "Shuzanbund Preserved food workshop 6",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigralda Runemallet, artisan of Shuzanbund, born 1170 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:7",
+   "name": "Orva",
+   "family": "Goldgrip",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:5"
+   },
+   "householdId": "household:88:5",
+   "home": "building:88:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:62",
+    "name": "Shuzanbund Farm 62",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orva Goldgrip, farmhand of Shuzanbund, born 1181 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:8",
+   "name": "Korik",
+   "family": "Goldgrip",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:5"
+   },
+   "householdId": "household:88:5",
+   "home": "building:88:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:88:farm:70",
+    "name": "Shuzanbund Farm 70",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korik Goldgrip, farmhand of Shuzanbund, born 1186 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:9",
+   "name": "Runna",
+   "family": "Stonehewer",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:6"
+   },
+   "householdId": "household:88:6",
+   "home": "building:88:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:88:market-stall:297",
+    "name": "Shuzanbund Market stall 297",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Runna Stonehewer, trader of Shuzanbund, born 1190 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:6",
+   "name": "Korik",
+   "family": "Runemallet",
+   "sex": "male",
+   "age": 65,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:4"
+   },
+   "householdId": "household:88:4",
+   "home": "building:88:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korik Runemallet, of Shuzanbund, retired, born 1146 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:21",
+   "name": "Norek",
+   "family": "Goldhewer",
+   "sex": "male",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:11"
+   },
+   "householdId": "household:88:11",
+   "home": "building:88:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norek Goldhewer, of Shuzanbund, a young one, born 1200 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:22",
+   "name": "Farrik",
+   "family": "Goldhewer",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:11"
+   },
+   "householdId": "household:88:11",
+   "home": "building:88:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Farrik Goldhewer, of Shuzanbund, a young one, born 1206 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:23",
+   "name": "Thyrsa",
+   "family": "Goldhewer",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": "household:88:11"
+   },
+   "householdId": "household:88:11",
+   "home": "building:88:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Goldhewer, of Shuzanbund, a young one, born 1211 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

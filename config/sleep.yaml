@@ -13,7 +13,8 @@ simulator:
   # Served by Vite, which hands it on to the simulator's own port (vite.config.js, world-simulator/config/simulator.yaml).
   path: /world-sim-api
   # The game's own scenario, made from the imported world the first time one sleeps. Others are never touched.
-  scenario: { id: game-world, name: Game world, seed: 1212 }
+  # `scope`: which towns have named people; `delved` is every town with a city or a hold below.
+  scenario: { id: world-below, name: World below, seed: 1212, scope: { type: delved } }
   # Most days one night makes up for, and milliseconds it may take before one wakes without it.
   mostDays: 60
   timeoutMs: 20000

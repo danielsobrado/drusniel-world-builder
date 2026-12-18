@@ -1,0 +1,362 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:114",
+ "sourceId": 114,
+ "name": "Sirdluven",
+ "population": 1574,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:114:1",
+   "name": "Lirdorwin",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:1"
+   },
+   "householdId": "household:114:1",
+   "home": "building:114:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdorwin Hlaurvyrr, caravan master of Sirdluven, born 1160 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:2",
+   "name": "Claundeen",
+   "family": "Xorvaneth",
+   "sex": "male",
+   "age": 50,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:2"
+   },
+   "householdId": "household:114:2",
+   "home": "building:114:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Claundeen Xorvaneth, caravan master of Sirdluven, born 1161 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:4",
+   "name": "Raugafera",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:3"
+   },
+   "householdId": "household:114:3",
+   "home": "building:114:farmstead:3",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Raugafera Alezziir, caravan master of Sirdluven, born 1177 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:3",
+   "name": "Iymcia",
+   "family": "Xorvaneth",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:2"
+   },
+   "householdId": "household:114:2",
+   "home": "building:114:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:114:farm:42",
+    "name": "Sirdluven Farm 42",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymcia Xorvaneth, farmhand of Sirdluven, born 1164 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:5",
+   "name": "Ilvrith",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:3"
+   },
+   "householdId": "household:114:3",
+   "home": "building:114:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:114:farm:29",
+    "name": "Sirdluven Farm 29",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Alezziir, farmhand of Sirdluven, born 1179 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:6",
+   "name": "Jhauvra",
+   "family": "Velvyl",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:4"
+   },
+   "householdId": "household:114:4",
+   "home": "building:114:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:114:farm:11",
+    "name": "Sirdluven Farm 11",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Velvyl, farmhand of Sirdluven, born 1196 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:7",
+   "name": "Ornoth",
+   "family": "Velvyl",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:4"
+   },
+   "householdId": "household:114:4",
+   "home": "building:114:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:114:market-stall:24",
+    "name": "Sirdluven Market stall 24",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Velvyl, trader of Sirdluven, born 1196 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:8",
+   "name": "Aloth",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:5"
+   },
+   "householdId": "household:114:5",
+   "home": "building:114:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:114:farm:15",
+    "name": "Sirdluven Farm 15",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Alezziir, farmhand of Sirdluven, born 1167 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:9",
+   "name": "Iymcia",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": "household:114:5"
+   },
+   "householdId": "household:114:5",
+   "home": "building:114:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:114:farm:48",
+    "name": "Sirdluven Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymcia Alezziir, farmhand of Sirdluven, born 1172 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

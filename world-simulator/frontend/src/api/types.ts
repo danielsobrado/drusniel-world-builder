@@ -127,7 +127,7 @@ export interface Pilot {
 /* ---- Simulation (scenarios) ---- */
 
 export interface CalendarDate { day: number; year: number; month: number; dayOfMonth: number; label: string }
-export interface ScenarioScope { type: 'pilot' | 'state' | 'province' | 'settlements'; id?: string | null; settlementIds?: string[] | null }
+export interface ScenarioScope { type: 'pilot' | 'delved' | 'state' | 'province' | 'settlements'; id?: string | null; settlementIds?: string[] | null }
 
 export interface ScenarioStatus {
   id: string; name: string; description: string; scope: ScenarioScope; seed: number;

@@ -1,0 +1,400 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:334",
+ "sourceId": 334,
+ "name": "Duskhyn",
+ "population": 1745,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:334:1",
+   "name": "Malvyrcia",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:1"
+   },
+   "householdId": "household:334:1",
+   "home": "building:334:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:334:farm:21",
+    "name": "Duskhyn Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyrcia Vanethyl, farmhand of Duskhyn, born 1163 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:2",
+   "name": "Dantryn",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:1"
+   },
+   "householdId": "household:334:1",
+   "home": "building:334:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:334:farm:4",
+    "name": "Duskhyn Farm 4",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dantryn Vanethyl, farmhand of Duskhyn, born 1161 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:6",
+   "name": "Kavalvrin",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:2"
+   },
+   "householdId": "household:334:2",
+   "home": "building:334:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:334:farm:8",
+    "name": "Duskhyn Farm 8",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavalvrin Mlezrith, farmhand of Duskhyn, born 1174 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:7",
+   "name": "Lirdulvyr",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:2"
+   },
+   "householdId": "household:334:2",
+   "home": "building:334:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:334:farm:44",
+    "name": "Duskhyn Farm 44",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvyr Mlezrith, farmhand of Duskhyn, born 1169 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:8",
+   "name": "Myrcia",
+   "family": "Rilvrathyl",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:3"
+   },
+   "householdId": "household:334:3",
+   "home": "building:334:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:334:market-stall:13",
+    "name": "Duskhyn Market stall 13",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Rilvrathyl, trader of Duskhyn, born 1180 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:9",
+   "name": "Dubel",
+   "family": "Rilvrathyl",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:3"
+   },
+   "householdId": "household:334:3",
+   "home": "building:334:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:334:smithy:4",
+    "name": "Duskhyn Smithy 4",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dubel Rilvrathyl, smith of Duskhyn, born 1175 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:10",
+   "name": "Jaezryn",
+   "family": "Vandrahel",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:4"
+   },
+   "householdId": "household:334:4",
+   "home": "building:334:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:334:farm:36",
+    "name": "Duskhyn Farm 36",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Vandrahel, farmhand of Duskhyn, born 1188 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:3",
+   "name": "Narg",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:1"
+   },
+   "householdId": "household:334:1",
+   "home": "building:334:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Narg Vanethyl, of Duskhyn, a young one, born 1204 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:4",
+   "name": "Alzyr",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:1"
+   },
+   "householdId": "household:334:1",
+   "home": "building:334:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Vanethyl, of Duskhyn, a young one, born 1206 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:334:5",
+   "name": "Iymrae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:334",
+    "householdId": "household:334:1"
+   },
+   "householdId": "household:334:1",
+   "home": "building:334:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Vanethyl, of Duskhyn, a young one, born 1209 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

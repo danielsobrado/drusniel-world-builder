@@ -1,0 +1,1029 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:121",
+ "sourceId": 121,
+ "name": "Nauthaladlynd",
+ "population": 11372,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 19
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 19
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:121:1",
+   "name": "Dridurtar",
+   "family": "Rilvrahel",
+   "sex": "male",
+   "age": 29,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:1"
+   },
+   "householdId": "household:121:1",
+   "home": "building:121:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dridurtar Rilvrahel, caravan master of Nauthaladlynd, born 1182 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:3",
+   "name": "Lothio",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:2"
+   },
+   "householdId": "household:121:2",
+   "home": "building:121:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lothio Aurvyrr, caravan master of Nauthaladlynd, born 1172 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:4",
+   "name": "Canakarso",
+   "family": "Mleanrae",
+   "sex": "male",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:3"
+   },
+   "householdId": "household:121:3",
+   "home": "building:121:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Canakarso Mleanrae, caravan master of Nauthaladlynd, born 1185 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:10",
+   "name": "Ilvyn",
+   "family": "Auvrahel",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:5"
+   },
+   "householdId": "household:121:5",
+   "home": "building:121:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:121:healer:27",
+    "name": "Nauthaladlynd Healer 27",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Auvrahel, healer of Nauthaladlynd, born 1185 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:11",
+   "name": "Gelkavar",
+   "family": "Auvrahel",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:5"
+   },
+   "householdId": "household:121:5",
+   "home": "building:121:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:121:tavern:32",
+    "name": "Nauthaladlynd Tavern 32",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkavar Auvrahel, innkeeper of Nauthaladlynd, born 1185 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:15",
+   "name": "Vrak",
+   "family": "Shadeweaver",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:6"
+   },
+   "householdId": "household:121:6",
+   "home": "building:121:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:121:farm:80",
+    "name": "Nauthaladlynd Farm 80",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vrak Shadeweaver, farmhand of Nauthaladlynd, born 1166 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:16",
+   "name": "Zelae",
+   "family": "Shadeweaver",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:6"
+   },
+   "householdId": "household:121:6",
+   "home": "building:121:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:121:farm:121",
+    "name": "Nauthaladlynd Farm 121",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelae Shadeweaver, farmhand of Nauthaladlynd, born 1169 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:19",
+   "name": "Zessa",
+   "family": "Auvanrath",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:7"
+   },
+   "householdId": "household:121:7",
+   "home": "building:121:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:121:farm:220",
+    "name": "Nauthaladlynd Farm 220",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Auvanrath, farmhand of Nauthaladlynd, born 1188 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:2",
+   "name": "Belvae",
+   "family": "Rilvrahel",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:1"
+   },
+   "householdId": "household:121:1",
+   "home": "building:121:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:121:carpentry:3",
+    "name": "Nauthaladlynd Carpentry 3",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Rilvrahel, carpenter of Nauthaladlynd, born 1179 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:20",
+   "name": "Ornoth",
+   "family": "Auvanrath",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:7"
+   },
+   "householdId": "household:121:7",
+   "home": "building:121:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:121:tailor:9",
+    "name": "Nauthaladlynd Tailor 9",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Auvanrath, tailor of Nauthaladlynd, born 1182 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:22",
+   "name": "Velkaloth",
+   "family": "Eilvaera",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:8"
+   },
+   "householdId": "household:121:8",
+   "home": "building:121:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:121:farm:5",
+    "name": "Nauthaladlynd Farm 5",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkaloth Eilvaera, farmhand of Nauthaladlynd, born 1162 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:23",
+   "name": "Zelvrith",
+   "family": "Eilvaera",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:8"
+   },
+   "householdId": "household:121:8",
+   "home": "building:121:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:121:farm:70",
+    "name": "Nauthaladlynd Farm 70",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvrith Eilvaera, farmhand of Nauthaladlynd, born 1158 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:25",
+   "name": "Ilvyn",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:9"
+   },
+   "householdId": "household:121:9",
+   "home": "building:121:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:121:workshop-leather:10",
+    "name": "Nauthaladlynd Leather workshop 10",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Alezzir, artisan of Nauthaladlynd, born 1161 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:28",
+   "name": "Umrith",
+   "family": "Eilvaera",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:10"
+   },
+   "householdId": "household:121:10",
+   "home": "building:121:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:121:market-stall:194",
+    "name": "Nauthaladlynd Market stall 194",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrith Eilvaera, trader of Nauthaladlynd, born 1166 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:5",
+   "name": "Iymrae",
+   "family": "Mleanrae",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:3"
+   },
+   "householdId": "household:121:3",
+   "home": "building:121:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:121:healer:81",
+    "name": "Nauthaladlynd Healer 81",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Mleanrae, healer of Nauthaladlynd, born 1189 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:6",
+   "name": "Vorra",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:4"
+   },
+   "householdId": "household:121:4",
+   "home": "building:121:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:121:healer:185",
+    "name": "Nauthaladlynd Healer 185",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Eilvyrr, healer of Nauthaladlynd, born 1159 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:7",
+   "name": "Szorn",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:4"
+   },
+   "householdId": "household:121:4",
+   "home": "building:121:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:121:healer:224",
+    "name": "Nauthaladlynd Healer 224",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Eilvyrr, healer of Nauthaladlynd, born 1155 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:17",
+   "name": "Aressa",
+   "family": "Shadeweaver",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:6"
+   },
+   "householdId": "household:121:6",
+   "home": "building:121:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Shadeweaver, of Nauthaladlynd, retired, born 1151 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:12",
+   "name": "Belvae",
+   "family": "Auvrahel",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:5"
+   },
+   "householdId": "household:121:5",
+   "home": "building:121:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Auvrahel, of Nauthaladlynd, a young one, born 1202 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:13",
+   "name": "Elrin",
+   "family": "Auvrahel",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:5"
+   },
+   "householdId": "household:121:5",
+   "home": "building:121:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrin Auvrahel, of Nauthaladlynd, a young one, born 1209 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:14",
+   "name": "Zelvae",
+   "family": "Auvrahel",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:5"
+   },
+   "householdId": "household:121:5",
+   "home": "building:121:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvae Auvrahel, of Nauthaladlynd, a young one, born 1209 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:18",
+   "name": "Velgoth",
+   "family": "Shadeweaver",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:6"
+   },
+   "householdId": "household:121:6",
+   "home": "building:121:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Shadeweaver, of Nauthaladlynd, a young one, born 1201 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:21",
+   "name": "Dhae",
+   "family": "Auvanrath",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:7"
+   },
+   "householdId": "household:121:7",
+   "home": "building:121:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Auvanrath, of Nauthaladlynd, a young one, born 1210 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:24",
+   "name": "Vorra",
+   "family": "Eilvaera",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:8"
+   },
+   "householdId": "household:121:8",
+   "home": "building:121:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Eilvaera, of Nauthaladlynd, a young one, born 1201 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:26",
+   "name": "Aressa",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:9"
+   },
+   "householdId": "household:121:9",
+   "home": "building:121:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Alezzir, of Nauthaladlynd, a young one, born 1201 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:27",
+   "name": "Belkaloth",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:9"
+   },
+   "householdId": "household:121:9",
+   "home": "building:121:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkaloth Alezzir, of Nauthaladlynd, a young one, born 1208 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:8",
+   "name": "Belrith",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:4"
+   },
+   "householdId": "household:121:4",
+   "home": "building:121:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Eilvyrr, of Nauthaladlynd, a young one, born 1203 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:9",
+   "name": "Belrith",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": "household:121:4"
+   },
+   "householdId": "household:121:4",
+   "home": "building:121:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Eilvyrr, of Nauthaladlynd, a young one, born 1208 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

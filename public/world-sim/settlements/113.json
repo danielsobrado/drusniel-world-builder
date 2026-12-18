@@ -3,11 +3,11 @@
  "version": 1,
  "mapId": "astalor-2026",
  "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
- "scenarioId": "baseline-pilot",
- "scenarioName": "Pilot baseline",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "7e7fc3addf845875",
+ "stateChecksum": "5d47472f75811740",
  "settlementId": "settlement:azgaar-burg:113",
  "sourceId": 113,
  "name": "Falanenerwin",
@@ -92,7 +92,7 @@
    "mood": "hopeful",
    "hooks": [],
    "introduction": {
-    "text": "I am Waethdrau Xorvan, caravan master of Falanenerwin, born 1164 in Llurtheneadhet.",
+    "text": "I am Waethdrau Xorvan, caravan master of Falanenerwin, born 1164 in Wetheirillu.",
     "model": "draft writer"
    },
    "biography": null
@@ -125,7 +125,7 @@
    "mood": "hopeful",
    "hooks": [],
    "introduction": {
-    "text": "I am Tellorabb Rilvandra, caravan master of Falanenerwin, born 1157 in Wetheirillu.",
+    "text": "I am Tellorabb Rilvandra, caravan master of Falanenerwin, born 1157 in Olraharit.",
     "model": "draft writer"
    },
    "biography": null
@@ -239,7 +239,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Zessa Colvyrr, trader of Falanenerwin, born 1159 in Falanenerwin.",
+    "text": "I am Zessa Colvyrr, trader of Falanenerwin, born 1159 in Vhaltha.",
     "model": "draft writer"
    },
    "biography": null
@@ -277,7 +277,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Merin Hlazzir, trader of Falanenerwin, born 1187 in Falanenerwin.",
+    "text": "I am Merin Hlazzir, trader of Falanenerwin, born 1187 in Haggheihauiy.",
     "model": "draft writer"
    },
    "biography": null
@@ -315,7 +315,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Lirdrylle Hlazzir, farmhand of Falanenerwin, born 1182 in Falanenerwin.",
+    "text": "I am Lirdrylle Hlazzir, farmhand of Falanenerwin, born 1182 in Wetheirillu.",
     "model": "draft writer"
    },
    "biography": null
@@ -353,7 +353,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Velgoth Freth, farmhand of Falanenerwin, born 1156 in Falanenerwin.",
+    "text": "I am Velgoth Freth, farmhand of Falanenerwin, born 1156 in Olraharit.",
     "model": "draft writer"
    },
    "biography": null
@@ -391,7 +391,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Ardullrae Xorvan, artisan of Falanenerwin, born 1163 in Haggheihauiy.",
+    "text": "I am Ardullrae Xorvan, artisan of Falanenerwin, born 1163 in Falanenerwin.",
     "model": "draft writer"
    },
    "biography": null
@@ -538,7 +538,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Phaezryl Auvrathyl, of Falanenerwin, retired, born 1140 in Falanenerwin.",
+    "text": "I am Phaezryl Auvrathyl, of Falanenerwin, retired, born 1140 in Haggheihauiy.",
     "model": "draft writer"
    },
    "biography": null
@@ -571,7 +571,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Vlondrae Auvrathyl, of Falanenerwin, retired, born 1145 in Olraharit.",
+    "text": "I am Vlondrae Auvrathyl, of Falanenerwin, retired, born 1145 in Haggheihauiy.",
     "model": "draft writer"
    },
    "biography": null

@@ -1,0 +1,390 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:483",
+ "sourceId": 483,
+ "name": "Chagroth",
+ "population": 2716,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 6
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 6
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:483:1",
+   "name": "Hlethuith",
+   "family": "Auvrahel",
+   "sex": "female",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:1"
+   },
+   "householdId": "household:483:1",
+   "home": "building:483:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hlethuith Auvrahel, caravan master of Chagroth, born 1156 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:2",
+   "name": "Maetalynd",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:2"
+   },
+   "householdId": "household:483:2",
+   "home": "building:483:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Maetalynd Mizziir, caravan master of Chagroth, born 1165 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:4",
+   "name": "Nurthembe",
+   "family": "Hunzaerath",
+   "sex": "male",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:3"
+   },
+   "householdId": "household:483:3",
+   "home": "building:483:cottage:3",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nurthembe Hunzaerath, caravan master of Chagroth, born 1185 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:10",
+   "name": "Xullra",
+   "family": "Miziir",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:8"
+   },
+   "householdId": "household:483:8",
+   "home": "building:483:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:483:healer:17",
+    "name": "Chagroth Healer 17",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xullra Miziir, healer of Chagroth, born 1165 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:3",
+   "name": "Akorrae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:2"
+   },
+   "householdId": "household:483:2",
+   "home": "building:483:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:483:farm:69",
+    "name": "Chagroth Farm 69",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Mizziir, farmhand of Chagroth, born 1166 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:5",
+   "name": "Quavrae",
+   "family": "Hunzaerath",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:3"
+   },
+   "householdId": "household:483:3",
+   "home": "building:483:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:483:farm:92",
+    "name": "Chagroth Farm 92",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Hunzaerath, farmhand of Chagroth, born 1185 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:6",
+   "name": "Dantryn",
+   "family": "Vanrahel",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:4"
+   },
+   "householdId": "household:483:4",
+   "home": "building:483:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:483:tavern:3",
+    "name": "Chagroth Tavern 3",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dantryn Vanrahel, innkeeper of Chagroth, born 1179 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:9",
+   "name": "Ilvrak",
+   "family": "Duskxorvan",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:7"
+   },
+   "householdId": "household:483:7",
+   "home": "building:483:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:483:farm:54",
+    "name": "Chagroth Farm 54",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrak Duskxorvan, farmhand of Chagroth, born 1165 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:7",
+   "name": "Malvae",
+   "family": "Aleanethyl",
+   "sex": "female",
+   "age": 69,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:5"
+   },
+   "householdId": "household:483:5",
+   "home": "building:483:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Aleanethyl, of Chagroth, retired, born 1142 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:8",
+   "name": "Umraerina",
+   "family": "Aleanethyl",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": "household:483:6"
+   },
+   "householdId": "household:483:6",
+   "home": "building:483:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umraerina Aleanethyl, of Chagroth, retired, born 1139 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

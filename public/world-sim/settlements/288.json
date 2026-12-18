@@ -1,0 +1,1072 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:288",
+ "sourceId": 288,
+ "name": "Allorthimyd",
+ "population": 12632,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 33
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 33
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:288:1",
+   "name": "Xaaloibbu",
+   "family": "Zaurvyrr",
+   "sex": "male",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:1"
+   },
+   "householdId": "household:288:1",
+   "home": "building:288:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xaaloibbu Zaurvyrr, caravan master of Allorthimyd, born 1166 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:3",
+   "name": "Dandraugh",
+   "family": "Velvra",
+   "sex": "male",
+   "age": 54,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:2"
+   },
+   "householdId": "household:288:2",
+   "home": "building:288:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dandraugh Velvra, caravan master of Allorthimyd, born 1157 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:5",
+   "name": "Chiyra",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 30,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:3"
+   },
+   "householdId": "household:288:3",
+   "home": "building:288:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chiyra Mlezrith, caravan master of Allorthimyd, born 1181 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:10",
+   "name": "Gelrin",
+   "family": "Xotarvyrr",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:5"
+   },
+   "householdId": "household:288:5",
+   "home": "building:288:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:288:market-stall:60",
+    "name": "Allorthimyd Market stall 60",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelrin Xotarvyrr, trader of Allorthimyd, born 1166 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:13",
+   "name": "Xulvae",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 69,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:7"
+   },
+   "householdId": "household:288:7",
+   "home": "building:288:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:63",
+    "name": "Allorthimyd Fishery 63",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Mlezrith, fisher of Allorthimyd, born 1142 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:14",
+   "name": "Chauvrith",
+   "family": "Auvrae",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:8"
+   },
+   "householdId": "household:288:8",
+   "home": "building:288:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:farm:83",
+    "name": "Allorthimyd Farm 83",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrith Auvrae, farmhand of Allorthimyd, born 1157 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:15",
+   "name": "Gelgorn",
+   "family": "Auvrae",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:8"
+   },
+   "householdId": "household:288:8",
+   "home": "building:288:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:44",
+    "name": "Allorthimyd Fishery 44",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelgorn Auvrae, fisher of Allorthimyd, born 1161 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:19",
+   "name": "Quavrith",
+   "family": "Mleandrath",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:9"
+   },
+   "householdId": "household:288:9",
+   "home": "building:288:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:market-stall:228",
+    "name": "Allorthimyd Market stall 228",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Mleandrath, trader of Allorthimyd, born 1158 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:2",
+   "name": "Talvrae",
+   "family": "Zaurvyrr",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:1"
+   },
+   "householdId": "household:288:1",
+   "home": "building:288:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:288:farm:115",
+    "name": "Allorthimyd Farm 115",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvrae Zaurvyrr, farmhand of Allorthimyd, born 1172 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:20",
+   "name": "Elkalvar",
+   "family": "Mleandrath",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:9"
+   },
+   "householdId": "household:288:9",
+   "home": "building:288:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:121",
+    "name": "Allorthimyd Fishery 121",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkalvar Mleandrath, fisher of Allorthimyd, born 1159 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:21",
+   "name": "Mzerin",
+   "family": "Auvrae",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:10"
+   },
+   "householdId": "household:288:10",
+   "home": "building:288:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:71",
+    "name": "Allorthimyd Fishery 71",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Auvrae, fisher of Allorthimyd, born 1179 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:23",
+   "name": "Nikka",
+   "family": "Grimeknuckle",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:11"
+   },
+   "householdId": "household:288:11",
+   "home": "building:288:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:123",
+    "name": "Allorthimyd Fishery 123",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nikka Grimeknuckle, fisher of Allorthimyd, born 1173 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:24",
+   "name": "Dantryn",
+   "family": "Grimeknuckle",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:11"
+   },
+   "householdId": "household:288:11",
+   "home": "building:288:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:288:market-stall:129",
+    "name": "Allorthimyd Market stall 129",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dantryn Grimeknuckle, trader of Allorthimyd, born 1176 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:28",
+   "name": "Talvrae",
+   "family": "Colvanra",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:12"
+   },
+   "householdId": "household:288:12",
+   "home": "building:288:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:workshop-sails:29",
+    "name": "Allorthimyd Sails workshop 29",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvrae Colvanra, artisan of Allorthimyd, born 1164 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:29",
+   "name": "Nadrelkyn",
+   "family": "Colvanra",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:12"
+   },
+   "householdId": "household:288:12",
+   "home": "building:288:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:288:workshop-barrels:53",
+    "name": "Allorthimyd Barrels workshop 53",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelkyn Colvanra, artisan of Allorthimyd, born 1162 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:4",
+   "name": "Talvrae",
+   "family": "Velvra",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:2"
+   },
+   "householdId": "household:288:2",
+   "home": "building:288:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:288:farm:57",
+    "name": "Allorthimyd Farm 57",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvrae Velvra, farmhand of Allorthimyd, born 1153 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:6",
+   "name": "Skizzi",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:3"
+   },
+   "householdId": "household:288:3",
+   "home": "building:288:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:288:healer:23",
+    "name": "Allorthimyd Healer 23",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skizzi Mlezrith, healer of Allorthimyd, born 1180 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:8",
+   "name": "Xiktor",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 76,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:4"
+   },
+   "householdId": "household:288:4",
+   "home": "building:288:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:288:market-stall:146",
+    "name": "Allorthimyd Market stall 146",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xiktor Xorvyl, trader of Allorthimyd, born 1135 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:9",
+   "name": "Talvrae",
+   "family": "Xotarvyrr",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:5"
+   },
+   "householdId": "household:288:5",
+   "home": "building:288:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:288:fishery:38",
+    "name": "Allorthimyd Fishery 38",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvrae Xotarvyrr, fisher of Allorthimyd, born 1163 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:11",
+   "name": "Zakvalzyr",
+   "family": "Rilvan",
+   "sex": "male",
+   "age": 70,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:6"
+   },
+   "householdId": "household:288:6",
+   "home": "building:288:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvalzyr Rilvan, of Allorthimyd, retired, born 1141 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:12",
+   "name": "Merin",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 64,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:7"
+   },
+   "householdId": "household:288:7",
+   "home": "building:288:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Mlezrith, of Allorthimyd, retired, born 1147 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:7",
+   "name": "Talvyn",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 71,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:4"
+   },
+   "householdId": "household:288:4",
+   "home": "building:288:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyn Xorvyl, of Allorthimyd, retired, born 1140 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:16",
+   "name": "Dhaelae",
+   "family": "Auvrae",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:8"
+   },
+   "householdId": "household:288:8",
+   "home": "building:288:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhaelae Auvrae, of Allorthimyd, a young one, born 1197 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:17",
+   "name": "Xulvae",
+   "family": "Auvrae",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:8"
+   },
+   "householdId": "household:288:8",
+   "home": "building:288:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Auvrae, of Allorthimyd, a young one, born 1197 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:18",
+   "name": "Lirdulle",
+   "family": "Auvrae",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:8"
+   },
+   "householdId": "household:288:8",
+   "home": "building:288:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Auvrae, of Allorthimyd, a young one, born 1198 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:22",
+   "name": "Gelrin",
+   "family": "Auvrae",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:10"
+   },
+   "householdId": "household:288:10",
+   "home": "building:288:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelrin Auvrae, of Allorthimyd, a young one, born 1199 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:25",
+   "name": "Aloth",
+   "family": "Grimeknuckle",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:11"
+   },
+   "householdId": "household:288:11",
+   "home": "building:288:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Grimeknuckle, of Allorthimyd, a young one, born 1197 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:26",
+   "name": "Quevrith",
+   "family": "Grimeknuckle",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:11"
+   },
+   "householdId": "household:288:11",
+   "home": "building:288:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Grimeknuckle, of Allorthimyd, a young one, born 1203 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:27",
+   "name": "Talvessa",
+   "family": "Grimeknuckle",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": "household:288:11"
+   },
+   "householdId": "household:288:11",
+   "home": "building:288:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvessa Grimeknuckle, of Allorthimyd, a young one, born 1210 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

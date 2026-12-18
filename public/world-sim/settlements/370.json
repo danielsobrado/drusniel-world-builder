@@ -1,0 +1,1054 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:370",
+ "sourceId": 370,
+ "name": "Keier",
+ "population": 10694,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 18
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 18
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:370:1",
+   "name": "Khuulmelm",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 28,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:1"
+   },
+   "householdId": "household:370:1",
+   "home": "building:370:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khuulmelm Baerael, caravan master of Keier, born 1183 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:3",
+   "name": "Olwenzita",
+   "family": "Auvraerath",
+   "sex": "female",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:2"
+   },
+   "householdId": "household:370:2",
+   "home": "building:370:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Olwenzita Auvraerath, caravan master of Keier, born 1185 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:5",
+   "name": "Lindor",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:3"
+   },
+   "householdId": "household:370:3",
+   "home": "building:370:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lindor Rilvyrr, caravan master of Keier, born 1188 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:10",
+   "name": "Belvrae",
+   "family": "Colvrath",
+   "sex": "female",
+   "age": 73,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:5"
+   },
+   "householdId": "household:370:5",
+   "home": "building:370:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:370:tailor:11",
+    "name": "Keier Tailor 11",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvrae Colvrath, tailor of Keier, born 1138 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:11",
+   "name": "Kavarnoth",
+   "family": "Auvael",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:6"
+   },
+   "householdId": "household:370:6",
+   "home": "building:370:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:268",
+    "name": "Keier Farm 268",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarnoth Auvael, farmhand of Keier, born 1192 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:12",
+   "name": "Vorvaelae",
+   "family": "Auvael",
+   "sex": "female",
+   "age": 24,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:6"
+   },
+   "householdId": "household:370:6",
+   "home": "building:370:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:workshop-beer:3",
+    "name": "Keier Beer workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvaelae Auvael, artisan of Keier, born 1187 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:15",
+   "name": "Gelkyn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:7"
+   },
+   "householdId": "household:370:7",
+   "home": "building:370:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:tavern:99",
+    "name": "Keier Tavern 99",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Freth, innkeeper of Keier, born 1179 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:16",
+   "name": "Akorra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:7"
+   },
+   "householdId": "household:370:7",
+   "home": "building:370:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:workshop-liquor:25",
+    "name": "Keier Liquor workshop 25",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Freth, artisan of Keier, born 1181 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:2",
+   "name": "Tebryn",
+   "family": "Baerael",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:1"
+   },
+   "householdId": "household:370:1",
+   "home": "building:370:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:healer:160",
+    "name": "Keier Healer 160",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Baerael, healer of Keier, born 1184 in Skaallorth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:20",
+   "name": "Belvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 57,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:8"
+   },
+   "householdId": "household:370:8",
+   "home": "building:370:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:116",
+    "name": "Keier Farm 116",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Freth, farmhand of Keier, born 1154 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:21",
+   "name": "Kavarnoth",
+   "family": "Freth",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:8"
+   },
+   "householdId": "household:370:8",
+   "home": "building:370:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:267",
+    "name": "Keier Farm 267",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarnoth Freth, farmhand of Keier, born 1155 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:22",
+   "name": "Zessa",
+   "family": "Freth",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:9"
+   },
+   "householdId": "household:370:9",
+   "home": "building:370:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:370:workshop-glass:11",
+    "name": "Keier Glass workshop 11",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Freth, artisan of Keier, born 1193 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:23",
+   "name": "Phaezrel",
+   "family": "Freth",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:9"
+   },
+   "householdId": "household:370:9",
+   "home": "building:370:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:133",
+    "name": "Keier Farm 133",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezrel Freth, farmhand of Keier, born 1196 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:25",
+   "name": "Belrith",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:10"
+   },
+   "householdId": "household:370:10",
+   "home": "building:370:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:workshop-beer:1",
+    "name": "Keier Beer workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Colvyl, artisan of Keier, born 1158 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:26",
+   "name": "Lirdra",
+   "family": "Colvyl",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:10"
+   },
+   "householdId": "household:370:10",
+   "home": "building:370:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:carpentry:13",
+    "name": "Keier Carpentry 13",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdra Colvyl, carpenter of Keier, born 1152 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:4",
+   "name": "Elrith",
+   "family": "Auvraerath",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:2"
+   },
+   "householdId": "household:370:2",
+   "home": "building:370:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:tavern:31",
+    "name": "Keier Tavern 31",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrith Auvraerath, innkeeper of Keier, born 1185 in Skaallorth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:6",
+   "name": "Gnack",
+   "family": "Rilvyrr",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:3"
+   },
+   "householdId": "household:370:3",
+   "home": "building:370:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:370:tavern:67",
+    "name": "Keier Tavern 67",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gnack Rilvyrr, innkeeper of Keier, born 1191 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:7",
+   "name": "Belvae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:4"
+   },
+   "householdId": "household:370:4",
+   "home": "building:370:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:27",
+    "name": "Keier Farm 27",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Eilvyrr, farmhand of Keier, born 1170 in Skaallorth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:8",
+   "name": "Phaezrel",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:4"
+   },
+   "householdId": "household:370:4",
+   "home": "building:370:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:370:workshop-cloth:28",
+    "name": "Keier Cloth workshop 28",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezrel Eilvyrr, artisan of Keier, born 1174 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:9",
+   "name": "Phaezrel",
+   "family": "Colvrath",
+   "sex": "male",
+   "age": 70,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:5"
+   },
+   "householdId": "household:370:5",
+   "home": "building:370:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:110",
+    "name": "Keier Farm 110",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezrel Colvrath, farmhand of Keier, born 1141 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:13",
+   "name": "Malvae",
+   "family": "Auvael",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:6"
+   },
+   "householdId": "household:370:6",
+   "home": "building:370:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Auvael, of Keier, retired, born 1151 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:24",
+   "name": "Belkyn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:9"
+   },
+   "householdId": "household:370:9",
+   "home": "building:370:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Freth, of Keier, retired, born 1151 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:27",
+   "name": "Szornoth",
+   "family": "Fretlazzir",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:11"
+   },
+   "householdId": "household:370:11",
+   "home": "building:370:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:147",
+    "name": "Keier Farm 147",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Fretlazzir, farmhand of Keier, born 1163 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:28",
+   "name": "Vorvaelae",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:12"
+   },
+   "householdId": "household:370:12",
+   "home": "building:370:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:370:farm:185",
+    "name": "Keier Farm 185",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvaelae Tlauvrael, farmhand of Keier, born 1163 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:14",
+   "name": "Akorra",
+   "family": "Auvael",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:6"
+   },
+   "householdId": "household:370:6",
+   "home": "building:370:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Auvael, of Keier, a young one, born 1208 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:17",
+   "name": "Talvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:7"
+   },
+   "householdId": "household:370:7",
+   "home": "building:370:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Freth, of Keier, a young one, born 1208 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:18",
+   "name": "Phaezryl",
+   "family": "Freth",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:7"
+   },
+   "householdId": "household:370:7",
+   "home": "building:370:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Freth, of Keier, a young one, born 1209 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:19",
+   "name": "Zakvarn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": "household:370:7"
+   },
+   "householdId": "household:370:7",
+   "home": "building:370:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvarn Freth, of Keier, a young one, born 1211 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

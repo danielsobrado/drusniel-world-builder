@@ -83,15 +83,18 @@ class Narrator:
     def store(self, scenario_id: str) -> NarrationStore:
         return NarrationStore(self.manager.store.history_path(scenario_id).with_name("narration.sqlite"))
 
-    def context(self, scenario_id: str, person_id: str) -> dict[str, Any]:
+    def contexts(self, scenario_id: str) -> ContextBuilder:
+        """Builds the context of anyone in the scenario as it is now; take one for many people, not one for each."""
         session = self.manager.session(scenario_id)
-        builder = ContextBuilder(session.state, self.manager.archive(scenario_id), self.manager.rules(session),
-                                 self.manager.model.settlements_by_id, self.manager.labeller(session.state))
-        return builder.build(person_id)
+        return ContextBuilder(session.state, self.manager.archive(scenario_id), self.manager.rules(session),
+                              self.manager.model.settlements_by_id, self.manager.labeller(session.state))
+
+    def context(self, scenario_id: str, person_id: str) -> dict[str, Any]:
+        return self.contexts(scenario_id).build(person_id)
 
     # ---- biographies -------------------------------------------------------
-    def biographies(self, scenario_id: str, person_id: str) -> list[dict[str, Any]]:
-        current = facts_hash(self.context(scenario_id, person_id))
+    def biographies(self, scenario_id: str, person_id: str, context: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+        current = facts_hash(context or self.context(scenario_id, person_id))
         return [{**b, "stale": b["facts_hash"] != current} for b in self.store(scenario_id).biographies(person_id)]
 
     def enqueue(self, scenario_id: str, people: list[str], kinds: list[str]) -> list[Job]:

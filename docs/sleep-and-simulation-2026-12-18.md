@@ -14,14 +14,17 @@ life, mana and stamina full. One cannot sleep in water, in the air, or with a fi
 3. The game takes over its people as they are now. Who died or moved away is gone, who changed trade stands elsewhere.
 4. One wakes to the simulator's date and up to two pieces of its news.
 
-A night takes the simulator about 0.3 s, so the 2.4 s of darkness hide it.
+A night takes the simulator three to five seconds for its 79 towns, so the screen stays dark a little longer than the 2.4 s
+it is dark at least. The very first night makes the scenario as well and takes about nine.
 
 **It has to be running:** `npm run dev:simulator` beside `npm run dev`. Without it one sleeps just the same, the people stay
 as they were, and the banner says so. A built game without Vite before it has no way to the simulator.
 
-**The game has a scenario of its own**, "Game world", made from the imported world the first time one sleeps. It can be
-opened in the simulator's workbench like any other. The pilot baseline is never moved. To begin again, delete
-`world-simulator/data/scenarios/game-world` while the simulator is stopped.
+**The game has a scenario of its own**, "World below", made from the imported world the first time one sleeps. It can be
+opened in the simulator's workbench like any other. It covers every town with a city or a
+hold below (the scope `delved`). The pilot baseline is never moved. To begin again, delete
+`world-simulator/data/scenarios/world-below` while the simulator is stopped. A scenario keeps the towns it was made with, so
+the earlier `game-world`, with three towns, is no longer used and can be deleted.
 
 When the game is loaded again, towns show the people of that scenario if the simulator runs, and otherwise the export in
 `public/world-sim/`.
@@ -45,7 +48,6 @@ it from 1 January to 22 March 1212, and the town's people followed.
 
 ## Not yet
 
-- The scenario covers the three pilot towns, all in Umbra'kor, where only the watch is seen above ground. So for now a
-  night shows mostly in the news. See [world-sim residents](world-sim-residents-2026-12-18.md).
+- The scenario covers Umbra'kor's towns and the dwarven ones of Stonehold. Those of the other realms have nobody by name. See [world-sim residents](world-sim-residents-2026-12-18.md).
 - The simulator does not hear of what the player did: bandits slain, people met.
 - One sleeps on the spot; beds and bedrolls have no meaning yet.

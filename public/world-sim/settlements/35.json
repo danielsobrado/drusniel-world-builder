@@ -1,0 +1,1457 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:35",
+ "sourceId": 35,
+ "name": "Farondrynnde",
+ "population": 15836,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 31
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 31
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:35:1",
+   "name": "Hlothamac",
+   "family": "Hlaurvyl",
+   "sex": "female",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:1"
+   },
+   "householdId": "household:35:1",
+   "home": "building:35:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hlothamac Hlaurvyl, caravan master of Farondrynnde, born 1162 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:3",
+   "name": "Rrhineth",
+   "family": "Baezrilvra",
+   "sex": "female",
+   "age": 25,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:2"
+   },
+   "householdId": "household:35:2",
+   "home": "building:35:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rrhineth Baezrilvra, caravan master of Farondrynnde, born 1186 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:5",
+   "name": "Jhanerrha",
+   "family": "Xorvanra",
+   "sex": "male",
+   "age": 43,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:3"
+   },
+   "householdId": "household:35:3",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhanerrha Xorvanra, caravan master of Farondrynnde, born 1168 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:10",
+   "name": "Per",
+   "family": "Zithloibb",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:6"
+   },
+   "householdId": "household:35:6",
+   "home": "building:35:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:market-stall:717",
+    "name": "Farondrynnde Market stall 717",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Per Zithloibb, trader of Farondrynnde, born 1165 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:11",
+   "name": "Chardra",
+   "family": "Zithloibb",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:6"
+   },
+   "householdId": "household:35:6",
+   "home": "building:35:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:48",
+    "name": "Farondrynnde Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chardra Zithloibb, farmhand of Farondrynnde, born 1162 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:15",
+   "name": "Kavarn",
+   "family": "Auvraerael",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:8"
+   },
+   "householdId": "household:35:8",
+   "home": "building:35:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:23",
+    "name": "Farondrynnde Farm 23",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarn Auvraerael, farmhand of Farondrynnde, born 1196 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:16",
+   "name": "Brix",
+   "family": "Giallmen",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:9"
+   },
+   "householdId": "household:35:9",
+   "home": "building:35:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-leather:50",
+    "name": "Farondrynnde Leather workshop 50",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brix Giallmen, artisan of Farondrynnde, born 1165 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:17",
+   "name": "Vantryl",
+   "family": "Giallmen",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:9"
+   },
+   "householdId": "household:35:9",
+   "home": "building:35:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:30",
+    "name": "Farondrynnde Farm 30",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vantryl Giallmen, farmhand of Farondrynnde, born 1159 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:19",
+   "name": "Vlondrae",
+   "family": "Alean",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:10"
+   },
+   "householdId": "household:35:10",
+   "home": "building:35:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:healer:39",
+    "name": "Farondrynnde Healer 39",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Alean, healer of Farondrynnde, born 1160 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:2",
+   "name": "Tebryldar",
+   "family": "Hlaurvyl",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:1"
+   },
+   "householdId": "household:35:1",
+   "home": "building:35:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:58",
+    "name": "Farondrynnde Farm 58",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Hlaurvyl, farmhand of Farondrynnde, born 1167 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:20",
+   "name": "Valoth",
+   "family": "Alean",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:10"
+   },
+   "householdId": "household:35:10",
+   "home": "building:35:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-beer:8",
+    "name": "Farondrynnde Beer workshop 8",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valoth Alean, artisan of Farondrynnde, born 1162 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:21",
+   "name": "Nega",
+   "family": "Pinchtooth",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:11"
+   },
+   "householdId": "household:35:11",
+   "home": "building:35:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:market-stall:204",
+    "name": "Farondrynnde Market stall 204",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nega Pinchtooth, trader of Farondrynnde, born 1159 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:22",
+   "name": "Elkyn",
+   "family": "Pinchtooth",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:11"
+   },
+   "householdId": "household:35:11",
+   "home": "building:35:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:carpentry:35",
+    "name": "Farondrynnde Carpentry 35",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkyn Pinchtooth, carpenter of Farondrynnde, born 1154 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:23",
+   "name": "Jaezryl",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:12"
+   },
+   "householdId": "household:35:12",
+   "home": "building:35:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-harnesses:3",
+    "name": "Farondrynnde Harnesses workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryl Xorvyl, artisan of Farondrynnde, born 1174 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:24",
+   "name": "Verikki",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:12"
+   },
+   "householdId": "household:35:12",
+   "home": "building:35:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:201",
+    "name": "Farondrynnde Farm 201",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Verikki Xorvyl, farmhand of Farondrynnde, born 1169 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:26",
+   "name": "Malvae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:13"
+   },
+   "householdId": "household:35:13",
+   "home": "building:35:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-barrels:41",
+    "name": "Farondrynnde Barrels workshop 41",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Xorvyl, artisan of Farondrynnde, born 1182 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:27",
+   "name": "Vorgaloth",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:13"
+   },
+   "householdId": "household:35:13",
+   "home": "building:35:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-leather:65",
+    "name": "Farondrynnde Leather workshop 65",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorgaloth Xorvyl, artisan of Farondrynnde, born 1185 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:28",
+   "name": "Merin",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:14"
+   },
+   "householdId": "household:35:14",
+   "home": "building:35:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-barrels:9",
+    "name": "Farondrynnde Barrels workshop 9",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Hlaurvyrr, artisan of Farondrynnde, born 1153 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:29",
+   "name": "Akorrae",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:14"
+   },
+   "householdId": "household:35:14",
+   "home": "building:35:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-sails:53",
+    "name": "Farondrynnde Sails workshop 53",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Hlaurvyrr, artisan of Farondrynnde, born 1158 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:30",
+   "name": "Chardra",
+   "family": "Hlaurvyl",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:15"
+   },
+   "householdId": "household:35:15",
+   "home": "building:35:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:35:tavern:27",
+    "name": "Farondrynnde Tavern 27",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chardra Hlaurvyl, innkeeper of Farondrynnde, born 1186 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:31",
+   "name": "Vriskab",
+   "family": "Hlaurvyl",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:15"
+   },
+   "householdId": "household:35:15",
+   "home": "building:35:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:35:market-stall:374",
+    "name": "Farondrynnde Market stall 374",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vriskab Hlaurvyl, trader of Farondrynnde, born 1192 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:34",
+   "name": "Nadrelkyn",
+   "family": "Alean",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:16"
+   },
+   "householdId": "household:35:16",
+   "home": "building:35:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:bakery:6",
+    "name": "Farondrynnde Bakery 6",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelkyn Alean, baker of Farondrynnde, born 1183 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:35",
+   "name": "Zelvae",
+   "family": "Alean",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:16"
+   },
+   "householdId": "household:35:16",
+   "home": "building:35:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:market-stall:539",
+    "name": "Farondrynnde Market stall 539",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvae Alean, trader of Farondrynnde, born 1186 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:36",
+   "name": "Xulvassa",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:17"
+   },
+   "householdId": "household:35:17",
+   "home": "building:35:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:234",
+    "name": "Farondrynnde Farm 234",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvassa Mizzir, farmhand of Farondrynnde, born 1175 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:37",
+   "name": "Vorgaloth",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:17"
+   },
+   "householdId": "household:35:17",
+   "home": "building:35:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:35:healer:321",
+    "name": "Farondrynnde Healer 321",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorgaloth Mizzir, healer of Farondrynnde, born 1176 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:4",
+   "name": "Nadrelkyn",
+   "family": "Baezrilvra",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:2"
+   },
+   "householdId": "household:35:2",
+   "home": "building:35:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-beer:35",
+    "name": "Farondrynnde Beer workshop 35",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelkyn Baezrilvra, artisan of Farondrynnde, born 1184 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:6",
+   "name": "Nadrelkyn",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:4"
+   },
+   "householdId": "household:35:4",
+   "home": "building:35:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-barrels:35",
+    "name": "Farondrynnde Barrels workshop 35",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelkyn Xorvyl, artisan of Farondrynnde, born 1193 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:7",
+   "name": "Nedrae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:4"
+   },
+   "householdId": "household:35:4",
+   "home": "building:35:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:farm:44",
+    "name": "Farondrynnde Farm 44",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Xorvyl, farmhand of Farondrynnde, born 1190 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:8",
+   "name": "Ilvarnoth",
+   "family": "Auvraerael",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:5"
+   },
+   "householdId": "household:35:5",
+   "home": "building:35:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:market-stall:508",
+    "name": "Farondrynnde Market stall 508",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarnoth Auvraerael, trader of Farondrynnde, born 1195 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:9",
+   "name": "Talvae",
+   "family": "Auvraerael",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:5"
+   },
+   "householdId": "household:35:5",
+   "home": "building:35:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:35:workshop-sails:18",
+    "name": "Farondrynnde Sails workshop 18",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Auvraerael, artisan of Farondrynnde, born 1196 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:13",
+   "name": "Jaezryl",
+   "family": "Eilvyl",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:7"
+   },
+   "householdId": "household:35:7",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryl Eilvyl, of Farondrynnde, retired, born 1151 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:14",
+   "name": "Ardulvrae",
+   "family": "Eilvyl",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:7"
+   },
+   "householdId": "household:35:7",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardulvrae Eilvyl, of Farondrynnde, retired, born 1151 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:38",
+   "name": "Vorvar",
+   "family": "Hlaurvyl",
+   "sex": "male",
+   "age": 74,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:18"
+   },
+   "householdId": "household:35:18",
+   "home": "building:35:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Hlaurvyl, of Farondrynnde, retired, born 1137 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:39",
+   "name": "Iymra",
+   "family": "Hlaurvyl",
+   "sex": "female",
+   "age": 80,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:18"
+   },
+   "householdId": "household:35:18",
+   "home": "building:35:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymra Hlaurvyl, of Farondrynnde, retired, born 1131 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:12",
+   "name": "Alvarnoth",
+   "family": "Zithloibb",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:6"
+   },
+   "householdId": "household:35:6",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvarnoth Zithloibb, of Farondrynnde, a young one, born 1211 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:18",
+   "name": "Kalzyr",
+   "family": "Giallmen",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:9"
+   },
+   "householdId": "household:35:9",
+   "home": "building:35:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Giallmen, of Farondrynnde, a young one, born 1208 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:25",
+   "name": "Chaerith",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:12"
+   },
+   "householdId": "household:35:12",
+   "home": "building:35:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chaerith Xorvyl, of Farondrynnde, a young one, born 1201 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:32",
+   "name": "Zelvae",
+   "family": "Hlaurvyl",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:15"
+   },
+   "householdId": "household:35:15",
+   "home": "building:35:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvae Hlaurvyl, of Farondrynnde, a young one, born 1208 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:33",
+   "name": "Alzyr",
+   "family": "Hlaurvyl",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": "household:35:15"
+   },
+   "householdId": "household:35:15",
+   "home": "building:35:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Hlaurvyl, of Farondrynnde, a young one, born 1210 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

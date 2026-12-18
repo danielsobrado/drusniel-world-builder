@@ -25,7 +25,7 @@ def scenario_router(manager: ScenarioManager, reply: Callable[..., JSONResponse]
             "calendar": config["calendar"],
             "startYear": manager.start_year,
             "limits": config["limits"],
-            "scopeTypes": ["pilot", "state", "province", "settlements"],
+            "scopeTypes": ["pilot", "delved", "state", "province", "settlements"],
             "demography": config["demography"],
         })
 

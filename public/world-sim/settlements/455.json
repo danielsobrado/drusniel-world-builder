@@ -1,0 +1,712 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:455",
+ "sourceId": 455,
+ "name": "Dregref",
+ "population": 7732,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 20
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 20
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:455:1",
+   "name": "Clormargo",
+   "family": "Tlauvra",
+   "sex": "male",
+   "age": 29,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:1"
+   },
+   "householdId": "household:455:1",
+   "home": "building:455:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Clormargo Tlauvra, caravan master of Dregref, born 1182 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:2",
+   "name": "Rithlath",
+   "family": "Zaurvyl",
+   "sex": "male",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:2"
+   },
+   "householdId": "household:455:2",
+   "home": "building:455:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rithlath Zaurvyl, caravan master of Dregref, born 1165 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:4",
+   "name": "Ziturthea",
+   "family": "Xorvae",
+   "sex": "male",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:3"
+   },
+   "householdId": "household:455:3",
+   "home": "building:455:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ziturthea Xorvae, caravan master of Dregref, born 1165 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:13",
+   "name": "Ilvrakvar",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:7"
+   },
+   "householdId": "household:455:7",
+   "home": "building:455:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:455:fishery:106",
+    "name": "Dregref Fishery 106",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrakvar Alezzir, fisher of Dregref, born 1179 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:14",
+   "name": "Myrvassa",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:7"
+   },
+   "householdId": "household:455:7",
+   "home": "building:455:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:455:fishery:129",
+    "name": "Dregref Fishery 129",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrvassa Alezzir, fisher of Dregref, born 1179 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:18",
+   "name": "Ilvantryn",
+   "family": "Eilvan",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:8"
+   },
+   "householdId": "household:455:8",
+   "home": "building:455:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:455:healer:118",
+    "name": "Dregref Healer 118",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvantryn Eilvan, healer of Dregref, born 1162 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:19",
+   "name": "Akorrae",
+   "family": "Eilvan",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:8"
+   },
+   "householdId": "household:455:8",
+   "home": "building:455:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:455:fishery:82",
+    "name": "Dregref Fishery 82",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Eilvan, fisher of Dregref, born 1167 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:3",
+   "name": "Vorvassa",
+   "family": "Zaurvyl",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:2"
+   },
+   "householdId": "household:455:2",
+   "home": "building:455:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:455:market-stall:117",
+    "name": "Dregref Market stall 117",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvassa Zaurvyl, trader of Dregref, born 1170 in Chagroth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:5",
+   "name": "Vlondrae",
+   "family": "Xorvae",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:3"
+   },
+   "householdId": "household:455:3",
+   "home": "building:455:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:455:fishery:94",
+    "name": "Dregref Fishery 94",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Xorvae, fisher of Dregref, born 1164 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:6",
+   "name": "Vorvassa",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:4"
+   },
+   "householdId": "household:455:4",
+   "home": "building:455:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:455:farm:48",
+    "name": "Dregref Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvassa Tlaurvyrr, farmhand of Dregref, born 1179 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:7",
+   "name": "Orvar",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:4"
+   },
+   "householdId": "household:455:4",
+   "home": "building:455:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:455:fishery:117",
+    "name": "Dregref Fishery 117",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvar Tlaurvyrr, fisher of Dregref, born 1173 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:8",
+   "name": "Alvaloth",
+   "family": "Auvan",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:5"
+   },
+   "householdId": "household:455:5",
+   "home": "building:455:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:455:workshop-glass:7",
+    "name": "Dregref Glass workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvaloth Auvan, artisan of Dregref, born 1195 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:9",
+   "name": "Zelvra",
+   "family": "Auvan",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:5"
+   },
+   "householdId": "household:455:5",
+   "home": "building:455:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:455:market-stall:195",
+    "name": "Dregref Market stall 195",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvra Auvan, trader of Dregref, born 1194 in Skaallorth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:10",
+   "name": "Aressa",
+   "family": "Auvan",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:5"
+   },
+   "householdId": "household:455:5",
+   "home": "building:455:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Auvan, of Dregref, retired, born 1151 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:12",
+   "name": "Belae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:6"
+   },
+   "householdId": "household:455:6",
+   "home": "building:455:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Mizziir, of Dregref, retired, born 1139 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:11",
+   "name": "Chauvrina",
+   "family": "Auvan",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:5"
+   },
+   "householdId": "household:455:5",
+   "home": "building:455:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrina Auvan, of Dregref, a young one, born 1211 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:15",
+   "name": "Merin",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:7"
+   },
+   "householdId": "household:455:7",
+   "home": "building:455:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Alezzir, of Dregref, a young one, born 1200 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:16",
+   "name": "Belae",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:7"
+   },
+   "householdId": "household:455:7",
+   "home": "building:455:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Alezzir, of Dregref, a young one, born 1209 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:17",
+   "name": "Grizzi",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": "household:455:7"
+   },
+   "householdId": "household:455:7",
+   "home": "building:455:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grizzi Alezzir, of Dregref, a young one, born 1210 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

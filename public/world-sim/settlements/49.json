@@ -1,0 +1,750 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:49",
+ "sourceId": 49,
+ "name": "Bizarbar",
+ "population": 7059,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 220
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:49:1",
+   "name": "Buzarukth",
+   "family": "Hammerdelve",
+   "sex": "male",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:1"
+   },
+   "householdId": "household:49:1",
+   "home": "building:49:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Buzarukth Hammerdelve, caravan master of Bizarbar, born 1156 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:3",
+   "name": "Kibilnarg",
+   "family": "Hammerdelve",
+   "sex": "female",
+   "age": 32,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:2"
+   },
+   "householdId": "household:49:2",
+   "home": "building:49:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kibilnarg Hammerdelve, caravan master of Bizarbar, born 1179 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:5",
+   "name": "Gabirarbi",
+   "family": "Coalaxe",
+   "sex": "male",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:3"
+   },
+   "householdId": "household:49:3",
+   "home": "building:49:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gabirarbi Coalaxe, caravan master of Bizarbar, born 1160 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:10",
+   "name": "Sigdis",
+   "family": "Tinkerspindle",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:fishery:60",
+    "name": "Bizarbar Fishery 60",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigdis Tinkerspindle, fisher of Bizarbar, born 1168 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:15",
+   "name": "Hra",
+   "family": "Hammerfist",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:6"
+   },
+   "householdId": "household:49:6",
+   "home": "building:49:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:farm:93",
+    "name": "Bizarbar Farm 93",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Hammerfist, farmhand of Bizarbar, born 1163 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:16",
+   "name": "Balrim",
+   "family": "Hammerfist",
+   "sex": "male",
+   "age": 54,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:6"
+   },
+   "householdId": "household:49:6",
+   "home": "building:49:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:smithy:9",
+    "name": "Bizarbar Smithy 9",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Balrim Hammerfist, smith of Bizarbar, born 1157 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:17",
+   "name": "Bruna",
+   "family": "Silverbeard",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:7"
+   },
+   "householdId": "household:49:7",
+   "home": "building:49:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:49:smithy:7",
+    "name": "Bizarbar Smithy 7",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bruna Silverbeard, smith of Bizarbar, born 1153 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:18",
+   "name": "Skald",
+   "family": "Silverbeard",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:7"
+   },
+   "householdId": "household:49:7",
+   "home": "building:49:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:49:workshop-sails:22",
+    "name": "Bizarbar Sails workshop 22",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skald Silverbeard, artisan of Bizarbar, born 1152 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:2",
+   "name": "Uldagra",
+   "family": "Hammerdelve",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:1"
+   },
+   "householdId": "household:49:1",
+   "home": "building:49:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:farm:74",
+    "name": "Bizarbar Farm 74",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Uldagra Hammerdelve, farmhand of Bizarbar, born 1161 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:4",
+   "name": "Hran",
+   "family": "Hammerdelve",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:2"
+   },
+   "householdId": "household:49:2",
+   "home": "building:49:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:farm:95",
+    "name": "Bizarbar Farm 95",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hran Hammerdelve, farmhand of Bizarbar, born 1180 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:6",
+   "name": "Uldagra",
+   "family": "Coalaxe",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:3"
+   },
+   "householdId": "household:49:3",
+   "home": "building:49:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:fishery:71",
+    "name": "Bizarbar Fishery 71",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Uldagra Coalaxe, fisher of Bizarbar, born 1165 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:7",
+   "name": "Nack",
+   "family": "Brassgauge",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:4"
+   },
+   "householdId": "household:49:4",
+   "home": "building:49:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:fishery:27",
+    "name": "Bizarbar Fishery 27",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nack Brassgauge, fisher of Bizarbar, born 1177 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:8",
+   "name": "Tordis",
+   "family": "Brassgauge",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:4"
+   },
+   "householdId": "household:49:4",
+   "home": "building:49:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:farm:76",
+    "name": "Bizarbar Farm 76",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tordis Brassgauge, farmhand of Bizarbar, born 1181 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:9",
+   "name": "Bin",
+   "family": "Tinkerspindle",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:49:tavern:16",
+    "name": "Bizarbar Tavern 16",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bin Tinkerspindle, innkeeper of Bizarbar, born 1163 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:11",
+   "name": "Ardisa",
+   "family": "Tinkerspindle",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardisa Tinkerspindle, of Bizarbar, retired, born 1151 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:19",
+   "name": "Skald",
+   "family": "Silverbeard",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:7"
+   },
+   "householdId": "household:49:7",
+   "home": "building:49:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skald Silverbeard, of Bizarbar, retired, born 1151 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:12",
+   "name": "Far",
+   "family": "Tinkerspindle",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Tinkerspindle, of Bizarbar, a young one, born 1204 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:13",
+   "name": "Thorgek",
+   "family": "Tinkerspindle",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thorgek Tinkerspindle, of Bizarbar, a young one, born 1207 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:14",
+   "name": "Gimble",
+   "family": "Tinkerspindle",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:5"
+   },
+   "householdId": "household:49:5",
+   "home": "building:49:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gimble Tinkerspindle, of Bizarbar, a young one, born 1211 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:20",
+   "name": "Orik",
+   "family": "Silverbeard",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": "household:49:7"
+   },
+   "householdId": "household:49:7",
+   "home": "building:49:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orik Silverbeard, of Bizarbar, a young one, born 1208 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

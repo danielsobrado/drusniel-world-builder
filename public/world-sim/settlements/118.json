@@ -1,0 +1,2073 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:118",
+ "sourceId": 118,
+ "name": "Kilarar",
+ "population": 32366,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:4"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 1332
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:118:1",
+   "name": "Zila",
+   "family": "Brightlamp",
+   "sex": "male",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:1"
+   },
+   "householdId": "household:118:1",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zila Brightlamp, caravan master of Kilarar, born 1185 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:3",
+   "name": "Gunzanal",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 32,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:2"
+   },
+   "householdId": "household:118:2",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunzanal Embershield, caravan master of Kilarar, born 1179 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:5",
+   "name": "Shunal",
+   "family": "Coppercoil",
+   "sex": "male",
+   "age": 29,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:3"
+   },
+   "householdId": "household:118:3",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shunal Coppercoil, caravan master of Kilarar, born 1182 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:10",
+   "name": "Tilli",
+   "family": "Coppercoil",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:7"
+   },
+   "householdId": "household:118:7",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:healer:555",
+    "name": "Kilarar Healer 555",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tilli Coppercoil, healer of Kilarar, born 1176 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:11",
+   "name": "Brolfgar",
+   "family": "Coppercoil",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:7"
+   },
+   "householdId": "household:118:7",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:watch-post:33",
+    "name": "Kilarar Watch post 33",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brolfgar Coppercoil, watchman of Kilarar, born 1177 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:15",
+   "name": "Keldagra",
+   "family": "Stonegrip",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:8"
+   },
+   "householdId": "household:118:8",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:tavern:330",
+    "name": "Kilarar Tavern 330",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Keldagra Stonegrip, innkeeper of Kilarar, born 1179 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:16",
+   "name": "Bin",
+   "family": "Stonegrip",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:8"
+   },
+   "householdId": "household:118:8",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:348",
+    "name": "Kilarar Market stall 348",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bin Stonegrip, trader of Kilarar, born 1178 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:17",
+   "name": "Ulf",
+   "family": "Stonehelm",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:9"
+   },
+   "householdId": "household:118:9",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:carpentry:79",
+    "name": "Kilarar Carpentry 79",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulf Stonehelm, carpenter of Kilarar, born 1156 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:18",
+   "name": "Thyrsa",
+   "family": "Stonehelm",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:9"
+   },
+   "householdId": "household:118:9",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:21",
+    "name": "Kilarar Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Stonehelm, farmhand of Kilarar, born 1157 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:19",
+   "name": "Dworgrur",
+   "family": "Stonehelm",
+   "sex": "male",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:10"
+   },
+   "householdId": "household:118:10",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-barrels:142",
+    "name": "Kilarar Barrels workshop 142",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworgrur Stonehelm, artisan of Kilarar, born 1193 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:2",
+   "name": "Lilla",
+   "family": "Brightlamp",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:1"
+   },
+   "householdId": "household:118:1",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:157",
+    "name": "Kilarar Farm 157",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lilla Brightlamp, farmhand of Kilarar, born 1179 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:20",
+   "name": "Brun",
+   "family": "Stonehelm",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:10"
+   },
+   "householdId": "household:118:10",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:healer:66",
+    "name": "Kilarar Healer 66",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brun Stonehelm, healer of Kilarar, born 1196 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:21",
+   "name": "Friduna",
+   "family": "Embershield",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "soldier",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:11"
+   },
+   "householdId": "household:118:11",
+   "home": "building:118:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:garrison:14",
+    "name": "Kilarar Garrison 14",
+    "kind": "garrison",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Friduna Embershield, soldier of Kilarar, born 1151 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:24",
+   "name": "Orva",
+   "family": "Deepaxe",
+   "sex": "female",
+   "age": 73,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:13"
+   },
+   "householdId": "household:118:13",
+   "home": "building:118:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:419",
+    "name": "Kilarar Farm 419",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orva Deepaxe, farmhand of Kilarar, born 1138 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:25",
+   "name": "Arga",
+   "family": "Silvervein",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:14"
+   },
+   "householdId": "household:118:14",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:448",
+    "name": "Kilarar Farm 448",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Silvervein, farmhand of Kilarar, born 1156 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:26",
+   "name": "Jebbin",
+   "family": "Silvervein",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:14"
+   },
+   "householdId": "household:118:14",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:healer:557",
+    "name": "Kilarar Healer 557",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jebbin Silvervein, healer of Kilarar, born 1158 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:30",
+   "name": "Dwor",
+   "family": "Stonehelm",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:15"
+   },
+   "householdId": "household:118:15",
+   "home": "building:118:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:419",
+    "name": "Kilarar Farm 419",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dwor Stonehelm, farmhand of Kilarar, born 1154 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:31",
+   "name": "Wen",
+   "family": "Stonehelm",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:15"
+   },
+   "householdId": "household:118:15",
+   "home": "building:118:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:healer:433",
+    "name": "Kilarar Healer 433",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Wen Stonehelm, healer of Kilarar, born 1156 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:32",
+   "name": "Tanny",
+   "family": "Nimblegauge",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:16"
+   },
+   "householdId": "household:118:16",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:410",
+    "name": "Kilarar Farm 410",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tanny Nimblegauge, farmhand of Kilarar, born 1193 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:33",
+   "name": "Dworek",
+   "family": "Slateforge",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:17"
+   },
+   "householdId": "household:118:17",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:117",
+    "name": "Kilarar Farm 117",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworek Slateforge, farmhand of Kilarar, born 1188 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:34",
+   "name": "Lorla",
+   "family": "Slateforge",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:17"
+   },
+   "householdId": "household:118:17",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-barrels:90",
+    "name": "Kilarar Barrels workshop 90",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lorla Slateforge, artisan of Kilarar, born 1194 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:36",
+   "name": "Torla",
+   "family": "Deepaxe",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:18"
+   },
+   "householdId": "household:118:18",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:203",
+    "name": "Kilarar Farm 203",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torla Deepaxe, farmhand of Kilarar, born 1165 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:37",
+   "name": "Bar",
+   "family": "Deepaxe",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:18"
+   },
+   "householdId": "household:118:18",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:10",
+    "name": "Kilarar Market stall 10",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bar Deepaxe, trader of Kilarar, born 1168 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:39",
+   "name": "Gunna",
+   "family": "Flintbrow",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:19"
+   },
+   "householdId": "household:118:19",
+   "home": "building:118:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:tavern:166",
+    "name": "Kilarar Tavern 166",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunna Flintbrow, innkeeper of Kilarar, born 1158 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:4",
+   "name": "Friduna",
+   "family": "Embershield",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:2"
+   },
+   "householdId": "household:118:2",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:229",
+    "name": "Kilarar Farm 229",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Friduna Embershield, farmhand of Kilarar, born 1180 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:40",
+   "name": "Grin",
+   "family": "Flintbrow",
+   "sex": "male",
+   "age": 54,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:19"
+   },
+   "householdId": "household:118:19",
+   "home": "building:118:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:51",
+    "name": "Kilarar Farm 51",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grin Flintbrow, farmhand of Kilarar, born 1157 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:41",
+   "name": "Nordar",
+   "family": "Hammervein",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:20"
+   },
+   "householdId": "household:118:20",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:253",
+    "name": "Kilarar Farm 253",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nordar Hammervein, farmhand of Kilarar, born 1170 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:42",
+   "name": "Hra",
+   "family": "Hammervein",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:20"
+   },
+   "householdId": "household:118:20",
+   "home": "building:118:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-barrels:66",
+    "name": "Kilarar Barrels workshop 66",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Hammervein, artisan of Kilarar, born 1166 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:44",
+   "name": "Rurgar",
+   "family": "Runefist",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:21"
+   },
+   "householdId": "household:118:21",
+   "home": "building:118:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:1541",
+    "name": "Kilarar Market stall 1541",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rurgar Runefist, trader of Kilarar, born 1176 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:45",
+   "name": "Dis",
+   "family": "Runefist",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:21"
+   },
+   "householdId": "household:118:21",
+   "home": "building:118:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:1348",
+    "name": "Kilarar Market stall 1348",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dis Runefist, trader of Kilarar, born 1176 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:46",
+   "name": "Keldo",
+   "family": "Geartumble",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:22"
+   },
+   "householdId": "household:118:22",
+   "home": "building:118:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-sails:101",
+    "name": "Kilarar Sails workshop 101",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Keldo Geartumble, artisan of Kilarar, born 1161 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:47",
+   "name": "Grim",
+   "family": "Anvilhelm",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:23"
+   },
+   "householdId": "household:118:23",
+   "home": "building:118:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:tavern:39",
+    "name": "Kilarar Tavern 39",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grim Anvilhelm, innkeeper of Kilarar, born 1155 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:48",
+   "name": "Nordar",
+   "family": "Coaldelve",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:24"
+   },
+   "householdId": "household:118:24",
+   "home": "building:118:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:662",
+    "name": "Kilarar Market stall 662",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nordar Coaldelve, trader of Kilarar, born 1179 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:49",
+   "name": "Orva",
+   "family": "Coaldelve",
+   "sex": "female",
+   "age": 33,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:24"
+   },
+   "householdId": "household:118:24",
+   "home": "building:118:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-beer:155",
+    "name": "Kilarar Beer workshop 155",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orva Coaldelve, artisan of Kilarar, born 1178 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:52",
+   "name": "Orva",
+   "family": "Silvergrip",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:25"
+   },
+   "householdId": "household:118:25",
+   "home": "building:118:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-cloth:53",
+    "name": "Kilarar Cloth workshop 53",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orva Silvergrip, artisan of Kilarar, born 1163 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:53",
+   "name": "Ulfgan",
+   "family": "Silvergrip",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:25"
+   },
+   "householdId": "household:118:25",
+   "home": "building:118:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-sails:193",
+    "name": "Kilarar Sails workshop 193",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulfgan Silvergrip, artisan of Kilarar, born 1161 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:6",
+   "name": "Tanny",
+   "family": "Coppercoil",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:3"
+   },
+   "householdId": "household:118:3",
+   "home": "building:118:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:workshop-beer:180",
+    "name": "Kilarar Beer workshop 180",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tanny Coppercoil, artisan of Kilarar, born 1181 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:7",
+   "name": "Ulf",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:4"
+   },
+   "householdId": "household:118:4",
+   "home": "building:118:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:healer:336",
+    "name": "Kilarar Healer 336",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulf Embershield, healer of Kilarar, born 1191 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:8",
+   "name": "Orva",
+   "family": "Flintbrow",
+   "sex": "female",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:5"
+   },
+   "householdId": "household:118:5",
+   "home": "building:118:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:269",
+    "name": "Kilarar Farm 269",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orva Flintbrow, farmhand of Kilarar, born 1175 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:9",
+   "name": "Kordak",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:6"
+   },
+   "householdId": "household:118:6",
+   "home": "building:118:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:118:market-stall:1019",
+    "name": "Kilarar Market stall 1019",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kordak Embershield, trader of Kilarar, born 1154 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:22",
+   "name": "Dur",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 62,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:11"
+   },
+   "householdId": "household:118:11",
+   "home": "building:118:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dur Embershield, of Kilarar, retired, born 1149 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:23",
+   "name": "Norla",
+   "family": "Flintbrow",
+   "sex": "female",
+   "age": 64,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:12"
+   },
+   "householdId": "household:118:12",
+   "home": "building:118:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norla Flintbrow, of Kilarar, retired, born 1147 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:56",
+   "name": "Hra",
+   "family": "Anvilhelm",
+   "sex": "female",
+   "age": 69,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:26"
+   },
+   "householdId": "household:118:26",
+   "home": "building:118:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:118:farm:150",
+    "name": "Kilarar Farm 150",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Anvilhelm, farmhand of Kilarar, born 1142 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:54",
+   "name": "Dworek",
+   "family": "Silvergrip",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:25"
+   },
+   "householdId": "household:118:25",
+   "home": "building:118:tenement:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworek Silvergrip, of Kilarar, retired, born 1151 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:12",
+   "name": "Edrald",
+   "family": "Coppercoil",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:7"
+   },
+   "householdId": "household:118:7",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Edrald Coppercoil, of Kilarar, a young one, born 1197 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:13",
+   "name": "Nor",
+   "family": "Coppercoil",
+   "sex": "male",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:7"
+   },
+   "householdId": "household:118:7",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nor Coppercoil, of Kilarar, a young one, born 1200 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:14",
+   "name": "Bar",
+   "family": "Coppercoil",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:7"
+   },
+   "householdId": "household:118:7",
+   "home": "building:118:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bar Coppercoil, of Kilarar, a young one, born 1211 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:27",
+   "name": "Dorva",
+   "family": "Silvervein",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:14"
+   },
+   "householdId": "household:118:14",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Silvervein, of Kilarar, a young one, born 1200 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:28",
+   "name": "Fridunna",
+   "family": "Silvervein",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:14"
+   },
+   "householdId": "household:118:14",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Silvervein, of Kilarar, a young one, born 1201 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:29",
+   "name": "Thyrsa",
+   "family": "Silvervein",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:14"
+   },
+   "householdId": "household:118:14",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Silvervein, of Kilarar, a young one, born 1202 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:35",
+   "name": "Wren",
+   "family": "Slateforge",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:17"
+   },
+   "householdId": "household:118:17",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Wren Slateforge, of Kilarar, a young one, born 1211 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:38",
+   "name": "Torla",
+   "family": "Deepaxe",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:18"
+   },
+   "householdId": "household:118:18",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torla Deepaxe, of Kilarar, a young one, born 1203 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:43",
+   "name": "Hra",
+   "family": "Hammervein",
+   "sex": "female",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:20"
+   },
+   "householdId": "household:118:20",
+   "home": "building:118:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Hammervein, of Kilarar, a young one, born 1206 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:50",
+   "name": "Norla",
+   "family": "Coaldelve",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:24"
+   },
+   "householdId": "household:118:24",
+   "home": "building:118:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norla Coaldelve, of Kilarar, a young one, born 1210 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:51",
+   "name": "Jebbin",
+   "family": "Coaldelve",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:24"
+   },
+   "householdId": "household:118:24",
+   "home": "building:118:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jebbin Coaldelve, of Kilarar, a young one, born 1210 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:55",
+   "name": "Rundur",
+   "family": "Silvergrip",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": "household:118:25"
+   },
+   "householdId": "household:118:25",
+   "home": "building:118:tenement:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rundur Silvergrip, of Kilarar, a young one, born 1197 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

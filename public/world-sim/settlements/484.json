@@ -1,0 +1,689 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:484",
+ "sourceId": 484,
+ "name": "Seyranghe",
+ "population": 6078,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:6"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 10
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 10
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:484:1",
+   "name": "Phaezryl",
+   "family": "Barvyl",
+   "sex": "male",
+   "age": 76,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:1"
+   },
+   "householdId": "household:484:1",
+   "home": "building:484:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:180",
+    "name": "Seyranghe Farm 180",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Barvyl, farmhand of Seyranghe, born 1135 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:10",
+   "name": "Kalvar",
+   "family": "Hunzaezzir",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:4"
+   },
+   "householdId": "household:484:4",
+   "home": "building:484:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:4",
+    "name": "Seyranghe Farm 4",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalvar Hunzaezzir, farmhand of Seyranghe, born 1186 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:14",
+   "name": "Ghilvassa",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:7"
+   },
+   "householdId": "household:484:7",
+   "home": "building:484:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:50",
+    "name": "Seyranghe Farm 50",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Mizziir, farmhand of Seyranghe, born 1165 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:15",
+   "name": "Tebryldan",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:7"
+   },
+   "householdId": "household:484:7",
+   "home": "building:484:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:workshop-preserved-food:25",
+    "name": "Seyranghe Preserved food workshop 25",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldan Mizziir, artisan of Seyranghe, born 1171 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:16",
+   "name": "Iymrae",
+   "family": "Zaurvanra",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:8"
+   },
+   "householdId": "household:484:8",
+   "home": "building:484:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:484:workshop-candles:11",
+    "name": "Seyranghe Candles workshop 11",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Zaurvanra, artisan of Seyranghe, born 1162 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:17",
+   "name": "Szornoth",
+   "family": "Zaurvanra",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:8"
+   },
+   "householdId": "household:484:8",
+   "home": "building:484:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:9",
+    "name": "Seyranghe Farm 9",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Zaurvanra, farmhand of Seyranghe, born 1162 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:18",
+   "name": "Belrith",
+   "family": "Mleanrath",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:9"
+   },
+   "householdId": "household:484:9",
+   "home": "building:484:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:484:healer:50",
+    "name": "Seyranghe Healer 50",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Mleanrath, healer of Seyranghe, born 1190 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:2",
+   "name": "Dhae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:2"
+   },
+   "householdId": "household:484:2",
+   "home": "building:484:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:484:tavern:27",
+    "name": "Seyranghe Tavern 27",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Xorvyl, innkeeper of Seyranghe, born 1173 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:3",
+   "name": "Bogrub",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:2"
+   },
+   "householdId": "household:484:2",
+   "home": "building:484:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:484:market-stall:35",
+    "name": "Seyranghe Market stall 35",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bogrub Xorvyl, trader of Seyranghe, born 1176 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:5",
+   "name": "Velgoth",
+   "family": "Baerael",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:3"
+   },
+   "householdId": "household:484:3",
+   "home": "building:484:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:workshop-preserved-food:12",
+    "name": "Seyranghe Preserved food workshop 12",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Baerael, artisan of Seyranghe, born 1177 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:9",
+   "name": "Ghilvrina",
+   "family": "Hunzaezzir",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:4"
+   },
+   "householdId": "household:484:4",
+   "home": "building:484:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:78",
+    "name": "Seyranghe Farm 78",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrina Hunzaezzir, farmhand of Seyranghe, born 1181 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:11",
+   "name": "Phaezryl",
+   "family": "Eilvael",
+   "sex": "male",
+   "age": 80,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:5"
+   },
+   "householdId": "household:484:5",
+   "home": "building:484:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Eilvael, of Seyranghe, retired, born 1131 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:12",
+   "name": "Akorrae",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 80,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:5"
+   },
+   "householdId": "household:484:5",
+   "home": "building:484:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Eilvael, of Seyranghe, retired, born 1131 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:13",
+   "name": "Zessa",
+   "family": "Hlauvanrae",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:6"
+   },
+   "householdId": "household:484:6",
+   "home": "building:484:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:484:farm:134",
+    "name": "Seyranghe Farm 134",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Hlauvanrae, farmhand of Seyranghe, born 1191 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:4",
+   "name": "Velgoth",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:2"
+   },
+   "householdId": "household:484:2",
+   "home": "building:484:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Xorvyl, of Seyranghe, a young one, born 1203 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:6",
+   "name": "Ghilvassa",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:3"
+   },
+   "householdId": "household:484:3",
+   "home": "building:484:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Baerael, of Seyranghe, a young one, born 1201 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:7",
+   "name": "Mibbin",
+   "family": "Baerael",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:3"
+   },
+   "householdId": "household:484:3",
+   "home": "building:484:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mibbin Baerael, of Seyranghe, a young one, born 1203 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:484:8",
+   "name": "Vorvassa",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:484",
+    "householdId": "household:484:3"
+   },
+   "householdId": "household:484:3",
+   "home": "building:484:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvassa Baerael, of Seyranghe, a young one, born 1208 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

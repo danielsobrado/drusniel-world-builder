@@ -1,0 +1,2051 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:313",
+ "sourceId": 313,
+ "name": "Buguall",
+ "population": 31573,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 238
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 238
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:313:1",
+   "name": "Khymaroth",
+   "family": "Tlaurvyl",
+   "sex": "male",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:1"
+   },
+   "householdId": "household:313:1",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khymaroth Tlaurvyl, caravan master of Buguall, born 1177 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:3",
+   "name": "Gualas",
+   "family": "Colvaezzir",
+   "sex": "male",
+   "age": 43,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:2"
+   },
+   "householdId": "household:313:2",
+   "home": "building:313:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gualas Colvaezzir, caravan master of Buguall, born 1168 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:5",
+   "name": "Baeress",
+   "family": "Hlauvan",
+   "sex": "male",
+   "age": 52,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:3"
+   },
+   "householdId": "household:313:3",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Baeress Hlauvan, caravan master of Buguall, born 1159 in Sschizex.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:14",
+   "name": "Vemerith",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:7"
+   },
+   "householdId": "household:313:7",
+   "home": "building:313:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:752",
+    "name": "Buguall Market stall 752",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vemerith Hlazziir, trader of Buguall, born 1175 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:15",
+   "name": "Ghilvrae",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 34,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:7"
+   },
+   "householdId": "household:313:7",
+   "home": "building:313:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:535",
+    "name": "Buguall Market stall 535",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Hlazziir, trader of Buguall, born 1177 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:19",
+   "name": "Elgoth",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:8"
+   },
+   "householdId": "household:313:8",
+   "home": "building:313:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:temple:101",
+    "name": "Buguall Temple 101",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Aleaneth, cleric of Buguall, born 1175 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:2",
+   "name": "Jhauvrith",
+   "family": "Tlaurvyl",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:1"
+   },
+   "householdId": "household:313:1",
+   "home": "building:313:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-ceramics:124",
+    "name": "Buguall Ceramics workshop 124",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrith Tlaurvyl, artisan of Buguall, born 1182 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:20",
+   "name": "Vorra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:8"
+   },
+   "householdId": "household:313:8",
+   "home": "building:313:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:carpentry:54",
+    "name": "Buguall Carpentry 54",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Aleaneth, carpenter of Buguall, born 1169 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:24",
+   "name": "Orvar",
+   "family": "Tlaurvyl",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:10"
+   },
+   "householdId": "household:313:10",
+   "home": "building:313:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-beer:116",
+    "name": "Buguall Beer workshop 116",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvar Tlaurvyl, artisan of Buguall, born 1163 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:25",
+   "name": "Xulvyrvae",
+   "family": "Tlaurvyl",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:10"
+   },
+   "householdId": "household:313:10",
+   "home": "building:313:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:1590",
+    "name": "Buguall Market stall 1590",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyrvae Tlaurvyl, trader of Buguall, born 1163 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:26",
+   "name": "Mzezryl",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:11"
+   },
+   "householdId": "household:313:11",
+   "home": "building:313:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-leather:31",
+    "name": "Buguall Leather workshop 31",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzezryl Aleaneth, artisan of Buguall, born 1184 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:27",
+   "name": "Ikkiri",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:11"
+   },
+   "householdId": "household:313:11",
+   "home": "building:313:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:farm:152",
+    "name": "Buguall Farm 152",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ikkiri Aleaneth, farmhand of Buguall, born 1190 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:31",
+   "name": "Ilvyn",
+   "family": "Auvan",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:13"
+   },
+   "householdId": "household:313:13",
+   "home": "building:313:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:1498",
+    "name": "Buguall Market stall 1498",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Auvan, trader of Buguall, born 1182 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:33",
+   "name": "Ilvyrcia",
+   "family": "Vandrae",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:15"
+   },
+   "householdId": "household:313:15",
+   "home": "building:313:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:355",
+    "name": "Buguall Market stall 355",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyrcia Vandrae, trader of Buguall, born 1172 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:34",
+   "name": "Mzezryl",
+   "family": "Vandrae",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:15"
+   },
+   "householdId": "household:313:15",
+   "home": "building:313:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:healer:84",
+    "name": "Buguall Healer 84",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzezryl Vandrae, healer of Buguall, born 1167 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:38",
+   "name": "Chauvrae",
+   "family": "Hunzauvrae",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:16"
+   },
+   "householdId": "household:313:16",
+   "home": "building:313:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:671",
+    "name": "Buguall Market stall 671",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrae Hunzauvrae, trader of Buguall, born 1152 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:39",
+   "name": "Ghilvassa",
+   "family": "Colvrae",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:17"
+   },
+   "householdId": "household:313:17",
+   "home": "building:313:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-boots:131",
+    "name": "Buguall Boots workshop 131",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Colvrae, artisan of Buguall, born 1195 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:4",
+   "name": "Dharessa",
+   "family": "Colvaezzir",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:2"
+   },
+   "householdId": "household:313:2",
+   "home": "building:313:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-boots:29",
+    "name": "Buguall Boots workshop 29",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dharessa Colvaezzir, artisan of Buguall, born 1171 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:40",
+   "name": "Vemerith",
+   "family": "Colvrae",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:17"
+   },
+   "householdId": "household:313:17",
+   "home": "building:313:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:313:tavern:226",
+    "name": "Buguall Tavern 226",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vemerith Colvrae, innkeeper of Buguall, born 1194 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:43",
+   "name": "Szorn",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:19"
+   },
+   "householdId": "household:313:19",
+   "home": "building:313:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:tavern:32",
+    "name": "Buguall Tavern 32",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Hlaurvyrr, innkeeper of Buguall, born 1155 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:44",
+   "name": "Vyrvaelae",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 57,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:19"
+   },
+   "householdId": "household:313:19",
+   "home": "building:313:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:643",
+    "name": "Buguall Market stall 643",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vyrvaelae Hlaurvyrr, trader of Buguall, born 1154 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:47",
+   "name": "Szorn",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:20"
+   },
+   "householdId": "household:313:20",
+   "home": "building:313:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-barrels:69",
+    "name": "Buguall Barrels workshop 69",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Eilvrael, artisan of Buguall, born 1194 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:48",
+   "name": "Ghilvrae",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:20"
+   },
+   "householdId": "household:313:20",
+   "home": "building:313:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:313:temple:137",
+    "name": "Buguall Temple 137",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Eilvrael, cleric of Buguall, born 1189 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:52",
+   "name": "Dhaelvae",
+   "family": "Fremizziir",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:21"
+   },
+   "householdId": "household:313:21",
+   "home": "building:313:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:313:tavern:163",
+    "name": "Buguall Tavern 163",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhaelvae Fremizziir, innkeeper of Buguall, born 1196 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:53",
+   "name": "Nadrelrin",
+   "family": "Fremizziir",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:21"
+   },
+   "householdId": "household:313:21",
+   "home": "building:313:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:313:temple:75",
+    "name": "Buguall Temple 75",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelrin Fremizziir, cleric of Buguall, born 1196 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:54",
+   "name": "Dharessa",
+   "family": "Hlauvan",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:22"
+   },
+   "householdId": "household:313:22",
+   "home": "building:313:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-harnesses:48",
+    "name": "Buguall Harnesses workshop 48",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dharessa Hlauvan, artisan of Buguall, born 1195 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:55",
+   "name": "Dhardra",
+   "family": "Rilvyl",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:23"
+   },
+   "householdId": "household:313:23",
+   "home": "building:313:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:1060",
+    "name": "Buguall Market stall 1060",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhardra Rilvyl, trader of Buguall, born 1165 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:6",
+   "name": "Ilvrith",
+   "family": "Hlauvan",
+   "sex": "female",
+   "age": 56,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:3"
+   },
+   "householdId": "household:313:3",
+   "home": "building:313:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:335",
+    "name": "Buguall Market stall 335",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Hlauvan, trader of Buguall, born 1155 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:8",
+   "name": "Phaezryl",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:5"
+   },
+   "householdId": "household:313:5",
+   "home": "building:313:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:workshop-barrels:61",
+    "name": "Buguall Barrels workshop 61",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Hlaurvyrr, artisan of Buguall, born 1190 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:9",
+   "name": "Nedra",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:5"
+   },
+   "householdId": "household:313:5",
+   "home": "building:313:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:313:market-stall:753",
+    "name": "Buguall Market stall 753",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Hlaurvyrr, trader of Buguall, born 1192 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:13",
+   "name": "Chauvrae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:6"
+   },
+   "householdId": "household:313:6",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrae Vanethyl, of Buguall, retired, born 1138 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:16",
+   "name": "Vorra",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:7"
+   },
+   "householdId": "household:313:7",
+   "home": "building:313:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Hlazziir, of Buguall, retired, born 1151 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:22",
+   "name": "Vorvar",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 80,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:9"
+   },
+   "householdId": "household:313:9",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Xorvan, of Buguall, retired, born 1131 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:23",
+   "name": "Vlondrae",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 77,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:9"
+   },
+   "householdId": "household:313:9",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Xorvan, of Buguall, retired, born 1134 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:29",
+   "name": "Kalyldan",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 71,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:12"
+   },
+   "householdId": "household:313:12",
+   "home": "building:313:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalyldan Hlaurvyrr, of Buguall, retired, born 1140 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:30",
+   "name": "Ilvyrcia",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:12"
+   },
+   "householdId": "household:313:12",
+   "home": "building:313:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyrcia Hlaurvyrr, of Buguall, retired, born 1138 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:32",
+   "name": "Tebryldar",
+   "family": "Vandrae",
+   "sex": "male",
+   "age": 76,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:14"
+   },
+   "householdId": "household:313:14",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Vandrae, of Buguall, retired, born 1135 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:41",
+   "name": "Alvrak",
+   "family": "Vandrae",
+   "sex": "male",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:18"
+   },
+   "householdId": "household:313:18",
+   "home": "building:313:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrak Vandrae, of Buguall, retired, born 1150 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:42",
+   "name": "Xulvyrvae",
+   "family": "Vandrae",
+   "sex": "female",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:18"
+   },
+   "householdId": "household:313:18",
+   "home": "building:313:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyrvae Vandrae, of Buguall, retired, born 1144 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:45",
+   "name": "Ghilvrae",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 62,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:19"
+   },
+   "householdId": "household:313:19",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Hlaurvyrr, of Buguall, retired, born 1149 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:7",
+   "name": "Iymra",
+   "family": "Zaurvyrr",
+   "sex": "female",
+   "age": 75,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:4"
+   },
+   "householdId": "household:313:4",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymra Zaurvyrr, of Buguall, retired, born 1136 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:10",
+   "name": "Ornoth",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:5"
+   },
+   "householdId": "household:313:5",
+   "home": "building:313:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Hlaurvyrr, of Buguall, a young one, born 1209 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:11",
+   "name": "Talvath",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:5"
+   },
+   "householdId": "household:313:5",
+   "home": "building:313:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvath Hlaurvyrr, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:12",
+   "name": "Lune",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:5"
+   },
+   "householdId": "household:313:5",
+   "home": "building:313:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lune Hlaurvyrr, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:17",
+   "name": "Vlondrae",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:7"
+   },
+   "householdId": "household:313:7",
+   "home": "building:313:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Hlazziir, of Buguall, a young one, born 1198 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:18",
+   "name": "Myrcia",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:7"
+   },
+   "householdId": "household:313:7",
+   "home": "building:313:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Hlazziir, of Buguall, a young one, born 1203 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:21",
+   "name": "Lirdulvae",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:8"
+   },
+   "householdId": "household:313:8",
+   "home": "building:313:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvae Aleaneth, of Buguall, a young one, born 1200 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:28",
+   "name": "Ornoth",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:11"
+   },
+   "householdId": "household:313:11",
+   "home": "building:313:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Aleaneth, of Buguall, a young one, born 1208 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:35",
+   "name": "Xulvyrvae",
+   "family": "Vandrae",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:15"
+   },
+   "householdId": "household:313:15",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyrvae Vandrae, of Buguall, a young one, born 1202 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:36",
+   "name": "Gelgoth",
+   "family": "Vandrae",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:15"
+   },
+   "householdId": "household:313:15",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelgoth Vandrae, of Buguall, a young one, born 1207 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:37",
+   "name": "Myrcia",
+   "family": "Vandrae",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:15"
+   },
+   "householdId": "household:313:15",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Vandrae, of Buguall, a young one, born 1210 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:46",
+   "name": "Kritt",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:19"
+   },
+   "householdId": "household:313:19",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kritt Hlaurvyrr, of Buguall, a young one, born 1199 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:49",
+   "name": "Ghilvassa",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:20"
+   },
+   "householdId": "household:313:20",
+   "home": "building:313:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Eilvrael, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:50",
+   "name": "Morgar",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:20"
+   },
+   "householdId": "household:313:20",
+   "home": "building:313:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Morgar Eilvrael, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:51",
+   "name": "Mzezryl",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:20"
+   },
+   "householdId": "household:313:20",
+   "home": "building:313:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzezryl Eilvrael, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:56",
+   "name": "Gelith",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:23"
+   },
+   "householdId": "household:313:23",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelith Rilvyl, of Buguall, a young one, born 1202 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:57",
+   "name": "Tebryldar",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": "household:313:23"
+   },
+   "householdId": "household:313:23",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Rilvyl, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

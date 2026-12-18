@@ -1,0 +1,679 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:295",
+ "sourceId": 295,
+ "name": "Dedhlondra",
+ "population": 7288,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 19
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 19
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:295:1",
+   "name": "Yuetheth",
+   "family": "Colvan",
+   "sex": "male",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:1"
+   },
+   "householdId": "household:295:1",
+   "home": "building:295:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yuetheth Colvan, caravan master of Dedhlondra, born 1185 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:3",
+   "name": "Kaetheash",
+   "family": "Colvan",
+   "sex": "male",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:2"
+   },
+   "householdId": "household:295:2",
+   "home": "building:295:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaetheash Colvan, caravan master of Dedhlondra, born 1178 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:5",
+   "name": "Szitaridi",
+   "family": "Baezrilvyl",
+   "sex": "male",
+   "age": 25,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:3"
+   },
+   "householdId": "household:295:3",
+   "home": "building:295:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szitaridi Baezrilvyl, caravan master of Dedhlondra, born 1186 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:11",
+   "name": "Quavrith",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:5"
+   },
+   "householdId": "household:295:5",
+   "home": "building:295:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:295:healer:98",
+    "name": "Dedhlondra Healer 98",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Eilvyrr, healer of Dedhlondra, born 1190 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:12",
+   "name": "Alvar",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 18,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:5"
+   },
+   "householdId": "household:295:5",
+   "home": "building:295:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:295:farm:25",
+    "name": "Dedhlondra Farm 25",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvar Eilvyrr, farmhand of Dedhlondra, born 1193 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:14",
+   "name": "Alvar",
+   "family": "Rilvael",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:6"
+   },
+   "householdId": "household:295:6",
+   "home": "building:295:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:295:workshop-vinegar:23",
+    "name": "Dedhlondra Vinegar workshop 23",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvar Rilvael, artisan of Dedhlondra, born 1191 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:15",
+   "name": "Jhae",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:6"
+   },
+   "householdId": "household:295:6",
+   "home": "building:295:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:295:farm:157",
+    "name": "Dedhlondra Farm 157",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Rilvael, farmhand of Dedhlondra, born 1192 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:18",
+   "name": "Quavrith",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:7"
+   },
+   "householdId": "household:295:7",
+   "home": "building:295:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:market-stall:178",
+    "name": "Dedhlondra Market stall 178",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Eilvyrr, trader of Dedhlondra, born 1162 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:2",
+   "name": "Ilvra",
+   "family": "Colvan",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:1"
+   },
+   "householdId": "household:295:1",
+   "home": "building:295:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:healer:45",
+    "name": "Dedhlondra Healer 45",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvra Colvan, healer of Dedhlondra, born 1182 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:4",
+   "name": "Umrina",
+   "family": "Colvan",
+   "sex": "female",
+   "age": 34,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:2"
+   },
+   "householdId": "household:295:2",
+   "home": "building:295:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:tavern:31",
+    "name": "Dedhlondra Tavern 31",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Colvan, innkeeper of Dedhlondra, born 1177 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:6",
+   "name": "Talvae",
+   "family": "Baezrilvyl",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:3"
+   },
+   "householdId": "household:295:3",
+   "home": "building:295:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:farm:189",
+    "name": "Dedhlondra Farm 189",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Baezrilvyl, farmhand of Dedhlondra, born 1188 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:7",
+   "name": "Quavrith",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:4"
+   },
+   "householdId": "household:295:4",
+   "home": "building:295:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:workshop-candles:22",
+    "name": "Dedhlondra Candles workshop 22",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Hlazziir, artisan of Dedhlondra, born 1166 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:8",
+   "name": "Elrith",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:4"
+   },
+   "householdId": "household:295:4",
+   "home": "building:295:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:295:farm:136",
+    "name": "Dedhlondra Farm 136",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrith Hlazziir, farmhand of Dedhlondra, born 1165 in Wetheirillu.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:10",
+   "name": "Quevrith",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:4"
+   },
+   "householdId": "household:295:4",
+   "home": "building:295:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Hlazziir, of Dedhlondra, a young one, born 1210 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:13",
+   "name": "Jhae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:5"
+   },
+   "householdId": "household:295:5",
+   "home": "building:295:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Eilvyrr, of Dedhlondra, a young one, born 1209 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:16",
+   "name": "Vorvae",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:6"
+   },
+   "householdId": "household:295:6",
+   "home": "building:295:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Rilvael, of Dedhlondra, a young one, born 1210 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:17",
+   "name": "Akorvassa",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:6"
+   },
+   "householdId": "household:295:6",
+   "home": "building:295:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorvassa Rilvael, of Dedhlondra, a young one, born 1210 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:9",
+   "name": "Snack",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": "household:295:4"
+   },
+   "householdId": "household:295:4",
+   "home": "building:295:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Snack Hlazziir, of Dedhlondra, a young one, born 1205 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,0 +1,1034 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:96",
+ "sourceId": 96,
+ "name": "Olothionfena",
+ "population": 10234,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 17
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 17
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:96:1",
+   "name": "Malvyn",
+   "family": "Hlauvra",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:1"
+   },
+   "householdId": "household:96:1",
+   "home": "building:96:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-vinegar:31",
+    "name": "Olothionfena Vinegar workshop 31",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyn Hlauvra, artisan of Olothionfena, born 1189 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:11",
+   "name": "Tira",
+   "family": "Threadweaver",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:5"
+   },
+   "householdId": "household:96:5",
+   "home": "building:96:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-coal:1",
+    "name": "Olothionfena Coal workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tira Threadweaver, artisan of Olothionfena, born 1190 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:12",
+   "name": "Jaezryl",
+   "family": "Threadweaver",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:5"
+   },
+   "householdId": "household:96:5",
+   "home": "building:96:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-vinegar:20",
+    "name": "Olothionfena Vinegar workshop 20",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryl Threadweaver, artisan of Olothionfena, born 1191 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:13",
+   "name": "Mzerin",
+   "family": "Eilvanrael",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:6"
+   },
+   "householdId": "household:96:6",
+   "home": "building:96:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:96:market-stall:95",
+    "name": "Olothionfena Market stall 95",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Eilvanrael, trader of Olothionfena, born 1158 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:14",
+   "name": "Umra",
+   "family": "Eilvanrael",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:6"
+   },
+   "householdId": "household:96:6",
+   "home": "building:96:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-coal:35",
+    "name": "Olothionfena Coal workshop 35",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Eilvanrael, artisan of Olothionfena, born 1153 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:18",
+   "name": "Ilvae",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:7"
+   },
+   "householdId": "household:96:7",
+   "home": "building:96:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-vinegar:3",
+    "name": "Olothionfena Vinegar workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvae Hlazziir, artisan of Olothionfena, born 1162 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:19",
+   "name": "Varnoth",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:7"
+   },
+   "householdId": "household:96:7",
+   "home": "building:96:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-preserved-food:15",
+    "name": "Olothionfena Preserved food workshop 15",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Varnoth Hlazziir, artisan of Olothionfena, born 1163 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:2",
+   "name": "Velkavar",
+   "family": "Hlauvra",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:1"
+   },
+   "householdId": "household:96:1",
+   "home": "building:96:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:workshop-vinegar:35",
+    "name": "Olothionfena Vinegar workshop 35",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Hlauvra, artisan of Olothionfena, born 1189 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:20",
+   "name": "Chae",
+   "family": "Zaelvaneth",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:96:tavern:28",
+    "name": "Olothionfena Tavern 28",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chae Zaelvaneth, innkeeper of Olothionfena, born 1163 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:21",
+   "name": "Gelgoth",
+   "family": "Zaelvaneth",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:96:market-stall:195",
+    "name": "Olothionfena Market stall 195",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelgoth Zaelvaneth, trader of Olothionfena, born 1158 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:26",
+   "name": "Mzerin",
+   "family": "Colvanrae",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:9"
+   },
+   "householdId": "household:96:9",
+   "home": "building:96:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:96:fishery:113",
+    "name": "Olothionfena Fishery 113",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Colvanrae, fisher of Olothionfena, born 1185 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:27",
+   "name": "Ilvrith",
+   "family": "Colvanrae",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:9"
+   },
+   "householdId": "household:96:9",
+   "home": "building:96:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:96:fishery:12",
+    "name": "Olothionfena Fishery 12",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Colvanrae, fisher of Olothionfena, born 1179 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:5",
+   "name": "Gelkyn",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:2"
+   },
+   "householdId": "household:96:2",
+   "home": "building:96:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:market-stall:22",
+    "name": "Olothionfena Market stall 22",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Zaerael, trader of Olothionfena, born 1160 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:7",
+   "name": "Ghilvassa",
+   "family": "Zaerael",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:4"
+   },
+   "householdId": "household:96:4",
+   "home": "building:96:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:tavern:85",
+    "name": "Olothionfena Tavern 85",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Zaerael, innkeeper of Olothionfena, born 1157 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:8",
+   "name": "Kalvrith",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:4"
+   },
+   "householdId": "household:96:4",
+   "home": "building:96:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:96:fishery:24",
+    "name": "Olothionfena Fishery 24",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalvrith Zaerael, fisher of Olothionfena, born 1154 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:15",
+   "name": "Malvyn",
+   "family": "Eilvanrael",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:6"
+   },
+   "householdId": "household:96:6",
+   "home": "building:96:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyn Eilvanrael, of Olothionfena, retired, born 1151 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:22",
+   "name": "Merin",
+   "family": "Zaelvaneth",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Zaelvaneth, of Olothionfena, retired, born 1151 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:3",
+   "name": "Velkaloth",
+   "family": "Hlauvra",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:1"
+   },
+   "householdId": "household:96:1",
+   "home": "building:96:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkaloth Hlauvra, of Olothionfena, retired, born 1151 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:6",
+   "name": "Zesmyrcia",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:3"
+   },
+   "householdId": "household:96:3",
+   "home": "building:96:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zesmyrcia Mleaneth, of Olothionfena, retired, born 1150 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:10",
+   "name": "Ardrae",
+   "family": "Zaerael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:4"
+   },
+   "householdId": "household:96:4",
+   "home": "building:96:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardrae Zaerael, of Olothionfena, a young one, born 1210 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:16",
+   "name": "Phaezryl",
+   "family": "Eilvanrael",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:6"
+   },
+   "householdId": "household:96:6",
+   "home": "building:96:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Eilvanrael, of Olothionfena, a young one, born 1199 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:17",
+   "name": "Kavar",
+   "family": "Eilvanrael",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:6"
+   },
+   "householdId": "household:96:6",
+   "home": "building:96:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavar Eilvanrael, of Olothionfena, a young one, born 1209 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:23",
+   "name": "Ilvrith",
+   "family": "Zaelvaneth",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Zaelvaneth, of Olothionfena, a young one, born 1202 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:24",
+   "name": "Myrbelvyn",
+   "family": "Zaelvaneth",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrbelvyn Zaelvaneth, of Olothionfena, a young one, born 1207 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:25",
+   "name": "Alvrith",
+   "family": "Zaelvaneth",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:8"
+   },
+   "householdId": "household:96:8",
+   "home": "building:96:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrith Zaelvaneth, of Olothionfena, a young one, born 1208 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:28",
+   "name": "Darnoth",
+   "family": "Colvanrae",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:9"
+   },
+   "householdId": "household:96:9",
+   "home": "building:96:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Colvanrae, of Olothionfena, a young one, born 1201 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:4",
+   "name": "Talvra",
+   "family": "Hlauvra",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:1"
+   },
+   "householdId": "household:96:1",
+   "home": "building:96:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvra Hlauvra, of Olothionfena, a young one, born 1210 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:96:9",
+   "name": "Belvae",
+   "family": "Zaerael",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:96",
+    "householdId": "household:96:4"
+   },
+   "householdId": "household:96:4",
+   "home": "building:96:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Zaerael, of Olothionfena, a young one, born 1200 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

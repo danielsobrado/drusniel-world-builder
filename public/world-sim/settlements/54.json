@@ -1,0 +1,1087 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:54",
+ "sourceId": 54,
+ "name": "Shiz",
+ "population": 14171,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 490
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:54:1",
+   "name": "Kolf",
+   "family": "Coppervein",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:1"
+   },
+   "householdId": "household:54:1",
+   "home": "building:54:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-preserved-food:52",
+    "name": "Shiz Preserved food workshop 52",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolf Coppervein, artisan of Shiz, born 1181 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:15",
+   "name": "Arga",
+   "family": "Graniteforge",
+   "sex": "female",
+   "age": 34,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:8"
+   },
+   "householdId": "household:54:8",
+   "home": "building:54:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-preserved-food:15",
+    "name": "Shiz Preserved food workshop 15",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Graniteforge, artisan of Shiz, born 1177 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:16",
+   "name": "Rurgrim",
+   "family": "Graniteforge",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:8"
+   },
+   "householdId": "household:54:8",
+   "home": "building:54:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:54:healer:106",
+    "name": "Shiz Healer 106",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rurgrim Graniteforge, healer of Shiz, born 1181 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:19",
+   "name": "Beathra",
+   "family": "Gath",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:9"
+   },
+   "householdId": "household:54:9",
+   "home": "building:54:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:54:merchant-house:51",
+    "name": "Shiz Merchant house 51",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beathra Gath, merchant of Shiz, born 1179 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:2",
+   "name": "Valrim",
+   "family": "Stonedelve",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:2"
+   },
+   "householdId": "household:54:2",
+   "home": "building:54:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:farm:56",
+    "name": "Shiz Farm 56",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valrim Stonedelve, farmhand of Shiz, born 1171 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:20",
+   "name": "Grim",
+   "family": "Gath",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:9"
+   },
+   "householdId": "household:54:9",
+   "home": "building:54:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:54:tavern:46",
+    "name": "Shiz Tavern 46",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grim Gath, innkeeper of Shiz, born 1180 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:21",
+   "name": "Gunhilda",
+   "family": "Emberhelm",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:10"
+   },
+   "householdId": "household:54:10",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:merchant-house:36",
+    "name": "Shiz Merchant house 36",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Emberhelm, merchant of Shiz, born 1172 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:22",
+   "name": "Dworgan",
+   "family": "Emberhelm",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:10"
+   },
+   "householdId": "household:54:10",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:tavern:23",
+    "name": "Shiz Tavern 23",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworgan Emberhelm, innkeeper of Shiz, born 1171 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:23",
+   "name": "Und",
+   "family": "Ulukkharb",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:11"
+   },
+   "householdId": "household:54:11",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-preserved-food:39",
+    "name": "Shiz Preserved food workshop 39",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Und Ulukkharb, artisan of Shiz, born 1170 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:24",
+   "name": "Hran",
+   "family": "Ulukkharb",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:11"
+   },
+   "householdId": "household:54:11",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:farm:154",
+    "name": "Shiz Farm 154",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hran Ulukkharb, farmhand of Shiz, born 1170 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:26",
+   "name": "Rocc",
+   "family": "Fizzlewick",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:12"
+   },
+   "householdId": "household:54:12",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:farm:179",
+    "name": "Shiz Farm 179",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rocc Fizzlewick, farmhand of Shiz, born 1180 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:27",
+   "name": "Ordisa",
+   "family": "Fizzlewick",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:12"
+   },
+   "householdId": "household:54:12",
+   "home": "building:54:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:farm:204",
+    "name": "Shiz Farm 204",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ordisa Fizzlewick, farmhand of Shiz, born 1183 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:3",
+   "name": "Dagralda",
+   "family": "Stonedelve",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:2"
+   },
+   "householdId": "household:54:2",
+   "home": "building:54:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:farm:62",
+    "name": "Shiz Farm 62",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dagralda Stonedelve, farmhand of Shiz, born 1167 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:4",
+   "name": "Dis",
+   "family": "Runehewer",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:3"
+   },
+   "householdId": "household:54:3",
+   "home": "building:54:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-coal:25",
+    "name": "Shiz Coal workshop 25",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dis Runehewer, artisan of Shiz, born 1195 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:5",
+   "name": "Run",
+   "family": "Silverfist",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:4"
+   },
+   "householdId": "household:54:4",
+   "home": "building:54:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:healer:39",
+    "name": "Shiz Healer 39",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Run Silverfist, healer of Shiz, born 1195 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:6",
+   "name": "Var",
+   "family": "Silverfist",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:4"
+   },
+   "householdId": "household:54:4",
+   "home": "building:54:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:merchant-house:74",
+    "name": "Shiz Merchant house 74",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Var Silverfist, merchant of Shiz, born 1196 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:7",
+   "name": "Far",
+   "family": "Goldhelm",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:5"
+   },
+   "householdId": "household:54:5",
+   "home": "building:54:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-vinegar:36",
+    "name": "Shiz Vinegar workshop 36",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Goldhelm, artisan of Shiz, born 1187 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:8",
+   "name": "Dworgan",
+   "family": "Flintshield",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:6"
+   },
+   "householdId": "household:54:6",
+   "home": "building:54:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:54:market-stall:49",
+    "name": "Shiz Market stall 49",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworgan Flintshield, trader of Shiz, born 1178 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:9",
+   "name": "Fenny",
+   "family": "Flintshield",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:6"
+   },
+   "householdId": "household:54:6",
+   "home": "building:54:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:54:workshop-coal:48",
+    "name": "Shiz Coal workshop 48",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fenny Flintshield, artisan of Shiz, born 1173 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:13",
+   "name": "Yra",
+   "family": "Coalaxe",
+   "sex": "female",
+   "age": 65,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:7"
+   },
+   "householdId": "household:54:7",
+   "home": "building:54:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yra Coalaxe, of Shiz, retired, born 1146 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:14",
+   "name": "Dworgan",
+   "family": "Coalaxe",
+   "sex": "male",
+   "age": 63,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:7"
+   },
+   "householdId": "household:54:7",
+   "home": "building:54:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworgan Coalaxe, of Shiz, retired, born 1148 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:17",
+   "name": "Grin",
+   "family": "Graniteforge",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:8"
+   },
+   "householdId": "household:54:8",
+   "home": "building:54:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grin Graniteforge, of Shiz, retired, born 1151 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:28",
+   "name": "Ordisa",
+   "family": "Fizzlewick",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:12"
+   },
+   "householdId": "household:54:12",
+   "home": "building:54:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ordisa Fizzlewick, of Shiz, retired, born 1151 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:10",
+   "name": "Uld",
+   "family": "Flintshield",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:6"
+   },
+   "householdId": "household:54:6",
+   "home": "building:54:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Uld Flintshield, of Shiz, a young one, born 1201 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:11",
+   "name": "Norrim",
+   "family": "Flintshield",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:6"
+   },
+   "householdId": "household:54:6",
+   "home": "building:54:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norrim Flintshield, of Shiz, a young one, born 1203 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:12",
+   "name": "Grin",
+   "family": "Flintshield",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:6"
+   },
+   "householdId": "household:54:6",
+   "home": "building:54:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grin Flintshield, of Shiz, a young one, born 1211 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:18",
+   "name": "Gunhilda",
+   "family": "Graniteforge",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:8"
+   },
+   "householdId": "household:54:8",
+   "home": "building:54:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Graniteforge, of Shiz, a young one, born 1204 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:25",
+   "name": "Ardisa",
+   "family": "Ulukkharb",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:11"
+   },
+   "householdId": "household:54:11",
+   "home": "building:54:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardisa Ulukkharb, of Shiz, a young one, born 1211 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:54:29",
+   "name": "Zanny",
+   "family": "Fizzlewick",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:54",
+    "householdId": "household:54:12"
+   },
+   "householdId": "household:54:12",
+   "home": "building:54:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zanny Fizzlewick, of Shiz, a young one, born 1200 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

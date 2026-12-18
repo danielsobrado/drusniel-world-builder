@@ -44,11 +44,11 @@ export class WorldSimulatorClient {
    * @returns {Promise<?{ date: object, people: object, news: string[] }>}
    */
   advance(days) {
-    const { scenario: { id, name, seed }, mostDays, news } = this.config, body = { days: Math.min(mostDays, Math.max(1, Math.floor(days))) };
+    const { scenario: { id, name, seed, scope }, mostDays, news } = this.config, body = { days: Math.min(mostDays, Math.max(1, Math.floor(days))) };
     return this.#reach(async (signal) => {
       let step = await this.#ask(`/${id}/step`, body, signal);
       if (step.status === 404) {
-        const made = await this.#ask('', { name, seed }, signal);
+        const made = await this.#ask('', { name, seed, scope }, signal);
         if (made.data?.id !== id) throw new Error(`The game's scenario was made as "${made.data?.id}", not "${id}".`);
         step = await this.#ask(`/${id}/step`, body, signal);
       }

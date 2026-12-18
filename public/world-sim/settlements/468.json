@@ -1,0 +1,689 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:468",
+ "sourceId": 468,
+ "name": "Zirwin",
+ "population": 4320,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 8
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 8
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:468:12",
+   "name": "Ilvyn",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:6"
+   },
+   "householdId": "household:468:6",
+   "home": "building:468:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:merchant-house:16",
+    "name": "Zirwin Merchant house 16",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Vaera, merchant of Zirwin, born 1169 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:13",
+   "name": "Kaloth",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:6"
+   },
+   "householdId": "household:468:6",
+   "home": "building:468:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:81",
+    "name": "Zirwin Farm 81",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaloth Vaera, farmhand of Zirwin, born 1173 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:17",
+   "name": "Jaezryn",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:7"
+   },
+   "householdId": "household:468:7",
+   "home": "building:468:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:18",
+    "name": "Zirwin Farm 18",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Xorvyl, farmhand of Zirwin, born 1170 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:18",
+   "name": "Chauvra",
+   "family": "Zaeraelvan",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:8"
+   },
+   "householdId": "household:468:8",
+   "home": "building:468:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:468:healer:57",
+    "name": "Zirwin Healer 57",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvra Zaeraelvan, healer of Zirwin, born 1182 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:2",
+   "name": "Malvra",
+   "family": "Xorvae",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:2"
+   },
+   "householdId": "household:468:2",
+   "home": "building:468:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:114",
+    "name": "Zirwin Farm 114",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvra Xorvae, farmhand of Zirwin, born 1159 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:3",
+   "name": "Tebryldar",
+   "family": "Xorvae",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:2"
+   },
+   "householdId": "household:468:2",
+   "home": "building:468:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:27",
+    "name": "Zirwin Farm 27",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Xorvae, farmhand of Zirwin, born 1158 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:4",
+   "name": "Ghilvassa",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:3"
+   },
+   "householdId": "household:468:3",
+   "home": "building:468:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:tavern:26",
+    "name": "Zirwin Tavern 26",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Vaneth, innkeeper of Zirwin, born 1171 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:5",
+   "name": "Zelvyn",
+   "family": "Mlezrithyl",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:4"
+   },
+   "householdId": "household:468:4",
+   "home": "building:468:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:468:workshop-preserved-food:1",
+    "name": "Zirwin Preserved food workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvyn Mlezrithyl, artisan of Zirwin, born 1190 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:6",
+   "name": "Jaezryn",
+   "family": "Mlezrithyl",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:4"
+   },
+   "householdId": "household:468:4",
+   "home": "building:468:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:125",
+    "name": "Zirwin Farm 125",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Mlezrithyl, farmhand of Zirwin, born 1185 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:7",
+   "name": "Tebryldan",
+   "family": "Aurvael",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:5"
+   },
+   "householdId": "household:468:5",
+   "home": "building:468:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:123",
+    "name": "Zirwin Farm 123",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldan Aurvael, farmhand of Zirwin, born 1170 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:8",
+   "name": "Ghilvassa",
+   "family": "Aurvael",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:5"
+   },
+   "householdId": "household:468:5",
+   "home": "building:468:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:468:tavern:35",
+    "name": "Zirwin Tavern 35",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Aurvael, innkeeper of Zirwin, born 1169 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:1",
+   "name": "Ktira",
+   "family": "Shadestep",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:1"
+   },
+   "householdId": "household:468:1",
+   "home": "building:468:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:468:farm:117",
+    "name": "Zirwin Farm 117",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ktira Shadestep, farmhand of Zirwin, born 1189 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:10",
+   "name": "Lirdra",
+   "family": "Aurvael",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:5"
+   },
+   "householdId": "household:468:5",
+   "home": "building:468:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdra Aurvael, of Zirwin, a young one, born 1208 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:11",
+   "name": "Elgoth",
+   "family": "Aurvael",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:5"
+   },
+   "householdId": "household:468:5",
+   "home": "building:468:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Aurvael, of Zirwin, a young one, born 1208 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:14",
+   "name": "Tebryldan",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:6"
+   },
+   "householdId": "household:468:6",
+   "home": "building:468:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldan Vaera, of Zirwin, a young one, born 1201 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:15",
+   "name": "Zantryn",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:6"
+   },
+   "householdId": "household:468:6",
+   "home": "building:468:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zantryn Vaera, of Zirwin, a young one, born 1203 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:16",
+   "name": "Umrith",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:6"
+   },
+   "householdId": "household:468:6",
+   "home": "building:468:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrith Vaera, of Zirwin, a young one, born 1204 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:468:9",
+   "name": "Ilvassa",
+   "family": "Aurvael",
+   "sex": "female",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:468",
+    "householdId": "household:468:5"
+   },
+   "householdId": "household:468:5",
+   "home": "building:468:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvassa Aurvael, of Zirwin, a young one, born 1205 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

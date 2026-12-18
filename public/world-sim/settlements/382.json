@@ -1,0 +1,679 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:382",
+ "sourceId": 382,
+ "name": "Munntyrrvhei",
+ "population": 4439,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 12
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 12
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:382:1",
+   "name": "Shanelben",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:1"
+   },
+   "householdId": "household:382:1",
+   "home": "building:382:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shanelben Vaera, caravan master of Munntyrrvhei, born 1160 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:2",
+   "name": "Hlidur",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:2"
+   },
+   "householdId": "household:382:2",
+   "home": "building:382:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hlidur Alezziir, caravan master of Munntyrrvhei, born 1173 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:4",
+   "name": "Undralkhu",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 52,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:3"
+   },
+   "householdId": "household:382:3",
+   "home": "building:382:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Undralkhu Vaera, caravan master of Munntyrrvhei, born 1159 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:13",
+   "name": "Nedra",
+   "family": "Zauvrae",
+   "sex": "female",
+   "age": 77,
+   "role": "worker",
+   "profession": "digger",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:6"
+   },
+   "householdId": "household:382:6",
+   "home": "building:382:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:382:quarry-white-sand:3",
+    "name": "Munntyrrvhei Clay pit 3",
+    "kind": "quarry",
+    "sector": "extraction"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Zauvrae, digger of Munntyrrvhei, born 1134 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:14",
+   "name": "Drakrit",
+   "family": "Shadeclutch",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:7"
+   },
+   "householdId": "household:382:7",
+   "home": "building:382:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:382:fishery:41",
+    "name": "Munntyrrvhei Fishery 41",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Drakrit Shadeclutch, fisher of Munntyrrvhei, born 1178 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:15",
+   "name": "Talvae",
+   "family": "Shadeclutch",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:7"
+   },
+   "householdId": "household:382:7",
+   "home": "building:382:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:382:fishery:46",
+    "name": "Munntyrrvhei Fishery 46",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Shadeclutch, fisher of Munntyrrvhei, born 1179 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:18",
+   "name": "Varnoth",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:8"
+   },
+   "householdId": "household:382:8",
+   "home": "building:382:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:382:fishery:48",
+    "name": "Munntyrrvhei Fishery 48",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Varnoth Vaneth, fisher of Munntyrrvhei, born 1153 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:3",
+   "name": "Alzyr",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:2"
+   },
+   "householdId": "household:382:2",
+   "home": "building:382:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:382:farm:15",
+    "name": "Munntyrrvhei Farm 15",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Alezziir, farmhand of Munntyrrvhei, born 1168 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:5",
+   "name": "Talvae",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:3"
+   },
+   "householdId": "household:382:3",
+   "home": "building:382:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:382:watch-post:9",
+    "name": "Munntyrrvhei Watch post 9",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Vaera, watchman of Munntyrrvhei, born 1158 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:6",
+   "name": "Nedra",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:4"
+   },
+   "householdId": "household:382:4",
+   "home": "building:382:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:382:market-stall:93",
+    "name": "Munntyrrvhei Market stall 93",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Colvael, trader of Munntyrrvhei, born 1194 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:7",
+   "name": "Ilvar",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:4"
+   },
+   "householdId": "household:382:4",
+   "home": "building:382:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:382:market-stall:123",
+    "name": "Munntyrrvhei Market stall 123",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Colvael, trader of Munntyrrvhei, born 1196 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:8",
+   "name": "Tebryn",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:5"
+   },
+   "householdId": "household:382:5",
+   "home": "building:382:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:382:workshop-preserved-food:16",
+    "name": "Munntyrrvhei Preserved food workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Alezziir, artisan of Munntyrrvhei, born 1161 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:9",
+   "name": "Lirdulle",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:5"
+   },
+   "householdId": "household:382:5",
+   "home": "building:382:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:382:fishery:73",
+    "name": "Munntyrrvhei Fishery 73",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Alezziir, fisher of Munntyrrvhei, born 1166 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:16",
+   "name": "Belae",
+   "family": "Shadeclutch",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:7"
+   },
+   "householdId": "household:382:7",
+   "home": "building:382:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Shadeclutch, of Munntyrrvhei, retired, born 1151 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:10",
+   "name": "Lirdullra",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:5"
+   },
+   "householdId": "household:382:5",
+   "home": "building:382:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdullra Alezziir, of Munntyrrvhei, retired, born 1151 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:11",
+   "name": "Xulvrae",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:5"
+   },
+   "householdId": "household:382:5",
+   "home": "building:382:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvrae Alezziir, of Munntyrrvhei, a young one, born 1204 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:12",
+   "name": "Mzerin",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:5"
+   },
+   "householdId": "household:382:5",
+   "home": "building:382:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Alezziir, of Munntyrrvhei, a young one, born 1209 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:382:17",
+   "name": "Ghilvyn",
+   "family": "Shadeclutch",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:382",
+    "householdId": "household:382:7"
+   },
+   "householdId": "household:382:7",
+   "home": "building:382:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvyn Shadeclutch, of Munntyrrvhei, a young one, born 1211 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

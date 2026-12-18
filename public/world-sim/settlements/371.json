@@ -1,0 +1,400 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:371",
+ "sourceId": 371,
+ "name": "Nulnabiln",
+ "population": 2795,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:4"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 70
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:371:1",
+   "name": "Khizdumun",
+   "family": "Springsprocket",
+   "sex": "female",
+   "age": 50,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:1"
+   },
+   "householdId": "household:371:1",
+   "home": "building:371:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khizdumun Springsprocket, caravan master of Nulnabiln, born 1161 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:3",
+   "name": "Shatharad",
+   "family": "Hammerhelm",
+   "sex": "male",
+   "age": 32,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:2"
+   },
+   "householdId": "household:371:2",
+   "home": "building:371:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shatharad Hammerhelm, caravan master of Nulnabiln, born 1179 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:5",
+   "name": "Unarazig",
+   "family": "Slatevein",
+   "sex": "male",
+   "age": 42,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:3"
+   },
+   "householdId": "household:371:3",
+   "home": "building:371:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Unarazig Slatevein, caravan master of Nulnabiln, born 1169 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:10",
+   "name": "Thyrsa",
+   "family": "Slatedelve",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:7"
+   },
+   "householdId": "household:371:7",
+   "home": "building:371:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:371:fishery:10",
+    "name": "Nulnabiln Fishery 10",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Slatedelve, fisher of Nulnabiln, born 1159 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:2",
+   "name": "Grim",
+   "family": "Springsprocket",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:1"
+   },
+   "householdId": "household:371:1",
+   "home": "building:371:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:371:smithy:4",
+    "name": "Nulnabiln Smithy 4",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grim Springsprocket, smith of Nulnabiln, born 1162 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:4",
+   "name": "Thyrsa",
+   "family": "Hammerhelm",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:2"
+   },
+   "householdId": "household:371:2",
+   "home": "building:371:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:371:tavern:7",
+    "name": "Nulnabiln Tavern 7",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Hammerhelm, innkeeper of Nulnabiln, born 1184 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:6",
+   "name": "Kolfgan",
+   "family": "Slatefist",
+   "sex": "male",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:4"
+   },
+   "householdId": "household:371:4",
+   "home": "building:371:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:371:workshop-boots:9",
+    "name": "Nulnabiln Boots workshop 9",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolfgan Slatefist, artisan of Nulnabiln, born 1193 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:7",
+   "name": "Ordis",
+   "family": "Goldmallet",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:5"
+   },
+   "householdId": "household:371:5",
+   "home": "building:371:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:371:fishery:41",
+    "name": "Nulnabiln Fishery 41",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ordis Goldmallet, fisher of Nulnabiln, born 1190 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:8",
+   "name": "Torgrim",
+   "family": "Goldmallet",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:5"
+   },
+   "householdId": "household:371:5",
+   "home": "building:371:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:371:fishery:49",
+    "name": "Nulnabiln Fishery 49",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torgrim Goldmallet, fisher of Nulnabiln, born 1196 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:9",
+   "name": "Sigdis",
+   "family": "Deepgrip",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": "household:371:6"
+   },
+   "householdId": "household:371:6",
+   "home": "building:371:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:371:fishery:45",
+    "name": "Nulnabiln Fishery 45",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigdis Deepgrip, fisher of Nulnabiln, born 1169 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

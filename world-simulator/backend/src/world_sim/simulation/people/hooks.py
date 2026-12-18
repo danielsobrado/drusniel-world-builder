@@ -17,10 +17,10 @@ def _recent(p: Person, kinds: set[str], day: int, within: int) -> list[Any]:
     return [e for e in p.events if e.kind in kinds and day - e.day <= within]
 
 
-def hooks(p: Person, cast: Cast, trade: Trade, settlement: Any, day: int, cfg: dict[str, Any]) -> list[dict[str, str]]:
-    """`cfg` is the people rules: `daysPerYear` sets what counts as recent (within a year) and ages."""
+def hooks(p: Person, cast: Cast, trade: Trade, settlement: Any, day: int, cfg: dict[str, Any],
+          ties: Ties) -> list[dict[str, str]]:
+    """`cfg` is the people rules: `daysPerYear` sets what counts as recent (within a year) and ages. `ties` are the cast's."""
     year = cfg["daysPerYear"]
-    ties = Ties(cast.relationships, cast.relSeq)
     people = {x.id: x for x in cast.people}
     family = {*ties.parents(p.id), *ties.children(p.id), *(x for x in [ties.spouse(p.id)] if x),
               *(ties.other(r, p.id) for r in ties.of(p.id, "sibling"))}
@@ -71,13 +71,13 @@ def hooks(p: Person, cast: Cast, trade: Trade, settlement: Any, day: int, cfg: d
     return out[:3]
 
 
-def outlook(p: Person, cast: Cast, trade: Trade, settlement: Any, day: int, hooks_now: list[dict[str, str]]) -> dict[str, Any]:
+def outlook(p: Person, trade: Trade, day: int, hooks_now: list[dict[str, str]], ties: Ties) -> dict[str, Any]:
     """Fears, ambitions, concerns and mood that follow from traits, profile and circumstances."""
     t = p.personality
     trader = next((x for x in trade.traders if x.id == p.traderId), None)
     fears = [f for f, on in (("poverty", t.greed > 0.6 or (trader and trader.purse < 0) or p.role == "unemployed"),
                              ("danger", t.caution > 0.6), ("losing family", bool(p.profile and "family" in p.profile.values)),
-                             ("betrayal", any(r.kind == "rival" for r in Ties(cast.relationships, cast.relSeq).of(p.id)))) if on]
+                             ("betrayal", any(r.kind == "rival" for r in ties.of(p.id)))) if on]
     ambitions = [a for a, on in (("own a shop", p.role == "worker" and t.greed > 0.5),
                                  ("leave town", p.role == "unemployed" and p.idleMonths > 6),
                                  ("become a master of the trade", any(h["kind"] == "apprentice" for h in hooks_now)),

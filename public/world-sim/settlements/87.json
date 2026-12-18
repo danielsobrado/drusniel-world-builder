@@ -1,0 +1,390 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:87",
+ "sourceId": 87,
+ "name": "Binarg",
+ "population": 2201,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:4"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 54
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:87:1",
+   "name": "Shazanala",
+   "family": "Goldhand",
+   "sex": "male",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:1"
+   },
+   "householdId": "household:87:1",
+   "home": "building:87:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shazanala Goldhand, caravan master of Binarg, born 1173 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:2",
+   "name": "Gundur",
+   "family": "Stonedelve",
+   "sex": "male",
+   "age": 48,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:2"
+   },
+   "householdId": "household:87:2",
+   "home": "building:87:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gundur Stonedelve, caravan master of Binarg, born 1163 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:4",
+   "name": "Khizd",
+   "family": "Anvilvein",
+   "sex": "male",
+   "age": 52,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:3"
+   },
+   "householdId": "household:87:3",
+   "home": "building:87:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khizd Anvilvein, caravan master of Binarg, born 1159 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:10",
+   "name": "Norgan",
+   "family": "Copperhelm",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:5"
+   },
+   "householdId": "household:87:5",
+   "home": "building:87:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:87:farm:49",
+    "name": "Binarg Farm 49",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norgan Copperhelm, farmhand of Binarg, born 1158 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:3",
+   "name": "Orla",
+   "family": "Stonedelve",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "woodcutter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:2"
+   },
+   "householdId": "household:87:2",
+   "home": "building:87:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:87:woodcutter-wood:7",
+    "name": "Binarg Woodcutters 7",
+    "kind": "woodcutter",
+    "sector": "extraction"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orla Stonedelve, woodcutter of Binarg, born 1168 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:5",
+   "name": "Vigralda",
+   "family": "Anvilvein",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:3"
+   },
+   "householdId": "household:87:3",
+   "home": "building:87:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:87:farm:48",
+    "name": "Binarg Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vigralda Anvilvein, farmhand of Binarg, born 1164 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:6",
+   "name": "Bimble",
+   "family": "Copperspindle",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:4"
+   },
+   "householdId": "household:87:4",
+   "home": "building:87:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:87:farm:77",
+    "name": "Binarg Farm 77",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bimble Copperspindle, farmhand of Binarg, born 1162 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:7",
+   "name": "Balrin",
+   "family": "Copperspindle",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:4"
+   },
+   "householdId": "household:87:4",
+   "home": "building:87:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:87:smithy:3",
+    "name": "Binarg Smithy 3",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Balrin Copperspindle, smith of Binarg, born 1166 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:8",
+   "name": "Thor",
+   "family": "Copperspindle",
+   "sex": "male",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:4"
+   },
+   "householdId": "household:87:4",
+   "home": "building:87:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thor Copperspindle, of Binarg, a young one, born 1205 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:9",
+   "name": "Fridunna",
+   "family": "Copperspindle",
+   "sex": "female",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": "household:87:4"
+   },
+   "householdId": "household:87:4",
+   "home": "building:87:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Copperspindle, of Binarg, a young one, born 1206 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

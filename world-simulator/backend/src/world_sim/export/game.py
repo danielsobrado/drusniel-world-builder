@@ -16,6 +16,7 @@ from typing import Any
 from ..narration.draft import DraftWriter
 from ..narration.service import Narrator
 from ..simulation.manager import ScenarioManager
+from ..simulation.people.context import ContextBuilder
 
 SCHEMA = "drusniel-world-sim-game-export"
 VERSION = 1
@@ -34,9 +35,9 @@ class GameExport:
         self.manager, self.narrator = manager, narrator
         self.draft = DraftWriter()
 
-    def _resident(self, scenario_id: str, person: Any, businesses: dict[str, Any]) -> dict[str, Any]:
-        context = self.narrator.context(scenario_id, person.id)
-        texts = self.narrator.biographies(scenario_id, person.id)
+    def _resident(self, scenario_id: str, person: Any, businesses: dict[str, Any], contexts: ContextBuilder) -> dict[str, Any]:
+        context = contexts.build(person.id)
+        texts = self.narrator.biographies(scenario_id, person.id, context)
         intro = _prose(texts, "self") or {"text": self.draft.complete([], 0, "self", context), "model": "draft writer"}
         work = businesses.get(person.businessId or "")
         return {
@@ -52,7 +53,7 @@ class GameExport:
     def build(self, scenario_id: str) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
         """The index and one document per settlement, keyed by file name. Deterministic for a given state and prose."""
         session = self.manager.session(scenario_id)
-        state = session.state
+        state, contexts = session.state, self.narrator.contexts(scenario_id)
         header = {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId, "sourceFingerprint": state.world.sourceFingerprint,
                   "scenarioId": scenario_id, "scenarioName": session.meta.name, "date": state.date.label, "day": state.date.day,
                   "stateChecksum": session.checksum}
@@ -61,7 +62,7 @@ class GameExport:
             businesses = {b.id: b for b in s.society.businesses}
             people = [p for p in state.cast.people
                       if p.alive and not p.journeyId and p.settlementId == s.settlementId and p.role in IN_TOWN]
-            rows = sorted((self._resident(scenario_id, p, businesses) for p in people),
+            rows = sorted((self._resident(scenario_id, p, businesses, contexts) for p in people),
                           key=lambda r: (TIERS.get(r["tier"], 3), IN_TOWN.index(r["role"]), r["id"]))
             name = f"settlements/{s.sourceId}.json"
             files[name] = {**header, "settlementId": s.settlementId, "sourceId": s.sourceId, "name": s.name, "population": s.population,

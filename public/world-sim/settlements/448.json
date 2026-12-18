@@ -1,0 +1,210 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:448",
+ "sourceId": 448,
+ "name": "Kerarithalk",
+ "population": 902,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 2
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 2
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:448:1",
+   "name": "Navethagg",
+   "family": "Vaelvra",
+   "sex": "female",
+   "age": 31,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": "household:448:1"
+   },
+   "householdId": "household:448:1",
+   "home": "building:448:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Navethagg Vaelvra, caravan master of Kerarithalk, born 1180 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:2",
+   "name": "Ranntarra",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": "household:448:2"
+   },
+   "householdId": "household:448:2",
+   "home": "building:448:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ranntarra Mizziir, caravan master of Kerarithalk, born 1177 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:4",
+   "name": "Waeryn",
+   "family": "Huskleg",
+   "sex": "male",
+   "age": 54,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": "household:448:3"
+   },
+   "householdId": "household:448:3",
+   "home": "building:448:farmstead:3",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Waeryn Huskleg, caravan master of Kerarithalk, born 1157 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:3",
+   "name": "Xulvae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": "household:448:2"
+   },
+   "householdId": "household:448:2",
+   "home": "building:448:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:448:bakery:3",
+    "name": "Kerarithalk Bakery 3",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Mizziir, baker of Kerarithalk, born 1182 in Kerarithalk.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:5",
+   "name": "Talvessa",
+   "family": "Huskleg",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": "household:448:3"
+   },
+   "householdId": "household:448:3",
+   "home": "building:448:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:448:farm:9",
+    "name": "Kerarithalk Farm 9",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvessa Huskleg, farmhand of Kerarithalk, born 1161 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

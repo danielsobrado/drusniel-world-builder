@@ -3,12 +3,92 @@
  "version": 1,
  "mapId": "astalor-2026",
  "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
- "scenarioId": "baseline-pilot",
- "scenarioName": "Pilot baseline",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "7e7fc3addf845875",
+ "stateChecksum": "5d47472f75811740",
  "settlements": [
+  {
+   "settlementId": "settlement:azgaar-burg:6",
+   "sourceId": 6,
+   "name": "Metasadhell",
+   "population": 36533,
+   "residents": 65,
+   "file": "settlements/6.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:9",
+   "sourceId": 9,
+   "name": "Narirethlas",
+   "population": 3638,
+   "residents": 17,
+   "file": "settlements/9.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:18",
+   "sourceId": 18,
+   "name": "Cyvazin",
+   "population": 28290,
+   "residents": 56,
+   "file": "settlements/18.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:35",
+   "sourceId": 35,
+   "name": "Farondrynnde",
+   "population": 15836,
+   "residents": 39,
+   "file": "settlements/35.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:38",
+   "sourceId": 38,
+   "name": "Skaallorth",
+   "population": 14428,
+   "residents": 29,
+   "file": "settlements/38.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:42",
+   "sourceId": 42,
+   "name": "D'elnar",
+   "population": 14862,
+   "residents": 28,
+   "file": "settlements/42.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:49",
+   "sourceId": 49,
+   "name": "Bizarbar",
+   "population": 7059,
+   "residents": 20,
+   "file": "settlements/49.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:54",
+   "sourceId": 54,
+   "name": "Shiz",
+   "population": 14171,
+   "residents": 29,
+   "file": "settlements/54.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:56",
+   "sourceId": 56,
+   "name": "Veldrynn",
+   "population": 8011,
+   "residents": 28,
+   "file": "settlements/56.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:58",
+   "sourceId": 58,
+   "name": "Xaalben",
+   "population": 7962,
+   "residents": 18,
+   "file": "settlements/58.json"
+  },
   {
    "settlementId": "settlement:azgaar-burg:60",
    "sourceId": 60,
@@ -16,6 +96,62 @@
    "population": 8560,
    "residents": 27,
    "file": "settlements/60.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:87",
+   "sourceId": 87,
+   "name": "Binarg",
+   "population": 2201,
+   "residents": 10,
+   "file": "settlements/87.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:88",
+   "sourceId": 88,
+   "name": "Shuzanbund",
+   "population": 9055,
+   "residents": 27,
+   "file": "settlements/88.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:90",
+   "sourceId": 90,
+   "name": "Velanethmyryb",
+   "population": 13783,
+   "residents": 29,
+   "file": "settlements/90.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:96",
+   "sourceId": 96,
+   "name": "Olothionfena",
+   "population": 10234,
+   "residents": 28,
+   "file": "settlements/96.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:100",
+   "sourceId": 100,
+   "name": "Haggheihauiy",
+   "population": 3490,
+   "residents": 17,
+   "file": "settlements/100.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:105",
+   "sourceId": 105,
+   "name": "Llurtheneadhet",
+   "population": 8995,
+   "residents": 27,
+   "file": "settlements/105.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:109",
+   "sourceId": 109,
+   "name": "Shiz",
+   "population": 9729,
+   "residents": 28,
+   "file": "settlements/109.json"
   },
   {
    "settlementId": "settlement:azgaar-burg:113",
@@ -26,12 +162,484 @@
    "file": "settlements/113.json"
   },
   {
+   "settlementId": "settlement:azgaar-burg:114",
+   "sourceId": 114,
+   "name": "Sirdluven",
+   "population": 1574,
+   "residents": 9,
+   "file": "settlements/114.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:118",
+   "sourceId": 118,
+   "name": "Kilarar",
+   "population": 32366,
+   "residents": 56,
+   "file": "settlements/118.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:121",
+   "sourceId": 121,
+   "name": "Nauthaladlynd",
+   "population": 11372,
+   "residents": 28,
+   "file": "settlements/121.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:123",
+   "sourceId": 123,
+   "name": "Nolaiober",
+   "population": 2242,
+   "residents": 10,
+   "file": "settlements/123.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:131",
+   "sourceId": 131,
+   "name": "Triz'rir",
+   "population": 9154,
+   "residents": 27,
+   "file": "settlements/131.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:135",
+   "sourceId": 135,
+   "name": "Llurthihau",
+   "population": 6454,
+   "residents": 18,
+   "file": "settlements/135.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:141",
+   "sourceId": 141,
+   "name": "Mel-Zedhet",
+   "population": 1469,
+   "residents": 9,
+   "file": "settlements/141.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:145",
+   "sourceId": 145,
+   "name": "Haulshela",
+   "population": 1616,
+   "residents": 9,
+   "file": "settlements/145.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:149",
+   "sourceId": 149,
+   "name": "Wetheirillu",
+   "population": 2526,
+   "residents": 10,
+   "file": "settlements/149.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:158",
+   "sourceId": 158,
+   "name": "Veldrasad",
+   "population": 9256,
+   "residents": 27,
+   "file": "settlements/158.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:160",
+   "sourceId": 160,
+   "name": "Nulbamunz",
+   "population": 5195,
+   "residents": 18,
+   "file": "settlements/160.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:167",
+   "sourceId": 167,
+   "name": "Farondnaneth",
+   "population": 16560,
+   "residents": 40,
+   "file": "settlements/167.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:176",
+   "sourceId": 176,
+   "name": "Chedrarant",
+   "population": 1937,
+   "residents": 10,
+   "file": "settlements/176.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:189",
+   "sourceId": 189,
+   "name": "Olraharit",
+   "population": 1589,
+   "residents": 9,
+   "file": "settlements/189.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:214",
+   "sourceId": 214,
+   "name": "Raugaust",
+   "population": 7875,
+   "residents": 18,
+   "file": "settlements/214.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:224",
+   "sourceId": 224,
+   "name": "Farond",
+   "population": 1730,
+   "residents": 10,
+   "file": "settlements/224.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:232",
+   "sourceId": 232,
+   "name": "Lothes",
+   "population": 11311,
+   "residents": 28,
+   "file": "settlements/232.json"
+  },
+  {
    "settlementId": "settlement:azgaar-burg:238",
    "sourceId": 238,
    "name": "Vhaltha",
    "population": 15747,
    "residents": 41,
    "file": "settlements/238.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:252",
+   "sourceId": 252,
+   "name": "Abaram",
+   "population": 13662,
+   "residents": 28,
+   "file": "settlements/252.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:256",
+   "sourceId": 256,
+   "name": "Uialmanillalad",
+   "population": 4076,
+   "residents": 18,
+   "file": "settlements/256.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:263",
+   "sourceId": 263,
+   "name": "Hluireryndra",
+   "population": 1909,
+   "residents": 10,
+   "file": "settlements/263.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:265",
+   "sourceId": 265,
+   "name": "Bugaust",
+   "population": 3959,
+   "residents": 17,
+   "file": "settlements/265.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:280",
+   "sourceId": 280,
+   "name": "Ugref",
+   "population": 1673,
+   "residents": 9,
+   "file": "settlements/280.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:288",
+   "sourceId": 288,
+   "name": "Allorthimyd",
+   "population": 12632,
+   "residents": 29,
+   "file": "settlements/288.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:291",
+   "sourceId": 291,
+   "name": "Dobeth",
+   "population": 1714,
+   "residents": 10,
+   "file": "settlements/291.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:295",
+   "sourceId": 295,
+   "name": "Dedhlondra",
+   "population": 7288,
+   "residents": 18,
+   "file": "settlements/295.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:299",
+   "sourceId": 299,
+   "name": "Uldarcrindra",
+   "population": 12688,
+   "residents": 29,
+   "file": "settlements/299.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:307",
+   "sourceId": 307,
+   "name": "Veldnahet",
+   "population": 8059,
+   "residents": 27,
+   "file": "settlements/307.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:313",
+   "sourceId": 313,
+   "name": "Buguall",
+   "population": 31573,
+   "residents": 57,
+   "file": "settlements/313.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:318",
+   "sourceId": 318,
+   "name": "Heneadrarond",
+   "population": 21217,
+   "residents": 42,
+   "file": "settlements/318.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:322",
+   "sourceId": 322,
+   "name": "Uiylathrrhin",
+   "population": 1693,
+   "residents": 9,
+   "file": "settlements/322.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:325",
+   "sourceId": 325,
+   "name": "Duskhynnocrin",
+   "population": 1862,
+   "residents": 10,
+   "file": "settlements/325.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:334",
+   "sourceId": 334,
+   "name": "Duskhyn",
+   "population": 1745,
+   "residents": 10,
+   "file": "settlements/334.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:337",
+   "sourceId": 337,
+   "name": "Betheimyd",
+   "population": 10277,
+   "residents": 28,
+   "file": "settlements/337.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:340",
+   "sourceId": 340,
+   "name": "Zaddush",
+   "population": 5055,
+   "residents": 18,
+   "file": "settlements/340.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:345",
+   "sourceId": 345,
+   "name": "Khunzad",
+   "population": 1438,
+   "residents": 10,
+   "file": "settlements/345.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:349",
+   "sourceId": 349,
+   "name": "Nunarg",
+   "population": 2148,
+   "residents": 10,
+   "file": "settlements/349.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:365",
+   "sourceId": 365,
+   "name": "Gnilanilhei",
+   "population": 1223,
+   "residents": 9,
+   "file": "settlements/365.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:366",
+   "sourceId": 366,
+   "name": "Glaritheas",
+   "population": 1780,
+   "residents": 10,
+   "file": "settlements/366.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:369",
+   "sourceId": 369,
+   "name": "Ben'a",
+   "population": 1732,
+   "residents": 10,
+   "file": "settlements/369.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:370",
+   "sourceId": 370,
+   "name": "Keier",
+   "population": 10694,
+   "residents": 28,
+   "file": "settlements/370.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:371",
+   "sourceId": 371,
+   "name": "Nulnabiln",
+   "population": 2795,
+   "residents": 10,
+   "file": "settlements/371.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:382",
+   "sourceId": 382,
+   "name": "Munntyrrvhei",
+   "population": 4439,
+   "residents": 18,
+   "file": "settlements/382.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:398",
+   "sourceId": 398,
+   "name": "Gundinzar",
+   "population": 10626,
+   "residents": 28,
+   "file": "settlements/398.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:401",
+   "sourceId": 401,
+   "name": "Zaled",
+   "population": 5943,
+   "residents": 18,
+   "file": "settlements/401.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:407",
+   "sourceId": 407,
+   "name": "Zaragzad",
+   "population": 4124,
+   "residents": 17,
+   "file": "settlements/407.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:423",
+   "sourceId": 423,
+   "name": "Skaalluhel",
+   "population": 4079,
+   "residents": 18,
+   "file": "settlements/423.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:429",
+   "sourceId": 429,
+   "name": "Zibuled",
+   "population": 14179,
+   "residents": 28,
+   "file": "settlements/429.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:437",
+   "sourceId": 437,
+   "name": "Ullheilau",
+   "population": 11380,
+   "residents": 28,
+   "file": "settlements/437.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:447",
+   "sourceId": 447,
+   "name": "Melranderi",
+   "population": 1248,
+   "residents": 9,
+   "file": "settlements/447.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:448",
+   "sourceId": 448,
+   "name": "Kerarithalk",
+   "population": 902,
+   "residents": 5,
+   "file": "settlements/448.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:455",
+   "sourceId": 455,
+   "name": "Dregref",
+   "population": 7732,
+   "residents": 19,
+   "file": "settlements/455.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:460",
+   "sourceId": 460,
+   "name": "Glanathakayda",
+   "population": 8303,
+   "residents": 28,
+   "file": "settlements/460.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:461",
+   "sourceId": 461,
+   "name": "Kharb",
+   "population": 1147,
+   "residents": 9,
+   "file": "settlements/461.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:468",
+   "sourceId": 468,
+   "name": "Zirwin",
+   "population": 4320,
+   "residents": 18,
+   "file": "settlements/468.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:480",
+   "sourceId": 480,
+   "name": "Harnaiolon",
+   "population": 8191,
+   "residents": 27,
+   "file": "settlements/480.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:481",
+   "sourceId": 481,
+   "name": "Yryburth",
+   "population": 7808,
+   "residents": 18,
+   "file": "settlements/481.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:482",
+   "sourceId": 482,
+   "name": "T'lama",
+   "population": 2172,
+   "residents": 10,
+   "file": "settlements/482.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:483",
+   "sourceId": 483,
+   "name": "Chagroth",
+   "population": 2716,
+   "residents": 10,
+   "file": "settlements/483.json"
+  },
+  {
+   "settlementId": "settlement:azgaar-burg:484",
+   "sourceId": 484,
+   "name": "Seyranghe",
+   "population": 6078,
+   "residents": 18,
+   "file": "settlements/484.json"
   }
  ]
 }

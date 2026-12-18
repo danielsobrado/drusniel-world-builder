@@ -1,0 +1,689 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:135",
+ "sourceId": 135,
+ "name": "Llurthihau",
+ "population": 6454,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 17
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 17
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:135:1",
+   "name": "Rreghr",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:1"
+   },
+   "householdId": "household:135:1",
+   "home": "building:135:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rreghr Vaera, caravan master of Llurthihau, born 1178 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:3",
+   "name": "Vojhanelb",
+   "family": "Vaera",
+   "sex": "female",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:2"
+   },
+   "householdId": "household:135:2",
+   "home": "building:135:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vojhanelb Vaera, caravan master of Llurthihau, born 1176 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:5",
+   "name": "Vellamaer",
+   "family": "Rithyl",
+   "sex": "male",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:3"
+   },
+   "householdId": "household:135:3",
+   "home": "building:135:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vellamaer Rithyl, caravan master of Llurthihau, born 1188 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:10",
+   "name": "Merin",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:5"
+   },
+   "householdId": "household:135:5",
+   "home": "building:135:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:135:workshop-preserved-food:8",
+    "name": "Llurthihau Preserved food workshop 8",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Eilvae, artisan of Llurthihau, born 1161 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:14",
+   "name": "Zessa",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 71,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:6"
+   },
+   "householdId": "household:135:6",
+   "home": "building:135:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:135:farm:101",
+    "name": "Llurthihau Farm 101",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Aleaneth, farmhand of Llurthihau, born 1140 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:15",
+   "name": "Tebryn",
+   "family": "Hunzaelvae",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:7"
+   },
+   "householdId": "household:135:7",
+   "home": "building:135:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:135:market-stall:86",
+    "name": "Llurthihau Market stall 86",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Hunzaelvae, trader of Llurthihau, born 1187 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:16",
+   "name": "Vrikri",
+   "family": "Hunzaelvae",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:7"
+   },
+   "householdId": "household:135:7",
+   "home": "building:135:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:135:healer:107",
+    "name": "Llurthihau Healer 107",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vrikri Hunzaelvae, healer of Llurthihau, born 1192 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:17",
+   "name": "Szornoth",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:8"
+   },
+   "householdId": "household:135:8",
+   "home": "building:135:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:135:workshop-vinegar:1",
+    "name": "Llurthihau Vinegar workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Eilvae, artisan of Llurthihau, born 1152 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:18",
+   "name": "Ilvae",
+   "family": "Eilvae",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:8"
+   },
+   "householdId": "household:135:8",
+   "home": "building:135:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:135:workshop-boots:13",
+    "name": "Llurthihau Boots workshop 13",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvae Eilvae, artisan of Llurthihau, born 1152 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:2",
+   "name": "Kavarn",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:1"
+   },
+   "householdId": "household:135:1",
+   "home": "building:135:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:135:farm:20",
+    "name": "Llurthihau Farm 20",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarn Vaera, farmhand of Llurthihau, born 1174 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:4",
+   "name": "Durik",
+   "family": "Vaera",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:2"
+   },
+   "householdId": "household:135:2",
+   "home": "building:135:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:135:healer:68",
+    "name": "Llurthihau Healer 68",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durik Vaera, healer of Llurthihau, born 1181 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:6",
+   "name": "Jhauvrae",
+   "family": "Rithyl",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:3"
+   },
+   "householdId": "household:135:3",
+   "home": "building:135:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:135:farm:156",
+    "name": "Llurthihau Farm 156",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrae Rithyl, farmhand of Llurthihau, born 1194 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:7",
+   "name": "Xulvrae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:4"
+   },
+   "householdId": "household:135:4",
+   "home": "building:135:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:135:farm:118",
+    "name": "Llurthihau Farm 118",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvrae Eilvyrr, farmhand of Llurthihau, born 1161 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:8",
+   "name": "Alvrakvar",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:4"
+   },
+   "householdId": "household:135:4",
+   "home": "building:135:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:135:farm:58",
+    "name": "Llurthihau Farm 58",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrakvar Eilvyrr, farmhand of Llurthihau, born 1160 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:9",
+   "name": "Jhauvrae",
+   "family": "Eilvae",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:5"
+   },
+   "householdId": "household:135:5",
+   "home": "building:135:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:135:market-stall:75",
+    "name": "Llurthihau Market stall 75",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrae Eilvae, trader of Llurthihau, born 1157 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:11",
+   "name": "Kavalvrak",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:5"
+   },
+   "householdId": "household:135:5",
+   "home": "building:135:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavalvrak Eilvae, of Llurthihau, a young one, born 1197 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:12",
+   "name": "Darnoth",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:5"
+   },
+   "householdId": "household:135:5",
+   "home": "building:135:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Eilvae, of Llurthihau, a young one, born 1201 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:13",
+   "name": "Ilvrak",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": "household:135:5"
+   },
+   "householdId": "household:135:5",
+   "home": "building:135:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrak Eilvae, of Llurthihau, a young one, born 1209 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

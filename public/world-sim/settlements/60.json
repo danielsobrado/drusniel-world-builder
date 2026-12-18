@@ -3,11 +3,11 @@
  "version": 1,
  "mapId": "astalor-2026",
  "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
- "scenarioId": "baseline-pilot",
- "scenarioName": "Pilot baseline",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "7e7fc3addf845875",
+ "stateChecksum": "5d47472f75811740",
  "settlementId": "settlement:azgaar-burg:60",
  "sourceId": 60,
  "name": "Sshanderi",
@@ -125,7 +125,45 @@
    "mood": "hopeful",
    "hooks": [],
    "introduction": {
-    "text": "I am Fethlaund Rustbag, caravan master of Sshanderi, born 1158 in Llurtheneadhet.",
+    "text": "I am Fethlaund Rustbag, caravan master of Sshanderi, born 1158 in Sshanderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:60:11",
+   "name": "Quevrak",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": "household:60:7"
+   },
+   "householdId": "household:60:7",
+   "home": "building:60:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:60:market-stall:241",
+    "name": "Sshanderi Market stall 241",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrak Mizziir, trader of Sshanderi, born 1175 in Falanenerwin.",
     "model": "draft writer"
    },
    "biography": null
@@ -163,45 +201,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Amirence Chanurthm, artisan of Sshanderi, born 1179 in Sshanderi.",
-    "model": "draft writer"
-   },
-   "biography": null
-  },
-  {
-   "id": "npc:60:11",
-   "name": "Quevrak",
-   "family": "Mizziir",
-   "sex": "male",
-   "age": 36,
-   "role": "worker",
-   "profession": "trader",
-   "tier": "standard",
-   "identity": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "polityId": "region:azgaar-state:3",
-    "faithId": "faith:azgaar:9",
-    "ancestryId": "darkElf"
-   },
-   "upbringing": {
-    "cultureId": "umbra-kori",
-    "cultureSeedId": null,
-    "settlementId": "settlement:azgaar-burg:60",
-    "householdId": "household:60:7"
-   },
-   "householdId": "household:60:7",
-   "home": "building:60:cottage:2",
-   "workplace": {
-    "id": "business:azgaar-burg:60:market-stall:241",
-    "name": "Sshanderi Market stall 241",
-    "kind": "market-stall",
-    "sector": "trade"
-   },
-   "mood": "settled",
-   "hooks": [],
-   "introduction": {
-    "text": "I am Quevrak Mizziir, trader of Sshanderi, born 1175 in Sshanderi.",
+    "text": "I am Amirence Chanurthm, artisan of Sshanderi, born 1179 in Vhaltha.",
     "model": "draft writer"
    },
    "biography": null
@@ -353,7 +353,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Velgoth Aurvyrr, trader of Sshanderi, born 1185 in Sshanderi.",
+    "text": "I am Velgoth Aurvyrr, trader of Sshanderi, born 1185 in Haggheihauiy.",
     "model": "draft writer"
    },
    "biography": null
@@ -429,7 +429,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Elkyn Tlaurvyrr, trader of Sshanderi, born 1184 in Sshanderi.",
+    "text": "I am Elkyn Tlaurvyrr, trader of Sshanderi, born 1184 in Llurtheneadhet.",
     "model": "draft writer"
    },
    "biography": null
@@ -619,7 +619,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Ardryllra Xorvaneth, farmhand of Sshanderi, born 1182 in Haggheihauiy.",
+    "text": "I am Ardryllra Xorvaneth, farmhand of Sshanderi, born 1182 in Sshanderi.",
     "model": "draft writer"
    },
    "biography": null
@@ -695,7 +695,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Alzyr Mleaneth, artisan of Sshanderi, born 1162 in Sshanderi.",
+    "text": "I am Alzyr Mleaneth, artisan of Sshanderi, born 1162 in Falanenerwin.",
     "model": "draft writer"
    },
    "biography": null
@@ -733,7 +733,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Xulle Rustbag, farmhand of Sshanderi, born 1154 in Llurtheneadhet.",
+    "text": "I am Xulle Rustbag, farmhand of Sshanderi, born 1154 in Sshanderi.",
     "model": "draft writer"
    },
    "biography": null
@@ -809,7 +809,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Kavantryl Colvan, farmhand of Sshanderi, born 1166 in Sshanderi.",
+    "text": "I am Kavantryl Colvan, farmhand of Sshanderi, born 1166 in Olraharit.",
     "model": "draft writer"
    },
    "biography": null
@@ -847,7 +847,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Belrith Tlaurvyrr, healer of Sshanderi, born 1150 in Veldrynn.",
+    "text": "I am Belrith Tlaurvyrr, healer of Sshanderi, born 1150 in Sshanderi.",
     "model": "draft writer"
    },
    "biography": null
@@ -880,7 +880,7 @@
    "mood": "settled",
    "hooks": [],
    "introduction": {
-    "text": "I am Belkavarn Colvael, of Sshanderi, retired, born 1144 in Vhaltha.",
+    "text": "I am Belkavarn Colvael, of Sshanderi, retired, born 1144 in Sshanderi.",
     "model": "draft writer"
    },
    "biography": null

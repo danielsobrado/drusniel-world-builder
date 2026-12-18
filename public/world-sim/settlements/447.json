@@ -1,0 +1,362 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:447",
+ "sourceId": 447,
+ "name": "Melranderi",
+ "population": 1248,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:447:1",
+   "name": "Chaelna",
+   "family": "Mleandra",
+   "sex": "male",
+   "age": 28,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:1"
+   },
+   "householdId": "household:447:1",
+   "home": "building:447:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chaelna Mleandra, caravan master of Melranderi, born 1183 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:3",
+   "name": "Kalddrast",
+   "family": "Hlatarill",
+   "sex": "female",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:2"
+   },
+   "householdId": "household:447:2",
+   "home": "building:447:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalddrast Hlatarill, caravan master of Melranderi, born 1177 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:5",
+   "name": "Karith",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:3"
+   },
+   "householdId": "household:447:3",
+   "home": "building:447:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Karith Hlazziir, caravan master of Melranderi, born 1172 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:2",
+   "name": "Myrcia",
+   "family": "Mleandra",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:1"
+   },
+   "householdId": "household:447:1",
+   "home": "building:447:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:447:farm:9",
+    "name": "Melranderi Farm 9",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Mleandra, farmhand of Melranderi, born 1189 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:4",
+   "name": "Aloth",
+   "family": "Hlatarill",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:2"
+   },
+   "householdId": "household:447:2",
+   "home": "building:447:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:447:fishery:29",
+    "name": "Melranderi Fishery 29",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Hlatarill, fisher of Melranderi, born 1178 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:6",
+   "name": "Dhauvrith",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:4"
+   },
+   "householdId": "household:447:4",
+   "home": "building:447:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:447:fishery:14",
+    "name": "Melranderi Fishery 14",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhauvrith Hlazziir, fisher of Melranderi, born 1174 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:7",
+   "name": "Velgoth",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:4"
+   },
+   "householdId": "household:447:4",
+   "home": "building:447:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:447:tavern:7",
+    "name": "Melranderi Tavern 7",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Hlazziir, innkeeper of Melranderi, born 1173 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:8",
+   "name": "Ilvrith",
+   "family": "Auvanrahel",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:5"
+   },
+   "householdId": "household:447:5",
+   "home": "building:447:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:447:workshop-preserved-food:7",
+    "name": "Melranderi Preserved food workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Auvanrahel, artisan of Melranderi, born 1182 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:9",
+   "name": "Ilvyr",
+   "family": "Auvanrahel",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": "household:447:5"
+   },
+   "householdId": "household:447:5",
+   "home": "building:447:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:447:workshop-preserved-food:1",
+    "name": "Melranderi Preserved food workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyr Auvanrahel, artisan of Melranderi, born 1182 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,0 +1,684 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:423",
+ "sourceId": 423,
+ "name": "Skaalluhel",
+ "population": 4079,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 11
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 11
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:423:1",
+   "name": "Dalynd",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:1"
+   },
+   "householdId": "household:423:1",
+   "home": "building:423:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dalynd Mizzir, caravan master of Skaalluhel, born 1178 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:3",
+   "name": "Ughyra",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 31,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:2"
+   },
+   "householdId": "household:423:2",
+   "home": "building:423:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ughyra Tlaurvyrr, caravan master of Skaalluhel, born 1180 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:5",
+   "name": "Nathmor",
+   "family": "Mlezrilvan",
+   "sex": "female",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:3"
+   },
+   "householdId": "household:423:3",
+   "home": "building:423:townhouse:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nathmor Mlezrilvan, caravan master of Skaalluhel, born 1162 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:11",
+   "name": "Tebryldar",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:6"
+   },
+   "householdId": "household:423:6",
+   "home": "building:423:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:423:fishery:5",
+    "name": "Skaalluhel Fishery 5",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Hlazziir, fisher of Skaalluhel, born 1158 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:12",
+   "name": "Umrina",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:6"
+   },
+   "householdId": "household:423:6",
+   "home": "building:423:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:423:workshop-cloth:10",
+    "name": "Skaalluhel Cloth workshop 10",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Hlazziir, artisan of Skaalluhel, born 1160 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:14",
+   "name": "Vloquavra",
+   "family": "Vandraera",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:7"
+   },
+   "householdId": "household:423:7",
+   "home": "building:423:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:423:fishery:73",
+    "name": "Skaalluhel Fishery 73",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vloquavra Vandraera, fisher of Skaalluhel, born 1196 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:15",
+   "name": "Aloth",
+   "family": "Vandraera",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:7"
+   },
+   "householdId": "household:423:7",
+   "home": "building:423:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:423:bakery:16",
+    "name": "Skaalluhel Bakery 16",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Vandraera, baker of Skaalluhel, born 1196 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:16",
+   "name": "Aressa",
+   "family": "Aleandrath",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:8"
+   },
+   "householdId": "household:423:8",
+   "home": "building:423:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:423:watch-post:3",
+    "name": "Skaalluhel Watch post 3",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Aleandrath, watchman of Skaalluhel, born 1158 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:17",
+   "name": "Szorn",
+   "family": "Aleandrath",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:8"
+   },
+   "householdId": "household:423:8",
+   "home": "building:423:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:423:fishery:81",
+    "name": "Skaalluhel Fishery 81",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Aleandrath, fisher of Skaalluhel, born 1153 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:2",
+   "name": "Iymra",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:1"
+   },
+   "householdId": "household:423:1",
+   "home": "building:423:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:423:farm:57",
+    "name": "Skaalluhel Farm 57",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymra Mizzir, farmhand of Skaalluhel, born 1178 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:4",
+   "name": "Aloth",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:2"
+   },
+   "householdId": "household:423:2",
+   "home": "building:423:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:423:farm:7",
+    "name": "Skaalluhel Farm 7",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Tlaurvyrr, farmhand of Skaalluhel, born 1183 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:6",
+   "name": "Xullra",
+   "family": "Rithyl",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:4"
+   },
+   "householdId": "household:423:4",
+   "home": "building:423:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:423:tavern:28",
+    "name": "Skaalluhel Tavern 28",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xullra Rithyl, innkeeper of Skaalluhel, born 1196 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:7",
+   "name": "Veldar",
+   "family": "Rithyl",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:4"
+   },
+   "householdId": "household:423:4",
+   "home": "building:423:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:423:market-stall:103",
+    "name": "Skaalluhel Market stall 103",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Veldar Rithyl, trader of Skaalluhel, born 1192 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:8",
+   "name": "Quavrae",
+   "family": "Mixorvan",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:5"
+   },
+   "householdId": "household:423:5",
+   "home": "building:423:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:423:fishery:7",
+    "name": "Skaalluhel Fishery 7",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Mixorvan, fisher of Skaalluhel, born 1185 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:10",
+   "name": "Elrith",
+   "family": "Mixorvan",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:5"
+   },
+   "householdId": "household:423:5",
+   "home": "building:423:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrith Mixorvan, of Skaalluhel, a young one, born 1204 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:13",
+   "name": "Szorn",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:6"
+   },
+   "householdId": "household:423:6",
+   "home": "building:423:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Hlazziir, of Skaalluhel, a young one, born 1207 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:18",
+   "name": "Kiva",
+   "family": "Aleandrath",
+   "sex": "female",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:8"
+   },
+   "householdId": "household:423:8",
+   "home": "building:423:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kiva Aleandrath, of Skaalluhel, a young one, born 1199 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:9",
+   "name": "Ilvrak",
+   "family": "Mixorvan",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": "household:423:5"
+   },
+   "householdId": "household:423:5",
+   "home": "building:423:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrak Mixorvan, of Skaalluhel, a young one, born 1203 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,0 +1,1087 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:299",
+ "sourceId": 299,
+ "name": "Uldarcrindra",
+ "population": 12688,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 22
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 22
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:299:1",
+   "name": "Kayngrand",
+   "family": "Alean",
+   "sex": "male",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:1"
+   },
+   "householdId": "household:299:1",
+   "home": "building:299:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kayngrand Alean, caravan master of Uldarcrindra, born 1178 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:2",
+   "name": "Ulssin",
+   "family": "Mlezrilvra",
+   "sex": "male",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:2"
+   },
+   "householdId": "household:299:2",
+   "home": "building:299:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulssin Mlezrilvra, caravan master of Uldarcrindra, born 1173 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:4",
+   "name": "Ranzannth",
+   "family": "Shadecoil",
+   "sex": "male",
+   "age": 31,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:3"
+   },
+   "householdId": "household:299:3",
+   "home": "building:299:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ranzannth Shadecoil, caravan master of Uldarcrindra, born 1180 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:10",
+   "name": "Szorvrith",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:6"
+   },
+   "householdId": "household:299:6",
+   "home": "building:299:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:299:tailor:50",
+    "name": "Uldarcrindra Tailor 50",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorvrith Tlauvaneth, tailor of Uldarcrindra, born 1190 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:11",
+   "name": "Zelvae",
+   "family": "Tlauvaneth",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:6"
+   },
+   "householdId": "household:299:6",
+   "home": "building:299:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:155",
+    "name": "Uldarcrindra Farm 155",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvae Tlauvaneth, farmhand of Uldarcrindra, born 1192 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:15",
+   "name": "Elrith",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:7"
+   },
+   "householdId": "household:299:7",
+   "home": "building:299:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:299:fishery:23",
+    "name": "Uldarcrindra Fishery 23",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrith Mizziir, fisher of Uldarcrindra, born 1186 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:16",
+   "name": "Akorra",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 24,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:7"
+   },
+   "householdId": "household:299:7",
+   "home": "building:299:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:299:watch-post:10",
+    "name": "Uldarcrindra Watch post 10",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Mizziir, watchman of Uldarcrindra, born 1187 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:19",
+   "name": "Quavrina",
+   "family": "Baelvyl",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:8"
+   },
+   "householdId": "household:299:8",
+   "home": "building:299:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:9",
+    "name": "Uldarcrindra Farm 9",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrina Baelvyl, farmhand of Uldarcrindra, born 1166 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:20",
+   "name": "Jaezryn",
+   "family": "Baelvyl",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:8"
+   },
+   "householdId": "household:299:8",
+   "home": "building:299:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:74",
+    "name": "Uldarcrindra Farm 74",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Baelvyl, farmhand of Uldarcrindra, born 1168 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:22",
+   "name": "Ilvrith",
+   "family": "Rilvrae",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:9"
+   },
+   "householdId": "household:299:9",
+   "home": "building:299:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:45",
+    "name": "Uldarcrindra Farm 45",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Rilvrae, farmhand of Uldarcrindra, born 1182 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:23",
+   "name": "Kizzy",
+   "family": "Rilvrae",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:9"
+   },
+   "householdId": "household:299:9",
+   "home": "building:299:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:fishery:193",
+    "name": "Uldarcrindra Fishery 193",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kizzy Rilvrae, fisher of Uldarcrindra, born 1181 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:24",
+   "name": "Umra",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:10"
+   },
+   "householdId": "household:299:10",
+   "home": "building:299:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:299:tavern:53",
+    "name": "Uldarcrindra Tavern 53",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Xorvyl, innkeeper of Uldarcrindra, born 1159 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:25",
+   "name": "Gelkavar",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:10"
+   },
+   "householdId": "household:299:10",
+   "home": "building:299:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:299:healer:104",
+    "name": "Uldarcrindra Healer 104",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkavar Xorvyl, healer of Uldarcrindra, born 1156 in Sschizex.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:28",
+   "name": "Aressa",
+   "family": "Alean",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:11"
+   },
+   "householdId": "household:299:11",
+   "home": "building:299:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:91",
+    "name": "Uldarcrindra Farm 91",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Alean, farmhand of Uldarcrindra, born 1180 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:29",
+   "name": "Noric",
+   "family": "Alean",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:11"
+   },
+   "householdId": "household:299:11",
+   "home": "building:299:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:299:market-stall:239",
+    "name": "Uldarcrindra Market stall 239",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Noric Alean, trader of Uldarcrindra, born 1174 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:3",
+   "name": "Akorrae",
+   "family": "Mlezrilvra",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:2"
+   },
+   "householdId": "household:299:2",
+   "home": "building:299:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:fishery:177",
+    "name": "Uldarcrindra Fishery 177",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Mlezrilvra, fisher of Uldarcrindra, born 1173 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:5",
+   "name": "Talvra",
+   "family": "Shadecoil",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:3"
+   },
+   "householdId": "household:299:3",
+   "home": "building:299:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:healer:11",
+    "name": "Uldarcrindra Healer 11",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvra Shadecoil, healer of Uldarcrindra, born 1181 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:6",
+   "name": "Nedra",
+   "family": "Baezzir",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:4"
+   },
+   "householdId": "household:299:4",
+   "home": "building:299:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:smithy:16",
+    "name": "Uldarcrindra Smithy 16",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Baezzir, smith of Uldarcrindra, born 1190 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:7",
+   "name": "Vorvar",
+   "family": "Baezzir",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:4"
+   },
+   "householdId": "household:299:4",
+   "home": "building:299:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:market-stall:305",
+    "name": "Uldarcrindra Market stall 305",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Baezzir, trader of Uldarcrindra, born 1187 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:8",
+   "name": "Alvrith",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:5"
+   },
+   "householdId": "household:299:5",
+   "home": "building:299:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:workshop-sails:56",
+    "name": "Uldarcrindra Sails workshop 56",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrith Xorvyl, artisan of Uldarcrindra, born 1162 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:9",
+   "name": "Zessa",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:5"
+   },
+   "householdId": "household:299:5",
+   "home": "building:299:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:299:bakery:53",
+    "name": "Uldarcrindra Bakery 53",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Xorvyl, baker of Uldarcrindra, born 1156 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:17",
+   "name": "Talvyn",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:7"
+   },
+   "householdId": "household:299:7",
+   "home": "building:299:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyn Mizziir, of Uldarcrindra, retired, born 1151 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:26",
+   "name": "Ilvar",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 60,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:10"
+   },
+   "householdId": "household:299:10",
+   "home": "building:299:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:299:farm:136",
+    "name": "Uldarcrindra Farm 136",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Xorvyl, farmhand of Uldarcrindra, born 1151 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:12",
+   "name": "Belgotar",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:6"
+   },
+   "householdId": "household:299:6",
+   "home": "building:299:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belgotar Tlauvaneth, of Uldarcrindra, a young one, born 1210 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:13",
+   "name": "Jaezryn",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:6"
+   },
+   "householdId": "household:299:6",
+   "home": "building:299:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Tlauvaneth, of Uldarcrindra, a young one, born 1211 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:14",
+   "name": "Umra",
+   "family": "Tlauvaneth",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:6"
+   },
+   "householdId": "household:299:6",
+   "home": "building:299:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Tlauvaneth, of Uldarcrindra, a young one, born 1211 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:18",
+   "name": "Phaezryl",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:7"
+   },
+   "householdId": "household:299:7",
+   "home": "building:299:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Mizziir, of Uldarcrindra, a young one, born 1204 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:21",
+   "name": "Alvrith",
+   "family": "Baelvyl",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:8"
+   },
+   "householdId": "household:299:8",
+   "home": "building:299:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrith Baelvyl, of Uldarcrindra, a young one, born 1208 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:299:27",
+   "name": "Myrcia",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:299",
+    "householdId": "household:299:10"
+   },
+   "householdId": "household:299:10",
+   "home": "building:299:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Xorvyl, of Uldarcrindra, a young one, born 1204 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

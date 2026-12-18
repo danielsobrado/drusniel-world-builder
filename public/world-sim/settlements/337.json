@@ -1,0 +1,1054 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:337",
+ "sourceId": 337,
+ "name": "Betheimyd",
+ "population": 10277,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 17
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 17
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:337:1",
+   "name": "Sshael",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 51,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:1"
+   },
+   "householdId": "household:337:1",
+   "home": "building:337:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sshael Eilvael, caravan master of Betheimyd, born 1160 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:3",
+   "name": "Maelnanzi",
+   "family": "Gualyn",
+   "sex": "male",
+   "age": 43,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:2"
+   },
+   "householdId": "household:337:2",
+   "home": "building:337:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Maelnanzi Gualyn, caravan master of Betheimyd, born 1168 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:5",
+   "name": "Cannssis",
+   "family": "Hlauvael",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:3"
+   },
+   "householdId": "household:337:3",
+   "home": "building:337:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Cannssis Hlauvael, caravan master of Betheimyd, born 1189 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:11",
+   "name": "Alzyr",
+   "family": "Auvandra",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:5"
+   },
+   "householdId": "household:337:5",
+   "home": "building:337:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:market-stall:321",
+    "name": "Betheimyd Market stall 321",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Auvandra, trader of Betheimyd, born 1183 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:12",
+   "name": "Tazzy",
+   "family": "Auvandra",
+   "sex": "female",
+   "age": 24,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:5"
+   },
+   "householdId": "household:337:5",
+   "home": "building:337:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:market-stall:276",
+    "name": "Betheimyd Market stall 276",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tazzy Auvandra, trader of Betheimyd, born 1187 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:13",
+   "name": "Bete",
+   "family": "Auvandra",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:5"
+   },
+   "householdId": "household:337:5",
+   "home": "building:337:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:220",
+    "name": "Betheimyd Farm 220",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bete Auvandra, farmhand of Betheimyd, born 1151 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:15",
+   "name": "Quavrae",
+   "family": "Rithyl",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:6"
+   },
+   "householdId": "household:337:6",
+   "home": "building:337:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:tavern:9",
+    "name": "Betheimyd Tavern 9",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Rithyl, innkeeper of Betheimyd, born 1189 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:16",
+   "name": "Belkyn",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:7"
+   },
+   "householdId": "household:337:7",
+   "home": "building:337:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:workshop-beer:30",
+    "name": "Betheimyd Beer workshop 30",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Mizziir, artisan of Betheimyd, born 1152 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:17",
+   "name": "Quevrith",
+   "family": "Rilvrael",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:8"
+   },
+   "householdId": "household:337:8",
+   "home": "building:337:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:healer:126",
+    "name": "Betheimyd Healer 126",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Rilvrael, healer of Betheimyd, born 1182 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:18",
+   "name": "Quavrith",
+   "family": "Rilvrael",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:8"
+   },
+   "householdId": "household:337:8",
+   "home": "building:337:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:51",
+    "name": "Betheimyd Farm 51",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Rilvrael, farmhand of Betheimyd, born 1181 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:19",
+   "name": "Darnoth",
+   "family": "Rilvan",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:9"
+   },
+   "householdId": "household:337:9",
+   "home": "building:337:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:200",
+    "name": "Betheimyd Farm 200",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Rilvan, farmhand of Betheimyd, born 1163 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:2",
+   "name": "Valvrak",
+   "family": "Eilvael",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:1"
+   },
+   "householdId": "household:337:1",
+   "home": "building:337:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:246",
+    "name": "Betheimyd Farm 246",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valvrak Eilvael, farmhand of Betheimyd, born 1166 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:20",
+   "name": "Kavalzyr",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:10"
+   },
+   "householdId": "household:337:10",
+   "home": "building:337:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:337:smithy:14",
+    "name": "Betheimyd Smithy 14",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavalzyr Aurvyl, smith of Betheimyd, born 1177 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:21",
+   "name": "Malvae",
+   "family": "Aurvyl",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:10"
+   },
+   "householdId": "household:337:10",
+   "home": "building:337:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:218",
+    "name": "Betheimyd Farm 218",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Aurvyl, farmhand of Betheimyd, born 1181 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:22",
+   "name": "Vorvae",
+   "family": "Aurvyl",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:11"
+   },
+   "householdId": "household:337:11",
+   "home": "building:337:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:337:workshop-preserved-food:20",
+    "name": "Betheimyd Preserved food workshop 20",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Aurvyl, artisan of Betheimyd, born 1185 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:23",
+   "name": "Kalzyr",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:11"
+   },
+   "householdId": "household:337:11",
+   "home": "building:337:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:173",
+    "name": "Betheimyd Farm 173",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Aurvyl, farmhand of Betheimyd, born 1190 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:27",
+   "name": "Vorvar",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 68,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:14"
+   },
+   "householdId": "household:337:14",
+   "home": "building:337:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:147",
+    "name": "Betheimyd Farm 147",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Xorvyl, farmhand of Betheimyd, born 1143 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:28",
+   "name": "Kalzyr",
+   "family": "Alezrithyl",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:15"
+   },
+   "householdId": "household:337:15",
+   "home": "building:337:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:85",
+    "name": "Betheimyd Farm 85",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Alezrithyl, farmhand of Betheimyd, born 1161 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:4",
+   "name": "Lirdulle",
+   "family": "Gualyn",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:2"
+   },
+   "householdId": "household:337:2",
+   "home": "building:337:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:workshop-harnesses:3",
+    "name": "Betheimyd Harnesses workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Gualyn, artisan of Betheimyd, born 1173 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:6",
+   "name": "Darnoth",
+   "family": "Hlauvael",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:3"
+   },
+   "householdId": "household:337:3",
+   "home": "building:337:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:tavern:69",
+    "name": "Betheimyd Tavern 69",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Hlauvael, innkeeper of Betheimyd, born 1190 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:7",
+   "name": "Zakvaloth",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:4"
+   },
+   "householdId": "household:337:4",
+   "home": "building:337:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:farm:262",
+    "name": "Betheimyd Farm 262",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvaloth Vaneth, farmhand of Betheimyd, born 1172 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:8",
+   "name": "Vorvae",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:4"
+   },
+   "householdId": "household:337:4",
+   "home": "building:337:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:337:bakery:12",
+    "name": "Betheimyd Bakery 12",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Vaneth, baker of Betheimyd, born 1168 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:25",
+   "name": "Kavalzyr",
+   "family": "Zauvaneth",
+   "sex": "male",
+   "age": 74,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:12"
+   },
+   "householdId": "household:337:12",
+   "home": "building:337:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavalzyr Zauvaneth, of Betheimyd, retired, born 1137 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:26",
+   "name": "Aloth",
+   "family": "Baezziir",
+   "sex": "male",
+   "age": 79,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:13"
+   },
+   "householdId": "household:337:13",
+   "home": "building:337:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Baezziir, of Betheimyd, retired, born 1132 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:10",
+   "name": "Quavrae",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:4"
+   },
+   "householdId": "household:337:4",
+   "home": "building:337:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Vaneth, of Betheimyd, a young one, born 1208 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:14",
+   "name": "Orvarnoth",
+   "family": "Auvandra",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:5"
+   },
+   "householdId": "household:337:5",
+   "home": "building:337:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvarnoth Auvandra, of Betheimyd, a young one, born 1210 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:24",
+   "name": "Aressa",
+   "family": "Aurvyl",
+   "sex": "female",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:11"
+   },
+   "householdId": "household:337:11",
+   "home": "building:337:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Aurvyl, of Betheimyd, a young one, born 1206 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:9",
+   "name": "Lirdulle",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": "household:337:4"
+   },
+   "householdId": "household:337:4",
+   "home": "building:337:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulle Vaneth, of Betheimyd, a young one, born 1197 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,14 +1,26 @@
 """Which settlements a scenario simulates."""
 
 from ..api.errors import ApiError
+from ..peoples.regions import delved_region
 from ..world.model import WorldModel
 from .contracts import Scope
+
+
+def delved_towns(model: WorldModel) -> dict[str, str]:
+    """Every town that lives in the rock or keeps a hold there, with its region."""
+    peoples = model.config.peoples
+    cultures = peoples["sourceMappings"]
+    return {record["id"]: region for record in model.audit["settlements"]
+            if (region := delved_region(peoples, record["stateName"], cultures.get(
+                (record.get("cultureId") or "").removeprefix("culture:azgaar:"))))}
 
 
 def resolve_scope(model: WorldModel, scope: Scope, max_settlements: int) -> list[str]:
     settlements = model.audit["settlements"]
     if scope.type == "pilot":
         ids = [r["settlementId"] for r in model.pilot["roles"]]
+    elif scope.type == "delved":
+        ids = list(delved_towns(model))
     elif scope.type == "state":
         ids = [s["id"] for s in settlements if s["stateId"] == scope.id]
     elif scope.type == "province":

@@ -1,0 +1,651 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:100",
+ "sourceId": 100,
+ "name": "Haggheihauiy",
+ "population": 3490,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 9
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 9
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:100:1",
+   "name": "Skarantha",
+   "family": "Zauvraera",
+   "sex": "male",
+   "age": 50,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:1"
+   },
+   "householdId": "household:100:1",
+   "home": "building:100:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skarantha Zauvraera, caravan master of Haggheihauiy, born 1161 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:2",
+   "name": "Baethlidu",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:2"
+   },
+   "householdId": "household:100:2",
+   "home": "building:100:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Baethlidu Xorvyl, caravan master of Haggheihauiy, born 1189 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:4",
+   "name": "Baethinas",
+   "family": "Mleandra",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:3"
+   },
+   "householdId": "household:100:3",
+   "home": "building:100:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Baethinas Mleandra, caravan master of Haggheihauiy, born 1172 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:10",
+   "name": "Quavrae",
+   "family": "Tlauvaneth",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:7"
+   },
+   "householdId": "household:100:7",
+   "home": "building:100:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:100:smithy:1",
+    "name": "Haggheihauiy Smithy 1",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Tlauvaneth, smith of Haggheihauiy, born 1157 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:11",
+   "name": "Kavantryn",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:7"
+   },
+   "householdId": "household:100:7",
+   "home": "building:100:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:100:farm:39",
+    "name": "Haggheihauiy Farm 39",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavantryn Tlauvaneth, farmhand of Haggheihauiy, born 1152 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:12",
+   "name": "Alzyr",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:8"
+   },
+   "householdId": "household:100:8",
+   "home": "building:100:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:farm:41",
+    "name": "Haggheihauiy Farm 41",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Aleaneth, farmhand of Haggheihauiy, born 1178 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:13",
+   "name": "Belvrae",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:8"
+   },
+   "householdId": "household:100:8",
+   "home": "building:100:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:healer:30",
+    "name": "Haggheihauiy Healer 30",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvrae Aleaneth, healer of Haggheihauiy, born 1183 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:14",
+   "name": "Iymrina",
+   "family": "Mleandra",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:9"
+   },
+   "householdId": "household:100:9",
+   "home": "building:100:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:tavern:24",
+    "name": "Haggheihauiy Tavern 24",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrina Mleandra, innkeeper of Haggheihauiy, born 1160 in Falanenerwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:15",
+   "name": "Tebryn",
+   "family": "Mleandra",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:9"
+   },
+   "householdId": "household:100:9",
+   "home": "building:100:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:farm:5",
+    "name": "Haggheihauiy Farm 5",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Mleandra, farmhand of Haggheihauiy, born 1156 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:16",
+   "name": "Xulvrae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:10"
+   },
+   "householdId": "household:100:10",
+   "home": "building:100:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:100:tailor:1",
+    "name": "Haggheihauiy Tailor 1",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvrae Mizziir, tailor of Haggheihauiy, born 1176 in Veldrynn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:3",
+   "name": "Velrin",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:2"
+   },
+   "householdId": "household:100:2",
+   "home": "building:100:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:100:farm:48",
+    "name": "Haggheihauiy Farm 48",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velrin Xorvyl, farmhand of Haggheihauiy, born 1194 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:5",
+   "name": "Aressa",
+   "family": "Mleandra",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:3"
+   },
+   "householdId": "household:100:3",
+   "home": "building:100:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:100:workshop-arms:16",
+    "name": "Haggheihauiy Arms workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Mleandra, artisan of Haggheihauiy, born 1174 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:7",
+   "name": "Jhauvrae",
+   "family": "Mleandrael",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:5"
+   },
+   "householdId": "household:100:5",
+   "home": "building:100:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:market-stall:50",
+    "name": "Haggheihauiy Market stall 50",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrae Mleandrael, trader of Haggheihauiy, born 1179 in Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:8",
+   "name": "Phaezryl",
+   "family": "Mleandrael",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:5"
+   },
+   "householdId": "household:100:5",
+   "home": "building:100:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:100:farm:23",
+    "name": "Haggheihauiy Farm 23",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Mleandrael, farmhand of Haggheihauiy, born 1178 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:9",
+   "name": "Krika",
+   "family": "Asadisis",
+   "sex": "female",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:6"
+   },
+   "householdId": "household:100:6",
+   "home": "building:100:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Krika Asadisis, of Haggheihauiy, retired, born 1144 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:6",
+   "name": "Alzyr",
+   "family": "Zauvraera",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:4"
+   },
+   "householdId": "household:100:4",
+   "home": "building:100:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Zauvraera, of Haggheihauiy, retired, born 1151 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:17",
+   "name": "Iymrina",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": "household:100:10"
+   },
+   "householdId": "household:100:10",
+   "home": "building:100:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrina Mizziir, of Haggheihauiy, a young one, born 1204 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

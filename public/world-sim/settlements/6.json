@@ -1,0 +1,2395 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:6",
+ "sourceId": 6,
+ "name": "Metasadhell",
+ "population": 36533,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 83
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 83
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:6:1",
+   "name": "Ardra",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:1"
+   },
+   "householdId": "household:6:1",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:market-stall:49",
+    "name": "Metasadhell Market stall 49",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardra Rilvyrr, trader of Metasadhell, born 1161 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:10",
+   "name": "Vyrvassa",
+   "family": "Zauvra",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:5"
+   },
+   "householdId": "household:6:5",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:346",
+    "name": "Metasadhell Tavern 346",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vyrvassa Zauvra, innkeeper of Metasadhell, born 1164 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:11",
+   "name": "Jayl",
+   "family": "Zauvra",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:5"
+   },
+   "householdId": "household:6:5",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:68",
+    "name": "Metasadhell Farm 68",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jayl Zauvra, farmhand of Metasadhell, born 1167 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:13",
+   "name": "Merin",
+   "family": "Zauvrael",
+   "sex": "male",
+   "age": 70,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:6"
+   },
+   "householdId": "household:6:6",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:398",
+    "name": "Metasadhell Tavern 398",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Zauvrael, innkeeper of Metasadhell, born 1141 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:14",
+   "name": "Malvae",
+   "family": "Colvyl",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:7"
+   },
+   "householdId": "household:6:7",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-oil:118",
+    "name": "Metasadhell Oil workshop 118",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Colvyl, artisan of Metasadhell, born 1165 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:15",
+   "name": "Beszorn",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:7"
+   },
+   "householdId": "household:6:7",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:422",
+    "name": "Metasadhell Tavern 422",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beszorn Colvyl, innkeeper of Metasadhell, born 1167 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:16",
+   "name": "Phaezryl",
+   "family": "Zaera",
+   "sex": "male",
+   "age": 48,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:8"
+   },
+   "householdId": "household:6:8",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:healer:438",
+    "name": "Metasadhell Healer 438",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Zaera, healer of Metasadhell, born 1163 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:17",
+   "name": "Talvyr",
+   "family": "Zaera",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:8"
+   },
+   "householdId": "household:6:8",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:150",
+    "name": "Metasadhell Farm 150",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyr Zaera, farmhand of Metasadhell, born 1161 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:19",
+   "name": "Lirdulvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:9"
+   },
+   "householdId": "household:6:9",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-artillery:42",
+    "name": "Metasadhell Artillery workshop 42",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvae Freth, artisan of Metasadhell, born 1173 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:2",
+   "name": "Sigdisa",
+   "family": "Hammerbrow",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:2"
+   },
+   "householdId": "household:6:2",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:284",
+    "name": "Metasadhell Tavern 284",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigdisa Hammerbrow, innkeeper of Metasadhell, born 1196 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:20",
+   "name": "Aloth",
+   "family": "Freth",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:9"
+   },
+   "householdId": "household:6:9",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-coal:45",
+    "name": "Metasadhell Coal workshop 45",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Freth, artisan of Metasadhell, born 1169 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:23",
+   "name": "Vald",
+   "family": "Enthath",
+   "sex": "male",
+   "age": 68,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:10"
+   },
+   "householdId": "household:6:10",
+   "home": "building:6:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:105",
+    "name": "Metasadhell Farm 105",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vald Enthath, farmhand of Metasadhell, born 1143 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:25",
+   "name": "Volkalzyr",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:11"
+   },
+   "householdId": "household:6:11",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:healer:640",
+    "name": "Metasadhell Healer 640",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Volkalzyr Colvyl, healer of Metasadhell, born 1182 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:26",
+   "name": "Akri",
+   "family": "Colvyl",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:11"
+   },
+   "householdId": "household:6:11",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:156",
+    "name": "Metasadhell Farm 156",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akri Colvyl, farmhand of Metasadhell, born 1188 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:27",
+   "name": "Xulvyn",
+   "family": "Hlauvanra",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:12"
+   },
+   "householdId": "household:6:12",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:merchant-house:208",
+    "name": "Metasadhell Merchant house 208",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyn Hlauvanra, merchant of Metasadhell, born 1191 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:28",
+   "name": "Mzerin",
+   "family": "Rilvael",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:13"
+   },
+   "householdId": "household:6:13",
+   "home": "building:6:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:fishery:13",
+    "name": "Metasadhell Fishery 13",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Rilvael, fisher of Metasadhell, born 1194 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:29",
+   "name": "Jhauvra",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:13"
+   },
+   "householdId": "household:6:13",
+   "home": "building:6:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-oil:38",
+    "name": "Metasadhell Oil workshop 38",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Rilvael, artisan of Metasadhell, born 1194 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:3",
+   "name": "Ilvar",
+   "family": "Hammerbrow",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:2"
+   },
+   "householdId": "household:6:2",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:market-stall:611",
+    "name": "Metasadhell Market stall 611",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Hammerbrow, trader of Metasadhell, born 1196 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:30",
+   "name": "Zitt",
+   "family": "Silkstep",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:14"
+   },
+   "householdId": "household:6:14",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-ceramics:5",
+    "name": "Metasadhell Ceramics workshop 5",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zitt Silkstep, artisan of Metasadhell, born 1188 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:31",
+   "name": "Orgalzyr",
+   "family": "Silkstep",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:14"
+   },
+   "householdId": "household:6:14",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-barrels:87",
+    "name": "Metasadhell Barrels workshop 87",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalzyr Silkstep, artisan of Metasadhell, born 1189 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:32",
+   "name": "Beszorn",
+   "family": "Zaera",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:15"
+   },
+   "householdId": "household:6:15",
+   "home": "building:6:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:market-stall:51",
+    "name": "Metasadhell Market stall 51",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beszorn Zaera, trader of Metasadhell, born 1182 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:33",
+   "name": "Xulvae",
+   "family": "Zaera",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:15"
+   },
+   "householdId": "household:6:15",
+   "home": "building:6:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:market-stall:56",
+    "name": "Metasadhell Market stall 56",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Zaera, trader of Metasadhell, born 1176 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:34",
+   "name": "Nedra",
+   "family": "Zaera",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:15"
+   },
+   "householdId": "household:6:15",
+   "home": "building:6:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:merchant-house:32",
+    "name": "Metasadhell Merchant house 32",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Zaera, merchant of Metasadhell, born 1151 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:37",
+   "name": "Merin",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:merchant-house:214",
+    "name": "Metasadhell Merchant house 214",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Xorvan, merchant of Metasadhell, born 1174 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:38",
+   "name": "Zelvae",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:merchant-house:189",
+    "name": "Metasadhell Merchant house 189",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvae Xorvan, merchant of Metasadhell, born 1179 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:4",
+   "name": "Merin",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:3"
+   },
+   "householdId": "household:6:3",
+   "home": "building:6:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:336",
+    "name": "Metasadhell Tavern 336",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Aurvyrr, innkeeper of Metasadhell, born 1191 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:43",
+   "name": "Velrin",
+   "family": "Hunzauvan",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:17"
+   },
+   "householdId": "household:6:17",
+   "home": "building:6:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-artillery:70",
+    "name": "Metasadhell Artillery workshop 70",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velrin Hunzauvan, artisan of Metasadhell, born 1170 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:44",
+   "name": "Aloth",
+   "family": "Eilvrae",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:18"
+   },
+   "householdId": "household:6:18",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:fishery:209",
+    "name": "Metasadhell Fishery 209",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Eilvrae, fisher of Metasadhell, born 1165 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:45",
+   "name": "Jhauvra",
+   "family": "Eilvrae",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:18"
+   },
+   "householdId": "household:6:18",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:bakery:103",
+    "name": "Metasadhell Bakery 103",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Eilvrae, baker of Metasadhell, born 1165 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:48",
+   "name": "Beszorn",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:20"
+   },
+   "householdId": "household:6:20",
+   "home": "building:6:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:smithy:58",
+    "name": "Metasadhell Smithy 58",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beszorn Colvrael, smith of Metasadhell, born 1190 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:49",
+   "name": "Jhauvra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:20"
+   },
+   "householdId": "household:6:20",
+   "home": "building:6:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:tavern:118",
+    "name": "Metasadhell Tavern 118",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvra Colvrael, innkeeper of Metasadhell, born 1186 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:5",
+   "name": "Ardra",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:3"
+   },
+   "householdId": "household:6:3",
+   "home": "building:6:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-candles:40",
+    "name": "Metasadhell Candles workshop 40",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardra Aurvyrr, artisan of Metasadhell, born 1195 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:52",
+   "name": "Lunna",
+   "family": "Chethar",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:21"
+   },
+   "householdId": "household:6:21",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:231",
+    "name": "Metasadhell Farm 231",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lunna Chethar, farmhand of Metasadhell, born 1190 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:53",
+   "name": "Jayl",
+   "family": "Chethar",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:21"
+   },
+   "householdId": "household:6:21",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-coal:53",
+    "name": "Metasadhell Coal workshop 53",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jayl Chethar, artisan of Metasadhell, born 1184 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:54",
+   "name": "Darnoth",
+   "family": "Zauvrael",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:22"
+   },
+   "householdId": "household:6:22",
+   "home": "building:6:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:6:merchant-house:136",
+    "name": "Metasadhell Merchant house 136",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Zauvrael, merchant of Metasadhell, born 1194 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:57",
+   "name": "Aloth",
+   "family": "Eilvrae",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:23"
+   },
+   "householdId": "household:6:23",
+   "home": "building:6:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-candles:88",
+    "name": "Metasadhell Candles workshop 88",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Eilvrae, artisan of Metasadhell, born 1185 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:58",
+   "name": "Jharessa",
+   "family": "Eilvrae",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:23"
+   },
+   "householdId": "household:6:23",
+   "home": "building:6:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:farm:13",
+    "name": "Metasadhell Farm 13",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Eilvrae, farmhand of Metasadhell, born 1181 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:59",
+   "name": "Velkavar",
+   "family": "Hlauvanra",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:24"
+   },
+   "householdId": "household:6:24",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:fishery:303",
+    "name": "Metasadhell Fishery 303",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Hlauvanra, fisher of Metasadhell, born 1191 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:60",
+   "name": "Lirdulvra",
+   "family": "Hlauvanra",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:24"
+   },
+   "householdId": "household:6:24",
+   "home": "building:6:tenement:3",
+   "workplace": {
+    "id": "business:azgaar-burg:6:market-stall:353",
+    "name": "Metasadhell Market stall 353",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvra Hlauvanra, trader of Metasadhell, born 1186 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:61",
+   "name": "Talvassa",
+   "family": "Bapryn",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:25"
+   },
+   "householdId": "household:6:25",
+   "home": "building:6:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:6:workshop-coal:80",
+    "name": "Metasadhell Coal workshop 80",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvassa Bapryn, artisan of Metasadhell, born 1162 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:62",
+   "name": "Orgalzyr",
+   "family": "Bapryn",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:25"
+   },
+   "householdId": "household:6:25",
+   "home": "building:6:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:6:watch-post:22",
+    "name": "Metasadhell Watch post 22",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalzyr Bapryn, watchman of Metasadhell, born 1159 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:8",
+   "name": "Beszorn",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:4"
+   },
+   "householdId": "household:6:4",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:healer:265",
+    "name": "Metasadhell Healer 265",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Beszorn Xorvan, healer of Metasadhell, born 1156 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:9",
+   "name": "Fella",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:4"
+   },
+   "householdId": "household:6:4",
+   "home": "building:6:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:6:watch-post:45",
+    "name": "Metasadhell Watch post 45",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fella Xorvan, watchman of Metasadhell, born 1152 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:12",
+   "name": "Malvae",
+   "family": "Zauvrael",
+   "sex": "female",
+   "age": 66,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:6"
+   },
+   "householdId": "household:6:6",
+   "home": "building:6:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Zauvrael, of Metasadhell, retired, born 1145 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:24",
+   "name": "Umraelae",
+   "family": "Enthath",
+   "sex": "female",
+   "age": 74,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:10"
+   },
+   "householdId": "household:6:10",
+   "home": "building:6:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umraelae Enthath, of Metasadhell, retired, born 1137 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:39",
+   "name": "Xulvyn",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvyn Xorvan, of Metasadhell, retired, born 1151 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:46",
+   "name": "Velkavar",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:19"
+   },
+   "householdId": "household:6:19",
+   "home": "building:6:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Alezziir, of Metasadhell, retired, born 1150 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:47",
+   "name": "Umra",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:19"
+   },
+   "householdId": "household:6:19",
+   "home": "building:6:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Alezziir, of Metasadhell, retired, born 1150 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:18",
+   "name": "Talvae",
+   "family": "Zaera",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:8"
+   },
+   "householdId": "household:6:8",
+   "home": "building:6:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Zaera, of Metasadhell, a young one, born 1202 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:21",
+   "name": "Ilvrith",
+   "family": "Freth",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:9"
+   },
+   "householdId": "household:6:9",
+   "home": "building:6:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Freth, of Metasadhell, a young one, born 1204 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:22",
+   "name": "Ilvar",
+   "family": "Freth",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:9"
+   },
+   "householdId": "household:6:9",
+   "home": "building:6:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Freth, of Metasadhell, a young one, born 1209 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:35",
+   "name": "Ilvar",
+   "family": "Zaera",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:15"
+   },
+   "householdId": "household:6:15",
+   "home": "building:6:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Zaera, of Metasadhell, a young one, born 1207 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:36",
+   "name": "Jharessa",
+   "family": "Zaera",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:15"
+   },
+   "householdId": "household:6:15",
+   "home": "building:6:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Zaera, of Metasadhell, a young one, born 1209 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:40",
+   "name": "Nedrae",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Xorvan, of Metasadhell, a young one, born 1197 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:41",
+   "name": "Dra",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dra Xorvan, of Metasadhell, a young one, born 1207 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:42",
+   "name": "Malvae",
+   "family": "Xorvan",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:16"
+   },
+   "householdId": "household:6:16",
+   "home": "building:6:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvae Xorvan, of Metasadhell, a young one, born 1211 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:50",
+   "name": "Xulvae",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:20"
+   },
+   "householdId": "household:6:20",
+   "home": "building:6:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Colvrael, of Metasadhell, a young one, born 1211 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:51",
+   "name": "Xulvae",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:20"
+   },
+   "householdId": "household:6:20",
+   "home": "building:6:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Colvrael, of Metasadhell, a young one, born 1211 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:55",
+   "name": "Yix",
+   "family": "Zauvrael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:22"
+   },
+   "householdId": "household:6:22",
+   "home": "building:6:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yix Zauvrael, of Metasadhell, a young one, born 1210 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:56",
+   "name": "Chauvrae",
+   "family": "Zauvrael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:22"
+   },
+   "householdId": "household:6:22",
+   "home": "building:6:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrae Zauvrael, of Metasadhell, a young one, born 1210 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:6",
+   "name": "Umraelae",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:3"
+   },
+   "householdId": "household:6:3",
+   "home": "building:6:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umraelae Aurvyrr, of Metasadhell, a young one, born 1211 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:63",
+   "name": "Velkavar",
+   "family": "Bapryn",
+   "sex": "male",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:25"
+   },
+   "householdId": "household:6:25",
+   "home": "building:6:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Bapryn, of Metasadhell, a young one, born 1205 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:64",
+   "name": "Xikkit",
+   "family": "Bapryn",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:25"
+   },
+   "householdId": "household:6:25",
+   "home": "building:6:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xikkit Bapryn, of Metasadhell, a young one, born 1206 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:65",
+   "name": "Chauvrae",
+   "family": "Bapryn",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:25"
+   },
+   "householdId": "household:6:25",
+   "home": "building:6:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrae Bapryn, of Metasadhell, a young one, born 1208 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:6:7",
+   "name": "Talvae",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:6",
+    "householdId": "household:6:3"
+   },
+   "householdId": "household:6:3",
+   "home": "building:6:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Aurvyrr, of Metasadhell, a young one, born 1211 in Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

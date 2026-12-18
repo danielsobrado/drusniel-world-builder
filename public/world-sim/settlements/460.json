@@ -1,0 +1,1029 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:460",
+ "sourceId": 460,
+ "name": "Glanathakayda",
+ "population": 8303,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 22
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 22
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:460:1",
+   "name": "Fanzaneta",
+   "family": "Tlauvan",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:1"
+   },
+   "householdId": "household:460:1",
+   "home": "building:460:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fanzaneta Tlauvan, caravan master of Glanathakayda, born 1189 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:2",
+   "name": "Aidusklyn",
+   "family": "Baezziir",
+   "sex": "male",
+   "age": 50,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:2"
+   },
+   "householdId": "household:460:2",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aidusklyn Baezziir, caravan master of Glanathakayda, born 1161 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:4",
+   "name": "Telannsey",
+   "family": "Hlazfreth",
+   "sex": "female",
+   "age": 37,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:3"
+   },
+   "householdId": "household:460:3",
+   "home": "building:460:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Telannsey Hlazfreth, caravan master of Glanathakayda, born 1174 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:10",
+   "name": "Quevrak",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:5"
+   },
+   "householdId": "household:460:5",
+   "home": "building:460:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:workshop-sails:41",
+    "name": "Glanathakayda Sails workshop 41",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrak Colvrael, artisan of Glanathakayda, born 1171 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:11",
+   "name": "Belae",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:5"
+   },
+   "householdId": "household:460:5",
+   "home": "building:460:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:bakery:12",
+    "name": "Glanathakayda Bakery 12",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Colvrael, baker of Glanathakayda, born 1167 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:12",
+   "name": "Vorvarn",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:6"
+   },
+   "householdId": "household:460:6",
+   "home": "building:460:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:fishery:123",
+    "name": "Glanathakayda Fishery 123",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvarn Colvrael, fisher of Glanathakayda, born 1170 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:13",
+   "name": "Ilvaelvae",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:6"
+   },
+   "householdId": "household:460:6",
+   "home": "building:460:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:farm:11",
+    "name": "Glanathakayda Farm 11",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvaelvae Colvrael, farmhand of Glanathakayda, born 1176 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:16",
+   "name": "Ardulle",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:7"
+   },
+   "householdId": "household:460:7",
+   "home": "building:460:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:460:farm:46",
+    "name": "Glanathakayda Farm 46",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardulle Tlazziir, farmhand of Glanathakayda, born 1188 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:17",
+   "name": "Ornoth",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 21,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:7"
+   },
+   "householdId": "household:460:7",
+   "home": "building:460:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:460:farm:54",
+    "name": "Glanathakayda Farm 54",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Tlazziir, farmhand of Glanathakayda, born 1190 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:22",
+   "name": "Talvyr",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:9"
+   },
+   "householdId": "household:460:9",
+   "home": "building:460:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:460:workshop-cloth:49",
+    "name": "Glanathakayda Cloth workshop 49",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyr Rilvael, artisan of Glanathakayda, born 1191 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:23",
+   "name": "Ornoth",
+   "family": "Cokryn",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:10"
+   },
+   "householdId": "household:460:10",
+   "home": "building:460:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:460:fishery:84",
+    "name": "Glanathakayda Fishery 84",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Cokryn, fisher of Glanathakayda, born 1192 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:24",
+   "name": "Malvyn",
+   "family": "Cokryn",
+   "sex": "female",
+   "age": 16,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:10"
+   },
+   "householdId": "household:460:10",
+   "home": "building:460:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:460:market-stall:194",
+    "name": "Glanathakayda Market stall 194",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyn Cokryn, trader of Glanathakayda, born 1195 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:3",
+   "name": "Dhae",
+   "family": "Baezziir",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:2"
+   },
+   "householdId": "household:460:2",
+   "home": "building:460:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:market-stall:192",
+    "name": "Glanathakayda Market stall 192",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Baezziir, trader of Glanathakayda, born 1158 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:5",
+   "name": "Ornoth",
+   "family": "Hlazfreth",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:3"
+   },
+   "householdId": "household:460:3",
+   "home": "building:460:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:460:workshop-cloth:2",
+    "name": "Glanathakayda Cloth workshop 2",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Hlazfreth, artisan of Glanathakayda, born 1172 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:6",
+   "name": "Malvyn",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:4"
+   },
+   "householdId": "household:460:4",
+   "home": "building:460:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:460:fishery:24",
+    "name": "Glanathakayda Fishery 24",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyn Tlazziir, fisher of Glanathakayda, born 1166 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:7",
+   "name": "Ilvan",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:4"
+   },
+   "householdId": "household:460:4",
+   "home": "building:460:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:460:market-stall:196",
+    "name": "Glanathakayda Market stall 196",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvan Tlazziir, trader of Glanathakayda, born 1160 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:25",
+   "name": "Nedra",
+   "family": "Cokryn",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:10"
+   },
+   "householdId": "household:460:10",
+   "home": "building:460:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Cokryn, of Glanathakayda, retired, born 1151 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:28",
+   "name": "Ornoth",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 66,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:11"
+   },
+   "householdId": "household:460:11",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ornoth Xorvyl, of Glanathakayda, retired, born 1145 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:21",
+   "name": "Talvyr",
+   "family": "Vaelvael",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:8"
+   },
+   "householdId": "household:460:8",
+   "home": "building:460:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:460:fishery:30",
+    "name": "Glanathakayda Fishery 30",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyr Vaelvael, fisher of Glanathakayda, born 1166 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:14",
+   "name": "Vorvalzyr",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:6"
+   },
+   "householdId": "household:460:6",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvalzyr Colvrael, of Glanathakayda, a young one, born 1202 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:15",
+   "name": "Nedra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:6"
+   },
+   "householdId": "household:460:6",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Colvrael, of Glanathakayda, a young one, born 1207 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:18",
+   "name": "Gelgoth",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:7"
+   },
+   "householdId": "household:460:7",
+   "home": "building:460:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelgoth Tlazziir, of Glanathakayda, a young one, born 1206 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:19",
+   "name": "Belae",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:7"
+   },
+   "householdId": "household:460:7",
+   "home": "building:460:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Tlazziir, of Glanathakayda, a young one, born 1208 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:20",
+   "name": "Kalvar",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:7"
+   },
+   "householdId": "household:460:7",
+   "home": "building:460:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalvar Tlazziir, of Glanathakayda, a young one, born 1211 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:26",
+   "name": "Vorvae",
+   "family": "Cokryn",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:10"
+   },
+   "householdId": "household:460:10",
+   "home": "building:460:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Cokryn, of Glanathakayda, a young one, born 1211 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:27",
+   "name": "Tebryn",
+   "family": "Cokryn",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:10"
+   },
+   "householdId": "household:460:10",
+   "home": "building:460:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Cokryn, of Glanathakayda, a young one, born 1211 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:8",
+   "name": "Vorvae",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:4"
+   },
+   "householdId": "household:460:4",
+   "home": "building:460:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Tlazziir, of Glanathakayda, a young one, born 1208 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:9",
+   "name": "Quevrak",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": "household:460:4"
+   },
+   "householdId": "household:460:4",
+   "home": "building:460:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrak Tlazziir, of Glanathakayda, a young one, born 1211 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

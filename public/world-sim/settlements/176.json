@@ -1,0 +1,390 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:176",
+ "sourceId": 176,
+ "name": "Chedrarant",
+ "population": 1937,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:176:1",
+   "name": "Vojhaer",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:1"
+   },
+   "householdId": "household:176:1",
+   "home": "building:176:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vojhaer Colvyl, caravan master of Chedrarant, born 1176 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:2",
+   "name": "Erialmel",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 44,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:2"
+   },
+   "householdId": "household:176:2",
+   "home": "building:176:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Erialmel Baerael, caravan master of Chedrarant, born 1167 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:4",
+   "name": "Heasaron",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:3"
+   },
+   "householdId": "household:176:3",
+   "home": "building:176:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Heasaron Eilvyrr, caravan master of Chedrarant, born 1173 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:10",
+   "name": "Jhauvrae",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:6"
+   },
+   "householdId": "household:176:6",
+   "home": "building:176:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:176:farm:35",
+    "name": "Chedrarant Farm 35",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrae Vaneth, farmhand of Chedrarant, born 1194 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:3",
+   "name": "Orgalvrin",
+   "family": "Baerael",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:2"
+   },
+   "householdId": "household:176:2",
+   "home": "building:176:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:176:farm:7",
+    "name": "Chedrarant Farm 7",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvrin Baerael, farmhand of Chedrarant, born 1166 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:5",
+   "name": "Orgalvrin",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:3"
+   },
+   "householdId": "household:176:3",
+   "home": "building:176:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:176:workshop-preserved-food:6",
+    "name": "Chedrarant Preserved food workshop 6",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvrin Eilvyrr, artisan of Chedrarant, born 1172 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:7",
+   "name": "Aressa",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:5"
+   },
+   "householdId": "household:176:5",
+   "home": "building:176:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:176:workshop-preserved-food:5",
+    "name": "Chedrarant Preserved food workshop 5",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Aurvyrr, artisan of Chedrarant, born 1185 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:6",
+   "name": "Malvyn",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:4"
+   },
+   "householdId": "household:176:4",
+   "home": "building:176:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:176:farm:28",
+    "name": "Chedrarant Farm 28",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyn Aurvyrr, farmhand of Chedrarant, born 1194 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:8",
+   "name": "Umrina",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:5"
+   },
+   "householdId": "household:176:5",
+   "home": "building:176:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Aurvyrr, of Chedrarant, a young one, born 1205 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:9",
+   "name": "Vorvar",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": "household:176:5"
+   },
+   "householdId": "household:176:5",
+   "home": "building:176:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Aurvyrr, of Chedrarant, a young one, born 1211 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

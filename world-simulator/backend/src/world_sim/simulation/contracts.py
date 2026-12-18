@@ -23,7 +23,7 @@ class WorldRef(Contract):
 
 
 class Scope(Contract):
-    type: Literal["pilot", "state", "province", "settlements"]
+    type: Literal["pilot", "delved", "state", "province", "settlements"]   # delved: every town with a city or a hold in the rock
     id: str | None = None                       # state or province id for those scope types
     settlementIds: list[str] | None = None      # explicit list for type "settlements"
 

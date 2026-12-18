@@ -1,0 +1,395 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:123",
+ "sourceId": 123,
+ "name": "Nolaiober",
+ "population": 2242,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:6"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:123:1",
+   "name": "Ferrar",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:1"
+   },
+   "householdId": "household:123:1",
+   "home": "building:123:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ferrar Tlazziir, caravan master of Nolaiober, born 1170 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:3",
+   "name": "Waethar",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:2"
+   },
+   "householdId": "household:123:2",
+   "home": "building:123:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Waethar Aurvyrr, caravan master of Nolaiober, born 1165 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:5",
+   "name": "Vinerimyv",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 36,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:3"
+   },
+   "householdId": "household:123:3",
+   "home": "building:123:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vinerimyv Xorvyl, caravan master of Nolaiober, born 1175 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:10",
+   "name": "Velrin",
+   "family": "Tlauvrahel",
+   "sex": "male",
+   "age": 54,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:6"
+   },
+   "householdId": "household:123:6",
+   "home": "building:123:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:123:workshop-preserved-food:7",
+    "name": "Nolaiober Preserved food workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velrin Tlauvrahel, artisan of Nolaiober, born 1157 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:2",
+   "name": "Quevrith",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:1"
+   },
+   "householdId": "household:123:1",
+   "home": "building:123:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:123:farm:21",
+    "name": "Nolaiober Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Tlazziir, farmhand of Nolaiober, born 1173 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:4",
+   "name": "Ilvan",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:2"
+   },
+   "householdId": "household:123:2",
+   "home": "building:123:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:123:healer:31",
+    "name": "Nolaiober Healer 31",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvan Aurvyrr, healer of Nolaiober, born 1166 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:6",
+   "name": "Chauvrith",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:3"
+   },
+   "householdId": "household:123:3",
+   "home": "building:123:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:123:watch-post:1",
+    "name": "Nolaiober Watch post 1",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvrith Xorvyl, watchman of Nolaiober, born 1174 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:7",
+   "name": "Ardra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:4"
+   },
+   "householdId": "household:123:4",
+   "home": "building:123:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:123:farm:12",
+    "name": "Nolaiober Farm 12",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardra Colvrael, farmhand of Nolaiober, born 1173 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:8",
+   "name": "Zakvarn",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:4"
+   },
+   "householdId": "household:123:4",
+   "home": "building:123:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:123:farm:44",
+    "name": "Nolaiober Farm 44",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvarn Colvrael, farmhand of Nolaiober, born 1168 in Gnilanilhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:123:9",
+   "name": "Belvae",
+   "family": "Colvyrr",
+   "sex": "female",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:123",
+    "householdId": "household:123:5"
+   },
+   "householdId": "household:123:5",
+   "home": "building:123:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Colvyrr, of Nolaiober, retired, born 1138 in Nolaiober.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

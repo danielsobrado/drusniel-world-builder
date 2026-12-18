@@ -1,0 +1,395 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:482",
+ "sourceId": 482,
+ "name": "T'lama",
+ "population": 2172,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:6"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:482:1",
+   "name": "Bahead",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 36,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:1"
+   },
+   "householdId": "household:482:1",
+   "home": "building:482:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bahead Mleaneth, caravan master of T'lama, born 1175 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:2",
+   "name": "Nashemben",
+   "family": "Colvra",
+   "sex": "male",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:2"
+   },
+   "householdId": "household:482:2",
+   "home": "building:482:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nashemben Colvra, caravan master of T'lama, born 1162 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:4",
+   "name": "Obenhell",
+   "family": "Velvrahel",
+   "sex": "male",
+   "age": 44,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:3"
+   },
+   "householdId": "household:482:3",
+   "home": "building:482:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Obenhell Velvrahel, caravan master of T'lama, born 1167 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:10",
+   "name": "Elkyn",
+   "family": "Eilvanra",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:6"
+   },
+   "householdId": "household:482:6",
+   "home": "building:482:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:482:workshop-boots:3",
+    "name": "T'lama Boots workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkyn Eilvanra, artisan of T'lama, born 1168 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:3",
+   "name": "Zelvrae",
+   "family": "Colvra",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:2"
+   },
+   "householdId": "household:482:2",
+   "home": "building:482:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:482:farm:38",
+    "name": "T'lama Farm 38",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelvrae Colvra, farmhand of T'lama, born 1168 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:5",
+   "name": "Belvyr",
+   "family": "Velvrahel",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:3"
+   },
+   "householdId": "household:482:3",
+   "home": "building:482:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:482:farm:76",
+    "name": "T'lama Farm 76",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvyr Velvrahel, farmhand of T'lama, born 1168 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:6",
+   "name": "Kavantryn",
+   "family": "Tlauvael",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:4"
+   },
+   "householdId": "household:482:4",
+   "home": "building:482:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:482:farm:27",
+    "name": "T'lama Farm 27",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavantryn Tlauvael, farmhand of T'lama, born 1153 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:7",
+   "name": "Zessa",
+   "family": "Zaurvyrr",
+   "sex": "female",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:5"
+   },
+   "householdId": "household:482:5",
+   "home": "building:482:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:482:farm:36",
+    "name": "T'lama Farm 36",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Zaurvyrr, farmhand of T'lama, born 1188 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:8",
+   "name": "Elkurdyn",
+   "family": "Zaurvyrr",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:5"
+   },
+   "householdId": "household:482:5",
+   "home": "building:482:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:482:farm:5",
+    "name": "T'lama Farm 5",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkurdyn Zaurvyrr, farmhand of T'lama, born 1184 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:9",
+   "name": "Kalzyr",
+   "family": "Zaurvyrr",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": "household:482:5"
+   },
+   "householdId": "household:482:5",
+   "home": "building:482:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Zaurvyrr, of T'lama, a young one, born 1206 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

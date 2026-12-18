@@ -263,7 +263,7 @@ row there with the times of its effect, and a new animal its `life` (and `bite`,
 ## Sleep and the World Simulator
 
 The World Simulator moves on only while the player sleeps, in a scenario of the game's own — see
-[sleep and the World Simulator](docs/sleep-and-simulation-2026-12-17.md). The game must work without it. Never step or change any other
+[sleep and the World Simulator](docs/sleep-and-simulation-2026-12-18.md). The game must work without it. Never step or change any other
 scenario from the game, and go through `WorldSimulatorClient`.
 
 ## Noise textures

@@ -1,0 +1,684 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:160",
+ "sourceId": 160,
+ "name": "Nulbamunz",
+ "population": 5195,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:11"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 166
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:160:1",
+   "name": "Numundum",
+   "family": "Brasscoil",
+   "sex": "female",
+   "age": 24,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:1"
+   },
+   "householdId": "household:160:1",
+   "home": "building:160:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Numundum Brasscoil, caravan master of Nulbamunz, born 1187 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:3",
+   "name": "Kharbh",
+   "family": "Copperaxe",
+   "sex": "female",
+   "age": 36,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:2"
+   },
+   "householdId": "household:160:2",
+   "home": "building:160:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kharbh Copperaxe, caravan master of Nulbamunz, born 1175 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:5",
+   "name": "Gatholedz",
+   "family": "Brightnob",
+   "sex": "female",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:3"
+   },
+   "householdId": "household:160:3",
+   "home": "building:160:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gatholedz Brightnob, caravan master of Nulbamunz, born 1172 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:10",
+   "name": "Gimblen",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:61",
+    "name": "Nulbamunz Farm 61",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gimblen Flinthelm, farmhand of Nulbamunz, born 1152 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:16",
+   "name": "Torla",
+   "family": "Deepgrip",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:7"
+   },
+   "householdId": "household:160:7",
+   "home": "building:160:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:160:tavern:21",
+    "name": "Nulbamunz Tavern 21",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torla Deepgrip, innkeeper of Nulbamunz, born 1172 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:17",
+   "name": "Morek",
+   "family": "Deepgrip",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:7"
+   },
+   "householdId": "household:160:7",
+   "home": "building:160:cottage:5",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:66",
+    "name": "Nulbamunz Farm 66",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Morek Deepgrip, farmhand of Nulbamunz, born 1178 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:18",
+   "name": "Rocc",
+   "family": "Coppergadget",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:8"
+   },
+   "householdId": "household:160:8",
+   "home": "building:160:cottage:6",
+   "workplace": {
+    "id": "business:azgaar-burg:160:healer:27",
+    "name": "Nulbamunz Healer 27",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rocc Coppergadget, healer of Nulbamunz, born 1183 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:2",
+   "name": "Dworgek",
+   "family": "Brasscoil",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:1"
+   },
+   "householdId": "household:160:1",
+   "home": "building:160:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:160:workshop-preserved-food:7",
+    "name": "Nulbamunz Preserved food workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dworgek Brasscoil, artisan of Nulbamunz, born 1182 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:4",
+   "name": "Bimm",
+   "family": "Copperaxe",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:2"
+   },
+   "householdId": "household:160:2",
+   "home": "building:160:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:17",
+    "name": "Nulbamunz Farm 17",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bimm Copperaxe, farmhand of Nulbamunz, born 1169 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:6",
+   "name": "Hromli",
+   "family": "Brightnob",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:3"
+   },
+   "householdId": "household:160:3",
+   "home": "building:160:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:49",
+    "name": "Nulbamunz Farm 49",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hromli Brightnob, farmhand of Nulbamunz, born 1169 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:7",
+   "name": "Tin",
+   "family": "Narukthaz",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:4"
+   },
+   "householdId": "household:160:4",
+   "home": "building:160:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:73",
+    "name": "Nulbamunz Farm 73",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tin Narukthaz, farmhand of Nulbamunz, born 1191 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:8",
+   "name": "Var",
+   "family": "Narukthaz",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:4"
+   },
+   "householdId": "household:160:4",
+   "home": "building:160:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:160:tavern:7",
+    "name": "Nulbamunz Tavern 7",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Var Narukthaz, innkeeper of Nulbamunz, born 1186 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:9",
+   "name": "Tordis",
+   "family": "Flinthelm",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:160:market-stall:146",
+    "name": "Nulbamunz Market stall 146",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tordis Flinthelm, trader of Nulbamunz, born 1153 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:11",
+   "name": "Rur",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rur Flinthelm, of Nulbamunz, retired, born 1151 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:15",
+   "name": "Tanna",
+   "family": "Brightgauge",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:6"
+   },
+   "householdId": "household:160:6",
+   "home": "building:160:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:160:farm:35",
+    "name": "Nulbamunz Farm 35",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tanna Brightgauge, farmhand of Nulbamunz, born 1193 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:12",
+   "name": "Ulfgan",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulfgan Flinthelm, of Nulbamunz, a young one, born 1203 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:13",
+   "name": "Morek",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Morek Flinthelm, of Nulbamunz, a young one, born 1205 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:14",
+   "name": "Dorva",
+   "family": "Flinthelm",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": "household:160:5"
+   },
+   "householdId": "household:160:5",
+   "home": "building:160:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Flinthelm, of Nulbamunz, a young one, born 1211 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

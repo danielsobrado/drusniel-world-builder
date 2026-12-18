@@ -1,0 +1,1571 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:318",
+ "sourceId": 318,
+ "name": "Heneadrarond",
+ "population": 21217,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 144
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 144
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:318:1",
+   "name": "Kavarn",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:1"
+   },
+   "householdId": "household:318:1",
+   "home": "building:318:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:tavern:73",
+    "name": "Heneadrarond Tavern 73",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarn Colvrael, innkeeper of Heneadrarond, born 1182 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:10",
+   "name": "Orvalvrin",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:4"
+   },
+   "householdId": "household:318:4",
+   "home": "building:318:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:merchant-house:77",
+    "name": "Heneadrarond Merchant house 77",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvalvrin Colvrael, merchant of Heneadrarond, born 1184 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:12",
+   "name": "Ghilvrith",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:6"
+   },
+   "householdId": "household:318:6",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-barrels:4",
+    "name": "Heneadrarond Barrels workshop 4",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrith Eilvrael, artisan of Heneadrarond, born 1186 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:13",
+   "name": "Ilvarn",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:6"
+   },
+   "householdId": "household:318:6",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:market-stall:85",
+    "name": "Heneadrarond Market stall 85",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarn Eilvrael, trader of Heneadrarond, born 1189 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:16",
+   "name": "Merin",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:7"
+   },
+   "householdId": "household:318:7",
+   "home": "building:318:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:market-stall:422",
+    "name": "Heneadrarond Market stall 422",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Colvrael, trader of Heneadrarond, born 1175 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:17",
+   "name": "Jharessa",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:7"
+   },
+   "householdId": "household:318:7",
+   "home": "building:318:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:healer:178",
+    "name": "Heneadrarond Healer 178",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Colvrael, healer of Heneadrarond, born 1170 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:19",
+   "name": "Myrcia",
+   "family": "Eilvaneth",
+   "sex": "female",
+   "age": 66,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:8"
+   },
+   "householdId": "household:318:8",
+   "home": "building:318:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:healer:8",
+    "name": "Heneadrarond Healer 8",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Eilvaneth, healer of Heneadrarond, born 1145 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:2",
+   "name": "Myghilvra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:1"
+   },
+   "householdId": "household:318:1",
+   "home": "building:318:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:192",
+    "name": "Heneadrarond Fishery 192",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myghilvra Colvrael, fisher of Heneadrarond, born 1184 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:20",
+   "name": "Aloth",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:9"
+   },
+   "householdId": "household:318:9",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:farm:141",
+    "name": "Heneadrarond Farm 141",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Alezzir, farmhand of Heneadrarond, born 1165 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:21",
+   "name": "Dhauvrina",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:9"
+   },
+   "householdId": "household:318:9",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:merchant-house:67",
+    "name": "Heneadrarond Merchant house 67",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhauvrina Alezzir, merchant of Heneadrarond, born 1167 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:23",
+   "name": "Kalzyr",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:10"
+   },
+   "householdId": "household:318:10",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:temple:84",
+    "name": "Heneadrarond Temple 84",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Eilvrael, cleric of Heneadrarond, born 1192 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:24",
+   "name": "Kavarn",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:11"
+   },
+   "householdId": "household:318:11",
+   "home": "building:318:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-barrels:56",
+    "name": "Heneadrarond Barrels workshop 56",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarn Rilvyl, artisan of Heneadrarond, born 1184 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:25",
+   "name": "Ghilvrae",
+   "family": "Rilvyl",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:11"
+   },
+   "householdId": "household:318:11",
+   "home": "building:318:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-harnesses:56",
+    "name": "Heneadrarond Harnesses workshop 56",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Rilvyl, artisan of Heneadrarond, born 1189 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:26",
+   "name": "Nedrae",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:12"
+   },
+   "householdId": "household:318:12",
+   "home": "building:318:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:221",
+    "name": "Heneadrarond Fishery 221",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Alezziir, fisher of Heneadrarond, born 1161 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:27",
+   "name": "Kritt",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "merchant",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:12"
+   },
+   "householdId": "household:318:12",
+   "home": "building:318:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:merchant-house:55",
+    "name": "Heneadrarond Merchant house 55",
+    "kind": "merchant-house",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kritt Alezziir, merchant of Heneadrarond, born 1156 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:28",
+   "name": "Kavarn",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:13"
+   },
+   "householdId": "household:318:13",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-coal:8",
+    "name": "Heneadrarond Coal workshop 8",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarn Rilvyl, artisan of Heneadrarond, born 1195 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:29",
+   "name": "Quavrith",
+   "family": "Rilvyl",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:13"
+   },
+   "householdId": "household:318:13",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:136",
+    "name": "Heneadrarond Fishery 136",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Rilvyl, fisher of Heneadrarond, born 1196 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:3",
+   "name": "Fizzibb",
+   "family": "Fentooth",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:2"
+   },
+   "householdId": "household:318:2",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:temple:13",
+    "name": "Heneadrarond Temple 13",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fizzibb Fentooth, cleric of Heneadrarond, born 1168 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:30",
+   "name": "Myghilvra",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 33,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:14"
+   },
+   "householdId": "household:318:14",
+   "home": "building:318:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-harnesses:2",
+    "name": "Heneadrarond Harnesses workshop 2",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myghilvra Vanethyl, artisan of Heneadrarond, born 1178 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:31",
+   "name": "Tebryn",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:14"
+   },
+   "householdId": "household:318:14",
+   "home": "building:318:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:50",
+    "name": "Heneadrarond Fishery 50",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Vanethyl, fisher of Heneadrarond, born 1184 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:32",
+   "name": "Tebryldan",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:15"
+   },
+   "householdId": "household:318:15",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:workshop-arms:68",
+    "name": "Heneadrarond Arms workshop 68",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldan Alezzir, artisan of Heneadrarond, born 1160 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:33",
+   "name": "Myghilvra",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:15"
+   },
+   "householdId": "household:318:15",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:tavern:81",
+    "name": "Heneadrarond Tavern 81",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myghilvra Alezzir, innkeeper of Heneadrarond, born 1160 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:34",
+   "name": "Quevrak",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:16"
+   },
+   "householdId": "household:318:16",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:bakery:47",
+    "name": "Heneadrarond Bakery 47",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrak Colvrael, baker of Heneadrarond, born 1177 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:35",
+   "name": "Zessa",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:16"
+   },
+   "householdId": "household:318:16",
+   "home": "building:318:tenement:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:market-stall:464",
+    "name": "Heneadrarond Market stall 464",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Colvrael, trader of Heneadrarond, born 1173 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:36",
+   "name": "Szorn",
+   "family": "Xorvandra",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:17"
+   },
+   "householdId": "household:318:17",
+   "home": "building:318:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:257",
+    "name": "Heneadrarond Fishery 257",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Xorvandra, fisher of Heneadrarond, born 1154 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:37",
+   "name": "Elkyn",
+   "family": "Auvae",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:146",
+    "name": "Heneadrarond Fishery 146",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkyn Auvae, fisher of Heneadrarond, born 1178 in Olothionfena.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:38",
+   "name": "Jharessa",
+   "family": "Auvae",
+   "sex": "female",
+   "age": 37,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:318:fishery:133",
+    "name": "Heneadrarond Fishery 133",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Auvae, fisher of Heneadrarond, born 1174 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:7",
+   "name": "Orvar",
+   "family": "Eilvael",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:3"
+   },
+   "householdId": "household:318:3",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:temple:60",
+    "name": "Heneadrarond Temple 60",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvar Eilvael, cleric of Heneadrarond, born 1195 in Haulshela.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:8",
+   "name": "Ilvrae",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 15,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:3"
+   },
+   "householdId": "household:318:3",
+   "home": "building:318:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:healer:50",
+    "name": "Heneadrarond Healer 50",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrae Eilvael, healer of Heneadrarond, born 1196 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:9",
+   "name": "Ghilvessa",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "cleric",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:4"
+   },
+   "householdId": "household:318:4",
+   "home": "building:318:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:318:temple:72",
+    "name": "Heneadrarond Temple 72",
+    "kind": "temple",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvessa Colvrael, cleric of Heneadrarond, born 1184 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:11",
+   "name": "Merin",
+   "family": "Auvael",
+   "sex": "male",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:5"
+   },
+   "householdId": "household:318:5",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Auvael, of Heneadrarond, retired, born 1144 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:39",
+   "name": "Nedra",
+   "family": "Auvae",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Auvae, of Heneadrarond, retired, born 1151 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:14",
+   "name": "Quavrith",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:6"
+   },
+   "householdId": "household:318:6",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Eilvrael, of Heneadrarond, a young one, born 1209 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:15",
+   "name": "Jharessa",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:6"
+   },
+   "householdId": "household:318:6",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Eilvrael, of Heneadrarond, a young one, born 1211 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:18",
+   "name": "Zelaerith",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:7"
+   },
+   "householdId": "household:318:7",
+   "home": "building:318:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelaerith Colvrael, of Heneadrarond, a young one, born 1202 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:22",
+   "name": "Dhae",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:9"
+   },
+   "householdId": "household:318:9",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Alezzir, of Heneadrarond, a young one, born 1207 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:4",
+   "name": "Nedrae",
+   "family": "Fentooth",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:2"
+   },
+   "householdId": "household:318:2",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Fentooth, of Heneadrarond, a young one, born 1198 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:40",
+   "name": "Iymrae",
+   "family": "Auvae",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Auvae, of Heneadrarond, a young one, born 1203 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:41",
+   "name": "Ilvarn",
+   "family": "Auvae",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvarn Auvae, of Heneadrarond, a young one, born 1206 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:42",
+   "name": "Iymrae",
+   "family": "Auvae",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:18"
+   },
+   "householdId": "household:318:18",
+   "home": "building:318:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Auvae, of Heneadrarond, a young one, born 1209 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:5",
+   "name": "Malvrae",
+   "family": "Fentooth",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:2"
+   },
+   "householdId": "household:318:2",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvrae Fentooth, of Heneadrarond, a young one, born 1200 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:318:6",
+   "name": "Snix",
+   "family": "Fentooth",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:318",
+    "householdId": "household:318:2"
+   },
+   "householdId": "household:318:2",
+   "home": "building:318:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Snix Fentooth, of Heneadrarond, a young one, born 1210 in Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

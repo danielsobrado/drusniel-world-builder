@@ -1,0 +1,1019 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:429",
+ "sourceId": 429,
+ "name": "Zibuled",
+ "population": 14179,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 482
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:429:1",
+   "name": "Baddushar",
+   "family": "Coppergrip",
+   "sex": "male",
+   "age": 48,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:1"
+   },
+   "householdId": "household:429:1",
+   "home": "building:429:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Baddushar Coppergrip, caravan master of Zibuled, born 1163 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:2",
+   "name": "Nulb",
+   "family": "Springpocket",
+   "sex": "female",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:2"
+   },
+   "householdId": "household:429:2",
+   "home": "building:429:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nulb Springpocket, caravan master of Zibuled, born 1176 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:4",
+   "name": "Gatharukt",
+   "family": "Granitegrip",
+   "sex": "male",
+   "age": 50,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:3"
+   },
+   "householdId": "household:429:3",
+   "home": "building:429:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gatharukt Granitegrip, caravan master of Zibuled, born 1161 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:12",
+   "name": "Mardisa",
+   "family": "Emberforge",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:429:tavern:47",
+    "name": "Zibuled Tavern 47",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardisa Emberforge, innkeeper of Zibuled, born 1159 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:24",
+   "name": "Hran",
+   "family": "Flinthand",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:12"
+   },
+   "householdId": "household:429:12",
+   "home": "building:429:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:429:workshop-harnesses:27",
+    "name": "Zibuled Harnesses workshop 27",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hran Flinthand, artisan of Zibuled, born 1156 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:25",
+   "name": "Fridunna",
+   "family": "Flinthand",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:12"
+   },
+   "householdId": "household:429:12",
+   "home": "building:429:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:429:market-stall:365",
+    "name": "Zibuled Market stall 365",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Flinthand, trader of Zibuled, born 1157 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:11",
+   "name": "Hald",
+   "family": "Emberforge",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:429:healer:232",
+    "name": "Zibuled Healer 232",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hald Emberforge, healer of Zibuled, born 1165 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:17",
+   "name": "Grundak",
+   "family": "Slategrip",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:9"
+   },
+   "householdId": "household:429:9",
+   "home": "building:429:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:429:farm:313",
+    "name": "Zibuled Farm 313",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grundak Slategrip, farmhand of Zibuled, born 1188 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:18",
+   "name": "Ulfgan",
+   "family": "Slatehand",
+   "sex": "male",
+   "age": 39,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:10"
+   },
+   "householdId": "household:429:10",
+   "home": "building:429:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:429:workshop-leather:54",
+    "name": "Zibuled Leather workshop 54",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulfgan Slatehand, artisan of Zibuled, born 1172 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:19",
+   "name": "Mardis",
+   "family": "Slatehand",
+   "sex": "female",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:10"
+   },
+   "householdId": "household:429:10",
+   "home": "building:429:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:429:farm:184",
+    "name": "Zibuled Farm 184",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardis Slatehand, farmhand of Zibuled, born 1175 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:22",
+   "name": "Grundak",
+   "family": "Emberforge",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:11"
+   },
+   "householdId": "household:429:11",
+   "home": "building:429:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:429:farm:241",
+    "name": "Zibuled Farm 241",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grundak Emberforge, farmhand of Zibuled, born 1179 in Khunzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:23",
+   "name": "Brunna",
+   "family": "Emberforge",
+   "sex": "female",
+   "age": 36,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:11"
+   },
+   "householdId": "household:429:11",
+   "home": "building:429:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:429:workshop-harnesses:48",
+    "name": "Zibuled Harnesses workshop 48",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brunna Emberforge, artisan of Zibuled, born 1175 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:3",
+   "name": "Hran",
+   "family": "Springpocket",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:2"
+   },
+   "householdId": "household:429:2",
+   "home": "building:429:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:429:farm:120",
+    "name": "Zibuled Farm 120",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hran Springpocket, farmhand of Zibuled, born 1179 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:5",
+   "name": "Fridunna",
+   "family": "Granitegrip",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:3"
+   },
+   "householdId": "household:429:3",
+   "home": "building:429:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:429:smithy:33",
+    "name": "Zibuled Smithy 33",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Granitegrip, smith of Zibuled, born 1162 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:8",
+   "name": "Tor",
+   "family": "Embervein",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:6"
+   },
+   "householdId": "household:429:6",
+   "home": "building:429:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:429:farm:160",
+    "name": "Zibuled Farm 160",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tor Embervein, farmhand of Zibuled, born 1186 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:10",
+   "name": "Runna",
+   "family": "Graniteshield",
+   "sex": "female",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:7"
+   },
+   "householdId": "household:429:7",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Runna Graniteshield, of Zibuled, retired, born 1144 in Khunzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:13",
+   "name": "Gunna",
+   "family": "Emberforge",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunna Emberforge, of Zibuled, retired, born 1151 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:6",
+   "name": "Brolf",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:4"
+   },
+   "householdId": "household:429:4",
+   "home": "building:429:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brolf Graniteshield, of Zibuled, retired, born 1138 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:7",
+   "name": "Norva",
+   "family": "Embervein",
+   "sex": "female",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:5"
+   },
+   "householdId": "household:429:5",
+   "home": "building:429:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norva Embervein, of Zibuled, retired, born 1150 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:9",
+   "name": "Dar",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 71,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:7"
+   },
+   "householdId": "household:429:7",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dar Graniteshield, of Zibuled, retired, born 1140 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:14",
+   "name": "Thyrsa",
+   "family": "Emberforge",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thyrsa Emberforge, of Zibuled, a young one, born 1202 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:15",
+   "name": "Saoswyn",
+   "family": "Emberforge",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Saoswyn Emberforge, of Zibuled, a young one, born 1208 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:16",
+   "name": "Vald",
+   "family": "Emberforge",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:8"
+   },
+   "householdId": "household:429:8",
+   "home": "building:429:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vald Emberforge, of Zibuled, a young one, born 1209 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:20",
+   "name": "Brunna",
+   "family": "Slatehand",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:10"
+   },
+   "householdId": "household:429:10",
+   "home": "building:429:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Brunna Slatehand, of Zibuled, a young one, born 1198 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:21",
+   "name": "Mardis",
+   "family": "Slatehand",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:10"
+   },
+   "householdId": "household:429:10",
+   "home": "building:429:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mardis Slatehand, of Zibuled, a young one, born 1200 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:26",
+   "name": "Cardy",
+   "family": "Flinthand",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:12"
+   },
+   "householdId": "household:429:12",
+   "home": "building:429:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Cardy Flinthand, of Zibuled, a young one, born 1198 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:27",
+   "name": "Rocc",
+   "family": "Flinthand",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:12"
+   },
+   "householdId": "household:429:12",
+   "home": "building:429:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rocc Flinthand, of Zibuled, a young one, born 1202 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:28",
+   "name": "Runna",
+   "family": "Flinthand",
+   "sex": "female",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": "household:429:12"
+   },
+   "householdId": "household:429:12",
+   "home": "building:429:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Runna Flinthand, of Zibuled, a young one, born 1205 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

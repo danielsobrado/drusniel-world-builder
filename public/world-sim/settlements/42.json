@@ -1,0 +1,1029 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:42",
+ "sourceId": 42,
+ "name": "D'elnar",
+ "population": 14862,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 26
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 26
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:42:1",
+   "name": "Ugafra",
+   "family": "Anvilhewer",
+   "sex": "female",
+   "age": 33,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:1"
+   },
+   "householdId": "household:42:1",
+   "home": "building:42:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ugafra Anvilhewer, caravan master of D'elnar, born 1178 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:3",
+   "name": "Hlidurtar",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:2"
+   },
+   "householdId": "household:42:2",
+   "home": "building:42:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hlidurtar Vanethyl, caravan master of D'elnar, born 1188 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:4",
+   "name": "Thaninntu",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 44,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:3"
+   },
+   "householdId": "household:42:3",
+   "home": "building:42:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thaninntu Vanethyl, caravan master of D'elnar, born 1167 in Uiylathrrhin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:11",
+   "name": "Aressa",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "soldier",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:7"
+   },
+   "householdId": "household:42:7",
+   "home": "building:42:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:42:garrison:3",
+    "name": "D'elnar Garrison 3",
+    "kind": "garrison",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Vanethyl, soldier of D'elnar, born 1189 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:12",
+   "name": "Aloth",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 26,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:7"
+   },
+   "householdId": "household:42:7",
+   "home": "building:42:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:42:tailor:14",
+    "name": "D'elnar Tailor 14",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Vanethyl, tailor of D'elnar, born 1185 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:16",
+   "name": "Sabrina",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 25,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:8"
+   },
+   "householdId": "household:42:8",
+   "home": "building:42:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:42:market-stall:364",
+    "name": "D'elnar Market stall 364",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sabrina Rilvael, trader of D'elnar, born 1186 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:17",
+   "name": "Alvrak",
+   "family": "Rilvael",
+   "sex": "male",
+   "age": 22,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:8"
+   },
+   "householdId": "household:42:8",
+   "home": "building:42:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:42:farm:182",
+    "name": "D'elnar Farm 182",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvrak Rilvael, farmhand of D'elnar, born 1189 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:2",
+   "name": "Elgoth",
+   "family": "Anvilhewer",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:1"
+   },
+   "householdId": "household:42:1",
+   "home": "building:42:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:42:healer:24",
+    "name": "D'elnar Healer 24",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elgoth Anvilhewer, healer of D'elnar, born 1177 in Uiylathrrhin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:21",
+   "name": "Drisk",
+   "family": "Skulktoe",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:9"
+   },
+   "householdId": "household:42:9",
+   "home": "building:42:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:42:tavern:19",
+    "name": "D'elnar Tavern 19",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Drisk Skulktoe, innkeeper of D'elnar, born 1183 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:22",
+   "name": "Talvyrcia",
+   "family": "Skulktoe",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:9"
+   },
+   "householdId": "household:42:9",
+   "home": "building:42:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:42:workshop-beer:31",
+    "name": "D'elnar Beer workshop 31",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyrcia Skulktoe, artisan of D'elnar, born 1189 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:25",
+   "name": "Ilvar",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:11"
+   },
+   "householdId": "household:42:11",
+   "home": "building:42:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:42:market-stall:152",
+    "name": "D'elnar Market stall 152",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Mizziir, trader of D'elnar, born 1183 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:26",
+   "name": "Grizza",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 24,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:11"
+   },
+   "householdId": "household:42:11",
+   "home": "building:42:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:42:market-stall:538",
+    "name": "D'elnar Market stall 538",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grizza Mizziir, trader of D'elnar, born 1187 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:5",
+   "name": "Orvan",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:3"
+   },
+   "householdId": "household:42:3",
+   "home": "building:42:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:42:workshop-sails:20",
+    "name": "D'elnar Sails workshop 20",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvan Vanethyl, artisan of D'elnar, born 1170 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:8",
+   "name": "Skar",
+   "family": "Hollownest",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:6"
+   },
+   "householdId": "household:42:6",
+   "home": "building:42:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:42:tailor:40",
+    "name": "D'elnar Tailor 40",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skar Hollownest, tailor of D'elnar, born 1155 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:9",
+   "name": "Zisk",
+   "family": "Hollownest",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:6"
+   },
+   "householdId": "household:42:6",
+   "home": "building:42:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:42:tavern:42",
+    "name": "D'elnar Tavern 42",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zisk Hollownest, innkeeper of D'elnar, born 1159 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:13",
+   "name": "Belkyn",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:7"
+   },
+   "householdId": "household:42:7",
+   "home": "building:42:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Vanethyl, of D'elnar, retired, born 1151 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:6",
+   "name": "Malvassa",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 66,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:4"
+   },
+   "householdId": "household:42:4",
+   "home": "building:42:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvassa Hlazzir, of D'elnar, retired, born 1145 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:24",
+   "name": "Elkyn",
+   "family": "Colvaneth",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:10"
+   },
+   "householdId": "household:42:10",
+   "home": "building:42:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:42:farm:186",
+    "name": "D'elnar Farm 186",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elkyn Colvaneth, farmhand of D'elnar, born 1195 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:7",
+   "name": "Aresmyr",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:5"
+   },
+   "householdId": "household:42:5",
+   "home": "building:42:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:42:farm:262",
+    "name": "D'elnar Farm 262",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aresmyr Hlazzir, farmhand of D'elnar, born 1158 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:10",
+   "name": "Talvassa",
+   "family": "Hollownest",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:6"
+   },
+   "householdId": "household:42:6",
+   "home": "building:42:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvassa Hollownest, of D'elnar, a young one, born 1203 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:14",
+   "name": "Rikri",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 6,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:7"
+   },
+   "householdId": "household:42:7",
+   "home": "building:42:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rikri Vanethyl, of D'elnar, a young one, born 1205 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:15",
+   "name": "Malvyrcia",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:7"
+   },
+   "householdId": "household:42:7",
+   "home": "building:42:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyrcia Vanethyl, of D'elnar, a young one, born 1206 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:18",
+   "name": "Belkyn",
+   "family": "Rilvael",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:8"
+   },
+   "householdId": "household:42:8",
+   "home": "building:42:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Rilvael, of D'elnar, a young one, born 1208 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:19",
+   "name": "Ilvar",
+   "family": "Rilvael",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:8"
+   },
+   "householdId": "household:42:8",
+   "home": "building:42:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Rilvael, of D'elnar, a young one, born 1209 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:20",
+   "name": "Nedrae",
+   "family": "Rilvael",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:8"
+   },
+   "householdId": "household:42:8",
+   "home": "building:42:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Rilvael, of D'elnar, a young one, born 1210 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:23",
+   "name": "Gelkyn",
+   "family": "Skulktoe",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:9"
+   },
+   "householdId": "household:42:9",
+   "home": "building:42:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Skulktoe, of D'elnar, a young one, born 1210 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:27",
+   "name": "Malvyrcia",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:11"
+   },
+   "householdId": "household:42:11",
+   "home": "building:42:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyrcia Mizziir, of D'elnar, a young one, born 1204 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:42:28",
+   "name": "Kaloth",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:42",
+    "householdId": "household:42:11"
+   },
+   "householdId": "household:42:11",
+   "home": "building:42:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaloth Mizziir, of D'elnar, a young one, born 1211 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

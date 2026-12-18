@@ -76,7 +76,7 @@ class ContextBuilder:
                                                       newest_first=True, limit=40)
                         if e.visibility in ("settlement", "public") and pid not in {x.personId for x in e.participants}]
         trader = next((t for t in state.trade.traders if t.id == p.traderId), None)
-        hooks_now = hooks(p, cast, state.trade, town, state.date.day, self.people_cfg)
+        hooks_now = hooks(p, cast, state.trade, town, state.date.day, self.people_cfg, self.ties)
         learned = self.archive.many([k.eventId for k in p.knowledge][-10:])
         sources = {k.eventId: k for k in p.knowledge}
         places = {x for x in (p.birthplaceId, p.settlementId, *p.visited) if x}
@@ -128,7 +128,7 @@ class ContextBuilder:
                            "wouldTell": p.personality.honesty > 0.4 + discretion * 0.35 or e.visibility == "public"
                            or (not discretion and e.visibility == "settlement")} for e in learned],
             "personality": {**p.personality.model_dump(), **(p.profile.model_dump() if p.profile else {})},
-            "outlook": outlook(p, cast, state.trade, town, state.date.day, hooks_now),
+            "outlook": outlook(p, state.trade, state.date.day, hooks_now, self.ties),
             "hooks": hooks_now,
             "restrictions": RESTRICTIONS,
         }

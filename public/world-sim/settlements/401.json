@@ -1,0 +1,674 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:401",
+ "sourceId": 401,
+ "name": "Zaled",
+ "population": 5943,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 181
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:401:1",
+   "name": "Naraddumu",
+   "family": "Silveraxe",
+   "sex": "male",
+   "age": 36,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:1"
+   },
+   "householdId": "household:401:1",
+   "home": "building:401:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Naraddumu Silveraxe, caravan master of Zaled, born 1175 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:2",
+   "name": "Kibad",
+   "family": "Coalforge",
+   "sex": "female",
+   "age": 24,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:2"
+   },
+   "householdId": "household:401:2",
+   "home": "building:401:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kibad Coalforge, caravan master of Zaled, born 1187 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:4",
+   "name": "Gilgathaz",
+   "family": "Runebrow",
+   "sex": "female",
+   "age": 43,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:3"
+   },
+   "householdId": "household:401:3",
+   "home": "building:401:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gilgathaz Runebrow, caravan master of Zaled, born 1168 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:10",
+   "name": "Far",
+   "family": "Granitedelve",
+   "sex": "male",
+   "age": 20,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:farm:11",
+    "name": "Zaled Farm 11",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Granitedelve, farmhand of Zaled, born 1191 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:11",
+   "name": "Hra",
+   "family": "Granitedelve",
+   "sex": "female",
+   "age": 20,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:workshop-vinegar:12",
+    "name": "Zaled Vinegar workshop 12",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Granitedelve, artisan of Zaled, born 1191 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:12",
+   "name": "Dimsa",
+   "family": "Granitedelve",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:workshop-vinegar:5",
+    "name": "Zaled Vinegar workshop 5",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dimsa Granitedelve, artisan of Zaled, born 1151 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:16",
+   "name": "Durik",
+   "family": "Stonehewer",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:7"
+   },
+   "householdId": "household:401:7",
+   "home": "building:401:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:farm:136",
+    "name": "Zaled Farm 136",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durik Stonehewer, farmhand of Zaled, born 1195 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:17",
+   "name": "Norla",
+   "family": "Stonehewer",
+   "sex": "female",
+   "age": 17,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:7"
+   },
+   "householdId": "household:401:7",
+   "home": "building:401:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:workshop-cloth:18",
+    "name": "Zaled Cloth workshop 18",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norla Stonehewer, artisan of Zaled, born 1194 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:3",
+   "name": "Far",
+   "family": "Coalforge",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:2"
+   },
+   "householdId": "household:401:2",
+   "home": "building:401:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:farm:122",
+    "name": "Zaled Farm 122",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Coalforge, farmhand of Zaled, born 1188 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:5",
+   "name": "Nor",
+   "family": "Runeroot",
+   "sex": "male",
+   "age": 47,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:4"
+   },
+   "householdId": "household:401:4",
+   "home": "building:401:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:401:workshop-vinegar:13",
+    "name": "Zaled Vinegar workshop 13",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nor Runeroot, artisan of Zaled, born 1164 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:6",
+   "name": "Durik",
+   "family": "Deepaxe",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:5"
+   },
+   "householdId": "household:401:5",
+   "home": "building:401:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:401:farm:106",
+    "name": "Zaled Farm 106",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Durik Deepaxe, farmhand of Zaled, born 1167 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:18",
+   "name": "Hra",
+   "family": "Goldmallet",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:8"
+   },
+   "householdId": "household:401:8",
+   "home": "building:401:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:401:watch-post:11",
+    "name": "Zaled Watch post 11",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Goldmallet, watchman of Zaled, born 1166 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:13",
+   "name": "Gunna",
+   "family": "Granitedelve",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunna Granitedelve, of Zaled, a young one, born 1208 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:14",
+   "name": "Ulfgan",
+   "family": "Granitedelve",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulfgan Granitedelve, of Zaled, a young one, born 1209 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:15",
+   "name": "Bar",
+   "family": "Granitedelve",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:6"
+   },
+   "householdId": "household:401:6",
+   "home": "building:401:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bar Granitedelve, of Zaled, a young one, born 1210 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:7",
+   "name": "Dak",
+   "family": "Deepaxe",
+   "sex": "male",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:5"
+   },
+   "householdId": "household:401:5",
+   "home": "building:401:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dak Deepaxe, of Zaled, a young one, born 1201 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:8",
+   "name": "Runna",
+   "family": "Deepaxe",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:5"
+   },
+   "householdId": "household:401:5",
+   "home": "building:401:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Runna Deepaxe, of Zaled, a young one, born 1203 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:9",
+   "name": "Far",
+   "family": "Deepaxe",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": "household:401:5"
+   },
+   "householdId": "household:401:5",
+   "home": "building:401:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Far Deepaxe, of Zaled, a young one, born 1206 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

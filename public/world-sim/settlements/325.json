@@ -1,0 +1,400 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:325",
+ "sourceId": 325,
+ "name": "Duskhynnocrin",
+ "population": 1862,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:325:1",
+   "name": "Undorme",
+   "family": "Hunzauvrae",
+   "sex": "male",
+   "age": 44,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:1"
+   },
+   "householdId": "household:325:1",
+   "home": "building:325:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Undorme Hunzauvrae, caravan master of Duskhynnocrin, born 1167 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:2",
+   "name": "Chamathry",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:2"
+   },
+   "householdId": "household:325:2",
+   "home": "building:325:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chamathry Mizzir, caravan master of Duskhynnocrin, born 1177 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:4",
+   "name": "Vellolark",
+   "family": "Tlauvan",
+   "sex": "female",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:3"
+   },
+   "householdId": "household:325:3",
+   "home": "building:325:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vellolark Tlauvan, caravan master of Duskhynnocrin, born 1156 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:10",
+   "name": "Myrcia",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:7"
+   },
+   "householdId": "household:325:7",
+   "home": "building:325:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:325:market-stall:18",
+    "name": "Duskhynnocrin Market stall 18",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Mlean, trader of Duskhynnocrin, born 1176 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:3",
+   "name": "Malvrae",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:2"
+   },
+   "householdId": "household:325:2",
+   "home": "building:325:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:325:farm:32",
+    "name": "Duskhynnocrin Farm 32",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvrae Mizzir, farmhand of Duskhynnocrin, born 1183 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:5",
+   "name": "Belrith",
+   "family": "Tlauvan",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:3"
+   },
+   "householdId": "household:325:3",
+   "home": "building:325:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:325:carpentry:4",
+    "name": "Duskhynnocrin Carpentry 4",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrith Tlauvan, carpenter of Duskhynnocrin, born 1152 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:6",
+   "name": "Ghilvrae",
+   "family": "Xorvael",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:4"
+   },
+   "householdId": "household:325:4",
+   "home": "building:325:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:325:farm:28",
+    "name": "Duskhynnocrin Farm 28",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Xorvael, farmhand of Duskhynnocrin, born 1152 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:7",
+   "name": "Tebryn",
+   "family": "Tlauvrael",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:5"
+   },
+   "householdId": "household:325:5",
+   "home": "building:325:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:325:farm:8",
+    "name": "Duskhynnocrin Farm 8",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Tlauvrael, farmhand of Duskhynnocrin, born 1175 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:9",
+   "name": "Nadrelkyn",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:7"
+   },
+   "householdId": "household:325:7",
+   "home": "building:325:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:325:farm:6",
+    "name": "Duskhynnocrin Farm 6",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelkyn Mlean, farmhand of Duskhynnocrin, born 1175 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:8",
+   "name": "Elrin",
+   "family": "Hunzaurvyl",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": "household:325:6"
+   },
+   "householdId": "household:325:6",
+   "home": "building:325:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:325:farm:15",
+    "name": "Duskhynnocrin Farm 15",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrin Hunzaurvyl, farmhand of Duskhynnocrin, born 1162 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

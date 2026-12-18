@@ -1,0 +1,1044 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:398",
+ "sourceId": 398,
+ "name": "Gundinzar",
+ "population": 10626,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:4"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 358
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:398:1",
+   "name": "Kharazig",
+   "family": "Runeforge",
+   "sex": "male",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:1"
+   },
+   "householdId": "household:398:1",
+   "home": "building:398:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kharazig Runeforge, caravan master of Gundinzar, born 1166 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:3",
+   "name": "Ukthizir",
+   "family": "Emberhand",
+   "sex": "male",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:2"
+   },
+   "householdId": "household:398:2",
+   "home": "building:398:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ukthizir Emberhand, caravan master of Gundinzar, born 1162 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:4",
+   "name": "Khathar",
+   "family": "Runeforge",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:3"
+   },
+   "householdId": "household:398:3",
+   "home": "building:398:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Khathar Runeforge, caravan master of Gundinzar, born 1172 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:10",
+   "name": "Fridunna",
+   "family": "Flintvein",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:6"
+   },
+   "householdId": "household:398:6",
+   "home": "building:398:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:farm:95",
+    "name": "Gundinzar Farm 95",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Flintvein, farmhand of Gundinzar, born 1168 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:11",
+   "name": "Run",
+   "family": "Blackbrow",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:7"
+   },
+   "householdId": "household:398:7",
+   "home": "building:398:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:398:farm:72",
+    "name": "Gundinzar Farm 72",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Run Blackbrow, farmhand of Gundinzar, born 1156 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:12",
+   "name": "Gric",
+   "family": "Blackbrow",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:7"
+   },
+   "householdId": "household:398:7",
+   "home": "building:398:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:398:tailor:4",
+    "name": "Gundinzar Tailor 4",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gric Blackbrow, tailor of Gundinzar, born 1153 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:13",
+   "name": "Korek",
+   "family": "Hammerhewer",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:8"
+   },
+   "householdId": "household:398:8",
+   "home": "building:398:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:398:market-stall:201",
+    "name": "Gundinzar Market stall 201",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korek Hammerhewer, trader of Gundinzar, born 1162 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:15",
+   "name": "Tilla",
+   "family": "Springsprocket",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:10"
+   },
+   "householdId": "household:398:10",
+   "home": "building:398:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:market-stall:147",
+    "name": "Gundinzar Market stall 147",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tilla Springsprocket, trader of Gundinzar, born 1152 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:16",
+   "name": "Norek",
+   "family": "Springsprocket",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:10"
+   },
+   "householdId": "household:398:10",
+   "home": "building:398:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:watch-post:10",
+    "name": "Gundinzar Watch post 10",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norek Springsprocket, watchman of Gundinzar, born 1158 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:17",
+   "name": "Dorva",
+   "family": "Hammerhewer",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:11"
+   },
+   "householdId": "household:398:11",
+   "home": "building:398:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:398:workshop-harnesses:34",
+    "name": "Gundinzar Harnesses workshop 34",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Hammerhewer, artisan of Gundinzar, born 1166 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:19",
+   "name": "Ulfgan",
+   "family": "Ironforge",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:13"
+   },
+   "householdId": "household:398:13",
+   "home": "building:398:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:398:farm:132",
+    "name": "Gundinzar Farm 132",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ulfgan Ironforge, farmhand of Gundinzar, born 1180 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:2",
+   "name": "Tordis",
+   "family": "Runeforge",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:1"
+   },
+   "householdId": "household:398:1",
+   "home": "building:398:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:workshop-harnesses:21",
+    "name": "Gundinzar Harnesses workshop 21",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tordis Runeforge, artisan of Gundinzar, born 1162 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:20",
+   "name": "Friduna",
+   "family": "Ironforge",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:13"
+   },
+   "householdId": "household:398:13",
+   "home": "building:398:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:398:workshop-vinegar:14",
+    "name": "Gundinzar Vinegar workshop 14",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Friduna Ironforge, artisan of Gundinzar, born 1179 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:24",
+   "name": "Balrin",
+   "family": "Runehewer",
+   "sex": "male",
+   "age": 42,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:16"
+   },
+   "householdId": "household:398:16",
+   "home": "building:398:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:398:market-stall:73",
+    "name": "Gundinzar Market stall 73",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Balrin Runehewer, trader of Gundinzar, born 1169 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:27",
+   "name": "Fridunna",
+   "family": "Ironforge",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:17"
+   },
+   "householdId": "household:398:17",
+   "home": "building:398:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:398:carpentry:8",
+    "name": "Gundinzar Carpentry 8",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Fridunna Ironforge, carpenter of Gundinzar, born 1180 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:28",
+   "name": "Korek",
+   "family": "Ironforge",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:17"
+   },
+   "householdId": "household:398:17",
+   "home": "building:398:farmstead:4",
+   "workplace": {
+    "id": "business:azgaar-burg:398:farm:41",
+    "name": "Gundinzar Farm 41",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Korek Ironforge, farmhand of Gundinzar, born 1184 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:5",
+   "name": "Runhilda",
+   "family": "Runeforge",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:3"
+   },
+   "householdId": "household:398:3",
+   "home": "building:398:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:market-stall:140",
+    "name": "Gundinzar Market stall 140",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Runhilda Runeforge, trader of Gundinzar, born 1171 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:6",
+   "name": "Gunhilda",
+   "family": "Anvilfist",
+   "sex": "female",
+   "age": 28,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:4"
+   },
+   "householdId": "household:398:4",
+   "home": "building:398:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:farm:96",
+    "name": "Gundinzar Farm 96",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Anvilfist, farmhand of Gundinzar, born 1183 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:7",
+   "name": "Hald",
+   "family": "Anvilfist",
+   "sex": "male",
+   "age": 32,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:4"
+   },
+   "householdId": "household:398:4",
+   "home": "building:398:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:workshop-leather:26",
+    "name": "Gundinzar Leather workshop 26",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hald Anvilfist, artisan of Gundinzar, born 1179 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:9",
+   "name": "Mor",
+   "family": "Flintvein",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:6"
+   },
+   "householdId": "household:398:6",
+   "home": "building:398:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:398:workshop-cloth:34",
+    "name": "Gundinzar Cloth workshop 34",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mor Flintvein, artisan of Gundinzar, born 1165 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:14",
+   "name": "Grik",
+   "family": "Anvilhand",
+   "sex": "male",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:9"
+   },
+   "householdId": "household:398:9",
+   "home": "building:398:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Grik Anvilhand, of Gundinzar, retired, born 1144 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:18",
+   "name": "Dorva",
+   "family": "Flintmantle",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:12"
+   },
+   "householdId": "household:398:12",
+   "home": "building:398:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dorva Flintmantle, of Gundinzar, retired, born 1139 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:21",
+   "name": "Dobekka",
+   "family": "Flintfist",
+   "sex": "female",
+   "age": 75,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:14"
+   },
+   "householdId": "household:398:14",
+   "home": "building:398:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dobekka Flintfist, of Gundinzar, retired, born 1136 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:22",
+   "name": "Dar",
+   "family": "Emberdelve",
+   "sex": "male",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:15"
+   },
+   "householdId": "household:398:15",
+   "home": "building:398:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dar Emberdelve, of Gundinzar, retired, born 1144 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:23",
+   "name": "Orna",
+   "family": "Emberdelve",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:15"
+   },
+   "householdId": "household:398:15",
+   "home": "building:398:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orna Emberdelve, of Gundinzar, retired, born 1139 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:8",
+   "name": "Bruna",
+   "family": "Anvilfist",
+   "sex": "female",
+   "age": 62,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:5"
+   },
+   "householdId": "household:398:5",
+   "home": "building:398:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bruna Anvilfist, of Gundinzar, retired, born 1149 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:25",
+   "name": "Kolf",
+   "family": "Runehewer",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:16"
+   },
+   "householdId": "household:398:16",
+   "home": "building:398:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kolf Runehewer, of Gundinzar, a young one, born 1204 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:398:26",
+   "name": "Lie",
+   "family": "Runehewer",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:398",
+    "householdId": "household:398:16"
+   },
+   "householdId": "household:398:16",
+   "home": "building:398:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lie Runehewer, of Gundinzar, a young one, born 1211 in Gundinzar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

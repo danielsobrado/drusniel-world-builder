@@ -1,0 +1,679 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:340",
+ "sourceId": 340,
+ "name": "Zaddush",
+ "population": 5055,
+ "identity": {
+  "cultureId": "vondari",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:6",
+  "faithId": "faith:azgaar:3"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "forge-guilds",
+   "assetId": "stonehold/forgeheart-workshop",
+   "demand": 158
+  },
+  {
+   "institutionId": "engineering-works",
+   "assetId": "stonehold/mine-ventilation-stack",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:340:1",
+   "name": "Arbhathun",
+   "family": "Blackhand",
+   "sex": "female",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:1"
+   },
+   "householdId": "household:340:1",
+   "home": "building:340:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arbhathun Blackhand, caravan master of Zaddush, born 1170 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:3",
+   "name": "Ahathar",
+   "family": "Anvilhelm",
+   "sex": "male",
+   "age": 53,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:2"
+   },
+   "householdId": "household:340:2",
+   "home": "building:340:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ahathar Anvilhelm, caravan master of Zaddush, born 1158 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:5",
+   "name": "Shol",
+   "family": "Ironhand",
+   "sex": "male",
+   "age": 32,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:3"
+   },
+   "householdId": "household:340:3",
+   "home": "building:340:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shol Ironhand, caravan master of Zaddush, born 1179 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:10",
+   "name": "Norla",
+   "family": "Embershield",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:6"
+   },
+   "householdId": "household:340:6",
+   "home": "building:340:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:340:market-stall:92",
+    "name": "Zaddush Market stall 92",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norla Embershield, trader of Zaddush, born 1163 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:11",
+   "name": "Koric",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:6"
+   },
+   "householdId": "household:340:6",
+   "home": "building:340:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:340:farm:68",
+    "name": "Zaddush Farm 68",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Koric Embershield, farmhand of Zaddush, born 1159 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:13",
+   "name": "Tanna",
+   "family": "Springsprocket",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:7"
+   },
+   "householdId": "household:340:7",
+   "home": "building:340:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:340:healer:48",
+    "name": "Zaddush Healer 48",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tanna Springsprocket, healer of Zaddush, born 1156 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:14",
+   "name": "Skald",
+   "family": "Springsprocket",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:7"
+   },
+   "householdId": "household:340:7",
+   "home": "building:340:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:340:farm:91",
+    "name": "Zaddush Farm 91",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Skald Springsprocket, farmhand of Zaddush, born 1153 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:18",
+   "name": "Quille",
+   "family": "Brassnob",
+   "sex": "male",
+   "age": 72,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:10"
+   },
+   "householdId": "household:340:10",
+   "home": "building:340:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:340:workshop-boots:16",
+    "name": "Zaddush Boots workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quille Brassnob, artisan of Zaddush, born 1139 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:2",
+   "name": "Rock",
+   "family": "Blackhand",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:1"
+   },
+   "householdId": "household:340:1",
+   "home": "building:340:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:340:market-stall:78",
+    "name": "Zaddush Market stall 78",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Rock Blackhand, trader of Zaddush, born 1171 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:4",
+   "name": "Arga",
+   "family": "Anvilhelm",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:2"
+   },
+   "householdId": "household:340:2",
+   "home": "building:340:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:340:market-stall:69",
+    "name": "Zaddush Market stall 69",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Anvilhelm, trader of Zaddush, born 1160 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:6",
+   "name": "Torla",
+   "family": "Ironhand",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:3"
+   },
+   "householdId": "household:340:3",
+   "home": "building:340:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:340:farm:25",
+    "name": "Zaddush Farm 25",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torla Ironhand, farmhand of Zaddush, born 1184 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:8",
+   "name": "Arga",
+   "family": "Embershield",
+   "sex": "female",
+   "age": 63,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:4"
+   },
+   "householdId": "household:340:4",
+   "home": "building:340:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:340:watch-post:2",
+    "name": "Zaddush Watch post 2",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Arga Embershield, watchman of Zaddush, born 1148 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:17",
+   "name": "Hra",
+   "family": "Runemallet",
+   "sex": "female",
+   "age": 61,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:9"
+   },
+   "householdId": "household:340:9",
+   "home": "building:340:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hra Runemallet, of Zaddush, retired, born 1150 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:7",
+   "name": "Bromli",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 65,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:4"
+   },
+   "householdId": "household:340:4",
+   "home": "building:340:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bromli Embershield, of Zaddush, retired, born 1146 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:16",
+   "name": "Agur",
+   "family": "Slatevein",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:8"
+   },
+   "householdId": "household:340:8",
+   "home": "building:340:farmstead:3",
+   "workplace": {
+    "id": "business:azgaar-burg:340:farm:132",
+    "name": "Zaddush Farm 132",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Agur Slatevein, farmhand of Zaddush, born 1173 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:9",
+   "name": "Torla",
+   "family": "Blackhand",
+   "sex": "female",
+   "age": 67,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:5"
+   },
+   "householdId": "household:340:5",
+   "home": "building:340:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Torla Blackhand, of Zaddush, retired, born 1144 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:12",
+   "name": "Gunhilda",
+   "family": "Embershield",
+   "sex": "female",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:6"
+   },
+   "householdId": "household:340:6",
+   "home": "building:340:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gunhilda Embershield, of Zaddush, a young one, born 1210 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:15",
+   "name": "Dur",
+   "family": "Springsprocket",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": "household:340:7"
+   },
+   "householdId": "household:340:7",
+   "home": "building:340:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dur Springsprocket, of Zaddush, a young one, born 1197 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

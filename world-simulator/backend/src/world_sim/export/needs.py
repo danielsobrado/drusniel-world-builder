@@ -8,9 +8,9 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from ..peoples.regions import delved_region
 from ..simulation.contracts import SettlementState
 from ..simulation.engine import baseline_state
+from ..simulation.scope import delved_towns
 
 SCHEMA = "drusniel-world-sim-town-needs"
 VERSION = 1
@@ -29,11 +29,7 @@ def town_needs(settlement: SettlementState) -> dict[str, Any]:
 
 def underground_towns(model: Any, *, seed: int, start_year: int) -> dict[str, Any]:
     """The baseline needs of every town that lives in the rock or keeps a hold there, keyed by Azgaar burg."""
-    peoples = model.config.peoples
-    cultures = peoples["sourceMappings"]
-    regions = {record["id"]: region for record in model.audit["settlements"]
-               if (region := delved_region(peoples, record["stateName"], cultures.get(
-                   (record.get("cultureId") or "").removeprefix("culture:azgaar:"))))}
+    regions = delved_towns(model)
     ids = list(regions)
     state = baseline_state(model, scenario_id="town-needs", settlement_ids=ids, seed=seed, start_year=start_year)
     return {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId,

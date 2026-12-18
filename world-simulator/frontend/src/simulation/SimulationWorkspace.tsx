@@ -83,7 +83,7 @@ function NewScenario({ sim, summary }: { sim: Simulation; summary: Summary | nul
   const [seed, setSeed] = useState('1212');
   const submit = async (e: FormEvent) => {
     e.preventDefault();
-    const body = { name: name.trim(), seed: Number(seed), scope: scope === 'pilot' ? { type: 'pilot' } : { type: 'state', id: scope } };
+    const body = { name: name.trim(), seed: Number(seed), scope: scope === 'pilot' || scope === 'delved' ? { type: scope } : { type: 'state', id: scope } };
     if (await sim.create(body)) setName('');
   };
   return (
@@ -92,6 +92,7 @@ function NewScenario({ sim, summary }: { sim: Simulation; summary: Summary | nul
       <label>Scope
         <select value={scope} onChange={(e) => setScope(e.target.value)}>
           <option value="pilot">Pilot (3 settlements)</option>
+          <option value="delved">Cities and holds below</option>
           {summary?.states.map((s) => <option key={s.id} value={s.id}>{s.name} ({s.settlementCount})</option>)}
         </select>
       </label>

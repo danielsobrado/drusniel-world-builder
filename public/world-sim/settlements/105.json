@@ -1,0 +1,1011 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:105",
+ "sourceId": 105,
+ "name": "Llurtheneadhet",
+ "population": 8995,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 24
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 24
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:105:1",
+   "name": "Ashaen",
+   "family": "Mlezzir",
+   "sex": "female",
+   "age": 22,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:1"
+   },
+   "householdId": "household:105:1",
+   "home": "building:105:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ashaen Mlezzir, caravan master of Llurtheneadhet, born 1189 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:3",
+   "name": "Lithdrane",
+   "family": "Tlaurvyrr",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:2"
+   },
+   "householdId": "household:105:2",
+   "home": "building:105:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lithdrane Tlaurvyrr, caravan master of Llurtheneadhet, born 1172 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:5",
+   "name": "Aferiust",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 23,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:3"
+   },
+   "householdId": "household:105:3",
+   "home": "building:105:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aferiust Vaneth, caravan master of Llurtheneadhet, born 1188 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:11",
+   "name": "Akorrae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:7"
+   },
+   "householdId": "household:105:7",
+   "home": "building:105:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:105:healer:96",
+    "name": "Llurtheneadhet Healer 96",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Vanethyl, healer of Llurtheneadhet, born 1164 in Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:12",
+   "name": "Elrin",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:7"
+   },
+   "householdId": "household:105:7",
+   "home": "building:105:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:16",
+    "name": "Llurtheneadhet Farm 16",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrin Vanethyl, farmhand of Llurtheneadhet, born 1158 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:15",
+   "name": "Elrin",
+   "family": "Rilvyrr",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:8"
+   },
+   "householdId": "household:105:8",
+   "home": "building:105:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:105:workshop-preserved-food:22",
+    "name": "Llurtheneadhet Preserved food workshop 22",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Elrin Rilvyrr, artisan of Llurtheneadhet, born 1158 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:16",
+   "name": "Talvae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:9"
+   },
+   "householdId": "household:105:9",
+   "home": "building:105:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:105:workshop-ceramics:32",
+    "name": "Llurtheneadhet Ceramics workshop 32",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Mizziir, artisan of Llurtheneadhet, born 1166 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:17",
+   "name": "Nadrelrin",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 46,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:9"
+   },
+   "householdId": "household:105:9",
+   "home": "building:105:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:16",
+    "name": "Llurtheneadhet Farm 16",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelrin Mizziir, farmhand of Llurtheneadhet, born 1165 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:18",
+   "name": "Ilvrith",
+   "family": "Freth",
+   "sex": "male",
+   "age": 56,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:10"
+   },
+   "householdId": "household:105:10",
+   "home": "building:105:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:carpentry:1",
+    "name": "Llurtheneadhet Carpentry 1",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Freth, carpenter of Llurtheneadhet, born 1155 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:19",
+   "name": "Vyrvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:10"
+   },
+   "householdId": "household:105:10",
+   "home": "building:105:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:tavern:53",
+    "name": "Llurtheneadhet Tavern 53",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vyrvae Freth, innkeeper of Llurtheneadhet, born 1152 in Veldrynn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:2",
+   "name": "Izzrelkyn",
+   "family": "Mlezzir",
+   "sex": "male",
+   "age": 27,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:1"
+   },
+   "householdId": "household:105:1",
+   "home": "building:105:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:105:healer:28",
+    "name": "Llurtheneadhet Healer 28",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Izzrelkyn Mlezzir, healer of Llurtheneadhet, born 1184 in Sshanderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:20",
+   "name": "Vorn",
+   "family": "Colvrathyl",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:11"
+   },
+   "householdId": "household:105:11",
+   "home": "building:105:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:39",
+    "name": "Llurtheneadhet Farm 39",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Colvrathyl, farmhand of Llurtheneadhet, born 1153 in Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:21",
+   "name": "Zelae",
+   "family": "Colvrathyl",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:11"
+   },
+   "householdId": "household:105:11",
+   "home": "building:105:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:63",
+    "name": "Llurtheneadhet Farm 63",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zelae Colvrathyl, farmhand of Llurtheneadhet, born 1152 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:23",
+   "name": "Tebryldan",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:12"
+   },
+   "householdId": "household:105:12",
+   "home": "building:105:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:workshop-preserved-food:25",
+    "name": "Llurtheneadhet Preserved food workshop 25",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldan Alezziir, artisan of Llurtheneadhet, born 1159 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:24",
+   "name": "Vyrvae",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:12"
+   },
+   "householdId": "household:105:12",
+   "home": "building:105:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:105:workshop-vinegar:4",
+    "name": "Llurtheneadhet Vinegar workshop 4",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vyrvae Alezziir, artisan of Llurtheneadhet, born 1153 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:4",
+   "name": "Talvesmyr",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 34,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:2"
+   },
+   "householdId": "household:105:2",
+   "home": "building:105:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:105:market-stall:329",
+    "name": "Llurtheneadhet Market stall 329",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvesmyr Tlaurvyrr, trader of Llurtheneadhet, born 1177 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:6",
+   "name": "Chauvra",
+   "family": "Hunzaelvan",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:4"
+   },
+   "householdId": "household:105:4",
+   "home": "building:105:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:105:healer:72",
+    "name": "Llurtheneadhet Healer 72",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvra Hunzaelvan, healer of Llurtheneadhet, born 1169 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:7",
+   "name": "Belvra",
+   "family": "Colvrahel",
+   "sex": "female",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:5"
+   },
+   "householdId": "household:105:5",
+   "home": "building:105:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:198",
+    "name": "Llurtheneadhet Farm 198",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvra Colvrahel, farmhand of Llurtheneadhet, born 1166 in Veldrynn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:8",
+   "name": "Xikk",
+   "family": "Colvrahel",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:5"
+   },
+   "householdId": "household:105:5",
+   "home": "building:105:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:21",
+    "name": "Llurtheneadhet Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xikk Colvrahel, farmhand of Llurtheneadhet, born 1168 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:10",
+   "name": "Orvantryl",
+   "family": "Colvrahel",
+   "sex": "male",
+   "age": 68,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:6"
+   },
+   "householdId": "household:105:6",
+   "home": "building:105:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvantryl Colvrahel, of Llurtheneadhet, retired, born 1143 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:13",
+   "name": "Vorn",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:7"
+   },
+   "householdId": "household:105:7",
+   "home": "building:105:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Vanethyl, of Llurtheneadhet, retired, born 1151 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:9",
+   "name": "Talvae",
+   "family": "Colvrahel",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:6"
+   },
+   "householdId": "household:105:6",
+   "home": "building:105:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvae Colvrahel, of Llurtheneadhet, retired, born 1139 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:27",
+   "name": "Chauvra",
+   "family": "Colvrathyl",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:13"
+   },
+   "householdId": "household:105:13",
+   "home": "building:105:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:105:farm:53",
+    "name": "Llurtheneadhet Farm 53",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chauvra Colvrathyl, farmhand of Llurtheneadhet, born 1193 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:14",
+   "name": "Nadrelrin",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:7"
+   },
+   "householdId": "household:105:7",
+   "home": "building:105:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelrin Vanethyl, of Llurtheneadhet, a young one, born 1209 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:22",
+   "name": "Vyrvae",
+   "family": "Colvrathyl",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:11"
+   },
+   "householdId": "household:105:11",
+   "home": "building:105:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vyrvae Colvrathyl, of Llurtheneadhet, a young one, born 1200 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:25",
+   "name": "Akorrae",
+   "family": "Alezziir",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:12"
+   },
+   "householdId": "household:105:12",
+   "home": "building:105:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Alezziir, of Llurtheneadhet, a young one, born 1200 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:26",
+   "name": "Ilvrith",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": "household:105:12"
+   },
+   "householdId": "household:105:12",
+   "home": "building:105:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Alezziir, of Llurtheneadhet, a young one, born 1209 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

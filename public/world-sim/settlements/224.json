@@ -1,0 +1,395 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:224",
+ "sourceId": 224,
+ "name": "Farond",
+ "population": 1730,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:224:1",
+   "name": "Kaalytlar",
+   "family": "Karkar",
+   "sex": "male",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:1"
+   },
+   "householdId": "household:224:1",
+   "home": "building:224:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaalytlar Karkar, caravan master of Farond, born 1166 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:3",
+   "name": "Buibbur",
+   "family": "Mleanra",
+   "sex": "male",
+   "age": 37,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:2"
+   },
+   "householdId": "household:224:2",
+   "home": "building:224:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Buibbur Mleanra, caravan master of Farond, born 1174 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:5",
+   "name": "Karquelaq",
+   "family": "Auvrae",
+   "sex": "male",
+   "age": 49,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:3"
+   },
+   "householdId": "household:224:3",
+   "home": "building:224:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Karquelaq Auvrae, caravan master of Farond, born 1162 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:2",
+   "name": "Iymrae",
+   "family": "Karkar",
+   "sex": "female",
+   "age": 42,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:1"
+   },
+   "householdId": "household:224:1",
+   "home": "building:224:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:224:farm:66",
+    "name": "Farond Farm 66",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Karkar, farmhand of Farond, born 1169 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:4",
+   "name": "Lirdulvae",
+   "family": "Mleanra",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:2"
+   },
+   "householdId": "household:224:2",
+   "home": "building:224:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:224:tavern:9",
+    "name": "Farond Tavern 9",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvae Mleanra, innkeeper of Farond, born 1172 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:6",
+   "name": "Talvessa",
+   "family": "Auvrae",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:3"
+   },
+   "householdId": "household:224:3",
+   "home": "building:224:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:224:farm:36",
+    "name": "Farond Farm 36",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvessa Auvrae, farmhand of Farond, born 1161 in Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:7",
+   "name": "Quavrith",
+   "family": "Vanrael",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:4"
+   },
+   "householdId": "household:224:4",
+   "home": "building:224:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:224:healer:17",
+    "name": "Farond Healer 17",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Vanrael, healer of Farond, born 1156 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:8",
+   "name": "Velgoth",
+   "family": "Vanrael",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:4"
+   },
+   "householdId": "household:224:4",
+   "home": "building:224:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:224:farm:2",
+    "name": "Farond Farm 2",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Vanrael, farmhand of Farond, born 1152 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:9",
+   "name": "Dhaerith",
+   "family": "Alean",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:5"
+   },
+   "householdId": "household:224:5",
+   "home": "building:224:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:224:carpentry:3",
+    "name": "Farond Carpentry 3",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhaerith Alean, carpenter of Farond, born 1185 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:10",
+   "name": "Zessa",
+   "family": "Obvrath",
+   "sex": "female",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": "household:224:6"
+   },
+   "householdId": "household:224:6",
+   "home": "building:224:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Obvrath, of Farond, retired, born 1138 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -1,0 +1,1011 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:480",
+ "sourceId": 480,
+ "name": "Harnaiolon",
+ "population": 8191,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 14
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 14
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:480:1",
+   "name": "Szithin",
+   "family": "Rilvyrr",
+   "sex": "male",
+   "age": 25,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:1"
+   },
+   "householdId": "household:480:1",
+   "home": "building:480:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szithin Rilvyrr, caravan master of Harnaiolon, born 1186 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:2",
+   "name": "Seydargot",
+   "family": "Eilvaezzir",
+   "sex": "female",
+   "age": 26,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:2"
+   },
+   "householdId": "household:480:2",
+   "home": "building:480:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Seydargot Eilvaezzir, caravan master of Harnaiolon, born 1185 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:4",
+   "name": "Vaajhalla",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 43,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:3"
+   },
+   "householdId": "household:480:3",
+   "home": "building:480:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vaajhalla Aleaneth, caravan master of Harnaiolon, born 1168 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:12",
+   "name": "Lirdrylle",
+   "family": "Zaurvyrr",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:6"
+   },
+   "householdId": "household:480:6",
+   "home": "building:480:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-preserved-food:14",
+    "name": "Harnaiolon Preserved food workshop 14",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdrylle Zaurvyrr, artisan of Harnaiolon, born 1193 in Sschizex.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:13",
+   "name": "Szorn",
+   "family": "Zaurvyrr",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:6"
+   },
+   "householdId": "household:480:6",
+   "home": "building:480:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:market-stall:33",
+    "name": "Harnaiolon Market stall 33",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Zaurvyrr, trader of Harnaiolon, born 1195 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:14",
+   "name": "Morik",
+   "family": "Blackforge",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:7"
+   },
+   "householdId": "household:480:7",
+   "home": "building:480:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:81",
+    "name": "Harnaiolon Farm 81",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Morik Blackforge, farmhand of Harnaiolon, born 1195 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:15",
+   "name": "Vorvae",
+   "family": "Blackforge",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:7"
+   },
+   "householdId": "household:480:7",
+   "home": "building:480:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-vinegar:16",
+    "name": "Harnaiolon Vinegar workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Blackforge, artisan of Harnaiolon, born 1192 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:16",
+   "name": "Jharessa",
+   "family": "Blackforge",
+   "sex": "female",
+   "age": 60,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:7"
+   },
+   "householdId": "household:480:7",
+   "home": "building:480:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-glass:31",
+    "name": "Harnaiolon Glass workshop 31",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jharessa Blackforge, artisan of Harnaiolon, born 1151 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:18",
+   "name": "Vorn",
+   "family": "Colvrathyl",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:8"
+   },
+   "householdId": "household:480:8",
+   "home": "building:480:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-preserved-food:27",
+    "name": "Harnaiolon Preserved food workshop 27",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Colvrathyl, artisan of Harnaiolon, born 1175 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:19",
+   "name": "Ilvyn",
+   "family": "Colvrathyl",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:8"
+   },
+   "householdId": "household:480:8",
+   "home": "building:480:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:market-stall:24",
+    "name": "Harnaiolon Market stall 24",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Colvrathyl, trader of Harnaiolon, born 1171 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:22",
+   "name": "Ghilvyn",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 71,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:10"
+   },
+   "householdId": "household:480:10",
+   "home": "building:480:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:480:tavern:27",
+    "name": "Harnaiolon Tavern 27",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvyn Mizziir, innkeeper of Harnaiolon, born 1140 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:24",
+   "name": "Gelkyn",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:11"
+   },
+   "householdId": "household:480:11",
+   "home": "building:480:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-liquor:19",
+    "name": "Harnaiolon Liquor workshop 19",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Tlazziir, artisan of Harnaiolon, born 1181 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:25",
+   "name": "Dharessa",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:11"
+   },
+   "householdId": "household:480:11",
+   "home": "building:480:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:480:workshop-preserved-food:17",
+    "name": "Harnaiolon Preserved food workshop 17",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dharessa Tlazziir, artisan of Harnaiolon, born 1176 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:3",
+   "name": "Alvan",
+   "family": "Eilvaezzir",
+   "sex": "male",
+   "age": 23,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:2"
+   },
+   "householdId": "household:480:2",
+   "home": "building:480:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:140",
+    "name": "Harnaiolon Farm 140",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alvan Eilvaezzir, farmhand of Harnaiolon, born 1188 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:5",
+   "name": "Myrcia",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:3"
+   },
+   "householdId": "household:480:3",
+   "home": "building:480:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:480:market-stall:196",
+    "name": "Harnaiolon Market stall 196",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Aleaneth, trader of Harnaiolon, born 1172 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:6",
+   "name": "Ghilvassa",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 46,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:4"
+   },
+   "householdId": "household:480:4",
+   "home": "building:480:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:tavern:23",
+    "name": "Harnaiolon Tavern 23",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvassa Mizzir, innkeeper of Harnaiolon, born 1165 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:7",
+   "name": "Quevrith",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:4"
+   },
+   "householdId": "household:480:4",
+   "home": "building:480:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:184",
+    "name": "Harnaiolon Farm 184",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Mizzir, farmhand of Harnaiolon, born 1166 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:8",
+   "name": "Darnoth",
+   "family": "Freth",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:5"
+   },
+   "householdId": "household:480:5",
+   "home": "building:480:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:54",
+    "name": "Harnaiolon Farm 54",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Freth, farmhand of Harnaiolon, born 1160 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:9",
+   "name": "Xulvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:5"
+   },
+   "householdId": "household:480:5",
+   "home": "building:480:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:104",
+    "name": "Harnaiolon Farm 104",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Freth, farmhand of Harnaiolon, born 1156 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:23",
+   "name": "Szorn",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 73,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:10"
+   },
+   "householdId": "household:480:10",
+   "home": "building:480:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Mizziir, of Harnaiolon, retired, born 1138 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:21",
+   "name": "Darnoth",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:9"
+   },
+   "householdId": "household:480:9",
+   "home": "building:480:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:480:farm:77",
+    "name": "Harnaiolon Farm 77",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Darnoth Tlazziir, farmhand of Harnaiolon, born 1175 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:10",
+   "name": "Dra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:5"
+   },
+   "householdId": "household:480:5",
+   "home": "building:480:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dra Freth, of Harnaiolon, a young one, born 1199 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:11",
+   "name": "Quavrae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:5"
+   },
+   "householdId": "household:480:5",
+   "home": "building:480:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Freth, of Harnaiolon, a young one, born 1201 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:17",
+   "name": "Szorvar",
+   "family": "Blackforge",
+   "sex": "male",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:7"
+   },
+   "householdId": "household:480:7",
+   "home": "building:480:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorvar Blackforge, of Harnaiolon, a young one, born 1211 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:20",
+   "name": "Quevrith",
+   "family": "Colvrathyl",
+   "sex": "male",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:8"
+   },
+   "householdId": "household:480:8",
+   "home": "building:480:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Colvrathyl, of Harnaiolon, a young one, born 1199 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:26",
+   "name": "Ilvyn",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:11"
+   },
+   "householdId": "household:480:11",
+   "home": "building:480:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvyn Tlazziir, of Harnaiolon, a young one, born 1202 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:27",
+   "name": "Mzerin",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": "household:480:11"
+   },
+   "householdId": "household:480:11",
+   "home": "building:480:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Tlazziir, of Harnaiolon, a young one, born 1207 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

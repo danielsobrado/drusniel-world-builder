@@ -1,0 +1,1011 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:131",
+ "sourceId": 131,
+ "name": "Triz'rir",
+ "population": 9154,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 24
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 24
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:131:1",
+   "name": "Commathem",
+   "family": "Freth",
+   "sex": "female",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:1"
+   },
+   "householdId": "household:131:1",
+   "home": "building:131:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Commathem Freth, caravan master of Triz'rir, born 1156 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:3",
+   "name": "Ugheashes",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:2"
+   },
+   "householdId": "household:131:2",
+   "home": "building:131:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ugheashes Aurvyrr, caravan master of Triz'rir, born 1166 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:4",
+   "name": "Gualmen",
+   "family": "Hunzauvael",
+   "sex": "female",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:3"
+   },
+   "householdId": "household:131:3",
+   "home": "building:131:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gualmen Hunzauvael, caravan master of Triz'rir, born 1176 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:12",
+   "name": "Valoth",
+   "family": "Freth",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:6"
+   },
+   "householdId": "household:131:6",
+   "home": "building:131:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:farm:133",
+    "name": "Triz'rir Farm 133",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valoth Freth, farmhand of Triz'rir, born 1177 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:13",
+   "name": "Umrith",
+   "family": "Freth",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:6"
+   },
+   "householdId": "household:131:6",
+   "home": "building:131:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-preserved-food:23",
+    "name": "Triz'rir Preserved food workshop 23",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrith Freth, artisan of Triz'rir, born 1176 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:14",
+   "name": "Umrina",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:7"
+   },
+   "householdId": "household:131:7",
+   "home": "building:131:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-coal:36",
+    "name": "Triz'rir Coal workshop 36",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Mizziir, artisan of Triz'rir, born 1192 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:15",
+   "name": "Szornoth",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 16,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:7"
+   },
+   "householdId": "household:131:7",
+   "home": "building:131:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:market-stall:159",
+    "name": "Triz'rir Market stall 159",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Mizziir, trader of Triz'rir, born 1195 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:18",
+   "name": "Kalzyr",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:9"
+   },
+   "householdId": "household:131:9",
+   "home": "building:131:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-coal:32",
+    "name": "Triz'rir Coal workshop 32",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalzyr Hlazziir, artisan of Triz'rir, born 1176 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:19",
+   "name": "Chaerith",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:10"
+   },
+   "householdId": "household:131:10",
+   "home": "building:131:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:131:farm:176",
+    "name": "Triz'rir Farm 176",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chaerith Hlazzir, farmhand of Triz'rir, born 1162 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:2",
+   "name": "Szorn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 54,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:1"
+   },
+   "householdId": "household:131:1",
+   "home": "building:131:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-preserved-food:12",
+    "name": "Triz'rir Preserved food workshop 12",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorn Freth, artisan of Triz'rir, born 1157 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:21",
+   "name": "Velkavar",
+   "family": "Hunzauvael",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:11"
+   },
+   "householdId": "household:131:11",
+   "home": "building:131:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:131:farm:58",
+    "name": "Triz'rir Farm 58",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Hunzauvael, farmhand of Triz'rir, born 1156 in Farond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:22",
+   "name": "Vorra",
+   "family": "Hunzauvael",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:11"
+   },
+   "householdId": "household:131:11",
+   "home": "building:131:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:131:tavern:85",
+    "name": "Triz'rir Tavern 85",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Hunzauvael, innkeeper of Triz'rir, born 1161 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:23",
+   "name": "Aressa",
+   "family": "Hlaurvael",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:12"
+   },
+   "householdId": "household:131:12",
+   "home": "building:131:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:131:market-stall:109",
+    "name": "Triz'rir Market stall 109",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Hlaurvael, trader of Triz'rir, born 1192 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:24",
+   "name": "Mzerin",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:13"
+   },
+   "householdId": "household:131:13",
+   "home": "building:131:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:131:market-stall:158",
+    "name": "Triz'rir Market stall 158",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Vandrath, trader of Triz'rir, born 1174 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:25",
+   "name": "Kaloth",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 24,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:14"
+   },
+   "householdId": "household:131:14",
+   "home": "building:131:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-coal:28",
+    "name": "Triz'rir Coal workshop 28",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaloth Aurvyrr, artisan of Triz'rir, born 1187 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:26",
+   "name": "Umrina",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 30,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:14"
+   },
+   "householdId": "household:131:14",
+   "home": "building:131:townhouse:5",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-tools:30",
+    "name": "Triz'rir Tools workshop 30",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Aurvyrr, artisan of Triz'rir, born 1181 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:27",
+   "name": "Belae",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:15"
+   },
+   "householdId": "household:131:15",
+   "home": "building:131:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-boots:15",
+    "name": "Triz'rir Boots workshop 15",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Mizzir, artisan of Triz'rir, born 1180 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:5",
+   "name": "Yazbit",
+   "family": "Sharpeye",
+   "sex": "male",
+   "age": 75,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:4"
+   },
+   "householdId": "household:131:4",
+   "home": "building:131:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:131:carpentry:23",
+    "name": "Triz'rir Carpentry 23",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yazbit Sharpeye, carpenter of Triz'rir, born 1136 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:7",
+   "name": "Malvrae",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:5"
+   },
+   "householdId": "household:131:5",
+   "home": "building:131:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:131:market-stall:260",
+    "name": "Triz'rir Market stall 260",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvrae Tlauvrael, trader of Triz'rir, born 1156 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:8",
+   "name": "Alzyr",
+   "family": "Tlauvrael",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:5"
+   },
+   "householdId": "household:131:5",
+   "home": "building:131:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:131:workshop-coal:14",
+    "name": "Triz'rir Coal workshop 14",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Tlauvrael, artisan of Triz'rir, born 1162 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:17",
+   "name": "Kaloth",
+   "family": "Hlaurath",
+   "sex": "male",
+   "age": 69,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:8"
+   },
+   "householdId": "household:131:8",
+   "home": "building:131:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kaloth Hlaurath, of Triz'rir, retired, born 1142 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:6",
+   "name": "Vorra",
+   "family": "Sharpeye",
+   "sex": "female",
+   "age": 76,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:4"
+   },
+   "householdId": "household:131:4",
+   "home": "building:131:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Sharpeye, of Triz'rir, retired, born 1135 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:10",
+   "name": "Lirdra",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 11,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:5"
+   },
+   "householdId": "household:131:5",
+   "home": "building:131:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdra Tlauvrael, of Triz'rir, a young one, born 1200 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:11",
+   "name": "Jaezryn",
+   "family": "Tlauvrael",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:5"
+   },
+   "householdId": "household:131:5",
+   "home": "building:131:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryn Tlauvrael, of Triz'rir, a young one, born 1207 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:16",
+   "name": "Akorra",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 0,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:7"
+   },
+   "householdId": "household:131:7",
+   "home": "building:131:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Mizziir, of Triz'rir, a young one, born 1211 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:20",
+   "name": "Ilvrak",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:10"
+   },
+   "householdId": "household:131:10",
+   "home": "building:131:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrak Hlazzir, of Triz'rir, a young one, born 1197 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:131:9",
+   "name": "Zessa",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:131",
+    "householdId": "household:131:5"
+   },
+   "householdId": "household:131:5",
+   "home": "building:131:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Tlauvrael, of Triz'rir, a young one, born 1197 in Triz'rir.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

@@ -56,5 +56,5 @@ The order and the prior were chosen by sampling every style; they are recorded h
 Add names to the style's `female`, `male` or `family` lists in `config/names.yaml`. Write them for Drusniel: never
 copy names from other games or books, because the chain then reproduces their feel and their pieces. Then run
 `npm test` (backend); `tests/test_names.py` checks that every ancestry still makes enough distinct names within its
-length. Re-export the pilot baseline (`POST /api/scenarios/baseline-pilot/export/game`) if the committed game export
+length. Write the people again (`uv run python -m world_sim.cli.game_people` in `backend/`) if the committed game export
 should show the change.

@@ -9,15 +9,29 @@ import { LocationResidents } from '../src/editor/locations/residents/LocationRes
 import { namedPlace } from '../src/editor/locations/residents/namedPlace.js';
 import { PROFESSION_LABELS } from './helpers/namedPeople.js';
 import { parts, wardrobe } from './helpers/people.js';
+import { holds } from './helpers/stoneholdTowns.js';
 import { cities } from './helpers/umbrakorTowns.js';
 
+/** Every hold, and cities of each size: the pilot's three and the largest and the smallest of them all. */
+const PILOT = [60, 113, 238];
 const { settlements } = JSON.parse(readFileSync('public/world-sim/index.json', 'utf8'));
-const towns = settlements.map(({ sourceId, file }) => {
-  const { site } = cities.find(({ id }) => Number(id) === sourceId), document = JSON.parse(readFileSync(`public/world-sim/${file}`, 'utf8'));
+const bySize = cities.toSorted((a, b) => a.needs.population - b.needs.population);
+const below = [...cities.filter(({ id }) => PILOT.includes(Number(id))), bySize[0], bySize.at(-1), ...holds];
+const towns = below.map(({ id, site, town }) => {
+  const { file } = settlements.find(({ sourceId }) => sourceId === Number(id)), document = JSON.parse(readFileSync(`public/world-sim/${file}`, 'utf8'));
   const builder = generateLocation(site, LOCATION_GENERATORS[site.generatorKey]);
-  return { id: sourceId, site, document, builder, rules: site.params.people, slots: builder.residents.people };
+  return { id: Number(id), town, site, document, builder, rules: site.params.people, slots: builder.residents.people };
 });
 const cast = ({ slots, rules, document }, before) => namedPlace({ slots, document, rules, wardrobe, before });
+
+test('the export names the people of every town with a city or a hold below, and the game would find each by its name', () => {
+  const names = new Map([...cities, ...holds].map(({ id, needs, town, site }) => [Number(id), site.settlement?.name ?? needs?.name ?? town.name]));
+  assert.deepEqual(new Set(settlements.map(({ sourceId }) => sourceId)), new Set(names.keys()));
+  for (const { sourceId, name, residents } of settlements) {
+    assert.equal(name, names.get(sourceId));
+    assert.ok(residents > 0, name);
+  }
+});
 
 test('every grown person the simulator names in an underground town is in its city, of their own race', () => {
   for (const town of towns) {
@@ -79,9 +93,11 @@ test('the figures of a place change with its people, and those near the player c
 });
 
 test('in the streets above, the simulator\'s people have their own race too', () => {
-  for (const { id, document } of towns) {
-    const manifest = residentManifest({ id, name: document.name, cellX: 10, cellZ: 10, population: document.population, stateName: "Umbra'kor", culture: 8 },
+  for (const { town, document } of towns) {
+    const manifest = residentManifest(town,
       { tileSize: 2, worldSeed: 7, settings: { maxPerSettlement: 60, wanderRadius: 18 }, spots: [{ x: 0, z: 0, kind: 'square' }], named: document, wardrobe });
-    for (const { id: who, person, race } of manifest) assert.equal(race, wardrobe.raceOf(person.ancestry), who);
+    assert.ok(manifest.length > 0);
+    // Capitals' paladins and some human villagers are our own models, without a race of the wardrobe.
+    for (const { id: who, person, race } of manifest) if (race !== undefined) assert.equal(race, wardrobe.raceOf(person.ancestry), who);
   }
 });

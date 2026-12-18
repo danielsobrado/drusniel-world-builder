@@ -1,0 +1,362 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:280",
+ "sourceId": 280,
+ "name": "Ugref",
+ "population": 1673,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:280:1",
+   "name": "Mydann",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 38,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:1"
+   },
+   "householdId": "household:280:1",
+   "home": "building:280:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mydann Vanethyl, caravan master of Ugref, born 1173 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:3",
+   "name": "Shanaven",
+   "family": "Mleanethyl",
+   "sex": "female",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:2"
+   },
+   "householdId": "household:280:2",
+   "home": "building:280:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Shanaven Mleanethyl, caravan master of Ugref, born 1172 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:5",
+   "name": "Seydra",
+   "family": "Mleanethyl",
+   "sex": "female",
+   "age": 35,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:3"
+   },
+   "householdId": "household:280:3",
+   "home": "building:280:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Seydra Mleanethyl, caravan master of Ugref, born 1176 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:2",
+   "name": "Mzerin",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 37,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:1"
+   },
+   "householdId": "household:280:1",
+   "home": "building:280:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:280:healer:7",
+    "name": "Ugref Healer 7",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Vanethyl, healer of Ugref, born 1174 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:4",
+   "name": "Valoth",
+   "family": "Mleanethyl",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:2"
+   },
+   "householdId": "household:280:2",
+   "home": "building:280:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:280:farm:8",
+    "name": "Ugref Farm 8",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valoth Mleanethyl, farmhand of Ugref, born 1177 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:6",
+   "name": "Vorvar",
+   "family": "Mleanethyl",
+   "sex": "male",
+   "age": 38,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:3"
+   },
+   "householdId": "household:280:3",
+   "home": "building:280:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:280:farm:39",
+    "name": "Ugref Farm 39",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvar Mleanethyl, farmhand of Ugref, born 1173 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:7",
+   "name": "Belvra",
+   "family": "Aleanrath",
+   "sex": "female",
+   "age": 36,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:4"
+   },
+   "householdId": "household:280:4",
+   "home": "building:280:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:280:workshop-liquor:1",
+    "name": "Ugref Liquor workshop 1",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvra Aleanrath, artisan of Ugref, born 1175 in Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:8",
+   "name": "Zakvaloth",
+   "family": "Aleanrath",
+   "sex": "male",
+   "age": 30,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:4"
+   },
+   "householdId": "household:280:4",
+   "home": "building:280:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:280:watch-post:1",
+    "name": "Ugref Watch post 1",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvaloth Aleanrath, watchman of Ugref, born 1181 in Seyranghe.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:280:9",
+   "name": "Umra",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 41,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:280",
+    "householdId": "household:280:5"
+   },
+   "householdId": "household:280:5",
+   "home": "building:280:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:280:tavern:9",
+    "name": "Ugref Tavern 9",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umra Vanethyl, innkeeper of Ugref, born 1170 in Ugref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

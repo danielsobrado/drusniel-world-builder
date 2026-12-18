@@ -1,0 +1,651 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:9",
+ "sourceId": 9,
+ "name": "Narirethlas",
+ "population": 3638,
+ "identity": {
+  "cultureId": "elenori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:14"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "woodland-stewardship",
+   "assetId": "elenoria/silviculture-tending-bench",
+   "demand": 0
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:9:1",
+   "name": "Aenynea",
+   "family": "Drandorio",
+   "sex": "male",
+   "age": 53,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:1"
+   },
+   "householdId": "household:9:1",
+   "home": "building:9:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aenynea Drandorio, caravan master of Narirethlas, born 1158 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:2",
+   "name": "Thaugauga",
+   "family": "Lioreth",
+   "sex": "female",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:2"
+   },
+   "householdId": "household:9:2",
+   "home": "building:9:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thaugauga Lioreth, caravan master of Narirethlas, born 1170 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:4",
+   "name": "Thanath",
+   "family": "Elvandel",
+   "sex": "male",
+   "age": 25,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:3"
+   },
+   "householdId": "household:9:3",
+   "home": "building:9:townhouse:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thanath Elvandel, caravan master of Narirethlas, born 1186 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:10",
+   "name": "Varen",
+   "family": "Melith",
+   "sex": "male",
+   "age": 57,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:5"
+   },
+   "householdId": "household:9:5",
+   "home": "building:9:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:9:healer:15",
+    "name": "Narirethlas Healer 15",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Varen Melith, healer of Narirethlas, born 1154 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:12",
+   "name": "Alyrin",
+   "family": "Caereth",
+   "sex": "female",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:7"
+   },
+   "householdId": "household:9:7",
+   "home": "building:9:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:farm:31",
+    "name": "Narirethlas Farm 31",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alyrin Caereth, farmhand of Narirethlas, born 1178 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:13",
+   "name": "Valvrak",
+   "family": "Caereth",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:7"
+   },
+   "householdId": "household:9:7",
+   "home": "building:9:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:fishery:36",
+    "name": "Narirethlas Fishery 36",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valvrak Caereth, fisher of Narirethlas, born 1180 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:14",
+   "name": "Xulvae",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 27,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:8"
+   },
+   "householdId": "household:9:8",
+   "home": "building:9:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:9:carpentry:5",
+    "name": "Narirethlas Carpentry 5",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Tlazziir, carpenter of Narirethlas, born 1184 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:15",
+   "name": "Ilvalvarn",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:8"
+   },
+   "householdId": "household:9:8",
+   "home": "building:9:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:9:farm:8",
+    "name": "Narirethlas Farm 8",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvalvarn Tlazziir, farmhand of Narirethlas, born 1180 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:16",
+   "name": "Aressa",
+   "family": "Colkryn",
+   "sex": "female",
+   "age": 43,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:9"
+   },
+   "householdId": "household:9:9",
+   "home": "building:9:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:9:workshop-coins:16",
+    "name": "Narirethlas Coins workshop 16",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Colkryn, artisan of Narirethlas, born 1168 in Wlarenneas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:17",
+   "name": "Vorn",
+   "family": "Colkryn",
+   "sex": "male",
+   "age": 49,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:9"
+   },
+   "householdId": "household:9:9",
+   "home": "building:9:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:9:farm:23",
+    "name": "Narirethlas Farm 23",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Colkryn, farmhand of Narirethlas, born 1162 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:3",
+   "name": "Laron",
+   "family": "Lioreth",
+   "sex": "male",
+   "age": 41,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:2"
+   },
+   "householdId": "household:9:2",
+   "home": "building:9:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:farm:22",
+    "name": "Narirethlas Farm 22",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Laron Lioreth, farmhand of Narirethlas, born 1170 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:5",
+   "name": "Aressa",
+   "family": "Elvandel",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:3"
+   },
+   "householdId": "household:9:3",
+   "home": "building:9:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:9:workshop-coins:13",
+    "name": "Narirethlas Coins workshop 13",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aressa Elvandel, artisan of Narirethlas, born 1189 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:6",
+   "name": "Galinorn",
+   "family": "Ilvende",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:4"
+   },
+   "householdId": "household:9:4",
+   "home": "building:9:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:workshop-sails:3",
+    "name": "Narirethlas Sails workshop 3",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Galinorn Ilvende, artisan of Narirethlas, born 1196 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:7",
+   "name": "Wisoldet",
+   "family": "Ilvende",
+   "sex": "female",
+   "age": 21,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:4"
+   },
+   "householdId": "household:9:4",
+   "home": "building:9:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:9:fishery:74",
+    "name": "Narirethlas Fishery 74",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Wisoldet Ilvende, fisher of Narirethlas, born 1190 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:9",
+   "name": "Amarath",
+   "family": "Melith",
+   "sex": "female",
+   "age": 56,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:5"
+   },
+   "householdId": "household:9:5",
+   "home": "building:9:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:9:market-stall:99",
+    "name": "Narirethlas Market stall 99",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Amarath Melith, trader of Narirethlas, born 1155 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:11",
+   "name": "Ithil",
+   "family": "Melir",
+   "sex": "male",
+   "age": 75,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:6"
+   },
+   "householdId": "household:9:6",
+   "home": "building:9:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ithil Melir, of Narirethlas, retired, born 1136 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:9:8",
+   "name": "Ilyrin",
+   "family": "Ilvende",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:14",
+    "ancestryId": "elf"
+   },
+   "upbringing": {
+    "cultureId": "elenori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:9",
+    "householdId": "household:9:4"
+   },
+   "householdId": "household:9:4",
+   "home": "building:9:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilyrin Ilvende, of Narirethlas, retired, born 1151 in Narirethlas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

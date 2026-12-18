@@ -1,0 +1,679 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:256",
+ "sourceId": 256,
+ "name": "Uialmanillalad",
+ "population": 4076,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 11
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 11
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:256:1",
+   "name": "Nilryn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 34,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:1"
+   },
+   "householdId": "household:256:1",
+   "home": "building:256:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nilryn Freth, caravan master of Uialmanillalad, born 1177 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:3",
+   "name": "Edienzith",
+   "family": "Hlauvrael",
+   "sex": "female",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:2"
+   },
+   "householdId": "household:256:2",
+   "home": "building:256:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Edienzith Hlauvrael, caravan master of Uialmanillalad, born 1165 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:5",
+   "name": "Yuenel",
+   "family": "Aurvael",
+   "sex": "male",
+   "age": 47,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:3"
+   },
+   "householdId": "household:256:3",
+   "home": "building:256:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Yuenel Aurvael, caravan master of Uialmanillalad, born 1164 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:10",
+   "name": "Umrina",
+   "family": "Eilvanra",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:5"
+   },
+   "householdId": "household:256:5",
+   "home": "building:256:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:256:farm:21",
+    "name": "Uialmanillalad Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrina Eilvanra, farmhand of Uialmanillalad, born 1156 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:11",
+   "name": "Kalvrith",
+   "family": "Eilvanra",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:5"
+   },
+   "householdId": "household:256:5",
+   "home": "building:256:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:256:market-stall:91",
+    "name": "Uialmanillalad Market stall 91",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kalvrith Eilvanra, trader of Uialmanillalad, born 1153 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:14",
+   "name": "Xulvae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:6"
+   },
+   "householdId": "household:256:6",
+   "home": "building:256:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:256:smithy:1",
+    "name": "Uialmanillalad Smithy 1",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Colvael, smith of Uialmanillalad, born 1180 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:15",
+   "name": "Gelkyn",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:6"
+   },
+   "householdId": "household:256:6",
+   "home": "building:256:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:256:workshop-vinegar:19",
+    "name": "Uialmanillalad Vinegar workshop 19",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Colvael, artisan of Uialmanillalad, born 1182 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:18",
+   "name": "Ilvrith",
+   "family": "Mleanethyl",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:7"
+   },
+   "householdId": "household:256:7",
+   "home": "building:256:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:256:market-stall:17",
+    "name": "Uialmanillalad Market stall 17",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Mleanethyl, trader of Uialmanillalad, born 1192 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:2",
+   "name": "Nedryllra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "fisher",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:1"
+   },
+   "householdId": "household:256:1",
+   "home": "building:256:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:256:fishery:23",
+    "name": "Uialmanillalad Fishery 23",
+    "kind": "fishery",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedryllra Freth, fisher of Uialmanillalad, born 1171 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:4",
+   "name": "Merin",
+   "family": "Hlauvrael",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:2"
+   },
+   "householdId": "household:256:2",
+   "home": "building:256:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:256:carpentry:11",
+    "name": "Uialmanillalad Carpentry 11",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Merin Hlauvrael, carpenter of Uialmanillalad, born 1168 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:6",
+   "name": "Belae",
+   "family": "Aurvael",
+   "sex": "female",
+   "age": 52,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:3"
+   },
+   "householdId": "household:256:3",
+   "home": "building:256:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:256:tailor:19",
+    "name": "Uialmanillalad Tailor 19",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Aurvael, tailor of Uialmanillalad, born 1159 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:7",
+   "name": "Ilvan",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 29,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:4"
+   },
+   "householdId": "household:256:4",
+   "home": "building:256:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:256:farm:13",
+    "name": "Uialmanillalad Farm 13",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvan Mlezrith, farmhand of Uialmanillalad, born 1182 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:8",
+   "name": "Malvyr",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 26,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:4"
+   },
+   "householdId": "household:256:4",
+   "home": "building:256:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:256:workshop-preserved-food:4",
+    "name": "Uialmanillalad Preserved food workshop 4",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvyr Mlezrith, artisan of Uialmanillalad, born 1185 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:12",
+   "name": "Xulvae",
+   "family": "Eilvanra",
+   "sex": "female",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:5"
+   },
+   "householdId": "household:256:5",
+   "home": "building:256:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvae Eilvanra, of Uialmanillalad, a young one, born 1202 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:13",
+   "name": "Nadrelrin",
+   "family": "Eilvanra",
+   "sex": "male",
+   "age": 5,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:5"
+   },
+   "householdId": "household:256:5",
+   "home": "building:256:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nadrelrin Eilvanra, of Uialmanillalad, a young one, born 1206 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:16",
+   "name": "Jhae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 13,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:6"
+   },
+   "householdId": "household:256:6",
+   "home": "building:256:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Colvael, of Uialmanillalad, a young one, born 1198 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:17",
+   "name": "Akorrae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:6"
+   },
+   "householdId": "household:256:6",
+   "home": "building:256:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorrae Colvael, of Uialmanillalad, a young one, born 1199 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:9",
+   "name": "Szornoth",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 1,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": "household:256:4"
+   },
+   "householdId": "household:256:4",
+   "home": "building:256:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szornoth Mlezrith, of Uialmanillalad, a young one, born 1210 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

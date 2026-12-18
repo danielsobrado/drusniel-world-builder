@@ -1,0 +1,357 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:189",
+ "sourceId": 189,
+ "name": "Olraharit",
+ "population": 1589,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:189:1",
+   "name": "Aithamola",
+   "family": "Rithyl",
+   "sex": "male",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:1"
+   },
+   "householdId": "household:189:1",
+   "home": "building:189:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aithamola Rithyl, caravan master of Olraharit, born 1166 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:2",
+   "name": "Norwin",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 39,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:2"
+   },
+   "householdId": "household:189:2",
+   "home": "building:189:cottage:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Norwin Hlaurvyrr, caravan master of Olraharit, born 1172 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:4",
+   "name": "Thineadhe",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 55,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:3"
+   },
+   "householdId": "household:189:3",
+   "home": "building:189:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Thineadhe Alezzir, caravan master of Olraharit, born 1156 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:3",
+   "name": "Akorra",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:2"
+   },
+   "householdId": "household:189:2",
+   "home": "building:189:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:189:healer:7",
+    "name": "Olraharit Healer 7",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Hlaurvyrr, healer of Olraharit, born 1171 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:6",
+   "name": "Phaezryl",
+   "family": "Rithyl",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:5"
+   },
+   "householdId": "household:189:5",
+   "home": "building:189:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:189:farm:50",
+    "name": "Olraharit Farm 50",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Phaezryl Rithyl, farmhand of Olraharit, born 1160 in Xaalben.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:7",
+   "name": "Akorra",
+   "family": "Rithyl",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:5"
+   },
+   "householdId": "household:189:5",
+   "home": "building:189:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:189:farm:37",
+    "name": "Olraharit Farm 37",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Akorra Rithyl, farmhand of Olraharit, born 1158 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:8",
+   "name": "Alzyr",
+   "family": "Mleaneth",
+   "sex": "male",
+   "age": 55,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:6"
+   },
+   "householdId": "household:189:6",
+   "home": "building:189:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:189:workshop-tools:10",
+    "name": "Olraharit Tools workshop 10",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Mleaneth, artisan of Olraharit, born 1156 in Veldrynn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:9",
+   "name": "Ghilvrae",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 58,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:6"
+   },
+   "householdId": "household:189:6",
+   "home": "building:189:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:189:carpentry:7",
+    "name": "Olraharit Carpentry 7",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvrae Mleaneth, carpenter of Olraharit, born 1153 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:5",
+   "name": "Belrin",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 62,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": "household:189:4"
+   },
+   "householdId": "household:189:4",
+   "home": "building:189:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belrin Alezzir, of Olraharit, retired, born 1149 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

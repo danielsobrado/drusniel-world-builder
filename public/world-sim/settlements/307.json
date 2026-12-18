@@ -1,0 +1,1006 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:307",
+ "sourceId": 307,
+ "name": "Veldnahet",
+ "population": 8059,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": null
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 14
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 14
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:307:1",
+   "name": "Mithrondl",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 27,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:1"
+   },
+   "householdId": "household:307:1",
+   "home": "building:307:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mithrondl Tlauvaneth, caravan master of Veldnahet, born 1184 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:3",
+   "name": "Edhrothla",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 30,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:2"
+   },
+   "householdId": "household:307:2",
+   "home": "building:307:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Edhrothla Zaezzir, caravan master of Veldnahet, born 1181 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:5",
+   "name": "Hachashan",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 42,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:3"
+   },
+   "householdId": "household:307:3",
+   "home": "building:307:townhouse:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hachashan Hlazzir, caravan master of Veldnahet, born 1169 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:11",
+   "name": "Quavrae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 59,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:5"
+   },
+   "householdId": "household:307:5",
+   "home": "building:307:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:104",
+    "name": "Veldnahet Farm 104",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Eilvyrr, farmhand of Veldnahet, born 1152 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:12",
+   "name": "Jaezvrith",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 59,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:5"
+   },
+   "householdId": "household:307:5",
+   "home": "building:307:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:307:market-stall:114",
+    "name": "Veldnahet Market stall 114",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezvrith Eilvyrr, trader of Veldnahet, born 1152 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:14",
+   "name": "Kavarnoth",
+   "family": "Auvaneth",
+   "sex": "male",
+   "age": 17,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:6"
+   },
+   "householdId": "household:307:6",
+   "home": "building:307:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:307:tavern:49",
+    "name": "Veldnahet Tavern 49",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarnoth Auvaneth, innkeeper of Veldnahet, born 1194 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:15",
+   "name": "Nedrae",
+   "family": "Vaelvanra",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:7"
+   },
+   "householdId": "household:307:7",
+   "home": "building:307:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:307:market-stall:103",
+    "name": "Veldnahet Market stall 103",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Vaelvanra, trader of Veldnahet, born 1163 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:16",
+   "name": "Orgalzyr",
+   "family": "Vaelvanra",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:7"
+   },
+   "householdId": "household:307:7",
+   "home": "building:307:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:307:workshop-preserved-food:7",
+    "name": "Veldnahet Preserved food workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalzyr Vaelvanra, artisan of Veldnahet, born 1168 in Uldarcrindra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:19",
+   "name": "Orvar",
+   "family": "Vaelvanra",
+   "sex": "male",
+   "age": 15,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:8"
+   },
+   "householdId": "household:307:8",
+   "home": "building:307:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:52",
+    "name": "Veldnahet Farm 52",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orvar Vaelvanra, farmhand of Veldnahet, born 1196 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:2",
+   "name": "Ilvrith",
+   "family": "Tlauvaneth",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:1"
+   },
+   "householdId": "household:307:1",
+   "home": "building:307:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:143",
+    "name": "Veldnahet Farm 143",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrith Tlauvaneth, farmhand of Veldnahet, born 1189 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:20",
+   "name": "Myrcia",
+   "family": "Vaelvanra",
+   "sex": "female",
+   "age": 18,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:8"
+   },
+   "householdId": "household:307:8",
+   "home": "building:307:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:12",
+    "name": "Veldnahet Farm 12",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Myrcia Vaelvanra, farmhand of Veldnahet, born 1193 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:21",
+   "name": "Zakvaloth",
+   "family": "Zaezzir",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:9"
+   },
+   "householdId": "household:307:9",
+   "home": "building:307:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:199",
+    "name": "Veldnahet Farm 199",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvaloth Zaezzir, farmhand of Veldnahet, born 1178 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:22",
+   "name": "Nedra",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 29,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:9"
+   },
+   "householdId": "household:307:9",
+   "home": "building:307:townhouse:4",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:13",
+    "name": "Veldnahet Farm 13",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Zaezzir, farmhand of Veldnahet, born 1182 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:23",
+   "name": "Nedrae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 39,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:10"
+   },
+   "householdId": "household:307:10",
+   "home": "building:307:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:132",
+    "name": "Veldnahet Farm 132",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedrae Vanethyl, farmhand of Veldnahet, born 1172 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:24",
+   "name": "Orgalvar",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:10"
+   },
+   "householdId": "household:307:10",
+   "home": "building:307:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:307:market-stall:82",
+    "name": "Veldnahet Market stall 82",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvar Vanethyl, trader of Veldnahet, born 1176 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:4",
+   "name": "Quevrith",
+   "family": "Zaezzir",
+   "sex": "male",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:2"
+   },
+   "householdId": "household:307:2",
+   "home": "building:307:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:5",
+    "name": "Veldnahet Farm 5",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quevrith Zaezzir, farmhand of Veldnahet, born 1180 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:6",
+   "name": "Jaezvrith",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 47,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:3"
+   },
+   "householdId": "household:307:3",
+   "home": "building:307:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:307:workshop-cloth:21",
+    "name": "Veldnahet Cloth workshop 21",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezvrith Hlazzir, artisan of Veldnahet, born 1164 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:7",
+   "name": "Ardulle",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 35,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:4"
+   },
+   "householdId": "household:307:4",
+   "home": "building:307:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:307:farm:121",
+    "name": "Veldnahet Farm 121",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardulle Zaezzir, farmhand of Veldnahet, born 1176 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:8",
+   "name": "Ilvrak",
+   "family": "Zaezzir",
+   "sex": "male",
+   "age": 36,
+   "role": "worker",
+   "profession": "tailor",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:4"
+   },
+   "householdId": "household:307:4",
+   "home": "building:307:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:307:tailor:13",
+    "name": "Veldnahet Tailor 13",
+    "kind": "tailor",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvrak Zaezzir, tailor of Veldnahet, born 1175 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:25",
+   "name": "Mzerin",
+   "family": "Vanethyl",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:10"
+   },
+   "householdId": "household:307:10",
+   "home": "building:307:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Mzerin Vanethyl, of Veldnahet, retired, born 1151 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:10",
+   "name": "Chae",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:4"
+   },
+   "householdId": "household:307:4",
+   "home": "building:307:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Chae Zaezzir, of Veldnahet, a young one, born 1208 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:13",
+   "name": "Kavarnoth",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:5"
+   },
+   "householdId": "household:307:5",
+   "home": "building:307:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavarnoth Eilvyrr, of Veldnahet, a young one, born 1209 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:17",
+   "name": "Vorvae",
+   "family": "Vaelvanra",
+   "sex": "female",
+   "age": 12,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:7"
+   },
+   "householdId": "household:307:7",
+   "home": "building:307:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Vaelvanra, of Veldnahet, a young one, born 1199 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:18",
+   "name": "Vorvassa",
+   "family": "Vaelvanra",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:7"
+   },
+   "householdId": "household:307:7",
+   "home": "building:307:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvassa Vaelvanra, of Veldnahet, a young one, born 1203 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:26",
+   "name": "Belvae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:10"
+   },
+   "householdId": "household:307:10",
+   "home": "building:307:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Vanethyl, of Veldnahet, a young one, born 1197 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:27",
+   "name": "Jhauvrae",
+   "family": "Vanethyl",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:10"
+   },
+   "householdId": "household:307:10",
+   "home": "building:307:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhauvrae Vanethyl, of Veldnahet, a young one, born 1204 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:9",
+   "name": "Quavrith",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 10,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": "household:307:4"
+   },
+   "householdId": "household:307:4",
+   "home": "building:307:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrith Zaezzir, of Veldnahet, a young one, born 1201 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

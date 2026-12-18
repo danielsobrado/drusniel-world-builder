@@ -1,0 +1,362 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:141",
+ "sourceId": 141,
+ "name": "Mel-Zedhet",
+ "population": 1469,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:16"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 3
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 3
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:141:1",
+   "name": "Tlaghyrag",
+   "family": "Auvaneth",
+   "sex": "female",
+   "age": 46,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:1"
+   },
+   "householdId": "household:141:1",
+   "home": "building:141:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tlaghyrag Auvaneth, caravan master of Mel-Zedhet, born 1165 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:3",
+   "name": "Dolondlut",
+   "family": "Freth",
+   "sex": "male",
+   "age": 40,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:2"
+   },
+   "householdId": "household:141:2",
+   "home": "building:141:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dolondlut Freth, caravan master of Mel-Zedhet, born 1171 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:4",
+   "name": "Hlidurtal",
+   "family": "Auvaneth",
+   "sex": "male",
+   "age": 40,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:3"
+   },
+   "householdId": "household:141:3",
+   "home": "building:141:farmstead:2",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Hlidurtal Auvaneth, caravan master of Mel-Zedhet, born 1171 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:2",
+   "name": "Ilvar",
+   "family": "Auvaneth",
+   "sex": "male",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:1"
+   },
+   "householdId": "household:141:1",
+   "home": "building:141:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:141:farm:23",
+    "name": "Mel-Zedhet Farm 23",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Auvaneth, farmhand of Mel-Zedhet, born 1160 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:5",
+   "name": "Umrith",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:4"
+   },
+   "householdId": "household:141:4",
+   "home": "building:141:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:141:tavern:7",
+    "name": "Mel-Zedhet Tavern 7",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Umrith Tlazziir, innkeeper of Mel-Zedhet, born 1163 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:6",
+   "name": "Bogrub",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 43,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:4"
+   },
+   "householdId": "household:141:4",
+   "home": "building:141:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:141:bakery:6",
+    "name": "Mel-Zedhet Bakery 6",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Bogrub Tlazziir, baker of Mel-Zedhet, born 1168 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:7",
+   "name": "Jaezryl",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:5"
+   },
+   "householdId": "household:141:5",
+   "home": "building:141:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:141:farm:23",
+    "name": "Mel-Zedhet Farm 23",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryl Vaneth, farmhand of Mel-Zedhet, born 1158 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:8",
+   "name": "Jhaerith",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 51,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:5"
+   },
+   "householdId": "household:141:5",
+   "home": "building:141:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:141:farm:45",
+    "name": "Mel-Zedhet Farm 45",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhaerith Vaneth, farmhand of Mel-Zedhet, born 1160 in Mel-Zedhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:141:9",
+   "name": "Dhae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 47,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:141",
+    "householdId": "household:141:6"
+   },
+   "householdId": "household:141:6",
+   "home": "building:141:cottage:3",
+   "workplace": {
+    "id": "business:azgaar-burg:141:healer:12",
+    "name": "Mel-Zedhet Healer 12",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dhae Freth, healer of Mel-Zedhet, born 1164 in Munntyrrvhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

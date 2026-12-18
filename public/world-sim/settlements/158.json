@@ -1,0 +1,1001 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:158",
+ "sourceId": 158,
+ "name": "Veldrasad",
+ "population": 9256,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 24
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 24
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:158:1",
+   "name": "Sharion",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 30,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:1"
+   },
+   "householdId": "household:158:1",
+   "home": "building:158:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sharion Vaneth, caravan master of Veldrasad, born 1181 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:3",
+   "name": "Gniduskar",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 29,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:2"
+   },
+   "householdId": "household:158:2",
+   "home": "building:158:tenement:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gniduskar Colvael, caravan master of Veldrasad, born 1182 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:5",
+   "name": "Caerithmo",
+   "family": "Husknest",
+   "sex": "female",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:3"
+   },
+   "householdId": "household:158:3",
+   "home": "building:158:farmstead:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Caerithmo Husknest, caravan master of Veldrasad, born 1170 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:10",
+   "name": "Tazzy",
+   "family": "Aleandrael",
+   "sex": "female",
+   "age": 40,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:5"
+   },
+   "householdId": "household:158:5",
+   "home": "building:158:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:workshop-coal:28",
+    "name": "Veldrasad Coal workshop 28",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tazzy Aleandrael, artisan of Veldrasad, born 1171 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:12",
+   "name": "Gelkyn",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:6"
+   },
+   "householdId": "household:158:6",
+   "home": "building:158:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:56",
+    "name": "Veldrasad Farm 56",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Zaerael, farmhand of Veldrasad, born 1166 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:13",
+   "name": "Talvyrvae",
+   "family": "Zaerael",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:6"
+   },
+   "householdId": "household:158:6",
+   "home": "building:158:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:190",
+    "name": "Veldrasad Farm 190",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Talvyrvae Zaerael, farmhand of Veldrasad, born 1163 in D'elnar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:14",
+   "name": "Belvae",
+   "family": "Zaerael",
+   "sex": "female",
+   "age": 48,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:42",
+    "name": "Veldrasad Farm 42",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belvae Zaerael, farmhand of Veldrasad, born 1163 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:15",
+   "name": "Velrith",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 54,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:149",
+    "name": "Veldrasad Farm 149",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velrith Zaerael, farmhand of Veldrasad, born 1157 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:2",
+   "name": "Tebryldar",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 28,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:1"
+   },
+   "householdId": "household:158:1",
+   "home": "building:158:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:177",
+    "name": "Veldrasad Farm 177",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryldar Vaneth, farmhand of Veldrasad, born 1183 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:20",
+   "name": "Orgalvar",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 52,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:smithy:14",
+    "name": "Veldrasad Smithy 14",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvar Colvael, smith of Veldrasad, born 1159 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:21",
+   "name": "Vorrorra",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 53,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:healer:151",
+    "name": "Veldrasad Healer 151",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorrorra Colvael, healer of Veldrasad, born 1158 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:26",
+   "name": "Quavrae",
+   "family": "Eilvan",
+   "sex": "female",
+   "age": 38,
+   "role": "worker",
+   "profession": "baker",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:9"
+   },
+   "householdId": "household:158:9",
+   "home": "building:158:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:bakery:6",
+    "name": "Veldrasad Bakery 6",
+    "kind": "bakery",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Quavrae Eilvan, baker of Veldrasad, born 1173 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:27",
+   "name": "Lirdulvyn",
+   "family": "Freth",
+   "sex": "female",
+   "age": 19,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:10"
+   },
+   "householdId": "household:158:10",
+   "home": "building:158:townhouse:3",
+   "workplace": {
+    "id": "business:azgaar-burg:158:healer:15",
+    "name": "Veldrasad Healer 15",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Lirdulvyn Freth, healer of Veldrasad, born 1192 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:4",
+   "name": "Vorn",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 25,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:2"
+   },
+   "householdId": "household:158:2",
+   "home": "building:158:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:workshop-coal:18",
+    "name": "Veldrasad Coal workshop 18",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Colvael, artisan of Veldrasad, born 1186 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:6",
+   "name": "Belkyn",
+   "family": "Husknest",
+   "sex": "male",
+   "age": 40,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:3"
+   },
+   "householdId": "household:158:3",
+   "home": "building:158:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:57",
+    "name": "Veldrasad Farm 57",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Husknest, farmhand of Veldrasad, born 1171 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:7",
+   "name": "Orgalvar",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 35,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:4"
+   },
+   "householdId": "household:158:4",
+   "home": "building:158:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:workshop-preserved-food:22",
+    "name": "Veldrasad Preserved food workshop 22",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvar Colvrael, artisan of Veldrasad, born 1176 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:8",
+   "name": "Dra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "watchman",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:4"
+   },
+   "householdId": "household:158:4",
+   "home": "building:158:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:158:watch-post:9",
+    "name": "Veldrasad Watch post 9",
+    "kind": "watch-post",
+    "sector": "security"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Dra Colvrael, watchman of Veldrasad, born 1180 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:9",
+   "name": "Ilvar",
+   "family": "Aleandrael",
+   "sex": "male",
+   "age": 34,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:5"
+   },
+   "householdId": "household:158:5",
+   "home": "building:158:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:158:farm:108",
+    "name": "Veldrasad Farm 108",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvar Aleandrael, farmhand of Veldrasad, born 1177 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:16",
+   "name": "Belkyn",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belkyn Zaerael, of Veldrasad, retired, born 1151 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:22",
+   "name": "Belae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 60,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Colvael, of Veldrasad, retired, born 1151 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:11",
+   "name": "Vorn",
+   "family": "Aleandrael",
+   "sex": "male",
+   "age": 3,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:5"
+   },
+   "householdId": "household:158:5",
+   "home": "building:158:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorn Aleandrael, of Veldrasad, a young one, born 1208 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:17",
+   "name": "Szorvar",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 9,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Szorvar Zaerael, of Veldrasad, a young one, born 1202 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:18",
+   "name": "Orgalvar",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Orgalvar Zaerael, of Veldrasad, a young one, born 1204 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:19",
+   "name": "Aloth",
+   "family": "Zaerael",
+   "sex": "male",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:7"
+   },
+   "householdId": "household:158:7",
+   "home": "building:158:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Aloth Zaerael, of Veldrasad, a young one, born 1207 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:23",
+   "name": "Gelkyn",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 14,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Gelkyn Colvael, of Veldrasad, a young one, born 1197 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:24",
+   "name": "Belae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 7,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Belae Colvael, of Veldrasad, a young one, born 1204 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:25",
+   "name": "Ardrae",
+   "family": "Colvael",
+   "sex": "female",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": "household:158:8"
+   },
+   "householdId": "household:158:8",
+   "home": "building:158:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardrae Colvael, of Veldrasad, a young one, born 1209 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

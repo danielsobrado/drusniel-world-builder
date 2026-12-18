@@ -4,7 +4,7 @@ Where the World Simulator's export covers a town, the residents walking its stre
 simulator's named people, not cosmetic stand-ins. They stand where their life is and walk
 between the town's gathering places. When the player stands beside one, the walking HUD
 shows who they are. The export itself is described in the simulator's
-[doc 09](../world-simulator/docs/09-game-export-2026-11-24.md).
+[doc 09](../world-simulator/docs/09-game-export-2026-12-18.md).
 
 ## How it works
 
@@ -37,14 +37,14 @@ their region.
 gives each of them the post or the rounds of somebody nameless, so the number of people and their ways stay as the city
 planned them. Watchmen stand at the gate, traders at the stalls, and the rest walk about. They keep their place when the
 simulator has run on, and the nameplate works there as it does in the streets. A hold of Stonehold takes its people the
-same way as soon as an export covers its town.
+same way, and its soldiers stand watch too.
 
 **The nameplate** shows the person's name, their trade and workplace, and one line: their
 own introduction at a first meeting, and afterwards what is on their mind. It also shows how
 many times the player has met them.
 
 **After sleep.** While the player sleeps the simulator runs, and the town takes its people as they are in the morning: see
-[sleep and the World Simulator](sleep-and-simulation-2026-12-17.md).
+[sleep and the World Simulator](sleep-and-simulation-2026-12-18.md).
 
 **Fallback.** Until a town's file arrives, and for any town the export does not cover, the
 residents are the cosmetic ones, exactly as before.
@@ -69,4 +69,5 @@ pilot).
 - There is no conversation in the game.
 - Simulated homes are not matched to the game's houses.
 - Residents above ground do not follow a time of day. Those in cities and holds below do.
-- The scenario names people in three towns only: Sshanderi, Falanenerwin and Vhaltha, all of Umbra'kor.
+- People are named in the 79 towns with a city or a hold below: all 62 of Umbra'kor and the 17 dwarven ones of Stonehold.
+  The other 423 keep cosmetic residents. `scope` of the scenario in `config/sleep.yaml` says which towns are covered.

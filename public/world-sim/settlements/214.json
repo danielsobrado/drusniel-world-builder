@@ -1,0 +1,689 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:214",
+ "sourceId": 214,
+ "name": "Raugaust",
+ "population": 7875,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:9"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 13
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 13
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:214:1",
+   "name": "Litarloib",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 41,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:1"
+   },
+   "householdId": "household:214:1",
+   "home": "building:214:cottage:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Litarloib Aleaneth, caravan master of Raugaust, born 1170 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:3",
+   "name": "Vojharial",
+   "family": "Freth",
+   "sex": "male",
+   "age": 54,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:2"
+   },
+   "householdId": "household:214:2",
+   "home": "building:214:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vojharial Freth, caravan master of Raugaust, born 1157 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:5",
+   "name": "Waelhei",
+   "family": "Freth",
+   "sex": "female",
+   "age": 45,
+   "role": "trader",
+   "profession": "caravan master",
+   "tier": "major",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:3"
+   },
+   "householdId": "household:214:3",
+   "home": "building:214:townhouse:1",
+   "workplace": null,
+   "mood": "hopeful",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Waelhei Freth, caravan master of Raugaust, born 1166 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:10",
+   "name": "Jaezryl",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 44,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:6"
+   },
+   "householdId": "household:214:6",
+   "home": "building:214:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:214:farm:21",
+    "name": "Raugaust Farm 21",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jaezryl Aleaneth, farmhand of Raugaust, born 1167 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:11",
+   "name": "Malvra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:6"
+   },
+   "householdId": "household:214:6",
+   "home": "building:214:tenement:1",
+   "workplace": {
+    "id": "business:azgaar-burg:214:market-stall:113",
+    "name": "Raugaust Market stall 113",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Malvra Aleaneth, trader of Raugaust, born 1167 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:12",
+   "name": "Velgoth",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 53,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:7"
+   },
+   "householdId": "household:214:7",
+   "home": "building:214:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:214:farm:158",
+    "name": "Raugaust Farm 158",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Aleaneth, farmhand of Raugaust, born 1158 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:13",
+   "name": "Jhae",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 50,
+   "role": "worker",
+   "profession": "healer",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:7"
+   },
+   "householdId": "household:214:7",
+   "home": "building:214:cottage:4",
+   "workplace": {
+    "id": "business:azgaar-burg:214:healer:34",
+    "name": "Raugaust Healer 34",
+    "kind": "healer",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Jhae Aleaneth, healer of Raugaust, born 1161 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:14",
+   "name": "Velkavar",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 19,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:8"
+   },
+   "householdId": "household:214:8",
+   "home": "building:214:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:214:tavern:12",
+    "name": "Raugaust Tavern 12",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkavar Mlean, innkeeper of Raugaust, born 1192 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:15",
+   "name": "Edralda",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 22,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:8"
+   },
+   "householdId": "household:214:8",
+   "home": "building:214:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:214:workshop-vinegar:26",
+    "name": "Raugaust Vinegar workshop 26",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Edralda Mlean, artisan of Raugaust, born 1189 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:16",
+   "name": "Vlondrae",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 31,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:9"
+   },
+   "householdId": "household:214:9",
+   "home": "building:214:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:214:farm:147",
+    "name": "Raugaust Farm 147",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vlondrae Tlazziir, farmhand of Raugaust, born 1180 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:17",
+   "name": "Tebryn",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 33,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:9"
+   },
+   "householdId": "household:214:9",
+   "home": "building:214:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:214:farm:133",
+    "name": "Raugaust Farm 133",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Tebryn Tlazziir, farmhand of Raugaust, born 1178 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:18",
+   "name": "Valvrith",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 60,
+   "role": "worker",
+   "profession": "carpenter",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:9"
+   },
+   "householdId": "household:214:9",
+   "home": "building:214:townhouse:2",
+   "workplace": {
+    "id": "business:azgaar-burg:214:carpentry:22",
+    "name": "Raugaust Carpentry 22",
+    "kind": "carpentry",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Valvrith Tlazziir, carpenter of Raugaust, born 1151 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:2",
+   "name": "Nedryllra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 44,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:1"
+   },
+   "householdId": "household:214:1",
+   "home": "building:214:cottage:1",
+   "workplace": {
+    "id": "business:azgaar-burg:214:smithy:12",
+    "name": "Raugaust Smithy 12",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedryllra Aleaneth, smith of Raugaust, born 1167 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:4",
+   "name": "Zessa",
+   "family": "Freth",
+   "sex": "female",
+   "age": 55,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:2"
+   },
+   "householdId": "household:214:2",
+   "home": "building:214:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:214:smithy:20",
+    "name": "Raugaust Smithy 20",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zessa Freth, smith of Raugaust, born 1156 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:6",
+   "name": "Zakvan",
+   "family": "Freth",
+   "sex": "male",
+   "age": 50,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:3"
+   },
+   "householdId": "household:214:3",
+   "home": "building:214:townhouse:1",
+   "workplace": {
+    "id": "business:azgaar-burg:214:smithy:21",
+    "name": "Raugaust Smithy 21",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Zakvan Freth, smith of Raugaust, born 1161 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:7",
+   "name": "Xulvrae",
+   "family": "Aurvyl",
+   "sex": "female",
+   "age": 72,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:4"
+   },
+   "householdId": "household:214:4",
+   "home": "building:214:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Xulvrae Aurvyl, of Raugaust, retired, born 1139 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:8",
+   "name": "Ardcia",
+   "family": "Miyrr",
+   "sex": "female",
+   "age": 69,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:5"
+   },
+   "householdId": "household:214:5",
+   "home": "building:214:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ardcia Miyrr, of Raugaust, retired, born 1142 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:9",
+   "name": "Kavaloth",
+   "family": "Miyrr",
+   "sex": "male",
+   "age": 68,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": "household:214:5"
+   },
+   "householdId": "household:214:5",
+   "home": "building:214:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Kavaloth Miyrr, of Raugaust, retired, born 1143 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}

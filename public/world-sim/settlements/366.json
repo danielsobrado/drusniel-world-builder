@@ -1,0 +1,390 @@
+{
+ "schema": "drusniel-world-sim-game-export",
+ "version": 1,
+ "mapId": "astalor-2026",
+ "sourceFingerprint": "sha256:c8b1ee5a87a02722d9a122bd201088ee02a4e2d1e21dc18327fe17714320c3a1",
+ "scenarioId": "world-below",
+ "scenarioName": "World below",
+ "date": "1212-01-01",
+ "day": 0,
+ "stateChecksum": "5d47472f75811740",
+ "settlementId": "settlement:azgaar-burg:366",
+ "sourceId": 366,
+ "name": "Glaritheas",
+ "population": 1780,
+ "identity": {
+  "cultureId": "umbra-kori",
+  "cultureSeedId": null,
+  "polityId": "region:azgaar-state:3",
+  "faithId": "faith:azgaar:6"
+ },
+ "infrastructure": [
+  {
+   "institutionId": "house-compounds",
+   "assetId": "umbrakor/cliff-house-compound",
+   "demand": 4
+  },
+  {
+   "institutionId": "depth-wardens",
+   "assetId": "umbrakor/depth-warden-gate",
+   "demand": 4
+  }
+ ],
+ "residents": [
+  {
+   "id": "npc:366:10",
+   "name": "Sigdis",
+   "family": "Goldaxe",
+   "sex": "female",
+   "age": 32,
+   "role": "worker",
+   "profession": "smith",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:4"
+   },
+   "householdId": "household:366:4",
+   "home": "building:366:farmstead:2",
+   "workplace": {
+    "id": "business:azgaar-burg:366:smithy:1",
+    "name": "Glaritheas Smithy 1",
+    "kind": "smithy",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Sigdis Goldaxe, smith of Glaritheas, born 1179 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:2",
+   "name": "Velkaloth",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 45,
+   "role": "worker",
+   "profession": "artisan",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:2"
+   },
+   "householdId": "household:366:2",
+   "home": "building:366:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:366:workshop-boots:7",
+    "name": "Glaritheas Boots workshop 7",
+    "kind": "workshop",
+    "sector": "crafts"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velkaloth Mizzir, artisan of Glaritheas, born 1166 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:3",
+   "name": "Iymrae",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 49,
+   "role": "worker",
+   "profession": "trader",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:2"
+   },
+   "householdId": "household:366:2",
+   "home": "building:366:farmstead:1",
+   "workplace": {
+    "id": "business:azgaar-burg:366:market-stall:9",
+    "name": "Glaritheas Market stall 9",
+    "kind": "market-stall",
+    "sector": "trade"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Iymrae Mizzir, trader of Glaritheas, born 1162 in Gnilanilhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:4",
+   "name": "Alzyr",
+   "family": "Aurvae",
+   "sex": "male",
+   "age": 58,
+   "role": "worker",
+   "profession": "farmhand",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:366:farm:7",
+    "name": "Glaritheas Farm 7",
+    "kind": "farm",
+    "sector": "agriculture"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Alzyr Aurvae, farmhand of Glaritheas, born 1153 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:5",
+   "name": "Ghilvyn",
+   "family": "Aurvae",
+   "sex": "female",
+   "age": 54,
+   "role": "worker",
+   "profession": "innkeeper",
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": {
+    "id": "business:azgaar-burg:366:tavern:1",
+    "name": "Glaritheas Tavern 1",
+    "kind": "tavern",
+    "sector": "services"
+   },
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ghilvyn Aurvae, innkeeper of Glaritheas, born 1157 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:6",
+   "name": "Nedra",
+   "family": "Aurvae",
+   "sex": "female",
+   "age": 63,
+   "role": "retired",
+   "profession": null,
+   "tier": "standard",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Nedra Aurvae, of Glaritheas, retired, born 1148 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:1",
+   "name": "Vorvae",
+   "family": "Hunzaurvyl",
+   "sex": "female",
+   "age": 77,
+   "role": "retired",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:1"
+   },
+   "householdId": "household:366:1",
+   "home": "building:366:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorvae Hunzaurvyl, of Glaritheas, retired, born 1134 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:7",
+   "name": "Ilvra",
+   "family": "Aurvae",
+   "sex": "female",
+   "age": 8,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Ilvra Aurvae, of Glaritheas, a young one, born 1203 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:8",
+   "name": "Vorra",
+   "family": "Aurvae",
+   "sex": "female",
+   "age": 4,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Vorra Aurvae, of Glaritheas, a young one, born 1207 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:366:9",
+   "name": "Velgoth",
+   "family": "Aurvae",
+   "sex": "male",
+   "age": 2,
+   "role": "child",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:366",
+    "householdId": "household:366:3"
+   },
+   "householdId": "household:366:3",
+   "home": "building:366:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [],
+   "introduction": {
+    "text": "I am Velgoth Aurvae, of Glaritheas, a young one, born 1209 in Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ]
+}
