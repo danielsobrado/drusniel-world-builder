@@ -6,6 +6,7 @@ import { resolveTreeFoliageSettings } from './treeSurfaceSettings.js';
 import { DEFAULT_CROWN_PROFILES, crownMacroNormalNode } from './crownProfile.js';
 import { setRuntimeUserData } from '../../../render/materials/runtimeUserData.js';
 import { applyLeafShadowTransmittance } from './foliageCalibration.js';
+import { applyLeafTransmissionResponse, resolveLeafResponseClass } from './leafTransmissionResponse.js';
 
 /** Outward multi-lobe puff normal computed on the GPU in prototype space (no extra buffers). */
 export function crownPuffNormalNode(bounds, puffStrength = 0.34, upBias = 0.22) {
@@ -96,6 +97,8 @@ export function configureTreeFoliageSurface(material, {
   applyLeafShadowTransmittance(material);
   material.foliageWetnessNode = surfaceWetnessUniform.mul(settings.wetStrength).mul(sky)
     .mul(normalWorld.y.abs().mul(0.35).add(0.65).clamp(0, 1));
+  // V03: the crown's response class scales its own transmission (no-op while off).
+  applyLeafTransmissionResponse(material, treeLeafResponseClass(settings), { wetness: material.foliageWetnessNode, family: 'crown' });
   material.foliageNeedleSpecularNode = float(settings.needleSpecular);
   material.foliageWetRoughnessNode = float(settings.wetRoughness);
   if (material.isMeshStandardNodeMaterial) {
@@ -142,4 +145,9 @@ export function applyTreeFoliageSnowSurface(material, cap) {
 
 export function treeGeometryVisibility(hasCanopyVisibility) {
   return hasCanopyVisibility ? attribute('canopyVisibility', 'float') : float(1);
+}
+
+/** Authored `responseClass`, else conifer crowns are needles, else mature broadleaf (V03). */
+export function treeLeafResponseClass(settings) {
+  return resolveLeafResponseClass({ responseClass: settings.responseClass ?? null, family: settings.crownProfile === 'conifer' ? 'conifer' : null });
 }

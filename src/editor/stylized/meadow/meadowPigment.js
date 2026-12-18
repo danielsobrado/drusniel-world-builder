@@ -175,5 +175,7 @@ export function meadowPigment({ uniforms, tuning, config, blade, marks = false, 
     vegetationCoverage: wscEco.y.clamp(0, 1),
     color: finalColor,
     height,
+    // The patch dryness the pigment already used; V03's dry response reads it.
+    dryness: dry,
   };
 }

@@ -126,7 +126,7 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   material.alphaTest = ALPHA_TEST;
   material.transparent = false;
 
-  const { pigment, canopy, color: dryAlbedo, height } = meadowPigment({ uniforms, tuning, config, blade: card, melted: true });
+  const { pigment, canopy, color: dryAlbedo, height, dryness } = meadowPigment({ uniforms, tuning, config, blade: card, melted: true });
   // Far cards hand over to the terrain: they must wet with it or a dry band shows in rain.
   const wet = meadowWetCoat(dryAlbedo, canopy, config, 0.9);
   const albedo = wet.color;
@@ -140,7 +140,7 @@ export function createMeadowCardMaterial({ uniforms, tuning, config, atlas }) {
   const gust = pressure.clamp(0, 1)
     .mul(wind.envelope.clamp(0, 2).mul(0.5)).toVarying('meadowCardGust');
   const skySheen = applyMeadowSun(material, {
-    uniforms, tuning, pigment, height, gust, exposure: height.mul(0.85),
+    uniforms, tuning, pigment, height, gust, exposure: height.mul(0.85), dryness, family: 'meadowCard',
   });
   // V01: blades' own sky term and the floor fill take one canopy tint (null while off).
   const canopyTint = groundCanopySkyTint(canopy, 'meadowCard');

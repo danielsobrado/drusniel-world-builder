@@ -60,7 +60,7 @@ export function createMeadowBladeMaterial({
   material.positionNode = position;
 
   const blade = meadowInstance(uniforms.origin, { clumped: uniforms.clumped });
-  const { pigment, rootShade, canopy, color: dryAlbedo, height } = meadowPigment({
+  const { pigment, rootShade, canopy, color: dryAlbedo, height, dryness } = meadowPigment({
     uniforms, tuning, config, blade, marks: true, height: profileHeight,
   });
   const wet = meadowWetCoat(dryAlbedo, canopy, config, BLADE_ROUGHNESS);
@@ -77,7 +77,7 @@ export function createMeadowBladeMaterial({
   // Sun through the thin tip, carrying the blade's own colour, and a small shared
   // fill so roots and terrain stay together without bleaching the field.
   const skySheen = applyMeadowSun(material, {
-    uniforms, tuning, pigment, height, gust, exposure: smoothstep(0.18, 0.95, height),
+    uniforms, tuning, pigment, height, gust, exposure: smoothstep(0.18, 0.95, height), dryness, family: 'meadowBlade',
   });
   // V01: blades' own sky term and the floor fill take one canopy tint (null while off).
   const canopyTint = groundCanopySkyTint(canopy, 'meadowBlade');

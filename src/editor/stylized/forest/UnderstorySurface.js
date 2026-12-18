@@ -7,6 +7,7 @@ import { understoryAirRim } from './crownEdge.js';
 import { treeFoliageAtmosphereEmission, understorySurfaceEmission } from './foliageLight.js';
 import { crownInteriorVisibilityNode } from './TreeFoliageSurface.js';
 import { applyCanopyGatedLeafShadowTransmittance } from './understoryShadowTransmittance.js';
+import { applyLeafTransmissionResponse } from './leafTransmissionResponse.js';
 
 const INTERIOR_DEPTH = 0.55;
 const DEFAULTS = Object.freeze({ newGrowth: 0.32, skyLift: 0.52, softness: 0.78 });
@@ -56,6 +57,7 @@ export function growthTint(height, visibility, leaf, strength) {
 
 export function lightUnderstory(material, {
   color, leaf, blossom, baseRamp, ground, contact, height, visibility = float(1), settings, airRim = null,
+  responseClass = 'broadleaf', growth = null,
 }) {
   const fill = understorySurfaceEmission(color, { blossom, ground, leaf, skyLift: settings.skyLift })
     .mul(mix(float(UNDERSTORY_FOOT_FILL), float(1), baseRamp))
@@ -70,13 +72,20 @@ export function lightUnderstory(material, {
     material.foliageWrapDiffuseNode = mix(float(0.08), float(0.32), leaf);
     material.foliageRimGlowNode = leaf.mul(0.14).mul(baseRamp);
     applyCanopyGatedLeafShadowTransmittance(material, ground, null, { height, family: 'understory' });
+    // V03: the plant's class scales its transmission; young tips by the growth mask (off: no-op).
+    applyLeafTransmissionResponse(material, responseClass, { growth, family: 'understory' });
   }
+}
+
+/** The fresh-growth mask `growthTint` warms: exposed tips, for V03's young response. */
+export function understoryGrowthMask(height, visibility) {
+  return smoothstep(0.18, 0.96, height).mul(visibility);
 }
 
 /** Shared by ground details, full shrubs and fallback lobe proxies in prototype coordinates. */
 export function applyUnderstorySurface(material, {
   config, color, bounds, leaf, blossom = false, volumeWeight, cutoutAlpha = null,
-  profile = 'understory', near = null, normalWeight = 1, biomeGrade = null,
+  profile = 'understory', near = null, normalWeight = 1, biomeGrade = null, responseClass = 'broadleaf',
 }) {
   const settings = understorySettings(config);
   const ground = sampleWorldSurfaceContextVarying(positionWorld.xz, profile);
@@ -119,5 +128,6 @@ export function applyUnderstorySurface(material, {
   if (!blossom) seatPlantNormal(material, base, ground);
   lightUnderstory(material, {
     color: grounded, leaf, blossom, baseRamp, ground, contact, height, visibility, settings, airRim: rim,
+    responseClass, growth: understoryGrowthMask(local, visibility),
   });
 }

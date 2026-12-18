@@ -107,6 +107,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
   softEdges = false,
   volumeWeight = GROUND_PLANT_VOLUME_WEIGHT,
   normalWeight = 1,
+  responseClass = 'broadleaf',
 } = {}) {
   const sample = authoredFoliageColor(material);
   const graded = gradePlantPart(sample, resolveFoliagePalette(config, tileId), role);
@@ -120,7 +121,7 @@ export function applyUnderstoryPalette(material, config, tileId = null, role = '
   const cutoutAlpha = softEdges && material.map && !blossom ? authoredTexture(material.map).a : null;
   applyUnderstorySurface(material, {
     config, color: local, bounds, leaf: plantGreen, blossom, volumeWeight, normalWeight, cutoutAlpha,
-    biomeGrade: biomeLook ? biomeUnderstoryColor : null,
+    biomeGrade: biomeLook ? biomeUnderstoryColor : null, responseClass,
   });
   if (cutoutAlpha) {
     let opacity = cutoutAlpha;

@@ -42,6 +42,7 @@ import {
   pathBlockedForFootprint,
 } from './UnderstoryClearance.js';
 import { collectTreeBases, sampleMicrohabitat } from './MicrohabitatField.js';
+import { resolveLeafResponseClass } from './forest/leafTransmissionResponse.js';
 
 const DETAIL_UP = new THREE.Vector3(0, 1, 0);
 const DETAIL_REPRESENTATIONS = Object.freeze([{ band: 'near', fade: 1, ditherDirection: 1 }]);
@@ -67,6 +68,8 @@ function cloneDetailMaterial(source, { wind = null, height = 0, bounds = null, m
       biomeLook: true,
       bounds,
       softEdges: cutout,
+      // V03 reads the plant's resolved motion family, never its name.
+      responseClass: resolveLeafResponseClass({ family: motion === 'fern-frond' ? 'fern' : null }),
     });
   }
   // Swayed with the meadow's own wave, so a tuft is not a rigid patch in a moving

@@ -16,6 +16,8 @@ export function validateOpticalProfile(profile, label = 'opticalProfile') {
     const valid = UNIT_KEYS.has(key) ? Number.isFinite(value) && value >= 0 && value <= 1
       : key === 'absorption' ? Number.isFinite(value) && value > 0
       : key === 'transmissionColor' ? typeof value === 'string' && /^#[\da-f]{6}$/i.test(value)
+      // Vegetation response V03: an authored response class wins over the family default.
+      : key === 'responseClass' ? ['broadleaf', 'needle', 'fern'].includes(value)
       : false;
     if (!valid) throw new Error('Invalid ' + label + '.' + key);
   }

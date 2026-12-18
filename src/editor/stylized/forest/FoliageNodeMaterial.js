@@ -1,6 +1,7 @@
 import { diffuseColor, float, mix, normalGeometry, normalLocal, normalView, normalViewGeometry, positionLocal, positionViewDirection, smoothstep, vec3 } from 'three/tsl';
 import { foliageLight } from './foliageLight.js';
 import { foliageCalibration } from './foliageCalibration.js';
+import { snowAdjustedGain } from './leafTransmissionResponse.js';
 
 const classes = new WeakMap();
 
@@ -56,6 +57,8 @@ export function foliageMaterialClass(Base) {
       super(...args);
       // A node property participates in Three's program cache key and copy().
       this.foliageTransmissionNode = null;
+      /** V03 response gain (`leafTransmissionResponse.js`); null keeps the original graph. */
+      this.foliageTransmissionGainNode = null;
       this.foliageThicknessNode = null;
       this.foliageTransmissionColorNode = null;
       this.foliageVisibilityNode = null;
@@ -114,7 +117,8 @@ export function foliageMaterialClass(Base) {
       const model = super.setupLightingModel(builder);
       if (!model || (!this.foliageTransmissionNode && !this.treeSurfaceShadowNode)) return model;
       const direct = model.direct;
-      const amount = this.foliageTransmissionNode ?? float(0);
+      const baseAmount = this.foliageTransmissionNode ?? float(0);
+      const gain = this.foliageTransmissionGainNode;
       const thickness = this.foliageThicknessNode;
       const tint = this.foliageTransmissionColorNode;
       const visibility = this.foliageVisibilityNode ?? float(1);
@@ -127,6 +131,13 @@ export function foliageMaterialClass(Base) {
       const reliefShadow = this.treeSurfaceShadowNode;
       const snow = this.foliageSnowNode ?? float(0);
       const needleDirection = this.foliageNeedleDirectionNode;
+      // V03: one adjusted amount for both the reserved reflection and the transmission.
+      // Snow takes the gain back to 1 before the snow response; saturate once.
+      const amount = gain ? baseAmount.mul(snowAdjustedGain(gain, this.foliageSnowNode)).clamp(0, 1) : baseAmount;
+      // Without a thickness model the transmitted increment over the original is taken from
+      // direct diffuse, so the gain moves energy instead of adding it.
+      const reserve = gain && !thickness
+        ? float(1).sub(amount.sub(baseAmount).max(0).mul(foliageLight.strength)).clamp(0, 1) : null;
       model.direct = function (data, nodeBuilder) {
         const directional = data.lightNode.light?.isDirectionalLight;
         if (directional && reliefShadow) data = { ...data, lightColor: data.lightColor.mul(reliefShadow) };
@@ -136,7 +147,8 @@ export function foliageMaterialClass(Base) {
         const coreSun = mix(foliageCalibration.interiorSunFloor, float(1), visibility);
         const directScale = fraction.mul(snow.oneMinus()).oneMinus().mul(mix(coreSun, float(1), snow));
         direct.call(this, thickness && directional
-          ? { ...data, lightColor: data.lightColor.mul(directScale) } : data, nodeBuilder);
+          ? { ...data, lightColor: data.lightColor.mul(directScale) }
+          : reserve && directional ? { ...data, lightColor: data.lightColor.mul(reserve) } : data, nodeBuilder);
         if (wetness) data.reflectedLight.directSpecular.addAssign(data.lightColor.mul(
           foliageSurfaceHighlight(normalView, data.lightDirection, positionViewDirection, wetness, needles ?? float(0), roughness ?? float(0.28), needleDirection),
         ));
