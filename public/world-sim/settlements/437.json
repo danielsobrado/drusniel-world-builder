@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:437",
  "sourceId": 437,
  "name": "Ullheilau",
@@ -389,9 +389,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Venzit on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Szorn Tlauvra, artisan of Ullheilau, born 1169 in Yryburth.",
+    "text": "I am Szorn Tlauvra, artisan of Ullheilau, born 1169 in Yryburth. Worried about Venzit on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +581,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nasplitha on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zelvrae Rilvra, innkeeper of Ullheilau, born 1189 in Uldarcrindra.",
+    "text": "I am Zelvrae Rilvra, innkeeper of Ullheilau, born 1189 in Uldarcrindra. Worried about Nasplitha on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1021,6 +1025,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Rosaskia Tlauvra, of Ullheilau, a young one, born 1200 in Ullheilau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:437:29",
+   "name": "Vantryn",
+   "family": "Hunzaurvan",
+   "sex": "male",
+   "age": 38,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10349",
+   "home": "building:437:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vantryn Hunzaurvan, of Ullheilau, living rough, born 1173 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:30",
+   "name": "Ghilvae",
+   "family": "Colvyrr",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10350",
+   "home": "building:437:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ghilvae Colvyrr, of Ullheilau, living rough, born 1152 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:31",
+   "name": "Veyn",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 21,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10351",
+   "home": "building:437:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Veyn Aurvyl, of Ullheilau, living rough, born 1190 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:32",
+   "name": "Zelvrae",
+   "family": "Hunzaurvan",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10352",
+   "home": "building:437:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zelvrae Hunzaurvan, of Ullheilau, living rough, born 1171 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:33",
+   "name": "Malvesmyr",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10353",
+   "home": "building:437:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Malvesmyr Hlazziir, of Ullheilau, living rough, born 1171 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:34",
+   "name": "Xulvessa",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10354",
+   "home": "building:437:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Xulvessa Xorvyl, of Ullheilau, living rough, born 1162 in Ullheilau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:437:35",
+   "name": "Vorra",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:437",
+    "householdId": null
+   },
+   "householdId": "household:437:f0-10355",
+   "home": "building:437:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorra Rilvyrr, of Ullheilau, living rough, born 1183 in Ullheilau. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

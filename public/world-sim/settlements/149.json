@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:149",
  "sourceId": 149,
  "name": "Wetheirillu",
@@ -161,9 +161,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Mathachau on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Aloth Tlezzir, tailor of Wetheirillu, born 1189 in Wetheirillu.",
+    "text": "I am Aloth Tlezzir, tailor of Wetheirillu, born 1189 in Wetheirillu. Worried about Mathachau on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Charaspli on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Velkaloth Tlauvrath, fisher of Wetheirillu, born 1158 in Dedhlondra.",
+    "text": "I am Velkaloth Tlauvrath, fisher of Wetheirillu, born 1158 in Dedhlondra. Worried about Charaspli on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -377,6 +381,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ardulle Duskrynyn, of Wetheirillu, a young one, born 1211 in Wetheirillu.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:149:11",
+   "name": "Velkaloth",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10130",
+   "home": "building:149:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Velkaloth Colvrael, of Wetheirillu, living rough, born 1168 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:12",
+   "name": "Quevrith",
+   "family": "Eilvaerae",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10131",
+   "home": "building:149:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Quevrith Eilvaerae, of Wetheirillu, living rough, born 1185 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:13",
+   "name": "Nedra",
+   "family": "Rilvyl",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10132",
+   "home": "building:149:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Nedra Rilvyl, of Wetheirillu, living rough, born 1195 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:14",
+   "name": "Vlondrae",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10133",
+   "home": "building:149:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vlondrae Mlezrith, of Wetheirillu, living rough, born 1163 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:15",
+   "name": "Vantryn",
+   "family": "Colvrael",
+   "sex": "male",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10134",
+   "home": "building:149:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vantryn Colvrael, of Wetheirillu, living rough, born 1183 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:16",
+   "name": "Akorra",
+   "family": "Colvyrr",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10135",
+   "home": "building:149:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Akorra Colvyrr, of Wetheirillu, living rough, born 1191 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:17",
+   "name": "Tebryn",
+   "family": "Colvyrr",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10136",
+   "home": "building:149:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Tebryn Colvyrr, of Wetheirillu, living rough, born 1166 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:149:18",
+   "name": "Elkyn",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:149",
+    "householdId": null
+   },
+   "householdId": "household:149:f0-10137",
+   "home": "building:149:cottage:9",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Elkyn Rilvyl, of Wetheirillu, living rough, born 1169 in Wetheirillu. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

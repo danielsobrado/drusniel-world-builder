@@ -12,6 +12,8 @@ from typing import Any
 from ..contracts import SettlementState
 from .contracts import Market, Route
 
+CAMP = "outlaws' camp"        # the `lair` of a road whose whole band has names (simulation/outlaws.py)
+
 
 def _draw(rng: random.Random, expected: float) -> int:
     whole = math.floor(expected)
@@ -50,9 +52,13 @@ def update_bands(routes: list[Route], settlements: dict[str, SettlementState], m
                          + b["lootRecruitment"] * loot.get(r.id, 0.0))
         guards = security_workers(home) + (security_workers(centre) if centre else 0)
         hazard = min(b["maxPatrolShare"], b["patrolPerSecurityWorker"] * guards) + b["desertion"]
+        if r.lair == CAMP:
+            hazard = min(hazard, cfg["camps"]["lost"])
         removed = min(r.bandits, _draw(rng, r.bandits * hazard))
         # Beyond a lair's floor, a band is never larger than the pool of idle people it comes from.
         bandits = max(r.floor, min(r.bandits + recruits - removed, r.floor + unemployed))
+        if r.lair == CAMP:
+            bandits = min(bandits, cfg["camps"]["band"][1])
         out.append(r.model_copy(update={
             "bandits": bandits, "recruits": recruits, "removed": removed,
             "raidChance": round(1 - math.exp(-b["raidPerBanditDay"] * bandits * r.days), 4)}))

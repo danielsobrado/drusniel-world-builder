@@ -33,7 +33,7 @@ from .history.contracts import HistoryEvent
 from .interventions import Intervention, InvalidIntervention, intervene
 from .migrations import IncompatibleState, migrate_state
 from .phase_timings import PhaseTimings
-from .replay import event_digest, player_event, replay, with_past
+from .replay import apply, event_digest, player_event, replay, with_past
 from .rules import complete, fingerprint, freeze
 from .scope import resolve_scope
 from .store import ScenarioStore, slugify
@@ -463,6 +463,26 @@ class ScenarioManager:
                     businessId=events[0].businessId, routeId=events[0].routeId)
         self._persist(s)
         return events
+
+    def outlaws(self, scenario_id: str, slain: list[str]) -> list[HistoryEvent]:
+        """Sees to it that every road has its outlaws' camp, buries those the player has slain, and saves if anything changed."""
+        s = self.writable(scenario_id)
+        if s.running:
+            raise ApiError(409, "running", "Pause the scenario before changing who is in it")
+        recorded = []
+        for op in ({"op": "camps"}, {"op": "slain", "people": slain}):
+            state, events, _ = apply(s.state, op, self.rules(s))
+            if not events:
+                continue
+            self.archive(scenario_id).append(events)
+            s.state = state
+            self._journal(s, op)
+            told = "Outlaws made their camps by the roads" if op["op"] == "camps" else events[0].summary
+            self._event(s, op["op"], told)
+            recorded += events
+        if recorded:
+            self._persist(s)
+        return recorded
 
     def _journal(self, s: Session, op: dict[str, Any]) -> None:
         journal = s.meta.journal

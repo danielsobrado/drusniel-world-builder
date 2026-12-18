@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:325",
  "sourceId": 325,
  "name": "Duskhynnocrin",
@@ -199,9 +199,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chamathry on the road to Duskhyn, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Malvrae Mizzir, farmhand of Duskhynnocrin, born 1183 in Duskhynnocrin.",
+    "text": "I am Malvrae Mizzir, farmhand of Duskhynnocrin, born 1183 in Duskhynnocrin. Worried about Chamathry on the road to Duskhyn, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vellolark on the road to Duskhyn, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belrith Tlauvan, carpenter of Duskhynnocrin, born 1152 in Duskhynnocrin.",
+    "text": "I am Belrith Tlauvan, carpenter of Duskhynnocrin, born 1152 in Duskhynnocrin. Worried about Vellolark on the road to Duskhyn, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -392,6 +396,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Elrin Hunzaurvyl, farmhand of Duskhynnocrin, born 1162 in Duskhynnocrin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:325:11",
+   "name": "Gelkyn",
+   "family": "Tlauvrael",
+   "sex": "male",
+   "age": 54,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": null
+   },
+   "householdId": "household:325:f0-10254",
+   "home": "building:325:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Gelkyn Tlauvrael, of Duskhynnocrin, living rough, born 1157 in Duskhynnocrin. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:12",
+   "name": "Talvae",
+   "family": "Tlauvaneth",
+   "sex": "female",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": null
+   },
+   "householdId": "household:325:f0-10255",
+   "home": "building:325:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Talvae Tlauvaneth, of Duskhynnocrin, living rough, born 1175 in Duskhynnocrin. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:13",
+   "name": "Zesmyrvae",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 39,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": null
+   },
+   "householdId": "household:325:f0-10256",
+   "home": "building:325:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Zesmyrvae Tlauvrael, of Duskhynnocrin, living rough, born 1172 in Duskhynnocrin. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:14",
+   "name": "Ilvrith",
+   "family": "Hunzaurvyl",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": null
+   },
+   "householdId": "household:325:f0-10257",
+   "home": "building:325:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Ilvrith Hunzaurvyl, of Duskhynnocrin, living rough, born 1165 in Duskhynnocrin. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:325:15",
+   "name": "Geyn",
+   "family": "Tlauvkryn",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:325",
+    "householdId": null
+   },
+   "householdId": "household:325:f0-10258",
+   "home": "building:325:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Geyn Tlauvkryn, of Duskhynnocrin, living rough, born 1195 in Duskhynnocrin. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

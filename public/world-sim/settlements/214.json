@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:214",
  "sourceId": 214,
  "name": "Raugaust",
@@ -503,9 +503,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Litarloib on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Nedryllra Aleaneth, smith of Raugaust, born 1167 in Raugaust.",
+    "text": "I am Nedryllra Aleaneth, smith of Raugaust, born 1167 in Raugaust. Worried about Litarloib on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -541,9 +543,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vojharial on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zessa Freth, smith of Raugaust, born 1156 in Raugaust.",
+    "text": "I am Zessa Freth, smith of Raugaust, born 1156 in Raugaust. Worried about Vojharial on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +583,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Waelhei on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zakvan Freth, smith of Raugaust, born 1161 in Raugaust.",
+    "text": "I am Zakvan Freth, smith of Raugaust, born 1161 in Raugaust. Worried about Waelhei on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -681,6 +687,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Kavaloth Miyrr, of Raugaust, retired, born 1143 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:214:19",
+   "name": "Ilvrith",
+   "family": "Hunzaerath",
+   "sex": "male",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10166",
+   "home": "building:214:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvrith Hunzaerath, of Raugaust, living rough, born 1156 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:20",
+   "name": "Ardcia",
+   "family": "Rithyl",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10167",
+   "home": "building:214:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ardcia Rithyl, of Raugaust, living rough, born 1180 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:21",
+   "name": "Umra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10168",
+   "home": "building:214:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Umra Aleaneth, of Raugaust, living rough, born 1188 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:22",
+   "name": "Quavrith",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10169",
+   "home": "building:214:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Quavrith Mlean, of Raugaust, living rough, born 1158 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:23",
+   "name": "Nedrae",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10170",
+   "home": "building:214:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Nedrae Tlazziir, of Raugaust, living rough, born 1191 in Raugaust. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:214:24",
+   "name": "Jaezryl",
+   "family": "Zaurvyrr",
+   "sex": "male",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:214",
+    "householdId": null
+   },
+   "householdId": "household:214:f0-10171",
+   "home": "building:214:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Zaurvyrr, of Raugaust, living rough, born 1194 in Raugaust. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

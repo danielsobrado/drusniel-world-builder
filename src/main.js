@@ -167,6 +167,7 @@ import { withPreparationFrame } from './render/preparation/DrawPreparation.js';
 import { DeferredDrawWarmup } from './render/preparation/DeferredDrawWarmup.js';
 import { collectRenderPipelines } from './render/preparation/AsyncRenderPipelines.js';
 import { Combat } from './editor/combat/Combat.js';
+import { SlainPeople } from './editor/combat/SlainPeople.js';
 import { DIFFICULTY_EVENT, readDifficulty } from './editor/combat/DifficultyPreference.js';
 import { ExplorationRuntime } from './editor/exploration/ExplorationRuntime.js';
 /** How long the drow holds the casting stance after a spell fires. */
@@ -1177,8 +1178,9 @@ const settlementGroundBounce = new SettlementGroundBounce(
   });
   resources.own(viewModeUi);
   // A scripted walk must neither be bitten nor go round by the start.
+  const slainPeople = new SlainPeople();
   const combat = perfQaConfig ? null : new Combat({
-    config: combatConfig, vitals: playerVitals, level: readDifficulty(combatConfig.difficulty),
+    config: combatConfig, slainPeople, vitals: playerVitals, level: readDifficulty(combatConfig.difficulty),
     onFoeHurt: ({ name, vigour }) => viewModeUi.hud.showFoe({ name, left: vigour.left / vigour.most }),
     onPlayerHurt: ({ harm }) => viewModeUi.hud.showHurt(harm / combatConfig.player.life),
   });
@@ -1956,7 +1958,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
     creationDiagnostics.attachPerfCounters(targets, terrainView.scene, { lodSubmission: perfQaConfig?.lodSubmissionDiagnostics ?? false, preparation: drawPreparation });
   }
   // A scripted walk meets the people of the export on disk, whatever runs beside it.
-  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator });
+  const simulator = perfQaConfig || !config.exploration.worldSim.enabled ? null : new WorldSimulatorClient({ config: sleepConfig.simulator, slain: slainPeople });
   const exploration = new ExplorationRuntime({ config, terrainView, viewModeController, container: ui.viewport,
     sceneLoader: stylizedSurface.sceneAssets?.loader,
     grass: () => stylizedSurface.meadowGrass ?? null,

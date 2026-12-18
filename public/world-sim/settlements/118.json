@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:118",
  "sourceId": 118,
  "name": "Kilarar",
@@ -427,9 +427,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Zila on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Lilla Brightlamp, farmhand of Kilarar, born 1179 in Kilarar.",
+    "text": "I am Lilla Brightlamp, farmhand of Kilarar, born 1179 in Kilarar. Worried about Zila on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -959,9 +961,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gunzanal on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Friduna Embershield, farmhand of Kilarar, born 1180 in Kilarar.",
+    "text": "I am Friduna Embershield, farmhand of Kilarar, born 1180 in Kilarar. Worried about Gunzanal on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1415,9 +1419,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Shunal on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Tanny Coppercoil, artisan of Kilarar, born 1181 in Nulnabiln.",
+    "text": "I am Tanny Coppercoil, artisan of Kilarar, born 1181 in Nulnabiln. Worried about Shunal on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -2065,6 +2071,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Rundur Silvergrip, of Kilarar, a young one, born 1197 in Kilarar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:118:57",
+   "name": "Dur",
+   "family": "Coalshield",
+   "sex": "male",
+   "age": 33,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10096",
+   "home": "building:118:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dur Coalshield, of Kilarar, living rough, born 1178 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:58",
+   "name": "Dwor",
+   "family": "Stonehelm",
+   "sex": "male",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10097",
+   "home": "building:118:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dwor Stonehelm, of Kilarar, living rough, born 1194 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:59",
+   "name": "Kordak",
+   "family": "Stonehelm",
+   "sex": "male",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10098",
+   "home": "building:118:tenement:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Kordak Stonehelm, of Kilarar, living rough, born 1162 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:60",
+   "name": "Edralda",
+   "family": "Runehand",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10099",
+   "home": "building:118:tenement:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Edralda Runehand, of Kilarar, living rough, born 1163 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:61",
+   "name": "Nor",
+   "family": "Embershield",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10100",
+   "home": "building:118:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Nor Embershield, of Kilarar, living rough, born 1161 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:62",
+   "name": "Rundak",
+   "family": "Runefist",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10101",
+   "home": "building:118:tenement:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Rundak Runefist, of Kilarar, living rough, born 1193 in Kilarar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:118:63",
+   "name": "Ulf",
+   "family": "Silvervein",
+   "sex": "male",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:118",
+    "householdId": null
+   },
+   "householdId": "household:118:f0-10102",
+   "home": "building:118:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Ulf Silvervein, of Kilarar, living rough, born 1152 in Kilarar. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

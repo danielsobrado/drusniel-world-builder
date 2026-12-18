@@ -1854,7 +1854,7 @@ were trimmed and levelled offline but not heard in game.
 
 - Added 2026-12-17. Not approved to run. Same preconditions and snapshot server as item 56, at a SHA that contains
   `src/editor/creatures/`. What they are: [stand-in people](mock-people-2026-12-18.md),
-  [wildlife and bandits](wildlife-and-bandits-2026-12-17.md), [skylit holds](skylit-holds-2026-12-17.md).
+  [wildlife and bandits](wildlife-and-bandits-2026-12-18.md), [skylit holds](skylit-holds-2026-12-17.md).
 - Holds: `?location=showcase-stonehold-crown` at 7, 12, 17 and 23 h. The sun's edge must move without steps or seams; noon
   must look as in item 66. Watch the people on stairs, at the forge and going in at doors.
 - Towns: one of each region. Look at scale beside doors, at skin and cloth in sun and shade, and at feet on slopes.
@@ -1862,10 +1862,12 @@ were trimmed and levelled offline but not heard in game.
   on the same floor, and go when one leaves. A goblin caravan master stands among the dark elves.
 - Enter Kilarar (burg 118) the same way and find its people by name: dwarves and gnomes, the watch at the gate, a smith at a
   forge in Shuzanbund (88).
+- Find the camp near Binarg or Shuzanbund: its bandits bear dwarven names on the plate and the bar. Slay one, reload, and
+  that one must be gone. Sleep with the simulator running and it must stay gone.
 - Teleport near two dens and two camps (settlements whose `outpost` is `den` or `camp`). Enter a den, climb nothing, look at
   rock tone beside the region's rocks, tents, fire and smoke at dusk, and the change to the far version. Let wolves and
   bandits come, then walk off until they go home.
-- Fight at each [difficulty](combat-2026-12-17.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
+- Fight at each [difficulty](combat-2026-12-18.md): one den and one camp. Does a spell hurt when it is seen to land, does a blow
   land when it is seen to, is a pack of wolves fair on Normal, and does the aim find a small animal? Watch the fall of the
   slain on a slope.
 - With `npm run dev:simulator`, [sleep](sleep-and-simulation-2026-12-18.md) at night and at noon: the sky must have moved on before

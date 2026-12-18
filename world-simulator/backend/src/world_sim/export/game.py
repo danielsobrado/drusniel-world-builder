@@ -15,6 +15,7 @@ from typing import Any
 
 from ..narration.draft import DraftWriter
 from ..narration.service import Narrator
+from ..simulation.economy.bandits import CAMP
 from ..simulation.manager import ScenarioManager
 from ..simulation.people.context import ContextBuilder
 
@@ -57,17 +58,22 @@ class GameExport:
         header = {"schema": SCHEMA, "version": VERSION, "mapId": state.world.mapId, "sourceFingerprint": state.world.sourceFingerprint,
                   "scenarioId": scenario_id, "scenarioName": session.meta.name, "date": state.date.label, "day": state.date.day,
                   "stateChecksum": session.checksum}
-        files, listed = {}, []
+        files, listed, camps = {}, [], {r.settlementId: r.id for r in state.trade.routes if r.lair == CAMP}
         for s in state.settlements:
             businesses = {b.id: b for b in s.society.businesses}
             people = [p for p in state.cast.people
                       if p.alive and not p.journeyId and p.settlementId == s.settlementId and p.role in IN_TOWN]
             rows = sorted((self._resident(scenario_id, p, businesses, contexts) for p in people),
                           key=lambda r: (TIERS.get(r["tier"], 3), IN_TOWN.index(r["role"]), r["id"]))
+            camp = camps.get(s.settlementId)
+            # Who has been there longest comes first: the band's chief. None: the town has no camp of its own.
+            band = sorted((p for p in state.cast.people if p.alive and p.role == "outlaw" and p.routeId == camp),
+                          key=lambda p: int(p.id.rsplit(":", 1)[1])) if camp else None
             name = f"settlements/{s.sourceId}.json"
             files[name] = {**header, "settlementId": s.settlementId, "sourceId": s.sourceId, "name": s.name, "population": s.population,
                            "identity": s.identity.model_dump(), "infrastructure": [x.model_dump() for x in s.infrastructure],
-                           "residents": rows}
+                           "residents": rows,
+                           "outlaws": None if band is None else [self._resident(scenario_id, p, businesses, contexts) for p in band]}
             listed.append({"settlementId": s.settlementId, "sourceId": s.sourceId, "name": s.name, "population": s.population,
                            "residents": len(rows), "file": name})
         return {**header, "settlements": listed}, files

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:313",
  "sourceId": 313,
  "name": "Buguall",
@@ -275,9 +275,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Khymaroth on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jhauvrith Tlaurvyl, artisan of Buguall, born 1182 in Buguall.",
+    "text": "I am Jhauvrith Tlaurvyl, artisan of Buguall, born 1182 in Buguall. Worried about Khymaroth on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -693,9 +695,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gualas on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dharessa Colvaezzir, artisan of Buguall, born 1171 in Metasadhell.",
+    "text": "I am Dharessa Colvaezzir, artisan of Buguall, born 1171 in Metasadhell. Worried about Gualas on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1073,9 +1077,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Baeress on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Hlauvan, trader of Buguall, born 1155 in Buguall.",
+    "text": "I am Ilvrith Hlauvan, trader of Buguall, born 1155 in Buguall. Worried about Baeress on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -2043,6 +2049,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Tebryldar Rilvyl, of Buguall, a young one, born 1211 in Buguall.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:313:58",
+   "name": "Belkyn",
+   "family": "Colvaezzir",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": null
+   },
+   "householdId": "household:313:f0-10242",
+   "home": "building:313:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Belkyn Colvaezzir, of Buguall, living rough, born 1187 in Buguall. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:59",
+   "name": "Vlondrae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": null
+   },
+   "householdId": "household:313:f0-10243",
+   "home": "building:313:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vlondrae Xorvyl, of Buguall, living rough, born 1160 in Buguall. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:60",
+   "name": "Vrik",
+   "family": "Mossnose",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": null
+   },
+   "householdId": "household:313:f0-10244",
+   "home": "building:313:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vrik Mossnose, of Buguall, living rough, born 1166 in Buguall. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:61",
+   "name": "Mzezryl",
+   "family": "Rilvyl",
+   "sex": "male",
+   "age": 21,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": null
+   },
+   "householdId": "household:313:f0-10245",
+   "home": "building:313:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Mzezryl Rilvyl, of Buguall, living rough, born 1190 in Buguall. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:313:62",
+   "name": "Kalyldan",
+   "family": "Auvan",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:313",
+    "householdId": null
+   },
+   "householdId": "household:313:f0-10246",
+   "home": "building:313:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kalyldan Auvan, of Buguall, living rough, born 1164 in Buguall. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

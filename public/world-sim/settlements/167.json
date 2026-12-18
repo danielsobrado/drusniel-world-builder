@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:167",
  "sourceId": 167,
  "name": "Farondnaneth",
@@ -1452,6 +1452,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ilvesmyr Eilvandrae, of Farondnaneth, a young one, born 1208 in Farondnaneth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:167:41",
+   "name": "Lirdullra",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 21,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10148",
+   "home": "building:167:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Lirdullra Xorvyl, of Farondnaneth, living rough, born 1190 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:42",
+   "name": "Lirdullra",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10149",
+   "home": "building:167:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Lirdullra Eilvael, of Farondnaneth, living rough, born 1154 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:43",
+   "name": "Orvar",
+   "family": "Rifrethyl",
+   "sex": "male",
+   "age": 44,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10150",
+   "home": "building:167:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Orvar Rifrethyl, of Farondnaneth, living rough, born 1167 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:44",
+   "name": "Merin",
+   "family": "Eilvanrael",
+   "sex": "male",
+   "age": 27,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10151",
+   "home": "building:167:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Merin Eilvanrael, of Farondnaneth, living rough, born 1184 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:45",
+   "name": "Nedrae",
+   "family": "Colvyrr",
+   "sex": "female",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10152",
+   "home": "building:167:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Nedrae Colvyrr, of Farondnaneth, living rough, born 1168 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:46",
+   "name": "Akorra",
+   "family": "Eilvandrae",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10153",
+   "home": "building:167:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Akorra Eilvandrae, of Farondnaneth, living rough, born 1163 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:47",
+   "name": "Ardra",
+   "family": "Colvyrr",
+   "sex": "female",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10154",
+   "home": "building:167:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Ardra Colvyrr, of Farondnaneth, living rough, born 1193 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:167:48",
+   "name": "Alvrith",
+   "family": "Colvyrr",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:167",
+    "householdId": null
+   },
+   "householdId": "household:167:f0-10155",
+   "home": "building:167:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Alvrith Colvyrr, of Farondnaneth, living rough, born 1193 in Farondnaneth. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

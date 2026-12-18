@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:38",
  "sourceId": 38,
  "name": "Skaallorth",
@@ -389,9 +389,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Yrybbragh on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Auvraezzir, carpenter of Skaallorth, born 1172 in Dregref.",
+    "text": "I am Ilvrith Auvraezzir, carpenter of Skaallorth, born 1172 in Dregref. Worried about Yrybbragh on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -655,9 +657,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Veloth on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Myrcia Vaneth, trader of Skaallorth, born 1178 in Skaallorth.",
+    "text": "I am Myrcia Vaneth, trader of Skaallorth, born 1178 in Skaallorth. Worried about Veloth on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -693,9 +697,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Draeth on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belvrae Mlezrith, fisher of Skaallorth, born 1175 in Skaallorth.",
+    "text": "I am Belvrae Mlezrith, fisher of Skaallorth, born 1175 in Skaallorth. Worried about Draeth on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1074,6 +1080,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Zelvessa Tlauvaneth, of Skaallorth, a young one, born 1204 in Skaallorth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:38:30",
+   "name": "Ilvar",
+   "family": "Baera",
+   "sex": "male",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:38",
+    "householdId": null
+   },
+   "householdId": "household:38:f0-10018",
+   "home": "building:38:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvar Baera, of Skaallorth, living rough, born 1156 in Skaallorth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:38:31",
+   "name": "Kavantryl",
+   "family": "Aurvyrr",
+   "sex": "male",
+   "age": 34,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:38",
+    "householdId": null
+   },
+   "householdId": "household:38:f0-10019",
+   "home": "building:38:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kavantryl Aurvyrr, of Skaallorth, living rough, born 1177 in Skaallorth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:38:32",
+   "name": "Bogrub",
+   "family": "Pinchnail",
+   "sex": "male",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:38",
+    "householdId": null
+   },
+   "householdId": "household:38:f0-10020",
+   "home": "building:38:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Bogrub Pinchnail, of Skaallorth, living rough, born 1155 in Skaallorth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:38:33",
+   "name": "Kalvrith",
+   "family": "Mlezzir",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:38",
+    "householdId": null
+   },
+   "householdId": "household:38:f0-10021",
+   "home": "building:38:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kalvrith Mlezzir, of Skaallorth, living rough, born 1168 in Skaallorth. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

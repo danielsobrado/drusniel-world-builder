@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:307",
  "sourceId": 307,
  "name": "Veldnahet",
@@ -389,9 +389,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Mithrondl on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Tlauvaneth, farmhand of Veldnahet, born 1189 in Yryburth.",
+    "text": "I am Ilvrith Tlauvaneth, farmhand of Veldnahet, born 1189 in Yryburth. Worried about Mithrondl on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +619,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Edhrothla on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Quevrith Zaezzir, farmhand of Veldnahet, born 1180 in Ullheilau.",
+    "text": "I am Quevrith Zaezzir, farmhand of Veldnahet, born 1180 in Ullheilau. Worried about Edhrothla on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -655,9 +659,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hachashan on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jaezvrith Hlazzir, artisan of Veldnahet, born 1164 in Veldnahet.",
+    "text": "I am Jaezvrith Hlazzir, artisan of Veldnahet, born 1164 in Veldnahet. Worried about Hachashan on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -998,6 +1004,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Quavrith Zaezzir, of Veldnahet, a young one, born 1201 in Veldnahet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:307:28",
+   "name": "Ilvrakvar",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": null
+   },
+   "householdId": "household:307:f0-10237",
+   "home": "building:307:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvrakvar Xorvyl, of Veldnahet, living rough, born 1166 in Veldnahet. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:29",
+   "name": "Alvar",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": null
+   },
+   "householdId": "household:307:f0-10238",
+   "home": "building:307:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Alvar Aurvyl, of Veldnahet, living rough, born 1180 in Veldnahet. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:30",
+   "name": "Varnoth",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": null
+   },
+   "householdId": "household:307:f0-10239",
+   "home": "building:307:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Varnoth Hlazziir, of Veldnahet, living rough, born 1195 in Veldnahet. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:31",
+   "name": "Ilvaloth",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": null
+   },
+   "householdId": "household:307:f0-10240",
+   "home": "building:307:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvaloth Eilvyrr, of Veldnahet, living rough, born 1166 in Veldnahet. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:307:32",
+   "name": "Alzyr",
+   "family": "Alean",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:307",
+    "householdId": null
+   },
+   "householdId": "household:307:f0-10241",
+   "home": "building:307:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Alean, of Veldnahet, living rough, born 1165 in Veldnahet. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

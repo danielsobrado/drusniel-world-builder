@@ -20,6 +20,7 @@ def main() -> None:
         model = build_world_model(dataclasses.replace(config, simulation={**config.simulation, "storage": storage}))
         manager = ScenarioManager(model)
         manager.create(CreateScenario(name=scenario["name"], seed=scenario["seed"], scope=scenario["scope"]), scenario_id=scenario["id"])
+        manager.outlaws(scenario["id"], [])
         export = GameExport(manager, Narrator(manager, config.llm))
         written = export.write(scenario["id"], (config.root / config.simulator["gameExport"]["directory"]).resolve())
     towns = written["settlements"]

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:224",
  "sourceId": 224,
  "name": "Farond",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kaalytlar on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Iymrae Karkar, farmhand of Farond, born 1169 in Farond.",
+    "text": "I am Iymrae Karkar, farmhand of Farond, born 1169 in Farond. Worried about Kaalytlar on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Buibbur on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Lirdulvae Mleanra, innkeeper of Farond, born 1172 in Farondrynnde.",
+    "text": "I am Lirdulvae Mleanra, innkeeper of Farond, born 1172 in Farondrynnde. Worried about Buibbur on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +241,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Karquelaq on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvessa Auvrae, farmhand of Farond, born 1161 in Duskhyn.",
+    "text": "I am Talvessa Auvrae, farmhand of Farond, born 1161 in Duskhyn. Worried about Karquelaq on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -387,6 +393,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Zessa Obvrath, of Farond, retired, born 1138 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:224:11",
+   "name": "Hran",
+   "family": "Stoneforge",
+   "sex": "male",
+   "age": 29,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": null
+   },
+   "householdId": "household:224:f0-10172",
+   "home": "building:224:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Hran Stoneforge, of Farond, living rough, born 1182 in Farond. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:12",
+   "name": "Quevrith",
+   "family": "Hlauvrael",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": null
+   },
+   "householdId": "household:224:f0-10173",
+   "home": "building:224:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Quevrith Hlauvrael, of Farond, living rough, born 1161 in Farond. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:13",
+   "name": "Velkaloth",
+   "family": "Mleanra",
+   "sex": "male",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": null
+   },
+   "householdId": "household:224:f0-10174",
+   "home": "building:224:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Velkaloth Mleanra, of Farond, living rough, born 1174 in Farond. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:224:14",
+   "name": "Elrith",
+   "family": "Vaneth",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:224",
+    "householdId": null
+   },
+   "householdId": "household:224:f0-10175",
+   "home": "building:224:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Elrith Vaneth, of Farond, living rough, born 1168 in Farond. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

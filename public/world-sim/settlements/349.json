@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:349",
  "sourceId": 349,
  "name": "Nunarg",
@@ -161,9 +161,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Akzig on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Arga Flinthelm, carpenter of Nunarg, born 1181 in Nunarg.",
+    "text": "I am Arga Flinthelm, carpenter of Nunarg, born 1181 in Nunarg. Worried about Akzig on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Bilgathar on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dordis Brightgauge, trader of Nunarg, born 1185 in Kharb.",
+    "text": "I am Dordis Brightgauge, trader of Nunarg, born 1185 in Kharb. Worried about Bilgathar on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -377,6 +381,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Kolf Blackbeard, of Nunarg, a young one, born 1201 in Nunarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:349:11",
+   "name": "Thorin",
+   "family": "Stonebeard",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": null
+   },
+   "householdId": "household:349:f0-10277",
+   "home": "building:349:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Thorin Stonebeard, of Nunarg, living rough, born 1158 in Nunarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:12",
+   "name": "Tordis",
+   "family": "Ironmallet",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": null
+   },
+   "householdId": "household:349:f0-10278",
+   "home": "building:349:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Tordis Ironmallet, of Nunarg, living rough, born 1195 in Nunarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:13",
+   "name": "Torna",
+   "family": "Stonedelve",
+   "sex": "female",
+   "age": 39,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": null
+   },
+   "householdId": "household:349:f0-10279",
+   "home": "building:349:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Torna Stonedelve, of Nunarg, living rough, born 1172 in Nunarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:14",
+   "name": "Fenna",
+   "family": "Fizzlelamp",
+   "sex": "female",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": null
+   },
+   "householdId": "household:349:f0-10280",
+   "home": "building:349:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Fenna Fizzlelamp, of Nunarg, living rough, born 1194 in Nunarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:349:15",
+   "name": "Norgrik",
+   "family": "Slateaxe",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:349",
+    "householdId": null
+   },
+   "householdId": "household:349:f0-10281",
+   "home": "building:349:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Norgrik Slateaxe, of Nunarg, living rough, born 1195 in Nunarg. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

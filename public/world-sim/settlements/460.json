@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:460",
  "sourceId": 460,
  "name": "Glanathakayda",
@@ -503,9 +503,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Aidusklyn on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dhae Baezziir, trader of Glanathakayda, born 1158 in Glanathakayda.",
+    "text": "I am Dhae Baezziir, trader of Glanathakayda, born 1158 in Glanathakayda. Worried about Aidusklyn on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -541,9 +543,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Telannsey on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ornoth Hlazfreth, artisan of Glanathakayda, born 1172 in Glanathakayda.",
+    "text": "I am Ornoth Hlazfreth, artisan of Glanathakayda, born 1172 in Glanathakayda. Worried about Telannsey on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1021,6 +1025,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Quevrak Tlazziir, of Glanathakayda, a young one, born 1211 in Glanathakayda.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:460:29",
+   "name": "Vorvarn",
+   "family": "Mizziir",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10378",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorvarn Mizziir, of Glanathakayda, living rough, born 1171 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:30",
+   "name": "Nedra",
+   "family": "Colvrael",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10379",
+   "home": "building:460:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Nedra Colvrael, of Glanathakayda, living rough, born 1162 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:31",
+   "name": "Chardra",
+   "family": "Vaelvael",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10380",
+   "home": "building:460:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Chardra Vaelvael, of Glanathakayda, living rough, born 1163 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:32",
+   "name": "Iymrae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10381",
+   "home": "building:460:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Iymrae Freth, of Glanathakayda, living rough, born 1156 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:33",
+   "name": "Varnoth",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10382",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Varnoth Mizzir, of Glanathakayda, living rough, born 1166 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:460:34",
+   "name": "Kavalvrin",
+   "family": "Aleanrael",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:460",
+    "householdId": null
+   },
+   "householdId": "household:460:f0-10383",
+   "home": "building:460:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kavalvrin Aleanrael, of Glanathakayda, living rough, born 1175 in Glanathakayda. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

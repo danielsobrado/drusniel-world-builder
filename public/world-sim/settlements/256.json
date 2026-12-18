@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:256",
  "sourceId": 256,
  "name": "Uialmanillalad",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nilryn on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Nedryllra Freth, fisher of Uialmanillalad, born 1171 in Uialmanillalad.",
+    "text": "I am Nedryllra Freth, fisher of Uialmanillalad, born 1171 in Uialmanillalad. Worried about Nilryn on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Edienzith on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Merin Hlauvrael, carpenter of Uialmanillalad, born 1168 in Uialmanillalad.",
+    "text": "I am Merin Hlauvrael, carpenter of Uialmanillalad, born 1168 in Uialmanillalad. Worried about Edienzith on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +431,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Yuenel on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belae Aurvael, tailor of Uialmanillalad, born 1159 in Uialmanillalad.",
+    "text": "I am Belae Aurvael, tailor of Uialmanillalad, born 1159 in Uialmanillalad. Worried about Yuenel on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -671,6 +677,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Szornoth Mlezrith, of Uialmanillalad, a young one, born 1210 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:256:19",
+   "name": "Zelvae",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": null
+   },
+   "householdId": "household:256:f0-10189",
+   "home": "building:256:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zelvae Mleaneth, of Uialmanillalad, living rough, born 1170 in Uialmanillalad. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:20",
+   "name": "Vyrvae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": null
+   },
+   "householdId": "household:256:f0-10190",
+   "home": "building:256:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vyrvae Xorvyl, of Uialmanillalad, living rough, born 1168 in Uialmanillalad. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:21",
+   "name": "Szorvar",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": null
+   },
+   "householdId": "household:256:f0-10191",
+   "home": "building:256:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Szorvar Hlaurvyrr, of Uialmanillalad, living rough, born 1165 in Uialmanillalad. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:256:22",
+   "name": "Zessa",
+   "family": "Alezzir",
+   "sex": "female",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:256",
+    "householdId": null
+   },
+   "householdId": "household:256:f0-10192",
+   "home": "building:256:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zessa Alezzir, of Uialmanillalad, living rough, born 1161 in Uialmanillalad. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:370",
  "sourceId": 370,
  "name": "Keier",
@@ -351,9 +351,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Khuulmelm on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Tebryn Baerael, healer of Keier, born 1184 in Skaallorth.",
+    "text": "I am Tebryn Baerael, healer of Keier, born 1184 in Skaallorth. Worried about Khuulmelm on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +619,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Olwenzita on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Elrith Auvraerath, innkeeper of Keier, born 1185 in Skaallorth.",
+    "text": "I am Elrith Auvraerath, innkeeper of Keier, born 1185 in Skaallorth. Worried about Olwenzita on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -655,9 +659,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lindor on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Gnack Rilvyrr, innkeeper of Keier, born 1191 in Keier.",
+    "text": "I am Gnack Rilvyrr, innkeeper of Keier, born 1191 in Keier. Worried about Lindor on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1046,6 +1052,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Zakvarn Freth, of Keier, a young one, born 1211 in Keier.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:370:29",
+   "name": "Ghilvrae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 22,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10296",
+   "home": "building:370:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ghilvrae Eilvyrr, of Keier, living rough, born 1189 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:30",
+   "name": "Ghilvrae",
+   "family": "Baelvra",
+   "sex": "female",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10297",
+   "home": "building:370:farmstead:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ghilvrae Baelvra, of Keier, living rough, born 1170 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:31",
+   "name": "Iymrae",
+   "family": "Auvraerath",
+   "sex": "female",
+   "age": 19,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10298",
+   "home": "building:370:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Iymrae Auvraerath, of Keier, living rough, born 1192 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:32",
+   "name": "Zakvarn",
+   "family": "Alean",
+   "sex": "male",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10299",
+   "home": "building:370:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zakvarn Alean, of Keier, living rough, born 1154 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:33",
+   "name": "Malvesmyr",
+   "family": "Freth",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10300",
+   "home": "building:370:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Malvesmyr Freth, of Keier, living rough, born 1195 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:34",
+   "name": "Zelvae",
+   "family": "Colvrae",
+   "sex": "female",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10301",
+   "home": "building:370:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zelvae Colvrae, of Keier, living rough, born 1165 in Keier. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:370:35",
+   "name": "Malvae",
+   "family": "Tlauvrael",
+   "sex": "female",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:370",
+    "householdId": null
+   },
+   "householdId": "household:370:f0-10302",
+   "home": "building:370:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Malvae Tlauvrael, of Keier, living rough, born 1188 in Keier. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

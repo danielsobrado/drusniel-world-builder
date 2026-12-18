@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:482",
  "sourceId": 482,
  "name": "T'lama",
@@ -199,9 +199,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nashemben on the road to Glaritheas, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zelvrae Colvra, farmhand of T'lama, born 1168 in T'lama.",
+    "text": "I am Zelvrae Colvra, farmhand of T'lama, born 1168 in T'lama. Worried about Nashemben on the road to Glaritheas, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Obenhell on the road to Glaritheas, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belvyr Velvrahel, farmhand of T'lama, born 1168 in Betheimyd.",
+    "text": "I am Belvyr Velvrahel, farmhand of T'lama, born 1168 in Betheimyd. Worried about Obenhell on the road to Glaritheas, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -387,6 +391,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Kalzyr Zaurvyrr, of T'lama, a young one, born 1206 in T'lama.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:482:11",
+   "name": "Jaezryl",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": null
+   },
+   "householdId": "household:482:f0-10404",
+   "home": "building:482:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Glaritheas"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Tlazziir, of T'lama, living rough, born 1164 in T'lama. Lives outside the law on the road to Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:12",
+   "name": "Merin",
+   "family": "Mleandrath",
+   "sex": "male",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": null
+   },
+   "householdId": "household:482:f0-10405",
+   "home": "building:482:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Glaritheas"
+   ],
+   "introduction": {
+    "text": "I am Merin Mleandrath, of T'lama, living rough, born 1183 in T'lama. Lives outside the law on the road to Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:13",
+   "name": "Chauvrae",
+   "family": "Hunzae",
+   "sex": "female",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": null
+   },
+   "householdId": "household:482:f0-10406",
+   "home": "building:482:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Glaritheas"
+   ],
+   "introduction": {
+    "text": "I am Chauvrae Hunzae, of T'lama, living rough, born 1194 in T'lama. Lives outside the law on the road to Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:14",
+   "name": "Talvra",
+   "family": "Aurvyrr",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": null
+   },
+   "householdId": "household:482:f0-10407",
+   "home": "building:482:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Glaritheas"
+   ],
+   "introduction": {
+    "text": "I am Talvra Aurvyrr, of T'lama, living rough, born 1154 in T'lama. Lives outside the law on the road to Glaritheas.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:482:15",
+   "name": "Iymrae",
+   "family": "Auvrahel",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:6",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:482",
+    "householdId": null
+   },
+   "householdId": "household:482:f0-10408",
+   "home": "building:482:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Glaritheas"
+   ],
+   "introduction": {
+    "text": "I am Iymrae Auvrahel, of T'lama, living rough, born 1171 in T'lama. Lives outside the law on the road to Glaritheas.",
     "model": "draft writer"
    },
    "biography": null

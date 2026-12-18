@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:461",
  "sourceId": 461,
  "name": "Kharb",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Shundushu on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Thert Granitefist, farmhand of Kharb, born 1171 in Nulnabiln.",
+    "text": "I am Thert Granitefist, farmhand of Kharb, born 1171 in Nulnabiln. Worried about Shundushu on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Khel on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dimma Coalhand, innkeeper of Kharb, born 1168 in Kharb.",
+    "text": "I am Dimma Coalhand, innkeeper of Kharb, born 1168 in Kharb. Worried about Khel on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -344,6 +348,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Norrik Silverhelm, of Kharb, a young one, born 1209 in Kharb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:461:10",
+   "name": "Yra",
+   "family": "Coalhand",
+   "sex": "female",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:461",
+    "householdId": null
+   },
+   "householdId": "household:461:f0-10384",
+   "home": "building:461:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Yra Coalhand, of Kharb, living rough, born 1193 in Kharb. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:461:11",
+   "name": "Rurgrur",
+   "family": "Copperaxe",
+   "sex": "male",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:461",
+    "householdId": null
+   },
+   "householdId": "household:461:f0-10385",
+   "home": "building:461:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Rurgrur Copperaxe, of Kharb, living rough, born 1191 in Kharb. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:461:12",
+   "name": "Ilde",
+   "family": "Nulbad",
+   "sex": "female",
+   "age": 35,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:461",
+    "householdId": null
+   },
+   "householdId": "household:461:f0-10386",
+   "home": "building:461:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Ilde Nulbad, of Kharb, living rough, born 1176 in Kharb. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:461:13",
+   "name": "Kordar",
+   "family": "Coalmallet",
+   "sex": "male",
+   "age": 25,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:461",
+    "householdId": null
+   },
+   "householdId": "household:461:f0-10387",
+   "home": "building:461:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Kordar Coalmallet, of Kharb, living rough, born 1186 in Kharb. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

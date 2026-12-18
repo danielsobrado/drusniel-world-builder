@@ -267,6 +267,10 @@ class CreateScenario(Contract):
     peoples: dict[str, Assignment] = Field(default_factory=dict, max_length=200)
 
 
+class OutlawsRequest(Contract):
+    slain: list[str] = Field(default=[], max_length=1000)      # people the player has slain since the last time
+
+
 class StepRequest(Contract):
     days: int | None = Field(None, ge=1)
     unit: Literal["day", "week", "month", "year"] | None = None

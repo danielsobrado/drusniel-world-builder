@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:288",
  "sourceId": 288,
  "name": "Allorthimyd",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Xaaloibbu on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvrae Zaurvyrr, farmhand of Allorthimyd, born 1172 in Uialmanillalad.",
+    "text": "I am Talvrae Zaurvyrr, farmhand of Allorthimyd, born 1172 in Uialmanillalad. Worried about Xaaloibbu on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +619,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dandraugh on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvrae Velvra, farmhand of Allorthimyd, born 1153 in Melranderi.",
+    "text": "I am Talvrae Velvra, farmhand of Allorthimyd, born 1153 in Melranderi. Worried about Dandraugh on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -655,9 +659,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chiyra on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Skizzi Mlezrith, healer of Allorthimyd, born 1180 in Allorthimyd.",
+    "text": "I am Skizzi Mlezrith, healer of Allorthimyd, born 1180 in Allorthimyd. Worried about Chiyra on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1064,6 +1070,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Talvessa Grimeknuckle, of Allorthimyd, a young one, born 1210 in Allorthimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:288:30",
+   "name": "Ilvesmyr",
+   "family": "Mlean",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10211",
+   "home": "building:288:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvesmyr Mlean, of Allorthimyd, living rough, born 1180 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:31",
+   "name": "Lirdulle",
+   "family": "Zaurvyrr",
+   "sex": "female",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10212",
+   "home": "building:288:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Lirdulle Zaurvyrr, of Allorthimyd, living rough, born 1181 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:32",
+   "name": "Belae",
+   "family": "Alean",
+   "sex": "female",
+   "age": 21,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10213",
+   "home": "building:288:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Belae Alean, of Allorthimyd, living rough, born 1190 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:33",
+   "name": "Zessa",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 34,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10214",
+   "home": "building:288:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zessa Hlazzir, of Allorthimyd, living rough, born 1177 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:34",
+   "name": "Akorvassa",
+   "family": "Vandrae",
+   "sex": "female",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10215",
+   "home": "building:288:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Akorvassa Vandrae, of Allorthimyd, living rough, born 1175 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:288:35",
+   "name": "Aressa",
+   "family": "Eilvan",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:288",
+    "householdId": null
+   },
+   "householdId": "household:288:f0-10216",
+   "home": "building:288:cottage:9",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Aressa Eilvan, of Allorthimyd, living rough, born 1180 in Allorthimyd. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

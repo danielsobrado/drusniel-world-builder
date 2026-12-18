@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:447",
  "sourceId": 447,
  "name": "Melranderi",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chaelna on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Myrcia Mleandra, farmhand of Melranderi, born 1189 in Melranderi.",
+    "text": "I am Myrcia Mleandra, farmhand of Melranderi, born 1189 in Melranderi. Worried about Chaelna on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kalddrast on the road to Metasadhell, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Aloth Hlatarill, fisher of Melranderi, born 1178 in Melranderi.",
+    "text": "I am Aloth Hlatarill, fisher of Melranderi, born 1178 in Melranderi. Worried about Kalddrast on the road to Metasadhell, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -354,6 +358,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ilvyr Auvanrahel, artisan of Melranderi, born 1182 in Melranderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:447:10",
+   "name": "Nedrae",
+   "family": "Mleanrael",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10356",
+   "home": "building:447:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Nedrae Mleanrael, of Melranderi, living rough, born 1154 in Melranderi. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:11",
+   "name": "Vorra",
+   "family": "Auvaerael",
+   "sex": "female",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10357",
+   "home": "building:447:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorra Auvaerael, of Melranderi, living rough, born 1155 in Melranderi. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:12",
+   "name": "Gelkyn",
+   "family": "Auvaerael",
+   "sex": "male",
+   "age": 22,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10358",
+   "home": "building:447:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Gelkyn Auvaerael, of Melranderi, living rough, born 1189 in Melranderi. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:13",
+   "name": "Jhauvra",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10359",
+   "home": "building:447:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Jhauvra Eilvael, of Melranderi, living rough, born 1180 in Melranderi. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:14",
+   "name": "Xulvra",
+   "family": "Tlaurvyrr",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10360",
+   "home": "building:447:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Xulvra Tlaurvyrr, of Melranderi, living rough, born 1154 in Melranderi. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:447:15",
+   "name": "Elgoth",
+   "family": "Alezziir",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:447",
+    "householdId": null
+   },
+   "householdId": "household:447:f0-10361",
+   "home": "building:447:farmstead:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Elgoth Alezziir, of Melranderi, living rough, born 1175 in Melranderi. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

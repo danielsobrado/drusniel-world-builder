@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:18",
  "sourceId": 18,
  "name": "Cyvazin",
@@ -541,9 +541,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chamelna on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvae Rithyl, innkeeper of Cyvazin, born 1165 in Metasadhell.",
+    "text": "I am Talvae Rithyl, innkeeper of Cyvazin, born 1165 in Metasadhell. Worried about Chamelna on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1225,9 +1227,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Linnturth on the road to Metasadhell, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Teyn Rilvael, artisan of Cyvazin, born 1184 in Cyvazin.",
+    "text": "I am Teyn Rilvael, artisan of Cyvazin, born 1184 in Cyvazin. Worried about Linnturth on the road to Metasadhell, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -2070,6 +2074,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Xulle Quickgrin, of Cyvazin, a young one, born 1211 in Cyvazin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:18:57",
+   "name": "Talvae",
+   "family": "Colvra",
+   "sex": "female",
+   "age": 21,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10006",
+   "home": "building:18:townhouse:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Talvae Colvra, of Cyvazin, living rough, born 1190 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:58",
+   "name": "Talvessa",
+   "family": "Mleandra",
+   "sex": "female",
+   "age": 29,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10007",
+   "home": "building:18:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Talvessa Mleandra, of Cyvazin, living rough, born 1182 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:59",
+   "name": "Varn",
+   "family": "Mlezrilvyl",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10008",
+   "home": "building:18:townhouse:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Varn Mlezrilvyl, of Cyvazin, living rough, born 1193 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:60",
+   "name": "Zakavar",
+   "family": "Vandrath",
+   "sex": "male",
+   "age": 44,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10009",
+   "home": "building:18:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zakavar Vandrath, of Cyvazin, living rough, born 1167 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:61",
+   "name": "Quevrith",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10010",
+   "home": "building:18:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quevrith Mlean, of Cyvazin, living rough, born 1179 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:62",
+   "name": "Elgoth",
+   "family": "Alean",
+   "sex": "male",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10011",
+   "home": "building:18:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Elgoth Alean, of Cyvazin, living rough, born 1162 in Cyvazin. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:18:63",
+   "name": "Lirdra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 39,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:18",
+    "householdId": null
+   },
+   "householdId": "household:18:f0-10012",
+   "home": "building:18:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Lirdra Freth, of Cyvazin, living rough, born 1172 in Cyvazin. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

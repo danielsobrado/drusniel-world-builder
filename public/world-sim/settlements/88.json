@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:88",
  "sourceId": 88,
  "name": "Shuzanbund",
@@ -541,9 +541,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nulbiz on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dworik Hammeraxe, farmhand of Shuzanbund, born 1155 in Shuzanbund.",
+    "text": "I am Dworik Hammeraxe, farmhand of Shuzanbund, born 1155 in Shuzanbund. Worried about Nulbiz on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -769,9 +771,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Naragz on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Sigralda Runemallet, artisan of Shuzanbund, born 1170 in Shuzanbund.",
+    "text": "I am Sigralda Runemallet, artisan of Shuzanbund, born 1170 in Shuzanbund. Worried about Naragz on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1018,6 +1022,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Thyrsa Goldhewer, of Shuzanbund, a young one, born 1211 in Shuzanbund.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:88:28",
+   "name": "Far",
+   "family": "Granitehand",
+   "sex": "male",
+   "age": 29,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": null
+   },
+   "householdId": "household:88:f0-10054",
+   "home": "building:88:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Far Granitehand, of Shuzanbund, living rough, born 1182 in Shuzanbund. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:29",
+   "name": "Gunhilda",
+   "family": "Flintbeard",
+   "sex": "female",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": null
+   },
+   "householdId": "household:88:f0-10055",
+   "home": "building:88:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gunhilda Flintbeard, of Shuzanbund, living rough, born 1168 in Shuzanbund. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:30",
+   "name": "Gerena",
+   "family": "Bila",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": null
+   },
+   "householdId": "household:88:f0-10056",
+   "home": "building:88:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gerena Bila, of Shuzanbund, living rough, born 1152 in Shuzanbund. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:31",
+   "name": "Dordis",
+   "family": "Hammeraxe",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": null
+   },
+   "householdId": "household:88:f0-10057",
+   "home": "building:88:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dordis Hammeraxe, of Shuzanbund, living rough, born 1195 in Shuzanbund. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:88:32",
+   "name": "Dorla",
+   "family": "Slatefist",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:88",
+    "householdId": null
+   },
+   "householdId": "household:88:f0-10058",
+   "home": "building:88:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dorla Slatefist, of Shuzanbund, living rough, born 1171 in Shuzanbund. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

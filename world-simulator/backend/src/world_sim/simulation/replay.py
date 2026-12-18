@@ -17,6 +17,7 @@ from .engine import advance_frames, baseline_state
 from .history.contracts import HistoryEvent
 from .history.recorder import on_timelines, record
 from .interventions import Intervention, intervene
+from .outlaws import found_camps, slay
 from .people.backstory import with_backstory
 from .scope import resolve_scope
 from .travel_news import remember
@@ -55,6 +56,10 @@ def apply(state: ScenarioState, op: dict[str, Any], rules: dict[str, Any]) -> Ap
     if op["op"] == "player":
         state, events = player_event(state, op["incident"], rules)
         return state, events, []
+    if op["op"] == "camps":
+        return (*found_camps(state, rules), [])
+    if op["op"] == "slain":
+        return (*slay(state, op["people"], rules), [])
     return state, [], []         # "mark": a snapshot's place in the journal
 
 

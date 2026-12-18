@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:158",
  "sourceId": 158,
  "name": "Veldrasad",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Sharion on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Tebryldar Vaneth, farmhand of Veldrasad, born 1183 in Veldrasad.",
+    "text": "I am Tebryldar Vaneth, farmhand of Veldrasad, born 1183 in Veldrasad. Worried about Sharion on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -541,9 +543,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gniduskar on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vorn Colvael, artisan of Veldrasad, born 1186 in Lothes.",
+    "text": "I am Vorn Colvael, artisan of Veldrasad, born 1186 in Lothes. Worried about Gniduskar on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +583,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Caerithmo on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belkyn Husknest, farmhand of Veldrasad, born 1171 in Veldrasad.",
+    "text": "I am Belkyn Husknest, farmhand of Veldrasad, born 1171 in Veldrasad. Worried about Caerithmo on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -993,6 +999,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ardrae Colvael, of Veldrasad, a young one, born 1209 in Veldrasad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:158:28",
+   "name": "Belae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10138",
+   "home": "building:158:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Belae Mizziir, of Veldrasad, living rough, born 1188 in Veldrasad. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:29",
+   "name": "Umrith",
+   "family": "Zaelvyl",
+   "sex": "female",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10139",
+   "home": "building:158:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Umrith Zaelvyl, of Veldrasad, living rough, born 1155 in Veldrasad. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:30",
+   "name": "Dhae",
+   "family": "Alean",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10140",
+   "home": "building:158:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Dhae Alean, of Veldrasad, living rough, born 1152 in Veldrasad. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:31",
+   "name": "Tebryldar",
+   "family": "Auvaerael",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10141",
+   "home": "building:158:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Tebryldar Auvaerael, of Veldrasad, living rough, born 1195 in Veldrasad. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:32",
+   "name": "Orgalvar",
+   "family": "Alean",
+   "sex": "male",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10142",
+   "home": "building:158:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Orgalvar Alean, of Veldrasad, living rough, born 1154 in Veldrasad. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:158:33",
+   "name": "Jharessa",
+   "family": "Vandra",
+   "sex": "female",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:158",
+    "householdId": null
+   },
+   "householdId": "household:158:f0-10143",
+   "home": "building:158:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jharessa Vandra, of Veldrasad, living rough, born 1194 in Veldrasad. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

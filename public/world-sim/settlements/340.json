@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:340",
  "sourceId": 340,
  "name": "Zaddush",
@@ -351,9 +351,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Arbhathun on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Rock Blackhand, trader of Zaddush, born 1171 in Zaddush.",
+    "text": "I am Rock Blackhand, trader of Zaddush, born 1171 in Zaddush. Worried about Arbhathun on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ahathar on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Arga Anvilhelm, trader of Zaddush, born 1160 in Zaragzad.",
+    "text": "I am Arga Anvilhelm, trader of Zaddush, born 1160 in Zaragzad. Worried about Ahathar on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +431,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Shol on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Torla Ironhand, farmhand of Zaddush, born 1184 in Zaddush.",
+    "text": "I am Torla Ironhand, farmhand of Zaddush, born 1184 in Zaddush. Worried about Shol on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -671,6 +677,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Dur Springsprocket, of Zaddush, a young one, born 1197 in Zaddush.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:340:19",
+   "name": "Runna",
+   "family": "Coalhelm",
+   "sex": "female",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": null
+   },
+   "householdId": "household:340:f0-10265",
+   "home": "building:340:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Runna Coalhelm, of Zaddush, living rough, born 1175 in Zaddush. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:20",
+   "name": "Uldagra",
+   "family": "Goldforge",
+   "sex": "female",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": null
+   },
+   "householdId": "household:340:f0-10266",
+   "home": "building:340:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Uldagra Goldforge, of Zaddush, living rough, born 1169 in Zaddush. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:21",
+   "name": "Hrandar",
+   "family": "Coalhelm",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": null
+   },
+   "householdId": "household:340:f0-10267",
+   "home": "building:340:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Hrandar Coalhelm, of Zaddush, living rough, born 1185 in Zaddush. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:22",
+   "name": "Norla",
+   "family": "Hammerdelve",
+   "sex": "female",
+   "age": 35,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": null
+   },
+   "householdId": "household:340:f0-10268",
+   "home": "building:340:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Norla Hammerdelve, of Zaddush, living rough, born 1176 in Zaddush. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:340:23",
+   "name": "Norla",
+   "family": "Silverfist",
+   "sex": "female",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:340",
+    "householdId": null
+   },
+   "householdId": "household:340:f0-10269",
+   "home": "building:340:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Norla Silverfist, of Zaddush, living rough, born 1161 in Zaddush. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

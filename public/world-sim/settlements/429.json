@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:429",
  "sourceId": 429,
  "name": "Zibuled",
@@ -503,9 +503,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nulb on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Hran Springpocket, farmhand of Zibuled, born 1179 in Zibuled.",
+    "text": "I am Hran Springpocket, farmhand of Zibuled, born 1179 in Zibuled. Worried about Nulb on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -541,9 +543,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gatharukt on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Fridunna Granitegrip, smith of Zibuled, born 1162 in Zibuled.",
+    "text": "I am Fridunna Granitegrip, smith of Zibuled, born 1162 in Zibuled. Worried about Gatharukt on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1011,6 +1015,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Runna Flinthand, of Zibuled, a young one, born 1205 in Zibuled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:429:29",
+   "name": "Nack",
+   "family": "Brightwick",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10342",
+   "home": "building:429:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Nack Brightwick, of Zibuled, living rough, born 1195 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:30",
+   "name": "Hald",
+   "family": "Embervein",
+   "sex": "male",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10343",
+   "home": "building:429:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Hald Embervein, of Zibuled, living rough, born 1159 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:31",
+   "name": "Var",
+   "family": "Granitegrip",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10344",
+   "home": "building:429:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Var Granitegrip, of Zibuled, living rough, born 1187 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:32",
+   "name": "Dur",
+   "family": "Copperaxe",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10345",
+   "home": "building:429:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dur Copperaxe, of Zibuled, living rough, born 1171 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:33",
+   "name": "Dur",
+   "family": "Goldhewer",
+   "sex": "male",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10346",
+   "home": "building:429:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dur Goldhewer, of Zibuled, living rough, born 1174 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:34",
+   "name": "Dur",
+   "family": "Coppervein",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10347",
+   "home": "building:429:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dur Coppervein, of Zibuled, living rough, born 1175 in Zibuled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:429:35",
+   "name": "Mardis",
+   "family": "Copperhand",
+   "sex": "female",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:429",
+    "householdId": null
+   },
+   "householdId": "household:429:f0-10348",
+   "home": "building:429:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Mardis Copperhand, of Zibuled, living rough, born 1183 in Zibuled. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

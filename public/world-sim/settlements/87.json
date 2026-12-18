@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:87",
  "sourceId": 87,
  "name": "Binarg",
@@ -199,9 +199,11 @@
     "sector": "extraction"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gundur on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Orla Stonedelve, woodcutter of Binarg, born 1168 in Binarg.",
+    "text": "I am Orla Stonedelve, woodcutter of Binarg, born 1168 in Binarg. Worried about Gundur on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Khizd on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vigralda Anvilvein, farmhand of Binarg, born 1164 in Binarg.",
+    "text": "I am Vigralda Anvilvein, farmhand of Binarg, born 1164 in Binarg. Worried about Khizd on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -382,6 +386,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Fridunna Copperspindle, of Binarg, a young one, born 1206 in Binarg.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:87:11",
+   "name": "Mardis",
+   "family": "Granitedelve",
+   "sex": "female",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": null
+   },
+   "householdId": "household:87:f0-10050",
+   "home": "building:87:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Mardis Granitedelve, of Binarg, living rough, born 1193 in Binarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:12",
+   "name": "Dak",
+   "family": "Granitedelve",
+   "sex": "male",
+   "age": 58,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": null
+   },
+   "householdId": "household:87:f0-10051",
+   "home": "building:87:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dak Granitedelve, of Binarg, living rough, born 1153 in Binarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:13",
+   "name": "Bromli",
+   "family": "Hammermallet",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": null
+   },
+   "householdId": "household:87:f0-10052",
+   "home": "building:87:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Bromli Hammermallet, of Binarg, living rough, born 1158 in Binarg. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:87:14",
+   "name": "Zana",
+   "family": "Glimmergauge",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:87",
+    "householdId": null
+   },
+   "householdId": "household:87:f0-10053",
+   "home": "building:87:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Zana Glimmergauge, of Binarg, living rough, born 1171 in Binarg. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

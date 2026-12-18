@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:176",
  "sourceId": 176,
  "name": "Chedrarant",
@@ -199,9 +199,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Erialmel on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Orgalvrin Baerael, farmhand of Chedrarant, born 1166 in Chedrarant.",
+    "text": "I am Orgalvrin Baerael, farmhand of Chedrarant, born 1166 in Chedrarant. Worried about Erialmel on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Heasaron on the road to Metasadhell, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Orgalvrin Eilvyrr, artisan of Chedrarant, born 1172 in Mel-Zedhet.",
+    "text": "I am Orgalvrin Eilvyrr, artisan of Chedrarant, born 1172 in Mel-Zedhet. Worried about Heasaron on the road to Metasadhell, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -382,6 +386,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Vorvar Aurvyrr, of Chedrarant, a young one, born 1211 in Chedrarant.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:176:11",
+   "name": "Ilvae",
+   "family": "Hlaurvyl",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": null
+   },
+   "householdId": "household:176:f0-10156",
+   "home": "building:176:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvae Hlaurvyl, of Chedrarant, living rough, born 1191 in Chedrarant. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:12",
+   "name": "Jaezryl",
+   "family": "Hlazziir",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": null
+   },
+   "householdId": "household:176:f0-10157",
+   "home": "building:176:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Hlazziir, of Chedrarant, living rough, born 1171 in Chedrarant. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:13",
+   "name": "Quavrae",
+   "family": "Auvrath",
+   "sex": "female",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": null
+   },
+   "householdId": "household:176:f0-10158",
+   "home": "building:176:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quavrae Auvrath, of Chedrarant, living rough, born 1159 in Chedrarant. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:14",
+   "name": "Jaezryl",
+   "family": "Aleanrael",
+   "sex": "male",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": null
+   },
+   "householdId": "household:176:f0-10159",
+   "home": "building:176:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Aleanrael, of Chedrarant, living rough, born 1156 in Chedrarant. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:176:15",
+   "name": "Ilvrakvar",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:176",
+    "householdId": null
+   },
+   "householdId": "household:176:f0-10160",
+   "home": "building:176:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvrakvar Hlaurvyrr, of Chedrarant, living rough, born 1155 in Chedrarant. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

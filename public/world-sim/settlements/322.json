@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:322",
  "sourceId": 322,
  "name": "Uiylathrrhin",
@@ -161,9 +161,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hallagil on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jharessa Rilvael, artisan of Uiylathrrhin, born 1194 in Uiylathrrhin.",
+    "text": "I am Jharessa Rilvael, artisan of Uiylathrrhin, born 1194 in Uiylathrrhin. Worried about Hallagil on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Drauvetho on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Kalzyr Xorvyl, farmhand of Uiylathrrhin, born 1165 in Raugaust.",
+    "text": "I am Kalzyr Xorvyl, farmhand of Uiylathrrhin, born 1165 in Raugaust. Worried about Drauvetho on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -349,6 +353,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Quevrak Freth, of Uiylathrrhin, retired, born 1131 in Raugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:322:10",
+   "name": "Tebryn",
+   "family": "Xorvaneth",
+   "sex": "male",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10247",
+   "home": "building:322:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Tebryn Xorvaneth, of Uiylathrrhin, living rough, born 1170 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:11",
+   "name": "Jharessa",
+   "family": "Tlauvrae",
+   "sex": "female",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10248",
+   "home": "building:322:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jharessa Tlauvrae, of Uiylathrrhin, living rough, born 1160 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:12",
+   "name": "Zesmyrcia",
+   "family": "Eilvandrae",
+   "sex": "female",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10249",
+   "home": "building:322:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Zesmyrcia Eilvandrae, of Uiylathrrhin, living rough, born 1174 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:13",
+   "name": "Aloth",
+   "family": "Tlauvrae",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10250",
+   "home": "building:322:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Aloth Tlauvrae, of Uiylathrrhin, living rough, born 1165 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:14",
+   "name": "Mzerin",
+   "family": "Hlauvrath",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10251",
+   "home": "building:322:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Mzerin Hlauvrath, of Uiylathrrhin, living rough, born 1168 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:15",
+   "name": "Nedra",
+   "family": "Colvra",
+   "sex": "female",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10252",
+   "home": "building:322:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Nedra Colvra, of Uiylathrrhin, living rough, born 1181 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:322:16",
+   "name": "Mzerin",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:322",
+    "householdId": null
+   },
+   "householdId": "household:322:f0-10253",
+   "home": "building:322:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Mzerin Xorvyl, of Uiylathrrhin, living rough, born 1171 in Uiylathrrhin. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

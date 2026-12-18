@@ -13,6 +13,7 @@ from typing import Any
 from ...peoples.decisions import Opportunity, preferences, rank
 from ...peoples.physiology import person_rules
 from ..contracts import Business, SettlementState
+from ..economy.bandits import CAMP
 from ..economy.contracts import Route, Trade, Trader
 from .contracts import Cast, Person
 from .family import births, bury, deaths, marriages
@@ -104,6 +105,55 @@ def _lose(p: Person, m: Month, text: str, related: dict[str, Any]) -> Person:
     return note(p, m, "lost-work", text, related=related, role="unemployed", businessId=None, profession=None, idleMonths=0)
 
 
+def _take_to_the_road(p: Person, route: Route, town: SettlementState, m: Month) -> Person:
+    way = "sea lane" if route.mode == "sea" else "road"
+    band = "pirates" if way == "sea lane" else "bandits"
+    return note(p, m, "outlaw", f"Took to the {way} with the {band}",
+                message=f"{p.name} {p.family} of {town.name} took to the {way} to {route.centerName} after "
+                        f"{p.idleMonths} months without work",
+                related={"routeId": route.id, "facts": {"monthsIdle": p.idleMonths}}, role="outlaw", routeId=route.id)
+
+
+def unseat(m: Month, towns: list[SettlementState]) -> None:
+    """Named workers whose post went when their town was left with fewer hands lose it, the last to come first."""
+    for s in towns:
+        filled = {b.id: b for b in s.society.businesses}
+        named = Counter(p.businessId for p in m.people.values() if p.alive and p.role == "worker" and p.settlementId == s.settlementId)
+        for p in [p for p in reversed(m.people.values()) if p.alive and p.role == "worker" and p.settlementId == s.settlementId]:
+            if named[p.businessId] > filled[p.businessId].filled:
+                named[p.businessId] -= 1
+                m.people[p.id] = _lose(p, m, f"Let go by {filled[p.businessId].name}", {"businessId": p.businessId})
+
+
+def muster(people: dict[str, Person], settlements: list[SettlementState], trade: Trade, cast: Cast, m: Month, households: list,
+           dwellings: list, reserved: Counter) -> int:
+    """Names whoever has joined a camp whose men are known by name: the least honest of those without work, and then others, as
+    far as their town has room for another. The fewest a camp keeps are found all the same: the town's `budget` grows by them."""
+    cfg = m.cfg_economy["camps"]
+    _, most = cfg["band"]
+    camps = {r.settlementId: r for r in trade.routes if r.lair == CAMP}
+    alive = Counter(p.settlementId for p in people.values() if p.alive)
+    named = Counter(p.routeId for p in people.values() if p.alive and p.role == "outlaw")
+    joined = 0
+    for s in settlements:
+        if route := camps.get(s.settlementId):
+            room = int(cast.budget.get(s.settlementId, 0) * (1 + m.cfg["maxOverBudget"])) - alive[s.settlementId] - reserved[s.settlementId]
+            wanted = min(route.bandits, most) - named[route.id]
+            idle = sorted((p for p in people.values() if p.alive and p.role == "unemployed" and p.settlementId == s.settlementId
+                           and not p.journeyId and p.personality.honesty <= cfg["honesty"]
+                           and not (p.events and p.events[-1].day == m.day)),
+                          key=lambda p: (p.personality.honesty, p.id))
+            for p in idle[:max(0, wanted)]:
+                people[p.id] = _take_to_the_road(p, route, s, m)
+                wanted -= 1
+            short = max(0, min(route.floor, route.bandits) - (min(route.bandits, most) - wanted) - max(0, room))
+            cast.budget[s.settlementId] = cast.budget.get(s.settlementId, 0) + short
+            for _ in range(min(max(0, room) + short, wanted)):
+                promote(people, s, cast, m, households, dwellings, {}, route=route)
+                joined += 1
+    return joined
+
+
 def _work(p: Person, town: Town, m: Month, rng: random.Random) -> Person:
     c = m.cfg
     if p.role == "worker":
@@ -148,12 +198,7 @@ def _work(p: Person, town: Town, m: Month, rng: random.Random) -> Person:
         # The band with the most room for another named member draws them.
         route = max(town.routes.values(), key=lambda r: (r.bandits - town.outlaws[r.id], r.id))
         town.outlaws[route.id] += 1
-        way = "sea lane" if route.mode == "sea" else "road"
-        band = "pirates" if way == "sea lane" else "bandits"
-        return note(p, m, "outlaw", f"Took to the {way} with the {band}",
-                    message=f"{p.name} {p.family} of {town.settlement.name} took to the {way} to {route.centerName} after "
-                            f"{p.idleMonths} months without work",
-                    related={"routeId": route.id, "facts": {"monthsIdle": p.idleMonths}}, role="outlaw", routeId=route.id)
+        return _take_to_the_road(p, route, town.settlement, m)
     return p
 
 
@@ -250,6 +295,8 @@ def people_month(cast: Cast, settlements: list[SettlementState], trade: Trade, *
     towns = _towns(people, settlements, trade.routes)
     for pid in [p.id for p in people.values() if p.alive and not p.journeyId and p.settlementId in towns]:
         people[pid] = _live(people[pid], towns[people[pid].settlementId], m)
+    cast = cast.model_copy(update={"budget": dict(cast.budget)})
+    focused = muster(people, settlements, trade, cast, m, households, dwellings, reservations or Counter())
     born = 0
     residents = defaultdict(list)
     alive_counts = Counter()
@@ -266,7 +313,6 @@ def people_month(cast: Cast, settlements: list[SettlementState], trade: Trade, *
         born += births(people, s, m, cast, room, households, resident_ids=resident_ids)
     _friendships(m)
     trade = promote_traders(people, trade, settlements, m)
-    focused = 0
     named = Counter(p.businessId for p in people.values() if p.alive and p.role == "worker")
     alive_counts = Counter(p.settlementId for p in people.values() if p.alive)
     for s in settlements:

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:365",
  "sourceId": 365,
  "name": "Gnilanilhei",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Shashal on the road to Zirwin, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvar Baerael, farmhand of Gnilanilhei, born 1173 in Gnilanilhei.",
+    "text": "I am Ilvar Baerael, farmhand of Gnilanilhei, born 1173 in Gnilanilhei. Worried about Shashal on the road to Zirwin, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Waeras on the road to Zirwin, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Nedrae Hlazzir, farmhand of Gnilanilhei, born 1175 in Gnilanilhei.",
+    "text": "I am Nedrae Hlazzir, farmhand of Gnilanilhei, born 1175 in Gnilanilhei. Worried about Waeras on the road to Zirwin, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -349,6 +353,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Akorra Eilvrae, farmhand of Gnilanilhei, born 1163 in Gnilanilhei.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:365:10",
+   "name": "Ilvaerith",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 35,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10282",
+   "home": "building:365:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Ilvaerith Xorvyl, of Gnilanilhei, living rough, born 1176 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:365:11",
+   "name": "Kaloth",
+   "family": "Freth",
+   "sex": "male",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10283",
+   "home": "building:365:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Kaloth Freth, of Gnilanilhei, living rough, born 1163 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:365:12",
+   "name": "Iymra",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10284",
+   "home": "building:365:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Iymra Baerael, of Gnilanilhei, living rough, born 1155 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:365:13",
+   "name": "Ornoth",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10285",
+   "home": "building:365:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Ornoth Hlazzir, of Gnilanilhei, living rough, born 1164 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:365:14",
+   "name": "Jhae",
+   "family": "Colvaneth",
+   "sex": "female",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10286",
+   "home": "building:365:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Jhae Colvaneth, of Gnilanilhei, living rough, born 1155 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:365:15",
+   "name": "Ilvyrcia",
+   "family": "Tlazziir",
+   "sex": "female",
+   "age": 34,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:365",
+    "householdId": null
+   },
+   "householdId": "household:365:f0-10287",
+   "home": "building:365:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Zirwin"
+   ],
+   "introduction": {
+    "text": "I am Ilvyrcia Tlazziir, of Gnilanilhei, living rough, born 1177 in Gnilanilhei. Lives outside the law on the road to Zirwin.",
     "model": "draft writer"
    },
    "biography": null

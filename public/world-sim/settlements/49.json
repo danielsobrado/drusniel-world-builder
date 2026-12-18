@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:49",
  "sourceId": 49,
  "name": "Bizarbar",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Buzarukth on the road to Shiz, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Uldagra Hammerdelve, farmhand of Bizarbar, born 1161 in Bizarbar.",
+    "text": "I am Uldagra Hammerdelve, farmhand of Bizarbar, born 1161 in Bizarbar. Worried about Buzarukth on the road to Shiz, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kibilnarg on the road to Shiz, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Hran Hammerdelve, farmhand of Bizarbar, born 1180 in Bizarbar.",
+    "text": "I am Hran Hammerdelve, farmhand of Bizarbar, born 1180 in Bizarbar. Worried about Kibilnarg on the road to Shiz, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +431,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gabirarbi on the road to Shiz, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Uldagra Coalaxe, fisher of Bizarbar, born 1165 in Bizarbar.",
+    "text": "I am Uldagra Coalaxe, fisher of Bizarbar, born 1165 in Bizarbar. Worried about Gabirarbi on the road to Shiz, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -742,6 +748,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Orik Silverbeard, of Bizarbar, a young one, born 1208 in Bizarbar.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:49:21",
+   "name": "Elle",
+   "family": "Brassgauge",
+   "sex": "male",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10026",
+   "home": "building:49:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Elle Brassgauge, of Bizarbar, living rough, born 1191 in Bizarbar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:22",
+   "name": "Thorgrim",
+   "family": "Coalbeard",
+   "sex": "male",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10027",
+   "home": "building:49:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Thorgrim Coalbeard, of Bizarbar, living rough, born 1154 in Bizarbar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:23",
+   "name": "Yra",
+   "family": "Runeshield",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10028",
+   "home": "building:49:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Yra Runeshield, of Bizarbar, living rough, born 1191 in Bizarbar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:24",
+   "name": "Lilla",
+   "family": "Brasswick",
+   "sex": "female",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10029",
+   "home": "building:49:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Lilla Brasswick, of Bizarbar, living rough, born 1166 in Bizarbar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:25",
+   "name": "Orrie",
+   "family": "Tinkerspindle",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10030",
+   "home": "building:49:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Orrie Tinkerspindle, of Bizarbar, living rough, born 1195 in Bizarbar. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:49:26",
+   "name": "Run",
+   "family": "Deeproot",
+   "sex": "female",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:49",
+    "householdId": null
+   },
+   "householdId": "household:49:f0-10031",
+   "home": "building:49:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Run Deeproot, of Bizarbar, living rough, born 1187 in Bizarbar. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

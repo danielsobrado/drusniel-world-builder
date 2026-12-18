@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:100",
  "sourceId": 100,
  "name": "Haggheihauiy",
@@ -427,9 +427,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Baethlidu on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Velrin Xorvyl, farmhand of Haggheihauiy, born 1194 in Haggheihauiy.",
+    "text": "I am Velrin Xorvyl, farmhand of Haggheihauiy, born 1194 in Haggheihauiy. Worried about Baethlidu on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -465,9 +467,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Baethinas on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Aressa Mleandra, artisan of Haggheihauiy, born 1174 in Haggheihauiy.",
+    "text": "I am Aressa Mleandra, artisan of Haggheihauiy, born 1174 in Haggheihauiy. Worried about Baethinas on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -643,6 +647,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Iymrina Mizziir, of Haggheihauiy, a young one, born 1204 in Haggheihauiy.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:100:18",
+   "name": "Szorn",
+   "family": "Baerael",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10064",
+   "home": "building:100:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Szorn Baerael, of Haggheihauiy, living rough, born 1164 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:19",
+   "name": "Gelgoth",
+   "family": "Mleandra",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10065",
+   "home": "building:100:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Gelgoth Mleandra, of Haggheihauiy, living rough, born 1158 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:20",
+   "name": "Iymrina",
+   "family": "Mleandra",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10066",
+   "home": "building:100:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Iymrina Mleandra, of Haggheihauiy, living rough, born 1180 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:21",
+   "name": "Velkalvar",
+   "family": "Zauvandra",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10067",
+   "home": "building:100:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Velkalvar Zauvandra, of Haggheihauiy, living rough, born 1161 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:22",
+   "name": "Ilvrakvar",
+   "family": "Tlauvaneth",
+   "sex": "male",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10068",
+   "home": "building:100:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvrakvar Tlauvaneth, of Haggheihauiy, living rough, born 1154 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:23",
+   "name": "Nikka",
+   "family": "Bentknuckle",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10069",
+   "home": "building:100:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Nikka Bentknuckle, of Haggheihauiy, living rough, born 1163 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:24",
+   "name": "Vorraelae",
+   "family": "Mlezrith",
+   "sex": "female",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10070",
+   "home": "building:100:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vorraelae Mlezrith, of Haggheihauiy, living rough, born 1169 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:100:25",
+   "name": "Ardullrae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:100",
+    "householdId": null
+   },
+   "householdId": "household:100:f0-10071",
+   "home": "building:100:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ardullrae Xorvyl, of Haggheihauiy, living rough, born 1171 in Haggheihauiy. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

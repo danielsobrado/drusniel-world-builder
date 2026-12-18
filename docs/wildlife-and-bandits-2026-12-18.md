@@ -20,7 +20,24 @@ strike at them, and go home when they are led too far away. Beasts with a den go
 With the free camera nobody takes notice.
 
 They bite and strike, spells hurt them, and the difficulty in the settings decides how hard that is: see
-[combat and difficulty](combat-2026-12-17.md).
+[combat and difficulty](combat-2026-12-18.md).
+
+## Bandits with a name
+
+Thirty of the 191 camps lie in the country of a town the World Simulator covers (Umbra'kor and the dwarven towns). Those are
+kept by its outlaws: people of that town, each with a name, a race and a past. The plate tells who stands before one, and the
+bar in a fight bears their name. The other 161 camps keep their nameless bands.
+
+- **Slain is slain.** Who dies by the player's hand never comes back, also after a reload
+  ([`SlainPeople`](../src/editor/combat/SlainPeople.js), kept in the browser). The next time one sleeps the simulator hears of
+  it: the town has one person fewer and the dead are mourned by whoever was close to them.
+- **A camp fills again** when the simulator's month closes, with at least four others. Until then a camp that was cleared is
+  empty. Without the simulator running, it stays so.
+- **They come and go.** Each month patrols catch some and some give up, and the jobless of the town join.
+
+In the simulator a camp is a road's band of outlaws whose people all have names
+([`outlaws.py`](../world-simulator/backend/src/world_sim/simulation/outlaws.py), `camps` in its `config/economy.yaml`). It gives
+every road on land one, 70 in all, whether or not the map has room for a camp there, and only in the scenario of the game.
 
 ## Where it is decided
 
@@ -48,6 +65,8 @@ They are drawn by the same `Crowd` as the [stand-in people](mock-people-2026-12-
 ## Checked
 
 - `test/lairs.test.js`: distances, free doors, meshes on their plots, a den that can be entered by its mouth only.
+- `test/named-outlaws.test.js`: whose camp it is, race and name, and that the slain do not return. Once against the real
+  simulator: a chief slain, then a whole camp, and four others there a month later.
 - `test/wildlife.test.js`: every animal's mesh and poses, moods, going round obstacles, and 90 seconds of a den in which
   no beast walks through rock.
 - The map of Astalor: no piece of a lair stands in water. Placing all 482 takes about 50 ms, in the settlement worker.

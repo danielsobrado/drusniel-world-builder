@@ -12,6 +12,7 @@ from ...peoples.catalog import choose_ancestry, person_identity
 from ...peoples.physiology import person_rules
 from ...peoples.population import weights_for_band
 from ..contracts import SettlementState
+from ..economy.contracts import Route
 from ..economy.roads import personality
 from .contracts import Cast, NpcHousehold, Person
 from .generate import birth_day
@@ -25,10 +26,12 @@ if TYPE_CHECKING:
 
 
 def promote(people: dict[str, Person], s: SettlementState, cast: Cast, m: "Month", households: list[NpcHousehold], dwellings: list,
-            named_workers: dict[str, int]) -> Person:
+            named_workers: dict[str, int], *, route: Route | None = None) -> Person:
+    """`route`: somebody without work who has joined the outlaws on that road, rather than anybody."""
     rng = random.Random(f"{m.seed}:{m.day}:{s.settlementId}:focus:{m.counter}")
     m.counter += 1
     band = "elder" if rng.random() < s.cohorts.elders / max(1, s.cohorts.adults + s.cohorts.elders) else "adult"
+    band = "adult" if route else band
     pid = m.next_id(s)
     ancestry = choose_ancestry(weights_for_band(s.ancestries, band), m.seed, pid)
     pool = cast.names[s.settlementId]
@@ -42,9 +45,9 @@ def promote(people: dict[str, Person], s: SettlementState, cast: Cast, m: "Month
     traits = personality(rng)
     e = s.society.employment
     posts = [b for b in s.society.businesses if b.filled > named_workers.get(b.id, 0)]
-    works = posts and rng.random() < (e.employed / e.labourSupply if e.labourSupply else 0) * (1 if band == "adult" else 0.25)
+    works = not route and posts and rng.random() < (e.employed / e.labourSupply if e.labourSupply else 0) * (1 if band == "adult" else 0.25)
     role, business = ("worker", rng.choices(posts, weights=[b.filled - named_workers.get(b.id, 0) for b in posts])[0]) if works else \
-        ("retired" if band == "elder" else "unemployed", None)
+        ("outlaw" if route else "retired" if band == "elder" else "unemployed", None)
     if business:
         named_workers[business.id] = named_workers.get(business.id, 0) + 1
     name, sex = rng.choice(pool.given), rng.choice(("female", "male"))
@@ -55,10 +58,11 @@ def promote(people: dict[str, Person], s: SettlementState, cast: Cast, m: "Month
                     householdId=hid, role=role,
                     **person_identity(ancestry, s.identity, s.identity, s.settlementId, None),
                     businessId=business.id if business else None, profession=business.profession if business else None,
-                    retired=role == "retired", personality=traits, profile=profile_for(traits, rng))
+                    routeId=route.id if route else None, retired=role == "retired", personality=traits, profile=profile_for(traits, rng))
     if business:
         m.ties.add("employer", business.id, pid, m.day)
-    person = note(person, m, "promoted", f"Came into focus as one of {s.name}'s people",
-                  related={"source": "inferred", "householdId": hid, "facts": {"band": band}})
+    among = f"the outlaws on the road to {route.centerName}" if route else f"{s.name}'s people"
+    person = note(person, m, "promoted", f"Came into focus as one of {among}",
+                  related={**({"routeId": route.id} if route else {}), "source": "inferred", "householdId": hid, "facts": {"band": band}})
     people[pid] = person
     return person

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:401",
  "sourceId": 401,
  "name": "Zaled",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kibad on the road to Shiz, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Far Coalforge, farmhand of Zaled, born 1188 in Bizarbar.",
+    "text": "I am Far Coalforge, farmhand of Zaled, born 1188 in Bizarbar. Worried about Kibad on the road to Shiz, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -666,6 +668,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Far Deepaxe, of Zaled, a young one, born 1206 in Zaled.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:401:19",
+   "name": "Hra",
+   "family": "Copperfist",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10321",
+   "home": "building:401:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Hra Copperfist, of Zaled, living rough, born 1162 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:20",
+   "name": "Nacle",
+   "family": "Whistlenob",
+   "sex": "male",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10322",
+   "home": "building:401:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Nacle Whistlenob, of Zaled, living rough, born 1179 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:21",
+   "name": "Pibree",
+   "family": "Gearbottle",
+   "sex": "female",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10323",
+   "home": "building:401:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Pibree Gearbottle, of Zaled, living rough, born 1169 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:22",
+   "name": "Tordak",
+   "family": "Copperaxe",
+   "sex": "male",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10324",
+   "home": "building:401:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Tordak Copperaxe, of Zaled, living rough, born 1159 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:23",
+   "name": "Bodle",
+   "family": "Gearlamp",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10325",
+   "home": "building:401:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Bodle Gearlamp, of Zaled, living rough, born 1171 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:24",
+   "name": "Gimble",
+   "family": "Whistlewick",
+   "sex": "female",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10326",
+   "home": "building:401:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gimble Whistlewick, of Zaled, living rough, born 1181 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:25",
+   "name": "Grokkar",
+   "family": "Copperaxe",
+   "sex": "male",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10327",
+   "home": "building:401:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Grokkar Copperaxe, of Zaled, living rough, born 1191 in Zaled. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:401:26",
+   "name": "Norla",
+   "family": "Anvilmallet",
+   "sex": "female",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:401",
+    "householdId": null
+   },
+   "householdId": "household:401:f0-10328",
+   "home": "building:401:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Norla Anvilmallet, of Zaled, living rough, born 1170 in Zaled. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

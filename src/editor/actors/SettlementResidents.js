@@ -3,6 +3,7 @@ import { NpcSystem } from './NpcSystem.js';
 import { banditBand } from './BanditBand.js';
 import { residentManifest, nearbySettlements } from './ResidentManifest.js';
 import { WorldSimRoster } from './WorldSimRoster.js';
+import { townOfLair } from '../world/settlements/SettlementLairs.js';
 import { rectContains } from '../world/settlements/SettlementGeometry.js';
 import { gatheringSpots } from '../world/settlements/SettlementGathering.js';
 import { settlementPreparationFor } from '../world/settlements/SettlementPreparation.js';
@@ -39,16 +40,18 @@ export class SettlementResidents {
     const field = this.generator?.ensureSettlementField?.();
     const records = [], currentKeys = new Set(), nearby = new Set();
     for (const settlement of nearbySettlements(field, focus, this.settings.radiusMeters)) {
-      nearby.add(settlement.id);
-      const named = this.people?.settlement(settlement.id) ?? null;
-      const population = named?.population ?? this.populationProvider?.(settlement.id) ?? settlement.population;
+      // The outlaws of a camp are people of the town in whose country it lies.
+      const camp = settlement.outpost === 'camp', home = camp ? townOfLair(settlement) : settlement.id;
+      nearby.add(home);
+      const named = this.people?.settlement(home) ?? null;
+      const population = (camp ? null : named?.population) ?? this.populationProvider?.(settlement.id) ?? settlement.population;
       const key = `${settlement.id}:${population}:${named?.stateChecksum ?? 'cosmetic'}`;
       if (!this.manifests.has(key)) {
         const entry = field.findById?.(settlement.id) ?? field.entries.find(candidate => candidate.settlement === settlement);
         const plan = entry ? field.ensurePlan(entry).plan : null;
         const spots = plan ? gatheringSpots(settlement, plan, field.tileSize) : null;
-        const manifest = settlement.outpost === 'camp'
-          ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, wardrobe: this.standIns?.wardrobe ?? null })
+        const manifest = camp
+          ? banditBand(settlement, { tileSize: this.terrainView.worldStore.tileSize, worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, spots, named, wardrobe: this.standIns?.wardrobe ?? null })
           : residentManifest(settlement, { tileSize: this.terrainView.worldStore.tileSize,
           worldSeed: this.generator.worldSeed ?? this.generator.seed ?? 1, settings: this.settings, population, spots, named,
           wardens: plan?.profile.wardens ?? null, wardrobe: this.standIns?.wardrobe ?? null });

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:189",
  "sourceId": 189,
  "name": "Olraharit",
@@ -161,9 +161,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Norwin on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Akorra Hlaurvyrr, healer of Olraharit, born 1171 in Olraharit.",
+    "text": "I am Akorra Hlaurvyrr, healer of Olraharit, born 1171 in Olraharit. Worried about Norwin on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -349,6 +351,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Belrin Alezzir, of Olraharit, retired, born 1149 in Olraharit.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:189:10",
+   "name": "Dharessa",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": null
+   },
+   "householdId": "household:189:f0-10161",
+   "home": "building:189:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Dharessa Mizziir, of Olraharit, living rough, born 1174 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:11",
+   "name": "Malvyr",
+   "family": "Hlazzir",
+   "sex": "female",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": null
+   },
+   "householdId": "household:189:f0-10162",
+   "home": "building:189:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Malvyr Hlazzir, of Olraharit, living rough, born 1170 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:12",
+   "name": "Gelkaloth",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": null
+   },
+   "householdId": "household:189:f0-10163",
+   "home": "building:189:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Gelkaloth Alezzir, of Olraharit, living rough, born 1196 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:13",
+   "name": "Alzyr",
+   "family": "Colvrath",
+   "sex": "male",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": null
+   },
+   "householdId": "household:189:f0-10164",
+   "home": "building:189:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Colvrath, of Olraharit, living rough, born 1162 in Olraharit. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:189:14",
+   "name": "Dharessa",
+   "family": "Hlaurvyrr",
+   "sex": "female",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:189",
+    "householdId": null
+   },
+   "householdId": "household:189:f0-10165",
+   "home": "building:189:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Dharessa Hlaurvyrr, of Olraharit, living rough, born 1193 in Olraharit. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

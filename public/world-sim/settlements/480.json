@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:480",
  "sourceId": 480,
  "name": "Harnaiolon",
@@ -541,9 +541,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Seydargot on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Alvan Eilvaezzir, farmhand of Harnaiolon, born 1188 in Harnaiolon.",
+    "text": "I am Alvan Eilvaezzir, farmhand of Harnaiolon, born 1188 in Harnaiolon. Worried about Seydargot on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +581,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Myrcia Aleaneth, trader of Harnaiolon, born 1172 in Harnaiolon.",
+    "text": "I am Myrcia Aleaneth, trader of Harnaiolon, born 1172 in Harnaiolon. Worried about Vaajhalla on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1003,6 +1007,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Mzerin Tlazziir, of Harnaiolon, a young one, born 1207 in Harnaiolon.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:480:28",
+   "name": "Vorn",
+   "family": "Freth",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10388",
+   "home": "building:480:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorn Freth, of Harnaiolon, living rough, born 1165 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:29",
+   "name": "Malvyn",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10389",
+   "home": "building:480:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Malvyn Xorvyl, of Harnaiolon, living rough, born 1171 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:30",
+   "name": "Xullra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10390",
+   "home": "building:480:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Xullra Aleaneth, of Harnaiolon, living rough, born 1164 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:31",
+   "name": "Darnoth",
+   "family": "Tlauvael",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10391",
+   "home": "building:480:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Darnoth Tlauvael, of Harnaiolon, living rough, born 1164 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:32",
+   "name": "Ryldan",
+   "family": "Hlauvael",
+   "sex": "male",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10392",
+   "home": "building:480:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ryldan Hlauvael, of Harnaiolon, living rough, born 1196 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:33",
+   "name": "Alvantryn",
+   "family": "Hlauvael",
+   "sex": "male",
+   "age": 34,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10393",
+   "home": "building:480:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Alvantryn Hlauvael, of Harnaiolon, living rough, born 1177 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:34",
+   "name": "Umrith",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10394",
+   "home": "building:480:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Umrith Aleaneth, of Harnaiolon, living rough, born 1185 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:480:35",
+   "name": "Tine",
+   "family": "Melluithy",
+   "sex": "female",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "human"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:480",
+    "householdId": null
+   },
+   "householdId": "household:480:f0-10395",
+   "home": "building:480:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Tine Melluithy, of Harnaiolon, living rough, born 1156 in Harnaiolon. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

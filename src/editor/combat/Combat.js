@@ -18,16 +18,17 @@ export class Combat {
    * @param {object} options.config
    * @param {import('../player/PlayerVitals.js').PlayerVitals} options.vitals
    * @param {string} options.level id of the difficulty
+   * @param {?import('./SlainPeople.js').SlainPeople} [options.slainPeople] foes with a name (`record.person`) stay dead for good
    * @param {(foe: object) => void} [options.onFoeHurt]
    * @param {(blow: { harm: number, by: string }) => void} [options.onPlayerHurt]
    */
-  constructor({ config, vitals, level, onFoeHurt = () => {}, onPlayerHurt = () => {} }) {
+  constructor({ config, vitals, level, slainPeople = null, onFoeHurt = () => {}, onPlayerHurt = () => {} }) {
     for (const [page, spells] of Object.entries(config.spells)) for (const [id, spell] of Object.entries(spells)) {
       if (!spell.harmless && !(spell.heal > 0) && !(Object.hasOwn(SPELL_SHAPES, spell.shape) && spell.harm > 0)) throw new Error(`Combat: ${page}.${id} needs a shape and harm, or to heal, or to be harmless.`);
       if (spell.lasts && !(spell.every > 0)) throw new Error(`Combat: ${page}.${id} lasts, so it needs how often it hurts.`);
     }
     if (!config.difficulty.levels[config.difficulty.standard]) throw new Error('Combat: the standard difficulty is not one of the levels.');
-    Object.assign(this, { config, vitals, onFoeHurt, onPlayerHurt });
+    Object.assign(this, { config, vitals, slainPeople, onFoeHurt, onPlayerHurt });
     this.foes = NOBODY;
     this.seconds = 0;
     this.slain = new Fallen(config.foes.returns);
@@ -42,7 +43,7 @@ export class Combat {
 
   bury(id) { this.slain.add(id, this.seconds); }
 
-  isBuried(id) { return this.slain.has(id, this.seconds); }
+  isBuried(id) { return this.slain.has(id, this.seconds) || Boolean(this.slainPeople?.has(id)); }
 
   /** What somebody is like just now: the difficulty sharpens fierce ones, and whoever was hit knows where the player is. */
   roused(nature, vigour) {
@@ -93,7 +94,10 @@ export class Combat {
       if (foe.vigour.slain) continue;
       const share = reachOf(spell, context, foe);
       if (share === 0) continue;
-      if (foe.vigour.hurt(spell.harm * share * this.level.dealt)) this.vitals.gainExperience(foe.vigour.most * this.config.player.experience);
+      if (foe.vigour.hurt(spell.harm * share * this.level.dealt)) {
+        this.vitals.gainExperience(foe.vigour.most * this.config.player.experience);
+        if (foe.record?.person) this.slainPeople?.add(foe.record.id);
+      }
       this.onFoeHurt(foe);
     }
   }

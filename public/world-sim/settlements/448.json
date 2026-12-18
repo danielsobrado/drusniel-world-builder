@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:448",
  "sourceId": 448,
  "name": "Kerarithalk",
@@ -161,9 +161,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ranntarra on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Xulvae Mizziir, baker of Kerarithalk, born 1182 in Kerarithalk.",
+    "text": "I am Xulvae Mizziir, baker of Kerarithalk, born 1182 in Kerarithalk. Worried about Ranntarra on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,293 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Waeryn on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvessa Huskleg, farmhand of Kerarithalk, born 1161 in Uldarcrindra.",
+    "text": "I am Talvessa Huskleg, farmhand of Kerarithalk, born 1161 in Uldarcrindra. Worried about Waeryn on the road to Metasadhell, where 8 bandits ride.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:448:6",
+   "name": "Durgalzyr",
+   "family": "Zaurvyl",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10362",
+   "home": "building:448:cottage:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Durgalzyr Zaurvyl, of Kerarithalk, living rough, born 1193 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:7",
+   "name": "Jhae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10363",
+   "home": "building:448:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Jhae Freth, of Kerarithalk, living rough, born 1185 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:8",
+   "name": "Talvessa",
+   "family": "Eilvrahel",
+   "sex": "female",
+   "age": 33,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10364",
+   "home": "building:448:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Talvessa Eilvrahel, of Kerarithalk, living rough, born 1178 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:9",
+   "name": "Zessa",
+   "family": "Vaelvael",
+   "sex": "female",
+   "age": 38,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10365",
+   "home": "building:448:farmstead:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Zessa Vaelvael, of Kerarithalk, living rough, born 1173 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:10",
+   "name": "Ilvyn",
+   "family": "Baezziir",
+   "sex": "female",
+   "age": 54,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10366",
+   "home": "building:448:farmstead:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvyn Baezziir, of Kerarithalk, living rough, born 1157 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:11",
+   "name": "Dhae",
+   "family": "Baelvaneth",
+   "sex": "female",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10367",
+   "home": "building:448:farmstead:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Dhae Baelvaneth, of Kerarithalk, living rough, born 1166 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:12",
+   "name": "Lirdulle",
+   "family": "Vaneth",
+   "sex": "female",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10368",
+   "home": "building:448:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Lirdulle Vaneth, of Kerarithalk, living rough, born 1160 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:448:13",
+   "name": "Nedrae",
+   "family": "Hlauvael",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:448",
+    "householdId": null
+   },
+   "householdId": "household:448:f0-10369",
+   "home": "building:448:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Nedrae Hlauvael, of Kerarithalk, living rough, born 1195 in Kerarithalk. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

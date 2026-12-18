@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:121",
  "sourceId": 121,
  "name": "Nauthaladlynd",
@@ -351,9 +351,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dridurtar on the road to Heneadrarond, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belvae Rilvrahel, carpenter of Nauthaladlynd, born 1179 in Nauthaladlynd.",
+    "text": "I am Belvae Rilvrahel, carpenter of Nauthaladlynd, born 1179 in Nauthaladlynd. Worried about Dridurtar on the road to Heneadrarond, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +581,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Canakarso on the road to Heneadrarond, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Iymrae Mleanrae, healer of Nauthaladlynd, born 1189 in Nauthaladlynd.",
+    "text": "I am Iymrae Mleanrae, healer of Nauthaladlynd, born 1189 in Nauthaladlynd. Worried about Canakarso on the road to Heneadrarond, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1021,6 +1025,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Belrith Eilvyrr, of Nauthaladlynd, a young one, born 1208 in Nauthaladlynd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:121:29",
+   "name": "Nedrae",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": null
+   },
+   "householdId": "household:121:f0-10103",
+   "home": "building:121:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Nedrae Hlazziir, of Nauthaladlynd, living rough, born 1158 in Nauthaladlynd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:30",
+   "name": "Mzerin",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": null
+   },
+   "householdId": "household:121:f0-10104",
+   "home": "building:121:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Mzerin Alezzir, of Nauthaladlynd, living rough, born 1152 in Nauthaladlynd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:31",
+   "name": "Chae",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 25,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": null
+   },
+   "householdId": "household:121:f0-10105",
+   "home": "building:121:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Chae Mizziir, of Nauthaladlynd, living rough, born 1186 in Nauthaladlynd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:32",
+   "name": "Velkavar",
+   "family": "Eilvaera",
+   "sex": "male",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": null
+   },
+   "householdId": "household:121:f0-10106",
+   "home": "building:121:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Velkavar Eilvaera, of Nauthaladlynd, living rough, born 1180 in Nauthaladlynd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:121:33",
+   "name": "Quevrith",
+   "family": "Tlaurvael",
+   "sex": "male",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:121",
+    "householdId": null
+   },
+   "householdId": "household:121:f0-10107",
+   "home": "building:121:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Quevrith Tlaurvael, of Nauthaladlynd, living rough, born 1169 in Nauthaladlynd. Lives outside the law on the road to Heneadrarond.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:252",
  "sourceId": 252,
  "name": "Abaram",
@@ -503,9 +503,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Biram on the road to Shiz, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Rock Silverhand, trader of Abaram, born 1195 in Abaram.",
+    "text": "I am Rock Silverhand, trader of Abaram, born 1195 in Abaram. Worried about Biram on the road to Shiz, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1026,6 +1028,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Fridunna Copperbeard, of Abaram, a young one, born 1211 in Abaram.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:252:29",
+   "name": "Damardis",
+   "family": "Goldforge",
+   "sex": "female",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10183",
+   "home": "building:252:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Damardis Goldforge, of Abaram, living rough, born 1187 in Abaram. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:30",
+   "name": "Zooddle",
+   "family": "Whistlepocket",
+   "sex": "male",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10184",
+   "home": "building:252:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Zooddle Whistlepocket, of Abaram, living rough, born 1179 in Abaram. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:31",
+   "name": "Tordak",
+   "family": "Graniteshield",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10185",
+   "home": "building:252:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Tordak Graniteshield, of Abaram, living rough, born 1185 in Abaram. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:32",
+   "name": "Yra",
+   "family": "Anvilroot",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10186",
+   "home": "building:252:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Yra Anvilroot, of Abaram, living rough, born 1152 in Abaram. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:33",
+   "name": "Gruric",
+   "family": "Blackaxe",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10187",
+   "home": "building:252:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gruric Blackaxe, of Abaram, living rough, born 1165 in Abaram. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:252:34",
+   "name": "Gimsa",
+   "family": "Glimmerspindle",
+   "sex": "female",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:252",
+    "householdId": null
+   },
+   "householdId": "household:252:f0-10188",
+   "home": "building:252:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gimsa Glimmerspindle, of Abaram, living rough, born 1194 in Abaram. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

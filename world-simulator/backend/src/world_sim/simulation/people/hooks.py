@@ -52,7 +52,7 @@ def hooks(p: Person, cast: Cast, trade: Trade, settlement: Any, day: int, cfg: d
         spouse = people.get(ties.spouse(p.id) or "")
         if spouse:
             add("new-family", f"Newly married to {spouse.name}", "event")
-    if _recent(p, {"moved", "promoted"}, day, year) and p.role != "child":
+    if _recent(p, {"moved", "promoted"}, day, year) and p.role not in ("child", "outlaw"):
         add("newcomer", f"Making a new life in {settlement.name}", "event")
     mentor = next((r for r in ties.of(p.id, "mentor") if r.b == p.id), None)
     if mentor and mentor.a in people:

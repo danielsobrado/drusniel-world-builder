@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:232",
  "sourceId": 232,
  "name": "Lothes",
@@ -351,9 +351,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Szithasha on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvarn Mizziir, trader of Lothes, born 1168 in Lothes.",
+    "text": "I am Ilvarn Mizziir, trader of Lothes, born 1168 in Lothes. Worried about Szithasha on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +619,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Glaund on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Elgoth Zaurvyl, artisan of Lothes, born 1158 in Veldrasad.",
+    "text": "I am Elgoth Zaurvyl, artisan of Lothes, born 1158 in Veldrasad. Worried about Glaund on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1036,6 +1040,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Vorgaloth Huskstrand, of Lothes, a young one, born 1210 in Lothes.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:232:29",
+   "name": "Darnoth",
+   "family": "Aleorvyl",
+   "sex": "male",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10176",
+   "home": "building:232:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Darnoth Aleorvyl, of Lothes, living rough, born 1183 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:30",
+   "name": "Vorra",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10177",
+   "home": "building:232:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vorra Mleaneth, of Lothes, living rough, born 1165 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:31",
+   "name": "Jhauvrith",
+   "family": "Hunzauvrae",
+   "sex": "female",
+   "age": 27,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10178",
+   "home": "building:232:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jhauvrith Hunzauvrae, of Lothes, living rough, born 1184 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:32",
+   "name": "Ilvarn",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 17,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10179",
+   "home": "building:232:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvarn Aurvyl, of Lothes, living rough, born 1194 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:33",
+   "name": "Jaezryl",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10180",
+   "home": "building:232:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Colvyl, of Lothes, living rough, born 1169 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:34",
+   "name": "Lirdra",
+   "family": "Hunzaurvan",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10181",
+   "home": "building:232:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Lirdra Hunzaurvan, of Lothes, living rough, born 1152 in Lothes. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:232:35",
+   "name": "Nadrelrin",
+   "family": "Aleorvyl",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:232",
+    "householdId": null
+   },
+   "householdId": "household:232:f0-10182",
+   "home": "building:232:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Nadrelrin Aleorvyl, of Lothes, living rough, born 1187 in Lothes. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

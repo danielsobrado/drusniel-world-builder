@@ -6,7 +6,7 @@ from typing import Any
 from fastapi import APIRouter, Query
 from fastapi.responses import JSONResponse
 
-from ..simulation.contracts import CreateScenario, RestoreRequest, RunRequest, SnapshotRequest, StepRequest
+from ..simulation.contracts import CreateScenario, OutlawsRequest, RestoreRequest, RunRequest, SnapshotRequest, StepRequest
 from ..simulation.manager import ScenarioManager
 from ..simulation.premises import diagnostics, premises
 from .errors import ApiError
@@ -121,6 +121,12 @@ def scenario_router(manager: ScenarioManager, reply: Callable[..., JSONResponse]
             raise ApiError(400, "invalid_parameter", "Give exactly one of days or unit", {"parameter": "days"})
         days = body.days if body.days is not None else config["stepSizes"][body.unit]
         return reply(manager.status(await manager.step_async(scenario_id, days)))
+
+    @router.post("/scenarios/{scenario_id}/outlaws")
+    async def outlaws(scenario_id: str, body: OutlawsRequest) -> JSONResponse:
+        """For the game: gives the roads their camps of named outlaws, the first time, and takes those the player has slain."""
+        manager.outlaws(scenario_id, body.slain)
+        return reply(manager.status(manager.session(scenario_id)))
 
     @router.post("/scenarios/{scenario_id}/run")
     async def run(scenario_id: str, body: RunRequest) -> JSONResponse:

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:295",
  "sourceId": 295,
  "name": "Dedhlondra",
@@ -351,9 +351,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Yuetheth on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvra Colvan, healer of Dedhlondra, born 1182 in Veldrasad.",
+    "text": "I am Ilvra Colvan, healer of Dedhlondra, born 1182 in Veldrasad. Worried about Yuetheth on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kaetheash on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Umrina Colvan, innkeeper of Dedhlondra, born 1177 in Dedhlondra.",
+    "text": "I am Umrina Colvan, innkeeper of Dedhlondra, born 1177 in Dedhlondra. Worried about Kaetheash on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +431,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Szitaridi on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvae Baezrilvyl, farmhand of Dedhlondra, born 1188 in Dedhlondra.",
+    "text": "I am Talvae Baezrilvyl, farmhand of Dedhlondra, born 1188 in Dedhlondra. Worried about Szitaridi on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -671,6 +677,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Snack Hlazziir, of Dedhlondra, a young one, born 1205 in Dedhlondra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:295:19",
+   "name": "Chauvrae",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10223",
+   "home": "building:295:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Chauvrae Eilvrael, of Dedhlondra, living rough, born 1191 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:20",
+   "name": "Elrith",
+   "family": "Colvan",
+   "sex": "male",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10224",
+   "home": "building:295:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Elrith Colvan, of Dedhlondra, living rough, born 1174 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:21",
+   "name": "Akorra",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10225",
+   "home": "building:295:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Akorra Eilvrael, of Dedhlondra, living rough, born 1156 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:22",
+   "name": "Orvar",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 39,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10226",
+   "home": "building:295:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Orvar Hlazzir, of Dedhlondra, living rough, born 1172 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:23",
+   "name": "Alzyr",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10227",
+   "home": "building:295:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Hlazzir, of Dedhlondra, living rough, born 1171 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:295:24",
+   "name": "Jhae",
+   "family": "Eilvrael",
+   "sex": "female",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:295",
+    "householdId": null
+   },
+   "householdId": "household:295:f0-10228",
+   "home": "building:295:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jhae Eilvrael, of Dedhlondra, living rough, born 1183 in Dedhlondra. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:90",
  "sourceId": 90,
  "name": "Velanethmyryb",
@@ -313,9 +313,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Danlauth on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jhae Aurvael, artisan of Velanethmyryb, born 1179 in Velanethmyryb.",
+    "text": "I am Jhae Aurvael, artisan of Velanethmyryb, born 1179 in Velanethmyryb. Worried about Danlauth on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -541,9 +543,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lodoruith on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belvyn Tlaurvyrr, farmhand of Velanethmyryb, born 1165 in Velanethmyryb.",
+    "text": "I am Belvyn Tlaurvyrr, farmhand of Velanethmyryb, born 1165 in Velanethmyryb. Worried about Lodoruith on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1059,6 +1063,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Aressa Tlauvael, of Velanethmyryb, a young one, born 1210 in Velanethmyryb.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:90:30",
+   "name": "Vorgalvar",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": null
+   },
+   "householdId": "household:90:f0-10059",
+   "home": "building:90:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vorgalvar Mlezrith, of Velanethmyryb, living rough, born 1183 in Velanethmyryb. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:31",
+   "name": "Jhauvrith",
+   "family": "Mleaneth",
+   "sex": "female",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": null
+   },
+   "householdId": "household:90:f0-10060",
+   "home": "building:90:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jhauvrith Mleaneth, of Velanethmyryb, living rough, born 1169 in Velanethmyryb. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:32",
+   "name": "Phaezryl",
+   "family": "Xorvyl",
+   "sex": "male",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": null
+   },
+   "householdId": "household:90:f0-10061",
+   "home": "building:90:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Phaezryl Xorvyl, of Velanethmyryb, living rough, born 1195 in Velanethmyryb. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:33",
+   "name": "Kavar",
+   "family": "Frezrilvyl",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": null
+   },
+   "householdId": "household:90:f0-10062",
+   "home": "building:90:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Kavar Frezrilvyl, of Velanethmyryb, living rough, born 1161 in Velanethmyryb. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:90:34",
+   "name": "Kalzyr",
+   "family": "Eilvrael",
+   "sex": "male",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:90",
+    "householdId": null
+   },
+   "householdId": "household:90:f0-10063",
+   "home": "building:90:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Kalzyr Eilvrael, of Velanethmyryb, living rough, born 1169 in Velanethmyryb. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

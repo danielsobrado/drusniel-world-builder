@@ -76,12 +76,13 @@ Code files are not too big unless really necessary and are always SOLID; refacto
 
 People without a model are stand-ins built from `config/mock-people.yaml` — see [stand-in people](docs/mock-people-2026-12-18.md).
 Animals, dens and bandit camps are data too: `config/wildlife.yaml` and `lairs` in `config/region-peoples.yaml` — see
-[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-17.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
-trade or animal as a row, never as a mesh or mixer of its own.
+[wildlife, dens and bandit camps](docs/wildlife-and-bandits-2026-12-18.md). Both are drawn by `Crowd`, one draw call to a look: add a race,
+trade or animal as a row, never as a mesh or mixer of its own. Where the simulator names a town's
+outlaws they keep its camp (`banditBand`), and the slain stay dead through `SlainPeople`.
 
 ## Combat
 
-Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/combat-2026-12-17.md). All harm goes through
+Who hurts whom, and how hard, is `config/combat.yaml` — see [combat and difficulty](docs/combat-2026-12-18.md). All harm goes through
 `Combat`, which applies the player's difficulty: never take life from the player or a creature elsewhere. A new spell needs a
 row there with the times of its effect, and a new animal its `life` (and `bite`, if fierce) in `config/wildlife.yaml`.
 

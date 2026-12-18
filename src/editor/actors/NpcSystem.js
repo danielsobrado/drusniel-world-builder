@@ -39,7 +39,7 @@ export class NpcSystem {
     return kind.startsWith(STAND_IN) ? this.crowd.load() : this.assets.load(kind);
   }
   setManifest(records) {
-    const manifest = this.combat ? records.filter(({ id }) => !this.combat.isBuried(id)) : records;
+    const manifest = this.combat ? records.filter(({ id }) => !this.combat.isBuried(id) || this.entries.get(id)?.vigour?.slain) : records;
     const next = new Map(manifest.map(record => [record.id, record]));
     for (const id of this.failed) if (this.desired.get(id)?.kind !== next.get(id)?.kind) this.failed.delete(id);
     this.desired = next;
@@ -72,7 +72,7 @@ export class NpcSystem {
     const entry = { record, walker, root, actions: {}, meshes: [], lodLevel: 0, current: null, x: record.x, z: record.z,
       random: createSeededRandom(record.seed), wait: 1, leg: 0, walks: 0, definition: { clips: {}, targetHeight: height },
       target: { x: record.x, z: record.z }, speed: height * 0.7 };
-    if (record.hostile && this.combat) Object.assign(entry, { name: record.professionTitle, radius: height * GIRTH, height, vigour: this.combat.vigour(record.hostile.life) });
+    if (record.hostile && this.combat) Object.assign(entry, { name: record.person?.name ?? record.professionTitle, radius: height * GIRTH, height, vigour: this.combat.vigour(record.hostile.life) });
     this.entries.set(record.id, entry); this.place(entry);
   }
   spawn(record, template) {

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:35",
  "sourceId": 35,
  "name": "Farondrynnde",
@@ -389,9 +389,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hlothamac on the road to Duskhyn, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Tebryldar Hlaurvyl, farmhand of Farondrynnde, born 1167 in Farondrynnde.",
+    "text": "I am Tebryldar Hlaurvyl, farmhand of Farondrynnde, born 1167 in Farondrynnde. Worried about Hlothamac on the road to Duskhyn, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -997,9 +999,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Rrhineth on the road to Duskhyn, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Nadrelkyn Baezrilvra, artisan of Farondrynnde, born 1184 in Farondrynnde.",
+    "text": "I am Nadrelkyn Baezrilvra, artisan of Farondrynnde, born 1184 in Farondrynnde. Worried about Rrhineth on the road to Duskhyn, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1449,6 +1453,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Alzyr Hlaurvyl, of Farondrynnde, a young one, born 1210 in Farondrynnde.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:35:40",
+   "name": "Velrin",
+   "family": "Hunzaurvyl",
+   "sex": "male",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": null
+   },
+   "householdId": "household:35:f0-10013",
+   "home": "building:35:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Velrin Hunzaurvyl, of Farondrynnde, living rough, born 1160 in Farondrynnde. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:41",
+   "name": "Ilvarnoth",
+   "family": "Eilvrahel",
+   "sex": "male",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": null
+   },
+   "householdId": "household:35:f0-10014",
+   "home": "building:35:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Ilvarnoth Eilvrahel, of Farondrynnde, living rough, born 1191 in Farondrynnde. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:42",
+   "name": "Belvessa",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": null
+   },
+   "householdId": "household:35:f0-10015",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Belvessa Mizzir, of Farondrynnde, living rough, born 1188 in Farondrynnde. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:43",
+   "name": "Kizzy",
+   "family": "Pinchtooth",
+   "sex": "female",
+   "age": 39,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": null
+   },
+   "householdId": "household:35:f0-10016",
+   "home": "building:35:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Kizzy Pinchtooth, of Farondrynnde, living rough, born 1172 in Farondrynnde. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:35:44",
+   "name": "Alzyr",
+   "family": "Alean",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:35",
+    "householdId": null
+   },
+   "householdId": "household:35:f0-10017",
+   "home": "building:35:tenement:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Alean, of Farondrynnde, living rough, born 1193 in Farondrynnde. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

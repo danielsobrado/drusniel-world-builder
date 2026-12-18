@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:455",
  "sourceId": 455,
  "name": "Dregref",
@@ -313,9 +313,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Rithlath on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vorvassa Zaurvyl, trader of Dregref, born 1170 in Chagroth.",
+    "text": "I am Vorvassa Zaurvyl, trader of Dregref, born 1170 in Chagroth. Worried about Rithlath on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +353,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ziturthea on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vlondrae Xorvae, fisher of Dregref, born 1164 in Dregref.",
+    "text": "I am Vlondrae Xorvae, fisher of Dregref, born 1164 in Dregref. Worried about Ziturthea on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -704,6 +708,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Grizzi Alezzir, of Dregref, a young one, born 1210 in Dregref.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:455:20",
+   "name": "Quevrak",
+   "family": "Aurvyl",
+   "sex": "male",
+   "age": 27,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10370",
+   "home": "building:455:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quevrak Aurvyl, of Dregref, living rough, born 1184 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:21",
+   "name": "Aressa",
+   "family": "Alean",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10371",
+   "home": "building:455:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Aressa Alean, of Dregref, living rough, born 1171 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:22",
+   "name": "Myullra",
+   "family": "Tlauvrath",
+   "sex": "female",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10372",
+   "home": "building:455:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Myullra Tlauvrath, of Dregref, living rough, born 1158 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:23",
+   "name": "Quevrak",
+   "family": "Freth",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10373",
+   "home": "building:455:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quevrak Freth, of Dregref, living rough, born 1158 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:24",
+   "name": "Vorvae",
+   "family": "Colvae",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10374",
+   "home": "building:455:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorvae Colvae, of Dregref, living rough, born 1162 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:25",
+   "name": "Elrin",
+   "family": "Alezzir",
+   "sex": "male",
+   "age": 29,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10375",
+   "home": "building:455:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Elrin Alezzir, of Dregref, living rough, born 1182 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:26",
+   "name": "Belvessa",
+   "family": "Aurvyl",
+   "sex": "female",
+   "age": 35,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10376",
+   "home": "building:455:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Belvessa Aurvyl, of Dregref, living rough, born 1176 in Dregref. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:455:27",
+   "name": "Kavar",
+   "family": "Eilvae",
+   "sex": "male",
+   "age": 44,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:455",
+    "householdId": null
+   },
+   "householdId": "household:455:f0-10377",
+   "home": "building:455:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kavar Eilvae, of Dregref, living rough, born 1167 in Dregref. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

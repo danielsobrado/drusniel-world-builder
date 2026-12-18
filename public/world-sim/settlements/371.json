@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:371",
  "sourceId": 371,
  "name": "Nulnabiln",
@@ -199,9 +199,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Khizdumun on the road to Shiz, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Grim Springsprocket, smith of Nulnabiln, born 1162 in Kharb.",
+    "text": "I am Grim Springsprocket, smith of Nulnabiln, born 1162 in Kharb. Worried about Khizdumun on the road to Shiz, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Shatharad on the road to Shiz, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Thyrsa Hammerhelm, innkeeper of Nulnabiln, born 1184 in Nunarg.",
+    "text": "I am Thyrsa Hammerhelm, innkeeper of Nulnabiln, born 1184 in Nunarg. Worried about Shatharad on the road to Shiz, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -392,6 +396,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Sigdis Deepgrip, fisher of Nulnabiln, born 1169 in Nulnabiln.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:371:11",
+   "name": "Durgrik",
+   "family": "Goldvein",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10303",
+   "home": "building:371:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Durgrik Goldvein, of Nulnabiln, living rough, born 1187 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:12",
+   "name": "Balrin",
+   "family": "Slatefist",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10304",
+   "home": "building:371:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Balrin Slatefist, of Nulnabiln, living rough, born 1171 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:13",
+   "name": "Eitvar",
+   "family": "Goldvein",
+   "sex": "male",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10305",
+   "home": "building:371:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Eitvar Goldvein, of Nulnabiln, living rough, born 1179 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:14",
+   "name": "Pockle",
+   "family": "Tinkerbutton",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10306",
+   "home": "building:371:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Pockle Tinkerbutton, of Nulnabiln, living rough, born 1185 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:15",
+   "name": "Ardisa",
+   "family": "Granitebrow",
+   "sex": "female",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10307",
+   "home": "building:371:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Ardisa Granitebrow, of Nulnabiln, living rough, born 1181 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:16",
+   "name": "Percivo",
+   "family": "Zarb",
+   "sex": "male",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10308",
+   "home": "building:371:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Percivo Zarb, of Nulnabiln, living rough, born 1193 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:17",
+   "name": "Pibbimm",
+   "family": "Springlamp",
+   "sex": "male",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10309",
+   "home": "building:371:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Pibbimm Springlamp, of Nulnabiln, living rough, born 1154 in Nulnabiln. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:371:18",
+   "name": "Uldagra",
+   "family": "Emberhewer",
+   "sex": "female",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:371",
+    "householdId": null
+   },
+   "householdId": "household:371:f0-10310",
+   "home": "building:371:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Uldagra Emberhewer, of Nulnabiln, living rough, born 1166 in Nulnabiln. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

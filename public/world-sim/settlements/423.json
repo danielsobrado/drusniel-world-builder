@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:423",
  "sourceId": 423,
  "name": "Skaalluhel",
@@ -389,9 +389,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dalynd on the road to Duskhyn, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Iymra Mizzir, farmhand of Skaalluhel, born 1178 in Skaalluhel.",
+    "text": "I am Iymra Mizzir, farmhand of Skaalluhel, born 1178 in Skaalluhel. Worried about Dalynd on the road to Duskhyn, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +429,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ughyra on the road to Duskhyn, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Aloth Tlaurvyrr, farmhand of Skaalluhel, born 1183 in Bugaust.",
+    "text": "I am Aloth Tlaurvyrr, farmhand of Skaalluhel, born 1183 in Bugaust. Worried about Ughyra on the road to Duskhyn, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -676,6 +680,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ilvrak Mixorvan, of Skaalluhel, a young one, born 1203 in Skaalluhel.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:423:19",
+   "name": "Merin",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10334",
+   "home": "building:423:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Merin Eilvyrr, of Skaalluhel, living rough, born 1183 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:20",
+   "name": "Iymra",
+   "family": "Mixorvan",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10335",
+   "home": "building:423:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Iymra Mixorvan, of Skaalluhel, living rough, born 1162 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:21",
+   "name": "Belvae",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10336",
+   "home": "building:423:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Belvae Eilvyrr, of Skaalluhel, living rough, born 1164 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:22",
+   "name": "Alvrith",
+   "family": "Vaeraelvan",
+   "sex": "male",
+   "age": 44,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10337",
+   "home": "building:423:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Alvrith Vaeraelvan, of Skaalluhel, living rough, born 1167 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:23",
+   "name": "Vorvae",
+   "family": "Eilvanra",
+   "sex": "female",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10338",
+   "home": "building:423:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Vorvae Eilvanra, of Skaalluhel, living rough, born 1158 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:24",
+   "name": "Kavalzyr",
+   "family": "Auvrahel",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10339",
+   "home": "building:423:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Kavalzyr Auvrahel, of Skaalluhel, living rough, born 1161 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:25",
+   "name": "Elrith",
+   "family": "Mlezrith",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10340",
+   "home": "building:423:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Elrith Mlezrith, of Skaalluhel, living rough, born 1164 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:423:26",
+   "name": "Jaorvar",
+   "family": "Mlezzir",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:423",
+    "householdId": null
+   },
+   "householdId": "household:423:f0-10341",
+   "home": "building:423:townhouse:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Jaorvar Mlezzir, of Skaalluhel, living rough, born 1158 in Skaalluhel. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

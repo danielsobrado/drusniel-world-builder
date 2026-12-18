@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import yaml from 'js-yaml';
 import { WORLD_SIM_SCHEMA, WorldSimRoster } from '../src/editor/actors/WorldSimRoster.js';
+import { SlainPeople } from '../src/editor/combat/SlainPeople.js';
 import { PlayerVitals } from '../src/editor/player/PlayerVitals.js';
 import { Sleep, hoursAsleep } from '../src/editor/sleep/Sleep.js';
 import { WorldSimulatorClient } from '../src/editor/sleep/WorldSimulatorClient.js';
@@ -12,8 +13,8 @@ const config = yaml.load(readFileSync('config/sleep.yaml', 'utf8')), { scenario:
 const header = (day) => ({ schema: WORLD_SIM_SCHEMA, version: 1, date: `day ${day}`, day, stateChecksum: `c${day}` });
 
 /** A simulator of one town that answers as the real one does, and counts its days. */
-function simulator({ exists = false, down = false } = {}) {
-  const asked = [], state = { day: exists ? 4 : null, down };
+function simulator({ exists = false, down = false, camps = true, slain = null } = {}) {
+  const asked = [], state = { day: exists ? 4 : null, down, slain: [] };
   const reply = (status, data) => ({ ok: status < 300, status, json: async () => ({ data }) });
   const request = async (url, { method = 'GET', body } = {}) => {
     if (state.down) throw new TypeError('fetch failed');
@@ -21,11 +22,13 @@ function simulator({ exists = false, down = false } = {}) {
     asked.push(`${method} ${path}`);
     if (method === 'POST' && path === '/scenarios') { state.day = 0; return reply(201, { id: JSON.parse(body).name.toLowerCase().replace(' ', '-') }); }
     if (state.day === null) return reply(404);
+    if (path === `/scenarios/${id}`) return reply(200, {});
+    if (path.endsWith('/outlaws')) { if (!camps) return reply(404); state.slain.push(...JSON.parse(body).slain); return reply(200, {}); }
     if (path.endsWith('/step')) { state.day += JSON.parse(body).days; return reply(200, { date: { day: state.day, year: 1212, month: 1, dayOfMonth: state.day + 1 } }); }
-    if (path.includes('/events')) return reply(200, [{ day: state.day, message: 'Stepped', data: {} }, { day: state.day, message: 'Vale: Retired', data: { eventId: 'event:1' } }, { day: state.day - 50, message: 'Long ago', data: { eventId: 'event:0' } }]);
+    if (path.includes('/events')) return reply(200, [{ day: state.day, message: 'Stepped', data: {} }, { day: state.day, kind: 'promoted', message: 'Vale: Came into focus', data: { eventId: 'event:2' } }, { day: state.day, message: 'Vale: Retired', data: { eventId: 'event:1' } }, { day: state.day - 50, message: 'Long ago', data: { eventId: 'event:0' } }]);
     return reply(200, { index: { ...header(state.day), settlements: [{ sourceId: 60, file: 'settlements/60.json' }] }, files: { 'settlements/60.json': { ...header(state.day), sourceId: 60, population: 10, residents: [] } } });
   };
-  return { client: new WorldSimulatorClient({ config: config.simulator, request }), asked, state };
+  return { client: new WorldSimulatorClient({ config: config.simulator, request, slain }), asked, state };
 }
 
 function sleeper({ client, refusal = () => null, hour = 22, paused = false } = {}) {
@@ -46,8 +49,8 @@ test('one sleeps through the night, and by day takes a nap', () => {
 test('the first night makes the game a scenario of its own, and no other is touched', async () => {
   const { client, asked } = simulator(), { sleep, cycle, vitals, seen } = sleeper({ client });
   assert.equal(await sleep.begin(), true);
-  assert.deepEqual(asked.slice(0, 3), [`POST /scenarios/${id}/step`, 'POST /scenarios', `POST /scenarios/${id}/step`]);
-  assert.ok(asked.every((line) => line === 'POST /scenarios' || line.includes(`/${id}/`)));
+  assert.deepEqual(asked.slice(0, 5), [`POST /scenarios/${id}/outlaws`, `GET /scenarios/${id}`, 'POST /scenarios', `POST /scenarios/${id}/outlaws`, `POST /scenarios/${id}/step`]);
+  assert.ok(asked.every((line) => line === 'POST /scenarios' || `${line}/`.includes(`/${id}/`)));
   assert.equal(cycle.hour, 7);
   assert.ok(Math.abs(cycle.dayCount - 9 / 24) < 1e-9);
   assert.equal(vitals.levels.life, 1);
@@ -55,6 +58,37 @@ test('the first night makes the game a scenario of its own, and no other is touc
   assert.equal(seen.people[0].index.day, 1);
   assert.match(seen.notices[0].eyebrow, /07:00/);
   assert.equal(seen.notices[0].subtitle, 'Vale: Retired', 'only news of these days, and of people');
+});
+
+const shelf = (kept = {}) => ({ getItem: (key) => kept[key] ?? null, setItem: (key, value) => { kept[key] = value; } });
+
+test('the simulator is told once of whom the player has slain, and again if it begins anew', async () => {
+  const storage = shelf(), slain = new SlainPeople(storage);
+  slain.add('npc:60:7');
+  const first = simulator({ exists: true, slain });
+  await sleeper({ client: first.client }).sleep.begin();
+  slain.add('npc:60:8');
+  await sleeper({ client: first.client }).sleep.begin();
+  assert.deepEqual(first.state.slain, ['npc:60:7', 'npc:60:8']);
+  assert.ok(first.asked.indexOf(`POST /scenarios/${id}/outlaws`) < first.asked.indexOf(`POST /scenarios/${id}/step`), 'before the days go by');
+
+  const reloaded = new SlainPeople(storage);
+  assert.ok(reloaded.has('npc:60:7') && reloaded.untold.length === 0);
+  const anew = simulator({ slain: reloaded });
+  await sleeper({ client: anew.client }).sleep.begin();
+  assert.deepEqual(anew.state.slain, ['npc:60:7', 'npc:60:8']);
+  assert.deepEqual(reloaded.untold, []);
+});
+
+test('whom the simulator could not be told of is kept for another night', async () => {
+  for (const how of [{ down: true }, { exists: true, camps: false }]) {
+    const slain = new SlainPeople(shelf());
+    slain.add('npc:60:7');
+    const { client, state, asked } = simulator({ ...how, slain });
+    await sleeper({ client }).sleep.begin();
+    assert.deepEqual(slain.untold, ['npc:60:7']);
+    if (how.exists) assert.ok(state.day === 5 && !asked.includes('POST /scenarios'), 'one from before the camps lives on as it did');
+  }
 });
 
 test('a night makes up for the days one was up, to a limit', async () => {

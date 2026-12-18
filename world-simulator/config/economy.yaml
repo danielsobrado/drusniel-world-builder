@@ -78,6 +78,11 @@ bandits:
   lootShare: 0.6                # cargo taken from an unguarded caravan; less as guards outnumber bandits
   guardStrength: 1.5            # one guard counts as this many bandits when cargo is fought over
 
+camps:                          # named outlaws with a camp by the road, where the game asks for them (simulation/outlaws.py)
+  band: [4, 8]                  # how many found one, and the most it has room for; the least is what the next month makes up again
+  lost: 0.05                    # share of a camp that patrols and desertion take in a month at most: it is well hidden
+  honesty: 0.5                  # those without work join one only if they are no more honest than this
+
 escorts:                        # caravan-guard companies, sized each month to the guards traders hired
   label: Caravan guards
   profession: caravan guard

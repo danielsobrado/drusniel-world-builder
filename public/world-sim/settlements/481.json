@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:481",
  "sourceId": 481,
  "name": "Yryburth",
@@ -427,9 +427,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Karondres on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Elkyn Rilvyl, farmhand of Yryburth, born 1157 in Yryburth.",
+    "text": "I am Elkyn Rilvyl, farmhand of Yryburth, born 1157 in Yryburth. Worried about Karondres on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -465,9 +467,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Glarsolat on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vorra Mlean, farmhand of Yryburth, born 1162 in Yryburth.",
+    "text": "I am Vorra Mlean, farmhand of Yryburth, born 1162 in Yryburth. Worried about Glarsolat on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -503,9 +507,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Caetheada on the road to Metasadhell, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zakvaloth Eilvan, healer of Yryburth, born 1179 in Yryburth.",
+    "text": "I am Zakvaloth Eilvan, healer of Yryburth, born 1179 in Yryburth. Worried about Caetheada on the road to Metasadhell, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -693,6 +699,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Jaezryn Xorvan, farmhand of Yryburth, born 1168 in Yryburth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:481:19",
+   "name": "Chae",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 33,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10396",
+   "home": "building:481:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Chae Rilvyrr, of Yryburth, living rough, born 1178 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:20",
+   "name": "Lirdulle",
+   "family": "Zaurvan",
+   "sex": "female",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10397",
+   "home": "building:481:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Lirdulle Zaurvan, of Yryburth, living rough, born 1179 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:21",
+   "name": "Vorgaloth",
+   "family": "Auvandrath",
+   "sex": "male",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10398",
+   "home": "building:481:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Vorgaloth Auvandrath, of Yryburth, living rough, born 1188 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:22",
+   "name": "Ilvassa",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10399",
+   "home": "building:481:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvassa Rilvyrr, of Yryburth, living rough, born 1162 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:23",
+   "name": "Ilvassa",
+   "family": "Alean",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10400",
+   "home": "building:481:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Ilvassa Alean, of Yryburth, living rough, born 1163 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:24",
+   "name": "Chirr",
+   "family": "Threadclutch",
+   "sex": "male",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "rakhnid"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10401",
+   "home": "building:481:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Chirr Threadclutch, of Yryburth, living rough, born 1159 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:25",
+   "name": "Quundrel",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10402",
+   "home": "building:481:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quundrel Tlazziir, of Yryburth, living rough, born 1165 in Yryburth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:481:26",
+   "name": "Alvarn",
+   "family": "Auvandrath",
+   "sex": "male",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:481",
+    "householdId": null
+   },
+   "householdId": "household:481:f0-10403",
+   "home": "building:481:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Alvarn Auvandrath, of Yryburth, living rough, born 1170 in Yryburth. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

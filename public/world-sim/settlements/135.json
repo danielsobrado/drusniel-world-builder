@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:135",
  "sourceId": 135,
  "name": "Llurthihau",
@@ -389,9 +389,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Rreghr on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Kavarn Vaera, farmhand of Llurthihau, born 1174 in Mel-Zedhet.",
+    "text": "I am Kavarn Vaera, farmhand of Llurthihau, born 1174 in Mel-Zedhet. Worried about Rreghr on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +429,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vojhanelb on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Durik Vaera, healer of Llurthihau, born 1181 in Llurthihau.",
+    "text": "I am Durik Vaera, healer of Llurthihau, born 1181 in Llurthihau. Worried about Vojhanelb on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -465,9 +469,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Vellamaer on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jhauvrae Rithyl, farmhand of Llurthihau, born 1194 in Llurthihau.",
+    "text": "I am Jhauvrae Rithyl, farmhand of Llurthihau, born 1194 in Llurthihau. Worried about Vellamaer on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -681,6 +687,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ilvrak Eilvae, of Llurthihau, a young one, born 1209 in Llurthihau.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:135:19",
+   "name": "Dharessa",
+   "family": "Baerael",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": null
+   },
+   "householdId": "household:135:f0-10117",
+   "home": "building:135:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Dharessa Baerael, of Llurthihau, living rough, born 1171 in Llurthihau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:20",
+   "name": "Darnoth",
+   "family": "Zauvrahel",
+   "sex": "male",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": null
+   },
+   "householdId": "household:135:f0-10118",
+   "home": "building:135:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Darnoth Zauvrahel, of Llurthihau, living rough, born 1159 in Llurthihau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:21",
+   "name": "Tebryn",
+   "family": "Eilvyrr",
+   "sex": "male",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": null
+   },
+   "householdId": "household:135:f0-10119",
+   "home": "building:135:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Tebryn Eilvyrr, of Llurthihau, living rough, born 1179 in Llurthihau. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:135:22",
+   "name": "Quavrith",
+   "family": "Eilvyrr",
+   "sex": "female",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:16",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:135",
+    "householdId": null
+   },
+   "householdId": "household:135:f0-10120",
+   "home": "building:135:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Quavrith Eilvyrr, of Llurthihau, living rough, born 1164 in Llurthihau. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

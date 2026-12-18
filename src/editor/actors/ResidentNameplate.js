@@ -51,7 +51,7 @@ export class ResidentNameplate {
   nearest(entries, focus) {
     let best = null, bestDistance = this.settings.nameplateMeters;
     for (const entry of entries) {
-      if (!entry.record.person || (Number.isFinite(entry.y) && Number.isFinite(focus.y) && Math.abs(entry.y - focus.y) > FLOOR)) continue;
+      if (!entry.record.person || entry.vigour?.slain || (Number.isFinite(entry.y) && Number.isFinite(focus.y) && Math.abs(entry.y - focus.y) > FLOOR)) continue;
       const distance = Math.hypot(entry.x - focus.x, entry.z - focus.z);
       if (distance < bestDistance) { best = entry; bestDistance = distance; }
     }

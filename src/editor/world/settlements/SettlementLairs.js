@@ -4,6 +4,9 @@ import { LAIR, settlementProfile } from './SettlementProfile.js';
 
 /** Lairs take ids of their own, clear of every burg of a map and every outpost, by kind. */
 const FIRST_ID = Object.freeze({ den: 2_000_000, camp: 3_000_000 });
+/** Id of the town in whose country a lair lies. */
+export const townOfLair = ({ id, outpost }) => id - FIRST_ID[outpost];
+
 const TAG = Object.freeze({ den: 0x0de7, camp: 0x0ca3 });
 /** Places tried for one lair: the first that breaks no rule is taken, so that a world of towns is gone through quickly. */
 const TRIES = 14;

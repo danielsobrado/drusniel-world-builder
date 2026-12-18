@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:369",
  "sourceId": 369,
  "name": "Ben'a",
@@ -199,9 +199,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ahedna on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zelvesmyr Mizziir, farmhand of Ben'a, born 1169 in Ben'a.",
+    "text": "I am Zelvesmyr Mizziir, farmhand of Ben'a, born 1169 in Ben'a. Worried about Ahedna on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ungethil on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Kalzyr Silkweaver, artisan of Ben'a, born 1188 in Ben'a.",
+    "text": "I am Kalzyr Silkweaver, artisan of Ben'a, born 1188 in Ben'a. Worried about Ungethil on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -275,9 +279,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Chaendlyn on the road to Vhaltha, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Jhae Hunzauvan, hunter of Ben'a, born 1182 in Veldrasad.",
+    "text": "I am Jhae Hunzauvan, hunter of Ben'a, born 1182 in Veldrasad. Worried about Chaendlyn on the road to Vhaltha, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -392,6 +398,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Vorra Hlazziir, hunter of Ben'a, born 1173 in Ben'a.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:369:11",
+   "name": "Umrith",
+   "family": "Tlauvael",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10288",
+   "home": "building:369:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Umrith Tlauvael, of Ben'a, living rough, born 1191 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:12",
+   "name": "Jaezryl",
+   "family": "Mlean",
+   "sex": "male",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10289",
+   "home": "building:369:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Mlean, of Ben'a, living rough, born 1156 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:13",
+   "name": "Gelkyn",
+   "family": "Tlazziir",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10290",
+   "home": "building:369:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Gelkyn Tlazziir, of Ben'a, living rough, born 1175 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:14",
+   "name": "Chae",
+   "family": "Mizzir",
+   "sex": "female",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10291",
+   "home": "building:369:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Chae Mizzir, of Ben'a, living rough, born 1196 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:15",
+   "name": "Jaezryl",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10292",
+   "home": "building:369:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Hlazzir, of Ben'a, living rough, born 1196 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:16",
+   "name": "Chardrae",
+   "family": "Eilvael",
+   "sex": "female",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10293",
+   "home": "building:369:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Chardrae Eilvael, of Ben'a, living rough, born 1158 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:17",
+   "name": "Gelkyn",
+   "family": "Hlauvra",
+   "sex": "male",
+   "age": 56,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10294",
+   "home": "building:369:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Gelkyn Hlauvra, of Ben'a, living rough, born 1155 in Ben'a. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:369:18",
+   "name": "Chaelvae",
+   "family": "Freth",
+   "sex": "female",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:369",
+    "householdId": null
+   },
+   "householdId": "household:369:f0-10295",
+   "home": "building:369:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Chaelvae Freth, of Ben'a, living rough, born 1187 in Ben'a. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

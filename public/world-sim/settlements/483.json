@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:483",
  "sourceId": 483,
  "name": "Chagroth",
@@ -199,9 +199,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Maetalynd on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Akorrae Mizziir, farmhand of Chagroth, born 1166 in Ullheilau.",
+    "text": "I am Akorrae Mizziir, farmhand of Chagroth, born 1166 in Ullheilau. Worried about Maetalynd on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Nurthembe on the road to Metasadhell, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Quavrae Hunzaerath, farmhand of Chagroth, born 1185 in Veldnahet.",
+    "text": "I am Quavrae Hunzaerath, farmhand of Chagroth, born 1185 in Veldnahet. Worried about Nurthembe on the road to Metasadhell, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -382,6 +386,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Umraerina Aleanethyl, of Chagroth, retired, born 1139 in Uialmanillalad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:483:11",
+   "name": "Kavarnoth",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": null
+   },
+   "householdId": "household:483:f0-10409",
+   "home": "building:483:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kavarnoth Aleaneth, of Chagroth, living rough, born 1185 in Chagroth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:12",
+   "name": "Kalvrin",
+   "family": "Zaezrith",
+   "sex": "male",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": null
+   },
+   "householdId": "household:483:f0-10410",
+   "home": "building:483:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Kalvrin Zaezrith, of Chagroth, living rough, born 1188 in Chagroth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:13",
+   "name": "Akorrae",
+   "family": "Hlazziir",
+   "sex": "female",
+   "age": 16,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": null
+   },
+   "householdId": "household:483:f0-10411",
+   "home": "building:483:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Akorrae Hlazziir, of Chagroth, living rough, born 1195 in Chagroth. Lives outside the law on the road to Metasadhell.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:483:14",
+   "name": "Merin",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 25,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:483",
+    "householdId": null
+   },
+   "householdId": "household:483:f0-10412",
+   "home": "building:483:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Metasadhell"
+   ],
+   "introduction": {
+    "text": "I am Merin Xorvan, of Chagroth, living rough, born 1186 in Chagroth. Lives outside the law on the road to Metasadhell.",
     "model": "draft writer"
    },
    "biography": null

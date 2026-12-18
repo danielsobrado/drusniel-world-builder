@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:337",
  "sourceId": 337,
  "name": "Betheimyd",
@@ -465,9 +465,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Sshael on the road to Heneadrarond, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Valvrak Eilvael, farmhand of Betheimyd, born 1166 in Haulshela.",
+    "text": "I am Valvrak Eilvael, farmhand of Betheimyd, born 1166 in Haulshela. Worried about Sshael on the road to Heneadrarond, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -731,9 +733,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Maelnanzi on the road to Heneadrarond, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Lirdulle Gualyn, artisan of Betheimyd, born 1173 in Betheimyd.",
+    "text": "I am Lirdulle Gualyn, artisan of Betheimyd, born 1173 in Betheimyd. Worried about Maelnanzi on the road to Heneadrarond, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -769,9 +773,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Cannssis on the road to Heneadrarond, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Darnoth Hlauvael, innkeeper of Betheimyd, born 1190 in Betheimyd.",
+    "text": "I am Darnoth Hlauvael, innkeeper of Betheimyd, born 1190 in Betheimyd. Worried about Cannssis on the road to Heneadrarond, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1046,6 +1052,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Lirdulle Vaneth, of Betheimyd, a young one, born 1197 in Betheimyd.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:337:29",
+   "name": "Malvyn",
+   "family": "Zauvaneth",
+   "sex": "female",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10259",
+   "home": "building:337:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Malvyn Zauvaneth, of Betheimyd, living rough, born 1162 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:30",
+   "name": "Kizzy",
+   "family": "Sharpbag",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10260",
+   "home": "building:337:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Kizzy Sharpbag, of Betheimyd, living rough, born 1180 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:31",
+   "name": "Krida",
+   "family": "Burtheien",
+   "sex": "female",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10261",
+   "home": "building:337:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Krida Burtheien, of Betheimyd, living rough, born 1188 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:32",
+   "name": "Xulvae",
+   "family": "Xorvyl",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10262",
+   "home": "building:337:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Xulvae Xorvyl, of Betheimyd, living rough, born 1163 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:33",
+   "name": "Orvarnoth",
+   "family": "Eilvael",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10263",
+   "home": "building:337:cottage:8",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Orvarnoth Eilvael, of Betheimyd, living rough, born 1168 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:337:34",
+   "name": "Xulvessa",
+   "family": "Colvaneth",
+   "sex": "female",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:337",
+    "householdId": null
+   },
+   "householdId": "household:337:f0-10264",
+   "home": "building:337:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Xulvessa Colvaneth, of Betheimyd, living rough, born 1196 in Betheimyd. Lives outside the law on the road to Heneadrarond.",
     "model": "draft writer"
    },
    "biography": null

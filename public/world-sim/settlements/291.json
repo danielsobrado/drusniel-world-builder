@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:291",
  "sourceId": 291,
  "name": "Dobeth",
@@ -199,9 +199,11 @@
     "sector": "security"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Narothin on the road to Vhaltha, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Gelkyn Rithyl, watchman of Dobeth, born 1183 in Wetheirillu.",
+    "text": "I am Gelkyn Rithyl, watchman of Dobeth, born 1183 in Wetheirillu. Worried about Narothin on the road to Vhaltha, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -387,6 +389,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Chauvrae Alezfreth, of Dobeth, retired, born 1132 in Dobeth.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:291:11",
+   "name": "Vorra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10217",
+   "home": "building:291:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vorra Aleaneth, of Dobeth, living rough, born 1191 in Dobeth. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:291:12",
+   "name": "Gelkyn",
+   "family": "Hunzaurvan",
+   "sex": "male",
+   "age": 50,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10218",
+   "home": "building:291:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Gelkyn Hunzaurvan, of Dobeth, living rough, born 1161 in Dobeth. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:291:13",
+   "name": "Tebryn",
+   "family": "Colvra",
+   "sex": "male",
+   "age": 34,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10219",
+   "home": "building:291:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Tebryn Colvra, of Dobeth, living rough, born 1177 in Dobeth. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:291:14",
+   "name": "Velgoth",
+   "family": "Colvaneth",
+   "sex": "male",
+   "age": 33,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10220",
+   "home": "building:291:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Velgoth Colvaneth, of Dobeth, living rough, born 1178 in Dobeth. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:291:15",
+   "name": "Agurim",
+   "family": "Silverhand",
+   "sex": "male",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10221",
+   "home": "building:291:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Agurim Silverhand, of Dobeth, living rough, born 1171 in Dobeth. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:291:16",
+   "name": "Rodrik",
+   "family": "Pinchtooth",
+   "sex": "male",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "goblin"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:291",
+    "householdId": null
+   },
+   "householdId": "household:291:f0-10222",
+   "home": "building:291:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Rodrik Pinchtooth, of Dobeth, living rough, born 1180 in Dobeth. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

@@ -160,6 +160,7 @@ Writes (`POST`) must send `application/json`. Full table in
 | `GET · POST /api/scenarios/{id}/interventions…` · `POST …/replay` | inject an event · replay from the baseline |
 | `GET /api/scenarios/{id}/validation` · `/metrics` · `/history/events/{eventId}/trace` | consistency checks · timings · causal trace |
 | `GET /api/compare?a=&b=&aSnapshot=&bSnapshot=` | compare two scenarios or a scenario and a snapshot |
+| `POST /api/scenarios/{id}/outlaws` | for the game: outlaws' camps on the roads, and whom the player has slain |
 | `GET · POST /api/scenarios/{id}/export/game` | preview · write the game export to `public/world-sim/` |
 
 ## Configuration

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:114",
  "sourceId": 114,
  "name": "Sirdluven",
@@ -161,9 +161,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Claundeen on the road to Heneadrarond, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Iymcia Xorvaneth, farmhand of Sirdluven, born 1164 in Olothionfena.",
+    "text": "I am Iymcia Xorvaneth, farmhand of Sirdluven, born 1164 in Olothionfena. Worried about Claundeen on the road to Heneadrarond, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -199,9 +201,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Raugafera on the road to Heneadrarond, where 8 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvrith Alezziir, farmhand of Sirdluven, born 1179 in Sirdluven.",
+    "text": "I am Ilvrith Alezziir, farmhand of Sirdluven, born 1179 in Sirdluven. Worried about Raugafera on the road to Heneadrarond, where 8 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -354,6 +358,288 @@
    "hooks": [],
    "introduction": {
     "text": "I am Iymcia Alezziir, farmhand of Sirdluven, born 1172 in Sirdluven.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:114:10",
+   "name": "Alzyr",
+   "family": "Velvyl",
+   "sex": "male",
+   "age": 43,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10088",
+   "home": "building:114:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Velvyl, of Sirdluven, living rough, born 1168 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:11",
+   "name": "Vantryn",
+   "family": "Hlaurvyrr",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10089",
+   "home": "building:114:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Vantryn Hlaurvyrr, of Sirdluven, living rough, born 1187 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:12",
+   "name": "Jaezryl",
+   "family": "Mizzir",
+   "sex": "male",
+   "age": 29,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10090",
+   "home": "building:114:farmstead:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Jaezryl Mizzir, of Sirdluven, living rough, born 1182 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:13",
+   "name": "Nedra",
+   "family": "Decolvael",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10091",
+   "home": "building:114:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Nedra Decolvael, of Sirdluven, living rough, born 1154 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:14",
+   "name": "Nedryllra",
+   "family": "Colvrath",
+   "sex": "female",
+   "age": 41,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10092",
+   "home": "building:114:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Nedryllra Colvrath, of Sirdluven, living rough, born 1170 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:15",
+   "name": "Belkaloth",
+   "family": "Hunzauvael",
+   "sex": "male",
+   "age": 47,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10093",
+   "home": "building:114:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Belkaloth Hunzauvael, of Sirdluven, living rough, born 1164 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:16",
+   "name": "Vorra",
+   "family": "Aleaneth",
+   "sex": "female",
+   "age": 32,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10094",
+   "home": "building:114:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Vorra Aleaneth, of Sirdluven, living rough, born 1179 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:114:17",
+   "name": "Zelae",
+   "family": "Eilvan",
+   "sex": "female",
+   "age": 25,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": null,
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:114",
+    "householdId": null
+   },
+   "householdId": "household:114:f0-10095",
+   "home": "building:114:farmstead:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Heneadrarond"
+   ],
+   "introduction": {
+    "text": "I am Zelae Eilvan, of Sirdluven, living rough, born 1186 in Sirdluven. Lives outside the law on the road to Heneadrarond.",
     "model": "draft writer"
    },
    "biography": null

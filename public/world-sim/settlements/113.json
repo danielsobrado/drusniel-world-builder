@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:113",
  "sourceId": 113,
  "name": "Falanenerwin",
@@ -351,9 +351,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Haerreghr on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Velgoth Freth, farmhand of Falanenerwin, born 1156 in Olraharit.",
+    "text": "I am Velgoth Freth, farmhand of Falanenerwin, born 1156 in Olraharit. Worried about Haerreghr on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +391,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Waethdrau on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ardullrae Xorvan, artisan of Falanenerwin, born 1163 in Falanenerwin.",
+    "text": "I am Ardullrae Xorvan, artisan of Falanenerwin, born 1163 in Falanenerwin. Worried about Waethdrau on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -427,9 +431,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Tellorabb on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dharessa Rilvandra, tailor of Falanenerwin, born 1154 in Falanenerwin.",
+    "text": "I am Dharessa Rilvandra, tailor of Falanenerwin, born 1154 in Falanenerwin. Worried about Tellorabb on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -671,6 +677,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Velrin Hlazzir, of Falanenerwin, a young one, born 1206 in Falanenerwin.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:113:19",
+   "name": "Vantryl",
+   "family": "Rilvyrr",
+   "sex": "male",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": null
+   },
+   "householdId": "household:113:f0-10083",
+   "home": "building:113:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vantryl Rilvyrr, of Falanenerwin, living rough, born 1156 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:113:20",
+   "name": "Alzyr",
+   "family": "Colvyl",
+   "sex": "male",
+   "age": 37,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": null
+   },
+   "householdId": "household:113:f0-10084",
+   "home": "building:113:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Colvyl, of Falanenerwin, living rough, born 1174 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:113:21",
+   "name": "Quavrith",
+   "family": "Colvyl",
+   "sex": "female",
+   "age": 28,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": null
+   },
+   "householdId": "household:113:f0-10085",
+   "home": "building:113:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Quavrith Colvyl, of Falanenerwin, living rough, born 1183 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:113:22",
+   "name": "Phaezrel",
+   "family": "Hueth",
+   "sex": "male",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": null
+   },
+   "householdId": "household:113:f0-10086",
+   "home": "building:113:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Phaezrel Hueth, of Falanenerwin, living rough, born 1162 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:113:23",
+   "name": "Ilvar",
+   "family": "Xorvan",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:113",
+    "householdId": null
+   },
+   "householdId": "household:113:f0-10087",
+   "home": "building:113:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvar Xorvan, of Falanenerwin, living rough, born 1175 in Falanenerwin. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

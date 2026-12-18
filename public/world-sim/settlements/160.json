@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:160",
  "sourceId": 160,
  "name": "Nulbamunz",
@@ -313,9 +313,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Numundum on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Dworgek Brasscoil, artisan of Nulbamunz, born 1182 in Nunarg.",
+    "text": "I am Dworgek Brasscoil, artisan of Nulbamunz, born 1182 in Nunarg. Worried about Numundum on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +353,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kharbh on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Bimm Copperaxe, farmhand of Nulbamunz, born 1169 in Nulbamunz.",
+    "text": "I am Bimm Copperaxe, farmhand of Nulbamunz, born 1169 in Nulbamunz. Worried about Kharbh on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +393,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gatholedz on the road to Shiz, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Hromli Brightnob, farmhand of Nulbamunz, born 1169 in Abaram.",
+    "text": "I am Hromli Brightnob, farmhand of Nulbamunz, born 1169 in Abaram. Worried about Gatholedz on the road to Shiz, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -676,6 +682,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Dorva Flinthelm, of Nulbamunz, a young one, born 1211 in Nulbamunz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:160:19",
+   "name": "Sigdis",
+   "family": "Stoneroot",
+   "sex": "female",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": null
+   },
+   "householdId": "household:160:f0-10144",
+   "home": "building:160:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Sigdis Stoneroot, of Nulbamunz, living rough, born 1175 in Nulbamunz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:20",
+   "name": "Gimsa",
+   "family": "Brasspocket",
+   "sex": "female",
+   "age": 15,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": null
+   },
+   "householdId": "household:160:f0-10145",
+   "home": "building:160:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gimsa Brasspocket, of Nulbamunz, living rough, born 1196 in Nulbamunz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:21",
+   "name": "Morgrin",
+   "family": "Flinthelm",
+   "sex": "male",
+   "age": 45,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": null
+   },
+   "householdId": "household:160:f0-10146",
+   "home": "building:160:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Morgrin Flinthelm, of Nulbamunz, living rough, born 1166 in Nulbamunz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:160:22",
+   "name": "Jebbin",
+   "family": "Tinkerpocket",
+   "sex": "male",
+   "age": 20,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:11",
+    "ancestryId": "gnome"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:160",
+    "householdId": null
+   },
+   "householdId": "household:160:f0-10147",
+   "home": "building:160:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Jebbin Tinkerpocket, of Nulbamunz, living rough, born 1191 in Nulbamunz. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:407",
  "sourceId": 407,
  "name": "Zaragzad",
@@ -313,9 +313,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Kharbil on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Brun Ironforge, farmhand of Zaragzad, born 1154 in Zaragzad.",
+    "text": "I am Brun Ironforge, farmhand of Zaragzad, born 1154 in Zaragzad. Worried about Kharbil on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +353,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Gabirukth on the road to Shiz, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Grik Goldvein, innkeeper of Zaragzad, born 1158 in Zaragzad.",
+    "text": "I am Grik Goldvein, innkeeper of Zaragzad, born 1158 in Zaragzad. Worried about Gabirukth on the road to Shiz, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -633,6 +637,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Tor Coppermantle, of Zaragzad, a young one, born 1211 in Zaragzad.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:407:18",
+   "name": "Dar",
+   "family": "Blackvein",
+   "sex": "male",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": null
+   },
+   "householdId": "household:407:f0-10329",
+   "home": "building:407:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dar Blackvein, of Zaragzad, living rough, born 1159 in Zaragzad. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:19",
+   "name": "Thyralda",
+   "family": "Deepbrow",
+   "sex": "female",
+   "age": 31,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": null
+   },
+   "householdId": "household:407:f0-10330",
+   "home": "building:407:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Thyralda Deepbrow, of Zaragzad, living rough, born 1180 in Zaragzad. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:20",
+   "name": "Torrik",
+   "family": "Coppergrip",
+   "sex": "male",
+   "age": 49,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": null
+   },
+   "householdId": "household:407:f0-10331",
+   "home": "building:407:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Torrik Coppergrip, of Zaragzad, living rough, born 1162 in Zaragzad. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:21",
+   "name": "Var",
+   "family": "Blackmantle",
+   "sex": "male",
+   "age": 54,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": null
+   },
+   "householdId": "household:407:f0-10332",
+   "home": "building:407:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Var Blackmantle, of Zaragzad, living rough, born 1157 in Zaragzad. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:407:22",
+   "name": "Dar",
+   "family": "Runedelve",
+   "sex": "male",
+   "age": 24,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:3",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:407",
+    "householdId": null
+   },
+   "householdId": "household:407:f0-10333",
+   "home": "building:407:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Dar Runedelve, of Zaragzad, living rough, born 1187 in Zaragzad. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

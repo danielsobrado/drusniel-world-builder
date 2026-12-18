@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:263",
  "sourceId": 263,
  "name": "Hluireryndra",
@@ -199,9 +199,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Sschei on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Ilvyn Hunzaerael, trader of Hluireryndra, born 1152 in Hluireryndra.",
+    "text": "I am Ilvyn Hunzaerael, trader of Hluireryndra, born 1152 in Hluireryndra. Worried about Sschei on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -237,9 +239,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Dortarith on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Zelvyn Hlauvra, trader of Hluireryndra, born 1166 in Hluireryndra.",
+    "text": "I am Zelvyn Hlauvra, trader of Hluireryndra, born 1166 in Hluireryndra. Worried about Dortarith on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -275,9 +279,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Maethreel on the road to Duskhyn, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Xulvyn Auvan, tailor of Hluireryndra, born 1169 in Hluireryndra.",
+    "text": "I am Xulvyn Auvan, tailor of Hluireryndra, born 1169 in Hluireryndra. Worried about Maethreel on the road to Duskhyn, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -387,6 +393,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Tazzy Ratknuckle, of Hluireryndra, retired, born 1143 in Hluireryndra.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:263:11",
+   "name": "Hra",
+   "family": "Anvilgrip",
+   "sex": "female",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": null
+   },
+   "householdId": "household:263:f0-10193",
+   "home": "building:263:townhouse:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Hra Anvilgrip, of Hluireryndra, living rough, born 1175 in Hluireryndra. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:12",
+   "name": "Xulvyn",
+   "family": "Mizziir",
+   "sex": "female",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": null
+   },
+   "householdId": "household:263:f0-10194",
+   "home": "building:263:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Xulvyn Mizziir, of Hluireryndra, living rough, born 1160 in Hluireryndra. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:13",
+   "name": "Chauvra",
+   "family": "Hlauvrael",
+   "sex": "female",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": null
+   },
+   "householdId": "household:263:f0-10195",
+   "home": "building:263:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Chauvra Hlauvrael, of Hluireryndra, living rough, born 1182 in Hluireryndra. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:263:14",
+   "name": "Chauvra",
+   "family": "Hunzae",
+   "sex": "female",
+   "age": 33,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:263",
+    "householdId": null
+   },
+   "householdId": "household:263:f0-10196",
+   "home": "building:263:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Chauvra Hunzae, of Hluireryndra, living rough, born 1178 in Hluireryndra. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:109",
  "sourceId": 109,
  "name": "Shiz",
@@ -427,9 +427,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Biragzar on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Runna Brassgauge, trader of Shiz, born 1178 in Binarg.",
+    "text": "I am Runna Brassgauge, trader of Shiz, born 1178 in Binarg. Worried about Biragzar on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -579,9 +581,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Tumund on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Gun Silverhewer, innkeeper of Shiz, born 1154 in Khunzad.",
+    "text": "I am Gun Silverhewer, innkeeper of Shiz, born 1154 in Khunzad. Worried about Tumund on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +621,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Zurazinb on the road to Shiz, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Norla Nimblewick, innkeeper of Shiz, born 1177 in Shiz.",
+    "text": "I am Norla Nimblewick, innkeeper of Shiz, born 1177 in Shiz. Worried about Zurazinb on the road to Shiz, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1036,6 +1042,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Tockle Blackhelm, of Shiz, a young one, born 1204 in Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:109:29",
+   "name": "Torla",
+   "family": "Deeproot",
+   "sex": "female",
+   "age": 44,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10076",
+   "home": "building:109:cottage:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Torla Deeproot, of Shiz, living rough, born 1167 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:30",
+   "name": "Gunna",
+   "family": "Coppervein",
+   "sex": "female",
+   "age": 52,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10077",
+   "home": "building:109:cottage:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gunna Coppervein, of Shiz, living rough, born 1159 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:31",
+   "name": "Norgek",
+   "family": "Goldforge",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10078",
+   "home": "building:109:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Norgek Goldforge, of Shiz, living rough, born 1158 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:32",
+   "name": "Gunna",
+   "family": "Silverhewer",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10079",
+   "home": "building:109:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Gunna Silverhewer, of Shiz, living rough, born 1163 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:33",
+   "name": "Orna",
+   "family": "Deeproot",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10080",
+   "home": "building:109:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Orna Deeproot, of Shiz, living rough, born 1154 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:34",
+   "name": "Torrin",
+   "family": "Goldhand",
+   "sex": "male",
+   "age": 30,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10081",
+   "home": "building:109:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Torrin Goldhand, of Shiz, living rough, born 1181 in Shiz. Lives outside the law on the road to Shiz.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:109:35",
+   "name": "Mardisa",
+   "family": "Hammerbrow",
+   "sex": "female",
+   "age": 48,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:6",
+    "faithId": "faith:azgaar:4",
+    "ancestryId": "dwarf"
+   },
+   "upbringing": {
+    "cultureId": "vondari",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:109",
+    "householdId": null
+   },
+   "householdId": "household:109:f0-10082",
+   "home": "building:109:farmstead:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Shiz"
+   ],
+   "introduction": {
+    "text": "I am Mardisa Hammerbrow, of Shiz, living rough, born 1163 in Shiz. Lives outside the law on the road to Shiz.",
     "model": "draft writer"
    },
    "biography": null

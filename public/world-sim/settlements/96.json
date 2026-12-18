@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:96",
  "sourceId": 96,
  "name": "Olothionfena",
@@ -1030,5 +1030,6 @@
    },
    "biography": null
   }
- ]
+ ],
+ "outlaws": null
 }

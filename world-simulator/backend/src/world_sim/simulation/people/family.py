@@ -49,8 +49,9 @@ def deaths(people: dict[str, Person], s: SettlementState, m: "Month") -> set[str
     return dead
 
 
-def bury(p: Person, m: "Month", food_shortage: bool) -> Person:
-    """Records the death once, with the relatives it bereaves, and ends the person's ties."""
+def bury(p: Person, m: "Month", food_shortage: bool, *, slain: str | None = None) -> Person:
+    """Records the death once, with the relatives it bereaves, and ends the person's ties. `slain`: how the event tells of a
+    death by somebody's hand."""
     ties = m.ties
     age = age_years(p, m.day, m.cfg)
     spouse = ties.spouse(p.id)
@@ -59,8 +60,8 @@ def bury(p: Person, m: "Month", food_shortage: bool) -> Person:
     parts += [{"personId": c, "role": "child"} for c in ties.children(p.id) if m.alive(c)]
     parts += [{"personId": x, "role": "parent"} for x in ties.parents(p.id) if m.alive(x)]
     ties.end(p.id, m.day, {"spouse", "employer", "friend", "rival", "mentor"})
-    cause = "while an outlaw" if p.role == "outlaw" else "cause not recorded"
-    return note(p, m, "died", f"Died at {age}", message=f"{p.name} {p.family} died at {age}",
+    cause = "slain" if slain else "while an outlaw" if p.role == "outlaw" else "cause not recorded"
+    return note(p, m, "died", f"Slain at {age}" if slain else f"Died at {age}", message=slain or f"{p.name} {p.family} died at {age}",
                 related={"participants": parts, "householdId": p.householdId, "facts": {"age": age, "duringFoodShortage": food_shortage}},
                 alive=False, deathDay=m.day, cause=cause, businessId=None)
 

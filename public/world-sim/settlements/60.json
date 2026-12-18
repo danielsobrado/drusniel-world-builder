@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:60",
  "sourceId": 60,
  "name": "Sshanderi",
@@ -351,9 +351,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Abraethei on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Velgoth Aurvyrr, trader of Sshanderi, born 1185 in Haggheihauiy.",
+    "text": "I am Velgoth Aurvyrr, trader of Sshanderi, born 1185 in Haggheihauiy. Worried about Abraethei on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -693,9 +695,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Sinergarq on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Alzyr Mleaneth, artisan of Sshanderi, born 1162 in Falanenerwin.",
+    "text": "I am Alzyr Mleaneth, artisan of Sshanderi, born 1162 in Falanenerwin. Worried about Sinergarq on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -731,9 +735,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Fethlaund on the road to Vhaltha, where 5 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Xulle Rustbag, farmhand of Sshanderi, born 1154 in Sshanderi.",
+    "text": "I am Xulle Rustbag, farmhand of Sshanderi, born 1154 in Sshanderi. Worried about Fethlaund on the road to Vhaltha, where 5 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1013,6 +1019,183 @@
    "hooks": [],
    "introduction": {
     "text": "I am Xulle Mizziir, of Sshanderi, a young one, born 1209 in Sshanderi.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:60:28",
+   "name": "Tebryn",
+   "family": "Hlazzir",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": null
+   },
+   "householdId": "household:60:f0-10045",
+   "home": "building:60:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Tebryn Hlazzir, of Sshanderi, living rough, born 1165 in Sshanderi. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:60:29",
+   "name": "Zelvae",
+   "family": "Zaezzir",
+   "sex": "female",
+   "age": 27,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": null
+   },
+   "householdId": "household:60:f0-10046",
+   "home": "building:60:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Zelvae Zaezzir, of Sshanderi, living rough, born 1184 in Sshanderi. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:60:30",
+   "name": "Alzyr",
+   "family": "Colvael",
+   "sex": "male",
+   "age": 51,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": null
+   },
+   "householdId": "household:60:f0-10047",
+   "home": "building:60:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Alzyr Colvael, of Sshanderi, living rough, born 1160 in Sshanderi. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:60:31",
+   "name": "Lirkorvae",
+   "family": "Zauvaneth",
+   "sex": "female",
+   "age": 59,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": null
+   },
+   "householdId": "household:60:f0-10048",
+   "home": "building:60:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Lirkorvae Zauvaneth, of Sshanderi, living rough, born 1152 in Sshanderi. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:60:32",
+   "name": "Ardryllra",
+   "family": "Freth",
+   "sex": "female",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:60",
+    "householdId": null
+   },
+   "householdId": "household:60:f0-10049",
+   "home": "building:60:townhouse:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ardryllra Freth, of Sshanderi, living rough, born 1165 in Sshanderi. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

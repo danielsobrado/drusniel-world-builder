@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:105",
  "sourceId": 105,
  "name": "Llurtheneadhet",
@@ -427,9 +427,11 @@
     "sector": "services"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Ashaen on the road to Vhaltha, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Izzrelkyn Mlezzir, healer of Llurtheneadhet, born 1184 in Sshanderi.",
+    "text": "I am Izzrelkyn Mlezzir, healer of Llurtheneadhet, born 1184 in Sshanderi. Worried about Ashaen on the road to Vhaltha, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -617,9 +619,11 @@
     "sector": "trade"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Lithdrane on the road to Vhaltha, where 4 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Talvesmyr Tlaurvyrr, trader of Llurtheneadhet, born 1177 in Llurtheneadhet.",
+    "text": "I am Talvesmyr Tlaurvyrr, trader of Llurtheneadhet, born 1177 in Llurtheneadhet. Worried about Lithdrane on the road to Vhaltha, where 4 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -1003,6 +1007,148 @@
    "hooks": [],
    "introduction": {
     "text": "I am Ilvrith Alezziir, of Llurtheneadhet, a young one, born 1209 in Llurtheneadhet.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:105:28",
+   "name": "Ghilvessa",
+   "family": "Baera",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": null
+   },
+   "householdId": "household:105:f0-10072",
+   "home": "building:105:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ghilvessa Baera, of Llurtheneadhet, living rough, born 1154 in Llurtheneadhet. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:29",
+   "name": "Wend",
+   "family": "Yakarashl",
+   "sex": "male",
+   "age": 23,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "other"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": null
+   },
+   "householdId": "household:105:f0-10073",
+   "home": "building:105:townhouse:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Wend Yakarashl, of Llurtheneadhet, living rough, born 1188 in Llurtheneadhet. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:30",
+   "name": "Akorrae",
+   "family": "Hunzaelvan",
+   "sex": "female",
+   "age": 57,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": null
+   },
+   "householdId": "household:105:f0-10074",
+   "home": "building:105:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Akorrae Hunzaelvan, of Llurtheneadhet, living rough, born 1154 in Llurtheneadhet. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:105:31",
+   "name": "Belae",
+   "family": "Rilvyrr",
+   "sex": "female",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:105",
+    "householdId": null
+   },
+   "householdId": "household:105:f0-10075",
+   "home": "building:105:tenement:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Belae Rilvyrr, of Llurtheneadhet, living rough, born 1185 in Llurtheneadhet. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null

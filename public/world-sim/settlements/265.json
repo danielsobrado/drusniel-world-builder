@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:265",
  "sourceId": 265,
  "name": "Bugaust",
@@ -313,9 +313,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hantyndre on the road to Duskhyn, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Tebszorn Mleanrael, artisan of Bugaust, born 1164 in Triz'rir.",
+    "text": "I am Tebszorn Mleanrael, artisan of Bugaust, born 1164 in Triz'rir. Worried about Hantyndre on the road to Duskhyn, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +353,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Menheasha on the road to Duskhyn, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Skritt Colvyl, farmhand of Bugaust, born 1194 in Bugaust.",
+    "text": "I am Skritt Colvyl, farmhand of Bugaust, born 1194 in Bugaust. Worried about Menheasha on the road to Duskhyn, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +393,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Szitheas on the road to Duskhyn, where 6 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Lirdzessa Mizziir, farmhand of Bugaust, born 1166 in Bugaust.",
+    "text": "I am Lirdzessa Mizziir, farmhand of Bugaust, born 1166 in Bugaust. Worried about Szitheas on the road to Duskhyn, where 6 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -633,6 +639,218 @@
    "hooks": [],
    "introduction": {
     "text": "I am Vorvan Mizziir, of Bugaust, a young one, born 1208 in Bugaust.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:265:18",
+   "name": "Velkalvan",
+   "family": "Eilvandra",
+   "sex": "male",
+   "age": 38,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10197",
+   "home": "building:265:farmstead:1",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Velkalvan Eilvandra, of Bugaust, living rough, born 1173 in Bugaust. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:19",
+   "name": "Ghilvrae",
+   "family": "Colvae",
+   "sex": "female",
+   "age": 40,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10198",
+   "home": "building:265:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Ghilvrae Colvae, of Bugaust, living rough, born 1171 in Bugaust. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:20",
+   "name": "Tebszorn",
+   "family": "Eilvandra",
+   "sex": "male",
+   "age": 38,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10199",
+   "home": "building:265:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Tebszorn Eilvandra, of Bugaust, living rough, born 1173 in Bugaust. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:21",
+   "name": "Aressa",
+   "family": "Hlauvaera",
+   "sex": "female",
+   "age": 19,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10200",
+   "home": "building:265:farmstead:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Aressa Hlauvaera, of Bugaust, living rough, born 1192 in Bugaust. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:22",
+   "name": "Aressa",
+   "family": "Colvae",
+   "sex": "female",
+   "age": 55,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10201",
+   "home": "building:265:cottage:6",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Aressa Colvae, of Bugaust, living rough, born 1156 in Bugaust. Lives outside the law on the road to Duskhyn.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:265:23",
+   "name": "Ilvrith",
+   "family": "Hlauvaera",
+   "sex": "male",
+   "age": 53,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:265",
+    "householdId": null
+   },
+   "householdId": "household:265:f0-10202",
+   "home": "building:265:cottage:7",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Duskhyn"
+   ],
+   "introduction": {
+    "text": "I am Ilvrith Hlauvaera, of Bugaust, living rough, born 1158 in Bugaust. Lives outside the law on the road to Duskhyn.",
     "model": "draft writer"
    },
    "biography": null

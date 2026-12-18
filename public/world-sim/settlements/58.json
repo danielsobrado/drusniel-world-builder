@@ -7,7 +7,7 @@
  "scenarioName": "World below",
  "date": "1212-01-01",
  "day": 0,
- "stateChecksum": "5d47472f75811740",
+ "stateChecksum": "bfe644442a7cd247",
  "settlementId": "settlement:azgaar-burg:58",
  "sourceId": 58,
  "name": "Xaalben",
@@ -313,9 +313,11 @@
     "sector": "crafts"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Abaeth on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Vess Tlauvanra, artisan of Xaalben, born 1161 in Dobeth.",
+    "text": "I am Vess Tlauvanra, artisan of Xaalben, born 1161 in Dobeth. Worried about Abaeth on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -351,9 +353,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Hleewenzi on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Belkyn Mleanrael, farmhand of Xaalben, born 1174 in Falanenerwin.",
+    "text": "I am Belkyn Mleanrael, farmhand of Xaalben, born 1174 in Falanenerwin. Worried about Hleewenzi on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -389,9 +393,11 @@
     "sector": "agriculture"
    },
    "mood": "settled",
-   "hooks": [],
+   "hooks": [
+    "Worried about Munghym on the road to Vhaltha, where 7 bandits ride"
+   ],
    "introduction": {
-    "text": "I am Snix Zaezzir, farmhand of Xaalben, born 1155 in Xaalben.",
+    "text": "I am Snix Zaezzir, farmhand of Xaalben, born 1155 in Xaalben. Worried about Munghym on the road to Vhaltha, where 7 bandits ride.",
     "model": "draft writer"
    },
    "biography": null
@@ -676,6 +682,253 @@
    "hooks": [],
    "introduction": {
     "text": "I am Jaezryn Zaurvyl, of Xaalben, a young one, born 1205 in Xaalben.",
+    "model": "draft writer"
+   },
+   "biography": null
+  }
+ ],
+ "outlaws": [
+  {
+   "id": "npc:58:19",
+   "name": "Vorgaloth",
+   "family": "Baeraera",
+   "sex": "male",
+   "age": 42,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10038",
+   "home": "building:58:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Vorgaloth Baeraera, of Xaalben, living rough, born 1169 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:20",
+   "name": "Varn",
+   "family": "Auvael",
+   "sex": "male",
+   "age": 36,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10039",
+   "home": "building:58:farmstead:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Varn Auvael, of Xaalben, living rough, born 1175 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:21",
+   "name": "Xulvessa",
+   "family": "Duskrykryn",
+   "sex": "female",
+   "age": 18,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10040",
+   "home": "building:58:townhouse:2",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Xulvessa Duskrykryn, of Xaalben, living rough, born 1193 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:22",
+   "name": "Velkaloth",
+   "family": "Aleaneth",
+   "sex": "male",
+   "age": 27,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10041",
+   "home": "building:58:farmstead:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Velkaloth Aleaneth, of Xaalben, living rough, born 1184 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:23",
+   "name": "Ilvrith",
+   "family": "Auvael",
+   "sex": "male",
+   "age": 46,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10042",
+   "home": "building:58:cottage:4",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvrith Auvael, of Xaalben, living rough, born 1165 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:24",
+   "name": "Ilvrith",
+   "family": "Hunzauvael",
+   "sex": "male",
+   "age": 38,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10043",
+   "home": "building:58:townhouse:3",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Ilvrith Hunzauvael, of Xaalben, living rough, born 1173 in Xaalben. Lives outside the law on the road to Vhaltha.",
+    "model": "draft writer"
+   },
+   "biography": null
+  },
+  {
+   "id": "npc:58:25",
+   "name": "Elrith",
+   "family": "Zaurvyl",
+   "sex": "male",
+   "age": 26,
+   "role": "outlaw",
+   "profession": null,
+   "tier": "basic",
+   "identity": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "polityId": "region:azgaar-state:3",
+    "faithId": "faith:azgaar:9",
+    "ancestryId": "darkElf"
+   },
+   "upbringing": {
+    "cultureId": "umbra-kori",
+    "cultureSeedId": null,
+    "settlementId": "settlement:azgaar-burg:58",
+    "householdId": null
+   },
+   "householdId": "household:58:f0-10044",
+   "home": "building:58:cottage:5",
+   "workplace": null,
+   "mood": "settled",
+   "hooks": [
+    "Lives outside the law on the road to Vhaltha"
+   ],
+   "introduction": {
+    "text": "I am Elrith Zaurvyl, of Xaalben, living rough, born 1185 in Xaalben. Lives outside the law on the road to Vhaltha.",
     "model": "draft writer"
    },
    "biography": null
