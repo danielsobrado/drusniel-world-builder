@@ -18,6 +18,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
+import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 import { compareGallerySheets, perceptualFailures, PERCEPTUAL_BANDS, treeProxyFallbackOnly } from './lib/vegetation-lod-perceptual.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -45,6 +46,8 @@ function positiveInteger(name, fallback) {
 }
 
 const baseUrl = readArg('url', 'http://localhost:5173').replace(/\/$/, '');
+// QA arm of the vegetation response plan, on the page navigation only.
+const vegetationResponse = vegetationResponseArg(readArg('vegetationResponse'));
 const outputDirectory = path.resolve(readArg(
   'out',
   path.join(root, 'tmp', 'vegetation-lod-qa'),
@@ -88,7 +91,7 @@ try {
   });
   page.on('pageerror', (error) => browserErrors.push(`page: ${error.message}`));
 
-  await page.goto(`${baseUrl}/?vegetationLodQa=1`, {
+  await page.goto(withVegetationResponse(`${baseUrl}/?vegetationLodQa=1`, vegetationResponse), {
     waitUntil: 'domcontentloaded',
     timeout: timeoutMs,
   });
@@ -103,6 +106,8 @@ try {
     null,
     { timeout: timeoutMs },
   );
+  const vegetationResponseState = await readVegetationResponse(page);
+  console.log('vegetationResponse', vegetationResponseState?.requested ?? 'config', vegetationResponseState?.activePath);
 
   // Variant residency deliberately loads rocks first. QA needs the bush set as
   // a fixture, not a traversal-order test, so acquire only missing bush assets
@@ -493,6 +498,7 @@ try {
   report.uvAttributeQueries = await page.evaluate(() => window.__vegetationUvProbe?.snapshot() ?? null);
   report.passed = report.checks.every((check) => check.passed)
     && browserErrors.length === 0;
+  report.vegetationResponse = vegetationResponseState;
   fs.writeFileSync(reportPath, `${JSON.stringify(report, null, 2)}\n`);
 
   const failed = report.checks.filter((check) => !check.passed);

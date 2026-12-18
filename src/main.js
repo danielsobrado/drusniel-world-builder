@@ -121,6 +121,7 @@ import { createSpellSurfacePress } from './editor/spells/spellSurfacePress.js';
 import { createRiverFallSiteSource } from './editor/water/RiverFallSites.js';
 import { resolveWaterQualityFeatures } from './editor/water/WaterQuality.js';
 import { configureSea, updateSeaState } from './editor/water/seaState.js';
+import { vegetationResponseState } from './editor/stylized/forest/vegetationResponse.js';
 import { classifyFootstepGround, FOOTSTEP_GROUNDS } from './editor/audio/footstep_surface.js';
 import { FootstepLoops } from './editor/audio/footstep_loops.js';
 import { createGroundSnowSampler } from './editor/materials/GroundSnowSampler.js';
@@ -2777,7 +2778,7 @@ const settlementGroundBounce = new SettlementGroundBounce(
   resources.own(hudVisibility);
   const hudPresentation = new HudPresentationBindings({visibility:hudVisibility,viewMode:viewModeController,escapeStack,viewport:terrainView.renderer.domElement});
   resources.own(hudPresentation);
-  if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor,{hudVisibility,hudPresentation});
+  if (import.meta.env.DEV && window.__editor) Object.assign(window.__editor,{hudVisibility,hudPresentation,vegetationResponse:vegetationResponseState});
   if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('qaVisual') === '1') {
     const visualQa = new WorldVisualQa(window.__editor, { gpuProfiler: admissionGpuProfiler });
     window.__worldVisualQa = visualQa;

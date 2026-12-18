@@ -23,6 +23,7 @@ import { captureVisualSource } from './lib/world-visual-source.mjs';
 import { regionStats } from './lib/look-metrics.mjs';
 import { shadeBreakdownTable } from './lib/shade-breakdown.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
+import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -32,7 +33,10 @@ const { values: args } = parseArgs({ options: {
   modes: { type: 'string', default: 'D00,D01,D16,D17,D19' },
   hour: { type: 'string', default: '12' },
   out: { type: 'string', default: 'tmp/shade-breakdown' },
+  // QA arm of the vegetation response plan, forwarded to arm B only.
+  vegetationResponse: { type: 'string' },
 } });
+const vegetationResponse = vegetationResponseArg(args.vegetationResponse);
 const arms = (args.arm ?? []).map((value) => {
   const [name, url] = value.split('=');
   if (!name || !/^https?:\/\//.test(url ?? '')) throw new Error(`--arm must be NAME=URL, got ${value}`);
@@ -76,8 +80,10 @@ try {
       const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
       // A diagnostic mode clones every material: the recompile stalls frames for a while.
       page.setDefaultTimeout(300000);
-      await page.goto(`${arm.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
+      await page.goto(withVegetationResponse(`${arm.url}/?qaVisual=1`, arm.name === 'B' ? vegetationResponse : null), { waitUntil: 'domcontentloaded', timeout: 600000 });
       await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+      entry.vegetationResponse = await readVegetationResponse(page);
+      console.log(arm.name, 'vegetationResponse', entry.vegetationResponse?.requested ?? 'config', entry.vegetationResponse?.activePath);
       if (calibrations.has(arm.name)) {
         entry.calibration = await page.evaluate(async (values) => {
           const { foliageCalibrationState, setFoliageCalibrationOverride } = await import('/src/editor/stylized/forest/foliageCalibration.js');

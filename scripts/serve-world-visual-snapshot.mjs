@@ -6,6 +6,7 @@ import {createServer} from 'vite';
 import viteConfig from '../vite.config.js';
 import {compileYamlModule} from './compiled-yaml-plugin.mjs';
 import {validateFoliageCutoutEdgeAir} from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
+import {applyVegetationReleaseIds,parseVegetationReleaseIds} from './lib/vegetation-response/release.mjs';
 
 // QA-only immutable source/atlas snapshot. Never changes the shared checkout.
 const root=process.cwd(),revision=execFileSync('git',['rev-parse',process.argv[2]??'HEAD'],{encoding:'utf8'}).trim();
@@ -43,6 +44,16 @@ if(edgeOverride!==undefined) {
  const bytes=Buffer.from(original.replace(field,`  foliageCutoutEdgeAir: ${value}`));
  files.set(key,bytes);fileHashes[filename]=createHash('sha256').update(bytes).digest('hex');
 }
+// QA-only release fixture: QA_VEGETATION_RELEASE_IDS=V01,V02 enables exactly those vegetation
+// response effects in the archived YAML, before hashes are computed (plan V00/V10).
+const releaseIdsOverride=process.env.QA_VEGETATION_RELEASE_IDS;
+let vegetationReleaseIds;
+if(releaseIdsOverride!==undefined) {
+ vegetationReleaseIds=parseVegetationReleaseIds(releaseIdsOverride);
+ const filename='editor.config.yaml',key=normalize(filename);
+ const bytes=Buffer.from(applyVegetationReleaseIds(files.get(key).toString(),vegetationReleaseIds));
+ files.set(key,bytes);fileHashes[filename]=createHash('sha256').update(bytes).digest('hex');
+}
 const interiorControl='docs/plans/interior-hybrid-gi/fixtures/marlne.json';
 if(execFileSync('git',['ls-tree','--name-only',revision,'--',interiorControl],{encoding:'utf8'}).trim()) {
  const bytes=execFileSync('git',['show',revision+':'+interiorControl]);
@@ -74,7 +85,8 @@ const candidateCacheEnvironment=createHash('sha256').update(JSON.stringify([
  ]),
 ])).digest('hex');
 const manifest={schemaVersion:1,candidateCacheEnvironment,frozen:true,sourceSha:revision,harnessSha:harnessRevision,atlasSha:atlasRevision,sha256:digest.digest('hex'),files:fileHashes,capturedAt:new Date().toISOString(),
- ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}})};
+ ...(edgeOverride===undefined?{}:{configOverrides:{foliageCutoutEdgeAir:Number(edgeOverride)}}),
+ ...(vegetationReleaseIds===undefined?{}:{vegetationReleaseIds})};
 const mime=file=>file.endsWith('.png')?'image/png':file.endsWith('.json')?'application/json':file.endsWith('.ktx2')?'image/ktx2':'application/octet-stream';
 const snapshot={name:'immutable-world-visual-snapshot',enforce:'pre',
  // Vite resolves imports on disk, so it cannot find a file that only the frozen revision has.

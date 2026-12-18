@@ -1873,6 +1873,26 @@ were trimmed and levelled offline but not heard in game.
   `true`; then against `c69465a4` for all of it. Frame-time p95, draws, and hitches when the first animal or person of a
   kind appears.
 
+### 68. Vegetation response · native acceptance of V00 onwards — queued
+
+- Added 2026-12-18. Not approved to run. Plan: [vegetation lighting and motion](plans/vegetation-lighting-and-motion-2026-12-17.md);
+  evidence and per-row status: [vegetation response](qa/vegetation-response-2026-12-18.md). `BASE` is
+  `6dccbdc0b13c36b71c1f3c8649e769af128399f5`; `CAND` is the latest `main` commit that the report names for the rows to
+  test. Native RTX 4080 only; the general preconditions above apply.
+- Servers, each in its own terminal, after checking both SHAs are full and fixed:
+  `node scripts/serve-world-visual-snapshot.mjs $BASE 5270 $CAND` and `node scripts/serve-world-visual-snapshot.mjs $CAND 5271 $CAND`.
+  Check `Invoke-RestMethod http://127.0.0.1:5270/__worldVisualSource` and the same on 5271 before and after.
+- V00 gate first, before any effect is compared: `node scripts/run-vegetation-response-qa.mjs --base http://127.0.0.1:5270
+  --url http://127.0.0.1:5271 --suite visual --arms p0 --out tmp/vegetation-response/$CAND/batch-01/v00`. Only the
+  `control` comparison (BASE against candidate `off`) is judged here: it must sit within repeat noise. Fixture and
+  missing-shot jobs report `BLOCKED` until their harness lands; that exit code is expected for now, the captured shots are
+  still compared.
+- Then `npm run qa:perf -- --headed --url "http://127.0.0.1:5271/?qaEnvironmentLooks=1&vegetationResponse=off" --qa chunk-cross
+  --pose core-rainforest --density dense-forest --warmup 40 --settle --duration 20 --gpuTimings 1 --hitchMs 16.667` against
+  the same on 5270 without the parameter, A B B A, to show `off` costs nothing.
+- Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region
+  repeat noise. Later rows add their arms to this item as they reach `CPU_PASS`.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):

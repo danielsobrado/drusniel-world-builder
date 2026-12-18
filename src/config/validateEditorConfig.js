@@ -1,4 +1,5 @@
 import { validateOpticalProfile, validateSpeciesOpticalProfiles } from '../editor/stylized/forest/speciesOpticalProfiles.js';
+import { parseVegetationResponseSettings } from '../editor/stylized/forest/vegetationResponseSettings.js';
 import { validateSimulationConfig } from './validateSimulationConfig.js';
 import { validateDerivedCacheConfig } from './validateDerivedCacheConfig.js';
 import { clumpsFormCarpet, clumpsPerCell } from '../editor/stylized/grassLodMath.js';
@@ -712,6 +713,7 @@ function validateStylizedSurface(config) {
   }
 
   validateSpeciesOpticalProfiles(surface.trees?.foliageLighting?.bySpecies);
+  parseVegetationResponseSettings(surface.vegetationResponse);
   const treeVariants = surface.assets?.treeVariants ?? [];
   if (!Array.isArray(treeVariants)) {
     throw new Error(

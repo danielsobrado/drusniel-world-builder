@@ -18,6 +18,7 @@ import { prepareTerrainCache, finishTerrainCache } from './lib/vegetation-lab-te
 import { preparePlacementCache, finishPlacementCache } from './lib/vegetation-lab-placement-cache.mjs';
 import { prepareSurfaceCache, finishSurfaceCache } from './lib/vegetation-lab-surface-cache.mjs';
 import { compareLabImages } from './lib/vegetation-lab-diff.mjs';
+import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const BROWSER_ARGS = ['--enable-unsafe-webgpu', '--ignore-gpu-blocklist', '--disable-background-timer-throttling'];
@@ -33,6 +34,8 @@ const { values } = parseArgs({ options: {
   out: { type: 'string' }, interactive: { type: 'boolean', default: false },
   // One sweep file across a day: overrides the sweep's lighting hour (validated with it).
   hour: { type: 'string' },
+  // QA arm of the vegetation response plan, on the page navigation only.
+  vegetationResponse: { type: 'string' },
 } });
 
 async function writeReport(out, report) {
@@ -67,8 +70,10 @@ async function main() {
     report.surfaceCache = await prepareSurfaceCache(context, report.source, values['surface-cache'], config.surfaceCache);
     const page = await context.newPage();
     errors = createBrowserErrorMonitor(page);
-    await page.goto(new URL('/?qaVisual=1', values.url).href, { waitUntil: 'domcontentloaded' });
+    await page.goto(withVegetationResponse(new URL('/?qaVisual=1', values.url).href, vegetationResponseArg(values.vegetationResponse)), { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => typeof window.__worldVisualQa?.setVegetationLabParameters === 'function', null, { timeout: 180000 });
+    report.vegetationResponse = await readVegetationResponse(page);
+    console.log('vegetationResponse', report.vegetationResponse?.requested ?? 'config', report.vegetationResponse?.activePath);
     report.adapter = await page.evaluate(async () => {
       const renderer = window.__editor.terrainView.renderer;
       const info = renderer.backend?.adapter?.info;

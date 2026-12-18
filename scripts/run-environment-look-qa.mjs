@@ -16,6 +16,7 @@ import { captureMaterialLab } from './lib/material-lab-qa.mjs';
 import { stampShot } from './lib/world-visual-stamp.mjs';
 import { expandReleaseMatrix, nightGatesFor } from './lib/look-release-matrix.mjs';
 import { validateFoliageCutoutEdgeAir } from '../src/editor/stylized/forest/foliageCutoutEdgeConfig.js';
+import { readVegetationResponse, vegetationResponseArg, withVegetationResponse } from './lib/vegetation-response/url.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
@@ -28,7 +29,10 @@ const { values: args } = parseArgs({ options: {
   supersample: { type: 'boolean', default: false },
   // The biome release matrix (fixture `matrix`): every biome x hour x its weather, on top of the shots.
   matrix: { type: 'boolean', default: false },
+  // QA arm of the vegetation response plan (off|V01..V09|p0|all), on the page navigation only.
+  vegetationResponse: { type: 'string' },
 } });
+const vegetationResponse = vegetationResponseArg(args.vegetationResponse);
 const edgeAir = args['cutout-edge-air'] === undefined ? null : Number(args['cutout-edge-air']);
 if (edgeAir !== null) {
   if (!args['cutout-edge-air'].trim()) throw new Error('Empty --cutout-edge-air.');
@@ -118,8 +122,10 @@ try {
   ] });
   const page = await browser.newPage({ viewport: report.viewport, deviceScaleFactor: report.deviceScaleFactor });
   monitor = createBrowserErrorMonitor(page);
-  await page.goto(`${args.url}/?qaVisual=1`, { waitUntil: 'domcontentloaded', timeout: 600000 });
+  await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
   await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000 });
+  report.vegetationResponse = await readVegetationResponse(page);
+  console.log('vegetationResponse', report.vegetationResponse?.requested ?? 'config', report.vegetationResponse?.activePath);
   report.adapter = await page.evaluate(async () => {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance', featureLevel: 'compatibility' });
     return { vendor: adapter?.info.vendor, architecture: adapter?.info.architecture, description: adapter?.info.description,

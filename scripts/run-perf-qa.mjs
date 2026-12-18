@@ -18,6 +18,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { defaultPerfQaTimeoutMs } from './lib/perf-qa-timeout.mjs';
 import { resolvePerfPose } from './lib/perf-vegetation-census.mjs';
 import { waitForPerfRunLock } from './perf-run-lock.mjs';
+import { vegetationResponseArg } from './lib/vegetation-response/url.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -105,6 +106,8 @@ const query = new URLSearchParams({
 setOptionalQuery(query, 'buildings', buildings);
 setOptionalQuery(query, 'density', density);
 setOptionalQuery(query, 'gpuTimings', readArg('gpuTimings'));
+// `--vegetationResponse off|V01..V09|p0|all`: the vegetation response QA arm.
+setOptionalQuery(query, 'vegetationResponse', vegetationResponseArg(readArg('vegetationResponse')));
 setOptionalQuery(query, 'lodBaseline', readArg('lodBaseline'));
 setOptionalQuery(query, 'lodSubmissionDiagnostics', readArg('lodSubmissionDiagnostics'));
 setOptionalQuery(query, 'contactOcclusion', readArg('contactOcclusion'));

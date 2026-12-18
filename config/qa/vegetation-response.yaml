@@ -1,0 +1,123 @@
+# Vegetation response QA (docs/plans/vegetation-lighting-and-motion-2026-12-17.md, V00/V10).
+# Thresholds are the plan's proposed release limits: never loosen one after seeing a failure.
+# Poses come from scripts/fixtures/environment-look-shots.json; `fixture: occlusion` is the
+# deterministic test scene the plan specifies (pending: scripts/fixtures/vegetation-response-scene).
+schemaVersion: 1
+capture:
+  seed: 4217
+  playerHeightMetres: 1.7
+  fovDegrees: 68
+  viewport: {width: 1600, height: 900, deviceScaleFactor: 1}
+  settle: {warmupFrames: 32, recordFrames: 120, hz: 60}
+  fixtureCamera: {position: [0, 1.7, 10], lookAt: [0, 1, 0]}
+  # The runner first compares BASE without overrides with candidate `off`, then `off` with each arm.
+  controlArm: 'off'
+
+thresholds:
+  visual:
+    repeats: 3
+    minChangeCodeValues: 1
+    noiseMultiple: 3
+    minRegionPixels: 256
+  grounding:
+    groundContrastMin: 45
+    deciduousShadedGroundMeanMin: 35
+    footFloorRatioMaxDrop: 0.05
+    grasslandMeanLumaMaxChange: 0.01
+  motion:
+    jitterSamples: 8
+    errorPercentile: 95
+    edgeLinearLuminanceMin: 0.08
+    uncoveredFrames: 4
+  performance:
+    gpuP50Ms: 0.50
+    gpuP95Ms: 0.75
+    cpuP95Ms: 0.30
+    frameP95Ms: 0.50
+    frameBudgetMs: 16.667
+    coldStartMaxIncrease: 0.02
+    persistentTextureBytes: 65536
+    blocks: 3
+    extendedBlocks: 5
+    minPassingOfExtended: 4
+  rows:
+    V01: {luminanceError: 0.005, minLuminance: 0.001, channelShift: 0.18, identity: 1.0e-6}
+    V02: {gapAgreementMetres: 0.01, movingPixelShare: 0.02, movingPixelDelta: 0.02, clearPermissionShare: 0.20, opaqueTransmission: 1.0e-5}
+    V03: {hemisphereDirections: 64, diffuseEnergyIncrease: 0.02, clippedPixelIncrease: 0.005}
+    V04: {unitNormal: 1.0e-4, seamDegrees: 5, flickerReduction: 0.10, edgeContrastLoss: 0.05}
+    V05: {codeValues: 2}
+    V06: {flatRoot: [1, 0.65, 0.22], exposedCrown: 1.08, fullLee: 0.45}
+    V07: {understoryCrownLumaMax: 1.10, floorSaturation: 0.10, pairwiseDistanceRetained: 0.90}
+    V08: {distantCardReduction: 0.10}
+    V09: {temporalErrorReduction: 0.10, clipRegression: 0.02, edgeContrastLoss: 0.05}
+
+jobs:
+  - id: shade
+    suite: visual
+    poses: [core-deciduous, core-rainforest, core-temperate-rainforest, core-taiga]
+    hours: [12]
+    weather: 'off'
+    observe: Crown colour, feet, floor contrast, understory and bark
+  - id: backlight
+    suite: visual
+    poses: [forest, core-rainforest]
+    hours: [7, 12, 18.6, 21]
+    weather: 'off'
+    facings: [sun, antiSun]
+    observe: Fixed camera plus direction toward sun and opposite, no glow at night
+  - id: controls
+    suite: visual
+    poses: [grassland, desert, glacier, coast, town, stonehold]
+    hours: [12]
+    weather: 'off'
+    observe: Untouched open patches, exposed bank, masonry, custom biome
+  - id: climate
+    suite: visual
+    poses: [wetland, core-taiga, forest]
+    hours: [12]
+    weather: [rain, snow, storm]
+    pairedClear: true
+    observe: No second wet/snow coat or dry LOD band
+  - id: border
+    suite: visual
+    poses: [edge-deciduous-grassland, core-wetland, forest-air]
+    hours: [12]
+    weather: 'off'
+    traversal: [near, mid, far, mirrored, reentry]
+    observe: Near, mid, far, mirrored traversal, streamed re-entry
+  - id: occlusion
+    suite: visual
+    fixture: occlusion
+    hours: [9, 16]
+    weather: 'off'
+    observe: Bright gap beside opaque roof/wall, moving shadow over different heights
+  - id: motion
+    suite: motion
+    poses: [canopy-sky, grassland, core-rainforest, town]
+    hours: [12]
+    weather: 'off'
+    clips: [calm, gust, pan, turn, rebase, lodTransition]
+    observe: Calm, gust, pan, turn, rebase, proxy and card transitions
+  - id: visibility
+    suite: visual
+    fixture: visibility
+    scenes: [dense-fog, sealed-room, open-doorway]
+    hours: [12]
+    weather: 'off'
+    observe: Saved work where hidden, no loss beyond opening
+  - id: perf
+    suite: perf
+    routes:
+      - {pose: core-rainforest, density: dense-forest}
+      - {pose: core-deciduous, density: dense-forest}
+      - {pose: core-taiga, density: dense-forest}
+      - {pose: grassland}
+      - {pose: town}
+    qa: chunk-cross
+    viewport: {width: 1920, height: 1080, deviceScaleFactor: 1}
+    warmup: 40
+    durationSeconds: 20
+    hitchMs: 16.667
+    pattern: [A1, B1, B2, A2]
+    stages: [p0, all, release]
+    coldStartProfiles: 5

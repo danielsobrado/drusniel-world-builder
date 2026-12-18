@@ -8,6 +8,7 @@ import yaml from 'js-yaml';
 import { resolveLabSite } from './lib/vegetation-lab-config.mjs';
 import { expandVegetationMatrix, summarizeVegetationRun, verifyMatrixArtifacts } from './lib/vegetation-lab-matrix.mjs';
 import { captureVisualSource, visualSourceStayedFixed } from './lib/world-visual-source.mjs';
+import { vegetationResponseArg } from './lib/vegetation-response/url.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const { values } = parseArgs({ options: {
@@ -16,7 +17,10 @@ const { values } = parseArgs({ options: {
   catalog: {type:'string', default:path.join(ROOT,'docs/qa/world-surface-context/pr-00/cameras.yaml')},
   sweep: {type:'string', default:path.join(ROOT,'config/qa/foliage-c2-verification.yaml')},
   out: {type:'string'}, cache: {type:'string'}, 'continue-on-error': {type:'boolean', default:false},
+  // QA arm of the vegetation response plan, forwarded to every child sweep.
+  vegetationResponse: {type:'string'},
 } });
+const vegetationResponse = vegetationResponseArg(values.vegetationResponse);
 
 function run(args) {
   return new Promise((resolve,reject)=>{
@@ -54,6 +58,7 @@ async function main() {
         if (!visualSourceStayedFixed(source,await captureVisualSource(values.url,ROOT))) throw new Error('Matrix source changed.');
         const args=['--url',values.url,'--catalog',path.resolve(values.catalog),'--site',job.site,
           '--hour',String(job.hour),'--sweep',path.resolve(values.sweep),'--out',dir];
+        if (vegetationResponse) args.push('--vegetationResponse',vegetationResponse);
         if (values.cache) for (const flag of ['candidate-cache','terrain-cache','placement-cache','surface-cache']) args.push('--'+flag,path.resolve(values.cache));
         await run(args);
         const result=JSON.parse(await readFile(path.join(dir,'report.json'),'utf8'));

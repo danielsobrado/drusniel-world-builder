@@ -30,6 +30,7 @@ import { getArchitectureGrammarHash } from '../../world/settlements/SettlementAr
 import { getSettlementVisualQualityHash } from '../../../config/SettlementVisualQualityConfig.js';
 import { sampleGroundContactCpu, groundContactUniforms } from '../../stylized/groundContact/GroundContactState.js';
 import { setFoliageVisualOverride, foliageVisualState } from '../../stylized/forest/foliageLight.js';
+import { setVegetationResponseOverride, vegetationResponseState } from '../../stylized/forest/vegetationResponse.js';
 import { formatWorldVisualStamp, worldVisualSource, worldVisualStamp, WorldVisualStampOverlay } from './WorldVisualStamp.js';
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
 
@@ -504,6 +505,13 @@ export class WorldVisualQa {
     return foliageVisualState();
   }
   vegetationLabParameters() {return foliageVisualState();}
+  /** Effective vegetation response arm, digest, live consumers and uniforms (plan V00). */
+  vegetationResponse() {return vegetationResponseState();}
+  setVegetationResponseParameters(values = null) {
+    if(this.disposed)throw new Error('Visual QA is disposed.');
+    setVegetationResponseOverride(values);
+    return vegetationResponseState();
+  }
   refreshVegetationLabShadows() {return refreshVegetationLabShadows(this.editor);}
   vegetationLabRenderState() {return vegetationLabRenderState(this.editor);}
   setVegetationGraphMode(mode = 'baseline') {

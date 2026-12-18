@@ -3022,6 +3022,22 @@ stylizedSurface:
     radiusPerScale: 1.2
     treeStrength: 1
     rockStrength: 0.8
+  # Vegetation lighting and motion response (docs/plans/vegetation-lighting-and-motion-2026-12-17.md).
+  # Proposed candidate values, all off until native acceptance (V10). Parsed and validated as a
+  # whole even while disabled (forest/vegetationResponseSettings.js); QA thresholds live in
+  # config/qa/vegetation-response.yaml. QA pages pick an arm with ?vegetationResponse=off|V01..V09|p0|all.
+  vegetationResponse:
+    enabled: false
+    features: {V01: false, V02: false, V03: false, V04: false, V05: false, V06: false, V07: false, V08: false, V09: false}
+    sky: {share: 0.14, minCanopy: 0.10, fullCanopy: 0.80, maxChannelShift: 0.18, overcastScale: 0.55}
+    gaps: {branchMetres: 0.12, leafMetres: 0.025, branchHz: 0.22, leafHz: 1.30, alongRadiansPerMetre: 0.45, acrossRadiansPerMetre: 1.6, minSunY: 0.12, fullSunY: 0.30, maxReceiverMetres: 6, sunBinDegrees: 2, blockerMarginMetres: 1}
+    optics: {young: 1.08, mature: 1.00, dry: 0.82, wet: 0.88, fern: 1.10, needle: 0.90}
+    normals: {nearMetres: 6, midMetres: 22, farMetres: 50, near: [0.55, 0.35, 0.10], mid: [0.25, 0.50, 0.25], far: [0.05, 0.35, 0.60], impostor: [0, 0.20, 0.80]}
+    ground: {plantShare: 0.08, litterShare: 0.12, mossGain: 0.10}
+    wind: {floor: 0.22, edge: 0.65, crown: 1.08, exposed: 1.25, lee: 0.45, min: 0.10, max: 1.50, leeMetres: 8}
+    palette: {bodyShare: 0.12, saturationLimit: 0.08, snowFade: 0.70}
+    cards: {forest: 0.80, fog: 0.65, town: 0.85, enclosed: 0.50, enterSeconds: 1.0, restoreSeconds: 0.25, transitionSeconds: 0.75}
+    history: {movingBoost: 0.10, stillReduction: 0.05, slowPixels: 0.5, fastPixels: 4, maxReactive: 0.85}
   trees:
     # Per-prototype sky visibility; no per-instance CPU or screen-space pass.
     canopyOcclusion: { resolution: 16, density: 0.65 }
