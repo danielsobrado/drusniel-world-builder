@@ -73,6 +73,7 @@ export function runtimeAssetSources(
   extractionManifest,
   wildlifeManifest,
   characterManifest = { assets: [] },
+  { onMissing = null } = {},
 ) {
   const extractedSources = new Map();
   for (const output of extractionManifest.sources.flatMap((source) => source.outputs)) {
@@ -85,7 +86,8 @@ export function runtimeAssetSources(
     );
   }
 
-  return configuredRuntimeScenes(editorConfig).map((scene) => {
+  // `onMissing(scene, source)` skips a scene whose source is absent instead of failing (partial checkouts).
+  return configuredRuntimeScenes(editorConfig).flatMap((scene) => {
     const output = `public/${scene.replace(/^\/+/, '')}`;
     const extractedSource = extractedSources.get(scene);
     const source = extractedSource ?? slash(path.join(
@@ -94,10 +96,13 @@ export function runtimeAssetSources(
       scene.replace(/^\/?assets\//, ''),
     ));
     const sourcePath = path.resolve(repositoryRoot, source);
-    if (!sourcePath.startsWith(`${path.resolve(repositoryRoot)}${path.sep}`)
-        || !fs.existsSync(sourcePath)) {
+    if (!sourcePath.startsWith(`${path.resolve(repositoryRoot)}${path.sep}`)) {
+      throw new Error(`Runtime asset ${scene} has a source outside the repository.`);
+    }
+    if (!fs.existsSync(sourcePath)) {
+      if (onMissing) { onMissing(scene, source); return []; }
       throw new Error(`No canonical unoptimized source exists for runtime asset ${scene}.`);
     }
-    return { scene, source, output };
+    return [{ scene, source, output }];
   });
 }

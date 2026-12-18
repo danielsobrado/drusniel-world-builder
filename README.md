@@ -37,6 +37,38 @@ npm run verify
 npm run dev
 ```
 
+### Getting the 3D models
+
+The runtime models (`public/assets/**/*.glb`) and their sources are git-ignored, so a fresh
+clone has almost none of them. The editor still opens, but walk mode stops at "Entering the
+world" naming the first missing model, and trees, rocks, grass and plants are absent. On a new
+machine, fill them in this order:
+
+1. **Copy from a machine that has them** (fastest, and the only way for licensed packs):
+   `public/assets/`, `assets/runtime-sources/`, `assets/extracted/` and `assets/source-cache/`.
+2. **Rebuild what can be downloaded** (Poly Haven scans are CC0; the scan and tree builds
+   need Blender 5 on `PATH` or in `BLENDER_EXECUTABLE`):
+
+   ```bash
+   npm run fetch:understory-sources   # ferns, flowers, logs, shrubs (~240 MiB)
+   npm run build:understory-scans
+   npm run fetch:tree-sources         # needle, leaf and bark scans for the tree builders
+   blender -b --factory-startup --python tools/blender/boreal_trees/build_boreal_trees.py -- --no-render
+   # the same for rainforest_trees, savanna_trees and swamp_trees
+   npm run optimize:runtime-assets -- --available-only
+   ```
+
+   `--available-only` publishes every model whose source exists, lists the rest, and leaves the
+   committed `assets/runtime-asset-manifest.json` untouched. A release build runs without it.
+   The donor rocks come from `scripts/prepare-donor-rock-assets.mjs` (set `DONOR_ROCKS_GLB` to the
+   grass-test `fantasy/rocks.glb`; the Gods' End import keeps a copy under
+   `public/assets/gods-end/Assets/terrain/fantasy/`) and need `npm install --no-save draco3dgltf`.
+3. **Licensed packs cannot be scripted.** The Sketchfab scenes behind the extracted trees, grass,
+   characters and wildlife are listed with their source URLs in `assets/extracted/*manifest.json`.
+   Download them by hand into the listed `input` paths, then run `npm run extract:authored-assets`.
+
+`npm run validate:assets` reports what is still missing.
+
 Three.js is pinned to r187 (0.187.0). World generation, streaming, player movement, rendering, terrain limits, and editor settings are in `editor.config.yaml`. Object definitions are in `config/objects.yaml`.
 
 ## Infinite terrain streaming

@@ -367,6 +367,14 @@ async function prepareSource(sourcePath, normalizedPath) {
   fs.writeFileSync(normalizedPath, await sourceIo.writeBinary(document));
 }
 
+/**
+ * `--available-only`: for a checkout without every source (a second machine). Publishes the
+ * GLBs whose sources exist, lists the rest, and leaves the committed manifest untouched, so a
+ * partial run never rewrites it. A release build runs without the flag.
+ */
+const availableOnly = process.argv.includes('--available-only');
+const skipped = [];
+
 async function main() {
   const editorConfig = yaml.load(fs.readFileSync(editorConfigPath, 'utf8'));
   const extractionManifest = JSON.parse(fs.readFileSync(extractionManifestPath, 'utf8'));
@@ -380,10 +388,14 @@ async function main() {
     extractionManifest,
     wildlifeManifest,
     characterManifest,
+    availableOnly ? { onMissing: (scene, source) => skipped.push({ scene, source }) } : {},
   );
   const textureTiers = runtimeAssetTextureTiers(editorConfig);
   const expectedScenes = configuredRuntimeScenes(editorConfig);
-  if (assets.length !== expectedScenes.length) {
+  if (availableOnly) {
+    for (const { scene, source } of skipped) console.warn(`skipped ${scene}: no source at ${source}`);
+    console.warn(`--available-only: ${assets.length} of ${expectedScenes.length} runtime GLBs have sources here.`);
+  } else if (assets.length !== expectedScenes.length) {
     throw new Error('Runtime asset source mapping is incomplete.');
   }
   const configuredNames = requiredNamesByScene(editorConfig);
@@ -542,7 +554,7 @@ async function main() {
         replaceFileAtomically(stagedPath, outputPath);
         published.push({ outputPath, backupPath, existed });
       }
-      replaceFileAtomically(stagedManifestPath, runtimeManifestPath);
+      if (!availableOnly) replaceFileAtomically(stagedManifestPath, runtimeManifestPath);
     } catch (error) {
       for (const publishedAsset of published.reverse()) {
         if (publishedAsset.existed) {
