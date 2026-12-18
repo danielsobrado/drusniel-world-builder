@@ -45,6 +45,7 @@ import { SAVANNA_BADLANDS_BIOME_FLORA } from './biomeFloraSavannaBadlands.js';
 import { TEMPERATE_ROAD_FARM_BIOME_FLORA } from './biomeFloraTemperateRoadFarm.js';
 import { TROPICAL_BIOME_FLORA } from './biomeFloraTropical.js';
 import { WETLAND_RAINFOREST_BIOME_FLORA } from './biomeFloraWetlandRainforest.js';
+import { applyFoliageReactiveResponse } from '../forest/foliageReactive.js';
 
 export const BIOME_FLORA_CATALOG = Object.freeze([
   ...COASTAL_ARID_BIOME_FLORA,
@@ -129,7 +130,7 @@ function createLivingPlantMaterial(entry, config, environment = {}, deadwoodNois
     contact, height: contact.heightAbove, settings,
   });
   applyCloudShadow(material, config.sky);
-  return assignBushFoliageMaterialData(material);
+  return applyFoliageReactiveResponse(assignBushFoliageMaterialData(material), 'bush');
 }
 
 /**

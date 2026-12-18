@@ -43,6 +43,7 @@ import {
 } from './UnderstoryClearance.js';
 import { collectTreeBases, sampleMicrohabitat } from './MicrohabitatField.js';
 import { resolveLeafResponseClass } from './forest/leafTransmissionResponse.js';
+import { applyFoliageReactiveResponse } from './forest/foliageReactive.js';
 
 const DETAIL_UP = new THREE.Vector3(0, 1, 0);
 const DETAIL_REPRESENTATIONS = Object.freeze([{ band: 'near', fade: 1, ditherDirection: 1 }]);
@@ -90,7 +91,7 @@ function cloneDetailMaterial(source, { wind = null, height = 0, bounds = null, m
   }
   applyJungleMist(material, ambientEffects);
   material.needsUpdate = true;
-  return foliageConfig ? assignBushFoliageMaterialData(material) : material;
+  return foliageConfig ? applyFoliageReactiveResponse(assignBushFoliageMaterialData(material), 'bush') : material;
 }
 
 /**

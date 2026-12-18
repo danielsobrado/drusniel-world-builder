@@ -40,6 +40,7 @@ import { setRuntimeUserData } from '../../render/materials/runtimeUserData.js';
 import { sampleWorldSurfaceContextAt } from './worldSurfaceContext/WorldSurfaceContextState.js';
 import { shadeAuthoredCrown } from './forest/authoredCrownShade.js';
 import { meanVertexColor } from './forest/meanVertexColor.js';
+import { applyFoliageReactiveResponse } from './forest/foliageReactive.js';
 export { createAuthoredTrunkMaterial, createStylizedTrunkMaterial } from './forest/TreeBarkMaterial.js';
 
 function colorNode(value) {
@@ -243,5 +244,5 @@ export function createStylizedLeafMaterial({
   }
   material.transparent = false;
   material.colorNode = environmentSurface('canopy', material.colorNode).color;
-  return assignTreeFoliageMaterialData(material);
+  return applyFoliageReactiveResponse(assignTreeFoliageMaterialData(material), 'crown');
 }

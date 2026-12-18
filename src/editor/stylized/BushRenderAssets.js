@@ -28,6 +28,7 @@ import { FITTED_BUSH_PROXY_LOBES } from './lod/bushProxyLobes.js';
 import { createBushSprayProxy } from './lod/bushSprayProxy.js';
 import { createBushCardProxyGeometry, usesCardProxy } from './lod/bushCardProxy.js';
 import { resolveBushProxyProfile, shrubFamilyProfile } from './flora/shrubFamilyProfiles.js';
+import { applyFoliageReactiveResponse } from './forest/foliageReactive.js';
 
 export { resolveBushProxyProfile };
 
@@ -89,7 +90,7 @@ export function cloneBushMaterial(source, { config = null, height = 0, tileId = 
   material.depthWrite = true;
   material.needsUpdate = true;
   applyJungleMist(material, config?.ambientEffects);
-  return assignBushFoliageMaterialData(material);
+  return applyFoliageReactiveResponse(assignBushFoliageMaterialData(material), 'bush');
 }
 
 /**
@@ -286,7 +287,7 @@ export function createBushProxyMaterial(sourceMaterial, {
   if (config) applySkywardNormal(material, proxyTexel?.rgb);
   applyCloudShadow(material, config?.sky);
   applyJungleMist(material, config?.ambientEffects);
-  return assignBushFoliageMaterialData(material);
+  return applyFoliageReactiveResponse(assignBushFoliageMaterialData(material), 'bush');
 }
 
 export function createBushProxyPrototype(prototype, options = {}) {

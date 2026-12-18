@@ -21,6 +21,7 @@ import { applyHandoff, applyPublicationFade } from './meadowFade.js';
 import { meadowPigment } from './meadowPigment.js';
 import { meadowWetCoat } from './meadowWetness.js';
 import { applyMeadowSun, createMeadowFoliageMaterial } from './meadowFoliageMaterial.js';
+import { applyFoliageReactiveResponse } from '../forest/foliageReactive.js';
 export { meadowBladeWorldNormal } from './meadowBladeNormals.js';
 
 const BLADE_ROUGHNESS = 0.78;
@@ -102,5 +103,5 @@ export function createMeadowBladeMaterial({
   });
   applyCloudShadow(material, config.sky, { cacheNoise: true });
   applyJungleMist(material, config.ambientEffects);
-  return assignGrassMaterialData(material);
+  return applyFoliageReactiveResponse(assignGrassMaterialData(material), 'grass');
 }
