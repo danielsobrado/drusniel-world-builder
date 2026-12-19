@@ -2177,6 +2177,13 @@ were trimmed and levelled offline but not heard in game.
     side), which covers most of a dense forest floor, and a blocked texel takes raw solid shadow with zero breakup, so the
     leaf breakup that `off` and BASE draw disappears. Fix: keep the existing breakup on a blocked texel (withhold only the
     new motion and transmission), and sweep each caster from the floor under its own shadow instead of the window minimum.
+  - **V03:** 24 of 24, 0 errors. The one shot over 3 × noise, temperate rainforest (3.95 vs 1.31), is not V03: the `off`
+    capture kept its HUD (minimap, run status) and a fallen log streamed differently. Backlit rainforest at 07:00 and
+    18:36 measures 3.8 against noise 1.4–1.7: above A/A noise, as its gate asks, but under the 3 × claim threshold, so the
+    visible backlight is not yet shown. In those two shots the near grass was missing, under V03 only; run live at the
+    same pose V03 keeps it at 07:00 right after the light change and 20 s later (`tmp/probe/v03-grid.png`), so that was a
+    capture transient. Recheck it in the `all` arm.
+  - **p0** (V01–V03): fails through V02, on the same six canopy shots plus taiga; one page restart.
 ### 69. Soft crown shadows · native look and frame cost — queued
 
 - Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)

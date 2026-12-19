@@ -20,6 +20,8 @@ import { readVegetationResponse, vegetationResponseArg, withVegetationResponse }
 import { qaBrowserLaunchOptions } from './lib/perf-environment.mjs';
 import { biomePoseKey, canopyPoseKey, openLookPoseCache } from './lib/look-pose-cache.mjs';
 
+/** The race's loser may still reject (a reload destroys its context): keep that from being unhandled. */
+const guarded = promise => { promise.catch(() => {}); return promise; };
 const root = fileURLToPath(new URL('../', import.meta.url));
 const { values: args } = parseArgs({ options: {
   url: { type: 'string', default: 'http://localhost:5174' },
@@ -150,8 +152,17 @@ try {
     // a timer, not animation frames, so a slow or covered window cannot stall the wait.
     for (let attempt = 1; ; attempt++) {
       await opened.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, vegetationResponse), { waitUntil: 'domcontentloaded', timeout: 600000 });
+      // A cold load compiles for minutes on the laptop: wait the full 600 s, and cut it short
+      // only once the page has seen a network-change abort.
+      const aborted = new Promise(resolve => {
+        const watch = message => { if (/ERR_NETWORK_CHANGED/.test(message.text())) { opened.off('console', watch); resolve(); } };
+        opened.on('console', watch);
+      });
       try {
-        await opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: attempt < 3 ? 240000 : 600000, polling: 1000 });
+        await Promise.race([
+          guarded(opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 })),
+          guarded(aborted.then(() => opened.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 30000, polling: 1000 }))),
+        ]);
         return opened;
       } catch (error) {
         if (attempt >= 3) throw error;

@@ -17,6 +17,8 @@ import { applyClipFrame, holdRenderLoop, releaseRenderLoop, stepFrames } from '.
  * temporal filter as shipped), reference (each frame held until the filter converges over its
  * jitter cycle) and mask (material families, D24). Headed and GPU-bound: long-run queue only.
  */
+/** The race's loser may still reject (a reload destroys its context): keep that from being unhandled. */
+const guarded = promise => { promise.catch(() => {}); return promise; };
 const { values: args } = parseArgs({ options: {
   url: { type: 'string' }, arm: { type: 'string' }, poses: { type: 'string', default: 'canopy-sky,grassland,core-rainforest,town' },
   clips: { type: 'string', default: MOTION_CLIPS.join(',') }, frames: { type: 'string', default: '30' },
@@ -80,7 +82,15 @@ try {
   page.on('pageerror', error => console.error('pageerror', error.message));
   for (let attempt = 1; ; attempt++) { // reload after a network change aborted the module requests
     await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
-    const loaded = await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 240000, polling: 1000 }).then(() => true, () => false);
+    const aborted = new Promise(resolve => {
+      const watch = message => { if (/ERR_NETWORK_CHANGED/.test(message.text())) { page.off('console', watch); resolve(); } };
+      page.on('console', watch);
+    });
+    // A cold load compiles for minutes: wait the full 600 s unless a network change aborted it.
+    const loaded = await Promise.race([
+      guarded(page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 600000, polling: 1000 })),
+      guarded(aborted.then(() => page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 30000, polling: 1000 }))),
+    ]).then(() => true, () => false);
     if (loaded) break;
     if (attempt >= 3) throw new Error('The QA page did not load in three attempts.');
   }
