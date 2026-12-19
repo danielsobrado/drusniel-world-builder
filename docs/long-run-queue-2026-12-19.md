@@ -127,7 +127,9 @@ including the RTX 5050 laptop (checkout `C:\Development\drusniel-world-builder`)
   darker grass and different foreground blades on `1643ea82`, with different
   near-grass band counts; nothing was missing in any of the 8 screenshots.
 
-### 4. Snow caps against P1's limit — ran 2026-12-19, p95 +1.5 %, GPU unchanged; decision open
+### 4. Snow caps against P1's limit — done 2026-12-19, kept by the user
+
+- **Decision (2026-12-19):** the user kept `001789d0` on `main`, accepting the p95 cost below for the caps it restores.
 
 - **Ran 2026-12-19 on `laptop-rtx5050`** (RTX 5050 Laptop, installed Chrome via `QA_BROWSER_CHANNEL=chrome`, the
   bundled Chromium would not launch). Both snapshots served with `QA_ALLOW_LOCAL_ASSETS=1
