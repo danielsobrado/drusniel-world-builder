@@ -28,6 +28,8 @@ export function createDetailBatch(source, record, buffer, capacity, preparation,
     throw new Error('Insufficient detail vertex bindings');
   }
   const material = source.material.clone();
+  // Preserve the morphology wrapper assigned to the live LOD material.
+  if (Object.hasOwn(source.material, 'setupPosition')) material.setupPosition = source.material.setupPosition;
   const mesh = new InstancedMesh(geometry, material, capacity);
   mesh.name = source.name + '-close-' + record.variant;
   mesh.layers.mask = source.layers.mask;

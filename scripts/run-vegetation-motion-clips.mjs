@@ -79,7 +79,9 @@ try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 900 }, deviceScaleFactor: 1 });
   page.on('pageerror', error => console.error('pageerror', error.message));
   for (let attempt = 1; ; attempt++) { // reload after a network change aborted the module requests
-    await page.goto(withVegetationResponse(`${args.url}/?qaVisual=1`, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
+    const url = new URL(args.url);
+    url.searchParams.set('qaVisual', '1');
+    await page.goto(withVegetationResponse(url.href, args.arm), { waitUntil: 'domcontentloaded', timeout: 600000 });
     const loaded = await page.waitForFunction(() => !!window.__worldVisualQa, null, { timeout: 240000, polling: 1000 }).then(() => true, () => false);
     if (loaded) break;
     if (attempt >= 3) throw new Error('The QA page did not load in three attempts.');

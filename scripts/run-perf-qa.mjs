@@ -494,6 +494,10 @@ const environmentModule = import(${JSON.stringify(pathToFileURL(path.join(root, 
       if (${drainSeconds} > 0) report.revisit.recovery = revisitRecovery;
     }
     report.adapter = adapter;
+    report.closeFoliage = await page.evaluate(() => ({
+      controls: window.__editor?.closeFoliage?.() ?? null,
+      stats: window.__editor?.stylizedSurface?.foliageDetail?.stats ?? null,
+    }));
     report.vegetationResponse = await page.evaluate(() => window.__editor?.vegetationResponse?.() ?? null);
     report.capture = {
       viewport: {

@@ -1,0 +1,20 @@
+schema: 1
+clock: 600
+minimumPixels: 256
+minimumPairs: 64
+seamReduction: 0.15
+diagnostics: [D02, D01, D05, D26, D16, D17, D18, D19, D20, D27, D24]
+cases:
+  shrub: {pose: core-deciduous, tier: shrub, distances: [0.75, 2, 5], angles: [0, 60], diagnosticDistance: 2}
+  fern: {pose: core-rainforest, tier: ground, distances: [0.75, 2], weather: [off, rain], diagnosticDistance: 2}
+  crown: {pose: core-deciduous, tier: tree, distances: [2], hours: [7, 12, 18.6], diagnosticDistance: 2}
+  needles: {pose: core-taiga, tier: tree, distances: [2, 7], weather: [off, snow]}
+  horizon: {pose: canopy-sky, hours: [7, 12, 18.6, 21]}
+  neutral: {pose: forest, tier: tree, distances: [2], hours: [12, 21], diagnosticDistance: 2}
+  controls: {pose: grassland}
+  glacier: {pose: glacier}
+  town: {pose: town}
+  stonehold: {pose: stonehold}
+motion:
+  walk: {poses: [core-rainforest, edge-deciduous-grassland], clips: [calm, gust, pan, lodTransition]}
+  handoff: {poses: [canopy-sky], clips: [pan, lodTransition, rebase]}
