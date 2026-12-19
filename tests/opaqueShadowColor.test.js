@@ -57,7 +57,7 @@ const CASTERS = {
 /** The instanced mesh the LOD runtime builds for a near caster. */
 function caster(part) {
   const [[mesh]] = createInstancedRenderers({ root: new THREE.Group(), partsByPrototype: [[part]], capacity: 4,
-    name: 'caster', castShadow: true, castLeafShadow: true, tintLeaves: part.kind !== 'rock' });
+    name: 'caster', castShadow: true, tintLeaves: part.kind !== 'rock' });
   mesh.count = 1;
   return mesh;
 }

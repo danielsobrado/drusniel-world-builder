@@ -1,15 +1,11 @@
 import {
   attribute,
-  dot,
   float,
-  floor,
-  fract,
   mix,
   normalViewGeometry,
   normalize,
   positionGeometry,
   positionWorld,
-  sin,
   step,
   smoothstep,
   vec3,
@@ -26,19 +22,6 @@ import { applyCanopySnow, canopySnowCap, canopySnowTransmission, crownUpNode, tr
 import { applyTreeFoliageSnowSurface } from '../forest/TreeFoliageSurface.js';
 import { shapeTreePosition, treeTrunkScaleNode } from '../forest/treeCrownShape.js';
 import { inheritCoatCoverage } from '../surfaceCoatings/CoatCoverage.js';
-
-/**
- * Share of a crown's 25 cm cells that cast a sun shadow. A crown is porous: with
- * every leaf casting, a closed deciduous wood halved its ground brightness
- * (101 to 56) and lost its lit-to-shade contrast (2026-11-12 captures). The
- * cells sit in the prototype's own space, so the dapple does not swim.
- */
-const CROWN_SHADOW_COVER = 0.6;
-
-function crownShadowCell() {
-  const cell = floor(positionGeometry.mul(4));
-  return fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))).mul(43758.5453)).lessThan(CROWN_SHADOW_COVER);
-}
 
 export function createSourceOpacityNode(material) {
   if (material.opacityNode) return material.opacityNode;
@@ -200,13 +183,10 @@ export function createDitheredMaterial(sourceMaterial, {
   );
   // Canopy between the third-person camera and the player dithers open around
   // the player's silhouette. Leaves only. The cut is measured from the view
-  // camera and means nothing in the shadow pass, so crowns that cast
-  // (`crownShadows`) get a shadow mask without it.
+  // camera; leaf cards cast no shadow (a crown casts through crownShadowCaster.js).
   if (kind === 'leaf') {
     const alive = attribute('instanceMorphology', 'vec3').y.greaterThan(0);
     const keep = characterOcclusionKeep().and(alive);
-    const casts = alive.and(crownShadowCell());
-    material.maskShadowNode = material.maskNode ? material.maskNode.and(casts) : casts;
     material.maskNode = material.maskNode ? material.maskNode.and(keep) : keep;
   }
   material.alphaTest = cut;

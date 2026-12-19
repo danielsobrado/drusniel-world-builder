@@ -37,6 +37,7 @@ import { biomeCanopySnowAt, createCanopySnowResolver, setCanopySnowColor } from 
 import { barkTexturesForVariant, loadScannedBarkTextures } from './forest/ScannedBarkLibrary.js';
 import { loadStraightAlphaTexture } from './forest/straightAlphaTexture.js';
 import { instanceCapacity } from './scatterMath.js';
+import { withCrownShadowCaster } from './forest/crownShadowCaster.js';
 import { TreeManifestStore } from './TreeManifestStore.js';
 import { iterateTreeLod } from './TreeLodAssembler.js';
 import { stepViewRebuild, cancelStagedViewRebuild } from './StagedViewRebuild.js';
@@ -739,14 +740,19 @@ export class StylizedTreeView {
     this.prototypeHeight = Math.max(...proxies.map((prototype) => prototype.height));
     this.prototypeWidth = Math.max(...proxies.map((prototype) => prototype.width));
     const createPool = this.config.enhancements?.regionalLazyTrees ? createLazyInstancedRenderers : createInstancedRenderers;
+    // Crowns cast as one soft ellipsoid each (crownShadowCaster.js), never through
+    // their leaf cards: those drew every leaf and gap as hard patches on the ground.
+    const crownShadows = this.config.enhancements?.crownShadows === true;
+    this.crownShadowResources = [];
     this.renderers = createPool({
       root: this.root,
       renderer: this.terrainView.renderer,
-      partsByPrototype: this.prototypes,
+      partsByPrototype: crownShadows
+        ? this.prototypes.map(parts => withCrownShadowCaster(parts, this.crownShadowResources))
+        : this.prototypes,
       capacity: nearCapacity,
       name: 'stylized-pine-near',
       castShadow: true,
-      castLeafShadow: this.config.enhancements?.crownShadows === true,
       tintLeaves: true,
     });
     this.proxyRenderers = createPool({
@@ -1276,6 +1282,8 @@ export class StylizedTreeView {
     cancelStagedViewRebuild(this);
     this.terrainView.scene.remove(this.root);
     disposeInstancedRenderers(this.root, this.renderers);
+    for (const resource of this.crownShadowResources ?? []) resource.dispose();
+    this.crownShadowResources = [];
     disposeInstancedRenderers(this.root, this.proxyRenderers);
     disposeInstancedRenderers(this.root, this.fallbackImpostorRenderers);
     disposeInstancedRenderers(this.root, this.clusterRenderers);

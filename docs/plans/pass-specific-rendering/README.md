@@ -19,7 +19,7 @@ until it passes hardware acceptance.
 | --- | --- | --- |
 | Per-pass participation (reflection, occlusion) | Producer tags + hierarchy registry, behind `renderLayerIsolation` | `src/render/visibility/RenderPassParticipation.js`, `ReflectionShadowRegistry.js`, [render-layer isolation](../../render-layer-isolation-2026-11-27.md) |
 | Shadow-pass shader simplification | Tree/rock casters skip their colour graph in the shadow pass | `src/render/shadows/OpaqueShadowColor.js` |
-| Shadow casters per LOD band | `objects.lod.{near,coarse,shell}.castShadow`; crowns cast no shadow by default (`crownShadows`); detail layers `castShadow: false` | `editor.config.yaml`, `StylizedLodRuntime.iterateInstancedRenderers` |
+| Shadow casters per LOD band | `objects.lod.{near,coarse,shell}.castShadow`; crowns cast one soft ellipsoid each when `crownShadows` is on, never their leaf cards (`crownShadowCaster.js`); detail layers `castShadow: false` | `editor.config.yaml`, `StylizedLodRuntime.iterateInstancedRenderers` |
 | Cascades + far-cascade cadence | 2-cascade CSM (opt-in), `FarCascadeAdmission` | `src/render/shadows/`, [auxiliary admission](../../auxiliary-pass-admission-2026-11-26.md) |
 | Reflection capture | 128 px cube (one face per turn, double-buffered, never published partial) + planar; roughness filtering; analytic fallback; CPU-cost schedule; GPU backpressure; admission | `src/render/reflections/` |
 | Reflection-camera detail selection | Detail layers and tree impostors reselect for the capture camera | `ReflectionScene.withAuxiliaryScene`, `BudgetedDetailVisibility.withAuxiliaryCamera` |

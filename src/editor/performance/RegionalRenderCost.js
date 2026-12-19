@@ -104,7 +104,7 @@ export class RegionalRenderCostModel {
     if (!parts) return null;
     if (this.prototypeCosts.has(parts)) return this.prototypeCosts.get(parts);
     const cost = partsRenderCost(parts, part => near && (
-      kind === 'rock' || (kind === 'tree' && (part.kind !== 'leaf' || view.config?.enhancements?.crownShadows === true))
+      kind === 'rock' || (kind === 'tree' && part.kind !== 'leaf')
       || (kind === 'detail' && view.layerConfig?.castShadow === true)
     ));
     this.prototypeCosts.set(parts, cost);

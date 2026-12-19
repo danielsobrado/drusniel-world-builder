@@ -1926,6 +1926,20 @@ were trimmed and levelled offline but not heard in game.
 - Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region
   repeat noise. Later rows add their arms to this item as they reach `CPU_PASS`.
 
+### 69. Soft crown shadows · native look and frame cost — queued
+
+- Added 2026-12-19. Near tree crowns now cast one soft-rimmed ellipsoid each (`src/editor/stylized/forest/crownShadowCaster.js`)
+  instead of their alpha-tested leaf cards; still behind render-enhancements `crownShadows` (on). CPU tests only so far.
+- Server: `npm run dev` at the commit that adds the caster (`CAND`) and at its parent (`BASE`). General preconditions above.
+- Look: `core-deciduous` noon and a lone meadow tree at low sun, BASE vs CAND. Pass if each crown's ground shadow reads as
+  one rounded shape with a gradual rim (no leaf holes, no 25 cm block stipple, no visible noise or grid in the rim), and the
+  trunk shadow still joins it.
+- Cost: `npm run qa:perf` forest and town poses, BASE vs CAND, same `--warmup`; also `?crownShadows=0`. CAND should cost no
+  more than BASE (one ~250-triangle caster per near tree replaces every leaf card in the shadow pass). Record shadow-pass
+  precache misses for the new `crown-shadow-caster` family.
+- If the rim shows grain, raise `CROWN_SHADOW_SHAPE.rimEnd` or the sun's `shadowRadius`; if crowns look too dark under
+  closed wood, lower the fill shares.
+
 ## Findings waiting for the 0B report
 
 Recorded 2026-12-01, from reading the code at `1643ea82` (nothing run):
