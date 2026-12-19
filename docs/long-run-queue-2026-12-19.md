@@ -2003,7 +2003,13 @@ were trimmed and levelled offline but not heard in game.
   8–10 min with the search.
 - **Code (2026-12-18):** V02 receivers (`34bd8749`) and V03–V09 (`770fe73f`, `f025dbe7`, `beb1fcd3`, `3b60afd1`,
   `3320203f`, `870a0a3e`, `53bfbbcf`) are on `main`, all off, CPU only. Take `CAND` as the latest `main` for the visual
-  and motion suites; V08 has no eligible work until its visibility providers exist.
+  and motion suites. At this revision V08 still had no visibility provider.
+- **CPU follow-up (2026-12-19, candidate `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`).** The 109 vegetation tests, 472
+  focused tests and 385 environmental tests passed with overlap. No new native runs. The sky fog provider now drives
+  V08. Check submitted cards with the separate census. The visual manifest resolves all named stills. Controlled
+  scenes and motion clips remain blocked. The perf runner uses the Astalor burg 18 approach on both sides of the
+  town comparison because the procedural pose runner rejects imported worlds. It records per-route timing scores
+  and extends split comparisons from three to five blocks. Keep all effects disabled pending the gates in the report.
 - Afterwards record in the report: adapter, driver, browser, SHAs, snapshot hashes, commands and exit codes, and per-region
   repeat noise. Later rows add their arms to this item as they reach `CPU_PASS`.
 

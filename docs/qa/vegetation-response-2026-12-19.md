@@ -1,27 +1,53 @@
 # Vegetation response · evidence report
 
-**Updated** 2026-12-18 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
+**Updated** 2026-12-19 · **Plan** [vegetation lighting and motion](../plans/vegetation-lighting-and-motion-2026-12-18.md) ·
 **Machine-readable status** [vegetation-response-status.json](vegetation-response-status.json) · **Native runs** queued as
 [long-run item 68](../long-run-queue-2026-12-19.md#68-vegetation-response--native-acceptance-of-v00-onwards--queued)
 
 `BASE` = `6dccbdc0b13c36b71c1f3c8649e769af128399f5` (the `main` this work started from). Every effect stays off in
-`editor.config.yaml`. Nothing here is native GPU acceptance: CPU tests, source checks and synthetic reports only. Status
-moves `PLANNED → CPU_PASS → NATIVE_QUEUED → NATIVE_PASS → REVIEWED → ENABLED`; none of the outcomes below permits enabling a
-default.
+`editor.config.yaml`. The RTX 5050 pass below covers the historical V00 control only. All effect rows still require native evidence.
+The latest CPU-tested code is `efd30bcb77eb09bcc4ebe5b5860337628d8afa89`. The implementation and evidence commits are separate.
 
 | ID | Status | Implementation | Blocked by / next |
 |---|---|---|---|
 | V00 | NATIVE_PASS (`laptop-rtx5050`) | controls, selector, runner, release fixture | perf ABBA pass (`92e11f76`); visual `off` against BASE within noise at all 24 views (`d084fd16`); re-verify on `desktop-rtx4080` |
-| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing (`e862b403`, `e4f05bc2`) | actors (no shared fill path); seasonal palette hook unwired; native A/B on the RTX 4080 |
+| V01 | CPU_PASS (routing), native pending | field, filter, palette, receiver routing and seasonal updates (`e862b403`, `e4f05bc2`, `b2302123`) | outdoor actors lack shared fill, native A/B pending |
 | V02 | CPU_PASS (field, feed, routing, receivers), native pending | gap field, certifier, wrapper routing (`8c63ce7e`), collision caster feed and WSC job (`ab16d7f7`), receivers (`34bd8749`) | motion, blocker and positive-work gates native |
 | V03 | CPU_PASS, native pending | directional transmission by response class (`770fe73f`) | native visual A/B |
 | V04 | CPU_PASS, native pending | leaf/cluster/crown normals by distance (`f025dbe7`) | impostor row and bake fingerprints; native A/B |
 | V05 | CPU_PASS, native pending | soil pigment from cover, wet-shade moss (`beb1fcd3`) | far/baked terrain and meadow ground keep the old litter step |
-| V06 | CPU_PASS, native pending | shelter and exposure wind factor (`3b60afd1`) | flower motion and card sheen; native motion clips |
+| V06 | CPU_PASS, native pending | sheltered motion including flowers and card sheen (`3b60afd1`, `09b03ea9`) | native motion clips |
 | V07 | CPU_PASS, native pending | understory stops toward biome body (`3320203f`) | same stops for V01, proxies, crowns, impostor bake, stand HLOD |
-| V08 | CPU_PASS, no eligible work | visibility controller, quantized reach (`870a0a3e`) | no occlusion, fog, town or indoor providers yet |
-| V09 | CPU_PASS, native pending | flutter-aware foliage reactive mask (`53bfbbcf`) | LOD-change rejection, mip sweep; native pan and wind clips |
-| V10 | PLANNED | — | V00–V09 |
+| V08 | CPU_PASS, native pending | sky fog and quantized reach (`870a0a3e`, `149565e3`) | forest, town and indoor occlusion proofs, measured savings |
+| V09 | CPU_PASS, native pending | flutter and arriving meadow ranks (`53bfbbcf`, `09b03ea9`) | mip sweep, native pan and wind clips |
+| V10 | IN PROGRESS | effective selection and paired route scoring (`fe22f9c8`) | controlled scenes, clips, native evidence and review |
+
+## 2026-12-19 implementation and verification
+
+- **V01 and V02** (`b2302123`, `efd30bcb`). The canopy field follows whole simulation days and uses the meadow growth profiles. Palette changes invalidate pending reuse. Upload admission includes the 65,536-byte companion. A blocked corner vetoes the entire four-tap footprint even when its interpolation weight is tiny. Night, a replacement feed, edited margins or terrain invalidate permission. The terrain march tests each interval against the lowest ray height in that interval. A cached bound on the slope of a bilinear heightfield can clear the first interval inside one page. Corrupt or incomplete pages fail closed. Inspect the positive-work gate on slopes and page seams because conservative bounds can suppress visible gaps.
+- **V06 and V09** (`09b03ea9`). Flower sway and flex use shelter at the unwrapped root. The distant card highlight follows the gust while its silhouette stays fixed. Newly published blade and card ranks start with the maximum reactive weight and return to the motion response over the publication fade. Retained ranks keep their prior response. Matching a numeric mask alone no longer qualifies a material as foliage. Shader tests generate WGSL and GLSL with the production multiple-render-target layout. They do not execute GPU draws.
+- **V08** (`149565e3`). The first live provider uses the sky's own exponential fog. The bound covers the start of the proposed fade, card extent and the longest camera corner ray. An unsupported projection, missing fog, an underwater swap, active interior budget or clearing fog restores normal regional reach. The CPU fixture moved the fade end from 240 m to 156 m, with 160 m tile membership, and restored it in one update. Those are synthetic distances. The published-card counter measures batch publication. Use a separate vegetation census for submitted work and the 10% gate.
+- **V00 and V10** (`fe22f9c8`). The manifest now pairs wetland with rain, taiga with snow and forest with storm, each with a clear control. The original Cartesian product added six nonexistent looks. Validation resolves all named visual jobs against the release matrix. Captures check the effective flags, providers, consumer registration, overrides and look verdict. Registered consumers do not establish nonzero visual impact. Performance summaries retain source hashes, ABBA deltas and control deficits by route. A split metric triggers two more blocks on its route. Fewer than four passing blocks on a split five-block metric is inconclusive. The runner stops at a failed or inconclusive verdict.
+- **Town route decision.** The look fixture places `town` in Astalor. The procedural `chunk-cross --pose town` command fails before launch. The runner now uses the existing `settlement-approach --burg 18` route for both sides, verifies the reported burg and keeps the normal town look for visual checks. Treat this as a separate approach measurement. It cannot be compared directly with a static town capture or pooled with procedural routes.
+
+### Reproduce the CPU checks
+
+All four commands exited 0 with no test failures or skips. The first 109 tests are included in the 472 focused tests. The environmental suite overlaps the focused tests.
+
+```sh
+node --test --test-reporter=spec test/vegetation-response/*.test.js
+node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js
+npm run qa:environment:cpu
+node scripts/run-vegetation-response-qa.mjs --validate-only
+```
+
+The environmental suite passed 385 tests. Manifest validation planned 377 visual entries, 52 motion entries and 180 initial timing runs. It accepted 429 synthetic reports and rejected 1,716 negative controls. These counts describe the plan, including placeholders. ESLint passed on changed JavaScript and `git diff --check` was clean. The full repository suite and native runs were not run in this pass.
+
+### Next execution order
+
+1. **TODO V02/V08.** Build the controlled occlusion and visibility scenes from the plan with production materials, WSC, collision readiness, region masks and submitted-card census. Test a late collider, a clearing fog bank and a reopened doorway. Keep the sealed-room reduction disabled until the indoor controller can certify every sightline.
+2. **TODO V09.** Record the six deterministic motion clips with the reference jitter sequence. Exercise the missing sun-facing cameras and border traversals. The live motion suite and the two controlled scene jobs still return a blocking failure.
+3. **TODO V10.** Follow queue item 68 with a fresh frozen candidate. Recheck control parity, then V01, V02, V03 and p0. Record positive work, noise, grounding and blocking masks, then run timings, cold starts, resource and compile checks. A passing timing summary alone cannot approve rollout. Keep every feature off while its gates are open.
 
 ## V00 · Controls, baseline and evidence
 
@@ -63,12 +89,11 @@ default.
 
 - The deterministic occlusion/visibility fixture scene and the motion clip harness are not built yet. Live runs report
   those jobs as `BLOCKED` and exit nonzero; they land with V02/V08 (fixture) and V09 (clips).
-- Looks jobs whose shots the look fixture lacks (for example `core-rainforest` at 7 h, `stonehold` at 12 h) are reported
-  as `BLOCKED` by the live runner until they are added to `scripts/fixtures/environment-look-shots.json`.
+- All named stills resolve. The extra backlight facings and border traversals still need a dedicated driver.
 - Diagnostic exports (item 6 of V00: sky fill before/after, gap UV/weight, shelter, card reach, reactive weight) arrive
   with the effect that produces each quantity; V00 has no effect to export.
 
-**CPU evidence.**
+**Historical V00 CPU evidence before the capture-plan fixes.**
 
 | Command | Result |
 |---|---|
@@ -80,10 +105,11 @@ default.
 
 ```yaml
 id: V00
-status: NATIVE_QUEUED
+status: NATIVE_PASS
 baseSha: 6dccbdc0b13c36b71c1f3c8649e769af128399f5
-candidateSha: 92e11f76d2aefe19848c9616a32cada353f803c0
-blockedBy: [v00 visual control parity capture]
+candidateSha: d084fd1618072c967221351f9daecde5f57668b9
+perfCandidateSha: 92e11f76d2aefe19848c9616a32cada353f803c0
+blockedBy: []
 nextCommand: run-vegetation-response-qa.mjs --suite visual --arms p0 --machine laptop-rtx5050 (on 5270/5271)
 reviewerVerdict: PENDING
 ```
@@ -98,14 +124,14 @@ reviewerVerdict: PENDING
   - `B1` (`off`): `23.80 FPS`, frame `p50 39.45 / p95 69.50 ms`, GPU `p50 15.936 / p95 26.141 ms`, CPU `p95 62.00 ms`, `474` hitches
   - `B2` (`off`): `23.57 FPS`, frame `p50 39.80 / p95 71.85 ms`, GPU `p50 15.753 / p95 23.231 ms`, CPU `p95 63.30 ms`, `467` hitches
   - `A2`: `24.41 FPS`, frame `p50 38.70 / p95 75.68 ms`, GPU `p50 15.189 / p95 21.147 ms`, CPU `p95 62.83 ms`, `484` hitches
-  - **Deltas:** GPU `p50 +0.496 ms` (limit `≤ 0.50 ms`, PASS), GPU `p95 -1.169 ms` (limit `≤ 0.75 ms`, PASS), CPU `p95 +0.155 ms` (limit `≤ 0.30 ms`, PASS), frame `p95 -2.345 ms` (limit `≤ 0.50 ms`, PASS), hitches `-5.5` (PASS). Confirms `vegetationResponse=off` adds zero overhead. Visual control parity (`--suite visual`) remains next.
+  - **Deltas:** GPU `p50 +0.496 ms` (limit `≤ 0.50 ms`, PASS), GPU `p95 -1.169 ms` (limit `≤ 0.75 ms`, PASS), CPU `p95 +0.155 ms` (limit `≤ 0.30 ms`, PASS), frame `p95 -2.345 ms` (limit `≤ 0.50 ms`, PASS), hitches `-5.5` (PASS). This historical single block met the delta limits. It cannot establish zero overhead or performance on the current candidate.
 
 ## V01 · Canopy-coloured indirect light
 
 **What landed.**
 
 - `forest/canopyFill.js`: the plan's formula as a pure reference and a matching TSL graph.
-- `forest/canopyFillPalette.js`: a 256-entry linear table per terrain ID (`vegetationRamp.body`, then `biomeLooks.canopy`, else neutral grey), with a revision. A `season` transform hook exists but no season owner feeds it yet.
+- `forest/canopyFillPalette.js`: a 256-entry linear table per terrain ID (`vegetationRamp.body`, then `biomeLooks.canopy`, else neutral grey), with a revision. The meadow calendar now supplies its seasonal transform.
 - `worldSurfaceContext/WscCanopyCompanion.js` + `groundContact/wscCanopyBuild.js`: the RGBA8 linear companion (RGB canopy colour, A reserved for V02 at 0). Built row by row with the WSC window, copied on reuse, published by the rebuild cache's store (the texture's own data is the reuse source: one build buffer, one published buffer, one GPU texture, 65,536 bytes). A palette revision change invalidates reuse. Field disposal clears it; a world without the provider frees it.
 - `forest/canopySkyFill.js`: the one receiver entry point. Returns a per-channel factor on the shared sky colour (the filter scales with S, so this equals filtering the full irradiance), with the canopy weight masked by the WSC window. Overcast is the eased storm level, snow the laid storm snow. Returns null while V01 is off, so the graph is the original one.
 - Routed through `foliageLight.js`: `groundFillLight` (terrain near, medium and far; meadow blades and cards, which also tint their own sky term; contact caps, which call it), `treeBarkEmission` (trunks, debris, proxies, impostor bark), `rockShadeEmission`, `understorySurfaceEmission` (both the per-vertex and the passed-in WSC sample paths), `buildingShadeEmission` (town kit, paving, settlement buildings; far stand-ins with `ambient: false` stay untouched). Scattered receivers add one vertex varying when V01 is on; terrain and meadow read the field in the fragment, where their canopy already lives.
@@ -128,12 +154,10 @@ reviewerVerdict: PENDING
 
 - `forest/sunGapField.js`: the plan's chain. The receiver point is projected along the sun to the floor (height in world metres, clamped to `maxReceiverMetres`, sunY floored at 0.25). It is displaced along and across the prevailing wind with `branch`/`leaf` amplitudes and phases, scaled by the normalised wind strength, and faded by `smoothstep(minSunY, fullSunY, sunY) · (1 − overcast)`. The floating-origin share of each phase is reduced modulo 2π once a frame on the CPU in doubles (`updateSunGapField`, from `vegetationVisualTime`, so QA freezes it), and its share of the sample point is reduced modulo the noise wrap, so shaders only see render-space metres. `sunGapSampleCpu` is the double-precision reference.
 - `forest/sunPermission.js`: the conservative certifier. For a texel it requires known canopy, a finite floor, a known caster list and a clear terrain upper bound. Casters are tested against the bin's centre ray, inflated by `blockerMarginMetres` plus distance × tan(half the bin's diagonal), so the whole 2° bin is covered, not sampled rays. Terrain is marched along the bin's lowest ray with a radius-aware upper bound. Anything unknown gives 0.
-- `forest/sunGapShadow.js` + `understoryShadowTransmittance.js`: when V02 is on and a receiver has a canopy gate, the wrapper reads the gap noise at the moving sample point and multiplies the gap by the motion fade. It reads permission at the projected point without the offset, through a full-clear step (bilinear < 0.999 counts as 0). Zero permission gives the raw solid shadow: no transmission, no depth, no edge breakup. Families: terrain, meadowBlade, meadowCard, understory, winterPlant. V02 off builds the original graph.
+- `forest/sunGapShadow.js` + `understoryShadowTransmittance.js`: when V02 is on and a receiver has a canopy gate, the wrapper reads the gap noise at the moving sample point and multiplies the gap by the motion fade. It reads permission at the projected point without the offset, using the minimum of all four permission taps and a validity check. Zero permission gives the raw solid shadow: no transmission, no depth, no edge breakup. Families: terrain, meadowBlade, meadowCard, understory, winterPlant. V02 off builds the original graph.
 
-**Not done, recorded.**
+The later caster feed and receiver commits below supersede the initial field-only implementation.
 
-- **No caster source.** Nothing registers the solid-caster list yet (buildings, roofs, walls, rocks, opaque construction from the spatial indexes, with dirty bounds), and the WSC build does not run the certifier yet. Companion alpha therefore stays 0 everywhere, so with V02 on, every receiver under canopy shows its raw solid shadow. That is safe (no false light) but loses today's flecks. V02 must not be enabled until the producer lands and passes the positive-work gate.
-- Meadow blades use height 0 (the transformed root is not subtracted yet). Trunks, rocks and exterior masonry do not go through the leaf-shadow wrapper, so they are not routed.
 - The motion gate (≥ 2 % of gap-mask pixels change by > 0.02 in 2 s) and the 09:00/16:00 adjacent-shadow and wall-branch inspections need the native capture.
 
 **CPU evidence.** `node --test "test/vegetation-response/*.test.js"`: 46/46, V02 14/14.
@@ -150,7 +174,7 @@ Related suites (shadow, meadow, terrain, foliage, understory, winter, TSL rules)
 - **Feed.** `forest/sunCasterFeed.js` holds one registered source. `CollisionP2Bootstrap` registers the collision world when it creates the runtime and releases it on dispose. The source vouches for a region only when trees, rocks, objects, constructions and settlements (or kit towns) all have collision components, and `checkAabbReadiness` says every owner chunk under it is built. It returns the AABBs of blocking and walkable colliders. Triggers are excluded, and crowns have no collider. The runtime now lists its `components`.
 - **Region.** It covers the window plus, for each bin corner, the up-sun reach of a solid standing up to `MAX_SOLID_CASTER_METRES` (60 m) above the highest resident terrain. The 60 m limit is the assumption; a taller solid outside that reach would be missed. At low sun the reach leaves the collision ring (radius 1 chunk), so nothing is certified there.
 - **Shadows.** `rasterizeCasterShadows` sweeps each box down-sun for each bin corner, from the box itself to where its top meets the window's lowest floor. It is grown by `blockerMarginMetres`, half a texel and the arc bulge (sweep × bin spread), and marked row by row. A test checks that every exact shadow point of an 18 m box over the whole bin is marked. With 9 m trunks at 8 m spacing, 48 % of the floor is marked.
-- **Terrain.** `wscTerrainUpperBound.js` bounds the terrain by the highest vertex of every cell touching the queried square (a cell never rises above its corners). It returns NaN where any of that terrain is not resident, and its revision hashes every resident page.
+- **Terrain.** `wscTerrainUpperBound.js` bounds the terrain by the highest vertex of every cell touching the queried square (a cell never rises above its corners). It returns NaN where any of that terrain is not resident, and tracks changes to resident buffers, chunk coordinates and page revisions.
 - **Job.** `wscSunPermission.js` keys certification on window generation, sun bin, feed revision and terrain revision. Any change clears alpha in that frame. Certification runs row by row under the WSC slice deadline into scratch and is published whole through the publication budget. A new WSC window zeroes alpha in its build buffer, so reused texels never carry old permission. Counter `wscSunPermissionTexels`.
 - **Residual risk for the native blocker test.** A solid whose mesh draws (and casts) before its collider is committed is not in the feed for those frames. The test must cover a building streamed in late.
 
@@ -162,17 +186,17 @@ CPU: V02 18/18 (job: certifies open ground, clears in the frame a wall arrives, 
 
 Blade and card shadows take height from the blade or card root, not the terrain under each vertex. Bark, rocks, exterior settlement masonry and town kits take the gap field through `applySunGapSolidReceiver` (interiors never do). CPU: V02 21/21.
 
-## V03–V09 · Code complete, all off
+## V03–V09 · Implementation coverage, all off
 
 Each row builds no new node while it is off, so `off` stays the BASE graph; each has its own `test/vegetation-response/Vnn.test.js` with a negative control (another row alone changes nothing). `node --test "test/vegetation-response/*.test.js"`: 93/93. Related suites, run per row: V03 189/189, V04 134/134, V05 230/230, V06 129/129, V07 183/183, V08 142/142, V09 278/278.
 
 - **V03** `forest/leafTransmissionResponse.js`. Response class (broadleaf, needle, fern) from an explicit species key or the family. The gain is from growth, dryness, wetness and snow, and the increment is reserved from direct diffuse. Wired to crowns and impostors (`TreeFoliageSurface`), meadow blades and cards, and understory. Tests cover class order, gain order, zero light, and energy within 2 % over 64 directions.
 - **V04** `forest/distanceNormals.js`. Crowns keep the leaf and puffed cluster normals and gain an unpuffed envelope; shrubs use their lobe normal for both. Rows `normals.near/mid/far` apply by camera distance to the instance pivot (read from the instance matrix). The calibrated blend scales cluster and crown once, and the rest returns to the leaf. Normalized, with a leaf fallback. *Open:* the impostor row at the representation handoff, and the bake fingerprint check before enabling.
 - **V05** `forest/vegetationSoilPigment.js`. One linear step replaces the litter step in `terrainMaterial.js` and, identically, in the WSC CPU evaluator: body by `plantShare·coverage·(1-path)`, then litter by `litterShare·canopy·litter·(1-path)`. Shader twin within 2/255. Rock and bark moss coverage grows by `1 + mossGain·canopy·rainOnObject`, before the coat. *Open:* provisional/baked far terrain and the meadow ground shading.
-- **V06** `weather/wind/windExposure.js` (re-exported by `worldWindState`). The gate values hold: 1/0.65/0.22 at the root, 1.08 crown, 0.45 lee. Applied after stiffness and before each existing clamp, so bounds hold. Covers trunk and crown (shared), the branch and leaf layers (never re-multiplying the sway), rigid plants, tufts and blades. *Open:* flower motion and card sheen.
+- **V06** `weather/wind/windExposure.js` (re-exported by `worldWindState`). The gate values hold: 1/0.65/0.22 at the root, 1.08 crown, 0.45 lee. Applied after stiffness and before each existing clamp, so bounds hold. Covers trunk and crown (shared), the branch and leaf layers (never re-multiplying the sway), rigid plants, tufts and blades. Flower motion and card sheen now use the same exposure field.
 - **V07** `forest/biomePaletteResponse.js`. Green understory stops of biomes without an authored ramp lean toward the biome body. Luminance is kept, saturation change is at most 0.08, and the correction fades with ground snow. *Open:* feeding the same stops to V01, proxy lobes, crown palette, impostor bake and stand HLOD.
-- **V08** `meadow/cardVisibilityReach.js` and `cardVisibility.js`. Per-reason proof, hysteresis, immediate restore on a cut, teleport or fast turn, and the minimum with the regional limit. Tile membership is quantized and the fade continuous. **No eligible work yet:** nothing provides outer-band occlusion, fog transmittance at the cutoff, town occlusion or the indoor certificate, so missing data keeps full reach. The plan's gate ("zero eligible work fails") fails until those providers exist.
-- **V09** `forest/foliageReactive.js`. Grass blades, crowns, bushes and understory write their own MRT `material` output with a flutter-aware reactive value. The TAA resolve is unchanged. *Open:* LOD-change history rejection via the publication fade, the cutout mip sweep and per-species flutter.
+- **V08** `meadow/cardVisibilityReach.js` and `cardVisibility.js`. Per-reason proof, hysteresis, immediate restore on a cut, teleport or fast turn, and the minimum with the regional limit. Tile membership is quantized and the fade continuous. The fog provider is connected. Forest and town occlusion and the indoor certificate remain open.
+- **V09** `forest/foliageReactive.js`. Grass blades, crowns, bushes and understory write their own MRT `material` output with a flutter-aware reactive value. The TAA resolve is unchanged. Meadow publication now changes history locally. The cutout mip sweep and per-species flutter remain open.
 
 ## Acceptance machines (2026-12-18)
 

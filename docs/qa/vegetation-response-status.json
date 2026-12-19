@@ -89,28 +89,41 @@
       "id": "V01",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "e862b403",
-        "e4f05bc2"
-      ]
+        "e4f05bc2",
+        "b2302123"
+      ],
+      "blockedBy": [
+        "outdoor actor fill path",
+        "native visual A/B"
+      ],
+      "reviewerVerdict": "PENDING"
     },
     {
       "id": "V02",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "8c63ce7e",
         "ab16d7f7",
-        "34bd8749"
-      ]
+        "34bd8749",
+        "b2302123",
+        "efd30bcb"
+      ],
+      "blockedBy": [
+        "late collider and positive-work fixtures",
+        "native shadow and motion gates"
+      ],
+      "reviewerVerdict": "PENDING"
     },
     {
       "id": "V03",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "770fe73f"
       ],
@@ -124,7 +137,7 @@
       "id": "V04",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "f025dbe7"
       ],
@@ -139,7 +152,7 @@
       "id": "V05",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "beb1fcd3"
       ],
@@ -154,13 +167,13 @@
       "id": "V06",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
-        "3b60afd1"
+        "3b60afd1",
+        "09b03ea9"
       ],
       "cpuEvidence": "tests 6/6",
       "blockedBy": [
-        "flower motion and card sheen unwired",
         "native motion clips"
       ],
       "reviewerVerdict": "PENDING"
@@ -169,7 +182,7 @@
       "id": "V07",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
         "3320203f"
       ],
@@ -184,13 +197,15 @@
       "id": "V08",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
-        "870a0a3e"
+        "870a0a3e",
+        "149565e3"
       ],
       "cpuEvidence": "tests 6/6",
       "blockedBy": [
-        "no providers for occlusion, fog transmittance, town occlusion or indoor certificate: no eligible work"
+        "forest and town occlusion, indoor sightline certificate",
+        "native dense fog and sealed room census"
       ],
       "reviewerVerdict": "PENDING"
     },
@@ -198,14 +213,31 @@
       "id": "V09",
       "status": "CPU_PASS",
       "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
-      "candidateSha": null,
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
       "implementationCommits": [
-        "53bfbbcf"
+        "53bfbbcf",
+        "09b03ea9"
       ],
       "cpuEvidence": "tests 5/5",
       "blockedBy": [
-        "LOD-change history rejection, cutout mip sweep, per-species flutter",
-        "native pan and wind clips"
+        "cutout mip sweep, per-species flutter",
+        "native pan, wind and publication clips"
+      ],
+      "reviewerVerdict": "PENDING"
+    },
+    {
+      "id": "V10",
+      "status": "PLANNED",
+      "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+      "baseSha": "6dccbdc0b13c36b71c1f3c8649e769af128399f5",
+      "implementationCommits": [
+        "fe22f9c8"
+      ],
+      "cpuEvidence": "Effective arm, route mapping, ABBA scoring and synthetic run tests passed. Release review pending.",
+      "blockedBy": [
+        "controlled visibility and occlusion scenes",
+        "motion clip harness",
+        "native per-effect and combined comparisons"
       ],
       "reviewerVerdict": "PENDING"
     }
@@ -213,5 +245,42 @@
   "acceptanceMachines": [
     "desktop-rtx4080",
     "laptop-rtx5050"
-  ]
+  ],
+  "latestPreflight": {
+    "candidateSha": "efd30bcb77eb09bcc4ebe5b5860337628d8afa89",
+    "date": "2026-12-19",
+    "enabled": [],
+    "nativeRun": false,
+    "overlappingSuites": true,
+    "commandsAndExitCodes": [
+      {
+        "command": "node --test --test-reporter=spec test/vegetation-response/*.test.js",
+        "exitCode": 0,
+        "passed": 109,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "node --test --test-reporter=spec test/vegetation-response/*.test.js tests/worldSurfaceContextPr3.test.js test/meadow*.test.js test/postprocessing/*.test.js test/understory-shadow-transmittance.test.js tests/foliageCalibration.test.js tests/biomeContract.test.js test/biome-looks.test.js test/plant-motion.test.js test/perf-qa-*.test.js test/perf-vegetation-census.test.js test/*look*test.js test/ground-contact-*.test.js",
+        "exitCode": 0,
+        "passed": 472,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "npm run qa:environment:cpu",
+        "exitCode": 0,
+        "passed": 385,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "command": "node scripts/run-vegetation-response-qa.mjs --validate-only",
+        "exitCode": 0,
+        "syntheticReports": 429,
+        "negativeControls": 1716
+      }
+    ],
+    "townRoute": "settlement-approach --burg 18"
+  }
 }
